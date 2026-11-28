@@ -109,6 +109,52 @@ public class ZertifikateSicherstellenTests
         }
     }
 
+    [Test]
+    public void Wenn_der_schluessel_der_zertifizierungsstelle_unbrauchbar_ist_und_ein_neuer_server_noetig_ist_dann_meldet_sicherstellen_ordner_und_grund()
+    {
+        var wurzel = Directory.CreateTempSubdirectory("kanbanE-Test-Sicherstellen-");
+        try
+        {
+            var ordner = Path.Combine(wurzel.FullName, "zertifikate");
+            new ZertifikateSicherstellen(new Zertifikatsablage(ordner), new GestellteNetzwerkschnittstellen("127.0.0.1")).Sicherstellen("nuc5", "::", Jetzt);
+            File.WriteAllText(Path.Combine(ordner, "ca.key"), "-----BEGIN PRIVATE KEY-----\nkaputt\n-----END PRIVATE KEY-----\n");
+            var serverVorher = File.ReadAllBytes(Path.Combine(ordner, "server.pem"));
+            var sicherstellen = new ZertifikateSicherstellen(new Zertifikatsablage(ordner), new GestellteNetzwerkschnittstellen("127.0.0.1", "192.168.178.70"));
+
+            var fehler = Assert.Throws<ZertifikateNichtVerfuegbarException>(() => sicherstellen.Sicherstellen("nuc5", "::", Jetzt));
+
+            Assert.That(fehler!.Message, Does.Contain(ordner).And.Contain("ca.key"));
+            Assert.That(File.ReadAllBytes(Path.Combine(ordner, "server.pem")), Is.EqualTo(serverVorher));
+        }
+        finally
+        {
+            wurzel.Delete(recursive: true);
+        }
+    }
+
+    [Test]
+    public void Wenn_der_schluessel_der_zertifizierungsstelle_nicht_lesbar_ist_dann_meldet_sicherstellen_ordner_und_grund()
+    {
+        var wurzel = Directory.CreateTempSubdirectory("kanbanE-Test-Sicherstellen-");
+        var ordner = Path.Combine(wurzel.FullName, "zertifikate");
+        var caSchluessel = Path.Combine(ordner, "ca.key");
+        try
+        {
+            new ZertifikateSicherstellen(new Zertifikatsablage(ordner), new GestellteNetzwerkschnittstellen("127.0.0.1")).Sicherstellen("nuc5", "::", Jetzt);
+            File.SetUnixFileMode(caSchluessel, UnixFileMode.None);
+            var sicherstellen = new ZertifikateSicherstellen(new Zertifikatsablage(ordner), new GestellteNetzwerkschnittstellen("127.0.0.1"));
+
+            var fehler = Assert.Throws<ZertifikateNichtVerfuegbarException>(() => sicherstellen.Sicherstellen("nuc5", "::", Jetzt));
+
+            Assert.That(fehler!.Message, Does.Contain(ordner).And.Contain("nicht lesbar"));
+        }
+        finally
+        {
+            File.SetUnixFileMode(caSchluessel, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            wurzel.Delete(recursive: true);
+        }
+    }
+
     private static bool BestehtGegen(X509Certificate2 server, string stammzertifikatPfad)
     {
         using var stammzertifikat = X509Certificate2.CreateFromPem(File.ReadAllText(stammzertifikatPfad));
