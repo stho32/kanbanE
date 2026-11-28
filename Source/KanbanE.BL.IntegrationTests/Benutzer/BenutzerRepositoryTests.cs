@@ -47,6 +47,21 @@ public class BenutzerRepositoryTests
     }
 
     [Test]
+    public async Task Wenn_der_unique_index_fehlt_dann_haelt_die_pruefung_im_insert_allein_den_zweiten_superadmin_ab()
+    {
+        await using var datenbank = await LeereDatenbankAsync();
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, "DROP INDEX UX_Benutzer_EinSuperadmin ON dbo.Benutzer");
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, "ALTER TABLE dbo.Benutzer DROP CONSTRAINT UQ_Benutzer_Anmeldename");
+        var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
+        await repository.LegeSuperadminMitSitzungAnAsync(Hash, Sitzungswert.StelleAus(Zufall(1), Beginn), CancellationToken.None);
+
+        var zweiter = await repository.LegeSuperadminMitSitzungAnAsync(new Passworthash("anderer"), Sitzungswert.StelleAus(Zufall(2), Beginn), CancellationToken.None);
+
+        Assert.That(zweiter, Is.EqualTo(Festlegeergebnis.Abgeschlossen));
+        Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Benutzer"), Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task Wenn_zwischen_pruefung_und_anlegen_ein_anderer_superadmin_entsteht_dann_wird_die_indexverletzung_abgeschlossen_ohne_ausnahme()
     {
         await using var datenbank = await LeereDatenbankAsync();

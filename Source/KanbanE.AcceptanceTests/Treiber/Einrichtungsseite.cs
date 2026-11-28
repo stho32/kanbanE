@@ -132,6 +132,7 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
     {
         await Anlegeknopf().DblClickAsync(new LocatorDblClickOptions { Force = true });
         await Wiederholungsfeld().PressAsync("Enter");
+        await _seite.EvaluateAsync("() => document.getElementById('einrichtung').requestSubmit()");
     }
 
     public async Task<Knopfzustand> AnlegeknopfAsync()

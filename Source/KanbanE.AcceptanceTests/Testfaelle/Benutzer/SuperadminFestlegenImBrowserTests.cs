@@ -108,6 +108,7 @@ public class SuperadminFestlegenImBrowserTests
 
     [TestCase("kurz-pferd1", "kurz-pferd1", "Passwort", "Zu kurz: 11 Zeichen. Nötig sind mindestens 12.", "zu-kurz")]
     [TestCase(Passwort129, Passwort129, "Passwort", "Zu lang: 129 Zeichen. Erlaubt sind höchstens 128.", "zu-lang")]
+    [TestCase(ElfEmoji, ElfEmoji, "Passwort", "Zu kurz: 11 Zeichen. Nötig sind mindestens 12.", "zu-kurz")]
     [TestCase("korrekt-pferd-42", "korrekt-pferd-43", "Passwort wiederholen", "Die Eingaben stimmen nicht überein.", "ungleich")]
     public async Task Wenn_die_eingaben_die_regel_verletzen_dann_nennt_die_seite_den_grund_am_feld_ohne_anfrage_und_die_eingaben_bleiben(
         string passwort, string wiederholung, string fehlerhaftesFeld, string meldung, string zustand)
@@ -198,6 +199,8 @@ public class SuperadminFestlegenImBrowserTests
         Assert.That(await seite.StatuszeileAsync(), Is.EqualTo("Angemeldet als superadmin"));
         Assert.That(seite.Einrichtungsanfragen, Is.EqualTo(2));
     }
+
+    private const string ElfEmoji = "\U0001F600\U0001F600\U0001F600\U0001F600\U0001F600\U0001F600\U0001F600\U0001F600\U0001F600\U0001F600\U0001F600";
 
     private const string Passwort129 = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
 

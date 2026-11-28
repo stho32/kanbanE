@@ -210,6 +210,7 @@ public class SuperadminFestlegenTests
     [TestCase("application/json-patch+json")]
     [TestCase("application/jsonx")]
     [TestCase("text/json")]
+    [TestCase("application/json; charset=iso-8859-1")]
     [TestCase(null)]
     public async Task Wenn_die_einrichtung_nicht_als_json_kommt_dann_415_und_die_einrichtung_bleibt_offen(string? inhaltstyp)
     {
