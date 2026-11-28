@@ -183,6 +183,7 @@
     }
 
     zeigeAbmeldenLaeuft(true);
+    await kanbanE.boardsicht.warteAufDasMerken();
     const antwort = await seite.frage(SITZUNGSPFAD, { method: "DELETE" });
     zeigeAbmeldenLaeuft(false);
     if (antwort.status === 204) {

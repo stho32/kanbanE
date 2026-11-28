@@ -198,6 +198,29 @@ public sealed class BoardAnsehenImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_mi_abmeldet_waehrend_das_Merken_des_vorigen_Boards_noch_wartet_dann_oeffnet_die_Neuanmeldung_das_zuletzt_gesehene_Board()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Planung");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/irgendwo");
+        var sicht = seite.Boardsicht;
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await sicht.HalteMerkenAnAsync("planung", freigabe);
+        await seite.OeffneAsync("/#/board/planung");
+        await sicht.ZeigtTitelAsync("Planung");
+        await seite.OeffneAsync("/#/board/entwicklung");
+        await BoardAnsehen.PruefeImBrowserAsync(seite, "entwicklung", "Entwicklung");
+
+        await seite.KlickeAbmeldenAsync();
+        freigabe.TrySetResult();
+        await seite.WarteAufAbgemeldetAsync();
+        await fall.WarteAufNutzungenAsync("mi", 2);
+
+        await using var neu = await fall.WennMiImBrowserOeffnetAsync("/#/");
+        await BoardAnsehen.PruefeImBrowserAsync(neu, "entwicklung", "Entwicklung");
+    }
+
+    [Test]
     public async Task Wenn_mi_ohne_Board_sich_an_der_Startadresse_anmeldet_dann_nennt_der_Umschalter_Kein_Board_und_nichts_wird_gemerkt()
     {
         await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();

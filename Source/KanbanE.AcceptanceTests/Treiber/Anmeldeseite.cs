@@ -214,10 +214,17 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public async Task MeldeAbAsync()
     {
+        await KlickeAbmeldenAsync();
+        await WarteAufAbgemeldetAsync();
+    }
+
+    public async Task KlickeAbmeldenAsync()
+    {
         await OeffneKontomenueAsync();
         await _seite.GetByRole(AriaRole.Menuitem, new PageGetByRoleOptions { Name = "Abmelden" }).ClickAsync();
-        await WarteAufEinenDerZustaendeAsync(EndzustaendeDesAbmeldens);
     }
+
+    public Task WarteAufAbgemeldetAsync() => WarteAufEinenDerZustaendeAsync(EndzustaendeDesAbmeldens);
 
     public async Task KlickeErneutVersuchenAsync()
     {

@@ -223,6 +223,11 @@
     });
   }
 
+  // Vor dem Abmelden geht der jüngste Merk-Wunsch noch hinaus (danach fehlt die Sitzung); ältere sind schon verworfen.
+  function warteAufDasMerken() {
+    return merkkette;
+  }
+
   function zeigeHinweis(zustand, ueberschrift, satz, mitStartseitenlink) {
     document.getElementById("hinweis-titel").textContent = ueberschrift;
     document.getElementById("hinweis-text").textContent = satz;
@@ -256,5 +261,5 @@
   erneutDomElement.addEventListener("click", function () {
     folgeDerAdresse(true);
   });
-  kanbanE.boardsicht = { zeige: zeige, verberge: verberge };
+  kanbanE.boardsicht = { zeige: zeige, verberge: verberge, warteAufDasMerken: warteAufDasMerken };
 }());
