@@ -81,10 +81,14 @@ public class AnmeldeRepositoryTests
         await repository.TauscheSitzungAsync(id, erste, null, CancellationToken.None);
         await repository.TauscheSitzungAsync(id, zweite, null, CancellationToken.None);
 
-        await repository.LoescheSitzungAsync(erste.IdHash, CancellationToken.None);
-        await repository.LoescheSitzungAsync(Sitzungswert.IdHashVon("erfunden"), CancellationToken.None);
+        var ersteWarDa = await repository.LoescheSitzungAsync(erste.IdHash, CancellationToken.None);
+        var unbekannteWarDa = await repository.LoescheSitzungAsync(Sitzungswert.IdHashVon("erfunden"), CancellationToken.None);
+        var ersteNochEinmal = await repository.LoescheSitzungAsync(erste.IdHash, CancellationToken.None);
 
         Assert.That(await IdHashesAsync(datenbank), Is.EqualTo(new[] { zweite.IdHash }));
+        Assert.That(ersteWarDa, Is.True);
+        Assert.That(unbekannteWarDa, Is.False);
+        Assert.That(ersteNochEinmal, Is.False);
     }
 
     [Test]

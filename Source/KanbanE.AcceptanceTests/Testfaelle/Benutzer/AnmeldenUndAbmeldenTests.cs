@@ -119,6 +119,7 @@ public class AnmeldenUndAbmeldenTests
         var zuGross = await anmelden.WennDieAnmeldungMitInhaltGesendetWirdAsync("application/json", "{\"anmeldename\":\"mi\",\"passwort\":\"" + fuellung + "\"}");
         var surrogat = await anmelden.WennDieAnmeldungMitInhaltGesendetWirdAsync("application/json", "{\"anmeldename\":\"mi\",\"passwort\":\"\\ud83d\"}");
 
+        Assert.That(await anmelden.ProtokollEnthaeltBinnenSekundenAsync("[WRN] anmeldung.abgewiesen grund=inhalt-zu-gross", 10), Is.True, string.Join(" | ", anmelden.Konsolenausgabe()));
         Assert.That(zuGross.Status, Is.EqualTo(413));
         Assert.That(zuGross.Inhalt, Is.EqualTo("{\"fehler\":\"anfrage.zu-gross\"}"));
         Assert.That(zuGross.GesetzteCookies, Is.Empty);
@@ -147,6 +148,45 @@ public class AnmeldenUndAbmeldenTests
 
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
         Assert.That(antwort.Inhalt, Is.EqualTo("{\"anmeldename\":\"mi\"}"));
+    }
+
+    [Test]
+    public async Task Wenn_abgemeldet_wird_dann_unterscheidet_das_protokoll_eine_beendete_sitzung_von_keiner()
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var cookie = await anmelden.GegebenMiIstAngemeldetAsync();
+
+        await anmelden.WennSichEinClientAbmeldetAsync(cookie);
+        var beendet = await anmelden.ProtokollEnthaeltBinnenSekundenAsync("anmeldung.abgemeldet sitzung=beendet", 10);
+        await anmelden.WennSichEinClientAbmeldetAsync(cookie);
+        await anmelden.WennSichEinClientAbmeldetAsync(null);
+        await anmelden.WennSichEinClientAbmeldetAsync("__Host-kanbanE-sitzung=erfunden");
+        var keine = await anmelden.ProtokollEnthaeltBinnenSekundenAsync("anmeldung.abgemeldet sitzung=keine", 10);
+
+        var abmeldezeilen = anmelden.Konsolenausgabe().Where(zeile => zeile.Contains("anmeldung.abgemeldet", StringComparison.Ordinal)).ToList();
+        Assert.That(beendet, Is.True, string.Join(" | ", anmelden.Konsolenausgabe()));
+        Assert.That(keine, Is.True);
+        Assert.That(abmeldezeilen.Count(zeile => zeile.Contains("sitzung=beendet", StringComparison.Ordinal)), Is.EqualTo(1), string.Join(" | ", abmeldezeilen));
+        Assert.That(abmeldezeilen.Count(zeile => zeile.Contains("sitzung=keine", StringComparison.Ordinal)), Is.EqualTo(3), string.Join(" | ", abmeldezeilen));
+        Assert.That(abmeldezeilen, Has.None.Contains("erfunden").And.None.Contains(cookie.Split('=')[1]));
+    }
+
+    [Test]
+    public async Task Wenn_eine_fremde_herkunft_schreibt_dann_steht_im_protokoll_eine_errorzeile_mit_methode_und_pfad_aber_ohne_eingabe()
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var cookie = await anmelden.GegebenMiIstAngemeldetAsync();
+
+        var abmelden = await anmelden.WennSichEinClientAbmeldetAsync(cookie, AnmeldenUndAbmelden.FremdeHerkunft);
+        var fremdeAnmeldung = await anmelden.WennSichEinClientAnmeldetAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, herkunft: AnmeldenUndAbmelden.FremdeHerkunft);
+        var ersteZeile = await anmelden.ProtokollEnthaeltBinnenSekundenAsync("[ERR] herkunft.abgewiesen methode=DELETE pfad=/api/sitzung", 10);
+        var zweiteZeile = await anmelden.ProtokollEnthaeltBinnenSekundenAsync("[ERR] herkunft.abgewiesen methode=POST pfad=/api/sitzung", 10);
+
+        Assert.That(abmelden.Status, Is.EqualTo(403));
+        Assert.That(fremdeAnmeldung.Status, Is.EqualTo(403));
+        Assert.That(ersteZeile, Is.True, string.Join(" | ", anmelden.Konsolenausgabe()));
+        Assert.That(zweiteZeile, Is.True, string.Join(" | ", anmelden.Konsolenausgabe()));
+        Assert.That(anmelden.Konsolenausgabe(), Has.None.Contains(AnmeldenUndAbmelden.PasswortVonMi).And.None.Contains(AnmeldenUndAbmelden.FremdeHerkunft));
     }
 
     [Test]

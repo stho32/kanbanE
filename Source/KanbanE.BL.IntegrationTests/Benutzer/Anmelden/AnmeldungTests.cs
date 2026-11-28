@@ -118,8 +118,11 @@ public class AnmeldungTests
         var zweite = await anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
         var sitzung = new Sitzung(repository, new GestellteUhr(Beginn));
 
-        await sitzung.BeendenAsync(erste.Sitzung!.Wert);
+        var warBeendet = await sitzung.BeendenAsync(erste.Sitzung!.Wert);
+        var zweitesMalBeendet = await sitzung.BeendenAsync(erste.Sitzung.Wert);
 
+        Assert.That(warBeendet, Is.True);
+        Assert.That(zweitesMalBeendet, Is.False);
         Assert.That(await sitzung.AufloesenAsync(erste.Sitzung.Wert), Is.Null);
         Assert.That(await sitzung.AufloesenAsync(zweite.Sitzung!.Wert), Is.EqualTo(new AngemeldeterBenutzer("mi", false)));
     }
@@ -134,8 +137,9 @@ public class AnmeldungTests
         await LegeMiMitPasswortAnAsync(datenbank);
         var angemeldet = await ErzeugeAnmeldung(repository, new ZaehlendesPasswortverfahren()).AnmeldenAsync("mi", PasswortVonMi, null);
 
-        await new Sitzung(repository, new GestellteUhr(Beginn)).BeendenAsync(wert);
+        var warBeendet = await new Sitzung(repository, new GestellteUhr(Beginn)).BeendenAsync(wert);
 
+        Assert.That(warBeendet, Is.False);
         Assert.That(await AnmeldeRepositoryTests.IdHashesAsync(datenbank), Is.EqualTo(new[] { angemeldet.Sitzung!.IdHash }));
     }
 

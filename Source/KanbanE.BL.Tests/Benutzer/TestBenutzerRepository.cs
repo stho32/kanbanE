@@ -45,7 +45,7 @@ internal sealed class TestBenutzerRepository : IBenutzerRepository
         throw new NotSupportedException("Die Einrichtung tauscht keine Sitzung.");
     }
 
-    public Task LoescheSitzungAsync(string idHash, CancellationToken ct)
+    public Task<bool> LoescheSitzungAsync(string idHash, CancellationToken ct)
     {
         throw new NotSupportedException("Die Einrichtung löscht keine Sitzung.");
     }

@@ -16,7 +16,7 @@ public interface IBenutzerRepository
 
     Task TauscheSitzungAsync(int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct);
 
-    Task LoescheSitzungAsync(string idHash, CancellationToken ct);
+    Task<bool> LoescheSitzungAsync(string idHash, CancellationToken ct);
 
     Task ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct);
 }

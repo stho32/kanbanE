@@ -322,7 +322,7 @@ public class SuperadminFestlegenTests
 
         var antwort = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", InhaltMitGroesse(28 * 1024 * 1024), gestueckelt, cookie);
 
-        var abweisungImProtokoll = await einrichtung.ProtokollEnthaeltBinnenSekundenAsync("einrichtung.abgewiesen grund=inhalt-zu-gross", 10);
+        var abweisungImProtokoll = await einrichtung.ProtokollEnthaeltBinnenSekundenAsync("[WRN] einrichtung.abgewiesen grund=inhalt-zu-gross", 10);
         Assert.That(abweisungImProtokoll, Is.True, "der Server hat den Inhalt wegen seiner Größe abgewiesen");
         Assert.That(antwort.GesetzteCookies, Is.Empty);
         Assert.That(await einrichtung.AnzahlSuperadminsAsync(), Is.EqualTo(nachDerEinrichtung ? 1 : 0));

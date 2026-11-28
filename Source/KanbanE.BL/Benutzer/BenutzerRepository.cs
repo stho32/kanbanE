@@ -133,11 +133,12 @@ public sealed class BenutzerRepository : IBenutzerRepository
             verbindung.InTransaktionAsync(transaktion => TauscheInTransaktionAsync(transaktion, benutzerId, neu, alterIdHash, ct), ct), ct);
     }
 
-    public async Task LoescheSitzungAsync(string idHash, CancellationToken ct)
+    public async Task<bool> LoescheSitzungAsync(string idHash, CancellationToken ct)
     {
         var parameter = new List<Abfrageparameter> { new("@IdHash", idHash) };
-        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+        var anzahlGeloescht = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.FuehreAusAsync(LoescheSitzungNachIdHash, parameter, ct), ct);
+        return anzahlGeloescht > 0;
     }
 
     public async Task ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)

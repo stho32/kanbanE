@@ -118,6 +118,22 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         return seite;
     }
 
+    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(string text, int sekunden)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(sekunden);
+        while (DateTime.UtcNow < ende)
+        {
+            if (_instanz.Konsolenausgabe().Any(zeile => zeile.Contains(text, StringComparison.Ordinal)))
+            {
+                return true;
+            }
+
+            await Task.Delay(50);
+        }
+
+        return false;
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _instanz.DisposeAsync();

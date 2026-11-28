@@ -45,7 +45,7 @@ internal sealed class RepositoryMitHaken : IBenutzerRepository
         return _echtes.TauscheSitzungAsync(benutzerId, neu, alterIdHash, ct);
     }
 
-    public Task LoescheSitzungAsync(string idHash, CancellationToken ct)
+    public Task<bool> LoescheSitzungAsync(string idHash, CancellationToken ct)
     {
         return _echtes.LoescheSitzungAsync(idHash, ct);
     }

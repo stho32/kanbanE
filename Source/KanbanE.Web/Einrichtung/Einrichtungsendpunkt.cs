@@ -22,7 +22,7 @@ internal static class Einrichtungsendpunkt
             var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
             if (inhalt is null)
             {
-                Log.Information("einrichtung.abgewiesen grund={Grund}", "inhalt-zu-gross");
+                Log.Warning("einrichtung.abgewiesen grund={Grund}", "inhalt-zu-gross");
                 return Results.Json(new Fehlerantwort("anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
             }
 

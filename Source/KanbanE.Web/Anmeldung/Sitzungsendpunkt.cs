@@ -22,7 +22,7 @@ internal static class Sitzungsendpunkt
             var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
             if (inhalt is null)
             {
-                Log.Information("anmeldung.abgewiesen grund={Grund}", "inhalt-zu-gross");
+                Log.Warning("anmeldung.abgewiesen grund={Grund}", "inhalt-zu-gross");
                 return Results.Json(new Fehlerantwort("anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
             }
 
@@ -40,11 +40,21 @@ internal static class Sitzungsendpunkt
 
         app.MapDelete(Pfad, async (HttpContext kontext) =>
         {
-            await sitzung.BeendenAsync(Sitzungscookie.Lies(kontext.Request), kontext.RequestAborted);
+            var warBeendet = await sitzung.BeendenAsync(Sitzungscookie.Lies(kontext.Request), kontext.RequestAborted);
             Sitzungscookie.LasseAblaufen(kontext.Response);
-            Log.Information("anmeldung.abgemeldet");
+            Log.Information("anmeldung.abgemeldet sitzung={Sitzung}", BeschreibeAbmeldung(warBeendet));
             return Results.NoContent();
         }).Anonym();
+    }
+
+    private static string BeschreibeAbmeldung(bool warBeendet)
+    {
+        if (warBeendet)
+        {
+            return "beendet";
+        }
+
+        return "keine";
     }
 
     private static Zugangsdaten? LiesZugangsdaten(byte[] inhalt)
