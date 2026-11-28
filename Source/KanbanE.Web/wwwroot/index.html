@@ -38,6 +38,7 @@
 <div class="rechts" id="konto" hidden>
 <button class="kontoknopf" id="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kontomenue"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span id="kontoname"></span></button>
 <div class="kontomenue" id="kontomenue" role="menu" hidden>
+<a class="konto-eintrag" id="passwort-aendern-link" href="#/konto/passwort" role="menuitem">Passwort ändern</a>
 <button class="konto-eintrag" id="abmelden" type="button" role="menuitem">Abmelden</button>
 </div>
 </div>
@@ -143,11 +144,43 @@
 <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
 </form>
 </section>
+<section class="karte passwortkarte" id="passwort-aendern" aria-labelledby="passwort-aendern-titel" hidden>
+<div class="karte-kopf"><h1 id="passwort-aendern-titel" tabindex="-1">Passwort ändern</h1></div>
+<p class="nur-screen" id="passwort-sendeansage" role="status"></p>
+<form class="karte-inhalt" id="passwort-aendern-formular" novalidate>
+<div class="meldung" id="passwort-ausfall" role="alert" tabindex="-1" hidden><b>Die Passwortänderung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+<div class="feld">
+<label for="passwort-bisheriges">Bisheriges Passwort</label>
+<input class="inp" id="passwort-bisheriges" type="password" autocomplete="current-password">
+<p class="fehlertext" id="passwort-bisheriges-fehler" hidden></p>
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwort-bisheriges">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+</div>
+<div class="feld">
+<label for="passwort-neues">Neues Passwort</label>
+<input class="inp" id="passwort-neues" type="password" autocomplete="new-password" aria-describedby="passwort-neues-hilfe">
+<p class="hilfe" id="passwort-neues-hilfe">12 bis 128 Zeichen</p>
+<p class="fehlertext" id="passwort-neues-fehler" hidden></p>
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwort-neues">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+</div>
+<div class="feld">
+<label for="passwort-wiederholung">Neues Passwort wiederholen</label>
+<input class="inp" id="passwort-wiederholung" type="password" autocomplete="new-password">
+<p class="fehlertext" id="passwort-wiederholung-fehler" hidden></p>
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwort-wiederholung">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+</div>
+<div class="zeile"><button class="btn btn-haupt" id="passwort-aendern-knopf" type="submit">Passwort ändern</button></div>
+</form>
+<div class="karte-inhalt" id="passwort-erfolg" hidden>
+<div class="meldung ok" role="status"><b>Passwort geändert.</b> <span>Andere Geräte wurden abgemeldet.</span></div>
+<div class="zeile"><a class="btn" href="#/">Zur Startseite</a></div>
+</div>
+</section>
 </main>
 <script src="/seite.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/anmeldung.js"></script>
 <script src="/board-anlegen.js"></script>
 <script src="/board-sicht.js"></script>
+<script src="/passwort-aendern.js"></script>
 </body>
 </html>

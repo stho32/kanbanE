@@ -9,7 +9,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     private const string Sitzungspfad = "/api/sitzung";
     private const string Formular = "form#anmeldung";
     private const string Netzmeldung = "Failed to load resource";
-    private static readonly string[] EndzustaendeDerAnmeldung = ["angemeldet", "anmelden-fehlgeschlagen", "anmelden-nicht-geklappt"];
+    private static readonly string[] EndzustaendeDerAnmeldung = ["angemeldet", "passwort-eingabe", "anmelden-fehlgeschlagen", "anmelden-nicht-geklappt"];
     private static readonly string[] EndzustaendeDesAbmeldens = ["abgemeldet", "abmelden-fehlgeschlagen"];
 
     private readonly IPlaywright _playwright;
@@ -158,6 +158,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     {
         await _seite.Locator("#kontoknopf").FocusAsync();
         await _seite.Keyboard.PressAsync("Enter");
+        await _seite.Keyboard.PressAsync("ArrowDown");
         await _seite.WaitForFunctionAsync("() => document.activeElement && document.activeElement.id === 'abmelden'");
         var werte = await _seite.EvaluateAsync<double[]>("""
             () => {

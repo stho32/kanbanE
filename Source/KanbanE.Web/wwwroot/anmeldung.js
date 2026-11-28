@@ -11,6 +11,7 @@
 
   function zeigeAnmeldeseite() {
     kanbanE.boardsicht.verberge();
+    kanbanE.passwortAendern.verwirf();
     seite.zeigeNur(["anmelden"]);
     verbirgKonto();
     seite.setzeSichtbar("abgemeldet", false);
@@ -23,8 +24,20 @@
 
   // Der Zustand „angemeldet“ steht erst, wenn die Board-Fläche zur Adresse entschieden hat, was sie zeigt.
   async function zeigeAngemeldet(anmeldename) {
-    seite.zeigeNur(["board-bereich"]);
     zeigeKonto(anmeldename);
+    await zeigeKontoroute();
+  }
+
+  // Die Passwortseite ist die einzige Route des Kontos; jede andere Adresse gehört der Board-Fläche.
+  async function zeigeKontoroute() {
+    if (kanbanE.passwortAendern.istRoute()) {
+      kanbanE.boardsicht.verberge();
+      kanbanE.passwortAendern.zeige();
+      return;
+    }
+
+    kanbanE.passwortAendern.verwirf();
+    seite.zeigeNur(["board-bereich"]);
     seite.setzeTitel("");
     const bleibtAngemeldet = await kanbanE.boardsicht.zeige();
     if (bleibtAngemeldet) {
@@ -65,7 +78,9 @@
     if (antwort.status === 200) {
       document.getElementById("passwort-anmeldung").value = "";
       zeigeAngemeldet(antwort.inhalt.anmeldename);
-      document.getElementById("board-bereich").focus();
+      if (!kanbanE.passwortAendern.istRoute()) {
+        document.getElementById("board-bereich").focus();
+      }
       return;
     }
 
@@ -146,7 +161,7 @@
   function oeffneKontomenue() {
     document.getElementById("kontoknopf").setAttribute("aria-expanded", "true");
     seite.setzeSichtbar("kontomenue", true);
-    document.getElementById("abmelden").focus();
+    document.getElementById("passwort-aendern-link").focus();
   }
 
   function schliesseKontomenue() {
@@ -165,7 +180,14 @@
     const istPfeil = ereignis.key === "ArrowDown" || ereignis.key === "ArrowUp";
     if (istPfeil) {
       ereignis.preventDefault();
-      document.getElementById("abmelden").focus();
+      const abmelden = document.getElementById("abmelden");
+      const passwort = document.getElementById("passwort-aendern-link");
+      if (document.activeElement === passwort && !abmelden.disabled) {
+        abmelden.focus();
+        return;
+      }
+
+      passwort.focus();
     }
   }
 
@@ -234,6 +256,19 @@
   document.getElementById("kontomenue").addEventListener("keydown", beiTasteImKontomenue);
   document.getElementById("abmelden").addEventListener("click", meldeAb);
   document.getElementById("abmelden-erneut").addEventListener("click", meldeAb);
+  document.getElementById("passwort-aendern-link").addEventListener("click", function (ereignis) {
+    schliesseKontomenue();
+    if (kanbanE.passwortAendern.istRoute()) {
+      ereignis.preventDefault();
+      kanbanE.passwortAendern.fokussiereTitel();
+    }
+  });
+  window.addEventListener("hashchange", function () {
+    if (!document.getElementById("konto").hidden) {
+      schliesseKontomenue();
+      zeigeKontoroute();
+    }
+  });
   document.addEventListener("click", beimKlickAusserhalbDesKontos);
   kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeKonto: zeigeKonto };
 }());
