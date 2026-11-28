@@ -34,6 +34,39 @@ public class PersonMigrationTests
     }
 
     [Test]
+    public async Task Wenn_boards_und_rechte_vor_den_personen_bestehen_dann_bleiben_sie_nach_der_migration_an_derselben_benutzer_id_haengen()
+    {
+        await using var datenbank = await DatenbankVorDenPersonenMitSuperadminAsync();
+        var verbindung = datenbank.Verbindungszeichenfolge;
+        await Datenbank.FuehreAusAsync(verbindung, """
+            INSERT INTO dbo.Nummernkreis (Art, Kennung, Letzte)
+                 VALUES ('eigen', 'entwicklung', 0);
+            INSERT INTO dbo.Board (Slug, Titel, StandardNummernkreisId, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 SELECT 'entwicklung', N'Entwicklung', n.Id, SYSDATETIMEOFFSET(), b.Id, SYSDATETIMEOFFSET(), b.Id
+                   FROM dbo.Nummernkreis n
+              CROSS JOIN dbo.Benutzer b;
+            INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe)
+                 SELECT bo.Id, b.Id, 3
+                   FROM dbo.Board bo
+              CROSS JOIN dbo.Benutzer b;
+            """);
+        var benutzerIdVorher = await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Benutzer");
+
+        await new MigrationenEinspielen().EinspielenAsync(verbindung, DateTimeOffset.Now);
+
+        var benutzerIdNachher = await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Benutzer");
+        Assert.That(benutzerIdNachher, Is.EqualTo(benutzerIdVorher));
+        var verweise = await Datenbank.LiesWertAsync(verbindung, """
+            SELECT CONCAT(bo.Slug, '|', p.Kuerzel, '|', r.Stufe, '|', bo.AngelegtVonBenutzerId - b.Id)
+              FROM dbo.Board bo
+              JOIN dbo.BoardRecht r ON r.BoardId = bo.Id
+              JOIN dbo.Benutzer b ON b.Id = r.BenutzerId
+              JOIN dbo.Person p ON p.Id = b.PersonId
+            """);
+        Assert.That(verweise, Is.EqualTo("entwicklung|sa|3|0"));
+    }
+
+    [Test]
     public async Task Wenn_die_migrationen_eingespielt_sind_dann_bestehen_die_schluessel_unter_ihren_namen()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();

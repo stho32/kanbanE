@@ -206,7 +206,7 @@ public sealed class BenutzerRepository : IBenutzerRepository
             new("@AngelegtVonBenutzerId", neu.AngelegtVonBenutzerId)
         };
         await transaktion.FuehreAusAsync(LegeBenutzerAn, benutzer, ct);
-        return Anlegeausgang.Angelegt;
+        return Anlegeausgang.BenutzerAngelegt;
     }
 
     private static Anlegeausgang? VergebenerSchluesselAus(SqlException ausnahme)

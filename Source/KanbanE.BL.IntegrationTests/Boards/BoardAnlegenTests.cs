@@ -193,17 +193,26 @@ public sealed class BoardAnlegenTests
     private static async Task LegeBenutzerAnAsync(string verbindung)
     {
         await Datenbank.FuehreAusAsync(verbindung, """
-            INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-                 VALUES (N'superadmin', N'sa', N'Superadmin', 'test', 1, 0, SYSDATETIMEOFFSET()),
-                        (N'mi', N'mi', N'Mi', 'test', 0, 0, SYSDATETIMEOFFSET()),
-                        (N'jb', N'jb', N'Jb', 'test', 0, 0, SYSDATETIMEOFFSET());
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 VALUES (N'sa', N'Superadmin', 1, SYSDATETIMEOFFSET()),
+                        (N'mi', N'Mi', 1, SYSDATETIMEOFFSET()),
+                        (N'jb', N'Jb', 1, SYSDATETIMEOFFSET());
+            INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                 SELECT Id,
+                        CASE Kuerzel WHEN N'sa' THEN N'superadmin' ELSE Kuerzel END,
+                        'test',
+                        CASE Kuerzel WHEN N'sa' THEN 1 ELSE 0 END,
+                        0,
+                        SYSDATETIMEOFFSET()
+                   FROM dbo.Person;
             """);
     }
 
     private static async Task<AngemeldeterBenutzer> BenutzerAsync(string verbindung, string name, bool istSuperadmin = false)
     {
-        var id = await Datenbank.LiesWertAsync(verbindung, $"SELECT Id FROM dbo.Benutzer WHERE Anmeldename = '{name}'");
-        return new AngemeldeterBenutzer((int)id!, name, istSuperadmin);
+        var zeile = await Datenbank.LiesWertAsync(verbindung, $"SELECT CONCAT(b.Id, '|', p.Kuerzel) FROM dbo.Benutzer b JOIN dbo.Person p ON p.Id = b.PersonId WHERE b.Anmeldename = '{name}'");
+        var teile = ((string)zeile!).Split('|');
+        return new AngemeldeterBenutzer(int.Parse(teile[0]), name, teile[1], istSuperadmin);
     }
 
     private static async Task PruefeTabellenAsync(string verbindung, int anzahl)

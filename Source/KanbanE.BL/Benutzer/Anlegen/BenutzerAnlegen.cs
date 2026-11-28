@@ -39,14 +39,14 @@ public sealed class BenutzerAnlegen
     {
         switch (ausgang)
         {
-            case Anlegeausgang.Angelegt:
-                return Anlegeergebnis.Angelegt(angaben);
+            case Anlegeausgang.BenutzerAngelegt:
+                return Anlegeergebnis.ErfolgMit(angaben);
             case Anlegeausgang.KuerzelVergeben:
                 return Anlegeergebnis.KuerzelVergeben;
             case Anlegeausgang.AnmeldenameVergeben:
                 return Anlegeergebnis.AnmeldenameVergeben;
             default:
-                throw new ArgumentOutOfRangeException(nameof(ausgang), ausgang, "Das Repository liefert nur Angelegt oder einen vergebenen Schlüssel.");
+                throw new ArgumentOutOfRangeException(nameof(ausgang), ausgang, "Das Repository liefert nur BenutzerAngelegt oder einen vergebenen Schlüssel.");
         }
     }
 }

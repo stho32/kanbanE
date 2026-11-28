@@ -71,7 +71,7 @@ internal static class Benutzerendpunkt
     {
         switch (ergebnis.Ausgang)
         {
-            case Anlegeausgang.Angelegt:
+            case Anlegeausgang.BenutzerAngelegt:
                 var angaben = ergebnis.Angaben!;
                 Log.Information("benutzer.angelegt kuerzel={Kuerzel}", angaben.Kuerzel);
                 return Results.Json(new Benutzerantwort(angaben.Anmeldename, angaben.Kuerzel, angaben.Name, "human"), statusCode: StatusCodes.Status201Created);

@@ -39,8 +39,11 @@ public sealed class BoardsMigrationTests
         var verbindung = datenbank.Verbindungszeichenfolge;
         await new MigrationenEinspielen().EinspielenAsync(verbindung, EingespieltAm);
         await Datenbank.FuehreAusAsync(verbindung, """
-            INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-                 VALUES (N'mi', N'mi', N'Mi', 'test', 0, 0, SYSDATETIMEOFFSET());
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 VALUES (N'mi', N'Mi', 1, SYSDATETIMEOFFSET());
+            INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                 SELECT Id, N'mi', 'test', 0, 0, SYSDATETIMEOFFSET()
+                   FROM dbo.Person;
             INSERT INTO dbo.Nummernkreis (Art, Kennung, Letzte)
                  VALUES ('eigen', 'entwicklung', 0);
             """);

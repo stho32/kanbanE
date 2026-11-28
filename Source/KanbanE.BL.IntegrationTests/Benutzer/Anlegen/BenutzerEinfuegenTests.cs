@@ -17,7 +17,7 @@ public class BenutzerEinfuegenTests
 
         var ausgang = await repository.LegeBenutzerMitPersonAnAsync(Jb(superadmin), CancellationToken.None);
 
-        Assert.That(ausgang, Is.EqualTo(Anlegeausgang.Angelegt));
+        Assert.That(ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
         var zeile = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, $"""
             SELECT CONCAT(b.Anmeldename, '|', p.Kuerzel, '|', p.Name, '|', p.Art, '|', p.AngelegtVonBenutzerId, '|', b.AngelegtVonBenutzerId, '|', b.IstSuperadmin, '|', b.MussPasswortAendern, '|', b.PasswortHash)
               FROM dbo.Benutzer b

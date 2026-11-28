@@ -11,8 +11,8 @@ public sealed record Anlegeergebnis(Anlegeausgang Ausgang, Benutzerangaben? Anga
         return new Anlegeergebnis(Anlegeausgang.Ungueltig, null, fehlercode);
     }
 
-    public static Anlegeergebnis Angelegt(Benutzerangaben angaben)
+    public static Anlegeergebnis ErfolgMit(Benutzerangaben angaben)
     {
-        return new Anlegeergebnis(Anlegeausgang.Angelegt, angaben, null);
+        return new Anlegeergebnis(Anlegeausgang.BenutzerAngelegt, angaben, null);
     }
 }

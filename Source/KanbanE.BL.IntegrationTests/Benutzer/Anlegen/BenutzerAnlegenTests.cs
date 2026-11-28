@@ -20,7 +20,7 @@ public class BenutzerAnlegenTests
 
         var ergebnis = await anlegen.AnlegenAsync(superadmin, new Benutzerrohangaben("jb", "jb", " Jonas Bauer ", Passwort));
 
-        Assert.That(ergebnis, Is.EqualTo(Anlegeergebnis.Angelegt(new Benutzerangaben("jb", "jb", "Jonas Bauer"))));
+        Assert.That(ergebnis, Is.EqualTo(Anlegeergebnis.ErfolgMit(new Benutzerangaben("jb", "jb", "Jonas Bauer"))));
         Assert.That(verfahren.AnzahlHashes, Is.EqualTo(1));
         Assert.That(await Anlegebestand.AnzahlPersonenAsync(datenbank, "jb"), Is.EqualTo(1));
         Assert.That(await Anlegebestand.AnzahlBenutzerAsync(datenbank, "jb"), Is.EqualTo(1));
@@ -83,7 +83,7 @@ public class BenutzerAnlegenTests
 
         var ausgaenge = await LegeGleichzeitigAnAsync(datenbank, superadmin, nummer => new Benutzerrohangaben($"c1n{nummer}", "c1", "Wettlauf", Passwort));
 
-        Assert.That(ausgaenge.Count(ausgang => ausgang == Anlegeausgang.Angelegt), Is.EqualTo(1));
+        Assert.That(ausgaenge.Count(ausgang => ausgang == Anlegeausgang.BenutzerAngelegt), Is.EqualTo(1));
         Assert.That(ausgaenge.Count(ausgang => ausgang == Anlegeausgang.KuerzelVergeben), Is.EqualTo(AnzahlGleichzeitigerAufrufe - 1));
         Assert.That(await Anlegebestand.AnzahlPersonenAsync(datenbank, "c1"), Is.EqualTo(1));
         Assert.That(await Anlegebestand.AnzahlPersonenOhneBenutzerAsync(datenbank), Is.EqualTo(0));
@@ -97,7 +97,7 @@ public class BenutzerAnlegenTests
 
         var ausgaenge = await LegeGleichzeitigAnAsync(datenbank, superadmin, nummer => new Benutzerrohangaben("c2", $"c2k{nummer}", "Wettlauf", Passwort));
 
-        Assert.That(ausgaenge.Count(ausgang => ausgang == Anlegeausgang.Angelegt), Is.EqualTo(1));
+        Assert.That(ausgaenge.Count(ausgang => ausgang == Anlegeausgang.BenutzerAngelegt), Is.EqualTo(1));
         Assert.That(ausgaenge.Count(ausgang => ausgang == Anlegeausgang.AnmeldenameVergeben), Is.EqualTo(AnzahlGleichzeitigerAufrufe - 1));
         Assert.That(await Anlegebestand.AnzahlBenutzerAsync(datenbank, "c2"), Is.EqualTo(1));
         Assert.That(await Anlegebestand.AnzahlPersonenOhneBenutzerAsync(datenbank), Is.EqualTo(0));
@@ -111,7 +111,7 @@ public class BenutzerAnlegenTests
 
         var ausgaenge = await LegeGleichzeitigAnAsync(datenbank, superadmin, nummer => new Benutzerrohangaben($"c3n{nummer}", $"c3k{nummer}", "Wettlauf", Passwort));
 
-        Assert.That(ausgaenge.Count(ausgang => ausgang == Anlegeausgang.Angelegt), Is.EqualTo(AnzahlGleichzeitigerAufrufe));
+        Assert.That(ausgaenge.Count(ausgang => ausgang == Anlegeausgang.BenutzerAngelegt), Is.EqualTo(AnzahlGleichzeitigerAufrufe));
         Assert.That(await Anlegebestand.AnzahlPersonenOhneBenutzerAsync(datenbank), Is.EqualTo(0));
     }
 
