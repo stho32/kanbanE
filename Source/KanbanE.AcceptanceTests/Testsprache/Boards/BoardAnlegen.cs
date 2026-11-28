@@ -36,6 +36,38 @@ internal sealed class BoardAnlegen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         return await new BoardApi(anmeldung.Instanz).LegeAnAsync(titel, cookie, herkunft);
     }
 
+    public async Task DannKannMiEinBoardAnlegenAsync(bool imBrowser, string titel, string slug)
+    {
+        if (imBrowser)
+        {
+            await using var seite = await GegebenMiImBrowserAsync();
+            var boards = seite.Boardumschalter;
+            await boards.ZeigtAktuellAsync("Kein Board");
+            await WennMiImUmschalterAnlegtAsync(boards, titel);
+            await boards.ZeigtAktuellAsync(titel);
+            await boards.AdresseIstAsync(slug);
+            await boards.ZeigtAngelegtAsync(titel);
+            return;
+        }
+
+        var antwort = await WennMiPerApiAnlegtAsync(titel);
+        DannIstDasBoardAngelegt(antwort, titel, slug);
+    }
+
+    public async Task WennClientsGleichzeitigAnlegenAsync(string titel, int anzahl)
+    {
+        var cookie = await anmeldung.GegebenMiIstAngemeldetAsync();
+        var api = new BoardApi(anmeldung.Instanz);
+        await api.PruefeGleichzeitigeAnlageAsync(titel, cookie, anzahl);
+    }
+
+    public void DannStehtDerTitelNichtImProtokoll(string titel)
+    {
+        var ausgabe = anmeldung.Konsolenausgabe();
+        Assert.That(ausgabe, Has.Some.Contains("board.angelegt boardId="));
+        Assert.That(ausgabe, Has.None.Contains(titel));
+    }
+
     public Task<Apiantwort> WennEinAnonymerClientAnlegtAsync() => new BoardApi(anmeldung.Instanz).LegeAnAsync("Entwicklung", null);
 
     public async Task<Apiantwort> WennMiEinenRumpfSendetAsync(string inhalt, string inhaltstyp, bool gestueckelt = false)
@@ -60,7 +92,8 @@ internal sealed class BoardAnlegen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
                 Is.EqualTo(new[] { "Zu erledigen", "In Arbeit", "Erledigt" }));
             Assert.That(spalten.Select(spalte => spalte.GetProperty("abschluss").GetBoolean()),
                 Is.EqualTo(new[] { false, false, true }));
-            Assert.That(spalten.Select(spalte => spalte.GetProperty("id").GetInt32()).Distinct().Count(), Is.EqualTo(3));
+            var spaltenIds = spalten.Select(spalte => spalte.GetProperty("id").GetInt32()).ToArray();
+            Assert.That(spaltenIds, Is.Unique);
             Assert.That(kreis.GetProperty("art").GetString(), Is.EqualTo("eigen"));
             Assert.That(kreis.GetProperty("kennung").GetString(), Is.EqualTo(slug));
             Assert.That(kreis.GetProperty("naechste").GetInt64(), Is.EqualTo(1));
@@ -81,7 +114,7 @@ internal sealed class BoardAnlegen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
 
     public async Task DannSindBoardsGespeichertAsync(int anzahl)
     {
-        var zeilen = await Datenbankleser.BoardenstandAsync(anmeldung.TestdatenbankVerbindung);
+        var zeilen = await Datenbankleser.BoardbestandAsync(anmeldung.TestdatenbankVerbindung);
         Assert.That(zeilen, Is.EqualTo(new[] { anzahl, anzahl, 3 * anzahl, anzahl, anzahl }));
     }
 

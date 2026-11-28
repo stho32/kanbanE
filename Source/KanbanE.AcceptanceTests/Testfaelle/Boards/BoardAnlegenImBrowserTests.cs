@@ -9,17 +9,13 @@ public sealed class BoardAnlegenImBrowserTests
     private const string OhneAdresse = "Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.";
     private const string Unbestaetigt = "Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.";
 
-    [Test]
-    public async Task Wenn_mi_im_Umschalter_anlegt_dann_wird_Entwicklung_aktuell()
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Wenn_mi_ueber_einen_der_Zugaenge_anlegt_dann_entsteht_das_Board_Entwicklung(bool imBrowser)
     {
         await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
-        await using var seite = await fall.GegebenMiImBrowserAsync();
-        var boards = seite.Boardumschalter;
-        await boards.ZeigtAktuellAsync("Kein Board");
+        await fall.DannKannMiEinBoardAnlegenAsync(imBrowser, "Entwicklung", "entwicklung");
 
-        await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
-
-        await PruefeEntwicklungAsync(boards);
         await fall.DannSindBoardsGespeichertAsync(1);
     }
 
@@ -42,6 +38,9 @@ public sealed class BoardAnlegenImBrowserTests
         await boards.ZeigtFehlerAsync(OhneAdresse, "!!!", true);
         await PruefeEntwicklungAsync(boards);
         await boards.BrichAbAsync(true);
+        await PruefeEntwicklungAsync(boards);
+        await boards.OeffneAnlegenAsync("Planung");
+        await boards.PruefeTabfolgeAsync();
         await PruefeEntwicklungAsync(boards);
         await fall.DannSindBoardsGespeichertAsync(1);
     }
@@ -111,6 +110,18 @@ public sealed class BoardAnlegenImBrowserTests
         await boards.ZeigtFehlerAsync("Das Anlegen hat nicht geklappt. Bitte erneut versuchen.", "Planung", false);
         await PruefeEntwicklungAsync(boards);
         await fall.DannSindBoardsGespeichertAsync(1);
+    }
+
+    [Test]
+    public async Task Wenn_ein_Titel_Markup_enthaelt_dann_bleibt_es_Text_und_steht_nicht_im_Protokoll()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        const string titel = "Plan <em>Prüfmarke</em>";
+
+        await fall.DannKannMiEinBoardAnlegenAsync(true, titel, "plan-em-pruefmarke-em");
+
+        await fall.DannSindBoardsGespeichertAsync(1);
+        fall.DannStehtDerTitelNichtImProtokoll(titel);
     }
 
     private static async Task PruefeEntwicklungAsync(Boardumschalter boards)

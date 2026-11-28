@@ -4,7 +4,7 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal static class Datenbankleser
 {
-    public static async Task<int[]> BoardenstandAsync(string verbindungszeichenfolge)
+    public static async Task<int[]> BoardbestandAsync(string verbindungszeichenfolge)
     {
         string[] tabellen = ["Board", "Nummernkreis", "Spalte", "BoardRecht", "BoardEreignis"];
         var zeilen = new int[tabellen.Length];

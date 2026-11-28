@@ -30,6 +30,16 @@ public sealed class BoardAnlegenTests
     }
 
     [Test]
+    public async Task Wenn_20_Clients_gleichzeitig_anlegen_dann_antwortet_die_API_einmal_201_und_19_mal_409()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+
+        await fall.WennClientsGleichzeitigAnlegenAsync("Entwicklung", 20);
+
+        await fall.DannSindBoardsGespeichertAsync(1);
+    }
+
+    [Test]
     public async Task Wenn_ein_Titel_ungueltig_ist_dann_entsteht_nichts_und_100_Codepunkte_sind_erlaubt()
     {
         await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
@@ -45,7 +55,7 @@ public sealed class BoardAnlegenTests
         }
 
         await fall.DannSindBoardsGespeichertAsync(0);
-        var grenzwert = "A" + string.Concat(Enumerable.Repeat("🛠", 99));
+        var grenzwert = "A" + string.Concat(Enumerable.Repeat("\U0001F6E0", 99));
         var gueltig = await fall.WennMiPerApiAnlegtAsync(grenzwert);
         BoardAnlegen.DannIstDasBoardAngelegt(gueltig, grenzwert, "a");
         await fall.DannSindBoardsGespeichertAsync(1);
@@ -79,7 +89,7 @@ public sealed class BoardAnlegenTests
         await fall.DannSindBoardsGespeichertAsync(1);
     }
 
-    [TestCase("{}", "text/plain", 415, "anfrage.inhaltstyp")]
+    [TestCase("{}", "text/plain", 415, "anfrage.kein-json")]
     [TestCase("{}", "application/json", 400, "anfrage.ungueltig")]
     [TestCase("{\"titel\":3}", "application/json", 400, "anfrage.ungueltig")]
     [TestCase("{\"titel\":\"\\ud83d\"}", "application/json", 400, "anfrage.ungueltig")]
