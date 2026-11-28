@@ -3,15 +3,29 @@ using KanbanE.BL.Start;
 
 namespace KanbanE.BL.Migrationen;
 
-public sealed class MigrationenEinspielen(Migrationen? migrationen = null)
+public sealed class MigrationenEinspielen
 {
     private readonly Journal _journal = new();
     private readonly MigrationEinspielen _einspielen = new();
+    private readonly Func<Migrationen> _liesMigrationen;
+
+    public MigrationenEinspielen() : this(() => new MigrationenAusRessourcen().Lesen())
+    {
+    }
+
+    public MigrationenEinspielen(Migrationen migrationen) : this(() => migrationen)
+    {
+    }
+
+    private MigrationenEinspielen(Func<Migrationen> liesMigrationen)
+    {
+        _liesMigrationen = liesMigrationen;
+    }
 
     public async Task<Einspielbericht> EinspielenAsync(string verbindungszeichenfolge, DateTimeOffset zeitpunkt, CancellationToken ct = default)
     {
         await using var verbindung = await new SqlZugriff().OeffneZumStartAsync(verbindungszeichenfolge, ct);
-        var alle = LiesMigrationen();
+        var alle = _liesMigrationen();
         var journal = await LiesJournalAsync(verbindung, ct);
         var ausstehende = AusstehendeMigrationenBestimmen.Bestimme(alle, journal);
         MigrationenVorpruefen.Pruefe(alle, journal, ausstehende);
@@ -22,16 +36,6 @@ public sealed class MigrationenEinspielen(Migrationen? migrationen = null)
         }
 
         return new Einspielbericht(ausstehende.Anzahl);
-    }
-
-    private Migrationen LiesMigrationen()
-    {
-        if (migrationen is not null)
-        {
-            return migrationen;
-        }
-
-        return new MigrationenAusRessourcen().Lesen();
     }
 
     private async Task<Journalzeilen> LiesJournalAsync(SqlVerbindung verbindung, CancellationToken ct)

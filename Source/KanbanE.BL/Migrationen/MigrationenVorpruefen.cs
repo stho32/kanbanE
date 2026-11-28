@@ -2,7 +2,7 @@ using KanbanE.BL.Start;
 
 namespace KanbanE.BL.Migrationen;
 
-internal static class MigrationenVorpruefen
+public static class MigrationenVorpruefen
 {
     public static void Pruefe(Migrationen alle, Journalzeilen journal, AusstehendeMigrationen ausstehende)
     {
