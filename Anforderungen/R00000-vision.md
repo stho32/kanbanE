@@ -56,6 +56,7 @@ kanbanD trägt nicht mehrere Benutzer mit eigenen Rechten, und Git als Speicher 
     - Format: eine JSON-Zeile je Eintrag mit Zeitpunkt samt Versatz, Stufe, Ereignis, Kennung der Anfrage, handelnder Person und Benutzer des Keys.
     - Rotation täglich und zusätzlich ab 50 MB, Aufbewahrung 30 Tage.
     - Standardstufe Information, Debug über die Konfiguration; Stufen Debug, Information, Warning, Error, Exception.
+    - Eine Ausnahme wird auf Stufe Error mit dem Feld `ausnahme` (Typ der Ausnahme) protokolliert; Exception ist keine eigene Stufe.
     - Nie im Protokoll: Passwörter, API-Keys, Inhalte von Aufgaben und Anhängen; abgewiesene Anfragen nur mit Ursache.
     - Gesundheit: `GET /api/instanz` meldet zusätzlich den Zustand von Datenbank und Ablageordner.
 12. **Last und Antwortzeiten** (grobe Schranken, gemessen auf erzeugtem Bestand in voller Größe):
@@ -94,3 +95,4 @@ kanbanD trägt nicht mehrere Benutzer mit eigenen Rechten, und Git als Speicher 
 | Datum | Ergänzung |
 |---|---|
 | 2026-11-28 | Vision angelegt (Nachfolger von kanbanD, SQL Server, Rechte je Board, JavaScript-Oberfläche aus kanbanD, ATDD mit eigenem Akzeptanztest-Projekt, Logging, Lastprofil, CLI-Betrieb, MIT, HTTPS mit eigener Zertifizierungsstelle) |
+| 2026-11-28 | Leitplanke 11 (Logging) ergänzt: eine Ausnahme ist ein Eintrag der Stufe Error mit dem Feld `ausnahme` (Typ der Ausnahme), Exception ist keine eigene Stufe; die Nennung „Exception“ in der Stufenliste ist damit so zu lesen, dass Ausnahmen ins Protokoll kommen, nicht als Rangstufe (Quelle: PO-Entscheidung #6 I0006, `AI-Team/po-entscheidungen.md`, 4136169) |
