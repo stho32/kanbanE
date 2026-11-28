@@ -2,11 +2,13 @@ using System.Security.Cryptography.X509Certificates;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Start;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Boards;
+using KanbanE.Web.Benutzer;
 using KanbanE.Web.Einrichtung;
 using KanbanE.Web.Protokoll;
 using KanbanE.Web.Zertifikate;
@@ -46,6 +48,7 @@ internal static class Webanwendung
         var anmeldung = new BL.Benutzer.Anmelden.Anmeldung(benutzerRepository, passwort, passwort.ErzeugeScheinhash(), zufall, TimeProvider.System);
         var boardAnlegen = new BoardAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler());
         Anfragekontext.Setze(app);
+        var benutzerAnlegen = new BenutzerAnlegen(benutzerRepository, passwort, TimeProvider.System);
         Fehlerprotokoll.Setze(app);
         Einrichtungssperre.Setze(app, einrichtung);
         Herkunftspruefung.Setze(app);
@@ -69,6 +72,7 @@ internal static class Webanwendung
         Anmeldeendpunkt.Bilde(app);
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
+        Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         app.MapFallback("/api/{**rest}", (HttpContext kontext) =>
         {
             Abweisung.Merke(kontext, "weg.unbekannt");
