@@ -11,7 +11,7 @@ internal static class Anlegebestand
     {
         await new Einrichtung(new BenutzerRepository(datenbank.Verbindungszeichenfolge), new Zufall(), new GestellteUhr(Jetzt)).SuperadminFestlegenAsync("korrekt-pferd-42");
         var id = (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1"))!;
-        return new AngemeldeterBenutzer(id, Superadmin.Anmeldename, Superadmin.Kuerzel, true);
+        return new AngemeldeterBenutzer(id, Superadmin.Anmeldename, Superadmin.Kuerzel, true, Sitzungswert.IdHashVon("sitzung"));
     }
 
     public static async Task<int> AnzahlPersonenAsync(Testdatenbank datenbank, string kuerzel)
