@@ -117,6 +117,11 @@ internal sealed class Testinstanz : IAsyncDisposable
         return await _prozess.WarteAufStartzeileAsync(Adresse);
     }
 
+    public async Task<string> WarteAufStartzeileFuerAlleSchnittstellenAsync()
+    {
+        return await _prozess.WarteAufStartzeileAsync(AdresseUeber("::"));
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _prozess.DisposeAsync();

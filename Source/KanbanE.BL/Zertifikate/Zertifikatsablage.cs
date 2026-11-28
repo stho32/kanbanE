@@ -8,6 +8,7 @@ public sealed class Zertifikatsablage : IZertifikatsablage
     private const UnixFileMode NurEigentuemer = UnixFileMode.UserRead | UnixFileMode.UserWrite;
     private const UnixFileMode FuerAlleLesbar = NurEigentuemer | UnixFileMode.GroupRead | UnixFileMode.OtherRead;
 
+    private const string Zertifikatsordner = "zertifikate";
     private const string CaZertifikat = "ca.pem";
     private const string CaSchluessel = "ca.key";
     private const string ServerZertifikat = "server.pem";
@@ -19,6 +20,17 @@ public sealed class Zertifikatsablage : IZertifikatsablage
     }
 
     public string Ordner { get; }
+
+    public static Zertifikatsablage NebenDerKonfiguration(string konfigurationsdatei)
+    {
+        var konfigurationsordner = Path.GetDirectoryName(Path.GetFullPath(konfigurationsdatei));
+        if (konfigurationsordner is null)
+        {
+            throw new ZertifikateNichtVerfuegbarException(konfigurationsdatei, "die Konfigurationsdatei liegt in keinem Ordner");
+        }
+
+        return new Zertifikatsablage(Path.Combine(konfigurationsordner, Zertifikatsordner));
+    }
 
     public Zertifikatsbestand Lies()
     {

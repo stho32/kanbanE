@@ -109,7 +109,7 @@ public class NurHttpsTests
             await instanz.RufeAsync("/api/gibt-es-nicht"),
             await instanz.RufeAsync("/zertifikate/ca.key")
         };
-        await instanz.WarteAufStartzeileAsync();
+        var startzeile = await instanz.WarteAufStartzeileFuerAlleSchnittstellenAsync();
         var gesehen = new StringBuilder();
         gesehen.AppendJoin('\n', instanz.Konsolenausgabe());
         gesehen.AppendJoin('\n', antworten.Select(antwort => antwort.Inhalt));
@@ -127,6 +127,7 @@ public class NurHttpsTests
         }
 
         Assert.That(antworten[3].Status, Is.EqualTo(404));
+        Assert.That(startzeile, Does.Contain($"https://[::]:{nurHttps.Port}"));
     }
 
     [Test]

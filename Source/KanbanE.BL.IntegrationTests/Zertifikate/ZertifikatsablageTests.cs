@@ -90,6 +90,14 @@ public class ZertifikatsablageTests
     }
 
     [Test]
+    public void Wenn_die_ablage_zur_konfigurationsdatei_gebildet_wird_dann_liegt_der_ordner_zertifikate_daneben()
+    {
+        var ablage = Zertifikatsablage.NebenDerKonfiguration("/srv/kanbanE/kanbanE.json");
+
+        Assert.That(ablage.Ordner, Is.EqualTo("/srv/kanbanE/zertifikate"));
+    }
+
+    [Test]
     public void Wenn_der_ordner_fehlt_dann_ist_der_bestand_leer()
     {
         var wurzel = Directory.CreateTempSubdirectory("kanbanE-Test-Ablage-");
