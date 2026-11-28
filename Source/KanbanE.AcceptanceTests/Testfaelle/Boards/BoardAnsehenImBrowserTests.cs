@@ -5,7 +5,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
 [TestFixture]
 [Category("Akzeptanz")]
-[Category("ErwartetRot")]
 [Category("Browser")]
 public sealed class BoardAnsehenImBrowserTests
 {

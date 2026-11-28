@@ -6,7 +6,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
 [TestFixture]
 [Category("Akzeptanz")]
-[Category("ErwartetRot")]
 public sealed class BoardAnsehenTests
 {
     private static readonly Guid A = Guid.Parse("aaaaaaaa-1111-4000-8000-000000000001");
