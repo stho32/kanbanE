@@ -18,6 +18,7 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
     private readonly string _cookieDesSuperadmins;
     private readonly List<Apiantwort> _antworten = [];
     private readonly List<string> _gesendeteInhalte = [];
+    private readonly Lock _merken = new();
 
     private AnmeldenUndAbmelden(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz, string cookieDesSuperadmins)
     {
@@ -35,9 +36,9 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     internal string TestdatenbankVerbindung => _datenbank.Verbindungszeichenfolge;
 
-    public IReadOnlyList<Apiantwort> AlleAntworten => _antworten.ToArray();
+    public IReadOnlyList<Apiantwort> AlleAntworten => LiesUnterSperre(_antworten);
 
-    public IReadOnlyList<string> AlleGesendetenInhalte => _gesendeteInhalte.ToArray();
+    public IReadOnlyList<string> AlleGesendetenInhalte => LiesUnterSperre(_gesendeteInhalte);
 
     public static Task<AnmeldenUndAbmelden> GegebenMiMitPasswortAsync(string? logStufe = null, IReadOnlyDictionary<string, string>? umgebung = null) =>
         GegebenBenutzerMitPasswortAsync(Mi, Mi, logStufe, umgebung);
@@ -218,12 +219,27 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
     {
         if (anfrage.Inhalt is not null)
         {
-            _gesendeteInhalte.Add(anfrage.Inhalt);
+            lock (_merken)
+            {
+                _gesendeteInhalte.Add(anfrage.Inhalt);
+            }
         }
 
         var antwort = await _instanz.SendeAsync(anfrage);
-        _antworten.Add(antwort);
+        lock (_merken)
+        {
+            _antworten.Add(antwort);
+        }
+
         return antwort;
+    }
+
+    private T[] LiesUnterSperre<T>(List<T> liste)
+    {
+        lock (_merken)
+        {
+            return liste.ToArray();
+        }
     }
 }
 

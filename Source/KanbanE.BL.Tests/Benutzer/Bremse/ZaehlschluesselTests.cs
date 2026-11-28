@@ -29,7 +29,7 @@ public class ZaehlschluesselTests
     [Test]
     public void Wenn_der_name_ein_geschuetztes_leerzeichen_am_ende_hat_dann_ist_es_ein_anderer_unbekannter_name()
     {
-        Assert.That(Zaehlschluessel.Aus(null, "xy "), Is.Not.EqualTo(Zaehlschluessel.Aus(null, "xy")));
+        Assert.That(Zaehlschluessel.Aus(null, "xy\u00A0"), Is.Not.EqualTo(Zaehlschluessel.Aus(null, "xy")));
     }
 
     [Test]
