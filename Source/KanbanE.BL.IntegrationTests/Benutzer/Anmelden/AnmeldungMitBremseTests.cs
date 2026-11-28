@@ -17,14 +17,14 @@ public class AnmeldungMitBremseTests
     {
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
         var aufbau = Aufbau.Neu(datenbank, 8);
-        await FuehreFehlversucheAus(aufbau.Anmeldung, "mi", 5);
+        await FuehreFehlversucheAus(aufbau, "mi", 5);
 
         aufbau.Uhr.Jetzt = Zehn.AddSeconds(12);
-        var gesperrt = await aufbau.Anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
+        var gesperrt = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
         aufbau.Uhr.Jetzt = Zehn.AddSeconds(29.4);
-        var kurzVorDemEnde = await aufbau.Anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
+        var kurzVorDemEnde = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
         aufbau.Uhr.Jetzt = Zehn.AddSeconds(30);
-        var amEnde = await aufbau.Anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
+        var amEnde = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
 
         Assert.That(gesperrt.Ausgang, Is.EqualTo(Anmeldeausgang.Gesperrt));
         Assert.That(Wartezeit.GanzeSekunden(gesperrt.Wartezeit!.Value), Is.EqualTo(18));
@@ -39,14 +39,14 @@ public class AnmeldungMitBremseTests
     {
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
         var aufbau = Aufbau.Neu(datenbank, 8);
-        var fuenfter = await FuehreFehlversucheAus(aufbau.Anmeldung, "mi", 5);
+        var fuenfter = await FuehreFehlversucheAus(aufbau, "mi", 5);
         for (var versuch = 1; versuch <= 20; versuch++)
         {
-            await aufbau.Anmeldung.AnmeldenAsync("mi", Falsch, null);
+            await aufbau.AnmeldenAsync("mi", Falsch, null);
         }
 
         aufbau.Uhr.Jetzt = Zehn.AddSeconds(30);
-        var sechster = await aufbau.Anmeldung.AnmeldenAsync("mi", Falsch, null);
+        var sechster = await aufbau.AnmeldenAsync("mi", Falsch, null);
 
         Assert.That(fuenfter.Begonnen, Is.EqualTo(new BegonneneWartezeit(5, TimeSpan.FromSeconds(30))));
         Assert.That(sechster.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen));
@@ -58,11 +58,11 @@ public class AnmeldungMitBremseTests
     {
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
         var aufbau = Aufbau.Neu(datenbank, 8);
-        await FuehreFehlversucheAus(aufbau.Anmeldung, "mi", 4);
+        await FuehreFehlversucheAus(aufbau, "mi", 4);
 
-        var erfolg = await aufbau.Anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
-        var nochmalVier = await FuehreFehlversucheAus(aufbau.Anmeldung, "mi", 4);
-        var danach = await aufbau.Anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
+        var erfolg = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
+        var nochmalVier = await FuehreFehlversucheAus(aufbau, "mi", 4);
+        var danach = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
 
         Assert.That(erfolg.IstAngemeldet, Is.True);
         Assert.That(nochmalVier.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen));
@@ -79,8 +79,8 @@ public class AnmeldungMitBremseTests
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
         var aufbau = Aufbau.Neu(datenbank, 8);
 
-        await FuehreFehlversucheAus(aufbau.Anmeldung, schreibweise, 5);
-        var alsMi = await aufbau.Anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
+        await FuehreFehlversucheAus(aufbau, schreibweise, 5);
+        var alsMi = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
 
         Assert.That(alsMi.Ausgang, Is.EqualTo(Anmeldeausgang.Gesperrt));
     }
@@ -93,10 +93,10 @@ public class AnmeldungMitBremseTests
 
         foreach (var schreibweise in new[] { "mi", "MI", "Mi", "mi ", "MI " })
         {
-            await aufbau.Anmeldung.AnmeldenAsync(schreibweise, Falsch, null);
+            await aufbau.AnmeldenAsync(schreibweise, Falsch, null);
         }
 
-        var sechster = await aufbau.Anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
+        var sechster = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
 
         Assert.That(sechster.Ausgang, Is.EqualTo(Anmeldeausgang.Gesperrt));
     }
@@ -106,9 +106,9 @@ public class AnmeldungMitBremseTests
     {
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
         var aufbau = Aufbau.Neu(datenbank, 8);
-        await FuehreFehlversucheAus(aufbau.Anmeldung, "mi", 5);
+        await FuehreFehlversucheAus(aufbau, "mi", 5);
 
-        var andererName = await aufbau.Anmeldung.AnmeldenAsync("mi ", PasswortVonMi, null);
+        var andererName = await aufbau.AnmeldenAsync("mi ", PasswortVonMi, null);
 
         Assert.That(andererName.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen), "ein anderer, unbekannter Name hat eigene fünf Versuche");
     }
@@ -118,14 +118,14 @@ public class AnmeldungMitBremseTests
     {
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
         var aufbau = Aufbau.Neu(datenbank, 8);
-        await FuehreFehlversucheAus(aufbau.Anmeldung, "mi", 5);
+        await FuehreFehlversucheAus(aufbau, "mi", 5);
         foreach (var schreibweise in new[] { "xy", "XY", "xy ", "Xy", "xy" })
         {
-            await aufbau.Anmeldung.AnmeldenAsync(schreibweise, Falsch, null);
+            await aufbau.AnmeldenAsync(schreibweise, Falsch, null);
         }
 
-        var fuerMi = await aufbau.Anmeldung.AnmeldenAsync("mi", PasswortVonMi, null);
-        var fuerXy = await aufbau.Anmeldung.AnmeldenAsync("xy", PasswortVonMi, null);
+        var fuerMi = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
+        var fuerXy = await aufbau.AnmeldenAsync("xy", PasswortVonMi, null);
 
         Assert.That(fuerXy.Ausgang, Is.EqualTo(Anmeldeausgang.Gesperrt));
         Assert.That(fuerXy, Is.EqualTo(fuerMi));
@@ -138,7 +138,7 @@ public class AnmeldungMitBremseTests
         var haltend = new HaltendesPasswortverfahren();
         var aufbau = Aufbau.Neu(datenbank, 20, haltend);
 
-        var versuche = Enumerable.Range(1, 10).Select(_ => Task.Run(() => aufbau.Anmeldung.AnmeldenAsync("mi", Falsch, null))).ToArray();
+        var versuche = Enumerable.Range(1, 10).Select(_ => Task.Run(() => aufbau.AnmeldenAsync("mi", Falsch, null))).ToArray();
         await haltend.WarteBisAngehaltenAsync(5);
         await WarteBisAbgeschlossenAsync(versuche, 5);
         var pruefungenVorDerFreigabe = haltend.AnzahlPruefungen;
@@ -157,10 +157,10 @@ public class AnmeldungMitBremseTests
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
         var haltend = new HaltendesPasswortverfahren();
         var aufbau = Aufbau.Neu(datenbank, 4, haltend);
-        var halter = new[] { "halter-1", "halter-2" }.Select(name => Task.Run(() => aufbau.Anmeldung.AnmeldenAsync(name, Falsch, null))).ToArray();
+        var halter = new[] { "halter-1", "halter-2" }.Select(name => Task.Run(() => aufbau.AnmeldenAsync(name, Falsch, null))).ToArray();
         await haltend.WarteBisAngehaltenAsync(2);
 
-        var wartende = new[] { "ab", "cd", "xy" }.Select(name => Task.Run(() => aufbau.Anmeldung.AnmeldenAsync(name, Falsch, null))).ToArray();
+        var wartende = new[] { "ab", "cd", "xy" }.Select(name => Task.Run(() => aufbau.AnmeldenAsync(name, Falsch, null))).ToArray();
         await WarteBisZeitgeberAsync(aufbau.Uhr, 3);
         var vorDerFrist = wartende.Count(versuch => versuch.IsCompleted);
         aufbau.Uhr.Jetzt = Zehn.AddSeconds(1);
@@ -173,8 +173,8 @@ public class AnmeldungMitBremseTests
         Assert.That(haltend.AnzahlPruefungen, Is.EqualTo(2), "nur die beiden Halter prüften ein Passwort");
         foreach (var name in new[] { "ab", "cd", "xy" })
         {
-            var funfVersuche = await FuehreFehlversucheAus(aufbau.Anmeldung, name, 5);
-            var sechster = await aufbau.Anmeldung.AnmeldenAsync(name, Falsch, null);
+            var funfVersuche = await FuehreFehlversucheAus(aufbau, name, 5);
+            var sechster = await aufbau.AnmeldenAsync(name, Falsch, null);
             Assert.That(funfVersuche.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen), $"{name}: fünf Versuche vor der Sperre");
             Assert.That(sechster.Ausgang, Is.EqualTo(Anmeldeausgang.Gesperrt), name);
         }
@@ -186,10 +186,10 @@ public class AnmeldungMitBremseTests
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
         var haltend = new HaltendesPasswortverfahren();
         var aufbau = Aufbau.Neu(datenbank, 2, haltend);
-        var halter = Task.Run(() => aufbau.Anmeldung.AnmeldenAsync("halter", Falsch, null));
+        var halter = Task.Run(() => aufbau.AnmeldenAsync("halter", Falsch, null));
         await haltend.WarteBisAngehaltenAsync(1);
         using var abbruch = new CancellationTokenSource();
-        var wartender = Task.Run(() => aufbau.Anmeldung.AnmeldenAsync("ab", Falsch, null, abbruch.Token));
+        var wartender = Task.Run(() => aufbau.AnmeldenAsync("ab", Falsch, null, abbruch.Token));
         await WarteBisZeitgeberAsync(aufbau.Uhr, 1);
 
         await abbruch.CancelAsync();
@@ -197,17 +197,17 @@ public class AnmeldungMitBremseTests
         Assert.That(async () => await wartender.WaitAsync(TimeSpan.FromSeconds(30)), Throws.InstanceOf<OperationCanceledException>());
         haltend.Gib();
         await halter.WaitAsync(TimeSpan.FromSeconds(30));
-        var fuenfVersuche = await FuehreFehlversucheAus(aufbau.Anmeldung, "ab", 5);
+        var fuenfVersuche = await FuehreFehlversucheAus(aufbau, "ab", 5);
         Assert.That(fuenfVersuche.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen));
-        Assert.That((await aufbau.Anmeldung.AnmeldenAsync("ab", Falsch, null)).Ausgang, Is.EqualTo(Anmeldeausgang.Gesperrt));
+        Assert.That((await aufbau.AnmeldenAsync("ab", Falsch, null)).Ausgang, Is.EqualTo(Anmeldeausgang.Gesperrt));
     }
 
-    private static async Task<Anmeldeergebnis> FuehreFehlversucheAus(Anmeldung anmeldung, string anmeldename, int anzahl)
+    private static async Task<Anmeldeergebnis> FuehreFehlversucheAus(Aufbau aufbau, string anmeldename, int anzahl)
     {
         var letztes = Anmeldeergebnis.Ueberlastet();
         for (var versuch = 1; versuch <= anzahl; versuch++)
         {
-            letztes = await anmeldung.AnmeldenAsync(anmeldename, Falsch, null).WaitAsync(TimeSpan.FromSeconds(30));
+            letztes = await aufbau.AnmeldenAsync(anmeldename, Falsch, null);
             Assert.That(letztes.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen), $"Fehlversuch {versuch} von {anmeldename}");
         }
 
@@ -244,6 +244,11 @@ public class AnmeldungMitBremseTests
 
     private sealed record Aufbau(Anmeldung Anmeldung, GestellteUhr Uhr, ZaehlendesPasswortverfahren Verfahren)
     {
+        public async Task<Anmeldeergebnis> AnmeldenAsync(string anmeldename, string passwort, string? alterWert, CancellationToken ct = default)
+        {
+            return await Anmeldung.AnmeldenAsync(anmeldename, passwort, alterWert, ct).WaitAsync(TimeSpan.FromSeconds(30));
+        }
+
         public static Aufbau Neu(Testdatenbank datenbank, int kerne, ZaehlendesPasswortverfahren? verfahren = null)
         {
             var uhr = new GestellteUhr(Zehn);
