@@ -25,10 +25,22 @@ internal sealed class Startverweigerung(int exitCode, IReadOnlyList<string> stde
         {
             Assert.That(ursache, Does.Contain(hinweis));
         }
-        var verweigerungen = protokoll.Where(zeile => zeile.Contains("start.verweigert", StringComparison.Ordinal)).ToArray();
+        var zeilen = Protokollleser.AusKonsole(protokoll);
+        var verweigerungen = zeilen.Where(zeile => zeile.Ereignis == "start.verweigert").ToArray();
         Assert.That(verweigerungen, Has.Length.EqualTo(1));
-        Assert.That(verweigerungen[0], Does.EndWith($"start.verweigert code={erwarteterCode} ursache={ursache}"));
+        Assert.That(verweigerungen[0].Zahl("code"), Is.EqualTo(erwarteterCode));
+        Assert.That(verweigerungen[0].Text("ursache"), Is.EqualTo(ursache));
+        Assert.That(zeilen.Select(zeile => zeile.Ereignis), Has.None.EqualTo("start.bereit"));
         Assert.That(protokoll, Has.None.Contains("start.bereit"));
+    }
+
+    public void DannStehtAufDerKonsoleEineJsonZeileStartVerweigert(int erwarteterCode)
+    {
+        Assert.That(Protokollleser.NichtLesbareZeilen(protokoll), Is.Empty, "jede Zeile der Konsole ist JSON");
+        var zeile = Protokollleser.AusKonsole(protokoll).Single(eintrag => eintrag.Ereignis == "start.verweigert");
+        Assert.That(zeile.Stufe, Is.EqualTo("Error"));
+        Assert.That(zeile.Zahl("code"), Is.EqualTo(erwarteterCode));
+        Assert.That(stderr[0], Does.StartWith($"kanbanE: Start verweigert ({erwarteterCode}): "));
     }
 
     public void DannBleibtGeheim(string geheimnis)

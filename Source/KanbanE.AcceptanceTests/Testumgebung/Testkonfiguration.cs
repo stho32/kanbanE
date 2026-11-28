@@ -16,6 +16,8 @@ internal sealed class Testkonfiguration : IAsyncDisposable
 
     public string Ordner => _ordner.FullName;
 
+    public string Logordner { get; private init; } = "";
+
     public string Zertifikatsordner => Path.Combine(_ordner.FullName, "zertifikate");
 
     public string Stammzertifikat => Path.Combine(Zertifikatsordner, "ca.pem");
@@ -25,7 +27,7 @@ internal sealed class Testkonfiguration : IAsyncDisposable
         return File.ReadAllText(Pfad);
     }
 
-    public static Testkonfiguration Schreibe(string verbindungszeichenfolge, string adresse, int? port)
+    public static Testkonfiguration Schreibe(string verbindungszeichenfolge, string adresse, int? port, string? logOrdner = null, string? logStufe = null)
     {
         var ordner = Directory.CreateTempSubdirectory("kanbanE-Test-");
         var pfad = Path.Combine(ordner.FullName, "kanbanE.json");
@@ -35,9 +37,25 @@ internal sealed class Testkonfiguration : IAsyncDisposable
             schluessel.Add("port", portnummer);
         }
 
-        var inhalt = JsonSerializer.Serialize(schluessel, new JsonSerializerOptions { WriteIndented = true });
-        File.WriteAllText(pfad, inhalt);
-        return new Testkonfiguration(ordner, pfad);
+        if (logOrdner is not null)
+        {
+            schluessel.Add("log-ordner", logOrdner);
+        }
+
+        if (logStufe is not null)
+        {
+            schluessel.Add("log-stufe", logStufe);
+        }
+
+        File.WriteAllText(pfad, JsonSerializer.Serialize(schluessel, new JsonSerializerOptions { WriteIndented = true }));
+        return new Testkonfiguration(ordner, pfad) { Logordner = Path.GetFullPath(logOrdner ?? "log", ordner.FullName) };
+    }
+
+    public void SetzeLogStufe(string logStufe)
+    {
+        var schluessel = JsonSerializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(Pfad))!;
+        schluessel["log-stufe"] = logStufe;
+        File.WriteAllText(Pfad, JsonSerializer.Serialize(schluessel, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     public ValueTask DisposeAsync()

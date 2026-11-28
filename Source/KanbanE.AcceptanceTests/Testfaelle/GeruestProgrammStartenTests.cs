@@ -97,8 +97,8 @@ public class GeruestProgrammStartenTests
 
         Assert.That(auskunft.Adresse, Is.EqualTo(instanz.Adresse));
         Assert.That(auskunft.Version, Is.EqualTo("0.1.0"));
-        Assert.That(startzeile, Does.Contain(instanz.Adresse));
-        Assert.That(startzeile, Does.Contain(auskunft.Version));
+        Assert.That(startzeile.Text("adresse"), Is.EqualTo(instanz.Adresse));
+        Assert.That(startzeile.Text("version"), Is.EqualTo(auskunft.Version));
     }
 
     [Test]
@@ -158,6 +158,6 @@ public class GeruestProgrammStartenTests
         Assert.That(Prozessliste.Kindprozesse(instanz.ProzessId), Is.Empty);
 
         var startzeile = await instanz.WarteAufStartzeileAsync();
-        Assert.That(startzeile, Does.Contain(instanz.Adresse));
+        Assert.That(startzeile.Text("adresse"), Is.EqualTo(instanz.Adresse));
     }
 }

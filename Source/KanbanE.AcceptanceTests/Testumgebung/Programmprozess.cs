@@ -91,8 +91,7 @@ internal sealed class Programmprozess : IAsyncDisposable
         var frist = DateTime.UtcNow.AddSeconds(10);
         while (DateTime.UtcNow < frist)
         {
-            var zeile = Ausgabe().LastOrDefault(eintrag => eintrag.Contains("start.bereit", StringComparison.Ordinal)
-                && eintrag.Contains(adresse, StringComparison.Ordinal));
+            var zeile = Ausgabe().LastOrDefault(eintrag => IstStartzeileFuer(eintrag, adresse));
             if (zeile is not null)
             {
                 return zeile;
@@ -102,6 +101,12 @@ internal sealed class Programmprozess : IAsyncDisposable
         }
 
         throw new TimeoutException($"Keine Startzeile mit {adresse}. {Befund()}");
+    }
+
+    private static bool IstStartzeileFuer(string eintrag, string adresse)
+    {
+        var zeile = Protokollzeile.Lies(eintrag);
+        return zeile is not null && zeile.Ereignis == "start.bereit" && zeile.Text("adresse") == adresse;
     }
 
     public IReadOnlyList<string> Ausgabe()

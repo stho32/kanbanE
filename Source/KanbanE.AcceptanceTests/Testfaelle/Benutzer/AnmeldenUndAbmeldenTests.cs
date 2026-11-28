@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Benutzer;
 
@@ -121,7 +122,7 @@ public class AnmeldenUndAbmeldenTests
         var zuGross = await anmelden.WennDieAnmeldungMitInhaltGesendetWirdAsync("application/json", "{\"anmeldename\":\"mi\",\"passwort\":\"" + fuellung + "\"}");
         var surrogat = await anmelden.WennDieAnmeldungMitInhaltGesendetWirdAsync("application/json", "{\"anmeldename\":\"mi\",\"passwort\":\"\\ud83d\"}");
 
-        Assert.That(await anmelden.ProtokollEnthaeltBinnenSekundenAsync("[WRN] anmeldung.abgewiesen grund=inhalt-zu-gross", 10), Is.True, string.Join(" | ", anmelden.Konsolenausgabe()));
+        Assert.That(await anmelden.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "anmeldung.abgewiesen" && zeile.Stufe == "Warning" && zeile.Text("grund") == "inhalt-zu-gross", 10), Is.True, string.Join(" | ", anmelden.Konsolenausgabe()));
         Assert.That(zuGross.Status, Is.EqualTo(413));
         Assert.That(zuGross.Inhalt, Is.EqualTo("{\"fehler\":\"anfrage.zu-gross\"}"));
         Assert.That(zuGross.GesetzteCookies, Is.Empty);
@@ -183,18 +184,18 @@ public class AnmeldenUndAbmeldenTests
         var cookie = await anmelden.GegebenMiIstAngemeldetAsync();
 
         await anmelden.WennSichEinClientAbmeldetAsync(cookie);
-        var beendet = await anmelden.ProtokollEnthaeltBinnenSekundenAsync("anmeldung.abgemeldet sitzung=beendet", 10);
+        var beendet = await anmelden.ProtokollEnthaeltBinnenSekundenAsync(zeile => IstAbmeldung(zeile, "beendet"), 10);
         await anmelden.WennSichEinClientAbmeldetAsync(cookie);
         await anmelden.WennSichEinClientAbmeldetAsync(null);
         await anmelden.WennSichEinClientAbmeldetAsync("__Host-kanbanE-sitzung=erfunden");
-        var keine = await anmelden.ProtokollEnthaeltBinnenSekundenAsync("anmeldung.abgemeldet sitzung=keine", 10);
+        var keine = await anmelden.ProtokollEnthaeltBinnenSekundenAsync(zeile => IstAbmeldung(zeile, "keine"), 10);
 
-        var abmeldezeilen = anmelden.Konsolenausgabe().Where(zeile => zeile.Contains("anmeldung.abgemeldet", StringComparison.Ordinal)).ToList();
+        var abmeldezeilen = anmelden.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anmeldung.abgemeldet").ToList();
         Assert.That(beendet, Is.True, string.Join(" | ", anmelden.Konsolenausgabe()));
         Assert.That(keine, Is.True);
-        Assert.That(abmeldezeilen.Count(zeile => zeile.Contains("sitzung=beendet", StringComparison.Ordinal)), Is.EqualTo(1), string.Join(" | ", abmeldezeilen));
-        Assert.That(abmeldezeilen.Count(zeile => zeile.Contains("sitzung=keine", StringComparison.Ordinal)), Is.EqualTo(3), string.Join(" | ", abmeldezeilen));
-        Assert.That(abmeldezeilen, Has.None.Contains("erfunden").And.None.Contains(cookie.Split('=')[1]));
+        Assert.That(abmeldezeilen.Count(zeile => zeile.Text("sitzung") == "beendet"), Is.EqualTo(1), string.Join(" | ", abmeldezeilen));
+        Assert.That(abmeldezeilen.Count(zeile => zeile.Text("sitzung") == "keine"), Is.EqualTo(3), string.Join(" | ", abmeldezeilen));
+        Assert.That(abmeldezeilen.Select(zeile => zeile.Roh), Has.None.Contains("erfunden").And.None.Contains(cookie.Split('=')[1]));
     }
 
     [Test]
@@ -205,8 +206,8 @@ public class AnmeldenUndAbmeldenTests
 
         var abmelden = await anmelden.WennSichEinClientAbmeldetAsync(cookie, AnmeldenUndAbmelden.FremdeHerkunft);
         var fremdeAnmeldung = await anmelden.WennSichEinClientAnmeldetAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, herkunft: AnmeldenUndAbmelden.FremdeHerkunft);
-        var ersteZeile = await anmelden.ProtokollEnthaeltBinnenSekundenAsync("[ERR] herkunft.abgewiesen methode=DELETE pfad=/api/sitzung", 10);
-        var zweiteZeile = await anmelden.ProtokollEnthaeltBinnenSekundenAsync("[ERR] herkunft.abgewiesen methode=POST pfad=/api/sitzung", 10);
+        var ersteZeile = await anmelden.ProtokollEnthaeltBinnenSekundenAsync(zeile => IstHerkunftsabweisung(zeile, "DELETE"), 10);
+        var zweiteZeile = await anmelden.ProtokollEnthaeltBinnenSekundenAsync(zeile => IstHerkunftsabweisung(zeile, "POST"), 10);
 
         Assert.That(abmelden.Status, Is.EqualTo(403));
         Assert.That(fremdeAnmeldung.Status, Is.EqualTo(403));
@@ -328,7 +329,7 @@ public class AnmeldenUndAbmeldenTests
         Assert.That(erfolgreich.Status, Is.EqualTo(200));
         Assert.That(anmelden.AlleGesendetenInhalte, Has.Some.Contains(marke), "Positivkontrolle: die Marke ging hinaus");
         Assert.That(anmelden.AlleGesendetenInhalte, Has.Some.Contains(AnmeldenUndAbmelden.PasswortVonMi), "Positivkontrolle: das Passwort ging hinaus");
-        var fehlschlagszeilen = ausgabe.Where(zeile => zeile.Contains("anmeldung.fehlgeschlagen", StringComparison.Ordinal)).ToList();
+        var fehlschlagszeilen = anmelden.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anmeldung.fehlgeschlagen").Select(zeile => zeile.Roh).ToList();
         Assert.That(fehlschlagszeilen, Is.Not.Empty, "Positivkontrolle: der Fehlschlag steht im Protokoll");
         Assert.That(ausgabe, Has.Some.Contains("anmeldung.angemeldet"), "Positivkontrolle: die Anmeldung steht im Protokoll");
         foreach (var gesucht in new[] { marke, AnmeldenUndAbmelden.PasswortVonMi, "Marke-55", "passwort-08" })
@@ -341,6 +342,16 @@ public class AnmeldenUndAbmeldenTests
         {
             Assert.That(Regex.IsMatch(zeile, "\\bmi\\b"), Is.False, zeile);
         }
+    }
+
+    private static bool IstAbmeldung(Protokollzeile zeile, string sitzung)
+    {
+        return zeile.Ereignis == "anmeldung.abgemeldet" && zeile.Text("sitzung") == sitzung;
+    }
+
+    private static bool IstHerkunftsabweisung(Protokollzeile zeile, string methode)
+    {
+        return zeile.Ereignis == "herkunft.abgewiesen" && zeile.Stufe == "Error" && zeile.Text("methode") == methode && zeile.Text("pfad") == "/api/sitzung";
     }
 
     private static string MethodeFuerDieAbtastung(string methode)

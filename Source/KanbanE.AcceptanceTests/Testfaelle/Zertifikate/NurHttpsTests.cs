@@ -128,7 +128,7 @@ public class NurHttpsTests
         }
 
         Assert.That(antworten[3].Status, Is.EqualTo(404));
-        Assert.That(startzeile, Does.Contain($"https://[::]:{nurHttps.Port}"));
+        Assert.That(startzeile.Text("adresse"), Is.EqualTo($"https://[::]:{nurHttps.Port}"));
     }
 
     [Test]

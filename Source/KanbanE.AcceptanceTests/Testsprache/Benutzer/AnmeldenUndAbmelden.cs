@@ -106,7 +106,7 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     public IReadOnlyList<Apiweg> RegistrierteApiWege()
     {
-        var wegzeilen = _instanz.Konsolenausgabe().Where(IstWegzeile);
+        var wegzeilen = _instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt");
         return wegzeilen.Select(Apiweg.AusProtokollzeile).Distinct().ToList();
     }
 
@@ -130,12 +130,17 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         return seite;
     }
 
-    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(string text, int sekunden)
+    public IReadOnlyList<Protokollzeile> Konsolenprotokoll()
+    {
+        return _instanz.Konsolenprotokoll();
+    }
+
+    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(Func<Protokollzeile, bool> gesucht, int sekunden)
     {
         var ende = DateTime.UtcNow.AddSeconds(sekunden);
         while (DateTime.UtcNow < ende)
         {
-            if (_instanz.Konsolenausgabe().Any(zeile => zeile.Contains(text, StringComparison.Ordinal)))
+            if (_instanz.Konsolenprotokoll().Any(gesucht))
             {
                 return true;
             }
@@ -151,11 +156,6 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         await _instanz.DisposeAsync();
         await _konfiguration.DisposeAsync();
         await _datenbank.DisposeAsync();
-    }
-
-    private static bool IstWegzeile(string zeile)
-    {
-        return zeile.Contains("api.endpunkt", StringComparison.Ordinal);
     }
 
     private static async Task<string> RichteEinAsync(Testinstanz instanz)
@@ -186,31 +186,13 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
 internal sealed record Apiweg(string Methode, string Pfad, string Anonym)
 {
-    public static Apiweg AusProtokollzeile(string zeile)
+    public static Apiweg AusProtokollzeile(Protokollzeile zeile)
     {
-        return new Apiweg(WertNach(zeile, "methode="), WertNach(zeile, "pfad="), WertNach(zeile, "anonym="));
+        return new Apiweg(zeile.Text("methode") ?? "", zeile.Text("pfad") ?? "", zeile.Text("anonym") ?? "");
     }
 
     public override string ToString()
     {
         return $"{Methode} {Pfad}";
-    }
-
-    private static string WertNach(string zeile, string schluessel)
-    {
-        var position = zeile.IndexOf(schluessel, StringComparison.Ordinal);
-        if (position < 0)
-        {
-            return "";
-        }
-
-        var beginn = position + schluessel.Length;
-        var ende = zeile.IndexOf(' ', beginn);
-        if (ende < 0)
-        {
-            return zeile[beginn..];
-        }
-
-        return zeile[beginn..ende];
     }
 }

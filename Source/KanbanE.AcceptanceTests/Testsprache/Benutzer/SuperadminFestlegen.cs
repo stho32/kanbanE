@@ -133,8 +133,8 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
 
     public IReadOnlyList<string> RegistrierteApiWege()
     {
-        return _instanz.Konsolenausgabe()
-            .Where(zeile => zeile.Contains("api.endpunkt", StringComparison.Ordinal))
+        return _instanz.Konsolenprotokoll()
+            .Where(zeile => zeile.Ereignis == "api.endpunkt")
             .Select(LiesWegAusProtokollzeile)
             .Distinct()
             .ToList();
@@ -145,12 +145,17 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
         return _instanz.Konsolenausgabe();
     }
 
-    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(string text, int sekunden)
+    public IReadOnlyList<Protokollzeile> Konsolenprotokoll()
+    {
+        return _instanz.Konsolenprotokoll();
+    }
+
+    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(Func<Protokollzeile, bool> gesucht, int sekunden)
     {
         var ende = DateTime.UtcNow.AddSeconds(sekunden);
         while (DateTime.UtcNow < ende)
         {
-            if (_instanz.Konsolenausgabe().Any(zeile => zeile.Contains(text, StringComparison.Ordinal)))
+            if (_instanz.Konsolenprotokoll().Any(gesucht))
             {
                 return true;
             }
@@ -222,22 +227,8 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
         return antwort;
     }
 
-    private static string LiesWegAusProtokollzeile(string zeile)
+    private static string LiesWegAusProtokollzeile(Protokollzeile zeile)
     {
-        var methode = WertNach(zeile, "methode=");
-        var pfad = WertNach(zeile, "pfad=");
-        return $"{methode} {pfad}";
-    }
-
-    private static string WertNach(string zeile, string schluessel)
-    {
-        var beginn = zeile.IndexOf(schluessel, StringComparison.Ordinal) + schluessel.Length;
-        var ende = zeile.IndexOf(' ', beginn);
-        if (ende < 0)
-        {
-            return zeile[beginn..];
-        }
-
-        return zeile[beginn..ende];
+        return $"{zeile.Text("methode")} {zeile.Text("pfad")}";
     }
 }

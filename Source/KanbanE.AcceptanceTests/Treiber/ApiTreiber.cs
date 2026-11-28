@@ -154,6 +154,11 @@ internal sealed class ApiTreiber
         {
             nachricht.Headers.TryAddWithoutValidation("Sec-Fetch-Site", anfrage.AbrufStelle);
         }
+
+        if (anfrage.Autorisierung is not null)
+        {
+            nachricht.Headers.TryAddWithoutValidation("Authorization", anfrage.Autorisierung);
+        }
     }
 
     private static string[] LiesGesetzteCookies(HttpResponseMessage antwort)
@@ -225,7 +230,7 @@ internal sealed class ApiTreiber
     private sealed record Instanzantwort(string? Adresse, string? Version, string? Einrichtung);
 }
 
-internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false);
+internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false, string? Autorisierung = null);
 
 internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen);
 

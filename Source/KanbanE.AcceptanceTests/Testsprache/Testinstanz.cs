@@ -9,12 +9,14 @@ namespace KanbanE.AcceptanceTests.Testsprache;
 internal sealed class Testinstanz : IAsyncDisposable
 {
     private readonly Programmprozess _prozess;
+    private readonly Testkonfiguration _konfiguration;
     private readonly ApiTreiber _apiTreiber;
     private readonly BrowserTreiber _browserTreiber = new();
 
-    private Testinstanz(Programmprozess prozess, ApiTreiber apiTreiber, int port)
+    private Testinstanz(Programmprozess prozess, Testkonfiguration konfiguration, ApiTreiber apiTreiber, int port)
     {
         _prozess = prozess;
+        _konfiguration = konfiguration;
         _apiTreiber = apiTreiber;
         Port = port;
         ErsteAntwortAm = DateTimeOffset.UtcNow;
@@ -42,7 +44,7 @@ internal sealed class Testinstanz : IAsyncDisposable
             throw;
         }
 
-        return new Testinstanz(prozess, apiTreiber, port);
+        return new Testinstanz(prozess, konfiguration, apiTreiber, port);
     }
 
     public string AdresseUeber(string host)
@@ -144,19 +146,52 @@ internal sealed class Testinstanz : IAsyncDisposable
         return [.. _prozess.Ausgabe(), .. _prozess.Fehlerausgabe()];
     }
 
-    public async Task<string> WarteAufStartzeileAsync()
+    public IReadOnlyList<Protokollzeile> Konsolenprotokoll()
     {
-        return await _prozess.WarteAufStartzeileAsync(Adresse);
+        return Protokollleser.AusKonsole(_prozess.Ausgabe());
     }
 
-    public async Task<string> WarteAufStartzeileFuerAlleSchnittstellenAsync()
+    public IReadOnlyList<Protokollzeile> Dateiprotokoll()
     {
-        return await _prozess.WarteAufStartzeileAsync(AdresseUeber("::"));
+        return Protokollleser.AusDatei(_konfiguration.Logordner);
+    }
+
+    public IReadOnlyList<string> NichtLesbareKonsolenzeilen()
+    {
+        return Protokollleser.NichtLesbareZeilen(_prozess.Ausgabe());
+    }
+
+    public IReadOnlyList<string> RoheDateizeilen()
+    {
+        return Protokollleser.DateiZeilen(_konfiguration.Logordner);
+    }
+
+    public string Logordner => _konfiguration.Logordner;
+
+    public async Task BeendeAsync()
+    {
+        await _prozess.BeendeAsync();
+    }
+
+    public async Task<Protokollzeile> WarteAufStartzeileAsync()
+    {
+        return await WarteAufStartzeileMitAdresseAsync(Adresse);
+    }
+
+    public async Task<Protokollzeile> WarteAufStartzeileFuerAlleSchnittstellenAsync()
+    {
+        return await WarteAufStartzeileMitAdresseAsync(AdresseUeber("::"));
     }
 
     public async ValueTask DisposeAsync()
     {
         await _prozess.DisposeAsync();
+    }
+
+    private async Task<Protokollzeile> WarteAufStartzeileMitAdresseAsync(string adresse)
+    {
+        var roh = await _prozess.WarteAufStartzeileAsync(adresse);
+        return Protokollzeile.Lies(roh) ?? throw new InvalidOperationException($"Die Startzeile ist kein JSON: {roh}");
     }
 
     private static Darstellung WaehleDarstellung(Darstellung? gewuenscht)

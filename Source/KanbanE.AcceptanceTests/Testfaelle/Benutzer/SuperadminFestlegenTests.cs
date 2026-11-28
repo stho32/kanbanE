@@ -322,7 +322,7 @@ public class SuperadminFestlegenTests
 
         var antwort = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", InhaltMitGroesse(28 * 1024 * 1024), gestueckelt, cookie);
 
-        var abweisungImProtokoll = await einrichtung.ProtokollEnthaeltBinnenSekundenAsync("[WRN] einrichtung.abgewiesen grund=inhalt-zu-gross", 10);
+        var abweisungImProtokoll = await einrichtung.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "einrichtung.abgewiesen" && zeile.Stufe == "Warning" && zeile.Text("grund") == "inhalt-zu-gross", 10);
         Assert.That(abweisungImProtokoll, Is.True, "der Server hat den Inhalt wegen seiner Größe abgewiesen");
         Assert.That(antwort.GesetzteCookies, Is.Empty);
         Assert.That(await einrichtung.AnzahlSuperadminsAsync(), Is.EqualTo(nachDerEinrichtung ? 1 : 0));
@@ -358,11 +358,18 @@ public class SuperadminFestlegenTests
 
         var antwort = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(marke);
 
-        var fehlerzeilen = einrichtung.Konsolenausgabe().Where(zeile => zeile.Contains("[ERR]", StringComparison.Ordinal)).ToList();
+        var fremd = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync("egal-egal-egal", herkunft: "https://fremd.example");
+        await einrichtung.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "anfrage.abgewiesen", 10);
+        var fehlerzeilen = einrichtung.Konsolenprotokoll().Where(zeile => zeile.Stufe == "Error" && zeile.Ereignis != "herkunft.abgewiesen").ToList();
         Assert.That(antwort.Status, Is.EqualTo(500));
         Assert.That(antwort.GesetzteCookies, Is.Empty);
         Assert.That(fehlerzeilen, Has.Count.EqualTo(1), string.Join(" | ", einrichtung.Konsolenausgabe()));
-        Assert.That(fehlerzeilen[0], Does.Contain("anfrage.fehlgeschlagen").And.Contain("pfad=" + SuperadminFestlegen.Einrichtungspfad));
+        Assert.That(fehlerzeilen[0].Ereignis, Is.EqualTo("anfrage.fehlgeschlagen"));
+        Assert.That(fehlerzeilen[0].Text("pfad"), Is.EqualTo(SuperadminFestlegen.Einrichtungspfad));
+        Assert.That(fehlerzeilen[0].Text("ausnahme"), Is.Not.Empty);
+        Assert.That(fremd.Status, Is.EqualTo(403));
+        var abweisungen = einrichtung.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen").ToList();
+        Assert.That(abweisungen.Select(zeile => zeile.Zahl("status")), Is.EqualTo(new int?[] { 403 }), "die 500 ist keine Abweisung, nur die 403 der Nachlaufmarke");
         Assert.That(einrichtung.Konsolenausgabe(), Has.None.Contains("Marke-8421"));
     }
 
