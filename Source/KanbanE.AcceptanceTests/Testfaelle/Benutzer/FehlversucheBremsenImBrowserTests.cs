@@ -42,6 +42,39 @@ public class FehlversucheBremsenImBrowserTests
         Assert.That(await seite.WarnmeldungAsync(), Is.EqualTo("Anmeldung fehlgeschlagen."));
     }
 
+    [TestCase(1, "1")]
+    [TestCase(17, "17")]
+    [TestCase(900, "900")]
+    public async Task Wenn_die_antwort_eine_wartezeit_nennt_dann_zeigt_die_seite_genau_diese_zahl(int sekunden, string erwarteteZahl)
+    {
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
+        await using var seite = await bremsen.WennEinMenschDieAnmeldeseiteOeffnetAsync();
+        await seite.LasseAnmeldenMitAntwortAsync(429, $"{{\"fehler\":\"anmeldung.warten\",\"wartezeitSekunden\":{sekunden}}}", erwarteteZahl);
+
+        await seite.MeldeAnAsync(Mi, PasswortVonMi);
+
+        Assert.That(Regex.Replace(await seite.WarnmeldungAsync(), "\\s+", " "), Is.EqualTo($"Anmeldung fehlgeschlagen. Nächster Versuch in {erwarteteZahl} s."));
+        Assert.That(await seite.ZustandAsync(), Is.EqualTo("anmelden-wartezeit"));
+    }
+
+    [TestCase("{\"fehler\":\"anmeldung.warten\",\"wartezeitSekunden\":0}")]
+    [TestCase("{\"fehler\":\"anmeldung.warten\",\"wartezeitSekunden\":901}")]
+    [TestCase("{\"fehler\":\"anmeldung.warten\",\"wartezeitSekunden\":\"30\"}")]
+    [TestCase("{\"fehler\":\"anmeldung.warten\",\"wartezeitSekunden\":1.5}")]
+    [TestCase("{\"fehler\":\"anmeldung.warten\"}")]
+    [TestCase("{\"fehler\":\"passwort.warten\",\"wartezeitSekunden\":30}")]
+    public async Task Wenn_die_429_keine_gueltige_wartezeit_nennt_dann_zeigt_die_seite_nicht_geklappt(string antwort)
+    {
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
+        await using var seite = await bremsen.WennEinMenschDieAnmeldeseiteOeffnetAsync();
+        await seite.LasseAnmeldenMitAntwortAsync(429, antwort, "30");
+
+        await seite.MeldeAnAsync(Mi, PasswortVonMi);
+
+        Assert.That(await seite.ZustandAsync(), Is.EqualTo("anmelden-nicht-geklappt"));
+        Assert.That(Regex.Replace(await seite.WarnmeldungAsync(), "\\s+", " "), Is.EqualTo("Die Anmeldung hat nicht geklappt. Bitte erneut versuchen."));
+    }
+
     [Test]
     public async Task Wenn_die_antwort_ueberlastet_ist_dann_zeigt_die_seite_nicht_geklappt_ohne_wartezeit()
     {

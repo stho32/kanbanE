@@ -112,7 +112,6 @@ internal static class Sitzungsendpunkt
     {
         var sekunden = Wartezeit.GanzeSekunden(rest);
         Log.Information("anmeldung.abgewiesen grund={Grund}", "anmeldung.warten");
-        antwort.Headers.CacheControl = "no-store";
         antwort.Headers.RetryAfter = sekunden.ToString(CultureInfo.InvariantCulture);
         var gemerkt = Abweisung.Merke(antwort.HttpContext, "anmeldung.warten");
         return Results.Json(new Wartezeitantwort(gemerkt.Fehler, sekunden), statusCode: StatusCodes.Status429TooManyRequests);
@@ -121,7 +120,6 @@ internal static class Sitzungsendpunkt
     private static IResult BeantworteUeberlastet(HttpResponse antwort)
     {
         Log.Warning("anmeldung.abgewiesen grund={Grund}", "anmeldung.ueberlastet");
-        antwort.Headers.CacheControl = "no-store";
         antwort.Headers.RetryAfter = "1";
         return Results.Json(Abweisung.Merke(antwort.HttpContext, "anmeldung.ueberlastet"), statusCode: StatusCodes.Status503ServiceUnavailable);
     }
