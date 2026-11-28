@@ -130,6 +130,19 @@ public class FehlversuchsbremseTests
     }
 
     [Test]
+    public void Wenn_eine_buchung_nach_dem_erfolg_zurueckgenommen_wird_dann_entsteht_kein_eintrag()
+    {
+        var bremse = new Fehlversuchsbremse(new GestellteUhr(Zehn));
+        var buchung = bremse.Buche(Mi).Buchung!;
+        buchung.Erfolg();
+
+        buchung.Zuruecknehmen();
+
+        Assert.That(bremse.AnzahlEintraege, Is.EqualTo(0));
+        Assert.That(bremse.Buche(Mi).Buchung!.Fehlversuche, Is.EqualTo(1));
+    }
+
+    [Test]
     public void Wenn_das_zuruecknehmen_die_fuenfte_buchung_trifft_dann_beginnt_keine_sperre()
     {
         var bremse = new Fehlversuchsbremse(new GestellteUhr(Zehn));
