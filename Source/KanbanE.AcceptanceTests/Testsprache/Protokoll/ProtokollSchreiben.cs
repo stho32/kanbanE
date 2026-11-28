@@ -41,6 +41,13 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
         return await GegebenEineInstanzMitLogStufeAsync(logStufe, einrichten: false);
     }
 
+    public const string VorhandeneZeile = "{\"zeit\":\"2026-01-01T00:00:00.000+01:00\",\"stufe\":\"Information\",\"ereignis\":\"vorher.da\",\"nachricht\":\"\"}";
+
+    public static async Task<ProtokollSchreiben> GegebenEineInstanzMitVorhandenerTagesdateiAsync()
+    {
+        return await GegebenEineInstanzAsync("Information", null, einrichten: false, vorhandeneZeile: VorhandeneZeile);
+    }
+
     public static async Task<ProtokollSchreiben> GegebenEineEingerichteteInstanzOhneLogEinstellungenAsync()
     {
         return await GegebenEineInstanzAsync(logStufe: null, logOrdner: null, einrichten: true);
@@ -137,13 +144,19 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
         return await GegebenEineInstanzAsync(logStufe, "protokoll", einrichten);
     }
 
-    private static async Task<ProtokollSchreiben> GegebenEineInstanzAsync(string? logStufe, string? logOrdner, bool einrichten)
+    private static async Task<ProtokollSchreiben> GegebenEineInstanzAsync(string? logStufe, string? logOrdner, bool einrichten, string? vorhandeneZeile = null)
     {
         var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
         var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port, logOrdner, logStufe);
         try
         {
+            if (vorhandeneZeile is not null)
+            {
+                Directory.CreateDirectory(konfiguration.Logordner);
+                await File.WriteAllTextAsync(konfiguration.Tagesdatei, vorhandeneZeile + "\n");
+            }
+
             var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
             var lauf = new ProtokollSchreiben(datenbank, konfiguration, instanz, port);
             if (einrichten)

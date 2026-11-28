@@ -31,6 +31,21 @@ internal static class Startfehler
         return await Startverweigerung.StarteAsync(konfiguration);
     }
 
+    public static async Task<Startverweigerung> WennDieTagesdateiBlockiertIstAsync(string datenbank, int port, Tagesdatei art)
+    {
+        await using var konfiguration = Testkonfiguration.Schreibe(datenbank, "127.0.0.1", port);
+        Directory.CreateDirectory(konfiguration.Logordner);
+        art.Lege(konfiguration.Tagesdatei);
+        try
+        {
+            return await Startverweigerung.StarteAsync(konfiguration);
+        }
+        finally
+        {
+            art.Gib(konfiguration.Tagesdatei);
+        }
+    }
+
     public static async Task DannStartetKanbanEOhneFehler(string datenbank, int port)
     {
         await using var konfiguration = Testkonfiguration.Schreibe(datenbank, "127.0.0.1", port);
@@ -38,5 +53,48 @@ internal static class Startfehler
         var auskunft = await instanz.RufeInstanzAsync();
         Assert.That(auskunft.Adresse, Is.EqualTo($"https://127.0.0.1:{port}"));
         Assert.That((await instanz.WarteAufStartzeileAsync()).Ereignis, Is.EqualTo("start.bereit"));
+    }
+}
+
+internal abstract record Tagesdatei
+{
+    public static readonly Tagesdatei Verzeichnis = new VerzeichnisAlsZiel();
+    public static readonly Tagesdatei Schreibgeschuetzt = new SchreibgeschuetzteDatei();
+
+    public abstract void Lege(string pfad);
+
+    public virtual void Gib(string pfad)
+    {
+    }
+
+    private sealed record VerzeichnisAlsZiel : Tagesdatei
+    {
+        public override void Lege(string pfad) => Directory.CreateDirectory(pfad);
+    }
+
+    private sealed record SchreibgeschuetzteDatei : Tagesdatei
+    {
+        public override void Lege(string pfad)
+        {
+            File.WriteAllText(pfad, "{\"ereignis\":\"vorher\"}\n");
+            File.SetUnixFileMode(pfad, UnixFileMode.UserRead);
+            var darfTrotzdemSchreiben = TryWrite(pfad);
+            Assume.That(darfTrotzdemSchreiben, Is.False, "Dieser Benutzer darf in eine schreibgeschützte Datei schreiben (root).");
+        }
+
+        public override void Gib(string pfad) => File.SetUnixFileMode(pfad, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+
+        private static bool TryWrite(string pfad)
+        {
+            try
+            {
+                using var datei = new FileStream(pfad, FileMode.Append, FileAccess.Write);
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
     }
 }

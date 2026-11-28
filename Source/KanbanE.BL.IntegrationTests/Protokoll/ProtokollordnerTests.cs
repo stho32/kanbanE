@@ -95,10 +95,66 @@ public class ProtokollordnerTests
         }
     }
 
+    [Test]
+    public void Wenn_die_tagesdatei_ein_verzeichnis_ist_dann_verweigert_der_start_und_nennt_log_ordner_samt_pfad()
+    {
+        var ordner = Path.Combine(_wurzel.FullName, "log");
+        Directory.CreateDirectory(Protokollordner.Tagesdatei(ordner, DateTime.Now));
+
+        var fehler = Assert.Throws<StartVerweigertException>(() => Protokollordner.Sicherstellen(ordner));
+
+        Assert.That(fehler.Code, Is.EqualTo(Startcode.Konfiguration));
+        Assert.That(fehler.Message, Does.Contain("log-ordner").And.Contain(ordner));
+    }
+
+    [Test]
+    public void Wenn_die_tagesdatei_schreibgeschuetzt_ist_dann_verweigert_der_start_und_ihre_zeilen_bleiben()
+    {
+        var ordner = Path.Combine(_wurzel.FullName, "log");
+        Directory.CreateDirectory(ordner);
+        var tagesdatei = Protokollordner.Tagesdatei(ordner, DateTime.Now);
+        File.WriteAllText(tagesdatei, "alt\n");
+        File.SetUnixFileMode(tagesdatei, UnixFileMode.UserRead);
+        try
+        {
+            Assume.That(TryWrite(tagesdatei), Is.False, "Dieser Benutzer darf in eine schreibgeschützte Datei schreiben (root).");
+
+            var fehler = Assert.Throws<StartVerweigertException>(() => Protokollordner.Sicherstellen(ordner));
+
+            Assert.That(fehler.Code, Is.EqualTo(Startcode.Konfiguration));
+            Assert.That(fehler.Message, Does.Contain("log-ordner").And.Contain(ordner));
+            Assert.That(File.ReadAllText(tagesdatei), Is.EqualTo("alt\n"));
+        }
+        finally
+        {
+            File.SetUnixFileMode(tagesdatei, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+    }
+
+    [Test]
+    public void Wenn_die_tagesdatei_schreibbar_ist_dann_bleiben_ihre_zeilen_und_die_pruefung_haengt_nichts_an()
+    {
+        var ordner = Path.Combine(_wurzel.FullName, "log");
+        Directory.CreateDirectory(ordner);
+        var tagesdatei = Protokollordner.Tagesdatei(ordner, DateTime.Now);
+        File.WriteAllText(tagesdatei, "alt\n");
+
+        Protokollordner.Sicherstellen(ordner);
+
+        Assert.That(File.ReadAllText(tagesdatei), Is.EqualTo("alt\n"));
+    }
+
     private static bool TryWrite(string ordner)
     {
         try
         {
+            var istDatei = File.Exists(ordner);
+            if (istDatei)
+            {
+                using var datei = new FileStream(ordner, FileMode.Append, FileAccess.Write);
+                return true;
+            }
+
             File.WriteAllText(Path.Combine(ordner, "probe.tmp"), "x");
             return true;
         }

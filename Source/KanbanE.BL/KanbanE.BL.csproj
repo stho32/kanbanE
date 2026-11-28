@@ -12,6 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="KanbanE.BL.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Migrationen/*.sql" />
   </ItemGroup>
 

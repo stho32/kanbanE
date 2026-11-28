@@ -253,6 +253,53 @@ public class ProtokollSchreibenTests
     }
 
     [Test]
+    public async Task Wenn_die_tagesdatei_schon_zeilen_enthaelt_dann_bleiben_sie_und_start_bereit_steht_in_konsole_und_datei()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineInstanzMitVorhandenerTagesdateiAsync();
+
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(ansicht.KonsoleAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
+        Assert.That(ansicht.DateiRoh.First(), Is.EqualTo(ProtokollSchreiben.VorhandeneZeile), "die vorhandene Zeile bleibt vorn");
+        Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
+    }
+
+    [Test]
+    public async Task Wenn_die_tagesdatei_fehlt_dann_steht_start_bereit_in_konsole_und_datei()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
+
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(ansicht.KonsoleAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
+        Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
+    }
+
+    [Test]
+    public async Task Wenn_die_tagesdatei_ein_verzeichnis_ist_dann_endet_der_start_mit_code_2_ohne_bereitschaft_und_stderr_nennt_log_ordner()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var port = FreierPort.Ermittle();
+
+        var ausgang = await Startfehler.WennDieTagesdateiBlockiertIstAsync(datenbank.Verbindungszeichenfolge, port, Tagesdatei.Verzeichnis);
+
+        ausgang.DannVerweigertKanbanEDenStart(2, "Konfiguration: ", "log-ordner");
+        Assert.That(FreierPort.IstErreichbar(port), Is.False, "der Port nimmt keine Verbindung an");
+    }
+
+    [Test]
+    public async Task Wenn_die_tagesdatei_schreibgeschuetzt_ist_dann_endet_der_start_mit_code_2_ohne_bereitschaft_und_stderr_nennt_log_ordner()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var port = FreierPort.Ermittle();
+
+        var ausgang = await Startfehler.WennDieTagesdateiBlockiertIstAsync(datenbank.Verbindungszeichenfolge, port, Tagesdatei.Schreibgeschuetzt);
+
+        ausgang.DannVerweigertKanbanEDenStart(2, "Konfiguration: ", "log-ordner");
+        Assert.That(FreierPort.IstErreichbar(port), Is.False, "der Port nimmt keine Verbindung an");
+    }
+
+    [Test]
     public async Task Wenn_der_port_fehlt_dann_steht_auf_der_konsole_eine_json_zeile_start_verweigert_und_stderr_bleibt_unveraendert()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
@@ -265,7 +312,7 @@ public class ProtokollSchreibenTests
 
     private static List<Protokollzeile> ZeilenZumBoardpfad(IReadOnlyList<Protokollzeile> zeilen)
     {
-        return zeilen.Where(zeile => zeile.Text("pfad") == ProtokollSchreiben.Boardpfad).ToList();
+        return zeilen.Where(zeile => zeile.Ereignis.StartsWith("anfrage.", StringComparison.Ordinal) && zeile.Text("pfad") == ProtokollSchreiben.Boardpfad).ToList();
     }
 
     private static List<Protokollzeile> Beantwortet(IReadOnlyList<Protokollzeile> zeilen, string pfad)

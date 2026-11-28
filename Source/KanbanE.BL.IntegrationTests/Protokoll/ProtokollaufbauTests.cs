@@ -2,7 +2,9 @@ using System.Globalization;
 using System.Text.Json;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Protokoll;
+using KanbanE.BL.Start;
 using Serilog.Context;
+using Serilog.Debugging;
 
 namespace KanbanE.BL.IntegrationTests.Protokoll;
 
@@ -130,6 +132,51 @@ public class ProtokollaufbauTests
         Assert.That(zeilen, Has.Length.EqualTo(1));
         Assert.That(Lies(zeilen[0]).GetProperty("code").GetInt32(), Is.EqualTo(2));
         Assert.That(Directory.GetFileSystemEntries(_wurzel.FullName), Is.Empty);
+    }
+
+    [Test]
+    public void Wenn_der_ordner_fehlt_dann_legt_der_aufbau_ihn_selbst_an_und_schreibt_hinein()
+    {
+        var ordner = Path.Combine(_wurzel.FullName, "a", "log");
+
+        using (var logger = Protokollaufbau.Baue(new Protokolleinstellungen(ordner, Protokollstufe.Information)))
+        {
+            logger.Information("start.bereit port={Port}", 1);
+        }
+
+        Assert.That(File.ReadAllText(DateiVonHeute(ordner)), Does.Contain("start.bereit"));
+    }
+
+    [Test]
+    public void Wenn_die_tagesdatei_ein_verzeichnis_ist_dann_verweigert_der_aufbau_den_start_statt_still_nur_die_konsole_zu_bedienen()
+    {
+        var ordner = Path.Combine(_wurzel.FullName, "log");
+        Directory.CreateDirectory(DateiVonHeute(ordner));
+
+        var fehler = Assert.Throws<StartVerweigertException>(() => Protokollaufbau.Baue(new Protokolleinstellungen(ordner, Protokollstufe.Information)));
+
+        Assert.That(fehler.Message, Does.Contain("log-ordner"));
+    }
+
+    [Test]
+    public void Wenn_die_dateisenke_selbst_scheitert_dann_steht_der_grund_auf_stderr()
+    {
+        var ordner = Path.Combine(_wurzel.FullName, "log");
+        var urspruenglicheFehlerausgabe = Console.Error;
+        using var fehlerausgabe = new StringWriter(CultureInfo.InvariantCulture);
+        Console.SetError(fehlerausgabe);
+        try
+        {
+            using var logger = Protokollaufbau.Baue(new Protokolleinstellungen(ordner, Protokollstufe.Information));
+            SelfLog.WriteLine("Probe der Senkenfehler");
+        }
+        finally
+        {
+            SelfLog.Disable();
+            Console.SetError(urspruenglicheFehlerausgabe);
+        }
+
+        Assert.That(fehlerausgabe.ToString(), Does.Contain("Probe der Senkenfehler"));
     }
 
     private static string DateiVonHeute(string ordner)

@@ -1,5 +1,6 @@
 using KanbanE.BL.Konfiguration;
 using Serilog;
+using Serilog.Debugging;
 using Serilog.Core;
 using Serilog.Events;
 
@@ -17,8 +18,10 @@ public static class Protokollaufbau
 
     public static Logger Baue(Protokolleinstellungen einstellungen)
     {
+        Protokollordner.Sicherstellen(einstellungen.Ordner);
+        SelfLog.Enable(Console.Error);
         var format = new Protokollzeilenformat();
-        var dateiname = Path.Combine(einstellungen.Ordner, "kanbanE-.json");
+        var dateiname = Protokollordner.Dateimuster(einstellungen.Ordner);
         return new LoggerConfiguration()
             .MinimumLevel.Is(Mindeststufe(einstellungen.Stufe))
             .Enrich.FromLogContext()

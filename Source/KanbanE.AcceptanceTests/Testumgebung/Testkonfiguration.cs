@@ -18,6 +18,8 @@ internal sealed class Testkonfiguration : IAsyncDisposable
 
     public string Logordner { get; private init; } = "";
 
+    public string Tagesdatei => Path.Combine(Logordner, $"kanbanE-{DateTime.Now:yyyyMMdd}.json");
+
     public string Zertifikatsordner => Path.Combine(_ordner.FullName, "zertifikate");
 
     public string Stammzertifikat => Path.Combine(Zertifikatsordner, "ca.pem");

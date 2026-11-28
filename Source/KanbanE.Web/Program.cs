@@ -15,7 +15,6 @@ try
     var startkonfiguration = Startkonfiguration.Lies(args);
     var konfiguration = startkonfiguration.Werte;
     geheimnisse = Verbindungsgeheimnisse.Aus(konfiguration.Datenbank);
-    Protokollordner.Sicherstellen(konfiguration.Protokoll.Ordner);
     await WechsleZumVollenLoggerAsync(konfiguration.Protokoll);
     var zertifikatsablage = Zertifikatsablage.NebenDerKonfiguration(startkonfiguration.Pfad);
     var zertifikate = new ZertifikateSicherstellen(zertifikatsablage, new Netzwerkschnittstellen())
