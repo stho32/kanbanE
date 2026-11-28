@@ -1,0 +1,194 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Protokoll;
+
+internal sealed class ProtokollSchreiben : IAsyncDisposable
+{
+    public const string Marke = "Marke-XY";
+    public const string Key = "kbe_Schluessel-4711";
+    public const string Boardpfad = "/api/boards";
+    public const string FremdeHerkunft = "https://fremd.example";
+
+    private readonly Testdatenbank _datenbank;
+    private readonly Testkonfiguration _konfiguration;
+    private readonly int _port;
+    private readonly List<string> _gesendet = [];
+    private Testinstanz _instanz;
+    private string? _cookie;
+
+    private ProtokollSchreiben(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz, int port)
+    {
+        _datenbank = datenbank;
+        _konfiguration = konfiguration;
+        _instanz = instanz;
+        _port = port;
+    }
+
+    public IReadOnlyList<string> Gesendet => _gesendet.ToArray();
+
+    public string Logordner => _konfiguration.Logordner;
+
+    public static async Task<ProtokollSchreiben> GegebenEineEingerichteteInstanzMitLogStufeAsync(string logStufe)
+    {
+        return await GegebenEineInstanzMitLogStufeAsync(logStufe, einrichten: true);
+    }
+
+    public static async Task<ProtokollSchreiben> GegebenEineInstanzOhneEinrichtungMitLogStufeAsync(string logStufe)
+    {
+        return await GegebenEineInstanzMitLogStufeAsync(logStufe, einrichten: false);
+    }
+
+    public static async Task<ProtokollSchreiben> GegebenEineEingerichteteInstanzOhneLogEinstellungenAsync()
+    {
+        return await GegebenEineInstanzAsync(logStufe: null, logOrdner: null, einrichten: true);
+    }
+
+    public async Task<Apiantwort> WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync(string pfad = Boardpfad)
+    {
+        var rumpf = JsonSerializer.Serialize(new Dictionary<string, string> { ["titel"] = Marke });
+        return await SendeAsync(new Apianfrage(HttpMethod.Post, pfad, rumpf, "application/json", Autorisierung: $"Bearer {Key}"));
+    }
+
+    public async Task<Apiantwort> WennGesendetWirdAsync(Apianfrage anfrage)
+    {
+        return await SendeAsync(anfrage);
+    }
+
+    public async Task<Apiantwort> WennMitSitzungGesendetWirdAsync(string methode, string pfad)
+    {
+        return await SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, Cookie: _cookie));
+    }
+
+    public async Task<IReadOnlyList<Apiantwort>> WennJedeArtAbgewiesenWirdAsync()
+    {
+        var klein = new string('x', 17 * 1024);
+        var falsch = JsonSerializer.Serialize(new Dictionary<string, string> { ["anmeldename"] = Superadmin, ["passwort"] = "falsch-falsch-1" });
+        var zuGross = "{\"anmeldename\":\"" + klein + "\",\"passwort\":\"x\"}";
+        var zweitesFestlegen = JsonSerializer.Serialize(new Dictionary<string, string> { ["passwort"] = SuperadminFestlegen.Beispielpasswort });
+        return
+        [
+            await SendeAsync(new Apianfrage(HttpMethod.Post, Boardpfad, "{}", "application/json")),
+            await SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", falsch, "application/json")),
+            await SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", falsch, "application/json", Herkunft: FremdeHerkunft)),
+            await SendeAsync(new Apianfrage(HttpMethod.Post, SuperadminFestlegen.Einrichtungspfad, zweitesFestlegen, "application/json", _cookie)),
+            await SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", "{}", "application/json")),
+            await SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", zuGross, "application/json")),
+            await SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", "anmeldename=x", "text/plain")),
+            await SendeAsync(new Apianfrage(HttpMethod.Get, "/api/gibt-es-nicht", Cookie: _cookie))
+        ];
+    }
+
+    public async Task WennSichDerSuperadminAnUndAbmeldetAsync()
+    {
+        var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["anmeldename"] = Superadmin, ["passwort"] = SuperadminFestlegen.Beispielpasswort });
+        var angemeldet = await SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", inhalt, "application/json"));
+        var cookie = SuperadminFestlegen.SitzungscookieAus(angemeldet) ?? throw new InvalidOperationException($"Anmeldung antwortete {angemeldet.Status}.");
+        await SendeAsync(new Apianfrage(HttpMethod.Delete, "/api/sitzung", Cookie: cookie));
+    }
+
+    public async Task WennDieInstanzNeuMitLogStufeStartetAsync(string logStufe)
+    {
+        await _instanz.DisposeAsync();
+        _konfiguration.SetzeLogStufe(logStufe);
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, _port, null, null);
+    }
+
+    public async Task<bool> WarteBisAsync(Func<Protokollansicht, bool> bedingung, int sekunden = 10)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(sekunden);
+        while (DateTime.UtcNow < ende)
+        {
+            if (bedingung(Ansicht()))
+            {
+                return true;
+            }
+
+            await Task.Delay(50);
+        }
+
+        return bedingung(Ansicht());
+    }
+
+    public async Task<Protokollansicht> BeendeUndLiesDasProtokollAsync()
+    {
+        await _instanz.BeendeAsync();
+        return Ansicht();
+    }
+
+    public Protokollansicht Ansicht()
+    {
+        return new Protokollansicht(_instanz.Konsolenausgabe(), _instanz.Konsolenprotokoll(), _instanz.RoheDateizeilen(), _instanz.Dateiprotokoll(), _instanz.NichtLesbareKonsolenzeilen());
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _instanz.DisposeAsync();
+        await _konfiguration.DisposeAsync();
+        await _datenbank.DisposeAsync();
+    }
+
+    private static string Superadmin => KanbanE.BL.Benutzer.Superadmin.Anmeldename;
+
+    private static async Task<ProtokollSchreiben> GegebenEineInstanzMitLogStufeAsync(string logStufe, bool einrichten)
+    {
+        return await GegebenEineInstanzAsync(logStufe, "protokoll", einrichten);
+    }
+
+    private static async Task<ProtokollSchreiben> GegebenEineInstanzAsync(string? logStufe, string? logOrdner, bool einrichten)
+    {
+        var port = FreierPort.Ermittle();
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port, logOrdner, logStufe);
+        try
+        {
+            var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            var lauf = new ProtokollSchreiben(datenbank, konfiguration, instanz, port);
+            if (einrichten)
+            {
+                await lauf.RichteEinAsync();
+            }
+
+            return lauf;
+        }
+        catch
+        {
+            await konfiguration.DisposeAsync();
+            await datenbank.DisposeAsync();
+            throw;
+        }
+    }
+
+    private async Task RichteEinAsync()
+    {
+        var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["passwort"] = SuperadminFestlegen.Beispielpasswort });
+        var antwort = await SendeAsync(new Apianfrage(HttpMethod.Post, SuperadminFestlegen.Einrichtungspfad, inhalt, "application/json"));
+        _cookie = SuperadminFestlegen.SitzungscookieAus(antwort) ?? throw new InvalidOperationException($"Die Einrichtung antwortete {antwort.Status}: {antwort.Inhalt}");
+    }
+
+    private async Task<Apiantwort> SendeAsync(Apianfrage anfrage)
+    {
+        _gesendet.Add($"{anfrage.Inhalt} | {anfrage.Autorisierung} | {anfrage.Pfad}");
+        return await _instanz.SendeAsync(anfrage);
+    }
+}
+
+internal sealed record Protokollansicht(
+    IReadOnlyList<string> Konsole,
+    IReadOnlyList<Protokollzeile> KonsoleAlsZeilen,
+    IReadOnlyList<string> DateiRoh,
+    IReadOnlyList<Protokollzeile> DateiAlsZeilen,
+    IReadOnlyList<string> KonsoleNichtLesbar)
+{
+    public IReadOnlyList<Protokollzeile> Abweisungen(IReadOnlyList<Protokollzeile> zeilen)
+    {
+        return zeilen.Where(zeile => zeile.Ereignis == "anfrage.abgewiesen").ToList();
+    }
+
+    public int AnzahlAbweisungenInKonsoleUndDatei()
+    {
+        return Math.Min(Abweisungen(KonsoleAlsZeilen).Count, Abweisungen(DateiAlsZeilen).Count);
+    }
+}

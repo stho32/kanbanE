@@ -1,0 +1,267 @@
+using System.Text.RegularExpressions;
+using KanbanE.AcceptanceTests.Testsprache.Protokoll;
+using KanbanE.AcceptanceTests.Testsprache.Start;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Protokoll;
+
+[TestFixture]
+[Category("Akzeptanz")]
+[Category("I0006")]
+public class ProtokollSchreibenTests
+{
+    private const string ZeitMitVersatz = @"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}[+-]\d\d:\d\d$";
+    private const string Ereignisname = @"^[a-z]+(\.[a-z-]+)+$";
+
+    [Test]
+    public async Task Wenn_ohne_anmeldung_mit_marke_und_key_gesendet_wird_dann_steht_je_genau_eine_abweisungszeile_in_konsole_und_datei()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
+
+        var antwort = await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync();
+        var gesehen = await lauf.WarteBisAsync(ansicht => ansicht.AnzahlAbweisungenInKonsoleUndDatei() >= 1);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(antwort.Status, Is.EqualTo(401));
+        Assert.That(gesehen, Is.True, "die Abweisungszeile erscheint in Konsole und Datei");
+        Assert.That(Directory.GetFiles(lauf.Logordner), Has.Some.EndsWith($"kanbanE-{DateTime.Now:yyyyMMdd}.json"));
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var abweisungen = ansicht.Abweisungen(zeilen);
+            Assert.That(abweisungen, Has.Count.EqualTo(1));
+            var zeile = abweisungen[0];
+            Assert.That(zeile.Stufe, Is.EqualTo("Information"));
+            Assert.That(zeile.Zahl("status"), Is.EqualTo(401));
+            Assert.That(zeile.Text("grund"), Is.EqualTo("anmeldung.erforderlich"));
+            Assert.That(zeile.Text("methode"), Is.EqualTo("POST"));
+            Assert.That(zeile.Text("pfad"), Is.EqualTo(ProtokollSchreiben.Boardpfad));
+            Assert.That(zeile.Anfrage, Is.Not.Empty);
+            Assert.That(zeile.Zeit, Does.Match(ZeitMitVersatz));
+        }
+    }
+
+    [TestCase("Information")]
+    [TestCase("Debug")]
+    public async Task Wenn_marke_und_key_gesendet_wurden_dann_steht_keines_von_beiden_im_protokoll_auf_keiner_stufe(string logStufe)
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync(logStufe);
+
+        await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync();
+        await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync($"{ProtokollSchreiben.Boardpfad}?key={ProtokollSchreiben.Key}&q={ProtokollSchreiben.Marke}");
+        await lauf.WarteBisAsync(ansicht => ansicht.AnzahlAbweisungenInKonsoleUndDatei() >= 2);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(lauf.Gesendet, Has.Some.Contains(ProtokollSchreiben.Marke), "Positivkontrolle: der Rumpf ging hinaus");
+        Assert.That(lauf.Gesendet, Has.Some.Contains(ProtokollSchreiben.Key), "Positivkontrolle: der Key ging im Kopf hinaus");
+        Assert.That(ansicht.Abweisungen(ansicht.KonsoleAlsZeilen), Has.Count.EqualTo(2), "Positivkontrolle: die Abweisungszeilen sind in der Konsole");
+        Assert.That(ansicht.Abweisungen(ansicht.DateiAlsZeilen), Has.Count.EqualTo(2), "Positivkontrolle: die Abweisungszeilen sind in der Datei");
+        var alles = string.Join('\n', ansicht.Konsole.Concat(ansicht.DateiRoh));
+        foreach (var gesucht in new[] { "Marke-XY", "kbe_Schluessel-4711", "Schluessel-4711", "Marke", "Bearer" })
+        {
+            Assert.That(alles, Does.Not.Contain(gesucht), gesucht);
+        }
+
+        Assert.That(ansicht.Abweisungen(ansicht.KonsoleAlsZeilen).Select(zeile => zeile.Text("pfad")), Has.All.EqualTo(ProtokollSchreiben.Boardpfad), "der Pfad trägt nie die Abfragezeichenkette");
+    }
+
+    [Test]
+    public async Task Wenn_die_stufe_debug_ist_dann_steht_eine_debugzeile_fuer_die_beantwortete_anfrage_in_konsole_und_datei()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");
+
+        var antwort = await lauf.WennMitSitzungGesendetWirdAsync("GET", "/api/instanz");
+        var gesehen = await lauf.WarteBisAsync(ansicht => Beantwortet(ansicht.KonsoleAlsZeilen).Any() && Beantwortet(ansicht.DateiAlsZeilen).Any());
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(antwort.Status, Is.EqualTo(200));
+        Assert.That(gesehen, Is.True);
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            // Die Bereitschaftsprobe des Treibers ruft denselben Weg und steht ebenfalls dort.
+            Assert.That(Beantwortet(zeilen), Is.Not.Empty);
+            foreach (var zeile in Beantwortet(zeilen))
+            {
+                Assert.That(zeile.Stufe, Is.EqualTo("Debug"));
+                Assert.That(zeile.Zahl("status"), Is.EqualTo(200));
+                Assert.That(zeile.Text("methode"), Is.EqualTo("GET"));
+                Assert.That(zeile.Hat("dauer_ms"), Is.True);
+                Assert.That(zeile.Anfrage, Is.Not.Empty);
+            }
+        }
+    }
+
+    [Test]
+    public async Task Wenn_die_stufe_information_ist_dann_steht_nach_derselben_anfrage_keine_debugzeile_wohl_aber_start_bereit()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
+
+        var instanz = await lauf.WennMitSitzungGesendetWirdAsync("GET", "/api/instanz");
+        await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync();
+        var gesehen = await lauf.WarteBisAsync(ansicht => ansicht.AnzahlAbweisungenInKonsoleUndDatei() >= 1);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(instanz.Status, Is.EqualTo(200));
+        Assert.That(gesehen, Is.True, "Nachlaufmarke: die spätere Abweisung steht schon im Protokoll, die Debugzeile der früheren Anfrage wäre es auch");
+        Assert.That(ansicht.KonsoleAlsZeilen.Select(zeile => zeile.Stufe), Has.None.EqualTo("Debug"));
+        Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Stufe), Has.None.EqualTo("Debug"));
+        Assert.That(ansicht.KonsoleAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
+        Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
+    }
+
+    [Test]
+    public async Task Wenn_log_ordner_und_log_stufe_fehlen_dann_liegt_die_datei_unter_log_neben_der_konfiguration_ohne_debugzeilen()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzOhneLogEinstellungenAsync();
+
+        await lauf.WennMitSitzungGesendetWirdAsync("GET", "/api/instanz");
+        await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync();
+        await lauf.WarteBisAsync(ansicht => ansicht.AnzahlAbweisungenInKonsoleUndDatei() >= 1);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(lauf.Logordner, Does.EndWith(Path.DirectorySeparatorChar + "log"));
+        Assert.That(Directory.GetFiles(lauf.Logordner), Has.Some.Matches<string>(pfad => Regex.IsMatch(Path.GetFileName(pfad), @"^kanbanE-\d{8}\.json$")));
+        Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
+        Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Stufe), Has.None.EqualTo("Debug"));
+        Assert.That(ansicht.KonsoleAlsZeilen.Select(zeile => zeile.Stufe), Has.None.EqualTo("Debug"));
+    }
+
+    [Test]
+    public async Task Wenn_log_stufe_unbekannt_ist_dann_endet_der_start_mit_code_2_und_stderr_nennt_log_stufe()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var port = FreierPort.Ermittle();
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port, logStufe: "Laut");
+
+        ausgang.DannVerweigertKanbanEDenStart(2, "Konfiguration: ", "log-stufe");
+        Assert.That(FreierPort.IstErreichbar(port), Is.False);
+    }
+
+    [Test]
+    public async Task Wenn_zwei_anfragen_ohne_anmeldung_kommen_dann_tragen_ihre_zeilen_je_eine_eigene_kennung()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");
+
+        await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync();
+        await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync();
+        await lauf.WarteBisAsync(ansicht => ZeilenZumBoardpfad(ansicht.KonsoleAlsZeilen).Count >= 4 && ZeilenZumBoardpfad(ansicht.DateiAlsZeilen).Count >= 4);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var beideAnfragen = ZeilenZumBoardpfad(zeilen);
+            Assert.That(beideAnfragen, Has.Count.EqualTo(4), "zwei Anfragen, vier Zeilen");
+            var gruppen = beideAnfragen.GroupBy(zeile => zeile.Anfrage).ToList();
+            Assert.That(gruppen, Has.Count.EqualTo(2), "zwei Anfragen, zwei Kennungen");
+            Assert.That(gruppen.Select(gruppe => gruppe.Key), Has.None.Empty);
+            foreach (var gruppe in gruppen)
+            {
+                Assert.That(gruppe.Select(zeile => zeile.Ereignis).Order(StringComparer.Ordinal), Is.EqualTo(new[] { "anfrage.abgewiesen", "anfrage.beantwortet" }), gruppe.Key);
+            }
+        }
+    }
+
+    [Test]
+    public async Task Wenn_jede_art_der_abweisung_ausgeloest_wird_dann_steht_je_genau_eine_zeile_mit_status_und_grund_der_antwort()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
+        (int Status, string Grund)[] erwartet =
+        [
+            (401, "anmeldung.erforderlich"), (401, "anmeldung.fehlgeschlagen"), (403, "herkunft.unzulaessig"), (409, "einrichtung.abgeschlossen"),
+            (400, "anfrage.ungueltig"), (413, "anfrage.zu-gross"), (415, "anfrage.kein-json"), (404, "weg.unbekannt")
+        ];
+
+        var antworten = await lauf.WennJedeArtAbgewiesenWirdAsync();
+        var erfolg = await lauf.WennMitSitzungGesendetWirdAsync("GET", "/api/instanz");
+        var gesehen = await lauf.WarteBisAsync(ansicht => ansicht.Abweisungen(ansicht.KonsoleAlsZeilen).Count >= 8 && ansicht.Abweisungen(ansicht.DateiAlsZeilen).Count >= 8);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(antworten.Select(antwort => antwort.Status), Is.EqualTo(erwartet.Select(eintrag => eintrag.Status)));
+        Assert.That(erfolg.Status, Is.EqualTo(200));
+        Assert.That(gesehen, Is.True);
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var gefunden = ansicht.Abweisungen(zeilen).Select(zeile => (zeile.Zahl("status") ?? 0, zeile.Text("grund") ?? ""));
+            Assert.That(gefunden, Is.EqualTo(erwartet), "8 Abweisungen, 8 Zeilen, keine für die Antwort 200");
+        }
+    }
+
+    [Test]
+    public async Task Wenn_die_einrichtung_offen_ist_dann_erzeugt_die_409_genau_eine_abweisungszeile()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineInstanzOhneEinrichtungMitLogStufeAsync("Information");
+
+        var antwort = await lauf.WennMitSitzungGesendetWirdAsync("GET", "/api/boards");
+        await lauf.WarteBisAsync(ansicht => ansicht.Abweisungen(ansicht.KonsoleAlsZeilen).Count >= 1 && ansicht.Abweisungen(ansicht.DateiAlsZeilen).Count >= 1);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(antwort.Status, Is.EqualTo(409));
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var abweisung = ansicht.Abweisungen(zeilen).Single();
+            Assert.That(abweisung.Zahl("status"), Is.EqualTo(409));
+            Assert.That(abweisung.Text("grund"), Is.EqualTo("einrichtung.offen"));
+        }
+    }
+
+    [Test]
+    public async Task Wenn_ein_vollstaendiger_lauf_gelesen_wird_dann_ist_jede_zeile_json_mit_hausfeldern_und_gueltigem_ereignisnamen()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");
+
+        await lauf.WennJedeArtAbgewiesenWirdAsync();
+        await lauf.WennSichDerSuperadminAnUndAbmeldetAsync();
+        await lauf.WarteBisAsync(ansicht => ansicht.KonsoleAlsZeilen.Any(zeile => zeile.Ereignis == "anmeldung.abgemeldet") && ansicht.DateiAlsZeilen.Any(zeile => zeile.Ereignis == "anmeldung.abgemeldet"));
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(ansicht.KonsoleNichtLesbar, Is.Empty, "jede Zeile der Konsole ist JSON");
+        Assert.That(ansicht.DateiRoh, Has.Count.EqualTo(ansicht.DateiAlsZeilen.Count), "jede Zeile der Datei ist JSON");
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            Assert.That(zeilen, Has.Count.GreaterThanOrEqualTo(10), "Positivkontrolle: der Lauf hat Zeilen");
+            foreach (var zeile in zeilen)
+            {
+                Assert.That(zeile.Zeit, Does.Match(ZeitMitVersatz), zeile.Roh);
+                Assert.That(zeile.Stufe, Is.AnyOf("Debug", "Information", "Warning", "Error"), zeile.Roh);
+                Assert.That(zeile.Hat("nachricht"), Is.True, zeile.Roh);
+                Assert.That(zeile.Ereignis, Does.Match(Ereignisname), zeile.Roh);
+            }
+        }
+
+        Assert.That(ansicht.KonsoleAlsZeilen.Count, Is.EqualTo(ansicht.DateiAlsZeilen.Count), "Konsole und Datei tragen dieselben Zeilen");
+    }
+
+    [Test]
+    public async Task Wenn_der_log_ordner_unter_einer_datei_liegt_dann_endet_der_start_mit_code_2_ohne_bereitschaft_und_stderr_nennt_log_ordner()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var port = FreierPort.Ermittle();
+
+        var ausgang = await Startfehler.WennDerLogOrdnerUnterEinerDateiLiegtAsync(datenbank.Verbindungszeichenfolge, port);
+
+        ausgang.DannVerweigertKanbanEDenStart(2, "Konfiguration: ", "log-ordner");
+        Assert.That(FreierPort.IstErreichbar(port), Is.False, "der Port nimmt keine Verbindung an");
+    }
+
+    [Test]
+    public async Task Wenn_der_port_fehlt_dann_steht_auf_der_konsole_eine_json_zeile_start_verweigert_und_stderr_bleibt_unveraendert()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, null);
+
+        ausgang.DannVerweigertKanbanEDenStart(2, "Konfiguration: ", "port");
+        ausgang.DannStehtAufDerKonsoleEineJsonZeileStartVerweigert(2);
+    }
+
+    private static List<Protokollzeile> ZeilenZumBoardpfad(IReadOnlyList<Protokollzeile> zeilen)
+    {
+        return zeilen.Where(zeile => zeile.Text("pfad") == ProtokollSchreiben.Boardpfad).ToList();
+    }
+
+    private static List<Protokollzeile> Beantwortet(IReadOnlyList<Protokollzeile> zeilen)
+    {
+        return zeilen.Where(zeile => zeile.Ereignis == "anfrage.beantwortet" && zeile.Text("pfad") == "/api/instanz").ToList();
+    }
+}
