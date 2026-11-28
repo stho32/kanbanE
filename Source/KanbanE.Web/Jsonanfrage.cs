@@ -9,6 +9,7 @@ internal static class Jsonanfrage
     private const string Json = "application/json";
     private const string Utf8 = "utf-8";
     private const int HoechstgroesseInByte = 16 * 1024;
+    private const int HoechstgroesseMitTransportrahmenInByte = 128 * 1024;
 
     public static bool IstJson(string? inhaltstyp)
     {
@@ -34,9 +35,26 @@ internal static class Jsonanfrage
 
         try
         {
-            using var puffer = new MemoryStream();
-            await anfrage.Body.CopyToAsync(puffer, ct);
-            return puffer.ToArray();
+            var puffergroesse = HoechstgroesseInByte + 1;
+            if (anfrage.ContentLength is long inhaltslaenge)
+            {
+                puffergroesse = (int)inhaltslaenge;
+            }
+
+            var puffer = new byte[puffergroesse];
+            var gelesen = await anfrage.Body.ReadAtLeastAsync(puffer, puffer.Length, throwOnEndOfStream: false, ct);
+            var enthaeltZuVieleNutzbytes = gelesen > HoechstgroesseInByte;
+            if (enthaeltZuVieleNutzbytes)
+            {
+                return null;
+            }
+
+            if (gelesen == puffer.Length)
+            {
+                return puffer;
+            }
+
+            return puffer[..gelesen];
         }
         catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status413PayloadTooLarge)
         {
@@ -89,6 +107,11 @@ internal static class Jsonanfrage
         if (grenze is { IsReadOnly: false })
         {
             grenze.MaxRequestBodySize = HoechstgroesseInByte;
+            if (anfrage.ContentLength is null)
+            {
+                // Kestrel zählt bei chunked auch den Transportrahmen; die Nutzdaten begrenzen wir beim Lesen.
+                grenze.MaxRequestBodySize = HoechstgroesseMitTransportrahmenInByte;
+            }
         }
 
         return anfrage.ContentLength > HoechstgroesseInByte;
