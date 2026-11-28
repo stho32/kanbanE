@@ -41,7 +41,7 @@ Mit R00006 und R00007 hat `mi` ein Board und sieht es, aber es bleibt leer: es g
 - Der Titel ist getrimmt 1–200 Zeichen ohne Steuerzeichen (Vorschlag ADR-0016, Offene Fragen).
 - Zuständige sind 0 bis 20 Kürzel bekannter Benutzer; doppelte Kürzel zählen einmal.
 - Anlegen verlangt die Stufe „bearbeiten“ auf dem Board. Ein Board ohne Recht und ein nicht vorhandenes Board ergeben dieselbe Antwort 404 (PO-Entscheidung #49); „eingeladen“ ergibt 403.
-- Anlegen ist eine Transaktion: Aufgabe, Zuständige, Platz, Nummer, das Ereignis „angelegt“ und der Zugang in die erste Spalte entstehen zusammen oder gar nicht; ein Fehlschlag verbraucht keine Nummer.
+- Anlegen ist eine Transaktion: Aufgabe, Zuständige, Platz, Nummer, das Ereignis „angelegt“ und der Zugang in ihre Spalte entstehen zusammen oder gar nicht; ein Fehlschlag verbraucht keine Nummer.
 - Die Karte auf dem Board zeigt ab jetzt Nummer, Titel und Zuständige statt des Platzhalters aus R00007 (PO-Entscheidung #50).
 
 ## Nicht-funktionale Anforderungen
@@ -76,7 +76,7 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 
 ### Fehler sichtbar
 
-- [ ] Gegeben das Anlegen antwortet nach 2 s mit 500, wenn `mi` „Login reparieren“ mit Strg+Enter anlegt, dann bleibt das Fenster offen, zeigt während der Anfrage, dass angelegt wird, danach „Die Aufgabe konnte nicht angelegt werden.“ mit „Erneut versuchen“, und der Titel bleibt; antwortet „Erneut versuchen“ mit 201, schließt das Fenster, und die Karte liegt oben. Ein leerer Titel zeigt im Fenster „Der Titel braucht 1 bis 200 Zeichen.“ mit dem Fokus im Titel; eine abgelaufene Sitzung (401) führt zur Anmeldeseite. (Browser-E2E mit verzögert antwortendem Server; Wortlaute sind Vorschlag bis zur Freigabe des Artboards D0010)
+- [ ] Gegeben das Anlegen antwortet nach 2 s mit 500, wenn `mi` „Login reparieren“ mit Strg+Enter anlegt, dann bleibt das Fenster offen, zeigt während der Anfrage, dass angelegt wird, danach „Die Aufgabe konnte nicht angelegt werden.“ mit „Erneut versuchen“, und der Titel bleibt; antwortet „Erneut versuchen“ mit 201, schließt das Fenster, und die Karte liegt oben. Ein leerer Titel zeigt im Fenster „Der Titel braucht 1 bis 200 Zeichen.“ mit dem Fokus im Titel; eine abgelaufene Sitzung (401) führt zur Anmeldeseite. Bleibt die Antwort aus (Netzabbruch oder Frist von 15 s), dann bleibt das Fenster offen, der Titel bleibt, und es zeigt „Die Aufgabe konnte nicht bestätigt werden. Sie kann trotzdem angelegt worden sein.“ mit „Erneut versuchen“. (Browser-E2E mit verzögert antwortendem Server; die Frist ist im Test verkürzbar, kein Warten auf die Wanduhr)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -153,7 +153,6 @@ Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Intera
   - Ein Wiederholen nach verlorener Antwort legt eine zweite Aufgabe an; das wird hingenommen, bis I0039 den `key` bringt.
 - Mehr als 20 Zuständige sind 400 `zustaendige.ungueltig` (ADR-0016 nennt die Grenze, nicht den Code; Bestätigung durch den architekt).
 - R00009 trägt die 20 gleichzeitigen Anlegen; I0098 übernimmt den Test als Bestand.
-- Die Wortlaute der Meldungen im Fenster sind Vorschlag bis zur Freigabe des Artboards D0010.
 - „Zuständige“ und „Kürzel“ fehlen im Domänenwissen (Frage an den fachspezialist).
 
 ## Manuelle Vorbereitungstätigkeiten
@@ -180,5 +179,7 @@ Nach R00007 sieht `mi` ihr Board, kann aber nichts darauf legen; ein Kanban ohne
 - Die 20 gleichzeitigen Anlegen erst mit I0098: verworfen, weil die Nummernvergabe hier entsteht und ein Fehler darin sonst bis I0098 unbemerkt bliebe.
 
 **Außerhalb dieses Slices:** Schnelleingabe mit Kürzeln (I0095), Liste (I0096), Duplizieren (I0097), Aufgabe ohne Board und Nummer ausdrücklich setzen (I0098), Adresse der Aufgabe und `Location` (I0099, I0035), `key` gegen doppeltes Anlegen (I0039), Bewegen und Neuordnen (I0062, I0129), Verlauf mit Zugang und Anlegen als einer Zeile (I0043), Live in fremden Sichten (I0070), Personen und Agenten als Zuständige (I0019, I0133), Hilfe `?` und Tastenfolgen (D0018).
+
+**Änderung 2026-11-28** (PO-Entscheidung #94, `AI-Team/po-entscheidungen.md`): Fehlerpfad-Kriterium um den unbestätigten Ausgang ergänzt, Frist 15 s je Anfrage (F21, PO-Entscheidung #49, wie R00006 und D0010) statt der vorgeschlagenen 10 s; Transaktionspunkt „Zugang in ihre Spalte“ statt „in die erste Spalte“ („+“ legt in jeder Spalte an); Zusatz „Wortlaute sind Vorschlag bis zur Freigabe des Artboards D0010“ im Kriterium und unter „Offene Fragen“ gestrichen (Wortlaute vom PO bestätigt).
 
 **Umfang:** I0094: 15 Bubbles — 11 Standardmuster (2h), 4 unklar (2–4h): 30–38h, ungemessen (die bestätigten Ist-Zeiten aus R00002 und R00003 liegen mit 0,01–0,27 h unter der Untergrenze von 0,4 h je Bubble und sind kein Beleg; Richtwerte wie R00007).
