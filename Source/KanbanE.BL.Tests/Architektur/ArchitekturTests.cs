@@ -78,15 +78,29 @@ public class ArchitekturTests
     [TestCase("BoardRecht", "Boards/Rechte/RechteRepository.cs")]
     [TestCase("Nummernkreis", "Nummernkreise/NummernkreisRepository.cs")]
     [TestCase("BoardEreignis", "Ereignisse/EreignisRepository.cs")]
+    [TestCase("BoardNutzung", "Boards/Nutzung/BoardnutzungRepository.cs")]
     public void R4_jede_Boardtabelle_hat_genau_ein_schreibendes_Repository(string tabelle, string repository)
     {
-        var muster = $@"\b(?:INSERT\s+(?:INTO\s+)?|UPDATE\s+|DELETE\s+(?:FROM\s+)?|MERGE\s+(?:INTO\s+)?)dbo\.{tabelle}\b";
-        var schreibzugriff = new Regex(muster, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-        var dateien = _quelle.QuelldateienMit("KanbanE.BL", schreibzugriff.IsMatch);
+        var dateien = _quelle.QuelldateienMit("KanbanE.BL", Schreibzugriff(tabelle).IsMatch);
 
         var erwarteterPfad = repository.Replace('/', Path.DirectorySeparatorChar);
         Assert.That(dateien, Is.EqualTo(new[] { erwarteterPfad }));
+    }
+
+    [Test]
+    public void R4_Platz_hat_bis_zum_ersten_Schreibweg_keinen_Schreiber_und_wird_im_Topic_Boards_gelesen()
+    {
+        var schreiber = _quelle.QuelldateienMit("KanbanE.BL", Schreibzugriff("Platz").IsMatch);
+        var leser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("FROM dbo.Platz", StringComparison.Ordinal));
+
+        Assert.That(schreiber, Is.Empty);
+        Assert.That(leser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
+    }
+
+    private static Regex Schreibzugriff(string tabelle)
+    {
+        var muster = $@"\b(?:INSERT\s+(?:INTO\s+)?|UPDATE\s+|DELETE\s+(?:FROM\s+)?|MERGE\s+(?:INTO\s+)?)dbo\.{tabelle}\b";
+        return new Regex(muster, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     [TestCase("KanbanE.BL.Tests")]

@@ -1,0 +1,35 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Rechte;
+
+namespace KanbanE.BL.Boards.Ansicht;
+
+public sealed class KartenSeiteLesen(string verbindung)
+{
+    private readonly RechteRepository _rechte = new(verbindung);
+    private readonly BoardleseRepository _boards = new(verbindung);
+
+    public async Task<Kartenseitenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, int spalteId, string? nach,
+        string? limit, CancellationToken ct = default)
+    {
+        var form = Leseformpruefung.PruefeKartenseite(spalteId, nach, limit);
+        if (form is LeseformUngueltig ungueltig)
+        {
+            return new Kartenseitenergebnis.Ungueltig(ungueltig.Grund);
+        }
+
+        var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);
+        if (board is null)
+        {
+            return new Kartenseitenergebnis.NichtGefunden();
+        }
+
+        var seitenform = (Kartenseitenform)form;
+        var (seite, gelieferteZeilen) = await _boards.LiesSeiteAsync(board.Id, spalteId, seitenform, ct);
+        if (seite is null)
+        {
+            return new Kartenseitenergebnis.NichtGefunden();
+        }
+
+        return new Kartenseitenergebnis.Gefunden(board.Id, seitenform, seite, gelieferteZeilen);
+    }
+}

@@ -1,9 +1,11 @@
+using System.Text.RegularExpressions;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Datenzugriff;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Boards.Rechte;
 
-public sealed class RechteRepository(string verbindung)
+public sealed partial class RechteRepository(string verbindung)
 {
     private const string GewaehreRecht = """
         INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe)
@@ -18,7 +20,46 @@ public sealed class RechteRepository(string verbindung)
            AND Stufe >= @Stufe;
         """;
 
+    private const string LiesSichtbaresBoard = $$"""
+        SELECT b.Id, b.Slug, b.Titel, r.Stufe
+          FROM dbo.Board b
+          LEFT JOIN dbo.BoardRecht r ON r.BoardId = b.Id
+                                    AND r.BenutzerId = @BenutzerId
+         WHERE b.Slug = CONVERT(VARCHAR(40), @Slug)
+           AND b.GeloeschtAm IS NULL
+           AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}};
+        """;
+
     private readonly SqlZugriff _sql = new();
+
+    internal async Task<SichtbaresBoard?> FindeSichtbaresAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct)
+    {
+        var kannEinSlugSein = SlugForm().IsMatch(slug);
+        if (!kannEinSlugSein)
+        {
+            return null;
+        }
+
+        Abfrageparameter[] parameter = [new("@Slug", slug), .. Sichtbarkeitsfilter.Parameter(benutzer)];
+        var boards = await _sql.MitVerbindungAsync(verbindung,
+            sql => sql.LiesAsync(LiesSichtbaresBoard, parameter, LiesBoard, ct), ct);
+        return boards.SingleOrDefault();
+    }
+
+    private static SichtbaresBoard LiesBoard(SqlDataReader leser)
+    {
+        var recht = Boardstufe.Administrator;
+        var hatRechtezeile = !leser.IsDBNull(3);
+        if (hatRechtezeile)
+        {
+            recht = (Boardstufe)leser.GetByte(3);
+        }
+
+        return new SichtbaresBoard(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), recht);
+    }
+
+    [GeneratedRegex("^[a-z0-9-]{1,40}$", RegexOptions.CultureInvariant)]
+    private static partial Regex SlugForm();
 
     public async Task<bool> DarfAsync(AngemeldeterBenutzer benutzer, int boardId, Boardstufe stufe, CancellationToken ct = default)
     {

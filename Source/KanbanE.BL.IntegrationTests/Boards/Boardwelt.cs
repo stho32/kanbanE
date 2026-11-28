@@ -1,0 +1,164 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards;
+using KanbanE.BL.Ereignisse;
+using KanbanE.BL.IntegrationTests.Benutzer;
+using KanbanE.BL.IntegrationTests.Testhilfen;
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.BL.IntegrationTests.Boards;
+
+internal sealed class Boardwelt : IAsyncDisposable
+{
+    public static readonly DateTimeOffset Zehn = new(2026, 11, 28, 10, 0, 0, TimeSpan.Zero);
+
+    private readonly Testdatenbank _datenbank;
+
+    private Boardwelt(Testdatenbank datenbank, AngemeldeterBenutzer mi, AngemeldeterBenutzer jb, AngemeldeterBenutzer superadmin)
+    {
+        _datenbank = datenbank;
+        Mi = mi;
+        Jb = jb;
+        Superadmin = superadmin;
+    }
+
+    public string Verbindung => _datenbank.Verbindungszeichenfolge;
+
+    public AngemeldeterBenutzer Mi { get; }
+
+    public AngemeldeterBenutzer Jb { get; }
+
+    public AngemeldeterBenutzer Superadmin { get; }
+
+    public GestellteUhr Uhr { get; } = new(Zehn);
+
+    public static async Task<Boardwelt> MitMiJbUndSuperadminAsync()
+    {
+        var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var verbindung = datenbank.Verbindungszeichenfolge;
+        await Datenbank.FuehreAusAsync(verbindung, """
+            INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                 VALUES (N'superadmin', N'sa', N'Superadmin', 'test', 1, 0, SYSDATETIMEOFFSET()),
+                        (N'mi', N'mi', N'Mi', 'test', 0, 0, SYSDATETIMEOFFSET()),
+                        (N'jb', N'jb', N'Jb', 'test', 0, 0, SYSDATETIMEOFFSET());
+            """);
+        var mi = await BenutzerAsync(verbindung, "mi", false);
+        var jb = await BenutzerAsync(verbindung, "jb", false);
+        var superadmin = await BenutzerAsync(verbindung, "superadmin", true);
+        return new Boardwelt(datenbank, mi, jb, superadmin);
+    }
+
+    public async Task<Board> MiLegtAnAsync(string titel)
+    {
+        var anlegen = new BoardAnlegen(Verbindung, Uhr, new LeererEreignisverteiler());
+        var ergebnis = await anlegen.AusfuehrenAsync(Mi, titel);
+        return ((Boardanlageergebnis.Angelegt)ergebnis).Board;
+    }
+
+    public static Boardspalte Spalte(Board board, string name)
+    {
+        foreach (var spalte in board.Spalten)
+        {
+            if (spalte.Name == name)
+            {
+                return spalte;
+            }
+        }
+
+        throw new InvalidOperationException($"Das Board hat keine Spalte {name}.");
+    }
+
+    public async Task PlatziereAsync(Board board, string spalte, long position, Guid aufgabe)
+    {
+        await using var verbindung = new SqlConnection(Verbindung);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            INSERT INTO dbo.Platz (BoardId, SpalteId, Position, AufgabeId)
+                 VALUES (@BoardId, @SpalteId, @Position, @AufgabeId);
+            """;
+        befehl.Parameters.AddWithValue("@BoardId", board.Id);
+        befehl.Parameters.AddWithValue("@SpalteId", Spalte(board, spalte).Id);
+        befehl.Parameters.AddWithValue("@Position", position);
+        befehl.Parameters.AddWithValue("@AufgabeId", aufgabe);
+        await befehl.ExecuteNonQueryAsync();
+    }
+
+    public async Task<IReadOnlyList<Guid>> PlatziereVieleAsync(Board board, string spalte, int anzahl)
+    {
+        var aufgaben = Enumerable.Range(0, anzahl).Select(_ => Guid.NewGuid()).ToArray();
+        using var tabelle = new System.Data.DataTable();
+        tabelle.Columns.Add("BoardId", typeof(int));
+        tabelle.Columns.Add("SpalteId", typeof(int));
+        tabelle.Columns.Add("Position", typeof(long));
+        tabelle.Columns.Add("AufgabeId", typeof(Guid));
+        var spalteId = Spalte(board, spalte).Id;
+        for (var index = 0; index < anzahl; index++)
+        {
+            tabelle.Rows.Add(board.Id, spalteId, (index + 1) * 1024L, aufgaben[index]);
+        }
+
+        await using var verbindung = new SqlConnection(Verbindung);
+        await verbindung.OpenAsync();
+        using var kopie = new SqlBulkCopy(verbindung) { DestinationTableName = "dbo.Platz" };
+        await kopie.WriteToServerAsync(tabelle);
+        return aufgaben;
+    }
+
+    public async Task EntferneAsync(Guid aufgabe)
+    {
+        await Datenbank.FuehreAusAsync(Verbindung, $"DELETE FROM dbo.Platz WHERE AufgabeId = '{aufgabe}';");
+    }
+
+    public async Task EntferneSpalteAsync(Board board, string spalte)
+    {
+        await Datenbank.FuehreAusAsync(Verbindung, $"UPDATE dbo.Spalte SET EntferntAm = SYSDATETIMEOFFSET() WHERE Id = {Spalte(board, spalte).Id};");
+    }
+
+    public async Task GewaehreAsync(Board board, AngemeldeterBenutzer benutzer, byte stufe)
+    {
+        await Datenbank.FuehreAusAsync(Verbindung, $"INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe) VALUES ({board.Id}, {benutzer.Id}, {stufe});");
+    }
+
+    public async Task EntziehAsync(Board board, AngemeldeterBenutzer benutzer)
+    {
+        await Datenbank.FuehreAusAsync(Verbindung, $"DELETE FROM dbo.BoardRecht WHERE BoardId = {board.Id} AND BenutzerId = {benutzer.Id};");
+    }
+
+    public async Task LoescheBoardAsync(Board board)
+    {
+        await Datenbank.FuehreAusAsync(Verbindung, $"UPDATE dbo.Board SET GeloeschtAm = SYSDATETIMEOFFSET() WHERE Id = {board.Id};");
+    }
+
+    public async Task MerkeVonHandAsync(AngemeldeterBenutzer benutzer, Board board, DateTimeOffset zeitpunkt)
+    {
+        await using var verbindung = new SqlConnection(Verbindung);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            INSERT INTO dbo.BoardNutzung (BenutzerId, BoardId, ZuletztAm)
+                 VALUES (@BenutzerId, @BoardId, @ZuletztAm);
+            """;
+        befehl.Parameters.AddWithValue("@BenutzerId", benutzer.Id);
+        befehl.Parameters.AddWithValue("@BoardId", board.Id);
+        befehl.Parameters.AddWithValue("@ZuletztAm", zeitpunkt);
+        await befehl.ExecuteNonQueryAsync();
+    }
+
+    public Task<int> NutzungenAsync(AngemeldeterBenutzer benutzer) =>
+        Datenbank.ZaehleAsync(Verbindung, $"SELECT COUNT(*) FROM dbo.BoardNutzung WHERE BenutzerId = {benutzer.Id};");
+
+    public Task<int> NutzungenAsync(AngemeldeterBenutzer benutzer, Board board) =>
+        Datenbank.ZaehleAsync(Verbindung, $"SELECT COUNT(*) FROM dbo.BoardNutzung WHERE BenutzerId = {benutzer.Id} AND BoardId = {board.Id};");
+
+    public async Task<DateTimeOffset> ZuletztAmAsync(AngemeldeterBenutzer benutzer, Board board) =>
+        (DateTimeOffset)(await Datenbank.LiesWertAsync(Verbindung,
+            $"SELECT ZuletztAm FROM dbo.BoardNutzung WHERE BenutzerId = {benutzer.Id} AND BoardId = {board.Id};"))!;
+
+    public ValueTask DisposeAsync() => _datenbank.DisposeAsync();
+
+    private static async Task<AngemeldeterBenutzer> BenutzerAsync(string verbindung, string name, bool istSuperadmin)
+    {
+        var id = await Datenbank.LiesWertAsync(verbindung, $"SELECT Id FROM dbo.Benutzer WHERE Anmeldename = '{name}'");
+        return new AngemeldeterBenutzer((int)id!, name, istSuperadmin);
+    }
+}

@@ -1,0 +1,31 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Rechte;
+
+namespace KanbanE.BL.Boards.Ansicht;
+
+public sealed class BoardAnsehen(string verbindung)
+{
+    private readonly RechteRepository _rechte = new(verbindung);
+    private readonly BoardleseRepository _boards = new(verbindung);
+
+    public async Task<Boardleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, string? kartenProSpalte,
+        CancellationToken ct = default)
+    {
+        var form = Leseformpruefung.PruefeBoardlesen(kartenProSpalte);
+        if (form is LeseformUngueltig ungueltig)
+        {
+            return new Boardleseergebnis.Ungueltig(ungueltig.Grund);
+        }
+
+        var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);
+        if (board is null)
+        {
+            return new Boardleseergebnis.NichtGefunden();
+        }
+
+        var leseform = (Boardleseform)form;
+        var (spalten, gelieferteZeilen) = await _boards.LiesSpaltenAsync(board.Id, leseform, ct);
+        var sicht = new Boardsicht(board.Id, board.Slug, board.Titel, board.Recht, spalten);
+        return new Boardleseergebnis.Gefunden(sicht, leseform, gelieferteZeilen);
+    }
+}
