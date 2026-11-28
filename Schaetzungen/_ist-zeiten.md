@@ -34,3 +34,10 @@ Nie vom User erfragen.
 | 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0034–B0036 Sperre, Einrichtungsendpunkt, GET /api/wer | Standard | 3×2h | — | 0,05h | autonom |
 | 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0038 Einrichtungsseite | unklar | 2-4h | — | 0,05h | autonom |
 | 2026-11-28 | R00003 Superadmin-Passwort festlegen | Lauf R00003 | Konsolidierung | — | — | 0,30h | autonom |
+| 2026-11-28 | R00005 Anmelden und abmelden | B0079 Akzeptanztests (rot) | unklar | 2-4h | — | 0,25h | autonom |
+| 2026-11-28 | R00005 Anmelden und abmelden | B0070, B0074 Scheinhash und Neu-Hash | Standard | 2×2h | — | 0,05h | autonom |
+| 2026-11-28 | R00005 Anmelden und abmelden | B0071 Repository | unklar | 2-4h | — | 0,10h | autonom |
+| 2026-11-28 | R00005 Anmelden und abmelden | B0072, B0073 Anmeldung und Beenden | unklar | 2h + 2-4h | — | 0,15h | autonom |
+| 2026-11-28 | R00005 Anmelden und abmelden | B0075–B0077 Herkunft, Anmeldepflicht, Endpunkte | unklar | 2h + 2-4h + 2h | — | 0,25h | autonom |
+| 2026-11-28 | R00005 Anmelden und abmelden | B0078 Oberfläche | unklar | 2-4h | — | 0,30h | autonom |
+| 2026-11-28 | R00005 Anmelden und abmelden | Lauf R00005 | Konsolidierung | — | — | 0,40h | autonom |
