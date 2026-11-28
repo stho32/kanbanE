@@ -28,6 +28,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - eingehend: `GET /api/instanz` liefert Adresse und Version (I0001), später den Zustand von Datenbank und Ablageordner (I0009)
 - eingehend: `POST /api/boards` `{titel}` → 201 mit `Location: /api/boards/<slug>` und `{slug, titel, spalten, nummernkreis, recht}`, 400/409 mit `{fehler}`; Ressource ist das Board unter seinem Slug, Lesen später `GET /api/boards/{slug}` und `GET /api/boards?q=&seite=` ([ADR-0013](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md), I0049)
 - eingehend: `POST /api/benutzer` `{anmeldename, kuerzel, name, passwort}` → 201 `{anmeldename, kuerzel, name, art}` ohne `Location`; nur der Superadmin (403 vor dem Lesen des Körpers), 400/409 mit `{fehler}` ([A00051](A00051-benutzer-anlegen.md), [ADR-0020](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md))
+- eingehend: `GET /api/boards?sortierung=zuletzt&proSeite=`, `GET /api/boards/{slug}?kartenProSpalte=`, `GET /api/boards/{slug}/spalten/{id}/karten?nach=&limit=` und `POST /api/boards/{slug}/benutzt` (204, ohne Körper, `MaxRequestBodySize = 0`) ([A00028](A00028-board-ansehen.md), [A00029](A00029-boardnutzung.md), [ADR-0015](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md), I0050); nicht sichtbar oder nicht vorhanden: gleiche 404 `board.nicht-gefunden`
 - eingehend: `POST`/`DELETE /api/sitzung` und `POST /api/einrichtung/superadmin` — Endpunkte in [A00022](A00022-einrichtungssperre-und-sitzung-im-host.md); die Anmeldepflicht gilt für jeden Weg unter `/api/`, anonym ist nur Gekennzeichnetes ([ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
 - eingehend: `GET /api/ereignisse` als `text/event-stream` (Richtung nach [ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 - ausgehend: je Anfrage genau eine Integration in [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md); Authentifizierung an [A00015 Rechte](A00015-rechte.md) delegiert
@@ -59,6 +60,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 
 - [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Anmeldepflicht und Herkunftsprüfung als Middleware des Hosts)
 - [ADR-0017: Protokollzeile bauen](../ADRs/0017-protokollzeile-ereignisname-abweisung-und-geheimnisse.md) — Akzeptiert, 2026-11-28
+- [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 

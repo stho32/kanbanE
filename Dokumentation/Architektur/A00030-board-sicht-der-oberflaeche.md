@@ -1,0 +1,50 @@
+---
+id: A00030
+name: Board-Sicht der Oberfläche
+code: wwwroot/board
+ebene: Komponente
+eltern: A00006
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.Web/wwwroot/
+verwandt:
+  - A00028
+  - A00029
+domaene: []
+---
+
+# Board-Sicht der Oberfläche
+
+## Verantwortung
+
+Die Komponente ist der Adressrouter der Oberfläche und die Sicht eines Boards: Spalten in Reihenfolge, je Spalte die Zahl im Kopf und die geladenen Karten, nachgeladen seitenweise.
+
+## Schnittstellen
+
+- eingehend: Adresse hinter `#` — `#/` (Start), `#/board/<slug>`, später `#/board/<slug>/aufgabe/<guid>` und `#/aufgaben/aufgabe/<guid>` (I0099); `#/boards/…` ist keine Route
+- ausgehend: `GET /api/boards?sortierung=zuletzt&proSeite=1`, `GET /api/boards/{slug}`, `GET /api/boards/{slug}/spalten/{id}/karten`, `POST /api/boards/{slug}/benutzt` ([A00003](A00003-host-und-api.md), [A00028](A00028-board-ansehen.md), [A00029](A00029-boardnutzung.md))
+- ausgehend: später `EventSource` auf `/api/ereignisse` (I0070/I0071)
+
+## Abhaengigkeiten
+
+- [A00006 Eingebettete Oberfläche](A00006-eingebettete-oberflaeche.md)
+- [A00003 Host und API](A00003-host-und-api.md)
+
+## Entscheidungen
+
+- [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
+- [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Rückkehr zur zuletzt geöffneten Adresse)
+
+## Offene Fragen
+
+- Obergrenze der Karten im DOM je Spalte und Entladen entfernter Seiten: Wert aus der ersten Messung mit 10 000 Karten im Browser; Wireframe D0007 und Handy-Sicht (I0073) liefert der gestalter.
+
+## Notizen / Quellen
+
+Eine unbekannte Adresse bleibt in der Adresszeile stehen und zeigt „Seite nicht gefunden“ in der Seite, ohne umzuschreiben; nach dem Anmelden gilt die zuletzt geöffnete Adresse unverändert ([ADR-0012](../ADRs/0012-anmelden-und-abmelden.md)). Ein Board, das 404 liefert, zeigt „Board nicht gefunden“ ohne zu verraten, ob es das gibt. Nach dem ersten erfolgreichen Zeichnen eines Boards ruft die Sicht `…/benutzt`; ein Fehler dort ändert nichts an der Ansicht.
+
+Erster Test (Browser, Hot Path): anmelden → `#/` öffnet `#/board/entwicklung` mit drei Spalten in Reihenfolge, Zahl im Kopf; Neuladen zeigt dasselbe; `#/board/gibtsnicht` zeigt die Meldung, die Adresse bleibt. Der Rest als Test gegen die Module (Treiber in-process). Verzögert antwortender Fake für das Nachladen einer Seite (Gelerntes „UI-Tests mit verzögert antwortendem Fake“).
+
+Betrieb: keine Konfiguration; Fehlerpfad: 401 → Anmeldeseite (Adresse merken), 404 → Meldung, 5xx → Meldung mit „Erneut versuchen“, Zustand bleibt.
