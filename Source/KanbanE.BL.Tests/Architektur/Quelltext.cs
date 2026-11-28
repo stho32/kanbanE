@@ -114,10 +114,15 @@ internal sealed class Quelltext
 
     public IReadOnlyList<string> DateienMitText(string projekt, string text)
     {
+        return QuelldateienMit(projekt, inhalt => inhalt.Contains(text, StringComparison.Ordinal));
+    }
+
+    public IReadOnlyList<string> QuelldateienMit(string projekt, Func<string, bool> enthaelt)
+    {
         var projektordner = Path.Combine(Wurzel.FullName, projekt);
         return Directory.GetFiles(projektordner, "*.cs", SearchOption.AllDirectories)
             .Where(pfad => !pfad.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Where(pfad => File.ReadAllText(pfad).Contains(text, StringComparison.Ordinal))
+            .Where(pfad => enthaelt(File.ReadAllText(pfad)))
             .Select(pfad => Path.GetRelativePath(projektordner, pfad))
             .OrderBy(pfad => pfad, StringComparer.Ordinal)
             .ToList();

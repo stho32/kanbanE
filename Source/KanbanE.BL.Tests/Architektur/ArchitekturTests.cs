@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace KanbanE.BL.Tests.Architektur;
 
 [TestFixture]
@@ -69,6 +71,22 @@ public class ArchitekturTests
             .Where(pfad => !Path.GetFileNameWithoutExtension(pfad).EndsWith("Repository", StringComparison.Ordinal));
 
         Assert.That(abseits, Is.Empty);
+    }
+
+    [TestCase("Board", "Boards/BoardRepository.cs")]
+    [TestCase("Spalte", "Boards/BoardRepository.cs")]
+    [TestCase("BoardRecht", "Boards/Rechte/RechteRepository.cs")]
+    [TestCase("Nummernkreis", "Nummernkreise/NummernkreisRepository.cs")]
+    [TestCase("BoardEreignis", "Ereignisse/EreignisRepository.cs")]
+    public void R4_jede_Boardtabelle_hat_genau_ein_schreibendes_Repository(string tabelle, string repository)
+    {
+        var muster = $@"\b(?:INSERT\s+(?:INTO\s+)?|UPDATE\s+|DELETE\s+(?:FROM\s+)?|MERGE\s+(?:INTO\s+)?)dbo\.{tabelle}\b";
+        var schreibzugriff = new Regex(muster, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        var dateien = _quelle.QuelldateienMit("KanbanE.BL", schreibzugriff.IsMatch);
+
+        var erwarteterPfad = repository.Replace('/', Path.DirectorySeparatorChar);
+        Assert.That(dateien, Is.EqualTo(new[] { erwarteterPfad }));
     }
 
     [TestCase("KanbanE.BL.Tests")]
