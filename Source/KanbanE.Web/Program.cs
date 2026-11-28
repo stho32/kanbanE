@@ -1,15 +1,13 @@
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Migrationen;
+using KanbanE.BL.Protokoll;
 using KanbanE.BL.Start;
 using KanbanE.BL.Zertifikate;
 using KanbanE.Web.Start;
 using KanbanE.Web.Zertifikate;
 using Serilog;
 
-Log.Logger = new LoggerConfiguration()
-    .MinimumLevel.Information()
-    .WriteTo.Console(outputTemplate: "{Timestamp:HH:mm:ss} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
-    .CreateLogger();
+Log.Logger = Protokollaufbau.BaueStartlogger();
 
 IReadOnlyList<string> geheimnisse = [];
 try
@@ -17,6 +15,8 @@ try
     var startkonfiguration = Startkonfiguration.Lies(args);
     var konfiguration = startkonfiguration.Werte;
     geheimnisse = Verbindungsgeheimnisse.Aus(konfiguration.Datenbank);
+    Protokollordner.Sicherstellen(konfiguration.Protokoll.Ordner);
+    await WechsleZumVollenLoggerAsync(konfiguration.Protokoll);
     var zertifikatsablage = Zertifikatsablage.NebenDerKonfiguration(startkonfiguration.Pfad);
     var zertifikate = new ZertifikateSicherstellen(zertifikatsablage, new Netzwerkschnittstellen())
         .Sicherstellen(Environment.MachineName, konfiguration.Adresse, DateTimeOffset.UtcNow);
@@ -40,4 +40,14 @@ catch (Exception fehler)
 finally
 {
     await Log.CloseAndFlushAsync();
+}
+
+static async Task WechsleZumVollenLoggerAsync(KanbanE.BL.Konfiguration.Protokolleinstellungen einstellungen)
+{
+    var startlogger = Log.Logger;
+    Log.Logger = Protokollaufbau.Baue(einstellungen);
+    if (startlogger is IAsyncDisposable ablage)
+    {
+        await ablage.DisposeAsync();
+    }
 }

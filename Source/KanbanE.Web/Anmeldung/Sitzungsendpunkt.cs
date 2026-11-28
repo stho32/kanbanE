@@ -1,5 +1,6 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anmelden;
+using KanbanE.Web.Protokoll;
 using Serilog;
 
 namespace KanbanE.Web.Anmeldung;
@@ -16,21 +17,21 @@ internal static class Sitzungsendpunkt
             if (!istJson)
             {
                 Log.Information("anmeldung.abgewiesen grund={Grund}", "kein-json");
-                return Results.Json(new Fehlerantwort("anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
+                return Results.Json(Abweisung.Merke(kontext, "anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
             }
 
             var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
             if (inhalt is null)
             {
                 Log.Warning("anmeldung.abgewiesen grund={Grund}", "inhalt-zu-gross");
-                return Results.Json(new Fehlerantwort("anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
+                return Results.Json(Abweisung.Merke(kontext, "anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
             }
 
             var zugangsdaten = LiesZugangsdaten(inhalt);
             if (zugangsdaten is null)
             {
                 Log.Information("anmeldung.abgewiesen grund={Grund}", "anfrage-ungueltig");
-                return Results.BadRequest(new Fehlerantwort("anfrage.ungueltig"));
+                return Results.BadRequest(Abweisung.Merke(kontext, "anfrage.ungueltig"));
             }
 
             var alterWert = Sitzungscookie.Lies(kontext.Request);
@@ -80,7 +81,7 @@ internal static class Sitzungsendpunkt
         if (!ergebnis.IstAngemeldet)
         {
             Log.Information("anmeldung.fehlgeschlagen");
-            return Results.Json(new Fehlerantwort("anmeldung.fehlgeschlagen"), statusCode: StatusCodes.Status401Unauthorized);
+            return Results.Json(Abweisung.Merke(antwort.HttpContext, "anmeldung.fehlgeschlagen"), statusCode: StatusCodes.Status401Unauthorized);
         }
 
         Sitzungscookie.Setze(antwort, ergebnis.Sitzung!);

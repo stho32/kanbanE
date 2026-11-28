@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer.Herkunft;
+using KanbanE.Web.Protokoll;
 using Serilog;
 
 namespace KanbanE.Web.Anmeldung;
@@ -15,7 +16,7 @@ internal static class Herkunftspruefung
             {
                 Log.Error("herkunft.abgewiesen methode={Methode} pfad={Pfad}", anfrage.Method, anfrage.Path.Value);
                 kontext.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await kontext.Response.WriteAsJsonAsync(new Fehlerantwort("herkunft.unzulaessig"), kontext.RequestAborted);
+                await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, "herkunft.unzulaessig"), kontext.RequestAborted);
                 return;
             }
 

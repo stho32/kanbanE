@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.Web.Protokoll;
 
 namespace KanbanE.Web.Anmeldung;
 
@@ -29,7 +30,7 @@ internal static class Anmeldepflicht
             if (benutzer is null)
             {
                 kontext.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                await kontext.Response.WriteAsJsonAsync(new Fehlerantwort("anmeldung.erforderlich"), kontext.RequestAborted);
+                await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, "anmeldung.erforderlich"), kontext.RequestAborted);
                 return;
             }
 

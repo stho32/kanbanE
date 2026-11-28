@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.Web.Protokoll;
 
 namespace KanbanE.Web.Einrichtung;
 
@@ -33,7 +34,7 @@ internal static class Einrichtungssperre
             }
 
             kontext.Response.StatusCode = StatusCodes.Status409Conflict;
-            await kontext.Response.WriteAsJsonAsync(new Fehlerantwort("einrichtung.offen"), kontext.RequestAborted);
+            await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, "einrichtung.offen"), kontext.RequestAborted);
         });
     }
 

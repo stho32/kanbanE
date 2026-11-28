@@ -8,6 +8,7 @@ using KanbanE.BL.Start;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Boards;
 using KanbanE.Web.Einrichtung;
+using KanbanE.Web.Protokoll;
 using KanbanE.Web.Zertifikate;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.FileProviders;
@@ -44,6 +45,7 @@ internal static class Webanwendung
         var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
         var anmeldung = new BL.Benutzer.Anmelden.Anmeldung(benutzerRepository, passwort, passwort.ErzeugeScheinhash(), zufall, TimeProvider.System);
         var boardAnlegen = new BoardAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler());
+        Anfragekontext.Setze(app);
         Fehlerprotokoll.Setze(app);
         Einrichtungssperre.Setze(app, einrichtung);
         Herkunftspruefung.Setze(app);
@@ -67,7 +69,11 @@ internal static class Webanwendung
         Anmeldeendpunkt.Bilde(app);
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
-        app.MapFallback("/api/{**rest}", () => Results.NotFound());
+        app.MapFallback("/api/{**rest}", (HttpContext kontext) =>
+        {
+            Abweisung.Merke(kontext, "weg.unbekannt");
+            return Results.NotFound();
+        });
         startseite.Bilde(app);
 
         app.Lifetime.ApplicationStarted.Register(() =>
