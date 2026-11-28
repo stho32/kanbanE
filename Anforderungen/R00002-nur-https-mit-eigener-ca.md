@@ -59,10 +59,11 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 
 ## Betroffene Verzeichnisstruktur
 
-Solution-Schnitt nach der Hausvorlage (Betreiber 2026-11-28; ADR-0001 nennt noch die alten Projektnamen):
+Solution-Schnitt nach der Hausvorlage (Betreiber 2026-11-28; ADR-0001 nennt noch die alten Projektnamen). Innerhalb von `KanbanE.BL` wird nach fachlichen Topics geordnet, nicht nach technischer Schicht; HTTPS gehört zum Topic `Zertifikate`, die Adresse der Instanz zum Topic `Instanz`. Feinheiten der Ordnung legt die Umbaukarte fest, die vor dieser Karte gebaut wird:
 
 - Start und Endpunkt: `Source/KanbanE.Web/` (`Program.cs`, Themenordner `Zertifikate/` nur für die Kestrel-Anbindung mit HTTPS).
-- Logik und Ressourcenzugriff: `Source/KanbanE.BL/Zertifikate/` (SAN-Liste, Ausstellbedarf und Ausstellung als Operationen; Schnittstellenadressen und Zertifikatsablage als Ressourcenzugriff; „Zertifikate sicherstellen“ als Integration); Instanzauskunft in `Source/KanbanE.BL/Instanz/`.
+- Topic `Zertifikate`: `Source/KanbanE.BL/Zertifikate/` — SAN-Liste, Ausstellbedarf, Ausstellung, Schnittstellenadressen, Zertifikatsablage und „Zertifikate sicherstellen“ liegen alle in diesem einen Topic-Ordner, keine Unterordner nach Operation oder Integration (die IOSP-Rolle steht an der Klasse, nicht am Ordner).
+- Topic `Instanz`: `Source/KanbanE.BL/Instanz/` — die Instanzauskunft nennt `https://`.
 - Tests: `Source/KanbanE.BL.Tests/Zertifikate/` (Unit), `Source/KanbanE.BL.IntegrationTests/Zertifikate/` (Ablage, Sicherstellen), `Source/KanbanE.AcceptanceTests/` (Testfälle „Nur HTTPS“, Testsprache, API- und Browser-Treiber, Testumgebung).
 
 ## Technische Überlegungen
@@ -123,7 +124,7 @@ Nach Skill `test-pyramide` und der Regel „Interactor je Interaction, E2E nur f
 
 ## Abhängigkeiten
 
-- Abhängig von: R00001 Gerüst: Programm starten (I0001, rot — Code wird parallel gebaut, liegt noch nicht auf `main`); ADR-0004, ADR-0005, ADR-0008; Architektur A00003, A00013, A00014.
+- Abhängig von: R00001 Gerüst: Programm starten (I0001, rot — Code wird parallel gebaut, liegt noch nicht auf `main`); die Vorrang-Karte zum Umbau der Solution nach der Hausvorlage (Projekte und Topics in `KanbanE.BL`, direkt nach #1); ADR-0004, ADR-0005, ADR-0008; Architektur A00003, A00013, A00014.
 - Blockiert: I0004 Serverzertifikat erneuern, I0005 Stammzertifikat per Befehl ausgeben (beide `Braucht` I0003).
 
 ## Offene Fragen
