@@ -7,6 +7,7 @@ public sealed class BenutzerRepository : IBenutzerRepository
 {
     private const int EindeutigerIndexVerletzt = 2601;
     private const int EindeutigerSchluesselVerletzt = 2627;
+    private const string IndexGenauEinSuperadmin = "UX_Benutzer_EinSuperadmin";
 
     private const string ZaehleSuperadmins = """
         SELECT COUNT(*)
@@ -117,7 +118,14 @@ public sealed class BenutzerRepository : IBenutzerRepository
 
     private static bool IstSuperadminInzwischenVorhanden(SqlException ausnahme)
     {
-        return ausnahme.Errors.Cast<SqlError>().Any(fehler => fehler.Number is EindeutigerIndexVerletzt or EindeutigerSchluesselVerletzt);
+        return ausnahme.Errors.Cast<SqlError>().Any(IstVerletzungDesSuperadminIndex);
+    }
+
+    private static bool IstVerletzungDesSuperadminIndex(SqlError fehler)
+    {
+        var istEindeutigkeitVerletzt = fehler.Number is EindeutigerIndexVerletzt or EindeutigerSchluesselVerletzt;
+        var nenntSuperadminIndex = fehler.Message.Contains(IndexGenauEinSuperadmin, StringComparison.Ordinal);
+        return istEindeutigkeitVerletzt && nenntSuperadminIndex;
     }
 
     private static GespeicherteSitzung LiesGespeicherteSitzung(SqlDataReader leser)
