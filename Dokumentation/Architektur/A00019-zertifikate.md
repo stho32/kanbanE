@@ -29,6 +29,7 @@ Das Topic Zertifikate stellt beim Start die eigene Zertifizierungsstelle samt Se
 ## Abhaengigkeiten
 
 - [A00017 Konfiguration](A00017-konfiguration.md) (geplant)
+- [A00023 Start](A00023-start.md) (geplant) — Exit-Code 2 bei Zertifikatsfehlern
 - Extern: Dateisystem (Zertifikatsordner), Netzwerkschnittstellen des Rechners
 
 ## Entscheidungen
@@ -36,6 +37,7 @@ Das Topic Zertifikate stellt beim Start die eigene Zertifizierungsstelle samt Se
 - [ADR-0005: HTTPS mit eigener Zertifizierungsstelle](../ADRs/0005-https-mit-eigener-ca.md) — Akzeptiert, 2026-11-28
 - [ADR-0008: Zertifikatsablage, SAN-Liste und TLS-Prüfung der Treiber](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md) — Akzeptiert, 2026-11-28 (ergänzt ADR-0005)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 

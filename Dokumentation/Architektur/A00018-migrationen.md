@@ -24,17 +24,20 @@ Das Topic Migrationen spielt die eingebetteten SQL-Dateien in Nummernfolge, jede
 - eingehend: `MigrationenEinspielen.EinspielenAsync(verbindung)` aus `Program.cs`, **vor** dem Öffnen des Ports
 - eingehend: die Migrationsdateien als eingebettete Ressourcen `NNNN_name.sql`
 - ausgehend: `SqlVerbindung` und `SqlTransaktion` aus [A00005 Datenzugriff](A00005-datenzugriff.md); Journal `dbo.Schemamigration` mit Prüfsumme
-- Ergebnis: `Einspielbericht` oder ein Fehler, den der Start mit Exit-Code 3 und dem Migrationsnamen meldet
+- eingehend: vor der ersten Ausführung prüft `MigrationenEinspielen` alle ausstehenden Dateien auf Transaktionssteuerung (`BEGIN TRAN`, `COMMIT`, `ROLLBACK`, `SAVE TRAN`) und gegen das Journal auf geänderte Prüfsummen
+- Ergebnis: `Einspielbericht` oder `StartVerweigertException` mit Code 3 und dem Migrationsnamen (gescheitert, abgelehnt, verändert), bei nicht erreichbarer Datenbank mit Code 5 ([A00023 Start](A00023-start.md))
 
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
+- [A00023 Start](A00023-start.md) (geplant) — Exit-Codes 3 und 5
 - Extern: Microsoft SQL Server
 
 ## Entscheidungen
 
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
@@ -42,4 +45,4 @@ Das Topic Migrationen spielt die eingebetteten SQL-Dateien in Nummernfolge, jede
 
 ## Notizen / Quellen
 
-Eigener Topic, weil der Läufer eine eigene Aufgabe mit eigenem Lebenszyklus ist (Start, vor der ersten Anfrage) und nicht zu einem Fachthema gehört. Die `.sql`-Dateien sind eingebettete Ressourcen von `KanbanE.BL.csproj` (vorher `KanbanE.Datenzugriff.csproj`); kein `GO` in einer Datei, Reihenfolge nach Nummer, Lücken erlaubt, Doppelungen nicht. Tests in `KanbanE.BL.Tests/Migrationen/` (Auswahl der ausstehenden Dateien) und `KanbanE.BL.IntegrationTests/Migrationen/` (zweiter Lauf ohne Wirkung, fehlerhafte Migration, Prüfsummen-Abweichung).
+Eigener Topic, weil der Läufer eine eigene Aufgabe mit eigenem Lebenszyklus ist (Start, vor der ersten Anfrage) und nicht zu einem Fachthema gehört. Die `.sql`-Dateien sind eingebettete Ressourcen von `KanbanE.BL.csproj` (vorher `KanbanE.Datenzugriff.csproj`); kein `GO` und keine eigene Transaktionssteuerung in einer Datei (Probe in ADR-0011: ein `COMMIT` oder `ROLLBACK` im Skript lässt Reste ohne Journalzeile zurück), Reihenfolge nach Nummer, Lücken erlaubt, Doppelungen nicht. Tests in `KanbanE.BL.Tests/Migrationen/` (Auswahl der ausstehenden Dateien) und `KanbanE.BL.IntegrationTests/Migrationen/` (zweiter Lauf ohne Wirkung, fehlerhafte Migration mit zwei Statements ohne Rest, Ablehnung vor der ersten Ausführung, Prüfsummen-Abweichung).

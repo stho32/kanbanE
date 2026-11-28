@@ -24,16 +24,18 @@ Das Topic Konfiguration stellt die geprüfte Konfiguration der Instanz aus Datei
 - eingehend: `KonfigurationLeser.Lies(string[] argumente)` einmal beim Start aus `Program.cs` ([A00003](A00003-host-und-api.md))
 - ausgehend: die Datei `kanbanE.json` bzw. `--konfiguration <pfad>` über die API-Klasse `Konfigurationsdatei` (Interface plus Implementierung)
 - ausgehend: Umgebungsvariablen `KANBANE_*` und die Kommandozeile, je über eine eigene API-Klasse
-- Ergebnis: der Bindungstyp `Konfiguration` oder ein Startfehler mit Schlüssel und Grund (Exit-Code 2)
+- Ergebnis: der Bindungstyp `Konfiguration` oder ein Startfehler mit Schlüssel und Grund (`StartVerweigertException` mit Code 2, [A00023 Start](A00023-start.md))
 
 ## Abhaengigkeiten
 
+- [A00023 Start](A00023-start.md) (geplant) — Exit-Code 2 und Meldungszeile
 - Extern: Dateisystem (Konfigurationsdatei), Prozessumgebung, Kommandozeile
 
 ## Entscheidungen
 
 - [ADR-0004: Konfiguration aus Datei, Umgebungsvariablen und Argumenten](../ADRs/0004-konfiguration.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
