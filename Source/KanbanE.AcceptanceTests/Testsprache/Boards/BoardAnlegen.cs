@@ -9,12 +9,18 @@ internal sealed class BoardAnlegen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
 {
     public static async Task<BoardAnlegen> GegebenMiOhneBoardAsync() => new(await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync());
 
-    public async Task<Anmeldeseite> GegebenMiImBrowserAsync(Darstellung? darstellung = null)
+    public Task<Anmeldeseite> GegebenMiImBrowserAsync(Darstellung? darstellung = null) =>
+        GegebenImBrowserAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, darstellung);
+
+    public Task<Anmeldeseite> GegebenDerSuperadminImBrowserAsync() =>
+        GegebenImBrowserAsync("superadmin", SuperadminFestlegen.Beispielpasswort, null);
+
+    private async Task<Anmeldeseite> GegebenImBrowserAsync(string anmeldename, string passwort, Darstellung? darstellung)
     {
         var seite = await anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/", darstellung);
         try
         {
-            await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
+            await seite.MeldeAnAsync(anmeldename, passwort);
             return seite;
         }
         catch

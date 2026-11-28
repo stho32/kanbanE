@@ -50,6 +50,7 @@
 
   function schliessePopover(mitFokus) {
     popoverDomElement.hidden = true;
+    popoverDomElement.style.marginBlockStart = "";
     umschalterDomElement.setAttribute("aria-expanded", "false");
     if (!anfrageLaeuft) {
       zeigeBoardaktion();
@@ -223,11 +224,26 @@
   }
 
   // Der Nutzer hat das Popover während der Anfrage verlassen: der Ausgang erscheint dort, wo er ihn
-  // erwartet, und wird angesagt; der Fokus bleibt, wo der Nutzer ihn hingesetzt hat.
+  // erwartet, und wird angesagt; der Fokus bleibt, wo der Nutzer ihn hingesetzt hat. Ist dabei das
+  // Kontomenü offen, rückt das Popover unter das Menü, damit es das fokussierte Menü nicht verdeckt.
   function zeigeAusgangBeiGeschlossenemPopover() {
     umschalterDomElement.setAttribute("aria-expanded", "true");
     popoverDomElement.hidden = false;
+    rueckeUnterOffenesKontomenue();
     ansageDomElement.textContent = meldungDomElement.textContent;
+  }
+
+  function rueckeUnterOffenesKontomenue() {
+    const menueDomElement = document.getElementById("kontomenue");
+    if (menueDomElement.hidden) {
+      return;
+    }
+
+    const ABSTAND_IN_PIXELN = 4;
+    const luecke = menueDomElement.getBoundingClientRect().bottom - popoverDomElement.getBoundingClientRect().top;
+    if (luecke > 0) {
+      popoverDomElement.style.marginBlockStart = (luecke + ABSTAND_IN_PIXELN) + "px";
+    }
   }
 
   function leereFehler() {

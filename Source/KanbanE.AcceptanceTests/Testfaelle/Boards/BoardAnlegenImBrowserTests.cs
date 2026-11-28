@@ -171,6 +171,56 @@ public sealed class BoardAnlegenImBrowserTests
         await fall.DannSindBoardsGespeichertAsync(1);
     }
 
+    [TestCase(false, Anlegeausgang.AdresseVergeben)]
+    [TestCase(false, Anlegeausgang.TitelUngueltig)]
+    [TestCase(false, Anlegeausgang.Netzabbruch)]
+    [TestCase(false, Anlegeausgang.Fristablauf)]
+    [TestCase(false, Anlegeausgang.Angelegt)]
+    [TestCase(true, Anlegeausgang.AdresseVergeben)]
+    [TestCase(true, Anlegeausgang.TitelUngueltig)]
+    [TestCase(true, Anlegeausgang.Netzabbruch)]
+    [TestCase(true, Anlegeausgang.Fristablauf)]
+    [TestCase(true, Anlegeausgang.Angelegt)]
+    public async Task Wenn_das_Popover_ueber_den_Kontoknopf_verlassen_wird_dann_verdeckt_der_Ausgang_das_Kontomenue_nicht(
+        bool superadmin, Anlegeausgang ausgang)
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        await using var seite = superadmin ? await fall.GegebenDerSuperadminImBrowserAsync() : await fall.GegebenMiImBrowserAsync();
+        var boards = seite.Boardumschalter;
+        await boards.SetzeSchmalenViewportAsync();
+        await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
+        await PruefeEntwicklungAsync(boards);
+        var titel = ausgang switch
+        {
+            Anlegeausgang.AdresseVergeben => "Entwicklung",
+            Anlegeausgang.TitelUngueltig => "!!!",
+            _ => "Planung"
+        };
+        await boards.OeffneAnlegenAsync(titel);
+
+        await boards.SendeUndVerlasseDasPopoverAsync(Verlassen.Kontoknopf, ausgang);
+
+        if (ausgang == Anlegeausgang.Angelegt)
+        {
+            await boards.ZeigtAngelegtOhneFokusAsync("Planung");
+            await boards.AdresseIstAsync("planung");
+            await boards.ZeigtAusgangUndOffenesKontomenueAsync(false);
+            await fall.DannSindBoardsGespeichertAsync(2, superadmin ? 0 : 2);
+            return;
+        }
+
+        var text = ausgang switch
+        {
+            Anlegeausgang.AdresseVergeben => "Es gibt schon ein Board unter der Adresse entwicklung.",
+            Anlegeausgang.TitelUngueltig => OhneAdresse,
+            _ => Unbestaetigt
+        };
+        await boards.ZeigtAusgangOhneFokusAsync(text, titel, ausgang is Anlegeausgang.Netzabbruch or Anlegeausgang.Fristablauf);
+        await boards.ZeigtAusgangUndOffenesKontomenueAsync(true);
+        await PruefeEntwicklungAsync(boards);
+        await fall.DannSindBoardsGespeichertAsync(1, superadmin ? 0 : 1);
+    }
+
     private static async Task PruefeEntwicklungAsync(Boardumschalter boards)
     {
         await boards.ZeigtAktuellAsync("Entwicklung");

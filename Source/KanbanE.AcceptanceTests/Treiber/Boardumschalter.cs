@@ -5,7 +5,8 @@ namespace KanbanE.AcceptanceTests.Treiber;
 public enum Verlassen
 {
     Tab,
-    KlickDaneben
+    KlickDaneben,
+    Kontoknopf
 }
 
 public enum Anlegeausgang
@@ -220,7 +221,12 @@ internal sealed class Boardumschalter(IPage seite)
 
     private async Task VerlasseDasPopoverAsync(Verlassen weg)
     {
-        if (weg == Verlassen.Tab)
+        if (weg == Verlassen.Kontoknopf)
+        {
+            await seite.Locator("#kontoknopf").ClickAsync();
+            await Assertions.Expect(seite.Locator("#abmelden")).ToBeFocusedAsync();
+        }
+        else if (weg == Verlassen.Tab)
         {
             await seite.Keyboard.PressAsync("Tab");
             await Assertions.Expect(seite.Locator("#kontoknopf")).ToBeFocusedAsync();
@@ -243,6 +249,26 @@ internal sealed class Boardumschalter(IPage seite)
         await Assertions.Expect(Anlegen).ToBeEnabledAsync();
         await PruefeFokusNichtZurueckgeholtAsync();
     }
+
+    public async Task ZeigtAusgangUndOffenesKontomenueAsync(bool mitAusgang)
+    {
+        var abmelden = seite.Locator("#abmelden");
+        await Assertions.Expect(abmelden).ToBeFocusedAsync();
+        await Assertions.Expect(abmelden).ToBeVisibleAsync();
+        Assert.That(await TrifftMittelpunktAsync("#abmelden"), Is.True, "Abmelden ist verdeckt");
+        if (mitAusgang)
+        {
+            Assert.That(await TrifftMittelpunktAsync("#board-fehler"), Is.True, "Der Ausgang ist verdeckt");
+        }
+    }
+
+    private Task<bool> TrifftMittelpunktAsync(string auswahl) => seite.Locator(auswahl).EvaluateAsync<bool>("""
+        element => {
+            const rect = element.getBoundingClientRect();
+            const ziel = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            return ziel !== null && element.contains(ziel);
+        }
+        """);
 
     public async Task ZeigtAngelegtOhneFokusAsync(string titel)
     {
