@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anmelden;
+using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 
 namespace KanbanE.BL.IntegrationTests.Benutzer.Anmelden;
@@ -59,7 +60,7 @@ public class AnmeldungTests
         var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
         var verfahren = new ZaehlendesPasswortverfahren();
         var scheinhash = new Passwort(new Zufall()).ErzeugeScheinhash();
-        var anmeldung = new Anmeldung(repository, verfahren, scheinhash, new Zufall(), new GestellteUhr(Beginn));
+        var anmeldung = ErzeugeAnmeldung(repository, verfahren, scheinhash);
 
         await anmeldung.AnmeldenAsync("xy", PasswortVonMi, null);
 
@@ -145,8 +146,13 @@ public class AnmeldungTests
 
     private static Anmeldung ErzeugeAnmeldung(IBenutzerRepository repository, ZaehlendesPasswortverfahren verfahren)
     {
-        var scheinhash = new Passwort(new Zufall()).ErzeugeScheinhash();
-        return new Anmeldung(repository, verfahren, scheinhash, new Zufall(), new GestellteUhr(Beginn));
+        return ErzeugeAnmeldung(repository, verfahren, new Passwort(new Zufall()).ErzeugeScheinhash());
+    }
+
+    private static Anmeldung ErzeugeAnmeldung(IBenutzerRepository repository, ZaehlendesPasswortverfahren verfahren, Passworthash scheinhash)
+    {
+        var uhr = new GestellteUhr(Beginn);
+        return new Anmeldung(repository, verfahren, scheinhash, new Zufall(), uhr, new Fehlversuchsbremse(uhr), new BL.Benutzer.Pruefplatz.Pruefplatz(Environment.ProcessorCount, uhr));
     }
 
     private static async Task LegeMiMitPasswortAnAsync(Testdatenbank datenbank)
