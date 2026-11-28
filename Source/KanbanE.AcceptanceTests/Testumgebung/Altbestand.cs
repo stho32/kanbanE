@@ -6,7 +6,7 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal static class Altbestand
 {
-    private const int LetzteMigrationVorDenPersonen = 2;
+    private const string MigrationDerPersonen = "_person.sql";
 
     private const string LegeSuperadminImStandVorDenPersonenAn = """
         INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
@@ -15,15 +15,16 @@ internal static class Altbestand
 
     public static async Task RichteSuperadminImStandVorDenPersonenEinAsync(string verbindungszeichenfolge, string passwort)
     {
-        var alle = new MigrationenAusRessourcen().Lesen();
         var vorDenPersonen = new List<Migration>();
-        foreach (var migration in alle)
+        foreach (var migration in new MigrationenAusRessourcen().Lesen())
         {
-            var gehoertZumAltbestand = migration.Nummer <= LetzteMigrationVorDenPersonen;
-            if (gehoertZumAltbestand)
+            var istDieMigrationDerPersonen = migration.Name.EndsWith(MigrationDerPersonen, StringComparison.Ordinal);
+            if (istDieMigrationDerPersonen)
             {
-                vorDenPersonen.Add(migration);
+                break;
             }
+
+            vorDenPersonen.Add(migration);
         }
 
         await new MigrationenEinspielen(new Migrationen(vorDenPersonen)).EinspielenAsync(verbindungszeichenfolge, DateTimeOffset.UtcNow);

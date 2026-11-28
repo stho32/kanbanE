@@ -88,11 +88,13 @@ public class PersonMigrationTests
         var migrationen = new List<Migration>();
         foreach (var migration in new MigrationenAusRessourcen().Lesen())
         {
-            var gehoertZumAltbestand = migration.Nummer <= 2;
-            if (gehoertZumAltbestand)
+            var istDieMigrationDerPersonen = migration.Name.EndsWith("_person.sql", StringComparison.Ordinal);
+            if (istDieMigrationDerPersonen)
             {
-                migrationen.Add(migration);
+                break;
             }
+
+            migrationen.Add(migration);
         }
 
         await new MigrationenEinspielen(new KanbanE.BL.Migrationen.Migrationen(migrationen)).EinspielenAsync(datenbank.Verbindungszeichenfolge, DateTimeOffset.Now);
