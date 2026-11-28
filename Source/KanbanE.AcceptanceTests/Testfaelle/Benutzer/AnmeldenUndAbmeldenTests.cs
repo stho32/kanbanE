@@ -62,6 +62,8 @@ public class AnmeldenUndAbmeldenTests
     }
 
     [Test]
+    [Explicit("Zeit-Rauchprobe, kein Gate (R00005): von Hand mit --filter \"TestCategory=Zeitprobe\"")]
+    [Category("Zeitprobe")]
     public async Task Wenn_unbekannter_name_und_falsches_passwort_abwechselnd_gemessen_werden_dann_brauchen_beide_vergleichbar_lange()
     {
         await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
