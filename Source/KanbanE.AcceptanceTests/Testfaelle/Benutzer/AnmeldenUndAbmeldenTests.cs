@@ -110,6 +110,22 @@ public class AnmeldenUndAbmeldenTests
         Assert.That(antwort.GesetzteCookies, Is.Empty);
     }
 
+    [Test]
+    public async Task Wenn_die_anmeldung_groesser_als_16_kib_ist_dann_413_ohne_cookie_und_ein_einzelnes_surrogat_ist_400()
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var fuellung = new string('x', 16 * 1024);
+
+        var zuGross = await anmelden.WennDieAnmeldungMitInhaltGesendetWirdAsync("application/json", "{\"anmeldename\":\"mi\",\"passwort\":\"" + fuellung + "\"}");
+        var surrogat = await anmelden.WennDieAnmeldungMitInhaltGesendetWirdAsync("application/json", "{\"anmeldename\":\"mi\",\"passwort\":\"\\ud83d\"}");
+
+        Assert.That(zuGross.Status, Is.EqualTo(413));
+        Assert.That(zuGross.Inhalt, Is.EqualTo("{\"fehler\":\"anfrage.zu-gross\"}"));
+        Assert.That(zuGross.GesetzteCookies, Is.Empty);
+        Assert.That(surrogat.Status, Is.EqualTo(400));
+        Assert.That(surrogat.Inhalt, Is.EqualTo("{\"fehler\":\"anfrage.ungueltig\"}"));
+    }
+
     [TestCase("mi", "")]
     [TestCase("", "mi-passwort-0815")]
     public async Task Wenn_ein_feld_leer_ist_dann_401_anmeldung_fehlgeschlagen(string anmeldename, string passwort)

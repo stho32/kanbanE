@@ -78,9 +78,9 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
         return await MerkeAsync(anfrage);
     }
 
-    public async Task<Apiantwort> WennDieEinrichtungMitInhaltstypGesendetWirdAsync(string? inhaltstyp, string inhalt, bool gestueckelt = false)
+    public async Task<Apiantwort> WennDieEinrichtungMitInhaltstypGesendetWirdAsync(string? inhaltstyp, string inhalt, bool gestueckelt = false, string? cookie = null)
     {
-        var anfrage = new Apianfrage(HttpMethod.Post, Einrichtungspfad, inhalt, inhaltstyp, Gestueckelt: gestueckelt);
+        var anfrage = new Apianfrage(HttpMethod.Post, Einrichtungspfad, inhalt, inhaltstyp, cookie, Gestueckelt: gestueckelt);
         return await MerkeAsync(anfrage);
     }
 

@@ -312,13 +312,15 @@ public class SuperadminFestlegenTests
     public async Task Wenn_ein_28_mib_grosser_inhalt_kommt_dann_413_vor_und_nach_der_einrichtung_gestueckelt_oder_nicht(bool gestueckelt, bool nachDerEinrichtung)
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+        string? cookie = null;
         if (nachDerEinrichtung)
         {
             var festgelegt = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(SuperadminFestlegen.Beispielpasswort);
             Assert.That(festgelegt.Status, Is.EqualTo(200));
+            cookie = SuperadminFestlegen.SitzungscookieAus(festgelegt);
         }
 
-        var antwort = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", InhaltMitGroesse(28 * 1024 * 1024), gestueckelt);
+        var antwort = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", InhaltMitGroesse(28 * 1024 * 1024), gestueckelt, cookie);
 
         var abweisungImProtokoll = await einrichtung.ProtokollEnthaeltBinnenSekundenAsync("einrichtung.abgewiesen grund=inhalt-zu-gross", 10);
         Assert.That(abweisungImProtokoll, Is.True, "der Server hat den Inhalt wegen seiner Größe abgewiesen");
@@ -339,9 +341,9 @@ public class SuperadminFestlegenTests
     public async Task Wenn_die_einrichtung_abgeschlossen_ist_dann_wird_ein_kleiner_inhalt_mit_409_beantwortet_ohne_ihn_zu_deuten()
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
-        await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(SuperadminFestlegen.Beispielpasswort);
+        var festgelegt = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(SuperadminFestlegen.Beispielpasswort);
 
-        var kaputt = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", "{\"passwort\":");
+        var kaputt = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", "{\"passwort\":", cookie: SuperadminFestlegen.SitzungscookieAus(festgelegt));
 
         Assert.That(kaputt.Status, Is.EqualTo(409));
         Assert.That(SuperadminFestlegen.FehlercodeAus(kaputt), Is.EqualTo(EinrichtungAbgeschlossen));
