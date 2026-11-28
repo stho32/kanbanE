@@ -32,7 +32,7 @@ public sealed class BenutzerRepository : IBenutzerRepository
         """;
 
     private const string LiesSitzungNachIdHash = """
-        SELECT b.Anmeldename, b.IstSuperadmin, s.ZuletztGesehen, s.Ablauf
+        SELECT b.Id, b.Anmeldename, b.IstSuperadmin, s.ZuletztGesehen, s.Ablauf
           FROM dbo.Sitzung s
           JOIN dbo.Benutzer b ON b.Id = s.BenutzerId
          WHERE s.IdHash = CAST(@IdHash AS CHAR(64))
@@ -215,9 +215,10 @@ public sealed class BenutzerRepository : IBenutzerRepository
     private static GespeicherteSitzung LiesGespeicherteSitzung(SqlDataReader leser)
     {
         return new GespeicherteSitzung(
-            leser.GetString(0),
-            leser.GetBoolean(1),
-            leser.GetFieldValue<DateTimeOffset>(2),
-            leser.GetFieldValue<DateTimeOffset>(3));
+            leser.GetInt32(0),
+            leser.GetString(1),
+            leser.GetBoolean(2),
+            leser.GetFieldValue<DateTimeOffset>(3),
+            leser.GetFieldValue<DateTimeOffset>(4));
     }
 }

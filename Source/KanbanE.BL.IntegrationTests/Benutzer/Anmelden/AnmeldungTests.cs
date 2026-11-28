@@ -26,7 +26,8 @@ public class AnmeldungTests
         Assert.That(ergebnis.Anmeldename, Is.EqualTo("mi"));
         Assert.That(verfahren.AnzahlPruefungen, Is.EqualTo(1));
         var aufgeloest = await new Sitzung(repository, new GestellteUhr(Beginn)).AufloesenAsync(ergebnis.Sitzung!.Wert);
-        Assert.That(aufgeloest, Is.EqualTo(new AngemeldeterBenutzer("mi", false)));
+        var id = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'mi'");
+        Assert.That(aufgeloest, Is.EqualTo(new AngemeldeterBenutzer((int)id!, "mi", false)));
     }
 
     [TestCase("mi", "mi-passwort-0816")]
@@ -124,7 +125,8 @@ public class AnmeldungTests
         Assert.That(warBeendet, Is.True);
         Assert.That(zweitesMalBeendet, Is.False);
         Assert.That(await sitzung.AufloesenAsync(erste.Sitzung.Wert), Is.Null);
-        Assert.That(await sitzung.AufloesenAsync(zweite.Sitzung!.Wert), Is.EqualTo(new AngemeldeterBenutzer("mi", false)));
+        var id = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'mi'");
+        Assert.That(await sitzung.AufloesenAsync(zweite.Sitzung!.Wert), Is.EqualTo(new AngemeldeterBenutzer((int)id!, "mi", false)));
     }
 
     [TestCase(null)]

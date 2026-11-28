@@ -94,7 +94,8 @@ public class BenutzerRepositoryTests
         var gelesen = await repository.LiesSitzungAsync(sitzung.IdHash, CancellationToken.None);
         var unbekannt = await repository.LiesSitzungAsync(Sitzungswert.IdHashVon("erfunden"), CancellationToken.None);
 
-        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung("superadmin", true, Beginn, sitzung.Ablauf)));
+        var id = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1");
+        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung((int)id!, "superadmin", true, Beginn, sitzung.Ablauf)));
         Assert.That(unbekannt, Is.Null);
     }
 

@@ -1,3 +1,3 @@
 namespace KanbanE.BL.Benutzer;
 
-public sealed record AngemeldeterBenutzer(string Anmeldename, bool IstSuperadmin);
+public sealed record AngemeldeterBenutzer(int Id, string Anmeldename, bool IstSuperadmin);

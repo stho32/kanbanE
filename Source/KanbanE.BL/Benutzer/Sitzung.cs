@@ -33,7 +33,7 @@ public sealed class Sitzung
             await _repository.VermerkeZuletztGesehenAsync(idHash, jetzt, ct);
         }
 
-        return new AngemeldeterBenutzer(gespeichert.Anmeldename, gespeichert.IstSuperadmin);
+        return new AngemeldeterBenutzer(gespeichert.BenutzerId, gespeichert.Anmeldename, gespeichert.IstSuperadmin);
     }
 
     public async Task<bool> BeendenAsync(string? wert, CancellationToken ct = default)
