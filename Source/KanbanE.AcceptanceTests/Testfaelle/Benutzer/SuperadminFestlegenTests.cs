@@ -89,7 +89,7 @@ public class SuperadminFestlegenTests
         Assert.That(werMitFremdemCookie.Status, Is.EqualTo(401));
         Assert.That(zustand, Is.EqualTo("abgeschlossen"));
         Assert.That(SuperadminFestlegen.FehlercodeAus(boards), Is.Not.EqualTo(EinrichtungOffen));
-        Assert.That(boards.Status, Is.EqualTo(404));
+        Assert.That(boards.Status, Is.EqualTo(200), "seit I0050 gibt es GET /api/boards; die Sperre ist gefallen");
         Assert.That(await einrichtung.AnzahlSuperadminsAsync(), Is.EqualTo(1));
     }
 
