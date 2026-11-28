@@ -103,6 +103,19 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
         _instanz = await Testinstanz.StarteAsync(_konfiguration, _port, null, null);
     }
 
+    public async Task<int> WennJederRegistrierteWegOhneSitzungGerufenWirdAsync()
+    {
+        var wege = Ansicht().KonsoleAlsZeilen.Where(zeile => zeile.Ereignis == "api.endpunkt" && zeile.Text("anonym") == "nein").ToList();
+        foreach (var weg in wege)
+        {
+            var methode = weg.Text("methode") == "*" ? "GET" : weg.Text("methode")!;
+            var pfad = System.Text.RegularExpressions.Regex.Replace(weg.Text("pfad")!, "\\{[^}]+\\}", "beispiel");
+            await SendeAsync(new Apianfrage(new HttpMethod(methode), pfad));
+        }
+
+        return wege.Count;
+    }
+
     public async Task<bool> WarteBisAsync(Func<Protokollansicht, bool> bedingung, int sekunden = 10)
     {
         var ende = DateTime.UtcNow.AddSeconds(sekunden);

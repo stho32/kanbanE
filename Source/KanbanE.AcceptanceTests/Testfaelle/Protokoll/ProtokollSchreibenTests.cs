@@ -214,6 +214,25 @@ public class ProtokollSchreibenTests
     }
 
     [Test]
+    public async Task Wenn_jeder_registrierte_weg_ohne_sitzung_gerufen_wird_dann_nennt_jede_abweisungszeile_einen_grund()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
+
+        var anzahl = await lauf.WennJederRegistrierteWegOhneSitzungGerufenWirdAsync();
+        await lauf.WarteBisAsync(ansicht => ansicht.Abweisungen(ansicht.KonsoleAlsZeilen).Count >= anzahl && ansicht.Abweisungen(ansicht.DateiAlsZeilen).Count >= anzahl);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(anzahl, Is.GreaterThanOrEqualTo(3), "Positivkontrolle: die Abtastung lief über mehrere Wege");
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var abweisungen = ansicht.Abweisungen(zeilen);
+            Assert.That(abweisungen, Has.Count.EqualTo(anzahl), "je Weg genau eine Zeile");
+            Assert.That(abweisungen.Select(zeile => zeile.Text("grund")), Has.All.EqualTo("anmeldung.erforderlich"));
+            Assert.That(abweisungen.Select(zeile => zeile.Text("pfad")), Does.Contain(ProtokollSchreiben.Boardpfad), "das Anlegen von Boards ist unter den Wegen");
+        }
+    }
+
+    [Test]
     public async Task Wenn_die_einrichtung_mit_unlesbarem_rumpf_abgewiesen_wird_dann_steht_je_genau_eine_zeile_mit_dem_grund_der_antwort()
     {
         await using var lauf = await ProtokollSchreiben.GegebenEineInstanzOhneEinrichtungMitLogStufeAsync("Information");
