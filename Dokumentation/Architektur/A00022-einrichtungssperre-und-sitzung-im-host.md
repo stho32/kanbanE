@@ -25,6 +25,7 @@ Die Komponente hält vor dem Routing eine Instanz ohne Superadmin auf den Einric
 
 - eingehend: jede HTTP-Anfrage (Middleware vor Authentifizierung und Rechten)
 - eingehend: `POST /api/einrichtung/superadmin` mit dem Passwort; Antwort 200 und Sitzungs-Cookie, oder 409 `einrichtung.abgeschlossen`, oder 400 bei verletzter Passwortregel
+- eingehend: `POST /api/sitzung` (anmelden: 200 und Cookie, oder 401 `anmeldung.fehlgeschlagen`, gleich für unbekannten Namen und falsches Passwort) und `DELETE /api/sitzung` (abmelden: 204, Cookie abgelaufen) ([ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
 - ausgehend: `Einrichtung.Zustand()`, `SuperadminFestlegen`, `Sitzung.Aufloesen` aus [A00021 Benutzer](A00021-benutzer.md)
 
 ## Abhaengigkeiten
@@ -34,6 +35,7 @@ Die Komponente hält vor dem Routing eine Instanz ohne Superadmin auf den Einric
 
 ## Entscheidungen
 
+- [ADR-0012: Anmelden und Abmelden — Scheinhash, neue Sitzung je Anmeldung, Anmeldepflicht als Vorgabe, Herkunftsprüfung für jede schreibende Anfrage](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28
 - [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
@@ -42,4 +44,4 @@ Die Komponente hält vor dem Routing eine Instanz ohne Superadmin auf den Einric
 
 ## Notizen / Quellen
 
-Im Modus „offen“ passieren nur `GET /api/instanz`, die API-Beschreibung, der Einrichtungsendpunkt und die eingebetteten Dateien der Oberfläche; alles andere unter `/api/` erhält 409 `einrichtung.offen`. Cookie `__Host-kanbanE-sitzung`, `HttpOnly`, `SameSite=Lax`, `Secure`; `Origin`-Prüfung bei schreibenden Anfragen. Keine Fachregel und kein SQL im Host (Grenzregel). Durchsetzung: Test „leere Datenbank → `GET /api/boards` 409, `GET /api/instanz` 200 mit `einrichtung: offen`“; Test „nach der Einrichtung zweiter Aufruf 409“.
+Im Modus „offen“ passieren nur `GET /api/instanz`, die API-Beschreibung, der Einrichtungsendpunkt und die eingebetteten Dateien der Oberfläche; alles andere unter `/api/` erhält 409 `einrichtung.offen`. Cookie `__Host-kanbanE-sitzung`, `HttpOnly`, `SameSite=Lax`, `Secure`; `Origin`-Prüfung bei schreibenden Anfragen. Anmeldepflicht als Vorgabe: jeder Weg unter `/api/` verlangt Sitzung oder Key (sonst 401 `anmeldung.erforderlich`), anonym ist nur, was am Endpunkt gekennzeichnet ist (`POST /api/sitzung`, Instanz, API-Beschreibung, Stammzertifikat, im Modus „offen“ die Einrichtung); die Oberfläche folgt dem 401, es gibt keine Weiterleitung durch den Server. `Origin`-Prüfung gilt für jede schreibende Anfrage ohne Key, auch Anmeldung und Einrichtung. Keine Fachregel und kein SQL im Host (Grenzregel). Durchsetzung: Test „leere Datenbank → `GET /api/boards` 409, `GET /api/instanz` 200 mit `einrichtung: offen`“; Test „nach der Einrichtung zweiter Aufruf 409“; Test „alle Endpunkte ohne Sitzung abtasten: 401 außer den gekennzeichneten“; Test „Anmeldung mit fremdem Origin → 403 ohne Set-Cookie“; Test „nach dem Abmelden mit dem alten Cookie → 401“.

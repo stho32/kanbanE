@@ -33,6 +33,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 ## Entscheidungen
 
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
+- [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Anmeldepflicht als Vorgabe: 401 vor 403, anonym nur gekennzeichnet)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen

@@ -1,6 +1,6 @@
 # ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung
 
-**Status**: Akzeptiert
+**Status**: Akzeptiert (Herkunftsprüfung präzisiert durch [ADR-0012](0012-anmelden-und-abmelden.md))
 **Datum**: 2026-11-28
 **Entscheider**: Claude (autonom, architekt, Auftrag Betreiber, Karte #12)
 **Kontext-Anforderung**: — (Vision Leitplanken 6, 7, 15, Nicht-Ziel „keine E-Mails“; WBS I0012, I0014)

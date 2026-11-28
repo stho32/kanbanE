@@ -24,11 +24,12 @@ Keine — die .NET-Vorlagen des Hauses decken CLI-Werkzeuge und Dienste ab, nich
 
 ## Systemantwort
 
-Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) (mit I0012, weil dort schon die erste Sitzung entsteht):
+Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) und [ADR-0012](../../ADRs/0012-anmelden-und-abmelden.md) (mit I0012, weil dort schon die erste Sitzung entsteht):
 
 - Passwörter: PBKDF2-HMAC-SHA512, 210 000 Runden, Salz je Passwort, Format mit Parametern im Wert; Länge 12–128 Zeichen.
 - Sitzung im Browser: serverseitig in `dbo.Sitzung`, Cookie `__Host-kanbanE-sitzung` mit 32 zufälligen Byte (nur der SHA-256 liegt in der Datenbank), `HttpOnly`, `SameSite=Lax`, `Secure`; 12 Stunden Leerlauf, höchstens 7 Tage; bei schreibenden Anfragen `Origin`-Prüfung.
 - Neusetzen oder Ändern des Passworts und Löschen des Benutzers beenden dessen Sitzungen in derselben Transaktion.
+- Anmelden und Abmelden ([ADR-0012](../../ADRs/0012-anmelden-und-abmelden.md)): `POST`/`DELETE /api/sitzung`; ein Hash je Versuch, bei unbekanntem Namen gegen einen Scheinhash (gleiche Zeit, gleiche 401-Antwort); neue Sitzung je Anmeldung; Abmelden löscht die Sitzung serverseitig; Anmeldepflicht als Vorgabe unter `/api/` mit gekennzeichneten anonymen Wegen; `Origin`-Prüfung für jede schreibende Anfrage ohne Key.
 - Fehlversuche bremst I0015; API-Keys (I0028) sind eine eigene Form, erben die Rechte ihres Benutzers; `X-KanbanE-Wer` nennt die handelnde Person.
 - Eine Instanz ohne Superadmin sperrt alles außer Instanz, API-Beschreibung, Einrichtung und Oberflächendateien (409 `einrichtung.offen`).
 

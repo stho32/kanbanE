@@ -23,7 +23,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 ## Schnittstellen
 
-- eingehend: `Einrichtung.Zustand()` und `Einrichtung.SuperadminFestlegen(passwort)` aus dem Host ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); `Sitzung.Aufloesen(wert)` je Anfrage; später Anmelden/Abmelden (I0014)
+- eingehend: `Einrichtung.Zustand()` und `Einrichtung.SuperadminFestlegen(passwort)` aus dem Host ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); `Sitzung.Aufloesen(wert)` je Anfrage; `Anmeldung.Anmelden(anmeldename, passwort)` und `Sitzung.Beenden(wert)` (I0014, [ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
 - ausgehend: Tabellen `dbo.Benutzer` und `dbo.Sitzung` über [A00005 Datenzugriff](A00005-datenzugriff.md); Zeit und Zufall über Provider
 - ausgehend: der aufgelöste Benutzer an [A00015 Rechte](A00015-rechte.md)
 
@@ -34,6 +34,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 ## Entscheidungen
 
+- [ADR-0012: Anmelden und Abmelden — Scheinhash, neue Sitzung je Anmeldung, Anmeldepflicht als Vorgabe, Herkunftsprüfung für jede schreibende Anfrage](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28
 - [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
@@ -43,4 +44,4 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 ## Notizen / Quellen
 
-Bausteine im Ordner: `Passwort` (PBKDF2-HMAC-SHA512, 210 000 Runden, Format `pbkdf2-sha512$runden$salz$hash`, Prüfung in konstanter Zeit, Neu-Hash-Bedarf), `Passwortregel` (12–128 Zeichen), `Einrichtung`, `Sitzung`. Der Superadmin entsteht nur durch `Einrichtung` oder den Notweg I0010; „genau einer“ sichert ein gefilterter Unique-Index. Durchsetzung: Integrationstest „zwei parallele Einrichtungen → 200 und 409, eine Zeile“; Test „Passwort in keiner Protokollzeile“; Unit-Test des Hash-Formats mit festem Salz.
+Bausteine im Ordner: `Passwort` (PBKDF2-HMAC-SHA512, 210 000 Runden, Format `pbkdf2-sha512$runden$salz$hash`, Prüfung in konstanter Zeit, Neu-Hash-Bedarf), `Passwortregel` (12–128 Zeichen), `Einrichtung`, `Sitzung`, `Anmeldung` (I0014: ein Hash je Versuch, bei unbekanntem Namen gegen den beim Start erzeugten Scheinhash; neue Sitzung je Anmeldung, eine mitgesendete alte wird in derselben Transaktion gelöscht). Der Superadmin entsteht nur durch `Einrichtung` oder den Notweg I0010; „genau einer“ sichert ein gefilterter Unique-Index. Durchsetzung: Integrationstest „zwei parallele Einrichtungen → 200 und 409, eine Zeile“; Test „Passwort in keiner Protokollzeile“; Test „unbekannter Name und falsches Passwort → genau eine Hash-Prüfung, gleiche Antwort“; Unit-Test des Hash-Formats mit festem Salz.
