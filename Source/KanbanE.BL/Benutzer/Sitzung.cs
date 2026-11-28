@@ -1,0 +1,38 @@
+namespace KanbanE.BL.Benutzer;
+
+public sealed class Sitzung
+{
+    private readonly IBenutzerRepository _repository;
+    private readonly TimeProvider _uhr;
+
+    public Sitzung(IBenutzerRepository repository, TimeProvider uhr)
+    {
+        _repository = repository;
+        _uhr = uhr;
+    }
+
+    public async Task<AngemeldeterBenutzer?> AufloesenAsync(string wert, CancellationToken ct = default)
+    {
+        var idHash = Sitzungswert.IdHashVon(wert);
+        var gespeichert = await _repository.LiesSitzungAsync(idHash, ct);
+        if (gespeichert is null)
+        {
+            return null;
+        }
+
+        var jetzt = _uhr.GetUtcNow();
+        var istGueltig = Sitzungsgueltigkeit.IstGueltig(gespeichert, jetzt);
+        if (!istGueltig)
+        {
+            return null;
+        }
+
+        var mussVermerken = Sitzungsgueltigkeit.IstZuletztGesehenZuVermerken(gespeichert, jetzt);
+        if (mussVermerken)
+        {
+            await _repository.VermerkeZuletztGesehenAsync(idHash, jetzt, ct);
+        }
+
+        return new AngemeldeterBenutzer(gespeichert.Anmeldename, gespeichert.IstSuperadmin);
+    }
+}
