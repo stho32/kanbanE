@@ -131,7 +131,7 @@ Wörtlich: „Bei jeder abgeschlossenen Aufgabe pusht du nach github (dort wie k
 
 ### Modellverteilung (Betreiber 2026-11-28)
 
-- **Wie kanbanD und gitreviewA**, Fassung 1017: alle Rollen außer dem Director über Treiber `opencode` mit `openrouter/deepseek/deepseek-v4.1-flash-1017`; Ausnahmen über Treiber `claude`: `product-owner` immer mit Sonnet; `architekt` immer mit Sonnet (Betreiber 2026-11-28: „architekt gerne auch sonnet“); `security-reviewer` bei Label `sicherheit` mit Sonnet; `planer` bei der Detailplanung neuer Interactions mit Sonnet (Opus nach den Merkmalen in der Rollentabelle). Ein einzelner Lauf kann mit `beginne --treiber claude` abweichen, Grund im Zugkommentar.
+- **Wie kanbanD und gitreviewA**, Fassung 1017: alle Rollen außer dem Director über Treiber `opencode` mit `openrouter/deepseek/deepseek-v4.1-flash-1017`; Ausnahmen über Treiber `claude`: `product-owner` immer mit Sonnet; `architekt` immer mit Sonnet (Betreiber 2026-11-28: „architekt gerne auch sonnet“); `security-reviewer` bei Label `sicherheit` mit Sonnet; `planer` in der Detailplanung immer mit Opus (Betreiber 2026-11-28: „detail planer gerne opus“). Ein einzelner Lauf kann mit `beginne --treiber claude` abweichen, Grund im Zugkommentar.
 
 ### Befunde aus Reviews und Tests (Betreiber 2026-11-12)
 
@@ -168,7 +168,7 @@ Artboards und Skizzen gibt der product-owner frei, bevor gebaut wird (Vision R00
 | product-owner | po | claude | sonnet | Rückfragen der Rollen im Sinne der Vision entscheiden, Protokoll `AI-Team/po-entscheidungen.md`; vertritt den Betreiber auch gegenüber dem realist-consultant (`auftrag.md`, „Einsatz des realist-consultant“) (Claude Sonnet wie gitreviewA: mit Flash bestätigte der PO dort jede Empfehlung ungeprüft) |
 | realist-consultant | real | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | berät den PO bei jedem neuen inhaltlichen Auftrag; Schleifenbremse |
 | factory-optimizer | fopt | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Spalte „Factory-Optimizer“: je ausgelieferter Karte ein Optimierungsschritt der Factory nach ausgeloster Eigenschaft (Cheaper, Safer, Faster), höchstens 30 Minuten, ohne Verschlechterung der anderen (Betreiber 2026-11-26) |
-| planer | plan | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Detailplanung: Interaction bis Bubble verfeinern, Anforderung schreiben; Befunde einplanen **Detailplanung neuer Interactions: Treiber `claude`, Modell `sonnet`; `opus`, sobald eines zutrifft: Label `sicherheit`, voraussichtlich mehr als 8 Bubbles, neues Muster ohne Vorbild im Code, mehrere Wünsche des Betreibers in einer Karte**; Folgearbeit bleibt bei Flash |
+| planer | plan | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Detailplanung: Interaction bis Bubble verfeinern, Anforderung schreiben; Befunde einplanen **Detailplanung: immer Treiber `claude`, Modell `opus`** (Betreiber 2026-11-28: „detail planer gerne opus“); Folgearbeit außerhalb der Detailplanung bleibt bei Flash |
 | architekt | arch | claude | sonnet | erste Karte: Technikwahl als Architektur-Modell und ADRs (.NET-10-Solution, eingebettete Oberfläche aus kanbanD/web, SQL-Migrationen, Transaktionen und Historie, Rechteprüfung an einer Stelle, Ereignisstrom, HTTPS mit eigener CA, Akzeptanztest-Projekt mit API- und Browser-Treiber, Logging); schreibt danach die Befehle unter „Umgebung“ |
 | architektur-reviewer | arev | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Pakete gegen Modell und ADRs, nur wenn sie Schreibweg, Rechteprüfung oder Modell berühren |
 | entwickler | entw1 | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Interactions bauen, Akzeptanztest zuerst im eigenen Akzeptanztest-Projekt, Gate; WIP 1; entw2 (Nacharbeit): Muss-Befunde im Worktree der Karte; im Sparbetrieb nur, wenn entw1 nicht baut |
@@ -219,7 +219,7 @@ Je Team-Spalte: was ausgelöst wird, wenn eine Karte sie betritt, und wie danach
 
 ### Detailplanung
 - **Betritt die Karte die Spalte**, nacheinander. Wissen im Auftrag: Freigabe von Artboards.
-  - planer verfeinert bis Bubble, schreibt die Anforderung und setzt die Labels — für eine **neue Interaction** gilt das Modell aus der Einsatz-Spalte der Rollentabelle (`beginne … --treiber claude --modell sonnet|opus`), nicht Flash (factory-optimizer #272: planer-1 auf Flash entartete, 3,10 $)
+  - planer verfeinert bis Bubble, schreibt die Anforderung und setzt die Labels — immer `beginne … --treiber claude --modell opus` (Betreiber 2026-11-28), nicht Flash (factory-optimizer #272: planer-1 auf Flash entartete, 3,10 $)
   - fachspezialist klärt neue Begriffe, wenn Label `begriffe`
   - ux-reviewer als Vorprüfung der Anforderung, wenn Label `oberflaeche`
 - **Entscheidung**
