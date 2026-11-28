@@ -5,6 +5,7 @@
 **Entscheider**: Claude (autonom, architekt, Auftrag Betreiber)
 **Kontext-Anforderung**: — (Vision Leitplanken 2 und 7; WBS I0001, I0002)
 **Erprobt durch**: —
+**Pfade nach ADR-0009**: die Migrationsdateien liegen in `Source/KanbanE.BL/Migrationen/NNNN_name.sql`, der SQL-Zugriff in `Source/KanbanE.BL/Datenzugriff/`; die Entscheidung selbst — eigener Läufer, handgeschriebenes SQL, Journal — gilt unverändert
 
 ## Kontext
 

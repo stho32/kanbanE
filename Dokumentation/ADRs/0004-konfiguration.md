@@ -5,6 +5,7 @@
 **Entscheider**: Claude (autonom, architekt, Auftrag Betreiber)
 **Kontext-Anforderung**: — (Vision Leitplanken 1, 13; WBS I0001, I0002, I0006)
 **Erprobt durch**: —
+**Pfade nach ADR-0009**: der Bindungstyp `Konfiguration` und das Lesen der Dateien liegen in `Source/KanbanE.BL/Konfiguration/` (Dateizugriff als API-Klasse mit Interface); Quellen, Vorrang und Prüfung beim Start gelten unverändert
 
 ## Kontext
 

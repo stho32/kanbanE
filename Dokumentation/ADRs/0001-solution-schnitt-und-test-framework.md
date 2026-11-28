@@ -1,10 +1,11 @@
 # ADR-0001: Solution-Schnitt und Test-Framework
 
-**Status**: Akzeptiert
+**Status**: Teilweise ersetzt durch ADR-0009
 **Datum**: 2026-11-28
 **Entscheider**: Claude (autonom, architekt, Auftrag Betreiber)
 **Kontext-Anforderung**: — (aus Vision und WBS I0001; das Gerüst ist die erste Karte)
 **Erprobt durch**: Probe 2026-11-28 — `dotnet new nunit` (net10.0) grün (`Bestanden! … gesamt: 1`), `Microsoft.Playwright` 1.65.1 startet Chromium headless auf .NET 10 ohne `pwsh` (Weg über `Microsoft.Playwright.Program.Main`, Titel einer `data:`-Seite gelesen); Ablage `~/.cache/software-factory/kanbanE/target-1-arch/probe-*`
+**Teilweise abgelöst**: [ADR-0009](0009-solution-nach-hausvorlage-bl-nach-topics.md) ersetzt den Projekt-Schnitt (Option A) und die Ablage unter `Source/`; Test-Framework NUnit 4, die vier Schichten der Akzeptanztests und die Test-Datenbank-Regeln gelten unverändert
 
 ## Kontext
 
