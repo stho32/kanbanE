@@ -69,3 +69,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #49 | Detailplanung | ux-reviewer | bestanden | 1 min | Opus, Wiederholung: Muss 1, 2, 4 geschlossen · claude · opus · Lauf 49-ux-reviewer-2 · 0,73 $ · Karte gesamt 7,58 $ |
 | 2026-11-28 | #12 | Entwicklertest | entwicklertester | bestanden | 11 min | DeepSeek: US-1–US-6 bestanden, 6 explorative Proben · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 12-entwicklertester-1 · 0,098 $ · Karte gesamt 19,49 $ |
 | 2026-11-28 | #12 | Factory-Optimizer | factory-optimizer | bestanden | 4 min | Sol, Cheaper/Projekt: Body-Grenze vor dem Bau in AI-Team/architekt.md · opencode · openrouter/openai/gpt-6.2-sol · Lauf 12-factory-optimizer-1 · 0,49 $ · Karte gesamt 19,98 $ |
+| 2026-11-28 | #12 | Github + Demo aktualisieren | director | bestanden | 3 min | Push github main 0539fa4; Demo neu (PID 1591852), Einrichtung offen — Betreiber legt das Superadmin-Passwort selbst fest; Testaufgabe nachzutragen ab I0049/I0094 |
+| 2026-11-28 | #12 | Retrospektive | director | — | — | 19,98 $ (Opus-Bau 13,51 $), eine Nacharbeit (Security-Muss), zwei Vorprüfungsrunden; Rebase-Konflikte in Verzeichnisdateien |
+| 2026-11-28 | #12 | Kennzahlen | — | — | 2 h 40 min | Läufe 18 (befund 2, bestanden 16) · Rollenzeit 2 h 51 min · Wartezeit 0 s · Nacharbeiten 1 · Kosten 19,98 $ · Durchlauf 2 h 40 min |
