@@ -22,3 +22,15 @@ Nie vom User erfragen.
 | 2026-11-28 | R00002 Nur HTTPS mit eigener Zertifizierungsstelle | B0023 Nur-HTTPS-Endpunkt und Startreihenfolge | unklar | 2-4h | — | 0,05h | autonom |
 | 2026-11-28 | R00002 Nur HTTPS mit eigener Zertifizierungsstelle | Lauf R00002 | Nacharbeit | — | — | 0,00h | autonom |
 | 2026-11-28 | R00002 Nur HTTPS mit eigener Zertifizierungsstelle | Lauf R00002 | Konsolidierung | — | — | 0,05h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0039 Testsprache, Treiber und Testfälle (rote Spezifikation) | unklar | 2-4h | — | 0,27h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0028 Passwortregel | Standard | 2h | — | 0,01h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0029 Passwort hashen und prüfen | Standard | 2h | — | 0,01h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0030 Sitzungswert ausstellen | Standard | 2h | — | 0,01h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0027 Migration Benutzer und Sitzung | Standard | 2h | — | 0,02h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0031 Superadmin und Sitzung speichern | unklar | 2-4h | — | 0,15h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0032 Einrichtung | Standard | 2h | — | 0,04h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0033 Sitzung auflösen | Standard | 2h | — | 0,04h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0037 Einrichtungszustand in der Instanzauskunft | Standard | 2h | — | 0,02h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0034–B0036 Sperre, Einrichtungsendpunkt, GET /api/wer | Standard | 3×2h | — | 0,05h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | B0038 Einrichtungsseite | unklar | 2-4h | — | 0,05h | autonom |
+| 2026-11-28 | R00003 Superadmin-Passwort festlegen | Lauf R00003 | Konsolidierung | — | — | 0,30h | autonom |
