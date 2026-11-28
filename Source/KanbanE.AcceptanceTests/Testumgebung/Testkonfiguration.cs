@@ -20,18 +20,17 @@ internal sealed class Testkonfiguration : IAsyncDisposable
 
     public string Stammzertifikat => Path.Combine(Zertifikatsordner, "ca.pem");
 
-    public static Testkonfiguration Schreibe(string verbindungszeichenfolge, string adresse, int port)
+    public static Testkonfiguration Schreibe(string verbindungszeichenfolge, string adresse, int? port)
     {
         var ordner = Directory.CreateTempSubdirectory("kanbanE-Test-");
         var pfad = Path.Combine(ordner.FullName, "kanbanE.json");
-        var inhalt = JsonSerializer.Serialize(
-            new Dictionary<string, object>
-            {
-                ["datenbank"] = verbindungszeichenfolge,
-                ["adresse"] = adresse,
-                ["port"] = port
-            },
-            new JsonSerializerOptions { WriteIndented = true });
+        var schluessel = new Dictionary<string, object> { ["datenbank"] = verbindungszeichenfolge, ["adresse"] = adresse };
+        if (port is int portnummer)
+        {
+            schluessel.Add("port", portnummer);
+        }
+
+        var inhalt = JsonSerializer.Serialize(schluessel, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(pfad, inhalt);
         return new Testkonfiguration(ordner, pfad);
     }

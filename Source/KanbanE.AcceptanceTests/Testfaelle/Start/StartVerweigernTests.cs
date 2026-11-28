@@ -1,0 +1,79 @@
+using KanbanE.AcceptanceTests.Testsprache.Start;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Start;
+
+[TestFixture]
+[Category("Akzeptanz")]
+[Category("I0002")]
+[Category("ErwartetRot")]
+public class StartVerweigernTests
+{
+    [Test]
+    public async Task Wenn_der_Webport_belegt_ist_dann_bleibt_die_Datenbank_leer()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var vorher = await StartfehlerDatenbank.ZaehleTabellenAsync(datenbank.Verbindungszeichenfolge);
+        using var belegung = Testport.Binde();
+        belegung.Lausche();
+        var port = belegung.Nummer;
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port);
+        var nachher = await StartfehlerDatenbank.ZaehleTabellenAsync(datenbank.Verbindungszeichenfolge);
+
+        Assert.That(vorher, Is.Zero);
+        Assert.That(nachher, Is.EqualTo(vorher));
+        Assert.That(FreierPort.IstErreichbar(port), Is.True);
+        ausgang.DannVerweigertKanbanEDenStart(4, $"Port {port}");
+        belegung.Dispose();
+        await Startfehler.DannStartetKanbanEOhneFehler(datenbank.Verbindungszeichenfolge, port);
+        Assert.That(await StartfehlerDatenbank.ZaehleJournalzeilenAsync(datenbank.Verbindungszeichenfolge), Is.Positive);
+    }
+
+    [Test]
+    public async Task Wenn_die_ersten_Journaldaten_nicht_geschrieben_werden_koennen_dann_bleiben_Journal_und_Port_unberuehrt()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        await StartfehlerDatenbank.LegeJournalOhneDauerMsAnAsync(datenbank.Verbindungszeichenfolge);
+        var vorher = await StartfehlerDatenbank.ZaehleJournalzeilenAsync(datenbank.Verbindungszeichenfolge);
+        var port = FreierPort.Ermittle();
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port);
+
+        Assert.That(vorher, Is.Zero);
+        Assert.That(await StartfehlerDatenbank.ZaehleJournalzeilenAsync(datenbank.Verbindungszeichenfolge), Is.EqualTo(vorher));
+        Assert.That(FreierPort.IstErreichbar(port), Is.False);
+        ausgang.DannVerweigertKanbanEDenStart(3, "Migration 0001_schemamigration.sql gescheitert: ");
+    }
+
+    [Test]
+    public async Task Wenn_der_Datenbankserver_nicht_erreichbar_ist_dann_endet_der_Start_ohne_Geheimnisse()
+    {
+        using var serverport = Testport.Binde();
+        const string passwort = "Marke-XY-42";
+        var datenbank = Startfehler.UnerreichbareDatenbank(serverport, passwort);
+        var port = FreierPort.Ermittle();
+        await using var konfiguration = Testkonfiguration.Schreibe(datenbank, "127.0.0.1", port);
+        Assert.That(File.ReadAllText(konfiguration.Pfad), Does.Contain(passwort));
+
+        var ausgang = await Startverweigerung.StarteAsync(konfiguration);
+
+        ausgang.DannBleibtGeheim(passwort);
+        ausgang.DannBleibtGeheim(datenbank);
+        ausgang.DannVerweigertKanbanEDenStart(5, "Datenbank nicht erreichbar: ");
+        Assert.That(FreierPort.IstErreichbar(port), Is.False);
+    }
+
+    [TestCase(null)]
+    [TestCase(70000)]
+    public async Task Wenn_der_Port_fehlt_oder_ungueltig_ist_dann_nennt_die_Startverweigerung_den_Schluessel(int? port)
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port);
+
+        ausgang.DannVerweigertKanbanEDenStart(2, "Konfiguration: ", "port");
+        Assert.That(await StartfehlerDatenbank.ZaehleTabellenAsync(datenbank.Verbindungszeichenfolge), Is.Zero);
+    }
+}
