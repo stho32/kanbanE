@@ -51,7 +51,7 @@ public class AnmeldeRepositoryTests
         var bestand = await IdHashesAsync(datenbank);
         Assert.That(bestand, Is.EquivalentTo(new[] { zweitesGeraet.IdHash, neu.IdHash }));
         var gelesen = await repository.LiesSitzungAsync(neu.IdHash, CancellationToken.None);
-        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(id, "mi", false, Beginn, neu.Ablauf)));
+        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(id, "mi", "mi", false, Beginn, neu.Ablauf)));
     }
 
     [Test]
@@ -110,8 +110,11 @@ public class AnmeldeRepositoryTests
     internal static async Task<int> LegeMiAnAsync(Testdatenbank datenbank, string hash = HashVonMi)
     {
         await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"""
-            INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-                 VALUES (N'mi', N'mi', N'Mitarbeiterin', '{hash}', 0, 0, SYSDATETIMEOFFSET())
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 VALUES (N'mi', N'Mitarbeiterin', 1, SYSDATETIMEOFFSET());
+
+            INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                 VALUES (SCOPE_IDENTITY(), N'mi', '{hash}', 0, 0, SYSDATETIMEOFFSET());
             """);
         return (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'mi'"))!;
     }

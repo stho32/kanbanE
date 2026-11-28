@@ -5,9 +5,16 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal static class Benutzeranlage
 {
-    private const string LegeBenutzerAn = """
-        INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-             VALUES (@Anmeldename, @Kuerzel, @Name, @PasswortHash, 0, 0, SYSDATETIMEOFFSET())
+    private const string LegePersonUndBenutzerAn = """
+        DECLARE @PersonId INT;
+
+        INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+             VALUES (@Kuerzel, @Name, 1, SYSDATETIMEOFFSET());
+
+            SET @PersonId = SCOPE_IDENTITY();
+
+        INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+             VALUES (@PersonId, @Anmeldename, @PasswortHash, 0, 0, SYSDATETIMEOFFSET());
         """;
 
     public static async Task LegeAnAsync(string verbindungszeichenfolge, string anmeldename, string passwort)
@@ -16,7 +23,7 @@ internal static class Benutzeranlage
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
-        befehl.CommandText = LegeBenutzerAn;
+        befehl.CommandText = LegePersonUndBenutzerAn;
         befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
         befehl.Parameters.AddWithValue("@Kuerzel", anmeldename);
         befehl.Parameters.AddWithValue("@Name", anmeldename);

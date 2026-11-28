@@ -21,11 +21,8 @@ public class SitzungTests
         var unbekannt = await sitzung.AufloesenAsync("erfundener-wert");
         var leer = await sitzung.AufloesenAsync("");
 
-        var benutzerId = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1");
-        Assert.That(benutzer, Is.Not.Null);
-        Assert.That(benutzer!.Anmeldename, Is.EqualTo("superadmin"));
-        Assert.That(benutzer.IstSuperadmin, Is.True);
-        Assert.That(benutzer.Id, Is.EqualTo(benutzerId));
+        var superadminId = (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1"))!;
+        Assert.That(benutzer, Is.EqualTo(new AngemeldeterBenutzer(superadminId, "superadmin", "sa", true)));
         Assert.That(unbekannt, Is.Null);
         Assert.That(leer, Is.Null);
     }

@@ -7,7 +7,7 @@ internal static class Anmeldeendpunkt
         app.MapGet("/api/wer", (HttpContext kontext) =>
         {
             var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-            return Results.Ok(new Werantwort(benutzer.Anmeldename));
+            return Results.Ok(new Werantwort(benutzer.Anmeldename, benutzer.Kuerzel));
         });
     }
 }

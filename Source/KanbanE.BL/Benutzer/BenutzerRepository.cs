@@ -1,5 +1,6 @@
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Personen;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Benutzer;
@@ -16,12 +17,15 @@ public sealed class BenutzerRepository : IBenutzerRepository
          WHERE IstSuperadmin = 1
         """;
 
-    private const string LegeSuperadminAnWennKeinerBesteht = """
-        INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-             SELECT @Anmeldename, @Kuerzel, @Name, @PasswortHash, 1, 0, @AngelegtAm
-              WHERE NOT EXISTS (SELECT 1
-                                  FROM dbo.Benutzer WITH (UPDLOCK, HOLDLOCK)
-                                 WHERE IstSuperadmin = 1)
+    private const string SperreUndZaehleSuperadmins = """
+        SELECT COUNT(*)
+          FROM dbo.Benutzer WITH (UPDLOCK, HOLDLOCK)
+         WHERE IstSuperadmin = 1
+        """;
+
+    private const string LegeSuperadminAn = """
+        INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+             VALUES (@PersonId, @Anmeldename, @PasswortHash, 1, 0, @AngelegtAm)
         """;
 
     private const string LegeSitzungDesSuperadminsAn = """
@@ -32,9 +36,10 @@ public sealed class BenutzerRepository : IBenutzerRepository
         """;
 
     private const string LiesSitzungNachIdHash = """
-        SELECT b.Id, b.Anmeldename, b.IstSuperadmin, s.ZuletztGesehen, s.Ablauf
+        SELECT b.Id, b.Anmeldename, p.Kuerzel, b.IstSuperadmin, s.ZuletztGesehen, s.Ablauf
           FROM dbo.Sitzung s
           JOIN dbo.Benutzer b ON b.Id = s.BenutzerId
+          JOIN dbo.Person p ON p.Id = b.PersonId
          WHERE s.IdHash = CAST(@IdHash AS CHAR(64))
         """;
 
@@ -75,6 +80,7 @@ public sealed class BenutzerRepository : IBenutzerRepository
 
     private readonly string _verbindungszeichenfolge;
     private readonly SqlZugriff _zugriff = new();
+    private readonly PersonenRepository _personen = new();
 
     public BenutzerRepository(string verbindungszeichenfolge)
     {
@@ -168,22 +174,25 @@ public sealed class BenutzerRepository : IBenutzerRepository
         return await transaktion.FuehreAusAsync(LegeSitzungAn, sitzungsdaten, ct);
     }
 
-    private static async Task<Festlegeergebnis> LegeAnWennKeinerBestehtAsync(SqlTransaktion transaktion, Passworthash hash, NeueSitzung sitzung, CancellationToken ct)
+    private async Task<Festlegeergebnis> LegeAnWennKeinerBestehtAsync(SqlTransaktion transaktion, Passworthash hash, NeueSitzung sitzung, CancellationToken ct)
     {
-        var benutzer = new List<Abfrageparameter>
-        {
-            new("@Anmeldename", Superadmin.Anmeldename),
-            new("@Kuerzel", Superadmin.Kuerzel),
-            new("@Name", Superadmin.Name),
-            new("@PasswortHash", hash.Wert),
-            new("@AngelegtAm", sitzung.Beginn)
-        };
-        var angelegt = await transaktion.FuehreAusAsync(LegeSuperadminAnWennKeinerBesteht, benutzer, ct);
-        var bestandSchonEiner = angelegt == 0;
+        var superadmins = await transaktion.LiesAsync(SperreUndZaehleSuperadmins, [], leser => leser.GetInt32(0), ct);
+        var bestandSchonEiner = superadmins[0] > 0;
         if (bestandSchonEiner)
         {
             return Festlegeergebnis.Abgeschlossen;
         }
+
+        var person = new NeuePerson(Superadmin.Kuerzel, Superadmin.Name, Personenart.Mensch, sitzung.Beginn, null);
+        var personId = await _personen.LegeAnAsync(transaktion, person, ct);
+        var benutzer = new List<Abfrageparameter>
+        {
+            new("@PersonId", personId),
+            new("@Anmeldename", Superadmin.Anmeldename),
+            new("@PasswortHash", hash.Wert),
+            new("@AngelegtAm", sitzung.Beginn)
+        };
+        await transaktion.FuehreAusAsync(LegeSuperadminAn, benutzer, ct);
 
         var sitzungsdaten = new List<Abfrageparameter>
         {
@@ -217,8 +226,9 @@ public sealed class BenutzerRepository : IBenutzerRepository
         return new GespeicherteSitzung(
             leser.GetInt32(0),
             leser.GetString(1),
-            leser.GetBoolean(2),
-            leser.GetFieldValue<DateTimeOffset>(3),
-            leser.GetFieldValue<DateTimeOffset>(4));
+            leser.GetString(2),
+            leser.GetBoolean(3),
+            leser.GetFieldValue<DateTimeOffset>(4),
+            leser.GetFieldValue<DateTimeOffset>(5));
     }
 }

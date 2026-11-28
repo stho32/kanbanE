@@ -63,7 +63,7 @@ internal static class Einrichtungsendpunkt
             case Einrichtungsausgang.Festgelegt:
                 Sitzungscookie.Setze(antwort, ergebnis.Sitzung!);
                 Log.Information("einrichtung.festgelegt anmeldename={Anmeldename}", Superadmin.Anmeldename);
-                return Results.Ok(new Werantwort(Superadmin.Anmeldename));
+                return Results.Ok(new Anmeldeantwort(Superadmin.Anmeldename));
             case Einrichtungsausgang.Abgeschlossen:
                 Log.Information("einrichtung.abgewiesen grund={Grund}", "abgeschlossen");
                 return Results.Conflict(Abweisung.Merke(antwort.HttpContext, "einrichtung.abgeschlossen"));

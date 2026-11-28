@@ -86,7 +86,7 @@ internal static class Sitzungsendpunkt
 
         Sitzungscookie.Setze(antwort, ergebnis.Sitzung!);
         Log.Information("anmeldung.angemeldet anmeldename={Anmeldename}", ergebnis.Anmeldename);
-        return Results.Ok(new Werantwort(ergebnis.Anmeldename));
+        return Results.Ok(new Anmeldeantwort(ergebnis.Anmeldename));
     }
 
     private sealed record Zugangsdaten(string Anmeldename, string Passwort);

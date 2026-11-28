@@ -24,8 +24,8 @@ public class BenutzerRepositoryTests
         Assert.That(ergebnis, Is.EqualTo(Festlegeergebnis.Festgelegt));
         Assert.That(await repository.IstSuperadminVorhandenAsync(CancellationToken.None), Is.True);
         var zeile = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge,
-            "SELECT CONCAT(Anmeldename, '|', Kuerzel, '|', PasswortHash, '|', IstSuperadmin, '|', MussPasswortAendern) FROM dbo.Benutzer");
-        Assert.That(zeile, Is.EqualTo($"superadmin|sa|{Hash.Wert}|1|0"));
+            "SELECT CONCAT(b.Anmeldename, '|', p.Kuerzel, '|', p.Name, '|', p.Art, '|', ISNULL(CAST(p.AngelegtVonBenutzerId AS VARCHAR(10)), 'keiner'), '|', b.PasswortHash, '|', b.IstSuperadmin, '|', b.MussPasswortAendern) FROM dbo.Benutzer b JOIN dbo.Person p ON p.Id = b.PersonId");
+        Assert.That(zeile, Is.EqualTo($"superadmin|sa|Superadmin|1|keiner|{Hash.Wert}|1|0"));
         var gespeicherteSitzung = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge,
             "SELECT CONCAT(s.IdHash, '|', b.Anmeldename) FROM dbo.Sitzung s JOIN dbo.Benutzer b ON b.Id = s.BenutzerId");
         Assert.That(gespeicherteSitzung, Is.EqualTo($"{sitzung.IdHash}|superadmin"));
@@ -68,10 +68,12 @@ public class BenutzerRepositoryTests
         await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, """
             CREATE TRIGGER dbo.Wettlauf_Haken ON dbo.Benutzer INSTEAD OF INSERT AS
             BEGIN
-                INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-                VALUES (N'gewinner', N'gw', N'Gewinner', 'gewinner', 1, 0, SYSDATETIMEOFFSET());
-                INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-                SELECT Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm FROM inserted;
+                INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                VALUES (N'gw', N'Gewinner', 1, SYSDATETIMEOFFSET());
+                INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                VALUES (SCOPE_IDENTITY(), N'gewinner', 'gewinner', 1, 0, SYSDATETIMEOFFSET());
+                INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                SELECT PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm FROM inserted;
             END;
             """);
         var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
@@ -80,6 +82,7 @@ public class BenutzerRepositoryTests
 
         Assert.That(ergebnis, Is.EqualTo(Festlegeergebnis.Abgeschlossen));
         Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Sitzung"), Is.EqualTo(0));
+        Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Person"), Is.EqualTo(0), "die Person des Verlierers rollt mit zurück");
         Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Benutzer WHERE PasswortHash = 'pbkdf2-sha512$210000$AAECAwQFBgcICQoLDA0ODw==$fGDizGe6ksBQj53v3gtdatSURn6m6vw5vHlxRe6Uq40='"), Is.EqualTo(0));
     }
 
@@ -94,8 +97,8 @@ public class BenutzerRepositoryTests
         var gelesen = await repository.LiesSitzungAsync(sitzung.IdHash, CancellationToken.None);
         var unbekannt = await repository.LiesSitzungAsync(Sitzungswert.IdHashVon("erfunden"), CancellationToken.None);
 
-        var id = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1");
-        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung((int)id!, "superadmin", true, Beginn, sitzung.Ablauf)));
+        var superadminId = (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1"))!;
+        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(superadminId, "superadmin", "sa", true, Beginn, sitzung.Ablauf)));
         Assert.That(unbekannt, Is.Null);
     }
 

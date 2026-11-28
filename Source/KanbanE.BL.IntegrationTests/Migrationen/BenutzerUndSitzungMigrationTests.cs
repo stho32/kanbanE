@@ -8,8 +8,10 @@ namespace KanbanE.BL.IntegrationTests.Einspielwerk;
 public class BenutzerUndSitzungMigrationTests
 {
     private const string LegeSuperadminAn = """
-        INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-        VALUES (N'{0}', N'{1}', N'Superadmin', 'pbkdf2-sha512$210000$a$b', 1, 0, SYSDATETIMEOFFSET())
+        INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+        VALUES (N'{1}', N'Superadmin', 1, SYSDATETIMEOFFSET());
+        INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+        VALUES (SCOPE_IDENTITY(), N'{0}', 'pbkdf2-sha512$210000$a$b', 1, 0, SYSDATETIMEOFFSET())
         """;
 
     [Test]
@@ -21,7 +23,7 @@ public class BenutzerUndSitzungMigrationTests
 
         var benutzerspalten = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, """
             SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'Benutzer'
-               AND COLUMN_NAME IN ('Id', 'Anmeldename', 'Kuerzel', 'Name', 'PasswortHash', 'IstSuperadmin', 'MussPasswortAendern', 'AngelegtAm')
+               AND COLUMN_NAME IN ('Id', 'PersonId', 'Anmeldename', 'PasswortHash', 'IstSuperadmin', 'MussPasswortAendern', 'AngelegtAm', 'AngelegtVonBenutzerId')
             """);
         var sitzungsspalten = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, """
             SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'Sitzung'
