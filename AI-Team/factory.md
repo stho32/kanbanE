@@ -45,7 +45,8 @@ Wie die Dienste des Projekts starten und geprüft werden. Gilt für den Director
 
 - **Gate**: `dotnet build --warnaserror && dotnet test`
 - **Installieren**: .NET 10 SDK; Browser-Treiber des Akzeptanztest-Projekts nach der Anleitung des architekt (Playwright für .NET)
-- **Datenbank für Tests**: lokale SQL-Server-Instanz, Docker-Container `mssql-lokal` auf `127.0.0.1:14330`; Zugang `sa`, Passwort und Port in `~/.config/mssql-lokal/sa.env` (nie in Repo, Auftrag oder Log schreiben). Jeder Test legt seine eigene Test-Datenbank mit eindeutigem Namen an und löscht sie wieder (Leitplanke 10).
+- **Datenbank für Tests**: lokale SQL-Server-Instanz, Docker-Container `mssql-lokal` auf `127.0.0.1:14330`; Zugang `sa`, Passwort und Port in `~/.config/mssql-lokal/sa.env` (nie in Repo, Auftrag oder Log schreiben). Jeder Test legt seine eigene Test-Datenbank mit eindeutigem Namen an und löscht sie wieder (Leitplanke 10). Test-Datenbanken, Test-Boards und Wegwerf-Instanzen dürfen jederzeit verworfen, gelöscht und neu gebaut werden — **außer der Demo**: die Datenbank `kanbanE_Demo` und der Ordner `~/Projekte/Demos/kanbanE/` werden von keinem Test, keiner Aufräumroutine und keiner Rolle angefasst; Aufräumen löscht nur Datenbanken mit dem Präfix der Tests, nie `kanbanE_Demo`.
+- **Demo-Instanz** (Betreiber 2026-11-28): läuft immer mit, nur der Director pflegt sie (siehe „Github und Demo bei Erledigt“). Datenbank `kanbanE_Demo` auf `mssql-lokal`, Programm unter `~/Projekte/Demos/kanbanE/programm/` (aus `main` veröffentlicht), Ablageordner `~/Projekte/Demos/kanbanE/ablage/`, Log-Ordner `~/Projekte/Demos/kanbanE/log/`, fester Port `46780`, PID in `~/Projekte/Demos/kanbanE/demo.pid`.
 - **Dienste starten**: kanbanE als CLI-Programm auf freiem Port mit eigener Test-Datenbank und eigenem Ablageordner (Skill `freier-port`); nie gegen die Board-Instanz.
 - **Health-Check**: `GET https://127.0.0.1:<port>/api/instanz` antwortet mit JSON (Stammzertifikat der Instanz als CA; bis I0003 grün ist, über HTTP).
 - **Pfade**: Board der Factory `http://127.0.0.1:46767` (kanbanD), Ordner `/home/shoff/Projekte/Kanban-Boards/kanbanE-Kanbanboard`; Vorlage für die Oberfläche `~/Projekte/kanbanD/web/` (nur lesen).
@@ -110,6 +111,16 @@ Gerüst zuerst (WBS, Notizen): I0001 Gerüst → I0003 HTTPS mit eigener Zertifi
   - **Gate grün** → Auslieferung und „Erledigt“ wie sonst.
   - **Gate rot** (auch nach einem zweiten vollen Lauf bei ruhiger Last, um einen Wackler auszuschließen) → `wache <nr> zurueck`, `main` steht wieder auf dem Stand davor; die Karte geht nach **„Ohne Mensch nicht lösbar“** mit Signal `frage` und einem Kommentar: Kosten, was gebaut ist, was am Gate rot war, wo der Worktree liegt. Der Worktree und der Zweig bleiben stehen. Keine Nacharbeit, kein weiterer Versuch. Der Director fährt mit der nächsten Karte fort.
   - **Ist der Bau über 50 $ noch nicht fertig** (Bubbles offen) und ein grünes Gate im Worktree nicht mit dem laufenden Lauf zu erreichen, gilt das wie ein rotes Gate: nach „Ohne Mensch nicht lösbar“, Worktree bleibt.
+
+### Github und Demo bei Erledigt (Betreiber 2026-11-28)
+
+Wörtlich: „Bei jeder abgeschlossenen Aufgabe pusht du nach github (dort wie kanbanD ein öffentliches projekt führen). Das Projekt soll wieder ein gitNas-Repo haben und eine github freigabe. aber gitnas wird nur manuell gepusht. […] Die Demo ist nur dazu da, damit ich parallel die Ergebnisse beim Eintreffen sehen kann.“ Der Director fährt in der Spalte „Github + Demo aktualisieren“ nacheinander:
+
+1. **Push nach GitHub**: nach grünem Gate auf `main` `git push github main` (öffentlich, `https://github.com/stho32/kanbanE`). Kein Force-Push, keine `karte/*`-Zweige. Vorher Diff seit dem letzten Push auf Geheimnisse prüfen (SA-Passwort, Keys). Läuft ein Workflow unter `.github/workflows/`, seinen Lauf abwarten (`gh run list -R stho32/kanbanE`); schlägt er fehl: Vorrang-Karte, kein weiterer Push.
+2. **GitNAS nur von Hand**: `origin` (`/home/shoff/GitNAS/Kanban-Boards/kanbanE`) wird nur auf ausdrückliche Ansage des Betreibers gepusht, nie automatisch.
+3. **Demo aktualisieren** (ab I0001 Gerüst, sobald es ein startbares Programm gibt): alte Demo-PID beenden, `main` nach `~/Projekte/Demos/kanbanE/programm/` veröffentlichen (`dotnet publish`, genauer Befehl vom architekt unter „Umgebung“), losgelöst auf Port `46780` mit Datenbank `kanbanE_Demo`, Ablage- und Log-Ordner der Demo starten (Migrationen spielt das Programm beim Start ein, der Bestand bleibt erhalten), Health-Check `GET /api/instanz` muss antworten, dann die Anmeldeseite im Browser öffnen (`xdg-open`). Die Demo wird nie gelöscht oder neu aufgesetzt; braucht ein Schemaschritt das doch, fragt der Director vorher den Betreiber.
+4. **Testaufgabe im Board „Zum Test“** (sobald Board anlegen und Aufgabe anlegen über die API gehen, also ab I0049 und I0094): in der Demo gibt es ein Board „Zum Test“ mit der Spalte „Backlog“; der Director legt es einmal über die API an. Für jede erfolgreich abgeschlossene Karte legt er dort eine Aufgabe an: Titel „Testen: <Karte> — <Interaction>“, Text mit was neu ist, wo es zu finden ist (Seite, Menü, Taste oder API-Route), Schritte zum Ausprobieren in Alltagssprache, was zu sehen sein soll, Kartennummer und Commit. Karten, die vorher fertig werden, sammelt er bis dahin im Logbuch und trägt sie beim ersten möglichen Mal nach.
+5. **Logbuchzeile** mit Commit, Push und Demo-Stand. Fehlschlag von Demo oder Testaufgabe blockiert „Erledigt“ nicht, wird gemeldet und als Kommentar vermerkt; ein fehlgeschlagener Push hält die Karte in der Spalte.
 
 ### Modellverteilung (Betreiber 2026-11-28)
 
@@ -176,7 +187,8 @@ Artboards und Skizzen gibt der product-owner frei, bevor gebaut wird (Vision R00
 | Auto-Reviews | Team | Reviews parallel am selben Stand, je Rolle eine Teilaufgabe; code-reviewer immer, die übrigen nur, wenn die Karte ihr Thema berührt (Auswahl im Kommentar des Directors beim Zug) |
 | Entwicklertest | Team | User Story wörtlich im echten Programm auf einer Wegwerf-Instanz mit eigener Test-Datenbank |
 | Factory-Optimizer | Team | nach der Auslieferung, vor „Erledigt“: der Director lost eine Eigenschaft aus Cheaper, Safer, Faster, die Rolle factory-optimizer ermittelt dafür einen Optimierungsschritt für die Factory (höchstens 30 Minuten), gestützt auf Transkripte und Commits der Karte; Eintrag mit erhofftem Gewinn in `~/Projekte/Factory-Optimierungen/factory-optimizer.log` (Betreiber 2026-11-26) |
-| Erledigt | Mensch | fertig: nach bestandenem Entwicklertest und dem Factory-Optimizer hierher, ohne Abnahme-Spalte; letzte Spalte, Abschlussspalte der Berichte |
+| Github + Demo aktualisieren | Team | der Director pusht `main` nach GitHub, aktualisiert die Demo-Instanz (Port 46780, Datenbank `kanbanE_Demo`), öffnet sie im Browser und legt in der Demo im Board „Zum Test“ eine Testaufgabe an (siehe „Github und Demo bei Erledigt“); GitNAS nur von Hand (Betreiber 2026-11-28) |
+| Erledigt | Mensch | fertig: nach bestandenem Entwicklertest, dem Factory-Optimizer und „Github + Demo aktualisieren“ hierher, ohne Abnahme-Spalte; letzte Spalte, Abschlussspalte der Berichte |
 
 ## Ablauf
 
@@ -250,5 +262,11 @@ Je Team-Spalte: was ausgelöst wird, wenn eine Karte sie betritt, und wie danach
   - **Ausblick** (Betreiber 2026-11-26): Ein Schritt darf auf kommende Karten wirken — ein Hinweis an eine unmittelbar folgende Karte (z. B. für den architekt: viele Playwright-Wackler gesehen) als Kartenkommentar, oder eine eigene Karte im Backlog, die die Ursache im ganzen System beseitigt.
   - Eintrag: genau ein Block am Ende von `~/Projekte/Factory-Optimierungen/factory-optimizer.log` (Format im Kopf der Datei; der Ordner liegt bewusst außerhalb der Factory, Betreiber 2026-11-26): Datum, Karte, Eigenschaft, Befund mit Beleg, Schritt, erhoffter Gewinn mit Messgröße, Status, Ergebnis; kein Commit im Factory-Repo.
 - **Entscheidung**
-  - Eintrag geschrieben → Erledigt (kein Push ohne Ansage des Betreibers, Retrospektive)
-  - findet sich in 30 Minuten kein belegbarer Schritt → trotzdem ein Eintrag „kein Schritt“ mit dem, was geprüft wurde, → Erledigt
+  - Eintrag geschrieben → Github + Demo aktualisieren
+  - findet sich in 30 Minuten kein belegbarer Schritt → trotzdem ein Eintrag „kein Schritt“ mit dem, was geprüft wurde, → Github + Demo aktualisieren
+
+### Github + Demo aktualisieren
+- **Betritt die Karte die Spalte**: der Director selbst, keine Rolle: Push nach GitHub, Demo aktualisieren und öffnen, Testaufgabe im Demo-Board „Zum Test“ (Wissen „Github und Demo bei Erledigt“).
+- **Entscheidung**
+  - Push gelungen → Erledigt (Demo- oder Testaufgaben-Fehlschlag nur als Kommentar und Meldung, Retrospektive)
+  - Push oder GitHub-Workflow fehlgeschlagen → bleibt in der Spalte, Vorrang-Karte, kein weiterer Push
