@@ -3,19 +3,17 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Host", "KanbanE.Host\KanbanE.Host.csproj", "{AA28671E-36B0-498F-8D73-509FEF5D4F43}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Web", "KanbanE.Web\KanbanE.Web.csproj", "{AA28671E-36B0-498F-8D73-509FEF5D4F43}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Kern", "KanbanE.Kern\KanbanE.Kern.csproj", "{2F7F24A5-1859-46F3-BF60-CAC356566779}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.BL", "KanbanE.BL\KanbanE.BL.csproj", "{17DE2C3F-9BC1-49D0-9819-CC18E7F18C30}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Datenzugriff", "KanbanE.Datenzugriff\KanbanE.Datenzugriff.csproj", "{17DE2C3F-9BC1-49D0-9819-CC18E7F18C30}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.BL.Tests", "KanbanE.BL.Tests\KanbanE.BL.Tests.csproj", "{72D87439-AEB0-4428-8F48-217B130F05CF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Einheitstests", "KanbanE.Einheitstests\KanbanE.Einheitstests.csproj", "{72D87439-AEB0-4428-8F48-217B130F05CF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.BL.IntegrationTests", "KanbanE.BL.IntegrationTests\KanbanE.BL.IntegrationTests.csproj", "{EC0A975F-05E5-415E-8A5F-A391810CF4FA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Integrationstests", "KanbanE.Integrationstests\KanbanE.Integrationstests.csproj", "{EC0A975F-05E5-415E-8A5F-A391810CF4FA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.AcceptanceTests", "KanbanE.AcceptanceTests\KanbanE.AcceptanceTests.csproj", "{DD7F82DE-E9AC-4CD8-9BB9-F5821EC029E4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Akzeptanztests", "KanbanE.Akzeptanztests\KanbanE.Akzeptanztests.csproj", "{DD7F82DE-E9AC-4CD8-9BB9-F5821EC029E4}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Werkzeuge", "KanbanE.Werkzeuge\KanbanE.Werkzeuge.csproj", "{64B8EC7E-027A-4A2A-B10A-5C1CB370D1C9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KanbanE.Tools", "KanbanE.Tools\KanbanE.Tools.csproj", "{64B8EC7E-027A-4A2A-B10A-5C1CB370D1C9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,18 +37,6 @@ Global
 		{AA28671E-36B0-498F-8D73-509FEF5D4F43}.Release|x64.Build.0 = Release|Any CPU
 		{AA28671E-36B0-498F-8D73-509FEF5D4F43}.Release|x86.ActiveCfg = Release|Any CPU
 		{AA28671E-36B0-498F-8D73-509FEF5D4F43}.Release|x86.Build.0 = Release|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Debug|x64.Build.0 = Debug|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Debug|x86.Build.0 = Debug|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Release|Any CPU.Build.0 = Release|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Release|x64.ActiveCfg = Release|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Release|x64.Build.0 = Release|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Release|x86.ActiveCfg = Release|Any CPU
-		{2F7F24A5-1859-46F3-BF60-CAC356566779}.Release|x86.Build.0 = Release|Any CPU
 		{17DE2C3F-9BC1-49D0-9819-CC18E7F18C30}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{17DE2C3F-9BC1-49D0-9819-CC18E7F18C30}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{17DE2C3F-9BC1-49D0-9819-CC18E7F18C30}.Debug|x64.ActiveCfg = Debug|Any CPU

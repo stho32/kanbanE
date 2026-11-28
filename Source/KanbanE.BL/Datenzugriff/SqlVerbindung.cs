@@ -1,0 +1,54 @@
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.BL.Datenzugriff;
+
+public sealed class SqlVerbindung : IAsyncDisposable
+{
+    private readonly SqlConnection _verbindung;
+
+    internal SqlVerbindung(string verbindungszeichenfolge)
+    {
+        _verbindung = new SqlConnection(verbindungszeichenfolge);
+    }
+
+    public async Task OeffnenAsync(CancellationToken ct)
+    {
+        await _verbindung.OpenAsync(ct);
+    }
+
+    public async Task<List<T>> LiesAsync<T>(string sql, Func<SqlDataReader, T> liesZeile, CancellationToken ct)
+    {
+        await using var befehl = _verbindung.CreateCommand();
+        befehl.CommandText = sql;
+        await using var leser = await befehl.ExecuteReaderAsync(ct);
+
+        var zeilen = new List<T>();
+        while (await leser.ReadAsync(ct))
+        {
+            zeilen.Add(liesZeile(leser));
+        }
+
+        return zeilen;
+    }
+
+    public async Task<T> InTransaktionAsync<T>(Func<SqlTransaktion, Task<T>> aktion, CancellationToken ct)
+    {
+        await using var transaktion = (SqlTransaction)await _verbindung.BeginTransactionAsync(ct);
+        try
+        {
+            var ergebnis = await aktion(new SqlTransaktion(_verbindung, transaktion));
+            await transaktion.CommitAsync(ct);
+            return ergebnis;
+        }
+        catch
+        {
+            await transaktion.RollbackAsync(CancellationToken.None);
+            throw;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _verbindung.DisposeAsync();
+    }
+}
