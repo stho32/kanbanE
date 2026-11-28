@@ -119,13 +119,13 @@ public class AnmeldeRepositoryTests
 
     internal static async Task<List<string>> IdHashesAsync(Testdatenbank datenbank)
     {
-        var verbunden = (string?)await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT STRING_AGG(IdHash, ',') FROM dbo.Sitzung");
-        if (verbunden is null)
+        var verbunden = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT STRING_AGG(IdHash, ',') FROM dbo.Sitzung");
+        if (verbunden is not string idHashes)
         {
             return [];
         }
 
-        return verbunden.Split(',').ToList();
+        return idHashes.Split(',').ToList();
     }
 
     private static async Task LegeSitzungMitZuletztGesehenAnAsync(Testdatenbank datenbank, int id, NeueSitzung sitzung, DateTimeOffset zuletztGesehen)

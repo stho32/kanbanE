@@ -1,9 +1,10 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using KanbanE.BL.Benutzer.Anmelden;
 
 namespace KanbanE.BL.Benutzer;
 
-public sealed class Passwort
+public sealed class Passwort : IPasswortverfahren
 {
     private const string Verfahren = "pbkdf2-sha512";
     private const int Runden = 210_000;

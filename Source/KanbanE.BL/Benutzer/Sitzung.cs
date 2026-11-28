@@ -35,4 +35,15 @@ public sealed class Sitzung
 
         return new AngemeldeterBenutzer(gespeichert.Anmeldename, gespeichert.IstSuperadmin);
     }
+
+    public async Task BeendenAsync(string? wert, CancellationToken ct = default)
+    {
+        var kommtOhneWert = string.IsNullOrEmpty(wert);
+        if (kommtOhneWert)
+        {
+            return;
+        }
+
+        await _repository.LoescheSitzungAsync(Sitzungswert.IdHashVon(wert!), ct);
+    }
 }
