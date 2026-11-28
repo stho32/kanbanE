@@ -19,4 +19,8 @@
     <EmbeddedResource Include="Migrationen/*.sql" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="KanbanE.BL.Tests" />
+  </ItemGroup>
+
 </Project>
