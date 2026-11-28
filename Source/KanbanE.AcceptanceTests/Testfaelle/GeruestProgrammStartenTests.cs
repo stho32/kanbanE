@@ -1,5 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache;
 using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
 using KanbanE.BL.Migrationen;
 
 namespace KanbanE.AcceptanceTests.Testfaelle;
@@ -101,13 +102,15 @@ public class GeruestProgrammStartenTests
     }
 
     [Test]
-    public async Task Wenn_ein_unbekannter_api_pfad_gerufen_wird_dann_antwortet_er_404_ohne_startseite()
+    public async Task Wenn_nach_der_einrichtung_ein_unbekannter_api_pfad_gerufen_wird_dann_antwortet_er_404_ohne_startseite()
     {
         await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEinFreierPort();
         var instanz = await geruest.WennDasProgrammStartet();
+        var einrichtung = await instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/einrichtung/superadmin", "{\"passwort\":\"korrekt-pferd-42\"}", "application/json"));
 
         var antwort = await instanz.RufeAsync("/api/gibt-es-nicht");
 
+        Assert.That(einrichtung.Status, Is.EqualTo(200));
         Assert.That(antwort.Status, Is.EqualTo(404));
         Assert.That(antwort.Inhalt, Does.Not.Contain("<html"));
         Assert.That(antwort.Inhalt, Does.Not.Contain("kanbanE"));

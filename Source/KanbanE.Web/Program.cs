@@ -1,7 +1,11 @@
+using KanbanE.BL.Benutzer;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Migrationen;
 using KanbanE.BL.Zertifikate;
+using KanbanE.Web;
+using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Einrichtung;
 using KanbanE.Web.Zertifikate;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
@@ -16,7 +20,7 @@ var quelle = new ConfigurationBuilder()
 var konfiguration = new KonfigurationLeser().Lies(quelle);
 var version = Programmversion.Lies();
 var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
-var adresse = interactor.Auskunft().Adresse;
+var adresse = interactor.Adresse();
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -49,6 +53,12 @@ try
     builder.WebHost.ConfigureKestrel(kestrel => HttpsEndpunkt.Richte(kestrel, konfiguration.Adresse, konfiguration.Port, zertifikate.Server));
     var app = builder.Build();
 
+    var benutzerRepository = new BenutzerRepository(konfiguration.Datenbank);
+    var einrichtung = new Einrichtung(benutzerRepository, new Zufall(), TimeProvider.System);
+    var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
+    Einrichtungssperre.Setze(app, einrichtung);
+    Herkunftspruefung.Setze(app);
+
     var dateien = new ManifestEmbeddedFileProvider(typeof(Program).Assembly, "wwwroot");
     var statischeDateien = new StaticFileOptions
     {
@@ -60,13 +70,19 @@ try
         }
     };
     app.UseStaticFiles(statischeDateien);
+    app.UseRouting();
 
-    app.MapGet("/api/instanz", () => Results.Ok(interactor.Auskunft()));
+    app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtung.ZustandAsync(ct))));
+    Einrichtungsendpunkt.Bilde(app, einrichtung);
+    Anmeldeendpunkt.Bilde(app, sitzung);
     app.MapFallback("/api/{**rest}", () => Results.NotFound());
     app.MapFallbackToFile("index.html", statischeDateien);
 
     app.Lifetime.ApplicationStarted.Register(() =>
-        Log.Information("start.bereit adresse={Adresse} port={Port} version={Version}", adresse, konfiguration.Port, version));
+    {
+        ApiWege.Protokolliere(app);
+        Log.Information("start.bereit adresse={Adresse} port={Port} version={Version}", adresse, konfiguration.Port, version);
+    });
 
     await app.RunAsync();
     return 0;
