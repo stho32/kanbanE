@@ -61,3 +61,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #49 | Detailplanung | gestalter | bestanden | 11 min | Artboard D0007, sieben Zustände · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 49-gestalter-1 · 0,091 $ · Karte gesamt 4,92 $ |
 | 2026-11-28 | #49 | Detailplanung | fachspezialist | bestanden | 11 min | Glossar D00001–D00019 · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 49-fachspezialist-1 · 0,053 $ · Karte gesamt 4,97 $ |
 | 2026-11-28 | #12 | Nacharbeit | entwickler | bestanden | 15 min | Nacharbeit: Muss 1 behoben (16 KiB, 413), 5 Sollte behoben, 2 verworfen; Gate 184/184 · claude · sonnet · Lauf 12-entwickler-2 · 1,01 $ · Karte gesamt 19,05 $ |
+| 2026-11-28 | #49 | Detailplanung | ux-reviewer | befund | 2 min | Sol: 4 Muss gemeldet, 3 als Muss übernommen, 1 auf Sollte herabgestuft · opencode · openrouter/openai/gpt-6.2-sol · Lauf 49-ux-reviewer-1 · 0,46 $ · Karte gesamt 5,43 $ |
+| 2026-11-28 | #12 | Auto-Reviews | security-reviewer | bestanden | 2 min | Wiederholung: Muss 1 geschlossen, alle fünf Varianten · claude · sonnet · Lauf 12-security-reviewer-2 · 0,34 $ · Karte gesamt 19,39 $ |
+| 2026-11-28 | #49 | Detailplanung | gestalter | bestanden | 3 min | Sol, Runde 2: Muss 1, 2, 4 beseitigt · opencode · openrouter/openai/gpt-6.2-sol · Lauf 49-gestalter-2 · 0,78 $ · Karte gesamt 6,21 $ |
