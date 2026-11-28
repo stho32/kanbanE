@@ -47,10 +47,39 @@ internal sealed class ApiTreiber
 
     public async Task<Apiantwort> RufeAsync(string adresse, string pfad)
     {
+        return await SendeAsync(adresse, new Apianfrage(HttpMethod.Get, pfad));
+    }
+
+    public async Task<Apiantwort> SendeAsync(string adresse, Apianfrage anfrage)
+    {
         using var client = ErzeugeClient();
-        using var antwort = await client.GetAsync($"{adresse}{pfad}");
+        var unveraenderterPfad = new Uri($"{adresse}{anfrage.Pfad}", new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true });
+        using var nachricht = new HttpRequestMessage(anfrage.Methode, unveraenderterPfad);
+        FuegeInhaltHinzu(nachricht, anfrage);
+        FuegeKopfzeilenHinzu(nachricht, anfrage);
+
+        using var antwort = await client.SendAsync(nachricht);
         var inhalt = await antwort.Content.ReadAsStringAsync();
-        return new Apiantwort((int)antwort.StatusCode, inhalt);
+        var gesetzteCookies = LiesGesetzteCookies(antwort);
+        return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies);
+    }
+
+    public async Task<string> RufeEinrichtungszustandAsync(string adresse)
+    {
+        var antwort = await RufeAsync(adresse, "/api/instanz");
+        if (antwort.Status != 200)
+        {
+            throw new InvalidOperationException($"GET /api/instanz antwortete {antwort.Status}.");
+        }
+
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var hatEinrichtung = dokument.RootElement.TryGetProperty("einrichtung", out var einrichtung);
+        if (!hatEinrichtung)
+        {
+            return "(fehlt)";
+        }
+
+        return einrichtung.GetString() ?? "(leer)";
     }
 
     public async Task<Tlsversuch> VersucheInstanzAsync(string adresse)
@@ -71,9 +100,49 @@ internal sealed class ApiTreiber
         }
     }
 
+    private static void FuegeInhaltHinzu(HttpRequestMessage nachricht, Apianfrage anfrage)
+    {
+        if (anfrage.Inhalt is null)
+        {
+            return;
+        }
+
+        var inhalt = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(anfrage.Inhalt));
+        if (anfrage.Inhaltstyp is not null)
+        {
+            inhalt.Headers.TryAddWithoutValidation("Content-Type", anfrage.Inhaltstyp);
+        }
+
+        nachricht.Content = inhalt;
+    }
+
+    private static void FuegeKopfzeilenHinzu(HttpRequestMessage nachricht, Apianfrage anfrage)
+    {
+        if (anfrage.Cookie is not null)
+        {
+            nachricht.Headers.TryAddWithoutValidation("Cookie", anfrage.Cookie);
+        }
+
+        if (anfrage.Herkunft is not null)
+        {
+            nachricht.Headers.TryAddWithoutValidation("Origin", anfrage.Herkunft);
+        }
+    }
+
+    private static string[] LiesGesetzteCookies(HttpResponseMessage antwort)
+    {
+        var hatCookies = antwort.Headers.TryGetValues("Set-Cookie", out var werte);
+        if (!hatCookies || werte is null)
+        {
+            return [];
+        }
+
+        return werte.ToArray();
+    }
+
     private HttpClient ErzeugeClient()
     {
-        var handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero };
+        var handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero, UseCookies = false };
         var stammzertifikatPfad = _stammzertifikatPfad;
         if (stammzertifikatPfad is not null)
         {
@@ -117,4 +186,6 @@ internal sealed class ApiTreiber
     private sealed record Instanzantwort(string? Adresse, string? Version);
 }
 
-internal sealed record Apiantwort(int Status, string Inhalt);
+internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null);
+
+internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies);

@@ -6,7 +6,7 @@ internal sealed class BrowserTreiber
 {
     public async Task<Startseite> OeffneOberflaecheAsync(string adresse, string schluesselPin)
     {
-        StelleBrowserpfadSicher();
+        Browserpfad.StelleSicher();
         using var playwright = await Playwright.CreateAsync();
         var startoptionen = new BrowserTypeLaunchOptions
         {
@@ -42,7 +42,7 @@ internal sealed class BrowserTreiber
 
     public async Task<string> VersucheOberflaecheOhneSchluesselPinAsync(string adresse)
     {
-        StelleBrowserpfadSicher();
+        Browserpfad.StelleSicher();
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
         await using var kontext = await browser.NewContextAsync();
@@ -57,26 +57,6 @@ internal sealed class BrowserTreiber
         }
 
         return "geladen ohne Zertifikatsfehler";
-    }
-
-    private static void StelleBrowserpfadSicher()
-    {
-        var gesetzt = Environment.GetEnvironmentVariable("PLAYWRIGHT_BROWSERS_PATH");
-        if (!string.IsNullOrWhiteSpace(gesetzt))
-        {
-            return;
-        }
-
-        var pfadDerLaufumgebung = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            ".cache",
-            "software-factory",
-            "kanbanE",
-            "pw-browser");
-        if (Directory.Exists(pfadDerLaufumgebung))
-        {
-            Environment.SetEnvironmentVariable("PLAYWRIGHT_BROWSERS_PATH", pfadDerLaufumgebung);
-        }
     }
 
     private sealed record GeladeneDatei(string Url, int Status);

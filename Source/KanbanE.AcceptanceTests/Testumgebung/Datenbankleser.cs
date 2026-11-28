@@ -1,0 +1,84 @@
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.AcceptanceTests.Testumgebung;
+
+internal static class Datenbankleser
+{
+    public static async Task<int> AnzahlSuperadminsAsync(string verbindungszeichenfolge)
+    {
+        return await LiesZahlAsync(verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Benutzer WHERE IstSuperadmin = 1");
+    }
+
+    public static async Task<int> AnzahlSitzungenAsync(string verbindungszeichenfolge)
+    {
+        return await LiesZahlAsync(verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Sitzung");
+    }
+
+    public static async Task<string> PasswortHashDesSuperadminsAsync(string verbindungszeichenfolge)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = "SELECT PasswortHash FROM dbo.Benutzer WHERE IstSuperadmin = 1";
+        var wert = await befehl.ExecuteScalarAsync();
+        return (string)(wert ?? throw new InvalidOperationException("Kein Superadmin in der Datenbank."));
+    }
+
+    public static async Task<IReadOnlyList<string>> TextspaltenMitAsync(string verbindungszeichenfolge, string text)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        var spalten = await LiesTextspaltenAsync(verbindung);
+
+        var treffer = new List<string>();
+        foreach (var (tabelle, spalte) in spalten)
+        {
+            await using var befehl = verbindung.CreateCommand();
+            befehl.CommandText = $"SELECT COUNT(*) FROM dbo.[{tabelle}] WHERE CAST([{spalte}] AS NVARCHAR(MAX)) LIKE @Muster";
+            befehl.Parameters.AddWithValue("@Muster", $"%{text}%");
+            var anzahl = (int)(await befehl.ExecuteScalarAsync() ?? 0);
+            if (anzahl > 0)
+            {
+                treffer.Add($"{tabelle}.{spalte}");
+            }
+        }
+
+        return treffer;
+    }
+
+    public static async Task<int> AnzahlTextspaltenAsync(string verbindungszeichenfolge)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        var spalten = await LiesTextspaltenAsync(verbindung);
+        return spalten.Count;
+    }
+
+    private static async Task<List<(string Tabelle, string Spalte)>> LiesTextspaltenAsync(SqlConnection verbindung)
+    {
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            SELECT TABLE_NAME, COLUMN_NAME
+              FROM INFORMATION_SCHEMA.COLUMNS
+             WHERE TABLE_SCHEMA = 'dbo'
+               AND DATA_TYPE IN ('char', 'varchar', 'nchar', 'nvarchar', 'text', 'ntext')
+            """;
+        var spalten = new List<(string Tabelle, string Spalte)>();
+        await using var leser = await befehl.ExecuteReaderAsync();
+        while (await leser.ReadAsync())
+        {
+            spalten.Add((leser.GetString(0), leser.GetString(1)));
+        }
+
+        return spalten;
+    }
+
+    private static async Task<int> LiesZahlAsync(string verbindungszeichenfolge, string sql)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = sql;
+        return (int)(await befehl.ExecuteScalarAsync() ?? 0);
+    }
+}
