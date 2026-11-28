@@ -124,8 +124,9 @@
 
   function zeigeAnlegeausgang(antwort) {
     const { status, inhalt } = antwort;
+    const popoverWarOffen = !popoverDomElement.hidden;
     if (status === 201 && istGueltigesBoard(inhalt)) {
-      zeigeAngelegt(inhalt);
+      zeigeAngelegt(inhalt, popoverWarOffen);
       return;
     }
 
@@ -135,7 +136,7 @@
     }
 
     const meldung = beurteileFehler(status, inhalt);
-    zeigeFehler(meldung);
+    zeigeFehler(meldung, popoverWarOffen);
   }
 
   function istGueltigesBoard(board) {
@@ -146,11 +147,11 @@
     return typeof slug === "string" && /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(slug);
   }
 
-  function zeigeAngelegt(board) {
+  function zeigeAngelegt(board, mitFokus) {
     hatAktuellesBoard = true;
     setzeAktuellenTitel(board.titel);
     window.location.hash = "/board/" + board.slug;
-    schliessePopover(true);
+    schliessePopover(mitFokus);
     ansageDomElement.textContent = "Board „" + board.titel + "“ angelegt.";
   }
 
@@ -173,7 +174,11 @@
       return bestaetigterFehlschlag();
     }
 
-    return { text: "Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.", amFeld: false };
+    return {
+      text: "Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.",
+      amFeld: false,
+      neutral: true
+    };
   }
 
   function titelFehler(grund) {
@@ -193,8 +198,9 @@
     return { text: "Das Anlegen hat nicht geklappt. Bitte erneut versuchen.", amFeld: false };
   }
 
-  function zeigeFehler(meldung) {
+  function zeigeFehler(meldung, popoverWarOffen) {
     meldungDomElement.hidden = false;
+    meldungDomElement.classList.toggle("neutral", meldung.neutral === true);
     meldungDomElement.textContent = meldung.text;
     if (meldung.slug) {
       const slugDomElement = document.createElement("span");
@@ -206,14 +212,27 @@
     if (meldung.amFeld) {
       titelDomElement.setAttribute("aria-invalid", "true");
       titelDomElement.setAttribute("aria-describedby", "board-titel-hilfe board-fehler");
-      titelDomElement.focus();
-    } else {
-      meldungDomElement.focus();
     }
+
+    if (!popoverWarOffen) {
+      zeigeAusgangBeiGeschlossenemPopover();
+      return;
+    }
+
+    (meldung.amFeld ? titelDomElement : meldungDomElement).focus();
+  }
+
+  // Der Nutzer hat das Popover während der Anfrage verlassen: der Ausgang erscheint dort, wo er ihn
+  // erwartet, und wird angesagt; der Fokus bleibt, wo der Nutzer ihn hingesetzt hat.
+  function zeigeAusgangBeiGeschlossenemPopover() {
+    umschalterDomElement.setAttribute("aria-expanded", "true");
+    popoverDomElement.hidden = false;
+    ansageDomElement.textContent = meldungDomElement.textContent;
   }
 
   function leereFehler() {
     meldungDomElement.hidden = true;
+    meldungDomElement.classList.remove("neutral");
     meldungDomElement.textContent = "";
     titelDomElement.removeAttribute("aria-invalid");
     titelDomElement.setAttribute("aria-describedby", "board-titel-hilfe");

@@ -4,6 +4,8 @@ using KanbanE.AcceptanceTests.Treiber;
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
 [TestFixture]
+[Category("Akzeptanz")]
+[Category("Browser")]
 public sealed class BoardAnlegenImBrowserTests
 {
     private const string OhneAdresse = "Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.";
@@ -77,7 +79,7 @@ public sealed class BoardAnlegenImBrowserTests
         await boards.OeffneAnlegenAsync("Planung");
         if (fristablauf)
         {
-            await boards.PruefeFristUndEinmaligesSendenAsync();
+            Assert.That(await boards.PruefeFristUndEinmaligesSendenAsync(), Is.EqualTo(1));
         }
         else
         {
@@ -122,6 +124,51 @@ public sealed class BoardAnlegenImBrowserTests
 
         await fall.DannSindBoardsGespeichertAsync(1);
         fall.DannStehtDerTitelNichtImProtokoll(titel);
+    }
+
+    [TestCase(Anlegeausgang.AdresseVergeben, Verlassen.Tab)]
+    [TestCase(Anlegeausgang.AdresseVergeben, Verlassen.KlickDaneben)]
+    [TestCase(Anlegeausgang.TitelUngueltig, Verlassen.Tab)]
+    [TestCase(Anlegeausgang.Netzabbruch, Verlassen.Tab)]
+    [TestCase(Anlegeausgang.Fristablauf, Verlassen.Tab)]
+    [TestCase(Anlegeausgang.Fristablauf, Verlassen.KlickDaneben)]
+    [TestCase(Anlegeausgang.Angelegt, Verlassen.Tab)]
+    [TestCase(Anlegeausgang.Angelegt, Verlassen.KlickDaneben)]
+    public async Task Wenn_das_Popover_waehrend_der_Anfrage_verlassen_wird_dann_bleibt_der_Ausgang_sichtbar_und_angesagt(
+        Anlegeausgang ausgang, Verlassen weg)
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        var boards = seite.Boardumschalter;
+        await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
+        await PruefeEntwicklungAsync(boards);
+        var titel = ausgang switch
+        {
+            Anlegeausgang.AdresseVergeben => "Entwicklung",
+            Anlegeausgang.TitelUngueltig => "!!!",
+            _ => "Planung"
+        };
+        await boards.OeffneAnlegenAsync(titel);
+
+        await boards.SendeUndVerlasseDasPopoverAsync(weg, ausgang);
+
+        if (ausgang == Anlegeausgang.Angelegt)
+        {
+            await boards.ZeigtAngelegtOhneFokusAsync("Planung");
+            await boards.AdresseIstAsync("planung");
+            await fall.DannSindBoardsGespeichertAsync(2);
+            return;
+        }
+
+        var text = ausgang switch
+        {
+            Anlegeausgang.AdresseVergeben => "Es gibt schon ein Board unter der Adresse entwicklung.",
+            Anlegeausgang.TitelUngueltig => OhneAdresse,
+            _ => Unbestaetigt
+        };
+        await boards.ZeigtAusgangOhneFokusAsync(text, titel, ausgang is Anlegeausgang.Netzabbruch or Anlegeausgang.Fristablauf);
+        await PruefeEntwicklungAsync(boards);
+        await fall.DannSindBoardsGespeichertAsync(1);
     }
 
     private static async Task PruefeEntwicklungAsync(Boardumschalter boards)

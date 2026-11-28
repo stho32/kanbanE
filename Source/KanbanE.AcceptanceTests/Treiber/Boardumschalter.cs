@@ -2,6 +2,21 @@ using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
+public enum Verlassen
+{
+    Tab,
+    KlickDaneben
+}
+
+public enum Anlegeausgang
+{
+    Angelegt,
+    AdresseVergeben,
+    TitelUngueltig,
+    Netzabbruch,
+    Fristablauf
+}
+
 internal sealed class Boardumschalter(IPage seite)
 {
     private const string Pfad = "**/api/boards";
@@ -96,7 +111,7 @@ internal sealed class Boardumschalter(IPage seite)
 
     public Task UnterbrichNetzAsync() => seite.RouteAsync(Pfad, route => route.AbortAsync("connectionfailed"));
 
-    public async Task PruefeFristUndEinmaligesSendenAsync()
+    public async Task<int> PruefeFristUndEinmaligesSendenAsync()
     {
         var ersteAnfrage = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var antworte = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -128,7 +143,7 @@ internal sealed class Boardumschalter(IPage seite)
             await seite.Clock.RunForAsync(1);
             await Assertions.Expect(Anlegen).ToBeEnabledAsync();
             await Assertions.Expect(region).ToHaveTextAsync("");
-            Assert.That(Volatile.Read(ref anfragen), Is.EqualTo(1));
+            return Volatile.Read(ref anfragen);
         }
         finally
         {
@@ -136,6 +151,112 @@ internal sealed class Boardumschalter(IPage seite)
             await seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });
             await seite.Clock.ResumeAsync();
         }
+    }
+
+    public async Task SendeUndVerlasseDasPopoverAsync(Verlassen weg, Anlegeausgang ausgang)
+    {
+        var gestartet = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var frei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var beginn = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
+        if (ausgang == Anlegeausgang.Fristablauf)
+        {
+            await seite.Clock.InstallAsync(new() { TimeDate = beginn });
+        }
+
+        await seite.RouteAsync(Pfad, async route =>
+        {
+            gestartet.TrySetResult();
+            await frei.Task;
+            await BeendeAnfrageAsync(route, ausgang);
+        });
+        try
+        {
+            if (ausgang == Anlegeausgang.Fristablauf)
+            {
+                await seite.Clock.PauseAtAsync(beginn.AddMinutes(1));
+            }
+
+            await SendeAsync();
+            await gestartet.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await VerlasseDasPopoverAsync(weg);
+            if (ausgang == Anlegeausgang.Fristablauf)
+            {
+                await seite.Clock.RunForAsync(15000);
+            }
+            else
+            {
+                frei.TrySetResult();
+            }
+        }
+        finally
+        {
+            frei.TrySetResult();
+            if (ausgang == Anlegeausgang.Fristablauf)
+            {
+                await seite.Clock.ResumeAsync();
+            }
+        }
+    }
+
+    private static async Task BeendeAnfrageAsync(IRoute route, Anlegeausgang ausgang)
+    {
+        try
+        {
+            switch (ausgang)
+            {
+                case Anlegeausgang.Netzabbruch or Anlegeausgang.Fristablauf:
+                    await route.AbortAsync("connectionfailed");
+                    break;
+                default:
+                    await route.ContinueAsync();
+                    break;
+            }
+        }
+        catch (PlaywrightException)
+        {
+            // Die Anfrage wurde von der Seite schon abgebrochen (Frist); nichts mehr zu beenden.
+        }
+    }
+
+    private async Task VerlasseDasPopoverAsync(Verlassen weg)
+    {
+        if (weg == Verlassen.Tab)
+        {
+            await seite.Keyboard.PressAsync("Tab");
+            await Assertions.Expect(seite.Locator("#kontoknopf")).ToBeFocusedAsync();
+        }
+        else
+        {
+            await seite.Mouse.ClickAsync(900, 600);
+        }
+
+        await Assertions.Expect(Titel).ToBeHiddenAsync();
+    }
+
+    public async Task ZeigtAusgangOhneFokusAsync(string text, string titel, bool neutral)
+    {
+        await Assertions.Expect(Meldung).ToHaveTextAsync(text);
+        await Assertions.Expect(Meldung).ToBeVisibleAsync();
+        await Assertions.Expect(Meldung).ToHaveClassAsync(new System.Text.RegularExpressions.Regex(neutral ? @"\bneutral\b" : "^(?!.*neutral)"));
+        await Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync(text);
+        await Assertions.Expect(Titel).ToHaveValueAsync(titel);
+        await Assertions.Expect(Anlegen).ToBeEnabledAsync();
+        await PruefeFokusNichtZurueckgeholtAsync();
+    }
+
+    public async Task ZeigtAngelegtOhneFokusAsync(string titel)
+    {
+        await ZeigtAktuellAsync(titel);
+        await Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync($"Board „{titel}“ angelegt.");
+        await Assertions.Expect(Titel).ToBeHiddenAsync();
+        await PruefeFokusNichtZurueckgeholtAsync();
+    }
+
+    private async Task PruefeFokusNichtZurueckgeholtAsync()
+    {
+        await Assertions.Expect(Umschalter).Not.ToBeFocusedAsync();
+        await Assertions.Expect(Titel).Not.ToBeFocusedAsync();
+        await Assertions.Expect(Meldung).Not.ToBeFocusedAsync();
     }
 
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });

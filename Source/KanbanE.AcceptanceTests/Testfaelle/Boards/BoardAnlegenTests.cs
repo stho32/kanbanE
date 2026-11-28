@@ -3,6 +3,7 @@ using KanbanE.AcceptanceTests.Testsprache.Boards;
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
 [TestFixture]
+[Category("Akzeptanz")]
 public sealed class BoardAnlegenTests
 {
     [TestCase("Entwicklung", "entwicklung")]

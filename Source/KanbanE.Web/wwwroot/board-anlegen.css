@@ -12,12 +12,14 @@
 #board-anlegen{display:grid;gap:var(--kd-s4);padding:var(--kd-s4)}
 #board-anlegen .inp{width:100%;min-width:0}
 #board-anlegen .meldung{display:block;margin:0;overflow-wrap:anywhere}
+#board-anlegen .meldung.neutral{border-color:var(--kd-status-neutral);background:var(--kd-status-neutral-bg);color:var(--kd-status-neutral-ink)}
 .board-aktionen{display:flex;flex-wrap:wrap;gap:var(--kd-s3)}
 .board-aktionen .board-abbrechen{border-color:transparent;background:transparent}
 .board-aktionen .board-abbrechen:hover:not(:disabled){background:var(--kd-sunken)}
 .board-popover :is(button,input):focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .board-popover .board-eintrag:focus-visible{outline-offset:-2px}
 #board-fehler:focus{outline:2px solid var(--kd-status-error-ink);outline-offset:2px}
+#board-fehler.neutral:focus{outline-color:var(--kd-status-neutral-ink)}
 @media (max-width:600px){
   .kz #kopfzusatz{display:none}
   .board-wahl{position:static;flex:1;max-width:none}
