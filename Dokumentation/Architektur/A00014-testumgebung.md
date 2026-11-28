@@ -1,14 +1,14 @@
 ---
 id: A00014
 name: Testumgebung
-code: KanbanE.Akzeptanztests/Testumgebung
+code: KanbanE.AcceptanceTests/Testumgebung
 ebene: Komponente
 eltern: A00010
 repo: kanbanE
 status: Geplant
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Akzeptanztests/Testumgebung/
+  - Source/KanbanE.AcceptanceTests/Testumgebung/
 verwandt: []
 domaene: []
 ---
@@ -22,7 +22,7 @@ Die Testumgebung legt für jeden Akzeptanztest eine eigene Test-Datenbank an, st
 ## Schnittstellen
 
 - eingehend: Aufruf aus dem Testfixture eines Testfalls
-- ausgehend: freier Port (nie der Standard- oder Produktiv-Port, Skill `freier-port`), Konfigurationsdatei in einem temporären Ordner, Kindprozess `dotnet <pfad>/KanbanE.Host.dll --konfiguration <datei>`
+- ausgehend: freier Port (nie der Standard- oder Produktiv-Port, Skill `freier-port`), Konfigurationsdatei in einem temporären Ordner, Kindprozess `dotnet <pfad>/KanbanE.Web.dll --konfiguration <datei>`
 - ausgehend: SQL Server — Datenbank `kanbanE_Test_<guid>` anlegen über `master`, im Teardown `ALTER DATABASE … SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE`
 - ausgehend: Warten auf `GET /api/instanz` (Startbereitschaft), Beenden des Prozesses im Teardown
 
@@ -32,7 +32,8 @@ Die Testumgebung legt für jeden Akzeptanztest eine eigene Test-Datenbank an, st
 
 ## Entscheidungen
 
-- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — Akzeptiert, 2026-11-28
+- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 

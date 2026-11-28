@@ -4,14 +4,14 @@ name: Fehlerbehandlung
 art: Aspekt
 geltung: Makro
 befund: Einheitlich
-hausantwort: "Result-Muster im Kern, Ausnahmen nur an der Systemgrenze übersetzen (Hausvorlage `dotnet-cli-tool`)"
+hausantwort: "Result-Muster in der Fachlogik, Ausnahmen nur an der Systemgrenze übersetzen (Hausvorlage `dotnet-cli-tool`)"
 betrifft:
   - A00003
   - A00004
   - A00005
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Kern/
+  - Source/KanbanE.BL/
   - Dokumentation/ADRs/0007-rechtepruefung-und-ereignisstrom.md
 ---
 

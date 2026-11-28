@@ -1,14 +1,14 @@
 ---
 id: A00015
 name: Rechte
-code: KanbanE.Kern/Rechte
+code: KanbanE.BL/Boards/Rechte
 ebene: Komponente
 eltern: A00004
 repo: kanbanE
 status: Geplant
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Kern/Rechte/
+  - Source/KanbanE.BL/Boards/Rechte/
 verwandt: []
 domaene: []
 ---
@@ -21,7 +21,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 
 ## Schnittstellen
 
-- eingehend: `Darf(benutzer, board, recht)`, `SichtbareBoards(benutzer)`, `Zusatzregeln(agent)` aus den Integrationen des Kerns
+- eingehend: `Darf(benutzer, board, recht)`, `SichtbareBoards(benutzer)`, `Zusatzregeln(agent)` aus den Integrationen der Fachlogik
 - eingehend: Benutzer, Person aus `X-KanbanE-Wer` und Key von der Systemgrenze ([A00003](A00003-host-und-api.md))
 - ausgehend: Sichtbarkeitsfilter für Abfragen an [A00005 Datenzugriff](A00005-datenzugriff.md); Rechteauskunft für `GET /api/wer` und die Oberfläche
 - ausgehend: Ereignisse des Verteilers werden mit derselben Prüfung gefiltert ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
@@ -33,6 +33,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 ## Entscheidungen
 
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
@@ -40,4 +41,6 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 
 ## Notizen / Quellen
 
-Rechte: eingeladen (sehen), bearbeiten, Administrator, Superadmin; Key erbt die Rechte seines Benutzers; Agenten zusätzlich WIP-Grenze, Menschen-Spalten, gesperrte Board-Einstellungen, `X-KanbanE-Wer` nur auf eigene Person. Reihenfolge der Abweisungen: 401 vor 403 vor 409. Durchsetzung als Makro-Regel: Architekturtest (kein SQL außerhalb des Datenzugriffs), Test je Route mit Board-Bezug auf den Sichtbarkeitshelfer, Review-Punkt bei neuen Routen.
+Rechte: eingeladen (sehen), bearbeiten, Administrator, Superadmin; Key erbt die Rechte seines Benutzers; Agenten zusätzlich WIP-Grenze, Menschen-Spalten, gesperrte Board-Einstellungen, `X-KanbanE-Wer` nur auf eigene Person. Reihenfolge der Abweisungen: 401 vor 403 vor 409.
+
+Ablage nach [ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md): Die Rechte sind Teil des Topics `Boards` (D0007–D0009) und liegen dort im Unterordner `Boards/Rechte/` — als Gruppierung innerhalb eines Topics, nicht als eigener Topic; der Ordner `Boards/` entsteht mit dem ersten Board-Slice. Durchsetzung als Makro-Regel: Architekturtest (kein SQL außerhalb der Provider, R4 in [A00008](A00008-einheitstests.md)), Test je Route mit Board-Bezug auf den Sichtbarkeitshelfer, Review-Punkt bei neuen Routen.

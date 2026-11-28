@@ -1,14 +1,14 @@
 ---
 id: A00011
 name: Testfälle in Fachsprache
-code: KanbanE.Akzeptanztests/Testfaelle
+code: KanbanE.AcceptanceTests/Testfaelle
 ebene: Komponente
 eltern: A00010
 repo: kanbanE
 status: Geplant
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Akzeptanztests/Testfaelle/
+  - Source/KanbanE.AcceptanceTests/Testfaelle/
 verwandt: []
 domaene: []
 ---
@@ -30,7 +30,8 @@ Die Testfälle beschreiben je Kriterium einer Interaction den Ablauf in der Fach
 
 ## Entscheidungen
 
-- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — Akzeptiert, 2026-11-28
+- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 

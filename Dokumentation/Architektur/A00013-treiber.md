@@ -1,14 +1,14 @@
 ---
 id: A00013
 name: Treiber
-code: KanbanE.Akzeptanztests/Treiber
+code: KanbanE.AcceptanceTests/Treiber
 ebene: Komponente
 eltern: A00010
 repo: kanbanE
 status: Geplant
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Akzeptanztests/Treiber/
+  - Source/KanbanE.AcceptanceTests/Treiber/
 verwandt: []
 domaene: []
 ---
@@ -32,7 +32,8 @@ Die Treiber setzen je Testfall genau einen Weg um — REST-Aufrufe über HTTP od
 
 ## Entscheidungen
 
-- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — Akzeptiert, 2026-11-28
+- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 - [ADR-0005: HTTPS mit eigener Zertifizierungsstelle](../ADRs/0005-https-mit-eigener-ca.md) — Akzeptiert, 2026-11-28 (CA-Vertrauen der Treiber ab I0003)
 - [ADR-0008: Zertifikatsablage, SAN-Liste und TLS-Prüfung der Treiber](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md) — Akzeptiert, 2026-11-28 (ergänzt ADR-0005)
 

@@ -11,7 +11,7 @@ betrifft:
   - A00015
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Datenzugriff/
+  - Source/KanbanE.BL/Datenzugriff/
   - Dokumentation/ADRs/0002-datenzugriff-und-migrationen.md
 ---
 

@@ -1,14 +1,14 @@
 ---
 id: A00004
 name: Anwendung und Domäne
-code: KanbanE.Kern
+code: KanbanE.BL
 ebene: Komponente
 eltern: A00002
 repo: kanbanE
 status: Geplant
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Kern/
+  - Source/KanbanE.BL/
 verwandt: []
 domaene: []
 ---
@@ -17,24 +17,30 @@ domaene: []
 
 ## Verantwortung
 
-Der Kern trägt je Interaction genau eine Integration, die Rechte prüft, die Fachregel anwendet, den Schreibweg in genau einer Transaktion abschließt.
+Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, die Fachregel anwendet, den Schreibweg in genau einer Transaktion abschließt.
 
 ## Schnittstellen
 
 - eingehend: je Endpunkt ein Interactor — Anfrage rein, Ergebnis (`Result`) raus; keine Ausnahme über die Grenze
+- eingehend: die Konfiguration der Instanz einmal beim Start ([A00017 Konfiguration](A00017-konfiguration.md))
 - ausgehend: Datenzugriff über [A00005 Datenzugriff](A00005-datenzugriff.md), Rechte über [A00015 Rechte](A00015-rechte.md), Zeit und Zufall über eigene Provider
 - ausgehend: nach erfolgreichem Commit ein Ereignis an den Verteiler im Host ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 
 ## Abhaengigkeiten
 
-- [A00005 Datenzugriff](A00005-datenzugriff.md)
-- [A00015 Rechte](A00015-rechte.md)
+- [A00016 Instanz](A00016-instanz.md) (geplant)
+- [A00017 Konfiguration](A00017-konfiguration.md) (geplant)
+- [A00018 Migrationen](A00018-migrationen.md) (geplant)
+- [A00019 Zertifikate](A00019-zertifikate.md) (geplant)
+- [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
+- [A00015 Rechte](A00015-rechte.md) (geplant)
 
 ## Entscheidungen
 
-- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — Akzeptiert, 2026-11-28
+- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
@@ -42,4 +48,8 @@ Der Kern trägt je Interaction genau eine Integration, die Rechte prüft, die Fa
 
 ## Notizen / Quellen
 
-Innen Themenordner je Fachlichkeit (`Aufgabe/`, `Board/`, `Person/`, `Bericht/` …), keine Ordner `Models/`, `Helpers/`, `Common/` (Skill `csharp-stil`, Themenordner). IOSP: Interactor = Integration (Ablauf), darunter Operationen ohne Außenkontakt. Verantwortung der ersten Karte (I0001): Instanzauskunft (Adresse, Version) — damit der Walking Skeleton einen echten Weg durch alle Schichten hat.
+Ein Projekt, innen fachliche Topics ([ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md)). Topic = Ordner mit genau einem Einstiegspunkt (Integration) im Root; Datentypen und reine Operationen des Themas liegen darin, `Data/` und `Operations/` erst ab etwa sieben Dateien. Repository und SQL eines Fachthemas liegen im Topic-Ordner des Themas. Auf oberster Ebene gibt es **keine** Ordner `Operations/`, `Integrations/`, `Models/`, `Interfaces/`, `Common/` (Skill `csharp-stil`, C21; `_modell.md`, „Ordnersorten"). IOSP bleibt Regel an der Klasse, nicht am Ordner.
+
+Gefüllt mit dem Gerüst (I0001): [A00016 Instanz](A00016-instanz.md), [A00017 Konfiguration](A00017-konfiguration.md), [A00018 Migrationen](A00018-migrationen.md), [A00005 Datenzugriff](A00005-datenzugriff.md); geplant aus R00002: [A00019 Zertifikate](A00019-zertifikate.md). Vorgesehene Topics der Fachlichkeit (aus D0001–D0018, der Slice entscheidet Reihenfolge und Schnitt): `Benutzer`, `Schluessel`, `Boards` (mit `Boards/Rechte/`), `Aufgaben`, `Zeiten`, `Berichte`, `Ereignisse`. Sie werden erst als Ordner und Baustein angelegt, wenn der erste Slice sie füllt — leere Topics gibt es nicht.
+
+Durchsetzung der Ordnung, die der Compiler nicht mehr trägt: Architekturtest R1–R5 in [A00008 Einheitstests](A00008-einheitstests.md) (Projektliste, Abhängigkeitsrichtung, Ordnerordnung, SQL nur im Provider, Testspiegel).

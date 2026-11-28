@@ -1,14 +1,14 @@
 ---
 id: A00012
 name: Testsprache
-code: KanbanE.Akzeptanztests/Testsprache
+code: KanbanE.AcceptanceTests/Testsprache
 ebene: Komponente
 eltern: A00010
 repo: kanbanE
 status: Geplant
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Akzeptanztests/Testsprache/
+  - Source/KanbanE.AcceptanceTests/Testsprache/
 verwandt: []
 domaene: []
 ---
@@ -30,7 +30,8 @@ Die Testsprache übersetzt die Testfälle in Bausteine wie `Gegeben eine leere T
 
 ## Entscheidungen
 
-- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — Akzeptiert, 2026-11-28
+- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 

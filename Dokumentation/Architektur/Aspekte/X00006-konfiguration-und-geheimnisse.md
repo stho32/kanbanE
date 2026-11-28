@@ -9,9 +9,10 @@ betrifft:
   - A00002
   - A00003
   - A00005
+  - A00017
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Host/Konfiguration/
+  - Source/KanbanE.BL/Konfiguration/
   - Dokumentation/ADRs/0004-konfiguration.md
 ---
 

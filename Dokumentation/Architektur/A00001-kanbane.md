@@ -32,6 +32,7 @@ kanbanE gibt einem Team mit seinen Agenten ein gemeinsames Kanban als langlaufen
 
 - [A00002 kanbanE-Programm](A00002-kanbane-programm.md) (geplant)
 - [A00007 Test-Suite](A00007-test-suite.md) (geplant)
+- [A00020 Werkzeuge](A00020-werkzeuge.md) (geplant)
 
 ## Entscheidungen
 
@@ -43,6 +44,7 @@ kanbanE gibt einem Team mit seinen Agenten ein gemeinsames Kanban als langlaufen
 - [ADR-0006: Logging mit Serilog](../ADRs/0006-logging-mit-serilog.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
 - [ADR-0008: Zertifikatsablage, SAN-Liste und TLS-Prüfung der Treiber](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md) — Akzeptiert, 2026-11-28 (ergänzt ADR-0005)
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28 (ersetzt den Projekt-Schnitt aus ADR-0001)
 
 ## Offene Fragen
 
@@ -50,7 +52,7 @@ kanbanE gibt einem Team mit seinen Agenten ein gemeinsames Kanban als langlaufen
 
 ## Notizen / Quellen
 
-**Herkunft:** Alle Bausteine sind `Geplant`; die `quellen`-Pfade sind Zielpfade, nicht vorhandener Code. Belege der Entscheidungen sind Vision, Auftrag und ADRs.
+**Herkunft:** Alle Bausteine sind `Geplant`; die `quellen`-Pfade sind Zielpfade der Ablage nach [ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md), nicht vorhandener Code. Belege der Entscheidungen sind Vision, Auftrag und ADRs.
 
 **Qualitätsziele mit Szenario** (sie treiben den Schnitt):
 

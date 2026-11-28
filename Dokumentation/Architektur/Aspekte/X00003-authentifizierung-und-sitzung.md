@@ -10,7 +10,8 @@ betrifft:
   - A00015
 herkunft: vermutung
 quellen:
-  - Source/KanbanE.Host/Anmeldung/
+  - Source/KanbanE.BL/Benutzer/
+  - Source/KanbanE.Web/Anmeldung/
 ---
 
 # Authentifizierung und Sitzung

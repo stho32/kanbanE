@@ -12,7 +12,7 @@ betrifft:
   - A00015
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Kern/Rechte/
+  - Source/KanbanE.BL/Boards/Rechte/
   - Dokumentation/ADRs/0007-rechtepruefung-und-ereignisstrom.md
 ---
 
@@ -25,7 +25,7 @@ Ein benannter Berechtigungskontext, kein verstreutes `if (benutzer.IstAdmin)`; g
 ## Systemantwort
 
 - Genau eine Komponente entscheidet: [A00015 Rechte](../A00015-rechte.md) mit `Darf`, `SichtbareBoards`, `Zusatzregeln(agent)`.
-- Jede Integration im Kern fragt sie innerhalb ihrer Transaktion; Endpunkte prüfen nicht selbst, sie lösen nur den Aufrufer auf.
+- Jede Integration der Fachlogik fragt sie innerhalb ihrer Transaktion; Endpunkte prüfen nicht selbst, sie lösen nur den Aufrufer auf.
 - Sichtbarkeit von Abfragen kommt aus demselben Helfer; der Ereignisstrom filtert beim Senden damit.
 - Die Oberfläche bietet nur an, was `GET /api/wer` und die Board-Rechte erlauben („nicht Erlaubtes wird nicht angeboten").
 - Agentenregeln (WIP, Menschen-Spalten, gesperrte Einstellungen) liegen neben den Benutzerrechten an derselben Stelle; Reihenfolge 401 vor 403 vor 409.
@@ -40,4 +40,4 @@ Keine — geplant.
 
 ## Notizen / Quellen
 
-Durchsetzung (Makro): Architekturtest, dass `KanbanE.Host` kein SQL und keine Rechteabfrage enthält; Test je Route mit Board-Bezug, dass der Sichtbarkeitshelfer benutzt wird; Review-Punkt bei jeder neuen Route. Eine zweite Linie in der Datenbank (Row-Level Security) ist in ADR-0007 als Rückfallebene genannt, nicht gebaut.
+Durchsetzung (Makro): Architekturtest, dass `KanbanE.Web` kein SQL und keine Rechteabfrage enthält (R2, R4 in A00008); Test je Route mit Board-Bezug, dass der Sichtbarkeitshelfer benutzt wird; Review-Punkt bei jeder neuen Route. Eine zweite Linie in der Datenbank (Row-Level Security) ist in ADR-0007 als Rückfallebene genannt, nicht gebaut.

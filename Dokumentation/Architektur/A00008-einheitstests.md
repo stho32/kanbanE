@@ -1,14 +1,14 @@
 ---
 id: A00008
 name: Einheitstests
-code: KanbanE.Einheitstests
+code: KanbanE.BL.Tests
 ebene: Komponente
 eltern: A00007
 repo: kanbanE
 status: Geplant
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Einheitstests/
+  - Source/KanbanE.BL.Tests/
 verwandt: []
 domaene: []
 ---
@@ -17,12 +17,13 @@ domaene: []
 
 ## Verantwortung
 
-Die Einheitstests prüfen Operationen des Kerns ohne Datenbank, Uhr oder Netz.
+Die Einheitstests prüfen die Operationen der Fachlogik ohne Datenbank, Uhr oder Netz.
 
 ## Schnittstellen
 
-- eingehend: `dotnet test Source/KanbanE.Einheitstests --filter TestCategory=Einheit`
-- ausgehend: der Kern mit eigenen Testimplementierungen seiner Provider (Zeit, Zufall, Datenzugriff als Attrappe)
+- eingehend: `dotnet test Source/KanbanE.BL.Tests --filter TestCategory=Einheit`
+- ausgehend: die Topics der Fachlogik mit eigenen Testimplementierungen ihrer API- und Provider-Interfaces (Zeit, Zufall, Datei, Datenzugriff als Attrappe)
+- ausgehend: im Architekturtest `Source/kanbanE.sln` und der Ordnerbaum der Fachlogik, gelesen über eine API-Klasse
 
 ## Abhaengigkeiten
 
@@ -30,7 +31,8 @@ Die Einheitstests prüfen Operationen des Kerns ohne Datenbank, Uhr oder Netz.
 
 ## Entscheidungen
 
-- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — Akzeptiert, 2026-11-28
+- [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
@@ -38,4 +40,6 @@ Die Einheitstests prüfen Operationen des Kerns ohne Datenbank, Uhr oder Netz.
 
 ## Notizen / Quellen
 
-Handgeschriebene Testimplementierungen statt Mock-Bibliothek (Hausvorlage `dotnet-cli-tool`); NUnit 4.
+Handgeschriebene Testimplementierungen statt Mock-Bibliothek (Hausvorlage `dotnet-cli-tool`; C18); NUnit 4. Ordner je Topic: `Instanz/`, `Konfiguration/`, `Zertifikate/` …; daneben `Architektur/` mit dem Architekturtest.
+
+Der Architekturtest trägt die Regeln, die die Projektgrenze aus ADR-0001 nicht mehr erzwingt ([ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md)): **R1** Solution nennt genau die sechs Projekte; **R2** `KanbanE.BL` referenziert kein anderes Projekt und kein `Microsoft.AspNetCore.*`, kein Testprojekt referenziert `KanbanE.Web` als Assembly (ein Bauerzeug-Verweis `ReferenceOutputAssembly="false"` ist erlaubt); **R3** die obersten Ordner der Fachlogik heißen nicht `Operations`, `Integrations`, `Models`, `Interfaces`, `Common`, `Shared`, `Helpers`, `Utils`, `Services`, `Extensions`, `Dtos`; **R4** ein Typ mit `Microsoft.Data.SqlClient` liegt im Topic `Datenzugriff` oder `Migrationen` oder ist ein `Repository`-Typ eines Fachthemas; **R5** jeder oberste Ordner der Testprojekte (außer `Testhilfen`, `Architektur`) hat einen gleichnamigen Topic-Ordner in der Fachlogik.

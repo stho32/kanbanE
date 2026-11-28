@@ -11,7 +11,7 @@ betrifft:
   - A00005
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Host/Protokoll/
+  - Source/KanbanE.Web/Protokoll/
   - Dokumentation/ADRs/0006-logging-mit-serilog.md
 ---
 
@@ -19,7 +19,7 @@ quellen:
 
 ## Hausantwort
 
-Eine zentrale Protokollquelle für das ganze Programm, hier Serilog mit eigener Zeilenform ([ADR-0006](../../ADRs/0006-logging-mit-serilog.md)). Keine Protokollzeile entsteht im Kern aus einer eigenen Datei oder Konsole; alle gehen durch die eine Senke.
+Eine zentrale Protokollquelle für das ganze Programm, hier Serilog mit eigener Zeilenform ([ADR-0006](../../ADRs/0006-logging-mit-serilog.md)). Keine Protokollzeile entsteht in der Fachlogik aus einer eigenen Datei oder Konsole; alle gehen durch die eine Senke.
 
 ## Systemantwort
 

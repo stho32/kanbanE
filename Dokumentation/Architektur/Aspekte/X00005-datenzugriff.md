@@ -9,7 +9,8 @@ betrifft:
   - A00005
 herkunft: dialog
 quellen:
-  - Source/KanbanE.Datenzugriff/
+  - Source/KanbanE.BL/Datenzugriff/
+  - Source/KanbanE.BL/Migrationen/
   - Dokumentation/ADRs/0002-datenzugriff-und-migrationen.md
 ---
 
@@ -21,11 +22,11 @@ Zugriff über eine schmale Schnittstelle (`SqlZugriff`, Repositories je Thema), 
 
 ## Systemantwort
 
-- Ein Projekt [A00005 Datenzugriff](../A00005-datenzugriff.md) hält alles SQL: Abfragen, Transaktionen, Migrationen.
+- Das Topic [A00005 Datenzugriff](../A00005-datenzugriff.md) hält Verbindung, Transaktion und Parameter; sein SQL-Zugriff ist die Provider-Basis für die Repositories der Fachthemen, die im Topic ihres Themas liegen. Die Migrationsdateien liegen im Topic [A00018 Migrationen](../A00018-migrationen.md).
 - SQL im Hausstil (`sql-stil`), Schema-Präfix `dbo.`, explizite Spaltenlisten, Zeitpunkte als `datetimeoffset`.
 - Keine SQL-Zeichenkette aus Eingaben; Werte immer als Parameter.
 - Abfragen mit Board-Bezug bekommen ihren Sichtbarkeitsfilter von [A00015 Rechte](../A00015-rechte.md).
-- Migrationen: eingebettete Dateien `NNNN_name.sql`, eine Transaktion je Datei, Journal `dbo.Schemamigration` mit Prüfsumme.
+- Migrationen: eingebettete Dateien `NNNN_name.sql` in `KanbanE.BL/Migrationen/`, eine Transaktion je Datei, Journal `dbo.Schemamigration` mit Prüfsumme.
 
 ## Abweichungen
 
@@ -37,4 +38,4 @@ Keine — geplant.
 
 ## Notizen / Quellen
 
-Durchsetzung (Makro): Architekturtest, dass in `KanbanE.Host` und `KanbanE.Kern` kein `SqlConnection`/`Microsoft.Data.SqlClient` referenziert wird; Integrationstests je Repository gegen echte Datenbank.
+Durchsetzung (Makro): Architekturtest R2 und R4 (A00008) — `KanbanE.Web` referenziert kein `Microsoft.Data.SqlClient`, und in der Fachlogik verwendet nur das Topic `Datenzugriff`, das Topic `Migrationen` oder ein `Repository`-Typ eines Fachthemas den SQL-Client; Integrationstests je Repository gegen echte Datenbank.
