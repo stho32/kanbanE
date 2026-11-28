@@ -26,6 +26,8 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 - ausgehend: Sichtbarkeitsfilter für Abfragen an [A00005 Datenzugriff](A00005-datenzugriff.md); Rechteauskunft für `GET /api/wer` und die Oberfläche
 - ausgehend: Ereignisse des Verteilers werden mit derselben Prüfung gefiltert ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 
+- eingehend: `Gewaehren(tx, board, benutzer, stufe)` und `Darf(benutzer, board, recht)` mit der Stufe aus `dbo.BoardRecht (BoardId, BenutzerId, Stufe)`; der Superadmin hat keine Zeilen ([ADR-0013](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md)); `Boards` ruft `Gewaehren` in seiner Transaktion, schreibt nie selbst in die Tabelle
+
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
@@ -33,6 +35,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 ## Entscheidungen
 
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
+- [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
 - [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Anmeldepflicht als Vorgabe: 401 vor 403, anonym nur gekennzeichnet)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
@@ -41,6 +44,8 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 - Keine; Anmeldeform und Sitzung sind entschieden ([ADR-0010](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md), [X00003](Aspekte/X00003-authentifizierung-und-sitzung.md)); Benutzer und Sitzungen liefert [A00021](A00021-benutzer.md).
 
 ## Notizen / Quellen
+
+**Bestand (I0049, ADR-0013):** `BoardRecht (BoardId, BenutzerId, Stufe TINYINT 1–3)`, Index `(BenutzerId) INCLUDE (BoardId, Stufe)`; der Sichtbarkeitshelfer ist ein `EXISTS` darauf (Superadmin: keine Einschränkung). „Mindestens ein Administrator“ prüft die Rechte-Operation nach `UPDLOCK` auf der Board-Zeile (I0087). `AngemeldeterBenutzer` braucht dafür den Schlüssel des Benutzers (heute nur Anmeldename und `IstSuperadmin`). Zuerst gebaut mit I0049: `Gewaehren` und `Darf` für die Stufe Administrator.
 
 Rechte: eingeladen (sehen), bearbeiten, Administrator, Superadmin; Key erbt die Rechte seines Benutzers; Agenten zusätzlich WIP-Grenze, Menschen-Spalten, gesperrte Board-Einstellungen, `X-KanbanE-Wer` nur auf eigene Person. Reihenfolge der Abweisungen: 401 vor 403 vor 409.
 

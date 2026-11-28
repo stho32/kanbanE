@@ -36,6 +36,9 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
 - [A00015 Rechte](A00015-rechte.md) (geplant)
 - [A00021 Benutzer](A00021-benutzer.md) (geplant)
+- [A00024 Boards](A00024-boards.md) (geplant)
+- [A00025 Nummernkreise](A00025-nummernkreise.md) (geplant)
+- [A00026 Ereignisse](A00026-ereignisse.md) (geplant)
 
 ## Entscheidungen
 
@@ -43,6 +46,8 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
+- [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
 - [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
@@ -53,6 +58,6 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 
 Ein Projekt, innen fachliche Topics ([ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md)). Topic = Ordner mit genau einem Einstiegspunkt (Integration) im Root; Datentypen und reine Operationen des Themas liegen darin, `Data/` und `Operations/` erst ab etwa sieben Dateien. Repository und SQL eines Fachthemas liegen im Topic-Ordner des Themas. Auf oberster Ebene gibt es **keine** Ordner `Operations/`, `Integrations/`, `Models/`, `Interfaces/`, `Common/` (Skill `csharp-stil`, C21; `_modell.md`, „Ordnersorten"). IOSP bleibt Regel an der Klasse, nicht am Ordner.
 
-Gefüllt mit dem Gerüst (I0001): [A00016 Instanz](A00016-instanz.md), [A00017 Konfiguration](A00017-konfiguration.md), [A00018 Migrationen](A00018-migrationen.md), [A00005 Datenzugriff](A00005-datenzugriff.md); geplant aus R00002: [A00019 Zertifikate](A00019-zertifikate.md); geplant aus I0002: [A00023 Start](A00023-start.md). Vorgesehene Topics der Fachlichkeit (aus D0001–D0018, der Slice entscheidet Reihenfolge und Schnitt): `Benutzer`, `Schluessel`, `Boards` (mit `Boards/Rechte/`), `Aufgaben`, `Zeiten`, `Berichte`, `Ereignisse`. Sie werden erst als Ordner und Baustein angelegt, wenn der erste Slice sie füllt — leere Topics gibt es nicht.
+Gefüllt mit dem Gerüst (I0001): [A00016 Instanz](A00016-instanz.md), [A00017 Konfiguration](A00017-konfiguration.md), [A00018 Migrationen](A00018-migrationen.md), [A00005 Datenzugriff](A00005-datenzugriff.md); geplant aus R00002: [A00019 Zertifikate](A00019-zertifikate.md); geplant aus I0002: [A00023 Start](A00023-start.md). Vorgesehene Topics der Fachlichkeit (aus D0001–D0018, der Slice entscheidet Reihenfolge und Schnitt): `Benutzer`, `Schluessel`, `Boards` (mit `Boards/Rechte/`), `Nummernkreise`, `Aufgaben`, `Zeiten`, `Berichte`, `Ereignisse`. Mit I0049 entschieden und modelliert: [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md); **eine Integration öffnet die Transaktion und reicht sie als `SqlTransaktion` an die Topics weiter, die ihre eigenen Tabellen schreiben — nie SQL in einem fremden Topic** ([ADR-0013](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md)). Sie werden erst als Ordner und Baustein angelegt, wenn der erste Slice sie füllt — leere Topics gibt es nicht.
 
 Durchsetzung der Ordnung, die der Compiler nicht mehr trägt: Architekturtest R1–R5 in [A00008 Einheitstests](A00008-einheitstests.md) (Projektliste, Abhängigkeitsrichtung, Ordnerordnung, SQL nur im Provider, Testspiegel).

@@ -1,0 +1,44 @@
+---
+id: A00025
+name: Nummernkreise
+code: KanbanE.BL/Nummernkreise
+ebene: Komponente
+eltern: A00004
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.BL/Nummernkreise/
+verwandt:
+  - A00024
+domaene: []
+---
+
+# Nummernkreise
+
+## Verantwortung
+
+Das Topic Nummernkreise vergibt Nummern atomar aus Zählerzeilen, die es allein besitzt, lückenlos und nie wiederverwendet.
+
+## Schnittstellen
+
+- eingehend: `EigenenAnlegen(tx, slug)` → Kreis-Id (aus `Boards`); `Naechste(tx, kreis, anzahl)` → erste Nummer eines Blocks (aus `Aufgaben`, auch für Sammelanfragen bis 5000); später `GlobalenAnlegen(tx, praefix)` und `StandardSetzen` für den Superadmin (I0025)
+- ausgehend: Tabelle `dbo.Nummernkreis` über [A00005 Datenzugriff](A00005-datenzugriff.md)
+
+## Abhaengigkeiten
+
+- [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
+
+## Entscheidungen
+
+- [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
+
+## Offene Fragen
+
+- Keine für I0049. Wird die Serialisierung je Kreis zum Engpass (Lock-Wartezeit, p95 des Anlegens über 150 ms), ist `SEQUENCE` der Rückweg und kostet die Lückenlosigkeit — Richtungsfrage an den Betreiber.
+
+## Notizen / Quellen
+
+Eine Zeile je Kreis: `Art` (`eigen`|`global`), `Kennung` (Slug bzw. Präfix, `UNIQUE (Art, Kennung)`), `Letzte BIGINT`. Vergabe `UPDATE … SET Letzte = Letzte + @n OUTPUT inserted.Letzte` als **letzte schreibende Anweisung** der Transaktion der Aufgabe; Rollback nimmt die Nummer mit. Die Probe (50 Schreiber, jeder zehnte Versuch zurückgerollt) ergab `1..n` ohne Lücke bei 157 Vergaben/s auf einem Kreis; `SEQUENCE` ließ 213 Lücken. Eindeutig über alle Boards sind Kreis und Nummer zusammen (`Aufgabe UNIQUE (NummernkreisId, Nummer)`). Anzeige: eigener Kreis `entwicklung#12`, globaler `NUM-1234`.
+
+Erster Test: Testrepository mit Zähler 0 → `Naechste(kreis, 1)` → 1, `Naechste(kreis, 3)` → 2 (Block 2–4), nächster Aufruf 5; Integrationstest gegen SQL Server: 50 parallele Vergaben mit jedem zehnten Rollback → `1..n`; Zähler am einzigen Vergabeort: ein UPDATE je Aufgabe, eines je Sammelanfrage.

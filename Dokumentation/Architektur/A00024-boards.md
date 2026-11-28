@@ -1,0 +1,57 @@
+---
+id: A00024
+name: Boards
+code: KanbanE.BL/Boards
+ebene: Komponente
+eltern: A00004
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.BL/Boards/
+verwandt:
+  - A00015
+  - A00025
+  - A00026
+domaene: []
+---
+
+# Boards
+
+## Verantwortung
+
+Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identität; kein anderes Topic schreibt in seine Tabellen.
+
+## Schnittstellen
+
+- eingehend: `BoardAnlegen.Ausfuehren(benutzer, titel)` → `Angelegt | TitelUngueltig | SlugVergeben` aus dem Endpunkt `POST /api/boards` ([A00003](A00003-host-und-api.md)); später `Board ansehen`, `Umbenennen`, `Spalten setzen`, `Duplizieren`, `Archivieren`, `Löschen`
+- ausgehend: Tabellen `dbo.Board` und `dbo.Spalte` über [A00005 Datenzugriff](A00005-datenzugriff.md) (eigenes Repository im Topic)
+- ausgehend: `Nummernkreise.EigenenAnlegen(tx, slug)` ([A00025](A00025-nummernkreise.md)), `Rechte.Gewaehren(tx, board, benutzer, Administrator)` ([A00015](A00015-rechte.md)), `Ereignisse.Anhaengen(tx, …)` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
+- Zeit über den Zeit-Provider
+
+## Abhaengigkeiten
+
+- [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
+- [A00015 Rechte](A00015-rechte.md) (geplant)
+- [A00025 Nummernkreise](A00025-nummernkreise.md) (geplant)
+- [A00026 Ereignisse](A00026-ereignisse.md) (geplant)
+- [A00021 Benutzer](A00021-benutzer.md) (geplant; der angemeldete Benutzer mit Schlüssel)
+
+## Entscheidungen
+
+- [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
+- [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+
+## Offene Fragen
+
+- 404 oder 403 für ein nicht sichtbares Board? Empfehlung 404 für nicht sichtbare, 403 für sichtbare mit zu geringer Stufe; fällt mit I0090 an.
+- Darf ein Agent ein Board anlegen? Empfehlung ja; entschieden in `Rechte.Zusatzregeln`, nicht im Endpunkt.
+
+## Notizen / Quellen
+
+Schlüssel: `Board.Id INT IDENTITY` (Fremdschlüssel), `Board.Slug` eindeutig und nach dem Anlegen unveränderlich, nie wieder vergeben (F33); `Spalte.Id INT IDENTITY` ist die Identität, der Historie und Berichte folgen, der Name ein Attribut; Spalten werden nur als entfernt markiert. Die Abschlussspalte ist abgeleitet (aktive Spalte mit höchster `Position`). Slug-Ableitung als reine Operation (wie kanbanD `modell::slug`); Titel 1–100 Zeichen. Reihenfolge im Anlegen: Kreis → Board (UNIQUE entscheidet 409) → Spalten → Rechte → Ereignis → Commit → Verteiler.
+
+Erster Test (Einheit, Zeit und Zufall nicht nötig): `Slug.Aus("Käse & Öl!")` → `kaese-oel`; mit Testrepository: `BoardAnlegen` für Benutzer `mi` und Titel „Entwicklung“ → `Angelegt`, Slug `entwicklung`, drei Spalten in der Reihenfolge „Zu erledigen“, „In Arbeit“, „Erledigt“, ein Kreis `eigen`/`entwicklung` mit `Letzte = 0`, `mi` als Administrator, ein Ereignis `board.angelegt`. Ersetzte Provider: Repository (Test-Implementierung), Verteiler (aufzeichnend), Uhr.
+
+Betrieb: kein eigener Start; das Topic hat keine Konfiguration. Fehlerpfad: `SlugVergeben` wird `409`, ein Datenbankfehler `500` mit Protokollzeile ([X00004](Aspekte/X00004-fehlerbehandlung.md)).
