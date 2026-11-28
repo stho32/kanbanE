@@ -64,8 +64,12 @@
     ueberschriftDomElement.textContent = "Boards";
     titelDomElement.value = "";
     leereFehler();
-    leerDomElement.hidden = genannterSlug !== null;
     neuDomElement.hidden = false;
+    zeigeLeerhinweis();
+  }
+
+  function zeigeLeerhinweis() {
+    leerDomElement.hidden = genannterSlug !== null || !formularDomElement.hidden;
   }
 
   function zeigeAnlegeformular() {
@@ -149,7 +153,14 @@
 
   function zeigeAngelegt(board, mitFokus) {
     nenneBoard(board.slug, board.titel);
-    window.location.hash = "/board/" + board.slug;
+    const ziel = "#/board/" + board.slug;
+    if (window.location.hash === ziel) {
+      // Dieselbe Adresse löst kein hashchange aus; die Sicht (etwa eine 404-Meldung) muss trotzdem neu folgen.
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    } else {
+      window.location.hash = ziel;
+    }
+
     schliessePopover(mitFokus);
     ansageDomElement.textContent = "Board „" + board.titel + "“ angelegt.";
   }
@@ -157,11 +168,13 @@
   function nenneBoard(slug, titel) {
     genannterSlug = slug;
     setzeAktuellenTitel(titel);
+    zeigeLeerhinweis();
   }
 
   function nenneKeinBoard() {
     genannterSlug = null;
     setzeAktuellenTitel("Kein Board");
+    zeigeLeerhinweis();
   }
 
   function setzeAktuellenTitel(titel) {

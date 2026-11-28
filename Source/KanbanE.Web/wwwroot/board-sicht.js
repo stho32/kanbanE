@@ -233,7 +233,11 @@
   function zeigeLadefehler() {
     kanbanE.boardAnlegen.nenneKeinBoard();
     zeigeZustand("ladefehler", ["board-ladefehler"]);
-    erneutDomElement.focus();
+    // Tippt der Mensch gerade im Umschalter-Popover, bleibt der Fokus dort, sonst ginge der getippte Titel verloren.
+    const popoverDomElement = document.getElementById("board-popover");
+    if (!popoverDomElement.contains(document.activeElement)) {
+      erneutDomElement.focus();
+    }
   }
 
   function zeigeZustand(zustand, sichtbare) {

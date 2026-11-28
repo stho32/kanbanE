@@ -198,5 +198,24 @@ internal sealed class Boardsicht(IPage seite)
     public Task WarteBisDieSeiteDenAusgangVerarbeitetHatAsync() =>
         seite.EvaluateAsync("async () => { await fetch('/api/instanz'); }");
 
+    public async Task OeffnetDasPopoverMitNochKeinBoardAsync(bool sichtbar)
+    {
+        var umschalter = seite.Locator("#board-umschalter");
+        await umschalter.ClickAsync();
+        var hinweis = seite.Locator("#board-leer");
+        await Assertions.Expect(hinweis).ToHaveTextAsync("Noch kein Board.");
+        if (sichtbar)
+        {
+            await Assertions.Expect(hinweis).ToBeVisibleAsync();
+        }
+        else
+        {
+            await Assertions.Expect(hinweis).ToBeHiddenAsync();
+        }
+
+        await seite.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(seite.Locator("#board-popover")).ToBeHiddenAsync();
+    }
+
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
 }

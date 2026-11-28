@@ -6,7 +6,8 @@ public enum Verlassen
 {
     Tab,
     KlickDaneben,
-    Kontoknopf
+    Kontoknopf,
+    Escape
 }
 
 public enum Anlegeausgang
@@ -221,6 +222,13 @@ internal sealed class Boardumschalter(IPage seite)
 
     private async Task VerlasseDasPopoverAsync(Verlassen weg)
     {
+        if (weg == Verlassen.Escape)
+        {
+            await seite.Keyboard.PressAsync("Escape");
+            await Assertions.Expect(Titel).ToBeVisibleAsync();
+            return;
+        }
+
         if (weg == Verlassen.Kontoknopf)
         {
             await seite.Locator("#kontoknopf").ClickAsync();
@@ -237,6 +245,13 @@ internal sealed class Boardumschalter(IPage seite)
         }
 
         await Assertions.Expect(Titel).ToBeHiddenAsync();
+    }
+
+    public async Task BleibtMitTitelOffenAsync(string titel)
+    {
+        await Assertions.Expect(Titel).ToBeVisibleAsync();
+        await Assertions.Expect(Titel).ToHaveValueAsync(titel);
+        await Assertions.Expect(Titel).ToBeFocusedAsync();
     }
 
     public async Task ZeigtAusgangOhneFokusAsync(string text, string titel, bool neutral)

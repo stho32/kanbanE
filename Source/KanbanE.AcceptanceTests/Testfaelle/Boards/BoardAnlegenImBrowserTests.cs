@@ -126,99 +126,119 @@ public sealed class BoardAnlegenImBrowserTests
         fall.DannStehtDerTitelNichtImProtokoll(titel);
     }
 
-    [TestCase(Anlegeausgang.AdresseVergeben, Verlassen.Tab)]
-    [TestCase(Anlegeausgang.AdresseVergeben, Verlassen.KlickDaneben)]
-    [TestCase(Anlegeausgang.TitelUngueltig, Verlassen.Tab)]
-    [TestCase(Anlegeausgang.Netzabbruch, Verlassen.Tab)]
-    [TestCase(Anlegeausgang.Fristablauf, Verlassen.Tab)]
-    [TestCase(Anlegeausgang.Fristablauf, Verlassen.KlickDaneben)]
-    [TestCase(Anlegeausgang.Angelegt, Verlassen.Tab)]
-    [TestCase(Anlegeausgang.Angelegt, Verlassen.KlickDaneben)]
-    public async Task Wenn_das_Popover_waehrend_der_Anfrage_verlassen_wird_dann_bleibt_der_Ausgang_sichtbar_und_angesagt(
-        Anlegeausgang ausgang, Verlassen weg)
+    // Kreuzprodukt aus den Enums: ein neuer Ausgang oder Weg ist rot, bis er hier gedeckt ist (Projektregel „Formular in einem flüchtigen Behälter“).
+    public static IEnumerable<TestCaseData> AusgangMalWegMalRolle()
     {
-        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
-        await using var seite = await fall.GegebenMiImBrowserAsync();
-        var boards = seite.Boardumschalter;
-        await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
-        await PruefeEntwicklungAsync(boards);
-        var titel = ausgang switch
+        foreach (var superadmin in new[] { false, true })
         {
-            Anlegeausgang.AdresseVergeben => "Entwicklung",
-            Anlegeausgang.TitelUngueltig => "!!!",
-            _ => "Planung"
-        };
-        await boards.OeffneAnlegenAsync(titel);
-
-        await boards.SendeUndVerlasseDasPopoverAsync(weg, ausgang);
-
-        if (ausgang == Anlegeausgang.Angelegt)
-        {
-            await boards.ZeigtAngelegtOhneFokusAsync("Planung");
-            await boards.AdresseIstAsync("planung");
-            await fall.DannSindBoardsGespeichertAsync(2);
-            return;
+            foreach (var weg in Enum.GetValues<Verlassen>())
+            {
+                foreach (var ausgang in Enum.GetValues<Anlegeausgang>())
+                {
+                    yield return new TestCaseData(ausgang, weg, superadmin).SetArgDisplayNames(ausgang.ToString(), weg.ToString(), superadmin ? "superadmin" : "mi");
+                }
+            }
         }
-
-        var text = ausgang switch
-        {
-            Anlegeausgang.AdresseVergeben => "Es gibt schon ein Board unter der Adresse entwicklung.",
-            Anlegeausgang.TitelUngueltig => OhneAdresse,
-            _ => Unbestaetigt
-        };
-        await boards.ZeigtAusgangOhneFokusAsync(text, titel, ausgang is Anlegeausgang.Netzabbruch or Anlegeausgang.Fristablauf);
-        await PruefeEntwicklungAsync(boards);
-        await fall.DannSindBoardsGespeichertAsync(1);
     }
 
-    [TestCase(false, Anlegeausgang.AdresseVergeben)]
-    [TestCase(false, Anlegeausgang.TitelUngueltig)]
-    [TestCase(false, Anlegeausgang.Netzabbruch)]
-    [TestCase(false, Anlegeausgang.Fristablauf)]
-    [TestCase(false, Anlegeausgang.Angelegt)]
-    [TestCase(true, Anlegeausgang.AdresseVergeben)]
-    [TestCase(true, Anlegeausgang.TitelUngueltig)]
-    [TestCase(true, Anlegeausgang.Netzabbruch)]
-    [TestCase(true, Anlegeausgang.Fristablauf)]
-    [TestCase(true, Anlegeausgang.Angelegt)]
-    public async Task Wenn_das_Popover_ueber_den_Kontoknopf_verlassen_wird_dann_verdeckt_der_Ausgang_das_Kontomenue_nicht(
-        bool superadmin, Anlegeausgang ausgang)
+    [TestCaseSource(nameof(AusgangMalWegMalRolle))]
+    public async Task Wenn_das_Popover_waehrend_der_Anfrage_verlassen_wird_dann_bleibt_der_Ausgang_sichtbar_und_angesagt(
+        Anlegeausgang ausgang, Verlassen weg, bool superadmin)
     {
         await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
         await using var seite = superadmin ? await fall.GegebenDerSuperadminImBrowserAsync() : await fall.GegebenMiImBrowserAsync();
         var boards = seite.Boardumschalter;
-        await boards.SetzeSchmalenViewportAsync();
+        if (weg == Verlassen.Kontoknopf)
+        {
+            await boards.SetzeSchmalenViewportAsync();
+        }
+
         await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
         await PruefeEntwicklungAsync(boards);
-        var titel = ausgang switch
-        {
-            Anlegeausgang.AdresseVergeben => "Entwicklung",
-            Anlegeausgang.TitelUngueltig => "!!!",
-            _ => "Planung"
-        };
+        var titel = TitelFuer(ausgang);
         await boards.OeffneAnlegenAsync(titel);
 
-        await boards.SendeUndVerlasseDasPopoverAsync(Verlassen.Kontoknopf, ausgang);
+        await boards.SendeUndVerlasseDasPopoverAsync(weg, ausgang);
 
+        var eigeneRechte = superadmin ? 0 : 1;
         if (ausgang == Anlegeausgang.Angelegt)
         {
-            await boards.ZeigtAngelegtOhneFokusAsync("Planung");
-            await boards.AdresseIstAsync("planung");
-            await boards.ZeigtAusgangUndOffenesKontomenueAsync(false);
-            await fall.DannSindBoardsGespeichertAsync(2, superadmin ? 0 : 2);
+            await PruefeAngelegtAsync(fall, boards, weg, eigeneRechte);
             return;
         }
 
-        var text = ausgang switch
+        var neutral = ausgang is Anlegeausgang.Netzabbruch or Anlegeausgang.Fristablauf;
+        if (weg == Verlassen.Escape)
         {
-            Anlegeausgang.AdresseVergeben => "Es gibt schon ein Board unter der Adresse entwicklung.",
-            Anlegeausgang.TitelUngueltig => OhneAdresse,
-            _ => Unbestaetigt
-        };
-        await boards.ZeigtAusgangOhneFokusAsync(text, titel, ausgang is Anlegeausgang.Netzabbruch or Anlegeausgang.Fristablauf);
-        await boards.ZeigtAusgangUndOffenesKontomenueAsync(true);
+            // Escape wirkt nicht, solange die Anfrage läuft; nach dem Ausgang schließt es und gibt den Fokus an den Umschalter.
+            await boards.ZeigtFehlerAsync(TextFuer(ausgang), titel, !neutral);
+            await boards.BrichAbAsync(true);
+        }
+        else
+        {
+            await boards.ZeigtAusgangOhneFokusAsync(TextFuer(ausgang), titel, neutral);
+        }
+
+        if (weg == Verlassen.Kontoknopf)
+        {
+            await boards.ZeigtAusgangUndOffenesKontomenueAsync(true);
+        }
+
         await PruefeEntwicklungAsync(boards);
-        await fall.DannSindBoardsGespeichertAsync(1, superadmin ? 0 : 1);
+        await fall.DannSindBoardsGespeichertAsync(1, eigeneRechte);
+    }
+
+    [Test]
+    public async Task Wenn_das_Board_waehrend_der_Eingabe_nicht_geladen_werden_kann_dann_bleibt_das_Popover_mit_dem_Titel_offen()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        await fall.WennMiPerApiAnlegtAsync("Entwicklung");
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        await seite.OeffneAsync("/#/irgendwo");
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await seite.Boardsicht.LasseLesenScheiternAsync("entwicklung", Ladeausfall.Serverfehler, freigabe);
+        await seite.OeffneAsync("/#/board/entwicklung");
+        await seite.Boardumschalter.OeffneAnlegenAsync("Planung");
+
+        freigabe.SetResult();
+
+        await seite.Boardsicht.IstImZustandAsync("ladefehler");
+        await seite.Boardumschalter.BleibtMitTitelOffenAsync("Planung");
+    }
+
+    private static string TitelFuer(Anlegeausgang ausgang) => ausgang switch
+    {
+        Anlegeausgang.AdresseVergeben => "Entwicklung",
+        Anlegeausgang.TitelUngueltig => "!!!",
+        _ => "Planung"
+    };
+
+    private static string TextFuer(Anlegeausgang ausgang) => ausgang switch
+    {
+        Anlegeausgang.AdresseVergeben => "Es gibt schon ein Board unter der Adresse entwicklung.",
+        Anlegeausgang.TitelUngueltig => OhneAdresse,
+        _ => Unbestaetigt
+    };
+
+    private static async Task PruefeAngelegtAsync(BoardAnlegen fall, Boardumschalter boards, Verlassen weg, int eigeneRechte)
+    {
+        if (weg == Verlassen.Escape)
+        {
+            // Escape wirkt während der Anfrage nicht; das Anlegen schließt das Popover und gibt den Fokus an den Umschalter.
+            await boards.ZeigtAngelegtAsync("Planung");
+        }
+        else
+        {
+            await boards.ZeigtAngelegtOhneFokusAsync("Planung");
+        }
+
+        await boards.AdresseIstAsync("planung");
+        if (weg == Verlassen.Kontoknopf)
+        {
+            await boards.ZeigtAusgangUndOffenesKontomenueAsync(false);
+        }
+
+        await fall.DannSindBoardsGespeichertAsync(2, eigeneRechte == 0 ? 0 : 2);
     }
 
     private static async Task PruefeEntwicklungAsync(Boardumschalter boards)

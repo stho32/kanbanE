@@ -214,6 +214,40 @@ public sealed class BoardAnsehenImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_ein_Board_angezeigt_wird_dann_sagt_das_Popover_beim_ersten_Oeffnen_nicht_Noch_kein_Board()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        await BoardAnsehen.PruefeImBrowserAsync(seite, "entwicklung", "Entwicklung");
+
+        await seite.Boardsicht.OeffnetDasPopoverMitNochKeinBoardAsync(false);
+        await seite.Boardsicht.OeffnetDasPopoverMitNochKeinBoardAsync(false);
+    }
+
+    [Test]
+    public async Task Wenn_kein_Board_angezeigt_wird_dann_sagt_das_Popover_Noch_kein_Board()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/");
+        await seite.Boardsicht.IstImZustandAsync("kein-board");
+
+        await seite.Boardsicht.OeffnetDasPopoverMitNochKeinBoardAsync(true);
+    }
+
+    [Test]
+    public async Task Wenn_unter_der_Adresse_kein_Board_ist_und_mi_es_anlegt_dann_ersetzt_die_Sicht_die_Meldung_durch_das_Board()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        await seite.Boardsicht.IstImZustandAsync("board-nicht-gefunden");
+
+        await seite.Boardumschalter.OeffneAnlegenAsync("Entwicklung");
+        await seite.Boardumschalter.SendeAsync();
+
+        await BoardAnsehen.PruefeImBrowserAsync(seite, "entwicklung", "Entwicklung");
+    }
+
+    [Test]
     public async Task Wenn_mi_im_Umschalter_ein_Board_anlegt_dann_oeffnet_die_Sicht_es_und_merkt_es_einmal()
     {
         await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
