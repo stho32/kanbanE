@@ -1,5 +1,6 @@
 using KanbanE.BL.Migrationen;
 using KanbanE.BL.IntegrationTests.Testhilfen;
+using KanbanE.BL.Start;
 
 namespace KanbanE.BL.IntegrationTests.Einspielwerk;
 
@@ -47,5 +48,18 @@ public class MigrationenEinspielenTests
         {
             Assert.That(nachZweitemLauf[index], Is.EqualTo(nachErstemLauf[index]));
         }
+    }
+
+    [TestCase("Server=127.0.0.1,9;User Id=u;Password=Geheim-77;Connect Timeout=abc")]
+    [TestCase("Server=127.0.0.1,9;User Id=u;Password=Geheim-77;Keyword Unbekannt=1")]
+    [TestCase("kein gültiges ===")]
+    public void Wenn_die_Verbindungszeichenfolge_nicht_lesbar_ist_dann_ist_die_Datenbank_nicht_erreichbar_ohne_Zugangsdaten(string verbindung)
+    {
+        var fehler = Assert.ThrowsAsync<StartVerweigertException>(
+            () => new MigrationenEinspielen().EinspielenAsync(verbindung, DateTimeOffset.Now));
+
+        Assert.That(fehler.Code, Is.EqualTo(Startcode.DatenbankNichtErreichbar));
+        Assert.That(fehler.Message, Does.StartWith("Datenbank nicht erreichbar: "));
+        Assert.That(fehler.Message, Does.Not.Contain("Geheim-77"));
     }
 }

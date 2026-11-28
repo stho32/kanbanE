@@ -28,7 +28,7 @@ public sealed class SqlZugriff
                 await verbindung.DisposeAsync();
             }
 
-            var konnteNichtVerbinden = fehler is SqlException or ArgumentException or InvalidOperationException;
+            var konnteNichtVerbinden = fehler is SqlException or ArgumentException or FormatException or InvalidOperationException;
             if (!konnteNichtVerbinden)
             {
                 throw;

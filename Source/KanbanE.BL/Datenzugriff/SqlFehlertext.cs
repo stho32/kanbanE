@@ -18,7 +18,7 @@ internal static class SqlFehlertext
         {
             verbindungsdaten = new SqlConnectionStringBuilder(verbindungszeichenfolge);
         }
-        catch (ArgumentException)
+        catch (Exception fehlerImFormat) when (fehlerImFormat is ArgumentException or FormatException)
         {
             return "Verbindungszeichenkette ungültig.";
         }
