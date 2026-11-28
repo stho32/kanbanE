@@ -72,3 +72,4 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #12 | Github + Demo aktualisieren | director | bestanden | 3 min | Push github main 0539fa4; Demo neu (PID 1591852), Einrichtung offen — Betreiber legt das Superadmin-Passwort selbst fest; Testaufgabe nachzutragen ab I0049/I0094 |
 | 2026-11-28 | #12 | Retrospektive | director | — | — | 19,98 $ (Opus-Bau 13,51 $), eine Nacharbeit (Security-Muss), zwei Vorprüfungsrunden; Rebase-Konflikte in Verzeichnisdateien |
 | 2026-11-28 | #12 | Kennzahlen | — | — | 2 h 40 min | Läufe 18 (befund 2, bestanden 16) · Rollenzeit 2 h 51 min · Wartezeit 0 s · Nacharbeiten 1 · Kosten 19,98 $ · Durchlauf 2 h 40 min |
+| 2026-11-28 | #14 | Entwicklung | entwickler | bestanden | 1 h 8 min | Opus über opencode, nach Zeitgrenze fortgesetzt: Gate 259/259, Coverage 97,3 % · opencode · anthropic/claude-opus-5-5 · Lauf 14-entwickler-1 · 22,90 $ · Karte gesamt 26,48 $ |
