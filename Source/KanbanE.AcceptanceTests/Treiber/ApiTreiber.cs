@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Security;
 using System.Security.Authentication;
 using System.Security.Cryptography;
@@ -56,12 +57,31 @@ internal sealed class ApiTreiber
         var unveraenderterPfad = new Uri($"{adresse}{anfrage.Pfad}", new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true });
         using var nachricht = new HttpRequestMessage(anfrage.Methode, unveraenderterPfad);
         FuegeInhaltHinzu(nachricht, anfrage);
+        nachricht.Headers.ExpectContinue = anfrage.Inhalt is not null && !anfrage.Gestueckelt && anfrage.Inhalt.Length > 1024 * 1024 ? true : null;
         FuegeKopfzeilenHinzu(nachricht, anfrage);
 
-        using var antwort = await client.SendAsync(nachricht);
+        using var antwort = await SendeOderMeldeAbbruchAsync(client, nachricht, anfrage);
+        if (antwort is null)
+        {
+            return new Apiantwort(0, "", []);
+        }
+
         var inhalt = await antwort.Content.ReadAsStringAsync();
         var gesetzteCookies = LiesGesetzteCookies(antwort);
         return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies);
+    }
+
+    private static async Task<HttpResponseMessage?> SendeOderMeldeAbbruchAsync(HttpClient client, HttpRequestMessage nachricht, Apianfrage anfrage)
+    {
+        try
+        {
+            return await client.SendAsync(nachricht);
+        }
+        catch (HttpRequestException fehler) when (anfrage.Gestueckelt && fehler.InnerException is IOException)
+        {
+            // Der Server beendet die Verbindung, noch während der Client den Rest sendet; die Antwort geht dabei verloren.
+            return null;
+        }
     }
 
     public async Task<string> RufeEinrichtungszustandAsync(string adresse)
@@ -107,7 +127,8 @@ internal sealed class ApiTreiber
             return;
         }
 
-        var inhalt = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(anfrage.Inhalt));
+        var bytes = System.Text.Encoding.UTF8.GetBytes(anfrage.Inhalt);
+        HttpContent inhalt = anfrage.Gestueckelt ? new GestueckelterInhalt(bytes) : new ByteArrayContent(bytes);
         if (anfrage.Inhaltstyp is not null)
         {
             inhalt.Headers.TryAddWithoutValidation("Content-Type", anfrage.Inhaltstyp);
@@ -186,6 +207,20 @@ internal sealed class ApiTreiber
     private sealed record Instanzantwort(string? Adresse, string? Version, string? Einrichtung);
 }
 
-internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null);
+internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null, bool Gestueckelt = false);
 
 internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies);
+
+internal sealed class GestueckelterInhalt(byte[] bytes) : HttpContent
+{
+    protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? kontext)
+    {
+        await stream.WriteAsync(bytes);
+    }
+
+    protected override bool TryComputeLength(out long length)
+    {
+        length = 0;
+        return false;
+    }
+}

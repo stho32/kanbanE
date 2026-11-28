@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 
@@ -225,6 +226,7 @@ public class SuperadminFestlegenTests
 
     [TestCase("Application/JSON")]
     [TestCase("application/json; charset=utf-8")]
+    [TestCase("application/json; charset=\"utf-8\"")]
     public async Task Wenn_der_inhaltstyp_json_in_anderer_schreibweise_ist_dann_wird_festgelegt(string inhaltstyp)
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
@@ -238,6 +240,8 @@ public class SuperadminFestlegenTests
     [TestCase("{}", "anfrage.ungueltig")]
     [TestCase("{\"passwort\":42}", "anfrage.ungueltig")]
     [TestCase("[]", "anfrage.ungueltig")]
+    [TestCase("{\"passwort\":\"\\ud83d\"}", "anfrage.ungueltig")]
+    [TestCase("{\"passwort\":\"abcdefghijkl\\ude00\"}", "anfrage.ungueltig")]
     public async Task Wenn_der_json_inhalt_kein_passwort_traegt_dann_400_und_die_einrichtung_bleibt_offen(string inhalt, string fehlercode)
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
@@ -265,6 +269,101 @@ public class SuperadminFestlegenTests
         Assert.That(SuperadminFestlegen.FehlercodeAus(fremd), Is.EqualTo("herkunft.fremd"));
         Assert.That(fremdOhneCookie.Status, Is.EqualTo(409));
         Assert.That(eigen.Status, Is.EqualTo(409));
+    }
+
+    [Test]
+    public async Task Wenn_das_passwort_128_emoji_hat_dann_wird_es_angenommen()
+    {
+        await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+
+        var antwort = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(string.Concat(Enumerable.Repeat("\U0001F600", 128)));
+
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
+    [Test]
+    public async Task Wenn_der_inhalt_genau_16_kib_gross_ist_dann_wird_er_noch_gelesen_und_ein_byte_mehr_wird_mit_413_abgewiesen()
+    {
+        await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+        var genau = InhaltMitGroesse(16 * 1024);
+        var eineMehr = InhaltMitGroesse(16 * 1024 + 1);
+
+        var zuGross = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", eineMehr);
+        var zustandNachAbweisung = await einrichtung.WennDieInstanzNachDerEinrichtungGefragtWirdAsync();
+        var gelesen = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", genau);
+
+        Assert.That(Encoding.UTF8.GetByteCount(genau), Is.EqualTo(16 * 1024));
+        Assert.That(Encoding.UTF8.GetByteCount(eineMehr), Is.EqualTo(16 * 1024 + 1));
+        Assert.That(zuGross.Status, Is.EqualTo(413));
+        Assert.That(SuperadminFestlegen.FehlercodeAus(zuGross), Is.EqualTo("anfrage.zu-gross"));
+        Assert.That(zustandNachAbweisung, Is.EqualTo("offen"));
+        Assert.That(gelesen.Status, Is.EqualTo(400), "gelesen und als zu lang geprüft: " + gelesen.Inhalt);
+        Assert.That(SuperadminFestlegen.FehlercodeAus(gelesen), Is.EqualTo("passwort.zu-lang"));
+    }
+
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    [TestCase(true, true)]
+    public async Task Wenn_ein_28_mib_grosser_inhalt_kommt_dann_413_vor_und_nach_der_einrichtung_gestueckelt_oder_nicht(bool gestueckelt, bool nachDerEinrichtung)
+    {
+        await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+        if (nachDerEinrichtung)
+        {
+            var festgelegt = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(SuperadminFestlegen.Beispielpasswort);
+            Assert.That(festgelegt.Status, Is.EqualTo(200));
+        }
+
+        var antwort = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", InhaltMitGroesse(28 * 1024 * 1024), gestueckelt);
+
+        var abweisungImProtokoll = await einrichtung.ProtokollEnthaeltBinnenSekundenAsync("einrichtung.abgewiesen grund=inhalt-zu-gross", 10);
+        Assert.That(abweisungImProtokoll, Is.True, "der Server hat den Inhalt wegen seiner Größe abgewiesen");
+        Assert.That(antwort.GesetzteCookies, Is.Empty);
+        Assert.That(await einrichtung.AnzahlSuperadminsAsync(), Is.EqualTo(nachDerEinrichtung ? 1 : 0));
+        if (gestueckelt)
+        {
+            // Ein Server, der einen laufenden Upload abbricht, kann die Antwort verlieren (Verbindung zurückgesetzt).
+            Assert.That(antwort.Status, Is.EqualTo(413).Or.EqualTo(0));
+            return;
+        }
+
+        Assert.That(antwort.Status, Is.EqualTo(413));
+        Assert.That(SuperadminFestlegen.FehlercodeAus(antwort), Is.EqualTo("anfrage.zu-gross"));
+    }
+
+    [Test]
+    public async Task Wenn_die_einrichtung_abgeschlossen_ist_dann_wird_ein_kleiner_inhalt_mit_409_beantwortet_ohne_ihn_zu_deuten()
+    {
+        await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+        await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(SuperadminFestlegen.Beispielpasswort);
+
+        var kaputt = await einrichtung.WennDieEinrichtungMitInhaltstypGesendetWirdAsync("application/json", "{\"passwort\":");
+
+        Assert.That(kaputt.Status, Is.EqualTo(409));
+        Assert.That(SuperadminFestlegen.FehlercodeAus(kaputt), Is.EqualTo(EinrichtungAbgeschlossen));
+    }
+
+    [Test]
+    public async Task Wenn_beim_festlegen_etwas_unerwartetes_scheitert_dann_500_und_eine_errorzeile_mit_pfad_aber_ohne_eingabe()
+    {
+        const string marke = "Kanbane-Marke-8421";
+        await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+        await einrichtung.WennDieDatenbankWegbrichtAsync();
+
+        var antwort = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(marke);
+
+        var fehlerzeilen = einrichtung.Konsolenausgabe().Where(zeile => zeile.Contains("[ERR]", StringComparison.Ordinal)).ToList();
+        Assert.That(antwort.Status, Is.EqualTo(500));
+        Assert.That(antwort.GesetzteCookies, Is.Empty);
+        Assert.That(fehlerzeilen, Has.Count.EqualTo(1), string.Join(" | ", einrichtung.Konsolenausgabe()));
+        Assert.That(fehlerzeilen[0], Does.Contain("anfrage.fehlgeschlagen").And.Contain("pfad=" + SuperadminFestlegen.Einrichtungspfad));
+        Assert.That(einrichtung.Konsolenausgabe(), Has.None.Contains("Marke-8421"));
+    }
+
+    private static string InhaltMitGroesse(int bytes)
+    {
+        const string rahmen = "{\"passwort\":\"\"}";
+        return "{\"passwort\":\"" + new string('x', bytes - rahmen.Length) + "\"}";
     }
 
     private static string SetzeBeispielwerteEin(string weg)

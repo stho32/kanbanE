@@ -56,6 +56,7 @@ try
     var benutzerRepository = new BenutzerRepository(konfiguration.Datenbank);
     var einrichtung = new Einrichtung(benutzerRepository, new Zufall(), TimeProvider.System);
     var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
+    Fehlerprotokoll.Setze(app);
     Einrichtungssperre.Setze(app, einrichtung);
     Herkunftspruefung.Setze(app);
 

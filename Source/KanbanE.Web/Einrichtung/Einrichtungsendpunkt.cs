@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.BL.Benutzer;
 using KanbanE.Web.Anmeldung;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Net.Http.Headers;
 using Serilog;
 
@@ -11,6 +12,7 @@ internal static class Einrichtungsendpunkt
     public const string Pfad = "/api/einrichtung/superadmin";
     private const string Json = "application/json";
     private const string Utf8 = "utf-8";
+    private const int HoechstgroesseInByte = 16 * 1024;
 
     public static void Bilde(IEndpointRouteBuilder app, BL.Benutzer.Einrichtung einrichtung)
     {
@@ -23,7 +25,21 @@ internal static class Einrichtungsendpunkt
                 return Results.Json(new Fehlerantwort("anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
             }
 
-            var passwort = await LiesPasswortAsync(kontext.Request, kontext.RequestAborted);
+            var istZuGross = BegrenzeInhalt(kontext.Request);
+            var inhalt = istZuGross ? null : await LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
+            if (inhalt is null)
+            {
+                Log.Information("einrichtung.abgewiesen grund={Grund}", "inhalt-zu-gross");
+                return Results.Json(new Fehlerantwort("anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
+            }
+
+            var zustand = await einrichtung.ZustandAsync(kontext.RequestAborted);
+            if (zustand == Einrichtungszustand.Abgeschlossen)
+            {
+                return Beantworte(kontext.Response, new Einrichtungsergebnis(Einrichtungsausgang.Abgeschlossen, null));
+            }
+
+            var passwort = LiesPasswort(inhalt);
             if (passwort is null)
             {
                 Log.Information("einrichtung.abgewiesen grund={Grund}", "anfrage-ungueltig");
@@ -44,16 +60,41 @@ internal static class Einrichtungsendpunkt
         }
 
         var istJsonTyp = string.Equals(typ.MediaType.Value, Json, StringComparison.OrdinalIgnoreCase);
-        var zeichensatz = typ.Charset.Value;
+        var zeichensatz = typ.Charset.Value?.Trim('"');
         var istUtf8OderOhneZeichensatz = zeichensatz is null || string.Equals(zeichensatz, Utf8, StringComparison.OrdinalIgnoreCase);
         return istJsonTyp && istUtf8OderOhneZeichensatz;
     }
 
-    private static async Task<string?> LiesPasswortAsync(HttpRequest anfrage, CancellationToken ct)
+    private static bool BegrenzeInhalt(HttpRequest anfrage)
+    {
+        var grenze = anfrage.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
+        if (grenze is { IsReadOnly: false })
+        {
+            grenze.MaxRequestBodySize = HoechstgroesseInByte;
+        }
+
+        return anfrage.ContentLength > HoechstgroesseInByte;
+    }
+
+    private static async Task<byte[]?> LiesBegrenztAsync(HttpRequest anfrage, CancellationToken ct)
     {
         try
         {
-            using var dokument = await JsonDocument.ParseAsync(anfrage.Body, cancellationToken: ct);
+            using var puffer = new MemoryStream();
+            await anfrage.Body.CopyToAsync(puffer, ct);
+            return puffer.ToArray();
+        }
+        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status413PayloadTooLarge)
+        {
+            return null;
+        }
+    }
+
+    private static string? LiesPasswort(byte[] inhalt)
+    {
+        try
+        {
+            using var dokument = JsonDocument.Parse(inhalt);
             var istObjekt = dokument.RootElement.ValueKind == JsonValueKind.Object;
             if (!istObjekt)
             {
@@ -70,6 +111,11 @@ internal static class Einrichtungsendpunkt
         }
         catch (JsonException)
         {
+            return null;
+        }
+        catch (InvalidOperationException)
+        {
+            // GetString: ein einzelnes Surrogat ("\ud83d") ist kein gültiger Text.
             return null;
         }
     }

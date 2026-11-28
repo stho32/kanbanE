@@ -78,9 +78,9 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
         return await MerkeAsync(anfrage);
     }
 
-    public async Task<Apiantwort> WennDieEinrichtungMitInhaltstypGesendetWirdAsync(string? inhaltstyp, string inhalt)
+    public async Task<Apiantwort> WennDieEinrichtungMitInhaltstypGesendetWirdAsync(string? inhaltstyp, string inhalt, bool gestueckelt = false)
     {
-        var anfrage = new Apianfrage(HttpMethod.Post, Einrichtungspfad, inhalt, inhaltstyp);
+        var anfrage = new Apianfrage(HttpMethod.Post, Einrichtungspfad, inhalt, inhaltstyp, Gestueckelt: gestueckelt);
         return await MerkeAsync(anfrage);
     }
 
@@ -143,6 +143,27 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
     public IReadOnlyList<string> Konsolenausgabe()
     {
         return _instanz.Konsolenausgabe();
+    }
+
+    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(string text, int sekunden)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(sekunden);
+        while (DateTime.UtcNow < ende)
+        {
+            if (_instanz.Konsolenausgabe().Any(zeile => zeile.Contains(text, StringComparison.Ordinal)))
+            {
+                return true;
+            }
+
+            await Task.Delay(50);
+        }
+
+        return false;
+    }
+
+    public async Task WennDieDatenbankWegbrichtAsync()
+    {
+        await _datenbank.LoeschenAsync();
     }
 
     public async Task<int> AnzahlSuperadminsAsync()
