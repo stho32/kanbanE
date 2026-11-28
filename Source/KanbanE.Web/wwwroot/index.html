@@ -7,11 +7,74 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/kd-tokens.css">
 <link rel="stylesheet" href="/kd-base.css">
+<link rel="stylesheet" href="/einrichtung.css">
 </head>
-<body>
-<main id="main">
-<h1>kanbanE</h1>
+<body data-zustand="laedt">
+<header class="kz"><div class="z1">kanbanE <span class="mono" id="kopfzusatz">erster Start</span></div></header>
+<main id="main" class="haupt">
+<p class="statuszeile" id="angemeldet" role="status" hidden><b id="angemeldet-text"></b></p>
+<div class="kopf2" id="kopf-einrichtung">
+<h1 class="seite">Erster Start</h1>
+<p class="lead" id="lead" hidden></p>
+</div>
+<div class="lade" id="laden" role="status">Einrichtung wird geladen …</div>
+<div class="lade" id="ladefehler" hidden>
+<div class="meldung" role="alert"><b>Die Einrichtung konnte nicht geladen werden.</b> <span>Bitte die Seite neu laden.</span></div>
+<div class="zeile"><button class="btn" type="button" data-neu-laden>Seite neu laden</button></div>
+</div>
+<ol class="schritte" id="schritte" aria-label="Schritte der Einrichtung" hidden>
+<li id="schritt1-stand"><span class="nr">1</span>Superadmin<span class="z" id="schritt1-zusatz"></span></li>
+<li><span class="nr">2</span>Ablageordner<span class="z" id="schritt2-zusatz"></span></li>
+</ol>
+<div class="weg" id="weg" hidden>
+<section class="schritt" aria-labelledby="schritt1-titel">
+<div class="schritt-kopf"><h2 id="schritt1-titel">Passwort des Superadmins</h2><span class="nr" id="schritt1-nr">Schritt 1</span></div>
+<form class="schritt-inhalt" id="einrichtung" novalidate>
+<div class="meldung" id="festlegemeldung" role="alert" hidden><b id="festlegemeldung-titel"></b> <span id="festlegemeldung-text"></span></div>
+<p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+<div class="feld">
+<label for="anmeldename">Anmeldename</label>
+<input class="inp" id="anmeldename" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="anmeldename-hilfe">
+<p class="hilfe" id="anmeldename-hilfe">fest vorgegeben</p>
+</div>
+<div class="feld">
+<label for="passwort">Passwort</label>
+<input class="inp" id="passwort" type="password" autocomplete="new-password" aria-describedby="passwort-hilfe passwort-fehler">
+<p class="hilfe" id="passwort-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+<p class="fehlertext" id="passwort-fehler" role="alert" hidden></p>
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwort">Passwort anzeigen</button>
+</div>
+<div class="feld">
+<label for="wiederholung">Passwort wiederholen</label>
+<input class="inp" id="wiederholung" type="password" autocomplete="new-password" aria-describedby="wiederholung-fehler">
+<p class="fehlertext" id="wiederholung-fehler" role="alert" hidden></p>
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="wiederholung">Passwort anzeigen</button>
+</div>
+<div class="zeile">
+<button class="btn btn-haupt" id="anlegen" type="submit">Superadmin anlegen</button>
+<button class="btn" type="button" id="neu-laden-nach-abschluss" data-neu-laden hidden>Seite neu laden</button>
+</div>
+</form>
+<div class="fertig" id="fertig" hidden>
+<p class="z">Passwort festgelegt</p>
+<p class="mono">Anmeldename superadmin</p>
+<p class="hin">Das Passwort gilt ab sofort. Ein zweites Festlegen über diese Seite gibt es nicht.</p>
+</div>
+</section>
+<section class="schritt wartet" id="schritt2" aria-disabled="true" aria-labelledby="schritt2-titel">
+<div class="schritt-kopf"><h2 id="schritt2-titel">Ablageordner</h2><span class="lbl" id="schritt2-chip"></span><span class="nr">Schritt 2</span></div>
+<form class="schritt-inhalt">
+<p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+<div class="feld"><label for="ablagepfad">Pfad auf dem Server</label><input class="inp" id="ablagepfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+<div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+</form>
+</section>
+</div>
+<section class="startseite" id="startseite" hidden>
+<h2>kanbanE</h2>
 <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
+</section>
 </main>
+<script src="/einrichtung.js"></script>
 </body>
 </html>
