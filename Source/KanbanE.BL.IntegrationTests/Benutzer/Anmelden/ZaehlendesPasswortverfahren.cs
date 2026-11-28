@@ -10,6 +10,8 @@ internal sealed class ZaehlendesPasswortverfahren : IPasswortverfahren
 
     public int AnzahlPruefungen => _gepruefteHashes.Count;
 
+    public int AnzahlGebildeterHashes { get; private set; }
+
     public IReadOnlyList<Passworthash> GepruefteHashes => _gepruefteHashes.ToArray();
 
     public bool Stimmt(Passworthash abgelegt, string passwort)
@@ -20,6 +22,7 @@ internal sealed class ZaehlendesPasswortverfahren : IPasswortverfahren
 
     public Passworthash Hashe(string passwort)
     {
+        AnzahlGebildeterHashes++;
         return _echtes.Hashe(passwort);
     }
 
