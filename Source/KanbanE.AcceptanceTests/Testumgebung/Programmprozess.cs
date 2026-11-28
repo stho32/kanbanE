@@ -4,23 +4,20 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal sealed class Programmprozess : IAsyncDisposable
 {
-    private static readonly HttpClient Client = new();
-
     private readonly Process _prozess;
     private readonly List<string> _ausgabe = [];
     private readonly List<string> _fehler = [];
 
-    private Programmprozess(Process prozess, string adresse)
+    private Programmprozess(Process prozess)
     {
         _prozess = prozess;
-        Adresse = adresse;
     }
 
     public int ProzessId => _prozess.Id;
 
-    public string Adresse { get; }
+    public bool IstBeendet => _prozess.HasExited;
 
-    public static Programmprozess Starte(Testkonfiguration konfiguration, string adresse, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente, string? konfigurationspfad = null)
+    public static Programmprozess Starte(Testkonfiguration konfiguration, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente, string? konfigurationspfad = null)
     {
         var start = new ProcessStartInfo("dotnet")
         {
@@ -43,7 +40,7 @@ internal sealed class Programmprozess : IAsyncDisposable
         }
 
         var prozess = new Process { StartInfo = start };
-        var lauf = new Programmprozess(prozess, adresse);
+        var lauf = new Programmprozess(prozess);
         prozess.OutputDataReceived += (_, ereignis) => Merke(lauf._ausgabe, ereignis.Data);
         prozess.ErrorDataReceived += (_, ereignis) => Merke(lauf._fehler, ereignis.Data);
         prozess.Start();
@@ -52,7 +49,7 @@ internal sealed class Programmprozess : IAsyncDisposable
         return lauf;
     }
 
-    public async Task WarteAufBereitschaftAsync()
+    public async Task WarteAufBereitschaftAsync(Func<Task<bool>> istBereit)
     {
         var frist = DateTime.UtcNow.AddSeconds(60);
         while (DateTime.UtcNow < frist)
@@ -62,16 +59,10 @@ internal sealed class Programmprozess : IAsyncDisposable
                 throw new InvalidOperationException($"Das Programm endete vor der Bereitschaft mit {_prozess.ExitCode}. {Befund()}");
             }
 
-            try
+            var antwortetBereit = await istBereit();
+            if (antwortetBereit)
             {
-                using var antwort = await Client.GetAsync($"{Adresse}/api/instanz");
-                if (antwort.IsSuccessStatusCode)
-                {
-                    return;
-                }
-            }
-            catch (HttpRequestException)
-            {
+                return;
             }
 
             await Task.Delay(100);
@@ -80,13 +71,28 @@ internal sealed class Programmprozess : IAsyncDisposable
         throw new TimeoutException($"Das Programm wurde nicht bereit. {Befund()}");
     }
 
-    public async Task<string> WarteAufStartzeileAsync()
+    public async Task<int> WarteAufEndeAsync()
+    {
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        try
+        {
+            await _prozess.WaitForExitAsync(frist.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            throw new TimeoutException($"Das Programm endete nicht. {Befund()}");
+        }
+
+        return _prozess.ExitCode;
+    }
+
+    public async Task<string> WarteAufStartzeileAsync(string adresse)
     {
         var frist = DateTime.UtcNow.AddSeconds(10);
         while (DateTime.UtcNow < frist)
         {
             var zeile = Ausgabe().LastOrDefault(eintrag => eintrag.Contains("start.bereit", StringComparison.Ordinal)
-                && eintrag.Contains(Adresse, StringComparison.Ordinal));
+                && eintrag.Contains(adresse, StringComparison.Ordinal));
             if (zeile is not null)
             {
                 return zeile;
@@ -95,7 +101,7 @@ internal sealed class Programmprozess : IAsyncDisposable
             await Task.Delay(50);
         }
 
-        throw new TimeoutException($"Keine Startzeile mit {Adresse}. {Befund()}");
+        throw new TimeoutException($"Keine Startzeile mit {adresse}. {Befund()}");
     }
 
     public IReadOnlyList<string> Ausgabe()
@@ -103,6 +109,14 @@ internal sealed class Programmprozess : IAsyncDisposable
         lock (_ausgabe)
         {
             return _ausgabe.ToArray();
+        }
+    }
+
+    public IReadOnlyList<string> Fehlerausgabe()
+    {
+        lock (_fehler)
+        {
+            return _fehler.ToArray();
         }
     }
 
@@ -138,7 +152,6 @@ internal sealed class Programmprozess : IAsyncDisposable
 
     private string Befund()
     {
-        var fehler = _fehler.ToArray();
-        return $"Ausgabe: {string.Join(" | ", Ausgabe())} · Fehler: {string.Join(" | ", fehler)}";
+        return $"Ausgabe: {string.Join(" | ", Ausgabe())} · Fehler: {string.Join(" | ", Fehlerausgabe())}";
     }
 }

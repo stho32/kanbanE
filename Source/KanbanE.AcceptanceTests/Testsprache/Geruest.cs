@@ -34,14 +34,14 @@ internal sealed class Geruest : IAsyncDisposable
 
     public async Task<Testinstanz> WennDasProgrammStartet()
     {
-        _instanz = await Testinstanz.StarteAsync(_konfiguration, $"http://127.0.0.1:{_portDerDatei}", null, null);
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, _portDerDatei, null, null);
         return _instanz;
     }
 
     public async Task<Testinstanz> WennDasProgrammMitRelativerKonfigurationStartet()
     {
         var relativerPfad = Path.GetFileName(_konfiguration.Pfad);
-        _instanz = await Testinstanz.StarteAsync(_konfiguration, $"http://127.0.0.1:{_portDerDatei}", null, null, relativerPfad);
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, _portDerDatei, null, null, relativerPfad);
         return _instanz;
     }
 
@@ -61,7 +61,7 @@ internal sealed class Geruest : IAsyncDisposable
         }
 
         var wirksamerPort = portAusArgument ?? portAusUmgebung ?? _portDerDatei;
-        _instanz = await Testinstanz.StarteAsync(_konfiguration, $"http://127.0.0.1:{wirksamerPort}", umgebung, argumente);
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, wirksamerPort, umgebung, argumente);
         return _instanz;
     }
 

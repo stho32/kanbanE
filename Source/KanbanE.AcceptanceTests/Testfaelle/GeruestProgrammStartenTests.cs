@@ -55,7 +55,7 @@ public class GeruestProgrammStartenTests
         var instanz = await geruest.WennDasProgrammMitUmgebungUndArgumentStartet(portAusUmgebung, portAusArgument);
 
         var auskunft = await instanz.RufeInstanzAsync();
-        Assert.That(auskunft.Adresse, Is.EqualTo($"http://127.0.0.1:{portAusArgument}"));
+        Assert.That(auskunft.Adresse, Is.EqualTo($"https://127.0.0.1:{portAusArgument}"));
         Assert.That(FreierPort.IstErreichbar(portAusDatei), Is.False);
         Assert.That(FreierPort.IstErreichbar(portAusUmgebung), Is.False);
     }
@@ -70,7 +70,7 @@ public class GeruestProgrammStartenTests
         var instanz = await geruest.WennDasProgrammMitUmgebungUndArgumentStartet(portAusUmgebung, null);
 
         var auskunft = await instanz.RufeInstanzAsync();
-        Assert.That(auskunft.Adresse, Is.EqualTo($"http://127.0.0.1:{portAusUmgebung}"));
+        Assert.That(auskunft.Adresse, Is.EqualTo($"https://127.0.0.1:{portAusUmgebung}"));
         Assert.That(FreierPort.IstErreichbar(portAusDatei), Is.False);
     }
 

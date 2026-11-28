@@ -4,11 +4,16 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class BrowserTreiber
 {
-    public async Task<Startseite> OeffneOberflaecheAsync(string adresse)
+    public async Task<Startseite> OeffneOberflaecheAsync(string adresse, string schluesselPin)
     {
         StelleBrowserpfadSicher();
         using var playwright = await Playwright.CreateAsync();
-        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        var startoptionen = new BrowserTypeLaunchOptions
+        {
+            Headless = true,
+            Args = [$"--ignore-certificate-errors-spki-list={schluesselPin}"]
+        };
+        await using var browser = await playwright.Chromium.LaunchAsync(startoptionen);
         await using var kontext = await browser.NewContextAsync();
         var seite = await kontext.NewPageAsync();
 
@@ -33,6 +38,25 @@ internal sealed class BrowserTreiber
         var befund = string.Join(" | ", dateien.Select(datei => $"{datei.Status} {datei.Url}"));
 
         return new Startseite(titel, schrift, alleVonDerInstanzMit200, fehler.Count == 0, $"{befund} · Fehler: {string.Join(" | ", fehler)}");
+    }
+
+    public async Task<string> VersucheOberflaecheOhneSchluesselPinAsync(string adresse)
+    {
+        StelleBrowserpfadSicher();
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+        await using var kontext = await browser.NewContextAsync();
+        var seite = await kontext.NewPageAsync();
+        try
+        {
+            await seite.GotoAsync(adresse, new PageGotoOptions { WaitUntil = WaitUntilState.Load });
+        }
+        catch (PlaywrightException fehler)
+        {
+            return fehler.Message;
+        }
+
+        return "geladen ohne Zertifikatsfehler";
     }
 
     private static void StelleBrowserpfadSicher()
