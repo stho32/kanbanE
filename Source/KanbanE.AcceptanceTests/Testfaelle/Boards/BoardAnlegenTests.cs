@@ -17,6 +17,17 @@ public sealed class BoardAnlegenTests
     }
 
     [Test]
+    public async Task Wenn_der_Superadmin_ein_Board_anlegt_dann_ist_er_Administrator_ohne_Rechtezeile()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+
+        var antwort = await fall.WennDerSuperadminPerApiAnlegtAsync("Entwicklung");
+
+        BoardAnlegen.DannIstDasBoardAngelegt(antwort, "Entwicklung", "entwicklung");
+        await fall.DannSindBoardsGespeichertAsync(1, 0);
+    }
+
+    [Test]
     public async Task Wenn_eine_Adresse_vergeben_ist_dann_bleibt_es_bei_einem_Board()
     {
         await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();

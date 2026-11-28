@@ -36,6 +36,9 @@ internal sealed class BoardAnlegen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         return await new BoardApi(anmeldung.Instanz).LegeAnAsync(titel, cookie, herkunft);
     }
 
+    public async Task<Apiantwort> WennDerSuperadminPerApiAnlegtAsync(string titel) =>
+        await new BoardApi(anmeldung.Instanz).LegeAnAsync(titel, anmeldung.CookieDesSuperadmins);
+
     public async Task DannKannMiEinBoardAnlegenAsync(bool imBrowser, string titel, string slug)
     {
         if (imBrowser)
@@ -112,10 +115,12 @@ internal sealed class BoardAnlegen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         }
     }
 
-    public async Task DannSindBoardsGespeichertAsync(int anzahl)
+    public Task DannSindBoardsGespeichertAsync(int anzahl) => DannSindBoardsGespeichertAsync(anzahl, anzahl);
+
+    public async Task DannSindBoardsGespeichertAsync(int anzahl, int rechtezeilen)
     {
         var zeilen = await Datenbankleser.BoardbestandAsync(anmeldung.TestdatenbankVerbindung);
-        Assert.That(zeilen, Is.EqualTo(new[] { anzahl, anzahl, 3 * anzahl, anzahl, anzahl }));
+        Assert.That(zeilen, Is.EqualTo(new[] { anzahl, anzahl, 3 * anzahl, rechtezeilen, anzahl }));
     }
 
     public ValueTask DisposeAsync() => anmeldung.DisposeAsync();
