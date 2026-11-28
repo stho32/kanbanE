@@ -1,0 +1,131 @@
+using KanbanE.BL.Datenzugriff;
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.BL.Benutzer;
+
+public sealed class Benutzerrepository : IBenutzerrepository
+{
+    private const int EindeutigerIndexVerletzt = 2601;
+    private const int EindeutigerSchluesselVerletzt = 2627;
+
+    private const string ZaehleSuperadmins = """
+        SELECT COUNT(*)
+          FROM dbo.Benutzer
+         WHERE IstSuperadmin = 1
+        """;
+
+    private const string LegeSuperadminAnWennKeinerBesteht = """
+        INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+             SELECT @Anmeldename, @Kuerzel, @Name, @PasswortHash, 1, 0, @AngelegtAm
+              WHERE NOT EXISTS (SELECT 1
+                                  FROM dbo.Benutzer WITH (UPDLOCK, HOLDLOCK)
+                                 WHERE IstSuperadmin = 1)
+        """;
+
+    private const string LegeSitzungDesSuperadminsAn = """
+        INSERT INTO dbo.Sitzung (IdHash, BenutzerId, Beginn, ZuletztGesehen, Ablauf)
+             SELECT @IdHash, Id, @Beginn, @Beginn, @Ablauf
+               FROM dbo.Benutzer
+              WHERE IstSuperadmin = 1
+        """;
+
+    private const string LiesSitzungNachIdHash = """
+        SELECT b.Anmeldename, b.IstSuperadmin, s.ZuletztGesehen, s.Ablauf
+          FROM dbo.Sitzung s
+          JOIN dbo.Benutzer b ON b.Id = s.BenutzerId
+         WHERE s.IdHash = CAST(@IdHash AS CHAR(64))
+        """;
+
+    private const string VermerkeZuletztGesehen = """
+        UPDATE dbo.Sitzung
+           SET ZuletztGesehen = @ZuletztGesehen
+         WHERE IdHash = CAST(@IdHash AS CHAR(64))
+        """;
+
+    private readonly string _verbindungszeichenfolge;
+    private readonly SqlZugriff _zugriff = new();
+
+    public Benutzerrepository(string verbindungszeichenfolge)
+    {
+        _verbindungszeichenfolge = verbindungszeichenfolge;
+    }
+
+    public async Task<bool> IstSuperadminVorhandenAsync(CancellationToken ct)
+    {
+        var anzahl = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, async verbindung =>
+        {
+            var zeilen = await verbindung.LiesAsync(ZaehleSuperadmins, [], leser => leser.GetInt32(0), ct);
+            return zeilen[0];
+        }, ct);
+        return anzahl > 0;
+    }
+
+    public async Task<Festlegeergebnis> LegeSuperadminMitSitzungAnAsync(Passworthash hash, NeueSitzung sitzung, CancellationToken ct)
+    {
+        try
+        {
+            return await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+                verbindung.InTransaktionAsync(transaktion => LegeAnWennKeinerBestehtAsync(transaktion, hash, sitzung, ct), ct), ct);
+        }
+        catch (SqlException ausnahme) when (IstSuperadminInzwischenVorhanden(ausnahme))
+        {
+            return Festlegeergebnis.Abgeschlossen;
+        }
+    }
+
+    public async Task<GespeicherteSitzung?> LiesSitzungAsync(string idHash, CancellationToken ct)
+    {
+        var parameter = new List<Abfrageparameter> { new("@IdHash", idHash) };
+        var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(LiesSitzungNachIdHash, parameter, LiesGespeicherteSitzung, ct), ct);
+        return zeilen.SingleOrDefault();
+    }
+
+    public async Task VermerkeZuletztGesehenAsync(string idHash, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        var parameter = new List<Abfrageparameter> { new("@IdHash", idHash), new("@ZuletztGesehen", zeitpunkt) };
+        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.FuehreAusAsync(VermerkeZuletztGesehen, parameter, ct), ct);
+    }
+
+    private static async Task<Festlegeergebnis> LegeAnWennKeinerBestehtAsync(SqlTransaktion transaktion, Passworthash hash, NeueSitzung sitzung, CancellationToken ct)
+    {
+        var benutzer = new List<Abfrageparameter>
+        {
+            new("@Anmeldename", Superadmin.Anmeldename),
+            new("@Kuerzel", Superadmin.Kuerzel),
+            new("@Name", Superadmin.Name),
+            new("@PasswortHash", hash.Wert),
+            new("@AngelegtAm", sitzung.Beginn)
+        };
+        var angelegt = await transaktion.FuehreAusAsync(LegeSuperadminAnWennKeinerBesteht, benutzer, ct);
+        var bestandSchonEiner = angelegt == 0;
+        if (bestandSchonEiner)
+        {
+            return Festlegeergebnis.Abgeschlossen;
+        }
+
+        var sitzungsdaten = new List<Abfrageparameter>
+        {
+            new("@IdHash", sitzung.IdHash),
+            new("@Beginn", sitzung.Beginn),
+            new("@Ablauf", sitzung.Ablauf)
+        };
+        await transaktion.FuehreAusAsync(LegeSitzungDesSuperadminsAn, sitzungsdaten, ct);
+        return Festlegeergebnis.Festgelegt;
+    }
+
+    private static bool IstSuperadminInzwischenVorhanden(SqlException ausnahme)
+    {
+        return ausnahme.Errors.Cast<SqlError>().Any(fehler => fehler.Number is EindeutigerIndexVerletzt or EindeutigerSchluesselVerletzt);
+    }
+
+    private static GespeicherteSitzung LiesGespeicherteSitzung(SqlDataReader leser)
+    {
+        return new GespeicherteSitzung(
+            leser.GetString(0),
+            leser.GetBoolean(1),
+            leser.GetFieldValue<DateTimeOffset>(2),
+            leser.GetFieldValue<DateTimeOffset>(3));
+    }
+}

@@ -23,7 +23,7 @@ public sealed class Journal
         List<Journalzeile> zeilen;
         try
         {
-            zeilen = await verbindung.LiesAsync(Lies, LiesZeile, ct);
+            zeilen = await verbindung.LiesAsync(Lies, [], LiesZeile, ct);
         }
         catch (SqlException ausnahme) when (ausnahme.Number == FehlendeTabelle)
         {

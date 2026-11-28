@@ -16,10 +16,9 @@ public sealed class SqlVerbindung : IAsyncDisposable
         await _verbindung.OpenAsync(ct);
     }
 
-    public async Task<List<T>> LiesAsync<T>(string sql, Func<SqlDataReader, T> liesZeile, CancellationToken ct)
+    public async Task<List<T>> LiesAsync<T>(string sql, IReadOnlyCollection<Abfrageparameter> parameter, Func<SqlDataReader, T> liesZeile, CancellationToken ct)
     {
-        await using var befehl = _verbindung.CreateCommand();
-        befehl.CommandText = sql;
+        await using var befehl = ErzeugeBefehl(sql, parameter);
         await using var leser = await befehl.ExecuteReaderAsync(ct);
 
         var zeilen = new List<T>();
@@ -29,6 +28,12 @@ public sealed class SqlVerbindung : IAsyncDisposable
         }
 
         return zeilen;
+    }
+
+    public async Task<int> FuehreAusAsync(string sql, IReadOnlyCollection<Abfrageparameter> parameter, CancellationToken ct)
+    {
+        await using var befehl = ErzeugeBefehl(sql, parameter);
+        return await befehl.ExecuteNonQueryAsync(ct);
     }
 
     public async Task<T> InTransaktionAsync<T>(Func<SqlTransaktion, Task<T>> aktion, CancellationToken ct)
@@ -42,9 +47,26 @@ public sealed class SqlVerbindung : IAsyncDisposable
         }
         catch
         {
-            await transaktion.RollbackAsync(CancellationToken.None);
+            var transaktionLebtNoch = transaktion.Connection is not null;
+            if (transaktionLebtNoch)
+            {
+                await transaktion.RollbackAsync(CancellationToken.None);
+            }
+
             throw;
         }
+    }
+
+    private SqlCommand ErzeugeBefehl(string sql, IReadOnlyCollection<Abfrageparameter> parameter)
+    {
+        var befehl = _verbindung.CreateCommand();
+        befehl.CommandText = sql;
+        foreach (var eintrag in parameter)
+        {
+            befehl.Parameters.AddWithValue(eintrag.Name, eintrag.Wert);
+        }
+
+        return befehl;
     }
 
     public async ValueTask DisposeAsync()
