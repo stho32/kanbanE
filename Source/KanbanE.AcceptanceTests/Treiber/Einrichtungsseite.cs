@@ -288,16 +288,10 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
         return new Cookieansicht(sitzung.Value, sitzung.HttpOnly, sitzung.Secure, sitzung.SameSite.ToString(), sitzung.Path);
     }
 
-    public async Task<int> WerBinIchStatusAsync()
-    {
-        var antwort = await _seite.APIRequest.GetAsync($"{_adresse}/api/wer");
-        return antwort.Status;
-    }
-
     public async Task<string> WerBinIchAnmeldenameAsync()
     {
-        var antwort = await _seite.APIRequest.GetAsync($"{_adresse}/api/wer");
-        using var dokument = JsonDocument.Parse(await antwort.TextAsync());
+        var inhalt = await _seite.EvaluateAsync<string>("() => fetch('/api/wer').then(antwort => antwort.text())");
+        using var dokument = JsonDocument.Parse(inhalt);
         return dokument.RootElement.GetProperty("anmeldename").GetString() ?? "";
     }
 
