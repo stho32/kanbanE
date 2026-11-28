@@ -244,8 +244,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   <h1 class="art">D0010 · Neue Aufgabe — das Fenster über dem Board</h1>
   <p class="unter">R00009 · I0094 · B0116–B0130 · Artboard des Dialogs D0010. Kopfzeile und Board nach
     <code>Dokumentation/Auftrag/Wireframes/Board.html</code> und <code>BoardHandy.html</code> (D0007), das Fenster nach Material 3 „Basic dialog“.
-    Acht Zustände, je hell und dunkel sowie in Handy-Breite. Karte, „+“ und „+ Neue Aufgabe“ des Boards stehen in
-    <code>D0007.dc.html</code>, <code>#zustand-board-aufgaben</code>. Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
+    Neun Zustände, je hell und dunkel sowie in Handy-Breite. Karte, „+“ und „+ Neue Aufgabe“ des Boards stehen in
+    <code>D0007.dc.html</code>, <code>#zustand-board-aufgaben</code>. Maße, Verhalten und Entscheidungen stehen in der Notiz am Ende.</p>
   <ol class="verz">
     <li><a href="#zustand-leer">leer, mit Vorbelegung</a></li>
     <li><a href="#zustand-eingabe">Eingabe</a></li>
@@ -254,6 +254,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#zustand-titel-zu-lang">Titel ungültig: über 200 Zeichen</a></li>
     <li><a href="#zustand-zustaendige-ungueltig">Zuständige ungültig</a></li>
     <li><a href="#zustand-fehlgeschlagen">fehlgeschlagen</a></li>
+    <li><a href="#zustand-unbestaetigt">nicht bestätigt</a></li>
     <li><a href="#zustand-naechste">offen für die nächste</a></li>
   </ol>
 </header>
@@ -1287,7 +1288,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-fehlgeschlagen">
   <div class="bst-kopf">
     <h2>Zustand „fehlgeschlagen“ <span class="id">#zustand-fehlgeschlagen</span></h2>
-    <p>5xx, 403, 404, 413, 415 oder ein anderer Fehler der Antwort: das Fenster bleibt offen, der Titel bleibt, die Meldung steht in <code>role="alert"</code> über den Feldern, der Fokus liegt auf „Erneut versuchen“. Das Wiederholen legt bis I0039 ggf. eine zweite Aufgabe an (PO-Entscheidung #94).</p>
+    <p>5xx, 403, 404, 413, 415 oder ein anderer Fehler der Antwort: das Fenster bleibt offen, der Titel bleibt, die Meldung steht in <code>role="alert"</code> über den Feldern, der Fokus liegt auf „Erneut versuchen“.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 800 px</p>
@@ -1440,6 +1441,180 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
               <p class="hilfe" id="fehlgeschlagen-360-t-hilfe">1 bis 200 Zeichen.</p>
               <div class="feld"><label for="fehlgeschlagen-360-zust">Zuständige</label><input class="inp mono-in" id="fehlgeschlagen-360-zust" name="zustaendige" type="text" value="mi" autocomplete="off" spellcheck="false" aria-describedby="fehlgeschlagen-360-z-hilfe"></div>
               <p class="hilfe" id="fehlgeschlagen-360-z-hilfe">Kürzel, mit Komma getrennt. Leer lassen für niemanden.</p>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="submit" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zustand-unbestaetigt">
+  <div class="bst-kopf">
+    <h2>Zustand „nicht bestätigt“ <span class="id">#zustand-unbestaetigt</span></h2>
+    <p>Netzabbruch oder nach 15 s keine Antwort: Die Aufgabe kann bereits angelegt worden sein. Das Fenster bleibt offen, der Titel bleibt stehen, der Fokus liegt auf der Meldung. Darunter steht „Erneut versuchen“.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 800 px</p>
+      <div class="bild mit-fenster" data-theme="light" style="width:800px" data-zustand="unbestaetigt-hell">
+      <div class="hinten" inert>
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel" id="unbestaetigt-hell-bord-h">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="unbestaetigt-hell-zu-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-hell-zu-h"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-hell-zu-h"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Passwort zurücksetzen</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">jb</span></span></li><li class="ka"><span class="r0"><span class="nr">#1</span><span class="titel">Datenbank sichern</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="unbestaetigt-hell-ia-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-hell-ia-h"><span class="name">In Arbeit</span><span class="n">0<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-hell-ia-h"></ol>
+          </section><section class="bahn" aria-labelledby="unbestaetigt-hell-er-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-hell-er-h"><span class="name">Erledigt</span><span class="n">0<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-hell-er-h"></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+      <p class="nur-screen" role="status"></p>
+      <div class="scrim">
+        <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="unbestaetigt-hell-h" aria-describedby="unbestaetigt-hell-ort">
+          <form aria-busy="false" novalidate>
+            <div class="dlg-kopf"><h3 id="unbestaetigt-hell-h">Neue Aufgabe</h3><p class="ort" id="unbestaetigt-hell-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-hell-meldung" role="alert" tabindex="-1"><div><b>Die Aufgabe konnte nicht bestätigt werden.</b> <span>Sie kann trotzdem angelegt worden sein.</span></div></div>
+              <div class="zeile"><button class="btn" type="button">Erneut versuchen</button></div>
+              <div class="feld"><label for="unbestaetigt-hell-titel">Titel</label><input class="inp" id="unbestaetigt-hell-titel" name="titel" type="text" value="Login reparieren" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-hell-t-hilfe"></div>
+              <p class="hilfe" id="unbestaetigt-hell-t-hilfe">1 bis 200 Zeichen.</p>
+              <div class="feld"><label for="unbestaetigt-hell-zust">Zuständige</label><input class="inp mono-in" id="unbestaetigt-hell-zust" name="zustaendige" type="text" value="mi" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-hell-z-hilfe"></div>
+              <p class="hilfe" id="unbestaetigt-hell-z-hilfe">Kürzel, mit Komma getrennt. Leer lassen für niemanden.</p>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="submit" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 800 px</p>
+      <div class="bild mit-fenster" data-theme="dark" style="width:800px" data-zustand="unbestaetigt-dunkel">
+      <div class="hinten" inert>
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel" id="unbestaetigt-dunkel-bord-h">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="unbestaetigt-dunkel-zu-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-dunkel-zu-h"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-dunkel-zu-h"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Passwort zurücksetzen</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">jb</span></span></li><li class="ka"><span class="r0"><span class="nr">#1</span><span class="titel">Datenbank sichern</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="unbestaetigt-dunkel-ia-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-dunkel-ia-h"><span class="name">In Arbeit</span><span class="n">0<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-dunkel-ia-h"></ol>
+          </section><section class="bahn" aria-labelledby="unbestaetigt-dunkel-er-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-dunkel-er-h"><span class="name">Erledigt</span><span class="n">0<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-dunkel-er-h"></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+      <p class="nur-screen" role="status"></p>
+      <div class="scrim">
+        <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="unbestaetigt-dunkel-h" aria-describedby="unbestaetigt-dunkel-ort">
+          <form aria-busy="false" novalidate>
+            <div class="dlg-kopf"><h3 id="unbestaetigt-dunkel-h">Neue Aufgabe</h3><p class="ort" id="unbestaetigt-dunkel-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-dunkel-meldung" role="alert" tabindex="-1"><div><b>Die Aufgabe konnte nicht bestätigt werden.</b> <span>Sie kann trotzdem angelegt worden sein.</span></div></div>
+              <div class="zeile"><button class="btn" type="button">Erneut versuchen</button></div>
+              <div class="feld"><label for="unbestaetigt-dunkel-titel">Titel</label><input class="inp" id="unbestaetigt-dunkel-titel" name="titel" type="text" value="Login reparieren" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-dunkel-t-hilfe"></div>
+              <p class="hilfe" id="unbestaetigt-dunkel-t-hilfe">1 bis 200 Zeichen.</p>
+              <div class="feld"><label for="unbestaetigt-dunkel-zust">Zuständige</label><input class="inp mono-in" id="unbestaetigt-dunkel-zust" name="zustaendige" type="text" value="mi" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-dunkel-z-hilfe"></div>
+              <p class="hilfe" id="unbestaetigt-dunkel-z-hilfe">Kürzel, mit Komma getrennt. Leer lassen für niemanden.</p>
+              <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt</p>
+            </div>
+            <div class="dlg-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <button class="btn" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+              <button class="btn btn-haupt" type="submit" aria-keyshortcuts="Control+Enter">Anlegen</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild mit-fenster s360 touch" data-theme="light" data-zustand="unbestaetigt-360">
+      <div class="hinten" inert>
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel" id="unbestaetigt-360-bord-h">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="unbestaetigt-360-zu-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-360-zu-h"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-360-zu-h"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Passwort zurücksetzen</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">jb</span></span></li><li class="ka"><span class="r0"><span class="nr">#1</span><span class="titel">Datenbank sichern</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="unbestaetigt-360-ia-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-360-ia-h"><span class="name">In Arbeit</span><span class="n">0<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-360-ia-h"></ol>
+          </section><section class="bahn" aria-labelledby="unbestaetigt-360-er-h">
+            <h3 class="bahn-kopf" id="unbestaetigt-360-er-h"><span class="name">Erledigt</span><span class="n">0<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="unbestaetigt-360-er-h"></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+      <p class="nur-screen" role="status"></p>
+      <div class="scrim">
+        <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="unbestaetigt-360-h" aria-describedby="unbestaetigt-360-ort">
+          <form aria-busy="false" novalidate>
+            <div class="dlg-kopf"><h3 id="unbestaetigt-360-h">Neue Aufgabe</h3><p class="ort" id="unbestaetigt-360-ort">Entwicklung · Zu erledigen</p></div>
+            <div class="dlg-inhalt">
+              <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-360-meldung" role="alert" tabindex="-1"><div><b>Die Aufgabe konnte nicht bestätigt werden.</b> <span>Sie kann trotzdem angelegt worden sein.</span></div></div>
+              <div class="zeile"><button class="btn" type="button">Erneut versuchen</button></div>
+              <div class="feld"><label for="unbestaetigt-360-titel">Titel</label><input class="inp" id="unbestaetigt-360-titel" name="titel" type="text" value="Login reparieren" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-360-t-hilfe"></div>
+              <p class="hilfe" id="unbestaetigt-360-t-hilfe">1 bis 200 Zeichen.</p>
+              <div class="feld"><label for="unbestaetigt-360-zust">Zuständige</label><input class="inp mono-in" id="unbestaetigt-360-zust" name="zustaendige" type="text" value="mi" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-360-z-hilfe"></div>
+              <p class="hilfe" id="unbestaetigt-360-z-hilfe">Kürzel, mit Komma getrennt. Leer lassen für niemanden.</p>
               <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt</p>
             </div>
             <div class="dlg-fuss">
@@ -1628,7 +1803,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 
 <section class="noten">
   <h2>Notiz — Vorgabe für den Bau</h2>
-  <p class="unter">Werte, Verhalten und offene Punkte. Was hier steht, gilt; die Bilder zeigen, wie es aussieht. Wortlaute der Meldungen sind Vorschlag bis zur Freigabe durch den product-owner.</p>
+  <p class="unter">Werte, Verhalten und Entscheidungen. Was hier steht, gilt; die Bilder zeigen, wie es aussieht.</p>
   <h3>Regeln für den Bau</h3>
   <ul>
     <li>Werte nur aus <code>kd-tokens.css</code> unter denselben Namen, eckig ohne Radius, Zeile <code>--kd-row</code> 28 px, Zielgröße
@@ -1656,16 +1831,18 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       201 mit <kbd>Strg</kbd>+<kbd>Enter</kbd> → Fenster zu, Fokus auf den Auslöser (Knopf, „+“; nach <kbd>n</kbd> auf das Element, das vorher den Fokus hatte, sonst auf die Board-Überschrift);
       201 mit <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> → <code>#zustand-naechste</code>; 400 <code>titel.ungueltig</code> → <code>#zustand-titel-leer</code> bzw.
       <code>#zustand-titel-zu-lang</code> (gleiche Meldung, ein Code); 400 <code>zustaendige.unbekannt</code> oder <code>zustaendige.ungueltig</code> → <code>#zustand-zustaendige-ungueltig</code>;
-      jeder andere Fehler, auch <code>spalte.ungueltig</code>, <code>board.fehlt</code>, 403, 404, 413, 415, 5xx, Netzabbruch und Fristablauf → <code>#zustand-fehlgeschlagen</code>.
+      jede andere Fehlerantwort, auch <code>spalte.ungueltig</code>, <code>board.fehlt</code>, 403, 404, 413, 415 und 5xx → <a href="#zustand-fehlgeschlagen"><code>#zustand-fehlgeschlagen</code></a>.
+      Netzabbruch oder Fristablauf nach 15 s ohne Antwort → <a href="#zustand-unbestaetigt"><code>#zustand-unbestaetigt</code></a>.
       401 <code>anmeldung.erforderlich</code> führt auf die Anmeldeseite (D0003) und merkt die Adresse; einen Zustand dafür gibt es hier nicht.</li>
     <li><b>Zuständige</b>: ein Textfeld mit Kürzeln, durch Komma getrennt (mono), 0 bis 20; vorbelegt mit dem Kürzel der Anlegenden und mit ihm gesendet (F19) — eine
       Auswahl aus Personen gibt es erst mit der Personenliste. Doppelte zählen einmal, Schreibweise und Trennzeichen prüft allein der Server; der Browser trennt nur am Komma und
       an Leerzeichen und sendet die Liste. Es gibt keinen zweiten Satz Regeln im Browser („Regel in zwei Sprachen“): weder <code>maxlength</code> noch Zähler.</li>
-    <li><b>Meldungen</b> (Vorschlag): Titel „Der Titel braucht 1 bis 200 Zeichen.“ unter dem Feld mit Symbol, Fehlerrand und <code>aria-invalid</code>, <code>aria-describedby</code> auf den Text;
+    <li><b>Meldungen</b>: Titel „Der Titel braucht 1 bis 200 Zeichen.“ unter dem Feld mit Symbol, Fehlerrand und <code>aria-invalid</code>, <code>aria-describedby</code> auf den Text;
       Zuständige „Mindestens ein Kürzel ist unbekannt.“ bzw. „Höchstens 20 Kürzel.“ ebenso; Fehlschlag „Die Aufgabe konnte nicht angelegt werden.“ mit „Erneut versuchen“
-      in <code>role="alert"</code>; Bestätigung „#3 „Login reparieren“ angelegt. Das Fenster ist offen für die nächste.“ in <code>role="status"</code>; Laufend „Aufgabe wird angelegt …“.
+      in <code>role="alert"</code>; unbestätigt „Die Aufgabe konnte nicht bestätigt werden. Sie kann trotzdem angelegt worden sein.“ in <code>role="alert"</code>, darunter „Erneut versuchen“;
+      Bestätigung „#3 „Login reparieren“ angelegt. Das Fenster ist offen für die nächste.“ in <code>role="status"</code>; Laufend „Aufgabe wird angelegt …“.
       Keine Meldung nennt Technikwörter, keine nennt den Titel außer der Bestätigung; der Titel kommt nie in ein Protokoll (Leitplanke 11).</li>
-    <li><b>Fokus nach der Antwort</b>: 400 Titel → Titel; 400 Zuständige → Zuständige; Fehlschlag → „Erneut versuchen“; <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> → Titel (leer);
+    <li><b>Fokus nach der Anfrage</b>: 400 Titel → Titel; 400 Zuständige → Zuständige; Fehlschlag → „Erneut versuchen“; unbestätigt → Meldung; <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> → Titel (leer);
       „Erneut versuchen“ sendet dieselben Werte noch einmal; antwortet es mit 201, schließt das Fenster. Das Fenster merkt nichts im Browser: schließt es, ist der Titel weg.</li>
     <li><b>Karte auf dem Board</b> nach dem Anlegen: die Spalte wird einmal neu gelesen, die neue Karte liegt oben, der Kopf zählt um 1 hoch; das Fenster verschiebt den Fokus der Liste nicht.
       Die Zeichnung der Karte steht in D0007 (<code>#zustand-board-aufgaben</code>).</li>
@@ -1686,13 +1863,17 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li>360 px: Fenster 336 px breit, oben 56 px Abstand, Knöpfe umbrechen auf eine zweite Zeile, jede Zielgröße 48 px; die Tastenzeile entfällt. Der Hintergrund ist inert und
       scrollt nicht mit. Gemessen wird beim Bau bei 320, 375, 414, 768 und 1280 px: <code>scrollWidth</code> gleich <code>clientWidth</code> bei geöffnetem Fenster.</li>
   </ul>
-  <h3>Offen</h3>
+  <h3>Entscheidungen</h3>
+  <p>PO-Entscheidung zu Karte #94: <a href="../../AI-Team/po-entscheidungen.md#L37-L40"><code>AI-Team/po-entscheidungen.md</code>, Zeilen 37–40</a>.</p>
   <ul>
-    <li><b>Unbestätigter Ausgang</b> (Netzabbruch oder Fristablauf ohne Antwort): der Server kann angelegt haben. Der Vorschlag zeichnet ihn wie den Fehlschlag; ehrlicher wäre „Die Aufgabe konnte nicht
-      bestätigt werden. Sie kann trotzdem angelegt worden sein.“ wie <code>#zustand-unbestaetigt</code> in D0007. Das ist eine Wortlautfrage für den product-owner; bis I0039 (Idempotenz) legt „Erneut versuchen“ dann eine zweite Aufgabe an (PO-Entscheidung #94).</li>
-    <li><b>Abgelaufene Sitzung</b> (401): Weg zur Anmeldeseite wie D0003; der getippte Titel geht verloren. Ein Zwischenspeicher im Browser wäre ein Umfang für sich.</li>
+    <li><b>Unbestätigter Ausgang</b> (Zeile 37): nach Netzabbruch oder 15 s ohne Antwort eigener Zustand <a href="#zustand-unbestaetigt"><code>#zustand-unbestaetigt</code></a>. Das Fenster bleibt offen, der Titel bleibt erhalten. „Erneut versuchen“ kann bis I0039 (Idempotenz) eine zweite Aufgabe anlegen. Eine 5xx-Antwort bleibt ein eigener Fehlschlag.</li>
+    <li><b>Abschlussspalte</b> (Zeile 38): „+“ steht in jeder Spalte, auch in der Abschlussspalte, und legt in der jeweiligen Spalte an.</li>
+    <li><b>Abgelaufene Sitzung</b> (Zeile 39): 401 führt zur Anmeldung wie in D0003. Der Verlust des Titels wird hingenommen: kein Zwischenspeicher, kein automatisches Wiederöffnen nach der Anmeldung.</li>
+    <li><b>Wortlaute</b> (Zeile 40): die dort genannten Meldungen sind bestätigt.</li>
+  </ul>
+  <h3>Bewusst nicht gezeichnet</h3>
+  <ul>
     <li><b>Spalte wechseln im Fenster</b>, Beschreibung und weitere Felder, Mehrfacheingabe aus einer Liste (I0096), Schnelleingabe mit Kürzeln im Titel (I0095): fehlen bewusst.</li>
-    <li><b>Abschlussspalte</b>: „+“ steht in jeder Spalte, auch in der Abschlussspalte; ob das Anlegen dort erwünscht ist, sagt R00009 nicht.</li>
   </ul>
 </section>
 </div>
