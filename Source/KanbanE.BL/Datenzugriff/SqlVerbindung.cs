@@ -47,11 +47,7 @@ public sealed class SqlVerbindung : IAsyncDisposable
         }
         catch
         {
-            var transaktionLebtNoch = transaktion.Connection is not null;
-            if (transaktionLebtNoch)
-            {
-                await transaktion.RollbackAsync(CancellationToken.None);
-            }
+            await transaktion.RollbackAsync(CancellationToken.None);
 
             throw;
         }
