@@ -19,3 +19,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #1 | Retrospektive | director | — | — | 44 min Durchlauf, 2,42 $, keine Nacharbeit; Schnitt-/Namensfragen kamen nach dem Bau → Umbaukarte #167 |
 | 2026-11-28 | #12 | Detailplanung | planer | bestanden | 6 min | 13 Bubbles B0027–B0039, R00003 mit 10 Kriterien, US-1–US-5; Braucht I0003 · claude · opus · Lauf 12-planer-1 · 2,31 $ · Karte gesamt 2,76 $ |
 | 2026-11-28 | #167 | Entwicklung | entwickler | bestanden | 7 min | Solution nach ADR-0009, Gate 35/35, Coverage 95,9 % · claude · sonnet · Lauf 167-entwickler-2 · 0,95 $ · Karte gesamt 1,06 $ |
+| 2026-11-28 | #12 | Detailplanung | gestalter | bestanden | 9 min | Artboard D0002 mit fünf Zuständen, hell/dunkel/360 px · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 12-gestalter-1 · 0,12 $ · Karte gesamt 2,88 $ |
+| 2026-11-28 | #167 | Auto-Reviews | code-reviewer | bestanden | 9 min | kein Muss; 2 Sollte, 1 Optional · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 167-code-reviewer-1 · 0,038 $ · Karte gesamt 1,10 $ |
+| 2026-11-28 | #167 | Auto-Reviews | architektur-reviewer | bestanden | 9 min | kein Muss; 3 Sollte, 1 Optional · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 167-architektur-reviewer-1 · 0,058 $ · Karte gesamt 1,16 $ |
