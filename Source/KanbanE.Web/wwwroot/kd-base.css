@@ -20,7 +20,7 @@ a{color:var(--kd-accent-ink);text-decoration:none}a:hover{color:var(--kd-link-ho
 /* Fokusring (D0003): eine Regel, außen, damit ein Fehlerrand im fokussierten Feld sichtbar bleibt; drei Ausnahmen direkt daneben. */
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .kz :where(a,button):focus-visible{outline-color:var(--kd-head-text);outline-offset:-2px}
-.konto-eintrag:focus-visible{outline-offset:-2px}
+.konto-eintrag:focus-visible{outline-color:var(--kd-text);outline-offset:-2px}
 .meldung.streifen :where(button):focus-visible{outline-color:var(--kd-status-error-ink)}
 ::placeholder{color:var(--kd-muted);opacity:1}
 .seg{display:inline-flex;border:1px solid var(--kd-line-strong)}

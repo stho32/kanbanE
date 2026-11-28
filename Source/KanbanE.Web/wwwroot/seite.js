@@ -114,17 +114,26 @@
     document.querySelectorAll(".btn-sicht").forEach(function (knopfDomElement) {
       knopfDomElement.addEventListener("click", function (ereignis) {
         const knopf = ereignis.currentTarget;
-        const feld = document.getElementById(knopf.getAttribute("aria-controls"));
         const wirdAngezeigt = knopf.getAttribute("aria-pressed") !== "true";
-        knopf.setAttribute("aria-pressed", String(wirdAngezeigt));
-        if (wirdAngezeigt) {
-          feld.type = "text";
-          return;
-        }
-
-        feld.type = "password";
+        setzePasswortAnzeige(knopf.getAttribute("aria-controls"), wirdAngezeigt);
       });
     });
+  }
+
+  function setzePasswortAnzeige(feldId, wirdAngezeigt) {
+    const feld = document.getElementById(feldId);
+    const knopf = document.querySelector('.btn-sicht[aria-controls="' + feldId + '"]');
+    knopf.setAttribute("aria-pressed", String(wirdAngezeigt));
+    if (wirdAngezeigt) {
+      feld.type = "text";
+      return;
+    }
+
+    feld.type = "password";
+  }
+
+  function sage(text) {
+    document.getElementById("ansage").textContent = text;
   }
 
   function setzeSichtbar(id, sichtbar) {
@@ -135,6 +144,6 @@
     document.body.dataset.zustand = zustand;
   }
 
-  kanbanE.seite = { frage: frage, zeigeNur: zeigeNur, setzeSichtbar: setzeSichtbar, setzeZustand: setzeZustand };
+  kanbanE.seite = { frage: frage, zeigeNur: zeigeNur, setzeSichtbar: setzeSichtbar, setzeZustand: setzeZustand, setzePasswortAnzeige: setzePasswortAnzeige, sage: sage };
   document.addEventListener("DOMContentLoaded", init);
 }());

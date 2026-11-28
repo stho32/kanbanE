@@ -14,7 +14,8 @@
     seite.zeigeNur(["anmelden"]);
     verbirgKonto();
     seite.setzeSichtbar("abgemeldet", false);
-    seite.setzeSichtbar("anmeldemeldung", false);
+    verbirgAnmeldemeldung();
+    seite.setzePasswortAnzeige("passwort-anmeldung", false);
     document.title = TITEL_DER_ANWENDUNG + " – Anmelden";
     seite.setzeZustand("anmelden");
     fokussiereAnmeldenameAusserBeiTouch();
@@ -90,15 +91,20 @@
     document.getElementById("anmeldung").setAttribute("aria-busy", String(laeuft));
     if (laeuft) {
       knopf.textContent = "Wird angemeldet …";
-      document.getElementById("anmeldung-laeuft").textContent = "Anmeldung läuft …";
-      seite.setzeSichtbar("anmeldemeldung", false);
+      seite.sage("Anmeldung läuft …");
+      verbirgAnmeldemeldung();
       seite.setzeSichtbar("abgemeldet", false);
       seite.setzeZustand("anmelden-sendet");
       return;
     }
 
     knopf.textContent = "Anmelden";
-    document.getElementById("anmeldung-laeuft").textContent = "";
+    seite.sage("");
+  }
+
+  function verbirgAnmeldemeldung() {
+    seite.setzeSichtbar("anmeldemeldung", false);
+    document.getElementById("passwort-anmeldung").removeAttribute("aria-describedby");
   }
 
   function zeigeAnmeldemeldung(titel, text) {
@@ -197,6 +203,7 @@
     document.getElementById("passwort-anmeldung").value = "";
     zeigeAnmeldeseite();
     seite.setzeSichtbar("abgemeldet", true);
+    seite.sage(document.getElementById("abgemeldet").textContent.trim());
     seite.setzeZustand("abgemeldet");
   }
 

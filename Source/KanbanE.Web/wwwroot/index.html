@@ -25,6 +25,7 @@
 <button class="btn" id="abmelden-erneut" type="button">Erneut versuchen</button>
 </div>
 <main id="main" class="haupt">
+<div class="nur-screen" id="ansage" role="status"></div>
 <p class="statuszeile" id="angemeldet" role="status" hidden><b id="angemeldet-text"></b></p>
 <div class="kopf2" id="kopf-einrichtung" hidden>
 <h1 class="seite">Erster Start</h1>
@@ -90,8 +91,7 @@
 <section class="karte" id="anmelden" aria-labelledby="anmelden-titel" hidden>
 <div class="karte-kopf"><h1 id="anmelden-titel">Anmelden</h1></div>
 <form class="karte-inhalt" id="anmeldung" novalidate>
-<p class="nur-screen" id="anmeldung-laeuft" role="status"></p>
-<div class="meldung ok" id="abgemeldet" role="status" hidden><b>Abgemeldet.</b> <span>Deine Sitzung ist beendet.</span></div>
+<div class="meldung ok" id="abgemeldet" hidden><b>Abgemeldet.</b> <span>Deine Sitzung ist beendet.</span></div>
 <div class="meldung" id="anmeldemeldung" role="alert" hidden><b id="anmeldemeldung-titel"></b> <span id="anmeldemeldung-text"></span></div>
 <div class="feld">
 <label for="anmeldename-anmeldung">Anmeldename</label>

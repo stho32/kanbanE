@@ -177,6 +177,89 @@ public class AnmeldenUndAbmeldenImBrowserTests
         Assert.That(seite.AlteEinrichtungsdateiAusDemCacheAusgeliefert, Is.Zero, "die Seite verlässt sich nicht auf die Adresse, unter der der Browser die alte Datei noch frisch hält");
     }
 
+    public static IEnumerable<TestCaseData> AbmeldeVarianten()
+    {
+        yield return new TestCaseData(false, false, Darstellung.Desktop).SetName("ohne Anzeige, ohne 401, Desktop hell");
+        yield return new TestCaseData(true, false, Darstellung.Desktop).SetName("mit Anzeige, ohne 401, Desktop hell");
+        yield return new TestCaseData(false, true, Darstellung.Desktop).SetName("ohne Anzeige, mit 401, Desktop hell");
+        yield return new TestCaseData(true, true, Darstellung.Desktop).SetName("mit Anzeige, mit 401, Desktop hell");
+        yield return new TestCaseData(true, false, new Darstellung(IstTouch: true, IstDunkel: false)).SetName("mit Anzeige, ohne 401, Touch hell");
+        yield return new TestCaseData(true, false, new Darstellung(IstTouch: false, IstDunkel: true)).SetName("mit Anzeige, ohne 401, Desktop dunkel");
+        yield return new TestCaseData(true, true, new Darstellung(IstTouch: true, IstDunkel: true)).SetName("mit Anzeige, mit 401, Touch dunkel");
+    }
+
+    [TestCaseSource(nameof(AbmeldeVarianten))]
+    public async Task Wenn_mi_sich_abmeldet_dann_ist_das_passwortfeld_leer_maskiert_und_ohne_alte_beschreibung(bool anzeigeAktiv, bool vorherigerFehlversuch, Darstellung darstellung)
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        await using var seite = await anmelden.WennEinMenschDieOberflaecheOeffnetAsync("/", darstellung);
+        if (vorherigerFehlversuch)
+        {
+            await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, "mi-passwort-0816");
+            Assert.That(await seite.BeschreibtDasPasswortfeldAsync(Fehlschlag), Is.True, "Positivkontrolle: nach dem 401 beschreibt die Meldung das Feld");
+        }
+
+        if (anzeigeAktiv)
+        {
+            await seite.KlickePasswortAnzeigenAsync();
+            Assert.That((await seite.PasswortfeldzustandAsync()).Typ, Is.EqualTo("text"), "Positivkontrolle: die Anzeige war aktiv");
+        }
+
+        await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
+        Assert.That(await seite.ZustandAsync(), Is.EqualTo("angemeldet"));
+
+        await seite.MeldeAbAsync();
+        var nachDemAbmelden = await seite.PasswortfeldzustandAsync();
+        await seite.TippePruefwortAsync("Pruefwort-4711");
+        var mitPruefwort = await seite.PasswortfeldzustandAsync();
+
+        Assert.That(await seite.ZustandAsync(), Is.EqualTo("abgemeldet"));
+        Assert.That(nachDemAbmelden.Wert, Is.Empty);
+        Assert.That(nachDemAbmelden.Typ, Is.EqualTo("password"));
+        Assert.That(nachDemAbmelden.Gedrueckt, Is.EqualTo("false"));
+        Assert.That(nachDemAbmelden.Knopftext, Is.EqualTo("Passwort anzeigen"));
+        Assert.That(nachDemAbmelden.BeschriebenDurch, Is.Empty);
+        Assert.That(await seite.HatDasPasswortfeldKeineBeschreibungAsync(), Is.True);
+        Assert.That(mitPruefwort.Wert, Is.EqualTo("Pruefwort-4711"), "Positivkontrolle: das Prüfwort steht im Feld");
+        Assert.That(mitPruefwort.Typ, Is.EqualTo("password"));
+        Assert.That(mitPruefwort.Gedrueckt, Is.EqualTo("false"));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_menueeintrag_per_tastatur_fokussiert_ist_dann_hebt_sich_der_ring_mit_mindestens_3_zu_1_von_der_menueflaeche_ab(bool dunkel)
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        await using var seite = await anmelden.WennEinMenschDieOberflaecheOeffnetAsync("/", new Darstellung(IstTouch: false, IstDunkel: dunkel));
+        await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
+
+        var ring = await seite.RingkontrastDesMenueeintragsAsync();
+
+        Assert.That(ring.IstSichtbar, Is.True);
+        Assert.That(ring.Breite, Is.GreaterThanOrEqualTo(2));
+        Assert.That(ring.Verhaeltnis, Is.GreaterThanOrEqualTo(3.0), $"Ringkontrast {ring.Verhaeltnis:F2}:1");
+    }
+
+    [Test]
+    public async Task Wenn_mi_sich_abmeldet_dann_steht_die_ansage_in_einer_dauerhaften_live_region_ausserhalb_von_aria_busy()
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        await using var seite = await anmelden.WennEinMenschDieOberflaecheOeffnetAsync("/");
+        await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
+        var vorDemAbmelden = await seite.AnsageregionAsync();
+
+        await seite.MeldeAbAsync();
+        var nachDemAbmelden = await seite.AnsageregionAsync();
+
+        Assert.That(vorDemAbmelden.Existiert, Is.True, "die Region steht schon vor dem Abmelden im Baum");
+        Assert.That(vorDemAbmelden.Rolle, Is.EqualTo("status"));
+        Assert.That(vorDemAbmelden.Lage, Is.EqualTo("im-baum"));
+        Assert.That(vorDemAbmelden.Text, Is.Empty);
+        Assert.That(nachDemAbmelden.Lage, Is.EqualTo("im-baum"));
+        Assert.That(nachDemAbmelden.Text, Is.EqualTo("Abgemeldet. Deine Sitzung ist beendet."));
+        Assert.That(await seite.StatusmeldungAsync(), Does.StartWith("Abgemeldet."), "Positivkontrolle: der sichtbare Hinweis bleibt");
+    }
+
     private static async Task<Anmeldeseite> OeffneNachDemUpdateAsync(AnmeldenUndAbmelden anmelden, bool alteDateiImCache)
     {
         if (alteDateiImCache)
