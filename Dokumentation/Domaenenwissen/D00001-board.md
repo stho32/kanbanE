@@ -3,7 +3,7 @@ id: D00001
 name: Board
 status: Aktiv
 sprache: de
-verwandt: [D00002, D00003, D00005, D00010]
+verwandt: [D00002, D00003, D00005, D00010, D00020, D00021]
 gebiet: Board
 code: [Board, dbo.Board, BoardAnlegen, Boardanlageergebnis]
 ---
@@ -39,11 +39,13 @@ Ein Board ist ein Projektbrett: Es hat Spalten, in denen die Karten hängen, und
 - wird von jedem angemeldeten Benutzer angelegt; wer anlegt, wird sein [Administrator](D00009-administrator-eines-boards.md)
 - wird von einem Administrator eingerichtet (Spalten, Klassen, Termine, Rechte)
 - filtert Sichtbarkeit: Umschalter, Suche, Berichte, Live-Ereignisse und API zeigen nur Boards, für die ein Recht besteht
+- kann beim Start als [zuletzt benutztes Board](D00020-zuletzt-benutztes-board.md) wieder geöffnet werden; seine Karten erscheinen je Spalte in [Board-Reihenfolge](D00021-board-reihenfolge.md)
 - wird gelöscht, ohne seine Aufgaben zu löschen; die Aufgaben liegen danach auf einem Board weniger
 
 ## Vorkommen in Anforderungen
 
 - [R00006 Board anlegen](../../Anforderungen/R00006-board-anlegen.md)
+- [R00007 Board ansehen](../../Anforderungen/R00007-board-ansehen.md)
 - [R00003 Superadmin-Passwort festlegen](../../Anforderungen/R00003-superadmin-passwort-festlegen.md) (Abtastung `GET /api/boards`, solange die Einrichtung offen ist)
 
 ## Notizen / Quellen

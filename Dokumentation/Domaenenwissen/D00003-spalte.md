@@ -3,7 +3,7 @@ id: D00003
 name: Spalte
 status: Aktiv
 sprache: de
-verwandt: [D00001, D00004, D00007, D00015]
+verwandt: [D00001, D00004, D00007, D00015, D00021, D00022]
 gebiet: Board
 code: [Spalte, dbo.Spalte, Spaltenwechsel]
 ---
@@ -26,7 +26,7 @@ Eine Spalte ist ein Fach auf dem Board, in dem die Karten untereinander hängen,
 ## Beziehungen
 
 - gehört zu genau einem [Board](D00001-board.md)
-- enthält 0–n [Karten](D00007-karte.md) in einer Reihenfolge (Platz mit Position)
+- enthält 0–n [Karten](D00007-karte.md) in [Board-Reihenfolge](D00021-board-reihenfolge.md); ihr jeweiliger [Platz](D00022-platz.md) bestimmt die Position in der Spalte
 - die aktive Spalte mit der höchsten Position ist die [Abschlussspalte](D00004-abschlussspalte.md)
 - jede Bewegung einer Karte steht als Zeile in `Spaltenwechsel`, der Grundlage der Board-Berichte
 
@@ -41,9 +41,10 @@ Eine Spalte ist ein Fach auf dem Board, in dem die Karten untereinander hängen,
 ## Vorkommen in Anforderungen
 
 - [R00006 Board anlegen](../../Anforderungen/R00006-board-anlegen.md)
+- [R00007 Board ansehen](../../Anforderungen/R00007-board-ansehen.md)
 
 ## Notizen / Quellen
 
 - Quelle: `Dokumentation/Auftrag/kanbanE-auftrag.md`, Abschnitt „Board → Spalten“; [ADR-0013](../../Dokumentation/ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md), Punkte 4 und 5; [A00024](../../Dokumentation/Architektur/A00024-boards.md).
 - Nicht verwenden: „Status“ — die Quellen nennen den Ort Spalte; „Erledigt“ ist eine Spalte, kein Zustand der Aufgabe; der einzige Zustand der Aufgabe ist „archiviert“.
-- Oberfläche (de): Spaltenkopf mit Name und Zahl der Karten; zusammengeklappt ein Streifen mit gedrehtem Namen.
+- Oberfläche (de): Spaltenkopf mit Name und Zahl aller Karten der Spalte, auch wenn nur ein Teil angezeigt wird; zusammengeklappt ein Streifen mit gedrehtem Namen. [Dialog D0007 Board](../Wireframes/D0007.dc.html), „Board-Sicht“, Spalten.
