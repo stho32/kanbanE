@@ -30,18 +30,20 @@ internal sealed record Rechneradressen(string Hostname, string Loopback, string 
                 continue;
             }
 
-            foreach (var eintrag in schnittstelle.GetIPProperties().UnicastAddresses)
+            var lanAdresse = schnittstelle.GetIPProperties().UnicastAddresses.Select(eintrag => eintrag.Address).FirstOrDefault(IstLanAdresse);
+            if (lanAdresse is not null)
             {
-                var istLanAdresse = eintrag.Address.AddressFamily == AddressFamily.InterNetwork
-                    && !IPAddress.IsLoopback(eintrag.Address)
-                    && !eintrag.Address.ToString().StartsWith("169.254.", StringComparison.Ordinal);
-                if (istLanAdresse)
-                {
-                    return eintrag.Address;
-                }
+                return lanAdresse;
             }
         }
 
         return null;
+    }
+
+    private static bool IstLanAdresse(IPAddress adresse)
+    {
+        var istIpv4 = adresse.AddressFamily == AddressFamily.InterNetwork;
+        var istLinkLocal = adresse.ToString().StartsWith("169.254.", StringComparison.Ordinal);
+        return istIpv4 && !IPAddress.IsLoopback(adresse) && !istLinkLocal;
     }
 }
