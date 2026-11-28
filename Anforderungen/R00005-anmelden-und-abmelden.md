@@ -23,7 +23,7 @@ Bis hier kann nur der Superadmin angemeldet sein, und das auch nur unmittelbar n
 - `DELETE /api/sitzung` meldet ab: Die Sitzung des Cookies ist danach auf dem Server beendet, und die Antwort 204 lässt das Cookie ablaufen. Ohne oder mit ungültigem Cookie kommt ebenfalls 204.
 - Jeder Weg unter `/api/` ohne Sitzung oder Key antwortet 401 `{fehler: "anmeldung.erforderlich"}`. Ausgenommen sind nur die als anonym gekennzeichneten Wege: Anmelden, Instanz, API-Beschreibung und bei offener Einrichtung die Einrichtung.
 - Eine schreibende Anfrage ohne Key, deren Herkunft nicht die Instanz selbst ist, wird mit 403 `{fehler: "herkunft.unzulaessig"}` abgewiesen. Das gilt auch für Anmelden, Abmelden und die Einrichtung.
-- Bei 401 `anmeldung.erforderlich` zeigt die Oberfläche die Anmeldeseite mit Anmeldename und Passwort. Nach dem Anmelden kehrt sie zur zuletzt geöffneten Adresse zurück. Das Abmelden verwirft den Zustand der Seite.
+- Bei 401 `anmeldung.erforderlich` zeigt die Oberfläche die Anmeldeseite mit Anmeldename und Passwort. Nach dem Anmelden kehrt sie zur zuletzt geöffneten Adresse zurück. Das Abmelden verwirft den Zustand der Seite erst nach der Antwort 204; endet es mit 5xx, einer anderen Antwort oder einem Verbindungsabbruch, bleibt die Seite stehen und sagt, dass die Sitzung möglicherweise noch aktiv ist.
 - Die Anmeldeseite zeigt den Hinweis, dass bei einem vergessenen Passwort der Superadmin ein neues setzt. Es gibt keinen Reset-Link.
 
 ## Nicht-funktionale Anforderungen
@@ -41,8 +41,7 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 ### Anmelden
 
 - [ ] Gegeben `mi` ist nicht angemeldet, wenn er sich im Browser mit `mi-passwort-0815` anmeldet, dann sieht er die Startseite mit seinem Anmeldenamen `mi`, und das bleibt auch nach dem Neuladen so. (Browser-E2E: Hot Path)
-- [ ] Gegeben `mi`, wenn ein Client mit `{"anmeldename": "mi", "passwort": "mi-passwort-0815"}` anmeldet, dann ist die Antwort 200 mit dem Cookie `__Host-kanbanE-sitzung` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, ohne `Domain`), und `GET /api/wer` nennt mit diesem Cookie `mi` und trägt `Cache-Control: no-store`. (Akzeptanztest über den API-Treiber)
-- [ ] Gegeben `mi` ist im Browser A mit Sitzung W1 und auf Gerät B mit Sitzung W2 angemeldet, wenn er sich in A erneut anmeldet, dann erhält A einen neuen Wert W3 ungleich W1, `GET /api/wer` mit W1 antwortet 401, und mit W2 nennt er weiterhin `mi`. (Akzeptanztest über den API-Treiber)
+- [ ] Gegeben `mi` ist im Browser A mit Sitzung W1 und auf Gerät B mit Sitzung W2 angemeldet, wenn ein Client mit `{"anmeldename": "mi", "passwort": "mi-passwort-0815"}` anmeldet, dann ist die Antwort 200 mit dem Cookie `__Host-kanbanE-sitzung` (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, ohne `Domain`), und `GET /api/wer` nennt mit diesem Cookie `mi` und trägt `Cache-Control: no-store`. Meldet er sich in A erneut an, erhält A einen neuen Wert W3 ungleich W1, `GET /api/wer` mit W1 antwortet 401, und mit W2 nennt er weiterhin `mi`. (Akzeptanztest über den API-Treiber)
 
 ### Fehlgeschlagen ohne Hinweis
 
@@ -52,6 +51,7 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 ### Abmelden
 
 - [ ] Gegeben `mi` ist mit Sitzung W1 angemeldet, wenn er sich abmeldet, dann ist die Antwort 204 mit einem abgelaufenen `__Host-kanbanE-sitzung` (`Max-Age=0`), und `GET /api/wer` mit dem alten Wert W1 antwortet 401 `{"fehler": "anmeldung.erforderlich"}`. Abmelden ohne Cookie antwortet ebenfalls 204. (Akzeptanztest über den API-Treiber)
+- [ ] Gegeben `mi` ist angemeldet, wenn `DELETE /api/sitzung` mit 5xx endet oder die Verbindung abbricht, dann zeigt die Seite nicht „Abgemeldet.“, sondern in `role="alert"` „Abmelden hat nicht geklappt. Deine Sitzung ist möglicherweise noch aktiv.“ mit dem Ausweg „Erneut versuchen“, `mi` steht weiter in der Kopfzeile, und der Eintrag „Abmelden“ ist wieder bedienbar; erst eine 204-Antwort verwirft den Zustand der Seite und zeigt „Abgemeldet.“ in `role="status"`. Probe: Playwright bricht die erste `DELETE /api/sitzung`-Anfrage ab (`route.abort`) bzw. beantwortet sie mit 503, dann `GET /api/wer` 200 und nach einem Neuladen ist die Sitzung noch da; der zweite Klick mit freigegebenem Weg ergibt 204, und `GET /api/wer` antwortet 401. (Browser-E2E: Fehlerpfad durch die Oberfläche)
 - [ ] Gegeben `mi` hat die Adresse `#/boards/entwicklung` geöffnet, wenn er sich abmeldet und danach die Startseite, `#/boards/entwicklung` oder „Zurück“ im Browser öffnet, dann sieht er jedes Mal die Anmeldeseite und keine Daten. Meldet er sich dort an, kehrt er zu `#/boards/entwicklung` zurück. (Browser-E2E: Hot Path)
 
 ### Anmeldepflicht und Herkunft
@@ -87,10 +87,10 @@ Vorplanung aus der WBS (B0070–B0079). Welche Bubbles es beim Bauen wirklich we
    - 2.3 fehlgeschlagen → 401, Protokoll „fehlgeschlagen“
    - 2.4 Erfolg: wenn nötig Neu-Hash (B0074); neue Sitzung ausstellen (B0030); eine Transaktion: alte Sitzung des Cookies löschen, abgelaufene aufräumen, neue anlegen (B0071) → 200 + `Set-Cookie`
 3. **`DELETE /api/sitzung`** (B0077 → B0072): Cookie → SHA-256 → Zeile löschen → 204 + abgelaufenes Cookie
-4. **Oberfläche** (B0078): jede 401 `anmeldung.erforderlich` → Adresse merken, Anmeldeseite; Erfolg → zurück zur Adresse; Abmelden → `DELETE` → Zustand leeren → Anmeldeseite
+4. **Oberfläche** (B0078): jede 401 `anmeldung.erforderlich` → Adresse merken, Anmeldeseite; Erfolg → zurück zur Adresse; Abmelden → `DELETE` → erst bei 204 Zustand leeren → Anmeldeseite; sonst bleibt die Seite stehen, Streifen „Abmelden hat nicht geklappt.“ mit „Erneut versuchen“ (Frist je Anfrage 10 s, nur `GET /api/wer` entscheidet über das Formular — Notiz im Artboard)
 5. **Akzeptanztest** (B0079): Testsprache „Anmelden und abmelden“, API-Treiber mit Cookie-Speicher und Herkunftsköpfen, Browser-Treiber, Protokoll der Testinstanz lesen
 
-Artboard: `Dokumentation/Wireframes/D0003.dc.html` (Dialog D0003 Anmelden). Der gestalter zeichnet es vor dem Bau aus `Dokumentation/Auftrag/Wireframes/Anmelden.html`, Abschnitt „Anmelden“. Für diesen Slice gelten die Zustände leer, wird gesendet und fehlgeschlagen ohne Wartezeit sowie der Ort von „Abmelden“ auf den angemeldeten Seiten. Den Abschnitt „Neues Passwort festlegen“ baut I0017, die Wartezeit in der Meldung I0015 und „Stammzertifikat herunterladen“ I0018.
+Artboard: `Dokumentation/Wireframes/D0003.dc.html` (Dialog D0003 Anmelden). Der gestalter zeichnet es vor dem Bau aus `Dokumentation/Auftrag/Wireframes/Anmelden.html`, Abschnitt „Anmelden“. Für diesen Slice gelten die Zustände leer, wird gesendet und fehlgeschlagen ohne Wartezeit, der Ort von „Abmelden“ auf den angemeldeten Seiten, der Zustand „Abmelden fehlgeschlagen“ und „abgemeldet“. Der Product Owner hat das Artboard in der Fassung b26c32b freigegeben (`AI-Team/po-entscheidungen.md`). Den Abschnitt „Neues Passwort festlegen“ baut I0017, die Wartezeit in der Meldung I0015 und „Stammzertifikat herunterladen“ I0018.
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
@@ -118,14 +118,14 @@ Artboard: `Dokumentation/Wireframes/D0003.dc.html` (Dialog D0003 Anmelden). Der 
 
 ## Tests
 
-Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Interaction, E2E nur für den Hot Path“. Scheinhash und Herkunftsentscheidung sind pure Logik. „Genau ein Hash“, der Sitzungstausch und das Beenden laufen gegen `Anmeldung` und `Sitzung` auf einer echten Test-Datenbank. Antwortgleichheit, Abmelden, Anmeldepflicht und Herkunft laufen gegen das echte Programm über den API-Treiber. Der Browser kommt nur für den Hot Path (Anmelden, Abmelden mit Rückkehr) und den Fehlerpfad der Anmeldeseite zum Einsatz.
+Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Interaction, E2E nur für den Hot Path“. Scheinhash und Herkunftsentscheidung sind pure Logik. „Genau ein Hash“, der Sitzungstausch und das Beenden laufen gegen `Anmeldung` und `Sitzung` auf einer echten Test-Datenbank. Antwortgleichheit, Abmelden, Anmeldepflicht und Herkunft laufen gegen das echte Programm über den API-Treiber. Der Browser kommt nur für den Hot Path (Anmelden, Abmelden mit Rückkehr) und die Fehlerpfade der Anmeldeseite und des Abmeldens zum Einsatz.
 
 **Kandidaten für Unit Tests (pure Logik nach IOSP):**
 - Scheinhash: Format, aktuelle Runden, frisches Salz.
 - `Herkunftspruefung`: Tabelle aus Methode, `Origin`, `Sec-Fetch-Site` und Key.
 
 **Integration:** Anmelden mit zählender Naht „Hash prüfen“, Sitzung tauschen (zweites Gerät bleibt), Beenden, Neu-Hash mit `WHERE PasswortHash = <alter Wert>`.
-**E2E:** Der API-Treiber prüft Anmelden, gleiche Antwort, Abmelden, Abtastung der Endpunkte, Herkunft und Marke im Protokoll. Der Browser-Treiber prüft Anmelden mit Neuladen, den Fehlerpfad sowie Abmelden mit Rückkehr und „Zurück“. Eine Zeitprobe (Verhältnis der Antwortzeiten unter 2) ist nur eine Rauchprobe und kein Gate.
+**E2E:** Der API-Treiber prüft Anmelden, gleiche Antwort, Abmelden, Abtastung der Endpunkte, Herkunft und Marke im Protokoll. Der Browser-Treiber prüft Anmelden mit Neuladen, den Fehlerpfad sowie Abmelden mit Rückkehr und „Zurück“ sowie den Abmeldefehler. Eine Zeitprobe (Verhältnis der Antwortzeiten unter 2) ist nur eine Rauchprobe und kein Gate.
 
 ## Abhängigkeiten
 
