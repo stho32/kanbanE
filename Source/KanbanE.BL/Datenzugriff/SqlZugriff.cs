@@ -1,3 +1,4 @@
+using KanbanE.BL.Start;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Datenzugriff;
@@ -9,5 +10,32 @@ public sealed class SqlZugriff
         await using var verbindung = new SqlVerbindung(verbindungszeichenfolge);
         await verbindung.OeffnenAsync(ct);
         return await aktion(verbindung);
+    }
+
+    internal async Task<SqlVerbindung> OeffneZumStartAsync(string verbindungszeichenfolge, CancellationToken ct)
+    {
+        SqlVerbindung? verbindung = null;
+        try
+        {
+            verbindung = new SqlVerbindung(verbindungszeichenfolge);
+            await verbindung.OeffnenAsync(ct);
+            return verbindung;
+        }
+        catch (Exception fehler)
+        {
+            if (verbindung is not null)
+            {
+                await verbindung.DisposeAsync();
+            }
+
+            var konnteNichtVerbinden = fehler is SqlException or ArgumentException or InvalidOperationException;
+            if (!konnteNichtVerbinden)
+            {
+                throw;
+            }
+
+            var grund = SqlFehlertext.ErsteZeileOhneZugangsdaten(fehler, verbindungszeichenfolge);
+            throw new StartVerweigertException(Startcode.DatenbankNichtErreichbar, $"Datenbank nicht erreichbar: {grund}", fehler);
+        }
     }
 }
