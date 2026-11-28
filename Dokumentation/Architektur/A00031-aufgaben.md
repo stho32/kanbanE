@@ -1,0 +1,58 @@
+---
+id: A00031
+name: Aufgaben
+code: KanbanE.BL/Aufgaben
+ebene: Komponente
+eltern: A00004
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.BL/Aufgaben/
+verwandt:
+  - A00024
+  - A00025
+  - A00026
+  - A00032
+domaene: []
+---
+
+# Aufgaben
+
+## Verantwortung
+
+Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Zuständige) und ihren Schreibweg; kein anderes Topic schreibt in `Aufgabe` und `AufgabeZustaendige`.
+
+## Schnittstellen
+
+- eingehend: `AufgabeAnlegen.Ausfuehren(benutzer, board, titel, zustaendige, spalte?)` → `Angelegt | TitelUngueltig | BoardNichtGefunden | KeinRecht | ZustaendigeUnbekannt | SpalteUngueltig` aus `POST /api/aufgaben` ([A00003](A00003-host-und-api.md)); später Sammelanlegen (I0096), Duplizieren (I0097), Anlegen ohne Board (I0098), `key` (I0039)
+- ausgehend: Tabellen `dbo.Aufgabe` und `dbo.AufgabeZustaendige` über [A00005 Datenzugriff](A00005-datenzugriff.md) (eigenes Repository im Topic)
+- ausgehend: `Boards.Platzieren(tx, …, Oben)` ([A00032](A00032-platzierung.md)), `Nummernkreise.Naechste(tx, kreis, 1)` ([A00025](A00025-nummernkreise.md)), `Rechte.Darf(benutzer, board, bearbeiten)` ([A00015](A00015-rechte.md)), `Ereignisse.Anhaengen(tx, …)` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
+- ausgehend: eine Frage an das Topic `Benutzer` („gibt es dieses Kürzel?“), nie die Tabelle
+- Zeit und GUID über Provider
+
+## Abhaengigkeiten
+
+- [A00005 Datenzugriff](A00005-datenzugriff.md)
+- [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00021 Benutzer](A00021-benutzer.md)
+
+## Entscheidungen
+
+- [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
+- [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
+- [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
+
+## Offene Fragen
+
+- Kürzel einer Person unveränderlich? Empfehlung ja (ADR-0016, Offene Fragen); Frage an den product-owner mit I0019/I0133.
+- Titel 1–200 Zeichen; der Auftrag nennt keine Grenze.
+
+## Notizen / Quellen
+
+Eine Transaktion, Reihenfolge: Board lesen, Spalte lesen `WITH (HOLDLOCK)` → Aufgabe und Zuständige einfügen → Platz (Folge) → Ereignis und Zugang → Zähler → Kreis und Nummer in die eigene Zeile. `Aufgabe.Id` GUID, geclustert; `NummernkreisId`/`Nummer` NULL bis zum ersten Board; `UX_Aufgabe_Nummer (NummernkreisId, Nummer) WHERE Nummer IS NOT NULL` (ein `UNIQUE` ließe nur eine Aufgabe ohne Nummer zu, Probe). Zuständige als Kürzel (≤ 8), geprüft gegen `Benutzer.Kuerzel`, bis das Topic der Personen (I0019/I0133) den Fremdschlüssel nachreicht. Die API setzt bei fehlendem `zustaendige` keine Zuständigen; die Vorbelegung sendet der Dialog.
+
+Körpergrenze: Bestand 16 KiB (`Jsonanfrage.HoechstgroesseInByte`), vor dem Lesen gesetzt; Abweisung `413 anfrage.zu-gross`; Grenzprobe fürs Gate: `Content-Length: 16385` und chunked 1 MiB.
+
+Erster Test (Einheit, Zeit, GUID und Verteiler ersetzt): Testrepository, Benutzer `mi` mit Recht „bearbeiten“ auf `entwicklung` (leere erste Spalte), `AufgabeAnlegen` mit „Login reparieren“ und `["mi"]` → `Angelegt`, feste GUID, Nummer 1, Platz in der ersten Spalte mit dem ersten Folgenwert, Zuständige `mi`, ein Ereignis `aufgabe.angelegt`, ein Zugang, der Verteiler hat die Meldung nach dem Commit; zweite Eingabe → Nummer 2 und ein kleinerer Positionswert. Integrationstest gegen SQL Server: 20 parallele Anlegen mit jedem zehnten Rollback → Nummern `1..n`, Plätze ohne Doppel, keine Verklemmung, Zähler-UPDATEs je Anlegen = 1.
+
+Betrieb: kein Start, keine Konfiguration. Fehlerpfad: `TitelUngueltig`/`ZustaendigeUnbekannt`/`SpalteUngueltig` → 400, `KeinRecht` → 403, `BoardNichtGefunden` → 404, Datenbankfehler → 500 mit Protokollzeile ([X00004](Aspekte/X00004-fehlerbehandlung.md)); jede Protokollzeile nennt Board, Aufgabe und Ergebnis, nie den Titel.

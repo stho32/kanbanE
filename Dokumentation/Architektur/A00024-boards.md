@@ -15,6 +15,7 @@ verwandt:
   - A00026
   - A00028
   - A00029
+  - A00032
 domaene: []
 ---
 
@@ -44,6 +45,7 @@ Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identit
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
+- [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
@@ -59,4 +61,4 @@ Erster Test (Einheit, Zeit und Zufall nicht nötig): `Slug.Aus("Käse & Öl!")` 
 
 Betrieb: kein eigener Start; das Topic hat keine Konfiguration. Fehlerpfad: `SlugVergeben` wird `409`, ein Datenbankfehler `500` mit Protokollzeile ([X00004](Aspekte/X00004-fehlerbehandlung.md)).
 
-`Platz (BoardId, SpalteId, Position BIGINT, AufgabeId)` gehört `Boards` (Schlüssel `(BoardId, SpalteId, Position)`, `UNIQUE (BoardId, AufgabeId)`); die Aufgaben-Interactions rufen `Boards.Platzieren(tx, …)`. Das Lesen der Karten verbindet lesend mit `Aufgabe`; geschrieben wird dort nie. Der Fremdschlüssel auf `Aufgabe` kommt mit I0094.
+`Platz (BoardId, SpalteId, Position BIGINT, AufgabeId)` gehört `Boards` (Schlüssel `(BoardId, SpalteId, Position)`, `UNIQUE (BoardId, AufgabeId)`); die Aufgaben-Interactions rufen `Boards.Platzieren(tx, …)`. Das Lesen der Karten verbindet lesend mit `Aufgabe`; geschrieben wird dort nie. Der Fremdschlüssel auf `Aufgabe` kommt mit I0094 (Migration von [ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md)); Platz „oben“ vergibt `SEQUENCE dbo.PlatzOben` im Baustein [A00032 Platzierung](A00032-platzierung.md) (Werte ≤ 0, Neuordnung nur > 0).

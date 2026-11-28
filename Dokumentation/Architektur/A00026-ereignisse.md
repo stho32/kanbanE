@@ -35,13 +35,14 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 
 ## Entscheidungen
 
+- [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
-- Keine für I0049; Spalten von `AufgabeEreignis` und `Spaltenwechsel` legt die erste Aufgabenkarte fest.
+- Keine offen. Die Spalten von `AufgabeEreignis` und `Spaltenwechsel` legt [ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md), Punkt 6, fest. Der Verlauf einer Karte (I0043) zeigt den Zugang (`Spaltenwechsel` mit `VonSpalteId NULL`) und `aufgabe.angelegt` als **eine** Zeile.
 
 ## Notizen / Quellen
 

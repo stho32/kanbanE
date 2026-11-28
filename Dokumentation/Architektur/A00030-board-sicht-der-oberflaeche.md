@@ -12,6 +12,8 @@ quellen:
 verwandt:
   - A00028
   - A00029
+  - A00033
+  - A00034
 domaene: []
 ---
 
@@ -39,6 +41,7 @@ Die Komponente ist der Adressrouter der Oberfläche und die Sicht eines Boards: 
 
 ## Offene Fragen
 
+- Mit I0094 hängt die Sicht das Tastenregister ([A00034](A00034-tastenregister.md)) und den Dialog ([A00033](A00033-neue-aufgabe-dialog.md)) ein; nach `201` liest sie die betroffene Spalte neu.
 - Obergrenze der Karten im DOM je Spalte und Entladen entfernter Seiten: Wert aus der ersten Messung mit 10 000 Karten im Browser; Wireframe D0007 und Handy-Sicht (I0073) liefert der gestalter.
 
 ## Notizen / Quellen

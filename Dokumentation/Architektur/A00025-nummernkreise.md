@@ -31,11 +31,12 @@ Das Topic Nummernkreise vergibt Nummern atomar aus Zählerzeilen, die es allein 
 
 ## Entscheidungen
 
+- [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
-- Keine für I0049. Wird die Serialisierung je Kreis zum Engpass (Lock-Wartezeit, p95 des Anlegens über 150 ms), ist `SEQUENCE` der Rückweg und kostet die Lückenlosigkeit — Richtungsfrage an den Betreiber.
+- Keine für I0049 und I0094 ([ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md): `Naechste(tx, kreis, 1)` ist der vorletzte Schritt des Anlegens, danach nur das Eintragen in die eigene Zeile). Wird die Serialisierung je Kreis zum Engpass (Lock-Wartezeit, p95 des Anlegens über 150 ms), ist `SEQUENCE` der Rückweg und kostet die Lückenlosigkeit — Richtungsfrage an den Betreiber.
 
 ## Notizen / Quellen
 

@@ -39,11 +39,13 @@ Die Komponente liest ein Board mit Spalten, Kartenzahl und Kartenseiten in Board
 
 ## Entscheidungen
 
+- [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
+- Unter Schreiblast wartet das Zählen auf offene Einfügungen in `Platz`; die Boardsicht muss im 20er-Test von I0094 unter 300 ms bleiben, sonst `READ_COMMITTED_SNAPSHOT` ([ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md)).
 - Karten je Spalte beim Öffnen: 50 als Vorgabe; der Wert für die Handy-Sicht (I0073) ergibt sich aus dem ersten Messen im Browser.
 
 ## Notizen / Quellen
