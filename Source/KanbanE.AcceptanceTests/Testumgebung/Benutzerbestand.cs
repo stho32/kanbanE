@@ -95,7 +95,8 @@ internal static class Benutzerbestand
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
         befehl.CommandText = sql;
-        return (int)(await befehl.ExecuteScalarAsync() ?? 0);
+        var anzahl = await befehl.ExecuteScalarAsync();
+        return (int)anzahl!;
     }
 }
 

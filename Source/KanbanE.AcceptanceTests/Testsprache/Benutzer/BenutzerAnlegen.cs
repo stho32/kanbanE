@@ -173,7 +173,13 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
     public static string TextfeldAus(Apiantwort antwort, string feld)
     {
         using var dokument = JsonDocument.Parse(antwort.Inhalt);
-        return dokument.RootElement.GetProperty(feld).GetString() ?? "";
+        var wert = dokument.RootElement.GetProperty(feld).GetString();
+        if (wert is null)
+        {
+            throw new InvalidOperationException($"Das Feld {feld} ist kein Text: {antwort.Inhalt}");
+        }
+
+        return wert;
     }
 
     public static string AngabenAlsJson(string anmeldename, string kuerzel, string name, string passwort)

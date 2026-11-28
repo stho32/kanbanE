@@ -33,18 +33,13 @@ public static partial class Benutzerangabenregel
             return Ungueltig(NameUngueltig);
         }
 
-        var passwortpruefung = Passwortregel.Pruefe(roh.Passwort);
-        switch (passwortpruefung)
+        var passwortfehler = FehlercodeDesPassworts(roh.Passwort);
+        if (passwortfehler is not null)
         {
-            case Passwortpruefung.Gueltig:
-                return new Angabenpruefung(new Benutzerangaben(roh.Anmeldename, roh.Kuerzel, name), null);
-            case Passwortpruefung.ZuKurz:
-                return Ungueltig(PasswortZuKurz);
-            case Passwortpruefung.ZuLang:
-                return Ungueltig(PasswortZuLang);
-            default:
-                throw new ArgumentOutOfRangeException(nameof(roh), passwortpruefung, "Unbekannte Passwortprüfung.");
+            return Ungueltig(passwortfehler);
         }
+
+        return new Angabenpruefung(new Benutzerangaben(roh.Anmeldename, roh.Kuerzel, name), null);
     }
 
     private static bool IstGueltigerName(string name)
@@ -52,6 +47,22 @@ public static partial class Benutzerangabenregel
         var hatErlaubteLaenge = name.Length is > 0 and <= HoechstlaengeNameInUtf16Einheiten;
         var hatSteuerzeichen = name.Any(char.IsControl);
         return hatErlaubteLaenge && !hatSteuerzeichen;
+    }
+
+    private static string? FehlercodeDesPassworts(string passwort)
+    {
+        var pruefung = Passwortregel.Pruefe(passwort);
+        switch (pruefung)
+        {
+            case Passwortpruefung.Gueltig:
+                return null;
+            case Passwortpruefung.ZuKurz:
+                return PasswortZuKurz;
+            case Passwortpruefung.ZuLang:
+                return PasswortZuLang;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(passwort), pruefung, "Unbekannte Passwortprüfung.");
+        }
     }
 
     private static Angabenpruefung Ungueltig(string fehlercode)
