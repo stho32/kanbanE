@@ -1,2 +1,7 @@
 .claude/planung/*.html
 .factory/
+
+bin/
+obj/
+TestResults/
+*.user

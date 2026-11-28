@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../KanbanE.Datenzugriff/KanbanE.Datenzugriff.csproj" />
+  </ItemGroup>
+
+</Project>
