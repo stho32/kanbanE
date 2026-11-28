@@ -95,7 +95,7 @@ public sealed class BoardAnlegenTests
         var zuGross = await fall.WennMiEinenRumpfSendetAsync(grenze + " ", "application/json", gestueckelt);
 
         BoardAnlegen.DannWurdeAbgewiesen(zuGross, 413, "anfrage.zu-gross");
-        await fall.DannStehtImProtokollAsync("[WRN] board.abgewiesen grund=inhalt-zu-gross");
+        await fall.DannStehtImProtokollAsync("board.abgewiesen", "Warning", "inhalt-zu-gross");
         await fall.DannSindBoardsGespeichertAsync(0);
         var passend = await fall.WennMiEinenRumpfSendetAsync(grenze, "application/json", gestueckelt);
         BoardAnlegen.DannIstDasBoardAngelegt(passend, "Entwicklung", "entwicklung");
@@ -114,9 +114,37 @@ public sealed class BoardAnlegenTests
         BoardAnlegen.DannWurdeAbgewiesen(antwort, status, fehler);
         if (status == 415)
         {
-            await fall.DannStehtImProtokollAsync("[INF] board.abgewiesen grund=kein-json");
+            await fall.DannStehtImProtokollAsync("board.abgewiesen", "Information", "kein-json");
         }
 
         await fall.DannSindBoardsGespeichertAsync(0);
+    }
+
+    [Test]
+    public async Task Wenn_der_Boardendpunkt_jede_Art_abweist_dann_nennt_die_Zeile_den_Grund_der_Antwort()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        var anonym = await fall.WennEinAnonymerClientAnlegtAsync();
+        var kleinerRumpf = "{}";
+        var zuGross = new string(' ', 16 * 1024 + 1);
+
+        await fall.WennMiEinenRumpfSendetAsync(kleinerRumpf, "text/plain");
+        await fall.WennMiEinenRumpfSendetAsync(zuGross, "application/json");
+        await fall.WennMiEinenRumpfSendetAsync(kleinerRumpf, "application/json");
+        await fall.WennMiPerApiAnlegtAsync("");
+        await fall.WennMiPerApiAnlegtAsync("!!!");
+        await fall.WennMiPerApiAnlegtAsync(new string('a', 101));
+        await fall.WennMiPerApiAnlegtAsync("Entwicklung");
+        await fall.WennMiPerApiAnlegtAsync("entwicklung!");
+        await fall.WennMiPerApiAnlegtAsync("Entwicklung", "https://fremd.example");
+        var abweisungen = await fall.AbweisungenImProtokollAsync(9);
+
+        Assert.That(anonym.Status, Is.EqualTo(401));
+        Assert.That(abweisungen, Is.EqualTo(new[]
+        {
+            (401, "anmeldung.erforderlich"), (415, "anfrage.kein-json"), (413, "anfrage.zu-gross"), (400, "anfrage.ungueltig"),
+            (400, "board.titel-leer"), (400, "board.titel-ohne-adresse"), (400, "board.titel-zu-lang"), (409, "board.adresse-vergeben"),
+            (403, "herkunft.unzulaessig")
+        }), "je Abweisung eine Zeile mit dem Grund der Antwort, nie ohne-grund");
     }
 }

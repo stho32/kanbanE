@@ -1,5 +1,6 @@
 using KanbanE.BL.Boards;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Protokoll;
 using Serilog;
 
 namespace KanbanE.Web.Boards;
@@ -20,25 +21,25 @@ internal static class Boardendpunkt
         if (!istJson)
         {
             Log.Information("board.abgewiesen grund={Grund}", "kein-json");
-            return Results.Json(new Fehlerantwort("anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
+            return Results.Json(Abweisung.Merke(kontext, "anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
         var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
         if (inhalt is null)
         {
             Log.Warning("board.abgewiesen grund={Grund}", "inhalt-zu-gross");
-            return Results.Json(new Fehlerantwort("anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
+            return Results.Json(Abweisung.Merke(kontext, "anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
         }
 
         var titel = LiesTitel(inhalt);
         if (titel is null)
         {
-            return Results.BadRequest(new Fehlerantwort("anfrage.ungueltig"));
+            return Results.BadRequest(Abweisung.Merke(kontext, "anfrage.ungueltig"));
         }
 
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
         var ergebnis = await boardAnlegen.AusfuehrenAsync(benutzer, titel, kontext.RequestAborted);
-        return Beantworte(ergebnis);
+        return Beantworte(kontext, ergebnis);
     }
 
     private static string? LiesTitel(byte[] inhalt)
@@ -52,13 +53,19 @@ internal static class Boardendpunkt
         return Jsonanfrage.Textfeld(dokument, "titel");
     }
 
-    private static IResult Beantworte(Boardanlageergebnis ergebnis) => ergebnis switch
+    private static IResult Beantworte(HttpContext kontext, Boardanlageergebnis ergebnis) => ergebnis switch
     {
         Boardanlageergebnis.Angelegt angelegt => AntworteMitBoard(angelegt.Board),
-        Boardanlageergebnis.TitelAbgewiesen abgewiesen => Results.BadRequest(new Fehlerantwort(Fehlercode(abgewiesen.Grund))),
-        Boardanlageergebnis.SlugVergeben vergeben => Results.Conflict(new { fehler = "board.adresse-vergeben", slug = vergeben.Slug }),
+        Boardanlageergebnis.TitelAbgewiesen abgewiesen => Results.BadRequest(Abweisung.Merke(kontext, Fehlercode(abgewiesen.Grund))),
+        Boardanlageergebnis.SlugVergeben vergeben => AntworteMitVergebenerAdresse(kontext, vergeben),
         _ => throw new InvalidOperationException("Der Ausgang des Board-Anlegens ist unbekannt.")
     };
+
+    private static IResult AntworteMitVergebenerAdresse(HttpContext kontext, Boardanlageergebnis.SlugVergeben vergeben)
+    {
+        var grund = Abweisung.Merke(kontext, "board.adresse-vergeben").Fehler;
+        return Results.Conflict(new { fehler = grund, slug = vergeben.Slug });
+    }
 
     private static IResult AntworteMitBoard(Board board)
     {

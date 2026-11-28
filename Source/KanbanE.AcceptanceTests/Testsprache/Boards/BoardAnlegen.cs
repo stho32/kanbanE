@@ -70,13 +70,22 @@ internal sealed class BoardAnlegen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         await api.PruefeGleichzeitigeAnlageAsync(titel, cookie, anzahl);
     }
 
-    public async Task DannStehtImProtokollAsync(string zeile) =>
-        Assert.That(await anmeldung.ProtokollEnthaeltBinnenSekundenAsync(zeile, 10), Is.True, string.Join(" | ", anmeldung.Konsolenausgabe()));
+    public async Task DannStehtImProtokollAsync(string ereignis, string stufe, string grund) =>
+        Assert.That(await anmeldung.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == ereignis && zeile.Stufe == stufe && zeile.Text("grund") == grund, 10), Is.True, string.Join(" | ", anmeldung.Konsolenausgabe()));
+
+    public async Task<IReadOnlyList<(int Status, string Grund)>> AbweisungenImProtokollAsync(int erwartet)
+    {
+        await anmeldung.ProtokollEnthaeltBinnenSekundenAsync(_ => Abweisungen().Count >= erwartet, 10);
+        return Abweisungen();
+    }
+
+    private List<(int Status, string Grund)> Abweisungen() =>
+        anmeldung.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen").Select(zeile => (zeile.Zahl("status") ?? 0, zeile.Text("grund") ?? "")).ToList();
 
     public void DannStehtDerTitelNichtImProtokoll(string titel)
     {
         var ausgabe = anmeldung.Konsolenausgabe();
-        Assert.That(ausgabe, Has.Some.Contains("board.angelegt boardId="));
+        Assert.That(anmeldung.Konsolenprotokoll().Select(zeile => zeile.Ereignis), Does.Contain("board.angelegt"));
         Assert.That(ausgabe, Has.None.Contains(titel));
     }
 
