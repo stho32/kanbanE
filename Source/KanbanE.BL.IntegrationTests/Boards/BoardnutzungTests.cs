@@ -55,6 +55,36 @@ public sealed class BoardnutzungTests
     }
 
     [Test]
+    public async Task Wenn_ein_zweites_Merken_zwischen_Pruefung_und_Einfuegen_des_ersten_kommt_dann_wartet_es_und_es_bleibt_eine_Zeile()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var entwicklung = await welt.MiLegtAnAsync("Entwicklung");
+        await Datenbank.FuehreAusAsync(welt.Verbindung, """
+            CREATE TRIGGER dbo.TR_Test_BoardNutzung_Haken
+                ON dbo.BoardNutzung
+               INSTEAD OF INSERT
+            AS
+            BEGIN
+                WAITFOR DELAY '00:00:01';
+
+                INSERT INTO dbo.BoardNutzung (BenutzerId, BoardId, ZuletztAm)
+                     SELECT BenutzerId, BoardId, ZuletztAm
+                       FROM inserted;
+            END;
+            """);
+        var merken = new BoardAlsBenutztMerken(welt.Verbindung, welt.Uhr);
+        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var erstes = MerkeNachStartAsync(start.Task, merken, welt);
+        var zweites = MerkeNachStartAsync(start.Task, merken, welt);
+        start.SetResult();
+        var ergebnisse = await Task.WhenAll(erstes, zweites);
+
+        Assert.That(ergebnisse, Is.All.EqualTo(new Merkergebnis.Gemerkt()));
+        Assert.That(await welt.NutzungenAsync(welt.Mi, entwicklung), Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task Wenn_mi_kein_Board_geoeffnet_hat_dann_ist_die_Auswahl_leer()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
