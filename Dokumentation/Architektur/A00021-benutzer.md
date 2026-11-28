@@ -15,6 +15,7 @@ verwandt:
   - A00027
   - A00051
   - A00052
+  - A00041
 domaene: []
 ---
 
@@ -27,6 +28,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 ## Schnittstellen
 
 - eingehend: `Einrichtung.Zustand()` und `Einrichtung.SuperadminFestlegen(passwort)` aus dem Host ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); `Sitzung.Aufloesen(wert)` je Anfrage; `Anmeldung.Anmelden(anmeldename, passwort)` und `Sitzung.Beenden(wert)` (I0014, [ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
+- eingehend: `Passwortaenderung` ([A00041](A00041-passwort-aendern.md), I0016, [ADR-0018](../ADRs/0018-eigenes-passwort-aendern.md))
 - ausgehend: Tabellen `dbo.Benutzer` und `dbo.Sitzung` über [A00005 Datenzugriff](A00005-datenzugriff.md); Zeit und Zufall über Provider
 - eingehend: `BenutzerAnlegen` ([A00051](A00051-benutzer-anlegen.md)) schreibt `dbo.Benutzer` in der Transaktion mit der Person ([A00052](A00052-personen.md))
 - ausgehend: der aufgelöste Benutzer an [A00015 Rechte](A00015-rechte.md)
@@ -40,6 +42,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 ## Entscheidungen
 
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
+- [ADR-0018: Eigenes Passwort ändern — Weg, andere Sitzungen enden, nur Cookie-Sitzung](../ADRs/0018-eigenes-passwort-aendern.md) — Akzeptiert, 2026-11-28
 - [ADR-0012: Anmelden und Abmelden — Scheinhash, neue Sitzung je Anmeldung, Anmeldepflicht als Vorgabe, Herkunftsprüfung für jede schreibende Anfrage](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28
 - [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28

@@ -1,0 +1,46 @@
+---
+id: A00041
+name: Passwort ändern
+code: KanbanE.BL/Benutzer/Aendern
+ebene: Komponente
+eltern: A00021
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.BL/Benutzer/Aendern/
+  - Source/KanbanE.Web/Anmeldung/
+verwandt:
+  - A00022
+  - A00027
+domaene: []
+---
+
+# Passwort ändern
+
+## Verantwortung
+
+Die Komponente ändert das Passwort des angemeldeten Benutzers nach Prüfung des bisherigen und beendet dessen andere Sitzungen in derselben Transaktion.
+
+## Schnittstellen
+
+- eingehend: `Passwortaenderung.AendernAsync(benutzerId, aktuellerIdHash, bisheriges, neues)` aus dem Host; `PUT /api/wer/passwort` `{bisheriges, neues}` → 204, 400 `passwort.zu-kurz` | `passwort.zu-lang` | `passwort.bisheriges-falsch`, 413 `anfrage.zu-gross`, 415, 403 `anmeldung.sitzung-erforderlich` (Key)
+- ausgehend: `IBenutzerRepository.AendereHashUndBeendeAndereSitzungenAsync` über [A00005](A00005-datenzugriff.md); `IPasswortverfahren` (ein Hash je Änderung)
+
+## Abhaengigkeiten
+
+- [A00021 Benutzer](A00021-benutzer.md) (`Passwort`, `Passwortregel`, `Sitzung`)
+- [A00022](A00022-einrichtungssperre-und-sitzung-im-host.md) — Authentifizierung liefert Benutzer-Id und Sitzungs-IdHash
+- I0015 Fehlversuchsbremse (Richtung im ADR, noch nicht gebaut)
+
+## Entscheidungen
+
+- [ADR-0018: Eigenes Passwort ändern](../ADRs/0018-eigenes-passwort-aendern.md) — Akzeptiert, 2026-11-28
+
+## Offene Fragen
+
+- Keine.
+
+## Notizen / Quellen
+
+Soll-Stand (Karte #16); kein Code. Durchsetzung: Test „nach der Änderung gilt bei Anmeldung nur das neue“; „falsches bisheriges → 400, altes gilt weiter, Sitzungen unverändert“; „andere Sitzung desselben Benutzers tot, eigene lebt, Sitzung eines zweiten Benutzers lebt“; Haken zwischen Prüfung und Schreiben (Hash geändert → `bisheriges-falsch`, nichts gelöscht); `THROW` nach dem `UPDATE` → Rollback beider; genau ein Hash je Änderung, keiner bei verletzter Regel; Körper 16 KiB + 1 mit Content-Length und chunked → 413; Passwort in keiner Protokollzeile.

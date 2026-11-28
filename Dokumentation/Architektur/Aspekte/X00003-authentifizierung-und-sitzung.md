@@ -12,6 +12,7 @@ betrifft:
   - A00022
   - A00051
   - A00027
+  - A00041
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/
@@ -30,7 +31,7 @@ Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-si
 
 - Passwörter: PBKDF2-HMAC-SHA512, 210 000 Runden, Salz je Passwort, Format mit Parametern im Wert; Länge 12–128 Zeichen.
 - Sitzung im Browser: serverseitig in `dbo.Sitzung`, Cookie `__Host-kanbanE-sitzung` mit 32 zufälligen Byte (nur der SHA-256 liegt in der Datenbank), `HttpOnly`, `SameSite=Lax`, `Secure`; 12 Stunden Leerlauf, höchstens 7 Tage; bei schreibenden Anfragen `Origin`-Prüfung.
-- Neusetzen oder Ändern des Passworts und Löschen des Benutzers beenden dessen Sitzungen in derselben Transaktion.
+- Neusetzen oder Ändern des Passworts und Löschen des Benutzers beenden dessen Sitzungen in derselben Transaktion; beim eigenen Ändern ([ADR-0018](../../ADRs/0018-eigenes-passwort-aendern.md)) bleibt nur die aufrufende Sitzung, ein falsches bisheriges Passwort ist 400 (nie 401), und der Weg gilt nur mit Cookie-Sitzung, nicht mit Key.
 - Anmelden und Abmelden ([ADR-0012](../../ADRs/0012-anmelden-und-abmelden.md)): `POST`/`DELETE /api/sitzung`; ein Hash je Versuch, bei unbekanntem Namen gegen einen Scheinhash (gleiche Zeit, gleiche 401-Antwort); neue Sitzung je Anmeldung; Abmelden löscht die Sitzung serverseitig; Anmeldepflicht als Vorgabe unter `/api/` mit gekennzeichneten anonymen Wegen; `Origin`-Prüfung für jede schreibende Anfrage ohne Key.
 - Fehlversuche bremst I0015; API-Keys (I0028) sind eine eigene Form, erben die Rechte ihres Benutzers; `X-KanbanE-Wer` nennt die handelnde Person.
 - Nach abgeschlossener Einrichtung ist `POST /api/einrichtung/superadmin` nicht mehr anonym (401 ohne Sitzung, 409 mit Sitzung); `DELETE /api/sitzung` ist anonym und idempotent (ohne Sitzung 204).
@@ -39,7 +40,7 @@ Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-si
 
 ## Abweichungen
 
-Keine. Die Durchsetzung (Makro) trägt `AnmeldenUndAbmeldenTests` (Acceptance, `Source/KanbanE.AcceptanceTests/Testfaelle/Benutzer/`) mit Abtastung aller Wege ohne Sitzung, fremdem Origin, totem Cookie nach dem Abmelden und gleicher Antwort für unbekannten Namen und falsches Passwort; die Einrichtung deckt `SuperadminFestlegenTests`, die Herkunftsregel `HerkunftsregelTests` (`Source/KanbanE.BL.Tests/Benutzer/Herkunft/`). Offen bis I0015 und I0028: Fehlversuchsbremse und Keys.
+Keine. Die Durchsetzung (Makro) trägt `AnmeldenUndAbmeldenTests` (Acceptance, `Source/KanbanE.AcceptanceTests/Testfaelle/Benutzer/`) mit Abtastung aller Wege ohne Sitzung, fremdem Origin, totem Cookie nach dem Abmelden und gleicher Antwort für unbekannten Namen und falsches Passwort; die Einrichtung deckt `SuperadminFestlegenTests`, die Herkunftsregel `HerkunftsregelTests` (`Source/KanbanE.BL.Tests/Benutzer/Herkunft/`). Offen bis I0015 und I0028: Fehlversuchsbremse (zählt auch das falsche bisherige Passwort) und Keys (kein Passwortwechsel mit Key).
 
 ## Offene Fragen
 
