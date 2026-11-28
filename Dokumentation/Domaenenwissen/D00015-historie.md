@@ -3,7 +3,7 @@ id: D00015
 name: Historie
 status: Aktiv
 sprache: de
-verwandt: [D00001, D00006, D00016, D00017]
+verwandt: [D00001, D00006, D00016, D00017, D00023]
 gebiet: Historie
 code: [Ereignisse, dbo.BoardEreignis, dbo.AufgabeEreignis, dbo.Spaltenwechsel, Anhaengen, GeschriebenesEreignis]
 ---
@@ -46,4 +46,4 @@ Die Historie ist das unabänderliche Tagebuch, in dem jede Änderung mit Person 
 
 - Quelle: `Dokumentation/Auftrag/kanbanE-auftrag.md`, Abschnitt „Historie“; [ADR-0014](../../Dokumentation/ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md); [A00026](../../Dokumentation/Architektur/A00026-ereignisse.md).
 - Oberfläche (de): „Verlauf“ (die Ansicht einer Aufgabe).
-- Nicht verwenden: „Archiv“ — das ist die Menge der archivierten Aufgaben („Archiv und Löschen“); „Protokoll“/„Log“ — das ist die technische Ausgabe.
+- Nicht verwenden: „Archiv“ — das ist die Menge der archivierten Aufgaben („Archiv und Löschen“); „Protokoll“/„Log“ — das [Protokoll](D00023-protokoll.md) ist die Betriebsausgabe, nicht die Grundlage für Verlauf und Berichte.

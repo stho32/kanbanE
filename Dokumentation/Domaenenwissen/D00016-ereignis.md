@@ -3,7 +3,7 @@ id: D00016
 name: Ereignis
 status: Aktiv
 sprache: de
-verwandt: [D00001, D00006, D00015, D00017]
+verwandt: [D00001, D00006, D00015, D00017, D00026]
 gebiet: Historie
 code: [Ereignis, GeschriebenesEreignis, Boardereignis, EreignisNr, board.angelegt]
 ---
@@ -48,3 +48,4 @@ Ein Ereignis ist eine einzelne Zeile im Tagebuch: wer wann was getan hat.
 - Quelle: `Dokumentation/Auftrag/kanbanE-auftrag.md`, Abschnitt „Historie“; [ADR-0014](../../Dokumentation/ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md); [ADR-0007](../../Dokumentation/ADRs/0007-rechtepruefung-und-ereignisstrom.md) (Ereignisstrom).
 - Oberfläche (de): kein eigener Text; mehrere Ereignisse erscheinen als „Verlauf“.
 - Nicht verwenden: „Verlauf“ — das ist die Ansicht aus mehreren Ereignissen; „Log“.
+- Abgrenzung: Der [Ereignisname im Protokoll](D00026-ereignisname-protokoll.md) ist eine Bezeichnung für die Art eines Betriebsvorgangs, kein Ereignis der Historie ([R00010 Protokoll schreiben](../../Anforderungen/R00010-protokoll-schreiben.md), „Domänenbezug“).

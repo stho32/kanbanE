@@ -3,7 +3,7 @@ id: D00011
 name: Stufe
 status: Aktiv
 sprache: de
-verwandt: [D00009, D00010]
+verwandt: [D00009, D00010, D00025]
 gebiet: Zugang und Rechte
 code: [Stufe, Boardstufe, BoardRecht.Stufe]
 ---
@@ -45,3 +45,4 @@ Die Stufe ist die Zahl am Recht, die sagt, wie viel jemand auf einem Brett darf.
 - Quelle: `Dokumentation/Auftrag/kanbanE-auftrag.md`, Abschnitt „Rechte → Rechte auf einem Board“; [ADR-0013](../../Dokumentation/ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md), Punkt 3.
 - Oberfläche (de): die drei Namen „Eingeladen“, „Bearbeiten“, „Administrator“, nicht die Zahl.
 - Abgrenzung: [Recht](D00010-recht.md) ist die Zeile, Stufe ihr Wert.
+- Abgrenzung: Die [Protokollstufe](D00025-protokollstufe.md) steuert die Betriebsausgabe und vergibt keine Board-Rechte ([R00010 Protokoll schreiben](../../Anforderungen/R00010-protokoll-schreiben.md), „Domänenbezug“).
