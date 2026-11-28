@@ -3,12 +3,14 @@ id: X00003
 name: Authentifizierung und Sitzung
 art: Aspekt
 geltung: Makro
-befund: Ungeklaert
+befund: Einheitlich
 hausantwort: ""
 betrifft:
   - A00003
   - A00015
-herkunft: vermutung
+  - A00021
+  - A00022
+herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/
   - Source/KanbanE.Web/Anmeldung/
@@ -22,16 +24,22 @@ Keine — die .NET-Vorlagen des Hauses decken CLI-Werkzeuge und Dienste ab, nich
 
 ## Systemantwort
 
-Noch nicht entschieden. Bekannt aus Vision und Auftrag: Anmeldung mit Name und Passwort, Passwörter gehasht, Fehlversuche gebremst, keine E-Mail, kein Passwort-Reset per E-Mail; Agenten rufen mit API-Key auf, der die Rechte seines Benutzers erbt; ein Key gehört genau einem Benutzer; `X-KanbanE-Wer` nennt die handelnde Agenten-Person. Nicht entschieden: ob der Browser eine Sitzung über Cookie (HttpOnly, SameSite) oder über ein Bearer-Token hält, wie lange sie gilt und wie sie erneuert wird.
+Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) (mit I0012, weil dort schon die erste Sitzung entsteht):
+
+- Passwörter: PBKDF2-HMAC-SHA512, 210 000 Runden, Salz je Passwort, Format mit Parametern im Wert; Länge 12–128 Zeichen.
+- Sitzung im Browser: serverseitig in `dbo.Sitzung`, Cookie `__Host-kanbanE-sitzung` mit 32 zufälligen Byte (nur der SHA-256 liegt in der Datenbank), `HttpOnly`, `SameSite=Lax`, `Secure`; 12 Stunden Leerlauf, höchstens 7 Tage; bei schreibenden Anfragen `Origin`-Prüfung.
+- Neusetzen oder Ändern des Passworts und Löschen des Benutzers beenden dessen Sitzungen in derselben Transaktion.
+- Fehlversuche bremst I0015; API-Keys (I0028) sind eine eigene Form, erben die Rechte ihres Benutzers; `X-KanbanE-Wer` nennt die handelnde Person.
+- Eine Instanz ohne Superadmin sperrt alles außer Instanz, API-Beschreibung, Einrichtung und Oberflächendateien (409 `einrichtung.offen`).
 
 ## Abweichungen
 
-Keine — es gibt noch nichts, wovon abzuweichen wäre. Die Durchsetzung (Makro) folgt mit der Entscheidung in I0014; bis dahin prüft keine Regel etwas.
+Keine — geplant. Die Durchsetzung (Makro) folgt mit I0012 und I0014.
 
 ## Offene Fragen
 
-- **Form der Sitzung im Browser**: Cookie-Sitzung mit Ablauf (Empfehlung: Cookie `HttpOnly`, `SameSite=Lax`, `Secure`, Ablauf 12 h, Erneuerung bei Aktivität) oder Bearer-Token im Speicher der Seite? Die Entscheidung fällt mit I0014 (Anmelden und abmelden); sie bestimmt, was die Oberfläche beim Neuladen behält.
+- Keine.
 
 ## Notizen / Quellen
 
-WBS I0014–I0018, I0028–I0032; Leitplanke 15 (nur HTTPS, `Secure`-Cookie). Bis die Frage entschieden ist, baut niemand Anmeldung; I0001 braucht sie nicht.
+WBS I0014–I0018, I0028–I0032; Leitplanke 15 (nur HTTPS, `Secure`-Cookie). Durchsetzung (Makro): Test „Cookie ohne `Secure`/`HttpOnly` wird nie gesetzt“; Test „abgemeldete oder abgelaufene Sitzung → 401“; Test „Passwort in keiner Protokollzeile“; Review-Punkt „kein Passwort im Klartext in Antwort oder Fehler“.

@@ -37,7 +37,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 
 ## Offene Fragen
 
-- Anmeldeform und Sitzung sind noch nicht entschieden (I0014), siehe [X00003](Aspekte/X00003-authentifizierung-und-sitzung.md).
+- Keine; Anmeldeform und Sitzung sind entschieden ([ADR-0010](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md), [X00003](Aspekte/X00003-authentifizierung-und-sitzung.md)); Benutzer und Sitzungen liefert [A00021](A00021-benutzer.md).
 
 ## Notizen / Quellen
 

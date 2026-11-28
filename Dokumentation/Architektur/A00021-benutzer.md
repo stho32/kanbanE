@@ -1,0 +1,46 @@
+---
+id: A00021
+name: Benutzer
+code: KanbanE.BL/Benutzer
+ebene: Komponente
+eltern: A00004
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.BL/Benutzer/
+verwandt:
+  - A00015
+  - A00022
+domaene: []
+---
+
+# Benutzer
+
+## Verantwortung
+
+Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand „Instanz ohne Superadmin“; kein anderes Topic schreibt in seine Tabellen.
+
+## Schnittstellen
+
+- eingehend: `Einrichtung.Zustand()` und `Einrichtung.SuperadminFestlegen(passwort)` aus dem Host ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); `Sitzung.Aufloesen(wert)` je Anfrage; später Anmelden/Abmelden (I0014)
+- ausgehend: Tabellen `dbo.Benutzer` und `dbo.Sitzung` über [A00005 Datenzugriff](A00005-datenzugriff.md); Zeit und Zufall über Provider
+- ausgehend: der aufgelöste Benutzer an [A00015 Rechte](A00015-rechte.md)
+
+## Abhaengigkeiten
+
+- [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
+- [A00017 Konfiguration](A00017-konfiguration.md) (geplant)
+
+## Entscheidungen
+
+- [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
+- [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+
+## Offene Fragen
+
+- Festes Kürzel und fester Anmeldename des Superadmins (`sa`, `superadmin`): Empfehlung wie im ADR; ob der Superadmin zugleich eine Person der Art Mensch ist (Zuweisung, Zeiten), klärt das Topic der Personen (I0019/I0133).
+
+## Notizen / Quellen
+
+Bausteine im Ordner: `Passwort` (PBKDF2-HMAC-SHA512, 210 000 Runden, Format `pbkdf2-sha512$runden$salz$hash`, Prüfung in konstanter Zeit, Neu-Hash-Bedarf), `Passwortregel` (12–128 Zeichen), `Einrichtung`, `Sitzung`. Der Superadmin entsteht nur durch `Einrichtung` oder den Notweg I0010; „genau einer“ sichert ein gefilterter Unique-Index. Durchsetzung: Integrationstest „zwei parallele Einrichtungen → 200 und 409, eine Zeile“; Test „Passwort in keiner Protokollzeile“; Unit-Test des Hash-Formats mit festem Salz.

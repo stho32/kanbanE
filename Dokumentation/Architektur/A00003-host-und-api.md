@@ -32,6 +32,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md)
 - [A00005 Datenzugriff](A00005-datenzugriff.md) — nur mittelbar, über die Integrationen der Fachlogik
 - [A00015 Rechte](A00015-rechte.md)
+- [A00022 Einrichtungssperre und Sitzung im Host](A00022-einrichtungssperre-und-sitzung-im-host.md) (geplant)
 - [A00019 Zertifikate](A00019-zertifikate.md) (geplant) — das Serverzertifikat für den Kestrel-Endpunkt
 - [A00006 Eingebettete Oberfläche](A00006-eingebettete-oberflaeche.md)
 
@@ -42,6 +43,8 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
 - [ADR-0008: Zertifikatsablage, SAN-Liste und TLS-Prüfung der Treiber](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md) — Akzeptiert, 2026-11-28 (ergänzt ADR-0005)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28 (Projekt `KanbanE.Web`)
+
+- [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 

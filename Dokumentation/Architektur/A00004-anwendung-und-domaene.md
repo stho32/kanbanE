@@ -34,6 +34,7 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [A00019 Zertifikate](A00019-zertifikate.md) (geplant)
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
 - [A00015 Rechte](A00015-rechte.md) (geplant)
+- [A00021 Benutzer](A00021-benutzer.md) (geplant)
 
 ## Entscheidungen
 
