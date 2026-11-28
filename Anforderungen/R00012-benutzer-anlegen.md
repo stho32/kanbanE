@@ -60,7 +60,7 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 
 - [ ] Gegeben der Benutzer `jb` mit Kürzel `jb`, wenn der Superadmin `jonas`/Kürzel `jb` bzw. `JB`/Kürzel `jb2` bzw. `JB`/Kürzel `jb` anlegen will, dann ist die Antwort 409 `benutzer.kuerzel-vergeben` bzw. 409 `benutzer.anmeldename-vergeben` bzw. 409 `benutzer.kuerzel-vergeben` (sind beide vergeben, zählt das Kürzel), und danach gibt es weiterhin genau einen Benutzer `jb` und eine Person `jb`, keinen Benutzer `jonas` und keine Person `jb2`. (Akzeptanztest über den API-Treiber)
 - [ ] Gegeben der angemeldete Superadmin, wenn 20 Anlegeaufrufe gleichzeitig mit Kürzel `c1` und verschiedenen Anmeldenamen bzw. mit Anmeldename `c2` und verschiedenen Kürzeln laufen, dann ist je Gruppe genau einer angelegt und 19 sind „Kürzel vergeben“ bzw. „Anmeldename vergeben“, keiner endet mit einem Fehler, und es gibt keine Person ohne Benutzer (Personen = Benutzer + Personen der Testumgebung ohne Benutzer); 20 Aufrufe mit lauter verschiedenen Schlüsseln legen 20 an. (Integrationstest gegen `BenutzerAnlegen` auf SQL Server)
-- [ ] Gegeben die Person `jb`, wenn ihr Kürzel in der Datenbank auf `jb2` oder `JB` geändert werden soll, dann scheitert die Änderung mit Fehler 51000 `person.kuerzel-fest` und das Kürzel bleibt `jb`; eine Änderung ihres Namens gelingt. (Integrationstest gegen die Datenbank)
+- [ ] Gegeben die Person `jb`, wenn ihr Kürzel in der Datenbank geändert werden soll, dann scheitert die Änderung und das Kürzel bleibt `jb`: mit gültiger Form (`jb2`) mit Fehler 51000 `person.kuerzel-fest` aus dem Trigger, mit ungültiger Form (`JB`) schon an der Formregel mit Fehler 547; eine Änderung ihres Namens gelingt. (Integrationstest gegen die Datenbank)
 
 ### Recht und Abweisungen
 
@@ -181,3 +181,5 @@ Heute endet jede Instanz beim Superadmin: Ein Team kann sich nicht anmelden, und
 **Außerhalb dieses Slices:** Pflicht zum Ersetzen des Passworts durchsetzen (I0017), Passwort neu setzen (I0020), Benutzer löschen und Person stilllegen (I0021, I0134), Personen und Agenten anlegen (I0133), Benutzer auflisten und lesen (kein `Location`, bis ein Lesen existiert), Maske im Dialog D0004, Wer-Kopf mit Person (I0032).
 
 **Umfang:** I0019: 10 Bubbles — 4 Standardmuster (2h), 6 unklar (2–4h): 20–32h, ungemessen (die bestätigten Ist-Zeiten aus R00002 und R00003 liegen mit 0,01–0,27 h unter der Untergrenze von 0,4 h je Bubble und sind kein Beleg; Richtwerte wie R00005 und R00006).
+
+**Änderung 2026-11-28 (Quelle: PO-Entscheidung #19, `AI-Team/po-entscheidungen.md` Zeile 33):** Kriterium „Kürzel unveränderlich“ im Abschnitt „Eindeutig und unveränderlich“ neu gefasst. Der alte Wortlaut verlangte Fehler 51000 auch für `JB`; diese Form fängt die Formregel (CHECK, Fehler 547) vor dem Trigger ab. Beobachtbar bleibt: das Kürzel bleibt `jb`. Der Bau (AFTER-Trigger, ADR-0020) bleibt unverändert; keine User Story betroffen.
