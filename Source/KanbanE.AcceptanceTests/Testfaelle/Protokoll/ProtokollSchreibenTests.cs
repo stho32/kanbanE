@@ -214,6 +214,77 @@ public class ProtokollSchreibenTests
     }
 
     [Test]
+    public async Task Wenn_die_einrichtung_mit_unlesbarem_rumpf_abgewiesen_wird_dann_steht_je_genau_eine_zeile_mit_dem_grund_der_antwort()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineInstanzOhneEinrichtungMitLogStufeAsync("Information");
+        var zuGross = "{\"passwort\":\"" + new string('x', 17 * 1024) + "\"}";
+        (int Status, string Grund)[] erwartet = [(415, "anfrage.kein-json"), (413, "anfrage.zu-gross"), (400, "anfrage.ungueltig"), (400, "passwort.zu-kurz")];
+
+        var antworten = new[]
+        {
+            await lauf.WennDieEinrichtungGesendetWirdAsync("{}", "text/plain"),
+            await lauf.WennDieEinrichtungGesendetWirdAsync(zuGross, "application/json"),
+            await lauf.WennDieEinrichtungGesendetWirdAsync("{}", "application/json"),
+            await lauf.WennDieEinrichtungGesendetWirdAsync("{\"passwort\":\"kurz\"}", "application/json")
+        };
+        await lauf.WarteBisAsync(ansicht => ansicht.AnzahlAbweisungenInKonsoleUndDatei() >= 4);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(antworten.Select(antwort => antwort.Status), Is.EqualTo(erwartet.Select(eintrag => eintrag.Status)));
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var gefunden = ansicht.Abweisungen(zeilen).Select(zeile => (zeile.Zahl("status") ?? 0, zeile.Text("grund") ?? ""));
+            Assert.That(gefunden, Is.EqualTo(erwartet));
+        }
+    }
+
+    [Test]
+    public async Task Wenn_der_pfad_sehr_lang_ist_dann_steht_er_gekappt_und_einmal_samt_laenge_in_jeder_zeile_dieser_anfrage()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");
+        var lang = "/api/" + new string('a', 8000);
+        var mitSurrogat = "/api/" + new string('b', 194) + "%F0%9F%98%80%F0%9F%98%80";
+
+        await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync(lang);
+        await lauf.WennOhneAnmeldungMitRumpfUndKeyGesendetWirdAsync(mitSurrogat);
+        await lauf.WennMitFremderHerkunftGesendetWirdAsync("POST", lang);
+        await lauf.WarteBisAsync(ansicht => LangeZeilen(ansicht.KonsoleAlsZeilen).Count >= 7 && LangeZeilen(ansicht.DateiAlsZeilen).Count >= 7);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var betroffene = LangeZeilen(zeilen);
+            Assert.That(betroffene, Has.Count.EqualTo(7), "zwei Anfragen mit je zwei Zeilen, ein fremder Ursprung mit drei");
+            foreach (var zeile in betroffene)
+            {
+                Assert.That(zeile.Text("pfad")!.Length, Is.LessThanOrEqualTo(200), zeile.Ereignis);
+                Assert.That(zeile.Roh.Length, Is.LessThan(1024), zeile.Ereignis);
+                Assert.That(zeile.Zahl("pfad_laenge"), Is.AnyOf(8005, 203), zeile.Ereignis);
+            }
+
+            var gekappt = betroffene.Select(zeile => zeile.Text("pfad")!).Distinct().ToList();
+            Assert.That(gekappt, Has.Some.EqualTo(lang[..200]));
+            Assert.That(gekappt, Has.Some.EqualTo("/api/" + new string('b', 194)), "die Kappung zerschneidet kein Zeichen");
+        }
+    }
+
+    [Test]
+    public async Task Wenn_die_instanz_geordnet_beendet_wird_dann_steht_start_beendet_in_konsole_und_datei()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
+
+        var ansicht = await lauf.BeendeGeordnetUndLiesDasProtokollAsync();
+
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var beendet = zeilen.Where(zeile => zeile.Ereignis == "start.beendet").ToList();
+            Assert.That(beendet, Has.Count.EqualTo(1));
+            Assert.That(beendet[0].Stufe, Is.EqualTo("Information"));
+            Assert.That(zeilen.Select(zeile => zeile.Ereignis).ToList().IndexOf("start.beendet"), Is.GreaterThan(zeilen.Select(zeile => zeile.Ereignis).ToList().IndexOf("start.bereit")));
+        }
+    }
+
+    [Test]
     public async Task Wenn_ein_vollstaendiger_lauf_gelesen_wird_dann_ist_jede_zeile_json_mit_hausfeldern_und_gueltigem_ereignisnamen()
     {
         await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");
@@ -313,6 +384,11 @@ public class ProtokollSchreibenTests
     private static List<Protokollzeile> ZeilenZumBoardpfad(IReadOnlyList<Protokollzeile> zeilen)
     {
         return zeilen.Where(zeile => zeile.Ereignis.StartsWith("anfrage.", StringComparison.Ordinal) && zeile.Text("pfad") == ProtokollSchreiben.Boardpfad).ToList();
+    }
+
+    private static List<Protokollzeile> LangeZeilen(IReadOnlyList<Protokollzeile> zeilen)
+    {
+        return zeilen.Where(zeile => zeile.Zahl("pfad_laenge") > 100).ToList();
     }
 
     private static List<Protokollzeile> Beantwortet(IReadOnlyList<Protokollzeile> zeilen, string pfad)

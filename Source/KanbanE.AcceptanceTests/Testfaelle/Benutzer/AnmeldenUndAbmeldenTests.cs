@@ -199,7 +199,7 @@ public class AnmeldenUndAbmeldenTests
     }
 
     [Test]
-    public async Task Wenn_eine_fremde_herkunft_schreibt_dann_steht_im_protokoll_eine_errorzeile_mit_methode_und_pfad_aber_ohne_eingabe()
+    public async Task Wenn_eine_fremde_herkunft_schreibt_dann_steht_im_protokoll_eine_warnzeile_mit_methode_und_pfad_aber_ohne_eingabe()
     {
         await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
         var cookie = await anmelden.GegebenMiIstAngemeldetAsync();
@@ -351,7 +351,7 @@ public class AnmeldenUndAbmeldenTests
 
     private static bool IstHerkunftsabweisung(Protokollzeile zeile, string methode)
     {
-        return zeile.Ereignis == "herkunft.abgewiesen" && zeile.Stufe == "Error" && zeile.Text("methode") == methode && zeile.Text("pfad") == "/api/sitzung";
+        return zeile.Ereignis == "herkunft.abgewiesen" && zeile.Stufe == "Warning" && zeile.Text("methode") == methode && zeile.Text("pfad") == "/api/sitzung";
     }
 
     private static string MethodeFuerDieAbtastung(string methode)

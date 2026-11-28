@@ -32,12 +32,14 @@ internal static class Anfragekontext
     {
         var anfrage = kontext.Request;
         var status = kontext.Response.StatusCode;
-        Log.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} dauer_ms={dauer_ms}", status, anfrage.Method, anfrage.Path.Value, dauerMs);
+        var pfad = Pfadfeld.Kappe(anfrage.Path.Value);
+        var pfadLaenge = Pfadfeld.Laenge(anfrage.Path.Value);
+        Log.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, pfad, pfadLaenge, dauerMs);
         var istAbgewiesen = status is >= ErsteAbweisung and <= LetzteAbweisung;
         if (istAbgewiesen)
         {
             var grund = Abweisung.GrundVon(kontext) ?? GrundUnbenannt;
-            Log.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad={Pfad}", status, grund, anfrage.Method, anfrage.Path.Value);
+            Log.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}", status, grund, anfrage.Method, pfad, pfadLaenge);
         }
     }
 }

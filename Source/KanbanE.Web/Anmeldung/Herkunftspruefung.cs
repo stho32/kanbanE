@@ -14,7 +14,7 @@ internal static class Herkunftspruefung
             var istZulaessig = Herkunftsregel.IstZulaessig(anfrage.Method, anfrage.Scheme, anfrage.Host.ToString(), anfrage.Headers.Origin.ToString(), anfrage.Headers["Sec-Fetch-Site"].ToString());
             if (!istZulaessig)
             {
-                Log.Error("herkunft.abgewiesen methode={Methode} pfad={Pfad}", anfrage.Method, anfrage.Path.Value);
+                Log.Warning("herkunft.abgewiesen methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}", anfrage.Method, Pfadfeld.Kappe(anfrage.Path.Value), Pfadfeld.Laenge(anfrage.Path.Value));
                 kontext.Response.StatusCode = StatusCodes.Status403Forbidden;
                 await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, "herkunft.unzulaessig"), kontext.RequestAborted);
                 return;

@@ -173,6 +173,11 @@ internal sealed class Testinstanz : IAsyncDisposable
         await _prozess.BeendeAsync();
     }
 
+    public async Task BeendeGeordnetAsync()
+    {
+        await _prozess.BeendeGeordnetAsync();
+    }
+
     public async Task<Protokollzeile> WarteAufStartzeileAsync()
     {
         return await WarteAufStartzeileMitAdresseAsync(Adresse);

@@ -125,6 +125,22 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
         return Ansicht();
     }
 
+    public async Task<Protokollansicht> BeendeGeordnetUndLiesDasProtokollAsync()
+    {
+        await _instanz.BeendeGeordnetAsync();
+        return Ansicht();
+    }
+
+    public async Task<Apiantwort> WennDieEinrichtungGesendetWirdAsync(string rumpf, string inhaltstyp)
+    {
+        return await SendeAsync(new Apianfrage(HttpMethod.Post, SuperadminFestlegen.Einrichtungspfad, rumpf, inhaltstyp));
+    }
+
+    public async Task<Apiantwort> WennMitFremderHerkunftGesendetWirdAsync(string methode, string pfad)
+    {
+        return await SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, Cookie: _cookie, Herkunft: FremdeHerkunft));
+    }
+
     public Protokollansicht Ansicht()
     {
         return new Protokollansicht(_instanz.Konsolenausgabe(), _instanz.Konsolenprotokoll(), _instanz.RoheDateizeilen(), _instanz.Dateiprotokoll(), _instanz.NichtLesbareKonsolenzeilen());

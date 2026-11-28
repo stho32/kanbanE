@@ -367,6 +367,8 @@ public class SuperadminFestlegenTests
         Assert.That(fehlerzeilen[0].Ereignis, Is.EqualTo("anfrage.fehlgeschlagen"));
         Assert.That(fehlerzeilen[0].Text("pfad"), Is.EqualTo(SuperadminFestlegen.Einrichtungspfad));
         Assert.That(fehlerzeilen[0].Text("ausnahme"), Is.Not.Empty);
+        Assert.That(fehlerzeilen[0].Text("ausnahme"), Is.EqualTo("SqlException"), "Positivkontrolle: der Fehler kommt aus der Datenbank");
+        Assert.That(fehlerzeilen[0].Zahl("sql_nummer"), Is.Not.Null, "die Fehlernummer des Servers steht in der Zeile");
         Assert.That(fremd.Status, Is.EqualTo(403));
         var abweisungen = einrichtung.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen").ToList();
         Assert.That(abweisungen.Select(zeile => zeile.Zahl("status")), Is.EqualTo(new int?[] { 403 }), "die 500 ist keine Abweisung, nur die 403 der Nachlaufmarke");

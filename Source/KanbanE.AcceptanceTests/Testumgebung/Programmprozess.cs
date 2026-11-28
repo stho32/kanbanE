@@ -136,6 +136,22 @@ internal sealed class Programmprozess : IAsyncDisposable
         await _prozess.WaitForExitAsync();
     }
 
+    public async Task BeendeGeordnetAsync()
+    {
+        if (_prozess.HasExited)
+        {
+            return;
+        }
+
+        var signal = new ProcessStartInfo("kill") { UseShellExecute = false };
+        signal.ArgumentList.Add("-TERM");
+        signal.ArgumentList.Add(_prozess.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        using var sender = Process.Start(signal) ?? throw new InvalidOperationException("kill ließ sich nicht starten.");
+        await sender.WaitForExitAsync();
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        await _prozess.WaitForExitAsync(frist.Token);
+    }
+
     public async ValueTask DisposeAsync()
     {
         await BeendeAsync();

@@ -76,6 +76,7 @@ internal static class Webanwendung
         });
         startseite.Bilde(app);
 
+        app.Lifetime.ApplicationStopped.Register(() => Log.Information("start.beendet"));
         app.Lifetime.ApplicationStarted.Register(() =>
         {
             ApiWege.Protokolliere(app);
