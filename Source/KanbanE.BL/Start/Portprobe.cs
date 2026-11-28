@@ -3,58 +3,91 @@ using System.Net.Sockets;
 
 namespace KanbanE.BL.Start;
 
-public sealed class Portprobe(Action<IPAddress, int> binde) : IPortprobe
+public sealed class Portprobe(Action<IPAddress, int> binde, Func<string, bool> istAufloesbar) : IPortprobe
 {
-    public Portprobe() : this(BindeEchtKurz)
+    public Portprobe() : this(BindeEchtKurz, IstEchtAufloesbar)
     {
     }
 
     public void Pruefe(string adresse, int port)
     {
-        try
-        {
-            var bindeadresse = Bindeadresse.Aus(adresse);
-            BindeKurz(bindeadresse, port);
-        }
-        catch (SocketException fehler) when (fehler.SocketErrorCode == SocketError.AddressAlreadyInUse)
-        {
-            throw StartVerweigertException.PortBelegt(adresse, port, fehler);
-        }
-    }
-
-    private void BindeKurz(Bindeadresse bindeadresse, int port)
-    {
+        var bindeadresse = Bindeadresse.Aus(adresse);
         if (bindeadresse.IpAdresse is { } ipAdresse)
         {
-            binde(ipAdresse, port);
+            BindeKurz(adresse, port, [ipAdresse]);
             return;
         }
 
         if (bindeadresse.IstLocalhost)
         {
-            BindeLoopbackKurz(port);
+            BindeKurz(adresse, port, [IPAddress.Loopback, IPAddress.IPv6Loopback], alleWerdenGeprueft: true);
             return;
         }
 
-        if (Socket.OSSupportsIPv6)
+        if (!istAufloesbar(adresse))
         {
-            binde(IPAddress.IPv6Any, port);
-            return;
+            throw new StartVerweigertException(Startcode.Konfiguration, $"Konfiguration: Adresse {adresse} ist nicht auflösbar.");
         }
 
-        binde(IPAddress.Any, port);
+        BindeKurz(adresse, port, [IPAddress.IPv6Any, IPAddress.Any]);
     }
 
-    private void BindeLoopbackKurz(int port)
+    private void BindeKurz(string adresse, int port, IPAddress[] kandidaten, bool alleWerdenGeprueft = false)
     {
-        if (Socket.OSSupportsIPv4)
+        var ursachen = new List<string>();
+        SocketException? letzterFehler = null;
+        var istGebunden = false;
+        foreach (var kandidat in kandidaten)
         {
-            binde(IPAddress.Loopback, port);
+            try
+            {
+                binde(kandidat, port);
+                istGebunden = true;
+                if (!alleWerdenGeprueft)
+                {
+                    return;
+                }
+            }
+            catch (SocketException fehler) when (fehler.SocketErrorCode == SocketError.AddressAlreadyInUse)
+            {
+                throw StartVerweigertException.PortBelegt(adresse, port, fehler);
+            }
+            catch (SocketException fehler)
+            {
+                letzterFehler = fehler;
+                ursachen.Add(Ursache(fehler));
+            }
         }
 
-        if (Socket.OSSupportsIPv6)
+        if (istGebunden)
         {
-            binde(IPAddress.IPv6Loopback, port);
+            return;
+        }
+
+        var text = $"Konfiguration: Adresse {adresse} Port {port} nicht bindbar: {string.Join("; ", ursachen.Distinct())}.";
+        throw new StartVerweigertException(Startcode.Konfiguration, text, letzterFehler);
+    }
+
+    private static string Ursache(SocketException fehler)
+    {
+        return fehler.SocketErrorCode switch
+        {
+            SocketError.AddressNotAvailable => "Adresse nicht auf diesem Rechner vorhanden",
+            SocketError.AddressFamilyNotSupported => "Adressfamilie nicht unterstützt",
+            SocketError.AccessDenied => "Zugriff verweigert (privilegierter Port?)",
+            _ => fehler.SocketErrorCode.ToString()
+        };
+    }
+
+    private static bool IstEchtAufloesbar(string name)
+    {
+        try
+        {
+            return Dns.GetHostAddresses(name).Length > 0;
+        }
+        catch (SocketException)
+        {
+            return false;
         }
     }
 

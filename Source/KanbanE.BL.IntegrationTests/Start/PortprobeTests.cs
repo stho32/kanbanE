@@ -12,7 +12,6 @@ public class PortprobeTests
     [TestCase("0.0.0.0")]
     [TestCase("::")]
     [TestCase("localhost")]
-    [TestCase("rechnername")]
     public void Wenn_ein_IPv4_Listener_den_Port_haelt_dann_weist_die_Vorprobe_die_passende_Bindung_ab(string adresse)
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
@@ -23,6 +22,21 @@ public class PortprobeTests
 
         Assert.That(fehler.Code, Is.EqualTo(Startcode.PortBelegt));
         Assert.That(fehler.Message, Is.EqualTo($"Port {port} auf {adresse} ist belegt."));
+    }
+
+    [Test]
+    public void Wenn_ein_IPv4_Listener_den_Port_haelt_dann_weist_die_Vorprobe_auch_den_eigenen_Rechnernamen_ab()
+    {
+        var rechnername = Dns.GetHostName();
+        var istAufloesbar = Dns.GetHostAddresses(rechnername).Length > 0;
+        Assume.That(istAufloesbar, "Der Rechnername ist auf diesem Rechner nicht auflösbar.");
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        var fehler = Assert.Throws<StartVerweigertException>(() => new Startvoraussetzungen(new Portprobe()).Pruefe(rechnername, port));
+
+        Assert.That(fehler.Code, Is.EqualTo(Startcode.PortBelegt));
     }
 
     [Test]
