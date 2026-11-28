@@ -1,6 +1,6 @@
 namespace KanbanE.BL.Benutzer;
 
-public interface IBenutzerrepository
+public interface IBenutzerRepository
 {
     Task<bool> IstSuperadminVorhandenAsync(CancellationToken ct);
 

@@ -3,7 +3,7 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Benutzer;
 
-public sealed class Benutzerrepository : IBenutzerrepository
+public sealed class BenutzerRepository : IBenutzerRepository
 {
     private const int EindeutigerIndexVerletzt = 2601;
     private const int EindeutigerSchluesselVerletzt = 2627;
@@ -45,7 +45,7 @@ public sealed class Benutzerrepository : IBenutzerrepository
     private readonly string _verbindungszeichenfolge;
     private readonly SqlZugriff _zugriff = new();
 
-    public Benutzerrepository(string verbindungszeichenfolge)
+    public BenutzerRepository(string verbindungszeichenfolge)
     {
         _verbindungszeichenfolge = verbindungszeichenfolge;
     }

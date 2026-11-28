@@ -5,7 +5,7 @@ using KanbanE.BL.Migrationen;
 namespace KanbanE.BL.IntegrationTests.Benutzer;
 
 [TestFixture]
-public class BenutzerrepositoryTests
+public class BenutzerRepositoryTests
 {
     private static readonly DateTimeOffset Beginn = new(2026, 11, 28, 10, 0, 0, TimeSpan.Zero);
     private static readonly Passworthash Hash = new("pbkdf2-sha512$210000$AAECAwQFBgcICQoLDA0ODw==$fGDizGe6ksBQj53v3gtdatSURn6m6vw5vHlxRe6Uq40=");
@@ -14,7 +14,7 @@ public class BenutzerrepositoryTests
     public async Task Wenn_der_superadmin_zum_ersten_mal_angelegt_wird_dann_entstehen_eine_benutzerzeile_und_eine_sitzung()
     {
         await using var datenbank = await LeereDatenbankAsync();
-        var repository = new Benutzerrepository(datenbank.Verbindungszeichenfolge);
+        var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
         var sitzung = Sitzungswert.StelleAus(Zufall(1), Beginn);
         var vorherVorhanden = await repository.IstSuperadminVorhandenAsync(CancellationToken.None);
 
@@ -35,7 +35,7 @@ public class BenutzerrepositoryTests
     public async Task Wenn_der_superadmin_schon_besteht_dann_ist_ein_zweiter_aufruf_abgeschlossen_ohne_neue_zeile()
     {
         await using var datenbank = await LeereDatenbankAsync();
-        var repository = new Benutzerrepository(datenbank.Verbindungszeichenfolge);
+        var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
         await repository.LegeSuperadminMitSitzungAnAsync(Hash, Sitzungswert.StelleAus(Zufall(1), Beginn), CancellationToken.None);
 
         var zweiter = await repository.LegeSuperadminMitSitzungAnAsync(new Passworthash("anderer"), Sitzungswert.StelleAus(Zufall(2), Beginn), CancellationToken.None);
@@ -59,7 +59,7 @@ public class BenutzerrepositoryTests
                 SELECT Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm FROM inserted;
             END;
             """);
-        var repository = new Benutzerrepository(datenbank.Verbindungszeichenfolge);
+        var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
 
         var ergebnis = await repository.LegeSuperadminMitSitzungAnAsync(Hash, Sitzungswert.StelleAus(Zufall(1), Beginn), CancellationToken.None);
 
@@ -72,7 +72,7 @@ public class BenutzerrepositoryTests
     public async Task Wenn_eine_sitzung_nach_idhash_gelesen_wird_dann_kommen_benutzer_und_zeiten_und_ein_unbekannter_idhash_liefert_keine()
     {
         await using var datenbank = await LeereDatenbankAsync();
-        var repository = new Benutzerrepository(datenbank.Verbindungszeichenfolge);
+        var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
         var sitzung = Sitzungswert.StelleAus(Zufall(1), Beginn);
         await repository.LegeSuperadminMitSitzungAnAsync(Hash, sitzung, CancellationToken.None);
 
@@ -87,7 +87,7 @@ public class BenutzerrepositoryTests
     public async Task Wenn_zuletzt_gesehen_vermerkt_wird_dann_liest_die_sitzung_den_neuen_zeitpunkt()
     {
         await using var datenbank = await LeereDatenbankAsync();
-        var repository = new Benutzerrepository(datenbank.Verbindungszeichenfolge);
+        var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
         var sitzung = Sitzungswert.StelleAus(Zufall(1), Beginn);
         await repository.LegeSuperadminMitSitzungAnAsync(Hash, sitzung, CancellationToken.None);
 
