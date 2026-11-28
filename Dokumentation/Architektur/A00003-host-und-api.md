@@ -1,0 +1,48 @@
+---
+id: A00003
+name: Host und API
+code: KanbanE.Host
+ebene: Komponente
+eltern: A00002
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.Host/
+verwandt: []
+domaene: []
+---
+
+# Host und API
+
+## Verantwortung
+
+Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrage aufgelöst, protokolliert, in die einheitliche Fehlerform übersetzt, an genau eine Integration im Kern übergeben wird.
+
+## Schnittstellen
+
+- eingehend: HTTP(S) je Endpunkt unter `/api/`; eingebettete Dateien für alles andere
+- eingehend: `GET /api/instanz` liefert Adresse und Version (I0001), später den Zustand von Datenbank und Ablageordner (I0009)
+- eingehend: `GET /api/ereignisse` als `text/event-stream` (Richtung nach [ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
+- ausgehend: je Anfrage genau eine Integration in [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md); Authentifizierung an [A00015 Rechte](A00015-rechte.md) delegiert
+- ausgehend: Protokollzeilen über den Aspekt [X00001 Logging und Diagnose](Aspekte/X00001-logging-und-diagnose.md)
+
+## Abhaengigkeiten
+
+- [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md)
+- [A00015 Rechte](A00015-rechte.md)
+- [A00006 Eingebettete Oberfläche](A00006-eingebettete-oberflaeche.md)
+
+## Entscheidungen
+
+- [ADR-0003: Oberfläche eingebettet, nur REST und Ereignisstrom](../ADRs/0003-oberflaeche-eingebettet.md) — Akzeptiert, 2026-11-28
+- [ADR-0004: Konfiguration aus Datei, Umgebungsvariablen und Argumenten](../ADRs/0004-konfiguration.md) — Akzeptiert, 2026-11-28
+- [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
+
+## Offene Fragen
+
+- Keine für I0001.
+
+## Notizen / Quellen
+
+Dünner Adapter (IOSP, Grenzregel aus `~/.claude/commands/architektur/_aspekte.md`): hier steht **keine** Fachregel und **kein** SQL. Ablauf beim Start: Konfiguration lesen und prüfen ([ADR-0004](../ADRs/0004-konfiguration.md)) → Migrationen einspielen ([ADR-0002](../ADRs/0002-datenzugriff-und-migrationen.md)) → Port öffnen → eine Zeile `start.bereit` mit Adresse und Port.

@@ -1,0 +1,42 @@
+---
+id: X00006
+name: Konfiguration und Geheimnisse
+art: Aspekt
+geltung: Makro
+befund: Einheitlich
+hausantwort: "Konfigurationszugriff über `Microsoft.Extensions.Configuration`; Zugangsdaten nie im Repository (ADR-0004)"
+betrifft:
+  - A00002
+  - A00003
+  - A00005
+herkunft: dialog
+quellen:
+  - Source/KanbanE.Host/Konfiguration/
+  - Dokumentation/ADRs/0004-konfiguration.md
+---
+
+# Konfiguration und Geheimnisse
+
+## Hausantwort
+
+Eine Konfiguration aus Datei, Umgebungsvariablen und Argumenten, beim Start einmal gelesen und geprüft, mit klarem Vorrang; Geheimnisse (Datenbank-Passwort) stehen nie im Repository ([ADR-0004](../../ADRs/0004-konfiguration.md)).
+
+## Systemantwort
+
+- Ein Bindungstyp `Konfiguration` mit `datenbank`, `adresse`, `port`, `ablage`, `log-ordner`, `log-stufe` und den späteren Grenzwerten.
+- Vorrang: Argumente > Umgebungsvariablen (`KANBANE_*`) > Datei > Vorgabe.
+- Prüfung beim Start mit Exit-Code 2 und einer Zeile je Verstoß; keine halb angenommene Konfiguration.
+- Geheimnisse: nur in `kanbanE.json` (Dateirechte des Eigentümers) oder Umgebungsvariablen; nie im Repository, nie im Protokoll, nie in einer Fehlermeldung.
+- Der Ablageordner ist beim ersten Start eine Vorgabe; verbindlich wird er durch den Superadmin in der Datenbank (I0013).
+
+## Abweichungen
+
+Keine — geplant.
+
+## Offene Fragen
+
+- Keine.
+
+## Notizen / Quellen
+
+Durchsetzung (Makro): Test „gleicher Schlüssel in drei Quellen — Argument gewinnt"; Test „ungültiger Port — Exit 2"; Review-Punkt „keine Verbindungszeichenkette in Log oder Antwort".
