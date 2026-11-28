@@ -58,3 +58,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #12 | Auto-Reviews | rechtschreib-reviewer | bestanden | 4 min | kein Muss · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 12-rechtschreib-reviewer-1 · 0,036 $ · Karte gesamt 17,92 $ |
 | 2026-11-28 | #12 | Auto-Reviews | architektur-reviewer | bestanden | 4 min | kein Muss · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 12-architektur-reviewer-1 · 0,12 $ · Karte gesamt 18,04 $ |
 | 2026-11-28 | #49 | Detailplanung | planer | bestanden | 7 min | B0080–B0090, R00006 mit 10 Kriterien · claude · opus · Lauf 49-planer-1 · 3,27 $ · Karte gesamt 4,83 $ |
+| 2026-11-28 | #49 | Detailplanung | gestalter | bestanden | 11 min | Artboard D0007, sieben Zustände · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 49-gestalter-1 · 0,091 $ · Karte gesamt 4,92 $ |
+| 2026-11-28 | #49 | Detailplanung | fachspezialist | bestanden | 11 min | Glossar D00001–D00019 · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 49-fachspezialist-1 · 0,053 $ · Karte gesamt 4,97 $ |
