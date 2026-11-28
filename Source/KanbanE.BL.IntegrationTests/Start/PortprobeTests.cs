@@ -18,9 +18,8 @@ public class PortprobeTests
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        var konfiguration = new Konfiguration.Konfiguration("unbenutzt", adresse, port);
 
-        var fehler = Assert.Throws<StartVerweigertException>(() => new Startvoraussetzungen(new Portprobe()).Pruefe(konfiguration));
+        var fehler = Assert.Throws<StartVerweigertException>(() => new Startvoraussetzungen(new Portprobe()).Pruefe(adresse, port));
 
         Assert.That(fehler.Code, Is.EqualTo(Startcode.PortBelegt));
         Assert.That(fehler.Message, Is.EqualTo($"Port {port} auf {adresse} ist belegt."));
@@ -33,9 +32,8 @@ public class PortprobeTests
         ersterListener.Start();
         var port = ((IPEndPoint)ersterListener.LocalEndpoint).Port;
         ersterListener.Stop();
-        var konfiguration = new Konfiguration.Konfiguration("unbenutzt", "127.0.0.1", port);
 
-        new Startvoraussetzungen(new Portprobe()).Pruefe(konfiguration);
+        new Startvoraussetzungen(new Portprobe()).Pruefe("127.0.0.1", port);
 
         using var zweiterListener = new TcpListener(IPAddress.Loopback, port);
         Assert.DoesNotThrow(zweiterListener.Start);

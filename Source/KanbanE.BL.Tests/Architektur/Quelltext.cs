@@ -60,13 +60,56 @@ internal sealed class Quelltext
             .ToList();
     }
 
+    public static Quelltext Aus(DirectoryInfo wurzel)
+    {
+        return new Quelltext(wurzel);
+    }
+
     public IReadOnlyList<string> ObersteOrdner(string projekt)
     {
         return Directory.GetDirectories(Path.Combine(Wurzel.FullName, projekt))
+            .Where(ordner => Path.GetFileName(ordner) is not ("bin" or "obj"))
+            .Where(ordner => Directory.EnumerateFiles(ordner, "*.cs", SearchOption.AllDirectories).Any())
             .Select(pfad => Path.GetFileName(pfad))
-            .Where(name => name is not ("bin" or "obj"))
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToList();
+    }
+
+    public IReadOnlyDictionary<string, IReadOnlySet<string>> Topicverweise(string projekt)
+    {
+        var typenJeTopic = ObersteOrdner(projekt)
+            .ToDictionary(topic => topic, topic => TypnamenIn(Path.Combine(Wurzel.FullName, projekt, topic)));
+        var verweise = new Dictionary<string, IReadOnlySet<string>>();
+        foreach (var (topic, _) in typenJeTopic)
+        {
+            var woerter = WoerterOhneMemberzugriff(Path.Combine(Wurzel.FullName, projekt, topic));
+            verweise[topic] = typenJeTopic
+                .Where(anderer => anderer.Key != topic && anderer.Value.Overlaps(woerter))
+                .Select(anderer => anderer.Key)
+                .ToHashSet();
+        }
+
+        return verweise;
+    }
+
+    private static HashSet<string> TypnamenIn(string topicOrdner)
+    {
+        return QuelltexteIn(topicOrdner)
+            .SelectMany(text => Regex.Matches(text, @"\b(?:class|record|interface|enum|struct)\s+(\w+)").Select(treffer => treffer.Groups[1].Value))
+            .ToHashSet();
+    }
+
+    private static HashSet<string> WoerterOhneMemberzugriff(string topicOrdner)
+    {
+        return QuelltexteIn(topicOrdner)
+            .Select(text => Regex.Replace(text, "\"(?:[^\"\\\\]|\\\\.)*\"|//[^\n]*|\\benum\\s+\\w+\\s*\\{[^}]*\\}", " "))
+            .SelectMany(text => Regex.Matches(text, @"(?<![\w.])[A-Za-z_]\w*").Select(treffer => treffer.Value))
+            .ToHashSet();
+    }
+
+    private static IEnumerable<string> QuelltexteIn(string ordner)
+    {
+        return Directory.GetFiles(ordner, "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText);
     }
 
     public IReadOnlyList<string> DateienMitText(string projekt, string text)

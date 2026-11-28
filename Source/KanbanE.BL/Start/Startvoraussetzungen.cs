@@ -2,8 +2,8 @@ namespace KanbanE.BL.Start;
 
 public sealed class Startvoraussetzungen(IPortprobe portprobe)
 {
-    public void Pruefe(Konfiguration.Konfiguration konfiguration)
+    public void Pruefe(string adresse, int port)
     {
-        portprobe.Pruefe(konfiguration.Adresse, konfiguration.Port);
+        portprobe.Pruefe(adresse, port);
     }
 }

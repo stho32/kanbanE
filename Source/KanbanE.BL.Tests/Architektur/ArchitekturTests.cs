@@ -82,4 +82,40 @@ public class ArchitekturTests
 
         Assert.That(ohneGegenstueck, Is.Empty, testprojekt);
     }
+
+    [Test]
+    public void R5_ein_ordner_ohne_quelltext_wie_testresults_zaehlt_nicht_als_topic()
+    {
+        var wurzel = Directory.CreateTempSubdirectory("kanbanE-Quelltext-");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(wurzel.FullName, "Projekt", "Start"));
+            File.WriteAllText(Path.Combine(wurzel.FullName, "Projekt", "Start", "A.cs"), "class A;");
+            Directory.CreateDirectory(Path.Combine(wurzel.FullName, "Projekt", "TestResults", "guid"));
+            File.WriteAllText(Path.Combine(wurzel.FullName, "Projekt", "TestResults", "guid", "coverage.xml"), "<x/>");
+            Directory.CreateDirectory(Path.Combine(wurzel.FullName, "Projekt", "obj"));
+            File.WriteAllText(Path.Combine(wurzel.FullName, "Projekt", "obj", "Erzeugt.cs"), "class E;");
+
+            var ordner = Quelltext.Aus(wurzel).ObersteOrdner("Projekt");
+
+            Assert.That(ordner, Is.EqualTo(new[] { "Start" }));
+        }
+        finally
+        {
+            wurzel.Delete(recursive: true);
+        }
+    }
+
+    [Test]
+    public void R6_die_topics_der_bl_haengen_nur_in_eine_richtung_voneinander_ab()
+    {
+        var verweise = _quelle.Topicverweise("KanbanE.BL");
+
+        var zyklen = verweise
+            .SelectMany(topic => topic.Value.Where(ziel => verweise[ziel].Contains(topic.Key)).Select(ziel => string.CompareOrdinal(topic.Key, ziel) < 0 ? $"{topic.Key} <-> {ziel}" : $"{ziel} <-> {topic.Key}"))
+            .Distinct()
+            .OrderBy(zyklus => zyklus, StringComparer.Ordinal);
+
+        Assert.That(zyklen, Is.Empty);
+    }
 }

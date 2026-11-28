@@ -20,7 +20,7 @@ try
     using var serverzertifikat = HttpsEndpunkt.Lade(zertifikate.Server, zertifikatsablage.Ordner);
     Log.Information("zertifikate.bereit ordner={Ordner} ausgestellt={Ausgestellt}", zertifikatsablage.Ordner, zertifikate.Ausgestellt);
 
-    new Startvoraussetzungen(new Portprobe()).Pruefe(konfiguration);
+    new Startvoraussetzungen(new Portprobe()).Pruefe(konfiguration.Adresse, konfiguration.Port);
     var einspielbericht = await new MigrationenEinspielen().EinspielenAsync(konfiguration.Datenbank, DateTimeOffset.Now);
     Log.Information("migration.eingespielt anzahl={Anzahl}", einspielbericht.AnzahlEingespielt);
 
