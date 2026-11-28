@@ -16,3 +16,4 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #1 | Factory-Optimizer | factory-optimizer | bestanden | 3 min | Cheaper/Projekt: Coverage im letzten Gate-Lauf, umgesetzt 94d520a · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 1-factory-optimizer-1 · 0,062 $ · Karte gesamt 2,41 $ |
 | 2026-11-28 | #1 | Github + Demo aktualisieren | director | bestanden | 3 min | Push github main fb1fb2e; Demo aus main (ca654ab) auf 127.0.0.1:46780, Datenbank kanbanE_Demo, Migrationen 1, PID 1378575; Testaufgabe nachzutragen ab I0049/I0094 |
 | 2026-11-28 | #1 | Kennzahlen | — | — | 44 min | Läufe 5 (bestanden 5) · Rollenzeit 43 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 2,42 $ · Durchlauf 44 min |
+| 2026-11-28 | #1 | Retrospektive | director | — | — | 44 min Durchlauf, 2,42 $, keine Nacharbeit; Schnitt-/Namensfragen kamen nach dem Bau → Umbaukarte #167 |
