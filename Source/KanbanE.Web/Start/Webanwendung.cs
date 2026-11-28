@@ -5,6 +5,7 @@ using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Benutzer.Anlegen;
+using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Start;
@@ -72,6 +73,7 @@ internal static class Webanwendung
         ApiBeschreibung.Bilde(app);
         Einrichtungsendpunkt.Bilde(app, einrichtung);
         Anmeldeendpunkt.Bilde(app);
+        Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
