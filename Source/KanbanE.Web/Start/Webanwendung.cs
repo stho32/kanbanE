@@ -1,6 +1,8 @@
 using System.Security.Cryptography.X509Certificates;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards;
+using KanbanE.BL.Boards.Ansicht;
+using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Instanz;
@@ -73,6 +75,8 @@ internal static class Webanwendung
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
+        Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
+            new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System));
         app.MapFallback("/api/{**rest}", (HttpContext kontext) =>
         {
             Abweisung.Merke(kontext, "weg.unbekannt");

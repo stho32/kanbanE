@@ -1,0 +1,169 @@
+using KanbanE.BL.Boards.Ansicht;
+using KanbanE.BL.Boards.Nutzung;
+using KanbanE.Web.Anmeldung;
+using Microsoft.AspNetCore.Http.Features;
+using Serilog;
+
+namespace KanbanE.Web.Boards;
+
+internal static class Boardleseendpunkt
+{
+    private const string Pfad = "/api/boards";
+    private static readonly Fehlerantwort NichtGefunden = new("board.nicht-gefunden");
+
+    public static void Bilde(IEndpointRouteBuilder app, SichtbareBoardsLesen sammlung, BoardAnsehen ansehen, KartenSeiteLesen seiten,
+        BoardAlsBenutztMerken merken)
+    {
+        Func<HttpContext, Task<IResult>> liesSammlung = kontext => LiesSammlungAsync(kontext, sammlung);
+        Func<HttpContext, string, Task<IResult>> liesBoard = (kontext, slug) => LiesBoardAsync(kontext, slug, ansehen);
+        Func<HttpContext, string, int, Task<IResult>> liesSeite = (kontext, slug, id) => LiesSeiteAsync(kontext, slug, id, seiten);
+        Func<HttpContext, string, Task<IResult>> merke = (kontext, slug) => MerkeAsync(kontext, slug, merken);
+        app.MapGet(Pfad, liesSammlung);
+        app.MapGet(Pfad + "/{slug}", liesBoard);
+        app.MapGet(Pfad + "/{slug}/spalten/{id:int}/karten", liesSeite);
+        app.MapPost(Pfad + "/{slug}/benutzt", merke);
+    }
+
+    private static async Task<IResult> LiesSammlungAsync(HttpContext kontext, SichtbareBoardsLesen sammlung)
+    {
+        var abfrage = kontext.Request.Query;
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var ergebnis = await sammlung.AusfuehrenAsync(benutzer, Wert(abfrage, "sortierung"), Wert(abfrage, "seite"), Wert(abfrage, "proSeite"),
+            kontext.RequestAborted);
+        return ergebnis switch
+        {
+            Boardauswahlergebnis.Gefunden gefunden => AntworteMitAuswahl(gefunden),
+            Boardauswahlergebnis.Ungueltig ungueltig => Ungueltig(ungueltig.Grund),
+            _ => throw new InvalidOperationException("Der Ausgang des Lesens der Board-Liste ist unbekannt.")
+        };
+    }
+
+    private static IResult AntworteMitAuswahl(Boardauswahlergebnis.Gefunden gefunden)
+    {
+        Log.Information("boards.gelesen seite={Seite} proSeite={ProSeite} zeilen={Zeilen}",
+            gefunden.Form.Seite, gefunden.Form.ProSeite, gefunden.GelieferteZeilen);
+        var boards = new List<Boardauswahlantwort.Eintrag>(gefunden.Auswahl.Boardanzahl);
+        foreach (var eintrag in gefunden.Auswahl)
+        {
+            boards.Add(new Boardauswahlantwort.Eintrag(eintrag.Slug, eintrag.Titel));
+        }
+
+        return Results.Ok(new Boardauswahlantwort(boards.AsReadOnly(), gefunden.Auswahl.HatWeitere));
+    }
+
+    private static async Task<IResult> LiesBoardAsync(HttpContext kontext, string slug, BoardAnsehen ansehen)
+    {
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var ergebnis = await ansehen.AusfuehrenAsync(benutzer, slug, Wert(kontext.Request.Query, "kartenProSpalte"), kontext.RequestAborted);
+        return ergebnis switch
+        {
+            Boardleseergebnis.Gefunden gefunden => AntworteMitBoard(gefunden),
+            Boardleseergebnis.NichtGefunden => AntworteNichtGefunden("lesen"),
+            Boardleseergebnis.Ungueltig ungueltig => Ungueltig(ungueltig.Grund),
+            _ => throw new InvalidOperationException("Der Ausgang des Board-Lesens ist unbekannt.")
+        };
+    }
+
+    private static IResult AntworteMitBoard(Boardleseergebnis.Gefunden gefunden)
+    {
+        Log.Information("board.gelesen boardId={BoardId} kartenProSpalte={KartenProSpalte} zeilen={Zeilen}",
+            gefunden.Sicht.Id, gefunden.Form.KartenProSpalte, gefunden.GelieferteZeilen);
+        return Results.Ok(Boardsichtantwort.Aus(gefunden.Sicht));
+    }
+
+    private static async Task<IResult> LiesSeiteAsync(HttpContext kontext, string slug, int spalteId, KartenSeiteLesen seiten)
+    {
+        var abfrage = kontext.Request.Query;
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var ergebnis = await seiten.AusfuehrenAsync(benutzer, slug, spalteId, Wert(abfrage, "nach"), Wert(abfrage, "limit"),
+            kontext.RequestAborted);
+        return ergebnis switch
+        {
+            Kartenseitenergebnis.Gefunden gefunden => AntworteMitSeite(gefunden, spalteId),
+            Kartenseitenergebnis.NichtGefunden => AntworteNichtGefunden("seite"),
+            Kartenseitenergebnis.Ungueltig ungueltig => Ungueltig(ungueltig.Grund),
+            _ => throw new InvalidOperationException("Der Ausgang des Lesens einer Kartenseite ist unbekannt.")
+        };
+    }
+
+    private static IResult AntworteMitSeite(Kartenseitenergebnis.Gefunden gefunden, int spalteId)
+    {
+        var mitCursor = gefunden.Form.Nach is not null;
+        Log.Information("karten.gelesen boardId={BoardId} spalteId={SpalteId} limit={Limit} mitCursor={MitCursor} zeilen={Zeilen}",
+            gefunden.BoardId, spalteId, gefunden.Form.Limit, mitCursor, gefunden.GelieferteZeilen);
+        return Results.Ok(Kartenseitenantwort.Aus(gefunden.Seite));
+    }
+
+    private static async Task<IResult> MerkeAsync(HttpContext kontext, string slug, BoardAlsBenutztMerken merken)
+    {
+        var grenze = kontext.Features.Get<IHttpMaxRequestBodySizeFeature>();
+        if (grenze is { IsReadOnly: false })
+        {
+            grenze.MaxRequestBodySize = 0;
+        }
+
+        var hatKoerper = kontext.Features.Get<IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true;
+        if (hatKoerper)
+        {
+            Log.Warning("board.abgewiesen grund={Grund}", "koerper-beim-merken");
+            await LehneKoerperAbAsync(kontext);
+            return Results.Empty;
+        }
+
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var ergebnis = await merken.AusfuehrenAsync(benutzer, slug, kontext.RequestAborted);
+        return ergebnis switch
+        {
+            Merkergebnis.Gemerkt => Results.NoContent(),
+            Merkergebnis.NichtGefunden => AntworteNichtGefunden("merken"),
+            _ => throw new InvalidOperationException("Der Ausgang des Merkens ist unbekannt.")
+        };
+    }
+
+    private static async Task LehneKoerperAbAsync(HttpContext kontext)
+    {
+        kontext.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
+        kontext.Response.Headers.Connection = "close";
+        await kontext.Response.WriteAsJsonAsync(new Fehlerantwort("anfrage.zu-gross"), kontext.RequestAborted);
+        var istGestueckelt = kontext.Request.ContentLength is null;
+        if (istGestueckelt)
+        {
+            // Ohne angekündigte Länge endet die Verbindung, bevor der Transport den Körper weiter einliest.
+            await kontext.Response.CompleteAsync();
+            kontext.Abort();
+        }
+    }
+
+    private static IResult AntworteNichtGefunden(string weg)
+    {
+        Log.Information("board.nicht-gefunden weg={Weg}", weg);
+        return Results.Json(NichtGefunden, statusCode: StatusCodes.Status404NotFound);
+    }
+
+    private static IResult Ungueltig(Leseformgrund grund)
+    {
+        var fehler = grund switch
+        {
+            Leseformgrund.KartenProSpalte => "lesen.karten-pro-spalte-ungueltig",
+            Leseformgrund.Limit => "lesen.limit-ungueltig",
+            Leseformgrund.Cursor => "lesen.cursor-ungueltig",
+            Leseformgrund.Sortierung => "lesen.sortierung-ungueltig",
+            Leseformgrund.Seite => "lesen.seite-ungueltig",
+            Leseformgrund.ProSeite => "lesen.pro-seite-ungueltig",
+            _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund einer ungültigen Leseform.")
+        };
+        Log.Information("board.lesen-abgewiesen grund={Grund}", fehler);
+        return Results.BadRequest(new Fehlerantwort(fehler));
+    }
+
+    private static string? Wert(IQueryCollection abfrage, string name)
+    {
+        var istGesetzt = abfrage.TryGetValue(name, out var werte);
+        if (!istGesetzt)
+        {
+            return null;
+        }
+
+        return werte.ToString();
+    }
+}

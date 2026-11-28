@@ -226,18 +226,16 @@ public sealed class BoardAnsehenTests
         await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
         var mi = await fall.MiAsync();
         var mebibyte = new string('x', 1024 * 1024);
-        await fall.WennGemerktWirdAsync("entwicklung", mi, mebibyte, gestueckelt: true);
+        var zweiunddreissigMebibyte = new string('x', 32 * 1024 * 1024);
+
+        var einMebibyte = await fall.WennGemerktWirdAsync("entwicklung", mi, mebibyte, gestueckelt: true);
+        await fall.WennGemerktWirdAsync("entwicklung", mi, zweiunddreissigMebibyte, gestueckelt: true);
         var speicherVorher = fall.SpeicherDesProgrammsInByte();
-
-        var antworten = new List<int>();
-        for (var versuch = 0; versuch < 4; versuch++)
-        {
-            antworten.Add((await fall.WennGemerktWirdAsync("entwicklung", mi, mebibyte, gestueckelt: true)).Status);
-        }
-
+        var gross = await fall.WennGemerktWirdAsync("entwicklung", mi, zweiunddreissigMebibyte, gestueckelt: true);
         var zuwachs = fall.SpeicherDesProgrammsInByte() - speicherVorher;
-        Assert.That(antworten, Is.All.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 204");
-        Assert.That(zuwachs, Is.LessThan(1024 * 1024), $"Speicher wuchs um {zuwachs} Byte");
+
+        Assert.That(new[] { einMebibyte.Status, gross.Status }, Is.All.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 204");
+        Assert.That(zuwachs, Is.LessThan(1024 * 1024), $"Speicher wuchs bei 32 MiB Körper um {zuwachs} Byte");
         Assert.That(await fall.NutzungenAsync("mi"), Is.Zero);
         Assert.That((await fall.WennGemerktWirdAsync("entwicklung", mi)).Status, Is.EqualTo(204), "Positivkontrolle: ohne Körper");
     }

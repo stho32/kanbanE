@@ -16,6 +16,24 @@ internal static class Datenbankleser
         return zeilen;
     }
 
+    public static async Task<int> AnzahlNutzungenAsync(string verbindungszeichenfolge, string anmeldename, string slug)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            SELECT COUNT(*)
+              FROM dbo.BoardNutzung n
+              JOIN dbo.Benutzer b ON b.Id = n.BenutzerId
+              JOIN dbo.Board o ON o.Id = n.BoardId
+             WHERE b.Anmeldename = @Anmeldename
+               AND o.Slug = @Slug;
+            """;
+        befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
+        befehl.Parameters.AddWithValue("@Slug", slug);
+        return (int)(await befehl.ExecuteScalarAsync() ?? 0);
+    }
+
     public static async Task<int> AnzahlNutzungenAsync(string verbindungszeichenfolge, string anmeldename)
     {
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);
