@@ -105,8 +105,8 @@ public class ProtokollSchreibenTests
         Assert.That(gesehen, Is.True, "Nachlaufmarke: die spätere Abweisung steht schon im Protokoll, die Debugzeile der früheren Anfrage wäre es auch");
         Assert.That(ansicht.KonsoleAlsZeilen.Select(zeile => zeile.Stufe), Has.None.EqualTo("Debug"));
         Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Stufe), Has.None.EqualTo("Debug"));
-        Assert.That(ansicht.KonsoleAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
-        Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit"));
+        Assert.That(ansicht.KonsoleAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit").And.Not.Contain("anfrage.beantwortet"));
+        Assert.That(ansicht.DateiAlsZeilen.Select(zeile => zeile.Ereignis), Does.Contain("start.bereit").And.Not.Contain("anfrage.beantwortet"));
     }
 
     [Test]
