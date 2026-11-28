@@ -84,6 +84,7 @@ public class NurHttpsTests
         var umgebung = new Dictionary<string, string>
         {
             ["ASPNETCORE_URLS"] = $"http://127.0.0.1:{portAusUrls}",
+            ["ASPNETCORE_PREFERHOSTINGURLS"] = "true",
             ["ASPNETCORE_HTTP_PORTS"] = portAusHttpPorts.ToString(CultureInfo.InvariantCulture),
             ["Kestrel__Endpoints__Klartext__Url"] = $"http://127.0.0.1:{portAusKestrelAbschnitt}"
         };
