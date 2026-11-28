@@ -1,6 +1,7 @@
 using System.Security.Cryptography.X509Certificates;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Nutzung;
@@ -50,7 +51,9 @@ internal static class Webanwendung
         var passwort = new Passwort(zufall);
         var einrichtung = new BL.Benutzer.Einrichtung(benutzerRepository, zufall, TimeProvider.System);
         var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
-        var anmeldung = new BL.Benutzer.Anmelden.Anmeldung(benutzerRepository, passwort, passwort.ErzeugeScheinhash(), zufall, TimeProvider.System);
+        var bremse = new Fehlversuchsbremse(TimeProvider.System);
+        var pruefplatz = new BL.Benutzer.Pruefplatz.Pruefplatz(Environment.ProcessorCount, TimeProvider.System);
+        var anmeldung = new BL.Benutzer.Anmelden.Anmeldung(benutzerRepository, passwort, passwort.ErzeugeScheinhash(), zufall, TimeProvider.System, bremse, pruefplatz);
         var boardAnlegen = new BoardAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler());
         Anfragekontext.Setze(app);
         var benutzerAnlegen = new BenutzerAnlegen(benutzerRepository, passwort, TimeProvider.System);

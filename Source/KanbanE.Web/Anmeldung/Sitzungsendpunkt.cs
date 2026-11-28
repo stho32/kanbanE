@@ -1,5 +1,7 @@
 using KanbanE.BL.Benutzer;
+using System.Globalization;
 using KanbanE.BL.Benutzer.Anmelden;
+using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -78,15 +80,50 @@ internal static class Sitzungsendpunkt
 
     private static IResult Beantworte(HttpResponse antwort, Anmeldeergebnis ergebnis)
     {
-        if (!ergebnis.IstAngemeldet)
+        return ergebnis.Ausgang switch
         {
-            Log.Information("anmeldung.fehlgeschlagen");
-            return Results.Json(Abweisung.Merke(antwort.HttpContext, "anmeldung.fehlgeschlagen"), statusCode: StatusCodes.Status401Unauthorized);
-        }
+            Anmeldeausgang.Angemeldet => BeantworteAngemeldet(antwort, ergebnis),
+            Anmeldeausgang.Gesperrt => BeantworteGesperrt(antwort, ergebnis.Wartezeit!.Value),
+            Anmeldeausgang.Ueberlastet => BeantworteUeberlastet(antwort),
+            _ => BeantworteFehlgeschlagen(antwort, ergebnis.Begonnen)
+        };
+    }
 
+    private static IResult BeantworteAngemeldet(HttpResponse antwort, Anmeldeergebnis ergebnis)
+    {
         Sitzungscookie.Setze(antwort, ergebnis.Sitzung!);
         Log.Information("anmeldung.angemeldet anmeldename={Anmeldename}", ergebnis.Anmeldename);
         return Results.Ok(new Anmeldeantwort(ergebnis.Anmeldename));
+    }
+
+    private static IResult BeantworteFehlgeschlagen(HttpResponse antwort, BegonneneWartezeit? begonnen)
+    {
+        Log.Information("anmeldung.fehlgeschlagen");
+        if (begonnen is not null)
+        {
+            Log.Information("anmeldung.gesperrt fehlversuche={Fehlversuche} wartezeitSekunden={WartezeitSekunden}",
+                begonnen.Fehlversuche, Wartezeit.GanzeSekunden(begonnen.Wartezeit));
+        }
+
+        return Results.Json(Abweisung.Merke(antwort.HttpContext, "anmeldung.fehlgeschlagen"), statusCode: StatusCodes.Status401Unauthorized);
+    }
+
+    private static IResult BeantworteGesperrt(HttpResponse antwort, TimeSpan rest)
+    {
+        var sekunden = Wartezeit.GanzeSekunden(rest);
+        Log.Information("anmeldung.abgewiesen grund={Grund}", "anmeldung.warten");
+        antwort.Headers.CacheControl = "no-store";
+        antwort.Headers.RetryAfter = sekunden.ToString(CultureInfo.InvariantCulture);
+        var gemerkt = Abweisung.Merke(antwort.HttpContext, "anmeldung.warten");
+        return Results.Json(new Wartezeitantwort(gemerkt.Fehler, sekunden), statusCode: StatusCodes.Status429TooManyRequests);
+    }
+
+    private static IResult BeantworteUeberlastet(HttpResponse antwort)
+    {
+        Log.Warning("anmeldung.abgewiesen grund={Grund}", "anmeldung.ueberlastet");
+        antwort.Headers.CacheControl = "no-store";
+        antwort.Headers.RetryAfter = "1";
+        return Results.Json(Abweisung.Merke(antwort.HttpContext, "anmeldung.ueberlastet"), statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 
     private sealed record Zugangsdaten(string Anmeldename, string Passwort);
