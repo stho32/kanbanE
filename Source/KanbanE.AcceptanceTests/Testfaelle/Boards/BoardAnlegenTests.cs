@@ -1,0 +1,94 @@
+using KanbanE.AcceptanceTests.Testsprache.Boards;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
+
+[TestFixture]
+public sealed class BoardAnlegenTests
+{
+    [TestCase("Entwicklung", "entwicklung")]
+    [TestCase("Käse & Öl!", "kaese-oel")]
+    public async Task Wenn_mi_ein_Board_anlegt_dann_hat_es_Adresse_Standardspalten_Nummernkreis_und_Administrator(string titel, string slug)
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        var antwort = await fall.WennMiPerApiAnlegtAsync(titel);
+
+        BoardAnlegen.DannIstDasBoardAngelegt(antwort, titel, slug);
+        await fall.DannSindBoardsGespeichertAsync(1);
+    }
+
+    [Test]
+    public async Task Wenn_eine_Adresse_vergeben_ist_dann_bleibt_es_bei_einem_Board()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        var erstes = await fall.WennMiPerApiAnlegtAsync("Entwicklung");
+        BoardAnlegen.DannIstDasBoardAngelegt(erstes, "Entwicklung", "entwicklung");
+
+        var doppeltes = await fall.WennMiPerApiAnlegtAsync("entwicklung!");
+
+        BoardAnlegen.DannWurdeAbgewiesen(doppeltes, 409, "board.adresse-vergeben", "entwicklung");
+        await fall.DannSindBoardsGespeichertAsync(1);
+    }
+
+    [Test]
+    public async Task Wenn_ein_Titel_ungueltig_ist_dann_entsteht_nichts_und_100_Codepunkte_sind_erlaubt()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        (string Titel, string Grund)[] beispiele =
+        [
+            ("", "leer"), ("   ", "leer"), ("!!!", "ohne-adresse"), ("日本語", "ohne-adresse"),
+            (new string('a', 101), "zu-lang")
+        ];
+        foreach (var (titel, grund) in beispiele)
+        {
+            var antwort = await fall.WennMiPerApiAnlegtAsync(titel);
+            BoardAnlegen.DannWurdeAbgewiesen(antwort, 400, $"board.titel-{grund}");
+        }
+
+        await fall.DannSindBoardsGespeichertAsync(0);
+        var grenzwert = "A" + string.Concat(Enumerable.Repeat("🛠", 99));
+        var gueltig = await fall.WennMiPerApiAnlegtAsync(grenzwert);
+        BoardAnlegen.DannIstDasBoardAngelegt(gueltig, grenzwert, "a");
+        await fall.DannSindBoardsGespeichertAsync(1);
+    }
+
+    [Test]
+    public async Task Wenn_Sitzung_oder_eigene_Herkunft_fehlt_dann_wird_kein_Board_angelegt()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        var anonym = await fall.WennEinAnonymerClientAnlegtAsync();
+        var fremd = await fall.WennMiPerApiAnlegtAsync("Entwicklung", "https://fremd.example");
+
+        BoardAnlegen.DannWurdeAbgewiesen(anonym, 401, "anmeldung.erforderlich");
+        BoardAnlegen.DannWurdeAbgewiesen(fremd, 403, "herkunft.unzulaessig");
+        await fall.DannSindBoardsGespeichertAsync(0);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_Anfragerumpf_die_Grenze_ueberschreitet_dann_entsteht_kein_Board(bool gestueckelt)
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        const string json = "{\"titel\":\"Entwicklung\"}";
+        var grenze = json.PadRight(16 * 1024);
+        var zuGross = await fall.WennMiEinenRumpfSendetAsync(grenze + " ", "application/json", gestueckelt);
+
+        BoardAnlegen.DannWurdeAbgewiesen(zuGross, 413, "anfrage.zu-gross");
+        await fall.DannSindBoardsGespeichertAsync(0);
+        var passend = await fall.WennMiEinenRumpfSendetAsync(grenze, "application/json", gestueckelt);
+        BoardAnlegen.DannIstDasBoardAngelegt(passend, "Entwicklung", "entwicklung");
+        await fall.DannSindBoardsGespeichertAsync(1);
+    }
+
+    [TestCase("{}", "text/plain", 415, "anfrage.inhaltstyp")]
+    [TestCase("{}", "application/json", 400, "anfrage.ungueltig")]
+    [TestCase("{\"titel\":3}", "application/json", 400, "anfrage.ungueltig")]
+    [TestCase("{\"titel\":\"\\ud83d\"}", "application/json", 400, "anfrage.ungueltig")]
+    public async Task Wenn_der_Rumpf_nicht_lesbar_ist_dann_wird_kein_Board_angelegt(string rumpf, string typ, int status, string fehler)
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        var antwort = await fall.WennMiEinenRumpfSendetAsync(rumpf, typ);
+
+        BoardAnlegen.DannWurdeAbgewiesen(antwort, status, fehler);
+        await fall.DannSindBoardsGespeichertAsync(0);
+    }
+}

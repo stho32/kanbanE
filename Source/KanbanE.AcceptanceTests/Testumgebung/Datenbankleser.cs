@@ -4,6 +4,18 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal static class Datenbankleser
 {
+    public static async Task<int[]> BoardenstandAsync(string verbindungszeichenfolge)
+    {
+        string[] tabellen = ["Board", "Nummernkreis", "Spalte", "BoardRecht", "BoardEreignis"];
+        var zeilen = new int[tabellen.Length];
+        for (var index = 0; index < tabellen.Length; index++)
+        {
+            zeilen[index] = await LiesZahlAsync(verbindungszeichenfolge, $"SELECT COUNT(*) FROM dbo.{tabellen[index]}");
+        }
+
+        return zeilen;
+    }
+
     public static async Task<int> AnzahlSuperadminsAsync(string verbindungszeichenfolge)
     {
         return await LiesZahlAsync(verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Benutzer WHERE IstSuperadmin = 1");

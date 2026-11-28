@@ -39,6 +39,8 @@ internal sealed class Anmeldeseite : IAsyncDisposable
 
     public string Adresse => _seite.Url;
 
+    public Boardumschalter Boardumschalter => new(_seite);
+
     public int AlteEinrichtungsdateiAusDemCacheAusgeliefert => Volatile.Read(ref _alteDateiAusgeliefert);
 
     public static async Task<Anmeldeseite> StarteAsync(string adresse, string schluesselPin, Seitenbreite breite, Darstellung darstellung)
