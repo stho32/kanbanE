@@ -108,6 +108,11 @@ h2.seite{font-size:18px;font-weight:600;margin:0 0 4px}
 :where(.btn,.inp):focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .btn:disabled{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
 .btn.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:2px}
+.btn-sicht{display:inline-flex;align-items:center;align-self:flex-start;height:var(--kd-ziel);padding:0 8px;font:11px/1 var(--kd-font);font-weight:500;border:1px solid var(--kd-line-strong);background:var(--kd-surface);color:var(--kd-muted);cursor:pointer;white-space:nowrap}
+.btn-sicht:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.btn-sicht:disabled{background:var(--kd-sunken);border-color:var(--kd-line);cursor:default}
+.lade{width:100%;max-width:1040px;background:var(--kd-surface);border:1px solid var(--kd-line-strong);padding:20px 24px;color:var(--kd-muted);display:flex;flex-direction:column;gap:12px}
+.lade .zeile{margin-top:0}
 .fertig{display:flex;flex-direction:column;gap:6px;padding:16px 20px 20px}
 .fertig p{margin:0}
 .fertig .z{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--kd-status-ok-ink)}
@@ -138,21 +143,107 @@ h2.seite{font-size:18px;font-weight:600;margin:0 0 4px}
   <h1 class="art">D0002 · Erster Start — Schritt 1 „Passwort des Superadmins“</h1>
   <p class="unter">R00003 · I0012 · B0038 · Artboard des Dialogs D0002; Vorlage
     <code>Dokumentation/Auftrag/Wireframes/ErsterStart.html</code>, Abschnitt „Passwort des Superadmins“.
-    Fünf Zustände, je hell und dunkel sowie in Handy-Breite; Schritt 2 (Ablageordner, I0013) ist sichtbar und wartet.
-    Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
+    Zehn Zustände, je hell und dunkel sowie in Handy-Breite; Schritt 2 (Ablageordner, I0013) ist sichtbar und
+    folgt. Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
   <ol class="verz">
+    <li><a href="#zustand-laedt">lädt</a></li>
+    <li><a href="#zustand-ladefehler">Ladefehler</a></li>
     <li><a href="#zustand-leer">leer</a></li>
     <li><a href="#zustand-zu-kurz">zu kurz</a></li>
+    <li><a href="#zustand-zu-lang">zu lang</a></li>
     <li><a href="#zustand-ungleich">Eingaben ungleich</a></li>
+    <li><a href="#zustand-sendet">sendet</a></li>
+    <li><a href="#zustand-fehlgeschlagen">fehlgeschlagen</a></li>
     <li><a href="#zustand-bereits-festgelegt">bereits festgelegt</a></li>
     <li><a href="#zustand-erledigt">erledigt</a></li>
   </ol>
 </header>
 
+<section class="bst" id="zustand-laedt">
+  <div class="bst-kopf">
+    <h2>Zustand „lädt“ <span class="id">#laedt</span></h2>
+    <p>Vor der ersten Anzeige entscheidet <code>GET /api/instanz</code>, ob das Formular erscheint. Bis die Antwort da ist, steht hier nur „Einrichtung wird geladen …“ in <code>role="status"</code> — kein Feld, kein Absendeknopf.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="laedt-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2"><h2 class="seite">Erster Start</h2></div>
+      <div class="lade" role="status">Einrichtung wird geladen …</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="laedt-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2"><h2 class="seite">Erster Start</h2></div>
+      <div class="lade" role="status">Einrichtung wird geladen …</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="laedt-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2"><h2 class="seite">Erster Start</h2></div>
+      <div class="lade" role="status">Einrichtung wird geladen …</div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zustand-ladefehler">
+  <div class="bst-kopf">
+    <h2>Zustand „Ladefehler“ <span class="id">#ladefehler</span></h2>
+    <p><code>/api/instanz</code> antwortet mit 5xx oder gar nicht: Meldung mit Grund und Ausweg, kein Passwortfeld. Der Knopf „Seite neu laden“ lädt die Seite neu; die Meldung steht in <code>role="alert"</code>.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ladefehler-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2"><h2 class="seite">Erster Start</h2></div>
+      <div class="lade">
+        <div class="meldung" role="alert"><b>Die Einrichtung konnte nicht geladen werden.</b> <span>Bitte die Seite neu laden.</span></div>
+        <div class="zeile"><button class="btn" type="button">Seite neu laden</button></div>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ladefehler-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2"><h2 class="seite">Erster Start</h2></div>
+      <div class="lade">
+        <div class="meldung" role="alert"><b>Die Einrichtung konnte nicht geladen werden.</b> <span>Bitte die Seite neu laden.</span></div>
+        <div class="zeile"><button class="btn" type="button">Seite neu laden</button></div>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="ladefehler-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2"><h2 class="seite">Erster Start</h2></div>
+      <div class="lade">
+        <div class="meldung" role="alert"><b>Die Einrichtung konnte nicht geladen werden.</b> <span>Bitte die Seite neu laden.</span></div>
+        <div class="zeile"><button class="btn" type="button">Seite neu laden</button></div>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="bst" id="zustand-leer">
   <div class="bst-kopf">
     <h2>Zustand „leer“ <span class="id">#leer</span></h2>
-    <p>Nach dem Laden: Felder leer, Fokus im Feld Passwort (hier als <code>zeigt-fokus</code> gezeichnet). Schritt 2 ist sichtbar und wartet (<code>disabled</code>). Tasten und Reihenfolge im Kasten darunter.</p>
+    <p><code>/api/instanz</code> meldet „die Einrichtung ist offen“: Felder leer, Fokus im Feld Passwort (hier als <code>zeigt-fokus</code> gezeichnet). Schritt 2 ist sichtbar und wartet (<code>disabled</code>). Tasten und Reihenfolge im Kasten darunter.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -178,10 +269,12 @@ h2.seite{font-size:18px;font-weight:600;margin:0 0 4px}
           <label for="leer-hell-pw">Passwort</label>
           <input class="inp zeigt-fokus" id="leer-hell-pw" type="password" autocomplete="new-password" aria-describedby="leer-hell-pw-hilfe">
           <p class="hilfe" id="leer-hell-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="leer-hell-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="leer-hell-pw2">Passwort wiederholen</label>
           <input class="inp" id="leer-hell-pw2" type="password" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="leer-hell-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -221,10 +314,12 @@ h2.seite{font-size:18px;font-weight:600;margin:0 0 4px}
           <label for="leer-dunkel-pw">Passwort</label>
           <input class="inp zeigt-fokus" id="leer-dunkel-pw" type="password" autocomplete="new-password" aria-describedby="leer-dunkel-pw-hilfe">
           <p class="hilfe" id="leer-dunkel-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="leer-dunkel-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="leer-dunkel-pw2">Passwort wiederholen</label>
           <input class="inp" id="leer-dunkel-pw2" type="password" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="leer-dunkel-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -264,10 +359,12 @@ h2.seite{font-size:18px;font-weight:600;margin:0 0 4px}
           <label for="leer-360-pw">Passwort</label>
           <input class="inp zeigt-fokus" id="leer-360-pw" type="password" autocomplete="new-password" aria-describedby="leer-360-pw-hilfe">
           <p class="hilfe" id="leer-360-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="leer-360-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="leer-360-pw2">Passwort wiederholen</label>
           <input class="inp" id="leer-360-pw2" type="password" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="leer-360-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -286,7 +383,7 @@ h2.seite{font-size:18px;font-weight:600;margin:0 0 4px}
     </div>
   </div>
   <div class="tasten"><b>Tastatur</b>
-<ol><li>Anmeldename (nur lesbar)</li><li>Passwort</li><li>Passwort wiederholen</li><li>Superadmin anlegen</li></ol>
+<ol><li>Anmeldename (nur lesbar)</li><li>Passwort</li><li>Passwort anzeigen</li><li>Passwort wiederholen</li><li>Passwort anzeigen</li><li>Superadmin anlegen</li></ol>
 Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <kbd>Esc</kbd> tut nichts. Nach einer Abweisung steht der Fokus im fehlerhaften Feld, bei 409 auf „Seite neu laden“.
 </div>
 </section>
@@ -294,7 +391,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
 <section class="bst" id="zustand-zu-kurz">
   <div class="bst-kopf">
     <h2>Zustand „zu kurz“ <span class="id">#zu-kurz</span></h2>
-    <p>Abgesendet mit 11 Zeichen (<code>kurz-pferd1</code>): Meldung unter dem Feld Passwort in <code>role="alert"</code>, Feld mit <code>aria-invalid</code> und <code>aria-describedby</code>. Der Fokus steht im fehlerhaften Feld; beide Eingaben bleiben stehen.</p>
+    <p>Abgesendet mit 11 Zeichen (<code>kurz-pferd1</code>), ohne Anfrage: Meldung unter dem Feld Passwort in <code>role="alert"</code>, Feld mit <code>aria-invalid</code> und <code>aria-describedby</code>. Der Fokus steht im fehlerhaften Feld; beide Eingaben bleiben stehen.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -321,10 +418,12 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <input class="inp fehler zeigt-fokus" id="zu-kurz-hell-pw" type="password" value="kurz-pferd1" autocomplete="new-password" aria-describedby="zu-kurz-hell-pw-hilfe zu-kurz-hell-pw-fehler" aria-invalid="true">
           <p class="hilfe" id="zu-kurz-hell-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
           <p class="fehlertext" id="zu-kurz-hell-pw-fehler" role="alert">Zu kurz: 11 Zeichen. Nötig sind mindestens 12.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-kurz-hell-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="zu-kurz-hell-pw2">Passwort wiederholen</label>
           <input class="inp" id="zu-kurz-hell-pw2" type="password" value="kurz-pferd1" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-kurz-hell-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -365,10 +464,12 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <input class="inp fehler zeigt-fokus" id="zu-kurz-dunkel-pw" type="password" value="kurz-pferd1" autocomplete="new-password" aria-describedby="zu-kurz-dunkel-pw-hilfe zu-kurz-dunkel-pw-fehler" aria-invalid="true">
           <p class="hilfe" id="zu-kurz-dunkel-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
           <p class="fehlertext" id="zu-kurz-dunkel-pw-fehler" role="alert">Zu kurz: 11 Zeichen. Nötig sind mindestens 12.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-kurz-dunkel-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="zu-kurz-dunkel-pw2">Passwort wiederholen</label>
           <input class="inp" id="zu-kurz-dunkel-pw2" type="password" value="kurz-pferd1" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-kurz-dunkel-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -409,10 +510,12 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <input class="inp fehler zeigt-fokus" id="zu-kurz-360-pw" type="password" value="kurz-pferd1" autocomplete="new-password" aria-describedby="zu-kurz-360-pw-hilfe zu-kurz-360-pw-fehler" aria-invalid="true">
           <p class="hilfe" id="zu-kurz-360-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
           <p class="fehlertext" id="zu-kurz-360-pw-fehler" role="alert">Zu kurz: 11 Zeichen. Nötig sind mindestens 12.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-kurz-360-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="zu-kurz-360-pw2">Passwort wiederholen</label>
           <input class="inp" id="zu-kurz-360-pw2" type="password" value="kurz-pferd1" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-kurz-360-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -422,6 +525,153 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="zu-kurz-360-pfad">Pfad auf dem Server</label><input class="inp" id="zu-kurz-360-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zustand-zu-lang">
+  <div class="bst-kopf">
+    <h2>Zustand „zu lang“ <span class="id">#zu-lang</span></h2>
+    <p>Abgesendet mit 129 Zeichen, ohne Anfrage: dieselbe Feldmeldung wie bei „zu kurz“, nur mit der oberen Grenze — „Zu lang: 129 Zeichen. Erlaubt sind höchstens 128.“ Gezählt werden Unicode-Codepunkte, wie auf dem Server.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="zu-lang-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="zu-lang-hell-h">
+        <div class="schritt-kopf"><h3 id="zu-lang-hell-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="zu-lang-hell-an">Anmeldename</label>
+          <input class="inp" id="zu-lang-hell-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="zu-lang-hell-an-hilfe">
+          <p class="hilfe" id="zu-lang-hell-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="zu-lang-hell-pw">Passwort</label>
+          <input class="inp fehler zeigt-fokus" id="zu-lang-hell-pw" type="password" value="pferd-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="new-password" aria-describedby="zu-lang-hell-pw-hilfe zu-lang-hell-pw-fehler" aria-invalid="true">
+          <p class="hilfe" id="zu-lang-hell-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <p class="fehlertext" id="zu-lang-hell-pw-fehler" role="alert">Zu lang: 129 Zeichen. Erlaubt sind höchstens 128.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-lang-hell-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="zu-lang-hell-pw2">Passwort wiederholen</label>
+          <input class="inp" id="zu-lang-hell-pw2" type="password" value="pferd-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-lang-hell-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="zu-lang-hell-pfad">Pfad auf dem Server</label><input class="inp" id="zu-lang-hell-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="zu-lang-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="zu-lang-dunkel-h">
+        <div class="schritt-kopf"><h3 id="zu-lang-dunkel-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="zu-lang-dunkel-an">Anmeldename</label>
+          <input class="inp" id="zu-lang-dunkel-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="zu-lang-dunkel-an-hilfe">
+          <p class="hilfe" id="zu-lang-dunkel-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="zu-lang-dunkel-pw">Passwort</label>
+          <input class="inp fehler zeigt-fokus" id="zu-lang-dunkel-pw" type="password" value="pferd-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="new-password" aria-describedby="zu-lang-dunkel-pw-hilfe zu-lang-dunkel-pw-fehler" aria-invalid="true">
+          <p class="hilfe" id="zu-lang-dunkel-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <p class="fehlertext" id="zu-lang-dunkel-pw-fehler" role="alert">Zu lang: 129 Zeichen. Erlaubt sind höchstens 128.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-lang-dunkel-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="zu-lang-dunkel-pw2">Passwort wiederholen</label>
+          <input class="inp" id="zu-lang-dunkel-pw2" type="password" value="pferd-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-lang-dunkel-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="zu-lang-dunkel-pfad">Pfad auf dem Server</label><input class="inp" id="zu-lang-dunkel-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="zu-lang-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="zu-lang-360-h">
+        <div class="schritt-kopf"><h3 id="zu-lang-360-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="zu-lang-360-an">Anmeldename</label>
+          <input class="inp" id="zu-lang-360-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="zu-lang-360-an-hilfe">
+          <p class="hilfe" id="zu-lang-360-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="zu-lang-360-pw">Passwort</label>
+          <input class="inp fehler zeigt-fokus" id="zu-lang-360-pw" type="password" value="pferd-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="new-password" aria-describedby="zu-lang-360-pw-hilfe zu-lang-360-pw-fehler" aria-invalid="true">
+          <p class="hilfe" id="zu-lang-360-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <p class="fehlertext" id="zu-lang-360-pw-fehler" role="alert">Zu lang: 129 Zeichen. Erlaubt sind höchstens 128.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-lang-360-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="zu-lang-360-pw2">Passwort wiederholen</label>
+          <input class="inp" id="zu-lang-360-pw2" type="password" value="pferd-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zu-lang-360-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="zu-lang-360-pfad">Pfad auf dem Server</label><input class="inp" id="zu-lang-360-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
           <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
         </form>
       </section>
@@ -461,11 +711,13 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <label for="ungleich-hell-pw">Passwort</label>
           <input class="inp" id="ungleich-hell-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="ungleich-hell-pw-hilfe">
           <p class="hilfe" id="ungleich-hell-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ungleich-hell-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="ungleich-hell-pw2">Passwort wiederholen</label>
           <input class="inp fehler zeigt-fokus" id="ungleich-hell-pw2" type="password" value="korrekt-pferd-43" autocomplete="new-password" aria-describedby="ungleich-hell-pw2-fehler" aria-invalid="true">
           <p class="fehlertext" id="ungleich-hell-pw2-fehler" role="alert">Die Eingaben stimmen nicht überein.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ungleich-hell-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -505,11 +757,13 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <label for="ungleich-dunkel-pw">Passwort</label>
           <input class="inp" id="ungleich-dunkel-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="ungleich-dunkel-pw-hilfe">
           <p class="hilfe" id="ungleich-dunkel-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ungleich-dunkel-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="ungleich-dunkel-pw2">Passwort wiederholen</label>
           <input class="inp fehler zeigt-fokus" id="ungleich-dunkel-pw2" type="password" value="korrekt-pferd-43" autocomplete="new-password" aria-describedby="ungleich-dunkel-pw2-fehler" aria-invalid="true">
           <p class="fehlertext" id="ungleich-dunkel-pw2-fehler" role="alert">Die Eingaben stimmen nicht überein.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ungleich-dunkel-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -549,11 +803,13 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <label for="ungleich-360-pw">Passwort</label>
           <input class="inp" id="ungleich-360-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="ungleich-360-pw-hilfe">
           <p class="hilfe" id="ungleich-360-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ungleich-360-pw">Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="ungleich-360-pw2">Passwort wiederholen</label>
           <input class="inp fehler zeigt-fokus" id="ungleich-360-pw2" type="password" value="korrekt-pferd-43" autocomplete="new-password" aria-describedby="ungleich-360-pw2-fehler" aria-invalid="true">
           <p class="fehlertext" id="ungleich-360-pw2-fehler" role="alert">Die Eingaben stimmen nicht überein.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ungleich-360-pw2">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
         </form>
@@ -573,14 +829,14 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
   </div>
 </section>
 
-<section class="bst" id="zustand-bereits-festgelegt">
+<section class="bst" id="zustand-sendet">
   <div class="bst-kopf">
-    <h2>Zustand „bereits festgelegt“ <span class="id">#bereits-festgelegt</span></h2>
-    <p>Antwort 409 <code>einrichtung.abgeschlossen</code>, weil ein anderer die Instanz schon eingerichtet hat: Meldung über den Feldern in <code>role="alert"</code>, Felder und „Superadmin anlegen“ gesperrt, einziger Ausweg „Seite neu laden“ (Fokus).</p>
+    <h2>Zustand „sendet“ <span class="id">#sendet</span></h2>
+    <p>Die Anfrage läuft: das Formular trägt <code>aria-busy="true"</code>, der Submit-Knopf ist deaktiviert und heißt „Wird festgelegt …“. Ein zweiter Klick oder Enter sendet nicht; die Antwort übernimmt den Zustand.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
-      <div class="bild" data-theme="light" style="width:1120px" data-zustand="bereits-festgelegt-hell">
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="sendet-hell">
       <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
       <main class="haupt">
       <div class="kopf2">
@@ -589,11 +845,302 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       </div>
       <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
       <div class="weg">
+      <section class="schritt" aria-labelledby="sendet-hell-h">
+        <div class="schritt-kopf"><h3 id="sendet-hell-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt" aria-busy="true">
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="sendet-hell-an">Anmeldename</label>
+          <input class="inp" id="sendet-hell-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="sendet-hell-an-hilfe">
+          <p class="hilfe" id="sendet-hell-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="sendet-hell-pw">Passwort</label>
+          <input class="inp" id="sendet-hell-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="sendet-hell-pw-hilfe">
+          <p class="hilfe" id="sendet-hell-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="sendet-hell-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="sendet-hell-pw2">Passwort wiederholen</label>
+          <input class="inp" id="sendet-hell-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="sendet-hell-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird festgelegt …</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="sendet-hell-pfad">Pfad auf dem Server</label><input class="inp" id="sendet-hell-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="sendet-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="sendet-dunkel-h">
+        <div class="schritt-kopf"><h3 id="sendet-dunkel-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt" aria-busy="true">
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="sendet-dunkel-an">Anmeldename</label>
+          <input class="inp" id="sendet-dunkel-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="sendet-dunkel-an-hilfe">
+          <p class="hilfe" id="sendet-dunkel-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="sendet-dunkel-pw">Passwort</label>
+          <input class="inp" id="sendet-dunkel-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="sendet-dunkel-pw-hilfe">
+          <p class="hilfe" id="sendet-dunkel-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="sendet-dunkel-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="sendet-dunkel-pw2">Passwort wiederholen</label>
+          <input class="inp" id="sendet-dunkel-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="sendet-dunkel-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird festgelegt …</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="sendet-dunkel-pfad">Pfad auf dem Server</label><input class="inp" id="sendet-dunkel-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="sendet-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="sendet-360-h">
+        <div class="schritt-kopf"><h3 id="sendet-360-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt" aria-busy="true">
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="sendet-360-an">Anmeldename</label>
+          <input class="inp" id="sendet-360-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="sendet-360-an-hilfe">
+          <p class="hilfe" id="sendet-360-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="sendet-360-pw">Passwort</label>
+          <input class="inp" id="sendet-360-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="sendet-360-pw-hilfe">
+          <p class="hilfe" id="sendet-360-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="sendet-360-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="sendet-360-pw2">Passwort wiederholen</label>
+          <input class="inp" id="sendet-360-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="sendet-360-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird festgelegt …</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="sendet-360-pfad">Pfad auf dem Server</label><input class="inp" id="sendet-360-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zustand-fehlgeschlagen">
+  <div class="bst-kopf">
+    <h2>Zustand „fehlgeschlagen“ <span class="id">#fehlgeschlagen</span></h2>
+    <p>415, 5xx oder keine Antwort (Netzfehler): Meldung über den Feldern in <code>role="alert"</code>, die Eingaben bleiben stehen, der Knopf ist wieder aktiv — dieselbe Fläche trägt alle drei Fälle, ein erneuter Versuch ist sofort möglich.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="fehlgeschlagen-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="fehlgeschlagen-hell-h">
+        <div class="schritt-kopf"><h3 id="fehlgeschlagen-hell-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt">
+          <div class="meldung" role="alert"><b>Das Festlegen hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="fehlgeschlagen-hell-an">Anmeldename</label>
+          <input class="inp" id="fehlgeschlagen-hell-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="fehlgeschlagen-hell-an-hilfe">
+          <p class="hilfe" id="fehlgeschlagen-hell-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="fehlgeschlagen-hell-pw">Passwort</label>
+          <input class="inp" id="fehlgeschlagen-hell-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="fehlgeschlagen-hell-pw-hilfe">
+          <p class="hilfe" id="fehlgeschlagen-hell-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-hell-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="fehlgeschlagen-hell-pw2">Passwort wiederholen</label>
+          <input class="inp" id="fehlgeschlagen-hell-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-hell-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="fehlgeschlagen-hell-pfad">Pfad auf dem Server</label><input class="inp" id="fehlgeschlagen-hell-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="fehlgeschlagen-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="fehlgeschlagen-dunkel-h">
+        <div class="schritt-kopf"><h3 id="fehlgeschlagen-dunkel-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt">
+          <div class="meldung" role="alert"><b>Das Festlegen hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="fehlgeschlagen-dunkel-an">Anmeldename</label>
+          <input class="inp" id="fehlgeschlagen-dunkel-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="fehlgeschlagen-dunkel-an-hilfe">
+          <p class="hilfe" id="fehlgeschlagen-dunkel-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="fehlgeschlagen-dunkel-pw">Passwort</label>
+          <input class="inp" id="fehlgeschlagen-dunkel-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="fehlgeschlagen-dunkel-pw-hilfe">
+          <p class="hilfe" id="fehlgeschlagen-dunkel-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-dunkel-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="fehlgeschlagen-dunkel-pw2">Passwort wiederholen</label>
+          <input class="inp" id="fehlgeschlagen-dunkel-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-dunkel-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="fehlgeschlagen-dunkel-pfad">Pfad auf dem Server</label><input class="inp" id="fehlgeschlagen-dunkel-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="fehlgeschlagen-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="fehlgeschlagen-360-h">
+        <div class="schritt-kopf"><h3 id="fehlgeschlagen-360-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
+        <form class="schritt-inhalt">
+          <div class="meldung" role="alert"><b>Das Festlegen hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+          <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
+        <div class="feld">
+          <label for="fehlgeschlagen-360-an">Anmeldename</label>
+          <input class="inp" id="fehlgeschlagen-360-an" type="text" value="superadmin" autocomplete="username" readonly aria-describedby="fehlgeschlagen-360-an-hilfe">
+          <p class="hilfe" id="fehlgeschlagen-360-an-hilfe">fest vorgegeben</p>
+        </div>
+        <div class="feld">
+          <label for="fehlgeschlagen-360-pw">Passwort</label>
+          <input class="inp" id="fehlgeschlagen-360-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" aria-describedby="fehlgeschlagen-360-pw-hilfe">
+          <p class="hilfe" id="fehlgeschlagen-360-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-360-pw">Passwort anzeigen</button>
+        </div>
+        <div class="feld">
+          <label for="fehlgeschlagen-360-pw2">Passwort wiederholen</label>
+          <input class="inp" id="fehlgeschlagen-360-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-360-pw2">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Superadmin anlegen</button></div>
+        </form>
+      </section>
+      <section class="schritt wartet" aria-disabled="true">
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
+          <div class="feld"><label for="fehlgeschlagen-360-pfad">Pfad auf dem Server</label><input class="inp" id="fehlgeschlagen-360-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zustand-bereits-festgelegt">
+  <div class="bst-kopf">
+    <h2>Zustand „bereits festgelegt“ <span class="id">#bereits-festgelegt</span></h2>
+    <p>Antwort 409 <code>einrichtung.abgeschlossen</code> oder <code>GET /api/instanz</code> meldet eine abgeschlossene Einrichtung: Lead, Schrittleiste und Meldung sagen dasselbe — Schritt 1 ist abgeschlossen, Schritt 2 folgt. Felder und „Superadmin anlegen“ sind gesperrt, einziger Ausweg „Seite neu laden“ (Fokus).</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="bereits-festgelegt-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Diese Einrichtung ist bereits abgeschlossen. Ein zweites Festlegen ist nicht möglich.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">folgt</span></li></ol>
+      <div class="weg">
       <section class="schritt" aria-labelledby="bereits-festgelegt-hell-h">
         <div class="schritt-kopf"><h3 id="bereits-festgelegt-hell-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
         <form class="schritt-inhalt">
+          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
           <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
-          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b><span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
         <div class="feld">
           <label for="bereits-festgelegt-hell-an">Anmeldename</label>
           <input class="inp" id="bereits-festgelegt-hell-an" type="text" value="superadmin" autocomplete="username" readonly disabled aria-describedby="bereits-festgelegt-hell-an-hilfe">
@@ -603,16 +1150,18 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <label for="bereits-festgelegt-hell-pw">Passwort</label>
           <input class="inp" id="bereits-festgelegt-hell-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" disabled aria-describedby="bereits-festgelegt-hell-pw-hilfe">
           <p class="hilfe" id="bereits-festgelegt-hell-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="bereits-festgelegt-hell-pw" disabled>Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="bereits-festgelegt-hell-pw2">Passwort wiederholen</label>
           <input class="inp" id="bereits-festgelegt-hell-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password" disabled>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="bereits-festgelegt-hell-pw2" disabled>Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn zeigt-fokus" type="button">Seite neu laden</button></div>
         </form>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="bereits-festgelegt-hell-pfad">Pfad auf dem Server</label><input class="inp" id="bereits-festgelegt-hell-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -629,15 +1178,15 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <main class="haupt">
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
-        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+        <p class="lead">Diese Einrichtung ist bereits abgeschlossen. Ein zweites Festlegen ist nicht möglich.</p>
       </div>
-      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">folgt</span></li></ol>
       <div class="weg">
       <section class="schritt" aria-labelledby="bereits-festgelegt-dunkel-h">
         <div class="schritt-kopf"><h3 id="bereits-festgelegt-dunkel-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
         <form class="schritt-inhalt">
+          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
           <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
-          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b><span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
         <div class="feld">
           <label for="bereits-festgelegt-dunkel-an">Anmeldename</label>
           <input class="inp" id="bereits-festgelegt-dunkel-an" type="text" value="superadmin" autocomplete="username" readonly disabled aria-describedby="bereits-festgelegt-dunkel-an-hilfe">
@@ -647,16 +1196,18 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <label for="bereits-festgelegt-dunkel-pw">Passwort</label>
           <input class="inp" id="bereits-festgelegt-dunkel-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" disabled aria-describedby="bereits-festgelegt-dunkel-pw-hilfe">
           <p class="hilfe" id="bereits-festgelegt-dunkel-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="bereits-festgelegt-dunkel-pw" disabled>Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="bereits-festgelegt-dunkel-pw2">Passwort wiederholen</label>
           <input class="inp" id="bereits-festgelegt-dunkel-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password" disabled>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="bereits-festgelegt-dunkel-pw2" disabled>Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn zeigt-fokus" type="button">Seite neu laden</button></div>
         </form>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="bereits-festgelegt-dunkel-pfad">Pfad auf dem Server</label><input class="inp" id="bereits-festgelegt-dunkel-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -673,15 +1224,15 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <main class="haupt">
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
-        <p class="lead">Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.</p>
+        <p class="lead">Diese Einrichtung ist bereits abgeschlossen. Ein zweites Festlegen ist nicht möglich.</p>
       </div>
-      <ol class="schritte" aria-label="Schritte der Einrichtung"><li class="an"><span class="nr">1</span>Superadmin<span class="z">in Arbeit</span></li><li><span class="nr">2</span>Ablageordner<span class="z">wartet</span></li></ol>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">folgt</span></li></ol>
       <div class="weg">
       <section class="schritt" aria-labelledby="bereits-festgelegt-360-h">
         <div class="schritt-kopf"><h3 id="bereits-festgelegt-360-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
         <form class="schritt-inhalt">
+          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
           <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
-          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b><span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
         <div class="feld">
           <label for="bereits-festgelegt-360-an">Anmeldename</label>
           <input class="inp" id="bereits-festgelegt-360-an" type="text" value="superadmin" autocomplete="username" readonly disabled aria-describedby="bereits-festgelegt-360-an-hilfe">
@@ -691,16 +1242,18 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
           <label for="bereits-festgelegt-360-pw">Passwort</label>
           <input class="inp" id="bereits-festgelegt-360-pw" type="password" value="korrekt-pferd-42" autocomplete="new-password" disabled aria-describedby="bereits-festgelegt-360-pw-hilfe">
           <p class="hilfe" id="bereits-festgelegt-360-pw-hilfe">12 bis 128 Zeichen. Zeichenklassen sind keine Pflicht.</p>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="bereits-festgelegt-360-pw" disabled>Passwort anzeigen</button>
         </div>
         <div class="feld">
           <label for="bereits-festgelegt-360-pw2">Passwort wiederholen</label>
           <input class="inp" id="bereits-festgelegt-360-pw2" type="password" value="korrekt-pferd-42" autocomplete="new-password" disabled>
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="bereits-festgelegt-360-pw2" disabled>Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn zeigt-fokus" type="button">Seite neu laden</button></div>
         </form>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="bereits-festgelegt-360-pfad">Pfad auf dem Server</label><input class="inp" id="bereits-festgelegt-360-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -717,14 +1270,14 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
 <section class="bst" id="zustand-erledigt">
   <div class="bst-kopf">
     <h2>Zustand „erledigt“ <span class="id">#erledigt</span></h2>
-    <p>Antwort 200 mit Sitzungs-Cookie: Statuszeile „Angemeldet als superadmin“, Schritt 1 fasst zusammen, Schritt 2 wartet weiter (I0013). Darunter die Startseite, die I0001 heute ausliefert (<code>Source/KanbanE.Host/wwwroot/index.html</code>).</p>
+    <p>Antwort 200 mit Sitzungs-Cookie: Statuszeile „Angemeldet als superadmin“ in <code>role="status"</code>, Schritt 1 fasst zusammen, Schritt 2 folgt mit I0013. Darunter die Startseite, die I0001 heute ausliefert (<code>Source/KanbanE.Host/wwwroot/index.html</code>).</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
       <div class="bild" data-theme="light" style="width:1120px" data-zustand="erledigt-hell">
       <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
       <main class="haupt">
-      <p class="statuszeile"><b>Angemeldet als superadmin</b></p>
+      <p class="statuszeile" role="status"><b>Angemeldet als superadmin</b></p>
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
         <p class="lead">Die Einrichtung ist abgeschlossen.</p>
@@ -740,7 +1293,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
         </div>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt mit I0013</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="erledigt-hell-pfad">Pfad auf dem Server</label><input class="inp" id="erledigt-hell-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -759,7 +1312,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <div class="bild" data-theme="dark" style="width:1120px" data-zustand="erledigt-dunkel">
       <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
       <main class="haupt">
-      <p class="statuszeile"><b>Angemeldet als superadmin</b></p>
+      <p class="statuszeile" role="status"><b>Angemeldet als superadmin</b></p>
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
         <p class="lead">Die Einrichtung ist abgeschlossen.</p>
@@ -775,7 +1328,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
         </div>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt mit I0013</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="erledigt-dunkel-pfad">Pfad auf dem Server</label><input class="inp" id="erledigt-dunkel-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -794,7 +1347,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <div class="bild s360" data-theme="light" data-zustand="erledigt-360">
       <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
       <main class="haupt">
-      <p class="statuszeile"><b>Angemeldet als superadmin</b></p>
+      <p class="statuszeile" role="status"><b>Angemeldet als superadmin</b></p>
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
         <p class="lead">Die Einrichtung ist abgeschlossen.</p>
@@ -810,7 +1363,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
         </div>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">wartet auf Schritt 1</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt mit I0013</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="erledigt-360-pfad">Pfad auf dem Server</label><input class="inp" id="erledigt-360-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -838,21 +1391,41 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
     <li>Anmeldename ist ein <code>readonly</code>-Feld mit <code>value="superadmin"</code> und Hilfetext
       „fest vorgegeben“; keinem Eingabeweg, der ihn ändert.</li>
     <li>Passwortfelder: <code>type="password"</code>, <code>autocomplete="new-password"</code>; Hilfetext
-      „12 bis 128 Zeichen“ unter dem ersten Feld. Die Oberfläche zählt in Unicode-Codepunkten
+      „12 bis 128 Zeichen“ unter dem ersten Feld. „Passwort anzeigen“ steht als eigener Knopf am
+      Feld (<code>aria-pressed</code>, <code>aria-controls</code>); er schaltet nur <code>type</code> zwischen
+      <code>password</code> und <code>text</code> um, nie den Wert. Die Oberfläche zählt in Unicode-Codepunkten
       (<code>[...wert].length</code>) — dieselbe Regel wie der Server, entscheidend ist der Server (400 mit Grund).</li>
     <li>Prüfreihenfolge beim Absenden: Länge (12 … 128), dann Gleichheit der beiden Eingaben, dann der Aufruf.
-      Die Gleichheit prüft nur die Oberfläche; das erste Passwort geht allein an den Server.</li>
+      Die Meldungen lauten „Zu kurz: n Zeichen. Nötig sind mindestens 12.“ und
+      „Zu lang: n Zeichen. Erlaubt sind höchstens 128.“; die Gleichheit prüft nur die Oberfläche,
+      das erste Passwort geht allein an den Server.</li>
+    <li><b>Zustandsfolge</b>: Start mit <code>GET /api/instanz</code> — bis zur Antwort <code>#zustand-laedt</code>,
+      bei 5xx oder Netzfehler <code>#zustand-ladefehler</code> (kein Formular, Knopf „Seite neu laden“),
+      bei offener Einrichtung <code>#zustand-leer</code>, bei abgeschlossener <code>#zustand-bereits-festgelegt</code>.
+      Absenden führt nach bestandener Vorprüfung nach <code>#zustand-sendet</code>. Antworten: 200 →
+      <code>#zustand-erledigt</code>; 400 → Feldmeldung; 409 → <code>#zustand-bereits-festgelegt</code>;
+      415, 5xx und kein Ergebnis → <code>#zustand-fehlgeschlagen</code> (Eingaben bleiben, Knopf wieder aktiv).</li>
+    <li><b>Einmal absenden</b>: während der Anfrage ist der Knopf deaktiviert und das Formular trägt
+      <code>aria-busy="true"</code>; der Text des Knopfes ist „Wird festgelegt …“. Ein zweiter Klick oder
+      <kbd>Enter</kbd> sendet nicht. Jeder Aufruf trägt eine laufende Kennung; Antworten auf einen älteren
+      Aufruf werden verworfen — auch eine verspätete 409, nachdem ein 200 bereits <code>erledigt</code> gezeigt hat.</li>
     <li><b>aria-live</b>: die Feldmeldung steht in einem Element mit <code>role="alert"</code>,
       angebunden per <code>aria-describedby</code> am Feld, das Feld trägt <code>aria-invalid="true"</code>;
-      die 409-Meldung ist ein eigener Block über den Feldern mit <code>role="alert"</code>.
-      Der Fokus springt nach einer Abweisung ins fehlerhafte Feld, bei 409 auf „Seite neu laden“.</li>
+      die 409-, Ladefehler- und Fehlschlag-Meldung ist ein eigener Block über den Feldern mit <code>role="alert"</code>.
+      Der Erfolg steht in <code>role="status"</code> (Statuszeile „Angemeldet als superadmin“), der Ladetext
+      ebenfalls. Der Fokus springt nach einer Abweisung ins fehlerhafte Feld, bei 409 und Ladefehler auf
+      „Seite neu laden“.</li>
     <li>Ein <code>&lt;form&gt;</code> mit einem Submit-Knopf: <kbd>Enter</kbd> im Feld sendet, <kbd>Esc</kbd> tut nichts.
-      Fokusreihenfolge: Anmeldename (nur lesbar) → Passwort → Passwort wiederholen → Superadmin anlegen.</li>
+      Fokusreihenfolge: Anmeldename (nur lesbar) → Passwort → Passwort anzeigen → Passwort wiederholen
+      → Passwort anzeigen → Superadmin anlegen.</li>
     <li>Fokusring 2 px <code>--kd-accent</code>, am Feld mit <code>outline-offset:2px</code> — außen statt innen wie
       in <code>kd-base.css</code>, damit ein Fehlerrand im fokussierten Feld sichtbar bleibt; am Knopf ebenfalls
       <code>offset:2px</code>.</li>
     <li>Schritt 2 ist gezeichnet, aber ohne Daten: kein Pfad, keine Prüfung, <code>disabled</code> und
-      <code>aria-disabled="true"</code> am Block; der Chip „wartet auf Schritt 1“ nennt den Grund. Erst I0013 füllt ihn.</li>
+      <code>aria-disabled="true"</code> am Block. Sein Chip sagt je nach Zustand dasselbe wie die Schrittleiste:
+      „wartet auf Schritt 1“, solange Schritt 1 läuft; „folgt“, wenn die Einrichtung schon
+      abgeschlossen ist; „folgt mit I0013“ nach erfolgreichem Schritt 1. „wartet auf Schritt 1“ steht
+      nie neben einem fertigen Schritt 1. Erst I0013 füllt den Block.</li>
     <li>Die Überschrift „Erster Start“ ist auf der echten Seite <code>h1</code>; im Artboard ist sie
       <code>h2</code>, weil die Artboard-Überschrift die <code>h1</code> trägt.</li>
     <li>Keine Symbole nötig: Zustände tragen Text und Farbe, die Farbe ist nie der einzige Träger
@@ -867,13 +1440,20 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       Zeichnung bleibt beim Token. Vorschlag: ein eigener Rand-Token ≥ 3:1 (Material 3: <code>outline</code> des
       Outlined Text Field), dann hier und überall.</li>
   </ul>
+  <h3>Breiten (gemessen, Kopfzeile der Probe)</h3>
+  <ul>
+    <li>Viewport-Meta bleibt <code>width=device-width, initial-scale=1</code>; die Seite ist eine Spalte, die
+      auf eine Karte umbricht, sobald zwei Karten von 420 px plus Abstand nicht mehr nebeneinander passen.</li>
+    <li>Gemessen je Zustand bei 320, 375, 414, 768 und 1280 px: <code>clientWidth</code> gleich der Breite,
+      <code>scrollWidth</code> gleich <code>clientWidth</code> — kein waagrechtes Scrollen. Der Nachweis
+      (Messausgabe) liegt beim Lauf der Karte.</li>
+    <li>Bei 375 px und 500 px Höhe (Bildschirmtastatur offen) ist „Superadmin anlegen“ per Scrollen
+      erreichbar und wird von keinem festen Element verdeckt — gemessen in einem 375×500-Viewport.</li>
+  </ul>
   <h3>Offen</h3>
   <ul>
-    <li>415 (fremder <code>Content-Type</code>) und 5xx: R00003 nennt nur 400 und 409. Der Entwurf zeigt dafür keine
-      eigene Fläche; vor dem Bau entscheiden, ob dieselbe Meldungsfläche mit „Das Festlegen hat nicht geklappt.
-      Bitte erneut versuchen.“ trägt.</li>
-    <li>Anmelden nach abgeschlossener Einrichtung (I0014) fehlt; „Seite neu laden“ führt heute auf die Startseite
-      aus I0001.</li>
+    <li>Anmelden nach abgeschlossener Einrichtung (I0014) fehlt; „Seite neu laden“ führt heute auf die
+      Startseite aus I0001.</li>
     <li>Der Hinweis auf den Notweg <code>kanbanE --superadmin-passwort</code> aus der Vorlage entfällt hier —
       I0010 ist nicht gebaut.</li>
   </ul>
