@@ -15,7 +15,27 @@ public sealed class SqlTransaktion
 
     public async Task<int> FuehreAusAsync(string sql, IReadOnlyCollection<Abfrageparameter> parameter, CancellationToken ct)
     {
-        await using var befehl = _verbindung.CreateCommand();
+        await using var befehl = ErzeugeBefehl(sql, parameter);
+        return await befehl.ExecuteNonQueryAsync(ct);
+    }
+
+    internal async Task<List<T>> LiesAsync<T>(string sql, IReadOnlyCollection<Abfrageparameter> parameter,
+        Func<SqlDataReader, T> liesZeile, CancellationToken ct)
+    {
+        await using var befehl = ErzeugeBefehl(sql, parameter);
+        await using var leser = await befehl.ExecuteReaderAsync(ct);
+        var zeilen = new List<T>();
+        while (await leser.ReadAsync(ct))
+        {
+            zeilen.Add(liesZeile(leser));
+        }
+
+        return zeilen;
+    }
+
+    private SqlCommand ErzeugeBefehl(string sql, IReadOnlyCollection<Abfrageparameter> parameter)
+    {
+        var befehl = _verbindung.CreateCommand();
         befehl.Transaction = _transaktion;
         befehl.CommandText = sql;
         foreach (var eintrag in parameter)
@@ -23,6 +43,6 @@ public sealed class SqlTransaktion
             befehl.Parameters.AddWithValue(eintrag.Name, eintrag.Wert);
         }
 
-        return await befehl.ExecuteNonQueryAsync(ct);
+        return befehl;
     }
 }
