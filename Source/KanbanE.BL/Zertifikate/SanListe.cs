@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography.X509Certificates;
 
 namespace KanbanE.BL.Zertifikate;
 
@@ -11,6 +12,33 @@ public sealed class SanListe : IEquatable<SanListe>
     {
         _dnsNamen = SortiertOhneDoppelte(dnsNamen);
         _ipAdressen = SortiertOhneDoppelte(ipAdressen.Select(adresse => adresse.ToString()));
+    }
+
+    public static SanListe AusZertifikat(X509Certificate2 zertifikat)
+    {
+        var erweiterung = zertifikat.Extensions.OfType<X509SubjectAlternativeNameExtension>().SingleOrDefault();
+        if (erweiterung is null)
+        {
+            return new SanListe([], []);
+        }
+
+        return new SanListe(erweiterung.EnumerateDnsNames(), erweiterung.EnumerateIPAddresses());
+    }
+
+    public X509Extension AlsErweiterung()
+    {
+        var erweiterung = new SubjectAlternativeNameBuilder();
+        foreach (var dnsName in _dnsNamen)
+        {
+            erweiterung.AddDnsName(dnsName);
+        }
+
+        foreach (var ipAdresse in _ipAdressen)
+        {
+            erweiterung.AddIpAddress(IPAddress.Parse(ipAdresse));
+        }
+
+        return erweiterung.Build(false);
     }
 
     public bool Equals(SanListe? andere)
