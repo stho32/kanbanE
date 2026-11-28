@@ -87,7 +87,7 @@ internal sealed class Testinstanz : IAsyncDisposable
         return await Einrichtungsseite.StarteAsync(Adresse, schluesselPin, breite);
     }
 
-    public async Task<Anmeldeseite> StarteAnmeldeseiteAsync()
+    public async Task<Anmeldeseite> StarteAnmeldeseiteAsync(Darstellung? darstellung = null)
     {
         var schluesselPin = _apiTreiber.LetzterSchluesselPin;
         if (schluesselPin is null)
@@ -95,7 +95,7 @@ internal sealed class Testinstanz : IAsyncDisposable
             throw new InvalidOperationException("Kein TLS-Handschlag gesehen, der Schlüssel-Pin fehlt.");
         }
 
-        return await Anmeldeseite.StarteAsync(Adresse, schluesselPin, Seitenbreite.Breit);
+        return await Anmeldeseite.StarteAsync(Adresse, schluesselPin, Seitenbreite.Breit, WaehleDarstellung(darstellung));
     }
 
     public async Task<Tlsversuch> VersucheInstanzUeberAsync(string host)
@@ -157,6 +157,16 @@ internal sealed class Testinstanz : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _prozess.DisposeAsync();
+    }
+
+    private static Darstellung WaehleDarstellung(Darstellung? gewuenscht)
+    {
+        if (gewuenscht is null)
+        {
+            return Darstellung.Desktop;
+        }
+
+        return gewuenscht;
     }
 
     private static async Task<bool> IstBereitAsync(ApiTreiber apiTreiber, string stammzertifikat, string adresse)

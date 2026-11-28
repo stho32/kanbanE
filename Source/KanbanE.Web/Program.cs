@@ -65,14 +65,11 @@ try
     Herkunftspruefung.Setze(app);
 
     var dateien = new ManifestEmbeddedFileProvider(typeof(Program).Assembly, "wwwroot");
+    var startseite = Startseite.Lade(dateien);
     var statischeDateien = new StaticFileOptions
     {
-        FileProvider = dateien,
-        OnPrepareResponse = antwort =>
-        {
-            var istStartseite = antwort.File.Name == "index.html";
-            antwort.Context.Response.Headers.CacheControl = istStartseite ? "no-cache" : "public, max-age=3600";
-        }
+        FileProvider = new DateienOhneStartseite(dateien),
+        OnPrepareResponse = antwort => antwort.Context.Response.Headers.CacheControl = "public, max-age=3600"
     };
     app.UseStaticFiles(statischeDateien);
     app.UseRouting();
@@ -84,7 +81,7 @@ try
     Anmeldeendpunkt.Bilde(app);
     Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
     app.MapFallback("/api/{**rest}", () => Results.NotFound());
-    app.MapFallbackToFile("index.html", statischeDateien);
+    startseite.Bilde(app);
 
     app.Lifetime.ApplicationStarted.Register(() =>
     {

@@ -144,6 +144,49 @@ public class AnmeldenUndAbmeldenImBrowserTests
         Assert.That(await seite.AnmeldenameInDerKopfzeileAsync(), Is.EqualTo("mi"));
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_eine_eingerichtete_instanz_nach_dem_update_ohne_sitzung_geoeffnet_wird_dann_erscheint_nur_die_anmeldeseite_und_passwort_anzeigen_schaltet_einmal(bool alteDateiImCache)
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        await using var seite = await OeffneNachDemUpdateAsync(anmelden, alteDateiImCache);
+
+        var zustand = await seite.ZustandAsync();
+        var text = await seite.SichtbarerTextAsync();
+        await seite.KlickePasswortAnzeigenAsync();
+        var nachEinemKlick = await seite.PasswortfeldzustandAsync();
+        await seite.KlickePasswortAnzeigenAsync();
+        var nachZweiKlicks = await seite.PasswortfeldzustandAsync();
+
+        Assert.That(zustand, Is.EqualTo("anmelden"));
+        Assert.That(text, Does.Contain("Passwort vergessen?").And.Not.Contain(Startseitentext));
+        Assert.That(await seite.WerBinIchStatusAsync(), Is.EqualTo(401));
+        Assert.That(nachEinemKlick.Typ, Is.EqualTo("text"));
+        Assert.That(nachEinemKlick.Gedrueckt, Is.EqualTo("true"));
+        Assert.That(nachZweiKlicks.Typ, Is.EqualTo("password"));
+        Assert.That(nachZweiKlicks.Gedrueckt, Is.EqualTo("false"));
+        Assert.That(seite.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_die_alte_einrichtungsdatei_im_cache_liegt_dann_fragt_die_seite_sie_unter_der_alten_adresse_nicht_ab()
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        await using var seite = await OeffneNachDemUpdateAsync(anmelden, alteDateiImCache: true);
+
+        Assert.That(seite.AlteEinrichtungsdateiAusDemCacheAusgeliefert, Is.Zero, "die Seite verlässt sich nicht auf die Adresse, unter der der Browser die alte Datei noch frisch hält");
+    }
+
+    private static async Task<Anmeldeseite> OeffneNachDemUpdateAsync(AnmeldenUndAbmelden anmelden, bool alteDateiImCache)
+    {
+        if (alteDateiImCache)
+        {
+            return await anmelden.WennEinMenschNachDemUpdateMitAlterEinrichtungsdateiImCacheOeffnetAsync("/");
+        }
+
+        return await anmelden.WennEinMenschDieOberflaecheOeffnetAsync("/");
+    }
+
     private static async Task PruefeOhneWaagrechtesScrollenAsync(Anmeldeseite seite)
     {
         foreach (var messung in await seite.MissBreitenAsync(320, 375, 414, 768, 1280))

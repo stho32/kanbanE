@@ -1,0 +1,70 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.Extensions.FileProviders;
+
+namespace KanbanE.Web;
+
+/// <summary>
+/// Liefert index.html mit einer Versionsangabe an jedem eigenen Skript und Stil. Der Browser hält die Dateien eine Stunde frisch;
+/// ohne die Angabe träfe nach einem Update eine alte Datei unter derselben Adresse auf die neue Startseite.
+/// </summary>
+internal sealed partial class Startseite
+{
+    public const string Dateiname = "index.html";
+
+    private readonly byte[] _inhalt;
+
+    private Startseite(byte[] inhalt)
+    {
+        _inhalt = inhalt;
+    }
+
+    public static Startseite Lade(IFileProvider dateien)
+    {
+        var html = LiesText(dateien, Dateiname);
+        var mitVersion = EigeneDateien().Replace(html, treffer =>
+        {
+            var pfad = treffer.Groups["pfad"].Value;
+            return $"{treffer.Groups["art"].Value}=\"{pfad}?v={Fingerabdruck(dateien, pfad)}\"";
+        });
+        return new Startseite(Encoding.UTF8.GetBytes(mitVersion));
+    }
+
+    public void Bilde(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/" + Dateiname, Beantworte);
+        app.MapFallback(Beantworte);
+    }
+
+    private async Task Beantworte(HttpContext kontext)
+    {
+        var istAbruf = HttpMethods.IsGet(kontext.Request.Method) || HttpMethods.IsHead(kontext.Request.Method);
+        if (!istAbruf)
+        {
+            kontext.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        kontext.Response.ContentType = "text/html; charset=utf-8";
+        kontext.Response.Headers.CacheControl = "no-cache";
+        kontext.Response.ContentLength = _inhalt.Length;
+        await kontext.Response.Body.WriteAsync(_inhalt, kontext.RequestAborted);
+    }
+
+    [GeneratedRegex("(?<art>src|href)=\"(?<pfad>/[A-Za-z0-9_.-]+\\.(?:js|css))\"")]
+    private static partial Regex EigeneDateien();
+
+    private static string Fingerabdruck(IFileProvider dateien, string pfad)
+    {
+        using var datei = dateien.GetFileInfo(pfad).CreateReadStream();
+        var hash = SHA256.HashData(datei);
+        return Convert.ToHexStringLower(hash)[..12];
+    }
+
+    private static string LiesText(IFileProvider dateien, string pfad)
+    {
+        using var leser = new StreamReader(dateien.GetFileInfo(pfad).CreateReadStream(), Encoding.UTF8);
+        return leser.ReadToEnd();
+    }
+}

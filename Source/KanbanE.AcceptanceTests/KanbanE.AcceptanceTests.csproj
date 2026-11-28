@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Testdaten/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../KanbanE.BL/KanbanE.BL.csproj" />
     <ProjectReference Include="../KanbanE.Web/KanbanE.Web.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

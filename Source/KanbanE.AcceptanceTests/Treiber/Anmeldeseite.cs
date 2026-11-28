@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
@@ -19,6 +20,7 @@ internal sealed class Anmeldeseite : IAsyncDisposable
     private readonly List<string> _konsolenfehler = [];
     private int _anmeldeanfragen;
     private int _abmeldeanfragen;
+    private int _alteDateiAusgeliefert;
 
     private Anmeldeseite(IPlaywright playwright, IBrowser browser, IBrowserContext kontext, IPage seite, string adresse)
     {
@@ -37,7 +39,9 @@ internal sealed class Anmeldeseite : IAsyncDisposable
 
     public string Adresse => _seite.Url;
 
-    public static async Task<Anmeldeseite> StarteAsync(string adresse, string schluesselPin, Seitenbreite breite)
+    public int AlteEinrichtungsdateiAusDemCacheAusgeliefert => Volatile.Read(ref _alteDateiAusgeliefert);
+
+    public static async Task<Anmeldeseite> StarteAsync(string adresse, string schluesselPin, Seitenbreite breite, Darstellung darstellung)
     {
         Browserpfad.StelleSicher();
         var playwright = await Playwright.CreateAsync();
@@ -48,12 +52,25 @@ internal sealed class Anmeldeseite : IAsyncDisposable
         });
         var kontext = await browser.NewContextAsync(new BrowserNewContextOptions
         {
-            ViewportSize = new ViewportSize { Width = breite.Breite, Height = breite.Hoehe }
+            ViewportSize = new ViewportSize { Width = breite.Breite, Height = breite.Hoehe },
+            HasTouch = darstellung.IstTouch,
+            IsMobile = darstellung.IstTouch,
+            ColorScheme = darstellung.Farbschema
         });
         var seite = await kontext.NewPageAsync();
         var anmeldeseite = new Anmeldeseite(playwright, browser, kontext, seite, adresse);
         anmeldeseite.BeobachteSeite();
         return anmeldeseite;
+    }
+
+    public async Task SpieleEinrichtungsdateiAusDemCacheAsync(string inhalt)
+    {
+        // Ein Cache-Treffer des Browsers ist an die genaue Adresse gebunden: nur `/einrichtung.js` ohne Versionsangabe trifft die alte Datei.
+        await _seite.RouteAsync(new Regex("/einrichtung\\.js$"), async route =>
+        {
+            Interlocked.Increment(ref _alteDateiAusgeliefert);
+            await route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "text/javascript", Body = inhalt });
+        });
     }
 
     public async Task OeffneAsync(string pfad)
@@ -85,6 +102,88 @@ internal sealed class Anmeldeseite : IAsyncDisposable
         await Passwortfeld().FillAsync(passwort);
         await _seite.Locator($"{Formular} button[type=submit]").ClickAsync();
         await WarteAufEinenDerZustaendeAsync(EndzustaendeDerAnmeldung);
+    }
+
+    public async Task KlickePasswortAnzeigenAsync()
+    {
+        await _seite.Locator($"{Formular} .btn-sicht").ClickAsync();
+    }
+
+    public async Task TippePruefwortAsync(string pruefwort)
+    {
+        await Passwortfeld().FillAsync(pruefwort);
+    }
+
+    public async Task<Passwortfeldzustand> PasswortfeldzustandAsync()
+    {
+        var werte = await _seite.EvaluateAsync<string[]>("""
+            () => {
+              const feld = document.getElementById('passwort-anmeldung');
+              const knopf = document.querySelector('#anmeldung .btn-sicht');
+              return [feld.type, knopf.getAttribute('aria-pressed'), feld.value, feld.getAttribute('aria-describedby') || '', knopf.textContent.trim()];
+            }
+            """);
+        return new Passwortfeldzustand(werte[0], werte[1], werte[2], werte[3], werte[4]);
+    }
+
+    public async Task<bool> BeschreibtDasPasswortfeldAsync(string erwarteterText)
+    {
+        return await IstBeschreibungAsync(erwarteterText);
+    }
+
+    public async Task<bool> HatDasPasswortfeldKeineBeschreibungAsync()
+    {
+        return await IstBeschreibungAsync("");
+    }
+
+    public async Task<Ringkontrast> RingkontrastDesMenueeintragsAsync()
+    {
+        await _seite.Locator("#kontoknopf").FocusAsync();
+        await _seite.Keyboard.PressAsync("Enter");
+        await _seite.WaitForFunctionAsync("() => document.activeElement && document.activeElement.id === 'abmelden'");
+        var werte = await _seite.EvaluateAsync<double[]>("""
+            () => {
+              const wandle = (farbe) => {
+                const leinwand = document.createElement('canvas');
+                leinwand.width = 1;
+                leinwand.height = 1;
+                const stift = leinwand.getContext('2d', { willReadFrequently: true });
+                stift.fillStyle = '#000000';
+                stift.fillStyle = farbe;
+                stift.fillRect(0, 0, 1, 1);
+                return Array.from(stift.getImageData(0, 0, 1, 1).data.slice(0, 3));
+              };
+              const leuchtdichte = ([r, g, b]) => {
+                const linear = (kanal) => { const wert = kanal / 255; return wert <= 0.03928 ? wert / 12.92 : Math.pow((wert + 0.055) / 1.055, 2.4); };
+                return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+              };
+              const eintrag = document.getElementById('abmelden');
+              const menue = document.getElementById('kontomenue');
+              const stil = getComputedStyle(eintrag);
+              const ring = leuchtdichte(wandle(stil.outlineColor));
+              const flaeche = leuchtdichte(wandle(getComputedStyle(menue).backgroundColor));
+              const heller = Math.max(ring, flaeche);
+              const dunkler = Math.min(ring, flaeche);
+              return [(heller + 0.05) / (dunkler + 0.05), parseFloat(stil.outlineWidth), stil.outlineStyle === 'none' ? 0 : 1];
+            }
+            """);
+        await _seite.Keyboard.PressAsync("Escape");
+        return new Ringkontrast(werte[0], werte[1], werte[2] > 0);
+    }
+
+    public async Task<Ansageregion> AnsageregionAsync()
+    {
+        var werte = await _seite.EvaluateAsync<string[]>("""
+            () => {
+              const region = document.getElementById('ansage');
+              if (!region) return ['fehlt', '', '', ''];
+              const stil = getComputedStyle(region);
+              const verborgen = region.closest('[hidden]') !== null || stil.display === 'none' || stil.visibility === 'hidden';
+              const beschaeftigt = region.closest('[aria-busy="true"]') !== null;
+              return ['da', region.getAttribute('role') || '', [verborgen ? 'verborgen' : 'im-baum', beschaeftigt ? 'beschaeftigt' : ''].filter(Boolean).join('+'), region.textContent.trim()];
+            }
+            """);
+        return new Ansageregion(werte[0] == "da", werte[1], werte[2], werte[3]);
     }
 
     public async Task<Anmeldeformular> FormularAsync()
@@ -156,7 +255,7 @@ internal sealed class Anmeldeseite : IAsyncDisposable
 
     public async Task<string> StatusmeldungAsync()
     {
-        return await ErsterSichtbarerTextAsync("[role=status]:visible:not(.nur-screen)");
+        return await ErsterSichtbarerTextAsync("[role=status]:visible:not(.nur-screen), #abgemeldet:visible");
     }
 
     public async Task<string> SichtbarerTextAsync()
@@ -246,6 +345,19 @@ internal sealed class Anmeldeseite : IAsyncDisposable
         return (await treffer.First.InnerTextAsync()).Trim();
     }
 
+    private async Task<bool> IstBeschreibungAsync(string erwartet)
+    {
+        try
+        {
+            await Assertions.Expect(Passwortfeld()).ToHaveAccessibleDescriptionAsync(erwartet, new LocatorAssertionsToHaveAccessibleDescriptionOptions { Timeout = 1000 });
+            return true;
+        }
+        catch (PlaywrightException)
+        {
+            return false;
+        }
+    }
+
     private ILocator Passwortfeld()
     {
         return _seite.Locator($"{Formular} #passwort-anmeldung");
@@ -295,3 +407,44 @@ internal sealed class Anmeldeseite : IAsyncDisposable
 }
 
 internal sealed record Anmeldeformular(string Anmeldename, string Passwort, bool IstSichtbar);
+
+internal sealed record Passwortfeldzustand(string Typ, string Gedrueckt, string Wert, string BeschriebenDurch, string Knopftext);
+
+internal sealed record Ringkontrast(double Verhaeltnis, double Breite, bool IstSichtbar);
+
+internal sealed record Ansageregion(bool Existiert, string Rolle, string Lage, string Text);
+
+public sealed record Darstellung(bool IstTouch, bool IstDunkel)
+{
+    public static readonly Darstellung Desktop = new(false, false);
+
+    public ColorScheme Farbschema
+    {
+        get
+        {
+            if (IstDunkel)
+            {
+                return ColorScheme.Dark;
+            }
+
+            return ColorScheme.Light;
+        }
+    }
+
+    public override string ToString()
+    {
+        var geraet = "desktop";
+        if (IstTouch)
+        {
+            geraet = "touch";
+        }
+
+        var schema = "hell";
+        if (IstDunkel)
+        {
+            schema = "dunkel";
+        }
+
+        return geraet + "-" + schema;
+    }
+}

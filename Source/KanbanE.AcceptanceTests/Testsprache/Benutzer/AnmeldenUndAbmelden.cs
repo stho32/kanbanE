@@ -111,9 +111,17 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         return _instanz.Konsolenausgabe();
     }
 
-    public async Task<Anmeldeseite> WennEinMenschDieOberflaecheOeffnetAsync(string pfad)
+    public async Task<Anmeldeseite> WennEinMenschDieOberflaecheOeffnetAsync(string pfad, Darstellung? darstellung = null)
+    {
+        var seite = await _instanz.StarteAnmeldeseiteAsync(darstellung);
+        await seite.OeffneAsync(pfad);
+        return seite;
+    }
+
+    public async Task<Anmeldeseite> WennEinMenschNachDemUpdateMitAlterEinrichtungsdateiImCacheOeffnetAsync(string pfad)
     {
         var seite = await _instanz.StarteAnmeldeseiteAsync();
+        await seite.SpieleEinrichtungsdateiAusDemCacheAsync(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Testdaten", "einrichtung-aus-i0012.js")));
         await seite.OeffneAsync(pfad);
         return seite;
     }

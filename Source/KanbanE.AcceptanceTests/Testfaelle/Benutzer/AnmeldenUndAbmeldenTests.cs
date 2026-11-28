@@ -153,6 +153,30 @@ public class AnmeldenUndAbmeldenTests
     }
 
     [Test]
+    public async Task Wenn_die_startseite_geladen_wird_dann_tragen_alle_eigenen_skripte_und_stile_eine_versionsangabe_und_index_html_gibt_es_nicht_unversioniert()
+    {
+        await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+
+        var startseite = await anmelden.WennEinClientRuftAsync("GET", "/");
+        var index = await anmelden.WennEinClientRuftAsync("GET", "/index.html");
+        var verweise = Regex.Matches(startseite.Inhalt, "(?:src|href)=\"(/[A-Za-z0-9_.-]+\\.(?:js|css))(\\?v=[0-9a-f]{12})?\"").ToList();
+
+        Assert.That(startseite.Status, Is.EqualTo(200));
+        Assert.That(startseite.Kopfzeilen, Does.Contain("cache-control: no-cache"));
+        Assert.That(verweise.Select(treffer => treffer.Groups[1].Value), Is.SupersetOf(new[] { "/seite.js", "/einrichtung.js", "/anmeldung.js", "/kd-base.css", "/anmeldung.css" }));
+        foreach (var verweis in verweise)
+        {
+            Assert.That(verweis.Groups[2].Success, Is.True, verweis.Value);
+            var datei = await anmelden.WennEinClientRuftAsync("GET", verweis.Groups[1].Value + verweis.Groups[2].Value);
+            Assert.That(datei.Status, Is.EqualTo(200), verweis.Value);
+            Assert.That(datei.Kopfzeilen, Does.Contain("cache-control: public, max-age=3600"), verweis.Value);
+        }
+
+        Assert.That(index.Status, Is.EqualTo(200));
+        Assert.That(index.Inhalt, Is.EqualTo(startseite.Inhalt), "auch /index.html kommt versioniert aus derselben Quelle");
+    }
+
+    [Test]
     public async Task Wenn_abgemeldet_wird_dann_unterscheidet_das_protokoll_eine_beendete_sitzung_von_keiner()
     {
         await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
