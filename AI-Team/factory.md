@@ -43,12 +43,17 @@ Wie bei kanbanD (Betreiber 2026-11-28), ergänzt `realist: vorschlagen`:
 
 Wie die Dienste des Projekts starten und geprüft werden. Gilt für den Director und jede Rolle. Die Technik (Solution, Projekte, Test-Framework) legt die erste Karte in „Architektur“ fest; der architekt schreibt danach die genauen Befehle hierher.
 
-- **Gate**: `dotnet build --warnaserror && dotnet test`
-- **Installieren**: .NET 10 SDK; Browser-Treiber des Akzeptanztest-Projekts nach der Anleitung des architekt (Playwright für .NET)
+- **SDK und Solution** (architekt #1, ADR-0001): .NET 10 (`10.0.100`), Solution `Source/kanbanE.sln`, NUnit 4; `pwsh` ist nicht installiert.
+- **Bauen ohne Rückstände**: je Rolle `--artifacts-path <eigenes Build-Ziel aus dem Auftragskopf>` (legt `bin`/`obj` außerhalb des Worktrees ab); NuGet-Cache gemeinsam. Vorher `uptime` ≤ 6,0, immer `nice -n 10`.
+- **Gate**: `dotnet build Source/kanbanE.sln --warnaserror --artifacts-path /home/shoff/.cache/software-factory/kanbanE/target-main && dotnet test Source/kanbanE.sln --artifacts-path /home/shoff/.cache/software-factory/kanbanE/target-main`
+- **Gate im Worktree**: derselbe Befehl mit dem eigenen Build-Ziel aus dem Auftragskopf statt `target-main`; schneller Lauf `--filter "TestCategory!=Akzeptanz"`, nur Akzeptanz `dotnet test Source/KanbanE.Akzeptanztests --filter "TestCategory=Akzeptanz"` (brauchen SQL Server und Chromium).
+- **Installieren**: `dotnet restore Source/kanbanE.sln`; Browser ohne `pwsh`: `PLAYWRIGHT_BROWSERS_PATH=/home/shoff/.cache/software-factory/kanbanE/pw-browser dotnet run --project Source/KanbanE.Werkzeuge -- install chromium`.
 - **Datenbank für Tests**: lokale SQL-Server-Instanz, Docker-Container `mssql-lokal` auf `127.0.0.1:14330`; Zugang `sa`, Passwort und Port in `~/.config/mssql-lokal/sa.env` (nie in Repo, Auftrag oder Log schreiben). Jeder Test legt seine eigene Test-Datenbank mit eindeutigem Namen an und löscht sie wieder (Leitplanke 10). Test-Datenbanken, Test-Boards und Wegwerf-Instanzen dürfen jederzeit verworfen, gelöscht und neu gebaut werden — **außer der Demo**: die Datenbank `kanbanE_Demo` und der Ordner `~/Projekte/Demos/kanbanE/` werden von keinem Test, keiner Aufräumroutine und keiner Rolle angefasst; Aufräumen löscht nur Datenbanken mit dem Präfix der Tests, nie `kanbanE_Demo`.
 - **Demo-Instanz** (Betreiber 2026-11-28): läuft immer mit, nur der Director pflegt sie (siehe „Github und Demo bei Erledigt“). Datenbank `kanbanE_Demo` auf `mssql-lokal`, Programm unter `~/Projekte/Demos/kanbanE/programm/` (aus `main` veröffentlicht), Ablageordner `~/Projekte/Demos/kanbanE/ablage/`, Log-Ordner `~/Projekte/Demos/kanbanE/log/`, fester Port `46780`, PID in `~/Projekte/Demos/kanbanE/demo.pid`.
-- **Dienste starten**: kanbanE als CLI-Programm auf freiem Port mit eigener Test-Datenbank und eigenem Ablageordner (Skill `freier-port`); nie gegen die Board-Instanz.
-- **Health-Check**: `GET https://127.0.0.1:<port>/api/instanz` antwortet mit JSON (Stammzertifikat der Instanz als CA; bis I0003 grün ist, über HTTP).
+- **Dienste starten**: kanbanE als CLI-Programm auf freiem Port mit eigener Test-Datenbank und eigenem Ablageordner (Skill `freier-port`); nie gegen die Board-Instanz. `set -a; . ~/.config/mssql-lokal/sa.env; set +a` und `dotnet run --project Source/KanbanE.Host -- --datenbank "Server=127.0.0.1,${MSSQL_PORT};Database=kanbanE_Test_<guid>;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=true" --adresse 127.0.0.1 --port <frei> --ablage <tmp>/ablage --log-ordner <tmp>/log --log-stufe Information` (belegter Port → Exit 4). Ports 46767 (Board) und 46780 (Demo) nie für Tests.
+- **Test-Datenbanken**: Präfix `kanbanE_Test_` + GUID, vom Test angelegt und gelöscht; Aufräumen nur mit diesem Präfix.
+- **Veröffentlichen (Demo)**: `dotnet publish Source/KanbanE.Host -c Release -o ~/Projekte/Demos/kanbanE/programm` (framework-dependent; selbstständige Programme ab I0011).
+- **Health-Check**: `curl -s http://127.0.0.1:<port>/api/instanz` → JSON mit `adresse`, `version`; ab I0003 `curl --cacert <ca.pem> https://…`.
 - **Pfade**: Board der Factory `http://127.0.0.1:46767` (kanbanD), Ordner `/home/shoff/Projekte/Kanban-Boards/kanbanE-Kanbanboard`; Vorlage für die Oberfläche `~/Projekte/kanbanD/web/` (nur lesen).
 
 ## Rechnerlast
