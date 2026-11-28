@@ -4,6 +4,7 @@
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const seite = kanbanE.seite;
   const SITZUNGSPFAD = "/api/sitzung";
+  const HOECHSTE_WARTEZEIT_IN_SEKUNDEN = 900;
 
   let laufendeKennung = 0;
   let anmeldungLaeuft = false;
@@ -99,7 +100,13 @@
 
     const istFehlgeschlagen = antwort.status === 401 && antwort.inhalt.fehler === "anmeldung.fehlgeschlagen";
     if (istFehlgeschlagen) {
-      zeigeFehlgeschlagen();
+      zeigeFehlgeschlagen("", "anmelden-fehlgeschlagen");
+      return;
+    }
+
+    const sekunden = lieseWartezeit(antwort);
+    if (sekunden !== null) {
+      zeigeFehlgeschlagen("Nächster Versuch in " + sekunden + " s.", "anmelden-wartezeit");
       return;
     }
 
@@ -107,12 +114,27 @@
     seite.setzeZustand("anmelden-nicht-geklappt");
   }
 
-  function zeigeFehlgeschlagen() {
+  function lieseWartezeit(antwort) {
+    const istWartezeit = antwort.status === 429 && antwort.inhalt.fehler === "anmeldung.warten";
+    if (!istWartezeit) {
+      return null;
+    }
+
+    const sekunden = antwort.inhalt.wartezeitSekunden;
+    const istZahlImBereich = Number.isInteger(sekunden) && sekunden >= 1 && sekunden <= HOECHSTE_WARTEZEIT_IN_SEKUNDEN;
+    if (!istZahlImBereich) {
+      return null;
+    }
+
+    return sekunden;
+  }
+
+  function zeigeFehlgeschlagen(text, zustand) {
     const passwortfeld = document.getElementById("passwort-anmeldung");
-    zeigeAnmeldemeldung("Anmeldung fehlgeschlagen.", "");
+    zeigeAnmeldemeldung("Anmeldung fehlgeschlagen.", text);
     passwortfeld.value = "";
     passwortfeld.setAttribute("aria-describedby", "anmeldemeldung");
-    seite.setzeZustand("anmelden-fehlgeschlagen");
+    seite.setzeZustand(zustand);
     passwortfeld.focus();
   }
 
