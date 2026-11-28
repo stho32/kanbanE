@@ -813,7 +813,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-unbestaetigt">
   <div class="bst-kopf">
     <h2>Zustand „Anlegen nicht bestätigt“ <span class="id">#zustand-unbestaetigt</span></h2>
-    <p>Netzabbruch oder nach 15 s keine Antwort: Das Board kann bereits gespeichert sein. Der eingegebene Titel „Planung“ bleibt stehen. Der Fokus liegt auf der Meldung; sie erklärt, wo <code>mi</code> vor einem erneuten Versuch nachsehen kann.</p>
+    <p>Netzabbruch oder nach 15 s keine Antwort: Das Board kann bereits gespeichert sein. Der eingegebene Titel „Planung“ bleibt stehen. Der Fokus liegt auf der Meldung; sie sagt, dass das Board trotzdem angelegt worden sein kann; auf eine Board-Liste verweist sie nicht.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
@@ -826,7 +826,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="pop" id="unbestaetigt-hell-pop" role="dialog" aria-labelledby="unbestaetigt-hell-pop-h">
           <h4 class="pop-kopf" id="unbestaetigt-hell-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
-          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-hell-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Prüfe vor einem erneuten Versuch im Board-Umschalter, ob das Board schon in der Liste steht.</span></div>
+          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-hell-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Das Board kann trotzdem angelegt worden sein.</span></div>
             <div class="feld">
               <label for="unbestaetigt-hell-titel">Titel</label>
               <input class="inp" id="unbestaetigt-hell-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-hell-hilfe">
@@ -859,7 +859,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="pop" id="unbestaetigt-dunkel-pop" role="dialog" aria-labelledby="unbestaetigt-dunkel-pop-h">
           <h4 class="pop-kopf" id="unbestaetigt-dunkel-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
-          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-dunkel-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Prüfe vor einem erneuten Versuch im Board-Umschalter, ob das Board schon in der Liste steht.</span></div>
+          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-dunkel-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Das Board kann trotzdem angelegt worden sein.</span></div>
             <div class="feld">
               <label for="unbestaetigt-dunkel-titel">Titel</label>
               <input class="inp" id="unbestaetigt-dunkel-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-dunkel-hilfe">
@@ -892,7 +892,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="pop" id="unbestaetigt-360-pop" role="dialog" aria-labelledby="unbestaetigt-360-pop-h">
           <h4 class="pop-kopf" id="unbestaetigt-360-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
-          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-360-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Prüfe vor einem erneuten Versuch im Board-Umschalter, ob das Board schon in der Liste steht.</span></div>
+          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-360-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Das Board kann trotzdem angelegt worden sein.</span></div>
             <div class="feld">
               <label for="unbestaetigt-360-titel">Titel</label>
               <input class="inp" id="unbestaetigt-360-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-360-hilfe">
@@ -1101,7 +1101,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><b>Meldungen</b>: „Es gibt schon ein Board unter der Adresse <span class="mono">&lt;slug&gt;</span>.“
       (409), „Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö,
       ü, ß oder eine Ziffer.“ (400 ohne Adresse), „Das Anlegen hat nicht geklappt. Bitte erneut versuchen.“
-      (bestätigter Fehlschlag), „Das Anlegen konnte nicht bestätigt werden.“ (Ausgang offen) — alle in
+      (bestätigter Fehlschlag), „Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.“ (Ausgang offen) — alle in
       <code>role="alert"</code> über dem Feld. Die 409 nennt nur die Adresse, nie den Titel oder Inhalt des
       anderen Boards; auch ein untrennbarer Slug mit 40 Zeichen bricht bei Platzmangel um.
       Eine anfangs leere, dauerhafte Live-Region (<code>role="status"</code>) außerhalb des Formulars
@@ -1163,8 +1163,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   <h3>Offen</h3>
   <ul>
     <li>Liste und Suche im Popover (I0051) und das Kürzel <code>b</code> (I0161) fehlen bewusst; das Popover
-      ist so gebaut, dass beides darunter passt. Der Hinweis zum Nachsehen bei unbestätigtem Ausgang
-      verweist auf die Board-Liste (I0051); diese Liste wird hier nicht vorweggezeichnet.</li>
+      ist so gebaut, dass beides darunter passt. Die Meldung bei unbestätigtem Ausgang verweist nicht auf
+      eine Board-Liste zum Nachsehen; die Liste kommt erst mit I0051 und wird hier nicht vorweggezeichnet.</li>
     <li>Die Board-Ansicht (I0050) ist nicht gezeichnet; unter der Kopfzeile steht dafür die markierte Lücke.</li>
     <li>„Leer“ und „zu lang“ (400) haben keinen eigenen Zustand; sie nutzen die Meldungsfläche von
       <code>#zustand-ohne-adresse</code>. Wortlaut beim Bau als Vorschlag: „Bitte einen Titel eingeben.“ bzw.

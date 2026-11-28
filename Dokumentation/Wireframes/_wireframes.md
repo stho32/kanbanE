@@ -53,6 +53,8 @@ Vorlage `Dokumentation/Auftrag/Wireframes/ErsterStart.html` die Vorgabe, für da
 
 - Die Board-Ansicht (I0050) ist nicht gezeichnet; unter der Kopfzeile steht im Zustand „angelegt“ die
   markierte Lücke. Liste und Suche im Umschalter (I0051) und das Kürzel `b` (I0161) fehlen bewusst.
+  Die Meldung „Anlegen nicht bestätigt“ („Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem
+  angelegt worden sein.“, Frist 15 s, F21) verweist deshalb nicht auf eine Board-Liste.
 - `D0002.dc.html` und `D0003.dc.html` liegen auf `karte/12` bzw. `karte/14`; ihre Rahmen in
   `canvas.json` kommen mit dem Merge. Hier führt `canvas.json` nur `D0007`, weil `gesamtansicht.py`
   fehlende Dateien nicht überspringt.
