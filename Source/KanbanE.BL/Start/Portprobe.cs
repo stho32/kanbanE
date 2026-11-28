@@ -3,8 +3,12 @@ using System.Net.Sockets;
 
 namespace KanbanE.BL.Start;
 
-public sealed class Portprobe : IPortprobe
+public sealed class Portprobe(Action<IPAddress, int> binde) : IPortprobe
 {
+    public Portprobe() : this(BindeEchtKurz)
+    {
+    }
+
     public void Pruefe(string adresse, int port)
     {
         try
@@ -18,11 +22,11 @@ public sealed class Portprobe : IPortprobe
         }
     }
 
-    private static void BindeKurz(Bindeadresse bindeadresse, int port)
+    private void BindeKurz(Bindeadresse bindeadresse, int port)
     {
         if (bindeadresse.IpAdresse is { } ipAdresse)
         {
-            BindeKurz(ipAdresse, port);
+            binde(ipAdresse, port);
             return;
         }
 
@@ -34,27 +38,27 @@ public sealed class Portprobe : IPortprobe
 
         if (Socket.OSSupportsIPv6)
         {
-            BindeKurz(IPAddress.IPv6Any, port);
+            binde(IPAddress.IPv6Any, port);
             return;
         }
 
-        BindeKurz(IPAddress.Any, port);
+        binde(IPAddress.Any, port);
     }
 
-    private static void BindeLoopbackKurz(int port)
+    private void BindeLoopbackKurz(int port)
     {
         if (Socket.OSSupportsIPv4)
         {
-            BindeKurz(IPAddress.Loopback, port);
+            binde(IPAddress.Loopback, port);
         }
 
         if (Socket.OSSupportsIPv6)
         {
-            BindeKurz(IPAddress.IPv6Loopback, port);
+            binde(IPAddress.IPv6Loopback, port);
         }
     }
 
-    private static void BindeKurz(IPAddress adresse, int port)
+    private static void BindeEchtKurz(IPAddress adresse, int port)
     {
         using var socket = new Socket(adresse.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         var bindetAufBeidenAdressfamilien = adresse.Equals(IPAddress.IPv6Any);
