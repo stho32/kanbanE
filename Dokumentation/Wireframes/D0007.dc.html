@@ -120,8 +120,12 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .hilfe{margin:0;font-size:11px;color:var(--kd-muted)}
 .meldung{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--kd-status-error-ink);background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);font-size:12px}
 .meldung b{font-size:12px;font-weight:600}
-/* Fokus auf der Meldung (5xx/Netzfehler): --kd-accent misst auf dem Fehlerhintergrund im Dunkeln 2,87:1, das Ink 7,75:1. */
+.meldung .mono{overflow-wrap:anywhere}
+/* Die Fehlerfarbe ist bestätigten Fehlern vorbehalten. */
+.meldung-unbestaetigt{border-color:var(--kd-muted);background:var(--kd-sunken);color:var(--kd-text)}
+/* Fokus auf der Fehlermeldung: --kd-accent misst auf dem Fehlerhintergrund im Dunkeln 2,87:1, das Ink 7,75:1. */
 .meldung.zeigt-fokus{outline:2px solid var(--kd-status-error-ink);outline-offset:2px}
+.meldung-unbestaetigt.zeigt-fokus{outline-color:var(--kd-text)}
 .zeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-block-size:var(--kd-ziel);height:var(--kd-row);padding:0 12px;font:inherit;font-weight:500;border:1px solid var(--kd-line-strong);background:var(--kd-surface);color:var(--kd-text);cursor:pointer;white-space:nowrap}
 .btn-haupt{background:var(--kd-accent);border-color:var(--kd-accent);color:var(--kd-on-accent)}
@@ -172,7 +176,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   <h1 class="art">D0007 · Board — der Umschalter in der Kopfzeile mit „Board anlegen“</h1>
   <p class="unter">R00006 · I0049 · B0089 · Artboard des Dialogs D0007. Kopfzeile nach
     <code>Dokumentation/Auftrag/Wireframes/Board.html</code> und <code>BoardHandy.html</code>, das Popover
-    „Boards“ nach kanbanD <code>web/ansicht.js</code>, ausgelegt nach Material 3. Sieben Zustände, je hell
+    „Boards“ nach kanbanD <code>web/ansicht.js</code>, ausgelegt nach Material 3. Neun Zustände, je hell
     und dunkel sowie in Handy-Breite. Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
   <ol class="verz">
     <li><a href="#zustand-kein-board">kein Board</a></li>
@@ -181,7 +185,9 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#zustand-vergeben">Adresse vergeben</a></li>
     <li><a href="#zustand-ohne-adresse">ohne Adresse</a></li>
     <li><a href="#zustand-fehlgeschlagen">fehlgeschlagen</a></li>
+    <li><a href="#zustand-unbestaetigt">Anlegen nicht bestätigt</a></li>
     <li><a href="#zustand-angelegt">angelegt</a></li>
+    <li><a href="#zustand-abgebrochen">abgebrochen</a></li>
   </ol>
 </header>
 
@@ -198,18 +204,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="wahl">
           <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="kein-board-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
+        <div class="pop" id="kein-board-hell-pop" role="dialog" aria-labelledby="kein-board-hell-pop-h">
+          <h4 class="pop-kopf" id="kein-board-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt"><p class="pop-leer">Noch kein Board.</p></div>
+          <button class="pop-aktion zeigt-fokus" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
-        <div class="pop" id="kein-board-hell-pop" role="dialog" aria-labelledby="kein-board-hell-pop-h">
-          <h4 class="pop-kopf" id="kein-board-hell-pop-h">Boards</h4>
-          <div class="pop-inhalt"><p class="pop-leer">Noch kein Board.</p></div>
-          <button class="pop-aktion zeigt-fokus" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
-        </div>
       </header>
+      <p class="nur-screen" role="status"></p>
       <main class="haupt">
       </main>
       </div>
@@ -221,18 +228,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="wahl">
           <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="kein-board-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
+        <div class="pop" id="kein-board-dunkel-pop" role="dialog" aria-labelledby="kein-board-dunkel-pop-h">
+          <h4 class="pop-kopf" id="kein-board-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt"><p class="pop-leer">Noch kein Board.</p></div>
+          <button class="pop-aktion zeigt-fokus" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
-        <div class="pop" id="kein-board-dunkel-pop" role="dialog" aria-labelledby="kein-board-dunkel-pop-h">
-          <h4 class="pop-kopf" id="kein-board-dunkel-pop-h">Boards</h4>
-          <div class="pop-inhalt"><p class="pop-leer">Noch kein Board.</p></div>
-          <button class="pop-aktion zeigt-fokus" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
-        </div>
       </header>
+      <p class="nur-screen" role="status"></p>
       <main class="haupt">
       </main>
       </div>
@@ -244,18 +252,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="wahl">
           <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="kein-board-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
+        <div class="pop" id="kein-board-360-pop" role="dialog" aria-labelledby="kein-board-360-pop-h">
+          <h4 class="pop-kopf" id="kein-board-360-pop-h">Boards</h4>
+          <div class="pop-inhalt"><p class="pop-leer">Noch kein Board.</p></div>
+          <button class="pop-aktion zeigt-fokus" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
-        <div class="pop" id="kein-board-360-pop" role="dialog" aria-labelledby="kein-board-360-pop-h">
-          <h4 class="pop-kopf" id="kein-board-360-pop-h">Boards</h4>
-          <div class="pop-inhalt"><p class="pop-leer">Noch kein Board.</p></div>
-          <button class="pop-aktion zeigt-fokus" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
-        </div>
       </header>
+      <p class="nur-screen" role="status"></p>
       <main class="haupt">
       </main>
       </div>
@@ -266,175 +275,199 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-eingabe">
   <div class="bst-kopf">
     <h2>Zustand „Eingabe“ <span class="id">#zustand-eingabe</span></h2>
-    <p>„Board anlegen“ ersetzt den Menüinhalt durch ein Formular: Titel (1 bis 100 Zeichen, getrimmt), Fokus im Feld, „Anlegen“ als Hauptaktion, „Abbrechen“ als Textknopf. <kbd>Enter</kbd> im Feld sendet. Eine Vorschau der Adresse gibt es bewusst nicht — die Adresse entsteht allein auf dem Server; eine zweite Regel im Browser hätte eigene Grenzwerte.</p>
+    <p>Nach dem Anlegen von „Entwicklung“ (201) öffnet <code>mi</code> das Formular erneut. Der Umschalter nennt weiterhin „Entwicklung“, die Adresse bleibt <code>#/board/entwicklung</code>. Gezeichnet ist der neue Entwurf „Planung“. <kbd>Enter</kbd> im Titelfeld sendet; eine Adressvorschau gibt es nicht.</p>
   </div>
   <div class="buehne">
-    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
       <div class="bild" data-theme="light" style="width:1120px" data-zustand="eingabe-hell">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
         <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="eingabe-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
-        <nav class="kz-nav" aria-label="Hauptnavigation">
-          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
-        </nav>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="eingabe-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="eingabe-hell-pop" role="dialog" aria-labelledby="eingabe-hell-pop-h">
           <h4 class="pop-kopf" id="eingabe-hell-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
             <div class="feld">
               <label for="eingabe-hell-titel">Titel</label>
-              <input class="inp zeigt-fokus" id="eingabe-hell-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-describedby="eingabe-hell-hilfe">
+              <input class="inp zeigt-fokus" id="eingabe-hell-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="eingabe-hell-hilfe">
             </div>
             <p class="hilfe" id="eingabe-hell-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
-        </div>
-      </header>
-      <main class="haupt">
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
-      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="eingabe-dunkel">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
-        <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="eingabe-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="eingabe-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="eingabe-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="eingabe-dunkel-pop" role="dialog" aria-labelledby="eingabe-dunkel-pop-h">
           <h4 class="pop-kopf" id="eingabe-dunkel-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
             <div class="feld">
               <label for="eingabe-dunkel-titel">Titel</label>
-              <input class="inp zeigt-fokus" id="eingabe-dunkel-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-describedby="eingabe-dunkel-hilfe">
+              <input class="inp zeigt-fokus" id="eingabe-dunkel-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="eingabe-dunkel-hilfe">
             </div>
             <p class="hilfe" id="eingabe-dunkel-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
-        </div>
-      </header>
-      <main class="haupt">
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
-      <div class="bild s360" data-theme="light" data-zustand="eingabe-360">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
-        <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="eingabe-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
+      <div class="bild s360" data-theme="light" data-zustand="eingabe-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="eingabe-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="eingabe-360-pop" role="dialog" aria-labelledby="eingabe-360-pop-h">
           <h4 class="pop-kopf" id="eingabe-360-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
             <div class="feld">
               <label for="eingabe-360-titel">Titel</label>
-              <input class="inp zeigt-fokus" id="eingabe-360-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-describedby="eingabe-360-hilfe">
+              <input class="inp zeigt-fokus" id="eingabe-360-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="eingabe-360-hilfe">
             </div>
             <p class="hilfe" id="eingabe-360-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
         </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
       </header>
+      <p class="nur-screen" role="status"></p>
       <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
   </div>
   <div class="tasten"><b>Tastatur</b>
 <ol><li>Board-Umschalter</li><li>Board anlegen</li><li>Titel</li><li>Anlegen</li><li>Abbrechen</li></ol>
-<kbd>Enter</kbd> im Feld sendet, <kbd>Esc</kbd> schließt das Popover und gibt den Fokus an den Umschalter zurück, <kbd>Tab</kbd> bleibt im Popover (vom letzten Element auf das erste). Ein Klick daneben schließt ebenfalls; der Fokus geht dann an den Umschalter. Nach 400 und 409 steht der Fokus im Titelfeld, nach 5xx auf der Meldung, nach 201 auf dem Umschalter.
+<kbd>Enter</kbd> im Feld sendet. <kbd>Tab</kbd> und <kbd>Umschalt</kbd>+<kbd>Tab</kbd> können das nichtmodale Popover verlassen; dabei läuft der Fokus normal weiter. <kbd>Esc</kbd> oder „Abbrechen“ schließen es und geben den Fokus an den Umschalter zurück. Nach 400 und 409 steht der Fokus im Titelfeld, bei bestätigtem Fehlschlag oder unbestätigtem Ausgang auf der Meldung, nach 201 auf dem Umschalter.
 </div>
 </section>
 
 <section class="bst" id="zustand-sendet">
   <div class="bst-kopf">
     <h2>Zustand „wird gesendet“ <span class="id">#zustand-sendet</span></h2>
-    <p>Die Anfrage läuft: das Formular trägt <code>aria-busy="true"</code>, der Knopf ist deaktiviert und heißt „Wird angelegt …“, „Abbrechen“ ebenso; das Feld ist <code>readonly</code>, der Wert bleibt lesbar. Eine versteckte Live-Region (<code>role="status"</code>) sagt „Board wird angelegt …“ an. Genau ein <code>POST /api/boards</code> — ein zweiter Klick oder <kbd>Enter</kbd> sendet nicht.</p>
+    <p>Die Anfrage läuft: das Formular trägt <code>aria-busy="true"</code>, das Feld ist <code>readonly</code>, beide Knöpfe sind deaktiviert. Die dauerhaft vorhandene Live-Region (<code>role="status"</code>) außerhalb des Popovers kündigt „Board wird angelegt …“ einmal vor der Antwort an, unabhängig davon, ob <kbd>Enter</kbd> oder der Knopf ausgelöst hat. Genau ein <code>POST /api/boards</code>.</p>
   </div>
   <div class="buehne">
-    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
       <div class="bild" data-theme="light" style="width:1120px" data-zustand="sendet-hell">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
         <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="sendet-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
-        <nav class="kz-nav" aria-label="Hauptnavigation">
-          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
-        </nav>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="sendet-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="sendet-hell-pop" role="dialog" aria-labelledby="sendet-hell-pop-h">
           <h4 class="pop-kopf" id="sendet-hell-pop-h">Board anlegen</h4>
           <form class="pop-inhalt" aria-busy="true">
-            <p class="nur-screen" role="status">Board wird angelegt …</p>
             <div class="feld">
               <label for="sendet-hell-titel">Titel</label>
-              <input class="inp" id="sendet-hell-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" readonly aria-describedby="sendet-hell-hilfe">
+              <input class="inp" id="sendet-hell-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" readonly aria-describedby="sendet-hell-hilfe">
             </div>
             <p class="hilfe" id="sendet-hell-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird angelegt …</button><button class="textknopf" type="button" disabled>Abbrechen</button></div>
           </form>
         </div>
-      </header>
-      <main class="haupt">
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
-      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="sendet-dunkel">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
-        <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="sendet-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
+      </header>
+      <p class="nur-screen" role="status">Board wird angelegt …</p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="sendet-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="sendet-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
         <div class="pop" id="sendet-dunkel-pop" role="dialog" aria-labelledby="sendet-dunkel-pop-h">
           <h4 class="pop-kopf" id="sendet-dunkel-pop-h">Board anlegen</h4>
           <form class="pop-inhalt" aria-busy="true">
-            <p class="nur-screen" role="status">Board wird angelegt …</p>
             <div class="feld">
               <label for="sendet-dunkel-titel">Titel</label>
-              <input class="inp" id="sendet-dunkel-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" readonly aria-describedby="sendet-dunkel-hilfe">
+              <input class="inp" id="sendet-dunkel-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" readonly aria-describedby="sendet-dunkel-hilfe">
             </div>
             <p class="hilfe" id="sendet-dunkel-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird angelegt …</button><button class="textknopf" type="button" disabled>Abbrechen</button></div>
           </form>
         </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
       </header>
+      <p class="nur-screen" role="status">Board wird angelegt …</p>
       <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
-    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
       <div class="bild s360" data-theme="light" data-zustand="sendet-360">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
         <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="sendet-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="sendet-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="sendet-360-pop" role="dialog" aria-labelledby="sendet-360-pop-h">
+          <h4 class="pop-kopf" id="sendet-360-pop-h">Board anlegen</h4>
+          <form class="pop-inhalt" aria-busy="true">
+            <div class="feld">
+              <label for="sendet-360-titel">Titel</label>
+              <input class="inp" id="sendet-360-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" readonly aria-describedby="sendet-360-hilfe">
+            </div>
+            <p class="hilfe" id="sendet-360-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
+            <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird angelegt …</button><button class="textknopf" type="button" disabled>Abbrechen</button></div>
+          </form>
         </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
@@ -442,20 +475,11 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
-        <div class="pop" id="sendet-360-pop" role="dialog" aria-labelledby="sendet-360-pop-h">
-          <h4 class="pop-kopf" id="sendet-360-pop-h">Board anlegen</h4>
-          <form class="pop-inhalt" aria-busy="true">
-            <p class="nur-screen" role="status">Board wird angelegt …</p>
-            <div class="feld">
-              <label for="sendet-360-titel">Titel</label>
-              <input class="inp" id="sendet-360-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" readonly aria-describedby="sendet-360-hilfe">
-            </div>
-            <p class="hilfe" id="sendet-360-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
-            <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird angelegt …</button><button class="textknopf" type="button" disabled>Abbrechen</button></div>
-          </form>
-        </div>
       </header>
+      <p class="nur-screen" role="status">Board wird angelegt …</p>
       <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
@@ -465,75 +489,93 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-vergeben">
   <div class="bst-kopf">
     <h2>Zustand „Adresse vergeben“ <span class="id">#zustand-vergeben</span></h2>
-    <p>409 <code>board.adresse-vergeben</code>: Meldung „Es gibt schon ein Board unter der Adresse entwicklung.“ in <code>role="alert"</code>. Sie nennt die Adresse, nie den Titel des fremden Boards. Der eingegebene Titel bleibt stehen, das Feld ist als fehlerhaft gezeichnet (<code>aria-invalid</code>, <code>aria-describedby</code> auf die Meldung), der Fokus steht darin. Es ist kein Board entstanden; die Knöpfe sind wieder aktiv.</p>
+    <p>409 <code>board.adresse-vergeben</code>: Die Meldung nennt nur die belegte Adresse, nie den Titel des anderen Boards. Gezeichnet ist die maximale Länge (40 × <code>a</code>); die Adresse bricht um, bleibt aber vollständig sichtbar. Der Titel bleibt erhalten, der Fokus steht im als fehlerhaft markierten Titelfeld. Es ist kein weiteres Board entstanden.</p>
   </div>
   <div class="buehne">
-    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
       <div class="bild" data-theme="light" style="width:1120px" data-zustand="vergeben-hell">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
         <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="vergeben-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
-        <nav class="kz-nav" aria-label="Hauptnavigation">
-          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
-        </nav>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="vergeben-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="vergeben-hell-pop" role="dialog" aria-labelledby="vergeben-hell-pop-h">
           <h4 class="pop-kopf" id="vergeben-hell-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
-          <div class="meldung" id="vergeben-hell-meldung" role="alert"><b>Es gibt schon ein Board unter der Adresse <span class="mono">entwicklung</span>.</b></div>
+          <div class="meldung" id="vergeben-hell-meldung" role="alert"><b>Es gibt schon ein Board unter der Adresse <span class="mono">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span>.</b></div>
             <div class="feld">
               <label for="vergeben-hell-titel">Titel</label>
-              <input class="inp zeigt-fokus" id="vergeben-hell-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="vergeben-hell-meldung vergeben-hell-hilfe">
+              <input class="inp zeigt-fokus" id="vergeben-hell-titel" type="text" value="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="vergeben-hell-meldung vergeben-hell-hilfe">
             </div>
             <p class="hilfe" id="vergeben-hell-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
         </div>
-      </header>
-      <main class="haupt">
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
-      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="vergeben-dunkel">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
-        <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="vergeben-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="vergeben-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="vergeben-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
         <div class="pop" id="vergeben-dunkel-pop" role="dialog" aria-labelledby="vergeben-dunkel-pop-h">
           <h4 class="pop-kopf" id="vergeben-dunkel-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
-          <div class="meldung" id="vergeben-dunkel-meldung" role="alert"><b>Es gibt schon ein Board unter der Adresse <span class="mono">entwicklung</span>.</b></div>
+          <div class="meldung" id="vergeben-dunkel-meldung" role="alert"><b>Es gibt schon ein Board unter der Adresse <span class="mono">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span>.</b></div>
             <div class="feld">
               <label for="vergeben-dunkel-titel">Titel</label>
-              <input class="inp zeigt-fokus" id="vergeben-dunkel-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="vergeben-dunkel-meldung vergeben-dunkel-hilfe">
+              <input class="inp zeigt-fokus" id="vergeben-dunkel-titel" type="text" value="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="vergeben-dunkel-meldung vergeben-dunkel-hilfe">
             </div>
             <p class="hilfe" id="vergeben-dunkel-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
         </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
       </header>
+      <p class="nur-screen" role="status"></p>
       <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
-    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
       <div class="bild s360" data-theme="light" data-zustand="vergeben-360">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
         <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="vergeben-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="vergeben-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="vergeben-360-pop" role="dialog" aria-labelledby="vergeben-360-pop-h">
+          <h4 class="pop-kopf" id="vergeben-360-pop-h">Board anlegen</h4>
+          <form class="pop-inhalt">
+          <div class="meldung" id="vergeben-360-meldung" role="alert"><b>Es gibt schon ein Board unter der Adresse <span class="mono">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span>.</b></div>
+            <div class="feld">
+              <label for="vergeben-360-titel">Titel</label>
+              <input class="inp zeigt-fokus" id="vergeben-360-titel" type="text" value="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="vergeben-360-meldung vergeben-360-hilfe">
+            </div>
+            <p class="hilfe" id="vergeben-360-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
+            <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
+          </form>
         </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
@@ -541,20 +583,11 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
-        <div class="pop" id="vergeben-360-pop" role="dialog" aria-labelledby="vergeben-360-pop-h">
-          <h4 class="pop-kopf" id="vergeben-360-pop-h">Board anlegen</h4>
-          <form class="pop-inhalt">
-          <div class="meldung" id="vergeben-360-meldung" role="alert"><b>Es gibt schon ein Board unter der Adresse <span class="mono">entwicklung</span>.</b></div>
-            <div class="feld">
-              <label for="vergeben-360-titel">Titel</label>
-              <input class="inp zeigt-fokus" id="vergeben-360-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="vergeben-360-meldung vergeben-360-hilfe">
-            </div>
-            <p class="hilfe" id="vergeben-360-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
-            <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
-          </form>
-        </div>
       </header>
+      <p class="nur-screen" role="status"></p>
       <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
@@ -567,18 +600,12 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <p>400 <code>board.titel-ohne-adresse</code>: Meldung „Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.“ in <code>role="alert"</code>; Titel „!!!“ bleibt stehen, Feld fehlerhaft, Fokus im Feld. Dieselbe Fläche trägt die Gründe <code>board.titel-leer</code> und <code>board.titel-zu-lang</code>; gezeichnet ist der Fall ohne Adresse.</p>
   </div>
   <div class="buehne">
-    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
       <div class="bild" data-theme="light" style="width:1120px" data-zustand="ohne-adresse-hell">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
         <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="ohne-adresse-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
-        <nav class="kz-nav" aria-label="Hauptnavigation">
-          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
-        </nav>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="ohne-adresse-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="ohne-adresse-hell-pop" role="dialog" aria-labelledby="ohne-adresse-hell-pop-h">
           <h4 class="pop-kopf" id="ohne-adresse-hell-pop-h">Board anlegen</h4>
@@ -592,23 +619,26 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
         </div>
-      </header>
-      <main class="haupt">
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
-      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ohne-adresse-dunkel">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
-        <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="ohne-adresse-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ohne-adresse-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="ohne-adresse-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="ohne-adresse-dunkel-pop" role="dialog" aria-labelledby="ohne-adresse-dunkel-pop-h">
           <h4 class="pop-kopf" id="ohne-adresse-dunkel-pop-h">Board anlegen</h4>
@@ -622,23 +652,26 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
         </div>
-      </header>
-      <main class="haupt">
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
-      <div class="bild s360" data-theme="light" data-zustand="ohne-adresse-360">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
-        <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="ohne-adresse-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
+      <div class="bild s360" data-theme="light" data-zustand="ohne-adresse-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="ohne-adresse-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="ohne-adresse-360-pop" role="dialog" aria-labelledby="ohne-adresse-360-pop-h">
           <h4 class="pop-kopf" id="ohne-adresse-360-pop-h">Board anlegen</h4>
@@ -652,8 +685,17 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
         </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
       </header>
+      <p class="nur-screen" role="status"></p>
       <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
@@ -663,21 +705,15 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-fehlgeschlagen">
   <div class="bst-kopf">
     <h2>Zustand „fehlgeschlagen“ <span class="id">#zustand-fehlgeschlagen</span></h2>
-    <p>5xx, Netzfehler, 403 oder 10 s ohne Antwort: Meldung „Das Anlegen hat nicht geklappt. Bitte erneut versuchen.“ in <code>role="alert"</code>; der Fokus liegt auf der Meldung (<code>tabindex="-1"</code>, Ring), der Titel bleibt stehen, „Anlegen“ ist wieder aktiv. Es gibt keinen zweiten Weg zum Senden — derselbe Knopf bleibt der einzige Auslöser.</p>
+    <p>Die Antwort bestätigt, dass kein Board angelegt wurde (z. B. 403 oder 415): „Das Anlegen hat nicht geklappt. Bitte erneut versuchen.“ in <code>role="alert"</code>; Fokus auf der Meldung, Titel bleibt stehen, „Anlegen“ ist wieder aktiv. Ohne sichere Aussage über die Speicherung gilt stattdessen <a href="#zustand-unbestaetigt">„Anlegen nicht bestätigt“</a>.</p>
   </div>
   <div class="buehne">
-    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
       <div class="bild" data-theme="light" style="width:1120px" data-zustand="fehlgeschlagen-hell">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
         <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="fehlgeschlagen-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
-        </div>
-        <nav class="kz-nav" aria-label="Hauptnavigation">
-          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
-        </nav>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="fehlgeschlagen-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="fehlgeschlagen-hell-pop" role="dialog" aria-labelledby="fehlgeschlagen-hell-pop-h">
           <h4 class="pop-kopf" id="fehlgeschlagen-hell-pop-h">Board anlegen</h4>
@@ -685,29 +721,32 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <div class="meldung zeigt-fokus" id="fehlgeschlagen-hell-meldung" role="alert" tabindex="-1"><b>Das Anlegen hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
             <div class="feld">
               <label for="fehlgeschlagen-hell-titel">Titel</label>
-              <input class="inp" id="fehlgeschlagen-hell-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-describedby="fehlgeschlagen-hell-hilfe">
+              <input class="inp" id="fehlgeschlagen-hell-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="fehlgeschlagen-hell-hilfe">
             </div>
             <p class="hilfe" id="fehlgeschlagen-hell-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
-        </div>
-      </header>
-      <main class="haupt">
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
-      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="fehlgeschlagen-dunkel">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
-        <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="fehlgeschlagen-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
         </nav>
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="fehlgeschlagen-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="fehlgeschlagen-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="pop" id="fehlgeschlagen-dunkel-pop" role="dialog" aria-labelledby="fehlgeschlagen-dunkel-pop-h">
           <h4 class="pop-kopf" id="fehlgeschlagen-dunkel-pop-h">Board anlegen</h4>
@@ -715,23 +754,11 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <div class="meldung zeigt-fokus" id="fehlgeschlagen-dunkel-meldung" role="alert" tabindex="-1"><b>Das Anlegen hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
             <div class="feld">
               <label for="fehlgeschlagen-dunkel-titel">Titel</label>
-              <input class="inp" id="fehlgeschlagen-dunkel-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-describedby="fehlgeschlagen-dunkel-hilfe">
+              <input class="inp" id="fehlgeschlagen-dunkel-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="fehlgeschlagen-dunkel-hilfe">
             </div>
             <p class="hilfe" id="fehlgeschlagen-dunkel-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
-        </div>
-      </header>
-      <main class="haupt">
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
-      <div class="bild s360" data-theme="light" data-zustand="fehlgeschlagen-360">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
-        <div class="wahl">
-          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="fehlgeschlagen-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <nav class="kz-nav" aria-label="Hauptnavigation">
           <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
@@ -739,20 +766,152 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
+      <div class="bild s360" data-theme="light" data-zustand="fehlgeschlagen-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="fehlgeschlagen-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
         <div class="pop" id="fehlgeschlagen-360-pop" role="dialog" aria-labelledby="fehlgeschlagen-360-pop-h">
           <h4 class="pop-kopf" id="fehlgeschlagen-360-pop-h">Board anlegen</h4>
           <form class="pop-inhalt">
           <div class="meldung zeigt-fokus" id="fehlgeschlagen-360-meldung" role="alert" tabindex="-1"><b>Das Anlegen hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
             <div class="feld">
               <label for="fehlgeschlagen-360-titel">Titel</label>
-              <input class="inp" id="fehlgeschlagen-360-titel" type="text" value="Entwicklung" autocomplete="off" spellcheck="false" aria-describedby="fehlgeschlagen-360-hilfe">
+              <input class="inp" id="fehlgeschlagen-360-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="fehlgeschlagen-360-hilfe">
             </div>
             <p class="hilfe" id="fehlgeschlagen-360-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
             <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
           </form>
         </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
       </header>
+      <p class="nur-screen" role="status"></p>
       <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zustand-unbestaetigt">
+  <div class="bst-kopf">
+    <h2>Zustand „Anlegen nicht bestätigt“ <span class="id">#zustand-unbestaetigt</span></h2>
+    <p>Netzabbruch oder nach 15 s keine Antwort: Das Board kann bereits gespeichert sein. Der eingegebene Titel „Planung“ bleibt stehen. Der Fokus liegt auf der Meldung; sie erklärt, wo <code>mi</code> vor einem erneuten Versuch nachsehen kann.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="unbestaetigt-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="unbestaetigt-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="unbestaetigt-hell-pop" role="dialog" aria-labelledby="unbestaetigt-hell-pop-h">
+          <h4 class="pop-kopf" id="unbestaetigt-hell-pop-h">Board anlegen</h4>
+          <form class="pop-inhalt">
+          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-hell-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Prüfe vor einem erneuten Versuch im Board-Umschalter, ob das Board schon in der Liste steht.</span></div>
+            <div class="feld">
+              <label for="unbestaetigt-hell-titel">Titel</label>
+              <input class="inp" id="unbestaetigt-hell-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-hell-hilfe">
+            </div>
+            <p class="hilfe" id="unbestaetigt-hell-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
+            <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
+          </form>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="unbestaetigt-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="unbestaetigt-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="unbestaetigt-dunkel-pop" role="dialog" aria-labelledby="unbestaetigt-dunkel-pop-h">
+          <h4 class="pop-kopf" id="unbestaetigt-dunkel-pop-h">Board anlegen</h4>
+          <form class="pop-inhalt">
+          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-dunkel-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Prüfe vor einem erneuten Versuch im Board-Umschalter, ob das Board schon in der Liste steht.</span></div>
+            <div class="feld">
+              <label for="unbestaetigt-dunkel-titel">Titel</label>
+              <input class="inp" id="unbestaetigt-dunkel-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-dunkel-hilfe">
+            </div>
+            <p class="hilfe" id="unbestaetigt-dunkel-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
+            <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
+          </form>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
+      <div class="bild s360" data-theme="light" data-zustand="unbestaetigt-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="unbestaetigt-360-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="unbestaetigt-360-pop" role="dialog" aria-labelledby="unbestaetigt-360-pop-h">
+          <h4 class="pop-kopf" id="unbestaetigt-360-pop-h">Board anlegen</h4>
+          <form class="pop-inhalt">
+          <div class="meldung meldung-unbestaetigt zeigt-fokus" id="unbestaetigt-360-meldung" role="alert" tabindex="-1"><b>Das Anlegen konnte nicht bestätigt werden.</b> <span>Prüfe vor einem erneuten Versuch im Board-Umschalter, ob das Board schon in der Liste steht.</span></div>
+            <div class="feld">
+              <label for="unbestaetigt-360-titel">Titel</label>
+              <input class="inp" id="unbestaetigt-360-titel" type="text" value="Planung" autocomplete="off" spellcheck="false" aria-describedby="unbestaetigt-360-hilfe">
+            </div>
+            <p class="hilfe" id="unbestaetigt-360-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
+            <div class="zeile"><button class="btn btn-haupt" type="submit">Anlegen</button><button class="textknopf" type="button">Abbrechen</button></div>
+          </form>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
@@ -779,14 +938,14 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
       </header>
+      <p class="nur-screen" role="status">Board „Entwicklung“ angelegt.</p>
       <main class="haupt">
-        <p class="nur-screen" role="status">Board „Entwicklung“ angelegt.</p>
         <h2 class="bordtitel" id="angelegt-hell-bord-h">Entwicklung</h2>
         <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
-    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
       <div class="bild" data-theme="dark" style="width:1120px" data-zustand="angelegt-dunkel">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
@@ -800,14 +959,14 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
       </header>
+      <p class="nur-screen" role="status">Board „Entwicklung“ angelegt.</p>
       <main class="haupt">
-        <p class="nur-screen" role="status">Board „Entwicklung“ angelegt.</p>
         <h2 class="bordtitel" id="angelegt-dunkel-bord-h">Entwicklung</h2>
         <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
     </div>
-    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
       <div class="bild s360" data-theme="light" data-zustand="angelegt-360">
       <header class="kz">
         <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
@@ -821,9 +980,81 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
         </div>
       </header>
+      <p class="nur-screen" role="status">Board „Entwicklung“ angelegt.</p>
       <main class="haupt">
-        <p class="nur-screen" role="status">Board „Entwicklung“ angelegt.</p>
         <h2 class="bordtitel" id="angelegt-360-bord-h">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zustand-abgebrochen">
+  <div class="bst-kopf">
+    <h2>Zustand „abgebrochen“ <span class="id">#zustand-abgebrochen</span></h2>
+    <p><kbd>Esc</kbd> oder „Abbrechen“ schließen das Formular vor dem Absenden (oder nach einer Meldung). Der Fokus kehrt zum Umschalter zurück. „Entwicklung“ und <code>#/board/entwicklung</code> bleiben unverändert; Abbrechen sendet keine Anfrage.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="abgebrochen-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn zeigt-fokus" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel" id="abgebrochen-hell-bord-h">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="abgebrochen-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn zeigt-fokus" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel" id="abgebrochen-dunkel-bord-h">Entwicklung</h2>
+        <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
+      <div class="bild s360" data-theme="light" data-zustand="abgebrochen-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn zeigt-fokus" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <h2 class="bordtitel" id="abgebrochen-360-bord-h">Entwicklung</h2>
         <div class="luecke"><b>Nicht Teil dieses Artboards</b>Die Ansicht des Boards unter der Kopfzeile — Spalten und Karten entstehen mit dem nächsten Schritt.</div>
       </main>
       </div>
@@ -850,14 +1081,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <code>#zustand-sendet</code>. Antworten: 201 → <code>#zustand-angelegt</code>; 409
       <code>board.adresse-vergeben</code> → <code>#zustand-vergeben</code>; 400
       <code>board.titel-ohne-adresse</code> (und die Gründe <code>-leer</code>, <code>-zu-lang</code>) →
-      <code>#zustand-ohne-adresse</code>; 5xx, Netzfehler, 403 <code>herkunft.unzulaessig</code>, 415, oder
-      10 s ohne Antwort → <code>#zustand-fehlgeschlagen</code>. Ein 401
+      <code>#zustand-ohne-adresse</code>; 403 <code>herkunft.unzulaessig</code>, 415 oder ein Antwortfehler,
+      der verlässlich bestätigt, dass nichts gespeichert wurde → <code>#zustand-fehlgeschlagen</code>.
+      Netzabbruch, Fristablauf oder eine Antwort ohne sichere Aussage über die Speicherung (z. B. ein
+      nicht näher bekannter 5xx) → <code>#zustand-unbestaetigt</code>. Ein 401
       <code>anmeldung.erforderlich</code> führt auf die Anmeldeseite (D0003) und merkt die Adresse; einen
       eigenen Zustand dafür gibt es hier nicht.</li>
     <li><b>Adresse nach dem Anlegen</b>: nach 201 den Umschalter auf den neuen Titel setzen und die Adresse
       auf <code>#/board/&lt;slug&gt;</code> stellen (Slug aus der Antwort, nicht im Browser abgeleitet),
       ohne Neuladen. Die Board-Ansicht unter der Kopfzeile ist I0050; bis dahin bleibt dort der leere
-      Arbeitsbereich, und die Zeile bleibt erreichbar.</li>
+      Arbeitsbereich, und die Zeile bleibt erreichbar. Formularzustand und aktuelles Board unabhängig führen:
+      Öffnen, Absenden, 400, 409, Fehlschlag, unbestätigter Ausgang und Abbruch ändern weder den sichtbaren
+      noch den zugänglichen Boardnamen oder die Adresse. Im Anlegeablauf ändert erst eine neue 201-Antwort beides.
+      Beim ersten Anlegen gilt dieselbe Regel mit „Kein Board“ als Ausgangslage.</li>
     <li><b>Einmal senden</b>: während der Anfrage <code>aria-busy="true"</code> am Formular, beide Knöpfe
       deaktiviert, Feld <code>readonly</code>. Ein zweiter Klick oder <kbd>Enter</kbd> sendet nicht; jeder
       Aufruf trägt eine laufende Kennung, Antworten eines älteren Aufrufs werden verworfen — genau ein
@@ -865,17 +1101,22 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><b>Meldungen</b>: „Es gibt schon ein Board unter der Adresse <span class="mono">&lt;slug&gt;</span>.“
       (409), „Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö,
       ü, ß oder eine Ziffer.“ (400 ohne Adresse), „Das Anlegen hat nicht geklappt. Bitte erneut versuchen.“
-      (5xx, Netz) — alle in <code>role="alert"</code> über dem Feld. Die 409 nennt nur die Adresse, nie den
-      Titel oder Inhalt des fremden Boards. „Board wird angelegt …“ (versteckt) und „Board „Entwicklung“
-      angelegt.“ stehen in <code>role="status"</code>. Kein sichtbarer Text trägt eine Nummer aus der
-      Herkunft (Karten-, Vorgangs- oder Ticketnummer).</li>
+      (bestätigter Fehlschlag), „Das Anlegen konnte nicht bestätigt werden.“ (Ausgang offen) — alle in
+      <code>role="alert"</code> über dem Feld. Die 409 nennt nur die Adresse, nie den Titel oder Inhalt des
+      anderen Boards; auch ein untrennbarer Slug mit 40 Zeichen bricht bei Platzmangel um.
+      Eine anfangs leere, dauerhafte Live-Region (<code>role="status"</code>) außerhalb des Formulars
+      und des Popovers bleibt beim Zustandswechsel im DOM. Beim Absenden ihren Text einmal auf
+      „Board wird angelegt …“ setzen, nach der Antwort leeren bzw. bei 201 durch die Erfolgsmeldung
+      ersetzen. Die Zeichnungen zeigen Momentaufnahmen derselben Region.</li>
     <li><b>Fokus</b>: beim Öffnen auf „Board anlegen“ (im Formular auf das Titelfeld); <kbd>Esc</kbd> und
-      Klick daneben schließen und geben den Fokus an den Umschalter zurück; nach 400 und 409 ins Titelfeld
-      (mit <code>aria-describedby</code> auf die Meldung, damit sie beim Zurückkehren vorgetragen wird); nach
-      5xx auf die Meldung (<code>tabindex="-1"</code>); nach 201 auf den Umschalter. Der Fokus geht nie
-      verloren.</li>
-    <li><b>Frist je Anfrage</b>: <code>POST /api/boards</code> bekommt 10 s (<code>AbortController</code>);
-      danach gilt die Anfrage als gescheitert (<code>#zustand-fehlgeschlagen</code>).</li>
+      „Abbrechen“ schließen und geben den Fokus an den Umschalter zurück. Klick daneben schließt ebenfalls.
+      <kbd>Tab</kbd> und <kbd>Umschalt</kbd>+<kbd>Tab</kbd> folgen der normalen Reihenfolge ohne Schleife;
+      beim Verlassen schließt das Popover, der Fokus bleibt am erreichten Ziel. Nach 400 und 409 ins Titelfeld
+      (mit <code>aria-describedby</code> auf die Meldung), bei bestätigtem Fehlschlag oder unbestätigtem
+      Ausgang auf die Meldung (<code>tabindex="-1"</code>), nach 201 auf den Umschalter.</li>
+    <li><b>Frist je Anfrage</b>: 15 s laut Betreiberentscheidung F21
+      (<code>Dokumentation/Vorgaenger/kanband/offene-fragen.md</code>). Der Client beendet nach Fristablauf
+      das Warten; ob der Server gespeichert hat, bleibt offen (<code>#zustand-unbestaetigt</code>).</li>
     <li>Ein <code>&lt;form&gt;</code> mit einem Submit-Knopf; <kbd>Enter</kbd> im Feld sendet. Kein
       <code>maxlength</code>: die Länge zählt in Unicode-Codepunkten (R00006), <code>maxlength</code> zählt
       UTF-16-Einheiten und wiese Titel mit Emoji falsch ab — die Grenze prüft der Server.</li>
@@ -915,15 +1156,15 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li>Viewport-Meta bleibt <code>width=device-width, initial-scale=1</code>; bei ≤ 600 px fallen Adresse und
       Navigation weg, der Umschalter nimmt die freie Breite, das Popover steht randlos über die Breite.</li>
     <li>Gemessen je Zustand bei 320, 375, 414, 768 und 1280 px: <code>clientWidth</code> gleich der Breite,
-      <code>scrollWidth</code> gleich <code>clientWidth</code> — kein waagrechtes Scrollen, auch nicht bei
-      offenem Popover und langer Meldung. Der Nachweis (Messausgabe) liegt beim Lauf der Karte.</li>
-    <li>Bei 375 px und 500 px Höhe (Bildschirmtastatur offen) sind Titelfeld und „Anlegen“ per Scrollen
-      erreichbar und werden von keinem festen Element verdeckt.</li>
+      <code>scrollWidth</code> gleich <code>clientWidth</code> — kein waagrechtes Scrollen. Im 409-Zustand
+      liegen auch die Textfragmente der 40-Zeichen-Adresse innerhalb der Meldung und des Viewports.
+      Gemessen in hellen und dunklen iframe-Viewports; der Nachweis liegt beim Lauf der Karte.</li>
   </ul>
   <h3>Offen</h3>
   <ul>
     <li>Liste und Suche im Popover (I0051) und das Kürzel <code>b</code> (I0161) fehlen bewusst; das Popover
-      ist so gebaut, dass beides darunter passt.</li>
+      ist so gebaut, dass beides darunter passt. Der Hinweis zum Nachsehen bei unbestätigtem Ausgang
+      verweist auf die Board-Liste (I0051); diese Liste wird hier nicht vorweggezeichnet.</li>
     <li>Die Board-Ansicht (I0050) ist nicht gezeichnet; unter der Kopfzeile steht dafür die markierte Lücke.</li>
     <li>„Leer“ und „zu lang“ (400) haben keinen eigenen Zustand; sie nutzen die Meldungsfläche von
       <code>#zustand-ohne-adresse</code>. Wortlaut beim Bau als Vorschlag: „Bitte einen Titel eingeben.“ bzw.
