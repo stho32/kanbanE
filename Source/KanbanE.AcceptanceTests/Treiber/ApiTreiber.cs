@@ -169,10 +169,14 @@ internal sealed class ApiTreiber
 
     private static string[] LiesKopfzeilen(HttpResponseMessage antwort)
     {
-        var kopfzeilen = antwort.Headers.Concat(antwort.Content.Headers)
-            .Select(kopf => $"{kopf.Key.ToLowerInvariant()}: {string.Join(", ", kopf.Value)}")
-            .Order(StringComparer.Ordinal);
-        return kopfzeilen.ToArray();
+        var alleKoepfe = antwort.Headers.Concat(antwort.Content.Headers);
+        return alleKoepfe.Select(AlsZeile).Order(StringComparer.Ordinal).ToArray();
+    }
+
+    private static string AlsZeile(KeyValuePair<string, IEnumerable<string>> kopf)
+    {
+        var werte = string.Join(", ", kopf.Value);
+        return $"{kopf.Key.ToLowerInvariant()}: {werte}";
     }
 
     private HttpClient ErzeugeClient()

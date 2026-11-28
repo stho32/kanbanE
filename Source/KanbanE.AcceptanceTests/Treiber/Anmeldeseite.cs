@@ -92,7 +92,6 @@ internal sealed class Anmeldeseite : IAsyncDisposable
         return new Anmeldeformular(
             await _seite.Locator($"{Formular} #anmeldename-anmeldung").InputValueAsync(),
             await Passwortfeld().InputValueAsync(),
-            await Passwortfeld().GetAttributeAsync("type") ?? "",
             await _seite.Locator(Formular).IsVisibleAsync());
     }
 
@@ -262,19 +261,21 @@ internal sealed class Anmeldeseite : IAsyncDisposable
             }
         };
         _seite.PageError += (_, ausnahme) => _konsolenfehler.Add(ausnahme);
-        _seite.Request += (_, anfrage) =>
-        {
-            var istSitzung = anfrage.Url.EndsWith(Sitzungspfad, StringComparison.Ordinal);
-            if (istSitzung && anfrage.Method == "POST")
-            {
-                Interlocked.Increment(ref _anmeldeanfragen);
-            }
+        _seite.Request += (_, anfrage) => ZaehleSitzungsanfrage(anfrage);
+    }
 
-            if (istSitzung && anfrage.Method == "DELETE")
-            {
-                Interlocked.Increment(ref _abmeldeanfragen);
-            }
-        };
+    private void ZaehleSitzungsanfrage(IRequest anfrage)
+    {
+        var istSitzung = anfrage.Url.EndsWith(Sitzungspfad, StringComparison.Ordinal);
+        if (istSitzung && anfrage.Method == "POST")
+        {
+            Interlocked.Increment(ref _anmeldeanfragen);
+        }
+
+        if (istSitzung && anfrage.Method == "DELETE")
+        {
+            Interlocked.Increment(ref _abmeldeanfragen);
+        }
     }
 
     private static async Task Falle(IRoute route, Ausfall ausfall)
@@ -293,4 +294,4 @@ internal sealed class Anmeldeseite : IAsyncDisposable
     }
 }
 
-internal sealed record Anmeldeformular(string Anmeldename, string Passwort, string TypPasswort, bool IstSichtbar);
+internal sealed record Anmeldeformular(string Anmeldename, string Passwort, bool IstSichtbar);

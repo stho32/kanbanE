@@ -102,11 +102,8 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     public IReadOnlyList<Apiweg> RegistrierteApiWege()
     {
-        return _instanz.Konsolenausgabe()
-            .Where(zeile => zeile.Contains("api.endpunkt", StringComparison.Ordinal))
-            .Select(Apiweg.AusProtokollzeile)
-            .Distinct()
-            .ToList();
+        var wegzeilen = _instanz.Konsolenausgabe().Where(IstWegzeile);
+        return wegzeilen.Select(Apiweg.AusProtokollzeile).Distinct().ToList();
     }
 
     public IReadOnlyList<string> Konsolenausgabe()
@@ -126,6 +123,11 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         await _instanz.DisposeAsync();
         await _konfiguration.DisposeAsync();
         await _datenbank.DisposeAsync();
+    }
+
+    private static bool IstWegzeile(string zeile)
+    {
+        return zeile.Contains("api.endpunkt", StringComparison.Ordinal);
     }
 
     private static async Task<string> RichteEinAsync(Testinstanz instanz)
