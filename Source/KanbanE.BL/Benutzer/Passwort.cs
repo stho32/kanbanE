@@ -9,6 +9,7 @@ public sealed class Passwort
     private const int Runden = 210_000;
     private const int SalzlaengeInByte = 16;
     private const int HashlaengeInByte = 32;
+    private const int ScheinpasswortInByte = 32;
     private const char Trenner = '$';
 
     private readonly IZufall _zufall;
@@ -23,6 +24,23 @@ public sealed class Passwort
         var salz = _zufall.Bytes(SalzlaengeInByte);
         var hash = Leite(passwort, salz, Runden);
         return new Passworthash(string.Join(Trenner, Verfahren, Runden.ToString(CultureInfo.InvariantCulture), Convert.ToBase64String(salz), Convert.ToBase64String(hash)));
+    }
+
+    public Passworthash ErzeugeScheinhash()
+    {
+        var zufallspasswort = Convert.ToBase64String(_zufall.Bytes(ScheinpasswortInByte));
+        return Hashe(zufallspasswort);
+    }
+
+    public bool BrauchtNeuHash(Passworthash abgelegt)
+    {
+        var zerlegt = Zerlege(abgelegt.Wert);
+        if (zerlegt is null)
+        {
+            return false;
+        }
+
+        return zerlegt.Runden < Runden;
     }
 
     public bool Stimmt(Passworthash abgelegt, string passwort)
