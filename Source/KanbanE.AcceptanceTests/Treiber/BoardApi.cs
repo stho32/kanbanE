@@ -18,6 +18,19 @@ internal sealed class BoardApi(Testinstanz instanz)
             Gestueckelt: gestueckelt));
     }
 
+    public Task<Apiantwort> LiesAsync(string slug, string? cookie, string abfrage = "") =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{slug}{abfrage}", Cookie: cookie));
+
+    public Task<Apiantwort> LiesSeiteAsync(string slug, int spalteId, string? cookie, string abfrage = "") =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{slug}/spalten/{spalteId}/karten{abfrage}", Cookie: cookie));
+
+    public Task<Apiantwort> LiesAuswahlAsync(string? cookie, string abfrage = "?sortierung=zuletzt&proSeite=1") =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards{abfrage}", Cookie: cookie));
+
+    public Task<Apiantwort> MerkeAsync(string slug, string? cookie, string? inhalt = null, bool gestueckelt = false) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/boards/{slug}/benutzt", inhalt, Cookie: cookie,
+            Gestueckelt: gestueckelt));
+
     public async Task PruefeGleichzeitigeAnlageAsync(string titel, string cookie, int anzahl)
     {
         var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

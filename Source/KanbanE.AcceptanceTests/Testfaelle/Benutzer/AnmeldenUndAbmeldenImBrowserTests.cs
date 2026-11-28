@@ -10,8 +10,8 @@ public class AnmeldenUndAbmeldenImBrowserTests
 {
     private const string Fehlschlag = "Anmeldung fehlgeschlagen.";
     private const string Abmeldefehler = "Abmelden hat nicht geklappt. Deine Sitzung ist möglicherweise noch aktiv.";
-    private const string Startseitentext = "Die Instanz läuft";
-    private const string Board = "#/boards/entwicklung";
+    private const string Startseitentext = "Noch kein Board";
+    private const string Board = "#/board/entwicklung";
 
     [Test]
     public async Task Wenn_mi_sich_im_browser_anmeldet_dann_sieht_er_die_startseite_mit_seinem_namen_auch_nach_dem_neuladen()

@@ -4,7 +4,7 @@ using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
-internal sealed class Anmeldeseite : IAsyncDisposable
+internal sealed partial class Anmeldeseite : IAsyncDisposable
 {
     private const string Sitzungspfad = "/api/sitzung";
     private const string Formular = "form#anmeldung";
@@ -20,6 +20,7 @@ internal sealed class Anmeldeseite : IAsyncDisposable
     private readonly List<string> _konsolenfehler = [];
     private int _anmeldeanfragen;
     private int _abmeldeanfragen;
+    private int _merkanfragen;
     private int _alteDateiAusgeliefert;
 
     private Anmeldeseite(IPlaywright playwright, IBrowser browser, IBrowserContext kontext, IPage seite, string adresse)
@@ -35,11 +36,26 @@ internal sealed class Anmeldeseite : IAsyncDisposable
 
     public int Abmeldeanfragen => Volatile.Read(ref _abmeldeanfragen);
 
+    public int Merkanfragen => Volatile.Read(ref _merkanfragen);
+
     public IReadOnlyList<string> Konsolenfehler => _konsolenfehler.Where(text => !text.StartsWith(Netzmeldung, StringComparison.Ordinal)).ToArray();
 
     public string Adresse => _seite.Url;
 
     public Boardumschalter Boardumschalter => new(_seite);
+
+    public Boardsicht Boardsicht => new(_seite);
+
+    public async Task WarteAufMerkanfragenAsync(int anzahl)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < ende && Merkanfragen < anzahl)
+        {
+            await Task.Delay(20);
+        }
+
+        Assert.That(Merkanfragen, Is.EqualTo(anzahl));
+    }
 
     public int AlteEinrichtungsdateiAusDemCacheAusgeliefert => Volatile.Read(ref _alteDateiAusgeliefert);
 
@@ -390,7 +406,16 @@ internal sealed class Anmeldeseite : IAsyncDisposable
         {
             Interlocked.Increment(ref _abmeldeanfragen);
         }
+
+        var istMerken = anfrage.Method == "POST" && Merkpfad().IsMatch(anfrage.Url);
+        if (istMerken)
+        {
+            Interlocked.Increment(ref _merkanfragen);
+        }
     }
+
+    [GeneratedRegex("/api/boards/[^/?]+/benutzt$")]
+    private static partial Regex Merkpfad();
 
     private static async Task Falle(IRoute route, Ausfall ausfall)
     {

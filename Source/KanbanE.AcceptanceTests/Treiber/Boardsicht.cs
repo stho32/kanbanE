@@ -1,0 +1,165 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+
+namespace KanbanE.AcceptanceTests.Treiber;
+
+public enum Ladeausfall
+{
+    Serverfehler,
+    KeineAntwort
+}
+
+internal sealed class Boardsicht(IPage seite)
+{
+    private ILocator Bereich => seite.Locator("#board-bereich");
+    private ILocator Spalten => seite.Locator("#board-bereich section.bahn");
+    private ILocator Erneut => seite.GetByRole(AriaRole.Button, new() { Name = "Erneut versuchen", Exact = true });
+
+    public Task IstImZustandAsync(string zustand) => Assertions.Expect(Bereich).ToHaveAttributeAsync("data-zustand", zustand);
+
+    public async Task AdresseEndetAufAsync(string hash)
+    {
+        await Assertions.Expect(seite).ToHaveURLAsync(new Regex(Regex.Escape(hash) + "$"));
+    }
+
+    public async Task ZeigtSpaltenAsync(params (string Name, string Zahl)[] erwartet)
+    {
+        await IstImZustandAsync("board");
+        await Assertions.Expect(Spalten).ToHaveCountAsync(erwartet.Length);
+        for (var index = 0; index < erwartet.Length; index++)
+        {
+            var spalte = Spalten.Nth(index);
+            var kopf = spalte.GetByRole(AriaRole.Heading);
+            await Assertions.Expect(kopf.Locator(".name")).ToHaveTextAsync(erwartet[index].Name);
+            await Assertions.Expect(kopf.Locator(".n")).ToHaveTextAsync($"{erwartet[index].Zahl} Karten");
+            await Assertions.Expect(spalte.GetByRole(AriaRole.List)).ToHaveAccessibleNameAsync($"{erwartet[index].Name} {erwartet[index].Zahl} Karten");
+        }
+    }
+
+    public async Task ZeigtKartenAsync(int spalte, params string[] kuerzel)
+    {
+        var karten = Spalten.Nth(spalte).Locator("li.ka-platz");
+        await Assertions.Expect(karten).ToHaveTextAsync(kuerzel);
+        for (var index = 0; index < kuerzel.Length; index++)
+        {
+            await Assertions.Expect(karten.Nth(index)).ToHaveAccessibleNameAsync($"Karte {kuerzel[index]}");
+        }
+    }
+
+    public Task<int> KartenanzahlAsync(int spalte) => Spalten.Nth(spalte).Locator("li.ka-platz").CountAsync();
+
+    public Task ZeigtFussAsync(int spalte, string text) => Assertions.Expect(Spalten.Nth(spalte).Locator(".bahn-fuss")).ToHaveTextAsync(text);
+
+    public Task ZeigtKeinenFussAsync(int spalte) => Assertions.Expect(Spalten.Nth(spalte).Locator(".bahn-fuss")).ToHaveCountAsync(0);
+
+    public async Task ZeigtTitelAsync(string titel)
+    {
+        await Assertions.Expect(seite.GetByRole(AriaRole.Heading, new() { Level = 1, Name = titel, Exact = true })).ToBeVisibleAsync();
+    }
+
+    public async Task ZeigtHinweisAsync(string zustand, string ueberschrift, string satz, bool mitStartseitenlink)
+    {
+        await IstImZustandAsync(zustand);
+        await Assertions.Expect(seite.GetByRole(AriaRole.Heading, new() { Level = 1, Name = ueberschrift, Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(seite.Locator("#hinweis-text")).ToHaveTextAsync(satz);
+        var link = seite.GetByRole(AriaRole.Link, new() { Name = "Zur Startseite", Exact = true });
+        if (mitStartseitenlink)
+        {
+            await Assertions.Expect(link).ToHaveAttributeAsync("href", "#/");
+            return;
+        }
+
+        await Assertions.Expect(link).ToBeHiddenAsync();
+    }
+
+    public async Task ZeigtLadefehlerAsync()
+    {
+        await IstImZustandAsync("ladefehler");
+        var meldung = seite.GetByRole(AriaRole.Alert).Filter(new() { HasText = "Das Board konnte nicht geladen werden." });
+        await Assertions.Expect(meldung).ToBeVisibleAsync();
+        await Assertions.Expect(Erneut).ToBeFocusedAsync();
+        await Assertions.Expect(Spalten).ToHaveCountAsync(0);
+    }
+
+    public async Task ZeigtLadenAsync()
+    {
+        await IstImZustandAsync("laedt");
+        await Assertions.Expect(seite.Locator("#board-laedt")).ToHaveTextAsync("Board wird geladen …");
+        await Assertions.Expect(Bereich).ToHaveAttributeAsync("aria-busy", "true");
+        await Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync("Board wird geladen …");
+        await Assertions.Expect(Spalten).ToHaveCountAsync(0);
+    }
+
+    public Task AnsageIstLeerAsync() => Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync("");
+
+    public async Task ZurStartseiteAsync()
+    {
+        await seite.GetByRole(AriaRole.Link, new() { Name = "Zur Startseite", Exact = true }).ClickAsync();
+    }
+
+    public Task KeineSichtbareMeldungAsync() => Assertions.Expect(seite.Locator("[role=alert]:visible")).ToHaveCountAsync(0);
+
+    public async Task VersucheErneutAsync()
+    {
+        await Erneut.ClickAsync();
+    }
+
+    public async Task UeberschriftIstFokussiertAsync(string titel)
+    {
+        await Assertions.Expect(seite.GetByRole(AriaRole.Heading, new() { Level = 1, Name = titel, Exact = true })).ToBeFocusedAsync();
+    }
+
+    public async Task UmschalterIstBedienbarAsync()
+    {
+        var umschalter = seite.Locator("#board-umschalter");
+        await umschalter.ClickAsync();
+        await Assertions.Expect(seite.GetByRole(AriaRole.Button, new() { Name = "Board anlegen", Exact = true })).ToBeFocusedAsync();
+        await seite.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(umschalter).ToBeFocusedAsync();
+        await Assertions.Expect(seite.Locator("#board-popover")).ToBeHiddenAsync();
+    }
+
+    public async Task<bool> PasstOhneWaagrechtesScrollenAsync(int breite)
+    {
+        await seite.SetViewportSizeAsync(breite, 800);
+        return await seite.EvaluateAsync<bool>("() => document.documentElement.scrollWidth === document.documentElement.clientWidth");
+    }
+
+    public async Task LasseLesenScheiternAsync(string slug, Ladeausfall ausfall, TaskCompletionSource freigabe)
+    {
+        await seite.RouteAsync(new Regex($"/api/boards/{Regex.Escape(slug)}\\?"), async route =>
+        {
+            await freigabe.Task;
+            if (ausfall == Ladeausfall.Serverfehler)
+            {
+                await route.FulfillAsync(new() { Status = 500, Json = new { fehler = "server.fehler" } });
+                return;
+            }
+
+            await route.AbortAsync("timedout");
+        });
+    }
+
+    public async Task VerzoegereLesenAsync(string slug, TaskCompletionSource freigabe)
+    {
+        await seite.RouteAsync(new Regex($"/api/boards/{Regex.Escape(slug)}\\?"), async route =>
+        {
+            await freigabe.Task;
+            await route.ContinueAsync();
+        });
+    }
+
+    public async Task LasseMerkenScheiternAsync(Ladeausfall ausfall, TaskCompletionSource angekommen)
+    {
+        await seite.RouteAsync(new Regex("/api/boards/[^/]+/benutzt$"), async route =>
+        {
+            angekommen.TrySetResult();
+            if (ausfall == Ladeausfall.Serverfehler)
+            {
+                await route.FulfillAsync(new() { Status = 500, Json = new { fehler = "server.fehler" } });
+            }
+        });
+    }
+
+    public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
+}

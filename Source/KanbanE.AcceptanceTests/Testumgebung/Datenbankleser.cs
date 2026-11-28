@@ -16,6 +16,38 @@ internal static class Datenbankleser
         return zeilen;
     }
 
+    public static async Task<int> AnzahlNutzungenAsync(string verbindungszeichenfolge, string anmeldename)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            SELECT COUNT(*)
+              FROM dbo.BoardNutzung n
+              JOIN dbo.Benutzer b ON b.Id = n.BenutzerId
+             WHERE b.Anmeldename = @Anmeldename;
+            """;
+        befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
+        return (int)(await befehl.ExecuteScalarAsync() ?? 0);
+    }
+
+    public static async Task<int> SpalteAsync(string verbindungszeichenfolge, string slug, string spalte)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            SELECT s.Id
+              FROM dbo.Spalte s
+              JOIN dbo.Board b ON b.Id = s.BoardId
+             WHERE b.Slug = @Slug
+               AND s.Name = @Spalte;
+            """;
+        befehl.Parameters.AddWithValue("@Slug", slug);
+        befehl.Parameters.AddWithValue("@Spalte", spalte);
+        return (int)(await befehl.ExecuteScalarAsync() ?? throw new InvalidOperationException($"Spalte {spalte} fehlt."));
+    }
+
     public static async Task<int> AnzahlSuperadminsAsync(string verbindungszeichenfolge)
     {
         return await LiesZahlAsync(verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Benutzer WHERE IstSuperadmin = 1");

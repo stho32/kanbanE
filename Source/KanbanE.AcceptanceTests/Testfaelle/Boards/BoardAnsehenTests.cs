@@ -1,0 +1,306 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Boards;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
+
+[TestFixture]
+[Category("Akzeptanz")]
+[Category("ErwartetRot")]
+public sealed class BoardAnsehenTests
+{
+    private static readonly Guid A = Guid.Parse("aaaaaaaa-1111-4000-8000-000000000001");
+    private static readonly Guid B = Guid.Parse("bbbbbbbb-2222-4000-8000-000000000002");
+    private static readonly Guid C = Guid.Parse("cccccccc-3333-4000-8000-000000000003");
+    private const string NichtGefunden = "{\"fehler\":\"board.nicht-gefunden\"}";
+
+    [Test]
+    public async Task Wenn_ein_Client_mit_der_Sitzung_von_mi_Entwicklung_liest_dann_kommen_drei_leere_Spalten_und_nur_Erledigt_ist_Abschluss()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+
+        var antwort = await fall.WennGelesenWirdAsync("entwicklung", await fall.MiAsync());
+
+        BoardAnsehen.DannZeigtDasBoardLeereSpalten(antwort, "entwicklung", "Entwicklung");
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(json.RootElement.GetProperty("recht").GetString(), Is.EqualTo("administrator"));
+        Assert.That(json.RootElement.GetProperty("spalten").EnumerateArray().Select(spalte => spalte.GetProperty("id").ValueKind),
+            Is.All.EqualTo(JsonValueKind.Number));
+    }
+
+    [Test]
+    public async Task Wenn_in_Zu_erledigen_A_30_B_10_C_20_liegen_dann_liefert_die_API_B_C_A_ohne_Position_und_seitenweise_mit_Cursor()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenKartenAsync("entwicklung", "Zu erledigen", (A, 30), (B, 10), (C, 20));
+        var mi = await fall.MiAsync();
+
+        var alle = await fall.WennGelesenWirdAsync("entwicklung", mi);
+        var zwei = await fall.WennGelesenWirdAsync("entwicklung", mi, "?kartenProSpalte=2");
+        var cursor = Spalte(zwei, 0).GetProperty("weiter").GetString();
+        var folge = await fall.WennEineSeiteGelesenWirdAsync("entwicklung", "Zu erledigen", mi, $"?nach={cursor}&limit=2");
+
+        Assert.That(alle.Status, Is.EqualTo(200), alle.Inhalt);
+        Assert.That(Aufgaben(Spalte(alle, 0)), Is.EqualTo(new[] { B, C, A }));
+        Assert.That(Anzahlen(alle), Is.EqualTo(new[] { 3, 0, 0 }));
+        Assert.That(Spalte(alle, 0).GetProperty("weiter").ValueKind, Is.EqualTo(JsonValueKind.Null));
+        Assert.That(Aufgaben(Spalte(zwei, 0)), Is.EqualTo(new[] { B, C }));
+        Assert.That(Anzahlen(zwei), Is.EqualTo(new[] { 3, 0, 0 }));
+        Assert.That(cursor, Is.Not.Empty);
+        Assert.That(folge.Status, Is.EqualTo(200), folge.Inhalt);
+        using var seite = JsonDocument.Parse(folge.Inhalt);
+        Assert.That(seite.RootElement.GetProperty("anzahl").GetInt32(), Is.EqualTo(3));
+        Assert.That(Aufgaben(seite.RootElement), Is.EqualTo(new[] { A }));
+        Assert.That(seite.RootElement.GetProperty("weiter").ValueKind, Is.EqualTo(JsonValueKind.Null));
+        foreach (var inhalt in new[] { alle.Inhalt, zwei.Inhalt, folge.Inhalt })
+        {
+            Assert.That(inhalt, Does.Not.Contain("position").IgnoreCase.And.Not.Contain("\"30\"").And.Not.Contain(":30"));
+        }
+    }
+
+    [TestCase("", 200)]
+    [TestCase("?kartenProSpalte=0", 200)]
+    [TestCase("?kartenProSpalte=200", 200)]
+    [TestCase("?kartenProSpalte=201", 400)]
+    [TestCase("?kartenProSpalte=-1", 400)]
+    [TestCase("?kartenProSpalte=abc", 400)]
+    [TestCase("?kartenProSpalte=1&kartenProSpalte=2", 400)]
+    public async Task Wenn_ein_Client_Karten_je_Spalte_anfragt_dann_gelten_0_bis_200(string abfrage, int status)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenKartenAsync("entwicklung", "Zu erledigen", (A, 30), (B, 10));
+
+        var antwort = await fall.WennGelesenWirdAsync("entwicklung", await fall.MiAsync(), abfrage);
+
+        if (status == 400)
+        {
+            BoardAnsehen.DannWurdeAbgewiesen(antwort, 400);
+            return;
+        }
+
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        Assert.That(Anzahlen(antwort), Is.EqualTo(new[] { 2, 0, 0 }), "nur Köpfe mit Zahl auch bei 0");
+        var erwarteteKarten = abfrage.EndsWith("=0", StringComparison.Ordinal) ? 0 : 2;
+        Assert.That(Aufgaben(Spalte(antwort, 0)), Has.Count.EqualTo(erwarteteKarten));
+    }
+
+    [TestCase("?limit=1", 200)]
+    [TestCase("?limit=200", 200)]
+    [TestCase("", 200)]
+    [TestCase("?limit=0", 400)]
+    [TestCase("?limit=201", 400)]
+    [TestCase("?nach=", 400)]
+    [TestCase("?nach=kaputt", 400)]
+    [TestCase("?nach=%21%21", 400)]
+    public async Task Wenn_ein_Client_eine_Folgeseite_anfragt_dann_gelten_1_bis_200_und_nur_lesbare_Cursor(string abfrage, int status)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+
+        var antwort = await fall.WennEineSeiteGelesenWirdAsync("entwicklung", "Erledigt", await fall.MiAsync(), abfrage);
+
+        if (status == 400)
+        {
+            BoardAnsehen.DannWurdeAbgewiesen(antwort, 400);
+            return;
+        }
+
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(json.RootElement.GetProperty("anzahl").GetInt32(), Is.Zero);
+        Assert.That(json.RootElement.GetProperty("karten").GetArrayLength(), Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_ein_Cursor_aus_In_Arbeit_fuer_Erledigt_kommt_dann_ist_es_400_und_eine_Spalte_eines_anderen_Boards_404()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Planung");
+        await fall.GegebenKartenAsync("entwicklung", "In Arbeit", (A, 10), (B, 20));
+        var mi = await fall.MiAsync();
+        var inArbeit = await fall.WennEineSeiteGelesenWirdAsync("entwicklung", "In Arbeit", mi, "?limit=1");
+        using var json = JsonDocument.Parse(inArbeit.Inhalt);
+        var cursor = json.RootElement.GetProperty("weiter").GetString();
+        var fremdeSpalte = await fall.SpalteAsync("planung", "Erledigt");
+
+        var fremderCursor = await fall.WennEineSeiteGelesenWirdAsync("entwicklung", "Erledigt", mi, $"?nach={cursor}");
+        var eigenerCursor = await fall.WennEineSeiteGelesenWirdAsync("entwicklung", "In Arbeit", mi, $"?nach={cursor}");
+        var spalteVonPlanung = await fall.WennDieSpalteGelesenWirdAsync("entwicklung", fremdeSpalte, mi);
+
+        BoardAnsehen.DannWurdeAbgewiesen(fremderCursor, 400);
+        Assert.That(eigenerCursor.Status, Is.EqualTo(200), "Positivkontrolle: derselbe Cursor in seiner Spalte");
+        Assert.That(spalteVonPlanung.Status, Is.EqualTo(404));
+        Assert.That(spalteVonPlanung.Inhalt, Is.EqualTo(NichtGefunden));
+    }
+
+    [TestCase("?sortierung=zuletzt&proSeite=1", 200)]
+    [TestCase("?sortierung=zuletzt&proSeite=100", 200)]
+    [TestCase("?sortierung=zuletzt", 200)]
+    [TestCase("?sortierung=zuletzt&proSeite=0", 400)]
+    [TestCase("?sortierung=zuletzt&proSeite=101", 400)]
+    [TestCase("?sortierung=zuletzt&seite=0", 400)]
+    [TestCase("?sortierung=name", 400)]
+    public async Task Wenn_ein_Client_die_Board_Liste_anfragt_dann_gelten_1_bis_100_je_Seite(string abfrage, int status)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+
+        var antwort = await fall.WennDieAuswahlGelesenWirdAsync(await fall.MiAsync(), abfrage);
+
+        if (status == 400)
+        {
+            BoardAnsehen.DannWurdeAbgewiesen(antwort, 400);
+            return;
+        }
+
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(json.RootElement.GetProperty("boards").GetArrayLength(), Is.Zero);
+        Assert.That(json.RootElement.GetProperty("weiter").GetBoolean(), Is.False);
+    }
+
+    [Test]
+    public async Task Wenn_jb_ohne_Recht_liest_oder_merkt_dann_ist_jede_Antwort_dieselbe_404_und_es_entsteht_keine_Nutzung()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        var jb = await fall.JbAsync();
+        var spalte = await fall.SpalteAsync("entwicklung", "Erledigt");
+
+        Apiantwort[] antworten =
+        [
+            await fall.WennGelesenWirdAsync("entwicklung", jb),
+            await fall.WennGelesenWirdAsync("gibtsnicht", jb),
+            await fall.WennGelesenWirdAsync("Ung%C3%BCltig!", jb),
+            await fall.WennDieSpalteGelesenWirdAsync("entwicklung", spalte, jb),
+            await fall.WennDieSpalteGelesenWirdAsync("gibtsnicht", spalte, jb),
+            await fall.WennGemerktWirdAsync("entwicklung", jb),
+            await fall.WennGemerktWirdAsync("gibtsnicht", jb)
+        ];
+
+        Assert.That(antworten.Select(antwort => antwort.Status), Is.All.EqualTo(404));
+        Assert.That(antworten.Select(antwort => antwort.Inhalt), Is.All.EqualTo(NichtGefunden));
+        Assert.That(await fall.NutzungenAsync(BoardAnsehen.Jb), Is.Zero);
+        var superadmin = await fall.WennGelesenWirdAsync("entwicklung", fall.Superadmin);
+        Assert.That(superadmin.Status, Is.EqualTo(200), "Positivkontrolle: der Superadmin liest dasselbe Board");
+        var mi = await fall.WennGelesenWirdAsync("entwicklung", await fall.MiAsync());
+        Assert.That(mi.Status, Is.EqualTo(200), "Positivkontrolle: mi mit Recht");
+    }
+
+    [Test]
+    public async Task Wenn_ohne_Sitzung_gelesen_oder_gemerkt_wird_dann_ist_es_401_vor_404()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        var spalte = await fall.SpalteAsync("entwicklung", "Erledigt");
+
+        Apiantwort[] antworten =
+        [
+            await fall.WennGelesenWirdAsync("entwicklung", null),
+            await fall.WennGelesenWirdAsync("gibtsnicht", null),
+            await fall.WennDieSpalteGelesenWirdAsync("entwicklung", spalte, null),
+            await fall.WennDieAuswahlGelesenWirdAsync(null, "?sortierung=zuletzt&proSeite=1"),
+            await fall.WennGemerktWirdAsync("entwicklung", null)
+        ];
+
+        Assert.That(antworten.Select(antwort => antwort.Status), Is.All.EqualTo(401));
+        Assert.That(antworten.Select(antwort => antwort.Inhalt), Is.All.EqualTo("{\"fehler\":\"anmeldung.erforderlich\"}"));
+        Assert.That(await fall.NutzungenAsync("mi"), Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_mi_Entwicklung_mit_einem_Koerper_als_benutzt_meldet_dann_ist_es_413_und_ohne_Koerper_204()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        var mi = await fall.MiAsync();
+
+        var einByte = await fall.WennGemerktWirdAsync("entwicklung", mi, "x");
+
+        BoardAnsehen.DannWurdeAbgewiesen(einByte, 413, "anfrage.zu-gross");
+        Assert.That(await fall.NutzungenAsync("mi"), Is.Zero);
+        var ohne = await fall.WennGemerktWirdAsync("entwicklung", mi);
+        Assert.That(ohne.Status, Is.EqualTo(204), ohne.Inhalt);
+        Assert.That(ohne.Inhalt, Is.Empty);
+        Assert.That(await fall.NutzungenAsync("mi"), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_mi_einen_chunked_Koerper_von_1_MiB_sendet_dann_wird_er_abgewiesen_ohne_gepuffert_zu_werden()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        var mi = await fall.MiAsync();
+        var mebibyte = new string('x', 1024 * 1024);
+        await fall.WennGemerktWirdAsync("entwicklung", mi, mebibyte, gestueckelt: true);
+        var speicherVorher = fall.SpeicherDesProgrammsInByte();
+
+        var antworten = new List<int>();
+        for (var versuch = 0; versuch < 4; versuch++)
+        {
+            antworten.Add((await fall.WennGemerktWirdAsync("entwicklung", mi, mebibyte, gestueckelt: true)).Status);
+        }
+
+        var zuwachs = fall.SpeicherDesProgrammsInByte() - speicherVorher;
+        Assert.That(antworten, Is.All.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 204");
+        Assert.That(zuwachs, Is.LessThan(1024 * 1024), $"Speicher wuchs um {zuwachs} Byte");
+        Assert.That(await fall.NutzungenAsync("mi"), Is.Zero);
+        Assert.That((await fall.WennGemerktWirdAsync("entwicklung", mi)).Status, Is.EqualTo(204), "Positivkontrolle: ohne Körper");
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_mi_zuletzt_auf_Entwicklung_war_und_sich_neu_anmeldet_dann_oeffnet_sich_Entwicklung(bool imBrowser)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiWarZuletztAufAsync("entwicklung", imBrowser);
+
+        var adresse = await fall.DannOeffnetSichNachNeuerAnmeldungAsync(imBrowser, "entwicklung", "Entwicklung");
+
+        Assert.That(adresse, Does.EndWith("/#/board/entwicklung"));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_mi_Entwicklung_und_Planung_angelegt_und_zuletzt_Entwicklung_geoeffnet_hat_dann_oeffnet_sich_Entwicklung(bool imBrowser)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Planung");
+        await fall.GegebenMiWarZuletztAufAsync("planung", imBrowser);
+        await fall.GegebenMiWarZuletztAufAsync("entwicklung", imBrowser);
+
+        var adresse = await fall.DannOeffnetSichNachNeuerAnmeldungAsync(imBrowser, "entwicklung", "Entwicklung");
+
+        Assert.That(adresse, Does.EndWith("/#/board/entwicklung"));
+    }
+
+    [Test]
+    public async Task Wenn_gelesen_wird_dann_protokolliert_die_Antwort_Board_Seitenform_und_Zeilenzahl_aber_keinen_Titel()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await fall.GegebenMiHatAngelegtAsync("Geheimprojekt Zebra");
+        await fall.GegebenKartenAsync("geheimprojekt-zebra", "Erledigt", (A, 10), (B, 20), (C, 30));
+        var mi = await fall.MiAsync();
+
+        await fall.WennGelesenWirdAsync("geheimprojekt-zebra", mi, "?kartenProSpalte=2");
+        await fall.WennEineSeiteGelesenWirdAsync("geheimprojekt-zebra", "Erledigt", mi, "?limit=1");
+        await fall.WennDieAuswahlGelesenWirdAsync(mi, "?sortierung=zuletzt&proSeite=5");
+
+        Assert.That(await fall.ProtokollEnthaeltAsync("board.gelesen boardId="), Is.True, string.Join(" | ", fall.Konsolenausgabe()));
+        var zeilen = fall.Konsolenausgabe().Where(zeile => zeile.Contains("board.gelesen", StringComparison.Ordinal)
+            || zeile.Contains("karten.gelesen", StringComparison.Ordinal) || zeile.Contains("boards.gelesen", StringComparison.Ordinal)).ToArray();
+        Assert.That(zeilen, Has.Some.Contains("kartenProSpalte=2").And.Some.Contains("zeilen=5"));
+        Assert.That(zeilen, Has.Some.Contains("karten.gelesen").And.Some.Contains("limit=1"));
+        Assert.That(zeilen, Has.Some.Contains("boards.gelesen").And.Some.Contains("proSeite=5"));
+        Assert.That(fall.Konsolenausgabe(), Has.None.Contains("Zebra"));
+    }
+
+    private static JsonElement Spalte(Apiantwort antwort, int index)
+    {
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        return json.RootElement.GetProperty("spalten")[index].Clone();
+    }
+
+    private static int[] Anzahlen(Apiantwort antwort)
+    {
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        return json.RootElement.GetProperty("spalten").EnumerateArray().Select(spalte => spalte.GetProperty("anzahl").GetInt32()).ToArray();
+    }
+
+    private static List<Guid> Aufgaben(JsonElement seite) =>
+        seite.GetProperty("karten").EnumerateArray().Select(karte => karte.GetProperty("aufgabe").GetGuid()).ToList();
+}
