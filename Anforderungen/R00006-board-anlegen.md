@@ -46,8 +46,7 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 
 - [ ] Gegeben `mi` hat noch kein Board, wenn er im Umschalter „Board anlegen“ wählt und „Entwicklung“ anlegt, dann nennt der Umschalter „Entwicklung“ als aktuelles Board, und die Adresse ist `#/board/entwicklung`. (Browser-E2E: einziger Oberflächenweg des Slices)
 - [ ] Gegeben `mi`, wenn ein Client `POST /api/boards` mit `{"titel": "Entwicklung"}` sendet, dann ist die Antwort 201 mit `Location: /api/boards/entwicklung`, und der Rumpf nennt Slug `entwicklung`, Titel „Entwicklung“, genau drei Spalten in der Reihenfolge „Zu erledigen“, „In Arbeit“, „Erledigt“, von denen nur „Erledigt“ Abschlussspalte ist, den eigenen Nummernkreis `entwicklung` ohne Präfix mit der nächsten Nummer 1 und das Recht `administrator`. (Akzeptanztest über den API-Treiber)
-- [ ] Gegeben `mi` hat „Entwicklung“ angelegt, wenn die Rechte des Boards befragt werden, dann ist `mi` Administrator, und `jb` hat auf diesem Board kein Recht, auch nicht „eingeladen“. (Integrationstest gegen `BoardAnlegen` und `Rechte`)
-- [ ] Gegeben `mi` hat „Entwicklung“ angelegt, wenn die Historie des Boards gelesen wird, dann steht dort genau ein Ereignis `board.angelegt` mit `mi` als Benutzer, Slug und Titel, nicht nachgetragen, und der Verteiler bekam es erst, als es schon gespeichert war. (Integrationstest gegen `BoardAnlegen` mit aufzeichnendem Verteiler; lesend über das Repository, bis I0043 die Historie über die API liefert)
+- [ ] Gegeben `mi` hat „Entwicklung“ angelegt, wenn die Rechte und die Historie des Boards gelesen werden, dann ist `mi` Administrator, `jb` hat auf diesem Board kein Recht, auch nicht „eingeladen“, und die Historie enthält genau ein Ereignis `board.angelegt` mit `mi` als Benutzer, Slug und Titel, nicht nachgetragen; der Verteiler bekam es erst, als es schon gespeichert war. (Integrationstest gegen `BoardAnlegen`, `Rechte` und aufzeichnenden Verteiler; die Historie lesend über das Repository, bis I0043 sie über die API liefert)
 
 ### Adresse aus dem Titel
 
@@ -62,7 +61,8 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 ### Nur angemeldet, Fehler sichtbar
 
 - [ ] Gegeben eine eingerichtete Instanz, wenn ein Client ohne Sitzung `POST /api/boards` mit „Entwicklung“ sendet, dann ist die Antwort 401 `{"fehler": "anmeldung.erforderlich"}`; mit der Sitzung von `mi` und `Origin: https://fremd.example` ist sie 403 `{"fehler": "herkunft.unzulaessig"}`. In beiden Fällen gibt es danach kein Board. (Akzeptanztest über den API-Treiber)
-- [ ] Gegeben `mi` hat „Entwicklung“ angelegt, wenn er im Umschalter erneut „Entwicklung“ bzw. „!!!“ anlegen will, dann sieht er die Meldung „Es gibt schon ein Board unter der Adresse entwicklung.“ bzw. „Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.“, seine Eingabe bleibt stehen, der Fokus bleibt im Feld, und es ist kein weiteres Board entstanden. (Browser-E2E: Fehlerpfad durch die Oberfläche)
+- [ ] Gegeben `mi` hat „Entwicklung“ angelegt (der Umschalter nennt „Entwicklung“, die Adresse ist `#/board/entwicklung`), wenn er im Umschalter erneut „Entwicklung“ bzw. „!!!“ anlegen will, dann sieht er „Es gibt schon ein Board unter der Adresse entwicklung.“ bzw. „Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.“, seine Eingabe bleibt stehen, der Fokus bleibt im Feld, und es ist kein weiteres Board entstanden. Nach diesen beiden Fällen und nach „Abbrechen“ oder Esc nennt der Umschalter weiterhin „Entwicklung“, und die Adresse bleibt `#/board/entwicklung`, bis eine neue 201 eintrifft. Gegeben ein Board mit der Adresse aus 40 × `a` und ein Fenster von 320 px Breite, dann steht die 409-Meldung mit allen 40 Zeichen der Adresse sichtbar im Fenster, und die Seite scrollt nicht quer (`scrollWidth` gleich `clientWidth`). (Browser-E2E: Fehlerpfad durch die Oberfläche und Darstellung bei 320 px)
+- [ ] Gegeben `mi` legt „Planung“ an, und die Antwort bleibt aus (Netzabbruch oder 15 s ohne Antwort, die Frist je Anfrage), wenn die Frist abläuft, dann bleibt der Titel „Planung“ im Feld, die Meldung lautet „Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.“ (nicht „nicht geklappt“), der Fokus steht auf der Meldung, „Anlegen“ ist wieder bedienbar, und Umschalter und Adresse bleiben unverändert; erst eine spätere 201 ändert sie. (Browser-E2E mit verzögert oder gar nicht antwortendem Server; die Frist ist im Test verkürzbar, kein Warten auf die Wanduhr)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -92,10 +92,10 @@ Vorplanung aus der WBS (B0080–B0090). Welche Bubbles es beim Bauen wirklich we
      - 2.2.5 `Ereignisse.Anhaengen(tx, board.angelegt)` (B0086)
    - 2.3 nach dem Commit `IEreignisverteiler.Melden(ereignis)` (B0086, bis I0070 leer)
 3. **Antwort** 201 mit `Location: /api/boards/<slug>` und `{slug, titel, spalten: [{id, name, abschluss}], nummernkreis: {art: "eigen", kennung, naechste: 1}, recht: "administrator"}`; Fehlercodes als Vorschlag `board.titel-leer`, `board.titel-zu-lang`, `board.titel-ohne-adresse`, `board.adresse-vergeben` (mit `slug`)
-4. **Oberfläche** (B0089): Umschalter in der Kopfzeile → „Board anlegen“ → Titel → `POST` → Umschalter und Adresse `#/board/<slug>` bzw. Meldung je Fehlercode
+4. **Oberfläche** (B0089): Umschalter in der Kopfzeile → „Board anlegen“ → Titel → `POST` (Frist 15 s, F21) → Umschalter und Adresse `#/board/<slug>` bzw. Meldung je Fehlercode; Formularzustand und aktuelles Board werden unabhängig geführt: Fehler, Abbruch und unbestätigter Ausgang ändern weder Boardname noch Adresse
 5. **Akzeptanztest** (B0090): Testsprache „Board anlegen“, derselbe Testfall gegen API- und Browser-Treiber, wo beide den Ablauf bieten (Leitplanke 10)
 
-Artboard: `Dokumentation/Wireframes/D0007.dc.html` (Dialog D0007 Board). Der gestalter zeichnet es vor dem Bau. Für diesen Slice gelten nur der Umschalter in der Kopfzeile mit „Board anlegen“ und die Zustände: kein Board, Eingabe, wird gesendet, vergeben, ohne Adresse, angelegt. Ausgangspunkt ist die Kopfzeile von `Dokumentation/Auftrag/Wireframes/Board.html` und `BoardHandy.html`. Das geöffnete Menü zeigt kein Wireframe; Vorlage ist das Popover „Boards“ aus kanbanD `web/ansicht.js:564`, ausgelegt nach Material 3. Liste und Suche im Umschalter gehören I0051, das Board selbst I0050.
+Artboard: `Dokumentation/Wireframes/D0007.dc.html` (Dialog D0007 Board). Der gestalter zeichnet es vor dem Bau. Für diesen Slice gelten nur der Umschalter in der Kopfzeile mit „Board anlegen“ und die Zustände: kein Board, Eingabe, wird gesendet, vergeben, ohne Adresse, fehlgeschlagen, nicht bestätigt, abgebrochen, angelegt (freigegeben von product-owner, Karte #49). Das Artboard bindet auch die dauerhafte Live-Region („Board wird angelegt …“) und die Fokusfolge. Ausgangspunkt ist die Kopfzeile von `Dokumentation/Auftrag/Wireframes/Board.html` und `BoardHandy.html`. Das geöffnete Menü zeigt kein Wireframe; Vorlage ist das Popover „Boards“ aus kanbanD `web/ansicht.js:564`, ausgelegt nach Material 3. Liste und Suche im Umschalter gehören I0051, das Board selbst I0050.
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
@@ -126,7 +126,7 @@ Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Intera
 - `Boardtitelpruefung`: Umlaute, Folgen von Sonderzeichen, Ränder, Kürzung an der 40, Grenzen 100/101, leer, ohne Adresse; Rücklese-Probe gegen `^[a-z0-9-]{1,40}$`.
 
 **Integration:** Migration (Tabellen, Eindeutigkeit, Trigger 50001, `TRUNCATE` dokumentiert), Nummernkreis, Board und Spalten, Rechte, Ereignis, `BoardAnlegen` mit 20 gleichzeitigen Aufrufen, mit Haken an der dritten Spalte und mit aufzeichnendem Verteiler.
-**E2E:** Der API-Treiber prüft 201 mit Rumpf und `Location`, 400, 409, 401 und 403. Der Browser-Treiber prüft das Anlegen im Umschalter und die beiden Meldungen.
+**E2E:** Der API-Treiber prüft 201 mit Rumpf und `Location`, 400, 409, 401 und 403. Der Browser-Treiber prüft das Anlegen im Umschalter, die beiden Meldungen samt unverändertem aktuellem Board, die 409 bei 320 px und den unbestätigten Ausgang (verzögerter oder ausbleibender Server).
 
 ## Abhängigkeiten
 
@@ -135,7 +135,7 @@ Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Intera
 
 ## Offene Fragen
 
-- Keine blockierenden. Vorläufig gilt die Empfehlung (planer, Karte #49):
+- Keine blockierenden. Der Hinweis der Meldung „nicht bestätigt“ (im Artboard: Board-Liste im Umschalter nachsehen) zeigt auf I0051; bis dahin steht in der Meldung nur der Satz, dass das Board trotzdem angelegt sein kann (Entscheidung des product-owner, Karte #49). Vorläufig gilt die Empfehlung (planer, Karte #49):
   - Die 409 verrät einem Benutzer die Adresse eines Boards, das er nicht sieht (nicht Titel oder Inhalt). Empfehlung: 409 beibehalten, kein angehängtes Suffix; Frage an den product-owner.
   - Das Kriterium „Agent legt Board an, ändert aber dessen Einstellungen nie“ (PO #49) gehört zu I0046, weil Keys und Board-Einstellungen hier fehlen.
   - Nach dem Neuladen kennt die Oberfläche bis I0050 kein aktuelles Board; dazu gibt es hier kein Kriterium.
