@@ -16,6 +16,8 @@ verwandt:
   - A00051
   - A00052
   - A00041
+  - A00046
+  - A00047
 domaene: []
 ---
 
@@ -33,11 +35,14 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 - eingehend: `BenutzerAnlegen` ([A00051](A00051-benutzer-anlegen.md)) schreibt `dbo.Benutzer` in der Transaktion mit der Person ([A00052](A00052-personen.md))
 - ausgehend: der aufgelöste Benutzer an [A00015 Rechte](A00015-rechte.md)
 - ausgehend: `GET /api/wer` liefert mit I0094 zusätzlich `kuerzel` (nur neue Felder); eine Frage „gibt es dieses Kürzel?“ für `Aufgaben` ([ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md), Punkt 2); `AngemeldeterBenutzer` trägt `Id` (I0049) und `Kuerzel`
+- ausgehend: je Anmeldeversuch `Fehlversuchsbremse.Buche` ([A00046](A00046-fehlversuchsbremse.md)) vor dem Hash und `Pruefplatz.BelegeAsync` ([A00047](A00047-pruefplatz.md)) um den Hash; Ergebnisse „gesperrt“ (Wartezeit) und „überlastet“ ([ADR-0019](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md))
 
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
 - [A00052 Personen](A00052-personen.md) (Kürzel und Name leben dort, `Benutzer.PersonId`)
+- [A00046 Fehlversuchsbremse](A00046-fehlversuchsbremse.md) (geplant, Kind)
+- [A00047 Pruefplatz](A00047-pruefplatz.md) (geplant, Kind)
 - [A00017 Konfiguration](A00017-konfiguration.md) (geplant)
 
 ## Entscheidungen
@@ -45,6 +50,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0018: Eigenes Passwort ändern — Weg, andere Sitzungen enden, nur Cookie-Sitzung](../ADRs/0018-eigenes-passwort-aendern.md) — Akzeptiert, 2026-11-28
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
+- [ADR-0019: Fehlversuche bremsen — Zähler je Benutzer im Prozessspeicher, vor dem Hash gebucht, Obergrenze gleichzeitiger Passwortprüfungen](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md) — Akzeptiert, 2026-11-28
 - [ADR-0012: Anmelden und Abmelden — Scheinhash, neue Sitzung je Anmeldung, Anmeldepflicht als Vorgabe, Herkunftsprüfung für jede schreibende Anfrage](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28
 - [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28

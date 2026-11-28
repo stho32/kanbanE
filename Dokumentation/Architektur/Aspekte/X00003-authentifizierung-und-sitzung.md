@@ -13,6 +13,8 @@ betrifft:
   - A00051
   - A00027
   - A00041
+  - A00046
+  - A00047
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/
@@ -33,14 +35,14 @@ Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-si
 - Sitzung im Browser: serverseitig in `dbo.Sitzung`, Cookie `__Host-kanbanE-sitzung` mit 32 zufälligen Byte (nur der SHA-256 liegt in der Datenbank), `HttpOnly`, `SameSite=Lax`, `Secure`; 12 Stunden Leerlauf, höchstens 7 Tage; bei schreibenden Anfragen `Origin`-Prüfung.
 - Neusetzen oder Ändern des Passworts und Löschen des Benutzers beenden dessen Sitzungen in derselben Transaktion; beim eigenen Ändern ([ADR-0018](../../ADRs/0018-eigenes-passwort-aendern.md)) bleibt nur die aufrufende Sitzung, ein falsches bisheriges Passwort ist 400 (nie 401), und der Weg gilt nur mit Cookie-Sitzung, nicht mit Key.
 - Anmelden und Abmelden ([ADR-0012](../../ADRs/0012-anmelden-und-abmelden.md)): `POST`/`DELETE /api/sitzung`; ein Hash je Versuch, bei unbekanntem Namen gegen einen Scheinhash (gleiche Zeit, gleiche 401-Antwort); neue Sitzung je Anmeldung; Abmelden löscht die Sitzung serverseitig; Anmeldepflicht als Vorgabe unter `/api/` mit gekennzeichneten anonymen Wegen; `Origin`-Prüfung für jede schreibende Anfrage ohne Key.
-- Fehlversuche bremst I0015; API-Keys (I0028) sind eine eigene Form, erben die Rechte ihres Benutzers; `X-KanbanE-Wer` nennt die handelnde Person.
+- Fehlversuche bremst I0015 ([ADR-0019](../../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md)): ab dem 5. Fehlversuch je Benutzer (Schlüssel: Id, bei unbekanntem Namen der normalisierte Name) Sperre 30 s, verdoppelt bis 15 min, 429 `anmeldung.warten` ohne Hash; der Versuch wird vor dem Hash gebucht; Obergrenze gleichzeitiger Prüfungen halbe Kernzahl, sonst 503 mit `Retry-After`; Zähler im Prozessspeicher, auch für die Passwortänderung (I0016); API-Keys (I0028) sind eine eigene Form, erben die Rechte ihres Benutzers; `X-KanbanE-Wer` nennt die handelnde Person.
 - Nach abgeschlossener Einrichtung ist `POST /api/einrichtung/superadmin` nicht mehr anonym (401 ohne Sitzung, 409 mit Sitzung); `DELETE /api/sitzung` ist anonym und idempotent (ohne Sitzung 204).
 - Benutzer anlegen ([ADR-0020](../../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md)): ein vom Superadmin vergebenes Passwort setzt `MussPasswortAendern` (Durchsetzung I0017); Anmeldename nur ASCII-Buchstaben, Ziffern, `.`, `_`, `-` (die Kollation setzt `ß` = `ss`); ein Hash je Anlegen, nie vor dem Recht.
 - Eine Instanz ohne Superadmin sperrt alles außer Instanz, API-Beschreibung, Einrichtung und Oberflächendateien (409 `einrichtung.offen`).
 
 ## Abweichungen
 
-Keine. Die Durchsetzung (Makro) trägt `AnmeldenUndAbmeldenTests` (Acceptance, `Source/KanbanE.AcceptanceTests/Testfaelle/Benutzer/`) mit Abtastung aller Wege ohne Sitzung, fremdem Origin, totem Cookie nach dem Abmelden und gleicher Antwort für unbekannten Namen und falsches Passwort; die Einrichtung deckt `SuperadminFestlegenTests`, die Herkunftsregel `HerkunftsregelTests` (`Source/KanbanE.BL.Tests/Benutzer/Herkunft/`). Offen bis I0015 und I0028: Fehlversuchsbremse (zählt auch das falsche bisherige Passwort) und Keys (kein Passwortwechsel mit Key).
+Keine. Die Durchsetzung (Makro) trägt `AnmeldenUndAbmeldenTests` (Acceptance, `Source/KanbanE.AcceptanceTests/Testfaelle/Benutzer/`) mit Abtastung aller Wege ohne Sitzung, fremdem Origin, totem Cookie nach dem Abmelden und gleicher Antwort für unbekannten Namen und falsches Passwort; die Einrichtung deckt `SuperadminFestlegenTests`, die Herkunftsregel `HerkunftsregelTests` (`Source/KanbanE.BL.Tests/Benutzer/Herkunft/`). Offen bis I0028: Keys (kein Passwortwechsel mit Key). Durchsetzung der Bremse (Makro: kein Passwortweg ohne Buchung): Abtasttest über alle Wege, die ein Passwort prüfen (`POST /api/sitzung` und `PUT /api/wer/passwort`), gesperrt → 0 Hash-Aufrufe.
 
 ## Offene Fragen
 

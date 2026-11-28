@@ -28,6 +28,7 @@ Die Komponente hält vor dem Routing eine Instanz ohne Superadmin auf den Einric
 - eingehend: `POST /api/einrichtung/superadmin` mit dem Passwort; Antwort 200 und Sitzungs-Cookie, oder 409 `einrichtung.abgeschlossen`, oder 400 bei verletzter Passwortregel
 - eingehend: `POST /api/sitzung` (anmelden: 200 und Cookie, oder 401 `anmeldung.fehlgeschlagen`, gleich für unbekannten Namen und falsches Passwort) und `DELETE /api/sitzung` (abmelden: 204, Cookie abgelaufen) ([ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
 - eingehend: `PUT /api/wer/passwort` (Passwort ändern, nur mit Cookie-Sitzung; [A00041](A00041-passwort-aendern.md), [ADR-0018](../ADRs/0018-eigenes-passwort-aendern.md))
+- eingehend, Fehlerwege der Anmeldung: gesperrt → 429 `anmeldung.warten` mit `wartezeitSekunden` und `Retry-After`, ohne Platz → 503 `anmeldung.ueberlastet` mit `Retry-After: 1` ([ADR-0019](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md)); gleich für bekannte und unbekannte Namen
 - ausgehend: `Einrichtung.Zustand()`, `SuperadminFestlegen`, `Sitzung.Aufloesen` aus [A00021 Benutzer](A00021-benutzer.md)
 
 ## Abhaengigkeiten
@@ -39,6 +40,7 @@ Die Komponente hält vor dem Routing eine Instanz ohne Superadmin auf den Einric
 ## Entscheidungen
 
 - [ADR-0018: Eigenes Passwort ändern](../ADRs/0018-eigenes-passwort-aendern.md) — Akzeptiert, 2026-11-28
+- [ADR-0019: Fehlversuche bremsen — Zähler je Benutzer im Prozessspeicher, vor dem Hash gebucht, Obergrenze gleichzeitiger Passwortprüfungen](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md) — Akzeptiert, 2026-11-28
 - [ADR-0012: Anmelden und Abmelden — Scheinhash, neue Sitzung je Anmeldung, Anmeldepflicht als Vorgabe, Herkunftsprüfung für jede schreibende Anfrage](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28
 - [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
 
