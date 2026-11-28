@@ -3,7 +3,7 @@ id: D00013
 name: Sitzung
 status: Aktiv
 sprache: de
-verwandt: [D00008, D00012, D00014, D00019]
+verwandt: [D00008, D00012, D00014, D00019, D00029, D00030]
 gebiet: Zugang und Rechte
 code: [Sitzung, dbo.Sitzung, Sitzung.Aufloesen, Sitzung.Beenden, NeueSitzung, IdHash]
 ---
@@ -35,12 +35,14 @@ Eine Sitzung ist das „Angemeldet-Sein“ in einem Browser, das der Server kenn
 - 12 Stunden Leerlauf (gleitend), höchstens 7 Tage
 - Abmelden löscht die Zeile auf dem Server; Passwortwechsel, Löschen und Neusetzen beenden die Sitzungen in derselben Transaktion
 - fehlt sie an einem nicht anonymen Weg, antwortet die API 401 `anmeldung.erforderlich`
+- ein [Fehlversuch](D00029-fehlversuch.md) und ein Versuch in der [Wartezeit](D00030-wartezeit.md) stellen keine Sitzung aus und senden kein `Set-Cookie`
 
 ## Vorkommen in Anforderungen
 
 - [R00003 Superadmin-Passwort festlegen](../../Anforderungen/R00003-superadmin-passwort-festlegen.md)
 - [R00005 Anmelden und abmelden](../../Anforderungen/R00005-anmelden-und-abmelden.md)
 - [R00006 Board anlegen](../../Anforderungen/R00006-board-anlegen.md)
+- [R00011 Fehlversuche bremsen](../../Anforderungen/R00011-fehlversuche-bremsen.md)
 
 ## Notizen / Quellen
 
