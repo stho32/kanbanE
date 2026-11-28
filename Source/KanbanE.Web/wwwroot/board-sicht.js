@@ -12,6 +12,8 @@
   const zahlformat = new Intl.NumberFormat("de-DE");
   let istAngemeldet = false;
   let laufendeKennung = 0;
+  let juengsteMerknummer = 0;
+  let merkkette = Promise.resolve();
 
   async function zeige() {
     istAngemeldet = true;
@@ -22,6 +24,7 @@
   function verberge() {
     istAngemeldet = false;
     laufendeKennung += 1;
+    juengsteMerknummer += 1;
     zeigeZustand("", []);
   }
 
@@ -206,8 +209,18 @@
     return listeDomElement;
   }
 
+  // Der Server datiert die Verarbeitung, nicht die Anzeige: Merk-Anfragen gehen nacheinander in Anzeige-Reihenfolge
+  // hinaus, und eine, die hinter einer späteren Anzeige noch wartet, entfällt.
   function merke(slug) {
-    seite.frage("/api/boards/" + encodeURIComponent(slug) + "/benutzt", { method: "POST" }, FRIST_IN_MILLISEKUNDEN);
+    juengsteMerknummer += 1;
+    const nummer = juengsteMerknummer;
+    merkkette = merkkette.then(function () {
+      if (nummer !== juengsteMerknummer) {
+        return undefined;
+      }
+
+      return seite.frage("/api/boards/" + encodeURIComponent(slug) + "/benutzt", { method: "POST" }, FRIST_IN_MILLISEKUNDEN);
+    });
   }
 
   function zeigeHinweis(zustand, ueberschrift, satz, mitStartseitenlink) {

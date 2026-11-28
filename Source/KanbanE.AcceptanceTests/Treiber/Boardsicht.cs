@@ -149,17 +149,54 @@ internal sealed class Boardsicht(IPage seite)
         });
     }
 
-    public async Task LasseMerkenScheiternAsync(Ladeausfall ausfall, TaskCompletionSource angekommen)
+    public async Task LasseMerkenScheiternAsync(Ladeausfall ausfall, TaskCompletionSource angekommen, TaskCompletionSource freigabe)
     {
         await seite.RouteAsync(new Regex("/api/boards/[^/]+/benutzt$"), async route =>
         {
             angekommen.TrySetResult();
             if (ausfall == Ladeausfall.Serverfehler)
             {
+                await freigabe.Task;
                 await route.FulfillAsync(new() { Status = 500, Json = new { fehler = "server.fehler" } });
             }
         });
     }
+
+    public async Task HalteMerkenAnAsync(string slug, TaskCompletionSource freigabe)
+    {
+        await seite.RouteAsync(new Regex($"/api/boards/{Regex.Escape(slug)}/benutzt$"), async route =>
+        {
+            await freigabe.Task;
+            await route.ContinueAsync();
+        });
+    }
+
+    public async Task FriereDieUhrEinAsync()
+    {
+        var beginn = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
+        await seite.Clock.InstallAsync(new() { TimeDate = beginn });
+        await seite.Clock.PauseAtAsync(beginn.AddMinutes(1));
+    }
+
+    public Task TaueDieUhrAufAsync() => seite.Clock.ResumeAsync();
+
+    // Der Ausgang ist das Ergebnis der Anfrage: der verspätete 500 kommt an bzw. die 15-Sekunden-Frist läuft ab.
+    public async Task LasseDasMerkenAusgehenAsync(Ladeausfall ausfall, TaskCompletionSource freigabe)
+    {
+        if (ausfall == Ladeausfall.KeineAntwort)
+        {
+            await seite.Clock.RunForAsync(15000);
+            return;
+        }
+
+        var antwort = seite.WaitForResponseAsync(new Regex("/api/boards/[^/]+/benutzt$"));
+        freigabe.TrySetResult();
+        await antwort;
+    }
+
+    // Eine weitere vollständige Anfrage der Seite endet erst, nachdem die Seite den Ausgang davor verarbeitet hat.
+    public Task WarteBisDieSeiteDenAusgangVerarbeitetHatAsync() =>
+        seite.EvaluateAsync("async () => { await fetch('/api/instanz'); }");
 
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
 }

@@ -138,16 +138,63 @@ public sealed class BoardAnsehenImBrowserTests
         await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/irgendwo");
         var sicht = seite.Boardsicht;
         var angekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await sicht.LasseMerkenScheiternAsync(ausfall, angekommen);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await sicht.LasseMerkenScheiternAsync(ausfall, angekommen, freigabe);
+        if (ausfall == Ladeausfall.KeineAntwort)
+        {
+            await sicht.FriereDieUhrEinAsync();
+        }
 
+        try
+        {
+            await seite.OeffneAsync("/#/board/entwicklung");
+            await angekommen.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await sicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
+
+            await sicht.LasseDasMerkenAusgehenAsync(ausfall, freigabe);
+            await sicht.WarteBisDieSeiteDenAusgangVerarbeitetHatAsync();
+
+            await sicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
+            await sicht.KeineSichtbareMeldungAsync();
+            await seite.Boardumschalter.ZeigtAktuellAsync("Entwicklung");
+            Assert.That(await fall.NutzungenAsync("mi"), Is.Zero);
+            Assert.That(seite.Merkanfragen, Is.EqualTo(1));
+        }
+        finally
+        {
+            freigabe.TrySetResult();
+            if (ausfall == Ladeausfall.KeineAntwort)
+            {
+                await sicht.TaueDieUhrAufAsync();
+            }
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_mi_nacheinander_Planung_und_Entwicklung_sieht_dann_oeffnet_die_Neuanmeldung_Entwicklung(bool planungWirdSpaeterVerarbeitet)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Planung");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/irgendwo");
+        var sicht = seite.Boardsicht;
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (planungWirdSpaeterVerarbeitet)
+        {
+            await sicht.HalteMerkenAnAsync("planung", freigabe);
+        }
+
+        await seite.OeffneAsync("/#/board/planung");
+        await sicht.ZeigtTitelAsync("Planung");
         await seite.OeffneAsync("/#/board/entwicklung");
-        await angekommen.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await BoardAnsehen.PruefeImBrowserAsync(seite, "entwicklung", "Entwicklung");
+        freigabe.TrySetResult();
+        await fall.WarteAufNutzungenAsync("mi", 2);
+        await seite.MeldeAbAsync();
 
-        await sicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
-        await sicht.KeineSichtbareMeldungAsync();
-        await seite.Boardumschalter.ZeigtAktuellAsync("Entwicklung");
-        Assert.That(await fall.NutzungenAsync("mi"), Is.Zero);
-        Assert.That(seite.Merkanfragen, Is.EqualTo(1));
+        await using var neu = await fall.WennMiImBrowserOeffnetAsync("/#/");
+
+        await BoardAnsehen.PruefeImBrowserAsync(neu, "entwicklung", "Entwicklung");
     }
 
     [Test]

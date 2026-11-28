@@ -85,7 +85,7 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
     {
         if (imBrowser)
         {
-            await using var seite = await WennMiImBrowserOeffnetAsync("/");
+            await using var seite = await WennMiImBrowserOeffnetAsync("/#/");
             await PruefeImBrowserAsync(seite, slug, titel);
             await seite.NeuLadenAsync();
             await PruefeImBrowserAsync(seite, slug, titel);
@@ -201,6 +201,17 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
             await seite.DisposeAsync();
             throw;
         }
+    }
+
+    public async Task WarteAufNutzungenAsync(string anmeldename, int anzahl)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < ende && await NutzungenAsync(anmeldename) < anzahl)
+        {
+            await Task.Delay(50);
+        }
+
+        Assert.That(await NutzungenAsync(anmeldename), Is.EqualTo(anzahl));
     }
 
     private async Task WarteAufNutzungAsync(string anmeldename, string slug)
