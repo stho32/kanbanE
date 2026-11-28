@@ -1,61 +1,13 @@
 (function () {
   "use strict";
 
+  const kanbanE = window.kanbanE = window.kanbanE || {};
+  const seite = kanbanE.seite;
   const EINRICHTUNGSPFAD = "/api/einrichtung/superadmin";
   const FEHLSCHLAG_TEXT = "Das Festlegen hat nicht geklappt. Bitte erneut versuchen.";
 
   let laufendeKennung = 0;
   let festlegenLaeuft = false;
-
-  function init() {
-    bindeSeiteNeuLaden();
-    bindePasswortAnzeigen();
-    document.getElementById("einrichtung").addEventListener("submit", beimAbsenden);
-    ladeInstanz();
-  }
-
-  async function ladeInstanz() {
-    const instanz = await frageInstanz();
-    if (instanz === null) {
-      zeigeLadefehler();
-      return;
-    }
-
-    const einrichtungIstOffen = instanz.einrichtung === "offen";
-    if (einrichtungIstOffen) {
-      zeigeEinrichtungLeer();
-      return;
-    }
-
-    await zeigeStartseite();
-  }
-
-  async function frageInstanz() {
-    try {
-      const antwort = await fetch("/api/instanz", { headers: { Accept: "application/json" } });
-      if (!antwort.ok) {
-        return null;
-      }
-
-      return await antwort.json();
-    } catch (fehler) {
-      return null;
-    }
-  }
-
-  async function frageAngemeldetenBenutzer() {
-    try {
-      const antwort = await fetch("/api/wer", { headers: { Accept: "application/json" } });
-      if (!antwort.ok) {
-        return "";
-      }
-
-      const wer = await antwort.json();
-      return wer.anmeldename || "";
-    } catch (fehler) {
-      return "";
-    }
-  }
 
   function beimAbsenden(ereignis) {
     ereignis.preventDefault();
@@ -130,13 +82,14 @@
       return { art: "festgelegt" };
     }
 
-    const istRegelverstossOderKonflikt = antwort.status === 400 || antwort.status === 409;
-    if (!istRegelverstossOderKonflikt) {
+    const traegtFehlercode = antwort.status === 400 || antwort.status === 401 || antwort.status === 409;
+    if (!traegtFehlercode) {
       return { art: "fehlgeschlagen" };
     }
 
     const fehlercode = await liesFehlercode(antwort);
-    if (fehlercode === "einrichtung.abgeschlossen") {
+    const istAbgeschlossen = fehlercode === "einrichtung.abgeschlossen" || fehlercode === "anmeldung.erforderlich";
+    if (istAbgeschlossen) {
       return { art: "abgeschlossen" };
     }
 
@@ -185,18 +138,13 @@
     zeigeFeldfehler("passwort", laengenfehler.text, laengenfehler.zustand);
   }
 
-  function zeigeLadefehler() {
-    setzeSichtbar("laden", false);
-    setzeSichtbar("ladefehler", true);
-    setzeZustand("ladefehler");
-    document.querySelector("#ladefehler [data-neu-laden]").focus();
-  }
-
   function zeigeEinrichtungLeer() {
-    setzeSichtbar("laden", false);
+    const zusatz = document.getElementById("kopfzusatz");
+    zusatz.textContent = "erster Start";
+    zusatz.hidden = false;
+    seite.zeigeNur(["kopf-einrichtung", "weg"]);
     zeigeSchritte("leer");
-    setzeSichtbar("weg", true);
-    setzeZustand("leer");
+    seite.setzeZustand("leer");
     document.getElementById("passwort").focus();
   }
 
@@ -207,8 +155,8 @@
     document.getElementById("einrichtung").setAttribute("aria-busy", String(sendet));
     if (sendet) {
       knopf.textContent = "Wird festgelegt …";
-      setzeSichtbar("festlegemeldung", false);
-      setzeZustand("sendet");
+      seite.setzeSichtbar("festlegemeldung", false);
+      seite.setzeZustand("sendet");
       return;
     }
 
@@ -217,7 +165,7 @@
 
   function zeigeFehlgeschlagen() {
     zeigeFestlegemeldung("", FEHLSCHLAG_TEXT);
-    setzeZustand("fehlgeschlagen");
+    seite.setzeZustand("fehlgeschlagen");
     document.getElementById("passwort").focus();
   }
 
@@ -225,39 +173,25 @@
     zeigeFestlegemeldung("Der Superadmin ist bereits festgelegt.", "Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.");
     zeigeSchritte("bereits-festgelegt");
     sperreFormular();
-    setzeZustand("bereits-festgelegt");
+    seite.setzeZustand("bereits-festgelegt");
     document.getElementById("neu-laden-nach-abschluss").focus();
   }
 
   function zeigeErledigt() {
     zeigeAngemeldet("superadmin");
+    kanbanE.anmeldung.zeigeKonto("superadmin");
     zeigeSchritte("erledigt");
-    setzeSichtbar("einrichtung", false);
-    setzeSichtbar("fertig", true);
+    seite.setzeSichtbar("einrichtung", false);
+    seite.setzeSichtbar("fertig", true);
     document.getElementById("schritt1-nr").textContent = "Schritt 1 · erledigt";
-    setzeSichtbar("startseite", true);
-    setzeZustand("erledigt");
+    seite.setzeSichtbar("startseite", true);
+    seite.setzeZustand("erledigt");
     document.getElementById("fertig-titel").focus();
-  }
-
-  async function zeigeStartseite() {
-    const anmeldename = await frageAngemeldetenBenutzer();
-    setzeSichtbar("laden", false);
-    setzeSichtbar("kopf-einrichtung", false);
-    setzeSichtbar("kopfzusatz", false);
-    setzeSichtbar("startseite", true);
-    if (anmeldename === "") {
-      setzeZustand("startseite");
-      return;
-    }
-
-    zeigeAngemeldet(anmeldename);
-    setzeZustand("angemeldet");
   }
 
   function zeigeAngemeldet(anmeldename) {
     document.getElementById("angemeldet-text").textContent = "Angemeldet als " + anmeldename;
-    setzeSichtbar("angemeldet", true);
+    seite.setzeSichtbar("angemeldet", true);
   }
 
   function zeigeSchritte(zustand) {
@@ -268,20 +202,20 @@
     }[zustand];
 
     document.getElementById("lead").textContent = schritte.lead;
-    setzeSichtbar("lead", true);
+    seite.setzeSichtbar("lead", true);
     const zusatzSchritt1 = document.getElementById("schritt1-zusatz");
     zusatzSchritt1.textContent = schritte.schritt1;
     zusatzSchritt1.classList.toggle("ok", schritte.schritt1Fertig);
     document.getElementById("schritt1-stand").classList.toggle("an", !schritte.schritt1Fertig);
     document.getElementById("schritt2-zusatz").textContent = schritte.schritt2;
     document.getElementById("schritt2-chip").textContent = schritte.chip;
-    setzeSichtbar("schritte", true);
+    seite.setzeSichtbar("schritte", true);
   }
 
   function zeigeFestlegemeldung(titel, text) {
     document.getElementById("festlegemeldung-titel").textContent = titel;
     document.getElementById("festlegemeldung-text").textContent = text;
-    setzeSichtbar("festlegemeldung", true);
+    seite.setzeSichtbar("festlegemeldung", true);
   }
 
   function sperreFormular() {
@@ -291,7 +225,7 @@
     const knopf = document.getElementById("anlegen");
     knopf.disabled = true;
     knopf.hidden = true;
-    setzeSichtbar("neu-laden-nach-abschluss", true);
+    seite.setzeSichtbar("neu-laden-nach-abschluss", true);
   }
 
   function zeigeFeldfehler(feldId, text, zustand) {
@@ -300,7 +234,7 @@
     meldung.textContent = text;
     meldung.hidden = false;
     feld.setAttribute("aria-invalid", "true");
-    setzeZustand(zustand);
+    seite.setzeZustand(zustand);
     feld.focus();
   }
 
@@ -311,41 +245,9 @@
       meldung.hidden = true;
       meldung.textContent = "";
     });
-    setzeSichtbar("festlegemeldung", false);
+    seite.setzeSichtbar("festlegemeldung", false);
   }
 
-  function bindeSeiteNeuLaden() {
-    document.querySelectorAll("[data-neu-laden]").forEach(function (knopfDomElement) {
-      knopfDomElement.addEventListener("click", function () {
-        window.location.reload();
-      });
-    });
-  }
-
-  function bindePasswortAnzeigen() {
-    document.querySelectorAll(".btn-sicht").forEach(function (knopfDomElement) {
-      knopfDomElement.addEventListener("click", function (ereignis) {
-        const knopf = ereignis.currentTarget;
-        const feld = document.getElementById(knopf.getAttribute("aria-controls"));
-        const wirdAngezeigt = knopf.getAttribute("aria-pressed") !== "true";
-        knopf.setAttribute("aria-pressed", String(wirdAngezeigt));
-        if (wirdAngezeigt) {
-          feld.type = "text";
-          return;
-        }
-
-        feld.type = "password";
-      });
-    });
-  }
-
-  function setzeSichtbar(id, sichtbar) {
-    document.getElementById(id).hidden = !sichtbar;
-  }
-
-  function setzeZustand(zustand) {
-    document.body.dataset.zustand = zustand;
-  }
-
-  init();
+  document.getElementById("einrichtung").addEventListener("submit", beimAbsenden);
+  kanbanE.einrichtung = { zeigeLeer: zeigeEinrichtungLeer };
 }());

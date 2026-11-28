@@ -1,0 +1,140 @@
+(function () {
+  "use strict";
+
+  const kanbanE = window.kanbanE = window.kanbanE || {};
+  const INHALTE_DER_SEITE = ["angemeldet", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "anmelden"];
+
+  function init() {
+    bindeSeiteNeuLaden();
+    bindePasswortAnzeigen();
+    window.addEventListener("pageshow", function (ereignis) {
+      if (ereignis.persisted) {
+        window.location.reload();
+      }
+    });
+    starte();
+  }
+
+  async function starte() {
+    const instanz = await frage("/api/instanz");
+    const einrichtungIstOffen = instanz.status === 200 && instanz.inhalt.einrichtung === "offen";
+    if (einrichtungIstOffen) {
+      kanbanE.einrichtung.zeigeLeer();
+      return;
+    }
+
+    zeigeAdresseDerInstanz(instanz);
+    const wer = await frage("/api/wer");
+    entscheideNachWer(wer);
+  }
+
+  function entscheideNachWer(wer) {
+    if (wer.status === 200) {
+      kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename);
+      return;
+    }
+
+    if (wer.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    const einrichtungIstOffen = wer.status === 409 && wer.inhalt.fehler === "einrichtung.offen";
+    if (einrichtungIstOffen) {
+      zeigeLadefehler("Die Einrichtung konnte nicht geladen werden.");
+      return;
+    }
+
+    zeigeLadefehler("kanbanE konnte nicht geladen werden.");
+  }
+
+  function zeigeAdresseDerInstanz(instanz) {
+    if (instanz.status !== 200) {
+      return;
+    }
+
+    const zusatz = document.getElementById("kopfzusatz");
+    zusatz.textContent = instanz.inhalt.adresse.replace("https://", "");
+    zusatz.hidden = false;
+  }
+
+  function zeigeLadefehler(titel) {
+    document.getElementById("ladefehler-titel").textContent = titel;
+    zeigeNur(["ladefehler"]);
+    setzeZustand("ladefehler");
+    document.querySelector("#ladefehler [data-neu-laden]").focus();
+  }
+
+  async function frage(pfad, optionen) {
+    const FRIST_IN_MILLISEKUNDEN = 10000;
+    const abbruch = new AbortController();
+    const frist = window.setTimeout(function () {
+      abbruch.abort();
+    }, FRIST_IN_MILLISEKUNDEN);
+    const anfrage = Object.assign({ headers: { Accept: "application/json" } }, optionen, { signal: abbruch.signal });
+    try {
+      const antwort = await fetch(pfad, anfrage);
+      const inhalt = await liesInhalt(antwort);
+      return { status: antwort.status, inhalt: inhalt };
+    } catch (fehler) {
+      return { status: 0, inhalt: {} };
+    } finally {
+      window.clearTimeout(frist);
+    }
+  }
+
+  async function liesInhalt(antwort) {
+    try {
+      const inhalt = await antwort.json();
+      if (inhalt === null || typeof inhalt !== "object") {
+        return {};
+      }
+
+      return inhalt;
+    } catch (fehler) {
+      return {};
+    }
+  }
+
+  function zeigeNur(ids) {
+    INHALTE_DER_SEITE.forEach(function (id) {
+      setzeSichtbar(id, ids.includes(id));
+    });
+  }
+
+  function bindeSeiteNeuLaden() {
+    document.querySelectorAll("[data-neu-laden]").forEach(function (knopfDomElement) {
+      knopfDomElement.addEventListener("click", function () {
+        window.location.reload();
+      });
+    });
+  }
+
+  function bindePasswortAnzeigen() {
+    document.querySelectorAll(".btn-sicht").forEach(function (knopfDomElement) {
+      knopfDomElement.addEventListener("click", function (ereignis) {
+        const knopf = ereignis.currentTarget;
+        const feld = document.getElementById(knopf.getAttribute("aria-controls"));
+        const wirdAngezeigt = knopf.getAttribute("aria-pressed") !== "true";
+        knopf.setAttribute("aria-pressed", String(wirdAngezeigt));
+        if (wirdAngezeigt) {
+          feld.type = "text";
+          return;
+        }
+
+        feld.type = "password";
+      });
+    });
+  }
+
+  function setzeSichtbar(id, sichtbar) {
+    document.getElementById(id).hidden = !sichtbar;
+  }
+
+  function setzeZustand(zustand) {
+    document.body.dataset.zustand = zustand;
+  }
+
+  kanbanE.seite = { frage: frage, zeigeNur: zeigeNur, setzeSichtbar: setzeSichtbar, setzeZustand: setzeZustand };
+  document.addEventListener("DOMContentLoaded", init);
+}());

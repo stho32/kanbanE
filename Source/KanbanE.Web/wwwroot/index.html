@@ -8,18 +8,31 @@
 <link rel="stylesheet" href="/kd-tokens.css">
 <link rel="stylesheet" href="/kd-base.css">
 <link rel="stylesheet" href="/einrichtung.css">
+<link rel="stylesheet" href="/anmeldung.css">
 </head>
 <body data-zustand="laedt">
-<header class="kz"><div class="z1">kanbanE <span class="mono" id="kopfzusatz">erster Start</span></div></header>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono" id="kopfzusatz" hidden></span></div>
+<div class="rechts" id="konto" hidden>
+<button class="kontoknopf" id="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kontomenue"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span id="kontoname"></span></button>
+<div class="kontomenue" id="kontomenue" role="menu" hidden>
+<button class="konto-eintrag" id="abmelden" type="button" role="menuitem">Abmelden</button>
+</div>
+</div>
+</header>
+<div class="meldung streifen" id="abmeldefehler" role="alert" hidden>
+<span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
+<button class="btn" id="abmelden-erneut" type="button">Erneut versuchen</button>
+</div>
 <main id="main" class="haupt">
 <p class="statuszeile" id="angemeldet" role="status" hidden><b id="angemeldet-text"></b></p>
-<div class="kopf2" id="kopf-einrichtung">
+<div class="kopf2" id="kopf-einrichtung" hidden>
 <h1 class="seite">Erster Start</h1>
 <p class="lead" id="lead" hidden></p>
 </div>
-<div class="lade" id="laden" role="status">Einrichtung wird geladen …</div>
+<div class="lade" id="laden" role="status">kanbanE wird geladen …</div>
 <div class="lade" id="ladefehler" hidden>
-<div class="meldung" role="alert"><b>Die Einrichtung konnte nicht geladen werden.</b> <span>Bitte die Seite neu laden.</span></div>
+<div class="meldung" role="alert"><b id="ladefehler-titel"></b> <span>Bitte die Seite neu laden.</span></div>
 <div class="zeile"><button class="btn" type="button" data-neu-laden>Seite neu laden</button></div>
 </div>
 <ol class="schritte" id="schritte" aria-label="Schritte der Einrichtung" hidden>
@@ -70,11 +83,32 @@
 </form>
 </section>
 </div>
-<section class="startseite" id="startseite" hidden>
-<h2>kanbanE</h2>
+<section class="startseite" id="startseite" aria-labelledby="startseite-titel" hidden>
+<h2 id="startseite-titel" tabindex="-1">kanbanE</h2>
 <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
 </section>
+<section class="karte" id="anmelden" aria-labelledby="anmelden-titel" hidden>
+<div class="karte-kopf"><h1 id="anmelden-titel">Anmelden</h1></div>
+<form class="karte-inhalt" id="anmeldung" novalidate>
+<p class="nur-screen" id="anmeldung-laeuft" role="status"></p>
+<div class="meldung ok" id="abgemeldet" role="status" hidden><b>Abgemeldet.</b> <span>Deine Sitzung ist beendet.</span></div>
+<div class="meldung" id="anmeldemeldung" role="alert" hidden><b id="anmeldemeldung-titel"></b> <span id="anmeldemeldung-text"></span></div>
+<div class="feld">
+<label for="anmeldename-anmeldung">Anmeldename</label>
+<input class="inp" id="anmeldename-anmeldung" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+</div>
+<div class="feld">
+<label for="passwort-anmeldung">Passwort</label>
+<input class="inp" id="passwort-anmeldung" type="password" autocomplete="current-password">
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwort-anmeldung">Passwort anzeigen</button>
+</div>
+<div class="zeile"><button class="btn btn-haupt" id="anmelden-knopf" type="submit">Anmelden</button></div>
+<p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+</form>
+</section>
 </main>
+<script src="/seite.js"></script>
 <script src="/einrichtung.js"></script>
+<script src="/anmeldung.js"></script>
 </body>
 </html>

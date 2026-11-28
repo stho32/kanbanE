@@ -37,17 +37,14 @@ h1.seite{font-size:18px;font-weight:600;margin:0 0 var(--kd-s2)}
 .inp[readonly]{background:var(--kd-sunken);color:var(--kd-muted)}
 .inp:disabled{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
 .inp[aria-invalid="true"]{border-color:var(--kd-status-error)}
-.inp:focus,.inp:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .hilfe{margin:0;font-size:11px;color:var(--kd-muted)}
 .fehlertext{margin:0;font-size:12px;color:var(--kd-warn)}
 .meldung{display:flex;flex-direction:column;gap:var(--kd-s2);padding:10px var(--kd-s4);border:1px solid var(--kd-status-error-ink);background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);font-size:12px}
 .meldung b{font-weight:600}
 .zeile{display:flex;flex-wrap:wrap;align-items:center;gap:var(--kd-s3)}
 .btn{justify-content:center}
-.btn:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .btn:disabled{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line);cursor:default}
 .btn-sicht{display:inline-flex;align-items:center;align-self:flex-start;height:var(--kd-ziel);padding:0 var(--kd-s3);font:500 11px/1 var(--kd-font);border:1px solid var(--kd-line-strong);background:var(--kd-surface);color:var(--kd-muted);cursor:pointer;white-space:nowrap}
-.btn-sicht:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .btn-sicht:disabled{background:var(--kd-sunken);border-color:var(--kd-line);cursor:default}
 
 .lade{width:100%;max-width:1040px;background:var(--kd-surface);border:1px solid var(--kd-line-strong);padding:20px var(--kd-s6);color:var(--kd-muted);display:flex;flex-direction:column;gap:var(--kd-s4)}

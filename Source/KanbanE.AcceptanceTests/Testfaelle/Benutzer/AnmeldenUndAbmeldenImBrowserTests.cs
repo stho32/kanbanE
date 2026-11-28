@@ -34,6 +34,7 @@ public class AnmeldenUndAbmeldenImBrowserTests
         Assert.That(await seite.SichtbarerTextAsync(), Does.Contain(Startseitentext));
         Assert.That((await seite.FormularAsync()).IstSichtbar, Is.False);
         Assert.That(seite.Anmeldeanfragen, Is.EqualTo(1));
+        await PruefeOhneWaagrechtesScrollenAsync(seite);
 
         await seite.NeuLadenAsync();
 
@@ -64,6 +65,7 @@ public class AnmeldenUndAbmeldenImBrowserTests
         Assert.That(await seite.SichtbarerTextAsync(), Does.Not.Contain(Startseitentext));
         Assert.That(await seite.SitzungscookieAsync(), Is.Null);
         Assert.That(await seite.WerBinIchStatusAsync(), Is.EqualTo(401));
+        await PruefeOhneWaagrechtesScrollenAsync(seite);
 
         await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
 
@@ -82,13 +84,14 @@ public class AnmeldenUndAbmeldenImBrowserTests
         await seite.MeldeAbAsync();
 
         Assert.That(await seite.ZustandAsync(), Is.EqualTo("abmelden-fehlgeschlagen"));
-        Assert.That(await seite.WarnmeldungAsync(), Is.EqualTo(Abmeldefehler + " Erneut versuchen").Or.EqualTo(Abmeldefehler));
+        Assert.That(await seite.WarnmeldungAsync(), Does.StartWith(Abmeldefehler));
         Assert.That(await seite.SichtbarerTextAsync(), Does.Not.Contain("Abgemeldet.").And.Contain(Startseitentext));
         Assert.That(await seite.AnmeldenameInDerKopfzeileAsync(), Is.EqualTo("mi"));
         Assert.That(await seite.FokussiertesElementAsync(), Is.EqualTo("Erneut versuchen"));
         Assert.That(await seite.IstAbmeldenBedienbarAsync(), Is.True);
         Assert.That(await seite.WerBinIchStatusAsync(), Is.EqualTo(200));
         Assert.That(seite.Abmeldeanfragen, Is.EqualTo(1));
+        await PruefeOhneWaagrechtesScrollenAsync(seite);
 
         await seite.NeuLadenAsync();
 
@@ -139,6 +142,14 @@ public class AnmeldenUndAbmeldenImBrowserTests
         Assert.That(await seite.ZustandAsync(), Is.EqualTo("angemeldet"));
         Assert.That(seite.Adresse, Does.EndWith("/" + Board));
         Assert.That(await seite.AnmeldenameInDerKopfzeileAsync(), Is.EqualTo("mi"));
+    }
+
+    private static async Task PruefeOhneWaagrechtesScrollenAsync(Anmeldeseite seite)
+    {
+        foreach (var messung in await seite.MissBreitenAsync(320, 375, 414, 768, 1280))
+        {
+            Assert.That(messung.OhneWaagrechtesScrollen, Is.True, messung.ToString());
+        }
     }
 
     private static async Task PruefeAnmeldeseiteOhneDatenAsync(Anmeldeseite seite, string weg)

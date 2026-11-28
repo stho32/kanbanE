@@ -1,0 +1,225 @@
+(function () {
+  "use strict";
+
+  const kanbanE = window.kanbanE = window.kanbanE || {};
+  const seite = kanbanE.seite;
+  const SITZUNGSPFAD = "/api/sitzung";
+  const TITEL_DER_ANWENDUNG = "kanbanE";
+
+  let laufendeKennung = 0;
+  let anmeldungLaeuft = false;
+  let abmeldenLaeuft = false;
+
+  function zeigeAnmeldeseite() {
+    seite.zeigeNur(["anmelden"]);
+    verbirgKonto();
+    seite.setzeSichtbar("abgemeldet", false);
+    seite.setzeSichtbar("anmeldemeldung", false);
+    document.title = TITEL_DER_ANWENDUNG + " – Anmelden";
+    seite.setzeZustand("anmelden");
+    fokussiereAnmeldenameAusserBeiTouch();
+  }
+
+  function zeigeAngemeldet(anmeldename) {
+    seite.zeigeNur(["startseite"]);
+    zeigeKonto(anmeldename);
+    document.title = TITEL_DER_ANWENDUNG;
+    seite.setzeZustand("angemeldet");
+  }
+
+  function beimAnmelden(ereignis) {
+    ereignis.preventDefault();
+    if (anmeldungLaeuft) {
+      return;
+    }
+
+    melde(document.getElementById("anmeldename-anmeldung").value, document.getElementById("passwort-anmeldung").value);
+  }
+
+  async function melde(anmeldename, passwort) {
+    laufendeKennung += 1;
+    const kennung = laufendeKennung;
+    zeigeAnmeldungLaeuft(true);
+
+    const antwort = await seite.frage(SITZUNGSPFAD, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ anmeldename: anmeldename, passwort: passwort })
+    });
+
+    const antwortIstVeraltet = kennung !== laufendeKennung;
+    if (antwortIstVeraltet) {
+      return;
+    }
+
+    zeigeAnmeldungLaeuft(false);
+    wendeAnmeldeantwortAn(antwort);
+  }
+
+  function wendeAnmeldeantwortAn(antwort) {
+    if (antwort.status === 200) {
+      document.getElementById("passwort-anmeldung").value = "";
+      zeigeAngemeldet(antwort.inhalt.anmeldename);
+      document.getElementById("startseite-titel").focus();
+      return;
+    }
+
+    const istFehlgeschlagen = antwort.status === 401 && antwort.inhalt.fehler === "anmeldung.fehlgeschlagen";
+    if (istFehlgeschlagen) {
+      zeigeFehlgeschlagen();
+      return;
+    }
+
+    zeigeAnmeldemeldung("Die Anmeldung hat nicht geklappt.", "Bitte erneut versuchen.");
+    seite.setzeZustand("anmelden-nicht-geklappt");
+  }
+
+  function zeigeFehlgeschlagen() {
+    const passwortfeld = document.getElementById("passwort-anmeldung");
+    zeigeAnmeldemeldung("Anmeldung fehlgeschlagen.", "");
+    passwortfeld.value = "";
+    passwortfeld.setAttribute("aria-describedby", "anmeldemeldung");
+    seite.setzeZustand("anmelden-fehlgeschlagen");
+    passwortfeld.focus();
+  }
+
+  function zeigeAnmeldungLaeuft(laeuft) {
+    anmeldungLaeuft = laeuft;
+    const knopf = document.getElementById("anmelden-knopf");
+    knopf.disabled = laeuft;
+    document.getElementById("anmeldung").setAttribute("aria-busy", String(laeuft));
+    if (laeuft) {
+      knopf.textContent = "Wird angemeldet …";
+      document.getElementById("anmeldung-laeuft").textContent = "Anmeldung läuft …";
+      seite.setzeSichtbar("anmeldemeldung", false);
+      seite.setzeSichtbar("abgemeldet", false);
+      seite.setzeZustand("anmelden-sendet");
+      return;
+    }
+
+    knopf.textContent = "Anmelden";
+    document.getElementById("anmeldung-laeuft").textContent = "";
+  }
+
+  function zeigeAnmeldemeldung(titel, text) {
+    document.getElementById("anmeldemeldung-titel").textContent = titel;
+    document.getElementById("anmeldemeldung-text").textContent = text;
+    seite.setzeSichtbar("anmeldemeldung", true);
+  }
+
+  function zeigeKonto(anmeldename) {
+    document.getElementById("kontoname").textContent = anmeldename;
+    document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + anmeldename);
+    document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + anmeldename);
+    seite.setzeSichtbar("konto", true);
+  }
+
+  function verbirgKonto() {
+    schliesseKontomenue();
+    seite.setzeSichtbar("konto", false);
+    seite.setzeSichtbar("abmeldefehler", false);
+    document.getElementById("kontoname").textContent = "";
+  }
+
+  function beimKontoknopf() {
+    const istOffen = document.getElementById("kontoknopf").getAttribute("aria-expanded") === "true";
+    if (istOffen) {
+      schliesseKontomenue();
+      return;
+    }
+
+    oeffneKontomenue();
+  }
+
+  function oeffneKontomenue() {
+    document.getElementById("kontoknopf").setAttribute("aria-expanded", "true");
+    seite.setzeSichtbar("kontomenue", true);
+    document.getElementById("abmelden").focus();
+  }
+
+  function schliesseKontomenue() {
+    document.getElementById("kontoknopf").setAttribute("aria-expanded", "false");
+    seite.setzeSichtbar("kontomenue", false);
+  }
+
+  function beiTasteImKontomenue(ereignis) {
+    const istEscape = ereignis.key === "Escape";
+    if (istEscape) {
+      schliesseKontomenue();
+      document.getElementById("kontoknopf").focus();
+      return;
+    }
+
+    const istPfeil = ereignis.key === "ArrowDown" || ereignis.key === "ArrowUp";
+    if (istPfeil) {
+      ereignis.preventDefault();
+      document.getElementById("abmelden").focus();
+    }
+  }
+
+  function beimKlickAusserhalbDesKontos(ereignis) {
+    const liegtImKonto = document.getElementById("konto").contains(ereignis.target);
+    if (!liegtImKonto) {
+      schliesseKontomenue();
+    }
+  }
+
+  async function meldeAb() {
+    if (abmeldenLaeuft) {
+      return;
+    }
+
+    zeigeAbmeldenLaeuft(true);
+    const antwort = await seite.frage(SITZUNGSPFAD, { method: "DELETE" });
+    zeigeAbmeldenLaeuft(false);
+    if (antwort.status === 204) {
+      zeigeAbgemeldet();
+      return;
+    }
+
+    zeigeAbmeldefehler();
+  }
+
+  function zeigeAbmeldenLaeuft(laeuft) {
+    abmeldenLaeuft = laeuft;
+    const eintrag = document.getElementById("abmelden");
+    eintrag.disabled = laeuft;
+    eintrag.setAttribute("aria-disabled", String(laeuft));
+    document.getElementById("abmelden-erneut").disabled = laeuft;
+    if (laeuft) {
+      schliesseKontomenue();
+      seite.setzeZustand("abmelden-laeuft");
+    }
+  }
+
+  function zeigeAbgemeldet() {
+    document.getElementById("anmeldename-anmeldung").value = "";
+    document.getElementById("passwort-anmeldung").value = "";
+    zeigeAnmeldeseite();
+    seite.setzeSichtbar("abgemeldet", true);
+    seite.setzeZustand("abgemeldet");
+  }
+
+  function zeigeAbmeldefehler() {
+    seite.setzeSichtbar("abmeldefehler", true);
+    seite.setzeZustand("abmelden-fehlgeschlagen");
+    document.getElementById("abmelden-erneut").focus();
+  }
+
+  function fokussiereAnmeldenameAusserBeiTouch() {
+    const istTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (istTouch) {
+      return;
+    }
+
+    document.getElementById("anmeldename-anmeldung").focus();
+  }
+
+  document.getElementById("anmeldung").addEventListener("submit", beimAnmelden);
+  document.getElementById("kontoknopf").addEventListener("click", beimKontoknopf);
+  document.getElementById("kontomenue").addEventListener("keydown", beiTasteImKontomenue);
+  document.getElementById("abmelden").addEventListener("click", meldeAb);
+  document.getElementById("abmelden-erneut").addEventListener("click", meldeAb);
+  document.addEventListener("click", beimKlickAusserhalbDesKontos);
+  kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeKonto: zeigeKonto };
+}());

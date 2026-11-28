@@ -24,7 +24,7 @@ public class SuperadminFestlegenImBrowserTests
         freigabe.SetResult();
         await seite.WarteAufZustandAsync("leer");
 
-        Assert.That(ladetext, Is.EqualTo("Einrichtung wird geladen …"));
+        Assert.That(ladetext, Is.EqualTo("kanbanE wird geladen …"), "D0003: der Start der Seite weiß noch nicht, ob die Einrichtung offen ist");
         Assert.That(eingabefelderBeimLaden, Is.EqualTo(0));
         Assert.That(textBeimLaden, Does.Not.Contain("Superadmin anlegen").And.Not.Contain("Die Instanz läuft"));
 
@@ -101,7 +101,7 @@ public class SuperadminFestlegenImBrowserTests
         await seite.NeuLadenAsync();
 
         Assert.That(await seite.ZustandAsync(), Is.EqualTo("angemeldet"));
-        Assert.That(await seite.StatuszeileAsync(), Is.EqualTo("Angemeldet als superadmin"));
+        Assert.That(await seite.AnmeldenameInDerKopfzeileAsync(), Is.EqualTo("superadmin"));
         Assert.That(await seite.AnzahlSichtbarerEingabefelderAsync(), Is.EqualTo(0));
         Assert.That(await seite.SichtbarerTextAsync(), Does.Not.Contain("Superadmin anlegen").And.Not.Contain("Passwort wiederholen"));
         Assert.That(await seite.WerBinIchAnmeldenameAsync(), Is.EqualTo("superadmin"));
@@ -167,9 +167,8 @@ public class SuperadminFestlegenImBrowserTests
 
         await seite.KlickeSeiteNeuLadenAsync();
 
-        Assert.That(await seite.ZustandAsync(), Is.EqualTo("startseite"));
-        Assert.That(await seite.AnzahlSichtbarerEingabefelderAsync(), Is.EqualTo(0));
-        Assert.That(await seite.SichtbarerTextAsync(), Does.Not.Contain("Superadmin anlegen").And.Contain("Die Instanz läuft"));
+        Assert.That(await seite.ZustandAsync(), Is.EqualTo("anmelden"), "R00005: ohne Sitzung führt jede Seite zur Anmeldung");
+        Assert.That(await seite.SichtbarerTextAsync(), Does.Not.Contain("Superadmin anlegen").And.Not.Contain("Passwort wiederholen").And.Not.Contain("Die Instanz läuft"));
         Assert.That(await einrichtung.AnzahlSuperadminsAsync(), Is.EqualTo(1));
     }
 

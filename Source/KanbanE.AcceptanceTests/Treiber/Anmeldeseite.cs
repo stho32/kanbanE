@@ -182,6 +182,20 @@ internal sealed class Anmeldeseite : IAsyncDisposable
             """);
     }
 
+    public async Task<IReadOnlyList<Breitenmessung>> MissBreitenAsync(params int[] breiten)
+    {
+        var messungen = new List<Breitenmessung>();
+        foreach (var breite in breiten)
+        {
+            await _seite.SetViewportSizeAsync(breite, 800);
+            var werte = await _seite.EvaluateAsync<int[]>("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]");
+            messungen.Add(new Breitenmessung(breite, werte[0], werte[1]));
+        }
+
+        await _seite.SetViewportSizeAsync(Seitenbreite.Breit.Breite, Seitenbreite.Breit.Hoehe);
+        return messungen;
+    }
+
     public async Task<int> WerBinIchStatusAsync()
     {
         return await _seite.EvaluateAsync<int>("() => fetch('/api/wer').then(antwort => antwort.status)");

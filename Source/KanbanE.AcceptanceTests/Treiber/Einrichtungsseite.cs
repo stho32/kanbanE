@@ -162,7 +162,7 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
 
     public async Task<Formularansicht> FormularAsync()
     {
-        var anmeldename = _seite.GetByLabel("Anmeldename", new PageGetByLabelOptions { Exact = true });
+        var anmeldename = _seite.Locator("form#einrichtung").GetByLabel("Anmeldename", new LocatorGetByLabelOptions { Exact = true });
         return new Formularansicht(
             await anmeldename.InputValueAsync(),
             await anmeldename.GetAttributeAsync("readonly") is not null,
@@ -176,7 +176,7 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
 
     public async Task<string> FeldmeldungAsync(string feldname)
     {
-        var feld = _seite.GetByLabel(feldname, new PageGetByLabelOptions { Exact = true });
+        var feld = _seite.Locator("form#einrichtung").GetByLabel(feldname, new LocatorGetByLabelOptions { Exact = true });
         var beschreibungen = await feld.GetAttributeAsync("aria-describedby") ?? "";
         var istUngueltig = await feld.GetAttributeAsync("aria-invalid") == "true";
         if (!istUngueltig)
@@ -295,6 +295,18 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
         return new Cookieansicht(sitzung.Value, sitzung.HttpOnly, sitzung.Secure, sitzung.SameSite.ToString(), sitzung.Path);
     }
 
+    public async Task<string> AnmeldenameInDerKopfzeileAsync()
+    {
+        var kontoknopf = _seite.Locator("#kontoknopf");
+        var istSichtbar = await kontoknopf.IsVisibleAsync();
+        if (!istSichtbar)
+        {
+            return "";
+        }
+
+        return (await kontoknopf.InnerTextAsync()).Trim();
+    }
+
     public async Task<string> WerBinIchAnmeldenameAsync()
     {
         var inhalt = await _seite.EvaluateAsync<string>("() => fetch('/api/wer').then(antwort => antwort.text())");
@@ -351,12 +363,12 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
 
     private ILocator Passwortfeld()
     {
-        return _seite.GetByLabel("Passwort", new PageGetByLabelOptions { Exact = true });
+        return _seite.Locator("form#einrichtung").GetByLabel("Passwort", new LocatorGetByLabelOptions { Exact = true });
     }
 
     private ILocator Wiederholungsfeld()
     {
-        return _seite.GetByLabel("Passwort wiederholen", new PageGetByLabelOptions { Exact = true });
+        return _seite.Locator("form#einrichtung").GetByLabel("Passwort wiederholen", new LocatorGetByLabelOptions { Exact = true });
     }
 
     private ILocator Anlegeknopf()
