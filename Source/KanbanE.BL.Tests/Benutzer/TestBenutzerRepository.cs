@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anmelden;
 
 namespace KanbanE.BL.Tests.Benutzer;
 
@@ -32,5 +33,25 @@ internal sealed class TestBenutzerRepository : IBenutzerRepository
     public Task VermerkeZuletztGesehenAsync(string idHash, DateTimeOffset zeitpunkt, CancellationToken ct)
     {
         throw new NotSupportedException("Die Einrichtung vermerkt keine Sitzung.");
+    }
+
+    public Task<Anmeldekandidat?> LiesAnmeldekandidatAsync(string anmeldename, CancellationToken ct)
+    {
+        throw new NotSupportedException("Die Einrichtung liest keinen Anmeldekandidaten.");
+    }
+
+    public Task TauscheSitzungAsync(int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
+    {
+        throw new NotSupportedException("Die Einrichtung tauscht keine Sitzung.");
+    }
+
+    public Task LoescheSitzungAsync(string idHash, CancellationToken ct)
+    {
+        throw new NotSupportedException("Die Einrichtung löscht keine Sitzung.");
+    }
+
+    public Task ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
+    {
+        throw new NotSupportedException("Die Einrichtung ersetzt keinen Hash.");
     }
 }

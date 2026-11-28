@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anmelden;
 
 namespace KanbanE.BL.IntegrationTests.Benutzer;
 
@@ -32,5 +33,25 @@ internal sealed class RepositoryMitHaken : IBenutzerRepository
     public Task VermerkeZuletztGesehenAsync(string idHash, DateTimeOffset zeitpunkt, CancellationToken ct)
     {
         return _echtes.VermerkeZuletztGesehenAsync(idHash, zeitpunkt, ct);
+    }
+
+    public Task<Anmeldekandidat?> LiesAnmeldekandidatAsync(string anmeldename, CancellationToken ct)
+    {
+        return _echtes.LiesAnmeldekandidatAsync(anmeldename, ct);
+    }
+
+    public Task TauscheSitzungAsync(int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
+    {
+        return _echtes.TauscheSitzungAsync(benutzerId, neu, alterIdHash, ct);
+    }
+
+    public Task LoescheSitzungAsync(string idHash, CancellationToken ct)
+    {
+        return _echtes.LoescheSitzungAsync(idHash, ct);
+    }
+
+    public Task ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
+    {
+        return _echtes.ErsetzePasswortHashAsync(benutzerId, alt, neu, ct);
     }
 }

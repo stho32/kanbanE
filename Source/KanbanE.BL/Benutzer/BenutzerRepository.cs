@@ -1,3 +1,4 @@
+using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Datenzugriff;
 using Microsoft.Data.SqlClient;
 
@@ -41,6 +42,35 @@ public sealed class BenutzerRepository : IBenutzerRepository
         UPDATE dbo.Sitzung
            SET ZuletztGesehen = @ZuletztGesehen
          WHERE IdHash = CAST(@IdHash AS CHAR(64))
+        """;
+
+    private const string LiesBenutzerNachAnmeldename = """
+        SELECT Id, Anmeldename, PasswortHash
+          FROM dbo.Benutzer
+         WHERE Anmeldename = @Anmeldename
+        """;
+
+    private const string LoescheSitzungNachIdHash = """
+        DELETE FROM dbo.Sitzung
+              WHERE IdHash = CAST(@IdHash AS CHAR(64))
+        """;
+
+    private const string LoescheAbgelaufeneSitzungen = """
+        DELETE FROM dbo.Sitzung
+              WHERE Ablauf         <= @Jetzt
+                 OR ZuletztGesehen <= @LeerlaufendeVor
+        """;
+
+    private const string LegeSitzungAn = """
+        INSERT INTO dbo.Sitzung (IdHash, BenutzerId, Beginn, ZuletztGesehen, Ablauf)
+             VALUES (@IdHash, @BenutzerId, @Beginn, @Beginn, @Ablauf)
+        """;
+
+    private const string ErsetzeHashWennUnveraendert = """
+        UPDATE dbo.Benutzer
+           SET PasswortHash = @Neu
+         WHERE Id           = @Id
+           AND PasswortHash = @Alt
         """;
 
     private readonly string _verbindungszeichenfolge;
@@ -89,6 +119,54 @@ public sealed class BenutzerRepository : IBenutzerRepository
             verbindung.FuehreAusAsync(VermerkeZuletztGesehen, parameter, ct), ct);
     }
 
+    public async Task<Anmeldekandidat?> LiesAnmeldekandidatAsync(string anmeldename, CancellationToken ct)
+    {
+        var parameter = new List<Abfrageparameter> { new("@Anmeldename", anmeldename) };
+        var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(LiesBenutzerNachAnmeldename, parameter, LiesAnmeldekandidat, ct), ct);
+        return zeilen.SingleOrDefault();
+    }
+
+    public async Task TauscheSitzungAsync(int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
+    {
+        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.InTransaktionAsync(transaktion => TauscheInTransaktionAsync(transaktion, benutzerId, neu, alterIdHash, ct), ct), ct);
+    }
+
+    public async Task LoescheSitzungAsync(string idHash, CancellationToken ct)
+    {
+        var parameter = new List<Abfrageparameter> { new("@IdHash", idHash) };
+        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.FuehreAusAsync(LoescheSitzungNachIdHash, parameter, ct), ct);
+    }
+
+    public async Task ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
+    {
+        var parameter = new List<Abfrageparameter> { new("@Id", benutzerId), new("@Alt", alt.Wert), new("@Neu", neu.Wert) };
+        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.FuehreAusAsync(ErsetzeHashWennUnveraendert, parameter, ct), ct);
+    }
+
+    private static async Task<int> TauscheInTransaktionAsync(SqlTransaktion transaktion, int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
+    {
+        var kommtMitAlterSitzung = alterIdHash is not null;
+        if (kommtMitAlterSitzung)
+        {
+            await transaktion.FuehreAusAsync(LoescheSitzungNachIdHash, [new Abfrageparameter("@IdHash", alterIdHash!)], ct);
+        }
+
+        var abgelaufen = new List<Abfrageparameter> { new("@Jetzt", neu.Beginn), new("@LeerlaufendeVor", neu.Beginn - Sitzungswert.Leerlauf) };
+        await transaktion.FuehreAusAsync(LoescheAbgelaufeneSitzungen, abgelaufen, ct);
+        var sitzungsdaten = new List<Abfrageparameter>
+        {
+            new("@IdHash", neu.IdHash),
+            new("@BenutzerId", benutzerId),
+            new("@Beginn", neu.Beginn),
+            new("@Ablauf", neu.Ablauf)
+        };
+        return await transaktion.FuehreAusAsync(LegeSitzungAn, sitzungsdaten, ct);
+    }
+
     private static async Task<Festlegeergebnis> LegeAnWennKeinerBestehtAsync(SqlTransaktion transaktion, Passworthash hash, NeueSitzung sitzung, CancellationToken ct)
     {
         var benutzer = new List<Abfrageparameter>
@@ -126,6 +204,11 @@ public sealed class BenutzerRepository : IBenutzerRepository
         var istEindeutigkeitVerletzt = fehler.Number is EindeutigerIndexVerletzt or EindeutigerSchluesselVerletzt;
         var nenntSuperadminIndex = fehler.Message.Contains(IndexGenauEinSuperadmin, StringComparison.Ordinal);
         return istEindeutigkeitVerletzt && nenntSuperadminIndex;
+    }
+
+    private static Anmeldekandidat LiesAnmeldekandidat(SqlDataReader leser)
+    {
+        return new Anmeldekandidat(leser.GetInt32(0), leser.GetString(1), new Passworthash(leser.GetString(2)));
     }
 
     private static GespeicherteSitzung LiesGespeicherteSitzung(SqlDataReader leser)

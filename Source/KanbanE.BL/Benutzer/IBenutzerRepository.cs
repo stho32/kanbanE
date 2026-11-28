@@ -1,3 +1,5 @@
+using KanbanE.BL.Benutzer.Anmelden;
+
 namespace KanbanE.BL.Benutzer;
 
 public interface IBenutzerRepository
@@ -9,4 +11,12 @@ public interface IBenutzerRepository
     Task<GespeicherteSitzung?> LiesSitzungAsync(string idHash, CancellationToken ct);
 
     Task VermerkeZuletztGesehenAsync(string idHash, DateTimeOffset zeitpunkt, CancellationToken ct);
+
+    Task<Anmeldekandidat?> LiesAnmeldekandidatAsync(string anmeldename, CancellationToken ct);
+
+    Task TauscheSitzungAsync(int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct);
+
+    Task LoescheSitzungAsync(string idHash, CancellationToken ct);
+
+    Task ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct);
 }
