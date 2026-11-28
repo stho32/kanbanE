@@ -44,6 +44,7 @@ Wie bei kanbanD (Betreiber 2026-11-28), ergänzt `realist: vorschlagen`:
 Wie die Dienste des Projekts starten und geprüft werden. Gilt für den Director und jede Rolle. Die Technik (Solution, Projekte, Test-Framework) legt die erste Karte in „Architektur“ fest; der architekt schreibt danach die genauen Befehle hierher.
 
 - **SDK und Solution** (architekt #1, ADR-0001): .NET 10 (`10.0.100`), Solution `Source/kanbanE.sln`, NUnit 4; `pwsh` ist nicht installiert.
+- **Projektname der Unit-Tests** (Betreiber 2026-11-28, wörtlich: „Bitte das Projekt mit den unittests "KanbanE.Tests" nennen“): `Source/KanbanE.Tests/` — nicht `KanbanE.Einheitstests`. Integrationstests `KanbanE.Integrationstests`, Akzeptanztests `KanbanE.Akzeptanztests` bleiben.
 - **Bauen ohne Rückstände**: je Rolle `--artifacts-path <eigenes Build-Ziel aus dem Auftragskopf>` (legt `bin`/`obj` außerhalb des Worktrees ab); NuGet-Cache gemeinsam. Vorher `uptime` ≤ 6,0, immer `nice -n 10`.
 - **Gate**: `dotnet build Source/kanbanE.sln --warnaserror --artifacts-path /home/shoff/.cache/software-factory/kanbanE/target-main && dotnet test Source/kanbanE.sln --artifacts-path /home/shoff/.cache/software-factory/kanbanE/target-main`
 - **Gate im Worktree**: derselbe Befehl mit dem eigenen Build-Ziel aus dem Auftragskopf statt `target-main`; schneller Lauf `--filter "TestCategory!=Akzeptanz"`, nur Akzeptanz `dotnet test Source/KanbanE.Akzeptanztests --filter "TestCategory=Akzeptanz"` (brauchen SQL Server und Chromium).
