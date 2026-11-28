@@ -9,7 +9,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     private const string Sitzungspfad = "/api/sitzung";
     private const string Formular = "form#anmeldung";
     private const string Netzmeldung = "Failed to load resource";
-    private static readonly string[] EndzustaendeDerAnmeldung = ["angemeldet", "passwort-eingabe", "anmelden-fehlgeschlagen", "anmelden-nicht-geklappt"];
+    private static readonly string[] EndzustaendeDerAnmeldung = ["angemeldet", "passwort-eingabe", "anmelden-fehlgeschlagen", "anmelden-wartezeit", "anmelden-nicht-geklappt"];
     private static readonly string[] EndzustaendeDesAbmeldens = ["abgemeldet", "abmelden-fehlgeschlagen"];
 
     private readonly IPlaywright _playwright;
@@ -261,6 +261,27 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
             }
 
             await Falle(route, ausfall);
+        });
+    }
+
+    public async Task LasseAnmeldenMitAntwortAsync(int status, string inhalt, string retryAfter)
+    {
+        await _seite.RouteAsync($"**{Sitzungspfad}", async route =>
+        {
+            var istAnmelden = route.Request.Method == "POST";
+            if (!istAnmelden)
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            await route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = status,
+                ContentType = "application/json",
+                Body = inhalt,
+                Headers = new Dictionary<string, string> { ["Retry-After"] = retryAfter, ["Cache-Control"] = "no-store" }
+            });
         });
     }
 

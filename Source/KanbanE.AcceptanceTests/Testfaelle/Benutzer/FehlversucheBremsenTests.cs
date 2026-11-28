@@ -1,0 +1,105 @@
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Benutzer;
+
+[TestFixture]
+[Explicit("erwartet rot: I0015 Fehlversuche bremsen, bis die Bubbles B0146–B0152 gebaut sind")]
+[Category("Akzeptanz")]
+public class FehlversucheBremsenTests
+{
+    private const string Mi = AnmeldenUndAbmelden.Mi;
+    private const string PasswortVonMi = AnmeldenUndAbmelden.PasswortVonMi;
+    private const string Marke = "Kanbane-Marke-7741";
+
+    [Test]
+    public async Task Wenn_mi_nach_fuenf_fehlversuchen_mit_dem_richtigen_passwort_anmeldet_dann_429_warten_mit_retry_after_ohne_cookie()
+    {
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
+        var vorKontrolle = await bremsen.WennSichEinClientAnmeldetAsync(Mi, PasswortVonMi);
+        await bremsen.GegebenFehlversucheAsync(Mi, 5);
+
+        var antwort = await bremsen.WennSichEinClientAnmeldetAsync(Mi, PasswortVonMi);
+
+        var sekunden = FehlversucheBremsen.WartezeitAus(antwort);
+        Assert.That(vorKontrolle.Status, Is.EqualTo(200), "Positivkontrolle: dieselbe richtige Anmeldung gelingt ohne die Fehlversuche");
+        Assert.That(antwort.Status, Is.EqualTo(429), antwort.Inhalt);
+        Assert.That(antwort.Inhalt, Is.EqualTo($"{{\"fehler\":\"anmeldung.warten\",\"wartezeitSekunden\":{sekunden}}}"));
+        Assert.That(sekunden, Is.InRange(1, 30));
+        Assert.That(antwort.Kopfzeilen, Does.Contain($"retry-after: {sekunden}").And.Contain("cache-control: no-store"));
+        Assert.That(antwort.GesetzteCookies, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_mi_gesperrt_ist_dann_meldet_sich_der_superadmin_an_und_sein_vertipper_ergibt_401_statt_429()
+    {
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
+        await bremsen.GegebenFehlversucheAsync(Mi, 5);
+        var miIstGesperrt = await bremsen.WennSichEinClientAnmeldetAsync(Mi, PasswortVonMi);
+
+        var richtig = await bremsen.WennSichEinClientAnmeldetAsync(FehlversucheBremsen.Superadmin, SuperadminFestlegen.Beispielpasswort);
+        var vertippt = await bremsen.WennSichEinClientAnmeldetAsync(FehlversucheBremsen.Superadmin, "korrekt-pferd-43");
+
+        Assert.That(miIstGesperrt.Status, Is.EqualTo(429), "Positivkontrolle: mi ist gesperrt");
+        Assert.That(richtig.Status, Is.EqualTo(200), richtig.Inhalt);
+        Assert.That(SuperadminFestlegen.SitzungscookieAus(richtig), Is.Not.Null);
+        Assert.That(vertippt.Status, Is.EqualTo(401));
+        Assert.That(vertippt.Inhalt, Is.EqualTo("{\"fehler\":\"anmeldung.fehlgeschlagen\"}"));
+    }
+
+    [Test]
+    public async Task Wenn_mi_und_der_unbekannte_name_xy_je_fuenf_fehlversuche_haben_dann_gleicht_die_antwort_fuer_xy_der_fuer_mi()
+    {
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
+        await bremsen.GegebenFehlversucheAsync(Mi, 5);
+        await bremsen.GegebenFehlversucheAsync("xy", 5);
+
+        var fuerMi = await bremsen.WennSichEinClientAnmeldetAsync(Mi, PasswortVonMi);
+        var fuerXy = await bremsen.WennSichEinClientAnmeldetAsync("xy", PasswortVonMi);
+
+        Assert.That(fuerMi.Status, Is.EqualTo(429), fuerMi.Inhalt);
+        Assert.That(fuerXy.Status, Is.EqualTo(429), fuerXy.Inhalt);
+        Assert.That(FehlversucheBremsen.OhneDatumUndZahl(fuerXy), Is.EqualTo(FehlversucheBremsen.OhneDatumUndZahl(fuerMi)));
+        Assert.That(FehlversucheBremsen.OhneDatumUndZahl(fuerMi), Does.Contain("retry-after: N"), "Positivkontrolle: die Köpfe wurden gelesen");
+        Assert.That(FehlversucheBremsen.WartezeitAus(fuerXy), Is.InRange(FehlversucheBremsen.WartezeitAus(fuerMi) - 1, FehlversucheBremsen.WartezeitAus(fuerMi) + 1));
+    }
+
+    [Test]
+    public async Task Wenn_ein_unbekannter_name_sechsmal_versucht_wird_dann_steht_die_sperrzeile_im_protokoll_und_der_name_in_keiner_zeile()
+    {
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
+
+        await bremsen.GegebenFehlversucheAsync(Marke, 5);
+        var sechster = await bremsen.WennSichEinClientAnmeldetAsync(Marke, FehlversucheBremsen.FalschesPasswort);
+
+        Assert.That(sechster.Status, Is.EqualTo(429));
+        Assert.That(await bremsen.ProtokollEnthaeltBinnenSekundenAsync("anmeldung.gesperrt fehlversuche=5 wartezeitSekunden=30", 10), Is.True);
+        Assert.That(bremsen.Konsolenausgabe().Count(zeile => zeile.Contains("anmeldung.gesperrt", StringComparison.Ordinal)), Is.EqualTo(1));
+        Assert.That(bremsen.Konsolenausgabe().Where(zeile => zeile.Contains("anmeldung.abgewiesen grund=anmeldung.warten", StringComparison.Ordinal)), Is.Not.Empty);
+        Assert.That(bremsen.AlleGesendetenInhalte, Has.Some.Contain(Marke), "Positivkontrolle: die Marke steht im gesendeten Anfragekörper");
+        Assert.That(bremsen.Konsolenausgabe(), Has.None.Contain(Marke));
+    }
+
+    [Test]
+    public async Task Wenn_viele_anmeldungen_gleichzeitig_auf_einen_pruefplatz_warten_dann_503_ueberlastet_und_deren_versuch_zaehlt_nicht()
+    {
+        var einPlatz = new Dictionary<string, string> { ["DOTNET_PROCESSOR_COUNT"] = "2" };
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync(einPlatz);
+        var namen = Enumerable.Range(1, 40).Select(nummer => $"flut-{nummer:00}").ToArray();
+
+        var antworten = await bremsen.WennGleichzeitigAnmeldungenMitFalschemPasswortKommenAsync(namen);
+
+        var ueberlastet = antworten.Where(versuch => versuch.Antwort.Status == 503).ToArray();
+        var geprueft = antworten.Where(versuch => versuch.Antwort.Status == 401).ToArray();
+        Assert.That(geprueft, Is.Not.Empty, "Positivkontrolle: der erste Versuch bekam den Platz und wurde geprüft");
+        Assert.That(ueberlastet, Is.Not.Empty);
+        Assert.That(ueberlastet.Length + geprueft.Length, Is.EqualTo(namen.Length));
+        Assert.That(ueberlastet.Select(versuch => versuch.Antwort.Inhalt).Distinct(), Is.EqualTo(new[] { "{\"fehler\":\"anmeldung.ueberlastet\"}" }));
+        Assert.That(ueberlastet.All(versuch => versuch.Antwort.Kopfzeilen.Contains("retry-after: 1")), Is.True);
+        Assert.That(ueberlastet.All(versuch => versuch.Antwort.GesetzteCookies.Length == 0), Is.True);
+
+        var abgewiesen = ueberlastet[0].Anmeldename;
+        await bremsen.GegebenFehlversucheAsync(abgewiesen, 5);
+        var sechster = await bremsen.WennSichEinClientAnmeldetAsync(abgewiesen, FehlversucheBremsen.FalschesPasswort);
+        Assert.That(sechster.Status, Is.EqualTo(429), "erst nach 5 geprüften Versuchen, die abgewiesene Anmeldung zählte nicht mit");
+    }
+}

@@ -39,17 +39,17 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     public IReadOnlyList<string> AlleGesendetenInhalte => _gesendeteInhalte.ToArray();
 
-    public static Task<AnmeldenUndAbmelden> GegebenMiMitPasswortAsync(string? logStufe = null) =>
-        GegebenBenutzerMitPasswortAsync(Mi, Mi, logStufe);
+    public static Task<AnmeldenUndAbmelden> GegebenMiMitPasswortAsync(string? logStufe = null, IReadOnlyDictionary<string, string>? umgebung = null) =>
+        GegebenBenutzerMitPasswortAsync(Mi, Mi, logStufe, umgebung);
 
-    public static async Task<AnmeldenUndAbmelden> GegebenBenutzerMitPasswortAsync(string anmeldename, string kuerzel, string? logStufe = null)
+    public static async Task<AnmeldenUndAbmelden> GegebenBenutzerMitPasswortAsync(string anmeldename, string kuerzel, string? logStufe = null, IReadOnlyDictionary<string, string>? umgebung = null)
     {
         var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
         var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port, logStufe: logStufe);
         try
         {
-            var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            var instanz = await Testinstanz.StarteAsync(konfiguration, port, umgebung, null);
             var cookie = await RichteEinAsync(instanz);
             await Benutzeranlage.LegeAnAsync(datenbank.Verbindungszeichenfolge, anmeldename, kuerzel, PasswortVonMi);
             return new AnmeldenUndAbmelden(datenbank, konfiguration, instanz, cookie);
