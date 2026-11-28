@@ -1,0 +1,137 @@
+using System.Text;
+
+namespace KanbanE.BL.Zertifikate;
+
+public sealed class Zertifikatsablage : IZertifikatsablage
+{
+    private const UnixFileMode Ordnerrechte = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+    private const UnixFileMode NurEigentuemer = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+    private const UnixFileMode FuerAlleLesbar = NurEigentuemer | UnixFileMode.GroupRead | UnixFileMode.OtherRead;
+
+    private const string CaZertifikat = "ca.pem";
+    private const string CaSchluessel = "ca.key";
+    private const string ServerZertifikat = "server.pem";
+    private const string ServerSchluessel = "server.key";
+
+    public Zertifikatsablage(string ordner)
+    {
+        Ordner = ordner;
+    }
+
+    public string Ordner { get; }
+
+    public Zertifikatsbestand Lies()
+    {
+        try
+        {
+            return new Zertifikatsbestand(LiesDatei(CaZertifikat), LiesDatei(CaSchluessel), LiesDatei(ServerZertifikat), LiesDatei(ServerSchluessel));
+        }
+        catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
+        {
+            throw new ZertifikateNichtVerfuegbarException(Ordner, $"nicht lesbar ({fehler.Message})", fehler);
+        }
+    }
+
+    public void SchreibeNeu(Zertifizierungsstelle zertifizierungsstelle, Serverzertifikat serverzertifikat)
+    {
+        SchreibeGemeinsam(
+        [
+            new Zertifikatsdatei(CaSchluessel, zertifizierungsstelle.SchluesselPem, NurEigentuemer),
+            new Zertifikatsdatei(CaZertifikat, zertifizierungsstelle.ZertifikatPem, FuerAlleLesbar),
+            new Zertifikatsdatei(ServerSchluessel, serverzertifikat.SchluesselPem, NurEigentuemer),
+            new Zertifikatsdatei(ServerZertifikat, serverzertifikat.ZertifikatPem, FuerAlleLesbar)
+        ]);
+    }
+
+    public void ErsetzeServer(Serverzertifikat serverzertifikat)
+    {
+        SchreibeGemeinsam(
+        [
+            new Zertifikatsdatei(ServerSchluessel, serverzertifikat.SchluesselPem, NurEigentuemer),
+            new Zertifikatsdatei(ServerZertifikat, serverzertifikat.ZertifikatPem, FuerAlleLesbar)
+        ]);
+    }
+
+    private string? LiesDatei(string name)
+    {
+        var pfad = Path.Combine(Ordner, name);
+        var dateiFehlt = !File.Exists(pfad);
+        if (dateiFehlt)
+        {
+            return null;
+        }
+
+        return File.ReadAllText(pfad, Encoding.ASCII);
+    }
+
+    private void SchreibeGemeinsam(IReadOnlyList<Zertifikatsdatei> dateien)
+    {
+        var zwischendateien = new List<string>();
+        try
+        {
+            StelleOrdnerSicher();
+            foreach (var datei in dateien)
+            {
+                zwischendateien.Add(SchreibeZwischendatei(datei));
+            }
+
+            for (var index = 0; index < dateien.Count; index++)
+            {
+                File.Move(zwischendateien[index], Path.Combine(Ordner, dateien[index].Name), overwrite: true);
+            }
+        }
+        catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
+        {
+            EntferneZwischendateien(zwischendateien);
+            throw new ZertifikateNichtVerfuegbarException(Ordner, $"nicht beschreibbar ({fehler.Message})", fehler);
+        }
+    }
+
+    private void StelleOrdnerSicher()
+    {
+        var ordnerBesteht = Directory.Exists(Ordner);
+        if (ordnerBesteht)
+        {
+            return;
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            Directory.CreateDirectory(Ordner);
+            return;
+        }
+
+        Directory.CreateDirectory(Ordner, Ordnerrechte);
+        File.SetUnixFileMode(Ordner, Ordnerrechte);
+    }
+
+    private string SchreibeZwischendatei(Zertifikatsdatei datei)
+    {
+        var zwischendatei = Path.Combine(Ordner, $".{datei.Name}.{Guid.NewGuid():N}.neu");
+        var optionen = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
+        if (!OperatingSystem.IsWindows())
+        {
+            optionen.UnixCreateMode = datei.Rechte;
+        }
+
+        using var strom = new FileStream(zwischendatei, optionen);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(strom.SafeFileHandle, datei.Rechte);
+        }
+
+        strom.Write(Encoding.ASCII.GetBytes(datei.Inhalt));
+        strom.Flush(flushToDisk: true);
+        return zwischendatei;
+    }
+
+    private static void EntferneZwischendateien(IEnumerable<string> zwischendateien)
+    {
+        foreach (var zwischendatei in zwischendateien)
+        {
+            File.Delete(zwischendatei);
+        }
+    }
+
+    private sealed record Zertifikatsdatei(string Name, string Inhalt, UnixFileMode Rechte);
+}
