@@ -1,0 +1,254 @@
+---
+name: factory
+projekt: /home/shoff/Projekte/kanbanE
+kanband:
+  ordner: /home/shoff/Projekte/Kanban-Boards/kanbanE-Kanbanboard
+  board: kanbane
+chat:
+  ordner: ~/Projekte/Kanban-Boards/Fabriken-Chat
+  channel: fabriken
+betreiber: sh
+director: dir
+empfaenger: betreiber
+anwendung: ke
+realist: vorschlagen
+last:
+  grenze_prozent: 75
+transkripte:
+  ohne:
+angelegt: 2026-11-28
+---
+
+# Fabrik — kanbanE
+
+Angelegt über `/factory start` am 2026-11-28, nach dem Vorbild der Fabrik von kanbanD (Betreiber: Spalten und Aufstellung wie kanbanD). Prüfen: `python3 werkzeuge/fabrik.py pruefen <diese Datei>`.
+
+## Auftrag
+
+Aktiviert über `/factory start` aus der Software-Factory (`/home/shoff/Projekte/Software-Factory`). Ein Director, ein Projekt.
+
+### Ziel
+
+kanbanE ist der Nachfolger von kanbanD: dasselbe Kanban für Menschen und Agenten, aber als langlaufende Instanz auf einem Server im LAN, mit einer SQL-Server-Datenbank statt Ordner und Git, mit Benutzern und Rechten je Board und mit einem vollständigen Archiv, aus dem Verlauf und Berichte bis zum Portfolio gerechnet werden (`Anforderungen/R00000-vision.md`).
+
+### Einsatz des realist-consultant
+
+Wie bei kanbanD (Betreiber 2026-11-28), ergänzt `realist: vorschlagen`:
+
+- **Wann**: bei jedem neuen inhaltlichen Auftrag an den `product-owner` (neue Anforderung, Kurskorrektur, neuer Umfang) und als Schleifenbremse.
+- **Wer entscheidet**: der `product-owner`, nach der Vision, Protokoll in `AI-Team/po-entscheidungen.md`.
+- **Strittig**: Karte „Besprechen: <Frage>“ ins **Backlog**, Optionen beider Seiten mit Empfehlung, zuständig `sh`.
+
+## Umgebung
+
+Wie die Dienste des Projekts starten und geprüft werden. Gilt für den Director und jede Rolle. Die Technik (Solution, Projekte, Test-Framework) legt die erste Karte in „Architektur“ fest; der architekt schreibt danach die genauen Befehle hierher.
+
+- **Gate**: `dotnet build --warnaserror && dotnet test`
+- **Installieren**: .NET 10 SDK; Browser-Treiber des Akzeptanztest-Projekts nach der Anleitung des architekt (Playwright für .NET)
+- **Datenbank für Tests**: lokale SQL-Server-Instanz, Docker-Container `mssql-lokal` auf `127.0.0.1:14330`; Zugang `sa`, Passwort und Port in `~/.config/mssql-lokal/sa.env` (nie in Repo, Auftrag oder Log schreiben). Jeder Test legt seine eigene Test-Datenbank mit eindeutigem Namen an und löscht sie wieder (Leitplanke 10).
+- **Dienste starten**: kanbanE als CLI-Programm auf freiem Port mit eigener Test-Datenbank und eigenem Ablageordner (Skill `freier-port`); nie gegen die Board-Instanz.
+- **Health-Check**: `GET https://127.0.0.1:<port>/api/instanz` antwortet mit JSON (Stammzertifikat der Instanz als CA; bis I0003 grün ist, über HTTP).
+- **Pfade**: Board der Factory `http://127.0.0.1:46767` (kanbanD), Ordner `/home/shoff/Projekte/Kanban-Boards/kanbanE-Kanbanboard`; Vorlage für die Oberfläche `~/Projekte/kanbanD/web/` (nur lesen).
+
+## Rechnerlast
+
+- Höchstens etwa 75 % Systemlast, immer; vor jedem Start einer Rolle, eines Builds oder des Gates prüfen.
+- Rollen gleichzeitig: 1 entwickler; daneben 1 Vorlauf-Rolle (architekt oder planer) und die prüfenden Rollen des Betriebs, solange die Lastgrenze hält
+- **Tagbetrieb**: zeit: 8–21 Uhr; entwickler: 1; pruefende rollen: bis 3 parallel (Auto-Reviews); job grenze: 2; nice: 10; test worker: Standard; lasttests: auf Ansage
+- **Nachtbetrieb**: zeit: 21–8 Uhr; entwickler: 1; pruefende rollen: 1; job grenze: 1; nice: 19; test worker: 2; lasttests: nie
+
+| Betrieb | Zeit | Entwickler | prüfende Rollen | Job-Grenze | nice | Test-Worker | Lasttests |
+|---|---|---|---|---|---|---|---|
+| Tag | 8–21 Uhr | 1 | bis 3 parallel (Auto-Reviews) | 2 | 10 | Standard | auf Ansage |
+| Nacht | 21–8 Uhr | 1 | 1 | 1 | 19 | 2 | nie |
+
+Rechner: 8 Kerne, 31 GB; der SQL-Server-Container ist auf 2 CPUs und 3 GB begrenzt.
+
+## Wissen
+
+### Lastprofil
+
+Leitplanke 12 der Vision: 20 Menschen und bis zu 30 Agenten, Spitze rund 50 Anfragen/s; Messbestand 1000 Boards, 100 000 Aufgaben, Abschlussspalte mit 10 000 Karten; Board unter 1 s bedienbar, API p95 unter 300 ms, Live unter 1 s, Board-Berichte unter 3 s, Portfolio mit 100 Boards unter 5 s; grobe Schranken, keine engen Margen.
+
+### Logging
+
+Leitplanke 11 der Vision: Konsole und JSON-Zeilen im Log-Ordner aus der Konfiguration (nicht im Ablageordner), Rotation täglich und ab 50 MB, 30 Tage; Standardstufe Information; nie Passwörter, API-Keys, Inhalte von Aufgaben und Anhängen.
+
+### Baureihenfolge
+
+Gerüst zuerst (WBS, Notizen): I0001 Gerüst → I0003 HTTPS mit eigener Zertifizierungsstelle → I0012 Superadmin-Passwort → I0014 Anmelden → I0049 Board anlegen → I0050 Board ansehen → I0094 Aufgabe anlegen → I0062 Karte bewegen. Freigegeben wird durch einen Zug nach „Architektur“.
+
+### Schlank arbeiten (Betreiber 2026-11-15)
+
+Übernommen aus kanbanD (Betreiber 2026-11-28). Diese Regeln **gehen den älteren Abschnitten vor**, wo sie ihnen widersprechen (Sparbetrieb, Befunde aus Reviews und Tests, Ablauf).
+
+**Vorrang vor allem Folgenden — Zügig bauen (Betreiber 2026-11-15, abends):** „Ich möchte, dass die Architektur-Karten zügig implementiert werden. Bitte nur die kritischsten Muss Befunde (Sicherheit / Nutzer bedroht) gelten lassen. Alles andere ist nicht notwendig.“
+- **Muss ist nur noch**, was die Sicherheit verletzt (Zugriffsgrenze umgangen, Eingabe von außen richtet Schaden an, Geheimnis offen) oder den Nutzer schädigt (Datenverlust oder falscher Stand in der Datenbank, Programm nicht mehr bedienbar, Absturz). Nur das löst eine Nacharbeit aus.
+- **Alles andere** — verletzter Wortlaut eines Kriteriums ohne Schaden, fehlende Probe, Barrierefreiheit ohne Sperre, Texte, Stil, Architektur-Drift, Wackler — steht als eine Zeile im Kartenkommentar und hält nichts auf. Keine Rückfrage dazu an den product-owner.
+- **Karten aus „Architektur“ gehen auf dem kürzesten Weg in den Bau**: Architektur und Detailplanung in je einem kurzen Lauf, die Anforderung mit wenigen beobachtbaren Kriterien; kein Lauf des realist-consultant und keine Angriffsmatrix vor dem Bau, außer die Karte öffnet eine Zugriffsgrenze.
+- **Reviews**: `code-reviewer` immer, `security-reviewer` nur bei Zugriffsgrenze oder Eingabe von außen, `ux-reviewer` nur bei neuer sichtbarer Bedienung. Entwicklertest nur, wenn die Karte Verhalten für den Nutzer ändert. Die prüfenden Rollen bekommen diese Muss-Schwelle wörtlich in den Auftrag.
+
+**A. Schlank planen**
+- **Höchstens etwa zehn Akzeptanzkriterien je Anforderung**, alle für Mensch oder Agent beobachtbar (was er sieht, was in der Datenbank steht, was die API antwortet). Braucht eine Karte mehr, ist sie zu groß und wird geschnitten. Grenzfälle, Mutanten, Reihenfolgen im Code und Testmittel gehören dem entwickler, nicht in die Anforderung; die Anforderung nennt keine Mutantenliste.
+- **Probe vor dem Kriterium**: Ist eine Technik entschieden, aber nicht am laufenden Programm ausprobiert, fährt der entwickler zuerst eine Probe von höchstens einer halben Stunde am Programm und berichtet, bevor der planer Kriterien schreibt. Aussagen „am Code gelesen, nicht gefahren“ sind kein tragfähiger Grund für ein Kriterium.
+- **Wer entscheidet, schreibt auf**: Der product-owner arbeitet seine Entscheidung selbst in Anforderung und User Story ein (`/anforderung abschliessen`, im Worktree der Karte; `beginne` dann ohne `--ohne-worktree`) und protokolliert sie in `po-entscheidungen.md`. Ein eigener Lauf des planers nur dafür entfällt; der planer kommt nur, wenn sich WBS-Knoten oder der Zuschnitt ändern.
+- **Fragen sammeln**: Der Director bündelt die Fragen einer Karte zu einem Lauf des product-owner je Station, statt je Frage einen Lauf zu starten; Bestätigungsfragen mit Empfehlung, die nichts aufhalten, entscheidet der Director nach der Empfehlung und nennt sie im Kartenkommentar.
+
+**B. Prüfen nach Risiko**
+- **Auswahl nach dem Diff**: In den Auto-Reviews läuft der `code-reviewer` immer. Jede weitere prüfende Rolle wählt der Director nach dem, was der Diff tatsächlich ändert — neue oder geänderte sichtbare Bedienung (Bedienelement, Zustand, Layout, Stil) → `ux-reviewer` — korrigiert der Diff nur das Verhalten bestehender Bedienung, tragen die Vorprüfung der Detailplanung und der Entwicklertest den Oberflächenblick; Zugriffsgrenze, Eingabe von außen oder Abhängigkeit → `security-reviewer`; mehr als eine Handvoll neuer sichtbarer Texte → `rechtschreib-reviewer`; Server schreibt neue Fehlerpfade oder Protokollzeilen → `observability-reviewer`; neuer Schnitt, neue Abhängigkeitsrichtung oder ADR-Verstoß möglich → `architektur-reviewer`. Die Labels aus der Planung sind Hinweis, nicht Auslöser. Die Auswahl mit Grund steht im Zugkommentar.
+- **Wiederholung nach einer Nacharbeit prüft genau zwei Dinge**: Ist der eigene Befund geschlossen (Abnahme-Probe wörtlich erfüllt), und hat die Nacharbeit etwas kaputt gemacht, das der Nutzer bemerkt? Keine neue Durchsicht des ganzen Pakets, keine neuen Sollte.
+- **Ein Kriterium aus der Nacharbeit löst kein neues Muss aus**: Weicht das Programm vom Wortlaut eines Kriteriums ab, das erst während der Nacharbeit dieser Karte geschrieben wurde, ist das nur dann ein Muss, wenn dem Nutzer daraus ein Schaden entsteht (Datenverlust in der Datenbank, falscher angezeigter Stand, Sperre, Sicherheitslücke). Sonst berichtigt der product-owner den Satz, und die Karte läuft weiter.
+- **Muss bleibt Muss**: Was über Oberfläche oder API im normalen Betrieb einen Fehler zeigt oder ein Kriterium der ursprünglichen Anforderung verletzt, geht wie bisher in die Nacharbeit.
+
+**C. Kleiner schneiden, früher fragen**
+- **Pakete höchstens drei Karten**, und nur, wenn sie dieselbe Stelle im Code ändern. Ein fertiges, für sich prüfbares Mitglied wird einzeln zusammengeführt und ausgeliefert, sobald es die Reviews bestanden hat; es wartet nicht auf die übrigen.
+- **Zum Betreiber, bevor geplant wird**: jede Karte mit „Besprechen:“ im Titel; jede Auslegung einer Entscheidung des Betreibers (insbesondere, wenn seine Begründung allgemeiner ist als seine Anweisung); jeder Widerspruch zwischen einer Betreiber-Entscheidung und der Vision; jede Lesart, bei der dem Nutzer etwas still verloren geht. Der product-owner darf eine Empfehlung dazuschreiben, aber nicht abschließen. Eine Frage je Runde, mit einem Beispiel in Alltagssprache.
+- **Erst zeichnen, dann direkt bauen** (Betreiber 2026-11-16, wörtlich: „Erst zeichnen, aber dann direkt fortfahren. Bitte als generelle Richtlinie merken.“): Bekommt eine Karte neue sichtbare Bedienung, zeichnet der `gestalter` den Zustand zuerst am Artboard des Dialogs (`Dokumentation/Wireframes/D….dc.html`, in einem kurzen Lauf). Danach geht die Karte ohne Vorlage beim Betreiber, ohne Freigabe-Halt durch den product-owner und ohne Signal `frage` direkt in den Bau; die Zeichnung ist Vorgabe für den entwickler. Der Director nennt Datei und Anker im Bericht.
+- **50-Dollar-Regel** (Betreiber 2026-11-15, abends; ersetzt die Kostenbremse des Directors): „Alle Aufgaben, die mehr als 50 $ gekostet haben, werden zielstrebig gegated und abgeschlossen, es werden keine weiteren Befunde aufgenommen. Sollte das Gate nicht klappen und fehlschlagen, werden diese Aufgaben nach ‚Mensch benötigt‘ verschoben, der Worktree wird bestehen gelassen, es wird mit anderen Aufgaben fortgefahren. Anscheinend liegt bei diesen Aufgaben ein schwereres Problem vor und ein Mensch sollte gucken.“ So wird sie angewandt:
+  - **Maß** ist die Summe auf dem Preisetikett der Karte (`board.py karte <nr>`, „Kosten“); der Director prüft sie nach jedem `beende`. Bei einem Paket zählt die führende Karte.
+  - **Über 50 $**: Der laufende Rollenlauf arbeitet bis zu einem sauberen, committeten Stand zu Ende; danach startet keine weitere prüfende, planende oder beratende Rolle mehr an der Karte. Offene und neue Befunde werden nicht mehr aufgenommen — auch kein Muss; sie stehen als eine Zeile im Kartenkommentar. Der Director geht direkt in die Merge-Wache (vorbereiten, Diff auf Fremdes und Secrets, zusammenführen) und fährt das volle Gate auf `main`.
+  - **Gate grün** → Auslieferung und „Erledigt“ wie sonst.
+  - **Gate rot** (auch nach einem zweiten vollen Lauf bei ruhiger Last, um einen Wackler auszuschließen) → `wache <nr> zurueck`, `main` steht wieder auf dem Stand davor; die Karte geht nach **„Ohne Mensch nicht lösbar“** mit Signal `frage` und einem Kommentar: Kosten, was gebaut ist, was am Gate rot war, wo der Worktree liegt. Der Worktree und der Zweig bleiben stehen. Keine Nacharbeit, kein weiterer Versuch. Der Director fährt mit der nächsten Karte fort.
+  - **Ist der Bau über 50 $ noch nicht fertig** (Bubbles offen) und ein grünes Gate im Worktree nicht mit dem laufenden Lauf zu erreichen, gilt das wie ein rotes Gate: nach „Ohne Mensch nicht lösbar“, Worktree bleibt.
+
+### Modellverteilung (Betreiber 2026-11-28)
+
+- **Wie kanbanD und gitreviewA**, Fassung 1017: alle Rollen außer dem Director über Treiber `opencode` mit `openrouter/deepseek/deepseek-v4.1-flash-1017`; Ausnahmen über Treiber `claude`: `product-owner` immer mit Sonnet; `security-reviewer` bei Label `sicherheit` mit Sonnet; `planer` bei der Detailplanung neuer Interactions mit Sonnet (Opus nach den Merkmalen in der Rollentabelle). Ein einzelner Lauf kann mit `beginne --treiber claude` abweichen, Grund im Zugkommentar.
+
+### Befunde aus Reviews und Tests (Betreiber 2026-11-12)
+
+Übernommen aus kanbanD (Betreiber 2026-11-28): Die Regeln verhindern, dass Befunde ohne Nutzerwirkung geparkt werden.
+
+- **Muss** geht wie bisher in die Nacharbeit derselben Karte.
+- **Sollte und Optional** entscheidet die Nacharbeit derselben Karte: beheben oder verwerfen, mit einem Satz Grund im Kartenkommentar. Es gibt keine Härtungskarten mehr.
+- **Akzeptanzkriterium ohne Probe** (gilt für Kriterien der ursprünglichen Anforderung; für Kriterien aus der Nacharbeit siehe „Schlank arbeiten“, Abschnitt B): Meldet eine Rolle, dass ein Akzeptanzkriterium der Karte keine Probe hat, ist das ein Muss derselben Karte, kein Sollte.
+- **Neue Karte nur mit Nutzerwirkung**: Ein Befund außerhalb des Pakets (Vorbestand) wird nur dann Karte, wenn er für Mensch oder Agent beobachtbar ist — sichtbarer Fehler, Datenverlust, Bruch des API-Kontrakts, Sicherheit. Vorher gleicht der Director mit dem Backlog ab: Passt der Befund zu einer offenen Karte, wird er dort ein Kommentar.
+- **Nie eine Karte** (verwerfen, im Bericht genügt eine Zeile): überlebende Mutanten und Lücken in Wächtern ohne beobachtbaren Fehler, Stil und Benennung, Zeilen- und SHA-Verweise in Doku, Rechtschreibung in Anforderungen, WBS und `Gelerntes.md`, Drift in Architektur-Modell und ADRs (die nimmt `/architektur pruefen` mit).
+- **Keine Härtung der Härtung**: Reviews einer Karte, die selbst aus Befunden entstanden ist, melden nur Muss.
+- **Wackler**: ein neuer Wackler wird Kommentar an einer Sammelkarte „Wackler“, keine eigene Karte. Ein Test, der unter einer benennbaren Bedingung immer scheitert (Wochentag, Uhrzeit), ist kein Wackler, sondern ein Bug.
+- **Prüfende Rollen** bekommen im Auftrag die Liste oben mit. Was dort schon steht oder hier verworfen ist, melden sie nicht erneut.
+
+### Signal „Ich habe Fragen“ (Betreiber 2026-10-31)
+
+Hat der Director eine Frage, die der Betreiber entscheiden muss (richtungsweisend laut product-owner, Konflikt mit der Vision), setzt er auf der betroffenen Karte das Signal `frage` („Ich habe Fragen“, orange; steht in der Reihenfolge der Signale vorn, die Karte trägt also seine Farbe) und schreibt die Frage als Kartenkommentar: ein Satz Kontext, nummerierte Optionen, Empfehlung zuerst. Dieselbe Frage stellt er auch in der Session. Ist sie beantwortet, nimmt er das Signal zurück und vermerkt die Antwort als Kommentar. Fragen ohne Karte bekommen eine Karte „Frage: …“ oben im Backlog.
+
+### Kosten messen: Einzel- und Gemeinkosten (Betreiber 2026-10-31)
+
+- **Einzelkosten** einer Karte werden gemessen, nicht geschätzt: `python3 werkzeuge/token_kosten.py <Protokolle der Subagents dieser Karte>` (Factory); die Protokolle liegen unter `<scratchpad-elternordner>/tasks/<agent-id>.output`, die Agent-ID steht in der Logbuchzeile. Ergebnis ist eine Spanne (Cache-Schreiben 5 oder 8 $ je Mio.). Ein fortgesetzter Subagent, der mehrere Karten bedient, wird nach seinen Läufen geteilt, sonst als „einschließlich …“ genannt.
+- **Gemeinkosten** (Director-Session, einmalige Aufträge für das ganze Board) stehen auf der Sammelkarte „Gemeinkosten: Director und Einmaliges“, je Tag fortgeschrieben; die Director-Session wird über ihr Protokoll `~/.claude/projects/-home-shoff-Projekte-Software-Factory/<session>.jsonl` gemessen.
+- **Preis-Kommentar** beim Zug nach „Erledigt“: „Preis: <von>–<bis> USD · Basis: …“ mit den Einzelkosten je Rolle, dazu getrennt „Gemeinkostenanteil: … USD (Zuschlag … % nach Einzelkosten)“.
+- Die Abschlussmeldungen der Subagents (Token-Summe) zählen das Cache-Lesen nicht und unterschätzen stark; sie werden nicht mehr für Preise benutzt.
+
+### Freigabe von Artboards (Betreiber 2026-11-07)
+
+Artboards und Skizzen gibt der product-owner frei, bevor gebaut wird (Vision R00000, Leitplanke „Jede Gestaltung wird freigegeben“). Der Director legt sie ihm vor, nicht dem Betreiber; der PO protokolliert die Freigabe in `po-entscheidungen.md`. Der Betreiber darf weiterhin selbst freigeben, muss es aber nicht.
+
+## Rollen
+
+| Rolle | Kürzel | Treiber | Modell | Einsatz |
+|---|---|---|---|---|
+| product-owner | po | claude | sonnet | Rückfragen der Rollen im Sinne der Vision entscheiden, Protokoll `AI-Team/po-entscheidungen.md`; vertritt den Betreiber auch gegenüber dem realist-consultant (`auftrag.md`, „Einsatz des realist-consultant“) (Claude Sonnet wie gitreviewA: mit Flash bestätigte der PO dort jede Empfehlung ungeprüft) |
+| realist-consultant | real | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | berät den PO bei jedem neuen inhaltlichen Auftrag; Schleifenbremse |
+| factory-optimizer | fopt | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Spalte „Factory-Optimizer“: je ausgelieferter Karte ein Optimierungsschritt der Factory nach ausgeloster Eigenschaft (Cheaper, Safer, Faster), höchstens 30 Minuten, ohne Verschlechterung der anderen (Betreiber 2026-11-26) |
+| planer | plan | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Detailplanung: Interaction bis Bubble verfeinern, Anforderung schreiben; Befunde einplanen **Detailplanung neuer Interactions: Treiber `claude`, Modell `sonnet`; `opus`, sobald eines zutrifft: Label `sicherheit`, voraussichtlich mehr als 8 Bubbles, neues Muster ohne Vorbild im Code, mehrere Wünsche des Betreibers in einer Karte**; Folgearbeit bleibt bei Flash |
+| architekt | arch | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | erste Karte: Technikwahl als Architektur-Modell und ADRs (.NET-10-Solution, eingebettete Oberfläche aus kanbanD/web, SQL-Migrationen, Transaktionen und Historie, Rechteprüfung an einer Stelle, Ereignisstrom, HTTPS mit eigener CA, Akzeptanztest-Projekt mit API- und Browser-Treiber, Logging); schreibt danach die Befehle unter „Umgebung“ |
+| architektur-reviewer | arev | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Pakete gegen Modell und ADRs, nur wenn sie Schreibweg, Rechteprüfung oder Modell berühren |
+| entwickler | entw1 | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Interactions bauen, Akzeptanztest zuerst im eigenen Akzeptanztest-Projekt, Gate; WIP 1; entw2 (Nacharbeit): Muss-Befunde im Worktree der Karte; im Sparbetrieb nur, wenn entw1 nicht baut |
+| code-reviewer | crev | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Korrektheit, Tests, Wartbarkeit je Paket; anderes Modell als der Erbauer (Modellverteilung, Betreiber 2026-11-14) |
+| security-reviewer | srev | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Anmeldung, Passwörter, API-Keys, Rechte je Board, `X-KanbanE-Wer`, Regeln für Agenten, HTTPS/CA, neue 401/403/409-Grenzen, Eingaben von außen (Routen, Anhänge, Markdown-Darstellung, SQL) **Karten mit Label `sicherheit`: Treiber `claude`, Modell `sonnet`** |
+| entwicklertester | etst | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | User Story im echten Programm (Browser und API) auf einer Wegwerf-Instanz mit eigener Test-Datenbank |
+| ux-reviewer | ux | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Oberfläche gegen die Wireframes des Auftrags (`Dokumentation/Auftrag/Wireframes/`), Tastatur, Barrierefreiheit, Handy; Vorprüfung in der Detailplanung |
+| rechtschreib-reviewer | rsr | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | deutsche Oberfläche, Fehlermeldungen, API-Beschreibung, Anforderungen |
+| observability-reviewer | obs | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Logging gegen Leitplanke 11 der Vision, nur bei neuen Fehlerpfaden oder Protokollzeilen |
+| fachspezialist | fach | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Glossar unter `Dokumentation/Domaenenwissen/` anlegen und pflegen, Benennung neuer Begriffe |
+| gestalter | ges | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Dialog-Artboards unter `Dokumentation/Wireframes/` aus den Wireframes des Auftrags verfeinern (`/wireframe verfeinern`), vor dem Bau; der product-owner gibt frei |
+
+## Spalten
+
+| Spalte | Art | Beschreibung |
+|---|---|---|
+| Ohne Mensch nicht lösbar | Mensch | Schleifen und Entscheidungen, die der Betreiber treffen muss |
+| Backlog | Mensch | Sammlung; der Betreiber gibt frei, indem er Karten nach „Architektur“ legt; hier liegen auch die Karten „Besprechen: …“ aus PO und realist-consultant |
+| Architektur | Team | prüfen, ob die Karte eine Technikfrage aufwirft; wenn ja entscheiden und als ADR festhalten, sonst sofort weiter; die erste Karte bringt das Architektur-Modell |
+| Detailplanung | Team | WBS-Knoten anlegen bzw. Interaction bis Bubble verfeinern, Anforderung schreiben oder abgleichen; ux-reviewer nur als Vorprüfung bei Oberfläche; fachspezialist auf Abruf bei neuen Begriffen; der planer setzt die zutreffenden Labels der Karte: „oberflaeche“ (sichtbare Änderung der Oberfläche → ux-reviewer), „text“ (neuer oder geänderter sichtbarer Text, API-Beschreibung → rechtschreib-reviewer), „sicherheit“ (Anmeldung, API-Keys, Rechte je Board, `X-KanbanE-Wer`, neue 401/403/409-Grenzen, Eingaben von außen → security-reviewer), „fehlerpfad“ (neue Fehlerpfade oder Protokollzeilen → observability-reviewer), „architektur“ (Schreibweg oder Modell → architektur-reviewer), „begriffe“ (neue Fachbegriffe → fachspezialist) — nur danach laufen die Prüfer dieser Themen |
+| Entwicklung | Team | bauen, Akzeptanztest zuerst (eigenes Akzeptanztest-Projekt), Gate nach „Umgebung“; volle Suite am Kartenende |
+| Nacharbeit | Team | Muss-Befunde aus Auto-Reviews und Entwicklertest beheben, Sollte/Optional entscheiden (beheben oder verwerfen, siehe „Befunde aus Reviews und Tests“) (`entw2`, im Worktree der Karte), danach zurück in die Auto-Reviews, nur Rollen mit Befund wiederholen |
+| Auto-Reviews | Team | Reviews parallel am selben Stand, je Rolle eine Teilaufgabe; code-reviewer immer, die übrigen nur, wenn die Karte ihr Thema berührt (Auswahl im Kommentar des Directors beim Zug) |
+| Entwicklertest | Team | User Story wörtlich im echten Programm auf einer Wegwerf-Instanz mit eigener Test-Datenbank |
+| Factory-Optimizer | Team | nach der Auslieferung, vor „Erledigt“: der Director lost eine Eigenschaft aus Cheaper, Safer, Faster, die Rolle factory-optimizer ermittelt dafür einen Optimierungsschritt für die Factory (höchstens 30 Minuten), gestützt auf Transkripte und Commits der Karte; Eintrag mit erhofftem Gewinn in `~/Projekte/Factory-Optimierungen/factory-optimizer.log` (Betreiber 2026-11-26) |
+| Erledigt | Mensch | fertig: nach bestandenem Entwicklertest und dem Factory-Optimizer hierher, ohne Abnahme-Spalte; letzte Spalte, Abschlussspalte der Berichte |
+
+## Ablauf
+
+Je Team-Spalte: was ausgelöst wird, wenn eine Karte sie betritt, und wie danach entschieden wird. Für alle Spalten gilt:
+
+- **Frage einer Rolle** → product-owner entscheidet (höchstens 2 Runden, blockiert die Karte so lange); nur Richtungsweisendes und danach noch Offenes → „Ohne Mensch nicht lösbar“ mit Signal `frage`.
+- **Schleifenbremse**: steht bei einer Entscheidung „höchstens n×“, geht die Karte danach nach „Ohne Mensch nicht lösbar“ — vorher ein Vorschlag des realist-consultant auf die Karte.
+- **Ein Worktree je Karte** für alle Phasen (R00013): `board.py beginne` legt ihn an (`~/Projekte/.worktrees/<projekt>/karte-<nr>`, Zweig `karte/<nr>`) und nennt ihn im Auftragskopf; Worktrees je Rolle und die Zweige `vorlauf/…`, `nacharbeit/…` gibt es nicht mehr.
+- **Zusammenführen** heißt immer: Merge-Wache des Directors — Dokumente nach bestandener Detailplanung ohne Gate (`board.py dokumente`), der Code **einmal am Ende**, bevor die Karte die Team-Spalten verlässt: Rebase, Diff-Prüfung, Stand von `main` festhalten, Fast-Forward, volles Gate auf `main`; grün → Worktree und Zweig löschen, rot → `main` zurück auf den festgehaltenen Stand und Nacharbeit.
+- **Rechnerlast**: über der Grenze (`last.grenze_prozent`) beginnt kein Lauf; die Karte trägt dann „Wartet auf Systemressourcen“, die Wartezeit wird aufgezeichnet (`board.py wartezeit`).
+- **Störung des Treibers** (Anmeldung, Kontingent, Dienst) ist kein Ergebnis der Rolle: der Lauf hält an, die Karte bleibt, wo sie ist.
+- **Prüfende Rollen wählt der Director nach dem Diff** (Wissen „Schlank arbeiten“, Abschnitt B); die Labels sind dafür Hinweis, nicht Auslöser.
+- **Vor der Planung zum Betreiber** geht, was „Schlank arbeiten“, Abschnitt C, nennt.
+- **Labels der Karte** setzt der planer in der Detailplanung: `oberflaeche`, `text`, `sicherheit`, `fehlerpfad`, `architektur`, `begriffe`. Nur danach laufen die Rollen dieser Themen (Sparbetrieb).
+
+### Architektur
+- **Betritt die Karte die Spalte**: architekt prüft, ob die Karte eine Technikfrage aufwirft; wenn ja, entscheidet er und hält es als ADR fest, sonst sofort weiter. Wissen im Auftrag: Lastprofil.
+- **Entscheidung**
+  - bestanden → Detailplanung
+  - Muss offen → Ohne Mensch nicht lösbar („Architektur: Muss offen“)
+
+### Detailplanung
+- **Betritt die Karte die Spalte**, nacheinander. Wissen im Auftrag: Freigabe von Artboards.
+  - planer verfeinert bis Bubble, schreibt die Anforderung und setzt die Labels — für eine **neue Interaction** gilt das Modell aus der Einsatz-Spalte der Rollentabelle (`beginne … --treiber claude --modell sonnet|opus`), nicht Flash (factory-optimizer #272: planer-1 auf Flash entartete, 3,10 $)
+  - fachspezialist klärt neue Begriffe, wenn Label `begriffe`
+  - ux-reviewer als Vorprüfung der Anforderung, wenn Label `oberflaeche`
+- **Entscheidung**
+  - Vorprüfung bestanden oder nicht nötig → Entwicklung
+  - Muss der Vorprüfung → bei sichtbarer Gestaltung zeichnet der gestalter, der product-owner gibt frei (Betreiber 2026-11-13, #138); dann arbeitet der planer die Befunde samt Freigabe ein, danach prüft nur der ux-reviewer nach; höchstens 2×
+
+### Entwicklung
+- **Betritt die Karte die Spalte**: entwickler baut im Worktree der Karte (Zweig `karte/<nr>`), Akzeptanztest zuerst, und fährt dort das volle Gate.
+- **Entscheidung**
+  - bestanden (Gate im Worktree grün, Zahlen im Bericht) → Auto-Reviews
+  - Bau nicht bestanden oder Gate im Worktree rot → Nacharbeit; höchstens 2× („Gate bleibt rot nach zwei Nacharbeiten“)
+
+### Nacharbeit
+- **Betritt die Karte die Spalte**: entwickler behebt nur die Muss-Befunde, die wörtlich auf der Karte stehen, im Worktree der Karte. Wissen im Auftrag: Befunde aus Reviews und Tests.
+- **Entscheidung**
+  - bestanden → zurück in die Spalte, aus der die Karte kam — dort wiederholen nur die Rollen mit Befund
+  - Gate nach der Nacharbeit rot → Ohne Mensch nicht lösbar
+
+### Auto-Reviews
+- **Betritt die Karte die Spalte**: parallel am Stand des Kartenzweigs (Diff `main...karte/<nr>`, im Worktree nur lesend), je Rolle eine Teilaufgabe, abgehakt, wenn sie bestanden hat. Wissen im Auftrag: Befunde aus Reviews und Tests.
+  - code-reviewer immer
+  - security-reviewer, wenn Label `sicherheit`
+  - ux-reviewer, wenn der Diff sichtbare Bedienung hinzufügt oder ändert (Label `oberflaeche` ist Hinweis; Auswahl nach dem Diff, Wissen B)
+  - rechtschreib-reviewer, wenn Label `text`
+  - architektur-reviewer, wenn Label `architektur`
+  - observability-reviewer, wenn Label `fehlerpfad`
+- **Entscheidung**
+  - alle bestanden → Entwicklertest
+  - Muss → Nacharbeit; höchstens 2×
+  - `anforderung_falsch` oder `kriterium_fehlt` → Detailplanung
+  - Sollte und Optionales → nie Karte, hält nichts auf; die Nacharbeit derselben Karte entscheidet: beheben oder verwerfen, mit Grund (siehe „Befunde aus Reviews und Tests“)
+
+### Entwicklertest
+- **Betritt die Karte die Spalte**: entwicklertester fährt die User Story wörtlich im echten Programm, am reviewten Stand des Kartenzweigs, mit eigener Test-Datenbank. Wissen im Auftrag: Befunde aus Reviews und Tests.
+- **Entscheidung**
+  - bestanden → Zusammenführen (Gate auf `main`; rot → Nacharbeit); grün → Factory-Optimizer (sein Lauf startet schon nach dem Fast-Forward, parallel zum Gate; Erledigt erst nach grünem Gate und Eintrag — Director-Regeln „Merge-Wache“)
+  - Muss → Nacharbeit; höchstens 2×
+  - `anforderung_falsch` oder `kriterium_fehlt` → Detailplanung
+
+### Factory-Optimizer
+- **Betritt die Karte die Spalte** (Betreiber 2026-11-26, „Cheaper, Safer, Faster“): der Director lost eine der drei Eigenschaften aus, gleich verteilt, mit `python3 -c "import random; print(random.choice(['Cheaper','Safer','Faster']))"`, und nennt das Los im Kommentar. Dazu die **Ebene** reihum (Betreiber 2026-11-27): Projekt → Skills/Commands/Rollen → Factory-Vorgehen → Projekt …, bestimmt aus der Ebene des letzten Eintrags im Log (Einträge ohne Ebene zählen als Skills/Commands/Rollen); auch sie steht im Kommentar und im Auftrag. Unabhängig vom Los prüft er den Lastverlauf der Karte gegen die Grenze 6,0 (75 % von 8 Kernen) und nennt jede Spitze mit Verursacher (Betreiber 2026-11-27: der Rechner pfeift, Wartezeiten stören automatische Tests). Dann ermittelt der **factory-optimizer** (eigener Lauf mit `beginne --ohne-worktree` — er schreibt nichts, und ein neuer Worktree nach `wache gruen` bliebe liegen —, höchstens 30 Minuten, Los und Orte der Ablaufdaten im Auftrag) **einen** Optimierungsschritt für die Factory, der diese Eigenschaft verbessert.
+  - Grundlage sind die Ablaufinformationen der gerade ausgelieferten Karte: die Transkripte und Berichte ihrer Läufe (`.factory/laeufe/<nr>-*`, abgelegte Transkripte), das Logbuch und die Kosteneinträge, die Commits der Karte auf `main`, die Kommentare, Wartezeiten und Gates.
+  - Vorher liest der factory-optimizer `~/Projekte/Factory-Optimierungen/factory-optimizer.log` ganz: was schon vorgeschlagen oder umgesetzt wurde und was es gebracht hat. Er schlägt nichts doppelt vor und bewertet im selben Zug frühere Einträge, wenn die Karte dazu Messwerte liefert (Spalte „Ergebnis“).
+  - **Keine Verschlechterung** (Betreiber 2026-11-26): Der Schritt verbessert die ausgeloste Eigenschaft, ohne eine der beiden anderen zu verschlechtern. Billiger oder schneller durch Weglassen von Prüfungen (Reviews, Gate, Tests, Proben) oder durch schwächere Modelle an prüfenden Stellen geht nicht; sicherer durch zusätzliche teure oder langsame Läufe ebenso wenig. Gesucht sind Schritte, die Verschwendung entfernen: doppelte Arbeit, Warten, Fehlversuche, Nacharbeit, zu breite Lektüre, falsch geschnittene Läufe. Der Eintrag nennt je Eigenschaft die erwartete Wirkung (besser / gleich) mit Begründung; wer „schlechter“ nicht ausschließen kann, schlägt den Schritt nicht vor.
+  - Der Schritt ist konkret (Ort, Änderung, Messgröße) und in höchstens 30 Minuten umsetzbar. Der factory-optimizer schreibt nichts, er liefert den Log-Eintrag im Bericht. Nach der Nachprüfung hängt der Director den Eintrag an. Gilt der Schritt der Projektschicht (`AI-Team/`) oder Commands, Rollendefinitionen, Rollenwissen, `gemeinsam/` und Werkzeugen der Factory, setzt der Director ihn gleich um (Factory: eigener Commit `[Factory] <ziel>: <was> (factory-optimizer #<nr>)`, Ergänzungshistorie, `proben/alle.sh` grün) — Freigabe des Betreibers 2026-11-26. Modellwahl nur als Vorschlag an den Betreiber. Was nach `~/.claude` gehört oder unsicher ist, kommt als Idee nach `~/Projekte/Factory-Optimierungen/ideen.md`.
+  - **Schlank und selbstkritisch** (Betreiber 2026-11-27): Pflegeschritte (Gelerntes und Regeln bereinigen, verwerfen, verdichten) zählen als Schritt. Jeder Schritt ist eine Hypothese: Bewertet der Rückblick einen früheren Schritt als „nicht gebracht“ (nach mindestens drei Karten) oder „geschadet“, rollt der Director ihn zurück (`git revert`, Eintrag „zurückgerollt“). Die „Weiteren Ideen“ des Berichts legt der Director dem Betreiber in der Meldung vor.
+  - **Ausblick** (Betreiber 2026-11-26): Ein Schritt darf auf kommende Karten wirken — ein Hinweis an eine unmittelbar folgende Karte (z. B. für den architekt: viele Playwright-Wackler gesehen) als Kartenkommentar, oder eine eigene Karte im Backlog, die die Ursache im ganzen System beseitigt.
+  - Eintrag: genau ein Block am Ende von `~/Projekte/Factory-Optimierungen/factory-optimizer.log` (Format im Kopf der Datei; der Ordner liegt bewusst außerhalb der Factory, Betreiber 2026-11-26): Datum, Karte, Eigenschaft, Befund mit Beleg, Schritt, erhoffter Gewinn mit Messgröße, Status, Ergebnis; kein Commit im Factory-Repo.
+- **Entscheidung**
+  - Eintrag geschrieben → Erledigt (kein Push ohne Ansage des Betreibers, Retrospektive)
+  - findet sich in 30 Minuten kein belegbarer Schritt → trotzdem ein Eintrag „kein Schritt“ mit dem, was geprüft wurde, → Erledigt
