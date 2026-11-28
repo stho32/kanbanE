@@ -34,6 +34,14 @@ public class ArchitekturTests
     }
 
     [Test]
+    public void R2_kein_quelltext_der_bl_nutzt_asp_net_core()
+    {
+        var mitAspNetCore = _quelle.DateienMitText("KanbanE.BL", "Microsoft.AspNetCore");
+
+        Assert.That(mitAspNetCore, Is.Empty);
+    }
+
+    [Test]
     public void R2_kein_testprojekt_bindet_die_web_assembly()
     {
         string[] testprojekte = ["KanbanE.BL.Tests", "KanbanE.BL.IntegrationTests", "KanbanE.AcceptanceTests"];
