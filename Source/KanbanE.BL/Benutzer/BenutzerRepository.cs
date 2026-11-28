@@ -1,12 +1,13 @@
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Anmelden;
+using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Personen;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Benutzer;
 
-public sealed class BenutzerRepository : IBenutzerRepository
+public sealed partial class BenutzerRepository : IBenutzerRepository, IPasswortaenderungsRepository
 {
     private const int EindeutigerIndexVerletzt = 2601;
     private const int EindeutigerSchluesselVerletzt = 2627;
@@ -80,8 +81,8 @@ public sealed class BenutzerRepository : IBenutzerRepository
     private const string ErsetzeHashWennUnveraendert = """
         UPDATE dbo.Benutzer
            SET PasswortHash = @Neu
-         WHERE Id           = @Id
-           AND PasswortHash = @Alt
+         WHERE Id = @Id
+           AND CONVERT(VARBINARY(200), PasswortHash) = CONVERT(VARBINARY(200), CAST(@Alt AS VARCHAR(200)))
         """;
 
     private readonly string _verbindungszeichenfolge;
