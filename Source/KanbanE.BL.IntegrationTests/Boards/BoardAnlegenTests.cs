@@ -132,6 +132,58 @@ public sealed class BoardAnlegenTests
         Assert.That(verteiler.Meldungen, Is.Empty);
     }
 
+    [Test]
+    public async Task Wenn_der_Slug_vergeben_ist_dann_ist_das_Ergebnis_unabhaengig_von_der_Serversprache_ein_Konflikt(
+        [Values("us_english", "Deutsch")] string sprache)
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var verbindung = MitSprache(datenbank.Verbindungszeichenfolge, sprache);
+        await LegeBenutzerAnAsync(verbindung);
+        var mi = await BenutzerAsync(verbindung, "mi");
+        var verteiler = new AufzeichnenderVerteiler(verbindung);
+        var anlegen = new BoardAnlegen(verbindung, new GestellteUhr(Jetzt), verteiler);
+
+        var erstes = await anlegen.AusfuehrenAsync(mi, Titel);
+        var zweites = await anlegen.AusfuehrenAsync(mi, "entwicklung!");
+
+        Assert.That(erstes, Is.TypeOf<Boardanlageergebnis.Angelegt>());
+        Assert.That(zweites, Is.EqualTo(new Boardanlageergebnis.SlugVergeben("entwicklung")));
+        await PruefeTabellenAsync(verbindung, 1);
+        Assert.That(verteiler.Meldungen, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_ein_geloeschtes_Board_den_Slug_haelt_dann_ist_das_Ergebnis_unabhaengig_von_der_Serversprache_ein_Konflikt(
+        [Values("us_english", "Deutsch")] string sprache)
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var verbindung = MitSprache(datenbank.Verbindungszeichenfolge, sprache);
+        await LegeBenutzerAnAsync(verbindung);
+        var mi = await BenutzerAsync(verbindung, "mi");
+        var verteiler = new AufzeichnenderVerteiler(verbindung);
+        var anlegen = new BoardAnlegen(verbindung, new GestellteUhr(Jetzt), verteiler);
+        await Datenbank.FuehreAusAsync(verbindung, """
+            INSERT INTO dbo.Nummernkreis (Art, Kennung, Letzte)
+                 VALUES ('global', 'TEAM', 0);
+            INSERT INTO dbo.Board (Slug, Titel, StandardNummernkreisId, AngelegtAm, AngelegtVonBenutzerId,
+                                   GeaendertAm, GeaendertVonBenutzerId, GeloeschtAm)
+                 SELECT 'entwicklung', N'Anderer Titel', n.Id, SYSDATETIMEOFFSET(), b.Id,
+                        SYSDATETIMEOFFSET(), b.Id, SYSDATETIMEOFFSET()
+                   FROM dbo.Nummernkreis n
+              CROSS JOIN dbo.Benutzer b
+                  WHERE b.Anmeldename = N'mi';
+            """);
+
+        var konflikt = await anlegen.AusfuehrenAsync(mi, Titel);
+
+        Assert.That(konflikt, Is.EqualTo(new Boardanlageergebnis.SlugVergeben("entwicklung")));
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.Board"), Is.EqualTo(1));
+        Assert.That(verteiler.Meldungen, Is.Empty);
+    }
+
+    private static string MitSprache(string verbindung, string sprache) =>
+        new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(verbindung) { CurrentLanguage = sprache }.ConnectionString;
+
     private static async Task<Boardanlageergebnis> LegeNachStartAnAsync(Task start, BoardAnlegen anlegen, AngemeldeterBenutzer mi)
     {
         await start;
