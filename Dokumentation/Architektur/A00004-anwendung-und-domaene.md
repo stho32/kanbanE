@@ -40,6 +40,8 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [A00025 Nummernkreise](A00025-nummernkreise.md) (geplant)
 - [A00026 Ereignisse](A00026-ereignisse.md) (geplant)
 - [A00027 Herkunft](A00027-herkunft.md)
+- [A00051 Benutzer anlegen](A00051-benutzer-anlegen.md) (geplant)
+- [A00052 Personen](A00052-personen.md) (geplant)
 
 ## Entscheidungen
 
@@ -49,6 +51,7 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
+- [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen

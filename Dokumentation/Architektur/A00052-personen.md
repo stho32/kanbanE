@@ -1,0 +1,46 @@
+---
+id: A00052
+name: Personen
+code: KanbanE.BL/Personen
+ebene: Komponente
+eltern: A00004
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.BL/Personen/
+verwandt:
+  - A00021
+  - A00051
+  - A00026
+domaene:
+  - D00018
+---
+
+# Personen
+
+## Verantwortung
+
+Das Topic Personen besitzt `dbo.Person` (Kürzel, Name, Art) für die ganze Instanz und garantiert, dass ein Kürzel eindeutig ist und sich nie ändert; kein anderes Topic schreibt in die Tabelle.
+
+## Schnittstellen
+
+- eingehend: `Personen.Anlegen(tx, kuerzel, name, art, vonBenutzerId)` → `Id`, innerhalb der Transaktion des Aufrufers (heute `Einrichtung` für `sa`, `BenutzerAnlegen` für Menschen; mit I0133 die Anlage von Agenten und abgebildeten Menschen)
+- eingehend: Lesefragen nach Kürzel, Name und Art für `Sitzung.Aufloesen`, Zuständige (I0094), Wer-Kopf (I0032)
+- ausgehend: Tabelle `dbo.Person` über [A00005 Datenzugriff](A00005-datenzugriff.md); kein Aufruf in `Benutzer` (die Spalte `AngelegtVonBenutzerId` ist nur eine Zahl mit Fremdschlüssel)
+
+## Abhaengigkeiten
+
+- [A00005 Datenzugriff](A00005-datenzugriff.md)
+
+## Entscheidungen
+
+- [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
+
+## Offene Fragen
+
+- Stilllegen (`StillgelegtAm`) und die Anlage von Agenten kommen mit I0133/I0134; die Spalte wird dann ergänzt, nicht vorab gebaut.
+
+## Notizen / Quellen
+
+Tabelle: `Person (Id INT IDENTITY, Kuerzel NVARCHAR(8) UQ, Name NVARCHAR(200), Art TINYINT 1 = Mensch / 2 = Agent, AngelegtAm, AngelegtVonBenutzerId NULL)`; `CK_Person_Kuerzel` mit Binärkollation (`^[a-z0-9]{1,8}$`), Trigger `TR_Person_KuerzelFest` (jede Änderung von `Kuerzel` → 51000 `person.kuerzel-fest`). `Benutzer.PersonId` (Pflicht, eindeutig) verweist auf die Person; `Benutzer.Kuerzel`/`Name` gibt es nicht mehr. Der Superadmin ist die Person `sa` der Art Mensch. Durchsetzung: Triggertest, Migrationstest (Stand 0002 mit Superadmin), Architekturtest R4 (SQL nur im Repository; `Person` schreibt nur dieses Topic), Wettlauftest in A00051.

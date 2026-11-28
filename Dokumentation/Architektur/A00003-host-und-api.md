@@ -27,6 +27,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - eingehend: HTTP(S) je Endpunkt unter `/api/`; eingebettete Dateien für alles andere
 - eingehend: `GET /api/instanz` liefert Adresse und Version (I0001), später den Zustand von Datenbank und Ablageordner (I0009)
 - eingehend: `POST /api/boards` `{titel}` → 201 mit `Location: /api/boards/<slug>` und `{slug, titel, spalten, nummernkreis, recht}`, 400/409 mit `{fehler}`; Ressource ist das Board unter seinem Slug, Lesen später `GET /api/boards/{slug}` und `GET /api/boards?q=&seite=` ([ADR-0013](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md), I0049)
+- eingehend: `POST /api/benutzer` `{anmeldename, kuerzel, name, passwort}` → 201 `{anmeldename, kuerzel, name, art}` ohne `Location`; nur der Superadmin (403 vor dem Lesen des Körpers), 400/409 mit `{fehler}` ([A00051](A00051-benutzer-anlegen.md), [ADR-0020](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md))
 - eingehend: `POST`/`DELETE /api/sitzung` und `POST /api/einrichtung/superadmin` — Endpunkte in [A00022](A00022-einrichtungssperre-und-sitzung-im-host.md); die Anmeldepflicht gilt für jeden Weg unter `/api/`, anonym ist nur Gekennzeichnetes ([ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
 - eingehend: `GET /api/ereignisse` als `text/event-stream` (Richtung nach [ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 - ausgehend: je Anfrage genau eine Integration in [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md); Authentifizierung an [A00015 Rechte](A00015-rechte.md) delegiert
@@ -45,6 +46,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 
 ## Entscheidungen
 
+- [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0003: Oberfläche eingebettet, nur REST und Ereignisstrom](../ADRs/0003-oberflaeche-eingebettet.md) — Akzeptiert, 2026-11-28
 - [ADR-0004: Konfiguration aus Datei, Umgebungsvariablen und Argumenten](../ADRs/0004-konfiguration.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28

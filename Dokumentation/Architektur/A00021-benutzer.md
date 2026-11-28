@@ -13,6 +13,8 @@ verwandt:
   - A00015
   - A00022
   - A00027
+  - A00051
+  - A00052
 domaene: []
 ---
 
@@ -26,23 +28,26 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 - eingehend: `Einrichtung.Zustand()` und `Einrichtung.SuperadminFestlegen(passwort)` aus dem Host ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); `Sitzung.Aufloesen(wert)` je Anfrage; `Anmeldung.Anmelden(anmeldename, passwort)` und `Sitzung.Beenden(wert)` (I0014, [ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
 - ausgehend: Tabellen `dbo.Benutzer` und `dbo.Sitzung` über [A00005 Datenzugriff](A00005-datenzugriff.md); Zeit und Zufall über Provider
+- eingehend: `BenutzerAnlegen` ([A00051](A00051-benutzer-anlegen.md)) schreibt `dbo.Benutzer` in der Transaktion mit der Person ([A00052](A00052-personen.md))
 - ausgehend: der aufgelöste Benutzer an [A00015 Rechte](A00015-rechte.md)
 
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
+- [A00052 Personen](A00052-personen.md) (Kürzel und Name leben dort, `Benutzer.PersonId`)
 - [A00017 Konfiguration](A00017-konfiguration.md) (geplant)
 
 ## Entscheidungen
 
+- [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0012: Anmelden und Abmelden — Scheinhash, neue Sitzung je Anmeldung, Anmeldepflicht als Vorgabe, Herkunftsprüfung für jede schreibende Anfrage](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28
 - [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
-- Festes Kürzel und fester Anmeldename des Superadmins (`sa`, `superadmin`): Empfehlung wie im ADR; ob der Superadmin zugleich eine Person der Art Mensch ist (Zuweisung, Zeiten), klärt das Topic der Personen (I0019/I0133).
+- Keine; der Superadmin ist die Person `sa` der Art Mensch ([ADR-0020](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md)).
 
 ## Notizen / Quellen
 
-Bausteine im Ordner: `Passwort` (PBKDF2-HMAC-SHA512, 210 000 Runden, Format `pbkdf2-sha512$runden$salz$hash`, Prüfung in konstanter Zeit, Neu-Hash-Bedarf), `Passwortregel` (12–128 Zeichen), `Einrichtung`, `Sitzung`, `Anmeldung` im Ordner `Anmelden/` (mit `Anmeldekandidat`, `Anmeldeergebnis`, `IPasswortverfahren`; I0014: ein Hash je Versuch, bei unbekanntem Namen gegen den beim Start erzeugten Scheinhash; neue Sitzung je Anmeldung, eine mitgesendete alte wird in derselben Transaktion gelöscht). Die Herkunftsregel liegt noch im Ordner `Benutzer/Herkunft/`, gehört aber nicht zu diesem Topic: sie ist der eigene Baustein [A00027 Herkunft](A00027-herkunft.md). Der Superadmin entsteht nur durch `Einrichtung` oder den Notweg I0010; „genau einer“ sichert ein gefilterter Unique-Index. Durchsetzung: Integrationstest „zwei parallele Einrichtungen → 200 und 409, eine Zeile“; Test „Passwort in keiner Protokollzeile“; Test „unbekannter Name und falsches Passwort → genau eine Hash-Prüfung, gleiche Antwort“; Unit-Test des Hash-Formats mit festem Salz.
+Bausteine im Ordner: `Passwort` (PBKDF2-HMAC-SHA512, 210 000 Runden, Format `pbkdf2-sha512$runden$salz$hash`, Prüfung in konstanter Zeit, Neu-Hash-Bedarf), `Passwortregel` (12–128 Zeichen), `Einrichtung`, `Sitzung`, `Anmeldung` im Ordner `Anmelden/` (mit `Anmeldekandidat`, `Anmeldeergebnis`, `IPasswortverfahren`; I0014: ein Hash je Versuch, bei unbekanntem Namen gegen den beim Start erzeugten Scheinhash; neue Sitzung je Anmeldung, eine mitgesendete alte wird in derselben Transaktion gelöscht). Mit I0019: `Kuerzel` und `Name` wandern in `dbo.Person` ([A00052](A00052-personen.md)), `Benutzer` trägt `PersonId` und `AngelegtVonBenutzerId`; `MussPasswortAendern` wird beim Anlegen gesetzt (Durchsetzung I0017); `Instanzrecht.DarfBenutzerVerwalten` (rein, `IstSuperadmin`) liegt im Topic. Die Herkunftsregel liegt noch im Ordner `Benutzer/Herkunft/`, gehört aber nicht zu diesem Topic: sie ist der eigene Baustein [A00027 Herkunft](A00027-herkunft.md). Der Superadmin entsteht nur durch `Einrichtung` oder den Notweg I0010; „genau einer“ sichert ein gefilterter Unique-Index. Durchsetzung: Integrationstest „zwei parallele Einrichtungen → 200 und 409, eine Zeile“; Test „Passwort in keiner Protokollzeile“; Test „unbekannter Name und falsches Passwort → genau eine Hash-Prüfung, gleiche Antwort“; Unit-Test des Hash-Formats mit festem Salz.

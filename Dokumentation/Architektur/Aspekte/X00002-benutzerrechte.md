@@ -10,6 +10,7 @@ betrifft:
   - A00004
   - A00006
   - A00015
+  - A00051
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Boards/Rechte/
@@ -28,6 +29,7 @@ Ein benannter Berechtigungskontext, kein verstreutes `if (benutzer.IstAdmin)`; g
 - Jede Integration der Fachlogik fragt sie innerhalb ihrer Transaktion; Endpunkte prüfen nicht selbst, sie lösen nur den Aufrufer auf.
 - Sichtbarkeit von Abfragen kommt aus demselben Helfer; der Ereignisstrom filtert beim Senden damit.
 - Die Oberfläche bietet nur an, was `GET /api/wer` und die Board-Rechte erlauben („nicht Erlaubtes wird nicht angeboten").
+- Instanzweite Rechte (Benutzer verwalten) entscheidet die reine Regel `Instanzrecht` im Topic `Benutzer` ([A00051](../A00051-benutzer-anlegen.md), [ADR-0020](../../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md)); sie wird vor dem Lesen des Körpers gefragt (403 ohne Puffer, ohne Hash).
 - Agentenregeln (WIP, Menschen-Spalten, gesperrte Einstellungen) liegen neben den Benutzerrechten an derselben Stelle; Reihenfolge 401 vor 403 vor 409.
 
 ## Abweichungen

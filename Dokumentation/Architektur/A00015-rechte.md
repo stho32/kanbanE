@@ -28,6 +28,8 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 
 - eingehend: `Gewaehren(tx, board, benutzer, stufe)` und `Darf(benutzer, board, recht)` mit der Stufe aus `dbo.BoardRecht (BoardId, BenutzerId, Stufe)`; der Superadmin hat keine Zeilen ([ADR-0013](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md)); `Boards` ruft `Gewaehren` in seiner Transaktion, schreibt nie selbst in die Tabelle
 
+- Instanzweite Rechte (Benutzer verwalten, später Register, Ablageordner, boardübergreifende Nummernkreise) entscheidet `Instanzrecht` im Topic `Benutzer` ([A00051](A00051-benutzer-anlegen.md)), nicht diese Komponente: `Rechte` liegt in `Boards` und hängt vom Benutzertyp ab, ein Aufruf von `Benutzer` in `Boards` wäre ein Zyklus; der Superadmin ist an beiden Orten dieselbe Tatsache (`IstSuperadmin`)
+
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
@@ -36,6 +38,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
+- [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Anmeldepflicht als Vorgabe: 401 vor 403, anonym nur gekennzeichnet)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 

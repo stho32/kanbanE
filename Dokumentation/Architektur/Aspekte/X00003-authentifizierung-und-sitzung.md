@@ -10,6 +10,7 @@ betrifft:
   - A00015
   - A00021
   - A00022
+  - A00051
   - A00027
 herkunft: dialog
 quellen:
@@ -33,6 +34,7 @@ Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-si
 - Anmelden und Abmelden ([ADR-0012](../../ADRs/0012-anmelden-und-abmelden.md)): `POST`/`DELETE /api/sitzung`; ein Hash je Versuch, bei unbekanntem Namen gegen einen Scheinhash (gleiche Zeit, gleiche 401-Antwort); neue Sitzung je Anmeldung; Abmelden löscht die Sitzung serverseitig; Anmeldepflicht als Vorgabe unter `/api/` mit gekennzeichneten anonymen Wegen; `Origin`-Prüfung für jede schreibende Anfrage ohne Key.
 - Fehlversuche bremst I0015; API-Keys (I0028) sind eine eigene Form, erben die Rechte ihres Benutzers; `X-KanbanE-Wer` nennt die handelnde Person.
 - Nach abgeschlossener Einrichtung ist `POST /api/einrichtung/superadmin` nicht mehr anonym (401 ohne Sitzung, 409 mit Sitzung); `DELETE /api/sitzung` ist anonym und idempotent (ohne Sitzung 204).
+- Benutzer anlegen ([ADR-0020](../../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md)): ein vom Superadmin vergebenes Passwort setzt `MussPasswortAendern` (Durchsetzung I0017); Anmeldename nur ASCII-Buchstaben, Ziffern, `.`, `_`, `-` (die Kollation setzt `ß` = `ss`); ein Hash je Anlegen, nie vor dem Recht.
 - Eine Instanz ohne Superadmin sperrt alles außer Instanz, API-Beschreibung, Einrichtung und Oberflächendateien (409 `einrichtung.offen`).
 
 ## Abweichungen
