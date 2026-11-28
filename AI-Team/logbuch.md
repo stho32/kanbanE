@@ -17,3 +17,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #1 | Github + Demo aktualisieren | director | bestanden | 3 min | Push github main fb1fb2e; Demo aus main (ca654ab) auf 127.0.0.1:46780, Datenbank kanbanE_Demo, Migrationen 1, PID 1378575; Testaufgabe nachzutragen ab I0049/I0094 |
 | 2026-11-28 | #1 | Kennzahlen | — | — | 44 min | Läufe 5 (bestanden 5) · Rollenzeit 43 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 2,42 $ · Durchlauf 44 min |
 | 2026-11-28 | #1 | Retrospektive | director | — | — | 44 min Durchlauf, 2,42 $, keine Nacharbeit; Schnitt-/Namensfragen kamen nach dem Bau → Umbaukarte #167 |
+| 2026-11-28 | #12 | Detailplanung | planer | bestanden | 6 min | 13 Bubbles B0027–B0039, R00003 mit 10 Kriterien, US-1–US-5; Braucht I0003 · claude · opus · Lauf 12-planer-1 · 2,31 $ · Karte gesamt 2,76 $ |
+| 2026-11-28 | #167 | Entwicklung | entwickler | bestanden | 7 min | Solution nach ADR-0009, Gate 35/35, Coverage 95,9 % · claude · sonnet · Lauf 167-entwickler-2 · 0,95 $ · Karte gesamt 1,06 $ |
