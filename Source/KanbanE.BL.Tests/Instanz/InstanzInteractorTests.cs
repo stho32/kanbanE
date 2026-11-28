@@ -12,7 +12,7 @@ public class InstanzInteractorTests
 
         var auskunft = interactor.Auskunft();
 
-        Assert.That(auskunft.Adresse, Is.EqualTo("http://127.0.0.1:51234"));
+        Assert.That(auskunft.Adresse, Is.EqualTo("https://127.0.0.1:51234"));
         Assert.That(auskunft.Version, Is.EqualTo("0.1.0"));
     }
 
@@ -23,7 +23,19 @@ public class InstanzInteractorTests
 
         var auskunft = interactor.Auskunft();
 
-        Assert.That(auskunft.Adresse, Is.EqualTo("http://10.0.0.7:8080"));
+        Assert.That(auskunft.Adresse, Is.EqualTo("https://10.0.0.7:8080"));
         Assert.That(auskunft.Version, Is.EqualTo("0.2.1"));
+    }
+
+    [TestCase("::", "https://[::]:51234")]
+    [TestCase("fd00::7", "https://[fd00::7]:51234")]
+    [TestCase("nuc5", "https://nuc5:51234")]
+    public void Wenn_die_adresse_ipv6_oder_ein_name_ist_dann_nennt_die_auskunft_eine_gueltige_https_adresse(string adresse, string erwartet)
+    {
+        var interactor = new InstanzInteractor(adresse, 51234, "0.1.0");
+
+        var auskunft = interactor.Auskunft();
+
+        Assert.That(auskunft.Adresse, Is.EqualTo(erwartet));
     }
 }

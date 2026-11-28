@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+
 namespace KanbanE.BL.Instanz;
 
 public sealed class InstanzInteractor
@@ -15,7 +18,18 @@ public sealed class InstanzInteractor
 
     public Instanzauskunft Auskunft()
     {
-        var adresse = $"http://{_adresse}:{_port}";
+        var adresse = $"https://{HostteilDerAdresse()}:{_port}";
         return new Instanzauskunft(adresse, _version);
+    }
+
+    private string HostteilDerAdresse()
+    {
+        var istIpv6Adresse = IPAddress.TryParse(_adresse, out var ipAdresse) && ipAdresse.AddressFamily == AddressFamily.InterNetworkV6;
+        if (istIpv6Adresse)
+        {
+            return $"[{_adresse}]";
+        }
+
+        return _adresse;
     }
 }
