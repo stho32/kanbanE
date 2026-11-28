@@ -6,14 +6,7 @@ internal static class Herkunftspruefung
     {
         app.Use(async (kontext, weiter) =>
         {
-            var anfrage = kontext.Request;
-            var istLesend = HttpMethods.IsGet(anfrage.Method) || HttpMethods.IsHead(anfrage.Method) || HttpMethods.IsOptions(anfrage.Method);
-            var traegtSitzung = Sitzungscookie.Lies(anfrage) is not null;
-            var herkunft = anfrage.Headers.Origin.ToString();
-            var nenntHerkunft = herkunft.Length > 0;
-            var eigeneHerkunft = $"{anfrage.Scheme}://{anfrage.Host}";
-            var istFremd = nenntHerkunft && !string.Equals(herkunft, eigeneHerkunft, StringComparison.OrdinalIgnoreCase);
-            var istSchreibendMitSitzungVonFremderHerkunft = !istLesend && traegtSitzung && istFremd;
+            var istSchreibendMitSitzungVonFremderHerkunft = IstSchreibendMitSitzungVonFremderHerkunft(kontext.Request);
             if (istSchreibendMitSitzungVonFremderHerkunft)
             {
                 kontext.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -23,5 +16,16 @@ internal static class Herkunftspruefung
 
             await weiter(kontext);
         });
+    }
+
+    private static bool IstSchreibendMitSitzungVonFremderHerkunft(HttpRequest anfrage)
+    {
+        var istLesend = HttpMethods.IsGet(anfrage.Method) || HttpMethods.IsHead(anfrage.Method) || HttpMethods.IsOptions(anfrage.Method);
+        var traegtSitzung = Sitzungscookie.Lies(anfrage) is not null;
+        var herkunft = anfrage.Headers.Origin.ToString();
+        var nenntHerkunft = herkunft.Length > 0;
+        var eigeneHerkunft = $"{anfrage.Scheme}://{anfrage.Host}";
+        var istFremd = nenntHerkunft && !string.Equals(herkunft, eigeneHerkunft, StringComparison.OrdinalIgnoreCase);
+        return !istLesend && traegtSitzung && istFremd;
     }
 }

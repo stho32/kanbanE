@@ -39,9 +39,8 @@ internal static class Einrichtungssperre
 
     private static bool IstFreigegeben(HttpRequest anfrage)
     {
-        var pfad = anfrage.Path.Value ?? "";
         return FreigegebeneWege.Any(weg =>
             string.Equals(weg.Methode, anfrage.Method, StringComparison.Ordinal)
-            && string.Equals(weg.Pfad, pfad, StringComparison.OrdinalIgnoreCase));
+            && anfrage.Path.Equals(new PathString(weg.Pfad), StringComparison.OrdinalIgnoreCase));
     }
 }

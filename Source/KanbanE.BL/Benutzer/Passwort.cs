@@ -27,24 +27,35 @@ public sealed class Passwort
 
     public bool Stimmt(Passworthash abgelegt, string passwort)
     {
-        var teile = abgelegt.Wert.Split(Trenner);
+        var zerlegt = Zerlege(abgelegt.Wert);
+        if (zerlegt is null)
+        {
+            return false;
+        }
+
+        var berechneterHash = Leite(passwort, zerlegt.Salz, zerlegt.Runden, zerlegt.Hash.Length);
+        return CryptographicOperations.FixedTimeEquals(berechneterHash, zerlegt.Hash);
+    }
+
+    private static ZerlegterHash? Zerlege(string wert)
+    {
+        var teile = wert.Split(Trenner);
         var hatVierTeileMitBekanntemVerfahren = teile.Length == 4 && teile[0] == Verfahren;
         if (!hatVierTeileMitBekanntemVerfahren)
         {
-            return false;
+            return null;
         }
 
         var rundenSindLesbar = int.TryParse(teile[1], NumberStyles.None, CultureInfo.InvariantCulture, out var runden) && runden > 0;
         var salz = LiesBase64(teile[2]);
-        var erwarteterHash = LiesBase64(teile[3]);
-        var istVollstaendig = rundenSindLesbar && salz.Length > 0 && erwarteterHash.Length > 0;
+        var hash = LiesBase64(teile[3]);
+        var istVollstaendig = rundenSindLesbar && salz.Length > 0 && hash.Length > 0;
         if (!istVollstaendig)
         {
-            return false;
+            return null;
         }
 
-        var berechneterHash = Leite(passwort, salz, runden, erwarteterHash.Length);
-        return CryptographicOperations.FixedTimeEquals(berechneterHash, erwarteterHash);
+        return new ZerlegterHash(runden, salz, hash);
     }
 
     private static byte[] Leite(string passwort, byte[] salz, int runden, int laengeInByte = HashlaengeInByte)
@@ -63,4 +74,6 @@ public sealed class Passwort
 
         return puffer[..anzahl];
     }
+
+    private sealed record ZerlegterHash(int Runden, byte[] Salz, byte[] Hash);
 }

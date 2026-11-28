@@ -11,7 +11,7 @@ internal static class ApiWege
         var endpunkte = app.DataSources.SelectMany(quelle => quelle.Endpoints).OfType<RouteEndpoint>();
         foreach (var endpunkt in endpunkte)
         {
-            var pfad = "/" + (endpunkt.RoutePattern.RawText ?? "").TrimStart('/');
+            var pfad = "/" + endpunkt.RoutePattern.RawText?.TrimStart('/');
             var liegtUnterApi = pfad.StartsWith("/api", StringComparison.OrdinalIgnoreCase);
             if (!liegtUnterApi)
             {
