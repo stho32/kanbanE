@@ -43,6 +43,12 @@ internal static class StartfehlerDatenbank
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
         befehl.CommandText = sql;
-        return (int)(await befehl.ExecuteScalarAsync() ?? throw new InvalidOperationException("Zählung fehlt."));
+        var anzahl = await befehl.ExecuteScalarAsync();
+        if (anzahl is not int zahl)
+        {
+            throw new InvalidOperationException("Zählung fehlt.");
+        }
+
+        return zahl;
     }
 }

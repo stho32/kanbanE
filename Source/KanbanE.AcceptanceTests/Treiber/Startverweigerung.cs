@@ -25,13 +25,16 @@ internal sealed class Startverweigerung(int exitCode, IReadOnlyList<string> stde
         {
             Assert.That(ursache, Does.Contain(hinweis));
         }
-        Assert.That(protokoll, Has.Exactly(1).EndsWith($"start.verweigert code={erwarteterCode}"));
+        var verweigerungen = protokoll.Where(zeile => zeile.Contains("start.verweigert", StringComparison.Ordinal)).ToArray();
+        Assert.That(verweigerungen, Has.Length.EqualTo(1));
+        Assert.That(verweigerungen[0], Does.EndWith($"start.verweigert code={erwarteterCode}"));
         Assert.That(protokoll, Has.None.Contains("start.bereit"));
     }
 
     public void DannBleibtGeheim(string geheimnis)
     {
-        var istVerraten = stderr.Concat(protokoll).Any(zeile => zeile.Contains(geheimnis, StringComparison.Ordinal));
+        var ausgabe = string.Join('\n', stderr.Concat(protokoll));
+        var istVerraten = ausgabe.Contains(geheimnis, StringComparison.Ordinal);
         Assert.That(istVerraten, Is.False, "Die Ausgabe verrät ein Datenbankgeheimnis.");
     }
 }

@@ -1,0 +1,86 @@
+using System.Security.Cryptography.X509Certificates;
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Instanz;
+using KanbanE.BL.Konfiguration;
+using KanbanE.BL.Start;
+using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Einrichtung;
+using KanbanE.Web.Zertifikate;
+using Microsoft.AspNetCore.Connections;
+using Microsoft.Extensions.FileProviders;
+using Serilog;
+
+namespace KanbanE.Web.Start;
+
+internal static class Webanwendung
+{
+    public static async Task StarteUndWarteAsync(Konfiguration konfiguration, X509Certificate2 zertifikat)
+    {
+        await using var app = Baue(konfiguration, zertifikat);
+        await StarteAsync(app, konfiguration);
+        await app.WaitForShutdownAsync();
+    }
+
+    private static WebApplication Baue(Konfiguration konfiguration, X509Certificate2 zertifikat)
+    {
+        var builder = WebApplication.CreateBuilder([]);
+        builder.Logging.ClearProviders();
+        builder.WebHost.PreferHostingUrls(false);
+        builder.WebHost.ConfigureKestrel(kestrel => HttpsEndpunkt.Richte(kestrel, konfiguration.Adresse, konfiguration.Port, zertifikat));
+        var app = builder.Build();
+        BindeEndpunkteAn(app, konfiguration);
+        return app;
+    }
+
+    private static void BindeEndpunkteAn(WebApplication app, Konfiguration konfiguration)
+    {
+        var benutzerRepository = new BenutzerRepository(konfiguration.Datenbank);
+        var zufall = new Zufall();
+        var passwort = new Passwort(zufall);
+        var einrichtung = new BL.Benutzer.Einrichtung(benutzerRepository, zufall, TimeProvider.System);
+        var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
+        var anmeldung = new BL.Benutzer.Anmelden.Anmeldung(benutzerRepository, passwort, passwort.ErzeugeScheinhash(), zufall, TimeProvider.System);
+        Fehlerprotokoll.Setze(app);
+        Einrichtungssperre.Setze(app, einrichtung);
+        Herkunftspruefung.Setze(app);
+
+        var dateien = new ManifestEmbeddedFileProvider(typeof(Program).Assembly, "wwwroot");
+        var startseite = Startseite.Lade(dateien);
+        var statischeDateien = new StaticFileOptions
+        {
+            FileProvider = new DateienOhneStartseite(dateien),
+            OnPrepareResponse = antwort => antwort.Context.Response.Headers.CacheControl = "public, max-age=3600"
+        };
+        app.UseStaticFiles(statischeDateien);
+        app.UseRouting();
+        Anmeldepflicht.Setze(app, einrichtung, sitzung);
+
+        var version = Programmversion.Lies();
+        var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
+        app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtung.ZustandAsync(ct)))).Anonym();
+        ApiBeschreibung.Bilde(app);
+        Einrichtungsendpunkt.Bilde(app, einrichtung);
+        Anmeldeendpunkt.Bilde(app);
+        Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
+        app.MapFallback("/api/{**rest}", () => Results.NotFound());
+        startseite.Bilde(app);
+
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            ApiWege.Protokolliere(app);
+            Log.Information("start.bereit adresse={Adresse} port={Port} version={Version}", interactor.Adresse(), konfiguration.Port, version);
+        });
+    }
+
+    private static async Task StarteAsync(WebApplication app, Konfiguration konfiguration)
+    {
+        try
+        {
+            await app.StartAsync();
+        }
+        catch (IOException fehler) when (fehler.InnerException is AddressInUseException)
+        {
+            throw StartVerweigertException.PortBelegt(konfiguration.Adresse, konfiguration.Port, fehler);
+        }
+    }
+}

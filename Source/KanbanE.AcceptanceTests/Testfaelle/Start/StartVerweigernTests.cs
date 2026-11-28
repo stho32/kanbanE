@@ -7,7 +7,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Start;
 [TestFixture]
 [Category("Akzeptanz")]
 [Category("I0002")]
-[Category("ErwartetRot")]
 public class StartVerweigernTests
 {
     [Test]
@@ -25,7 +24,7 @@ public class StartVerweigernTests
         Assert.That(vorher, Is.Zero);
         Assert.That(nachher, Is.EqualTo(vorher));
         Assert.That(FreierPort.IstErreichbar(port), Is.True);
-        ausgang.DannVerweigertKanbanEDenStart(4, $"Port {port}");
+        ausgang.DannVerweigertKanbanEDenStart(4, $"Port {port} ");
         belegung.Dispose();
         await Startfehler.DannStartetKanbanEOhneFehler(datenbank.Verbindungszeichenfolge, port);
         Assert.That(await StartfehlerDatenbank.ZaehleJournalzeilenAsync(datenbank.Verbindungszeichenfolge), Is.Positive);
@@ -55,7 +54,7 @@ public class StartVerweigernTests
         var datenbank = Startfehler.UnerreichbareDatenbank(serverport, passwort);
         var port = FreierPort.Ermittle();
         await using var konfiguration = Testkonfiguration.Schreibe(datenbank, "127.0.0.1", port);
-        Assert.That(File.ReadAllText(konfiguration.Pfad), Does.Contain(passwort));
+        Assert.That(konfiguration.LiesDatei(), Does.Contain(passwort));
 
         var ausgang = await Startverweigerung.StarteAsync(konfiguration);
 
