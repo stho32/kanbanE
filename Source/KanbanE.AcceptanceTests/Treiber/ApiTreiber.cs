@@ -77,7 +77,7 @@ internal sealed class ApiTreiber
         var stammzertifikatPfad = _stammzertifikatPfad;
         if (stammzertifikatPfad is not null)
         {
-            var stammzertifikat = X509Certificate2.CreateFromPemFile(stammzertifikatPfad);
+            var stammzertifikat = X509Certificate2.CreateFromPem(File.ReadAllText(stammzertifikatPfad));
             handler.SslOptions.RemoteCertificateValidationCallback =
                 (_, zertifikat, _, fehler) => PruefeGegenStammzertifikat(stammzertifikat, zertifikat, fehler);
         }
