@@ -1,4 +1,5 @@
 using KanbanE.BL.Konfiguration;
+using KanbanE.BL.Start;
 using Microsoft.Extensions.Configuration;
 
 namespace KanbanE.BL.Tests.Konfiguration;
@@ -33,21 +34,25 @@ public class KonfigurationLeserTests
         var eintraege = new Dictionary<string, string> { ["datenbank"] = "Server=x", ["port"] = "8080" };
         eintraege.Remove(fehlend);
 
-        var fehler = Assert.Throws<InvalidOperationException>(() => new KonfigurationLeser().Lies(Quelle(eintraege.Select(e => (e.Key, e.Value)).ToArray())));
+        var fehler = Assert.Throws<StartVerweigertException>(() => new KonfigurationLeser().Lies(Quelle(eintraege.Select(e => (e.Key, e.Value)).ToArray())));
 
+        Assert.That(fehler.Code, Is.EqualTo(Startcode.Konfiguration));
         Assert.That(fehler.Message, Does.Contain(erwartet));
     }
 
     [TestCase("abc")]
     [TestCase("0")]
     [TestCase("65536")]
-    public void Wenn_der_port_keine_zahl_von_1_bis_65535_ist_dann_nennt_der_fehler_den_wert(string port)
+    [TestCase("70000")]
+    public void Wenn_der_port_keine_zahl_von_1_bis_65535_ist_dann_nennt_der_fehler_schluessel_und_bereich(string port)
     {
         var quelle = Quelle(("datenbank", "Server=x"), ("port", port));
 
-        var fehler = Assert.Throws<InvalidOperationException>(() => new KonfigurationLeser().Lies(quelle));
+        var fehler = Assert.Throws<StartVerweigertException>(() => new KonfigurationLeser().Lies(quelle));
 
-        Assert.That(fehler.Message, Does.Contain($"der Port {port} ist keine Zahl zwischen 1 und 65535"));
+        Assert.That(fehler.Code, Is.EqualTo(Startcode.Konfiguration));
+        Assert.That(fehler.Message, Does.Contain("der Schlüssel port").And.Contain("zwischen 1 und 65535"));
+        Assert.That(fehler.Message, Does.Not.Contain($"Port {port}"));
     }
 
     private static IConfiguration Quelle(params (string Schluessel, string Wert)[] eintraege)
