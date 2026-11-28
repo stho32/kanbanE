@@ -218,6 +218,7 @@
   function zeigeFehlgeschlagen() {
     zeigeFestlegemeldung("", FEHLSCHLAG_TEXT);
     setzeZustand("fehlgeschlagen");
+    document.getElementById("passwort").focus();
   }
 
   function zeigeBereitsFestgelegt() {
@@ -236,6 +237,7 @@
     document.getElementById("schritt1-nr").textContent = "Schritt 1 · erledigt";
     setzeSichtbar("startseite", true);
     setzeZustand("erledigt");
+    document.getElementById("fertig-titel").focus();
   }
 
   async function zeigeStartseite() {
@@ -262,7 +264,7 @@
     const schritte = {
       "leer": { lead: "Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.", schritt1: "in Arbeit", schritt1Fertig: false, schritt2: "wartet", chip: "wartet auf Schritt 1" },
       "bereits-festgelegt": { lead: "Diese Einrichtung ist bereits abgeschlossen. Ein zweites Festlegen ist nicht möglich.", schritt1: "abgeschlossen", schritt1Fertig: true, schritt2: "folgt", chip: "folgt" },
-      "erledigt": { lead: "Die Einrichtung ist abgeschlossen.", schritt1: "erledigt", schritt1Fertig: true, schritt2: "als nächstes", chip: "folgt mit I0013" }
+      "erledigt": { lead: "Die Einrichtung ist abgeschlossen.", schritt1: "erledigt", schritt1Fertig: true, schritt2: "als nächstes", chip: "als nächstes" }
     }[zustand];
 
     document.getElementById("lead").textContent = schritte.lead;

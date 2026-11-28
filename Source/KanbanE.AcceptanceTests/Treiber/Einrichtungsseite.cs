@@ -128,6 +128,12 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
         await Anlegeknopf().ClickAsync();
     }
 
+    public async Task KlickePasswortAnzeigenAsync(string feldname)
+    {
+        var feldId = feldname == "Passwort" ? "passwort" : "wiederholung";
+        await _seite.Locator($".btn-sicht[aria-controls={feldId}]").ClickAsync();
+    }
+
     public async Task KlickeDoppeltUndDrueckeEnterAsync()
     {
         await Anlegeknopf().DblClickAsync(new LocatorDblClickOptions { Force = true });

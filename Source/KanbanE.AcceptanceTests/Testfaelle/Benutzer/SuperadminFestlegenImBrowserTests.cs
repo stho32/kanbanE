@@ -84,8 +84,12 @@ public class SuperadminFestlegenImBrowserTests
         Assert.That(knopfWaehrendDerAnfrage, Is.EqualTo(new Knopfzustand("Wird festgelegt …", false, true)));
         Assert.That(seite.Einrichtungsanfragen, Is.EqualTo(1));
         Assert.That(await seite.StatuszeileAsync(), Is.EqualTo("Angemeldet als superadmin"));
-        Assert.That(await seite.SichtbarerTextAsync(), Does.Contain("Passwort festgelegt").And.Contain("als nächstes"));
-        Assert.That(await seite.ChipDesSchritts2Async(), Is.EqualTo("folgt mit I0013"));
+        var sichtbarerText = await seite.SichtbarerTextAsync();
+        Assert.That(sichtbarerText, Does.Contain("Passwort festgelegt").And.Contain("als nächstes"));
+        Assert.That(sichtbarerText, Does.Not.Match("I\\d{4}"), "keine Kennung im sichtbaren Text");
+        Assert.That(sichtbarerText, Does.Not.Contain("folgt mit"));
+        Assert.That(await seite.ChipDesSchritts2Async(), Is.EqualTo("als nächstes"));
+        Assert.That(await seite.FokussiertesElementAsync(), Is.EqualTo("Passwort festgelegt"));
         var cookie = await seite.SitzungscookieAsync();
         Assert.That(cookie, Is.Not.Null);
         Assert.That(cookie!.HttpOnly, Is.True);
@@ -169,6 +173,30 @@ public class SuperadminFestlegenImBrowserTests
         Assert.That(await einrichtung.AnzahlSuperadminsAsync(), Is.EqualTo(1));
     }
 
+    [Test]
+    public async Task Wenn_ein_mensch_passwort_anzeigen_waehlt_dann_wird_nur_dieses_feld_sichtbar_und_ein_zweiter_klick_verbirgt_es_wieder()
+    {
+        await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+        await using var seite = await einrichtung.WennEinMenschDieStartseiteOeffnetAsync(Seitenbreite.Breit);
+        await seite.OeffneAsync();
+        await seite.GibPasswoerterEinAsync("korrekt-pferd-42", "korrekt-pferd-43");
+
+        var verborgen = await seite.FormularAsync();
+        await seite.KlickePasswortAnzeigenAsync("Passwort");
+        var erstesSichtbar = await seite.FormularAsync();
+        await seite.KlickePasswortAnzeigenAsync("Passwort wiederholen");
+        var beideSichtbar = await seite.FormularAsync();
+        await seite.KlickePasswortAnzeigenAsync("Passwort");
+        var erstesWiederVerborgen = await seite.FormularAsync();
+
+        Assert.That((verborgen.TypPasswort, verborgen.TypWiederholung), Is.EqualTo(("password", "password")));
+        Assert.That((erstesSichtbar.TypPasswort, erstesSichtbar.TypWiederholung), Is.EqualTo(("text", "password")));
+        Assert.That((beideSichtbar.TypPasswort, beideSichtbar.TypWiederholung), Is.EqualTo(("text", "text")));
+        Assert.That((erstesWiederVerborgen.TypPasswort, erstesWiederVerborgen.TypWiederholung), Is.EqualTo(("password", "text")));
+        Assert.That(erstesWiederVerborgen.WertPasswort, Is.EqualTo("korrekt-pferd-42"));
+        Assert.That(erstesWiederVerborgen.WertWiederholung, Is.EqualTo("korrekt-pferd-43"));
+    }
+
     [TestCase(Ausfall.FalscherInhaltstyp)]
     [TestCase(Ausfall.Serverfehler)]
     [TestCase(Ausfall.Netzfehler)]
@@ -185,6 +213,7 @@ public class SuperadminFestlegenImBrowserTests
 
         var formular = await seite.FormularAsync();
         Assert.That(await seite.MeldungAsync(), Is.EqualTo(FehlschlagMeldung));
+        Assert.That(await seite.FokussiertesElementAsync(), Is.EqualTo("Passwort"), "der Fokus kehrt nach der Antwort ins Formular zurück");
         Assert.That(formular.WertPasswort, Is.EqualTo(SuperadminFestlegen.Beispielpasswort));
         Assert.That(formular.WertWiederholung, Is.EqualTo(SuperadminFestlegen.Beispielpasswort));
         Assert.That(await seite.AnlegeknopfAsync(), Is.EqualTo(new Knopfzustand("Superadmin anlegen", true, false)));
