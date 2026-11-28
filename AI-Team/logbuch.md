@@ -47,3 +47,7 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #3 | Kennzahlen | — | — | 1 h 35 min | Läufe 8 (bestanden 8) · Rollenzeit 1 h 24 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 14,08 $ · Durchlauf 1 h 35 min |
 | 2026-11-28 | #14 | Detailplanung | gestalter | bestanden | 5 min | Runde 2: Abmeldefehler gezeichnet, sechs Sollte mitgenommen · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 14-gestalter-2 · 0,44 $ · Karte gesamt 3,20 $ |
 | 2026-11-28 | #14 | Detailplanung | product-owner | bestanden | 1 min | D0003 freigegeben, Muss in R00005, US-6 · claude · sonnet · Lauf 14-product-owner-1 · 0,33 $ · Karte gesamt 3,53 $ |
+| 2026-11-28 | #14 | Detailplanung | ux-reviewer | bestanden | 1 min | Wiederholung: Muss geschlossen · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 14-ux-reviewer-2 · 0,054 $ · Karte gesamt 3,58 $ |
+| 2026-11-28 | #12 | Entwicklung | entwickler | bestanden | 59 min | B0027–B0039, Gate 172/172, 0 Warnungen, Coverage 96,9 % · opencode · anthropic/claude-opus-5-5 · Lauf 12-entwickler-1 · 13,51 $ · Karte gesamt 16,87 $ |
+| 2026-11-28 | #12 | Auto-Reviews | security-reviewer | befund | 5 min | 1 Muss: ungebremster Request-Body auf dem Einrichtungsweg (Speicher-DoS ohne Konto) · claude · sonnet · Lauf 12-security-reviewer-1 · 0,81 $ · Karte gesamt 17,68 $ |
+| 2026-11-28 | #49 | Architektur | architekt | bestanden | 7 min | ADR-0013 Boards/Nummernkreis/Rechte, ADR-0014 Historie; A00024–A00026 · claude · sonnet · Lauf 49-architekt-1 · 1,36 $ · Karte gesamt 1,36 $ |
