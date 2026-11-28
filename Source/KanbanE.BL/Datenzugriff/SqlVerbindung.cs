@@ -5,10 +5,12 @@ namespace KanbanE.BL.Datenzugriff;
 public sealed class SqlVerbindung : IAsyncDisposable
 {
     private readonly SqlConnection _verbindung;
+    private readonly string _verbindungszeichenfolge;
 
     internal SqlVerbindung(string verbindungszeichenfolge)
     {
         _verbindung = new SqlConnection(verbindungszeichenfolge);
+        _verbindungszeichenfolge = verbindungszeichenfolge;
     }
 
     public async Task OeffnenAsync(CancellationToken ct)
@@ -47,10 +49,19 @@ public sealed class SqlVerbindung : IAsyncDisposable
         }
         catch
         {
-            await transaktion.RollbackAsync(CancellationToken.None);
+            var istTransaktionNochOffen = transaktion.Connection is not null;
+            if (istTransaktionNochOffen)
+            {
+                await transaktion.RollbackAsync(CancellationToken.None);
+            }
 
             throw;
         }
+    }
+
+    internal string Fehlergrund(Exception fehler)
+    {
+        return SqlFehlertext.ErsteZeileOhneZugangsdaten(fehler, _verbindungszeichenfolge);
     }
 
     private SqlCommand ErzeugeBefehl(string sql, IReadOnlyCollection<Abfrageparameter> parameter)

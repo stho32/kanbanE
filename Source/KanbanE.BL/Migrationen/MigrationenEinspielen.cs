@@ -1,27 +1,49 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Start;
 
 namespace KanbanE.BL.Migrationen;
 
-public sealed class MigrationenEinspielen
+public sealed class MigrationenEinspielen(Migrationen? migrationen = null)
 {
-    private readonly MigrationenAusRessourcen _ressourcen = new();
     private readonly Journal _journal = new();
     private readonly MigrationEinspielen _einspielen = new();
 
     public async Task<Einspielbericht> EinspielenAsync(string verbindungszeichenfolge, DateTimeOffset zeitpunkt, CancellationToken ct = default)
     {
-        return await new SqlZugriff().MitVerbindungAsync(verbindungszeichenfolge, async verbindung =>
+        await using var verbindung = await new SqlZugriff().OeffneZumStartAsync(verbindungszeichenfolge, ct);
+        var alle = LiesMigrationen();
+        var journal = await LiesJournalAsync(verbindung, ct);
+        var ausstehende = AusstehendeMigrationenBestimmen.Bestimme(alle, journal);
+        MigrationenVorpruefen.Pruefe(alle, journal, ausstehende);
+
+        foreach (var migration in ausstehende)
         {
-            var alle = _ressourcen.Lesen();
-            var journal = await _journal.LiesAsync(verbindung, ct);
-            var ausstehende = AusstehendeMigrationenBestimmen.Bestimme(alle, journal);
+            await _einspielen.EinspielenAsync(verbindung, migration, zeitpunkt, ct);
+        }
 
-            foreach (var migration in ausstehende)
-            {
-                await _einspielen.EinspielenAsync(verbindung, migration, zeitpunkt, ct);
-            }
+        return new Einspielbericht(ausstehende.Anzahl);
+    }
 
-            return new Einspielbericht(ausstehende.Anzahl);
-        }, ct);
+    private Migrationen LiesMigrationen()
+    {
+        if (migrationen is not null)
+        {
+            return migrationen;
+        }
+
+        return new MigrationenAusRessourcen().Lesen();
+    }
+
+    private async Task<Journalzeilen> LiesJournalAsync(SqlVerbindung verbindung, CancellationToken ct)
+    {
+        try
+        {
+            return await _journal.LiesAsync(verbindung, ct);
+        }
+        catch (Exception fehler) when (fehler is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            var grund = verbindung.Fehlergrund(fehler);
+            throw new StartVerweigertException(Startcode.Migration, $"Migrationsjournal dbo.Schemamigration nicht lesbar: {grund}", fehler);
+        }
     }
 }
