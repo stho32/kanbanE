@@ -66,21 +66,29 @@ public class ProtokollSchreibenTests
     }
 
     [Test]
-    public async Task Wenn_die_stufe_debug_ist_dann_steht_eine_debugzeile_fuer_die_beantwortete_anfrage_in_konsole_und_datei()
+    public async Task Wenn_die_stufe_debug_ist_dann_erzeugt_genau_der_gezielte_aufruf_eine_debugzeile_mehr_in_konsole_und_datei()
     {
         await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");
+        // Die Bereitschaftsprobe des Treibers hat denselben Weg ohne Sitzung gerufen; erst die Vormarke macht ihren Anteil sichtbar abgeschlossen.
+        await lauf.WennMitSitzungGesendetWirdAsync("GET", "/api/wer");
+        Assert.That(await lauf.WarteBisAsync(ansicht => Beantwortet(ansicht.KonsoleAlsZeilen, "/api/wer").Count >= 1 && Beantwortet(ansicht.DateiAlsZeilen, "/api/wer").Count >= 1), Is.True, "Vormarke");
+        var vor = lauf.Ansicht();
+        var instanzVorherKonsole = Beantwortet(vor.KonsoleAlsZeilen, "/api/instanz").Count;
+        var instanzVorherDatei = Beantwortet(vor.DateiAlsZeilen, "/api/instanz").Count;
 
         var antwort = await lauf.WennMitSitzungGesendetWirdAsync("GET", "/api/instanz");
-        var gesehen = await lauf.WarteBisAsync(ansicht => Beantwortet(ansicht.KonsoleAlsZeilen).Any() && Beantwortet(ansicht.DateiAlsZeilen).Any());
+        await lauf.WennMitSitzungGesendetWirdAsync("GET", "/api/wer");
+        var gesehen = await lauf.WarteBisAsync(ansicht => Beantwortet(ansicht.KonsoleAlsZeilen, "/api/wer").Count >= 2 && Beantwortet(ansicht.DateiAlsZeilen, "/api/wer").Count >= 2);
         var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
 
         Assert.That(antwort.Status, Is.EqualTo(200));
-        Assert.That(gesehen, Is.True);
+        Assert.That(gesehen, Is.True, "Nachmarke: die spätere Anfrage steht schon im Protokoll, die Zeile des gezielten Aufrufs stünde es auch");
+        Assert.That(instanzVorherKonsole, Is.GreaterThanOrEqualTo(1), "Positivkontrolle: die Bereitschaftsprobe steht schon vor dem gezielten Aufruf in der Konsole");
+        Assert.That(Beantwortet(ansicht.KonsoleAlsZeilen, "/api/instanz"), Has.Count.EqualTo(instanzVorherKonsole + 1), "Konsole: genau eine Zeile mehr");
+        Assert.That(Beantwortet(ansicht.DateiAlsZeilen, "/api/instanz"), Has.Count.EqualTo(instanzVorherDatei + 1), "Datei: genau eine Zeile mehr");
         foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
         {
-            // Die Bereitschaftsprobe des Treibers ruft denselben Weg und steht ebenfalls dort.
-            Assert.That(Beantwortet(zeilen), Is.Not.Empty);
-            foreach (var zeile in Beantwortet(zeilen))
+            foreach (var zeile in Beantwortet(zeilen, "/api/instanz"))
             {
                 Assert.That(zeile.Stufe, Is.EqualTo("Debug"));
                 Assert.That(zeile.Zahl("status"), Is.EqualTo(200));
@@ -260,8 +268,8 @@ public class ProtokollSchreibenTests
         return zeilen.Where(zeile => zeile.Text("pfad") == ProtokollSchreiben.Boardpfad).ToList();
     }
 
-    private static List<Protokollzeile> Beantwortet(IReadOnlyList<Protokollzeile> zeilen)
+    private static List<Protokollzeile> Beantwortet(IReadOnlyList<Protokollzeile> zeilen, string pfad)
     {
-        return zeilen.Where(zeile => zeile.Ereignis == "anfrage.beantwortet" && zeile.Text("pfad") == "/api/instanz").ToList();
+        return zeilen.Where(zeile => zeile.Ereignis == "anfrage.beantwortet" && zeile.Text("pfad") == pfad).ToList();
     }
 }
