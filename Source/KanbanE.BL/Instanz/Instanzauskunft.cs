@@ -1,3 +1,3 @@
 namespace KanbanE.BL.Instanz;
 
-public sealed record Instanzauskunft(string Adresse, string Version);
+public sealed record Instanzauskunft(string Adresse, string Version, string Einrichtung);

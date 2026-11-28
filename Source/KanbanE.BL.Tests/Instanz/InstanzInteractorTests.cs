@@ -1,3 +1,4 @@
+using KanbanE.BL.Benutzer;
 using KanbanE.BL.Instanz;
 
 namespace KanbanE.BL.Tests.Instanz;
@@ -10,7 +11,7 @@ public class InstanzInteractorTests
     {
         var interactor = new InstanzInteractor("127.0.0.1", 51234, "0.1.0");
 
-        var auskunft = interactor.Auskunft();
+        var auskunft = interactor.Auskunft(Einrichtungszustand.Offen);
 
         Assert.That(auskunft.Adresse, Is.EqualTo("https://127.0.0.1:51234"));
         Assert.That(auskunft.Version, Is.EqualTo("0.1.0"));
@@ -21,7 +22,7 @@ public class InstanzInteractorTests
     {
         var interactor = new InstanzInteractor("10.0.0.7", 8080, "0.2.1");
 
-        var auskunft = interactor.Auskunft();
+        var auskunft = interactor.Auskunft(Einrichtungszustand.Offen);
 
         Assert.That(auskunft.Adresse, Is.EqualTo("https://10.0.0.7:8080"));
         Assert.That(auskunft.Version, Is.EqualTo("0.2.1"));
@@ -34,8 +35,21 @@ public class InstanzInteractorTests
     {
         var interactor = new InstanzInteractor(adresse, 51234, "0.1.0");
 
-        var auskunft = interactor.Auskunft();
+        var auskunft = interactor.Auskunft(Einrichtungszustand.Offen);
 
         Assert.That(auskunft.Adresse, Is.EqualTo(erwartet));
+    }
+
+    [TestCase(Einrichtungszustand.Offen, "offen")]
+    [TestCase(Einrichtungszustand.Abgeschlossen, "abgeschlossen")]
+    public void Wenn_der_einrichtungszustand_bekannt_ist_dann_nennt_die_auskunft_ihn_neben_adresse_und_version(Einrichtungszustand zustand, string erwartet)
+    {
+        var interactor = new InstanzInteractor("127.0.0.1", 51234, "0.1.0");
+
+        var auskunft = interactor.Auskunft(zustand);
+
+        Assert.That(auskunft.Einrichtung, Is.EqualTo(erwartet));
+        Assert.That(auskunft.Adresse, Is.EqualTo("https://127.0.0.1:51234"));
+        Assert.That(auskunft.Version, Is.EqualTo("0.1.0"));
     }
 }
