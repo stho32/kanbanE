@@ -187,6 +187,25 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .noten ul{margin:0;padding-left:18px;line-height:1.6}
 .noten li{margin:0 0 4px}
 
+/* ── I0094 (R00009): Karte mit Nummer, Titel und Zuständigen; „+“ im Spaltenkopf; „+ Neue Aufgabe“ ── */
+.touch{--kd-ziel:48px}
+.bahn{position:relative}
+.titelzeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.titelzeile .bordtitel{margin-right:auto}
+.btn kbd{margin-left:8px;padding:1px 4px;border-color:currentColor;background:none;color:inherit;font-size:10.5px}
+@media (pointer:coarse){.btn kbd,.tastenzeile{display:none}}
+.touch .btn kbd,.touch .tastenzeile{display:none}
+.plus{flex:none;display:inline-flex;align-items:center;justify-content:center;width:max(24px,var(--kd-ziel));height:max(24px,var(--kd-ziel));margin:0 -8px 0 0;padding:0;border:1px solid transparent;background:none;color:var(--kd-accent-ink);cursor:pointer}
+.plus:hover{background:var(--kd-accent-weak)}
+.plus:focus-visible,.plus.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:-2px}
+.plus svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square}
+.ka{flex:none;display:flex;flex-direction:column;gap:4px;min-width:0;padding:6px 8px 7px;border:1px solid var(--kd-line);background:var(--kd-surface);color:var(--kd-text);font-size:12px}
+.ka .r0{display:flex;align-items:baseline;gap:6px;min-width:0}
+.ka .nr{flex:none;font-family:var(--kd-mono);font-size:12px;color:var(--kd-muted)}
+.ka .titel{min-width:0;font-weight:500;overflow-wrap:anywhere}
+.ka .r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.zust{display:inline-flex;align-items:center;height:16px;padding:0 5px;border:1px solid var(--kd-line-strong);background:var(--kd-sunken);color:var(--kd-text);font-family:var(--kd-mono);font-size:11px}
+
 </style>
 </helmet>
 </head>
@@ -215,6 +234,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#zustand-seite-nicht-gefunden">Seite nicht gefunden</a></li>
     <li><a href="#zustand-board-ladefehler">Ladefehler</a></li>
     <li><a href="#zustand-board-kein-board">kein Board beim Start</a></li>
+    <li><a href="#zustand-board-aufgaben">Karten mit Aufgaben (I0094)</a></li>
   </ol>
 </header>
 
@@ -1695,6 +1715,111 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
 </section>
 
+<section class="bst" id="zustand-board-aufgaben">
+  <div class="bst-kopf">
+    <h2>Zustand „Karten mit Aufgaben“ <span class="id">#zustand-board-aufgaben</span></h2>
+    <p>Ab I0094 (R00009) ersetzt in jedem Zustand der Board-Sicht eine Karte „#Nummer Titel“ mit den Kürzeln der Zuständigen den Platzhalter; die Zustände oben bleiben als Zeichnung von I0050 stehen. Dazu kommen „+“ im Kopf jeder Spalte und „+ Neue Aufgabe“ in der Titelzeile des Boards; beide öffnen das Fenster aus <code>D0010.dc.html</code>. Die Karten sind noch kein Klickziel (I0099), tragen weder Hover noch Aktion. Ein Titel bricht um und wird nie abgeschnitten (bis 200 Zeichen). Ohne Zuständige entfällt die zweite Zeile (<code>#1</code>).</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="board-aufgaben-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel" id="aufgaben-hell-bord-h">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="aufgaben-hell-zu-h">
+            <h3 class="bahn-kopf" id="aufgaben-hell-zu-h"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus zeigt-fokus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-hell-zu-h"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Passwort zurücksetzen: Mail mit Link, der nach einer Stunde abläuft, und eine Seite für das neue Passwort</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">jb</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="aufgaben-hell-ia-h">
+            <h3 class="bahn-kopf" id="aufgaben-hell-ia-h"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-hell-ia-h"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span><span class="zust">jb</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="aufgaben-hell-er-h">
+            <h3 class="bahn-kopf" id="aufgaben-hell-er-h"><span class="name">Erledigt</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-hell-er-h"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#1</span><span class="titel">Board anlegen</span></span></li></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · <code>#/board/entwicklung</code></p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="board-aufgaben-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel" id="aufgaben-dunkel-bord-h">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="aufgaben-dunkel-zu-h">
+            <h3 class="bahn-kopf" id="aufgaben-dunkel-zu-h"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-dunkel-zu-h"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Passwort zurücksetzen: Mail mit Link, der nach einer Stunde abläuft, und eine Seite für das neue Passwort</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">jb</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="aufgaben-dunkel-ia-h">
+            <h3 class="bahn-kopf" id="aufgaben-dunkel-ia-h"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-dunkel-ia-h"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span><span class="zust">jb</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="aufgaben-dunkel-er-h">
+            <h3 class="bahn-kopf" id="aufgaben-dunkel-er-h"><span class="name">Erledigt</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-dunkel-er-h"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#1</span><span class="titel">Board anlegen</span></span></li></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
+      <div class="bild s360 touch" data-theme="light" data-zustand="board-aufgaben-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <p class="nur-screen" role="status"></p>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel" id="aufgaben-360-bord-h">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="aufgaben-360-zu-h">
+            <h3 class="bahn-kopf" id="aufgaben-360-zu-h"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-360-zu-h"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Passwort zurücksetzen: Mail mit Link, der nach einer Stunde abläuft, und eine Seite für das neue Passwort</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">jb</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="aufgaben-360-ia-h">
+            <h3 class="bahn-kopf" id="aufgaben-360-ia-h"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-360-ia-h"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span><span class="zust">jb</span></span></li></ol>
+          </section><section class="bahn" aria-labelledby="aufgaben-360-er-h">
+            <h3 class="bahn-kopf" id="aufgaben-360-er-h"><span class="name">Erledigt</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="aufgaben-360-er-h"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span><span class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#1</span><span class="titel">Board anlegen</span></span></li></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="noten">
   <h2>Notiz — Vorgabe für den Bau</h2>
   <p class="unter">Werte, Verhalten und offene Punkte. Was hier steht, gilt; die Bilder zeigen, wie es aussieht.</p>
@@ -1832,6 +1957,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><b>Material 3</b> (https://m3.material.io/components/lists/overview, /foundations/layout/applying-layout/window-size-classes):
       Spalte als Liste mit Überschrift, Inhalt statt Rahmen; in der Breite „compact“ scrollen die Bahnen waagrecht — das Handy-Layout
       im Einzelnen (eine Spalte je Bildschirm, Wischen) bringt I0073.</li>
+  </ul>
+  <h3>Karte, „+“ und „+ Neue Aufgabe“ (I0094, R00009)</h3>
+  <ul>
+    <li><b>Karte</b>: <code>li.ka</code> in der <code>ol</code> der Spalte, Reihenfolge der Antwort, nie im Browser sortiert. Erste Zeile: Nummer <code>#n</code> (mono, <code>--kd-muted</code>; die Antwort liefert <code>nummer.nummer</code>, die Karte zeigt nie
+      <code>entwicklung#3</code>) und der Titel (500, bricht um, wird nicht abgeschnitten — ein Titel hat höchstens 200 Zeichen). Zweite Zeile nur, wenn es Zuständige gibt: je Kürzel ein mono-Schild
+      (<code>.zust</code>), zugänglich „Zuständig: mi“. Kein Klickziel, kein Hover, keine Aktion, kein <code>tabindex</code> (die Liste trägt ihn bereits); Höhe nach Inhalt statt <code>--kd-row</code>.
+      Das Schild unterscheidet nicht zwischen Mensch und Agent, weil das Kürzel keine Art trägt.</li>
+    <li><b>„+“ im Spaltenkopf</b>: <code>button.plus</code> hinter der Zahl, Zielgröße <code>--kd-ziel</code> (48 px bei <code>pointer:coarse</code>, der Kopf wächst mit), <code>aria-label="Neue Aufgabe in &lt;Spalte&gt;"</code>, Fokusring 2 px <code>--kd-accent</code> innen. Es steht in jeder Spalte,
+      auch in der Abschlussspalte (Offen). Es öffnet das Fenster D0010 mit dieser Spalte als Ort.</li>
+    <li><b>„+ Neue Aufgabe“</b>: Hauptknopf rechts in der Titelzeile des Boards, Tastenschild <kbd>n</kbd> nur bei <code>pointer:fine</code>, <code>aria-keyshortcuts="n"</code>; öffnet das Fenster mit der ersten Spalte als Ort. Auf dem Handy bricht die Titelzeile um, der Knopf steht unter dem Titel.
+      Er steht in allen Zuständen, in denen ein Board gezeigt wird (Karten, leere Spalten), nicht in den Meldungsseiten.</li>
+    <li><b>Zählung und Platz</b>: nach dem Anlegen steigt die Zahl im Kopf um 1, die neue Karte liegt oben; das Neuladen der Spalte verschiebt den Fokus nicht.</li>
+    <li>Kontraste (eigene Rechnung, hell / dunkel): Kürzel-Schild <code>--kd-text</code> auf <code>--kd-sunken</code> 13,80:1 / 15,10:1; Nummer <code>--kd-muted</code> auf <code>--kd-surface</code> 6,44:1 / 6,94:1; „+“ <code>--kd-accent-ink</code> auf <code>--kd-sunken</code>; Hover auf <code>--kd-accent-weak</code> 8,24:1 / 7,79:1; Fokusring wie oben.</li>
   </ul>
   <h3>Breiten (gemessen, Kopfzeile der Probe)</h3>
   <ul>
