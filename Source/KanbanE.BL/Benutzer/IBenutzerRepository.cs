@@ -1,3 +1,4 @@
+using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Anmelden;
 
 namespace KanbanE.BL.Benutzer;
@@ -7,6 +8,8 @@ public interface IBenutzerRepository
     Task<bool> IstSuperadminVorhandenAsync(CancellationToken ct);
 
     Task<Festlegeergebnis> LegeSuperadminMitSitzungAnAsync(Passworthash hash, NeueSitzung sitzung, CancellationToken ct);
+
+    Task<Anlegeausgang> LegeBenutzerMitPersonAnAsync(NeuerBenutzer neu, CancellationToken ct);
 
     Task<GespeicherteSitzung?> LiesSitzungAsync(string idHash, CancellationToken ct);
 

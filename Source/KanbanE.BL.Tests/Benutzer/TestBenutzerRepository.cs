@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Anmelden;
 
 namespace KanbanE.BL.Tests.Benutzer;
@@ -23,6 +24,11 @@ internal sealed class TestBenutzerRepository : IBenutzerRepository
     {
         AnzahlAnlegeversuche++;
         return Task.FromResult(AntwortBeimAnlegen);
+    }
+
+    public Task<Anlegeausgang> LegeBenutzerMitPersonAnAsync(NeuerBenutzer neu, CancellationToken ct)
+    {
+        throw new NotSupportedException("Die Einrichtung legt keinen Benutzer an.");
     }
 
     public Task<GespeicherteSitzung?> LiesSitzungAsync(string idHash, CancellationToken ct)

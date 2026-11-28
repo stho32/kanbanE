@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Anmelden;
 
 namespace KanbanE.BL.IntegrationTests.Benutzer;
@@ -23,6 +24,11 @@ internal sealed class RepositoryMitHaken : IBenutzerRepository
     {
         await _vorDemAnlegen();
         return await _echtes.LegeSuperadminMitSitzungAnAsync(hash, sitzung, ct);
+    }
+
+    public Task<Anlegeausgang> LegeBenutzerMitPersonAnAsync(NeuerBenutzer neu, CancellationToken ct)
+    {
+        return _echtes.LegeBenutzerMitPersonAnAsync(neu, ct);
     }
 
     public Task<GespeicherteSitzung?> LiesSitzungAsync(string idHash, CancellationToken ct)

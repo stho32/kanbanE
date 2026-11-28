@@ -1,3 +1,4 @@
+using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Personen;
@@ -26,6 +27,11 @@ public sealed class BenutzerRepository : IBenutzerRepository
     private const string LegeSuperadminAn = """
         INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
              VALUES (@PersonId, @Anmeldename, @PasswortHash, 1, 0, @AngelegtAm)
+        """;
+
+    private const string LegeBenutzerAn = """
+        INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm, AngelegtVonBenutzerId)
+             VALUES (@PersonId, @Anmeldename, @PasswortHash, 0, 1, @AngelegtAm, @AngelegtVonBenutzerId)
         """;
 
     private const string LegeSitzungDesSuperadminsAn = """
@@ -110,6 +116,19 @@ public sealed class BenutzerRepository : IBenutzerRepository
         }
     }
 
+    public async Task<Anlegeausgang> LegeBenutzerMitPersonAnAsync(NeuerBenutzer neu, CancellationToken ct)
+    {
+        try
+        {
+            return await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+                verbindung.InTransaktionAsync(transaktion => LegePersonUndBenutzerAnAsync(transaktion, neu, ct), ct), ct);
+        }
+        catch (SqlException ausnahme) when (VergebenerSchluesselAus(ausnahme) is Anlegeausgang vergeben)
+        {
+            return vergeben;
+        }
+    }
+
     public async Task<GespeicherteSitzung?> LiesSitzungAsync(string idHash, CancellationToken ct)
     {
         var parameter = new List<Abfrageparameter> { new("@IdHash", idHash) };
@@ -172,6 +191,36 @@ public sealed class BenutzerRepository : IBenutzerRepository
             new("@Ablauf", neu.Ablauf)
         };
         return await transaktion.FuehreAusAsync(LegeSitzungAn, sitzungsdaten, ct);
+    }
+
+    private async Task<Anlegeausgang> LegePersonUndBenutzerAnAsync(SqlTransaktion transaktion, NeuerBenutzer neu, CancellationToken ct)
+    {
+        var person = new NeuePerson(neu.Angaben.Kuerzel, neu.Angaben.Name, Personenart.Mensch, neu.AngelegtAm, neu.AngelegtVonBenutzerId);
+        var personId = await _personen.LegeAnAsync(transaktion, person, ct);
+        var benutzer = new List<Abfrageparameter>
+        {
+            new("@PersonId", personId),
+            new("@Anmeldename", neu.Angaben.Anmeldename),
+            new("@PasswortHash", neu.Hash.Wert),
+            new("@AngelegtAm", neu.AngelegtAm),
+            new("@AngelegtVonBenutzerId", neu.AngelegtVonBenutzerId)
+        };
+        await transaktion.FuehreAusAsync(LegeBenutzerAn, benutzer, ct);
+        return Anlegeausgang.Angelegt;
+    }
+
+    private static Anlegeausgang? VergebenerSchluesselAus(SqlException ausnahme)
+    {
+        foreach (SqlError fehler in ausnahme.Errors)
+        {
+            var vergeben = Schluesselverletzung.Zuordnen(fehler.Number, fehler.Message);
+            if (vergeben is not null)
+            {
+                return vergeben;
+            }
+        }
+
+        return null;
     }
 
     private async Task<Festlegeergebnis> LegeAnWennKeinerBestehtAsync(SqlTransaktion transaktion, Passworthash hash, NeueSitzung sitzung, CancellationToken ct)
