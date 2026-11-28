@@ -4,7 +4,6 @@ using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 namespace KanbanE.AcceptanceTests.Testfaelle.Benutzer;
 
 [TestFixture]
-[Explicit("erwartet rot: I0015 Fehlversuche bremsen, bis die Bubbles B0146–B0152 gebaut sind")]
 [Category("Akzeptanz")]
 [Category("Browser")]
 public class FehlversucheBremsenImBrowserTests
