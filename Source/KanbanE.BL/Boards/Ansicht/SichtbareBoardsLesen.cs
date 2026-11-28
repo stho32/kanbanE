@@ -1,0 +1,23 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Nutzung;
+
+namespace KanbanE.BL.Boards.Ansicht;
+
+public sealed class SichtbareBoardsLesen(string verbindung)
+{
+    private readonly BoardnutzungRepository _nutzungen = new(verbindung);
+
+    public async Task<Boardauswahlergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string? sortierung, string? seite,
+        string? proSeite, CancellationToken ct = default)
+    {
+        var form = Leseformpruefung.PruefeBoardauswahl(sortierung, seite, proSeite);
+        if (form is LeseformUngueltig ungueltig)
+        {
+            return new Boardauswahlergebnis.Ungueltig(ungueltig.Grund);
+        }
+
+        var auswahlform = (Boardauswahlform)form;
+        var (auswahl, gelieferteZeilen) = await _nutzungen.ZuletztBenutzteAsync(benutzer, auswahlform, ct);
+        return new Boardauswahlergebnis.Gefunden(auswahl, auswahlform, gelieferteZeilen);
+    }
+}
