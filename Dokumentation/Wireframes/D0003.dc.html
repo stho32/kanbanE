@@ -84,6 +84,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   font:inherit;text-align:left;border:0;background:none;color:var(--kd-text);cursor:pointer;white-space:nowrap}
 .konto-eintrag:hover{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
 .konto-eintrag:focus-visible{outline:2px solid var(--kd-accent);outline-offset:-2px}
+.konto-eintrag.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:-2px}
 
 /* ── Der Bildschirm: Anmeldeseite ── */
 .haupt{display:flex;flex-direction:column;align-items:center;gap:20px;padding:64px 16px 40px}
@@ -103,6 +104,15 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .meldung{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--kd-status-error-ink);background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);font-size:12px}
 .meldung b{font-size:12px;font-weight:600}
 .meldung.ok{border-color:var(--kd-status-ok);background:var(--kd-status-ok-bg);color:var(--kd-status-ok-ink)}
+/* Streifen unter der Kopfzeile (Abmeldefehler): Meldung und Ausweg in einer Zeile, randlos zur Kante. */
+.meldung.streifen{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px 16px;min-height:40px;padding:8px 16px;border-width:0 0 1px}
+.meldung.streifen>span{flex:1 1 320px;min-width:0}
+.meldung.streifen .btn{flex:none}
+/* Der Ring steht auf dem Fehlerhintergrund; --kd-accent misst dort im Dunkeln 2,87:1, das Ink 7,75:1. */
+.meldung.streifen .btn.zeigt-fokus{outline-color:var(--kd-status-error-ink)}
+.nur-screen{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .zeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-block-size:var(--kd-ziel);height:var(--kd-row);padding:0 12px;font:inherit;font-weight:500;border:1px solid var(--kd-line-strong);background:var(--kd-surface);color:var(--kd-text);cursor:pointer;white-space:nowrap}
 .btn-haupt{background:var(--kd-accent);border-color:var(--kd-accent);color:var(--kd-on-accent)}
@@ -147,7 +157,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <header class="kopf">
   <h1 class="art">D0003 · Anmelden und abmelden — Anmeldeseite und Ort von „Abmelden“</h1>
   <p class="unter">R00005 · I0014 · B0078 · Artboard des Dialogs D0003; Vorlage
-    <code>Dokumentation/Auftrag/Wireframes/Anmelden.html</code>, Abschnitt „Anmelden“. Acht Zustände,
+    <code>Dokumentation/Auftrag/Wireframes/Anmelden.html</code>, Abschnitt „Anmelden“. Neun Zustände,
     je hell und dunkel sowie in Handy-Breite. Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
   <ol class="verz">
     <li><a href="#zustand-laedt">lädt</a></li>
@@ -157,6 +167,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#zustand-fehlgeschlagen">fehlgeschlagen</a></li>
     <li><a href="#zustand-nicht-geklappt">nicht geklappt</a></li>
     <li><a href="#zustand-angemeldet-kopfzeile">angemeldet — Kopfzeile</a></li>
+    <li><a href="#zustand-abmelden-fehlgeschlagen">Abmelden fehlgeschlagen</a></li>
     <li><a href="#zustand-abgemeldet">abgemeldet</a></li>
   </ol>
 </header>
@@ -197,7 +208,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-ladefehler">
   <div class="bst-kopf">
     <h2>Zustand „Ladefehler“ <span class="id">#zustand-ladefehler</span></h2>
-    <p><code>/api/instanz</code> oder <code>/api/wer</code> antwortet mit 5xx oder gar nicht: Meldung mit Ausweg, kein Formular. Der Knopf „Seite neu laden“ lädt die Seite neu; die Meldung steht in <code>role="alert"</code>, der Fokus auf dem Knopf.</p>
+    <p><code>GET /api/wer</code> antwortet mit 5xx oder bleibt 10 s ohne Antwort: Meldung mit Ausweg, kein Formular. Der Knopf „Seite neu laden“ lädt die Seite neu; die Meldung steht in <code>role="alert"</code>, der Fokus auf dem Knopf. Ein 5xx auf <code>GET /api/instanz</code> versperrt das Formular nicht — dann fehlen nur Marke und Adresse in der Kopfzeile.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -321,7 +332,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-sendet">
   <div class="bst-kopf">
     <h2>Zustand „sendet“ <span class="id">#zustand-sendet</span></h2>
-    <p>Die Anfrage läuft: das Formular trägt <code>aria-busy="true"</code>, der Submit-Knopf ist deaktiviert und heißt „Wird angemeldet …“. Ein zweiter Klick oder Enter sendet nicht — genau ein <code>POST /api/sitzung</code>; die Antwort übernimmt den Zustand.</p>
+    <p>Die Anfrage läuft: das Formular trägt <code>aria-busy="true"</code>, der Submit-Knopf ist deaktiviert und heißt „Wird angemeldet …“. Ein zweiter Klick oder Enter sendet nicht — genau ein <code>POST /api/sitzung</code>; die Antwort übernimmt den Zustand. Eine versteckte Live-Region (<code>role="status"</code>) sagt „Anmeldung läuft …“ an, damit der Wechsel nicht stumm bleibt.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -331,6 +342,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <section class="karte" aria-labelledby="sendet-hell-h">
         <div class="karte-kopf"><h2 id="sendet-hell-h">Anmelden</h2></div>
         <form class="karte-inhalt" aria-busy="true">
+          <p class="nur-screen" role="status">Anmeldung läuft …</p>
         <div class="feld">
           <label for="sendet-hell-an">Anmeldename</label>
           <input class="inp" id="sendet-hell-an" type="text" value="mi" autocomplete="username">
@@ -354,6 +366,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <section class="karte" aria-labelledby="sendet-dunkel-h">
         <div class="karte-kopf"><h2 id="sendet-dunkel-h">Anmelden</h2></div>
         <form class="karte-inhalt" aria-busy="true">
+          <p class="nur-screen" role="status">Anmeldung läuft …</p>
         <div class="feld">
           <label for="sendet-dunkel-an">Anmeldename</label>
           <input class="inp" id="sendet-dunkel-an" type="text" value="mi" autocomplete="username">
@@ -377,6 +390,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <section class="karte" aria-labelledby="sendet-360-h">
         <div class="karte-kopf"><h2 id="sendet-360-h">Anmelden</h2></div>
         <form class="karte-inhalt" aria-busy="true">
+          <p class="nur-screen" role="status">Anmeldung läuft …</p>
         <div class="feld">
           <label for="sendet-360-an">Anmeldename</label>
           <input class="inp" id="sendet-360-an" type="text" value="mi" autocomplete="username">
@@ -399,7 +413,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-fehlgeschlagen">
   <div class="bst-kopf">
     <h2>Zustand „fehlgeschlagen“ <span class="id">#zustand-fehlgeschlagen</span></h2>
-    <p>Antwort 401 <code>anmeldung.fehlgeschlagen</code> (falsches Passwort oder unbekannter Name, gleich behandelt): Meldung „Anmeldung fehlgeschlagen.“ in <code>role="alert"</code>, ohne Hinweis, was falsch war. Der Anmeldename bleibt stehen, das Passwortfeld ist leer, der Fokus steht darin (gezeichnet mit <code>zeigt-fokus</code>).</p>
+    <p>Antwort 401 <code>anmeldung.fehlgeschlagen</code> (falsches Passwort oder unbekannter Name, gleich behandelt): Meldung „Anmeldung fehlgeschlagen.“ in <code>role="alert"</code>, ohne Hinweis, was falsch war. Der Anmeldename bleibt stehen, das Passwortfeld ist leer, der Fokus steht darin (gezeichnet mit <code>zeigt-fokus</code>). Das Passwortfeld trägt <code>aria-describedby</code> auf die Meldung.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -409,14 +423,14 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <section class="karte" aria-labelledby="fehlgeschlagen-hell-h">
         <div class="karte-kopf"><h2 id="fehlgeschlagen-hell-h">Anmelden</h2></div>
         <form class="karte-inhalt">
-          <div class="meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
+          <div class="meldung" id="fehlgeschlagen-hell-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
         <div class="feld">
           <label for="fehlgeschlagen-hell-an">Anmeldename</label>
           <input class="inp" id="fehlgeschlagen-hell-an" type="text" value="mi" autocomplete="username">
         </div>
         <div class="feld">
           <label for="fehlgeschlagen-hell-pw">Passwort</label>
-          <input class="inp zeigt-fokus" id="fehlgeschlagen-hell-pw" type="password" autocomplete="current-password">
+          <input class="inp zeigt-fokus" id="fehlgeschlagen-hell-pw" type="password" autocomplete="current-password" aria-describedby="fehlgeschlagen-hell-meldung">
           <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-hell-pw">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
@@ -433,14 +447,14 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <section class="karte" aria-labelledby="fehlgeschlagen-dunkel-h">
         <div class="karte-kopf"><h2 id="fehlgeschlagen-dunkel-h">Anmelden</h2></div>
         <form class="karte-inhalt">
-          <div class="meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
+          <div class="meldung" id="fehlgeschlagen-dunkel-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
         <div class="feld">
           <label for="fehlgeschlagen-dunkel-an">Anmeldename</label>
           <input class="inp" id="fehlgeschlagen-dunkel-an" type="text" value="mi" autocomplete="username">
         </div>
         <div class="feld">
           <label for="fehlgeschlagen-dunkel-pw">Passwort</label>
-          <input class="inp zeigt-fokus" id="fehlgeschlagen-dunkel-pw" type="password" autocomplete="current-password">
+          <input class="inp zeigt-fokus" id="fehlgeschlagen-dunkel-pw" type="password" autocomplete="current-password" aria-describedby="fehlgeschlagen-dunkel-meldung">
           <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-dunkel-pw">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
@@ -457,14 +471,14 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <section class="karte" aria-labelledby="fehlgeschlagen-360-h">
         <div class="karte-kopf"><h2 id="fehlgeschlagen-360-h">Anmelden</h2></div>
         <form class="karte-inhalt">
-          <div class="meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
+          <div class="meldung" id="fehlgeschlagen-360-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
         <div class="feld">
           <label for="fehlgeschlagen-360-an">Anmeldename</label>
           <input class="inp" id="fehlgeschlagen-360-an" type="text" value="mi" autocomplete="username">
         </div>
         <div class="feld">
           <label for="fehlgeschlagen-360-pw">Passwort</label>
-          <input class="inp zeigt-fokus" id="fehlgeschlagen-360-pw" type="password" autocomplete="current-password">
+          <input class="inp zeigt-fokus" id="fehlgeschlagen-360-pw" type="password" autocomplete="current-password" aria-describedby="fehlgeschlagen-360-meldung">
           <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="fehlgeschlagen-360-pw">Passwort anzeigen</button>
         </div>
           <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
@@ -561,7 +575,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-angemeldet-kopfzeile">
   <div class="bst-kopf">
     <h2>Zustand „angemeldet — Kopfzeile“ <span class="id">#zustand-angemeldet-kopfzeile</span></h2>
-    <p>Angemeldete Seite: Kopfzeile (M3 Top App Bar, klein) mit Marke, Anmeldename <code>mi</code> und Kontoknopf; das Menü ist hier offen gezeichnet und trägt „Abmelden“. Geschlossen zeigt die Kopfzeile nur „mi“ mit dem Kontoknopf. Darunter die Startseite aus I0001.</p>
+    <p>Angemeldete Seite: Kopfzeile (M3 Top App Bar, klein) mit Marke, Anmeldename <code>mi</code> und Kontoknopf; das Menü ist hier offen gezeichnet und trägt „Abmelden“; der Fokus liegt beim Öffnen auf dem Eintrag (gezeichnet mit <code>zeigt-fokus</code>). Geschlossen zeigt die Kopfzeile nur „mi“ mit dem Kontoknopf. Darunter die Startseite aus I0001.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -571,7 +585,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-hell-konto" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
           <div class="konto" id="angemeldet-kopfzeile-hell-konto" role="menu" aria-label="Konto von mi">
-            <button class="konto-eintrag" type="button" role="menuitem">Abmelden</button>
+            <button class="konto-eintrag zeigt-fokus" type="button" role="menuitem">Abmelden</button>
           </div>
         </div>
       </header>
@@ -590,7 +604,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-dunkel-konto" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
           <div class="konto" id="angemeldet-kopfzeile-dunkel-konto" role="menu" aria-label="Konto von mi">
-            <button class="konto-eintrag" type="button" role="menuitem">Abmelden</button>
+            <button class="konto-eintrag zeigt-fokus" type="button" role="menuitem">Abmelden</button>
           </div>
         </div>
       </header>
@@ -609,7 +623,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
         <div class="rechts">
           <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-360-konto" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
           <div class="konto" id="angemeldet-kopfzeile-360-konto" role="menu" aria-label="Konto von mi">
-            <button class="konto-eintrag" type="button" role="menuitem">Abmelden</button>
+            <button class="konto-eintrag zeigt-fokus" type="button" role="menuitem">Abmelden</button>
           </div>
         </div>
       </header>
@@ -624,10 +638,79 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
 </section>
 
+<section class="bst" id="zustand-abmelden-fehlgeschlagen">
+  <div class="bst-kopf">
+    <h2>Zustand „Abmelden fehlgeschlagen“ <span class="id">#zustand-abmelden-fehlgeschlagen</span></h2>
+    <p><code>DELETE /api/sitzung</code> endet mit 5xx, mit einer anderen Antwort als 204, oder die Verbindung bricht ab (auch: 10 s ohne Antwort): die Seite bleibt stehen, <code>mi</code> bleibt in der Kopfzeile, nichts wird verworfen. Unter der Kopfzeile sagt ein Streifen in <code>role="alert"</code> „Abmelden hat nicht geklappt. Deine Sitzung ist möglicherweise noch aktiv.“ mit dem Knopf „Erneut versuchen“, der den Fokus trägt. Das Kontomenü ist zu, der Eintrag „Abmelden“ dort wieder bedienbar. Erst eine 204-Antwort zeigt <code>#zustand-abgemeldet</code>.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="abmelden-fehlgeschlagen-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="meldung streifen" role="alert">
+        <span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
+        <button class="btn zeigt-fokus" type="button">Erneut versuchen</button>
+      </div>
+      <main class="haupt">
+      <section class="startseite" aria-labelledby="abmelden-fehlgeschlagen-hell-h">
+        <h2 id="abmelden-fehlgeschlagen-hell-h">kanbanE</h2>
+        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
+      </section>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="abmelden-fehlgeschlagen-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="meldung streifen" role="alert">
+        <span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
+        <button class="btn zeigt-fokus" type="button">Erneut versuchen</button>
+      </div>
+      <main class="haupt">
+      <section class="startseite" aria-labelledby="abmelden-fehlgeschlagen-dunkel-h">
+        <h2 id="abmelden-fehlgeschlagen-dunkel-h">kanbanE</h2>
+        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
+      </section>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="abmelden-fehlgeschlagen-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="meldung streifen" role="alert">
+        <span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
+        <button class="btn zeigt-fokus" type="button">Erneut versuchen</button>
+      </div>
+      <main class="haupt">
+      <section class="startseite" aria-labelledby="abmelden-fehlgeschlagen-360-h">
+        <h2 id="abmelden-fehlgeschlagen-360-h">kanbanE</h2>
+        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
+      </section>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="bst" id="zustand-abgemeldet">
   <div class="bst-kopf">
     <h2>Zustand „abgemeldet“ <span class="id">#zustand-abgemeldet</span></h2>
-    <p>Nach „Abmelden“ (<code>DELETE /api/sitzung</code> → 204): Zustand der Seite verworfen, zurück auf der Anmeldeseite, Meldung „Abgemeldet.“ in <code>role="status"</code>, Felder leer, Fokus im Anmeldenamen (auf dem Telefon ohne Ring, wie bei #zustand-leer). „Zurück“ und jede andere Adresse führen über das 401 wieder hierher, ohne Daten.</p>
+    <p>Nach „Abmelden“ (<code>DELETE /api/sitzung</code> → 204, erst dann): Zustand der Seite verworfen, zurück auf der Anmeldeseite, Meldung „Abgemeldet.“ in <code>role="status"</code>, Felder leer, Fokus im Anmeldenamen (auf dem Telefon ohne Ring, wie bei #zustand-leer). „Zurück“ und jede andere Adresse führen über das 401 wieder hierher, ohne Daten.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -717,45 +800,72 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <code>&lt;title&gt;kanbanE – Anmelden&lt;/title&gt;</code> auf der Anmeldeseite. Weder Titel noch
       Sprache sind im Bild sichtbar — sie bleiben trotzdem Pflicht (WCAG 2.4.2, 3.1.1).</li>
     <li><b>Zustandsfolge</b>: Start mit <code>GET /api/instanz</code> und <code>GET /api/wer</code> — bis zur
-      Antwort <code>#zustand-laedt</code>; 5xx oder Netzfehler → <code>#zustand-ladefehler</code> (kein Formular,
-      Knopf „Seite neu laden“); offene Einrichtung → die Einrichtungsseite aus D0002; 401
+      Antwort <code>#zustand-laedt</code>; offene Einrichtung → die Einrichtungsseite aus D0002; 401
       <code>anmeldung.erforderlich</code> → <code>#zustand-leer</code>; 200 mit Anmeldenamen →
-      <code>#zustand-angemeldet-kopfzeile</code>. Absenden → <code>#zustand-sendet</code>. Antworten:
-      200 → zur zuletzt geöffneten Adresse (sonst Startseite); 401 <code>anmeldung.fehlgeschlagen</code>
-      → <code>#zustand-fehlgeschlagen</code>; alles andere (5xx, Netzfehler, 403, 415) →
-      <code>#zustand-nicht-geklappt</code>.</li>
+      <code>#zustand-angemeldet-kopfzeile</code>. Über Formular oder angemeldete Seite entscheidet allein
+      <code>GET /api/wer</code>: ein 5xx auf <code>GET /api/instanz</code> lässt nur Marke und Adresse weg, das
+      Formular erscheint trotzdem; <code>#zustand-ladefehler</code> gilt erst, wenn <code>GET /api/wer</code> mit
+      5xx antwortet oder 10 s ausbleibt (kein Formular, Knopf „Seite neu laden“). Absenden →
+      <code>#zustand-sendet</code>. Antworten: 200 → zur zuletzt geöffneten Adresse (sonst Startseite); 401
+      <code>anmeldung.fehlgeschlagen</code> → <code>#zustand-fehlgeschlagen</code>; alles andere (5xx,
+      Netzfehler, 403, 415) → <code>#zustand-nicht-geklappt</code>. Abmelden: 204 →
+      <code>#zustand-abgemeldet</code>; jede andere Antwort, ein Verbindungsabbruch oder 10 s ohne Antwort →
+      <code>#zustand-abmelden-fehlgeschlagen</code>, die Seite bleibt stehen.</li>
     <li><b>Einmal absenden</b>: während der Anfrage trägt das Formular <code>aria-busy="true"</code>, der
       Knopf ist deaktiviert und heißt „Wird angemeldet …“. Ein zweiter Klick oder <kbd>Enter</kbd>
       sendet nicht. Jeder Aufruf trägt eine laufende Kennung; Antworten auf einen älteren Aufruf werden
       verworfen — genau ein <code>POST /api/sitzung</code>.</li>
     <li><b>Meldungen</b>: „Anmeldung fehlgeschlagen.“ und „Die Anmeldung hat nicht geklappt. Bitte
-      erneut versuchen.“ stehen über den Feldern in <code>role="alert"</code>; „Abgemeldet.“
-      und „kanbanE wird geladen …“ in <code>role="status"</code>. Kein Text sagt, ob Name oder
-      Passwort falsch war.</li>
-    <li><b>Fokus</b>: nach 401 ins Passwortfeld; beim ersten Anzeigen und nach dem Abmelden in den Anmeldenamen,
-      außer bei <code>pointer:coarse</code> (sonst öffnet die Bildschirmtastatur und schiebt den Knopf
-      aus dem Bild); bei Ladefehler auf „Seite neu laden“; nach erfolgreicher Anmeldung auf die
-      Überschrift der Zielseite.</li>
+      erneut versuchen.“ stehen über den Feldern in <code>role="alert"</code>; der Abmeldefehler als Streifen
+      unter der Kopfzeile in <code>role="alert"</code> („Abmelden hat nicht geklappt. Deine Sitzung ist
+      möglicherweise noch aktiv.“); „Abgemeldet.“, „kanbanE wird geladen …“ und die laufende Anmeldung
+      („Anmeldung läuft …“, für den Blick unsichtbar) in <code>role="status"</code>. Kein Text sagt, ob Name
+      oder Passwort falsch war.</li>
+    <li><b>Fokus</b>: nach 401 ins Passwortfeld, das <code>aria-describedby</code> auf die Meldung trägt, damit sie
+      beim Zurückkehren in das Feld noch einmal vorgetragen wird; beim ersten Anzeigen und nach dem Abmelden in
+      den Anmeldenamen, außer bei <code>pointer:coarse</code> (sonst öffnet die Bildschirmtastatur und schiebt den
+      Knopf aus dem Bild); bei Ladefehler und beim Abmeldefehler auf den Ausweg („Seite neu laden“ bzw. „Erneut
+      versuchen“); beim Öffnen des Kontomenüs auf „Abmelden“; nach erfolgreicher Anmeldung auf die Überschrift
+      der Zielseite.</li>
     <li>Anmeldename: <code>autocomplete="username"</code>; Passwort: <code>type="password"</code>,
       <code>autocomplete="current-password"</code>. „Passwort anzeigen“ ist ein eigener Knopf am Feld
       (<code>aria-pressed</code>, <code>aria-controls</code>) und schaltet nur <code>type</code> zwischen
       <code>password</code> und <code>text</code>, nie den Wert.</li>
     <li>Ein <code>&lt;form&gt;</code> mit einem Submit-Knopf; <kbd>Enter</kbd> im Feld sendet. Fokusreihenfolge:
       Anmeldename → Passwort → Passwort anzeigen → Anmelden.</li>
-    <li>Fokusring 2 px <code>--kd-accent</code>, am Feld mit <code>outline-offset:2px</code> — außen statt
-      innen wie in <code>kd-base.css</code>, damit ein Fehlerrand im fokussierten Feld sichtbar bleibt; am Knopf
-      ebenfalls <code>offset:2px</code>. Im dunklen Kopf ist der Ring <code>--kd-head-text</code>.</li>
+    <li><b>Fokusring</b> 2 px <code>--kd-accent</code> mit <code>outline-offset:2px</code> — außen statt innen,
+      damit ein Fehlerrand im fokussierten Feld sichtbar bleibt — als <b>eine</b> Regel in
+      <code>kd-base.css</code> (<code>:where(a,button,input,select,textarea,[tabindex]):focus-visible</code>),
+      nicht seitenlokal in <code>index.html</code>. Drei Ausnahmen stehen dort gleich daneben: im dunklen Kopf
+      nur <code>outline-color:var(--kd-head-text)</code>; am Menüeintrag <code>outline-offset:-2px</code>, weil er
+      die volle Menübreite einnimmt; im Meldungsstreifen <code>outline-color:var(--kd-status-error-ink)</code>,
+      weil <code>--kd-accent</code> auf dem Fehlerhintergrund im Dunkeln nur 2,87:1 erreicht. Heute setzt
+      <code>kd-base.css</code> den Ring am Feld mit <code>offset:-1px</code> innen — das ersetzt diese eine Regel.</li>
     <li><b>Abmelden</b> steht als Kontomenü in der Kopfzeile jeder angemeldeten Seite (M3 Top App Bar, klein):
       Kontoknopf mit Anmeldename und Personensymbol, Menü darunter mit dem Eintrag „Abmelden“
       (<code>aria-haspopup="menu"</code>, <code>aria-expanded</code>, <code>role="menu"</code>/<code>menuitem</code>;
-      <kbd>Esc</kbd> schließt und gibt den Fokus zurück, Klick daneben schließt). Ein Klick auf
-      „Abmelden“ ruft <code>DELETE /api/sitzung</code> (204), verwirft den Zustand der Seite und zeigt
-      <code>#zustand-abgemeldet</code>. „Passwort ändern“ kommt mit I0016 in dasselbe Menü.</li>
-    <li><b>Adresse merken</b>: beim 401 die aktuelle Adresse (auch nach <code>#</code>) merken und nach der
-      Anmeldung dorthin zurückkehren (US-2); ohne gemerkte Adresse die Startseite.</li>
+      Öffnen setzt den Fokus auf den Eintrag, <kbd>Esc</kbd> schließt und gibt den Fokus zurück, Klick daneben
+      schließt). Ein Klick auf „Abmelden“ ruft <code>DELETE /api/sitzung</code>; <b>erst eine 204-Antwort</b>
+      verwirft den Zustand der Seite und zeigt <code>#zustand-abgemeldet</code>. 5xx, eine andere Antwort oder
+      ein Verbindungsabbruch ändern nichts: die Seite bleibt stehen, <code>mi</code> bleibt in der Kopfzeile,
+      und der Streifen aus <code>#zustand-abmelden-fehlgeschlagen</code> sagt in <code>role="alert"</code>
+      „Abmelden hat nicht geklappt. Deine Sitzung ist möglicherweise noch aktiv.“ mit dem Knopf „Erneut
+      versuchen“; der Eintrag „Abmelden“ ist wieder bedienbar. Der Streifen blendet sich nicht selbst aus —
+      er weicht erst einer 204-Antwort oder einem Neuladen. „Passwort ändern“ kommt mit I0016 in dasselbe
+      Menü.</li>
+    <li><b>Frist je Anfrage</b>: <code>GET /api/instanz</code>, <code>GET /api/wer</code>,
+      <code>POST /api/sitzung</code> und <code>DELETE /api/sitzung</code> bekommen 10 s
+      (<code>AbortController</code>); danach gilt die Anfrage als gescheitert —
+      <code>#zustand-ladefehler</code>, <code>#zustand-nicht-geklappt</code> bzw.
+      <code>#zustand-abmelden-fehlgeschlagen</code>. Ohne Frist hinge „lädt“ oder „sendet“ ohne Ausweg.</li>
+    <li><b>Adresse merken</b>: beim 401 die aktuelle Adresse (auch nach <code>#</code>) aus
+      <code>location</code> lesen — nicht aus einem Klickpfad übergeben, damit sie ein Neuladen übersteht — und
+      nach der Anmeldung dorthin zurückkehren (US-2); ohne gemerkte Adresse die Startseite. Sie bleibt nach dem
+      Abmelden erhalten und wird erst mit der nächsten erfolgreichen Anmeldung verbraucht.</li>
     <li>Die Kopfzeile trägt Marke und — sobald <code>GET /api/instanz</code> geantwortet hat — die
-      Adresse als Mono-Zeile (<code>nuc5:51234</code>, Beispiel aus US-1); im Lade- und Ladefehlerzustand fehlt
-      sie, weil die Antwort noch aussteht oder ausblieb. Bei angemeldeter Seite rechts der Kontoknopf.</li>
+      Adresse als Mono-Zeile (<code>nuc5:51234</code>, Beispiel aus US-1); im Ladezustand fehlt sie, weil die
+      Antwort noch aussteht, und ebenso in allen übrigen Zuständen, wenn <code>GET /api/instanz</code>
+      gescheitert ist. Bei angemeldeter Seite rechts der Kontoknopf.</li>
     <li>Die Überschrift „Anmelden“ ist auf der echten Seite <code>h1</code>; im Artboard ist sie
       <code>h2</code>, weil die Artboard-Überschrift die <code>h1</code> trägt.</li>
     <li>Kontraste gerechnet (WCAG, oklch → sRGB): Text auf Fläche 16,12:1 hell / 12,65:1 dunkel;
@@ -764,8 +874,9 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       <code>--kd-accent-weak</code> 8,27:1 / 7,78:1; Fehlerpaar <code>--kd-status-error-ink</code> auf
       <code>-bg</code> 7,35:1 / 7,75:1; Erfolgspaar 8,54:1 / 8,73:1; <code>--kd-on-accent</code> auf
       <code>--kd-accent</code> 6,06:1 / 4,69:1; Fokusring <code>--kd-accent</code> auf Fläche 5,96:1 /
-      3,41:1 (nicht-Text, ≥ 3:1); Knopfrand <code>--kd-head-line</code> auf <code>--kd-head</code>
-      1,41:1 / 1,44:1 — nur Dekor, das Menü trägt Fläche und Schatten.</li>
+      3,41:1 (nicht-Text, ≥ 3:1); auf dem Streifen <code>--kd-accent</code> 5,07:1 / 2,87:1 — deshalb dort
+      <code>--kd-status-error-ink</code> 7,35:1 / 7,75:1; Knopfrand <code>--kd-head-line</code> auf
+      <code>--kd-head</code> 1,41:1 / 1,44:1 — nur Dekor, das Menü trägt Fläche und Schatten.</li>
     <li><b>Befund am Token-Sheet</b> (schon in D0002): der Feldrand <code>--kd-line-strong</code> misst auf der
       Fläche 2,10:1 hell / 1,90:1 dunkel — unter 3:1 (WCAG 1.4.11). Betrifft jedes Feld der Anwendung;
       die Zeichnung bleibt beim Token. Vorschlag: ein eigener Rand-Token ≥ 3:1 (Material 3: <code>outline</code>
@@ -780,9 +891,10 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   <ul>
     <li>Viewport-Meta bleibt <code>width=device-width, initial-scale=1</code>; die Anmeldeseite ist eine Spalte
       mit einer Karte von höchstens 380 px, die auf schmalen Schirmen die volle Breite nimmt.</li>
-    <li>Gemessen je Zustand bei 320, 375, 414, 768 und 1280 px: <code>clientWidth</code> gleich der Breite,
-      <code>scrollWidth</code> gleich <code>clientWidth</code> — kein waagrechtes Scrollen. Der Nachweis
-      (Messausgabe) liegt beim Lauf der Karte.</li>
+    <li>Gemessen je Zustand — auch dem Abmeldefehler, dessen Streifen Text und Knopf umbricht — bei 320, 375,
+      414, 768 und 1280 px: <code>clientWidth</code> gleich der Breite, <code>scrollWidth</code> gleich
+      <code>clientWidth</code> — kein waagrechtes Scrollen. Der Nachweis (Messausgabe) liegt beim Lauf der
+      Karte.</li>
     <li>Bei 375 px und 500 px Höhe (Bildschirmtastatur offen) ist „Anmelden“ per Scrollen erreichbar
       und wird von keinem festen Element verdeckt; bei angemeldeter Seite ist „Abmelden“ im offenen
       Menü erreichbar — gemessen im 375×500-Viewport.</li>
