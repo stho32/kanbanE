@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using KanbanE.BL.Benutzer.Anmelden;
 
 namespace KanbanE.BL.Benutzer.Bremse;
@@ -12,7 +14,8 @@ public sealed record Zaehlschluessel(Zaehlraum Raum, string Wert)
         }
 
         var normalisiert = getippterName.TrimEnd(' ').ToUpperInvariant();
-        return new Zaehlschluessel(Zaehlraum.UnbekannterName, normalisiert);
+        var festerHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalisiert)));
+        return new Zaehlschluessel(Zaehlraum.UnbekannterName, festerHash);
     }
 }
 
