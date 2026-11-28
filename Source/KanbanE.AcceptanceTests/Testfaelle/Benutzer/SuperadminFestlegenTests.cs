@@ -39,7 +39,7 @@ public class SuperadminFestlegenTests
     public async Task Wenn_auf_leerer_datenbank_die_abtastung_unter_api_gerufen_wird_dann_antwortet_jede_mit_409_einrichtung_offen_und_die_oberflaeche_kommt()
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
-        var freigegeben = new[] { "GET /api/instanz", "POST /api/einrichtung/superadmin" };
+        var freigegeben = new[] { "GET /api/instanz", "POST /api/einrichtung/superadmin", "GET /api", "GET /api/openapi.json", "GET /api/endpunkte" };
         var registrierte = einrichtung.RegistrierteApiWege();
         var abtastung = new List<string>
         {
@@ -75,7 +75,7 @@ public class SuperadminFestlegenTests
         var werOhneCookie = await einrichtung.WerBinIchAsync(null);
         var werMitFremdemCookie = await einrichtung.WerBinIchAsync("__Host-kanbanE-sitzung=erfunden");
         var zustand = await einrichtung.WennDieInstanzNachDerEinrichtungGefragtWirdAsync();
-        var boards = await einrichtung.WennEinClientRuftAsync("GET", "/api/boards");
+        var boards = await einrichtung.WennEinClientRuftAsync("GET", "/api/boards", cookie);
 
         Assert.That(festgelegt.Status, Is.EqualTo(200), festgelegt.Inhalt);
         Assert.That(cookie, Is.Not.Null);
@@ -132,7 +132,7 @@ public class SuperadminFestlegenTests
     }
 
     [Test]
-    public async Task Wenn_der_superadmin_festgelegt_ist_dann_wird_ein_zweites_festlegen_mit_und_ohne_cookie_mit_409_abgewiesen_und_das_passwort_bleibt()
+    public async Task Wenn_der_superadmin_festgelegt_ist_dann_wird_ein_zweites_festlegen_mit_cookie_409_ohne_cookie_401_abgewiesen_und_das_passwort_bleibt()
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
         var erste = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(SuperadminFestlegen.Beispielpasswort);
@@ -142,11 +142,14 @@ public class SuperadminFestlegenTests
 
         var ohneCookie = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync("anderes-passwort-99");
         var mitCookie = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync("anderes-passwort-99", ersterCookie);
-        var zuKurzNachDerEinrichtung = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync("kurz");
+        var zuKurzNachDerEinrichtung = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync("kurz", ersterCookie);
         var wer = await einrichtung.WerBinIchAsync(ersterCookie);
 
         Assert.That(erste.Status, Is.EqualTo(200));
-        foreach (var antwort in new[] { ohneCookie, mitCookie, zuKurzNachDerEinrichtung })
+        Assert.That(ohneCookie.Status, Is.EqualTo(401), "ADR-0012: nach der Einrichtung ist der Weg nicht mehr anonym");
+        Assert.That(ohneCookie.Inhalt, Is.EqualTo("{\"fehler\":\"anmeldung.erforderlich\"}"));
+        Assert.That(ohneCookie.GesetzteCookies, Is.Empty);
+        foreach (var antwort in new[] { mitCookie, zuKurzNachDerEinrichtung })
         {
             Assert.That(antwort.Status, Is.EqualTo(409));
             Assert.That(antwort.Inhalt, Is.EqualTo("{\"fehler\":\"einrichtung.abgeschlossen\"}"));
@@ -183,7 +186,7 @@ public class SuperadminFestlegenTests
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
 
         var festgelegt = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(marke);
-        var zweiterVersuch = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(zweiteMarke);
+        var zweiterVersuch = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(zweiteMarke, SuperadminFestlegen.SitzungscookieAus(festgelegt));
         var hash = await einrichtung.PasswortHashDesSuperadminsAsync();
 
         Assert.That(festgelegt.Status, Is.EqualTo(200));
@@ -254,7 +257,7 @@ public class SuperadminFestlegenTests
     }
 
     [Test]
-    public async Task Wenn_eine_schreibende_anfrage_mit_sitzungscookie_von_fremder_herkunft_kommt_dann_403()
+    public async Task Wenn_eine_schreibende_anfrage_von_fremder_herkunft_kommt_dann_403_mit_und_ohne_sitzungscookie()
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
         var festgelegt = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(SuperadminFestlegen.Beispielpasswort);
@@ -266,8 +269,9 @@ public class SuperadminFestlegenTests
         var eigen = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync("anderes-passwort-99", cookie, eigeneHerkunft);
 
         Assert.That(fremd.Status, Is.EqualTo(403));
-        Assert.That(SuperadminFestlegen.FehlercodeAus(fremd), Is.EqualTo("herkunft.fremd"));
-        Assert.That(fremdOhneCookie.Status, Is.EqualTo(409));
+        Assert.That(SuperadminFestlegen.FehlercodeAus(fremd), Is.EqualTo("herkunft.unzulaessig"));
+        Assert.That(fremdOhneCookie.Status, Is.EqualTo(403), "ADR-0012: die Herkunft zählt auch ohne Cookie");
+        Assert.That(SuperadminFestlegen.FehlercodeAus(fremdOhneCookie), Is.EqualTo("herkunft.unzulaessig"));
         Assert.That(eigen.Status, Is.EqualTo(409));
     }
 

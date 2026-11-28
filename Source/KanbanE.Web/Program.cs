@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Migrationen;
@@ -54,8 +55,11 @@ try
     var app = builder.Build();
 
     var benutzerRepository = new BenutzerRepository(konfiguration.Datenbank);
-    var einrichtung = new Einrichtung(benutzerRepository, new Zufall(), TimeProvider.System);
+    var zufall = new Zufall();
+    var passwort = new Passwort(zufall);
+    var einrichtung = new Einrichtung(benutzerRepository, zufall, TimeProvider.System);
     var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
+    var anmeldung = new Anmeldung(benutzerRepository, passwort, passwort.ErzeugeScheinhash(), zufall, TimeProvider.System);
     Fehlerprotokoll.Setze(app);
     Einrichtungssperre.Setze(app, einrichtung);
     Herkunftspruefung.Setze(app);
@@ -72,10 +76,13 @@ try
     };
     app.UseStaticFiles(statischeDateien);
     app.UseRouting();
+    Anmeldepflicht.Setze(app, einrichtung, sitzung);
 
-    app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtung.ZustandAsync(ct))));
+    app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtung.ZustandAsync(ct)))).Anonym();
+    ApiBeschreibung.Bilde(app);
     Einrichtungsendpunkt.Bilde(app, einrichtung);
-    Anmeldeendpunkt.Bilde(app, sitzung);
+    Anmeldeendpunkt.Bilde(app);
+    Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
     app.MapFallback("/api/{**rest}", () => Results.NotFound());
     app.MapFallbackToFile("index.html", statischeDateien);
 

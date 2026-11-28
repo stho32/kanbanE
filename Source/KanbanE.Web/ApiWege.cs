@@ -1,3 +1,4 @@
+using KanbanE.Web.Anmeldung;
 using Serilog;
 
 namespace KanbanE.Web;
@@ -18,9 +19,10 @@ internal static class ApiWege
                 continue;
             }
 
+            var anonymitaet = Anonymitaet.Des(endpunkt);
             foreach (var methode in MethodenDes(endpunkt))
             {
-                Log.Information("api.endpunkt methode={Methode} pfad={Pfad}", methode, pfad);
+                Log.Information("api.endpunkt methode={Methode} pfad={Pfad} anonym={Anonym}", methode, pfad, anonymitaet.Art);
             }
         }
     }

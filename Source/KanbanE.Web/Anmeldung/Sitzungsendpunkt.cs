@@ -1,0 +1,82 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anmelden;
+using Serilog;
+
+namespace KanbanE.Web.Anmeldung;
+
+internal static class Sitzungsendpunkt
+{
+    private const string Pfad = "/api/sitzung";
+
+    public static void Bilde(IEndpointRouteBuilder app, BL.Benutzer.Anmelden.Anmeldung anmeldung, Sitzung sitzung)
+    {
+        app.MapPost(Pfad, async (HttpContext kontext) =>
+        {
+            var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
+            if (!istJson)
+            {
+                Log.Information("anmeldung.abgewiesen grund={Grund}", "kein-json");
+                return Results.Json(new Fehlerantwort("anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
+            }
+
+            var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
+            if (inhalt is null)
+            {
+                Log.Information("anmeldung.abgewiesen grund={Grund}", "inhalt-zu-gross");
+                return Results.Json(new Fehlerantwort("anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
+            }
+
+            var zugangsdaten = LiesZugangsdaten(inhalt);
+            if (zugangsdaten is null)
+            {
+                Log.Information("anmeldung.abgewiesen grund={Grund}", "anfrage-ungueltig");
+                return Results.BadRequest(new Fehlerantwort("anfrage.ungueltig"));
+            }
+
+            var alterWert = Sitzungscookie.Lies(kontext.Request);
+            var ergebnis = await anmeldung.AnmeldenAsync(zugangsdaten.Anmeldename, zugangsdaten.Passwort, alterWert, kontext.RequestAborted);
+            return Beantworte(kontext.Response, ergebnis);
+        }).Anonym();
+
+        app.MapDelete(Pfad, async (HttpContext kontext) =>
+        {
+            await sitzung.BeendenAsync(Sitzungscookie.Lies(kontext.Request), kontext.RequestAborted);
+            Sitzungscookie.LasseAblaufen(kontext.Response);
+            Log.Information("anmeldung.abgemeldet");
+            return Results.NoContent();
+        }).Anonym();
+    }
+
+    private static Zugangsdaten? LiesZugangsdaten(byte[] inhalt)
+    {
+        using var dokument = Jsonanfrage.LiesObjekt(inhalt);
+        if (dokument is null)
+        {
+            return null;
+        }
+
+        var anmeldename = Jsonanfrage.Textfeld(dokument, "anmeldename");
+        var passwort = Jsonanfrage.Textfeld(dokument, "passwort");
+        if (anmeldename is null || passwort is null)
+        {
+            return null;
+        }
+
+        return new Zugangsdaten(anmeldename, passwort);
+    }
+
+    private static IResult Beantworte(HttpResponse antwort, Anmeldeergebnis ergebnis)
+    {
+        if (!ergebnis.IstAngemeldet)
+        {
+            Log.Information("anmeldung.fehlgeschlagen");
+            return Results.Json(new Fehlerantwort("anmeldung.fehlgeschlagen"), statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        Sitzungscookie.Setze(antwort, ergebnis.Sitzung!);
+        Log.Information("anmeldung.angemeldet anmeldename={Anmeldename}", ergebnis.Anmeldename);
+        return Results.Ok(new Werantwort(ergebnis.Anmeldename));
+    }
+
+    private sealed record Zugangsdaten(string Anmeldename, string Passwort);
+}

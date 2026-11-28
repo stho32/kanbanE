@@ -1,8 +1,5 @@
-using System.Text.Json;
 using KanbanE.BL.Benutzer;
 using KanbanE.Web.Anmeldung;
-using Microsoft.AspNetCore.Http.Features;
-using Microsoft.Net.Http.Headers;
 using Serilog;
 
 namespace KanbanE.Web.Einrichtung;
@@ -10,23 +7,19 @@ namespace KanbanE.Web.Einrichtung;
 internal static class Einrichtungsendpunkt
 {
     public const string Pfad = "/api/einrichtung/superadmin";
-    private const string Json = "application/json";
-    private const string Utf8 = "utf-8";
-    private const int HoechstgroesseInByte = 16 * 1024;
 
     public static void Bilde(IEndpointRouteBuilder app, BL.Benutzer.Einrichtung einrichtung)
     {
         app.MapPost(Pfad, async (HttpContext kontext) =>
         {
-            var istJson = IstJson(kontext.Request.ContentType);
+            var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
             if (!istJson)
             {
                 Log.Information("einrichtung.abgewiesen grund={Grund}", "kein-json");
                 return Results.Json(new Fehlerantwort("anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
             }
 
-            var istZuGross = BegrenzeInhalt(kontext.Request);
-            var inhalt = istZuGross ? null : await LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
+            var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
             if (inhalt is null)
             {
                 Log.Information("einrichtung.abgewiesen grund={Grund}", "inhalt-zu-gross");
@@ -48,76 +41,18 @@ internal static class Einrichtungsendpunkt
 
             var ergebnis = await einrichtung.SuperadminFestlegenAsync(passwort, kontext.RequestAborted);
             return Beantworte(kontext.Response, ergebnis);
-        });
-    }
-
-    private static bool IstJson(string? inhaltstyp)
-    {
-        var istLesbar = MediaTypeHeaderValue.TryParse(inhaltstyp, out var typ);
-        if (!istLesbar || typ is null)
-        {
-            return false;
-        }
-
-        var istJsonTyp = string.Equals(typ.MediaType.Value, Json, StringComparison.OrdinalIgnoreCase);
-        var zeichensatz = typ.Charset.Value?.Trim('"');
-        var istUtf8OderOhneZeichensatz = zeichensatz is null || string.Equals(zeichensatz, Utf8, StringComparison.OrdinalIgnoreCase);
-        return istJsonTyp && istUtf8OderOhneZeichensatz;
-    }
-
-    private static bool BegrenzeInhalt(HttpRequest anfrage)
-    {
-        var grenze = anfrage.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
-        if (grenze is { IsReadOnly: false })
-        {
-            grenze.MaxRequestBodySize = HoechstgroesseInByte;
-        }
-
-        return anfrage.ContentLength > HoechstgroesseInByte;
-    }
-
-    private static async Task<byte[]?> LiesBegrenztAsync(HttpRequest anfrage, CancellationToken ct)
-    {
-        try
-        {
-            using var puffer = new MemoryStream();
-            await anfrage.Body.CopyToAsync(puffer, ct);
-            return puffer.ToArray();
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status413PayloadTooLarge)
-        {
-            return null;
-        }
+        }).AnonymWaehrendDerEinrichtung();
     }
 
     private static string? LiesPasswort(byte[] inhalt)
     {
-        try
-        {
-            using var dokument = JsonDocument.Parse(inhalt);
-            var istObjekt = dokument.RootElement.ValueKind == JsonValueKind.Object;
-            if (!istObjekt)
-            {
-                return null;
-            }
-
-            var hatPasswortAlsText = dokument.RootElement.TryGetProperty("passwort", out var passwort) && passwort.ValueKind == JsonValueKind.String;
-            if (!hatPasswortAlsText)
-            {
-                return null;
-            }
-
-            return passwort.GetString();
-        }
-        catch (JsonException)
+        using var dokument = Jsonanfrage.LiesObjekt(inhalt);
+        if (dokument is null)
         {
             return null;
         }
-        catch (InvalidOperationException)
-        {
-            // GetString: ein einzelnes Surrogat ("\ud83d") ist kein gültiger Text.
-            return null;
-        }
+
+        return Jsonanfrage.Textfeld(dokument, "passwort");
     }
 
     private static IResult Beantworte(HttpResponse antwort, Einrichtungsergebnis ergebnis)

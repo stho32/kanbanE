@@ -57,7 +57,7 @@ public class AnmeldenUndAbmeldenTests
         }
 
         Assert.That(OhneDatum(unbekannterName.Kopfzeilen), Is.EqualTo(OhneDatum(falschesPasswort.Kopfzeilen)));
-        Assert.That(OhneDatum(falschesPasswort.Kopfzeilen), Has.Some.StartWith("content-length: "), "Positivkontrolle: die Köpfe wurden gelesen");
+        Assert.That(OhneDatum(falschesPasswort.Kopfzeilen), Has.Some.StartWith("content-type: "), "Positivkontrolle: die Köpfe wurden gelesen");
         Assert.That(richtig.Status, Is.EqualTo(200), "Positivkontrolle: dieselbe Lage mit richtigem Passwort meldet an");
     }
 
@@ -162,7 +162,11 @@ public class AnmeldenUndAbmeldenTests
     {
         await using var anmelden = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
         var registrierte = anmelden.RegistrierteApiWege();
-        string[] anonymErwartet = ["DELETE /api/sitzung immer", "GET /api/instanz immer", "POST /api/einrichtung/superadmin einrichtung", "POST /api/sitzung immer"];
+        string[] anonymErwartet =
+        [
+            "DELETE /api/sitzung immer", "GET /api immer", "GET /api/endpunkte immer", "GET /api/instanz immer", "GET /api/openapi.json immer",
+            "POST /api/einrichtung/superadmin einrichtung", "POST /api/sitzung immer"
+        ];
 
         var anonymRegistriert = registrierte.Where(weg => weg.Anonym != "nein").Select(weg => $"{weg} {weg.Anonym}").Order(StringComparer.Ordinal).ToList();
         Assert.That(anonymRegistriert, Is.EqualTo(anonymErwartet), string.Join(" | ", anmelden.Konsolenausgabe()));

@@ -108,7 +108,9 @@ public class GeruestProgrammStartenTests
         var instanz = await geruest.WennDasProgrammStartet();
         var einrichtung = await instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/einrichtung/superadmin", "{\"passwort\":\"korrekt-pferd-42\"}", "application/json"));
 
-        var antwort = await instanz.RufeAsync("/api/gibt-es-nicht");
+        var sitzung = einrichtung.GesetzteCookies.Single().Split(';')[0];
+
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/gibt-es-nicht", Cookie: sitzung));
 
         Assert.That(einrichtung.Status, Is.EqualTo(200));
         Assert.That(antwort.Status, Is.EqualTo(404));

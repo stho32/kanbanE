@@ -19,6 +19,19 @@ internal static class Sitzungscookie
         });
     }
 
+    public static void LasseAblaufen(HttpResponse antwort)
+    {
+        antwort.Cookies.Append(Name, "", new CookieOptions
+        {
+            Secure = true,
+            HttpOnly = true,
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+            MaxAge = TimeSpan.Zero,
+            IsEssential = true
+        });
+    }
+
     public static string? Lies(HttpRequest anfrage)
     {
         var istGesetzt = anfrage.Cookies.TryGetValue(Name, out var wert) && !string.IsNullOrEmpty(wert);
