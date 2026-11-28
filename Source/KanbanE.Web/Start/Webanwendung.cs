@@ -1,9 +1,12 @@
 using System.Security.Cryptography.X509Certificates;
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards;
+using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Start;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Boards;
 using KanbanE.Web.Einrichtung;
 using KanbanE.Web.Zertifikate;
 using Microsoft.AspNetCore.Connections;
@@ -40,6 +43,7 @@ internal static class Webanwendung
         var einrichtung = new BL.Benutzer.Einrichtung(benutzerRepository, zufall, TimeProvider.System);
         var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
         var anmeldung = new BL.Benutzer.Anmelden.Anmeldung(benutzerRepository, passwort, passwort.ErzeugeScheinhash(), zufall, TimeProvider.System);
+        var boardAnlegen = new BoardAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler());
         Fehlerprotokoll.Setze(app);
         Einrichtungssperre.Setze(app, einrichtung);
         Herkunftspruefung.Setze(app);
@@ -62,6 +66,7 @@ internal static class Webanwendung
         Einrichtungsendpunkt.Bilde(app, einrichtung);
         Anmeldeendpunkt.Bilde(app);
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
+        Boardendpunkt.Bilde(app, boardAnlegen);
         app.MapFallback("/api/{**rest}", () => Results.NotFound());
         startseite.Bilde(app);
 

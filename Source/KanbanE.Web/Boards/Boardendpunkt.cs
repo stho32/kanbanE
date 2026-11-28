@@ -1,0 +1,74 @@
+using KanbanE.BL.Boards;
+using KanbanE.Web.Anmeldung;
+using Serilog;
+
+namespace KanbanE.Web.Boards;
+
+internal static class Boardendpunkt
+{
+    private const string Pfad = "/api/boards";
+
+    public static void Bilde(IEndpointRouteBuilder app, BoardAnlegen boardAnlegen)
+    {
+        Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, boardAnlegen);
+        app.MapPost(Pfad, handler);
+    }
+
+    private static async Task<IResult> LegeAnAsync(HttpContext kontext, BoardAnlegen boardAnlegen)
+    {
+        var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
+        if (!istJson)
+        {
+            return Results.Json(new Fehlerantwort("anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
+        }
+
+        var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
+        if (inhalt is null)
+        {
+            return Results.Json(new Fehlerantwort("anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
+        }
+
+        var titel = LiesTitel(inhalt);
+        if (titel is null)
+        {
+            return Results.BadRequest(new Fehlerantwort("anfrage.ungueltig"));
+        }
+
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var ergebnis = await boardAnlegen.AusfuehrenAsync(benutzer, titel, kontext.RequestAborted);
+        return Beantworte(ergebnis);
+    }
+
+    private static string? LiesTitel(byte[] inhalt)
+    {
+        using var dokument = Jsonanfrage.LiesObjekt(inhalt);
+        if (dokument is null)
+        {
+            return null;
+        }
+
+        return Jsonanfrage.Textfeld(dokument, "titel");
+    }
+
+    private static IResult Beantworte(Boardanlageergebnis ergebnis) => ergebnis switch
+    {
+        Boardanlageergebnis.Angelegt angelegt => AntworteMitBoard(angelegt.Board),
+        Boardanlageergebnis.TitelAbgewiesen abgewiesen => Results.BadRequest(new Fehlerantwort(Fehlercode(abgewiesen.Grund))),
+        Boardanlageergebnis.SlugVergeben vergeben => Results.Conflict(new { fehler = "board.adresse-vergeben", slug = vergeben.Slug }),
+        _ => throw new InvalidOperationException("Der Ausgang des Board-Anlegens ist unbekannt.")
+    };
+
+    private static IResult AntworteMitBoard(Board board)
+    {
+        Log.Information("board.angelegt boardId={BoardId}", board.Id);
+        return Results.Created($"{Pfad}/{board.Slug}", Boardantwort.Aus(board));
+    }
+
+    private static string Fehlercode(Titelgrund grund) => grund switch
+    {
+        Titelgrund.Leer => "board.titel-leer",
+        Titelgrund.ZuLang => "board.titel-zu-lang",
+        Titelgrund.OhneAdresse => "board.titel-ohne-adresse",
+        _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund für einen ungültigen Board-Titel.")
+    };
+}
