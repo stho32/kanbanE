@@ -41,6 +41,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [A00019 Zertifikate](A00019-zertifikate.md) (geplant) — das Serverzertifikat für den Kestrel-Endpunkt
 - [A00006 Eingebettete Oberfläche](A00006-eingebettete-oberflaeche.md)
 - [A00023 Start](A00023-start.md) (geplant) — Exit-Codes und Port-Vorprobe
+- [A00036 Protokollzeile](A00036-protokollzeile.md) (geplant) und [A00037 Abweisungsprotokoll](A00037-abweisungsprotokoll.md) (geplant)
 
 ## Entscheidungen
 
@@ -55,6 +56,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
 - [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Anmeldepflicht und Herkunftsprüfung als Middleware des Hosts)
+- [ADR-0017: Protokollzeile bauen](../ADRs/0017-protokollzeile-ereignisname-abweisung-und-geheimnisse.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
