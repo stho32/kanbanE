@@ -15,7 +15,7 @@ internal sealed record Startkonfiguration(string Pfad, Konfiguration Werte)
                 .AddEnvironmentVariables("KANBANE_")
                 .AddCommandLine(args)
                 .Build();
-            return new Startkonfiguration(datei, new KonfigurationLeser().Lies(quelle));
+            return new Startkonfiguration(datei, new KonfigurationLeser().Lies(quelle, datei));
         }
         catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException or InvalidDataException or FormatException or ArgumentException)
         {

@@ -6,7 +6,7 @@ namespace KanbanE.BL.Konfiguration;
 
 public sealed class KonfigurationLeser
 {
-    public Konfiguration Lies(IConfiguration quelle)
+    public Konfiguration Lies(IConfiguration quelle, string konfigurationspfad)
     {
         var datenbank = LiesPflichtwert(quelle, "datenbank");
         var adresse = quelle["adresse"];
@@ -16,7 +16,43 @@ public sealed class KonfigurationLeser
         }
 
         var portText = LiesPflichtwert(quelle, "port");
-        return new Konfiguration(datenbank, adresse, LiesPort(portText));
+        var port = LiesPort(portText);
+        return new Konfiguration(datenbank, adresse, port, LiesProtokoll(quelle, konfigurationspfad));
+    }
+
+    private static Protokolleinstellungen LiesProtokoll(IConfiguration quelle, string konfigurationspfad)
+    {
+        var konfigurationsordner = Path.GetDirectoryName(Path.GetFullPath(konfigurationspfad))!;
+        var ordner = quelle["log-ordner"];
+        if (string.IsNullOrWhiteSpace(ordner))
+        {
+            ordner = "log";
+        }
+
+        return new Protokolleinstellungen(Path.GetFullPath(ordner, konfigurationsordner), LiesStufe(quelle["log-stufe"]));
+    }
+
+    private static Protokollstufe LiesStufe(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Protokollstufe.Information;
+        }
+
+        var stufe = text.Trim().ToLowerInvariant() switch
+        {
+            "debug" => Protokollstufe.Debug,
+            "information" => Protokollstufe.Information,
+            "warning" => Protokollstufe.Warning,
+            "error" => Protokollstufe.Error,
+            _ => (Protokollstufe?)null
+        };
+        if (stufe is null)
+        {
+            throw new StartVerweigertException(Startcode.Konfiguration, "Konfiguration: der Schlüssel log-stufe muss Debug, Information, Warning oder Error sein.");
+        }
+
+        return stufe.Value;
     }
 
     private static string LiesPflichtwert(IConfiguration quelle, string schluessel)
