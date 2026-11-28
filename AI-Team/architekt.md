@@ -17,4 +17,4 @@ Keine für dieses Projekt.
 
 ## Gelerntes
 
-- (noch keine)
+- **Body-Grenze vor dem Bau** (factory-optimizer #12, 2026-11-28): Bei neuen oder geänderten API-Wegen, die einen Anfragekörper lesen, nennt die Architekturübergabe die wirksame Byte-Grenze vor dem Puffern (Bestand mit Fundstelle oder neu festzulegen), die erwartete Ablehnung (413 `anfrage.zu-gross`) und die Grenzprobe fürs Gate (Content-Length und chunked). Kein pauschales Limit für alle Endpunkte. Anlass: #12, Muss im Security-Review nach dem Bau (Speicher-DoS ohne Konto).
