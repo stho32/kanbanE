@@ -254,7 +254,7 @@ Je Team-Spalte: was ausgelöst wird, wenn eine Karte sie betritt, und wie danach
   - Sollte und Optionales → nie Karte, hält nichts auf; die Nacharbeit derselben Karte entscheidet: beheben oder verwerfen, mit Grund (siehe „Befunde aus Reviews und Tests“)
 
 ### Entwicklertest
-- **Betritt die Karte die Spalte**: entwicklertester fährt die User Story wörtlich im echten Programm, am reviewten Stand des Kartenzweigs, mit eigener Test-Datenbank. Wissen im Auftrag: Befunde aus Reviews und Tests.
+- **Betritt die Karte die Spalte**: entwicklertester fährt die User Story wörtlich im echten Programm, am reviewten Stand des Kartenzweigs, mit eigener Test-Datenbank. Wissen im Auftrag: Befunde aus Reviews und Tests. Bei Label `fehlerpfad` oder wenn der Diff Startabbruch oder Fehlerpfade berührt, nennt der Auftrag zusätzlich angrenzende Fehlerfälle (belegter Port, unlesbarer Ordner, fehlende Datei, fremdes Zertifikat); die Proben laufen im Explorationsbudget desselben Laufs, der Bericht nennt sie unter „Explorativ“ (factory-optimizer kanbanE #3).
 - **Entscheidung**
   - bestanden → Zusammenführen (Gate auf `main`; rot → Nacharbeit); grün → Factory-Optimizer (sein Lauf startet schon nach dem Fast-Forward, parallel zum Gate; Erledigt erst nach grünem Gate und Eintrag — Director-Regeln „Merge-Wache“)
   - Muss → Nacharbeit; höchstens 2×
