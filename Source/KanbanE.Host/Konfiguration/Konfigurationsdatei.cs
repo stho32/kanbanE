@@ -9,7 +9,7 @@ public static class Konfigurationsdatei
         var ausArgumenten = new ConfigurationBuilder().AddCommandLine(argumente).Build()["konfiguration"];
         if (!string.IsNullOrWhiteSpace(ausArgumenten))
         {
-            return ausArgumenten;
+            return Path.GetFullPath(ausArgumenten);
         }
 
         return Path.Combine(AppContext.BaseDirectory, "kanbanE.json");

@@ -20,7 +20,7 @@ internal sealed class Programmprozess : IAsyncDisposable
 
     public string Adresse { get; }
 
-    public static Programmprozess Starte(Testkonfiguration konfiguration, string adresse, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente)
+    public static Programmprozess Starte(Testkonfiguration konfiguration, string adresse, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente, string? konfigurationspfad = null)
     {
         var start = new ProcessStartInfo("dotnet")
         {
@@ -31,7 +31,7 @@ internal sealed class Programmprozess : IAsyncDisposable
         };
         start.ArgumentList.Add(Programmpfad.Ermittle());
         start.ArgumentList.Add("--konfiguration");
-        start.ArgumentList.Add(konfiguration.Pfad);
+        start.ArgumentList.Add(konfigurationspfad ?? konfiguration.Pfad);
         foreach (var argument in zusatzargumente ?? [])
         {
             start.ArgumentList.Add(argument);

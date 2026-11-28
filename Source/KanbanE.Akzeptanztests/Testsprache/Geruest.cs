@@ -39,6 +39,13 @@ internal sealed class Geruest : IAsyncDisposable
         return _instanz;
     }
 
+    public async Task<Testinstanz> WennDasProgrammMitRelativerKonfigurationStartet()
+    {
+        var relativerPfad = Path.GetFileName(_konfiguration.Pfad);
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, $"http://127.0.0.1:{_portDerDatei}", null, null, relativerPfad);
+        return _instanz;
+    }
+
     public async Task<Testinstanz> WennDasProgrammMitUmgebungUndArgumentStartet(int? portAusUmgebung, int? portAusArgument)
     {
         var umgebung = new Dictionary<string, string>();

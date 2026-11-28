@@ -22,9 +22,9 @@ internal sealed class Testinstanz : IAsyncDisposable
 
     public string Adresse => _prozess.Adresse;
 
-    public static async Task<Testinstanz> StarteAsync(Testkonfiguration konfiguration, string adresse, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? argumente)
+    public static async Task<Testinstanz> StarteAsync(Testkonfiguration konfiguration, string adresse, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? argumente, string? konfigurationspfad = null)
     {
-        var prozess = Programmprozess.Starte(konfiguration, adresse, umgebung, argumente);
+        var prozess = Programmprozess.Starte(konfiguration, adresse, umgebung, argumente, konfigurationspfad);
         try
         {
             await prozess.WarteAufBereitschaftAsync();

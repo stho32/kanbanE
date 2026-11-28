@@ -75,6 +75,17 @@ public class GeruestProgrammStartenTests
     }
 
     [Test]
+    public async Task Wenn_die_konfiguration_relativ_angegeben_wird_dann_findet_das_programm_sie()
+    {
+        await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEinFreierPort();
+        var instanz = await geruest.WennDasProgrammMitRelativerKonfigurationStartet();
+
+        var auskunft = await instanz.RufeInstanzAsync();
+
+        Assert.That(auskunft.Adresse, Is.EqualTo(instanz.Adresse));
+    }
+
+    [Test]
     public async Task Wenn_die_instanz_gerufen_wird_dann_nennt_sie_adresse_und_version_wie_die_startzeile()
     {
         await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEinFreierPort();
