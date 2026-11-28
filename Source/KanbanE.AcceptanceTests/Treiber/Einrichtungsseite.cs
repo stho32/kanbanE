@@ -212,7 +212,7 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
 
     public async Task<string> StatuszeileAsync()
     {
-        var zeilen = _seite.Locator("[role=status]:visible");
+        var zeilen = _seite.Locator("[role=status]:visible:not(.nur-screen)");
         var anzahl = await zeilen.CountAsync();
         if (anzahl == 0)
         {

@@ -41,3 +41,4 @@ Nie vom User erfragen.
 | 2026-11-28 | R00005 Anmelden und abmelden | B0075–B0077 Herkunft, Anmeldepflicht, Endpunkte | unklar | 2h + 2-4h + 2h | — | 0,25h | autonom |
 | 2026-11-28 | R00005 Anmelden und abmelden | B0078 Oberfläche | unklar | 2-4h | — | 0,30h | autonom |
 | 2026-11-28 | R00005 Anmelden und abmelden | Lauf R00005 | Konsolidierung | — | — | 0,40h | autonom |
+| 2026-11-28 | R00005 Anmelden und abmelden | Nacharbeit B1, B2 und Sollte aus den Auto-Reviews | Konsolidierung | — | — | 1,50h | autonom |
