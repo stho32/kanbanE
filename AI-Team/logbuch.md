@@ -60,3 +60,4 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-11-28 | #49 | Detailplanung | planer | bestanden | 7 min | B0080–B0090, R00006 mit 10 Kriterien · claude · opus · Lauf 49-planer-1 · 3,27 $ · Karte gesamt 4,83 $ |
 | 2026-11-28 | #49 | Detailplanung | gestalter | bestanden | 11 min | Artboard D0007, sieben Zustände · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 49-gestalter-1 · 0,091 $ · Karte gesamt 4,92 $ |
 | 2026-11-28 | #49 | Detailplanung | fachspezialist | bestanden | 11 min | Glossar D00001–D00019 · opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 49-fachspezialist-1 · 0,053 $ · Karte gesamt 4,97 $ |
+| 2026-11-28 | #12 | Nacharbeit | entwickler | bestanden | 15 min | Nacharbeit: Muss 1 behoben (16 KiB, 413), 5 Sollte behoben, 2 verworfen; Gate 184/184 · claude · sonnet · Lauf 12-entwickler-2 · 1,01 $ · Karte gesamt 19,05 $ |
