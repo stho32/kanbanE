@@ -144,6 +144,30 @@ public class ProtokollordnerTests
         Assert.That(File.ReadAllText(tagesdatei), Is.EqualTo("alt\n"));
     }
 
+    [Test]
+    public void Wenn_der_ordner_nicht_beschreibbar_ist_aber_die_tagesdatei_schon_besteht_dann_verweigert_der_start_und_die_altzeile_bleibt()
+    {
+        var ordner = Path.Combine(_wurzel.FullName, "log");
+        Directory.CreateDirectory(ordner);
+        var tagesdatei = Protokollordner.Tagesdatei(ordner, DateTime.Now);
+        File.WriteAllText(tagesdatei, "alt\n");
+        File.SetUnixFileMode(ordner, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            Assume.That(TryWrite(ordner), Is.False, "Dieser Benutzer darf in einen schreibgeschützten Ordner schreiben (root).");
+
+            var fehler = Assert.Throws<StartVerweigertException>(() => Protokollordner.Sicherstellen(ordner));
+
+            Assert.That(fehler.Code, Is.EqualTo(Startcode.Konfiguration));
+            Assert.That(fehler.Message, Does.Contain("log-ordner").And.Contain(ordner));
+            Assert.That(File.ReadAllText(tagesdatei), Is.EqualTo("alt\n"));
+        }
+        finally
+        {
+            File.SetUnixFileMode(ordner, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+
     private static bool TryWrite(string ordner)
     {
         try

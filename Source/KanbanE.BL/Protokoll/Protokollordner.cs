@@ -16,21 +16,19 @@ internal static class Protokollordner
         return Path.Combine(ordner, $"{Dateiname}.json");
     }
 
-    // Geprüft wird das Ziel, in das Serilog heute schreibt: Steht dort schon etwas, muss es beschreibbar sein.
+    // Geprüft wird der Ordner (neue Dateien) und das Ziel, in das Serilog heute schreibt: Steht dort schon etwas, muss es beschreibbar sein.
     public static void Sicherstellen(string ordner)
     {
         try
         {
             Directory.CreateDirectory(ordner);
+            SchreibeProbe(ordner);
             var tagesdatei = Tagesdatei(ordner, DateTime.Now);
             var zielBesteht = File.Exists(tagesdatei) || Directory.Exists(tagesdatei);
             if (zielBesteht)
             {
                 PruefeVorhandenesZiel(tagesdatei);
-                return;
             }
-
-            SchreibeProbe(ordner);
         }
         catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
