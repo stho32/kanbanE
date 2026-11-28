@@ -63,12 +63,13 @@ internal sealed class ApiTreiber
         using var antwort = await SendeOderMeldeAbbruchAsync(client, nachricht, anfrage);
         if (antwort is null)
         {
-            return new Apiantwort(0, "", []);
+            return new Apiantwort(0, "", [], []);
         }
 
         var inhalt = await antwort.Content.ReadAsStringAsync();
         var gesetzteCookies = LiesGesetzteCookies(antwort);
-        return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies);
+        var kopfzeilen = LiesKopfzeilen(antwort);
+        return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies, kopfzeilen);
     }
 
     private static async Task<HttpResponseMessage?> SendeOderMeldeAbbruchAsync(HttpClient client, HttpRequestMessage nachricht, Apianfrage anfrage)
@@ -148,6 +149,11 @@ internal sealed class ApiTreiber
         {
             nachricht.Headers.TryAddWithoutValidation("Origin", anfrage.Herkunft);
         }
+
+        if (anfrage.AbrufStelle is not null)
+        {
+            nachricht.Headers.TryAddWithoutValidation("Sec-Fetch-Site", anfrage.AbrufStelle);
+        }
     }
 
     private static string[] LiesGesetzteCookies(HttpResponseMessage antwort)
@@ -159,6 +165,14 @@ internal sealed class ApiTreiber
         }
 
         return werte.ToArray();
+    }
+
+    private static string[] LiesKopfzeilen(HttpResponseMessage antwort)
+    {
+        var kopfzeilen = antwort.Headers.Concat(antwort.Content.Headers)
+            .Select(kopf => $"{kopf.Key.ToLowerInvariant()}: {string.Join(", ", kopf.Value)}")
+            .Order(StringComparer.Ordinal);
+        return kopfzeilen.ToArray();
     }
 
     private HttpClient ErzeugeClient()
@@ -207,9 +221,9 @@ internal sealed class ApiTreiber
     private sealed record Instanzantwort(string? Adresse, string? Version, string? Einrichtung);
 }
 
-internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null, bool Gestueckelt = false);
+internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false);
 
-internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies);
+internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen);
 
 internal sealed class GestueckelterInhalt(byte[] bytes) : HttpContent
 {

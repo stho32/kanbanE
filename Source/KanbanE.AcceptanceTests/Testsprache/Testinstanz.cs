@@ -87,6 +87,17 @@ internal sealed class Testinstanz : IAsyncDisposable
         return await Einrichtungsseite.StarteAsync(Adresse, schluesselPin, breite);
     }
 
+    public async Task<Anmeldeseite> StarteAnmeldeseiteAsync()
+    {
+        var schluesselPin = _apiTreiber.LetzterSchluesselPin;
+        if (schluesselPin is null)
+        {
+            throw new InvalidOperationException("Kein TLS-Handschlag gesehen, der Schlüssel-Pin fehlt.");
+        }
+
+        return await Anmeldeseite.StarteAsync(Adresse, schluesselPin, Seitenbreite.Breit);
+    }
+
     public async Task<Tlsversuch> VersucheInstanzUeberAsync(string host)
     {
         return await _apiTreiber.VersucheInstanzAsync(AdresseUeber(host));

@@ -1,0 +1,186 @@
+using System.Diagnostics;
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Benutzer;
+
+internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
+{
+    public const string Mi = "mi";
+    public const string PasswortVonMi = "mi-passwort-0815";
+    public const string FremdeHerkunft = "https://fremd.example";
+    private const string Sitzungspfad = "/api/sitzung";
+
+    private readonly Testdatenbank _datenbank;
+    private readonly Testkonfiguration _konfiguration;
+    private readonly Testinstanz _instanz;
+    private readonly string _cookieDesSuperadmins;
+    private readonly List<Apiantwort> _antworten = [];
+    private readonly List<string> _gesendeteInhalte = [];
+
+    private AnmeldenUndAbmelden(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz, string cookieDesSuperadmins)
+    {
+        _datenbank = datenbank;
+        _konfiguration = konfiguration;
+        _instanz = instanz;
+        _cookieDesSuperadmins = cookieDesSuperadmins;
+    }
+
+    public string EigeneHerkunft => _instanz.Adresse;
+
+    public string CookieDesSuperadmins => _cookieDesSuperadmins;
+
+    public IReadOnlyList<Apiantwort> AlleAntworten => _antworten.ToArray();
+
+    public IReadOnlyList<string> AlleGesendetenInhalte => _gesendeteInhalte.ToArray();
+
+    public static async Task<AnmeldenUndAbmelden> GegebenMiMitPasswortAsync()
+    {
+        var port = FreierPort.Ermittle();
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port);
+        try
+        {
+            var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            var cookie = await RichteEinAsync(instanz);
+            await Benutzeranlage.LegeAnAsync(datenbank.Verbindungszeichenfolge, Mi, PasswortVonMi);
+            return new AnmeldenUndAbmelden(datenbank, konfiguration, instanz, cookie);
+        }
+        catch
+        {
+            await konfiguration.DisposeAsync();
+            await datenbank.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task<Apiantwort> WennSichEinClientAnmeldetAsync(string anmeldename, string passwort, string? cookie = null, string? herkunft = null, string? abrufStelle = null)
+    {
+        var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["anmeldename"] = anmeldename, ["passwort"] = passwort });
+        return await MerkeAsync(new Apianfrage(HttpMethod.Post, Sitzungspfad, inhalt, "application/json", cookie, herkunft, abrufStelle));
+    }
+
+    public async Task<Apiantwort> WennDieAnmeldungMitInhaltGesendetWirdAsync(string? inhaltstyp, string inhalt)
+    {
+        return await MerkeAsync(new Apianfrage(HttpMethod.Post, Sitzungspfad, inhalt, inhaltstyp));
+    }
+
+    public async Task<string> GegebenMiIstAngemeldetAsync()
+    {
+        var antwort = await WennSichEinClientAnmeldetAsync(Mi, PasswortVonMi);
+        var cookie = SuperadminFestlegen.SitzungscookieAus(antwort);
+        if (antwort.Status != 200 || cookie is null)
+        {
+            throw new InvalidOperationException($"Die Anmeldung von mi antwortete {antwort.Status}: {antwort.Inhalt}");
+        }
+
+        return cookie;
+    }
+
+    public async Task<Apiantwort> WennSichEinClientAbmeldetAsync(string? cookie, string? herkunft = null)
+    {
+        return await MerkeAsync(new Apianfrage(HttpMethod.Delete, Sitzungspfad, Cookie: cookie, Herkunft: herkunft));
+    }
+
+    public async Task<Apiantwort> WerBinIchAsync(string? cookie)
+    {
+        return await WennEinClientRuftAsync("GET", "/api/wer", cookie);
+    }
+
+    public async Task<Apiantwort> WennEinClientRuftAsync(string methode, string pfad, string? cookie = null)
+    {
+        return await MerkeAsync(new Apianfrage(new HttpMethod(methode), pfad, Cookie: cookie));
+    }
+
+    public async Task<TimeSpan> MissDieAnmeldungAsync(string anmeldename, string passwort)
+    {
+        var uhr = Stopwatch.StartNew();
+        await WennSichEinClientAnmeldetAsync(anmeldename, passwort);
+        return uhr.Elapsed;
+    }
+
+    public IReadOnlyList<Apiweg> RegistrierteApiWege()
+    {
+        return _instanz.Konsolenausgabe()
+            .Where(zeile => zeile.Contains("api.endpunkt", StringComparison.Ordinal))
+            .Select(Apiweg.AusProtokollzeile)
+            .Distinct()
+            .ToList();
+    }
+
+    public IReadOnlyList<string> Konsolenausgabe()
+    {
+        return _instanz.Konsolenausgabe();
+    }
+
+    public async Task<Anmeldeseite> WennEinMenschDieOberflaecheOeffnetAsync(string pfad)
+    {
+        var seite = await _instanz.StarteAnmeldeseiteAsync();
+        await seite.OeffneAsync(pfad);
+        return seite;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _instanz.DisposeAsync();
+        await _konfiguration.DisposeAsync();
+        await _datenbank.DisposeAsync();
+    }
+
+    private static async Task<string> RichteEinAsync(Testinstanz instanz)
+    {
+        var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["passwort"] = SuperadminFestlegen.Beispielpasswort });
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Post, SuperadminFestlegen.Einrichtungspfad, inhalt, "application/json"));
+        var cookie = SuperadminFestlegen.SitzungscookieAus(antwort);
+        if (antwort.Status != 200 || cookie is null)
+        {
+            throw new InvalidOperationException($"Die Einrichtung antwortete {antwort.Status}: {antwort.Inhalt}");
+        }
+
+        return cookie;
+    }
+
+    private async Task<Apiantwort> MerkeAsync(Apianfrage anfrage)
+    {
+        if (anfrage.Inhalt is not null)
+        {
+            _gesendeteInhalte.Add(anfrage.Inhalt);
+        }
+
+        var antwort = await _instanz.SendeAsync(anfrage);
+        _antworten.Add(antwort);
+        return antwort;
+    }
+}
+
+internal sealed record Apiweg(string Methode, string Pfad, string Anonym)
+{
+    public static Apiweg AusProtokollzeile(string zeile)
+    {
+        return new Apiweg(WertNach(zeile, "methode="), WertNach(zeile, "pfad="), WertNach(zeile, "anonym="));
+    }
+
+    public override string ToString()
+    {
+        return $"{Methode} {Pfad}";
+    }
+
+    private static string WertNach(string zeile, string schluessel)
+    {
+        var position = zeile.IndexOf(schluessel, StringComparison.Ordinal);
+        if (position < 0)
+        {
+            return "";
+        }
+
+        var beginn = position + schluessel.Length;
+        var ende = zeile.IndexOf(' ', beginn);
+        if (ende < 0)
+        {
+            return zeile[beginn..];
+        }
+
+        return zeile[beginn..ende];
+    }
+}
