@@ -45,9 +45,16 @@ public sealed class ZertifikateSicherstellen
 
     private void StelleZertifizierungsstelleUndServerAus(string hostname, SanListe sanListe, DateTimeOffset jetzt)
     {
-        var zertifizierungsstelle = _aussteller.StelleZertifizierungsstelleAus(hostname, jetzt);
-        var server = _aussteller.StelleServerzertifikatAus(zertifizierungsstelle, sanListe, jetzt);
-        _ablage.SchreibeNeu(zertifizierungsstelle, server);
+        try
+        {
+            var zertifizierungsstelle = _aussteller.StelleZertifizierungsstelleAus(hostname, jetzt);
+            var server = _aussteller.StelleServerzertifikatAus(zertifizierungsstelle, sanListe, jetzt);
+            _ablage.SchreibeNeu(zertifizierungsstelle, server);
+        }
+        catch (CryptographicException fehler)
+        {
+            throw new ZertifikateNichtVerfuegbarException(_ablage.Ordner, "Zertifikate konnten nicht ausgestellt werden.", fehler);
+        }
     }
 
     private void ErsetzeServer(Zertifikatsbestand bestand, SanListe sanListe, DateTimeOffset jetzt)

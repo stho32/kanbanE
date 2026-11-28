@@ -1,5 +1,7 @@
 using System.Net;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using KanbanE.BL.Start;
 using KanbanE.BL.Zertifikate;
 
 namespace KanbanE.BL.IntegrationTests.Zertifikate;
@@ -9,6 +11,30 @@ public class ZertifikateSicherstellenTests
 {
     private static readonly DateTimeOffset Jetzt = new(2026, 11, 28, 9, 30, 0, TimeSpan.Zero);
     private static readonly string[] Dateinamen = ["ca.key", "ca.pem", "server.key", "server.pem"];
+
+    [Test]
+    [Category("I0002")]
+    public void Wenn_die_erste_Zertifizierungsstelle_nicht_ausgestellt_werden_kann_dann_wird_der_Start_mit_Code_zwei_verweigert()
+    {
+        var wurzel = Directory.CreateTempSubdirectory("kanbanE-Test-Sicherstellen-");
+        try
+        {
+            var ordner = Path.Combine(wurzel.FullName, "zertifikate");
+            var sicherstellen = new ZertifikateSicherstellen(new Zertifikatsablage(ordner), new GestellteNetzwerkschnittstellen("127.0.0.1"));
+
+            var fehler = Assert.Catch(() => sicherstellen.Sicherstellen("kaputt, kein-Attribut", "127.0.0.1", Jetzt));
+            var ausgang = Startausgang.Abbilden(fehler);
+
+            Assert.That((int)ausgang.Code, Is.EqualTo(2));
+            Assert.That(fehler.InnerException, Is.TypeOf<CryptographicException>());
+            Assert.That(ausgang.Zeile, Does.Contain(ordner).And.Contain("ausgestellt"));
+            Assert.That(Directory.Exists(ordner), Is.False);
+        }
+        finally
+        {
+            wurzel.Delete(recursive: true);
+        }
+    }
 
     [Test]
     public void Wenn_der_ordner_leer_ist_dann_liegen_danach_vier_dateien_und_das_geladene_serverzertifikat_besteht_gegen_ca_pem()
