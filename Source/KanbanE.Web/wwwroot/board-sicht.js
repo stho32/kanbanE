@@ -1,0 +1,243 @@
+(function () {
+  "use strict";
+
+  const kanbanE = window.kanbanE;
+  const seite = kanbanE.seite;
+  const bereichDomElement = document.getElementById("board-bereich");
+  const titelDomElement = document.getElementById("boardsicht-titel");
+  const bahnenDomElement = document.getElementById("bahnen");
+  const erneutDomElement = document.getElementById("board-erneut");
+  const ansageDomElement = document.getElementById("board-ansage");
+  const FRIST_IN_MILLISEKUNDEN = 15000;
+  const zahlformat = new Intl.NumberFormat("de-DE");
+  let istAngemeldet = false;
+  let laufendeKennung = 0;
+
+  async function zeige() {
+    istAngemeldet = true;
+    await folgeDerAdresse(false);
+    return istAngemeldet;
+  }
+
+  function verberge() {
+    istAngemeldet = false;
+    laufendeKennung += 1;
+    zeigeZustand("", []);
+  }
+
+  function beiAdresswechsel() {
+    if (istAngemeldet) {
+      folgeDerAdresse(false);
+    }
+  }
+
+  async function folgeDerAdresse(fokusAufBoard) {
+    laufendeKennung += 1;
+    const kennung = laufendeKennung;
+    const ziel = bestimmeZiel(window.location.hash);
+    if (ziel.art === "start") {
+      await oeffneZuletztBenutztes(kennung);
+      return;
+    }
+
+    if (ziel.art === "board") {
+      await ladeBoard(ziel.slug, kennung, fokusAufBoard);
+      return;
+    }
+
+    kanbanE.boardAnlegen.nenneKeinBoard();
+    zeigeHinweis("seite-nicht-gefunden", "Seite nicht gefunden", "Diese Adresse führt zu keiner Seite.", true);
+  }
+
+  function bestimmeZiel(hash) {
+    const istStart = hash === "" || hash === "#" || hash === "#/";
+    if (istStart) {
+      return { art: "start" };
+    }
+
+    const boardadresse = /^#\/board\/([^/]+)$/.exec(hash);
+    if (boardadresse === null) {
+      return { art: "unbekannt" };
+    }
+
+    try {
+      return { art: "board", slug: decodeURIComponent(boardadresse[1]) };
+    } catch (fehler) {
+      return { art: "unbekannt" };
+    }
+  }
+
+  async function oeffneZuletztBenutztes(kennung) {
+    zeigeZustand("start", []);
+    const antwort = await seite.frage("/api/boards?sortierung=zuletzt&proSeite=1", undefined, FRIST_IN_MILLISEKUNDEN);
+    if (kennung !== laufendeKennung) {
+      return;
+    }
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    const boards = antwort.inhalt.boards;
+    const istListe = antwort.status === 200 && Array.isArray(boards);
+    if (!istListe) {
+      zeigeLadefehler();
+      return;
+    }
+
+    if (boards.length === 0 || typeof boards[0].slug !== "string") {
+      kanbanE.boardAnlegen.nenneKeinBoard();
+      zeigeHinweis("kein-board", "Noch kein Board", "Über den Board-Umschalter oben legst du ein Board an.", false);
+      return;
+    }
+
+    window.location.replace("#/board/" + encodeURIComponent(boards[0].slug));
+  }
+
+  async function ladeBoard(slug, kennung, fokusAufBoard) {
+    // Direkt nach dem Anlegen nennt der Umschalter das Board schon, und die Ansage „angelegt“ bleibt stehen.
+    const istSchonGenannt = kanbanE.boardAnlegen.genannterSlug() === slug;
+    if (!istSchonGenannt) {
+      kanbanE.boardAnlegen.nenneKeinBoard();
+      ansageDomElement.textContent = "Board wird geladen …";
+    }
+
+    zeigeLaden();
+    const adresse = "/api/boards/" + encodeURIComponent(slug) + "?kartenProSpalte=50";
+    const antwort = await seite.frage(adresse, undefined, FRIST_IN_MILLISEKUNDEN);
+    if (kennung !== laufendeKennung) {
+      return;
+    }
+
+    if (!istSchonGenannt) {
+      ansageDomElement.textContent = "";
+    }
+
+    zeigeLeseausgang(slug, antwort, fokusAufBoard);
+  }
+
+  function zeigeLeseausgang(slug, antwort, fokusAufBoard) {
+    if (antwort.status === 200 && istBoard(antwort.inhalt)) {
+      zeigeBoard(antwort.inhalt, fokusAufBoard);
+      merke(slug);
+      return;
+    }
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    kanbanE.boardAnlegen.nenneKeinBoard();
+    if (antwort.status === 404) {
+      zeigeHinweis("board-nicht-gefunden", "Board nicht gefunden", "Unter dieser Adresse gibt es kein Board, das du sehen kannst.", true);
+      return;
+    }
+
+    zeigeLadefehler();
+  }
+
+  function istBoard(board) {
+    return typeof board.slug === "string" && typeof board.titel === "string" && Array.isArray(board.spalten);
+  }
+
+  function zeigeLaden() {
+    zeigeZustand("laedt", ["board-laedt"]);
+    bereichDomElement.setAttribute("aria-busy", "true");
+  }
+
+  function zeigeBoard(board, fokusAufBoard) {
+    kanbanE.boardAnlegen.nenneBoard(board.slug, board.titel);
+    titelDomElement.textContent = board.titel;
+    bahnenDomElement.replaceChildren(...board.spalten.map(baueBahn));
+    zeigeZustand("board", ["boardsicht-titel", "bahnen"]);
+    if (fokusAufBoard) {
+      titelDomElement.focus();
+    }
+  }
+
+  function baueBahn(spalte) {
+    const kopfId = "bahn-" + spalte.id + "-kopf";
+    const bahnDomElement = document.createElement("section");
+    bahnDomElement.className = "bahn";
+    bahnDomElement.setAttribute("aria-labelledby", kopfId);
+    bahnDomElement.append(baueKopf(spalte, kopfId), baueKartenliste(spalte.karten, kopfId));
+    if (typeof spalte.weiter === "string") {
+      const fussDomElement = document.createElement("p");
+      fussDomElement.className = "bahn-fuss";
+      fussDomElement.textContent = zahlformat.format(spalte.karten.length) + " von " + zahlformat.format(spalte.anzahl) + " angezeigt";
+      bahnDomElement.append(fussDomElement);
+    }
+
+    return bahnDomElement;
+  }
+
+  function baueKopf(spalte, kopfId) {
+    const kopfDomElement = document.createElement("h2");
+    kopfDomElement.className = "bahn-kopf";
+    kopfDomElement.id = kopfId;
+    const nameDomElement = document.createElement("span");
+    nameDomElement.className = "name";
+    nameDomElement.textContent = spalte.name;
+    const zahlDomElement = document.createElement("span");
+    zahlDomElement.className = "n";
+    const einheitDomElement = document.createElement("span");
+    einheitDomElement.className = "nur-screen";
+    einheitDomElement.textContent = " Karten";
+    zahlDomElement.append(zahlformat.format(spalte.anzahl), einheitDomElement);
+    kopfDomElement.append(nameDomElement, " ", zahlDomElement);
+    return kopfDomElement;
+  }
+
+  function baueKartenliste(karten, kopfId) {
+    const listeDomElement = document.createElement("ol");
+    listeDomElement.className = "karten";
+    listeDomElement.tabIndex = 0;
+    listeDomElement.setAttribute("aria-labelledby", kopfId);
+    karten.forEach(function (karte) {
+      const kuerzel = String(karte.aufgabe).slice(0, 8);
+      const karteDomElement = document.createElement("li");
+      karteDomElement.className = "ka-platz";
+      karteDomElement.setAttribute("aria-label", "Karte " + kuerzel);
+      karteDomElement.textContent = kuerzel;
+      listeDomElement.append(karteDomElement);
+    });
+    return listeDomElement;
+  }
+
+  function merke(slug) {
+    seite.frage("/api/boards/" + encodeURIComponent(slug) + "/benutzt", { method: "POST" }, FRIST_IN_MILLISEKUNDEN);
+  }
+
+  function zeigeHinweis(zustand, ueberschrift, satz, mitStartseitenlink) {
+    document.getElementById("hinweis-titel").textContent = ueberschrift;
+    document.getElementById("hinweis-text").textContent = satz;
+    document.getElementById("hinweis-link").hidden = !mitStartseitenlink;
+    zeigeZustand(zustand, ["hinweisseite"]);
+  }
+
+  function zeigeLadefehler() {
+    kanbanE.boardAnlegen.nenneKeinBoard();
+    zeigeZustand("ladefehler", ["board-ladefehler"]);
+    erneutDomElement.focus();
+  }
+
+  function zeigeZustand(zustand, sichtbare) {
+    ["boardsicht-titel", "board-laedt", "bahnen", "hinweisseite", "board-ladefehler"].forEach(function (id) {
+      seite.setzeSichtbar(id, sichtbare.includes(id));
+    });
+    if (zustand !== "laedt") {
+      bereichDomElement.removeAttribute("aria-busy");
+    }
+
+    bereichDomElement.dataset.zustand = zustand;
+    bereichDomElement.hidden = zustand === "";
+  }
+
+  window.addEventListener("hashchange", beiAdresswechsel);
+  erneutDomElement.addEventListener("click", function () {
+    folgeDerAdresse(true);
+  });
+  kanbanE.boardsicht = { zeige: zeige, verberge: verberge };
+}());

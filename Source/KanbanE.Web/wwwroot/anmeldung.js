@@ -11,6 +11,7 @@
   let abmeldenLaeuft = false;
 
   function zeigeAnmeldeseite() {
+    kanbanE.boardsicht.verberge();
     seite.zeigeNur(["anmelden"]);
     verbirgKonto();
     seite.setzeSichtbar("abgemeldet", false);
@@ -21,11 +22,15 @@
     fokussiereAnmeldenameAusserBeiTouch();
   }
 
-  function zeigeAngemeldet(anmeldename) {
-    seite.zeigeNur(["startseite"]);
+  // Der Zustand „angemeldet“ steht erst, wenn die Board-Fläche zur Adresse entschieden hat, was sie zeigt.
+  async function zeigeAngemeldet(anmeldename) {
+    seite.zeigeNur(["board-bereich"]);
     zeigeKonto(anmeldename);
     document.title = TITEL_DER_ANWENDUNG;
-    seite.setzeZustand("angemeldet");
+    const bleibtAngemeldet = await kanbanE.boardsicht.zeige();
+    if (bleibtAngemeldet) {
+      seite.setzeZustand("angemeldet");
+    }
   }
 
   function beimAnmelden(ereignis) {
@@ -61,7 +66,7 @@
     if (antwort.status === 200) {
       document.getElementById("passwort-anmeldung").value = "";
       zeigeAngemeldet(antwort.inhalt.anmeldename);
-      document.getElementById("startseite-titel").focus();
+      document.getElementById("board-bereich").focus();
       return;
     }
 

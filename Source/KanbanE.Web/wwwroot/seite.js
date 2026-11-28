@@ -2,7 +2,7 @@
   "use strict";
 
   const kanbanE = window.kanbanE = window.kanbanE || {};
-  const INHALTE_DER_SEITE = ["angemeldet", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "anmelden"];
+  const INHALTE_DER_SEITE = ["angemeldet", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden"];
 
   function init() {
     bindeSeiteNeuLaden();

@@ -18,7 +18,7 @@
   const ansageDomElement = document.getElementById("board-ansage");
   let anfrageLaeuft = false;
   let laufendeKennung = 0;
-  let hatAktuellesBoard = false;
+  let genannterSlug = null;
 
   function zeige() {
     wahlDomElement.hidden = false;
@@ -27,9 +27,8 @@
   function verberge() {
     laufendeKennung += 1;
     zeigeLaufendeAnfrage(false);
-    hatAktuellesBoard = false;
     schliessePopover(false);
-    setzeAktuellenTitel("Kein Board");
+    nenneKeinBoard();
     wahlDomElement.hidden = true;
   }
 
@@ -65,7 +64,7 @@
     ueberschriftDomElement.textContent = "Boards";
     titelDomElement.value = "";
     leereFehler();
-    leerDomElement.hidden = hatAktuellesBoard;
+    leerDomElement.hidden = genannterSlug !== null;
     neuDomElement.hidden = false;
   }
 
@@ -149,11 +148,20 @@
   }
 
   function zeigeAngelegt(board, mitFokus) {
-    hatAktuellesBoard = true;
-    setzeAktuellenTitel(board.titel);
+    nenneBoard(board.slug, board.titel);
     window.location.hash = "/board/" + board.slug;
     schliessePopover(mitFokus);
     ansageDomElement.textContent = "Board „" + board.titel + "“ angelegt.";
+  }
+
+  function nenneBoard(slug, titel) {
+    genannterSlug = slug;
+    setzeAktuellenTitel(titel);
+  }
+
+  function nenneKeinBoard() {
+    genannterSlug = null;
+    setzeAktuellenTitel("Kein Board");
   }
 
   function setzeAktuellenTitel(titel) {
@@ -289,5 +297,13 @@
   popoverDomElement.addEventListener("focusout", beimFokusVerlassen);
   wahlDomElement.addEventListener("keydown", beiEscape);
   document.addEventListener("click", beimKlickAusserhalb);
-  kanbanE.boardAnlegen = { zeige: zeige, verberge: verberge };
+  kanbanE.boardAnlegen = {
+    zeige: zeige,
+    verberge: verberge,
+    nenneBoard: nenneBoard,
+    nenneKeinBoard: nenneKeinBoard,
+    genannterSlug: function () {
+      return genannterSlug;
+    }
+  };
 }());

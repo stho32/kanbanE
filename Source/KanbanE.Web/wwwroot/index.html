@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/einrichtung.css">
 <link rel="stylesheet" href="/anmeldung.css">
 <link rel="stylesheet" href="/board-anlegen.css">
+<link rel="stylesheet" href="/board-sicht.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -110,6 +111,20 @@
 <h2 id="startseite-titel" tabindex="-1">kanbanE</h2>
 <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
 </section>
+<section class="board-bereich" id="board-bereich" aria-labelledby="boardsicht-titel" tabindex="-1" data-zustand="" hidden>
+<h1 class="bordtitel" id="boardsicht-titel" tabindex="-1" hidden></h1>
+<p class="laedt" id="board-laedt" hidden>Board wird geladen …</p>
+<div class="bahnen" id="bahnen" hidden></div>
+<div class="hinweisseite" id="hinweisseite" hidden>
+<h1 class="bordtitel" id="hinweis-titel"></h1>
+<p id="hinweis-text"></p>
+<p id="hinweis-link"><a class="textlink" href="#/">Zur Startseite</a></p>
+</div>
+<div class="meldung" id="board-ladefehler" role="alert" hidden>
+<b>Das Board konnte nicht geladen werden.</b>
+<div class="zeile"><button class="btn" id="board-erneut" type="button">Erneut versuchen</button></div>
+</div>
+</section>
 <section class="karte" id="anmelden" aria-labelledby="anmelden-titel" hidden>
 <div class="karte-kopf"><h1 id="anmelden-titel">Anmelden</h1></div>
 <form class="karte-inhalt" id="anmeldung" novalidate>
@@ -133,5 +148,6 @@
 <script src="/einrichtung.js"></script>
 <script src="/anmeldung.js"></script>
 <script src="/board-anlegen.js"></script>
+<script src="/board-sicht.js"></script>
 </body>
 </html>
