@@ -6,3 +6,4 @@ bin/
 obj/
 TestResults/
 *.user
+.claude/wireframes/*.html
