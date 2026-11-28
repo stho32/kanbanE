@@ -65,12 +65,11 @@
     document.querySelector("#ladefehler [data-neu-laden]").focus();
   }
 
-  async function frage(pfad, optionen) {
-    const FRIST_IN_MILLISEKUNDEN = 10000;
+  async function frage(pfad, optionen, fristInMillisekunden = 10000) {
     const abbruch = new AbortController();
     const frist = window.setTimeout(function () {
       abbruch.abort();
-    }, FRIST_IN_MILLISEKUNDEN);
+    }, fristInMillisekunden);
     const anfrage = Object.assign({ headers: { Accept: "application/json" } }, optionen, { signal: abbruch.signal });
     try {
       const antwort = await fetch(pfad, anfrage);

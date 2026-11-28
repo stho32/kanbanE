@@ -118,9 +118,11 @@
     document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + anmeldename);
     document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + anmeldename);
     seite.setzeSichtbar("konto", true);
+    kanbanE.boardAnlegen.zeige();
   }
 
   function verbirgKonto() {
+    kanbanE.boardAnlegen.verberge();
     schliesseKontomenue();
     seite.setzeSichtbar("konto", false);
     seite.setzeSichtbar("abmeldefehler", false);

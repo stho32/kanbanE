@@ -1,0 +1,258 @@
+(function () {
+  "use strict";
+
+  const kanbanE = window.kanbanE;
+  const seite = kanbanE.seite;
+  const wahlDomElement = document.getElementById("board-wahl");
+  const umschalterDomElement = document.getElementById("board-umschalter");
+  const aktuellDomElement = document.getElementById("board-aktuell");
+  const popoverDomElement = document.getElementById("board-popover");
+  const ueberschriftDomElement = document.getElementById("board-popover-titel");
+  const leerDomElement = document.getElementById("board-leer");
+  const neuDomElement = document.getElementById("board-neu");
+  const formularDomElement = document.getElementById("board-anlegen");
+  const titelDomElement = document.getElementById("board-titel");
+  const meldungDomElement = document.getElementById("board-fehler");
+  const absendenDomElement = document.getElementById("board-absenden");
+  const abbrechenDomElement = document.getElementById("board-abbrechen");
+  const ansageDomElement = document.getElementById("board-ansage");
+  let anfrageLaeuft = false;
+  let laufendeKennung = 0;
+  let hatAktuellesBoard = false;
+
+  function zeige() {
+    wahlDomElement.hidden = false;
+  }
+
+  function verberge() {
+    laufendeKennung += 1;
+    zeigeLaufendeAnfrage(false);
+    hatAktuellesBoard = false;
+    schliessePopover(false);
+    setzeAktuellenTitel("Kein Board");
+    wahlDomElement.hidden = true;
+  }
+
+  function beimUmschalten() {
+    if (!popoverDomElement.hidden) {
+      schliessePopover(true);
+      return;
+    }
+
+    umschalterDomElement.setAttribute("aria-expanded", "true");
+    popoverDomElement.hidden = false;
+    if (formularDomElement.hidden) {
+      neuDomElement.focus();
+    } else {
+      titelDomElement.focus();
+    }
+  }
+
+  function schliessePopover(mitFokus) {
+    popoverDomElement.hidden = true;
+    umschalterDomElement.setAttribute("aria-expanded", "false");
+    if (!anfrageLaeuft) {
+      zeigeBoardaktion();
+    }
+    if (mitFokus) {
+      umschalterDomElement.focus();
+    }
+  }
+
+  function zeigeBoardaktion() {
+    formularDomElement.hidden = true;
+    ueberschriftDomElement.textContent = "Boards";
+    titelDomElement.value = "";
+    leereFehler();
+    leerDomElement.hidden = hatAktuellesBoard;
+    neuDomElement.hidden = false;
+  }
+
+  function zeigeAnlegeformular() {
+    ueberschriftDomElement.textContent = "Board anlegen";
+    formularDomElement.hidden = false;
+    titelDomElement.focus();
+    leerDomElement.hidden = true;
+    neuDomElement.hidden = true;
+    ansageDomElement.textContent = "";
+  }
+
+  async function beimAbsenden(ereignis) {
+    ereignis.preventDefault();
+    if (anfrageLaeuft || popoverDomElement.hidden) {
+      return;
+    }
+
+    laufendeKennung += 1;
+    const kennung = laufendeKennung;
+    const titel = titelDomElement.value;
+    titelDomElement.focus();
+    leereFehler();
+    zeigeLaufendeAnfrage(true);
+    const antwort = await fordereBoardAn(titel);
+    if (kennung !== laufendeKennung) {
+      return;
+    }
+
+    zeigeLaufendeAnfrage(false);
+    zeigeAnlegeausgang(antwort);
+  }
+
+  function fordereBoardAn(titel) {
+    const FRIST_IN_MILLISEKUNDEN = 15000;
+    return seite.frage("/api/boards", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ titel: titel })
+    }, FRIST_IN_MILLISEKUNDEN);
+  }
+
+  function zeigeLaufendeAnfrage(laeuft) {
+    anfrageLaeuft = laeuft;
+    formularDomElement.setAttribute("aria-busy", String(laeuft));
+    titelDomElement.readOnly = laeuft;
+    absendenDomElement.disabled = laeuft;
+    abbrechenDomElement.disabled = laeuft;
+    if (laeuft) {
+      absendenDomElement.textContent = "Wird angelegt …";
+      ansageDomElement.textContent = "Board wird angelegt …";
+    } else {
+      absendenDomElement.textContent = "Anlegen";
+      ansageDomElement.textContent = "";
+    }
+  }
+
+  function zeigeAnlegeausgang(antwort) {
+    const { status, inhalt } = antwort;
+    if (status === 201 && istGueltigesBoard(inhalt)) {
+      zeigeAngelegt(inhalt);
+      return;
+    }
+
+    if (status === 401 && inhalt.fehler === "anmeldung.erforderlich") {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    const meldung = beurteileFehler(status, inhalt);
+    zeigeFehler(meldung);
+  }
+
+  function istGueltigesBoard(board) {
+    return istGueltigerSlug(board.slug) && typeof board.titel === "string" && board.titel.length > 0;
+  }
+
+  function istGueltigerSlug(slug) {
+    return typeof slug === "string" && /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(slug);
+  }
+
+  function zeigeAngelegt(board) {
+    hatAktuellesBoard = true;
+    setzeAktuellenTitel(board.titel);
+    window.location.hash = "/board/" + board.slug;
+    schliessePopover(true);
+    ansageDomElement.textContent = "Board „" + board.titel + "“ angelegt.";
+  }
+
+  function setzeAktuellenTitel(titel) {
+    aktuellDomElement.textContent = titel;
+    umschalterDomElement.setAttribute("aria-label", "Board-Umschalter: " + titel);
+  }
+
+  function beurteileFehler(status, inhalt) {
+    const adresseVergeben = status === 409 && inhalt.fehler === "board.adresse-vergeben" && istGueltigerSlug(inhalt.slug);
+    if (adresseVergeben) {
+      return { text: "Es gibt schon ein Board unter der Adresse ", slug: inhalt.slug, amFeld: true };
+    }
+
+    if (status === 400) {
+      return titelFehler(inhalt.fehler);
+    }
+
+    if ([403, 409, 413, 415].includes(status)) {
+      return bestaetigterFehlschlag();
+    }
+
+    return { text: "Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.", amFeld: false };
+  }
+
+  function titelFehler(grund) {
+    switch (grund) {
+      case "board.titel-leer":
+        return { text: "Bitte einen Titel eingeben.", amFeld: true };
+      case "board.titel-zu-lang":
+        return { text: "Der Titel ist zu lang — höchstens 100 Zeichen.", amFeld: true };
+      case "board.titel-ohne-adresse":
+        return { text: "Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.", amFeld: true };
+      default:
+        return bestaetigterFehlschlag();
+    }
+  }
+
+  function bestaetigterFehlschlag() {
+    return { text: "Das Anlegen hat nicht geklappt. Bitte erneut versuchen.", amFeld: false };
+  }
+
+  function zeigeFehler(meldung) {
+    meldungDomElement.hidden = false;
+    meldungDomElement.textContent = meldung.text;
+    if (meldung.slug) {
+      const slugDomElement = document.createElement("span");
+      slugDomElement.className = "mono";
+      slugDomElement.textContent = meldung.slug;
+      meldungDomElement.append(slugDomElement, ".");
+    }
+
+    if (meldung.amFeld) {
+      titelDomElement.setAttribute("aria-invalid", "true");
+      titelDomElement.setAttribute("aria-describedby", "board-titel-hilfe board-fehler");
+      titelDomElement.focus();
+    } else {
+      meldungDomElement.focus();
+    }
+  }
+
+  function leereFehler() {
+    meldungDomElement.hidden = true;
+    meldungDomElement.textContent = "";
+    titelDomElement.removeAttribute("aria-invalid");
+    titelDomElement.setAttribute("aria-describedby", "board-titel-hilfe");
+  }
+
+  function beimDrueckenDesUmschalters(ereignis) {
+    if (!popoverDomElement.hidden) {
+      ereignis.preventDefault();
+    }
+  }
+
+  function beimFokusVerlassen(ereignis) {
+    const neuesZiel = ereignis.relatedTarget;
+    if (neuesZiel && !popoverDomElement.contains(neuesZiel) && !popoverDomElement.hidden) {
+      schliessePopover(false);
+    }
+  }
+
+  function beimKlickAusserhalb(ereignis) {
+    if (!popoverDomElement.hidden && !wahlDomElement.contains(ereignis.target)) {
+      schliessePopover(false);
+    }
+  }
+
+  function beiEscape(ereignis) {
+    if (ereignis.key === "Escape" && !popoverDomElement.hidden && !anfrageLaeuft) {
+      ereignis.preventDefault();
+      schliessePopover(true);
+    }
+  }
+
+  umschalterDomElement.addEventListener("pointerdown", beimDrueckenDesUmschalters);
+  umschalterDomElement.addEventListener("click", beimUmschalten);
+  neuDomElement.addEventListener("click", zeigeAnlegeformular);
+  formularDomElement.addEventListener("submit", beimAbsenden);
+  abbrechenDomElement.addEventListener("click", () => schliessePopover(true));
+  titelDomElement.addEventListener("input", leereFehler);
+  popoverDomElement.addEventListener("focusout", beimFokusVerlassen);
+  wahlDomElement.addEventListener("keydown", beiEscape);
+  document.addEventListener("click", beimKlickAusserhalb);
+  kanbanE.boardAnlegen = { zeige: zeige, verberge: verberge };
+}());

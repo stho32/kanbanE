@@ -9,10 +9,31 @@
 <link rel="stylesheet" href="/kd-base.css">
 <link rel="stylesheet" href="/einrichtung.css">
 <link rel="stylesheet" href="/anmeldung.css">
+<link rel="stylesheet" href="/board-anlegen.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
 <div class="z1">kanbanE <span class="mono" id="kopfzusatz" hidden></span></div>
+<div class="board-wahl" id="board-wahl" hidden>
+<button class="board-umschalter" id="board-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="board-popover" aria-label="Board-Umschalter: Kein Board"><span id="board-aktuell">Kein Board</span></button>
+<div class="board-popover" id="board-popover" role="dialog" aria-labelledby="board-popover-titel" hidden>
+<h2 id="board-popover-titel">Boards</h2>
+<p class="board-leer" id="board-leer">Noch kein Board.</p>
+<button class="board-eintrag" id="board-neu" type="button">Board anlegen</button>
+<form id="board-anlegen" novalidate aria-busy="false" hidden>
+<p class="meldung" id="board-fehler" role="alert" tabindex="-1" hidden></p>
+<div class="feld">
+<label for="board-titel">Titel</label>
+<input class="inp" id="board-titel" type="text" autocomplete="off" spellcheck="false" aria-describedby="board-titel-hilfe">
+<p class="hilfe" id="board-titel-hilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
+</div>
+<div class="board-aktionen">
+<button class="btn btn-haupt" id="board-absenden" type="submit">Anlegen</button>
+<button class="btn board-abbrechen" id="board-abbrechen" type="button">Abbrechen</button>
+</div>
+</form>
+</div>
+</div>
 <div class="rechts" id="konto" hidden>
 <button class="kontoknopf" id="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kontomenue"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span id="kontoname"></span></button>
 <div class="kontomenue" id="kontomenue" role="menu" hidden>
@@ -20,6 +41,7 @@
 </div>
 </div>
 </header>
+<div class="nur-screen" id="board-ansage" role="status"></div>
 <div class="meldung streifen" id="abmeldefehler" role="alert" hidden>
 <span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
 <button class="btn" id="abmelden-erneut" type="button">Erneut versuchen</button>
@@ -110,5 +132,6 @@
 <script src="/seite.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/anmeldung.js"></script>
+<script src="/board-anlegen.js"></script>
 </body>
 </html>
