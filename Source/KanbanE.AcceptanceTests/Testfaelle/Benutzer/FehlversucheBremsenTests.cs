@@ -63,6 +63,24 @@ public class FehlversucheBremsenTests
     }
 
     [Test]
+    public async Task Wenn_ein_unbekannter_name_von_15_kib_und_mi_je_fuenf_fehlversuche_haben_dann_gleicht_die_antwort_fuer_den_langen_namen_der_fuer_mi()
+    {
+        var langerName = new string('x', 15 * 1024);
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
+        await bremsen.GegebenFehlversucheAsync(Mi, 5);
+        await bremsen.GegebenFehlversucheAsync(langerName, 5);
+
+        var fuerMi = await bremsen.WennSichEinClientAnmeldetAsync(Mi, PasswortVonMi);
+        var fuerLang = await bremsen.WennSichEinClientAnmeldetAsync(langerName, PasswortVonMi);
+        var fuerAnderenLangen = await bremsen.WennSichEinClientAnmeldetAsync(langerName + "y", PasswortVonMi);
+
+        Assert.That(fuerLang.Status, Is.EqualTo(429), fuerLang.Inhalt);
+        Assert.That(FehlversucheBremsen.OhneDatumUndZahl(fuerLang), Is.EqualTo(FehlversucheBremsen.OhneDatumUndZahl(fuerMi)));
+        Assert.That(fuerMi.Status, Is.EqualTo(429), "Positivkontrolle: mi ist gesperrt");
+        Assert.That(fuerAnderenLangen.Status, Is.EqualTo(401), "ein anderer langer Name teilt den Zähler nicht");
+    }
+
+    [Test]
     public async Task Wenn_ein_unbekannter_name_sechsmal_versucht_wird_dann_steht_die_sperrzeile_im_protokoll_und_der_name_in_keiner_zeile()
     {
         await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
