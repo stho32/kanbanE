@@ -102,6 +102,11 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         return cookie;
     }
 
+    internal Task LegeBenutzerAnAsync(string name, string passwort) =>
+        Benutzeranlage.LegeAnAsync(_datenbank.Verbindungszeichenfolge, name, passwort);
+
+    internal Task<Apiantwort> SendeUndMerkeAsync(Apianfrage anfrage) => MerkeAsync(anfrage);
+
     public async Task<Apiantwort> WennSichEinClientAbmeldetAsync(string? cookie, string? herkunft = null)
     {
         return await MerkeAsync(new Apianfrage(HttpMethod.Delete, Sitzungspfad, Cookie: cookie, Herkunft: herkunft));
