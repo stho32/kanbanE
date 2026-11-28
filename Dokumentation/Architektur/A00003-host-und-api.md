@@ -5,10 +5,13 @@ code: KanbanE.Web
 ebene: Komponente
 eltern: A00002
 repo: kanbanE
-status: Geplant
+status: Aktiv
 herkunft: dialog
 quellen:
   - Source/KanbanE.Web/
+  - Source/KanbanE.Web/Jsonanfrage.cs
+  - Source/KanbanE.Web/ApiBeschreibung.cs
+  - Source/KanbanE.Web/ApiWege.cs
 verwandt: []
 domaene: []
 ---
@@ -24,6 +27,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - eingehend: HTTP(S) je Endpunkt unter `/api/`; eingebettete Dateien für alles andere
 - eingehend: `GET /api/instanz` liefert Adresse und Version (I0001), später den Zustand von Datenbank und Ablageordner (I0009)
 - eingehend: `POST /api/boards` `{titel}` → 201 mit `Location: /api/boards/<slug>` und `{slug, titel, spalten, nummernkreis, recht}`, 400/409 mit `{fehler}`; Ressource ist das Board unter seinem Slug, Lesen später `GET /api/boards/{slug}` und `GET /api/boards?q=&seite=` ([ADR-0013](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md), I0049)
+- eingehend: `POST`/`DELETE /api/sitzung` und `POST /api/einrichtung/superadmin` — Endpunkte in [A00022](A00022-einrichtungssperre-und-sitzung-im-host.md); die Anmeldepflicht gilt für jeden Weg unter `/api/`, anonym ist nur Gekennzeichnetes ([ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
 - eingehend: `GET /api/ereignisse` als `text/event-stream` (Richtung nach [ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 - ausgehend: je Anfrage genau eine Integration in [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md); Authentifizierung an [A00015 Rechte](A00015-rechte.md) delegiert
 - ausgehend: Protokollzeilen über den Aspekt [X00001 Logging und Diagnose](Aspekte/X00001-logging-und-diagnose.md)
@@ -33,7 +37,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md)
 - [A00005 Datenzugriff](A00005-datenzugriff.md) — nur mittelbar, über die Integrationen der Fachlogik
 - [A00015 Rechte](A00015-rechte.md)
-- [A00022 Einrichtungssperre und Sitzung im Host](A00022-einrichtungssperre-und-sitzung-im-host.md) (geplant)
+- [A00022 Einrichtungssperre und Sitzung im Host](A00022-einrichtungssperre-und-sitzung-im-host.md)
 - [A00019 Zertifikate](A00019-zertifikate.md) (geplant) — das Serverzertifikat für den Kestrel-Endpunkt
 - [A00006 Eingebettete Oberfläche](A00006-eingebettete-oberflaeche.md)
 - [A00023 Start](A00023-start.md) (geplant) — Exit-Codes und Port-Vorprobe
@@ -50,6 +54,8 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [ADR-0010: Einrichtung der Instanz, Passwort-Hash und serverseitige Sitzung](../ADRs/0010-superadmin-einrichtung-passwort-und-sitzung.md) — Akzeptiert, 2026-11-28
 - [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
+- [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Anmeldepflicht und Herkunftsprüfung als Middleware des Hosts)
+
 ## Offene Fragen
 
 - Keine für I0001.
@@ -57,5 +63,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 ## Notizen / Quellen
 
 Dünner Adapter (IOSP, Grenzregel aus `~/.claude/commands/architektur/_aspekte.md`): hier steht **keine** Fachregel und **kein** SQL. Ablauf beim Start: Konfiguration lesen und prüfen ([ADR-0004](../ADRs/0004-konfiguration.md)) → Zertifikate sicherstellen (`zertifikate/`, eigene CA, [ADR-0008](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md)) → Port-Vorprobe ([A00023 Start](A00023-start.md)) → Migrationen vorprüfen und einspielen ([ADR-0002](../ADRs/0002-datenzugriff-und-migrationen.md)) → Port öffnen → eine Zeile `start.bereit` mit Adresse und Port. Scheitert ein Schritt, endet `Program.cs` mit dem Exit-Code des Schritts und einer Zeile auf stderr ([ADR-0011](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md)); `Program.cs` hält dafür ein `try` mit zwei `catch` und filtert beim Binden die `AddressInUseException`. Der Port wird nur mit HTTPS geöffnet; es gibt keinen HTTP-Endpunkt.
+
+Im Root des Hosts liegen drei Helfer, die allen Endpunkten gehören und keinem Topic: `Jsonanfrage.cs` (Inhaltstyp prüfen, Körper begrenzt lesen — Grenze 16 KiB, Feldzugriff; von Einrichtung und Sitzung genutzt), `ApiBeschreibung.cs` (die anonymen Wege `/api`, `/api/endpunkte`, `/api/openapi.json`) und `ApiWege.cs` (Protokollzeile `api.endpunkt` je Weg und Methode mit Anonymität, Quelle des Abtasttests). Sie sind Teil dieses Bausteins.
 
 Ordner im Host folgen den Topics der Fachlogik: `Zertifikate/` hält nur die Kestrel-Anbindung mit dem geladenen Serverzertifikat (host-spezifischer Adapter, C05), die Ausstellung liegt in [A00019](A00019-zertifikate.md). Die erste Endpunktdatei ist `Instanz/`; mit den Fach-Slices kommen `Boards/`, `Aufgaben/` … dazu. `wwwroot/` bleibt an seinem Ort.

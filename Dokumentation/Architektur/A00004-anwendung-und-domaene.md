@@ -5,7 +5,7 @@ code: KanbanE.BL
 ebene: Komponente
 eltern: A00002
 repo: kanbanE
-status: Geplant
+status: Aktiv
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/
@@ -35,10 +35,11 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [A00023 Start](A00023-start.md) (geplant)
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
 - [A00015 Rechte](A00015-rechte.md) (geplant)
-- [A00021 Benutzer](A00021-benutzer.md) (geplant)
+- [A00021 Benutzer](A00021-benutzer.md)
 - [A00024 Boards](A00024-boards.md) (geplant)
 - [A00025 Nummernkreise](A00025-nummernkreise.md) (geplant)
 - [A00026 Ereignisse](A00026-ereignisse.md) (geplant)
+- [A00027 Herkunft](A00027-herkunft.md)
 
 ## Entscheidungen
 

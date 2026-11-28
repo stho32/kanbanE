@@ -5,13 +5,14 @@ code: KanbanE.BL/Benutzer
 ebene: Komponente
 eltern: A00004
 repo: kanbanE
-status: Geplant
+status: Aktiv
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/
 verwandt:
   - A00015
   - A00022
+  - A00027
 domaene: []
 ---
 
@@ -44,4 +45,4 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 ## Notizen / Quellen
 
-Bausteine im Ordner: `Passwort` (PBKDF2-HMAC-SHA512, 210 000 Runden, Format `pbkdf2-sha512$runden$salz$hash`, Prüfung in konstanter Zeit, Neu-Hash-Bedarf), `Passwortregel` (12–128 Zeichen), `Einrichtung`, `Sitzung`, `Anmeldung` (I0014: ein Hash je Versuch, bei unbekanntem Namen gegen den beim Start erzeugten Scheinhash; neue Sitzung je Anmeldung, eine mitgesendete alte wird in derselben Transaktion gelöscht). Der Superadmin entsteht nur durch `Einrichtung` oder den Notweg I0010; „genau einer“ sichert ein gefilterter Unique-Index. Durchsetzung: Integrationstest „zwei parallele Einrichtungen → 200 und 409, eine Zeile“; Test „Passwort in keiner Protokollzeile“; Test „unbekannter Name und falsches Passwort → genau eine Hash-Prüfung, gleiche Antwort“; Unit-Test des Hash-Formats mit festem Salz.
+Bausteine im Ordner: `Passwort` (PBKDF2-HMAC-SHA512, 210 000 Runden, Format `pbkdf2-sha512$runden$salz$hash`, Prüfung in konstanter Zeit, Neu-Hash-Bedarf), `Passwortregel` (12–128 Zeichen), `Einrichtung`, `Sitzung`, `Anmeldung` im Ordner `Anmelden/` (mit `Anmeldekandidat`, `Anmeldeergebnis`, `IPasswortverfahren`; I0014: ein Hash je Versuch, bei unbekanntem Namen gegen den beim Start erzeugten Scheinhash; neue Sitzung je Anmeldung, eine mitgesendete alte wird in derselben Transaktion gelöscht). Die Herkunftsregel liegt noch im Ordner `Benutzer/Herkunft/`, gehört aber nicht zu diesem Topic: sie ist der eigene Baustein [A00027 Herkunft](A00027-herkunft.md). Der Superadmin entsteht nur durch `Einrichtung` oder den Notweg I0010; „genau einer“ sichert ein gefilterter Unique-Index. Durchsetzung: Integrationstest „zwei parallele Einrichtungen → 200 und 409, eine Zeile“; Test „Passwort in keiner Protokollzeile“; Test „unbekannter Name und falsches Passwort → genau eine Hash-Prüfung, gleiche Antwort“; Unit-Test des Hash-Formats mit festem Salz.

@@ -5,7 +5,7 @@ code: wwwroot
 ebene: Komponente
 eltern: A00002
 repo: kanbanE
-status: Geplant
+status: Aktiv
 herkunft: dialog
 quellen:
   - Source/KanbanE.Web/wwwroot/
@@ -39,4 +39,4 @@ Die Oberfläche ist die aus kanbanD übernommene JavaScript-Anwendung, die im Br
 
 ## Notizen / Quellen
 
-Der Ordner `wwwroot/` bleibt im Host und wird als eingebettete Ressource ausgeliefert ([ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md), Tabelle alt → neu). Vorlage: `~/Projekte/kanbanD/web/` (nur lesen). Wiederverwendbar ohne Umbau sind die reinen Module `sichtzustand.js`, `sperre.js`, `warteschlange.js` (F21). Adressen der Oberfläche liegen hinter `#` (`#/board/<slug>/aufgabe/<guid>`), erreichen den Server also nicht; deshalb liefert der Host für unbekannte Pfade `index.html`. Lizenz MIT, `LIZENZEN.md` der Schriften geht mit (F39, I0165).
+Der Ordner `wwwroot/` bleibt im Host und wird als eingebettete Ressource ausgeliefert ([ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md), Tabelle alt → neu). Vorlage: `~/Projekte/kanbanD/web/` (nur lesen). Wiederverwendbar ohne Umbau sind die reinen Module `sichtzustand.js`, `sperre.js`, `warteschlange.js` (F21). Adressen der Oberfläche liegen hinter `#` (`#/board/<slug>/aufgabe/<guid>`), erreichen den Server also nicht; deshalb liefert der Host für unbekannte Pfade `index.html`. Gebaut sind bisher `index.html` mit `seite.js` sowie `einrichtung.*` (I0012) und `anmeldung.*` (I0014: Anmeldeseite, Kontomenü, Abmelden); Tokens in `kd-tokens.css`, Grundformen in `kd-base.css`. Lizenz MIT, `LIZENZEN.md` der Schriften geht mit (F39, I0165).
