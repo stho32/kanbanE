@@ -131,7 +131,7 @@ Wörtlich: „Bei jeder abgeschlossenen Aufgabe pusht du nach github (dort wie k
 
 ### Modellverteilung (Betreiber 2026-11-28)
 
-- **Wie kanbanD und gitreviewA**, Fassung 1017: alle Rollen außer dem Director über Treiber `opencode` mit `openrouter/deepseek/deepseek-v4.1-flash-1017`; Ausnahmen über Treiber `claude`: `product-owner` immer mit Sonnet; `architekt` immer mit Sonnet (Betreiber 2026-11-28: „architekt gerne auch sonnet“); `security-reviewer` bei Label `sicherheit` mit Sonnet; `planer` in der Detailplanung immer mit Opus (Betreiber 2026-11-28: „detail planer gerne opus“). Ein einzelner Lauf kann mit `beginne --treiber claude` abweichen, Grund im Zugkommentar.
+- **Wie kanbanD und gitreviewA**, Fassung 1017: alle Rollen außer dem Director über Treiber `opencode` mit `openrouter/deepseek/deepseek-v4.1-flash-1017`; Ausnahmen über Treiber `claude`: `product-owner` immer mit Sonnet; `architekt` immer mit Sonnet (Betreiber 2026-11-28: „architekt gerne auch sonnet“); `security-reviewer` bei Label `sicherheit` mit Sonnet; `planer` in der Detailplanung immer mit Opus (Betreiber 2026-11-28: „detail planer gerne opus“); `entwickler` in der Spalte Nacharbeit immer mit Sonnet (Betreiber 2026-11-28: „Nacharbeit auch sonnet“; `beginne <nr> --rolle entwickler --treiber claude --modell sonnet`). Ein einzelner Lauf kann mit `beginne --treiber claude` abweichen, Grund im Zugkommentar.
 
 ### Befunde aus Reviews und Tests (Betreiber 2026-11-12)
 
@@ -171,7 +171,7 @@ Artboards und Skizzen gibt der product-owner frei, bevor gebaut wird (Vision R00
 | planer | plan | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Detailplanung: Interaction bis Bubble verfeinern, Anforderung schreiben; Befunde einplanen **Detailplanung: immer Treiber `claude`, Modell `opus`** (Betreiber 2026-11-28: „detail planer gerne opus“); Folgearbeit außerhalb der Detailplanung bleibt bei Flash |
 | architekt | arch | claude | sonnet | erste Karte: Technikwahl als Architektur-Modell und ADRs (.NET-10-Solution, eingebettete Oberfläche aus kanbanD/web, SQL-Migrationen, Transaktionen und Historie, Rechteprüfung an einer Stelle, Ereignisstrom, HTTPS mit eigener CA, Akzeptanztest-Projekt mit API- und Browser-Treiber, Logging); schreibt danach die Befehle unter „Umgebung“ |
 | architektur-reviewer | arev | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Pakete gegen Modell und ADRs, nur wenn sie Schreibweg, Rechteprüfung oder Modell berühren |
-| entwickler | entw1 | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Interactions bauen, Akzeptanztest zuerst im eigenen Akzeptanztest-Projekt, Gate; WIP 1; entw2 (Nacharbeit): Muss-Befunde im Worktree der Karte; im Sparbetrieb nur, wenn entw1 nicht baut |
+| entwickler | entw1 | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Interactions bauen, Akzeptanztest zuerst im eigenen Akzeptanztest-Projekt, Gate; WIP 1; entw2 (Nacharbeit): Muss-Befunde im Worktree der Karte, **Nacharbeit über Treiber `claude`, Modell `sonnet`**; im Sparbetrieb nur, wenn entw1 nicht baut |
 | code-reviewer | crev | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Korrektheit, Tests, Wartbarkeit je Paket; anderes Modell als der Erbauer (Modellverteilung, Betreiber 2026-11-14) |
 | security-reviewer | srev | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | Anmeldung, Passwörter, API-Keys, Rechte je Board, `X-KanbanE-Wer`, Regeln für Agenten, HTTPS/CA, neue 401/403/409-Grenzen, Eingaben von außen (Routen, Anhänge, Markdown-Darstellung, SQL) **Karten mit Label `sicherheit`: Treiber `claude`, Modell `sonnet`** |
 | entwicklertester | etst | opencode | openrouter/deepseek/deepseek-v4.1-flash-1017 | User Story im echten Programm (Browser und API) auf einer Wegwerf-Instanz mit eigener Test-Datenbank |
@@ -233,7 +233,7 @@ Je Team-Spalte: was ausgelöst wird, wenn eine Karte sie betritt, und wie danach
   - Bau nicht bestanden oder Gate im Worktree rot → Nacharbeit; höchstens 2× („Gate bleibt rot nach zwei Nacharbeiten“)
 
 ### Nacharbeit
-- **Betritt die Karte die Spalte**: entwickler behebt nur die Muss-Befunde, die wörtlich auf der Karte stehen, im Worktree der Karte. Wissen im Auftrag: Befunde aus Reviews und Tests.
+- **Betritt die Karte die Spalte**: entwickler (Treiber `claude`, Modell `sonnet`, Betreiber 2026-11-28) behebt nur die Muss-Befunde, die wörtlich auf der Karte stehen, im Worktree der Karte. Wissen im Auftrag: Befunde aus Reviews und Tests.
 - **Entscheidung**
   - bestanden → zurück in die Spalte, aus der die Karte kam — dort wiederholen nur die Rollen mit Befund
   - Gate nach der Nacharbeit rot → Ohne Mensch nicht lösbar
