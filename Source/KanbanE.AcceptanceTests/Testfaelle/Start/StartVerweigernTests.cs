@@ -75,4 +75,44 @@ public class StartVerweigernTests
         ausgang.DannVerweigertKanbanEDenStart(2, "Konfiguration: ", "port");
         Assert.That(await StartfehlerDatenbank.ZaehleTabellenAsync(datenbank.Verbindungszeichenfolge), Is.Zero);
     }
+
+    [Test]
+    public async Task Wenn_der_Port_privilegiert_ist_dann_nennt_die_Startverweigerung_den_Zugriff_ohne_Datenbankkontakt()
+    {
+        const int privilegierterPort = 443;
+        Assume.That(KannBinden(privilegierterPort), Is.False, "Dieser Benutzer darf Port 443 binden.");
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, privilegierterPort);
+
+        ausgang.DannVerweigertKanbanEDenStart(2, "Konfiguration: Adresse 127.0.0.1 Port 443 nicht bindbar: ", "Zugriff verweigert");
+        Assert.That(await StartfehlerDatenbank.ZaehleTabellenAsync(datenbank.Verbindungszeichenfolge), Is.Zero);
+    }
+
+    [TestCase("192.0.2.71", "Adresse nicht auf diesem Rechner vorhanden")]
+    [TestCase("kein-solcher-host.invalid", "nicht auflösbar")]
+    public async Task Wenn_die_Adresse_dem_Rechner_fehlt_dann_nennt_die_Startverweigerung_die_Adresse_ohne_Datenbankkontakt(string adresse, string hinweis)
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var port = FreierPort.Ermittle();
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port, adresse);
+
+        ausgang.DannVerweigertKanbanEDenStart(2, $"Konfiguration: Adresse {adresse} ", hinweis);
+        Assert.That(await StartfehlerDatenbank.ZaehleTabellenAsync(datenbank.Verbindungszeichenfolge), Is.Zero);
+    }
+
+    private static bool KannBinden(int port)
+    {
+        try
+        {
+            using var socket = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.InterNetwork, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp);
+            socket.Bind(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, port));
+            return true;
+        }
+        catch (System.Net.Sockets.SocketException)
+        {
+            return false;
+        }
+    }
 }

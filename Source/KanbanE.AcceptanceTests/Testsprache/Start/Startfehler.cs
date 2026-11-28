@@ -18,9 +18,9 @@ internal static class Startfehler
         }.ConnectionString;
     }
 
-    public static async Task<Startverweigerung> WennKanbanEStartet(string datenbank, int? port)
+    public static async Task<Startverweigerung> WennKanbanEStartet(string datenbank, int? port, string adresse = "127.0.0.1")
     {
-        await using var konfiguration = Testkonfiguration.Schreibe(datenbank, "127.0.0.1", port);
+        await using var konfiguration = Testkonfiguration.Schreibe(datenbank, adresse, port);
         return await Startverweigerung.StarteAsync(konfiguration);
     }
 

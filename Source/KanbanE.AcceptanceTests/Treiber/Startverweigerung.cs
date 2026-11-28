@@ -27,7 +27,7 @@ internal sealed class Startverweigerung(int exitCode, IReadOnlyList<string> stde
         }
         var verweigerungen = protokoll.Where(zeile => zeile.Contains("start.verweigert", StringComparison.Ordinal)).ToArray();
         Assert.That(verweigerungen, Has.Length.EqualTo(1));
-        Assert.That(verweigerungen[0], Does.EndWith($"start.verweigert code={erwarteterCode}"));
+        Assert.That(verweigerungen[0], Does.EndWith($"start.verweigert code={erwarteterCode} ursache={ursache}"));
         Assert.That(protokoll, Has.None.Contains("start.bereit"));
     }
 

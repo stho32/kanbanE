@@ -1,15 +1,20 @@
 namespace KanbanE.BL.Start;
 
-public sealed record Startausgang(Startcode Code, string Zeile)
+public sealed record Startausgang(Startcode Code, string Zeile, string Ursache)
 {
-    public static Startausgang Abbilden(Exception fehler)
+    private const string Ersetzt = "[geschützt]";
+    private const string KeineUrsache = "Keine weitere Ursache verfügbar.";
+
+    public static Startausgang Abbilden(Exception fehler, IReadOnlyCollection<string>? geheimnisse = null)
     {
         if (fehler is StartVerweigertException verweigert)
         {
-            return Bilde(verweigert.Code, ErsteZeile(verweigert.Message));
+            var grund = ErsteZeileOderKeine(verweigert.Message);
+            return Bilde(verweigert.Code, grund, grund);
         }
 
-        return Bilde(Startcode.Unerwartet, "Unerwarteter Fehler beim Start.");
+        var ursache = ErsteZeileOderKeine(Verberge(fehler.Message, geheimnisse ?? []));
+        return Bilde(Startcode.Unerwartet, "Unerwarteter Fehler beim Start.", $"{fehler.GetType().Name}: {ursache}");
     }
 
     internal static string ErsteZeile(string text)
@@ -24,15 +29,31 @@ public sealed record Startausgang(Startcode Code, string Zeile)
         return text.Trim();
     }
 
-    private static Startausgang Bilde(Startcode code, string grund)
+    private static string Verberge(string text, IReadOnlyCollection<string> geheimnisse)
     {
-        var grundFehlt = grund.Length == 0;
-        if (grundFehlt)
+        foreach (var geheimnis in geheimnisse.Where(geheimnis => geheimnis.Length > 0).OrderByDescending(geheimnis => geheimnis.Length))
         {
-            grund = "Keine weitere Ursache verfügbar.";
+            text = text.Replace(geheimnis, Ersetzt, StringComparison.Ordinal);
         }
 
-        var zeile = FormattableString.Invariant($"kanbanE: Start verweigert ({(int)code}): {grund}");
-        return new Startausgang(code, zeile);
+        return text;
+    }
+
+    private static string ErsteZeileOderKeine(string text)
+    {
+        var ersteZeile = ErsteZeile(text);
+        var ursacheFehlt = ersteZeile.Length == 0;
+        if (ursacheFehlt)
+        {
+            return KeineUrsache;
+        }
+
+        return ersteZeile;
+    }
+
+    private static Startausgang Bilde(Startcode code, string grundFuerStderr, string ursache)
+    {
+        var zeile = FormattableString.Invariant($"kanbanE: Start verweigert ({(int)code}): {grundFuerStderr}");
+        return new Startausgang(code, zeile, ursache);
     }
 }

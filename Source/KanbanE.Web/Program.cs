@@ -1,3 +1,4 @@
+using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Migrationen;
 using KanbanE.BL.Start;
 using KanbanE.BL.Zertifikate;
@@ -10,10 +11,12 @@ Log.Logger = new LoggerConfiguration()
     .WriteTo.Console(outputTemplate: "{Timestamp:HH:mm:ss} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
     .CreateLogger();
 
+IReadOnlyList<string> geheimnisse = [];
 try
 {
     var startkonfiguration = Startkonfiguration.Lies(args);
     var konfiguration = startkonfiguration.Werte;
+    geheimnisse = Verbindungsgeheimnisse.Aus(konfiguration.Datenbank);
     var zertifikatsablage = Zertifikatsablage.NebenDerKonfiguration(startkonfiguration.Pfad);
     var zertifikate = new ZertifikateSicherstellen(zertifikatsablage, new Netzwerkschnittstellen())
         .Sicherstellen(Environment.MachineName, konfiguration.Adresse, DateTimeOffset.UtcNow);
@@ -29,8 +32,8 @@ try
 }
 catch (Exception fehler)
 {
-    var ausgang = Startausgang.Abbilden(fehler);
-    Log.Error("start.verweigert code={Code}", (int)ausgang.Code);
+    var ausgang = Startausgang.Abbilden(fehler, geheimnisse);
+    Log.Error("start.verweigert code={Code} ursache={Ursache}", (int)ausgang.Code, ausgang.Ursache);
     await Console.Error.WriteLineAsync(ausgang.Zeile);
     return (int)ausgang.Code;
 }
