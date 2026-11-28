@@ -95,6 +95,7 @@ public sealed class BoardAnlegenTests
         var zuGross = await fall.WennMiEinenRumpfSendetAsync(grenze + " ", "application/json", gestueckelt);
 
         BoardAnlegen.DannWurdeAbgewiesen(zuGross, 413, "anfrage.zu-gross");
+        await fall.DannStehtImProtokollAsync("[WRN] board.abgewiesen grund=inhalt-zu-gross");
         await fall.DannSindBoardsGespeichertAsync(0);
         var passend = await fall.WennMiEinenRumpfSendetAsync(grenze, "application/json", gestueckelt);
         BoardAnlegen.DannIstDasBoardAngelegt(passend, "Entwicklung", "entwicklung");
@@ -111,6 +112,11 @@ public sealed class BoardAnlegenTests
         var antwort = await fall.WennMiEinenRumpfSendetAsync(rumpf, typ);
 
         BoardAnlegen.DannWurdeAbgewiesen(antwort, status, fehler);
+        if (status == 415)
+        {
+            await fall.DannStehtImProtokollAsync("[INF] board.abgewiesen grund=kein-json");
+        }
+
         await fall.DannSindBoardsGespeichertAsync(0);
     }
 }

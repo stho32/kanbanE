@@ -19,12 +19,14 @@ internal static class Boardendpunkt
         var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
         if (!istJson)
         {
+            Log.Information("board.abgewiesen grund={Grund}", "kein-json");
             return Results.Json(new Fehlerantwort("anfrage.kein-json"), statusCode: StatusCodes.Status415UnsupportedMediaType);
         }
 
         var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
         if (inhalt is null)
         {
+            Log.Warning("board.abgewiesen grund={Grund}", "inhalt-zu-gross");
             return Results.Json(new Fehlerantwort("anfrage.zu-gross"), statusCode: StatusCodes.Status413PayloadTooLarge);
         }
 

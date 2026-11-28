@@ -64,6 +64,9 @@ internal sealed class BoardAnlegen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         await api.PruefeGleichzeitigeAnlageAsync(titel, cookie, anzahl);
     }
 
+    public async Task DannStehtImProtokollAsync(string zeile) =>
+        Assert.That(await anmeldung.ProtokollEnthaeltBinnenSekundenAsync(zeile, 10), Is.True, string.Join(" | ", anmeldung.Konsolenausgabe()));
+
     public void DannStehtDerTitelNichtImProtokoll(string titel)
     {
         var ausgabe = anmeldung.Konsolenausgabe();

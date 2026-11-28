@@ -10,7 +10,7 @@ public static partial class Boardtitelpruefung
 
     public static Titelergebnis Pruefe(string titel)
     {
-        var getrimmt = titel.Trim();
+        var getrimmt = Normalisiere(titel).Trim();
         var istLeer = getrimmt.Length == 0;
         if (istLeer)
         {
@@ -31,6 +31,19 @@ public static partial class Boardtitelpruefung
         }
 
         return new Boardtitel(getrimmt, slug);
+    }
+
+    private static string Normalisiere(string titel)
+    {
+        try
+        {
+            return titel.Normalize(NormalizationForm.FormC);
+        }
+        catch (ArgumentException)
+        {
+            // Ein einzelnes Surrogat ist kein gültiger Unicode-Text; die Grenze weist es vorher ab, hier bleibt der Titel unverändert.
+            return titel;
+        }
     }
 
     private static string LeiteSlugAb(string titel)

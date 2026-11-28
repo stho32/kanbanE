@@ -18,6 +18,20 @@ public sealed class BoardtitelpruefungTests
     }
 
     [Test]
+    public void Wenn_der_Titel_zerlegte_Umlaute_enthaelt_dann_wird_er_vor_der_Ableitung_normalisiert()
+    {
+        var ergebnis = Boardtitelpruefung.Pruefe("Ka\u0308se O\u0308l");
+
+        Assert.That(ergebnis, Is.EqualTo(new Boardtitel("Käse Öl", "kaese-oel")));
+    }
+
+    [Test]
+    public void Wenn_der_Titel_ein_einzelnes_Surrogat_enthaelt_dann_wirft_die_Pruefung_nicht()
+    {
+        Assert.That(() => Boardtitelpruefung.Pruefe("Plan \ud83d"), Throws.Nothing);
+    }
+
+    [Test]
     public void Wenn_die_Kuerzung_auf_einem_Bindestrich_endet_dann_faellt_er_weg()
     {
         var rand = new string('a', 39);
