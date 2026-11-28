@@ -86,6 +86,18 @@ public class AusstellbedarfTests
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.NurServer));
     }
 
+    [Test]
+    public void Wenn_der_serverschluessel_nicht_zum_serverzertifikat_passt_dann_wird_nur_der_server_neu_ausgestellt()
+    {
+        var vollstaendig = VollstaendigerBestandFuer(SanListeMitA1UndA2());
+        var fremd = VollstaendigerBestandFuer(SanListeMitA1UndA2());
+        var bestand = new Zertifikatsbestand(vollstaendig.CaZertifikatPem, vollstaendig.CaSchluesselPem, vollstaendig.ServerZertifikatPem, fremd.ServerSchluesselPem);
+
+        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2());
+
+        Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.NurServer));
+    }
+
     private static SanListe SanListeMitA1UndA2()
     {
         return new SanListe(["nuc5"], [IPAddress.Parse("127.0.0.1"), IPAddress.Parse("::1"), IPAddress.Parse("192.168.178.65")]);

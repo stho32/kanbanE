@@ -43,7 +43,7 @@ public sealed record Ausstellbedarf(Ausstellart Art, string Grund)
 
         try
         {
-            using var zertifikat = X509Certificate2.CreateFromPem(bestand.ServerZertifikatPem);
+            using var zertifikat = X509Certificate2.CreateFromPem(bestand.ServerZertifikatPem, bestand.ServerSchluesselPem);
             return SanListe.AusZertifikat(zertifikat);
         }
         catch (CryptographicException)
