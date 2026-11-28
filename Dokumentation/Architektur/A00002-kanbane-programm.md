@@ -40,7 +40,7 @@ Ein .NET-10-Prozess liefert Oberfläche, REST-API, Ereignisstrom aus eingebettet
 
 ## Offene Fragen
 
-- Keine für I0001; die Startreihenfolge ist entschieden (Konfiguration prüfen → Migrationen → Port öffnen).
+- Keine für I0001; die Startreihenfolge ist entschieden (Konfiguration prüfen → Zertifikate sicherstellen → Migrationen → Port öffnen, [ADR-0008](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md)).
 
 ## Notizen / Quellen
 

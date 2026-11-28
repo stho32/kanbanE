@@ -38,6 +38,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [ADR-0003: Oberfläche eingebettet, nur REST und Ereignisstrom](../ADRs/0003-oberflaeche-eingebettet.md) — Akzeptiert, 2026-11-28
 - [ADR-0004: Konfiguration aus Datei, Umgebungsvariablen und Argumenten](../ADRs/0004-konfiguration.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
+- [ADR-0008: Zertifikatsablage, SAN-Liste und TLS-Prüfung der Treiber](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md) — Akzeptiert, 2026-11-28 (ergänzt ADR-0005)
 
 ## Offene Fragen
 
@@ -45,4 +46,4 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 
 ## Notizen / Quellen
 
-Dünner Adapter (IOSP, Grenzregel aus `~/.claude/commands/architektur/_aspekte.md`): hier steht **keine** Fachregel und **kein** SQL. Ablauf beim Start: Konfiguration lesen und prüfen ([ADR-0004](../ADRs/0004-konfiguration.md)) → Migrationen einspielen ([ADR-0002](../ADRs/0002-datenzugriff-und-migrationen.md)) → Port öffnen → eine Zeile `start.bereit` mit Adresse und Port.
+Dünner Adapter (IOSP, Grenzregel aus `~/.claude/commands/architektur/_aspekte.md`): hier steht **keine** Fachregel und **kein** SQL. Ablauf beim Start: Konfiguration lesen und prüfen ([ADR-0004](../ADRs/0004-konfiguration.md)) → Zertifikate sicherstellen (`zertifikate/`, eigene CA, [ADR-0008](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md)) → Migrationen einspielen ([ADR-0002](../ADRs/0002-datenzugriff-und-migrationen.md)) → Port öffnen → eine Zeile `start.bereit` mit Adresse und Port. Der Port wird nur mit HTTPS geöffnet; es gibt keinen HTTP-Endpunkt.

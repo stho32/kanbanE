@@ -40,4 +40,4 @@ Die Testumgebung legt für jeden Akzeptanztest eine eigene Test-Datenbank an, st
 
 ## Notizen / Quellen
 
-Kein `WebApplicationFactory` — der Test prüft Start, Migrationen und Konfiguration mit. Verbindungsdaten für den SQL Server kommen aus der Umgebung (`MSSQL_PORT`, `MSSQL_SA_PASSWORD` aus `~/.config/mssql-lokal/sa.env`), nie aus dem Repository. Aufräumen löscht nur Datenbanken mit dem Präfix `kanbanE_Test_`.
+Kein `WebApplicationFactory` — der Test prüft Start, Migrationen und Konfiguration mit. Verbindungsdaten für den SQL Server kommen aus der Umgebung (`MSSQL_PORT`, `MSSQL_SA_PASSWORD` aus `~/.config/mssql-lokal/sa.env`), nie aus dem Repository. Aufräumen löscht nur Datenbanken mit dem Präfix `kanbanE_Test_`. Beim Warten auf `GET /api/instanz` liest sie im ersten TLS-Handschlag das Blatt-Zertifikat und gibt dessen Schlüssel-Fingerabdruck an den Browser-Treiber weiter ([ADR-0008](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md)).

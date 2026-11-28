@@ -34,6 +34,7 @@ Die Treiber setzen je Testfall genau einen Weg um — REST-Aufrufe über HTTP od
 
 - [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — Akzeptiert, 2026-11-28
 - [ADR-0005: HTTPS mit eigener Zertifizierungsstelle](../ADRs/0005-https-mit-eigener-ca.md) — Akzeptiert, 2026-11-28 (CA-Vertrauen der Treiber ab I0003)
+- [ADR-0008: Zertifikatsablage, SAN-Liste und TLS-Prüfung der Treiber](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md) — Akzeptiert, 2026-11-28 (ergänzt ADR-0005)
 
 ## Offene Fragen
 
@@ -41,4 +42,4 @@ Die Treiber setzen je Testfall genau einen Weg um — REST-Aufrufe über HTTP od
 
 ## Notizen / Quellen
 
-Der einzige Ort im Projekt, der URLs, Selektoren und Statuscodes kennt (Leitplanke 10). `ITreiber` bleibt fachlich: `Starte`, `RufeInstanz`, `OeffneBoard`. Ab I0003 prüft der API-Treiber die TLS-Kette gegen die ausgegebene CA-Datei (kein Abschalten der Prüfung); der Browser-Treiber vertraut derselben CA beim Start. Playwright-Browser liegen außerhalb des Repositories (`PLAYWRIGHT_BROWSERS_PATH`).
+Der einzige Ort im Projekt, der URLs, Selektoren und Statuscodes kennt (Leitplanke 10). `ITreiber` bleibt fachlich: `Starte`, `RufeInstanz`, `OeffneBoard`. Ab I0003 prüft der API-Treiber die TLS-Kette gegen die ausgegebene CA-Datei **und** den Namen (kein Abschalten der Prüfung, [ADR-0008](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md)); der Browser-Treiber startet Chromium mit dem festgelegten Blatt-Schlüssel (`--ignore-certificate-errors-spki-list`), nie mit `ignoreHTTPSErrors`. Playwright-Browser liegen außerhalb des Repositories (`PLAYWRIGHT_BROWSERS_PATH`).
