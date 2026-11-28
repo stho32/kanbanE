@@ -25,7 +25,16 @@ internal sealed class Testinstanz : IAsyncDisposable
     public static async Task<Testinstanz> StarteAsync(Testkonfiguration konfiguration, string adresse, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? argumente)
     {
         var prozess = Programmprozess.Starte(konfiguration, adresse, umgebung, argumente);
-        await prozess.WarteAufBereitschaftAsync();
+        try
+        {
+            await prozess.WarteAufBereitschaftAsync();
+        }
+        catch
+        {
+            await prozess.DisposeAsync();
+            throw;
+        }
+
         return new Testinstanz(prozess);
     }
 
