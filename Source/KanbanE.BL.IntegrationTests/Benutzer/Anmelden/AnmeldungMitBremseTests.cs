@@ -73,6 +73,7 @@ public class AnmeldungMitBremseTests
     [TestCase("Mi")]
     [TestCase("mi ")]
     [TestCase("MI  ")]
+    [TestCase("\uFF4D\uFF49")]
     public async Task Wenn_mi_in_anderer_schreibweise_fuenfmal_fehlgeht_dann_ist_mi_gesperrt(string schreibweise)
     {
         await using var datenbank = await LegeDatenbankMitMiAnAsync();
@@ -206,7 +207,7 @@ public class AnmeldungMitBremseTests
         var letztes = Anmeldeergebnis.Ueberlastet();
         for (var versuch = 1; versuch <= anzahl; versuch++)
         {
-            letztes = await anmeldung.AnmeldenAsync(anmeldename, Falsch, null);
+            letztes = await anmeldung.AnmeldenAsync(anmeldename, Falsch, null).WaitAsync(TimeSpan.FromSeconds(30));
             Assert.That(letztes.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen), $"Fehlversuch {versuch} von {anmeldename}");
         }
 

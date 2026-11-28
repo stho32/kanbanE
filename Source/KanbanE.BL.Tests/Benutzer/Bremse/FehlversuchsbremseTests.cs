@@ -192,6 +192,24 @@ public class FehlversuchsbremseTests
     }
 
     [Test]
+    public void Wenn_der_eintrag_zwischen_zwei_aufraeumlaeufen_verfaellt_dann_vergisst_ihn_das_buchen_trotzdem_sofort()
+    {
+        var uhr = new GestellteUhr(Zehn);
+        var bremse = new Fehlversuchsbremse(uhr);
+        for (var versuch = 1; versuch <= 4; versuch++)
+        {
+            bremse.Buche(Mi);
+        }
+
+        uhr.Jetzt = Zehn.AddMinutes(14).AddSeconds(30);
+        bremse.Buche(Ab);
+        uhr.Jetzt = Zehn.AddMinutes(15);
+        var nachDemVerfall = bremse.Buche(Mi);
+
+        Assert.That(nachDemVerfall.Buchung!.Fehlversuche, Is.EqualTo(1), "der Eintrag verfiel um 10:15:00, das Aufräumen lief zuletzt um 10:14:30");
+    }
+
+    [Test]
     public void Wenn_hunderttausend_unbekannte_namen_je_einmal_versuchen_und_31_minuten_ruhe_ist_dann_haelt_die_bremse_nur_den_neuen_eintrag()
     {
         var uhr = new GestellteUhr(Zehn);
