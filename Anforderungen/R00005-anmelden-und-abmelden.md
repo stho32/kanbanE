@@ -21,7 +21,7 @@ Bis hier kann nur der Superadmin angemeldet sein, und das auch nur unmittelbar n
 - `POST /api/sitzung` mit `{anmeldename, passwort}` meldet an: bei Erfolg 200, ein neues Sitzungs-Cookie und `{anmeldename}`; sonst 401 `{fehler: "anmeldung.fehlgeschlagen"}`, für unbekannten Namen und falsches Passwort gleich und ohne Cookie.
 - Jede Anmeldung stellt eine neue Sitzung aus. Eine mitgesendete alte Sitzung desselben Browsers wird dabei beendet, Sitzungen auf anderen Geräten bleiben bestehen.
 - `DELETE /api/sitzung` meldet ab: Die Sitzung des Cookies ist danach auf dem Server beendet, und die Antwort 204 lässt das Cookie ablaufen. Ohne oder mit ungültigem Cookie kommt ebenfalls 204.
-- Jeder Weg unter `/api/` ohne Sitzung oder Key antwortet 401 `{fehler: "anmeldung.erforderlich"}`. Ausgenommen sind nur die als anonym gekennzeichneten Wege: Anmelden, Instanz, API-Beschreibung und bei offener Einrichtung die Einrichtung.
+- Jeder Weg unter `/api/` ohne Sitzung oder Key antwortet 401 `{fehler: "anmeldung.erforderlich"}`. Ausgenommen sind nur die als anonym gekennzeichneten Wege: Anmelden, Abmelden, Instanz, API-Beschreibung und bei offener Einrichtung die Einrichtung.
 - Eine schreibende Anfrage ohne Key, deren Herkunft nicht die Instanz selbst ist, wird mit 403 `{fehler: "herkunft.unzulaessig"}` abgewiesen. Das gilt auch für Anmelden, Abmelden und die Einrichtung.
 - Bei 401 `anmeldung.erforderlich` zeigt die Oberfläche die Anmeldeseite mit Anmeldename und Passwort. Nach dem Anmelden kehrt sie zur zuletzt geöffneten Adresse zurück. Das Abmelden verwirft den Zustand der Seite erst nach der Antwort 204; endet es mit 5xx, einer anderen Antwort oder einem Verbindungsabbruch, bleibt die Seite stehen und sagt, dass die Sitzung möglicherweise noch aktiv ist.
 - Die Anmeldeseite zeigt den Hinweis, dass bei einem vergessenen Passwort der Superadmin ein neues setzt. Es gibt keinen Reset-Link.
@@ -56,7 +56,7 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 
 ### Anmeldepflicht und Herkunft
 
-- [ ] Gegeben eine eingerichtete Instanz ohne Sitzung, wenn ein Client jeden Endpunkt abtastet, den das Programm registriert, dann antwortet jeder mit 401 `{"fehler": "anmeldung.erforderlich"}`, außer `POST /api/sitzung`, `GET /api/instanz` und der API-Beschreibung. Bei offener Einrichtung bleibt es bei 409 `einrichtung.offen` (R00003). (Akzeptanztest über den API-Treiber; die Abtastung kommt aus der Endpunktliste des Programms, nicht aus einer festen Pfadliste)
+- [ ] Gegeben eine eingerichtete Instanz ohne Sitzung, wenn ein Client jeden Endpunkt abtastet, den das Programm registriert, dann antwortet jeder mit 401 `{"fehler": "anmeldung.erforderlich"}`, außer `POST /api/sitzung`, `DELETE /api/sitzung`, `GET /api/instanz` und der API-Beschreibung. Nach abgeschlossener Einrichtung antwortet auch `POST /api/einrichtung/superadmin` ohne Sitzung mit 401. Bei offener Einrichtung bleibt es bei 409 `einrichtung.offen` (R00003). (Akzeptanztest über den API-Treiber; die Abtastung kommt aus der Endpunktliste des Programms, nicht aus einer festen Pfadliste)
 - [ ] Gegeben `mi`, wenn sich ein Client mit `mi-passwort-0815` und `Origin: https://fremd.example` anmeldet, dann ist die Antwort 403 `{"fehler": "herkunft.unzulaessig"}` ohne `Set-Cookie`. Mit dem `Origin` der Instanz und ganz ohne `Origin` und `Sec-Fetch-Site` (Agent) ist sie 200. Ein Abmelden mit fremdem `Origin` ergibt 403, und die Sitzung bleibt bestehen. (Unit: Entscheidungstabelle der Herkunftsprüfung; Akzeptanztest über den API-Treiber für die genannten Fälle)
 
 ### Passwort bleibt geheim
@@ -86,7 +86,7 @@ Vorplanung aus der WBS (B0070–B0079). Welche Bubbles es beim Bauen wirklich we
    - 2.2 Anmeldename lesen (B0071); genau ein Hash prüfen: der des Benutzers oder der Scheinhash (B0070), vor jeder Transaktion
    - 2.3 fehlgeschlagen → 401, Protokoll „fehlgeschlagen“
    - 2.4 Erfolg: wenn nötig Neu-Hash (B0074); neue Sitzung ausstellen (B0030); eine Transaktion: alte Sitzung des Cookies löschen, abgelaufene aufräumen, neue anlegen (B0071) → 200 + `Set-Cookie`
-3. **`DELETE /api/sitzung`** (B0077 → B0072): Cookie → SHA-256 → Zeile löschen → 204 + abgelaufenes Cookie
+3. **`DELETE /api/sitzung`** (B0077 → B0072), als anonym gekennzeichnet (idempotent, ohne Daten): Cookie → SHA-256 → Zeile löschen → 204 + abgelaufenes Cookie
 4. **Oberfläche** (B0078): jede 401 `anmeldung.erforderlich` → Adresse merken, Anmeldeseite; Erfolg → zurück zur Adresse; Abmelden → `DELETE` → erst bei 204 Zustand leeren → Anmeldeseite; sonst bleibt die Seite stehen, Streifen „Abmelden hat nicht geklappt.“ mit „Erneut versuchen“ (Frist je Anfrage 10 s, nur `GET /api/wer` entscheidet über das Formular — Notiz im Artboard)
 5. **Akzeptanztest** (B0079): Testsprache „Anmelden und abmelden“, API-Treiber mit Cookie-Speicher und Herkunftsköpfen, Browser-Treiber, Protokoll der Testinstanz lesen
 
@@ -94,7 +94,7 @@ Artboard: `Dokumentation/Wireframes/D0003.dc.html` (Dialog D0003 Anmelden). Der 
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
-**Wichtige Einstiegsstellen:** Middleware-Kette in `Program.cs` (`KanbanE.Web`): Einrichtungssperre → Herkunft → Sitzung auflösen → Anmeldepflicht → Rechte. Dazu die Endpunkte `POST`/`DELETE /api/sitzung`, die Kennzeichnung „anonym“ an `GET /api/instanz`, der API-Beschreibung und der Einrichtung sowie `index.html` der Oberfläche.
+**Wichtige Einstiegsstellen:** Middleware-Kette in `Program.cs` (`KanbanE.Web`): Einrichtungssperre → Herkunft → Sitzung auflösen → Anmeldepflicht → Rechte. Dazu die Endpunkte `POST`/`DELETE /api/sitzung`, die Kennzeichnung „anonym“ an `POST`/`DELETE /api/sitzung`, `GET /api/instanz`, der API-Beschreibung und, bei offener Einrichtung, der Einrichtung sowie `index.html` der Oberfläche.
 
 - `Passwort` (Operation, erweitert): Scheinhash beim Start, Neu-Hash-Bedarf.
   - `Passworthash Scheinhash` (je Prozess), `bool BrauchtNeuHash(Passworthash hash)`

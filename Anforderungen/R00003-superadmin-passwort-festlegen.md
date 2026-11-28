@@ -25,7 +25,7 @@ Ohne Superadmin gibt es niemanden, der Benutzer anlegt, den Ablageordner festleg
 - Das Passwort hat mindestens 12 und höchstens 128 Zeichen (gezählt in Unicode-Codepunkten), ohne Zwang zu Zeichenklassen; Oberfläche und Server prüfen dieselbe Regel, entscheidend ist der Server (400 mit Grund).
 - Nach dem Festlegen besteht genau ein Superadmin mit Anmeldename `superadmin` und Kürzel `sa`; die Antwort setzt das Sitzungs-Cookie, und der Superadmin ist angemeldet.
 - `GET /api/wer` nennt für eine Cookie-Sitzung den Anmeldenamen; ohne Sitzung antwortet er 401.
-- Ist die Einrichtung abgeschlossen, antwortet `POST /api/einrichtung/superadmin` immer mit 409 `einrichtung.abgeschlossen`, und das bestehende Passwort bleibt.
+- Ist die Einrichtung abgeschlossen, antwortet `POST /api/einrichtung/superadmin` mit einer Sitzung des Superadmins oder eines Benutzers mit 409 `einrichtung.abgeschlossen`, ohne Sitzung mit 401 `anmeldung.erforderlich` (anonym ist der Weg nur bei offener Einrichtung, R00005); das bestehende Passwort bleibt in beiden Fällen. Verliert ein Aufruf den Wettlauf bei offener Einrichtung, antwortet er 409 `einrichtung.abgeschlossen`.
 
 ## Nicht-funktionale Anforderungen
 
@@ -55,12 +55,12 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 
 ### Kein zweites Festlegen
 
-- [ ] Gegeben eine Instanz, deren Superadmin mit `korrekt-pferd-42` festgelegt ist, wenn `POST /api/einrichtung/superadmin` mit `{"passwort": "anderes-passwort-99"}` gesendet wird, mit und ohne das Cookie der ersten Sitzung, dann ist die Antwort beide Male 409 `{"fehler": "einrichtung.abgeschlossen"}`, kein Cookie wird gesetzt, und `GET /api/wer` mit dem ersten Cookie nennt weiterhin `superadmin`. (Akzeptanztest über den API-Treiber)
+- [ ] Gegeben eine Instanz, deren Superadmin mit `korrekt-pferd-42` festgelegt ist, wenn `POST /api/einrichtung/superadmin` mit `{"passwort": "anderes-passwort-99"}` gesendet wird, dann ist die Antwort mit dem Cookie der ersten Sitzung 409 `{"fehler": "einrichtung.abgeschlossen"}` und ohne Cookie 401 `{"fehler": "anmeldung.erforderlich"}`; beide Male wird kein Cookie gesetzt, und `GET /api/wer` mit dem ersten Cookie nennt weiterhin `superadmin`. (Akzeptanztest über den API-Treiber)
 - [ ] Gegeben eine leere Datenbank, wenn zwei Einrichtungen gleichzeitig ankommen, dann erhält genau eine „festgelegt“ (200) und die andere „abgeschlossen“ (409), und es besteht genau ein Benutzer mit dem Recht Superadmin; dasselbe gilt, wenn die zweite Anfrage zwischen der Prüfung „noch kein Superadmin“ und dem Anlegen eintrifft — die Verletzung des Unique-Index wird 409, nie 500. (Integrationstest gegen die Einrichtung auf echter Test-Datenbank: deterministisch über einen Haken zwischen Prüfung und Anlegen, zusätzlich ein Lauf mit zwei parallelen Aufrufen)
 
 ### Passwort bleibt geheim
 
-- [ ] Gegeben eine leere Datenbank, wenn der Superadmin mit der Marke `Kanbane-Marke-7391` als Passwort festgelegt wird und danach ein Versuch mit `Kanbane-Marke-7392` mit 409 scheitert, dann enthält weder die Konsolen- und Protokollausgabe noch eine Antwort noch eine Spalte der Datenbank eine der beiden Marken, und `PasswortHash` des Superadmins hat die Form `pbkdf2-sha512$210000$<salz>$<hash>` mit 16 Byte Salz und 32 Byte Hash (base64). (Akzeptanztest, echtes Programm, mit Positivkontrolle: die Marke steht im gesendeten Anfragekörper; Datenbankprüfung als Integrationstest)
+- [ ] Gegeben eine leere Datenbank, wenn der Superadmin mit der Marke `Kanbane-Marke-7391` als Passwort festgelegt wird und danach ein Versuch mit `Kanbane-Marke-7392` mit dem Cookie der ersten Sitzung mit 409 scheitert, dann enthält weder die Konsolen- und Protokollausgabe noch eine Antwort noch eine Spalte der Datenbank eine der beiden Marken, und `PasswortHash` des Superadmins hat die Form `pbkdf2-sha512$210000$<salz>$<hash>` mit 16 Byte Salz und 32 Byte Hash (base64). (Akzeptanztest, echtes Programm, mit Positivkontrolle: die Marke steht im gesendeten Anfragekörper; Datenbankprüfung als Integrationstest)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -86,7 +86,7 @@ Vorplanung aus der WBS (B0027–B0039); welche Bubbles es beim Bauen wirklich we
    - 2.2 Passwortregel (B0028) → 400 mit Grund
    - 2.3 Hash vor der Transaktion (B0029), Sitzungswert ausstellen (B0030)
    - 2.4 eine Transaktion: Superadmin anlegen nur `WHERE NOT EXISTS` unter `UPDLOCK, HOLDLOCK`, dann Sitzung; Fehler 2601/2627 → abgeschlossen (B0031)
-   - 2.5 festgelegt → 200 + `Set-Cookie`; abgeschlossen → 409 `einrichtung.abgeschlossen`
+   - 2.5 festgelegt → 200 + `Set-Cookie`; abgeschlossen → 409 `einrichtung.abgeschlossen` (mit Sitzung), ohne Sitzung 401 aus der Anmeldepflicht
 3. **`GET /api/wer`** (B0036 → B0033): Cookie → SHA-256 → Sitzung lesen, Ablauf prüfen → Anmeldename bzw. 401
 4. **`GET /api/instanz`** (B0037): Auskunft um `einrichtung` erweitert
 5. **Oberfläche** (B0038): `GET /api/instanz` → offen: Einrichtung; sonst Startseite mit dem angemeldeten Benutzer aus `GET /api/wer`
