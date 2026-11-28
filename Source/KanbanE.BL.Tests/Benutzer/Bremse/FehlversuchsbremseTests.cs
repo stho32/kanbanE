@@ -143,6 +143,85 @@ public class FehlversuchsbremseTests
     }
 
     [Test]
+    public void Wenn_nach_abgelaufener_sperre_gebucht_und_zurueckgenommen_wird_dann_beginnt_keine_neue_sperre()
+    {
+        var uhr = new GestellteUhr(Zehn);
+        var bremse = new Fehlversuchsbremse(uhr);
+        BucheFuenfmal(bremse, Mi);
+        uhr.Jetzt = Zehn.AddSeconds(60);
+
+        bremse.Buche(Mi).Buchung!.Zuruecknehmen();
+        var danach = bremse.Buche(Mi);
+
+        Assert.That(danach.IstGesperrt, Is.False, "die Sperre lief um 10:00:30 ab; das Zurücknehmen darf keine neue beginnen");
+        Assert.That(danach.Buchung!.Fehlversuche, Is.EqualTo(6));
+    }
+
+    [Test]
+    public void Wenn_bei_vier_fehlversuchen_gebucht_und_zurueckgenommen_wird_dann_beginnt_die_sperre_30_sekunden_ab_der_alten_zeit()
+    {
+        var uhr = new GestellteUhr(Zehn);
+        var bremse = new Fehlversuchsbremse(uhr);
+        for (var versuch = 1; versuch <= 4; versuch++)
+        {
+            bremse.Buche(Mi);
+        }
+
+        uhr.Jetzt = Zehn.AddSeconds(20);
+        bremse.Buche(Mi).Buchung!.Zuruecknehmen();
+        var fuenfter = bremse.Buche(Mi);
+        uhr.Jetzt = Zehn.AddSeconds(20 + 29);
+        var zuFrueh = bremse.Buche(Mi);
+        uhr.Jetzt = Zehn.AddSeconds(20 + 30);
+        var rechtzeitig = bremse.Buche(Mi);
+
+        Assert.That(fuenfter.Buchung!.Fehlversuche, Is.EqualTo(5));
+        Assert.That(zuFrueh.IstGesperrt, Is.True);
+        Assert.That(zuFrueh.Wartezeit, Is.EqualTo(TimeSpan.FromSeconds(1)));
+        Assert.That(rechtzeitig.IstGesperrt, Is.False);
+    }
+
+    [Test]
+    public void Wenn_bei_neun_fehlversuchen_nach_der_sperre_gebucht_und_zurueckgenommen_wird_dann_gilt_die_alte_zeit()
+    {
+        var uhr = new GestellteUhr(Zehn);
+        var bremse = new Fehlversuchsbremse(uhr);
+        BucheFuenfmal(bremse, Mi);
+        for (var weiterer = 6; weiterer <= 9; weiterer++)
+        {
+            uhr.Jetzt = uhr.Jetzt + Wartezeit.Nach(weiterer - 1)!.Value;
+            Assert.That(bremse.Buche(Mi).IstGesperrt, Is.False);
+        }
+
+        var neunte = uhr.Jetzt;
+        uhr.Jetzt = neunte + Wartezeit.Nach(9)!.Value + TimeSpan.FromSeconds(5);
+        bremse.Buche(Mi).Buchung!.Zuruecknehmen();
+        var danach = bremse.Buche(Mi);
+
+        Assert.That(danach.IstGesperrt, Is.False);
+        Assert.That(danach.Buchung!.Fehlversuche, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void Wenn_nach_dem_buchen_eine_fremde_buchung_kam_dann_nimmt_das_zuruecknehmen_nur_die_zahl_zurueck_und_laesst_die_neuere_zeit()
+    {
+        var uhr = new GestellteUhr(Zehn);
+        var bremse = new Fehlversuchsbremse(uhr);
+        var erste = bremse.Buche(Mi).Buchung!;
+        uhr.Jetzt = Zehn.AddSeconds(10);
+        bremse.Buche(Mi);
+
+        erste.Zuruecknehmen();
+        for (var versuch = 1; versuch <= 3; versuch++)
+        {
+            bremse.Buche(Mi);
+        }
+
+        Assert.That(bremse.Buche(Mi).Buchung!.Fehlversuche, Is.EqualTo(5), "nach 1 + 1 - 1 + 3 Buchungen ist die vierte neue die fünfte");
+        Assert.That(bremse.Buche(Mi).Wartezeit, Is.EqualTo(TimeSpan.FromSeconds(30)));
+    }
+
+    [Test]
     public void Wenn_das_zuruecknehmen_die_fuenfte_buchung_trifft_dann_beginnt_keine_sperre()
     {
         var bremse = new Fehlversuchsbremse(new GestellteUhr(Zehn));

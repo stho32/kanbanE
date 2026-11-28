@@ -16,6 +16,15 @@ internal sealed class HaltendesPasswortverfahren : ZaehlendesPasswortverfahren
         }
     }
 
+    public void Halte()
+    {
+        while (_angehalten.Wait(0))
+        {
+        }
+
+        _freigabe.Reset();
+    }
+
     public void Gib()
     {
         _freigabe.Set();

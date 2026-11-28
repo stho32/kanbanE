@@ -108,7 +108,7 @@ public class AnmeldungMitBremseTests
         var aufbau = Aufbau.Neu(datenbank, 8);
         await FuehreFehlversucheAus(aufbau, "mi", 5);
 
-        var andererName = await aufbau.AnmeldenAsync("mi ", PasswortVonMi, null);
+        var andererName = await aufbau.AnmeldenAsync("mi\u00A0", PasswortVonMi, null);
 
         Assert.That(andererName.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen), "ein anderer, unbekannter Name hat eigene fünf Versuche");
     }
@@ -178,6 +178,31 @@ public class AnmeldungMitBremseTests
             Assert.That(funfVersuche.Ausgang, Is.EqualTo(Anmeldeausgang.Fehlgeschlagen), $"{name}: fünf Versuche vor der Sperre");
             Assert.That(sechster.Ausgang, Is.EqualTo(Anmeldeausgang.Gesperrt), name);
         }
+    }
+
+    [Test]
+    public async Task Wenn_mi_nach_abgelaufener_sperre_bei_vollem_platz_ueberlastet_wird_dann_gelingt_das_richtige_passwort_danach()
+    {
+        await using var datenbank = await LegeDatenbankMitMiAnAsync();
+        var haltend = new HaltendesPasswortverfahren();
+        var aufbau = Aufbau.Neu(datenbank, 2, haltend);
+        haltend.Gib();
+        await FuehreFehlversucheAus(aufbau, "mi", 5);
+        haltend.Halte();
+        aufbau.Uhr.Jetzt = Zehn.AddSeconds(30);
+        var halter = Task.Run(() => aufbau.AnmeldenAsync("halter", Falsch, null));
+        await haltend.WarteBisAngehaltenAsync(1);
+        var wartender = Task.Run(() => aufbau.AnmeldenAsync("mi", Falsch, null));
+        await WarteBisZeitgeberAsync(aufbau.Uhr, 1);
+        aufbau.Uhr.Jetzt = Zehn.AddSeconds(31);
+        var ueberlastet = await wartender.WaitAsync(TimeSpan.FromSeconds(30));
+        haltend.Gib();
+        await halter.WaitAsync(TimeSpan.FromSeconds(30));
+
+        var danach = await aufbau.AnmeldenAsync("mi", PasswortVonMi, null);
+
+        Assert.That(ueberlastet.Ausgang, Is.EqualTo(Anmeldeausgang.Ueberlastet));
+        Assert.That(danach.IstAngemeldet, Is.True, "der überlastete Versuch darf keine neue Sperre beginnen");
     }
 
     [Test]

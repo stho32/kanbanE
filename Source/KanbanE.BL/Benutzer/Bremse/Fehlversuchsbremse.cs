@@ -40,8 +40,9 @@ public sealed class Fehlversuchsbremse
             }
 
             var fehlversuche = (bisher?.Fehlversuche ?? 0) + 1;
-            _eintraege[schluessel] = new Eintrag(fehlversuche, jetzt);
-            return Bremsentscheid.Gebucht(new Buchung(this, schluessel, fehlversuche));
+            var gebucht = new Eintrag(fehlversuche, jetzt);
+            _eintraege[schluessel] = gebucht;
+            return Bremsentscheid.Gebucht(new Buchung(this, schluessel, fehlversuche, bisher, gebucht));
         }
     }
 
@@ -53,13 +54,20 @@ public sealed class Fehlversuchsbremse
         }
     }
 
-    internal void NimmEineBuchungZurueck(Zaehlschluessel schluessel)
+    internal void NimmEineBuchungZurueck(Zaehlschluessel schluessel, Eintrag? vorher, Eintrag gebucht)
     {
         lock (_sperre)
         {
             var hatEinenEintrag = _eintraege.TryGetValue(schluessel, out var eintrag);
             if (!hatEinenEintrag)
             {
+                return;
+            }
+
+            var istNochDieEigeneBuchung = eintrag == gebucht;
+            if (istNochDieEigeneBuchung)
+            {
+                StelleWiederHer(schluessel, vorher);
                 return;
             }
 
@@ -72,6 +80,17 @@ public sealed class Fehlversuchsbremse
 
             _eintraege.Remove(schluessel);
         }
+    }
+
+    private void StelleWiederHer(Zaehlschluessel schluessel, Eintrag? vorher)
+    {
+        if (vorher is null)
+        {
+            _eintraege.Remove(schluessel);
+            return;
+        }
+
+        _eintraege[schluessel] = vorher;
     }
 
     private Eintrag? LiesLebendenEintrag(Zaehlschluessel schluessel, DateTimeOffset jetzt)
@@ -134,5 +153,5 @@ public sealed class Fehlversuchsbremse
         return jetzt >= eintrag.LetzteBuchung + Wartezeit.Vergessensfrist(eintrag.Fehlversuche);
     }
 
-    private sealed record Eintrag(int Fehlversuche, DateTimeOffset LetzteBuchung);
+    internal sealed record Eintrag(int Fehlversuche, DateTimeOffset LetzteBuchung);
 }
