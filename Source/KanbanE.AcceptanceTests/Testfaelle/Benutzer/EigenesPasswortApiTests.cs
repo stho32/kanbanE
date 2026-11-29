@@ -179,6 +179,51 @@ public class EigenesPasswortApiTests
         await passwort.SitzungGehoertAsync(mitNeuem!, "mi");
     }
 
+    [Test]
+    public async Task Wenn_mi_scheitert_und_dann_aendert_dann_stehen_beide_zeilen_in_konsole_und_datei_und_die_passwoerter_in_keiner_der_senken()
+    {
+        const string falsch = "Kanbane-Marke-5517";
+        const string neu = "Kanbane-Marke-6628-neu";
+        await using var instanz = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var passwort = new EigenesPasswort(instanz);
+        var w1 = await passwort.MiIstAngemeldetAsync();
+        var w2 = await passwort.MiIstAngemeldetAsync();
+
+        IstFehler(await passwort.AendereAsync(w1, falsch, neu), 400, "passwort.bisheriges-falsch");
+        Assert.That((await passwort.AendereAsync(w1, Alt, neu)).Status, Is.EqualTo(204));
+        await passwort.SitzungIstBeendetAsync(w2);
+        await instanz.BeendeGeordnetAsync();
+
+        foreach (var senke in new[] { ("Konsole", instanz.Konsolenprotokoll()), ("Datei", instanz.Dateiprotokoll()) })
+        {
+            var zeilen = senke.Item2;
+            var abgewiesen = zeilen.Where(zeile => zeile.Ereignis == "passwort.aenderung-abgewiesen" && zeile.Text("grund") == "passwort.bisheriges-falsch").ToList();
+            var geaendert = zeilen.Where(zeile => zeile.Ereignis == "passwort.geaendert" && zeile.Text("benutzer") == "mi" && zeile.Zahl("beendetesitzungen") == 1).ToList();
+            Assert.That(abgewiesen, Has.Count.EqualTo(1), $"{senke.Item1}: Abweisungszeile");
+            Assert.That(geaendert, Has.Count.EqualTo(1), $"{senke.Item1}: Erfolgszeile");
+        }
+
+        var roheDatei = instanz.RoheDateizeilen();
+        Assert.That(roheDatei, Is.Not.Empty, "Positivkontrolle: die Protokolldatei hat Zeilen");
+        var senken = new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["Konsole"] = instanz.Konsolenausgabe(),
+            ["rohe Protokolldatei"] = roheDatei,
+            ["Antworten"] = instanz.AlleAntworten.Select(antwort => antwort.Inhalt + string.Join(";", antwort.Kopfzeilen)).ToList()
+        };
+        foreach (var geheimnis in new[] { falsch, neu, Alt })
+        {
+            Assert.That(instanz.AlleGesendetenInhalte, Has.Some.Contains(geheimnis), $"Positivkontrolle: {geheimnis} wurde gesendet");
+            Assert.Multiple(() =>
+            {
+                foreach (var (name, inhalt) in senken)
+                {
+                    Assert.That(inhalt, Has.None.Contains(geheimnis), $"{geheimnis} in {name}");
+                }
+            });
+        }
+    }
+
     [TestCase("ohne Cookie", 401, "anmeldung.erforderlich")]
     [TestCase("ungültiger Cookie", 401, "anmeldung.erforderlich")]
     [TestCase("fremde Herkunft", 403, "herkunft.unzulaessig")]

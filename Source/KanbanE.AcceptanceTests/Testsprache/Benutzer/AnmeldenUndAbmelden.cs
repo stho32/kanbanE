@@ -160,6 +160,21 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         return _instanz.Konsolenprotokoll();
     }
 
+    public IReadOnlyList<Protokollzeile> Dateiprotokoll()
+    {
+        return _instanz.Dateiprotokoll();
+    }
+
+    public IReadOnlyList<string> RoheDateizeilen()
+    {
+        return _instanz.RoheDateizeilen();
+    }
+
+    public async Task BeendeGeordnetAsync()
+    {
+        await _instanz.BeendeGeordnetAsync();
+    }
+
     public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(Func<Protokollzeile, bool> gesucht, int sekunden)
     {
         var ende = DateTime.UtcNow.AddSeconds(sekunden);
