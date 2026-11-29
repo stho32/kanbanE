@@ -61,6 +61,10 @@ internal sealed class BoardwechselImBrowser(IPage seite)
 
     public Task SetzeAnsichtAsync(Ansicht ansicht) => seite.SetViewportSizeAsync(ansicht.Breite, ansicht.Hoehe);
 
+    public async Task<int> LaengeDesSuchtextesAsync() => (await Suche.InputValueAsync()).Length;
+
+    public Task<string?> MaximaleLaengeDesSuchfeldesAsync() => Suche.GetAttributeAsync("maxlength");
+
     public Task<double> HoeheDerTrefferlisteAsync() => seite.EvaluateAsync<double>("document.querySelector('#board-optionen').getBoundingClientRect().height");
 
     /// <summary>Namen der Bedienstellen des Umschalters, die ohne Seitenscrollen nicht ganz im Bild liegen oder nicht anklickbar sind.</summary>

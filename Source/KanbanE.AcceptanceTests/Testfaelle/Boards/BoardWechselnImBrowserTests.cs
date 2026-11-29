@@ -201,4 +201,26 @@ public sealed class BoardWechselnImBrowserTests
         await wechsel.ZeigtHinweisAsync("40 Treffer angezeigt");
         Assert.That(await wechsel.NichtBedienbareStellenAsync(mitWeiterenTreffern: false), Is.Empty, "40 Treffer, letzte Seite");
     }
+
+    [Test]
+    public async Task Wenn_mehr_als_100_Zeichen_eingefuegt_werden_dann_haelt_das_Suchfeld_100_und_die_Suche_laeuft()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        var wechsel = seite.Boardwechsel;
+        await wechsel.OeffneAsync();
+        Assert.That(await wechsel.MaximaleLaengeDesSuchfeldesAsync(), Is.EqualTo("100"));
+
+        foreach (var (laenge, zeichen) in new[] { (100, 'W'), (101, 'X'), (150, 'Y') })
+        {
+            await wechsel.SucheAsync(new string(zeichen, laenge));
+            await wechsel.ZeigtHinweisAsync("Keine Treffer");
+            Assert.That(await wechsel.LaengeDesSuchtextesAsync(), Is.EqualTo(100), $"{laenge} Zeichen eingefügt");
+        }
+
+        await wechsel.SucheAsync(string.Concat(Enumerable.Repeat("🚀", 60)));
+        await wechsel.ZeigtHinweisAsync("Keine Treffer");
+        await wechsel.SucheAsync("ent");
+        await wechsel.ZeigtBoardsAsync("Entwicklung");
+    }
 }
