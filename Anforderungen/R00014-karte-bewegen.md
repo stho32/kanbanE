@@ -26,8 +26,8 @@ Hinweis zur Vision und zum Domänenwissen: [Historie](../Dokumentation/Domaenenw
 - [Historie](../Dokumentation/Domaenenwissen/D00015-historie.md)
 - [Ereignis](../Dokumentation/Domaenenwissen/D00016-ereignis.md)
 - [Person](../Dokumentation/Domaenenwissen/D00040-person.md)
-
-„Spaltenwechsel“ und „Umsortieren“ fehlen im Domänenwissen (Offene Fragen).
+- [Spaltenwechsel](../Dokumentation/Domaenenwissen/D00045-spaltenwechsel.md)
+- [Umsortieren](../Dokumentation/Domaenenwissen/D00046-umsortieren.md)
 
 ## User Stories
 
@@ -113,7 +113,7 @@ damit das Board zeigt, woran gerade gearbeitet wird und was als Nächstes dran i
 - Bewegen verlangt die Stufe „bearbeiten“; ein unsichtbares und ein nicht vorhandenes Board ergeben dieselbe Antwort 404, „eingeladen“ ergibt 403. Der Superadmin bewegt ohne Rechtezeile.
 - Ein Zug ist eine Transaktion: scheitert ein Teil, liegt die Karte an ihrer alten Stelle, und die Historie ist unverändert.
 - Ab dieser Anforderung trägt jede neue Historienzeile die Person des handelnden Benutzers, auch beim Anlegen einer Aufgabe (Nachtrag an R00009); ältere Zeilen bleiben, wie sie sind.
-- Das Ziehen zeigt die gegriffene Karte und eine Einfügemarke; die Karte steht nach dem Loslassen sofort an der neuen Stelle und springt bei einem Fehler zurück. Jeder Zug, jeder Abbruch und jeder Fehler wird in der Ansagezone der Board-Sicht gesprochen.
+- Das Ziehen zeigt die gegriffene Karte und eine Einfügemarke; die Karte steht nach dem Loslassen sofort an der neuen Stelle und springt bei einem Fehler zurück. Hält der Benutzer die gegriffene Karte an den Rand der Bahnen oder einer Spalte, scrollt die Sicht dort von selbst, solange er hält, damit jede Spalte und jede Stelle erreichbar ist, auch bei 360 px. Jeder Zug, jeder Abbruch und jeder Fehler wird in der Ansagezone der Board-Sicht gesprochen.
 
 ## Nicht-funktionale Anforderungen
 
@@ -153,7 +153,7 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 
 ### Ziehen
 
-- [ ] Gegeben „In Arbeit“ mit A, B, C und X in „Zu erledigen“, wenn `mi` X über die zweite Lücke von „In Arbeit“ zieht und loslässt, dann steht X sofort an Platz 2, auch wenn die Antwort 2 s braucht. Für jede Kombination aus Ausgang und Eingabeart (Maus, Touch): 200 → X bleibt, die Ansage nennt Spalte und Platz; 200 mit `bewegt: false` → X bleibt; 403, 404, 400 `spalte.ungueltig` und 500 → X steht wieder an der alten Stelle, eine Meldung und die Ansage nennen den Ausgang; Netzabbruch und keine Antwort nach 15 s → X steht wieder an der alten Stelle, die Meldung sagt „nicht bestätigt“, und die Sicht liest beide Spalten neu; 401 → Anmeldeseite. Für jede Kombination aus Abbruchweg (Escape, Loslassen außerhalb einer Spalte, `pointercancel`, Neuladen während des Ziehens) und Eingabeart: kein Aufruf, X an der alten Stelle. Zwei schnelle Züge enden im Stand des zweiten. Auf Touch scrollt kurzes Wischen die Spalte, ein Zug beginnt erst nach Halten. Ein Titel `<b>x</b>` erscheint in der Ansage als Text. Die Kombinationen sind aus Aufzählungen erzeugt, nicht von Hand. (Browser-E2E, Browser-Eigenes, mit verzögert antwortendem Server; die Frist ist im Test verkürzbar)
+- [ ] Gegeben „In Arbeit“ mit A, B, C und X in „Zu erledigen“, wenn `mi` X über die zweite Lücke von „In Arbeit“ zieht und loslässt, dann steht X sofort an Platz 2, auch wenn die Antwort 2 s braucht. Für jede Kombination aus Ausgang und Eingabeart (Maus, Touch): 200 → X bleibt, die Ansage nennt Spalte und Platz; 200 mit `bewegt: false` → X bleibt, die Ansage lautet „„X“ bleibt in „<Spalte>“ an Platz <n>.“; 403, 404, 400 `spalte.ungueltig` und 500 → X steht wieder an der alten Stelle, eine Meldung und die Ansage nennen den Ausgang; Netzabbruch und keine Antwort nach 15 s → X steht wieder an der alten Stelle, die Meldung sagt „nicht bestätigt“, und die Sicht liest beide Spalten neu; 401 → Anmeldeseite. Für jede Kombination aus Abbruchweg (Escape, Loslassen außerhalb einer Spalte, `pointercancel`, Neuladen während des Ziehens) und Eingabeart: kein Aufruf, X an der alten Stelle. Zwei schnelle Züge enden im Stand des zweiten. Auf Touch scrollt kurzes Wischen die Spalte, ein Zug beginnt erst nach Halten. Auf einer Breite von 360 px mit X in „Zu erledigen“ gegriffen scrollen die Bahnen, wenn der Zeiger am rechten Rand gehalten wird, bis „Erledigt“ sichtbar ist; lässt er dort los, liegt X oben in „Erledigt“; mit der Maus bei 1120 px in einer Spalte mit 50 Karten ebenso senkrecht bis zur 50. Karte (Browser-E2E, Browser-Eigenes). Ein Titel `<b>x</b>` erscheint in der Ansage als Text. Die Kombinationen sind aus Aufzählungen erzeugt, nicht von Hand. (Browser-E2E, Browser-Eigenes, mit verzögert antwortendem Server; die Frist ist im Test verkürzbar)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -183,7 +183,7 @@ Vorplanung aus der WBS (B0186–B0199). Welche Bubbles es beim Bauen wirklich we
 5. **Person** (B0191): `AngemeldeterBenutzer.PersonId`, auch für das Anlegen aus R00009
 6. **Akzeptanztest** (B0199): Testsprache „Karte bewegen“, derselbe Testfall gegen API- und Browser-Treiber
 
-Artboard: `Dokumentation/Wireframes/D0007.dc.html` (Board-Sicht, Zustand `#zustand-board-aufgaben`). Die Zustände des Ziehens fehlen dort noch; der gestalter zeichnet sie vor dem Bau (Zeichenauftrag im Bericht der Karte #62). Für diesen Slice gelten dann gegriffene Karte, Einfügemarke zwischen zwei Karten, leere Zielspalte, abgewiesenes Ablegen und die Handy-Breite.
+Artboard: `Dokumentation/Wireframes/D0007.dc.html` (Board-Sicht, Zustand `#zustand-board-aufgaben`). Die Zustände des Ziehens (`#ziehen-gegriffen`, `-einfuegemarke`, `-leere-spalte`, `-abgewiesen`, `-unbestaetigt`, je hell, dunkel und 360 px) sind gezeichnet und vom product-owner freigegeben (PO #62); Randzone und Geschwindigkeit des Randscrollens entscheiden gestalter und entwickler (Richtwert: Zone von der Zielgröße `--kd-ziel`, gleichmäßig, ohne Animation, auch bei `prefers-reduced-motion`).
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
@@ -224,11 +224,10 @@ Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Intera
 
 ## Offene Fragen
 
-- Keine blockierenden. Vorläufig gelten die Empfehlungen (planer, Karte #62; WBS „Offene Fragen“):
-  - Ein Umsortieren innerhalb einer Spalte steht nicht in der Historie; nachrüstbar als Ereignis der Aufgabe, ohne die Tabellen zu ändern (Empfehlung architekt und planer; Frage an den product-owner aus ADR-0022).
-  - Die API nimmt einen Index, keinen Anker (`vor`/`nach`), bis I0065 oder I0070 zeigt, dass der Index nicht reicht.
-  - Die Wortlaute der Meldungen und Ansagen sind Vorschlag bis zur Freigabe des Artboards D0007 (product-owner): „„Login reparieren“ liegt jetzt in „In Arbeit“ an Platz 2.“, „Bewegen abgebrochen.“, „Du darfst auf diesem Board keine Karten bewegen.“ (403), „Diese Karte gibt es auf dem Board nicht mehr.“ (404), „Diese Spalte gibt es nicht mehr.“ (400), „Die Karte konnte nicht bewegt werden.“ (500), „Die Bewegung konnte nicht bestätigt werden.“ (Netzabbruch, Frist).
-- „Spaltenwechsel“ und „Umsortieren“ fehlen im Domänenwissen, und die Definition der Historie („aller schreibenden Aktionen“) passt nicht zu einem Umsortieren ohne Eintrag (Frage an den fachspezialist).
+- Keine blockierenden. Entschieden (product-owner, Karte #62, `AI-Team/po-entscheidungen.md`):
+  - Ein Umsortieren innerhalb einer Spalte steht nicht in der Historie; nachrüstbar als Ereignis der Aufgabe, ohne die Tabellen zu ändern — bestätigt (PO #62).
+  - Die API nimmt einen Index, keinen Anker (`vor`/`nach`), bis I0065 oder I0070 zeigt, dass der Index nicht reicht — bestätigt (PO #62).
+  - Die Wortlaute der Meldungen und Ansagen sind freigegeben (PO #62, `AI-Team/po-entscheidungen.md`, Zeile „Wortlaute der Meldungen und Ansagen“); die Kriterien nennen sie dort, wo sie geprüft werden.
 
 ## Manuelle Vorbereitungstätigkeiten
 
