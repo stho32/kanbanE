@@ -19,6 +19,8 @@ internal sealed class EigenesPasswort(AnmeldenUndAbmelden instanz)
         return SuperadminFestlegen.SitzungscookieAus(anmeldung)!;
     }
 
+    public Anmeldeschleifen StarteAnmeldeschleifenMitAltemPasswort(int anzahl) => new(instanz, Alt, anzahl);
+
     public Task<Apiantwort> AendereAsync(string? sitzung, string bisheriges = Alt, string neues = Neu,
         string? herkunft = null, string? abrufStelle = null) =>
         instanz.SendeUndMerkeAsync(PasswortaenderungApi.Aenderung(sitzung, bisheriges, neues, herkunft, abrufStelle));
@@ -49,5 +51,38 @@ internal sealed class EigenesPasswort(AnmeldenUndAbmelden instanz)
         Assert.That(antwort.Status, Is.EqualTo(status));
         Assert.That(antwort.Inhalt, Is.EqualTo($"{{\"fehler\":\"{fehler}\"}}"));
         Assert.That(antwort.GesetzteCookies, Is.Empty);
+    }
+}
+
+internal sealed class Anmeldeschleifen
+{
+    private readonly System.Collections.Concurrent.ConcurrentBag<string> _sitzungen = [];
+    private readonly Task[] _schleifen;
+    private volatile bool _angehalten;
+
+    public Anmeldeschleifen(AnmeldenUndAbmelden instanz, string passwort, int anzahl)
+    {
+        _schleifen = Enumerable.Range(0, anzahl).Select(_ => Task.Run(() => MeldeSichAnAsync(instanz, passwort))).ToArray();
+    }
+
+    public IReadOnlyCollection<string> Sitzungen => _sitzungen.ToArray();
+
+    public async Task HalteAnAsync()
+    {
+        _angehalten = true;
+        await Task.WhenAll(_schleifen);
+    }
+
+    private async Task MeldeSichAnAsync(AnmeldenUndAbmelden instanz, string passwort)
+    {
+        while (!_angehalten)
+        {
+            var antwort = await instanz.WennSichEinClientAnmeldetAsync(AnmeldenUndAbmelden.Mi, passwort);
+            var cookie = SuperadminFestlegen.SitzungscookieAus(antwort);
+            if (antwort.Status == 200 && cookie is not null)
+            {
+                _sitzungen.Add(cookie);
+            }
+        }
     }
 }
