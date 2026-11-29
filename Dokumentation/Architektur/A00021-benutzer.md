@@ -35,14 +35,14 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 - eingehend: `BenutzerAnlegen` ([A00051](A00051-benutzer-anlegen.md)) schreibt `dbo.Benutzer` in der Transaktion mit der Person ([A00052](A00052-personen.md))
 - ausgehend: der aufgelöste Benutzer an [A00015 Rechte](A00015-rechte.md)
 - ausgehend: `GET /api/wer` liefert mit I0094 zusätzlich `kuerzel` (nur neue Felder); eine Frage „gibt es dieses Kürzel?“ für `Aufgaben` ([ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md), Punkt 2); `AngemeldeterBenutzer` trägt `Id` (I0049) und `Kuerzel`
-- ausgehend: je Anmeldeversuch `Fehlversuchsbremse.Buche` ([A00046](A00046-fehlversuchsbremse.md)) vor dem Hash und `Pruefplatz.BelegeAsync` ([A00047](A00047-pruefplatz.md)) um den Hash; Ergebnisse „gesperrt“ (Wartezeit) und „überlastet“ ([ADR-0019](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md))
+- ausgehend: je Anmeldeversuch `Fehlversuchsbremse.Buche` ([A00046](A00046-fehlversuchsbremse.md)) mit dem Schlüssel aus `Anmeldeschluessel.Aus` vor dem Hash und `Pruefplatz.BelegeAsync` ([A00047](A00047-pruefplatz.md)) um den Hash; Ergebnisse „gesperrt“ (Wartezeit) und „überlastet“ ([ADR-0019](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md))
 
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
 - [A00052 Personen](A00052-personen.md) (Kürzel und Name leben dort, `Benutzer.PersonId`)
-- [A00046 Fehlversuchsbremse](A00046-fehlversuchsbremse.md) (geplant, Kind)
-- [A00047 Prüfplatz](A00047-pruefplatz.md) (geplant, Kind)
+- [A00046 Fehlversuchsbremse](A00046-fehlversuchsbremse.md) (Kind)
+- [A00047 Prüfplatz](A00047-pruefplatz.md) (Kind)
 - [A00017 Konfiguration](A00017-konfiguration.md) (geplant)
 
 ## Entscheidungen

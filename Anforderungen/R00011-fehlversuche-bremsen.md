@@ -185,7 +185,9 @@ Artboard: `Dokumentation/Wireframes/D0003.dc.html` (Dialog D0003 Anmelden). Für
 
 - `Wartezeit` (Operation, pur): Wartezeit und Vergessensfrist aus der Zahl der Fehlversuche.
   - `static TimeSpan? Nach(int fehlversuche)`, `static TimeSpan Vergessensfrist(int fehlversuche)`, `static int GanzeSekunden(TimeSpan rest)`
-- `Zaehlschluessel` (DTO, immutable): Schlüssel mit Namensraum Id oder Name.
+- `Zaehlschluessel` (DTO, immutable): Schlüssel mit Namensraum Id oder Name; die Bremse kennt weder Kandidat noch Namen.
+  - `static Zaehlschluessel AusBenutzer(int benutzerId)`, `static Zaehlschluessel AusUnbekanntemNamen(string wert)`
+- `Anmeldeschluessel` (Operation, pur, in Anmelden): bildet den Schlüssel aus Kandidat und getipptem Namen.
   - `static Zaehlschluessel Aus(Anmeldekandidat? kandidat, string getippterName)`
 - `Fehlversuchsbremse` (Operation mit Zustand, eine Instanz je Prozess): bucht, entscheidet und vergisst.
   - `Bremsentscheid Buche(Zaehlschluessel schluessel)`

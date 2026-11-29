@@ -5,7 +5,7 @@ code: KanbanE.BL/Benutzer/Aendern
 ebene: Komponente
 eltern: A00021
 repo: kanbanE
-status: Geplant
+status: Aktiv
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/Aendern/
@@ -43,4 +43,4 @@ Die Komponente ändert das Passwort des angemeldeten Benutzers nach Prüfung des
 
 ## Notizen / Quellen
 
-Soll-Stand (Karte #16); kein Code. Durchsetzung: Test „nach der Änderung gilt bei Anmeldung nur das neue“; „falsches bisheriges → 400, altes gilt weiter, Sitzungen unverändert“; „andere Sitzung desselben Benutzers tot, eigene lebt, Sitzung eines zweiten Benutzers lebt“; Haken zwischen Prüfung und Schreiben (Hash geändert → `bisheriges-falsch`, nichts gelöscht); `THROW` nach dem `UPDATE` → Rollback beider; genau ein Hash je Änderung, keiner bei verletzter Regel; Körper 16 KiB + 1 mit Content-Length und chunked → 413; Passwort in keiner Protokollzeile.
+Umgesetzt mit Karte #16; mit I0015 zählt ein falsches bisheriges Passwort im Zähler der Fehlversuchsbremse mit ([A00046](A00046-fehlversuchsbremse.md), [A00047](A00047-pruefplatz.md)). Durchsetzung: Test „nach der Änderung gilt bei Anmeldung nur das neue“; „falsches bisheriges → 400, altes gilt weiter, Sitzungen unverändert“; „andere Sitzung desselben Benutzers tot, eigene lebt, Sitzung eines zweiten Benutzers lebt“; Haken zwischen Prüfung und Schreiben (Hash geändert → `bisheriges-falsch`, nichts gelöscht); `THROW` nach dem `UPDATE` → Rollback beider; genau ein Hash je Änderung, keiner bei verletzter Regel; Körper 16 KiB + 1 mit Content-Length und chunked → 413; Passwort in keiner Protokollzeile.

@@ -5,7 +5,7 @@ code: KanbanE.BL/Benutzer/Bremse
 ebene: Komponente
 eltern: A00021
 repo: kanbanE
-status: Geplant
+status: Aktiv
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/Bremse/
@@ -25,11 +25,11 @@ Die Fehlversuchsbremse zählt geprüfte Passwortversuche je Benutzer im Prozesss
 
 - eingehend: `Buche(schluessel)` aus `Anmeldung.AnmeldenAsync` ([A00021](A00021-benutzer.md)) und aus der Passwortänderung (I0016, [ADR-0018](../ADRs/0018-eigenes-passwort-aendern.md)); Antwort: gesperrt mit Wartezeit (ganze Sekunden, mindestens 1) oder eine `Buchung` mit `Erfolg()` (Eintrag löschen) und `Zuruecknehmen()` (Anzahl − 1, wenn der Versuch gar nicht geprüft wurde)
 - ausgehend: Zeit über `TimeProvider`; nichts sonst — keine Datenbank, kein Zufall
-- Schlüssel: Id des aufgelösten Benutzers, sonst der normalisierte Name (am Ende ohne Leerzeichen, Großbuchstaben)
+- Schlüssel: `Zaehlschluessel` mit Raum und festem Wert: `AusBenutzer(id)` für den aufgelösten Benutzer, `AusUnbekanntemNamen(wert)` für einen unbekannten Namen. Den Wert bildet der Aufrufer: `Anmeldeschluessel.Aus` in [A00021](A00021-benutzer.md) nimmt für einen unbekannten Namen den SHA-256 (hex, 64 Zeichen) des Namens ohne Leerzeichen am Ende in Großbuchstaben, damit Länge und Speicher fest bleiben
 
 ## Abhaengigkeiten
 
-- Keine; der Aufrufer ([A00021](A00021-benutzer.md), Host über [A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)) bildet den Schlüssel und übersetzt „gesperrt“ in 429.
+- Keine. Die Bremse kennt weder Kandidat noch Namen (kein Verweis auf die Komponente Anmelden, Fitness Function R6 im Topic Benutzer); der Aufrufer ([A00021](A00021-benutzer.md), Host über [A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)) bildet den Schlüssel und übersetzt „gesperrt“ in 429.
 
 ## Entscheidungen
 

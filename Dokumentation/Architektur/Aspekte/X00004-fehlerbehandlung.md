@@ -24,7 +24,7 @@ quellen:
 
 ## Systemantwort
 
-- Eine einheitliche Fehlerform der API: `{fehler}` mit `400`, `401`, `403`, `404`, `409`, `503`; nie `422`, nie Klartext-HTML (I0034).
+- Eine einheitliche Fehlerform der API: `{fehler}` mit `400`, `401`, `403`, `404`, `409`, `429` (Fehlversuchsbremse: zusätzlich `wartezeitSekunden` im Körper und der Kopf `Retry-After`, [A00046](../A00046-fehlversuchsbremse.md)), `503`; nie `422`, nie Klartext-HTML (I0034).
 - Ein Fehlercode je Ursache (Formfehler, nicht angemeldet, nicht erlaubt, nicht gefunden, Konflikt, Grenze, Flut), damit die Oberfläche dieselbe Ursache gleich behandelt.
 - Startfehler sind eigene Wege mit fester Liste ([ADR-0011](../../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md), Typ `Startcode` in [A00023](../A00023-start.md)): 0 Ende, 1 unerwarteter Fehler, 2 Konfiguration oder Zertifikate, 3 Migration, 4 Port belegt, 5 Datenbank nicht erreichbar; jeweils eine Zeile `kanbanE: Start verweigert (<code>): <text>` auf stderr, kein Port geöffnet (I0002). Codes werden nie umnummeriert.
 - Kein stiller Ersatzwert: ein Fehler, der eine Aktion verhindert, wird gemeldet (Antwort oder Meldung in der Oberfläche), nie verschluckt.
