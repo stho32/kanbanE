@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Benutzer;
@@ -10,13 +11,44 @@ internal sealed class EigenesPasswort(AnmeldenUndAbmelden instanz)
 
     public Task<string> MiIstAngemeldetAsync() => instanz.GegebenMiIstAngemeldetAsync();
 
-    public async Task<string> JbIstAngemeldetAsync()
+    public const string PasswortVonJb = "jb-passwort-4711";
+
+    public Task<string> JbIstAngemeldetAsync() => BenutzerIstAngemeldetAsync("jb", PasswortVonJb);
+
+    public async Task<string> BenutzerIstAngemeldetAsync(string name, string passwort)
     {
-        const string passwort = "jb-passwort-4711";
-        await instanz.LegeBenutzerAnAsync("jb", passwort);
-        var anmeldung = await instanz.WennSichEinClientAnmeldetAsync("jb", passwort);
+        await instanz.LegeBenutzerAnAsync(name, passwort);
+        var anmeldung = await instanz.WennSichEinClientAnmeldetAsync(name, passwort);
         Assert.That(anmeldung.Status, Is.EqualTo(200));
         return SuperadminFestlegen.SitzungscookieAus(anmeldung)!;
+    }
+
+    public async Task GegebenFehlversucheBeimAendernAsync(string sitzung, int anzahl)
+    {
+        for (var versuch = 1; versuch <= anzahl; versuch++)
+        {
+            IstFehler(await AendereAsync(sitzung, Vertippt), 400, "passwort.bisheriges-falsch");
+        }
+    }
+
+    public async Task GegebenFehlversucheBeimAnmeldenAsync(int anzahl)
+    {
+        for (var versuch = 1; versuch <= anzahl; versuch++)
+        {
+            IstFehler(await instanz.WennSichEinClientAnmeldetAsync(AnmeldenUndAbmelden.Mi, Vertippt), 401, "anmeldung.fehlgeschlagen");
+        }
+    }
+
+    public Task<string> PasswortHashVonAsync(string anmeldename) => Benutzerbestand.PasswortHashAsync(instanz.TestdatenbankVerbindung, anmeldename);
+
+    public static void IstGesperrt(Apiantwort antwort, string grund)
+    {
+        var sekunden = FehlversucheBremsen.WartezeitAus(antwort);
+        Assert.That(antwort.Status, Is.EqualTo(429), antwort.Inhalt);
+        Assert.That(antwort.Inhalt, Is.EqualTo($"{{\"fehler\":\"{grund}\",\"wartezeitSekunden\":{sekunden}}}"));
+        Assert.That(sekunden, Is.InRange(1, 30));
+        Assert.That(antwort.Kopfzeilen, Does.Contain($"retry-after: {sekunden}").And.Contain("cache-control: no-store"));
+        Assert.That(antwort.GesetzteCookies, Is.Empty);
     }
 
     public Anmeldeschleifen StarteAnmeldeschleifenMitAltemPasswort(int anzahl) => new(instanz, Alt, anzahl);

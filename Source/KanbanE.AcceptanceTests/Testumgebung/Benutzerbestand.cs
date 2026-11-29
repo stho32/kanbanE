@@ -36,6 +36,12 @@ internal static class Benutzerbestand
         return await LiesAsync(verbindungszeichenfolge, LiesBenutzerMitAnmeldename, "@Anmeldename", anmeldename, LiesBenutzerzeile);
     }
 
+    public static async Task<string> PasswortHashAsync(string verbindungszeichenfolge, string anmeldename)
+    {
+        var hashes = await LiesAsync(verbindungszeichenfolge, "SELECT PasswortHash FROM dbo.Benutzer WHERE Anmeldename = @Anmeldename", "@Anmeldename", anmeldename, leser => leser.GetString(0));
+        return hashes.Single();
+    }
+
     public static async Task<int> AnzahlPersonenAsync(string verbindungszeichenfolge)
     {
         return await ZaehleAsync(verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Person");
