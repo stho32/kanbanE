@@ -39,7 +39,24 @@ internal static class Spaltenbildung
             weiter = new Kartencursor(spalteId, gelieferte[^1].Position);
         }
 
-        var karten = new Karten(gelieferte.Select(platz => new Karte(platz.Aufgabe)));
+        var karten = new Karten(gelieferte.Select(BildeKarte));
         return new Kartenseite(anzahl, karten, weiter);
+    }
+
+    private static Karte BildeKarte(Platzzeile platz)
+    {
+        Kartennummer? nummer = null;
+        if (platz.Kreis is not null && platz.Nummer is long gezogen)
+        {
+            nummer = new Kartennummer(platz.Kreis, gezogen);
+        }
+
+        var kuerzel = Array.Empty<string>();
+        if (platz.Zustaendige is not null)
+        {
+            kuerzel = platz.Zustaendige.Split(',');
+        }
+
+        return new Karte(platz.Aufgabe, nummer, platz.Titel, new Kartenzustaendige(kuerzel));
     }
 }

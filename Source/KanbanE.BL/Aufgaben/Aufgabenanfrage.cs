@@ -1,0 +1,3 @@
+namespace KanbanE.BL.Aufgaben;
+
+public sealed record Aufgabenanfrage(string? Titel, string? Board, IReadOnlyList<string>? Zustaendige, int? Spalte);

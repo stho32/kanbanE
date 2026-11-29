@@ -13,5 +13,7 @@ public sealed class Kuerzelliste
 
     public string this[int index] => _kuerzel[index];
 
+    internal IReadOnlyList<string> AlsListe() => _kuerzel;
+
     public IEnumerator<string> GetEnumerator() => ((IEnumerable<string>)_kuerzel).GetEnumerator();
 }

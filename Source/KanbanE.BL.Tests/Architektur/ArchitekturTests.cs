@@ -79,6 +79,11 @@ public class ArchitekturTests
     [TestCase("Nummernkreis", "Nummernkreise/NummernkreisRepository.cs")]
     [TestCase("BoardEreignis", "Ereignisse/EreignisRepository.cs")]
     [TestCase("BoardNutzung", "Boards/Nutzung/BoardnutzungRepository.cs")]
+    [TestCase("Platz", "Boards/Platzierung/PlatzRepository.cs")]
+    [TestCase("Aufgabe", "Aufgaben/AufgabenRepository.cs")]
+    [TestCase("AufgabeZustaendige", "Aufgaben/AufgabenRepository.cs")]
+    [TestCase("AufgabeEreignis", "Ereignisse/EreignisRepository.cs")]
+    [TestCase("Spaltenwechsel", "Ereignisse/EreignisRepository.cs")]
     public void R4_jede_Boardtabelle_hat_genau_ein_schreibendes_Repository(string tabelle, string repository)
     {
         var dateien = _quelle.QuelldateienMit("KanbanE.BL", Schreibzugriff(tabelle).IsMatch);
@@ -88,13 +93,15 @@ public class ArchitekturTests
     }
 
     [Test]
-    public void R4_Platz_hat_bis_zum_ersten_Schreibweg_keinen_Schreiber_und_wird_im_Topic_Boards_gelesen()
+    public void R4_Platz_und_Aufgabe_werden_nur_im_Topic_Boards_gelesen_und_die_Folge_PlatzOben_zieht_nur_die_Platzierung()
     {
-        var schreiber = _quelle.QuelldateienMit("KanbanE.BL", Schreibzugriff("Platz").IsMatch);
-        var leser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("FROM dbo.Platz", StringComparison.Ordinal));
+        var platzleser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("FROM dbo.Platz", StringComparison.Ordinal));
+        var aufgabenleser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("JOIN dbo.Aufgabe ", StringComparison.Ordinal));
+        var folge = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("NEXT VALUE FOR dbo.PlatzOben", StringComparison.Ordinal));
 
-        Assert.That(schreiber, Is.Empty);
-        Assert.That(leser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
+        Assert.That(platzleser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
+        Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
+        Assert.That(folge, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
     }
 
     private static Regex Schreibzugriff(string tabelle)

@@ -1,3 +1,3 @@
 namespace KanbanE.BL.Boards.Ansicht;
 
-public sealed record Karte(Guid Aufgabe);
+public sealed record Karte(Guid Aufgabe, Kartennummer? Nummer, string Titel, Kartenzustaendige Zustaendige);

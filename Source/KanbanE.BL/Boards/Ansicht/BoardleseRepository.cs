@@ -12,7 +12,7 @@ internal sealed class BoardleseRepository(string verbindung)
                    THEN CAST(1 AS BIT)
                    ELSE CAST(0 AS BIT)
                END AS IstAbschluss,
-               z.Anzahl, k.AufgabeId, k.Position
+               z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige
           FROM dbo.Spalte s
          CROSS APPLY
                (
@@ -23,8 +23,15 @@ internal sealed class BoardleseRepository(string verbindung)
                ) z
          OUTER APPLY
                (
-                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position
+                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
+                          (
+                              SELECT STRING_AGG(z.Kuerzel, ',') WITHIN GROUP (ORDER BY z.Kuerzel)
+                                FROM dbo.AufgabeZustaendige z
+                               WHERE z.AufgabeId = p.AufgabeId
+                          ) AS Zustaendige
                      FROM dbo.Platz p
+                     JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
+                     LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                     ORDER BY p.Position
@@ -35,7 +42,7 @@ internal sealed class BoardleseRepository(string verbindung)
         """;
 
     private const string LiesErsteSeite = """
-        SELECT z.Anzahl, k.AufgabeId, k.Position
+        SELECT z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige
           FROM dbo.Spalte s
          CROSS APPLY
                (
@@ -46,8 +53,15 @@ internal sealed class BoardleseRepository(string verbindung)
                ) z
          OUTER APPLY
                (
-                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position
+                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
+                          (
+                              SELECT STRING_AGG(z.Kuerzel, ',') WITHIN GROUP (ORDER BY z.Kuerzel)
+                                FROM dbo.AufgabeZustaendige z
+                               WHERE z.AufgabeId = p.AufgabeId
+                          ) AS Zustaendige
                      FROM dbo.Platz p
+                     JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
+                     LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                     ORDER BY p.Position
@@ -59,7 +73,7 @@ internal sealed class BoardleseRepository(string verbindung)
         """;
 
     private const string LiesSeiteNachCursor = """
-        SELECT z.Anzahl, k.AufgabeId, k.Position
+        SELECT z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige
           FROM dbo.Spalte s
          CROSS APPLY
                (
@@ -70,8 +84,15 @@ internal sealed class BoardleseRepository(string verbindung)
                ) z
          OUTER APPLY
                (
-                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position
+                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
+                          (
+                              SELECT STRING_AGG(z.Kuerzel, ',') WITHIN GROUP (ORDER BY z.Kuerzel)
+                                FROM dbo.AufgabeZustaendige z
+                               WHERE z.AufgabeId = p.AufgabeId
+                          ) AS Zustaendige
                      FROM dbo.Platz p
+                     JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
+                     LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                       AND p.Position > @Nach
@@ -147,6 +168,25 @@ internal sealed class BoardleseRepository(string verbindung)
             return null;
         }
 
-        return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1));
+        var kreis = TextOderNichts(leser, erstesFeld + 3);
+        long? nummer = null;
+        var hatNummer = !leser.IsDBNull(erstesFeld + 4);
+        if (hatNummer)
+        {
+            nummer = leser.GetInt64(erstesFeld + 4);
+        }
+
+        var zustaendige = TextOderNichts(leser, erstesFeld + 5);
+        return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), kreis, nummer, zustaendige);
+    }
+
+    private static string? TextOderNichts(SqlDataReader leser, int feld)
+    {
+        if (leser.IsDBNull(feld))
+        {
+            return null;
+        }
+
+        return leser.GetString(feld);
     }
 }

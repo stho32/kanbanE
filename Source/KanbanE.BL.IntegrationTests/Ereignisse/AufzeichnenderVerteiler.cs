@@ -11,9 +11,15 @@ internal sealed class AufzeichnenderVerteiler(string verbindung) : IEreignisvert
     public async Task MeldenAsync(GeschriebenesEreignis ereignis)
     {
         // Eine unbestätigte Zeile darf den Beleg weder liefern noch die aufrufende Transaktion blockieren.
+        var tabelle = "dbo.BoardEreignis";
+        if (ereignis.AufgabeId is not null)
+        {
+            tabelle = "dbo.AufgabeEreignis";
+        }
+
         var sichtbar = await Datenbank.ZaehleAsync(verbindung, $"""
             SELECT COUNT(*)
-              FROM dbo.BoardEreignis WITH (READPAST, READCOMMITTEDLOCK)
+              FROM {tabelle} WITH (READPAST, READCOMMITTEDLOCK)
              WHERE Nr = {ereignis.Nr};
             """);
         Meldungen.Enqueue((ereignis, sichtbar == 1));
