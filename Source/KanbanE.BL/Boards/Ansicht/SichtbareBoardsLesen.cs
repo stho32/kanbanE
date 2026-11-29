@@ -13,7 +13,7 @@ public sealed class SichtbareBoardsLesen(string verbindung)
         var form = Leseformpruefung.PruefeBoardauswahl(sortierung, seite, proSeite);
         if (form is LeseformUngueltig ungueltig)
         {
-            return new Boardauswahlergebnis.Ungueltig(ungueltig.Grund);
+            return new Boardauswahlergebnis.FalscheLeseform(ungueltig.Grund);
         }
 
         var auswahlform = (Boardauswahlform)form;

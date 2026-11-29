@@ -14,7 +14,7 @@ public sealed class KartenSeiteLesen(string verbindung)
         var form = Leseformpruefung.PruefeKartenseite(spalteId, nach, limit);
         if (form is LeseformUngueltig ungueltig)
         {
-            return new Kartenseitenergebnis.Ungueltig(ungueltig.Grund);
+            return new Kartenseitenergebnis.FalscheLeseform(ungueltig.Grund);
         }
 
         var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);

@@ -14,7 +14,7 @@ public sealed class BoardAnsehen(string verbindung)
         var form = Leseformpruefung.PruefeBoardlesen(kartenProSpalte);
         if (form is LeseformUngueltig ungueltig)
         {
-            return new Boardleseergebnis.Ungueltig(ungueltig.Grund);
+            return new Boardleseergebnis.FalscheLeseform(ungueltig.Grund);
         }
 
         var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);

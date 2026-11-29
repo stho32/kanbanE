@@ -132,13 +132,13 @@ public sealed class BoardAnsehenTests
     {
         const string unerreichbar = "Server=127.0.0.1,1;Database=x;User Id=x;Password=x;Connect Timeout=1;Encrypt=False";
 
-        var board = await new BoardAnsehen(unerreichbar).AusfuehrenAsync(new(1, "mi", false), "entwicklung", "201");
-        var seite = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", false), "entwicklung", 7, "kaputt", null);
-        var limit = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", false), "entwicklung", 7, null, "0");
+        var board = await new BoardAnsehen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false), "entwicklung", "201");
+        var seite = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false), "entwicklung", 7, "kaputt", null);
+        var limit = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false), "entwicklung", 7, null, "0");
 
-        Assert.That(board, Is.EqualTo(new Boardleseergebnis.Ungueltig(Leseformgrund.KartenProSpalte)));
-        Assert.That(seite, Is.EqualTo(new Kartenseitenergebnis.Ungueltig(Leseformgrund.Cursor)));
-        Assert.That(limit, Is.EqualTo(new Kartenseitenergebnis.Ungueltig(Leseformgrund.Limit)));
+        Assert.That(board, Is.EqualTo(new Boardleseergebnis.FalscheLeseform(Leseformgrund.KartenProSpalte)));
+        Assert.That(seite, Is.EqualTo(new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Cursor)));
+        Assert.That(limit, Is.EqualTo(new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Limit)));
     }
 
     [Test]
@@ -172,7 +172,7 @@ public sealed class BoardAnsehenTests
         var ergebnis = await new KartenSeiteLesen(welt.Verbindung)
             .AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(board, "Erledigt").Id, ausInArbeit, null);
 
-        Assert.That(ergebnis, Is.EqualTo(new Kartenseitenergebnis.Ungueltig(Leseformgrund.Cursor)));
+        Assert.That(ergebnis, Is.EqualTo(new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Cursor)));
     }
 
     [Test]

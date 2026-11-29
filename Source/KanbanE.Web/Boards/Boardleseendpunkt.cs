@@ -34,7 +34,7 @@ internal static class Boardleseendpunkt
         return ergebnis switch
         {
             Boardauswahlergebnis.Gefunden gefunden => AntworteMitAuswahl(gefunden),
-            Boardauswahlergebnis.Ungueltig ungueltig => Ungueltig(kontext, ungueltig.Grund),
+            Boardauswahlergebnis.FalscheLeseform ungueltig => FalscheLeseform(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens der Board-Liste ist unbekannt.")
         };
     }
@@ -60,7 +60,7 @@ internal static class Boardleseendpunkt
         {
             Boardleseergebnis.Gefunden gefunden => AntworteMitBoard(gefunden),
             Boardleseergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "lesen"),
-            Boardleseergebnis.Ungueltig ungueltig => Ungueltig(kontext, ungueltig.Grund),
+            Boardleseergebnis.FalscheLeseform ungueltig => FalscheLeseform(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Board-Lesens ist unbekannt.")
         };
     }
@@ -82,7 +82,7 @@ internal static class Boardleseendpunkt
         {
             Kartenseitenergebnis.Gefunden gefunden => AntworteMitSeite(gefunden, spalteId),
             Kartenseitenergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "seite"),
-            Kartenseitenergebnis.Ungueltig ungueltig => Ungueltig(kontext, ungueltig.Grund),
+            Kartenseitenergebnis.FalscheLeseform ungueltig => FalscheLeseform(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens einer Kartenseite ist unbekannt.")
         };
     }
@@ -141,7 +141,7 @@ internal static class Boardleseendpunkt
         return Results.Json(Abweisung.Merke(kontext, GrundNichtGefunden), statusCode: StatusCodes.Status404NotFound);
     }
 
-    private static IResult Ungueltig(HttpContext kontext, Leseformgrund grund)
+    private static IResult FalscheLeseform(HttpContext kontext, Leseformgrund grund)
     {
         var fehler = grund switch
         {

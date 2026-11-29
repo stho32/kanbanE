@@ -196,7 +196,7 @@ public sealed class BoardnutzungTests
 
         var ergebnis = await new SichtbareBoardsLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "zuletzt", "1", "101");
 
-        Assert.That(ergebnis, Is.EqualTo(new Boardauswahlergebnis.Ungueltig(Leseformgrund.ProSeite)));
+        Assert.That(ergebnis, Is.EqualTo(new Boardauswahlergebnis.FalscheLeseform(Leseformgrund.ProSeite)));
     }
 
     private static async Task<Merkergebnis> MerkeNachStartAsync(Task start, BoardAlsBenutztMerken merken, Boardwelt welt)

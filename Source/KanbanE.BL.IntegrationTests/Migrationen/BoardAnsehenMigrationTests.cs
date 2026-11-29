@@ -99,8 +99,11 @@ public sealed class BoardAnsehenMigrationTests
     private static async Task LegeBoardMitSpalteAnAsync(string verbindung)
     {
         await Datenbank.FuehreAusAsync(verbindung, """
-            INSERT INTO dbo.Benutzer (Anmeldename, Kuerzel, Name, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-                 VALUES (N'mi', N'mi', N'Mi', 'test', 0, 0, SYSDATETIMEOFFSET());
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 VALUES (N'mi', N'Mi', 1, SYSDATETIMEOFFSET());
+
+            INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                 VALUES (SCOPE_IDENTITY(), N'mi', 'test', 0, 0, SYSDATETIMEOFFSET());
 
             INSERT INTO dbo.Nummernkreis (Art, Kennung, Letzte)
                  VALUES ('eigen', 'entwicklung', 0);
