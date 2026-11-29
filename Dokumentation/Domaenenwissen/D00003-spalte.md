@@ -3,9 +3,9 @@ id: D00003
 name: Spalte
 status: Aktiv
 sprache: de
-verwandt: [D00001, D00004, D00007, D00015, D00021, D00022]
+verwandt: [D00001, D00004, D00007, D00015, D00021, D00022, D00045]
 gebiet: Board
-code: [Spalte, dbo.Spalte, Spaltenwechsel]
+code: [Spalte, dbo.Spalte]
 ---
 
 # Spalte
@@ -28,7 +28,7 @@ Eine Spalte ist ein Fach auf dem Board, in dem die Karten untereinander hängen,
 - gehört zu genau einem [Board](D00001-board.md)
 - enthält 0–n [Karten](D00007-karte.md) in [Board-Reihenfolge](D00021-board-reihenfolge.md); ihr jeweiliger [Platz](D00022-platz.md) bestimmt die Position in der Spalte
 - die aktive Spalte mit der höchsten Position ist die [Abschlussspalte](D00004-abschlussspalte.md)
-- jede Bewegung einer Karte steht als Zeile in `Spaltenwechsel`, der Grundlage der Board-Berichte
+- jeder Wechsel der Spalte steht als [Spaltenwechsel](D00045-spaltenwechsel.md) in der Historie, der Grundlage der Board-Berichte; ein Umsortieren in derselben Spalte schreibt keine Zeile
 
 ## Wechselwirkungen
 

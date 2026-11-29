@@ -3,7 +3,7 @@ id: D00022
 name: Platz
 status: Aktiv
 sprache: de
-verwandt: [D00001, D00003, D00006, D00007, D00021]
+verwandt: [D00001, D00003, D00006, D00007, D00021, D00046]
 gebiet: Board/Karten
 code: [Platz, Platz.Position]
 ---
@@ -30,14 +30,16 @@ Der Platz sagt, in welcher Spalte und an welcher Stelle die Karte einer Aufgabe 
 
 ## Wechselwirkungen
 
-- Die Position eines Platzes bestimmt die Stelle der Karte in der [Board-Reihenfolge](D00021-board-reihenfolge.md). Bewegen ändert den Platz, nicht die Identität der Aufgabe.
+- Die Position eines Platzes bestimmt die Stelle der Karte in der [Board-Reihenfolge](D00021-board-reihenfolge.md). Bewegen ändert den Platz, nicht die Identität der Aufgabe; ein [Umsortieren](D00046-umsortieren.md) ändert nur die Position, ein Spaltenwechsel auch die Spalte.
 
 ## Vorkommen in Anforderungen
 
 - [R00007 Board ansehen](../../Anforderungen/R00007-board-ansehen.md), „Spalten, Zahl und Karten in Board-Reihenfolge“ sowie „Betroffene Verzeichnisstruktur“
+- [R00014 Karte bewegen](../../Anforderungen/R00014-karte-bewegen.md)
 
 ## Notizen / Quellen
 
 - Belegt: [Q01 Auftrag](../Auftrag/kanbanE-auftrag.md#grundlagen), „Board → Grundlagen“ und „Bewegen“, zur boardbezogenen Zuordnung und Reihenfolge.
 - Bestätigt: [ADR-0015](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md#entscheidung), Punkte 5 und 6, zur Eindeutigkeit und zum geplanten Tabellenbezeichner `Platz`. Nicht mit der Position der Spalte auf dem Board (`Spalte.Position`) verwechseln. Die Vergabe neuer Positionswerte entscheiden die Bewegen-Slices.
-- Oberfläche (de): Kein eigenes Label „Platz“ und keine Positionszahl; die Lage der Karte macht den Platz sichtbar. [Dialog D0007 Board](../Wireframes/D0007.dc.html), „Board-Sicht“, Spalten und Karten.
+- Technik: Die neuen Positionswerte vergibt die reine `Platzvergabe` ([A00056](../Architektur/A00056-platzvergabe.md)) mit dem `PlatzRepository` ([A00032](../Architektur/A00032-platzierung.md)); beide sind Technik, kein eigener Fachbegriff. „Neuordnung“ heißt dort das Neubelegen aller Positionen einer Spalte, ohne die Reihenfolge zu ändern. Die *Einfügemarke* beim Ziehen ([A00057](../Architektur/A00057-karte-ziehen.md)) zeigt die Stelle, an die die Karte beim Loslassen kommt, und ist ein Oberflächenelement, kein eigener Fachbegriff.
+- Oberfläche (de): In der Board-Sicht kein eigenes Label „Platz“ und keine Positionszahl; die Lage der Karte macht den Platz sichtbar ([Dialog D0007 Board](../Wireframes/D0007.dc.html), „Board-Sicht“, Spalten und Karten). Beim Ziehen und in den Ansagen heißt die Stelle „Platz n“, von oben ab 1 gezählt („… liegt jetzt in ‚In Arbeit‘ an Platz 2.“ — Wortlaut bis zur Freigabe des Artboards ein Vorschlag); die API zählt stattdessen einen 0-basierten Index ohne die bewegte Karte ([R00014](../../Anforderungen/R00014-karte-bewegen.md)).

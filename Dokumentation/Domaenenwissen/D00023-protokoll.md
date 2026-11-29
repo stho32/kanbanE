@@ -39,6 +39,6 @@ Im Protokoll kann der Betreiber nachlesen, was beim Start und im laufenden Betri
 
 ## Notizen / Quellen
 
-- Abgrenzung: Die [Historie](D00015-historie.md) hält schreibende Aktionen dauerhaft für Verlauf und Berichte fest. Das Protokoll dient der Betriebsdiagnose, ist nach Protokollstufe gefiltert und enthält auch Vorgänge ohne fachliche Änderung.
+- Abgrenzung: Die [Historie](D00015-historie.md) hält die Ereignisse schreibender Aktionen dauerhaft für Verlauf und Berichte fest. Das Protokoll dient der Betriebsdiagnose, ist nach Protokollstufe gefiltert und enthält auch Vorgänge ohne fachliche Änderung.
 - Bestätigt: [R00010 Protokoll schreiben](../../Anforderungen/R00010-protokoll-schreiben.md), „Beschreibung“, „Funktionale Anforderungen“ und „Nicht-funktionale Anforderungen“; Q01 [Auftrag](../Auftrag/kanbanE-auftrag.md), „Agenten → API“; Q03 [Frage F12](../Vorgaenger/kanband/offene-fragen.md), Konfiguration von Protokollstufe und Protokollziel.
 - Code-Zuordnung: `Protokollaufbau` ist der geplante Bezeichner aus R00010, „Grobentwurf“; `log-ordner` und `log-stufe` sind Konfigurationsschlüssel.
