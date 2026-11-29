@@ -42,6 +42,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28 (Lesen: 404 für nicht sichtbar, ein Helfer auch für die Sammlung)
 - [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Anmeldepflicht als Vorgabe: 401 vor 403, anonym nur gekennzeichnet)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0021: Board wechseln — Suche über sichtbare Boards, Sichtbarkeit als Quelle der Abfrage, Combobox im Popover](../ADRs/0021-board-wechseln-suche-ueber-sichtbare-boards-quelle-der-sichtbarkeit-und-combobox.md) — Akzeptiert, 2026-11-29 (Sichtbarkeit als Quelle der Suche)
 
 ## Offene Fragen
 
@@ -54,3 +55,5 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 Rechte: eingeladen (sehen), bearbeiten, Administrator, Superadmin; Key erbt die Rechte seines Benutzers; Agenten zusätzlich WIP-Grenze, Menschen-Spalten, gesperrte Board-Einstellungen, `X-KanbanE-Wer` nur auf eigene Person. Reihenfolge der Abweisungen: 401 vor 403 vor 409.
 
 Ablage nach [ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md): Die Rechte sind Teil des Topics `Boards` (D0007–D0009) und liegen dort im Unterordner `Boards/Rechte/` — als Gruppierung innerhalb eines Topics, nicht als eigener Topic; der Ordner `Boards/` entsteht mit dem ersten Board-Slice. Durchsetzung als Makro-Regel: Architekturtest (kein SQL außerhalb der Provider, R4 in [A00008](A00008-einheitstests.md)), Test je Route mit Board-Bezug auf den Sichtbarkeitshelfer, Review-Punkt bei neuen Routen.
+
+**Sichtbarkeit als Quelle (I0051, ADR-0021):** `Sichtbarkeitsfilter` hält neben dem Prädikat (`EXISTS` auf `BoardRecht`, für Einzelabfragen) eine zweite Form für Listen: für Benutzer ohne Superadmin-Recht beginnt die Abfrage bei `BoardRecht` (Index `(BenutzerId) INCLUDE (BoardId, Stufe)`), für den Superadmin bei `Board`, damit Arbeit und Zeit nur an den sichtbaren Boards hängen. Ein Äquivalenztest hält beide Formen auf derselben Menge. Verwendet von [A00053 Boardsuche](A00053-boardsuche.md).
