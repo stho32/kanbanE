@@ -27,7 +27,7 @@ public class AnmeldungTests
         Assert.That(ergebnis.Anmeldename, Is.EqualTo("mi"));
         Assert.That(verfahren.AnzahlPruefungen, Is.EqualTo(1));
         var aufgeloest = await new Sitzung(repository, new GestellteUhr(Beginn)).AufloesenAsync(ergebnis.Sitzung!.Wert);
-        Assert.That(aufgeloest, Is.EqualTo(new AngemeldeterBenutzer(await IdVonMiAsync(datenbank), "mi", "mi", false, Sitzungswert.IdHashVon(ergebnis.Sitzung.Wert))));
+        Assert.That(aufgeloest, Is.EqualTo(await ErwarteteSitzungVonMiAsync(datenbank, ergebnis.Sitzung.Wert)));
     }
 
     [TestCase("mi", "mi-passwort-0816")]
@@ -125,7 +125,13 @@ public class AnmeldungTests
         Assert.That(warBeendet, Is.True);
         Assert.That(zweitesMalBeendet, Is.False);
         Assert.That(await sitzung.AufloesenAsync(erste.Sitzung.Wert), Is.Null);
-        Assert.That(await sitzung.AufloesenAsync(zweite.Sitzung!.Wert), Is.EqualTo(new AngemeldeterBenutzer(await IdVonMiAsync(datenbank), "mi", "mi", false, Sitzungswert.IdHashVon(zweite.Sitzung.Wert))));
+        Assert.That(await sitzung.AufloesenAsync(zweite.Sitzung!.Wert), Is.EqualTo(await ErwarteteSitzungVonMiAsync(datenbank, zweite.Sitzung.Wert)));
+    }
+
+    private static async Task<AngemeldeterBenutzer> ErwarteteSitzungVonMiAsync(Testdatenbank datenbank, string sitzungswert)
+    {
+        var person = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'mi'");
+        return new(await IdVonMiAsync(datenbank), "mi", "mi", false, Sitzungswert.IdHashVon(sitzungswert), person);
     }
 
     [TestCase(null)]

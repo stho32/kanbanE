@@ -89,7 +89,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
 
         var id = neueKennung();
         var jetzt = uhr.GetUtcNow();
-        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, eingabe.Titel, eingabe.Zustaendige.AlsListe(), jetzt);
+        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.PersonId, eingabe.Titel, eingabe.Zustaendige.AlsListe(), jetzt);
         await _aufgaben.EinfuegenAsync(tx, id, eingabe, benutzer.Id, jetzt, ct);
         await _plaetze.PlatziereObenAsync(tx, ort, id, ct);
         var ereignis = await _ereignisse.AufgabeAngelegtAnhaengenAsync(tx, anlage, ct);

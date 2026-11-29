@@ -41,9 +41,9 @@ public sealed class AufgabeAnlegenTests
         Assert.That(await ZeileAsync(welt, "SELECT CONCAT(SpalteId, '|', Position, '|', AufgabeId) FROM dbo.Platz;"),
             Is.EqualTo($"{zuErledigen.Id}|0|{Kennung}"));
         Assert.That(await ZeileAsync(welt, "SELECT CONCAT(Art, '|', BenutzerId, '|', ISNULL(PersonId, -1), '|', BoardId, '|', Nachgetragen) FROM dbo.AufgabeEreignis;"),
-            Is.EqualTo($"aufgabe.angelegt|{welt.Mi.Id}|-1|{board.Id}|0"));
-        Assert.That(await ZeileAsync(welt, "SELECT CONCAT(ISNULL(VonSpalteId, -1), '|', NachSpalteId, '|', BenutzerId, '|', AufgabeId) FROM dbo.Spaltenwechsel;"),
-            Is.EqualTo($"-1|{zuErledigen.Id}|{welt.Mi.Id}|{Kennung}"));
+            Is.EqualTo($"aufgabe.angelegt|{welt.Mi.Id}|{welt.Mi.PersonId}|{board.Id}|0"));
+        Assert.That(await ZeileAsync(welt, "SELECT CONCAT(ISNULL(VonSpalteId, -1), '|', NachSpalteId, '|', BenutzerId, '|', PersonId, '|', AufgabeId) FROM dbo.Spaltenwechsel;"),
+            Is.EqualTo($"-1|{zuErledigen.Id}|{welt.Mi.Id}|{welt.Mi.PersonId}|{Kennung}"));
         Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, "SELECT Zeitpunkt FROM dbo.AufgabeEreignis"), Is.EqualTo(Boardwelt.Zehn));
         using var wert = JsonDocument.Parse((string)(await Datenbank.LiesWertAsync(welt.Verbindung, "SELECT NeuerWert FROM dbo.AufgabeEreignis"))!);
         Assert.That(wert.RootElement.GetProperty("titel").GetString(), Is.EqualTo("Login reparieren"));

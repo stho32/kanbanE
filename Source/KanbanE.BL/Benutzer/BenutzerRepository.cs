@@ -43,7 +43,7 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         """;
 
     private const string LiesSitzungNachIdHash = """
-        SELECT b.Id, b.Anmeldename, p.Kuerzel, b.IstSuperadmin, s.ZuletztGesehen, s.Ablauf
+        SELECT b.Id, b.Anmeldename, p.Kuerzel, b.IstSuperadmin, s.ZuletztGesehen, s.Ablauf, p.Id
           FROM dbo.Sitzung s
           JOIN dbo.Benutzer b ON b.Id = s.BenutzerId
           JOIN dbo.Person p ON p.Id = b.PersonId
@@ -295,6 +295,7 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
             leser.GetString(2),
             leser.GetBoolean(3),
             leser.GetFieldValue<DateTimeOffset>(4),
-            leser.GetFieldValue<DateTimeOffset>(5));
+            leser.GetFieldValue<DateTimeOffset>(5),
+            leser.GetInt32(6));
     }
 }

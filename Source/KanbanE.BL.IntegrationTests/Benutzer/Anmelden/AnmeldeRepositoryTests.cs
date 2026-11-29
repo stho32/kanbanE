@@ -51,7 +51,8 @@ public class AnmeldeRepositoryTests
         var bestand = await IdHashesAsync(datenbank);
         Assert.That(bestand, Is.EquivalentTo(new[] { zweitesGeraet.IdHash, neu.IdHash }));
         var gelesen = await repository.LiesSitzungAsync(neu.IdHash, CancellationToken.None);
-        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(id, "mi", "mi", false, Beginn, neu.Ablauf)));
+        var person = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'mi'");
+        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(id, "mi", "mi", false, Beginn, neu.Ablauf, person)));
     }
 
     [Test]

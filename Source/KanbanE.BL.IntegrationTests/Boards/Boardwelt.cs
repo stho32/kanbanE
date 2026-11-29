@@ -210,12 +210,12 @@ internal sealed class Boardwelt : IAsyncDisposable
     private static async Task<AngemeldeterBenutzer> BenutzerAsync(string verbindung, string name, bool istSuperadmin)
     {
         var zeile = await Datenbank.LiesWertAsync(verbindung, $"""
-            SELECT CONCAT(b.Id, '|', p.Kuerzel)
+            SELECT CONCAT(b.Id, '|', p.Kuerzel, '|', p.Id)
               FROM dbo.Benutzer b
               JOIN dbo.Person p ON p.Id = b.PersonId
              WHERE b.Anmeldename = '{name}';
             """);
         var teile = ((string)zeile!).Split('|');
-        return new AngemeldeterBenutzer(int.Parse(teile[0]), name, teile[1], istSuperadmin, Sitzungswert.IdHashVon("sitzung"));
+        return new AngemeldeterBenutzer(int.Parse(teile[0]), name, teile[1], istSuperadmin, Sitzungswert.IdHashVon("sitzung"), int.Parse(teile[2]));
     }
 }
