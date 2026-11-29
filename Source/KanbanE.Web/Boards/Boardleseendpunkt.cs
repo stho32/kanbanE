@@ -1,6 +1,7 @@
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Protokoll;
 using Microsoft.AspNetCore.Http.Features;
 using Serilog;
 
@@ -9,7 +10,7 @@ namespace KanbanE.Web.Boards;
 internal static class Boardleseendpunkt
 {
     private const string Pfad = "/api/boards";
-    private static readonly Fehlerantwort NichtGefunden = new("board.nicht-gefunden");
+    private const string GrundNichtGefunden = "board.nicht-gefunden";
 
     public static void Bilde(IEndpointRouteBuilder app, SichtbareBoardsLesen sammlung, BoardAnsehen ansehen, KartenSeiteLesen seiten,
         BoardAlsBenutztMerken merken)
@@ -33,7 +34,7 @@ internal static class Boardleseendpunkt
         return ergebnis switch
         {
             Boardauswahlergebnis.Gefunden gefunden => AntworteMitAuswahl(gefunden),
-            Boardauswahlergebnis.Ungueltig ungueltig => Ungueltig(ungueltig.Grund),
+            Boardauswahlergebnis.Ungueltig ungueltig => Ungueltig(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens der Board-Liste ist unbekannt.")
         };
     }
@@ -58,8 +59,8 @@ internal static class Boardleseendpunkt
         return ergebnis switch
         {
             Boardleseergebnis.Gefunden gefunden => AntworteMitBoard(gefunden),
-            Boardleseergebnis.NichtGefunden => AntworteNichtGefunden("lesen"),
-            Boardleseergebnis.Ungueltig ungueltig => Ungueltig(ungueltig.Grund),
+            Boardleseergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "lesen"),
+            Boardleseergebnis.Ungueltig ungueltig => Ungueltig(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Board-Lesens ist unbekannt.")
         };
     }
@@ -80,8 +81,8 @@ internal static class Boardleseendpunkt
         return ergebnis switch
         {
             Kartenseitenergebnis.Gefunden gefunden => AntworteMitSeite(gefunden, spalteId),
-            Kartenseitenergebnis.NichtGefunden => AntworteNichtGefunden("seite"),
-            Kartenseitenergebnis.Ungueltig ungueltig => Ungueltig(ungueltig.Grund),
+            Kartenseitenergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "seite"),
+            Kartenseitenergebnis.Ungueltig ungueltig => Ungueltig(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens einer Kartenseite ist unbekannt.")
         };
     }
@@ -115,7 +116,7 @@ internal static class Boardleseendpunkt
         return ergebnis switch
         {
             Merkergebnis.Gemerkt => Results.NoContent(),
-            Merkergebnis.NichtGefunden => AntworteNichtGefunden("merken"),
+            Merkergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "merken"),
             _ => throw new InvalidOperationException("Der Ausgang des Merkens ist unbekannt.")
         };
     }
@@ -124,7 +125,7 @@ internal static class Boardleseendpunkt
     {
         kontext.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
         kontext.Response.Headers.Connection = "close";
-        await kontext.Response.WriteAsJsonAsync(new Fehlerantwort("anfrage.zu-gross"), kontext.RequestAborted);
+        await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, "anfrage.zu-gross"), kontext.RequestAborted);
         var istGestueckelt = kontext.Request.ContentLength is null;
         if (istGestueckelt)
         {
@@ -134,13 +135,13 @@ internal static class Boardleseendpunkt
         }
     }
 
-    private static IResult AntworteNichtGefunden(string weg)
+    private static IResult AntworteNichtGefunden(HttpContext kontext, string weg)
     {
         Log.Information("board.nicht-gefunden weg={Weg}", weg);
-        return Results.Json(NichtGefunden, statusCode: StatusCodes.Status404NotFound);
+        return Results.Json(Abweisung.Merke(kontext, GrundNichtGefunden), statusCode: StatusCodes.Status404NotFound);
     }
 
-    private static IResult Ungueltig(Leseformgrund grund)
+    private static IResult Ungueltig(HttpContext kontext, Leseformgrund grund)
     {
         var fehler = grund switch
         {
@@ -153,7 +154,7 @@ internal static class Boardleseendpunkt
             _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund einer ungültigen Leseform.")
         };
         Log.Information("board.lesen-abgewiesen grund={Grund}", fehler);
-        return Results.BadRequest(new Fehlerantwort(fehler));
+        return Results.BadRequest(Abweisung.Merke(kontext, fehler));
     }
 
     private static string? Wert(IQueryCollection abfrage, string name)

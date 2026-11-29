@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Boards;
 using KanbanE.AcceptanceTests.Treiber;
+using KanbanE.AcceptanceTests.Testumgebung;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
@@ -277,13 +278,41 @@ public sealed class BoardAnsehenTests
         await fall.WennEineSeiteGelesenWirdAsync("geheimprojekt-zebra", "Erledigt", mi, "?limit=1");
         await fall.WennDieAuswahlGelesenWirdAsync(mi, "?sortierung=zuletzt&proSeite=5");
 
-        Assert.That(await fall.ProtokollEnthaeltAsync("board.gelesen boardId="), Is.True, string.Join(" | ", fall.Konsolenausgabe()));
-        var zeilen = fall.Konsolenausgabe().Where(zeile => zeile.Contains("board.gelesen", StringComparison.Ordinal)
-            || zeile.Contains("karten.gelesen", StringComparison.Ordinal) || zeile.Contains("boards.gelesen", StringComparison.Ordinal)).ToArray();
-        Assert.That(zeilen, Has.Some.Contains("kartenProSpalte=2").And.Some.Contains("zeilen=5"));
-        Assert.That(zeilen, Has.Some.Contains("karten.gelesen").And.Some.Contains("limit=1"));
-        Assert.That(zeilen, Has.Some.Contains("boards.gelesen").And.Some.Contains("proSeite=5"));
+        Assert.That(await fall.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "board.gelesen"), Is.True, string.Join(" | ", fall.Konsolenausgabe()));
+        Assert.That(await fall.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "boards.gelesen"), Is.True, string.Join(" | ", fall.Konsolenausgabe()));
+        Assert.That(await fall.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "karten.gelesen"), Is.True, string.Join(" | ", fall.Konsolenausgabe()));
+        var zeilen = fall.Konsolenprotokoll();
+        Assert.That(zeilen, Has.Some.Matches<Protokollzeile>(zeile => zeile.Ereignis == "board.gelesen" && zeile.Zahl("kartenprospalte") == 2 && zeile.Zahl("zeilen") == 5));
+        Assert.That(zeilen, Has.Some.Matches<Protokollzeile>(zeile => zeile.Ereignis == "karten.gelesen" && zeile.Zahl("limit") == 1));
+        Assert.That(zeilen, Has.Some.Matches<Protokollzeile>(zeile => zeile.Ereignis == "boards.gelesen" && zeile.Zahl("proseite") == 5));
         Assert.That(fall.Konsolenausgabe(), Has.None.Contains("Zebra"));
+    }
+
+    [Test]
+    public async Task Wenn_die_Leseendpunkte_abweisen_dann_nennt_die_Zeile_den_Grund_der_Antwort()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        var mi = await fall.MiAsync();
+        var spalte = await fall.SpalteAsync("entwicklung", "Erledigt");
+
+        await fall.WennGelesenWirdAsync("gibt-es-nicht", mi);
+        await fall.WennGelesenWirdAsync("entwicklung", mi, "?kartenProSpalte=201");
+        await fall.WennDieSpalteGelesenWirdAsync("entwicklung", 999999, mi);
+        await fall.WennDieSpalteGelesenWirdAsync("entwicklung", spalte, mi, "?limit=0");
+        await fall.WennDieSpalteGelesenWirdAsync("entwicklung", spalte, mi, "?nach=kaputt");
+        await fall.WennDieAuswahlGelesenWirdAsync(mi, "?sortierung=name");
+        await fall.WennDieAuswahlGelesenWirdAsync(mi, "?sortierung=zuletzt&seite=0");
+        await fall.WennDieAuswahlGelesenWirdAsync(mi, "?sortierung=zuletzt&proSeite=101");
+        await fall.WennGemerktWirdAsync("gibt-es-nicht", mi);
+        await fall.WennGemerktWirdAsync("entwicklung", mi, "x");
+        var abweisungen = await fall.AbweisungenImProtokollAsync(10);
+
+        Assert.That(abweisungen, Is.EqualTo(new[]
+        {
+            (404, "board.nicht-gefunden"), (400, "lesen.karten-pro-spalte-ungueltig"), (404, "board.nicht-gefunden"),
+            (400, "lesen.limit-ungueltig"), (400, "lesen.cursor-ungueltig"), (400, "lesen.sortierung-ungueltig"),
+            (400, "lesen.seite-ungueltig"), (400, "lesen.pro-seite-ungueltig"), (404, "board.nicht-gefunden"), (413, "anfrage.zu-gross")
+        }), "je Abweisung eine Zeile mit dem Grund der Antwort, nie ohne-grund");
     }
 
     private static JsonElement Spalte(Apiantwort antwort, int index)
