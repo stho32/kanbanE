@@ -12,9 +12,67 @@ Ein angemeldeter Benutzer legt im Board-Umschalter ein neues Board mit einem Tit
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 2 (Rechte je Board, der Ersteller ist Administrator), Zielbild 3 (Nummer aus Nummernkreisen), Zielbild 4 (jede Aktion eine Transaktion, unveränderliche Historie), Leitplanken 3 (Oberfläche spricht nur über die API), 6 (Rechte an einer Stelle), 7 (Integrität) und 12 (API p95 unter 300 ms).
 
-## Geschäftlicher Nutzen
+## User Stories
 
-Bis hier kann sich ein Benutzer nur anmelden, aber auf nichts arbeiten. Mit dieser Anforderung entsteht das erste Fachobjekt: Fast jede weitere Interaction setzt „das Board Entwicklung“ voraus (I0050 Board ansehen, I0051 Board wechseln, I0083–I0087 Board einrichten und Rechte, I0094 Aufgabe anlegen). Schlüssel, feste Adresse, Spalten-Identität, Nummernkreis, Rechtezeile und das erste Historienereignis werden hier gelegt, und jeder spätere Slice baut darauf auf, statt sie nachzuziehen.
+Als Mitarbeiterin `mi`, die für ein neues Vorhaben einen eigenen Arbeitsplatz braucht,
+möchte ich im Board-Umschalter ein Board mit einem Titel anlegen,
+damit ich sofort ein Board mit den üblichen Spalten habe, das ich als Administratorin einrichten und teilen kann.
+
+### US-1
+
+**Board im Umschalter anlegen**
+
+- **Gegeben** ich bin als `mi` angemeldet und habe noch kein Board
+- **Wenn** ich im Umschalter in der Kopfzeile „Board anlegen“ wähle und „Entwicklung“ anlege
+- **Dann** nennt der Umschalter „Entwicklung“ als aktuelles Board, und die Adresse im Browser endet auf `#/board/entwicklung`
+
+### US-2
+
+**Die Adresse ist schon vergeben**
+
+- **Gegeben** ich habe „Entwicklung“ schon angelegt
+- **Wenn** ich im Umschalter noch einmal „Entwicklung“ anlegen will
+- **Dann** sehe ich „Es gibt schon ein Board unter der Adresse entwicklung.“, mein Titel bleibt im Feld stehen, der Umschalter nennt weiterhin „Entwicklung“ mit der Adresse `#/board/entwicklung`, und es gibt weiterhin nur ein Board „Entwicklung“
+
+### US-3
+
+**Aus dem Titel entsteht keine Adresse**
+
+- **Gegeben** ich bin als `mi` angemeldet
+- **Wenn** ich im Umschalter ein Board mit dem Titel „!!!“ anlegen will
+- **Dann** sehe ich „Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.“, und es ist kein Board entstanden
+
+### US-4
+
+**Ein Client legt das Board über die API an**
+
+- **Gegeben** ein Client mit der Sitzung von `mi`
+- **Wenn** er `POST /api/boards` mit `{"titel": "Käse & Öl!"}` sendet
+- **Dann** antwortet kanbanE 201 mit `Location: /api/boards/kaese-oel`, das Board hat die Spalten „Zu erledigen“, „In Arbeit“ und „Erledigt“ mit „Erledigt“ als Abschlussspalte, seinen eigenen Nummernkreis mit der nächsten Nummer 1, und `mi` ist Administrator
+
+### US-5
+
+**Ohne Anmeldung kein Board**
+
+- **Gegeben** eine eingerichtete Instanz
+- **Wenn** ein Client ohne Sitzung `POST /api/boards` mit „Entwicklung“ sendet
+- **Dann** antwortet kanbanE 401 `anmeldung.erforderlich`, und es gibt danach kein Board
+
+### US-6
+
+**Die Adresse ist lang und das Fenster schmal**
+
+- **Gegeben** es gibt ein Board mit einer Adresse aus 40 Zeichen und mein Fenster ist 320 px breit
+- **Wenn** ich ein Board mit demselben Titel anlegen will
+- **Dann** sehe ich die ganze Adresse in der Meldung „Es gibt schon ein Board unter der Adresse …“, und die Seite lässt sich nicht quer scrollen
+
+### US-7
+
+**Das Anlegen lässt sich nicht bestätigen**
+
+- **Gegeben** ich lege „Planung“ an, und die Verbindung bricht ab oder es kommt 15 Sekunden keine Antwort
+- **Wenn** die Frist abläuft
+- **Dann** bleibt „Planung“ im Feld, ich lese „Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.“, und der Umschalter und die Adresse zeigen unverändert mein bisheriges Board
 
 ## Funktionale Anforderungen
 

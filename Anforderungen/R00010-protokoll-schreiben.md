@@ -18,9 +18,51 @@ Zahlt ein auf: [Vision](R00000-vision.md) — Leitplanke 11 (Logging: Ziel, Form
 - [Einrichtung](../Dokumentation/Domaenenwissen/D00012-einrichtung.md) — eine eingerichtete Instanz ist die Ausgangslage, damit eine Anfrage ohne Anmeldung 401 bekommt (sonst 409 `einrichtung.offen`).
 - Begriffe ohne Glossareintrag: **Protokollstufe** (Debug, Information, Warning, Error) und **Ereignisname** (`anfrage.abgewiesen`). Sie heißen hier bewusst nicht „Stufe“ und „Ereignis“, weil das Glossar diese Wörter schon für die [Stufe](../Dokumentation/Domaenenwissen/D00011-stufe.md) eines Board-Rechts und das [Ereignis](../Dokumentation/Domaenenwissen/D00016-ereignis.md) der Historie vergibt. Die Feldnamen in der Zeile bleiben `stufe` und `ereignis` (ADR-0006).
 
-## Geschäftlicher Nutzen
+## User Stories
 
-Der Betreiber betreibt kanbanE im LAN ohne Sammeldienst. Heute steht das Protokoll nur als Text in der Konsole, geht mit dem Fenster verloren, nennt keine Anfrage und schweigt bei der häufigsten Abweisung, der 401 ohne Anmeldung. Mit JSON-Zeilen in einer Datei kann er nach einem Vorfall nachlesen und filtern (`jq`, `grep`), welche Anfrage woran scheiterte. Und weil weder Rumpf noch Key je im Protokoll stehen, kann er die Datei weitergeben, ohne Geheimnisse oder Inhalte preiszugeben.
+Als Betreiber, der kanbanE auf einem Server im LAN ohne Sammeldienst betreibt,
+möchte ich jeden Protokolleintrag als JSON-Zeile in der Konsole und in einer Datei im Log-Ordner finden, abgewiesene Anfragen mit ihrer Ursache,
+damit ich nach einem Vorfall nachlesen kann, welche Anfrage woran scheiterte, und die Datei weitergeben kann, ohne Inhalte oder Keys preiszugeben.
+
+### US-1
+
+**Abgewiesene Anfrage ohne Geheimnisse**
+
+- **Gegeben** eine eingerichtete Instanz mit Log-Ordner `<tmp>/log` und `log-stufe` `Information`
+- **Wenn** ich ohne Anmeldung `POST /api/boards` mit dem Rumpf `{"titel":"Marke-XY"}` und dem Kopf `Authorization: Bearer kbe_Schluessel-4711` sende
+- **Dann** antwortet kanbanE 401, in der Konsole und in `<tmp>/log/kanbanE-<JJJJMMTT>.json` steht je eine JSON-Zeile mit `zeit` samt Versatz, `stufe` `Information`, `ereignis` `anfrage.abgewiesen`, einer Kennung `anfrage` und `grund` `anmeldung.erforderlich`, und weder „Marke-XY“ noch „kbe_Schluessel-4711“ steht irgendwo im Protokoll
+
+### US-2
+
+**Debug erst mit Stufe Debug**
+
+- **Gegeben** eine eingerichtete Instanz mit `log-stufe` `Information`
+- **Wenn** ich `GET /api/instanz` rufe, kanbanE beende und mit `log-stufe` `Debug` erneut starte und `GET /api/instanz` noch einmal rufe
+- **Dann** steht nach dem ersten Aufruf keine Zeile mit `stufe` `Debug` im Protokoll, nach dem zweiten eine Zeile `anfrage.beantwortet` mit `stufe` `Debug` und `status` 200
+
+### US-3
+
+**Zeilen einer Anfrage zusammenführen**
+
+- **Gegeben** eine Instanz mit `log-stufe` `Debug`
+- **Wenn** ich zweimal ohne Anmeldung `POST /api/boards` sende
+- **Dann** tragen die beiden Zeilen der ersten Anfrage dieselbe Kennung `anfrage` und die beiden der zweiten eine andere
+
+### US-4
+
+**Log-Ordner nicht anlegbar**
+
+- **Gegeben** eine Konfiguration, deren `log-ordner` unter einer vorhandenen Datei liegt (`<tmp>/datei.txt/log`)
+- **Wenn** ich kanbanE starte
+- **Dann** endet es mit Exit-Code 2, die Zeile auf stderr nennt `log-ordner`, und es meldet keine Bereitschaft
+
+### US-5
+
+**Vorgaben ohne Angabe**
+
+- **Gegeben** eine Konfiguration ohne `log-ordner` und ohne `log-stufe`
+- **Wenn** ich kanbanE starte und `GET /api/instanz` rufe
+- **Dann** liegt das Protokoll unter `log/` neben der Konfigurationsdatei, die Zeile `start.bereit` steht darin, und keine Zeile hat `stufe` `Debug`
 
 ## Funktionale Anforderungen
 

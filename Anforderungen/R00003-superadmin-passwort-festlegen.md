@@ -12,9 +12,59 @@ Auf einer leeren Datenbank lässt kanbanE nichts anderes zu, bis der Superadmin 
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 2 (ein Superadmin für die Instanz), Leitplanken 7 (eine Transaktion je Aktion), 11 (nie Passwörter im Protokoll) und 15 (nur HTTPS, `Secure`-Cookie); Nicht-Ziel „kein Passwort-Reset per E-Mail“.
 
-## Geschäftlicher Nutzen
+## User Stories
 
-Ohne Superadmin gibt es niemanden, der Benutzer anlegt, den Ablageordner festlegt (I0013) oder die Instanz pflegt. Die Einrichtung im Browser beim ersten Start kommt ohne Konsole, ohne Standardpasswort und ohne E-Mail aus: der Mensch, der die Instanz startet, öffnet die Adresse und legt das eine Passwort fest. Passwort-Hash, Sitzung und Sperre entstehen hier zum ersten Mal; Anmelden (I0014), Passwort ändern (I0016) und der Notweg auf dem Server (I0010) bauen darauf auf.
+Als Betreiber, der kanbanE zum ersten Mal auf einer leeren Datenbank gestartet hat und die Adresse im Browser öffnet,
+möchte ich als Erstes das Passwort des Superadmins festlegen und danach angemeldet sein,
+damit die Instanz einen Verantwortlichen hat, bevor irgendjemand sonst etwas mit ihr tun kann, und niemand dieses Passwort später über denselben Weg überschreibt.
+
+### US-1
+
+**Eine frische Instanz fragt nur nach dem Superadmin**
+
+- **Gegeben** kanbanE läuft auf Port 51234 mit einer leeren Datenbank
+- **Wenn** ich `https://nuc5:51234/` im Browser öffne
+- **Dann** sehe ich nur die Einrichtung mit dem Anmeldenamen `superadmin` und zwei Feldern für das Passwort, und ein Agent, der `GET /api/boards` ruft, bekommt 409 `einrichtung.offen`, während `GET /api/instanz` mit `einrichtung: "offen"` antwortet
+
+### US-2
+
+**Passwort festlegen und angemeldet sein**
+
+- **Gegeben** die Einrichtung aus US-1
+- **Wenn** ich `korrekt-pferd-42` zweimal eingebe und den Superadmin anlege
+- **Dann** bin ich als `superadmin` angemeldet, nach dem Neuladen weiterhin, und die Einrichtung erscheint nicht mehr
+
+### US-3
+
+**Zu kurzes oder ungleiches Passwort**
+
+- **Gegeben** die Einrichtung aus US-1
+- **Wenn** ich `kurz-pferd1` (11 Zeichen) zweimal eingebe bzw. `korrekt-pferd-42` und `korrekt-pferd-43`, oder ein Passwort mit 129 Zeichen
+- **Dann** nennt die Seite den Grund (mindestens 12 Zeichen, höchstens 128 Zeichen bzw. die Eingaben stimmen nicht überein), meine Eingaben bleiben stehen, und die Einrichtung bleibt offen
+
+### US-4
+
+**Kein zweites Festlegen**
+
+- **Gegeben** der Superadmin ist mit `korrekt-pferd-42` festgelegt
+- **Wenn** jemand über die Einrichtung `anderes-passwort-99` festlegen will
+- **Dann** wird er mit 409 `einrichtung.abgeschlossen` abgewiesen, und `korrekt-pferd-42` bleibt das Passwort des Superadmins
+
+### US-5
+
+**Zwei gleichzeitig**
+
+- **Gegeben** eine leere Datenbank, und zwei Menschen öffnen die Einrichtung zur selben Zeit
+- **Wenn** beide fast gleichzeitig ein Passwort festlegen
+- **Dann** gelingt es genau einem; der andere sieht „Der Superadmin ist bereits festgelegt“, und es gibt genau einen Superadmin
+
+### US-6
+
+**Die Seite lädt oder der Server hakt**
+
+- **Gegeben** ich öffne die Adresse einer frischen Instanz
+- **Wenn** die Instanz noch nicht antwortet, oder ich das Passwort festlege und das Festlegen nicht klappt (Serverfehler, Netz weg)
+- **Dann** sehe ich zuerst nur „Einrichtung wird geladen …“ bzw. bei Ausfall eine Meldung mit „Seite neu laden“, nie ein Formular ohne Auskunft; scheitert das Festlegen, steht „Das Festlegen hat nicht geklappt. Bitte erneut versuchen.“, meine Eingaben bleiben, und ich kann sofort erneut absenden
 
 ## Funktionale Anforderungen
 

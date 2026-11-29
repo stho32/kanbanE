@@ -12,9 +12,51 @@ Der Betreiber startet kanbanE von Hand mit einer Konfiguration, die Datenbank, A
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Leitplanken 1 (ein Prozess, eingebettete Oberfläche, kein Browser), 2 (SQL Server, Migrationen beim Start), 10 (ATDD mit eigenem Akzeptanztest-Projekt) und 14 (MIT); Walking Skeleton für Zielbild 1.
 
-## Geschäftlicher Nutzen
+## User Stories
 
-Jede weitere Interaction braucht einen startbaren Prozess, ein eingespieltes Schema und einen Akzeptanztest, der das echte Programm fährt. Der Slice beweist diesen Weg einmal von der Konfiguration über die Datenbank bis in den Browser, bevor Fachlichkeit dazukommt.
+Als Betreiber, der kanbanE auf einem Server im LAN von Hand startet,
+möchte ich das Programm mit einer Konfiguration aus Datenbank, Adresse und Port starten,
+damit die Instanz mit eingespieltem Schema erreichbar ist, ohne dass sich ein Browser öffnet.
+
+### US-1
+
+**Erster Start auf einer leeren Datenbank**
+
+- **Gegeben** eine leere Test-Datenbank und eine Konfigurationsdatei mit dieser Datenbank, Adresse `127.0.0.1` und einem freien Port, z. B. 51234
+- **Wenn** ich `kanbanE --konfiguration <datei>` starte und danach `GET http://127.0.0.1:51234/api/instanz` rufe
+- **Dann** antwortet die Instanz 200 mit Adresse `http://127.0.0.1:51234` und der Version aus der Startzeile, und das Journal der Datenbank nennt jede Migration des Programms mit einem Zeitpunkt vor dieser Antwort
+
+### US-2
+
+**Zweiter Start auf derselben Datenbank**
+
+- **Gegeben** die Datenbank aus US-1, nachdem ich kanbanE beendet habe
+- **Wenn** ich kanbanE mit derselben Konfiguration erneut starte
+- **Dann** antwortet die Instanz wie in US-1, und das Journal hat dieselben Zeilen mit denselben Zeitpunkten wie vorher
+
+### US-3
+
+**Oberfläche im Browser**
+
+- **Gegeben** kanbanE läuft wie in US-1
+- **Wenn** ich `http://127.0.0.1:51234/` in einem Browser öffne
+- **Dann** sehe ich die Startseite „kanbanE“ in IBM Plex Sans, und alle Dateien der Seite kommen von der Instanz
+
+### US-4
+
+**Kein Browser beim Start**
+
+- **Gegeben** ein Rechner, auf dem kein Browser läuft
+- **Wenn** ich kanbanE starte
+- **Dann** öffnet sich kein Browserfenster, und die Konsole nennt als letzte Startzeile Adresse und Port
+
+### US-5
+
+**Unbekannter API-Pfad**
+
+- **Gegeben** kanbanE läuft wie in US-1
+- **Wenn** ich `GET http://127.0.0.1:51234/api/gibt-es-nicht` rufe
+- **Dann** antwortet die Instanz 404 und liefert nicht die Startseite
 
 ## Funktionale Anforderungen
 

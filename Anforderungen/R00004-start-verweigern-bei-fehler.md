@@ -12,9 +12,43 @@ Kann kanbanE beim Start nicht sauber anlaufen — der Port aus der Konfiguration
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Leitplanken 2 (eine Instanz je Datenbank, Migrationen beim Start), 7 (jede schreibende Aktion eine Transaktion), 11 (Logging) und 13 (von Hand gestartetes CLI-Programm).
 
-## Geschäftlicher Nutzen
+## User Stories
 
-Der Betreiber startet kanbanE von Hand oder per Skript. Heute endet ein Fehlstart mit einer unbehandelten Ausnahme und einem Exit-Code, den die Laufzeit wählt; eine zweite Instanz mit derselben Konfiguration spielt sogar Migrationen auf der Datenbank der laufenden ein, bevor sie am Port scheitert. Mit festen Codes und einer Zeile Ursache erkennt der Betreiber (und jedes Startskript) sofort, was zu tun ist, und die Datenbank bleibt bei jedem Fehlstart in einem bekannten Zustand.
+Als Betreiber, der kanbanE auf einem Server im LAN von Hand oder per Skript startet,
+möchte ich, dass ein Start, der nicht sauber anlaufen kann, mit einem festen Exit-Code und einer Zeile Ursache endet,
+damit ich sofort weiß, was zu tun ist, und die Datenbank nie halb migriert zurückbleibt.
+
+### US-1
+
+**Zweite Instanz auf belegtem Port**
+
+- **Gegeben** eine leere Test-Datenbank und eine Konfiguration mit Adresse `127.0.0.1` und Port 51234, den schon ein anderer Prozess hält
+- **Wenn** ich `kanbanE --konfiguration <datei>` starte
+- **Dann** endet kanbanE mit Exit-Code 4, auf stderr steht `kanbanE: Start verweigert (4): …` mit 51234, und die Datenbank ist danach so leer wie vorher
+
+### US-2
+
+**Gescheiterte Migration**
+
+- **Gegeben** eine Test-Datenbank, in der schon eine leere Tabelle `dbo.Schemamigration` ohne die Spalte `DauerMs` steht, und ein freier Port
+- **Wenn** ich kanbanE starte
+- **Dann** endet kanbanE mit Exit-Code 3, auf stderr steht `0001_schemamigration.sql` mit einer Ursache, die Tabelle hat danach 0 Zeilen, und der Port nimmt keine Verbindung an
+
+### US-3
+
+**Datenbank nicht erreichbar**
+
+- **Gegeben** eine Konfiguration, deren Datenbank auf einen Server-Port ohne Dienst zeigt, mit dem Passwort „Marke-XY-42“ in der Verbindungszeichenkette
+- **Wenn** ich kanbanE starte
+- **Dann** endet kanbanE mit Exit-Code 5 und einer Zeile Ursache, und „Marke-XY-42“ erscheint weder auf stderr noch auf stdout
+
+### US-4
+
+**Ungültige Konfiguration**
+
+- **Gegeben** eine Konfigurationsdatei ohne den Schlüssel `port`
+- **Wenn** ich kanbanE starte
+- **Dann** endet kanbanE mit Exit-Code 2, die Zeile auf stderr nennt den Schlüssel `port`, und es meldet keine Bereitschaft
 
 ## Funktionale Anforderungen
 
