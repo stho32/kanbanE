@@ -157,6 +157,37 @@ public sealed class AufgabeAnlegenTests
             Is.EqualTo("-1024,0"), "je Anlegen ein fallender Folgenwert ≤ 0");
     }
 
+    // B0127, Probe der Folgeseite: der Cursor-Weg liest Nummer, Titel und Zuständige mit einer eigenen Abfrage,
+    // die die erste Seite nicht deckt (Mutant „Titel nur auf der Folgeseite leer“ muss rot werden).
+    [Test]
+    public async Task Wenn_drei_nummerierte_Aufgaben_mit_limit_1_Seite_fuer_Seite_gelesen_werden_dann_tragen_auch_die_Folgeseiten_Nummer_Titel_und_Zustaendige()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var board = await welt.MiLegtAnAsync("Entwicklung");
+        var anlegen = Anlegen(welt);
+        var a = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("Ohne Zuständige", [])));
+        var b = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("Mit zwei Zuständigen", ["mi", "jb"])));
+        var c = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("Mit einer Zuständigen", ["mi"])));
+        var spalteId = Boardwelt.Spalte(board, "Zu erledigen").Id;
+        var lesen = new KartenSeiteLesen(welt.Verbindung);
+
+        var erste = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, null, "1"));
+        var zweite = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, erste.Weiter!.AlsText(), "1"));
+        var dritte = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, zweite.Weiter!.AlsText(), "1"));
+
+        Assert.That(Karten(erste).Single(), Is.EqualTo(Karten(erste).Single() with { Aufgabe = c.Id, Nummer = new Kartennummer("entwicklung", 3),
+            Titel = "Mit einer Zuständigen" }));
+        Assert.That(Kuerzel(Karten(erste).Single()), Is.EqualTo(new[] { "mi" }));
+        var folgekarte = Karten(zweite).Single();
+        Assert.That(folgekarte, Is.EqualTo(folgekarte with { Aufgabe = b.Id, Nummer = new Kartennummer("entwicklung", 2), Titel = "Mit zwei Zuständigen" }));
+        Assert.That(Kuerzel(folgekarte), Is.EqualTo(new[] { "jb", "mi" }));
+        var letzte = Karten(dritte).Single();
+        Assert.That(letzte, Is.EqualTo(letzte with { Aufgabe = a.Id, Nummer = new Kartennummer("entwicklung", 1), Titel = "Ohne Zuständige" }));
+        Assert.That(Kuerzel(letzte), Is.Empty);
+        Assert.That(dritte.Weiter, Is.Null);
+        Assert.That(new[] { erste.Anzahl, zweite.Anzahl, dritte.Anzahl }, Is.EqualTo(new[] { 3, 3, 3 }));
+    }
+
     // Haken am Repository ohne Testschnittstelle: ein Trigger der Test-Datenbank lässt die eine Anweisung scheitern.
     [TestCase("dbo.AufgabeZustaendige", "AFTER INSERT")]
     [TestCase("dbo.Platz", "AFTER INSERT")]
@@ -309,6 +340,12 @@ public sealed class AufgabeAnlegenTests
     {
         Assert.That(ergebnis, Is.TypeOf<Aufgabenanlageergebnis.AufgabeAngelegt>());
         return ((Aufgabenanlageergebnis.AufgabeAngelegt)ergebnis).Aufgabe;
+    }
+
+    private static Kartenseite Seite(Kartenseitenergebnis ergebnis)
+    {
+        Assert.That(ergebnis, Is.TypeOf<Kartenseitenergebnis.Gefunden>());
+        return ((Kartenseitenergebnis.Gefunden)ergebnis).Seite;
     }
 
     private static List<Karte> Karten(Kartenseite seite)
