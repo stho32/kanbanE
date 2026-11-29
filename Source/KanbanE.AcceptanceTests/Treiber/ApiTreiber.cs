@@ -76,7 +76,18 @@ internal sealed class ApiTreiber
     {
         try
         {
-            return await client.SendAsync(nachricht);
+            using var abbruch = new CancellationTokenSource();
+            if (anfrage.AbbruchNachMillisekunden is int frist)
+            {
+                abbruch.CancelAfter(frist);
+            }
+
+            return await client.SendAsync(nachricht, abbruch.Token);
+        }
+        catch (OperationCanceledException) when (anfrage.AbbruchNachMillisekunden is not null)
+        {
+            // Der Client gibt auf, während der Server noch wartet: die Antwort geht bewusst verloren.
+            return null;
         }
         catch (HttpRequestException fehler) when (anfrage.Gestueckelt && fehler.InnerException is IOException)
         {
@@ -230,7 +241,7 @@ internal sealed class ApiTreiber
     private sealed record Instanzantwort(string? Adresse, string? Version, string? Einrichtung);
 }
 
-internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false, string? Autorisierung = null);
+internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false, string? Autorisierung = null, int? AbbruchNachMillisekunden = null);
 
 internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen);
 

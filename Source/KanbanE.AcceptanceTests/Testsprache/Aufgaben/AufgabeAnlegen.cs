@@ -86,6 +86,19 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         int? spalte = null) =>
         Api.LegeAnAsync(cookie, titel, board, zustaendige, spalte);
 
+    // Der Client gibt nach der Frist auf, während der Server noch auf die Datenbank wartet; die Antwort kommt nie an (Status 0).
+    public Task<Apiantwort> WennEinClientAnlegtUndAufgibtAsync(string cookie, string titel, int nachMillisekunden) =>
+        Api.SendeAsync(JsonSerializer.Serialize(new { titel, board = Board, zustaendige = new[] { AnmeldenUndAbmelden.Mi } }), cookie,
+            abbruchNachMillisekunden: nachMillisekunden);
+
+    public Task<int> BenutzerIdAsync(string anmeldename) => Datenbankleser.BenutzerIdAsync(Verbindung, anmeldename);
+
+    public Task<Boardsperre> HalteDieBoardtabelleGesperrtAsync() => Boardsperre.HalteAsync(Verbindung);
+
+    public IReadOnlyList<Protokollzeile> Konsolenprotokoll() => _anmeldung.Konsolenprotokoll();
+
+    public Task<bool> ProtokollEnthaeltAsync(Func<Protokollzeile, bool> gesucht) => _anmeldung.ProtokollEnthaeltBinnenSekundenAsync(gesucht, 10);
+
     public Task<Apiantwort> WennEinClientDenRumpfSendetAsync(string? cookie, string inhalt, string inhaltstyp = "application/json",
         bool gestueckelt = false, string? herkunft = null) =>
         Api.SendeAsync(inhalt, cookie, inhaltstyp, gestueckelt, herkunft);

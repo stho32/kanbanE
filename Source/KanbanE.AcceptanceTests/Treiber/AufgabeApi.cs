@@ -24,6 +24,7 @@ internal sealed class AufgabeApi(Testinstanz instanz)
     }
 
     public Task<Apiantwort> SendeAsync(string inhalt, string? cookie, string inhaltstyp = "application/json", bool gestueckelt = false,
-        string? herkunft = null) =>
-        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Pfad, inhalt, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt));
+        string? herkunft = null, int? abbruchNachMillisekunden = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Pfad, inhalt, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
+            AbbruchNachMillisekunden: abbruchNachMillisekunden));
 }

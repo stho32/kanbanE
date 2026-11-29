@@ -37,8 +37,10 @@ internal static class Anfragekontext
         var pfad = Pfadfeld.Kappe(anfrage.Path.Value);
         var pfadLaenge = Pfadfeld.Laenge(anfrage.Path.Value);
         Log.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, pfad, pfadLaenge, dauerMs);
-        var istLangsameLeseantwort = anfrage.Method == HttpMethods.Get && dauerMs >= LangsamAbMillisekunden;
-        if (istLangsameLeseantwort)
+        // Lesen und Schreiben zählen für p95 aus der Vorgabe (R00009: Anlegen unter 300 ms); später kommende Ströme brauchen eine eigene Regel.
+        var istAntwortAufLesenOderSchreiben = HttpMethods.IsGet(anfrage.Method) || HttpMethods.IsPost(anfrage.Method);
+        var istLangsam = istAntwortAufLesenOderSchreiben && dauerMs >= LangsamAbMillisekunden;
+        if (istLangsam)
         {
             // Auf der Standardstufe nie der Pfad: Er enthält den Slug des Boards, und der entsteht aus dessen Titel. Die Vorlage der Route ist fest.
             Log.Warning("anfrage.langsam status={Status} methode={Methode} route={Route} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, RouteVon(kontext), pfadLaenge, dauerMs);

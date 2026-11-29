@@ -6,6 +6,8 @@ namespace KanbanE.Web;
 
 internal static class Fehlerprotokoll
 {
+    private const int AbbruchDurchDenClient = 0;
+
     public static void Setze(IApplicationBuilder app)
     {
         app.Use(async (kontext, weiter) =>
@@ -16,6 +18,10 @@ internal static class Fehlerprotokoll
             }
             catch (OperationCanceledException) when (kontext.RequestAborted.IsCancellationRequested)
             {
+            }
+            catch (SqlException sql) when (kontext.RequestAborted.IsCancellationRequested && sql.Number == AbbruchDurchDenClient)
+            {
+                // Gibt der Client auf, während die Datenbank antwortet, meldet der Treiber den Abbruch als SqlException ohne Nummer — kein Fehler des Servers.
             }
             catch (Exception fehler) when (!kontext.Response.HasStarted)
             {

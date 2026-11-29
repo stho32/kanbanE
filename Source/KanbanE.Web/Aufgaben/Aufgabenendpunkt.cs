@@ -1,8 +1,10 @@
 using System.Text.Json;
 using KanbanE.BL.Aufgaben;
+using KanbanE.BL.Benutzer;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Protokoll;
 using Serilog;
+using Serilog.Events;
 
 namespace KanbanE.Web.Aufgaben;
 
@@ -11,7 +13,7 @@ namespace KanbanE.Web.Aufgaben;
 internal static class Aufgabenendpunkt
 {
     private const string Pfad = "/api/aufgaben";
-    private const string Abgewiesen = "aufgabe.abgewiesen grund={Grund} boardId={BoardId} aufgabeId={AufgabeId}";
+    private const string Abgewiesen = "aufgabe.abgewiesen benutzerId={BenutzerId} grund={Grund} boardId={BoardId} aufgabeId={AufgabeId}";
     private const string KeinBoard = "keines";
     private const string KeineAufgabe = "keine";
 
@@ -23,27 +25,27 @@ internal static class Aufgabenendpunkt
 
     private static async Task<IResult> LegeAnAsync(HttpContext kontext, AufgabeAnlegen aufgabeAnlegen)
     {
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
         var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
         if (!istJson)
         {
-            return Weise(kontext, StatusCodes.Status415UnsupportedMediaType, "anfrage.kein-json");
+            return Weise(kontext, benutzer, StatusCodes.Status415UnsupportedMediaType, "anfrage.kein-json");
         }
 
         var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
         if (inhalt is null)
         {
-            return Weise(kontext, StatusCodes.Status413PayloadTooLarge, "anfrage.zu-gross");
+            return Weise(kontext, benutzer, StatusCodes.Status413PayloadTooLarge, "anfrage.zu-gross");
         }
 
         var gelesen = LiesAnfrage(inhalt);
         if (gelesen.Fehler is not null)
         {
-            return Weise(kontext, StatusCodes.Status400BadRequest, gelesen.Fehler);
+            return Weise(kontext, benutzer, StatusCodes.Status400BadRequest, gelesen.Fehler);
         }
 
-        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
         var ergebnis = await aufgabeAnlegen.AusfuehrenAsync(benutzer, gelesen.Anfrage!, kontext.RequestAborted);
-        return Beantworte(kontext, ergebnis);
+        return Beantworte(kontext, benutzer, ergebnis);
     }
 
     private static Lesung LiesAnfrage(byte[] inhalt)
@@ -116,28 +118,29 @@ internal static class Aufgabenendpunkt
         return (false, feld.GetInt32());
     }
 
-    private static IResult Beantworte(HttpContext kontext, Aufgabenanlageergebnis ergebnis) => ergebnis switch
+    private static IResult Beantworte(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenanlageergebnis ergebnis) => ergebnis switch
     {
-        Aufgabenanlageergebnis.AufgabeAngelegt angelegt => AntworteMitAufgabe(angelegt.Aufgabe),
-        Aufgabenanlageergebnis.TitelAbgelehnt => Weise(kontext, StatusCodes.Status400BadRequest, "titel.ungueltig"),
-        Aufgabenanlageergebnis.ZustaendigeAbgelehnt => Weise(kontext, StatusCodes.Status400BadRequest, "zustaendige.ungueltig"),
-        Aufgabenanlageergebnis.OhneBoard => Weise(kontext, StatusCodes.Status400BadRequest, "board.fehlt"),
-        Aufgabenanlageergebnis.UnzulaessigeSpalte spalte => Weise(kontext, StatusCodes.Status400BadRequest, "spalte.ungueltig", spalte.BoardId),
-        Aufgabenanlageergebnis.UnbekannteZustaendige unbekannte => Weise(kontext, StatusCodes.Status400BadRequest, "zustaendige.unbekannt", unbekannte.BoardId),
-        Aufgabenanlageergebnis.OhneBearbeitungsrecht ohneRecht => Weise(kontext, StatusCodes.Status403Forbidden, "recht.fehlt", ohneRecht.BoardId),
-        Aufgabenanlageergebnis.OhneSichtbaresBoard => Weise(kontext, StatusCodes.Status404NotFound, "board.nicht-gefunden"),
+        Aufgabenanlageergebnis.AufgabeAngelegt angelegt => AntworteMitAufgabe(benutzer, angelegt.Aufgabe),
+        Aufgabenanlageergebnis.TitelAbgelehnt => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "titel.ungueltig"),
+        Aufgabenanlageergebnis.ZustaendigeAbgelehnt => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "zustaendige.ungueltig"),
+        Aufgabenanlageergebnis.OhneBoard => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "board.fehlt"),
+        Aufgabenanlageergebnis.UnzulaessigeSpalte spalte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "spalte.ungueltig", spalte.BoardId),
+        Aufgabenanlageergebnis.UnbekannteZustaendige unbekannte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "zustaendige.unbekannt", unbekannte.BoardId),
+        Aufgabenanlageergebnis.OhneBearbeitungsrecht ohneRecht => Weise(kontext, benutzer, StatusCodes.Status403Forbidden, "recht.fehlt", ohneRecht.BoardId),
+        Aufgabenanlageergebnis.OhneSichtbaresBoard => Weise(kontext, benutzer, StatusCodes.Status404NotFound, "board.nicht-gefunden"),
         _ => throw new InvalidOperationException("Der Ausgang des Anlegens einer Aufgabe ist unbekannt.")
     };
 
-    private static IResult AntworteMitAufgabe(AngelegteAufgabe aufgabe)
+    private static IResult AntworteMitAufgabe(AngemeldeterBenutzer benutzer, AngelegteAufgabe aufgabe)
     {
-        Log.Information("aufgabe.angelegt aufgabeId={AufgabeId} boardId={BoardId} spalteId={SpalteId} nummer={Nummer}",
-            aufgabe.Id, aufgabe.BoardId, aufgabe.SpalteId, aufgabe.Nummer);
+        Log.Information("aufgabe.angelegt benutzerId={BenutzerId} aufgabeId={AufgabeId} boardId={BoardId} spalteId={SpalteId} nummer={Nummer}",
+            benutzer.Id, aufgabe.Id, aufgabe.BoardId, aufgabe.SpalteId, aufgabe.Nummer);
         return Results.Json(Aufgabenantwort.Aus(aufgabe), statusCode: StatusCodes.Status201Created);
     }
 
-    // Die Zeile nennt das Board nur, wenn der Interactor es dem Menschen zugestanden hat (ID, nie Slug oder Titel), und die fehlende Aufgabe.
-    private static IResult Weise(HttpContext kontext, int status, string grund, int? boardId = null)
+    // Die Zeile nennt den Benutzer, das Board nur, wenn der Interactor es dem Menschen zugestanden hat (ID, nie Slug oder Titel), und die fehlende Aufgabe.
+    // Eine übergroße Anfrage ist wie bei den anderen Endpunkten eine Warnung, jede andere Abweisung Information.
+    private static IResult Weise(HttpContext kontext, AngemeldeterBenutzer benutzer, int status, string grund, int? boardId = null)
     {
         object board = KeinBoard;
         if (boardId is int bekannt)
@@ -145,7 +148,13 @@ internal static class Aufgabenendpunkt
             board = bekannt;
         }
 
-        Log.Information(Abgewiesen, grund, board, KeineAufgabe);
+        var stufe = LogEventLevel.Information;
+        if (status == StatusCodes.Status413PayloadTooLarge)
+        {
+            stufe = LogEventLevel.Warning;
+        }
+
+        Log.Write(stufe, Abgewiesen, benutzer.Id, grund, board, KeineAufgabe);
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
