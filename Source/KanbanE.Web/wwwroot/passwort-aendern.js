@@ -91,13 +91,25 @@
     zeigeAusgang(antwort);
   }
 
+  // Hat der Nutzer während der Anfrage das Kontomenü oder das Board-Popover geöffnet, sitzt der Fokus im Kopf:
+  // Der Ausgang erscheint dann ohne Fokuswechsel und wird angesagt, damit das offene Menü bedienbar bleibt.
+  function setzeAusgangsfokus(element, ansagetext) {
+    const fokusLiegtImKopf = document.activeElement !== null && document.activeElement.closest("header.kz") !== null;
+    if (fokusLiegtImKopf) {
+      document.getElementById("passwort-sendeansage").textContent = ansagetext;
+      return;
+    }
+
+    element.focus();
+  }
+
   function zeigeAusgang(antwort) {
     if (antwort.status === 204) {
       verwirf();
       seite.setzeSichtbar(formular.id, false);
       seite.setzeSichtbar("passwort-erfolg", true);
       seite.setzeZustand("passwort-geaendert");
-      fokussiereTitel();
+      setzeAusgangsfokus(document.getElementById("passwort-aendern-titel"), document.querySelector("#passwort-erfolg .meldung").textContent.trim());
       return;
     }
 
@@ -113,7 +125,8 @@
 
     seite.setzeSichtbar("passwort-ausfall", true);
     seite.setzeZustand("passwort-nicht-geklappt");
-    document.getElementById("passwort-ausfall").focus();
+    const ausfall = document.getElementById("passwort-ausfall");
+    setzeAusgangsfokus(ausfall, ausfall.textContent.trim());
   }
 
   function zeigeSendet(laeuft) {
@@ -145,7 +158,7 @@
     feld.setAttribute("aria-describedby", beschreibung);
     feld.setAttribute("aria-invalid", "true");
     seite.setzeZustand(fehler.replace(".", "-"));
-    feld.focus();
+    setzeAusgangsfokus(feld, text);
   }
 
   function loescheFehlermeldungen() {

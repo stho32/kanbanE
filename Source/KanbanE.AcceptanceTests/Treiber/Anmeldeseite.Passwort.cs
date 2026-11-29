@@ -2,6 +2,31 @@ using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
+public enum Behaelter
+{
+    Kontomenue,
+    Boardpopover
+}
+
+public enum Behaelterweg
+{
+    BleibtOffen,
+    Tab,
+    KlickDaneben,
+    Schaltflaeche,
+    Escape
+}
+
+public enum Passwortausgang
+{
+    Geaendert,
+    BisherigesFalsch,
+    RegelverstossAmServer,
+    Netzabbruch,
+    Serverfehler,
+    SitzungAbgelaufen
+}
+
 internal sealed partial class Anmeldeseite
 {
     private const string Passwortformular = "#passwort-aendern-formular";
@@ -88,5 +113,177 @@ internal sealed partial class Anmeldeseite
     {
         await Assertions.Expect(_seite.Locator("#kontoname")).ToHaveTextAsync("mi");
         await Assertions.Expect(_seite.Locator("#anmelden")).ToBeHiddenAsync();
+    }
+
+    public async Task SendeUndOeffneDenBehaelterAsync(Behaelter behaelter, Behaelterweg weg, Passwortausgang ausgang)
+    {
+        var gestartet = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var frei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await _seite.RouteAsync($"**{PasswortaenderungApi.Pfad}", async route =>
+        {
+            gestartet.TrySetResult();
+            await frei.Task;
+            await BeendePasswortanfrageAsync(route, ausgang);
+        });
+        try
+        {
+            await SendePasswortaenderungAsync();
+            await gestartet.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await PruefeAenderungSendetAsync();
+            await OeffneBehaelterAsync(behaelter);
+            await SchliesseBehaelterAsync(behaelter, weg);
+            FokusVorDemAusgang = await FokusKennungAsync();
+            FokusLagImKopf = await FokusLiegtImKopfAsync();
+            frei.TrySetResult();
+            await WarteAufAusgangAsync(ausgang);
+        }
+        finally
+        {
+            frei.TrySetResult();
+        }
+    }
+
+    public string FokusVorDemAusgang { get; private set; } = "";
+
+    public bool FokusLagImKopf { get; private set; }
+
+    public Task<string> FokusKennungAsync() => _seite.EvaluateAsync<string>("() => document.activeElement.id || document.activeElement.tagName");
+
+    private Task<bool> FokusLiegtImKopfAsync() => _seite.EvaluateAsync<bool>("() => document.activeElement.closest('header.kz') !== null");
+
+    public async Task PruefeFokusBleibtAmKopfAsync()
+    {
+        Assert.That(await FokusKennungAsync(), Is.EqualTo(FokusVorDemAusgang), "Der Ausgang hat den Fokus aus dem Kopf geholt");
+    }
+
+    public async Task PruefeAusgangAngesagtAsync(string text)
+    {
+        await Assertions.Expect(_seite.Locator("#passwort-sendeansage")).ToHaveTextAsync(text);
+    }
+
+    public async Task PruefeAnmeldeseiteOhneKontoAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#anmelden")).ToBeVisibleAsync();
+        await Assertions.Expect(_seite.Locator("#konto")).ToBeHiddenAsync();
+        await Assertions.Expect(_seite.Locator("#kontomenue")).ToBeHiddenAsync();
+        await Assertions.Expect(_seite.Locator("#board-popover")).ToBeHiddenAsync();
+    }
+
+    public async Task<bool> IstBehaelterOffenAsync(Behaelter behaelter)
+    {
+        var knopf = behaelter == Behaelter.Kontomenue ? "#kontoknopf" : "#board-umschalter";
+        return await _seite.Locator(knopf).GetAttributeAsync("aria-expanded") == "true";
+    }
+
+    public async Task SchliesseOffeneBehaelterAsync()
+    {
+        foreach (var behaelter in new[] { Behaelter.Kontomenue, Behaelter.Boardpopover })
+        {
+            if (await IstBehaelterOffenAsync(behaelter))
+            {
+                await _seite.Keyboard.PressAsync("Escape");
+                await Assertions.Expect(_seite.Locator(behaelter == Behaelter.Kontomenue ? "#kontomenue" : "#board-popover")).ToBeHiddenAsync();
+            }
+        }
+    }
+
+    public async Task PruefeAusgangNichtVerdecktAsync(string auswahl)
+    {
+        await Assertions.Expect(_seite.Locator(auswahl)).ToBeVisibleAsync();
+        Assert.That(await TrifftMittelpunktAsync(auswahl), Is.True, $"{auswahl} ist verdeckt");
+    }
+
+    public async Task PruefeKontomenueFokuszieleAsync()
+    {
+        await OeffneKontomenueAsync();
+        await Assertions.Expect(_seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
+        foreach (var auswahl in new[] { "#passwort-aendern-link", "#abmelden" })
+        {
+            await Assertions.Expect(_seite.Locator(auswahl)).ToBeVisibleAsync();
+            Assert.That(await TrifftMittelpunktAsync(auswahl), Is.True, $"{auswahl} ist verdeckt");
+        }
+    }
+
+    public async Task PruefeEingabenOhneKontoAsync(string bisheriges, string neues, string wiederholung)
+    {
+        await Assertions.Expect(_seite.Locator("#passwort-bisheriges")).ToHaveValueAsync(bisheriges);
+        await Assertions.Expect(_seite.Locator("#passwort-neues")).ToHaveValueAsync(neues);
+        await Assertions.Expect(_seite.Locator("#passwort-wiederholung")).ToHaveValueAsync(wiederholung);
+    }
+
+    private Task<bool> TrifftMittelpunktAsync(string auswahl) => _seite.Locator(auswahl).EvaluateAsync<bool>("""
+        element => {
+            const rect = element.getBoundingClientRect();
+            const ziel = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            return ziel !== null && element.contains(ziel);
+        }
+        """);
+
+    private async Task OeffneBehaelterAsync(Behaelter behaelter)
+    {
+        if (behaelter == Behaelter.Kontomenue)
+        {
+            await OeffneKontomenueAsync();
+            await Assertions.Expect(_seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
+            return;
+        }
+
+        await _seite.Locator("#board-umschalter").ClickAsync();
+        await Assertions.Expect(_seite.Locator("#board-popover")).ToBeVisibleAsync();
+    }
+
+    private async Task SchliesseBehaelterAsync(Behaelter behaelter, Behaelterweg weg)
+    {
+        var knopf = behaelter == Behaelter.Kontomenue ? "#kontoknopf" : "#board-umschalter";
+        switch (weg)
+        {
+            case Behaelterweg.Tab:
+                await _seite.Keyboard.PressAsync("Tab");
+                break;
+            case Behaelterweg.KlickDaneben:
+                await _seite.Mouse.ClickAsync(2, 798);
+                break;
+            case Behaelterweg.Schaltflaeche:
+                await _seite.Locator(knopf).ClickAsync();
+                break;
+            case Behaelterweg.Escape:
+                await _seite.Keyboard.PressAsync("Escape");
+                break;
+        }
+    }
+
+    private static async Task BeendePasswortanfrageAsync(IRoute route, Passwortausgang ausgang)
+    {
+        switch (ausgang)
+        {
+            case Passwortausgang.Netzabbruch:
+                await route.AbortAsync("connectionfailed");
+                break;
+            case Passwortausgang.Serverfehler:
+                await route.FulfillAsync(new() { Status = 503 });
+                break;
+            case Passwortausgang.RegelverstossAmServer:
+                await route.FulfillAsync(new() { Status = 400, ContentType = "application/json", Body = "{\"fehler\":\"passwort.zu-kurz\"}" });
+                break;
+            case Passwortausgang.SitzungAbgelaufen:
+                await route.FulfillAsync(new() { Status = 401, ContentType = "application/json", Body = "{\"fehler\":\"anmeldung.erforderlich\"}" });
+                break;
+            default:
+                await route.ContinueAsync();
+                break;
+        }
+    }
+
+    private async Task WarteAufAusgangAsync(Passwortausgang ausgang)
+    {
+        var zustand = ausgang switch
+        {
+            Passwortausgang.Geaendert => "passwort-geaendert",
+            Passwortausgang.BisherigesFalsch => "passwort-bisheriges-falsch",
+            Passwortausgang.RegelverstossAmServer => "passwort-zu-kurz",
+            Passwortausgang.SitzungAbgelaufen => "anmelden",
+            _ => "passwort-nicht-geklappt"
+        };
+        await WarteAufPasswortzustandAsync(zustand);
     }
 }
