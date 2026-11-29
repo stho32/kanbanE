@@ -19,7 +19,9 @@
   let anlegeort = null;
   let laeuft = false;
   let letzterWunschIstOffenLassen = false;
-  let vorbelegung = null;
+  let kuerzelDerAnlegenden = null;
+  let laufendeWerFrage = null;
+  let sitzungsgeneration = 0;
 
   function oeffne(spalteId) {
     const board = kanbanE.boardsicht.aktuellesBoard();
@@ -50,22 +52,38 @@
     return { slug: board.slug, titel: board.titel, spalteId: gewaehlte.id, spaltenname: gewaehlte.name, ersteSpalteId: gewaehlte.id };
   }
 
-  // Die Vorbelegung ist das Kürzel der Anlegenden (F19), nicht ihr Anmeldename; der Dialog sendet sie ausdrücklich.
-  function belegeZustaendigeVor() {
-    if (vorbelegung === null) {
-      vorbelegung = seite.frage("/api/wer", undefined, FRIST_IN_MILLISEKUNDEN).then(function (antwort) {
-        if (antwort.status === 200 && typeof antwort.inhalt.kuerzel === "string") {
-          return antwort.inhalt.kuerzel;
+  // Das Kürzel der Anlegenden (F19, nicht der Anmeldename): bekannt, sobald /api/wer es einmal nannte; sonst null.
+  // Eine gescheiterte Frage bleibt nicht hängen, die nächste Anlage stellt sie neu.
+  function frageNachDemKuerzel() {
+    if (kuerzelDerAnlegenden !== null) {
+      return Promise.resolve(kuerzelDerAnlegenden);
+    }
+
+    if (laufendeWerFrage === null) {
+      const generation = sitzungsgeneration;
+      laufendeWerFrage = seite.frage("/api/wer", undefined, FRIST_IN_MILLISEKUNDEN).then(function (antwort) {
+        const hatKuerzel = antwort.status === 200 && typeof antwort.inhalt.kuerzel === "string" && antwort.inhalt.kuerzel !== "";
+        if (generation !== sitzungsgeneration) {
+          return null;
         }
 
-        vorbelegung = null;
-        return "";
+        laufendeWerFrage = null;
+        if (!hatKuerzel) {
+          return null;
+        }
+
+        kuerzelDerAnlegenden = antwort.inhalt.kuerzel;
+        return kuerzelDerAnlegenden;
       });
     }
 
-    vorbelegung.then(function (kuerzel) {
+    return laufendeWerFrage;
+  }
+
+  function belegeZustaendigeVor() {
+    frageNachDemKuerzel().then(function (kuerzel) {
       const istUnberuehrt = zustaendigeDomElement.value === "" && zustaendigeDomElement.dataset.beruehrt !== "ja";
-      if (istUnberuehrt) {
+      if (kuerzel !== null && istUnberuehrt) {
         zustaendigeDomElement.value = kuerzel;
       }
     });
@@ -73,8 +91,25 @@
   }
 
   function vergiss() {
-    vorbelegung = null;
+    sitzungsgeneration += 1;
+    kuerzelDerAnlegenden = null;
+    laufendeWerFrage = null;
     schliesse();
+  }
+
+  // Ohne eigene Eingabe gilt die Vorbelegung: fehlt sie, geht nie still „niemand“ hinaus (null). Wer das Feld selbst anfasst, entscheidet selbst.
+  async function bestimmeZustaendige() {
+    const hatEigeneEingabe = zustaendigeDomElement.value !== "" || zustaendigeDomElement.dataset.beruehrt === "ja";
+    if (!hatEigeneEingabe) {
+      const kuerzel = await frageNachDemKuerzel();
+      if (kuerzel === null) {
+        return null;
+      }
+
+      zustaendigeDomElement.value = kuerzel;
+    }
+
+    return zerlegeKuerzel(zustaendigeDomElement.value);
   }
 
   async function sende(offenLassen) {
@@ -85,12 +120,16 @@
     laeuft = true;
     letzterWunschIstOffenLassen = offenLassen;
     zeigeSenden(true);
-    if (vorbelegung !== null) {
-      await vorbelegung;
+    const zustaendige = await bestimmeZustaendige();
+    if (zustaendige === null) {
+      laeuft = false;
+      zeigeSenden(false);
+      zeigeFeldfehler(zustaendigeDomElement, "aufgabe-zustaendige-fehler", "Dein Kürzel konnte nicht geladen werden. Anlegen versucht es erneut, oder trage die Zuständigen selbst ein.");
+      return;
     }
 
     const titel = titelDomElement.value;
-    const anfrage = { titel: titel, board: anlegeort.slug, zustaendige: zerlegeKuerzel(zustaendigeDomElement.value) };
+    const anfrage = { titel: titel, board: anlegeort.slug, zustaendige: zustaendige };
     if (anlegeort.spalteId !== null) {
       anfrage.spalte = anlegeort.spalteId;
     }

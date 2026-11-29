@@ -18,14 +18,17 @@ public enum Schliessversuch
 {
     Escape,
     KlickDaneben,
-    Tab
+    Tab,
+    Kontoknopf
 }
 
 internal sealed class Aufgabendialog(IPage seite)
 {
     private const string Pfad = "**/api/aufgaben";
     private const string Ansage = "Aufgabe wird angelegt …";
+    public const string KuerzelNichtGeladen = "Dein Kürzel konnte nicht geladen werden. Anlegen versucht es erneut, oder trage die Zuständigen selbst ein.";
 
+    private readonly List<string> _anlegerumpfe = [];
     private int _anlegeanfragen;
 
     private ILocator Fenster => seite.Locator("dialog#aufgabe-neu");
@@ -41,11 +44,24 @@ internal sealed class Aufgabendialog(IPage seite)
 
     public int Anlegeanfragen => Volatile.Read(ref _anlegeanfragen);
 
+    // Die Rümpfe der Anlegeanfragen in der Reihenfolge, in der sie ausgingen: was der Dialog wirklich sendet.
+    public IReadOnlyList<string> Anlegerumpfe
+    {
+        get
+        {
+            lock (_anlegerumpfe)
+            {
+                return _anlegerumpfe.ToList();
+            }
+        }
+    }
+
     public async Task ZaehleAnlegeanfragenAsync()
     {
         await seite.RouteAsync(Pfad, async route =>
         {
             Interlocked.Increment(ref _anlegeanfragen);
+            MerkeRumpf(route);
             await route.FallbackAsync();
         });
     }
@@ -201,6 +217,7 @@ internal sealed class Aufgabendialog(IPage seite)
         await seite.RouteAsync(Pfad, async route =>
         {
             Interlocked.Increment(ref _anlegeanfragen);
+            MerkeRumpf(route);
             angekommen.TrySetResult();
             await freigabe.Task;
             await BeendeAnfrageAsync(route, ausgang);
@@ -233,6 +250,12 @@ internal sealed class Aufgabendialog(IPage seite)
             case Schliessversuch.Tab:
                 await seite.Keyboard.PressAsync("Tab");
                 await seite.Keyboard.PressAsync("Tab");
+                break;
+            case Schliessversuch.Kontoknopf:
+                // Das modale Fenster verdeckt den Knopf: der Klick trifft den Mittelpunkt, wie ihn ein Mensch mit der Maus versucht.
+                var box = await seite.Locator("#kontoknopf").BoundingBoxAsync();
+                Assert.That(box, Is.Not.Null, "der Kontoknopf steht auf der Seite");
+                await seite.Mouse.ClickAsync(box!.X + box.Width / 2, box.Y + box.Height / 2);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(versuch), versuch, "Unbekannter Schließversuch.");
@@ -267,6 +290,70 @@ internal sealed class Aufgabendialog(IPage seite)
     public async Task WarteAufAnsageAsync(string text)
     {
         await Assertions.Expect(Status).ToHaveTextAsync(new Regex(Regex.Escape(text)));
+    }
+
+    private void MerkeRumpf(IRoute route)
+    {
+        lock (_anlegerumpfe)
+        {
+            _anlegerumpfe.Add(route.Request.PostData ?? "");
+        }
+    }
+
+    // Meldet eine Antwort des Wer-Wegs: Statuscode, oder Netzabbruch bei 0; solange die Freigabe fehlt, wartet die Antwort.
+    public async Task LenkeWerUmAsync(int status, TaskCompletionSource? freigabe = null)
+    {
+        await seite.RouteAsync("**/api/wer", async route =>
+        {
+            if (freigabe is not null)
+            {
+                await freigabe.Task;
+            }
+
+            if (status == 0)
+            {
+                await route.AbortAsync("connectionfailed");
+                return;
+            }
+
+            if (status == 200)
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            await route.FulfillAsync(new() { Status = status, Json = new { fehler = "server.fehler" } });
+        });
+    }
+
+    public Task LenkeWerNichtMehrUmAsync() => seite.UnrouteAsync("**/api/wer");
+
+    // Die Kürzel, die die n-te Anlegeanfrage (ab 0) wirklich trug.
+    public string[] ZustaendigeDerAnfrage(int nummer)
+    {
+        using var json = System.Text.Json.JsonDocument.Parse(Anlegerumpfe[nummer]);
+        return json.RootElement.GetProperty("zustaendige").EnumerateArray().Select(eintrag => eintrag.GetString()!).ToArray();
+    }
+
+    public Task ZustaendigeSindImmerNochLeerAsync() => Assertions.Expect(Zustaendige).ToHaveValueAsync("");
+
+    // Eine eigene Eingabe, die das Feld wieder leert: bewusst niemand (die Eingabe zählt, nicht der Inhalt).
+    public async Task LeereZustaendigeBewusstAsync()
+    {
+        await Zustaendige.FocusAsync();
+        await seite.Keyboard.PressAsync("x");
+        await seite.Keyboard.PressAsync("Backspace");
+        await Titel.FocusAsync();
+    }
+
+    public async Task ZeigtKuerzelfehlerAsync()
+    {
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+        await Assertions.Expect(seite.Locator("#aufgabe-zustaendige-fehler")).ToHaveTextAsync(KuerzelNichtGeladen);
+        await Assertions.Expect(Zustaendige).ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(Zustaendige).ToBeFocusedAsync();
+        await Assertions.Expect(Anlegen).ToBeEnabledAsync();
+        await Assertions.Expect(Formular).ToHaveAttributeAsync("aria-busy", "false");
     }
 
     private static async Task BeendeAnfrageAsync(IRoute route, Aufgabenausgang ausgang)
