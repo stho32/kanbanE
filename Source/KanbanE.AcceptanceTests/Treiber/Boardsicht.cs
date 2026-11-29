@@ -255,5 +255,44 @@ internal sealed class Boardsicht(IPage seite)
         await Assertions.Expect(seite.Locator("#board-popover")).ToBeHiddenAsync();
     }
 
+    // Die Leseantworten einer Spalte (nach dem Anlegen) halten, bis der Test sie freigibt.
+    public async Task<Spaltenlesungen> HalteSpaltenlesungenAnAsync(string slug)
+    {
+        var adresse = SpaltenAdresse(slug);
+        var lesungen = new Spaltenlesungen(seite, adresse);
+        await seite.RouteAsync(adresse, lesungen.BehandleAsync);
+        return lesungen;
+    }
+
+    public async Task LasseSpaltenlesenScheiternAsync(string slug, Ladeausfall ausfall)
+    {
+        await seite.RouteAsync(SpaltenAdresse(slug), async route =>
+        {
+            if (ausfall == Ladeausfall.Serverfehler)
+            {
+                await route.FulfillAsync(new() { Status = 500, Json = new { fehler = "server.fehler" } });
+                return;
+            }
+
+            await route.AbortAsync("connectionfailed");
+        });
+    }
+
+    public async Task ZeigtSpaltenfehlerAsync(string text)
+    {
+        var meldung = seite.GetByRole(AriaRole.Alert).Filter(new() { HasText = "Die Aufgabe ist angelegt." });
+        await Assertions.Expect(meldung).ToBeVisibleAsync();
+        await Assertions.Expect(meldung).ToContainTextAsync(text);
+        await Assertions.Expect(meldung.GetByRole(AriaRole.Button, new() { Name = "Spalte neu laden", Exact = true })).ToBeVisibleAsync();
+    }
+
+    public Task ZeigtKeinenSpaltenfehlerAsync() => Assertions.Expect(seite.Locator("#board-spalte-fehler")).ToBeHiddenAsync();
+
+    public Task LadeDieSpalteNeuAsync() => seite.GetByRole(AriaRole.Button, new() { Name = "Spalte neu laden", Exact = true }).ClickAsync();
+
+    public Task FokusLiegtAufDemBoardtitelAsync() => Assertions.Expect(seite.Locator("#boardsicht-titel")).ToBeFocusedAsync();
+
+    private static Regex SpaltenAdresse(string slug) => new($"/api/boards/{Regex.Escape(slug)}/spalten/\\d+/karten");
+
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.IgnoreErrors });
 }

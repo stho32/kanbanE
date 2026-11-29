@@ -9,6 +9,9 @@
   const erneutDomElement = document.getElementById("board-erneut");
   const ansageDomElement = document.getElementById("board-ansage");
   const neueAufgabeDomElement = document.getElementById("aufgabe-neu-knopf");
+  const spaltenfehlerDomElement = document.getElementById("board-spalte-fehler");
+  const spaltenfehlerTextDomElement = document.getElementById("board-spalte-fehler-text");
+  const spaltenNeuDomElement = document.getElementById("board-spalte-neu");
   const FRIST_IN_MILLISEKUNDEN = 15000;
   const zahlformat = new Intl.NumberFormat("de-DE");
   let istAngemeldet = false;
@@ -19,6 +22,9 @@
   let juengsteMerknummer = 0;
   let merkkette = Promise.resolve();
   let gezeigtesBoard = null;
+  // Je Spalte die Nummer des jüngsten Nachlesens: nur dessen Antwort darf die Spalte zeichnen, eine ältere kommt zu spät.
+  const juengsteSpaltenlesung = new Map();
+  const fehlgeschlageneSpalten = new Map();
 
   async function zeige() {
     istAngemeldet = true;
@@ -334,31 +340,89 @@
   }
 
   // Nach dem Anlegen wird nur die betroffene Spalte einmal neu gelesen; Fokus und Ansagen der Sicht bleiben.
+  // Antwortet true, wenn die Sicht stimmt (gezeichnet oder von einem jüngeren Nachlesen überholt), false, wenn das Lesen scheiterte.
   async function aktualisiereSpalte(spalteId) {
     if (gezeigtesBoard === null) {
-      return;
+      return true;
     }
 
     const slug = gezeigtesBoard.slug;
     const kennung = laufendeKennung;
+    const nummer = (juengsteSpaltenlesung.get(spalteId) || 0) + 1;
+    juengsteSpaltenlesung.set(spalteId, nummer);
     const adresse = "/api/boards/" + encodeURIComponent(slug) + "/spalten/" + spalteId + "/karten?limit=50";
     const antwort = await seite.frage(adresse, undefined, FRIST_IN_MILLISEKUNDEN);
-    const istNochDieseSicht = kennung === laufendeKennung && antwort.status === 200 && Array.isArray(antwort.inhalt.karten);
-    if (!istNochDieseSicht) {
-      return;
+    const istNochDieseSicht = kennung === laufendeKennung && gezeigtesBoard !== null;
+    const istDasJuengsteLesen = juengsteSpaltenlesung.get(spalteId) === nummer;
+    if (!istNochDieseSicht || !istDasJuengsteLesen) {
+      return true;
+    }
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return true;
     }
 
     const bahnDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"]');
-    if (bahnDomElement === null) {
-      return;
-    }
-
     const spalte = gezeigtesBoard.spalten.find(function (eintrag) {
       return eintrag.id === spalteId;
     });
+    if (bahnDomElement === null || spalte === undefined) {
+      return true;
+    }
+
+    const istListe = antwort.status === 200 && Array.isArray(antwort.inhalt.karten);
+    if (!istListe) {
+      zeigeSpaltenfehler(spalteId, spalte.name);
+      return false;
+    }
+
     const neueBahnDomElement = baueBahn({ id: spalteId, name: spalte.name, anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten,
       weiter: antwort.inhalt.weiter }, slug, gezeigtesBoard.recht !== "eingeladen");
     bahnDomElement.replaceWith(neueBahnDomElement);
+    vergissSpaltenfehler(spalteId);
+    return true;
+  }
+
+  // Die Anlage ist bestätigt, die Spalte zeigt sie aber noch nicht: der Mensch sieht es und kann das Nachlesen ohne neue Anlage wiederholen.
+  function zeigeSpaltenfehler(spalteId, name) {
+    fehlgeschlageneSpalten.set(spalteId, name);
+    const namen = Array.from(fehlgeschlageneSpalten.values()).map(function (eintrag) {
+      return "„" + eintrag + "“";
+    });
+    if (namen.length === 1) {
+      spaltenfehlerTextDomElement.textContent = "Die Spalte " + namen[0] + " konnte nicht neu geladen werden.";
+    } else {
+      spaltenfehlerTextDomElement.textContent = "Die Spalten " + namen.join(", ") + " konnten nicht neu geladen werden.";
+    }
+
+    spaltenfehlerDomElement.hidden = false;
+  }
+
+  function vergissSpaltenfehler(spalteId) {
+    if (!fehlgeschlageneSpalten.delete(spalteId)) {
+      return;
+    }
+
+    if (fehlgeschlageneSpalten.size > 0) {
+      zeigeSpaltenfehler(Array.from(fehlgeschlageneSpalten.keys())[0], Array.from(fehlgeschlageneSpalten.values())[0]);
+      return;
+    }
+
+    verbergeSpaltenfehler();
+  }
+
+  function verbergeSpaltenfehler() {
+    fehlgeschlageneSpalten.clear();
+    const hatteDenFokus = spaltenfehlerDomElement.contains(document.activeElement);
+    spaltenfehlerDomElement.hidden = true;
+    if (hatteDenFokus) {
+      titelDomElement.focus();
+    }
+  }
+
+  function ladeFehlgeschlageneSpaltenNeu() {
+    Array.from(fehlgeschlageneSpalten.keys()).forEach(aktualisiereSpalte);
   }
 
   // Der Server datiert die Verarbeitung, nicht die Anzeige: Merk-Anfragen gehen nacheinander in Anzeige-Reihenfolge
@@ -404,6 +468,8 @@
   }
 
   function zeigeZustand(zustand, sichtbare) {
+    juengsteSpaltenlesung.clear();
+    verbergeSpaltenfehler();
     if (zustand !== "board") {
       gezeigtesBoard = null;
       kanbanE.tasten.setzeOrt("");
@@ -425,6 +491,7 @@
   erneutDomElement.addEventListener("click", function () {
     folgeDerAdresse(true);
   });
+  spaltenNeuDomElement.addEventListener("click", ladeFehlgeschlageneSpaltenNeu);
   neueAufgabeDomElement.addEventListener("click", function () {
     kanbanE.aufgabeNeu.oeffne(null);
   });
