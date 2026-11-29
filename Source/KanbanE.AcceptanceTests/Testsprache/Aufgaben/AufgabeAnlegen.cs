@@ -1,0 +1,253 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+
+internal sealed record Karteninhalt(string Nummer, string Titel, string Zustaendige);
+
+internal sealed class AufgabeAnlegen : IAsyncDisposable
+{
+    public const string Board = "entwicklung";
+    public const string Jb = "jb";
+    public const string PasswortVonJb = "jb-passwort-4711";
+    public const string Michaela = "michaela";
+    public const string NichtGefunden = "{\"fehler\":\"board.nicht-gefunden\"}";
+
+    private readonly AnmeldenUndAbmelden _anmeldung;
+    private readonly string _anmeldenameVonMi;
+
+    private AufgabeAnlegen(AnmeldenUndAbmelden anmeldung, string anmeldenameVonMi)
+    {
+        _anmeldung = anmeldung;
+        _anmeldenameVonMi = anmeldenameVonMi;
+    }
+
+    private AufgabeApi Api => new(_anmeldung.Instanz);
+
+    private BoardApi Boards => new(_anmeldung.Instanz);
+
+    private string Verbindung => _anmeldung.TestdatenbankVerbindung;
+
+    public static Task<AufgabeAnlegen> GegebenMiAufEntwicklungAsync(string? logStufe = null) =>
+        GegebenAufEntwicklungAsync(AnmeldenUndAbmelden.Mi, logStufe);
+
+    // Anmeldename und Kürzel sind getrennt (F07): michaela meldet sich an, ihr Kürzel ist mi.
+    public static Task<AufgabeAnlegen> GegebenMichaelaMitKuerzelMiAufEntwicklungAsync() => GegebenAufEntwicklungAsync(Michaela, null);
+
+    private static async Task<AufgabeAnlegen> GegebenAufEntwicklungAsync(string anmeldename, string? logStufe)
+    {
+        var anmeldung = await AnmeldenUndAbmelden.GegebenBenutzerMitPasswortAsync(anmeldename, AnmeldenUndAbmelden.Mi, logStufe);
+        var fall = new AufgabeAnlegen(anmeldung, anmeldename);
+        try
+        {
+            await Benutzeranlage.LegeAnAsync(anmeldung.TestdatenbankVerbindung, Jb, PasswortVonJb);
+            var angelegt = await fall.Boards.LegeAnAsync("Entwicklung", await fall.MiAsync());
+            Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+            return fall;
+        }
+        catch
+        {
+            await fall.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task<string> MiAsync() => await AngemeldetAsync(_anmeldenameVonMi, AnmeldenUndAbmelden.PasswortVonMi);
+
+    public async Task<string> JbAsync() => await AngemeldetAsync(Jb, PasswortVonJb);
+
+    public string Superadmin => _anmeldung.CookieDesSuperadmins;
+
+    public async Task GegebenAufgabenAsync(params string[] titel)
+    {
+        var mi = await MiAsync();
+        foreach (var eintrag in titel)
+        {
+            var antwort = await Api.LegeAnAsync(mi, eintrag, Board, [AnmeldenUndAbmelden.Mi]);
+            Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        }
+    }
+
+    public Task GegebenJbHatAufEntwicklungDieStufeAsync(byte stufe) => Aufgabenbestand.GewaehreAsync(Verbindung, Board, Jb, stufe);
+
+    public async Task GegebenMiHatPlanungAngelegtAsync()
+    {
+        var angelegt = await Boards.LegeAnAsync("Planung", await MiAsync());
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+    }
+
+    public Task<int> SpalteAsync(string slug, string spalte) => Datenbankleser.SpalteAsync(Verbindung, slug, spalte);
+
+    public Task<Apiantwort> WennEinClientAnlegtAsync(string? cookie, string titel, string board = Board, string[]? zustaendige = null,
+        int? spalte = null) =>
+        Api.LegeAnAsync(cookie, titel, board, zustaendige, spalte);
+
+    public Task<Apiantwort> WennEinClientDenRumpfSendetAsync(string? cookie, string inhalt, string inhaltstyp = "application/json",
+        bool gestueckelt = false, string? herkunft = null) =>
+        Api.SendeAsync(inhalt, cookie, inhaltstyp, gestueckelt, herkunft);
+
+    public async Task<Anmeldeseite> GegebenMiImBrowserAufEntwicklungAsync(Darstellung? darstellung = null) =>
+        await ImBrowserAufEntwicklungAsync(_anmeldenameVonMi, AnmeldenUndAbmelden.PasswortVonMi, darstellung);
+
+    public async Task<Anmeldeseite> GegebenDerSuperadminImBrowserAufEntwicklungAsync() =>
+        await ImBrowserAufEntwicklungAsync("superadmin", SuperadminFestlegen.Beispielpasswort, null);
+
+    // Derselbe Testfall gegen beide Wege: im Browser über n, Titel und Strg+Enter, sonst über POST /api/aufgaben mit Vorbelegung.
+    public async Task<Apiantwort?> WennMiAnlegtAsync(bool imBrowser, string titel)
+    {
+        if (imBrowser)
+        {
+            await using var seite = await GegebenMiImBrowserAufEntwicklungAsync();
+            var dialog = seite.Aufgabendialog;
+            await dialog.OeffneMitNAsync();
+            await dialog.ZustaendigeSindAsync(AnmeldenUndAbmelden.Mi);
+            await dialog.WennMiAnlegtAsync(titel);
+            return null;
+        }
+
+        return await Api.LegeAnAsync(await MiAsync(), titel, Board, [AnmeldenUndAbmelden.Mi]);
+    }
+
+    public async Task<IReadOnlyList<Karteninhalt>> KartenAsync(string spalte, string? cookie = null)
+    {
+        var leser = cookie;
+        if (leser is null)
+        {
+            leser = await MiAsync();
+        }
+
+        var antwort = await Boards.LiesAsync(Board, leser);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        var gesuchte = json.RootElement.GetProperty("spalten").EnumerateArray().Single(eintrag => eintrag.GetProperty("name").GetString() == spalte);
+        var karten = new List<Karteninhalt>();
+        foreach (var karte in gesuchte.GetProperty("karten").EnumerateArray())
+        {
+            karten.Add(Karteninhalt(karte));
+        }
+
+        Assert.That(gesuchte.GetProperty("anzahl").GetInt32(), Is.EqualTo(karten.Count), "der Kopf zählt die gelieferten Karten");
+        return karten;
+    }
+
+    public async Task<int> AnzahlImKopfAsync(string spalte)
+    {
+        var antwort = await Boards.LiesAsync(Board, await MiAsync());
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        var gesuchte = json.RootElement.GetProperty("spalten").EnumerateArray().Single(eintrag => eintrag.GetProperty("name").GetString() == spalte);
+        return gesuchte.GetProperty("anzahl").GetInt32();
+    }
+
+    public async Task BeendeDieSitzungDesBrowsersAsync(Anmeldeseite seite)
+    {
+        var wert = await seite.SitzungscookieAsync();
+        Assert.That(wert, Is.Not.Null);
+        var abgemeldet = await _anmeldung.WennSichEinClientAbmeldetAsync("__Host-kanbanE-sitzung=" + wert);
+        Assert.That(abgemeldet.Status, Is.EqualTo(204), abgemeldet.Inhalt);
+    }
+
+    public Task<long[]> BestandAsync() => Aufgabenbestand.BestandAsync(Verbindung);
+
+    public Task<string> ZustaendigeInDerDatenbankAsync(Guid aufgabe) => Aufgabenbestand.ZustaendigeAsync(Verbindung, aufgabe);
+
+    public async Task<string> KuerzelAusWerAsync(string cookie)
+    {
+        var antwort = await _anmeldung.WerBinIchAsync(cookie);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(json.RootElement.GetProperty("anmeldename").GetString(), Is.EqualTo(_anmeldenameVonMi));
+        return json.RootElement.GetProperty("kuerzel").GetString()!;
+    }
+
+    public long SpeicherDesProgrammsInByte()
+    {
+        var status = File.ReadAllLines($"/proc/{_anmeldung.Instanz.ProzessId}/status");
+        var zeile = status.Single(eintrag => eintrag.StartsWith("VmRSS:", StringComparison.Ordinal));
+        var kilobyte = long.Parse(zeile.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1], System.Globalization.CultureInfo.InvariantCulture);
+        return kilobyte * 1024;
+    }
+
+    public async Task<IReadOnlyList<Protokollzeile>> ZeilenDesAnlegensAsync(int erwartet)
+    {
+        await _anmeldung.ProtokollEnthaeltBinnenSekundenAsync(_ => ZeilenDesAnlegens().Count >= erwartet, 10);
+        return ZeilenDesAnlegens();
+    }
+
+    private List<Protokollzeile> ZeilenDesAnlegens() =>
+        _anmeldung.Konsolenprotokoll().Where(zeile => zeile.Ereignis.StartsWith("aufgabe.", StringComparison.Ordinal)).ToList();
+
+    public IReadOnlyList<string> Konsolenausgabe() => _anmeldung.Konsolenausgabe();
+
+    public static AngelegteAufgabe DannIstAngelegt(Apiantwort antwort, string anzeige, string titel, string spalte, params string[] zustaendige)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        Assert.That(antwort.Kopfzeilen, Has.None.StartsWith("location:"), "bis I0035 kein Location-Kopf");
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        var aufgabe = json.RootElement;
+        var nummer = aufgabe.GetProperty("nummer");
+        var id = Guid.Parse(aufgabe.GetProperty("id").GetString()!);
+        Assert.Multiple(() =>
+        {
+            Assert.That(id, Is.Not.EqualTo(Guid.Empty));
+            Assert.That(nummer.GetProperty("anzeige").GetString(), Is.EqualTo(anzeige));
+            Assert.That($"{nummer.GetProperty("kreis").GetString()}#{nummer.GetProperty("nummer").GetInt64()}", Is.EqualTo(anzeige));
+            Assert.That(aufgabe.GetProperty("titel").GetString(), Is.EqualTo(titel));
+            Assert.That(aufgabe.GetProperty("board").GetString(), Is.EqualTo(Board));
+            Assert.That(aufgabe.GetProperty("spalte").GetProperty("name").GetString(), Is.EqualTo(spalte));
+            Assert.That(aufgabe.GetProperty("spalte").GetProperty("id").ValueKind, Is.EqualTo(JsonValueKind.Number));
+            Assert.That(aufgabe.GetProperty("zustaendige").EnumerateArray().Select(eintrag => eintrag.GetString()), Is.EqualTo(zustaendige));
+            Assert.That(antwort.Inhalt, Does.Not.Contain("position").IgnoreCase);
+        });
+        return new AngelegteAufgabe(id);
+    }
+
+    public static void DannWurdeAbgewiesen(Apiantwort antwort, int status, string fehler)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(json.RootElement.GetProperty("fehler").GetString(), Is.EqualTo(fehler));
+    }
+
+    public ValueTask DisposeAsync() => _anmeldung.DisposeAsync();
+
+    private async Task<string> AngemeldetAsync(string anmeldename, string passwort)
+    {
+        var antwort = await _anmeldung.WennSichEinClientAnmeldetAsync(anmeldename, passwort);
+        var cookie = SuperadminFestlegen.SitzungscookieAus(antwort);
+        Assert.That(cookie, Is.Not.Null, antwort.Inhalt);
+        return cookie!;
+    }
+
+    private async Task<Anmeldeseite> ImBrowserAufEntwicklungAsync(string anmeldename, string passwort, Darstellung? darstellung)
+    {
+        var seite = await _anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/#/board/" + Board, darstellung);
+        try
+        {
+            await seite.MeldeAnAsync(anmeldename, passwort);
+            await seite.Boardsicht.IstImZustandAsync("board");
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
+    private static Karteninhalt Karteninhalt(JsonElement karte)
+    {
+        var nummer = "";
+        var hatNummer = karte.TryGetProperty("nummer", out var kartennummer) && kartennummer.ValueKind == JsonValueKind.Object;
+        if (hatNummer)
+        {
+            nummer = "#" + kartennummer.GetProperty("nummer").GetInt64();
+        }
+
+        var zustaendige = karte.GetProperty("zustaendige").EnumerateArray().Select(eintrag => eintrag.GetString());
+        return new Karteninhalt(nummer, karte.GetProperty("titel").GetString()!, string.Join(" ", zustaendige));
+    }
+}
+
+internal sealed record AngelegteAufgabe(Guid Id);

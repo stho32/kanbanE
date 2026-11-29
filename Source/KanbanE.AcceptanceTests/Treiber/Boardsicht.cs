@@ -37,17 +37,28 @@ internal sealed class Boardsicht(IPage seite)
         }
     }
 
-    public async Task ZeigtKartenAsync(int spalte, params string[] kuerzel)
+    public async Task ZeigtKartenAsync(int spalte, params string[] titel)
     {
-        var karten = Spalten.Nth(spalte).Locator("li.ka-platz");
-        await Assertions.Expect(karten).ToHaveTextAsync(kuerzel);
-        for (var index = 0; index < kuerzel.Length; index++)
+        var karten = Spalten.Nth(spalte).Locator("li.ka .titel");
+        await Assertions.Expect(karten).ToHaveTextAsync(titel);
+    }
+
+    // Je Karte Nummer, Titel und Zuständige, von oben nach unten; die Zuständigen als Kürzel mit Leerzeichen getrennt.
+    public async Task ZeigtAufgabenAsync(int spalte, params (string Nummer, string Titel, string Zustaendige)[] erwartet)
+    {
+        var karten = Spalten.Nth(spalte).Locator("li.ka");
+        await Assertions.Expect(karten).ToHaveCountAsync(erwartet.Length);
+        for (var index = 0; index < erwartet.Length; index++)
         {
-            await Assertions.Expect(karten.Nth(index)).ToHaveAccessibleNameAsync($"Karte {kuerzel[index]}");
+            var karte = karten.Nth(index);
+            await Assertions.Expect(karte.Locator(".nr")).ToHaveTextAsync(erwartet[index].Nummer);
+            await Assertions.Expect(karte.Locator(".titel")).ToHaveTextAsync(erwartet[index].Titel);
+            var zustaendige = erwartet[index].Zustaendige.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            await Assertions.Expect(karte.Locator(".zust")).ToHaveTextAsync(zustaendige);
         }
     }
 
-    public Task<int> KartenanzahlAsync(int spalte) => Spalten.Nth(spalte).Locator("li.ka-platz").CountAsync();
+    public Task<int> KartenanzahlAsync(int spalte) => Spalten.Nth(spalte).Locator("li.ka").CountAsync();
 
     public Task ZeigtFussAsync(int spalte, string text) => Assertions.Expect(Spalten.Nth(spalte).Locator(".bahn-fuss")).ToHaveTextAsync(text);
 

@@ -23,6 +23,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     private int _merkanfragen;
     private int _leseanfragen;
     private int _alteDateiAusgeliefert;
+    private readonly Aufgabendialog _aufgabendialog;
 
     private Anmeldeseite(IPlaywright playwright, IBrowser browser, IBrowserContext kontext, IPage seite, string adresse)
     {
@@ -31,6 +32,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
         _kontext = kontext;
         _seite = seite;
         _adresse = adresse;
+        _aufgabendialog = new Aufgabendialog(seite);
     }
 
     public int Anmeldeanfragen => Volatile.Read(ref _anmeldeanfragen);
@@ -48,6 +50,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     public Boardumschalter Boardumschalter => new(_seite);
 
     public Boardsicht Boardsicht => new(_seite);
+
+    public Aufgabendialog Aufgabendialog => _aufgabendialog;
 
     public async Task WarteAufMerkanfragenAsync(int anzahl)
     {

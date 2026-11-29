@@ -17,7 +17,10 @@ internal static class Benutzeranlage
              VALUES (@PersonId, @Anmeldename, @PasswortHash, 0, 0, SYSDATETIMEOFFSET());
         """;
 
-    public static async Task LegeAnAsync(string verbindungszeichenfolge, string anmeldename, string passwort)
+    public static Task LegeAnAsync(string verbindungszeichenfolge, string anmeldename, string passwort) =>
+        LegeAnAsync(verbindungszeichenfolge, anmeldename, anmeldename, passwort);
+
+    public static async Task LegeAnAsync(string verbindungszeichenfolge, string anmeldename, string kuerzel, string passwort)
     {
         var hash = new Passwort(new Zufall()).Hashe(passwort);
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);
@@ -25,7 +28,7 @@ internal static class Benutzeranlage
         await using var befehl = verbindung.CreateCommand();
         befehl.CommandText = LegePersonUndBenutzerAn;
         befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
-        befehl.Parameters.AddWithValue("@Kuerzel", anmeldename);
+        befehl.Parameters.AddWithValue("@Kuerzel", kuerzel);
         befehl.Parameters.AddWithValue("@Name", anmeldename);
         befehl.Parameters.AddWithValue("@PasswortHash", hash.Wert);
         await befehl.ExecuteNonQueryAsync();

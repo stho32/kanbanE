@@ -1,0 +1,268 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
+
+[TestFixture]
+[Category("Akzeptanz")]
+[Category("ErwartetRot")]
+public sealed class AufgabeAnlegenTests
+{
+    private const string ZuErledigen = "Zu erledigen";
+    private static readonly string[] Mi = [AnmeldenUndAbmelden.Mi];
+
+    [Test]
+    public async Task Wenn_ein_Client_mit_der_Sitzung_von_mi_ohne_Zustaendige_anlegt_dann_hat_die_Aufgabe_eine_GUID_die_Nummer_1_und_keine_Zustaendigen()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+
+        var antwort = await fall.WennEinClientAnlegtAsync(mi, "Login reparieren");
+
+        AufgabeAnlegen.DannIstAngelegt(antwort, "entwicklung#1", "Login reparieren", ZuErledigen);
+        Assert.That(await fall.KartenAsync(ZuErledigen), Is.EqualTo(new[] { new Karteninhalt("#1", "Login reparieren", "") }));
+        Assert.That(await fall.KuerzelAusWerAsync(mi), Is.EqualTo("mi"));
+    }
+
+    [Test]
+    public async Task Wenn_michaela_mit_dem_Kuerzel_mi_angemeldet_ist_dann_nennt_wer_den_Anmeldenamen_und_das_Kuerzel()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMichaelaMitKuerzelMiAufEntwicklungAsync();
+
+        var kuerzel = await fall.KuerzelAusWerAsync(await fall.MiAsync());
+
+        Assert.That(kuerzel, Is.EqualTo("mi"));
+    }
+
+    [Test]
+    public async Task Wenn_Zustaendige_doppelt_unbekannt_oder_zu_viele_sind_dann_zaehlen_Doppel_einmal_und_Fehlfaelle_legen_nichts_an()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await fall.GegebenAufgabenAsync("Datenbank sichern");
+        var mi = await fall.MiAsync();
+        var bestandVorher = await fall.BestandAsync();
+        var einundzwanzig = Enumerable.Range(1, 21).Select(nummer => $"k{nummer}").ToArray();
+
+        var unbekannt = await fall.WennEinClientAnlegtAsync(mi, "Login reparieren", zustaendige: ["mi", "xy"]);
+        var zuViele = await fall.WennEinClientAnlegtAsync(mi, "Login reparieren", zustaendige: einundzwanzig);
+        var keineListe = await fall.WennEinClientDenRumpfSendetAsync(mi, """{"titel":"Login reparieren","board":"entwicklung","zustaendige":"mi"}""");
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(unbekannt, 400, "zustaendige.unbekannt");
+        AufgabeAnlegen.DannWurdeAbgewiesen(zuViele, 400, "zustaendige.ungueltig");
+        AufgabeAnlegen.DannWurdeAbgewiesen(keineListe, 400, "zustaendige.ungueltig");
+        Assert.That(await fall.BestandAsync(), Is.EqualTo(bestandVorher), "in keinem Fehlfall entsteht etwas, der Kreis steht");
+        var doppelt = await fall.WennEinClientAnlegtAsync(mi, "Logout reparieren", zustaendige: ["mi", "mi"]);
+        var angelegt = AufgabeAnlegen.DannIstAngelegt(doppelt, "entwicklung#2", "Logout reparieren", ZuErledigen, "mi");
+        Assert.That(await fall.ZustaendigeInDerDatenbankAsync(angelegt.Id), Is.EqualTo("mi"));
+        var ohne = await fall.WennEinClientAnlegtAsync(mi, "Passwort vergessen", zustaendige: []);
+        AufgabeAnlegen.DannIstAngelegt(ohne, "entwicklung#3", "Passwort vergessen", ZuErledigen);
+    }
+
+    [Test]
+    public async Task Wenn_mi_X_Y_und_Z_in_In_Arbeit_anlegt_dann_liegen_sie_oben_in_ihrer_Spalte_und_eine_fremde_Spalte_ist_ungueltig()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await fall.GegebenAufgabenAsync("B", "A");
+        await fall.GegebenMiHatPlanungAngelegtAsync();
+        var mi = await fall.MiAsync();
+        var inArbeit = await fall.SpalteAsync("entwicklung", "In Arbeit");
+        var fremd = await fall.SpalteAsync("planung", "In Arbeit");
+
+        await fall.WennEinClientAnlegtAsync(mi, "X", zustaendige: Mi);
+        await fall.WennEinClientAnlegtAsync(mi, "Y", zustaendige: Mi);
+        var z = await fall.WennEinClientAnlegtAsync(mi, "Z", zustaendige: Mi, spalte: inArbeit);
+        var fremdeSpalte = await fall.WennEinClientAnlegtAsync(mi, "W", zustaendige: Mi, spalte: fremd);
+
+        Assert.That((await fall.KartenAsync(ZuErledigen)).Select(karte => karte.Titel), Is.EqualTo(new[] { "Y", "X", "A", "B" }));
+        AufgabeAnlegen.DannIstAngelegt(z, "entwicklung#5", "Z", "In Arbeit", "mi");
+        Assert.That(await fall.KartenAsync("In Arbeit"), Is.EqualTo(new[] { new Karteninhalt("#5", "Z", "mi") }));
+        AufgabeAnlegen.DannWurdeAbgewiesen(fremdeSpalte, 400, "spalte.ungueltig");
+        Assert.That(await fall.AnzahlImKopfAsync("In Arbeit"), Is.EqualTo(1));
+    }
+
+    [TestCase("  Login reparieren  ", "Login reparieren")]
+    [TestCase("Ein Titel aus genau zweihundert Zeichen", null)]
+    [TestCase("Zweihundert Zeichen außerhalb der Grundebene", null)]
+    public async Task Wenn_mi_einen_gueltigen_Titel_sendet_dann_entsteht_die_Aufgabe_mit_dem_getrimmten_Titel(string beschreibung, string? erwartet)
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var titel = GueltigerTitel(beschreibung);
+
+        var antwort = await fall.WennEinClientAnlegtAsync(await fall.MiAsync(), titel, zustaendige: Mi);
+
+        var gespeichert = erwartet;
+        if (gespeichert is null)
+        {
+            gespeichert = titel;
+        }
+
+        AufgabeAnlegen.DannIstAngelegt(antwort, "entwicklung#1", gespeichert, ZuErledigen, "mi");
+        Assert.That((await fall.KartenAsync(ZuErledigen)).Single().Titel, Is.EqualTo(gespeichert));
+    }
+
+    [TestCase("""{"titel":"","board":"entwicklung"}""", "titel.ungueltig")]
+    [TestCase("""{"titel":"   ","board":"entwicklung"}""", "titel.ungueltig")]
+    [TestCase("""{"titel":"Login\nreparieren","board":"entwicklung"}""", "titel.ungueltig")]
+    [TestCase("""{"titel":"Login\u0007reparieren","board":"entwicklung"}""", "titel.ungueltig")]
+    [TestCase("""{"board":"entwicklung"}""", "titel.ungueltig")]
+    [TestCase("""{"titel":3,"board":"entwicklung"}""", "titel.ungueltig")]
+    [TestCase("""{"titel":"Login reparieren"}""", "board.fehlt")]
+    [TestCase("""{"titel":"Login reparieren","board":""}""", "board.fehlt")]
+    [TestCase("""{"titel":"Login reparieren","board":"entwicklung","spalte":"In Arbeit"}""", "spalte.ungueltig")]
+    [TestCase("""{"titel":"Login reparieren","board":"entwicklung","spalte":999999}""", "spalte.ungueltig")]
+    [TestCase("""{"titel":"Login reparieren","board":"entwicklung","zustaendige":[3]}""", "zustaendige.ungueltig")]
+    [TestCase("""[]""", "anfrage.ungueltig")]
+    [TestCase("""kein json""", "anfrage.ungueltig")]
+    public async Task Wenn_mi_einen_ungueltigen_Rumpf_sendet_dann_ist_es_400_und_es_entsteht_nichts(string rumpf, string fehler)
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        var bestandVorher = await fall.BestandAsync();
+
+        var antwort = await fall.WennEinClientDenRumpfSendetAsync(mi, rumpf);
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(antwort, 400, fehler);
+        Assert.That(await fall.BestandAsync(), Is.EqualTo(bestandVorher));
+    }
+
+    [Test]
+    public async Task Wenn_ein_Titel_aus_201_Zeichen_kommt_dann_ist_es_400_titel_ungueltig()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+
+        var antwort = await fall.WennEinClientAnlegtAsync(await fall.MiAsync(), new string('a', 201), zustaendige: Mi);
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(antwort, 400, "titel.ungueltig");
+        Assert.That(await fall.KartenAsync(ZuErledigen), Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_jb_ohne_Recht_auf_Entwicklung_und_gibtsnicht_anlegt_dann_ist_es_beide_Male_dieselbe_404()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var jb = await fall.JbAsync();
+        var bestandVorher = await fall.BestandAsync();
+
+        var entwicklung = await fall.WennEinClientAnlegtAsync(jb, "Login reparieren", "entwicklung", ["jb"]);
+        var gibtsnicht = await fall.WennEinClientAnlegtAsync(jb, "Login reparieren", "gibtsnicht", ["jb"]);
+        var unbekannteZustaendige = await fall.WennEinClientAnlegtAsync(jb, "Login reparieren", "entwicklung", ["xy"]);
+
+        Assert.That(entwicklung.Status, Is.EqualTo(404));
+        Assert.That(entwicklung.Inhalt, Is.EqualTo(AufgabeAnlegen.NichtGefunden));
+        Assert.That(gibtsnicht.Status, Is.EqualTo(404));
+        Assert.That(gibtsnicht.Inhalt, Is.EqualTo(entwicklung.Inhalt), "Byte für Byte derselbe Rumpf");
+        Assert.That(unbekannteZustaendige.Inhalt, Is.EqualTo(AufgabeAnlegen.NichtGefunden), "ohne Recht verrät das Board nichts über Kürzel");
+        Assert.That(await fall.BestandAsync(), Is.EqualTo(bestandVorher));
+        Assert.That(await fall.KartenAsync(ZuErledigen), Is.Empty, "mi sieht keine neue Karte");
+    }
+
+    [Test]
+    public async Task Wenn_jb_eingeladen_ist_dann_ist_es_403_und_mit_bearbeiten_legt_er_an()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await fall.GegebenJbHatAufEntwicklungDieStufeAsync(1);
+        var jb = await fall.JbAsync();
+
+        var eingeladen = await fall.WennEinClientAnlegtAsync(jb, "Login reparieren", zustaendige: ["jb"]);
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(eingeladen, 403, "recht.fehlt");
+        Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero);
+        await using var zweiter = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await zweiter.GegebenJbHatAufEntwicklungDieStufeAsync(2);
+        var bearbeiten = await zweiter.WennEinClientAnlegtAsync(await zweiter.JbAsync(), "Login reparieren", zustaendige: ["jb", "mi"]);
+        AufgabeAnlegen.DannIstAngelegt(bearbeiten, "entwicklung#1", "Login reparieren", ZuErledigen, "jb", "mi");
+    }
+
+    [Test]
+    public async Task Wenn_ohne_Sitzung_oder_mit_fremder_Herkunft_angelegt_wird_dann_401_bzw_403_und_der_Superadmin_legt_ohne_Rechtezeile_an()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+
+        var anonym = await fall.WennEinClientAnlegtAsync(null, "Login reparieren");
+        var fremd = await fall.WennEinClientDenRumpfSendetAsync(await fall.MiAsync(), """{"titel":"Login reparieren","board":"entwicklung"}""",
+            herkunft: AnmeldenUndAbmelden.FremdeHerkunft);
+        var superadmin = await fall.WennEinClientAnlegtAsync(fall.Superadmin, "Login reparieren", zustaendige: ["sa"]);
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(anonym, 401, "anmeldung.erforderlich");
+        AufgabeAnlegen.DannWurdeAbgewiesen(fremd, 403, "herkunft.unzulaessig");
+        AufgabeAnlegen.DannIstAngelegt(superadmin, "entwicklung#1", "Login reparieren", ZuErledigen, "sa");
+        Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.EqualTo(1));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_Rumpf_die_Grenze_von_16_KiB_ueberschreitet_dann_413_und_ein_Rumpf_knapp_darunter_legt_an(bool gestueckelt)
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        const string json = """{"titel":"Login reparieren","board":"entwicklung","zustaendige":["mi"]}""";
+
+        var zuGross = await fall.WennEinClientDenRumpfSendetAsync(mi, json.PadRight(16 * 1024 + 1), gestueckelt: gestueckelt);
+        var anzahlNachAbweisung = await fall.AnzahlImKopfAsync(ZuErledigen);
+        var passend = await fall.WennEinClientDenRumpfSendetAsync(mi, json.PadRight(16000), gestueckelt: gestueckelt);
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(zuGross, 413, "anfrage.zu-gross");
+        Assert.That(anzahlNachAbweisung, Is.Zero);
+        AufgabeAnlegen.DannIstAngelegt(passend, "entwicklung#1", "Login reparieren", ZuErledigen, "mi");
+    }
+
+    [Test]
+    public async Task Wenn_ein_Mebibyte_gestueckelt_kommt_dann_wird_es_abgewiesen_ohne_dass_der_Speicher_um_die_Koerpergroesse_waechst()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        var mebibyte = new string(' ', 1024 * 1024);
+        var zweiunddreissigMebibyte = new string(' ', 32 * 1024 * 1024);
+
+        var einMebibyte = await fall.WennEinClientDenRumpfSendetAsync(mi, mebibyte, gestueckelt: true);
+        await fall.WennEinClientDenRumpfSendetAsync(mi, zweiunddreissigMebibyte, gestueckelt: true);
+        var speicherVorher = fall.SpeicherDesProgrammsInByte();
+        var gross = await fall.WennEinClientDenRumpfSendetAsync(mi, zweiunddreissigMebibyte, gestueckelt: true);
+        var zuwachs = fall.SpeicherDesProgrammsInByte() - speicherVorher;
+
+        Assert.That(new[] { einMebibyte.Status, gross.Status }, Is.All.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 201");
+        Assert.That(zuwachs, Is.LessThan(1024 * 1024), $"Speicher wuchs bei 32 MiB Körper um {zuwachs} Byte");
+        Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_ein_Client_keinen_JSON_Inhaltstyp_sendet_dann_415_und_nichts_entsteht()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+
+        var antwort = await fall.WennEinClientDenRumpfSendetAsync(await fall.MiAsync(), """{"titel":"Login reparieren","board":"entwicklung"}""",
+            "text/plain");
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(antwort, 415, "anfrage.kein-json");
+        Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_angelegt_und_abgewiesen_wird_dann_nennt_jede_Zeile_Board_Aufgabe_und_Ergebnis_aber_nie_den_Titel()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        const string marke = "Prüfmarke-Zebra-4711";
+
+        var angelegt = await fall.WennEinClientAnlegtAsync(mi, marke, zustaendige: Mi);
+        await fall.WennEinClientAnlegtAsync(mi, marke + new string('x', 200), zustaendige: Mi);
+        await fall.WennEinClientAnlegtAsync(await fall.JbAsync(), marke, zustaendige: Mi);
+        var zeilen = await fall.ZeilenDesAnlegensAsync(3);
+
+        var aufgabe = AufgabeAnlegen.DannIstAngelegt(angelegt, "entwicklung#1", marke, ZuErledigen, "mi");
+        var angelegtZeile = zeilen.Single(zeile => zeile.Ereignis == "aufgabe.angelegt");
+        Assert.That(angelegtZeile.Text("aufgabeId"), Is.EqualTo(aufgabe.Id.ToString()));
+        Assert.That(angelegtZeile.Zahl("boardId"), Is.Not.Null);
+        var abgewiesen = zeilen.Where(zeile => zeile.Ereignis == "aufgabe.abgewiesen").Select(zeile => zeile.Text("grund")).ToArray();
+        Assert.That(abgewiesen, Is.EqualTo(new[] { "titel.ungueltig", "board.nicht-gefunden" }));
+        Assert.That(fall.Konsolenausgabe(), Has.None.Contains(marke), "der Titel steht auf keiner Stufe im Protokoll");
+    }
+
+    private static string GueltigerTitel(string beschreibung) => beschreibung switch
+    {
+        "Ein Titel aus genau zweihundert Zeichen" => new string('a', 200),
+        "Zweihundert Zeichen außerhalb der Grundebene" => string.Concat(Enumerable.Repeat(char.ConvertFromUtf32(0x1F600), 200)),
+        _ => beschreibung
+    };
+}

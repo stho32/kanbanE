@@ -1,0 +1,293 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+
+namespace KanbanE.AcceptanceTests.Treiber;
+
+public enum Aufgabenausgang
+{
+    Angelegt,
+    TitelUngueltig,
+    ZustaendigeUnbekannt,
+    ZustaendigeUngueltig,
+    Serverfehler,
+    Netzabbruch,
+    Fristablauf
+}
+
+public enum Schliessversuch
+{
+    Escape,
+    KlickDaneben,
+    Tab
+}
+
+internal sealed class Aufgabendialog(IPage seite)
+{
+    private const string Pfad = "**/api/aufgaben";
+    private const string Ansage = "Aufgabe wird angelegt …";
+
+    private int _anlegeanfragen;
+
+    private ILocator Fenster => seite.Locator("dialog#aufgabe-neu");
+    private ILocator Formular => seite.Locator("#aufgabe-neu-formular");
+    private ILocator Titel => seite.Locator("#aufgabe-titel");
+    private ILocator Zustaendige => seite.Locator("#aufgabe-zustaendige");
+    private ILocator Anlegen => seite.Locator("#aufgabe-anlegen");
+    private ILocator Naechste => seite.Locator("#aufgabe-naechste");
+    private ILocator Abbrechen => seite.Locator("#aufgabe-abbrechen");
+    private ILocator Meldung => seite.Locator("#aufgabe-meldung");
+    private ILocator Status => seite.Locator("#aufgabe-status");
+    private ILocator Erneut => seite.Locator("#aufgabe-erneut");
+
+    public int Anlegeanfragen => Volatile.Read(ref _anlegeanfragen);
+
+    public async Task ZaehleAnlegeanfragenAsync()
+    {
+        await seite.RouteAsync(Pfad, async route =>
+        {
+            Interlocked.Increment(ref _anlegeanfragen);
+            await route.FallbackAsync();
+        });
+    }
+
+    public async Task OeffneMitNAsync()
+    {
+        await seite.Locator("#boardsicht-titel").FocusAsync();
+        await seite.Keyboard.PressAsync("n");
+        await IstOffenMitFokusImTitelAsync();
+    }
+
+    public async Task OeffneUeberKnopfAsync()
+    {
+        await seite.GetByRole(AriaRole.Button, new() { Name = "+ Neue Aufgabe" }).ClickAsync();
+        await IstOffenMitFokusImTitelAsync();
+    }
+
+    public async Task OeffneUeberPlusAsync(string spalte)
+    {
+        await seite.GetByRole(AriaRole.Button, new() { Name = $"Neue Aufgabe in {spalte}", Exact = true }).ClickAsync();
+        await IstOffenMitFokusImTitelAsync();
+    }
+
+    public async Task DrueckeNAsync(ILocator feld)
+    {
+        await feld.FocusAsync();
+        await seite.Keyboard.PressAsync("n");
+    }
+
+    public async Task IstOffenMitFokusImTitelAsync()
+    {
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+        await Assertions.Expect(seite.GetByRole(AriaRole.Dialog, new() { Name = "Neue Aufgabe", Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(Titel).ToBeFocusedAsync();
+    }
+
+    public Task IstZuAsync() => Assertions.Expect(Fenster).ToBeHiddenAsync();
+
+    public Task NenntOrtAsync(string ort) => Assertions.Expect(seite.Locator("#aufgabe-neu-ort")).ToHaveTextAsync(ort);
+
+    public Task ZustaendigeSindAsync(string kuerzel) => Assertions.Expect(Zustaendige).ToHaveValueAsync(kuerzel);
+
+    public Task TitelIstAsync(string titel) => Assertions.Expect(Titel).ToHaveValueAsync(titel);
+
+    public async Task TippeTitelAsync(string titel)
+    {
+        await Titel.FillAsync(titel);
+    }
+
+    public async Task SetzeZustaendigeAsync(string kuerzel)
+    {
+        await Zustaendige.FillAsync(kuerzel);
+        await Titel.FocusAsync();
+    }
+
+    public Task LegeAnAsync() => seite.Keyboard.PressAsync("Control+Enter");
+
+    public Task LegeAnMitMetaAsync() => seite.Keyboard.PressAsync("Meta+Enter");
+
+    public Task LegeAnUndLasseOffenAsync() => seite.Keyboard.PressAsync("Shift+Control+Enter");
+
+    public async Task WennMiAnlegtAsync(string titel)
+    {
+        await TippeTitelAsync(titel);
+        await LegeAnAsync();
+        await IstZuAsync();
+    }
+
+    // Ein gedrückt gehaltenes Strg+Enter: ein erster Druck und neun wiederholte Ereignisse, bevor die Taste losgelassen wird.
+    public async Task HalteStrgEnterAsync()
+    {
+        await seite.Keyboard.DownAsync("Control");
+        await seite.Keyboard.DownAsync("Enter");
+        for (var wiederholung = 0; wiederholung < 9; wiederholung++)
+        {
+            await Titel.DispatchEventAsync("keydown", new { key = "Enter", code = "Enter", ctrlKey = true, repeat = true, bubbles = true, cancelable = true });
+        }
+
+        await seite.Keyboard.UpAsync("Enter");
+        await seite.Keyboard.UpAsync("Control");
+    }
+
+    public async Task PruefeOffenFuerNaechsteAsync(string nummer, string titel)
+    {
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+        await Assertions.Expect(Titel).ToHaveValueAsync("");
+        await Assertions.Expect(Titel).ToBeFocusedAsync();
+        await Assertions.Expect(Status).ToHaveTextAsync($"{nummer} „{titel}“ angelegt. Das Fenster ist offen für die nächste.");
+    }
+
+    public async Task ZeigtTitelfehlerAsync(string titel)
+    {
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+        await Assertions.Expect(seite.Locator("#aufgabe-titel-fehler")).ToHaveTextAsync("Der Titel braucht 1 bis 200 Zeichen.");
+        await Assertions.Expect(Titel).ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(Titel).ToHaveValueAsync(titel);
+        await Assertions.Expect(Titel).ToBeFocusedAsync();
+    }
+
+    public async Task ZeigtZustaendigenfehlerAsync(string text, string kuerzel)
+    {
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+        await Assertions.Expect(seite.Locator("#aufgabe-zustaendige-fehler")).ToHaveTextAsync(text);
+        await Assertions.Expect(Zustaendige).ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(Zustaendige).ToHaveValueAsync(kuerzel);
+        await Assertions.Expect(Zustaendige).ToBeFocusedAsync();
+    }
+
+    public async Task ZeigtFehlschlagAsync(string text, string titel)
+    {
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+        await Assertions.Expect(Meldung).ToBeVisibleAsync();
+        await Assertions.Expect(Meldung).ToContainTextAsync(text);
+        await Assertions.Expect(Erneut).ToBeVisibleAsync();
+        await Assertions.Expect(Titel).ToHaveValueAsync(titel);
+        await Assertions.Expect(Anlegen).ToBeEnabledAsync();
+        await Assertions.Expect(Formular).ToHaveAttributeAsync("aria-busy", "false");
+    }
+
+    public async Task ZeigtSendenAsync(string titel)
+    {
+        await Assertions.Expect(Formular).ToHaveAttributeAsync("aria-busy", "true");
+        await Assertions.Expect(Status).ToHaveTextAsync(Ansage);
+        await Assertions.Expect(Anlegen).ToBeDisabledAsync();
+        await Assertions.Expect(Anlegen).ToHaveTextAsync("Wird angelegt …");
+        await Assertions.Expect(Naechste).ToBeDisabledAsync();
+        await Assertions.Expect(Abbrechen).ToBeDisabledAsync();
+        await Assertions.Expect(Titel).ToHaveAttributeAsync("readonly", "");
+        await Assertions.Expect(Titel).ToHaveValueAsync(titel);
+    }
+
+    public Task VersucheErneutAsync() => Erneut.ClickAsync();
+
+    public Task IstGesperrtAsync() => Assertions.Expect(Anlegen).ToBeDisabledAsync();
+
+    public Task AnmeldeseiteIstSichtbarAsync() => Assertions.Expect(seite.Locator("#anmelden")).ToBeVisibleAsync();
+
+    public async Task BrichAbAsync()
+    {
+        await Abbrechen.ClickAsync();
+        await IstZuAsync();
+    }
+
+    public async Task SchliesseMitEscapeAsync()
+    {
+        await seite.Keyboard.PressAsync("Escape");
+        await IstZuAsync();
+    }
+
+    // Hält die Antwort auf das Anlegen, bis die Freigabe kommt; danach geht sie an den Server bzw. endet wie verlangt.
+    public async Task HalteAnlegenAnAsync(Aufgabenausgang ausgang, TaskCompletionSource angekommen, TaskCompletionSource freigabe)
+    {
+        await seite.RouteAsync(Pfad, async route =>
+        {
+            Interlocked.Increment(ref _anlegeanfragen);
+            angekommen.TrySetResult();
+            await freigabe.Task;
+            await BeendeAnfrageAsync(route, ausgang);
+        });
+    }
+
+    public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });
+
+    public async Task StarteDieUhrAsync()
+    {
+        var beginn = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
+        await seite.Clock.InstallAsync(new() { TimeDate = beginn });
+        await seite.Clock.PauseAtAsync(beginn.AddMinutes(1));
+    }
+
+    public Task LasseDieUhrLaufenAsync(int millisekunden) => seite.Clock.RunForAsync(millisekunden);
+
+    public Task TaueDieUhrAufAsync() => seite.Clock.ResumeAsync();
+
+    public async Task VersucheZuSchliessenAsync(Schliessversuch versuch)
+    {
+        switch (versuch)
+        {
+            case Schliessversuch.Escape:
+                await seite.Keyboard.PressAsync("Escape");
+                break;
+            case Schliessversuch.KlickDaneben:
+                await seite.Mouse.ClickAsync(5, 700);
+                break;
+            case Schliessversuch.Tab:
+                await seite.Keyboard.PressAsync("Tab");
+                await seite.Keyboard.PressAsync("Tab");
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(versuch), versuch, "Unbekannter Schließversuch.");
+        }
+
+        await Assertions.Expect(Fenster).ToBeVisibleAsync();
+    }
+
+    public Task<bool> FokusLiegtImFensterAsync() =>
+        seite.EvaluateAsync<bool>("() => document.getElementById('aufgabe-neu').contains(document.activeElement)");
+
+    // Das Fokusziel nach einem Fehlausgang muss sichtbar und anklickbar sein: der Mittelpunkt trifft das Element selbst.
+    public Task<bool> FokuszielIstAnklickbarAsync() => seite.EvaluateAsync<bool>("""
+        () => {
+            const ziel = document.activeElement;
+            if (ziel === null || ziel === document.body) {
+                return false;
+            }
+
+            const rect = ziel.getBoundingClientRect();
+            const getroffen = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            return rect.width > 0 && rect.height > 0 && getroffen !== null && ziel.contains(getroffen);
+        }
+        """);
+
+    public async Task FokusIstAsync(string auswahl)
+    {
+        await Assertions.Expect(seite.Locator(auswahl)).ToBeFocusedAsync();
+    }
+
+    public async Task WarteAufAnsageAsync(string text)
+    {
+        await Assertions.Expect(Status).ToHaveTextAsync(new Regex(Regex.Escape(text)));
+    }
+
+    private static async Task BeendeAnfrageAsync(IRoute route, Aufgabenausgang ausgang)
+    {
+        try
+        {
+            switch (ausgang)
+            {
+                case Aufgabenausgang.Serverfehler:
+                    await route.FulfillAsync(new() { Status = 500, Json = new { fehler = "server.fehler" } });
+                    break;
+                case Aufgabenausgang.Netzabbruch or Aufgabenausgang.Fristablauf:
+                    await route.AbortAsync("connectionfailed");
+                    break;
+                default:
+                    await route.ContinueAsync();
+                    break;
+            }
+        }
+        catch (PlaywrightException)
+        {
+            // Die Seite hat die Anfrage schon abgebrochen (Frist); es bleibt nichts zu beenden.
+        }
+    }
+}

@@ -50,6 +50,10 @@ internal sealed class Boardumschalter(IPage seite)
 
     public Task TitelIstFokussiertAsync() => Assertions.Expect(Titel).ToBeFocusedAsync();
 
+    public ILocator Titelfeld => Titel;
+
+    public Task TitelIstAsync(string titel) => Assertions.Expect(Titel).ToHaveValueAsync(titel);
+
     public Task SendeAsync() => Titel.PressAsync("Enter");
 
     public async Task AdresseIstAsync(string slug)
