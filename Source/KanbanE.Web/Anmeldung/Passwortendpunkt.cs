@@ -1,4 +1,6 @@
 using KanbanE.BL.Benutzer.Aendern;
+using KanbanE.BL.Benutzer.Anmelden;
+using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -67,10 +69,33 @@ internal static class Passwortendpunkt
             case Passwortaenderungsausgang.ZuLang:
                 return Abweisen(kontext, anmeldename, StatusCodes.Status400BadRequest, "passwort.zu-lang");
             case Passwortaenderungsausgang.BisherigesFalsch:
+                ProtokolliereBegonneneSperre(ergebnis.Begonnen);
                 return Abweisen(kontext, anmeldename, StatusCodes.Status400BadRequest, "passwort.bisheriges-falsch");
+            case Passwortaenderungsausgang.Gesperrt:
+                return BeantworteGesperrt(kontext, anmeldename, ergebnis.Wartezeit!.Value);
+            case Passwortaenderungsausgang.Ueberlastet:
+                Log.Warning("passwort.aenderung-abgewiesen benutzer={Benutzer} grund={Grund}", anmeldename, "passwort.ueberlastet");
+                return Bremsantwort.Ueberlastet(kontext.Response, "passwort.ueberlastet");
             default:
                 throw new InvalidOperationException("Unbekannter Ausgang der Passwortänderung.");
         }
+    }
+
+    private static IResult BeantworteGesperrt(HttpContext kontext, string anmeldename, TimeSpan rest)
+    {
+        Log.Warning("passwort.aenderung-abgewiesen benutzer={Benutzer} grund={Grund}", anmeldename, "passwort.warten");
+        return Bremsantwort.Warten(kontext.Response, rest, "passwort.warten");
+    }
+
+    private static void ProtokolliereBegonneneSperre(BegonneneWartezeit? begonnen)
+    {
+        if (begonnen is null)
+        {
+            return;
+        }
+
+        Log.Information("passwort.gesperrt fehlversuche={Fehlversuche} wartezeitSekunden={WartezeitSekunden}",
+            begonnen.Fehlversuche, Wartezeit.GanzeSekunden(begonnen.Wartezeit));
     }
 
     // Ein falsches bisheriges Passwort und fremde Anfragen sind ein möglicher Hinweis auf Missbrauch (Warning);

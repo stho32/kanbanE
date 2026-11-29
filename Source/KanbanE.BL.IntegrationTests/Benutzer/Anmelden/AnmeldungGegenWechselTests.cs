@@ -67,7 +67,7 @@ public class AnmeldungGegenWechselTests
 
     private static async Task WechselvonW1Async(Fall fall)
     {
-        var aenderung = new Passwortaenderung(fall.Repository, new Passwort(new Zufall()));
+        var aenderung = EinePasswortaenderung.Neu(fall.Repository, new Passwort(new Zufall()));
         var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, Alt, Neu);
         Assert.That(ergebnis.Ausgang, Is.EqualTo(Passwortaenderungsausgang.Geaendert));
     }

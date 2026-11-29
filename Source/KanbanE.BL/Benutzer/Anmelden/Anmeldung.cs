@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer.Bremse;
+using KanbanE.BL.Benutzer.Pruefplatz;
 
 namespace KanbanE.BL.Benutzer.Anmelden;
 
@@ -40,7 +41,7 @@ public sealed class Anmeldung
         }
 
         var buchung = entscheid.Buchung!;
-        var platz = await BelegeEinenPlatzOderNimmZurueckAsync(buchung, ct);
+        var platz = await _pruefplatz.BelegeOderNimmZurueckAsync(buchung, ct);
         if (platz is null)
         {
             return Anmeldeergebnis.Ueberlastet();
@@ -61,25 +62,6 @@ public sealed class Anmeldung
 
         buchung.Erfolg();
         return Anmeldeergebnis.Angemeldet(sitzung, kandidat.Anmeldename);
-    }
-
-    private async Task<IDisposable?> BelegeEinenPlatzOderNimmZurueckAsync(Buchung buchung, CancellationToken ct)
-    {
-        try
-        {
-            var platz = await _pruefplatz.BelegeAsync(ct);
-            if (platz is null)
-            {
-                buchung.Zuruecknehmen();
-            }
-
-            return platz;
-        }
-        catch
-        {
-            buchung.Zuruecknehmen();
-            throw;
-        }
     }
 
     private async Task<Passworthash?> PruefeUnterDemPlatzAsync(IDisposable platz, Anmeldekandidat? kandidat, string passwort, CancellationToken ct)

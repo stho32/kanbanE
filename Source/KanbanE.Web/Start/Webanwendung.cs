@@ -78,7 +78,7 @@ internal static class Webanwendung
         ApiBeschreibung.Bilde(app);
         Einrichtungsendpunkt.Bilde(app, einrichtung);
         Anmeldeendpunkt.Bilde(app);
-        Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort));
+        Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler(), Guid.NewGuid));

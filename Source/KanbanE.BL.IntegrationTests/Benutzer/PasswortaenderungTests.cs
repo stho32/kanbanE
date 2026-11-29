@@ -22,7 +22,7 @@ public class PasswortaenderungTests
         await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
         var fall = await LegeMiMitZweiSitzungenAnAsync(datenbank);
         var hasher = new ZaehlendesPasswortverfahren();
-        var aenderung = new Passwortaenderung(fall.Repository, hasher);
+        var aenderung = EinePasswortaenderung.Neu(fall.Repository, hasher);
 
         var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, new string('x', bisherigeLaenge), new string('n', neueLaenge));
 
@@ -43,7 +43,7 @@ public class PasswortaenderungTests
         await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
         var fall = await LegeMiMitZweiSitzungenAnAsync(datenbank);
         var hasher = new ZaehlendesPasswortverfahren();
-        var aenderung = new Passwortaenderung(fall.Repository, hasher);
+        var aenderung = EinePasswortaenderung.Neu(fall.Repository, hasher);
 
         var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, Alt, Neu);
 
@@ -69,7 +69,7 @@ public class PasswortaenderungTests
         }
         var repository = new RepositoryVorErsetzung(fall.Repository,
             () => fall.Repository.ErsetzePasswortHashAsync(fall.Id, fall.Hash, andererHash, default));
-        var aenderung = new Passwortaenderung(repository, new Passwort(new Zufall()));
+        var aenderung = EinePasswortaenderung.Neu(repository, new Passwort(new Zufall()));
 
         var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, Alt, Neu);
 
@@ -103,7 +103,7 @@ public class PasswortaenderungTests
                 THROW 51017, 'Absichtlicher Fehler beim Löschen', 1;
             END
             """);
-        var aenderung = new Passwortaenderung(fall.Repository, new Passwort(new Zufall()));
+        var aenderung = EinePasswortaenderung.Neu(fall.Repository, new Passwort(new Zufall()));
 
         var fehler = Assert.ThrowsAsync<SqlException>(() => aenderung.AendernAsync(fall.Id, fall.W1.IdHash, Alt, Neu));
 
