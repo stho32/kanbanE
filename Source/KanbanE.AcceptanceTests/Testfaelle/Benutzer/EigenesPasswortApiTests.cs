@@ -224,6 +224,22 @@ public class EigenesPasswortApiTests
         }
     }
 
+    [TestCase(Vertippt, Alt, "passwort.bisheriges-falsch", "Warning")]
+    [TestCase(Alt, "kurz", "passwort.zu-kurz", "Information")]
+    public async Task Wenn_die_aenderung_fachlich_abgewiesen_wird_dann_nennt_die_zeile_den_benutzer_und_die_stufe_trennt_verdacht_von_vertippen(string bisheriges, string neues, string grund, string stufe)
+    {
+        await using var instanz = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var passwort = new EigenesPasswort(instanz);
+        var w1 = await passwort.MiIstAngemeldetAsync();
+
+        IstFehler(await passwort.AendereAsync(w1, bisheriges, neues), 400, grund);
+
+        var gesehen = await instanz.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "passwort.aenderung-abgewiesen", 10);
+        Assert.That(gesehen, Is.True, string.Join(" | ", instanz.Konsolenausgabe()));
+        var zeile = instanz.Konsolenprotokoll().Single(z => z.Ereignis == "passwort.aenderung-abgewiesen");
+        Assert.That((zeile.Text("grund"), zeile.Text("benutzer"), zeile.Stufe), Is.EqualTo((grund, "mi", stufe)));
+    }
+
     [TestCase("ohne Cookie", 401, "anmeldung.erforderlich")]
     [TestCase("ungültiger Cookie", 401, "anmeldung.erforderlich")]
     [TestCase("fremde Herkunft", 403, "herkunft.unzulaessig")]
