@@ -89,11 +89,26 @@ public class FehlversucheBremsenTests
         var sechster = await bremsen.WennSichEinClientAnmeldetAsync(Marke, FehlversucheBremsen.FalschesPasswort);
 
         Assert.That(sechster.Status, Is.EqualTo(429));
-        Assert.That(await bremsen.ProtokollEnthaeltBinnenSekundenAsync("anmeldung.gesperrt fehlversuche=5 wartezeitSekunden=30", 10), Is.True);
-        Assert.That(bremsen.Konsolenausgabe().Count(zeile => zeile.Contains("anmeldung.gesperrt", StringComparison.Ordinal)), Is.EqualTo(1));
-        Assert.That(bremsen.Konsolenausgabe().Where(zeile => zeile.Contains("anmeldung.abgewiesen grund=anmeldung.warten", StringComparison.Ordinal)), Is.Not.Empty);
+        Assert.That(await bremsen.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "anmeldung.gesperrt" && zeile.Zahl("fehlversuche") == 5 && zeile.Zahl("wartezeitsekunden") == 30, 10), Is.True);
+        Assert.That(bremsen.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anmeldung.gesperrt"), Is.EqualTo(1));
+        Assert.That(bremsen.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anmeldung.abgewiesen" && zeile.Text("grund") == "anmeldung.warten"), Is.Not.Empty);
         Assert.That(bremsen.AlleGesendetenInhalte, Has.Some.Contain(Marke), "Positivkontrolle: die Marke steht im gesendeten Anfragekörper");
         Assert.That(bremsen.Konsolenausgabe(), Has.None.Contain(Marke));
+    }
+
+    [Test]
+    public async Task Wenn_die_anmeldung_gesperrt_abweist_dann_steht_genau_eine_zeile_anfrage_abgewiesen_mit_dem_grund_anmeldung_warten()
+    {
+        await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
+        await bremsen.GegebenFehlversucheAsync(Mi, 5);
+
+        var gesperrt = await bremsen.WennSichEinClientAnmeldetAsync(Mi, PasswortVonMi);
+
+        Assert.That(gesperrt.Status, Is.EqualTo(429), "Positivkontrolle: die Abweisung ist erfolgt");
+        Assert.That(await bremsen.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") == 429, 10), Is.True);
+        var zeilen = bremsen.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") == 429).ToArray();
+        Assert.That(zeilen, Has.Length.EqualTo(1));
+        Assert.That(zeilen[0].Text("grund"), Is.EqualTo("anmeldung.warten"));
     }
 
     [Test]
@@ -118,5 +133,10 @@ public class FehlversucheBremsenTests
         await bremsen.GegebenFehlversucheAsync(abgewiesen, 5);
         var sechster = await bremsen.WennSichEinClientAnmeldetAsync(abgewiesen, FehlversucheBremsen.FalschesPasswort);
         Assert.That(sechster.Status, Is.EqualTo(429), "erst nach 5 geprüften Versuchen, die abgewiesene Anmeldung zählte nicht mit");
+
+        Assert.That(await bremsen.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") == 429, 10), Is.True);
+        var abgewiesenImProtokoll = bremsen.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") == 503).ToArray();
+        Assert.That(abgewiesenImProtokoll, Has.Length.EqualTo(ueberlastet.Length), "je 503 genau eine Zeile anfrage.abgewiesen");
+        Assert.That(abgewiesenImProtokoll.Select(zeile => zeile.Text("grund")).Distinct(), Is.EqualTo(new[] { "anmeldung.ueberlastet" }));
     }
 }

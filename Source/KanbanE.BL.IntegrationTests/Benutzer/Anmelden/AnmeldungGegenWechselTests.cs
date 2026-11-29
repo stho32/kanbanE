@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Benutzer.Anmelden;
+using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 
 namespace KanbanE.BL.IntegrationTests.Benutzer.Anmelden;
@@ -74,7 +75,8 @@ public class AnmeldungGegenWechselTests
     private static Anmeldung ErzeugeAnmeldung(IBenutzerRepository repository)
     {
         var scheinhash = new Passwort(new Zufall()).ErzeugeScheinhash();
-        return new Anmeldung(repository, new ZaehlendesPasswortverfahren(), scheinhash, new Zufall(), new GestellteUhr(Beginn));
+        var uhr = new GestellteUhr(Beginn);
+        return new Anmeldung(repository, new ZaehlendesPasswortverfahren(), scheinhash, new Zufall(), uhr, new Fehlversuchsbremse(uhr), new BL.Benutzer.Pruefplatz.Pruefplatz(Environment.ProcessorCount, uhr));
     }
 
     private static async Task<Fall> LegeMiMitZweiSitzungenAnAsync(Testdatenbank datenbank, Anmeldeweg weg)

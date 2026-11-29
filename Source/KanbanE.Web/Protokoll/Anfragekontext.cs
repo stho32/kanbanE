@@ -46,10 +46,12 @@ internal static class Anfragekontext
             Log.Warning("anfrage.langsam status={Status} methode={Methode} route={Route} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, RouteVon(kontext), pfadLaenge, dauerMs);
         }
 
-        var istAbgewiesen = status is >= ErsteAbweisung and <= LetzteAbweisung;
+        // Eine 5xx ist nur dann eine Abweisung, wenn die Stelle ihren Grund gemerkt hat (503 „überlastet“); ein Fehler des Servers bleibt anfrage.fehlgeschlagen.
+        var gemerkterGrund = Abweisung.GrundVon(kontext);
+        var istAbgewiesen = status >= ErsteAbweisung && (status <= LetzteAbweisung || gemerkterGrund is not null);
         if (istAbgewiesen)
         {
-            var grund = Abweisung.GrundVon(kontext) ?? GrundUnbenannt;
+            var grund = gemerkterGrund ?? GrundUnbenannt;
             Log.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}", status, grund, anfrage.Method, pfad, pfadLaenge);
         }
     }

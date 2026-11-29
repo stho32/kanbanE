@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Benutzer;
@@ -50,9 +51,14 @@ internal sealed partial class FehlversucheBremsen : IAsyncDisposable
         return await _anmelden.WennEinMenschDieOberflaecheOeffnetAsync("/");
     }
 
-    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(string text, int sekunden)
+    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(Func<Protokollzeile, bool> gesucht, int sekunden)
     {
-        return await _anmelden.ProtokollEnthaeltBinnenSekundenAsync(text, sekunden);
+        return await _anmelden.ProtokollEnthaeltBinnenSekundenAsync(gesucht, sekunden);
+    }
+
+    public IReadOnlyList<Protokollzeile> Konsolenprotokoll()
+    {
+        return _anmelden.Konsolenprotokoll();
     }
 
     public IReadOnlyList<string> Konsolenausgabe()
