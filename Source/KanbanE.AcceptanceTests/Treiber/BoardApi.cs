@@ -29,9 +29,15 @@ internal sealed class BoardApi(Testinstanz instanz)
             felder["index"] = gewuenschterPlatz - 1;
         }
 
-        return instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/boards/{slug}/bewegen",
-            JsonSerializer.Serialize(felder), "application/json", cookie));
+        return SendeBewegungAsync(slug, cookie, JsonSerializer.Serialize(felder));
     }
+
+    public Task<Apiantwort> SendeBewegungAsync(string slug, string? cookie, string rumpf, string inhaltstyp = "application/json",
+        bool gestueckelt = false, string? herkunft = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/boards/{slug}/bewegen", rumpf, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt));
+
+    public Task<string?> BeginneGrossenKartenzugAsync(string slug, string cookie, string anfang) =>
+        instanz.SendeOffenenChunkAsync($"/api/boards/{slug}/bewegen", cookie, anfang);
 
     public Task<Apiantwort> LiesSeiteAsync(string slug, int spalteId, string? cookie, string abfrage = "") =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{slug}/spalten/{spalteId}/karten{abfrage}", Cookie: cookie));

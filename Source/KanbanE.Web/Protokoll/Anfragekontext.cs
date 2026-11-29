@@ -52,7 +52,8 @@ internal static class Anfragekontext
         if (istAbgewiesen)
         {
             var grund = gemerkterGrund ?? GrundUnbenannt;
-            Log.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}", status, grund, anfrage.Method, pfad, pfadLaenge);
+            Log.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}",
+                status, grund, anfrage.Method, Pfadfeld.Standard(anfrage), pfadLaenge);
         }
     }
 

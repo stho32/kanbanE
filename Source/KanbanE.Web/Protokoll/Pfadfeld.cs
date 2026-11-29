@@ -2,7 +2,21 @@ namespace KanbanE.Web.Protokoll;
 
 internal static class Pfadfeld
 {
+    public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
     private const int Hoechstlaenge = 200;
+
+    public static string Standard(HttpRequest anfrage)
+    {
+        var pfad = anfrage.Path.Value;
+        var istKartenzug = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var rest)
+            && rest.Value?.TrimEnd('/').EndsWith("/bewegen", StringComparison.OrdinalIgnoreCase) == true;
+        if (istKartenzug)
+        {
+            return Bewegungsroute;
+        }
+
+        return Kappe(pfad);
+    }
 
     // Ein Pfad kommt ungeprüft vom Client: gekappt und mit seiner wahren Länge geschrieben bleibt jede Zeile klein.
     public static string Kappe(string? pfad)

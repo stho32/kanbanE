@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Security;
+using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
+using System.Text;
 using KanbanE.BL.Instanz;
 
 namespace KanbanE.AcceptanceTests.Treiber;
@@ -78,6 +80,27 @@ internal sealed class ApiTreiber
         var gesetzteCookies = LiesGesetzteCookies(antwort);
         var kopfzeilen = LiesKopfzeilen(antwort);
         return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies, kopfzeilen);
+    }
+
+    public async Task<string?> SendeOffenenChunkAsync(Uri adresse, string pfad, string cookie, string anfang)
+    {
+        var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");
+        using var ca = X509Certificate2.CreateFromPem(File.ReadAllText(caPfad));
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        using var tcp = new TcpClient();
+        await tcp.ConnectAsync(adresse.Host, adresse.Port, frist.Token);
+        await using var tls = new SslStream(tcp.GetStream(), false, (_, zertifikat, _, fehler) => PruefeGegenStammzertifikat(ca, zertifikat, fehler));
+        await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = adresse.Host }, frist.Token);
+
+        var inhalt = Encoding.UTF8.GetBytes(anfang);
+        const int angekuendigteChunkGroesse = 1024 * 1024;
+        var kopf = $"POST {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nCookie: {cookie}\r\nContent-Type: application/json\r\n" +
+            $"Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n{angekuendigteChunkGroesse:X}\r\n";
+        await tls.WriteAsync(Encoding.ASCII.GetBytes(kopf), frist.Token);
+        await tls.WriteAsync(inhalt, frist.Token);
+        await tls.FlushAsync(frist.Token);
+        using var antwort = new StreamReader(tls);
+        return await antwort.ReadLineAsync(frist.Token);
     }
 
     private static async Task<HttpResponseMessage?> SendeOderMeldeAbbruchAsync(HttpClient client, HttpRequestMessage nachricht, Apianfrage anfrage)

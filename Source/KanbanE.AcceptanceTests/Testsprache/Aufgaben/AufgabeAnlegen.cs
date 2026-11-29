@@ -105,13 +105,33 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         Assert.That(antwort.Inhalt, Does.Not.Contain("position").IgnoreCase);
     }
 
-    public async Task<Guid> GegebenKarteInSpalteAsync(string titel, string spalte)
+    public async Task<Guid> GegebenKarteInSpalteAsync(string titel, string spalte, string board = Board)
     {
-        var id = await SpalteAsync(Board, spalte);
-        var antwort = await WennEinClientAnlegtAsync(await MiAsync(), titel, spalte: id);
+        var id = await SpalteAsync(board, spalte);
+        var antwort = await WennEinClientAnlegtAsync(await MiAsync(), titel, board, spalte: id);
         Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
         using var json = JsonDocument.Parse(antwort.Inhalt);
         return json.RootElement.GetProperty("id").GetGuid();
+    }
+
+    public Task<Apiantwort> WennEinClientBewegtAsync(string? cookie, string slug, Guid aufgabe, int spalte, int? platz = null) =>
+        Boards.BewegeAsync(slug, cookie, aufgabe, spalte, platz);
+
+    public Task<Apiantwort> WennEinClientDenZugSendetAsync(string? cookie, string rumpf, string typ = "application/json",
+        bool gestueckelt = false, string? herkunft = null) =>
+        Boards.SendeBewegungAsync(Board, cookie, rumpf, typ, gestueckelt, herkunft);
+
+    public async Task DannWirdEinGrosserZugSchonNachSeinemAnfangAbgewiesenAsync(string cookie, string anfang)
+    {
+        var statuszeile = await Boards.BeginneGrossenKartenzugAsync(Board, cookie, anfang);
+        Assert.That(statuszeile, Does.StartWith("HTTP/1.1 413 "));
+    }
+
+    public async Task DannStehtEinWechselMitPersonUndZeitInDerHistorieAsync(Guid aufgabe, DateTimeOffset beginn)
+    {
+        var zug = await Bewegungshistorie.LiesEinzigenWechselAsync(Verbindung, aufgabe);
+        Assert.That(zug, Is.EqualTo(new HistorischerZug("Zu erledigen", "In Arbeit", "mi", zug.Zeitpunkt)));
+        Assert.That(zug.Zeitpunkt, Is.InRange(beginn, DateTimeOffset.UtcNow));
     }
 
     public Task<Apiantwort> WennEinClientAnlegtAsync(string? cookie, string titel, string board = Board, string[]? zustaendige = null,

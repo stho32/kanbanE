@@ -4,6 +4,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Ansicht;
+using KanbanE.BL.Boards.Bewegen;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Benutzer.Anlegen;
@@ -82,6 +83,7 @@ internal static class Webanwendung
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler(), Guid.NewGuid));
+        Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler()));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System));

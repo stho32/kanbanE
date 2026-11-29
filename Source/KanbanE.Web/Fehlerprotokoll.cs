@@ -27,7 +27,8 @@ internal static class Fehlerprotokoll
             {
                 // Nur Pfad und Ausnahmeart: Meldung und Eingaben können Geheimnisse tragen.
                 var pfad = kontext.Request.Path.Value;
-                MitSqlNummer(fehler).Error("anfrage.fehlgeschlagen methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} ausnahme={Ausnahme}", kontext.Request.Method, Pfadfeld.Kappe(pfad), Pfadfeld.Laenge(pfad), fehler.GetType().Name);
+                MitSqlNummer(fehler).Error("anfrage.fehlgeschlagen methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} ausnahme={Ausnahme}",
+                    kontext.Request.Method, Pfadfeld.Standard(kontext.Request), Pfadfeld.Laenge(pfad), fehler.GetType().Name);
                 kontext.Response.StatusCode = StatusCodes.Status500InternalServerError;
                 await kontext.Response.WriteAsJsonAsync(new Fehlerantwort("server.fehler"), CancellationToken.None);
             }
