@@ -31,7 +31,7 @@ internal static class Boardleseendpunkt
         var abfrage = kontext.Request.Query;
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
         var ergebnis = await sammlung.AusfuehrenAsync(benutzer, Wert(abfrage, "sortierung"), Wert(abfrage, "seite"), Wert(abfrage, "proSeite"),
-            kontext.RequestAborted);
+            kontext.RequestAborted, q: Wert(abfrage, "q"));
         return ergebnis switch
         {
             Boardauswahlergebnis.Gefunden gefunden => AntworteMitAuswahl(gefunden, benutzer),
@@ -42,8 +42,9 @@ internal static class Boardleseendpunkt
 
     private static IResult AntworteMitAuswahl(Boardauswahlergebnis.Gefunden gefunden, AngemeldeterBenutzer benutzer)
     {
-        Log.Information("boards.gelesen benutzerId={BenutzerId} seite={Seite} proSeite={ProSeite} zeilen={Zeilen}",
-            benutzer.Id, gefunden.Form.Seite, gefunden.Form.ProSeite, gefunden.GelieferteZeilen);
+        var suchlaenge = (gefunden.Form as Suchform)?.Suchlaenge;
+        Log.Information("boards.gelesen benutzerId={BenutzerId} seite={Seite} proSeite={ProSeite} zeilen={Zeilen} suche_laenge={suche_laenge}",
+            benutzer.Id, gefunden.Form.Seite, gefunden.Form.ProSeite, gefunden.GelieferteZeilen, suchlaenge.GetValueOrDefault());
         var boards = new List<Boardauswahlantwort.Eintrag>(gefunden.Auswahl.Boardanzahl);
         foreach (var eintrag in gefunden.Auswahl)
         {
@@ -158,6 +159,8 @@ internal static class Boardleseendpunkt
             Leseformgrund.Sortierung => "lesen.sortierung-ungueltig",
             Leseformgrund.Seite => "lesen.seite-ungueltig",
             Leseformgrund.ProSeite => "lesen.pro-seite-ungueltig",
+            Leseformgrund.Suche => "lesen.suche-ungueltig",
+            Leseformgrund.SortierungMitSuche => "lesen.sortierung-mit-suche",
             _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund einer ungültigen Leseform.")
         };
         Log.Information("board.lesen-abgewiesen grund={Grund}", fehler);

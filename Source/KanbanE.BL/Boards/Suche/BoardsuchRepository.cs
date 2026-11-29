@@ -1,0 +1,50 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Rechte;
+using KanbanE.BL.Datenzugriff;
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.BL.Boards.Suche;
+
+internal sealed class BoardsuchRepository(string verbindung)
+{
+    private const string Auswahlspalten = "SELECT b.Slug, b.Titel";
+    private const string TrefferUndReihenfolge = """
+           AND (CHARINDEX(@Suchtext, b.Titel COLLATE Latin1_General_100_CI_AI_SC) > 0
+             OR CHARINDEX(@Suchtext, CONVERT(NVARCHAR(40), b.Slug) COLLATE Latin1_General_100_CI_AI_SC) > 0)
+         ORDER BY CASE
+                      WHEN CHARINDEX(@Suchtext, b.Titel COLLATE Latin1_General_100_CI_AI_SC) = 1
+                        OR CHARINDEX(@Suchtext, CONVERT(NVARCHAR(40), b.Slug) COLLATE Latin1_General_100_CI_AI_SC) = 1
+                      THEN 0
+                      ELSE 1
+                  END,
+                  b.Titel COLLATE Latin1_General_100_CI_AI_SC,
+                  b.Id
+        OFFSET @Ueberspringen ROWS
+         FETCH NEXT @BoardsMitFortsetzung ROWS ONLY;
+        """;
+
+    private const string SucheFuerSuperadmin = Auswahlspalten + "\n" + Sichtbarkeitsfilter.QuelleFuerSuperadmin + "\n" + TrefferUndReihenfolge;
+    private const string SucheMitBoardrecht = Auswahlspalten + "\n" + Sichtbarkeitsfilter.QuelleMitBoardrecht + "\n" + TrefferUndReihenfolge;
+    private readonly SqlZugriff _sql = new();
+
+    public async Task<Trefferseite> SucheAsync(AngemeldeterBenutzer benutzer, string suchtext, int seite, int proSeite, CancellationToken ct)
+    {
+        var abfrage = SucheMitBoardrecht;
+        if (benutzer.IstSuperadmin)
+        {
+            abfrage = SucheFuerSuperadmin;
+        }
+
+        var ueberspringen = (long)(seite - 1) * proSeite;
+        Abfrageparameter[] parameter =
+        [
+            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@Suchtext", suchtext),
+            new("@Ueberspringen", ueberspringen), new("@BoardsMitFortsetzung", proSeite + 1)
+        ];
+        var boards = await _sql.MitVerbindungAsync(verbindung,
+            sql => sql.LiesAsync(abfrage, parameter, LiesTreffer, ct), ct);
+        return new Trefferseite(boards, proSeite);
+    }
+
+    private static Boardtreffer LiesTreffer(SqlDataReader leser) => new(leser.GetString(0), leser.GetString(1));
+}

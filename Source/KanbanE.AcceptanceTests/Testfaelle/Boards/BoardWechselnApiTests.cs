@@ -6,7 +6,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Akzeptanz")]
 public sealed class BoardWechselnApiTests
 {
-    // Erwartet rot bis B0175.
     [Test]
     public async Task Wenn_mi_nach_Boards_sucht_dann_kommen_nur_sichtbare_Boards_in_Trefferreihenfolge()
     {
@@ -28,7 +27,6 @@ public sealed class BoardWechselnApiTests
         BoardAnsehen.DannFindetDieSuche(sichtbar, "personal");
     }
 
-    // Erwartet rot bis B0175.
     [Test]
     public async Task Wenn_ein_Client_sucht_dann_gelten_Sitzung_und_die_Suchformgrenzen()
     {
@@ -49,7 +47,6 @@ public sealed class BoardWechselnApiTests
         Assert.That(ohneSitzung.Status, Is.EqualTo(401), ohneSitzung.Inhalt);
     }
 
-    // Erwartet rot bis B0175.
     [Test]
     public async Task Wenn_mi_gueltig_und_ungueltig_sucht_dann_steht_nur_die_Laenge_im_Protokoll()
     {
