@@ -41,16 +41,10 @@ public static class Leseformpruefung
 
     public static Leseformergebnis PruefeBoardauswahl(string? sortierung, string? seite, string? proSeite, string? q = null)
     {
-        var sindSucheUndSortierungGesetzt = q is not null && sortierung is not null;
-        if (sindSucheUndSortierungGesetzt)
+        var sortierfehler = PruefeSortierung(sortierung, q);
+        if (sortierfehler is not null)
         {
-            return new LeseformUngueltig(Leseformgrund.SortierungMitSuche);
-        }
-
-        var istSortierungUnbekannt = sortierung is not null && !string.Equals(sortierung, SortierungZuletzt, StringComparison.Ordinal);
-        if (istSortierungUnbekannt)
-        {
-            return new LeseformUngueltig(Leseformgrund.Sortierung);
+            return sortierfehler;
         }
 
         var seitennummer = LiesZahlInSpanne(seite, vorgabe: 1, kleinste: 1, groesste: int.MaxValue);
@@ -66,6 +60,26 @@ public static class Leseformpruefung
         }
 
         return BildeBoardauswahlform(q?.Trim(), seitennummer.Value, seitengroesse.Value);
+    }
+
+    private static LeseformUngueltig? PruefeSortierung(string? sortierung, string? q)
+    {
+        if (sortierung is null)
+        {
+            return null;
+        }
+        if (q is not null)
+        {
+            return new LeseformUngueltig(Leseformgrund.SortierungMitSuche);
+        }
+
+        var istSortierungUnbekannt = !string.Equals(sortierung, SortierungZuletzt, StringComparison.Ordinal);
+        if (istSortierungUnbekannt)
+        {
+            return new LeseformUngueltig(Leseformgrund.Sortierung);
+        }
+
+        return null;
     }
 
     private static Leseformergebnis BildeBoardauswahlform(string? suchtext, int seite, int proSeite)

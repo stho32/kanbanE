@@ -41,9 +41,16 @@ internal sealed class BoardsuchRepository(string verbindung)
             .. Sichtbarkeitsfilter.Parameter(benutzer), new("@Suchtext", suchtext),
             new("@Ueberspringen", ueberspringen), new("@BoardsMitFortsetzung", proSeite + 1)
         ];
-        var boards = await _sql.MitVerbindungAsync(verbindung,
-            sql => sql.LiesAsync(abfrage, parameter, LiesTreffer, ct), ct);
-        return new Trefferseite(boards, proSeite);
+        return await _sql.MitVerbindungAsync(verbindung,
+            sql => LiesMitZeilenzahlAsync(sql, abfrage, parameter, proSeite, ct), ct);
+    }
+
+    private static async Task<Trefferseite> LiesMitZeilenzahlAsync(SqlVerbindung sql, string abfrage, Abfrageparameter[] parameter,
+        int proSeite, CancellationToken ct)
+    {
+        sql.ZaehleGelieferteZeilen();
+        var zeilen = await sql.LiesAsync(abfrage, parameter, LiesTreffer, ct);
+        return new Trefferseite(zeilen, proSeite, sql.GelieferteZeilen());
     }
 
     private static Boardtreffer LiesTreffer(SqlDataReader leser) => new(leser.GetString(0), leser.GetString(1));
