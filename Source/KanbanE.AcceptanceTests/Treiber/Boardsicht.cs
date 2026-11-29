@@ -283,12 +283,12 @@ internal sealed class Boardsicht(IPage seite)
         var meldung = seite.GetByRole(AriaRole.Alert).Filter(new() { HasText = "Die Aufgabe ist angelegt." });
         await Assertions.Expect(meldung).ToBeVisibleAsync();
         await Assertions.Expect(meldung).ToContainTextAsync(text);
-        await Assertions.Expect(meldung.GetByRole(AriaRole.Button, new() { Name = "Spalte neu laden", Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(meldung.GetByRole(AriaRole.Button, new() { Name = "Neu laden", Exact = true })).ToBeVisibleAsync();
     }
 
     public Task ZeigtKeinenSpaltenfehlerAsync() => Assertions.Expect(seite.Locator("#board-spalte-fehler")).ToBeHiddenAsync();
 
-    public Task LadeDieSpalteNeuAsync() => seite.GetByRole(AriaRole.Button, new() { Name = "Spalte neu laden", Exact = true }).ClickAsync();
+    public Task LadeDieSpalteNeuAsync() => seite.GetByRole(AriaRole.Button, new() { Name = "Neu laden", Exact = true }).ClickAsync();
 
     public Task FokusLiegtAufDemBoardtitelAsync() => Assertions.Expect(seite.Locator("#boardsicht-titel")).ToBeFocusedAsync();
 

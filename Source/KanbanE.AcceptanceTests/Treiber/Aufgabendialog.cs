@@ -26,7 +26,7 @@ internal sealed class Aufgabendialog(IPage seite)
 {
     private const string Pfad = "**/api/aufgaben";
     private const string Ansage = "Aufgabe wird angelegt …";
-    public const string KuerzelNichtGeladen = "Dein Kürzel konnte nicht geladen werden. Anlegen versucht es erneut, oder trage die Zuständigen selbst ein.";
+    public const string KuerzelNichtGeladen = "Dein Kürzel konnte nicht geladen werden. Wähle „Anlegen“, um es erneut zu versuchen, oder trage die Kürzel der Zuständigen selbst ein.";
 
     private readonly List<string> _anlegerumpfe = [];
     private int _anlegeanfragen;

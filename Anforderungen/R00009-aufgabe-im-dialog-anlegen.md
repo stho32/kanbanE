@@ -25,7 +25,7 @@ Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 3 (Aufgaben unabhängig v
 - [Historie](../Dokumentation/Domaenenwissen/D00015-historie.md)
 - [Ereignis](../Dokumentation/Domaenenwissen/D00016-ereignis.md)
 
-„Zuständige“ und „Kürzel“ fehlen im Domänenwissen (Offene Fragen).
+„Kürzel“ steht im Domänenwissen ([Kürzel](../Dokumentation/Domaenenwissen/D00041-kuerzel.md)); „Zuständige“ fehlt dort noch (Offene Fragen).
 
 ## User Stories
 
@@ -203,7 +203,7 @@ Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Intera
   - Ein Wiederholen nach verlorener Antwort legt eine zweite Aufgabe an; das wird hingenommen, bis I0039 den `key` bringt.
 - Mehr als 20 Zuständige sind 400 `zustaendige.ungueltig` (ADR-0016 nennt die Grenze, nicht den Code; Bestätigung durch den architekt).
 - R00009 trägt die 20 gleichzeitigen Anlegen; I0098 übernimmt den Test als Bestand.
-- „Zuständige“ und „Kürzel“ fehlen im Domänenwissen (Frage an den fachspezialist).
+- „Kürzel“ steht im Domänenwissen ([Kürzel](../Dokumentation/Domaenenwissen/D00041-kuerzel.md)); „Zuständige“ fehlt dort noch (Frage an den fachspezialist).
 
 ## Manuelle Vorbereitungstätigkeiten
 

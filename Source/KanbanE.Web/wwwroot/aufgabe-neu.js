@@ -126,7 +126,7 @@
     if (zustaendige === null) {
       laeuft = false;
       zeigeSenden(false);
-      zeigeFeldfehler(zustaendigeDomElement, "aufgabe-zustaendige-fehler", "Dein Kürzel konnte nicht geladen werden. Anlegen versucht es erneut, oder trage die Zuständigen selbst ein.");
+      zeigeFeldfehler(zustaendigeDomElement, "aufgabe-zustaendige-fehler", "Dein Kürzel konnte nicht geladen werden. Wähle „Anlegen“, um es erneut zu versuchen, oder trage die Kürzel der Zuständigen selbst ein.");
       return;
     }
 
@@ -206,7 +206,7 @@
     gelesen.then(function (istGelesen) {
       const steht = fensterDomElement.open && statusDomElement.textContent === status;
       if (!istGelesen && steht) {
-        statusDomElement.textContent = status + " Die Spalte konnte nicht neu geladen werden.";
+        statusDomElement.textContent = status + " Die Spalte konnte nicht neu geladen werden. Nach dem Schließen kannst du die Spalte neu laden.";
       }
     });
   }

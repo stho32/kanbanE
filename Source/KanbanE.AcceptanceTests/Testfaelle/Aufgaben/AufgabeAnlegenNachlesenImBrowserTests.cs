@@ -66,7 +66,7 @@ public sealed class AufgabeAnlegenNachlesenImBrowserTests
         if (offenLassen)
         {
             await dialog.LegeAnUndLasseOffenAsync();
-            await dialog.WarteAufAnsageAsync("Die Spalte konnte nicht neu geladen werden.");
+            await dialog.WarteAufAnsageAsync("Die Spalte konnte nicht neu geladen werden. Nach dem Schließen kannst du die Spalte neu laden.");
             await dialog.SchliesseMitEscapeAsync();
         }
         else
