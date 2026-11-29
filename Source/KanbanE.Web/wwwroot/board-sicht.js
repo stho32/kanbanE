@@ -34,9 +34,11 @@
     zeigeZustand("", []);
   }
 
-  // Hat ein Aufrufer (die Rückkehr von der Passwortseite) der Adresse schon gefolgt, liest dieser Zuhörer nicht noch einmal.
-  function beiAdresswechsel() {
-    if (istAngemeldet && window.location.hash !== gefolgteAdresse) {
+  // Hat ein Aufrufer (die Rückkehr von der Passwortseite) der Adresse schon gefolgt, liest dieser Zuhörer bei dem echten
+  // Adresswechsel nicht noch einmal; ein selbst ausgelöstes Ereignis (Board angelegt unter derselben Adresse) folgt immer.
+  function beiAdresswechsel(ereignis) {
+    const hatDieAdresseSchonBedient = ereignis.isTrusted && window.location.hash === gefolgteAdresse;
+    if (istAngemeldet && !hatDieAdresseSchonBedient) {
       folgeDerAdresse(false);
     }
   }

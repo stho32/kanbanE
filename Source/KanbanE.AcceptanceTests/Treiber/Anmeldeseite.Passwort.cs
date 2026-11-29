@@ -173,7 +173,7 @@ internal sealed partial class Anmeldeseite
             await SendePasswortaenderungAsync();
             await gestartet.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await _seite.EvaluateAsync("hash => { window.location.hash = hash; }", hash);
-            await Assertions.Expect(_seite.Locator("#startseite")).ToBeVisibleAsync();
+            await Assertions.Expect(_seite.Locator("#board-bereich")).ToBeVisibleAsync();
         }
         finally
         {
