@@ -84,10 +84,11 @@ damit ich mit wenigen Tasten auf das richtige Board komme, ohne Adressen zu kenn
 - Die Suche findet jedes sichtbare Board, dessen Titel oder Adresse den Suchtext als Teilwort enthält. Groß- und Kleinschreibung und Akzente sind dabei unerheblich, `%`, `_` und `[` sind gewöhnliche Zeichen, und innere Leerzeichen werden nicht zusammengefasst (PO #51).
 - Der Suchtext wird an beiden Rändern gekürzt und ist 1–100 Unicode-Codepunkte lang. Ein leerer Suchtext ist keine Suche: dann gilt wieder die Liste der zuletzt benutzten.
 - Zuerst kommen Treffer, deren Titel oder Adresse mit dem Suchtext beginnt, danach die übrigen, jeweils nach Titel. Die Treffer kommen in Seiten zu 20 mit „Weitere Treffer“, eine Gesamtzahl gibt es nicht (PO #51: 10 und 20 als Anfangswerte).
+- Unter der Liste nennt eine Statusregion die Zahl der gezeigten Treffer („20 Treffer angezeigt“, bei einem „1 Treffer angezeigt“), nie eine Gesamtzahl.
 - Die API bietet die Suche als Parameter `q` an der Sammlung `GET /api/boards` an, mit derselben Antwortform wie die zuletzt benutzten (`{boards: [{slug, titel}], weiter}`). `q` zusammen mit `sortierung` ist 400, ebenso ein Suchtext über 100 Codepunkte.
 - Wählen öffnet das Board unter `#/board/<slug>`. Ist es das schon geöffnete, schließt der Umschalter, und der Fokus geht an den Umschalter zurück.
-- Der Fokus bleibt im Suchfeld, solange der Umschalter offen ist. Pfeile bewegen nur die aktive Option, nach jedem Zeichnen ist die erste aktiv. Eine späte Antwort öffnet nichts und setzt keinen Fokus.
-- Eine Hervorhebung des Treffers im Titel gibt es nur, wenn das Artboard sie zeigt (PO #51). Ein Kriterium dafür gibt es nicht.
+- Beim Öffnen steht der Fokus im Suchfeld und bleibt dort, bis der Benutzer ihn mit Tab auf „Weitere Treffer“, „Erneut versuchen“ oder „Board anlegen“ bewegt; eine Antwort bewegt ihn nie, außer dass er beim Verschwinden des gedrückten Knopfes ins Suchfeld zurückkehrt. Pfeile bewegen nur die aktive Option, nach jedem Zeichnen ist die erste aktiv. Eine späte Antwort öffnet nichts und setzt keinen Fokus.
+- Eine Hervorhebung des Treffers im Titel gibt es nicht, weil ein Treffer allein über die Adresse zustande kommen kann (PO #51).
 
 ## Nicht-funktionale Anforderungen
 
@@ -120,7 +121,7 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 ### Bedienung
 
 - [ ] Gegeben `mi` sieht „Entwicklung“, „Gentest“ und „Planung Entwicklung“, wenn er den Umschalter öffnet, „ent“ tippt, ↓ und Enter drückt, dann ist die Adresse `#/board/gentest`. „ent“ und Enter öffnet `#/board/entwicklung`, und ↑ auf der ersten Option bleibt auf ihr. Ein Board mit dem Titel `<b>x</b>` steht als Text in der Liste. Wählt er das schon geöffnete Board, schließt der Umschalter, die Adresse bleibt, und der Fokus steht am Umschalter. (Browser-E2E: Tastatur und DOM-Sicherheit)
-- [ ] Gegeben die Antwort auf „e“ kommt nach der auf „en“, dann zeigt die Liste die Treffer zu „en“. Für jeden Ausgang (Treffer, keine Treffer, 5xx, Netzabbruch, späte Antwort einer älteren Suche, Antwort nach dem Schließen), jeden Schließweg (Tab, Klick daneben, Kontoknopf, Escape, Enter auf einer Option, Klick auf eine Option) und für `mi` wie den Superadmin gilt: Solange der Umschalter offen ist, steht der Fokus im Suchfeld. Eine Antwort nach dem Schließen öffnet nichts und setzt keinen Fokus. Das wieder geöffnete Popover zeigt das Suchfeld sichtbar und anklickbar. Ohne Treffer sagt die Liste „Keine Treffer“. Bei 5xx und Netzabbruch steht „Suche fehlgeschlagen“ mit „Erneut versuchen“, und das zeigt bei der nächsten 200 die Treffer. Eine 401 führt zur Anmeldeseite. (Browser-E2E, Kreuzprodukt aus Aufzählungen mit verzögert antwortendem Server)
+- [ ] Gegeben die Antwort auf „e“ kommt nach der auf „en“, dann zeigt die Liste die Treffer zu „en“. Für jeden Ausgang (Treffer, keine Treffer, 5xx, Netzabbruch, späte Antwort einer älteren Suche, Antwort nach dem Schließen), jeden Schließweg (Tab, Klick daneben, Kontoknopf, Escape, Enter auf einer Option, Klick auf eine Option) und für `mi` wie den Superadmin gilt: Solange der Umschalter offen ist und der Benutzer den Fokus nicht selbst mit Tab bewegt hat, steht der Fokus im Suchfeld. Eine Antwort nach dem Schließen öffnet nichts und setzt keinen Fokus. Das wieder geöffnete Popover zeigt das Suchfeld sichtbar und anklickbar. Ohne Treffer sagt die Liste „Keine Treffer“. Bei 5xx und Netzabbruch steht „Suche fehlgeschlagen“ mit „Erneut versuchen“, und das zeigt bei der nächsten 200 die Treffer. Eine 401 führt zur Anmeldeseite. (Browser-E2E, Kreuzprodukt aus Aufzählungen mit verzögert antwortendem Server)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -187,7 +188,7 @@ Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Intera
 ## Offene Fragen
 
 - Keine blockierenden. Es gelten die Entscheidungen des product-owner (Karte #51) und die Empfehlungen des planers (WBS „Offene Fragen“):
-  - Ohne benutzte Boards gibt es einen Hinweis und keine Auffüllung. Die Seitengrößen 10 und 20 sind Anfangswerte, doppelte Leerzeichen werden nicht normalisiert, und `<mark>` kommt nur, wenn das Artboard es zeigt (PO #51).
+  - Ohne benutzte Boards gibt es einen Hinweis und keine Auffüllung. Die Seitengrößen 10 und 20 sind Anfangswerte, doppelte Leerzeichen werden nicht normalisiert, und `<mark>` gibt es nicht (PO #51).
   - Der große Bestand entsteht bis I0087 nur über die Testumgebung (planer).
   - Für den Zeitkanal gibt es kein Kriterium mit Wanduhr. Die gleiche leere Antwort und die Zeilengrenze werden abgenommen, die Zeit steht nur unter den nicht-funktionalen Anforderungen (planer).
   - Wortlaute „Weitere über die Suche“, „Keine Treffer“, „Suche fehlgeschlagen“ stammen aus ADR-0021; der gestalter darf sie im Artboard schärfen.

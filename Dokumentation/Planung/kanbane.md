@@ -384,9 +384,9 @@ zuletzt: 2026-11-28
 - **Mehr als 20 Zuständige** (I0094): ADR-0016 nennt die Grenze 20, aber keinen Fehlercode. Empfehlung: 400 `zustaendige.ungueltig`, getrennt von `zustaendige.unbekannt`. · Vorläufig gilt die Empfehlung (planer, Karte #94); Bestätigung durch den architekt.
 - **Zuständige, Kürzel und Person im Domänenwissen** (I0094): Die Begriffe fehlen im Glossar. Empfehlung: Einträge „Zuständige“ und „Kürzel“ (Person kommt mit I0019/I0133). · Frage an den fachspezialist.
 
-- **Bestand „`mi` sieht 40 von 1000“ herstellen** (I0051 Board wechseln): Rechte an fremden Boards vergibt erst I0087. Empfehlung: die Kriterien mit dem großen Bestand laufen über die Testumgebung (B0180, wie die Plätze in R00007); die User Story bleibt bei dem, was ein Mensch heute herstellen kann (eigene Boards von `mi`, „Personal“ von `jb`). · Vorläufig gilt die Empfehlung (planer, Karte #51).
+- **Bestand „`mi` sieht 40 von 1000“ herstellen** (I0051 Board wechseln): Rechte an fremden Boards vergibt erst I0087. Empfehlung: die Kriterien mit dem großen Bestand laufen über die Testumgebung (B0180, wie die Plätze in R00007); die User Story bleibt bei dem, was ein Mensch heute herstellen kann (eigene Boards von `mi`, „Personal“ von `jb`). · **Entschieden (PO #51)**: so lassen.
 - **Zeitkanal der Suche** (I0051): ADR-0021 nennt als Maß „Antwortzeit bei 10 000 statt 1000 Boards um weniger als Faktor 2“. Empfehlung: kein Akzeptanzkriterium mit Wanduhr (Gelerntes „Grenzen, die Arbeit begrenzen“); abgenommen werden die gleiche leere Antwort und die Zeilengrenze, die Zeit steht in R00013 als nicht-funktionale Anforderung ohne Gate. · Vorläufig gilt die Empfehlung (planer, Karte #51).
-- **Leerer Umschalter, Seitengrößen, doppelte Leerzeichen, Hervorhebung** (I0051): Hinweis „Suche nach einem Namen“ ohne Auffüllen; 10 zuletzt benutzte und 20 Treffer je Seite als Anfangswerte; doppelte Leerzeichen im Titel nicht normalisieren; `<mark>` nur, wenn der gestalter es ohnehin zeichnet. · **Entschieden (product-owner, Karte #51)**.
+- **Leerer Umschalter, Seitengrößen, doppelte Leerzeichen, Hervorhebung** (I0051): Hinweis „Suche nach einem Namen“ ohne Auffüllen; 10 zuletzt benutzte und 20 Treffer je Seite als Anfangswerte; doppelte Leerzeichen im Titel nicht normalisieren; keine Hervorhebung (`<mark>` gibt es nicht). · **Entschieden (PO #51)**.
 
 ## Notizen / Quellen
 
