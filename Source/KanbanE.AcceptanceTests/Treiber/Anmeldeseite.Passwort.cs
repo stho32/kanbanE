@@ -156,6 +156,8 @@ internal sealed partial class Anmeldeseite
         Assert.That(await FokusKennungAsync(), Is.EqualTo(FokusVorDemAusgang), "Der Ausgang hat den Fokus aus dem Kopf geholt");
     }
 
+    public Task PruefeFokusAufAsync(string auswahl) => Assertions.Expect(_seite.Locator(auswahl)).ToBeFocusedAsync();
+
     public async Task PruefeAusgangAngesagtAsync(string text)
     {
         await Assertions.Expect(_seite.Locator("#passwort-sendeansage")).ToHaveTextAsync(text);

@@ -46,11 +46,11 @@ public class EigenesPasswortImBehaelterBrowserTests
 
         await seite.SendeUndOeffneDenBehaelterAsync(behaelter, weg, ausgang);
 
-        await PruefeAusgangAsync(seite, ausgang, bisheriges);
+        await PruefeAusgangAsync(seite, behaelter, weg, ausgang, bisheriges);
         await PruefeGueltigesPasswortAsync(instanz, anmeldename, altes, ausgang);
     }
 
-    private static async Task PruefeAusgangAsync(Anmeldeseite seite, Passwortausgang ausgang, string bisheriges)
+    private static async Task PruefeAusgangAsync(Anmeldeseite seite, Behaelter behaelter, Behaelterweg weg, Passwortausgang ausgang, string bisheriges)
     {
         if (ausgang == Passwortausgang.SitzungAbgelaufen)
         {
@@ -72,10 +72,16 @@ public class EigenesPasswortImBehaelterBrowserTests
             Passwortausgang.RegelverstossAmServer => "#passwort-neues-fehler",
             _ => "#passwort-ausfall"
         };
-        if (seite.FokusLagImKopf)
+        var fokusSollImKopfBleiben = FokusImKopfErwartet(behaelter, weg);
+        Assert.That(seite.FokusLagImKopf, Is.EqualTo(fokusSollImKopfBleiben), "Fokus im Kopf, als der Ausgang eintraf");
+        if (fokusSollImKopfBleiben)
         {
             await seite.PruefeFokusBleibtAmKopfAsync();
             await seite.PruefeAusgangAngesagtAsync(text);
+        }
+        else
+        {
+            await seite.PruefeFokusAufAsync(ausgang == Passwortausgang.Geaendert ? "#passwort-aendern-titel" : FokusstelleBeiFehler(ausgang));
         }
 
         await seite.SchliesseOffeneBehaelterAsync();
@@ -86,6 +92,23 @@ public class EigenesPasswortImBehaelterBrowserTests
         }
 
         await seite.PruefeKontomenueFokuszieleAsync();
+    }
+
+    // Bleibt der Fokus nach dem Schließweg im Kopf (Menü, Popover, ihre Schaltflächen), darf der Ausgang ihn nicht holen;
+    // nur der Klick ins Leere nimmt ihn aus dem Kopf, dann gehört er dem Ausgang.
+    private static bool FokusImKopfErwartet(Behaelter behaelter, Behaelterweg weg)
+    {
+        return weg != Behaelterweg.KlickDaneben;
+    }
+
+    private static string FokusstelleBeiFehler(Passwortausgang ausgang)
+    {
+        return ausgang switch
+        {
+            Passwortausgang.BisherigesFalsch => "#passwort-bisheriges",
+            Passwortausgang.RegelverstossAmServer => "#passwort-neues",
+            _ => "#passwort-ausfall"
+        };
     }
 
     private static async Task PruefeGueltigesPasswortAsync(AnmeldenUndAbmelden instanz, string anmeldename, string altes, Passwortausgang ausgang)
