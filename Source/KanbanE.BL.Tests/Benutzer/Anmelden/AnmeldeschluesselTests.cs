@@ -2,10 +2,10 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Bremse;
 
-namespace KanbanE.BL.Tests.Benutzer.Bremse;
+namespace KanbanE.BL.Tests.Benutzer.Anmelden;
 
 [TestFixture]
-public class ZaehlschluesselTests
+public class AnmeldeschluesselTests
 {
     private static readonly Passworthash EinHash = new("pbkdf2-sha512$210000$AAAA$BBBB");
 
@@ -16,20 +16,20 @@ public class ZaehlschluesselTests
     {
         var kandidat = new Anmeldekandidat(7, "mi", EinHash);
 
-        Assert.That(Zaehlschluessel.Aus(kandidat, getippt), Is.EqualTo(Zaehlschluessel.Aus(kandidat, "mi")));
+        Assert.That(Anmeldeschluessel.Aus(kandidat, getippt), Is.EqualTo(Anmeldeschluessel.Aus(kandidat, "mi")));
     }
 
     [Test]
     public void Wenn_es_den_namen_nicht_gibt_dann_trifft_xy_mit_leerzeichen_am_ende_und_in_grossbuchstaben_denselben_schluessel_wie_XY()
     {
-        Assert.That(Zaehlschluessel.Aus(null, "xy  "), Is.EqualTo(Zaehlschluessel.Aus(null, "XY")));
-        Assert.That(Zaehlschluessel.Aus(null, "xy"), Is.EqualTo(Zaehlschluessel.Aus(null, "XY")));
+        Assert.That(Anmeldeschluessel.Aus(null, "xy  "), Is.EqualTo(Anmeldeschluessel.Aus(null, "XY")));
+        Assert.That(Anmeldeschluessel.Aus(null, "xy"), Is.EqualTo(Anmeldeschluessel.Aus(null, "XY")));
     }
 
     [Test]
     public void Wenn_der_name_ein_geschuetztes_leerzeichen_am_ende_hat_dann_ist_es_ein_anderer_unbekannter_name()
     {
-        Assert.That(Zaehlschluessel.Aus(null, "xy\u00A0"), Is.Not.EqualTo(Zaehlschluessel.Aus(null, "xy")));
+        Assert.That(Anmeldeschluessel.Aus(null, "xy\u00A0"), Is.Not.EqualTo(Anmeldeschluessel.Aus(null, "xy")));
     }
 
     [Test]
@@ -37,14 +37,14 @@ public class ZaehlschluesselTests
     {
         var kandidat = new Anmeldekandidat(7, "mi", EinHash);
 
-        Assert.That(Zaehlschluessel.Aus(null, "7"), Is.Not.EqualTo(Zaehlschluessel.Aus(kandidat, "mi")));
+        Assert.That(Anmeldeschluessel.Aus(null, "7"), Is.Not.EqualTo(Anmeldeschluessel.Aus(kandidat, "mi")));
     }
 
     [Test]
     public void Wenn_die_kandidaten_verschiedene_ids_haben_dann_sind_die_schluessel_verschieden()
     {
-        var schluesselVon7 = Zaehlschluessel.Aus(new Anmeldekandidat(7, "mi", EinHash), "mi");
-        var schluesselVon8 = Zaehlschluessel.Aus(new Anmeldekandidat(8, "ab", EinHash), "ab");
+        var schluesselVon7 = Anmeldeschluessel.Aus(new Anmeldekandidat(7, "mi", EinHash), "mi");
+        var schluesselVon8 = Anmeldeschluessel.Aus(new Anmeldekandidat(8, "ab", EinHash), "ab");
 
         Assert.That(schluesselVon7, Is.Not.EqualTo(schluesselVon8));
     }
@@ -54,7 +54,7 @@ public class ZaehlschluesselTests
     [TestCase(16_000)]
     public void Wenn_der_unbekannte_name_lang_ist_dann_bleibt_der_schluessel_kurz(int laenge)
     {
-        var schluessel = Zaehlschluessel.Aus(null, new string('a', laenge));
+        var schluessel = Anmeldeschluessel.Aus(null, new string('a', laenge));
 
         Assert.That(schluessel.Wert.Length, Is.LessThanOrEqualTo(65));
     }
@@ -64,7 +64,7 @@ public class ZaehlschluesselTests
     {
         var praefix = new string('a', 65);
 
-        Assert.That(Zaehlschluessel.Aus(null, praefix + "x"), Is.Not.EqualTo(Zaehlschluessel.Aus(null, praefix + "y")));
+        Assert.That(Anmeldeschluessel.Aus(null, praefix + "x"), Is.Not.EqualTo(Anmeldeschluessel.Aus(null, praefix + "y")));
     }
 
     [Test]
@@ -73,8 +73,8 @@ public class ZaehlschluesselTests
         var klein = string.Concat(Enumerable.Repeat("äöü\U0001F600ß", 3000));
         var gross = klein.ToUpperInvariant() + "  ";
 
-        Assert.That(Zaehlschluessel.Aus(null, klein), Is.EqualTo(Zaehlschluessel.Aus(null, gross)));
-        Assert.That(Zaehlschluessel.Aus(null, klein).Wert.Length, Is.LessThanOrEqualTo(65));
+        Assert.That(Anmeldeschluessel.Aus(null, klein), Is.EqualTo(Anmeldeschluessel.Aus(null, gross)));
+        Assert.That(Anmeldeschluessel.Aus(null, klein).Wert.Length, Is.LessThanOrEqualTo(65));
     }
 
     [Test]
@@ -86,7 +86,7 @@ public class ZaehlschluesselTests
 
         foreach (var name in namen)
         {
-            bremse.Buche(Zaehlschluessel.Aus(null, name));
+            bremse.Buche(Anmeldeschluessel.Aus(null, name));
         }
 
         namen = null;

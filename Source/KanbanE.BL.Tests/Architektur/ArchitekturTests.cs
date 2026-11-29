@@ -154,6 +154,7 @@ public class ArchitekturTests
     }
 
     [TestCase("Boards")]
+    [TestCase("Benutzer")]
     public void R6_die_komponenten_eines_topics_haengen_nur_in_eine_richtung_voneinander_ab(string topic)
     {
         var verweise = _quelle.Komponentenverweise("KanbanE.BL", topic);

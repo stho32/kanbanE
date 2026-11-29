@@ -34,7 +34,7 @@ public sealed class Anmeldung
     public async Task<Anmeldeergebnis> AnmeldenAsync(string anmeldename, string passwort, string? alterWert, CancellationToken ct = default)
     {
         var kandidat = await _repository.LiesAnmeldekandidatAsync(anmeldename, ct);
-        var entscheid = _bremse.Buche(Zaehlschluessel.Aus(kandidat, anmeldename));
+        var entscheid = _bremse.Buche(Anmeldeschluessel.Aus(kandidat, anmeldename));
         if (entscheid.IstGesperrt)
         {
             return Anmeldeergebnis.Gesperrt(entscheid.Wartezeit!.Value);

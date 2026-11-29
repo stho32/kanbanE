@@ -8,8 +8,8 @@ namespace KanbanE.BL.Tests.Benutzer.Bremse;
 public class FehlversuchsbremseTests
 {
     private static readonly DateTimeOffset Zehn = new(2026, 11, 28, 10, 0, 0, TimeSpan.Zero);
-    private static readonly Zaehlschluessel Mi = Zaehlschluessel.Aus(new Anmeldekandidat(7, "mi", new Passworthash("h")), "mi");
-    private static readonly Zaehlschluessel Ab = Zaehlschluessel.Aus(new Anmeldekandidat(8, "ab", new Passworthash("h")), "ab");
+    private static readonly Zaehlschluessel Mi = Zaehlschluessel.AusBenutzer(7);
+    private static readonly Zaehlschluessel Ab = Zaehlschluessel.AusBenutzer(8);
 
     [Test]
     public void Wenn_fuenfmal_gebucht_wird_dann_sind_vier_frei_die_fuenfte_beginnt_30_sekunden_und_die_naechste_ist_gesperrt()
@@ -308,7 +308,7 @@ public class FehlversuchsbremseTests
         var bremse = new Fehlversuchsbremse(uhr);
         for (var nummer = 0; nummer < 100_000; nummer++)
         {
-            bremse.Buche(Zaehlschluessel.Aus(null, $"name-{nummer}"));
+            bremse.Buche(Zaehlschluessel.AusUnbekanntemNamen($"name-{nummer}"));
         }
 
         var vorDerRuhe = bremse.AnzahlEintraege;
@@ -328,9 +328,9 @@ public class FehlversuchsbremseTests
         uhr.Jetzt = Zehn.AddMinutes(16);
         bremse.Buche(Mi);
         var nachDemAufraeumen = bremse.AnzahlEintraege;
-        bremse.Buche(Zaehlschluessel.Aus(null, "neu-1"));
+        bremse.Buche(Zaehlschluessel.AusUnbekanntemNamen("neu-1"));
         uhr.Jetzt = Zehn.AddMinutes(16).AddSeconds(30);
-        bremse.Buche(Zaehlschluessel.Aus(null, "neu-2"));
+        bremse.Buche(Zaehlschluessel.AusUnbekanntemNamen("neu-2"));
 
         Assert.That(nachDemAufraeumen, Is.EqualTo(1), "der verfallene Eintrag von Ab wurde beim Aufräumen entfernt");
         Assert.That(bremse.AnzahlEintraege, Is.EqualTo(3));

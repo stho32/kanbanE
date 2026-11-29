@@ -1,7 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
-using KanbanE.BL.Benutzer.Anmelden;
-
 namespace KanbanE.BL.Benutzer.Bremse;
 
 public sealed record Zaehlschluessel(Zaehlraum Raum, string Wert)
@@ -12,16 +8,10 @@ public sealed record Zaehlschluessel(Zaehlraum Raum, string Wert)
         return new Zaehlschluessel(Zaehlraum.Benutzer, benutzerId.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
-    public static Zaehlschluessel Aus(Anmeldekandidat? kandidat, string getippterName)
+    // Der Wert ist fest und kurz: Die Bremse kennt keine Namen, wie er entsteht, weiß der Weg, der ihn bildet (Anmeldeschluessel).
+    public static Zaehlschluessel AusUnbekanntemNamen(string wert)
     {
-        if (kandidat is not null)
-        {
-            return AusBenutzer(kandidat.Id);
-        }
-
-        var normalisiert = getippterName.TrimEnd(' ').ToUpperInvariant();
-        var festerHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalisiert)));
-        return new Zaehlschluessel(Zaehlraum.UnbekannterName, festerHash);
+        return new Zaehlschluessel(Zaehlraum.UnbekannterName, wert);
     }
 }
 
