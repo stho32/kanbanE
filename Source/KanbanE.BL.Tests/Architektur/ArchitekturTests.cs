@@ -99,7 +99,8 @@ public class ArchitekturTests
         var aufgabenleser = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("JOIN dbo.Aufgabe ", StringComparison.Ordinal));
         var folge = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("NEXT VALUE FOR dbo.PlatzOben", StringComparison.Ordinal));
 
-        Assert.That(platzleser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
+        Assert.That(platzleser, Is.EquivalentTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs"),
+            Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
         Assert.That(aufgabenleser, Is.EqualTo(new[] { Path.Combine("Boards", "Ansicht", "BoardleseRepository.cs") }));
         Assert.That(folge, Is.EqualTo(new[] { Path.Combine("Boards", "Platzierung", "PlatzRepository.cs") }));
     }
@@ -108,6 +109,17 @@ public class ArchitekturTests
     {
         var muster = $@"\b(?:INSERT\s+(?:INTO\s+)?|UPDATE\s+|DELETE\s+(?:FROM\s+)?|MERGE\s+(?:INTO\s+)?)dbo\.{tabelle}\b";
         return new Regex(muster, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    }
+
+    [Test]
+    public void R4_keine_Migration_setzt_die_Folge_der_obersten_Plaetze_zurueck()
+    {
+        var ordner = Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Migrationen");
+        var aendertFolge = new Regex(@"\bALTER\s+SEQUENCE\s+(?:\[?dbo\]?\s*\.\s*)?\[?PlatzOben\]?\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var migrationen = Directory.GetFiles(ordner, "*.sql");
+        Assert.That(migrationen, Is.Not.Empty);
+        Assert.That(migrationen.Where(datei => aendertFolge.IsMatch(File.ReadAllText(datei))), Is.Empty);
     }
 
     [TestCase("KanbanE.BL.Tests")]

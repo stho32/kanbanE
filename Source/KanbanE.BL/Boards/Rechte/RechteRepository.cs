@@ -74,6 +74,9 @@ public sealed partial class RechteRepository(string verbindung)
         return rechte.Count > 0;
     }
 
+    internal static bool Darf(AngemeldeterBenutzer benutzer, SichtbaresBoard board, Boardstufe stufe) =>
+        benutzer.IstSuperadmin || board.Recht >= stufe;
+
     internal async Task GewaehrenAsync(SqlTransaktion transaktion, int boardId, AngemeldeterBenutzer benutzer,
         Boardstufe stufe, CancellationToken ct)
     {

@@ -1,5 +1,6 @@
 using KanbanE.BL.Datenzugriff;
 using Microsoft.Data.SqlClient;
+using System.Diagnostics.Metrics;
 
 namespace KanbanE.BL.Boards.Platzierung;
 
@@ -7,6 +8,70 @@ namespace KanbanE.BL.Boards.Platzierung;
 // einer Spalte (Bewegen-Slices) vergibt nur Werte über 0 — so steht eine neu angelegte Karte vor allen anderen.
 internal sealed class PlatzRepository
 {
+    private static readonly Meter Messungen = new("KanbanE.Platzierung");
+    private static readonly Counter<long> Neuordnungen = Messungen.CreateCounter<long>("kanbanE.platz.neuordnungen");
+
+    private const string SperreBoard = """
+        SELECT Id
+          FROM dbo.Board WITH (UPDLOCK, ROWLOCK)
+         WHERE Id = @BoardId
+           AND GeloeschtAm IS NULL;
+        """;
+
+    private const string LiesZielspalte = """
+        SELECT Id, Name
+          FROM dbo.Spalte WITH (HOLDLOCK)
+         WHERE BoardId = @BoardId
+           AND Id = @SpalteId
+           AND EntferntAm IS NULL;
+        """;
+
+    private const string LiesBisherigenPlatz = """
+        SELECT s.Id, s.Name, p.Position
+          FROM dbo.Platz p
+          JOIN dbo.Spalte s ON s.Id = p.SpalteId
+         WHERE p.BoardId = @BoardId
+           AND p.AufgabeId = @AufgabeId;
+        """;
+
+    private const string LiesNachbarn = """
+        SELECT Position
+          FROM dbo.Platz
+         WHERE BoardId = @BoardId
+           AND SpalteId = @SpalteId
+           AND AufgabeId <> @AufgabeId
+         ORDER BY Position
+        OFFSET @Ueberspringe ROWS FETCH NEXT 2 ROWS ONLY;
+        """;
+
+    private const string LiesHoechstePosition = """
+        SELECT MAX(Position)
+          FROM dbo.Platz
+         WHERE BoardId = @BoardId
+           AND SpalteId = @SpalteId
+           AND AufgabeId <> @AufgabeId;
+        """;
+
+    private const string OrdneNeu = """
+          WITH raenge AS
+               (
+                   SELECT Position, ROW_NUMBER() OVER (ORDER BY Position) AS Rang
+                     FROM dbo.Platz
+                    WHERE BoardId = @BoardId
+                      AND SpalteId = @SpalteId
+               )
+        UPDATE raenge
+           SET Position = Rang * @Raster;
+        """;
+
+    private const string ZieheFolgenwert = "SELECT NEXT VALUE FOR dbo.PlatzOben;";
+
+    private const string Verlege = """
+        UPDATE dbo.Platz
+           SET SpalteId = @SpalteId, Position = @Position
+         WHERE BoardId = @BoardId
+           AND AufgabeId = @AufgabeId;
+        """;
     private const string LiesErsteSpalte = """
         SELECT TOP (1) b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name
           FROM dbo.Board b
@@ -55,6 +120,89 @@ internal sealed class PlatzRepository
         await transaktion.FuehreAusAsync(PlatziereOben, parameter, ct);
     }
 
+    internal async Task<bool> SperreBoardAsync(SqlTransaktion tx, int board, CancellationToken ct)
+    {
+        var boards = await tx.LiesAsync(SperreBoard, [new("@BoardId", board)], leser => leser.GetInt32(0), ct);
+        return boards.Count == 1;
+    }
+
+    internal async Task<Spaltenort?> LiesZielspalteAsync(SqlTransaktion tx, int board, int spalte, CancellationToken ct)
+    {
+        var spalten = await tx.LiesAsync(LiesZielspalte, [new("@BoardId", board), new("@SpalteId", spalte)],
+            leser => new Spaltenort(leser.GetInt32(0), leser.GetString(1)), ct);
+        return spalten.SingleOrDefault();
+    }
+
+    internal async Task<Bewegungsort?> LiesOrtAsync(SqlTransaktion tx, int board, Guid aufgabe, Spaltenort ziel, CancellationToken ct)
+    {
+        var orte = await tx.LiesAsync(LiesBisherigenPlatz, [new("@BoardId", board), new("@AufgabeId", aufgabe)],
+            leser => new Bewegungsort(new Spaltenort(leser.GetInt32(0), leser.GetString(1)), ziel, leser.GetInt64(2)), ct);
+        return orte.SingleOrDefault();
+    }
+
+    internal async Task<Platznachbarn> LiesNachbarnAsync(SqlTransaktion tx, int board, Guid aufgabe, int ziel, int index, CancellationToken ct)
+    {
+        Abfrageparameter[] filter = [new("@BoardId", board), new("@SpalteId", ziel), new("@AufgabeId", aufgabe)];
+        Abfrageparameter[] seite = [.. filter, new("@Ueberspringe", Math.Max(0, index - 1))];
+        var positionen = await tx.LiesAsync(LiesNachbarn, seite, leser => leser.GetInt64(0), ct);
+        if (index == 0)
+        {
+            return new(null, AnStelle(positionen, 0));
+        }
+
+        if (positionen.Count > 0)
+        {
+            return new(positionen[0], AnStelle(positionen, 1));
+        }
+
+        var letzte = await tx.LiesAsync(LiesHoechstePosition, filter, LiesOptionalePosition, ct);
+        return new(letzte.Single(), null);
+    }
+
+    internal async Task NeuordnenAsync(SqlTransaktion tx, int board, int spalte, long raster, CancellationToken ct)
+    {
+        await tx.FuehreAusAsync(OrdneNeu, [new("@BoardId", board), new("@SpalteId", spalte), new("@Raster", raster)], ct);
+        Neuordnungen.Add(1);
+    }
+
+    internal async Task<long> ZiehePlatzObenAsync(SqlTransaktion tx, CancellationToken ct)
+    {
+        var positionen = await tx.LiesAsync(ZieheFolgenwert, [], leser => leser.GetInt64(0), ct);
+        return positionen.Single();
+    }
+
+    internal async Task VerlegeAsync(SqlTransaktion tx, int board, Guid aufgabe, int spalte, long position, CancellationToken ct)
+    {
+        Abfrageparameter[] filter = [new("@BoardId", board), new("@AufgabeId", aufgabe), new("@SpalteId", spalte), new("@Position", position)];
+        var verlegteKarten = await tx.FuehreAusAsync(Verlege, filter, ct);
+        if (verlegteKarten != 1)
+        {
+            throw new InvalidOperationException("Der gelesene Platz konnte nicht verlegt werden.");
+        }
+    }
+
+    private static long? LiesOptionalePosition(SqlDataReader leser)
+    {
+        if (leser.IsDBNull(0))
+        {
+            return null;
+        }
+
+        return leser.GetInt64(0);
+    }
+
+    private static long? AnStelle(List<long> positionen, int index)
+    {
+        if (positionen.Count <= index)
+        {
+            return null;
+        }
+
+        return positionen[index];
+    }
+
     private static Anlageort LiesOrt(SqlDataReader leser) =>
         new(leser.GetInt32(0), leser.GetString(1), leser.GetInt32(2), leser.GetString(3), leser.GetInt32(4), leser.GetString(5));
 }
+
+internal sealed record Platznachbarn(long? Links, long? Rechts);
