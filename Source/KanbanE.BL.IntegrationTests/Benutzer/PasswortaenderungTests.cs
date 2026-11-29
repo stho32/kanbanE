@@ -119,8 +119,8 @@ public class PasswortaenderungTests
         var id = await AnmeldeRepositoryTests.LegeMiAnAsync(datenbank, hash.Wert);
         var w1 = Sitzungswert.StelleAus(zufall.Bytes(Sitzungswert.ZufallInByte), Beginn);
         var w2 = Sitzungswert.StelleAus(zufall.Bytes(Sitzungswert.ZufallInByte), Beginn);
-        await repository.TauscheSitzungAsync(id, w1, null, default);
-        await repository.TauscheSitzungAsync(id, w2, null, default);
+        await repository.TauscheSitzungAsync(id, hash, w1, null, default);
+        await repository.TauscheSitzungAsync(id, hash, w2, null, default);
         return new MiMitSitzungen(repository, id, hash, w1, w2);
     }
 

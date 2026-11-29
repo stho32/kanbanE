@@ -26,9 +26,14 @@ public sealed class Anmeldung
             return Anmeldeergebnis.Fehlgeschlagen;
         }
 
-        await HasheNeuBeiVeraltetenRundenAsync(kandidat, passwort, ct);
+        var geprueft = await HasheNeuBeiVeraltetenRundenAsync(kandidat, passwort, ct);
         var sitzung = Sitzungswert.StelleAus(_zufall.Bytes(Sitzungswert.ZufallInByte), _uhr.GetUtcNow());
-        await _repository.TauscheSitzungAsync(kandidat.Id, sitzung, IdHashDesAltenWerts(alterWert), ct);
+        var istAngelegt = await _repository.TauscheSitzungAsync(kandidat.Id, geprueft, sitzung, IdHashDesAltenWerts(alterWert), ct);
+        if (!istAngelegt)
+        {
+            return Anmeldeergebnis.Fehlgeschlagen;
+        }
+
         return new Anmeldeergebnis(sitzung, kandidat.Anmeldename);
     }
 
@@ -43,16 +48,22 @@ public sealed class Anmeldung
         return _passwort.Stimmt(hash, passwort);
     }
 
-    private async Task HasheNeuBeiVeraltetenRundenAsync(Anmeldekandidat kandidat, string passwort, CancellationToken ct)
+    private async Task<Passworthash> HasheNeuBeiVeraltetenRundenAsync(Anmeldekandidat kandidat, string passwort, CancellationToken ct)
     {
         var brauchtNeuHash = _passwort.BrauchtNeuHash(kandidat.Hash);
         if (!brauchtNeuHash)
         {
-            return;
+            return kandidat.Hash;
         }
 
         var neu = _passwort.Hashe(passwort);
-        await _repository.ErsetzePasswortHashAsync(kandidat.Id, kandidat.Hash, neu, ct);
+        var istErsetzt = await _repository.ErsetzePasswortHashAsync(kandidat.Id, kandidat.Hash, neu, ct);
+        if (!istErsetzt)
+        {
+            return kandidat.Hash;
+        }
+
+        return neu;
     }
 
     private static string? IdHashDesAltenWerts(string? alterWert)

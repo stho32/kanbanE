@@ -85,6 +85,13 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
            AND CONVERT(VARBINARY(200), PasswortHash) = CONVERT(VARBINARY(200), CAST(@Alt AS VARCHAR(200)))
         """;
 
+    private const string SperreBenutzerWennHashUnveraendert = """
+        SELECT Id
+          FROM dbo.Benutzer WITH (UPDLOCK)
+         WHERE Id = @Id
+           AND CONVERT(VARBINARY(200), PasswortHash) = CONVERT(VARBINARY(200), CAST(@Erwartet AS VARCHAR(200)))
+        """;
+
     private readonly string _verbindungszeichenfolge;
     private readonly SqlZugriff _zugriff = new();
     private readonly PersonenRepository _personen = new();
@@ -153,10 +160,10 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         return zeilen.SingleOrDefault();
     }
 
-    public async Task TauscheSitzungAsync(int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
+    public Task<bool> TauscheSitzungAsync(int benutzerId, Passworthash erwartet, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
     {
-        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
-            verbindung.InTransaktionAsync(transaktion => TauscheInTransaktionAsync(transaktion, benutzerId, neu, alterIdHash, ct), ct), ct);
+        return _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.InTransaktionAsync(transaktion => TauscheInTransaktionAsync(transaktion, benutzerId, erwartet, neu, alterIdHash, ct), ct), ct);
     }
 
     public async Task<bool> LoescheSitzungAsync(string idHash, CancellationToken ct)
@@ -167,15 +174,23 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         return anzahlGeloescht > 0;
     }
 
-    public async Task ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
+    public async Task<bool> ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
     {
         var parameter = new List<Abfrageparameter> { new("@Id", benutzerId), new("@Alt", alt.Wert), new("@Neu", neu.Wert) };
-        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+        var anzahlErsetzt = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.FuehreAusAsync(ErsetzeHashWennUnveraendert, parameter, ct), ct);
+        return anzahlErsetzt > 0;
     }
 
-    private static async Task<int> TauscheInTransaktionAsync(SqlTransaktion transaktion, int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
+    private static async Task<bool> TauscheInTransaktionAsync(SqlTransaktion transaktion, int benutzerId, Passworthash erwartet, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
     {
+        var gesperrt = await transaktion.LiesAsync(SperreBenutzerWennHashUnveraendert, [new Abfrageparameter("@Id", benutzerId), new("@Erwartet", erwartet.Wert)], leser => leser.GetInt32(0), ct);
+        var hashHatSichGeaendert = gesperrt.Count == 0;
+        if (hashHatSichGeaendert)
+        {
+            return false;
+        }
+
         var kommtMitAlterSitzung = alterIdHash is not null;
         if (kommtMitAlterSitzung)
         {
@@ -191,7 +206,8 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
             new("@Beginn", neu.Beginn),
             new("@Ablauf", neu.Ablauf)
         };
-        return await transaktion.FuehreAusAsync(LegeSitzungAn, sitzungsdaten, ct);
+        await transaktion.FuehreAusAsync(LegeSitzungAn, sitzungsdaten, ct);
+        return true;
     }
 
     private async Task<Anlegeausgang> LegePersonUndBenutzerAnAsync(SqlTransaktion transaktion, NeuerBenutzer neu, CancellationToken ct)

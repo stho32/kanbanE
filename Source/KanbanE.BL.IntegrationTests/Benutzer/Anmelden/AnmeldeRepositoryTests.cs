@@ -40,13 +40,13 @@ public class AnmeldeRepositoryTests
         var absolutAbgelaufen = Sitzungswert.StelleAus(BenutzerRepositoryTests.Zufall(4), Beginn.AddDays(-7));
         foreach (var sitzung in new[] { alt, zweitesGeraet, ruhtZuLange })
         {
-            await repository.TauscheSitzungAsync(id, sitzung, null, CancellationToken.None);
+            await repository.TauscheSitzungAsync(id, new Passworthash(HashVonMi), sitzung, null, CancellationToken.None);
         }
 
         await LegeSitzungMitZuletztGesehenAnAsync(datenbank, id, absolutAbgelaufen, Beginn.AddMinutes(-1));
         var neu = Sitzungswert.StelleAus(BenutzerRepositoryTests.Zufall(5), Beginn);
 
-        await repository.TauscheSitzungAsync(id, neu, alt.IdHash, CancellationToken.None);
+        await repository.TauscheSitzungAsync(id, new Passworthash(HashVonMi), neu, alt.IdHash, CancellationToken.None);
 
         var bestand = await IdHashesAsync(datenbank);
         Assert.That(bestand, Is.EquivalentTo(new[] { zweitesGeraet.IdHash, neu.IdHash }));
@@ -61,13 +61,29 @@ public class AnmeldeRepositoryTests
         var id = await LegeMiAnAsync(datenbank);
         var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
         var alt = Sitzungswert.StelleAus(BenutzerRepositoryTests.Zufall(1), Beginn);
-        await repository.TauscheSitzungAsync(id, alt, null, CancellationToken.None);
+        await repository.TauscheSitzungAsync(id, new Passworthash(HashVonMi), alt, null, CancellationToken.None);
         var schonVorhanden = Sitzungswert.StelleAus(BenutzerRepositoryTests.Zufall(2), Beginn);
-        await repository.TauscheSitzungAsync(id, schonVorhanden, null, CancellationToken.None);
+        await repository.TauscheSitzungAsync(id, new Passworthash(HashVonMi), schonVorhanden, null, CancellationToken.None);
 
-        Assert.That(async () => await repository.TauscheSitzungAsync(id, schonVorhanden, alt.IdHash, CancellationToken.None), Throws.Exception);
+        Assert.That(async () => await repository.TauscheSitzungAsync(id, new Passworthash(HashVonMi), schonVorhanden, alt.IdHash, CancellationToken.None), Throws.Exception);
 
         Assert.That(await IdHashesAsync(datenbank), Is.EquivalentTo(new[] { alt.IdHash, schonVorhanden.IdHash }));
+    }
+
+    [Test]
+    public async Task Wenn_der_erwartete_hash_nicht_mehr_gilt_dann_wird_keine_sitzung_getauscht_und_die_alte_bleibt()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var id = await LegeMiAnAsync(datenbank);
+        var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
+        var alt = Sitzungswert.StelleAus(BenutzerRepositoryTests.Zufall(1), Beginn);
+        await repository.TauscheSitzungAsync(id, new Passworthash(HashVonMi), alt, null, CancellationToken.None);
+        var neu = Sitzungswert.StelleAus(BenutzerRepositoryTests.Zufall(2), Beginn);
+
+        var istGetauscht = await repository.TauscheSitzungAsync(id, new Passworthash("ein-anderer-hash"), neu, alt.IdHash, CancellationToken.None);
+
+        Assert.That(istGetauscht, Is.False);
+        Assert.That(await IdHashesAsync(datenbank), Is.EqualTo(new[] { alt.IdHash }));
     }
 
     [Test]
@@ -78,8 +94,8 @@ public class AnmeldeRepositoryTests
         var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
         var erste = Sitzungswert.StelleAus(BenutzerRepositoryTests.Zufall(1), Beginn);
         var zweite = Sitzungswert.StelleAus(BenutzerRepositoryTests.Zufall(2), Beginn);
-        await repository.TauscheSitzungAsync(id, erste, null, CancellationToken.None);
-        await repository.TauscheSitzungAsync(id, zweite, null, CancellationToken.None);
+        await repository.TauscheSitzungAsync(id, new Passworthash(HashVonMi), erste, null, CancellationToken.None);
+        await repository.TauscheSitzungAsync(id, new Passworthash(HashVonMi), zweite, null, CancellationToken.None);
 
         var ersteWarDa = await repository.LoescheSitzungAsync(erste.IdHash, CancellationToken.None);
         var unbekannteWarDa = await repository.LoescheSitzungAsync(Sitzungswert.IdHashVon("erfunden"), CancellationToken.None);
@@ -99,10 +115,12 @@ public class AnmeldeRepositoryTests
         var repository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
         var alt = new Passworthash(HashVonMi);
 
-        await repository.ErsetzePasswortHashAsync(id, alt, new Passworthash("erster-neuer"), CancellationToken.None);
+        var ersteErsetzung = await repository.ErsetzePasswortHashAsync(id, alt, new Passworthash("erster-neuer"), CancellationToken.None);
         var nachErstem = await HashVonMiAsync(datenbank);
-        await repository.ErsetzePasswortHashAsync(id, alt, new Passworthash("zweiter-neuer"), CancellationToken.None);
+        var zweiteErsetzung = await repository.ErsetzePasswortHashAsync(id, alt, new Passworthash("zweiter-neuer"), CancellationToken.None);
 
+        Assert.That(ersteErsetzung, Is.True);
+        Assert.That(zweiteErsetzung, Is.False);
         Assert.That(nachErstem, Is.EqualTo("erster-neuer"));
         Assert.That(await HashVonMiAsync(datenbank), Is.EqualTo("erster-neuer"));
     }

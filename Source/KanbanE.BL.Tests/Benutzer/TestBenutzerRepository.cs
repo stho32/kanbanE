@@ -46,7 +46,7 @@ internal sealed class TestBenutzerRepository : IBenutzerRepository
         throw new NotSupportedException("Die Einrichtung liest keinen Anmeldekandidaten.");
     }
 
-    public Task TauscheSitzungAsync(int benutzerId, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
+    public Task<bool> TauscheSitzungAsync(int benutzerId, Passworthash erwartet, NeueSitzung neu, string? alterIdHash, CancellationToken ct)
     {
         throw new NotSupportedException("Die Einrichtung tauscht keine Sitzung.");
     }
@@ -56,7 +56,7 @@ internal sealed class TestBenutzerRepository : IBenutzerRepository
         throw new NotSupportedException("Die Einrichtung löscht keine Sitzung.");
     }
 
-    public Task ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
+    public Task<bool> ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
     {
         throw new NotSupportedException("Die Einrichtung ersetzt keinen Hash.");
     }
