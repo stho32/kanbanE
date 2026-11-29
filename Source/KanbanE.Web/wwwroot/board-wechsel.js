@@ -16,6 +16,8 @@
     let boards = [];
     let seite = 1;
     let aktiveOption = 0;
+    let sucheLaeuft = false;
+    let vorgemerkt = leereVormerkung();
 
     function oeffne() {
       bereichDomElement.hidden = false;
@@ -24,8 +26,14 @@
       beginneSuche(0);
     }
 
+    function leereVormerkung() {
+      return { schritte: 0, oeffnen: false };
+    }
+
     function schliesse() {
       bereichDomElement.hidden = true;
+      sucheLaeuft = false;
+      vorgemerkt = leereVormerkung();
       laufnummer += 1;
       window.clearTimeout(wartezeit);
     }
@@ -35,6 +43,8 @@
       window.clearTimeout(wartezeit);
       boards = [];
       seite = 1;
+      sucheLaeuft = true;
+      vorgemerkt = leereVormerkung();
       zeichneOptionen("");
       suchstatusDomElement.textContent = "Boards werden geladen …";
       zeigeAktion(weitereDomElement, false);
@@ -50,6 +60,7 @@
     async function ladeSeite(seitennummer, nummer) {
       const suchtext = sucheDomElement.value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "");
       const zuletzt = suchtext === "";
+      sucheLaeuft = true;
       suchstatusDomElement.textContent = "Boards werden geladen …";
       optionenDomElement.setAttribute("aria-busy", "true");
       weitereDomElement.setAttribute("aria-disabled", "true");
@@ -62,12 +73,14 @@
       optionenDomElement.setAttribute("aria-busy", "false");
       weitereDomElement.removeAttribute("aria-disabled");
       erneutDomElement.removeAttribute("aria-disabled");
+      sucheLaeuft = false;
       if (antwort.status === 401) {
         kanbanE.anmeldung.zeigeAnmeldeseite();
         return;
       }
 
       if (antwort.status !== 200 || !Array.isArray(antwort.inhalt.boards)) {
+        vorgemerkt = leereVormerkung();
         zeigeSuchfehler(seitennummer);
         return;
       }
@@ -75,6 +88,21 @@
       boards = boards.concat(antwort.inhalt.boards);
       seite = seitennummer;
       zeigeBoards(zuletzt, antwort.inhalt.weiter === true);
+      fuehreVormerkungAus();
+    }
+
+    // Pfeile und Enter, die vor der Antwort kommen, gelten dem ersten Treffer, sobald er da ist.
+    function fuehreVormerkungAus() {
+      const gemerkt = vorgemerkt;
+      vorgemerkt = leereVormerkung();
+      if (boards.length === 0 || (gemerkt.schritte === 0 && !gemerkt.oeffnen)) {
+        return;
+      }
+
+      aktiviereOption(Math.min(gemerkt.schritte, boards.length - 1));
+      if (gemerkt.oeffnen) {
+        waehleBoard(boards[aktiveOption].slug);
+      }
     }
 
     function sammlungsadresse(suchtext, seitennummer) {
@@ -177,6 +205,11 @@
     }
 
     function bewegeAktiveOption(richtung) {
+      if (boards.length === 0) {
+        vorgemerkt.schritte = Math.max(0, vorgemerkt.schritte + richtung);
+        return;
+      }
+
       const naechste = aktiveOption + richtung;
       if (naechste >= 0 && naechste < boards.length) {
         aktiviereOption(naechste);
@@ -197,14 +230,23 @@
       }
     }
 
-    const giltFuer = ziel => ziel === sucheDomElement && !bereichDomElement.hidden && boards.length > 0;
+    function oeffneAktiveOption() {
+      if (boards.length === 0) {
+        vorgemerkt.oeffnen = true;
+        return;
+      }
+
+      waehleBoard(boards[aktiveOption].slug);
+    }
+
+    const giltFuer = ziel => ziel === sucheDomElement && !bereichDomElement.hidden && (boards.length > 0 || sucheLaeuft);
     const tasten = kanbanE.tasten;
     tasten.registriere({ ort, kombination: "ArrowDown", text: "Nächstes Board", giltFuer, imEingabefeld: true,
       aktion: () => bewegeAktiveOption(1) });
     tasten.registriere({ ort, kombination: "ArrowUp", text: "Voriges Board", giltFuer, imEingabefeld: true,
       aktion: () => bewegeAktiveOption(-1) });
     tasten.registriere({ ort, kombination: "Enter", text: "Board öffnen", giltFuer, imEingabefeld: true,
-      aktion: () => waehleBoard(boards[aktiveOption].slug) });
+      aktion: oeffneAktiveOption });
     sucheDomElement.addEventListener("input", aendereSuchtext);
     weitereDomElement.addEventListener("click", () => ladeMitAktion(weitereDomElement, seite + 1));
     erneutDomElement.addEventListener("click", () => ladeMitAktion(erneutDomElement, Number(erneutDomElement.dataset.seite)));

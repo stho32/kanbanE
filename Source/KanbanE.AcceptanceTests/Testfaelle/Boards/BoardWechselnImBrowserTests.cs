@@ -223,4 +223,41 @@ public sealed class BoardWechselnImBrowserTests
         await wechsel.SucheAsync("ent");
         await wechsel.ZeigtBoardsAsync("Entwicklung");
     }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_Pfeil_und_Enter_direkt_nach_dem_Tippen_kommen_dann_oeffnet_das_zweite_Board_sobald_die_Antwort_da_ist(
+        bool antwortHaengt)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Gentest");
+        await fall.GegebenMiHatAngelegtAsync("Planung Entwicklung");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        var wechsel = seite.Boardwechsel;
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await wechsel.AntworteAufSucheAsync(async (_, _, route) =>
+        {
+            if (antwortHaengt)
+            {
+                await freigabe.Task;
+            }
+
+            await route.ContinueAsync();
+        });
+        try
+        {
+            await wechsel.OeffneAsync();
+            await wechsel.SucheUndWaehleZweitenTrefferOhnePauseAsync("ent");
+            freigabe.TrySetResult();
+
+            await seite.Boardsicht.AdresseEndetAufAsync("/#/board/gentest");
+            await seite.Boardsicht.UeberschriftIstFokussiertAsync("Gentest");
+            await wechsel.IstGeschlossenAsync();
+        }
+        finally
+        {
+            freigabe.TrySetResult();
+            await wechsel.LoeseAntwortenAsync();
+        }
+    }
 }

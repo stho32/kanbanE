@@ -39,6 +39,17 @@ internal sealed class BoardwechselImBrowser(IPage seite)
         await Suche.PressAsync("Enter");
     }
 
+    /// <summary>Tippt, drückt Pfeil nach unten und Enter in einem Zug im Browser: null Millisekunden Abstand zum letzten Zeichen.</summary>
+    public Task SucheUndWaehleZweitenTrefferOhnePauseAsync(string text) => Suche.EvaluateAsync("""
+        (feld, text) => {
+          const taste = key => feld.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+          feld.value = text;
+          feld.dispatchEvent(new Event("input", { bubbles: true }));
+          taste("ArrowDown");
+          taste("Enter");
+        }
+        """, text);
+
     public Task TasteAsync(string taste) => seite.Keyboard.PressAsync(taste);
 
     public Task SuchfeldHatFokusAsync() => Assertions.Expect(Suche).ToBeFocusedAsync();
