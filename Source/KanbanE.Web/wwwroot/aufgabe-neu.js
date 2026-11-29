@@ -17,6 +17,7 @@
   const statusDomElement = document.getElementById("aufgabe-status");
   const meldungDomElement = document.getElementById("aufgabe-meldung");
   let anlegeort = null;
+  let ausloeser = null;
   let laeuft = false;
   let letzterWunschIstOffenLassen = false;
   let kuerzelDerAnlegenden = null;
@@ -31,6 +32,7 @@
     }
 
     anlegeort = bestimmeAnlegeort(board, spalteId);
+    ausloeser = { element: document.activeElement, spalteId: spalteId };
     document.getElementById("aufgabe-neu-ort").textContent = board.titel + " · " + anlegeort.spaltenname;
     titelDomElement.value = "";
     zustaendigeDomElement.value = "";
@@ -268,6 +270,18 @@
     statusDomElement.hidden = true;
   }
 
+  // Das Nachlesen ersetzt den Spaltenknopf, der das Fenster geöffnet hat; der Browser gibt den Fokus an den alten Knopf zurück, der dann nicht mehr
+  // im Dokument steht. Dann geht er an den neuen Knopf derselben Spalte, es sei denn, der Mensch hat den Fokus schon selbst gesetzt
+  // (das gerade geschlossene Fenster verliert den Fokus erst beim nächsten Zeichnen und zählt als frei).
+  function gibDenFokusZurueck() {
+    const verwaist = ausloeser !== null && ausloeser.spalteId !== null && !ausloeser.element.isConnected;
+    const aktiv = document.activeElement;
+    const istFokusFrei = aktiv === null || aktiv === document.body || fensterDomElement.contains(aktiv);
+    if (verwaist && istFokusFrei) {
+      kanbanE.boardsicht.fokussierePlus(ausloeser.spalteId);
+    }
+  }
+
   function schliesse() {
     if (fensterDomElement.open) {
       fensterDomElement.close();
@@ -280,8 +294,14 @@
         ereignis.preventDefault();
       }
     });
+    // Das close-Ereignis kommt als eigene Aufgabe nach close(): wurde das Fenster inzwischen wieder geöffnet, gehört das Register dem neuen Öffnen.
     fensterDomElement.addEventListener("close", function () {
+      if (fensterDomElement.open) {
+        return;
+      }
+
       tasten.schliesseFenster();
+      gibDenFokusZurueck();
     });
     formularDomElement.addEventListener("submit", function (ereignis) {
       ereignis.preventDefault();

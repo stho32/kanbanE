@@ -1,5 +1,5 @@
 /* Fenster „Neue Aufgabe“ (Artboard D0010, M3: Basic dialog) über dem Board. */
-.dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 48px);margin:56px auto auto;padding:0;background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod)}
+.dlg{overflow-wrap:anywhere;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 48px);margin:56px auto auto;padding:0;background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod)}
 .dlg::backdrop{background:var(--kd-scrim)}
 .dlg-kopf{padding:10px 16px 8px;background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
 .dlg-kopf h2{margin:0;font-size:15px;font-weight:600}

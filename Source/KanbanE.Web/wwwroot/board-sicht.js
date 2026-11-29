@@ -379,9 +379,35 @@
 
     const neueBahnDomElement = baueBahn({ id: spalteId, name: spalte.name, anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten,
       weiter: antwort.inhalt.weiter }, slug, gezeigtesBoard.recht !== "eingeladen");
+    const fokusUndStelle = merkeFokusInDerBahn(bahnDomElement);
     bahnDomElement.replaceWith(neueBahnDomElement);
+    stelleFokusWiederHer(neueBahnDomElement, fokusUndStelle);
     vergissSpaltenfehler(spalteId);
     return true;
+  }
+
+  // Die neue Bahn ersetzt die alte samt ihren Knöpfen: wer den Fokus in der Bahn hatte (Spaltenknopf, Kartenliste), behält ihn am gleichen Platz der neuen.
+  function merkeFokusInDerBahn(bahnDomElement) {
+    const aktiv = document.activeElement;
+    if (aktiv === null || !bahnDomElement.contains(aktiv)) {
+      return null;
+    }
+
+    return aktiv.classList.contains("plus") ? ".plus" : ".karten";
+  }
+
+  function stelleFokusWiederHer(bahnDomElement, stelle) {
+    const ziel = stelle === null ? null : bahnDomElement.querySelector(stelle);
+    if (ziel !== null) {
+      ziel.focus({ preventScroll: true });
+    }
+  }
+
+  function fokussierePlus(spalteId) {
+    const plusDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"] .plus');
+    if (plusDomElement !== null) {
+      plusDomElement.focus({ preventScroll: true });
+    }
   }
 
   // Die Anlage ist bestätigt, die Spalte zeigt sie aber noch nicht: der Mensch sieht es und kann das Nachlesen ohne neue Anlage wiederholen.
@@ -501,6 +527,7 @@
     warteAufDasMerken: warteAufDasMerken,
     aktuellesBoard: aktuellesBoard,
     aktualisiereSpalte: aktualisiereSpalte,
+    fokussierePlus: fokussierePlus,
     nummerAlsText: nummerAlsText
   };
 }());

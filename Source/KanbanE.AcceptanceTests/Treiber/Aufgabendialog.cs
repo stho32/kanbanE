@@ -31,6 +31,8 @@ internal sealed class Aufgabendialog(IPage seite)
     private readonly List<string> _anlegerumpfe = [];
     private int _anlegeanfragen;
 
+    private ILocator Plus(string spalte) => seite.GetByRole(AriaRole.Button, new() { Name = $"Neue Aufgabe in {spalte}", Exact = true });
+
     private ILocator Fenster => seite.Locator("dialog#aufgabe-neu");
     private ILocator Formular => seite.Locator("#aufgabe-neu-formular");
     private ILocator Titel => seite.Locator("#aufgabe-titel");
@@ -84,6 +86,37 @@ internal sealed class Aufgabendialog(IPage seite)
         await seite.GetByRole(AriaRole.Button, new() { Name = $"Neue Aufgabe in {spalte}", Exact = true }).ClickAsync();
         await IstOffenMitFokusImTitelAsync();
     }
+
+    // Der sichtbare Spaltenknopf, wie ihn ein Mensch mit der Tastatur erreicht und öffnet.
+    public async Task FokussierePlusAsync(string spalte)
+    {
+        var plus = Plus(spalte);
+        await plus.FocusAsync();
+        await Assertions.Expect(plus).ToBeFocusedAsync();
+    }
+
+    public Task PlusIstFokussiertAsync(string spalte) => Assertions.Expect(Plus(spalte)).ToBeFocusedAsync();
+
+    public Task DrueckeAsync(string taste) => seite.Keyboard.PressAsync(taste);
+
+    // Zeichnet das Board die Spalte neu, liegt der Fokus nie auf der Seite statt auf dem Knopf: gelesen wird, was wirklich fokussiert ist.
+    public Task<string> FokussierterKnopfAsync() => seite.EvaluateAsync<string>(
+        "() => document.activeElement === document.body ? 'BODY' : (document.activeElement.getAttribute('aria-label') ?? document.activeElement.tagName)");
+
+    public Task SetzeFenstergroesseAsync(int breite, int hoehe) => seite.SetViewportSizeAsync(breite, hoehe);
+
+    // Scrollbreite gegen Innenbreite von Fenster, Bestätigungszeile und Seite: kein waagerechtes Scrollen, nichts abgeschnitten.
+    public Task<int[]> MissBreitenAsync() => seite.EvaluateAsync<int[]>("""
+        () => {
+            const fenster = document.getElementById('aufgabe-neu');
+            const status = document.getElementById('aufgabe-status');
+            const seitenwurzel = document.documentElement;
+            return [fenster.scrollWidth, fenster.clientWidth, status.scrollWidth, status.clientWidth, seitenwurzel.scrollWidth, seitenwurzel.clientWidth];
+        }
+        """);
+
+    public Task BestaetigungNenntDenTitelAsync(string titel) =>
+        Assertions.Expect(Status).ToContainTextAsync(titel);
 
     public async Task DrueckeNAsync(ILocator feld)
     {
