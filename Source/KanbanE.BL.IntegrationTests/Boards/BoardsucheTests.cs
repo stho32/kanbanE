@@ -35,6 +35,33 @@ public sealed class BoardsucheTests
     }
 
     [Test]
+    public async Task Wenn_30_Boards_passen_dann_liefert_jeder_Aufruf_hoechstens_proSeite_plus_1_Zeilen()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        for (var nummer = 30; nummer >= 1; nummer--)
+        {
+            await welt.MiLegtAnAsync($"Entwurf {nummer:D2}");
+        }
+
+        var lesen = new SichtbareBoardsLesen(welt.Verbindung);
+        foreach (var benutzer in new[] { welt.Mi, welt.Superadmin })
+        {
+            var seite1 = await SucheAsync(lesen, benutzer, "ent", "1", "20");
+            var seite2 = await SucheAsync(lesen, benutzer, "ent", "2", "20");
+            var einzeln = await SucheAsync(lesen, benutzer, "ent", "1", "1");
+            var zehn = await SucheAsync(lesen, benutzer, "ent", "3", "10");
+            Assert.That(seite1.GelieferteZeilen, Is.EqualTo(21), "Seite 1, proSeite 20");
+            Assert.That(seite1.Auswahl.HatWeitere, Is.True, "Seite 1, proSeite 20");
+            Assert.That(seite2.GelieferteZeilen, Is.EqualTo(10), "Seite 2, proSeite 20");
+            Assert.That(seite2.Auswahl.HatWeitere, Is.False, "Seite 2, proSeite 20");
+            Assert.That(einzeln.GelieferteZeilen, Is.EqualTo(2), "Seite 1, proSeite 1");
+            Assert.That(einzeln.Auswahl.HatWeitere, Is.True, "Seite 1, proSeite 1");
+            Assert.That(zehn.GelieferteZeilen, Is.EqualTo(10), "Seite 3, proSeite 10");
+            Assert.That(zehn.Auswahl.HatWeitere, Is.False, "Seite 3, proSeite 10");
+        }
+    }
+
+    [Test]
     public async Task Wenn_nach_Umlauten_und_Zeichen_gesucht_wird_dann_gelten_Kollation_und_woertliche_Teilwoerter()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
