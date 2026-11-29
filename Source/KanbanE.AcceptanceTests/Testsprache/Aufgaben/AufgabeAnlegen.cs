@@ -82,6 +82,38 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     public Task<int> SpalteAsync(string slug, string spalte) => Datenbankleser.SpalteAsync(Verbindung, slug, spalte);
 
+    public async Task WennMiKarteAnPlatzLegtAsync(Guid karte, string titel, int? platz, bool imBrowser)
+    {
+        if (imBrowser)
+        {
+            await using var seite = await GegebenMiImBrowserAufEntwicklungAsync();
+            await seite.Boardsicht.ZieheAnPlatzZweiAsync(titel, 0, 1);
+            await seite.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "4"), ("Erledigt", "0"));
+            await seite.Boardsicht.ZeigtKartenAsync(1, "Anmeldung prüfen", titel, "Bericht schreiben", "Server warten");
+            await seite.NeuLadenAsync();
+            await seite.Boardsicht.ZeigtKartenAsync(1, "Anmeldung prüfen", titel, "Bericht schreiben", "Server warten");
+            return;
+        }
+
+        var ziel = await SpalteAsync(Board, "In Arbeit");
+        var antwort = await Boards.BewegeAsync(Board, await MiAsync(), karte, ziel, platz);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(json.RootElement.GetProperty("bewegt").GetBoolean(), Is.True);
+        Assert.That(json.RootElement.GetProperty("von").GetProperty("name").GetString(), Is.EqualTo("Zu erledigen"));
+        Assert.That(json.RootElement.GetProperty("nach").GetProperty("name").GetString(), Is.EqualTo("In Arbeit"));
+        Assert.That(antwort.Inhalt, Does.Not.Contain("position").IgnoreCase);
+    }
+
+    public async Task<Guid> GegebenKarteInSpalteAsync(string titel, string spalte)
+    {
+        var id = await SpalteAsync(Board, spalte);
+        var antwort = await WennEinClientAnlegtAsync(await MiAsync(), titel, spalte: id);
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        return json.RootElement.GetProperty("id").GetGuid();
+    }
+
     public Task<Apiantwort> WennEinClientAnlegtAsync(string? cookie, string titel, string board = Board, string[]? zustaendige = null,
         int? spalte = null) =>
         Api.LegeAnAsync(cookie, titel, board, zustaendige, spalte);

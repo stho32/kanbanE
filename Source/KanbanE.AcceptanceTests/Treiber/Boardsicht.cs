@@ -43,6 +43,57 @@ internal sealed class Boardsicht(IPage seite)
         await Assertions.Expect(karten).ToHaveTextAsync(titel);
     }
 
+    public async Task ZieheAnPlatzZweiAsync(string titel, int von, int nach)
+    {
+        var karte = Spalten.Nth(von).Locator("li.ka").Filter(new() { HasText = titel });
+        var erste = Spalten.Nth(nach).Locator("li.ka").Nth(0);
+        var zweite = Spalten.Nth(nach).Locator("li.ka").Nth(1);
+        var start = await karte.BoundingBoxAsync() ?? throw new InvalidOperationException("Die Quellkarte ist nicht sichtbar.");
+        var davor = await erste.BoundingBoxAsync() ?? throw new InvalidOperationException("Die erste Karte ist nicht sichtbar.");
+        var danach = await zweite.BoundingBoxAsync() ?? throw new InvalidOperationException("Die zweite Karte ist nicht sichtbar.");
+        await seite.Mouse.MoveAsync(start.X + start.Width / 2, start.Y + start.Height / 2);
+        await seite.Mouse.DownAsync();
+        await seite.Mouse.MoveAsync(davor.X + davor.Width / 2, (davor.Y + davor.Height + danach.Y) / 2,
+            new MouseMoveOptions { Steps = 8 });
+        await seite.Mouse.UpAsync();
+    }
+
+    public async Task PruefeZiehschwelleAsync(bool mitTouch)
+    {
+        var karte = Spalten.First.Locator("li.ka").First;
+        var rect = await karte.BoundingBoxAsync() ?? throw new InvalidOperationException("Die Testkarte fehlt.");
+        var x = rect.X + rect.Width / 2;
+        var y = rect.Y + rect.Height / 2;
+        var gegriffen = Bereich.Locator(".ka-gezogen");
+        if (mitTouch)
+        {
+            var sitzung = await seite.Context.NewCDPSessionAsync(seite);
+            await sendeTouch(sitzung, "touchStart", [new { x, y }]);
+            await Assertions.Expect(gegriffen).ToHaveCountAsync(1);
+            await sendeTouch(sitzung, "touchMove", [new { x, y = y + 30 }]);
+            await Assertions.Expect(gegriffen).ToHaveCountAsync(1);
+            await sendeTouch(sitzung, "touchCancel", []);
+            await sitzung.DetachAsync();
+        }
+        else
+        {
+            await seite.Mouse.MoveAsync(x, y);
+            await seite.Mouse.DownAsync();
+            await seite.Mouse.MoveAsync(x + 4, y);
+            Assert.That(await gegriffen.CountAsync(), Is.Zero);
+            await seite.Mouse.MoveAsync(x + 6, y);
+            await Assertions.Expect(gegriffen).ToHaveCountAsync(1);
+            await seite.Keyboard.PressAsync("Escape");
+            await seite.Mouse.UpAsync();
+        }
+
+        await Assertions.Expect(gegriffen).ToHaveCountAsync(0);
+        await Assertions.Expect(karte).ToContainTextAsync("Login reparieren");
+    }
+
+    private static Task<System.Text.Json.JsonElement?> sendeTouch(ICDPSession sitzung, string art, object[] punkte) =>
+        sitzung.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object> { ["type"] = art, ["touchPoints"] = punkte });
+
     // Je Karte Nummer, Titel und Zuständige, von oben nach unten; die Zuständigen als Kürzel mit Leerzeichen getrennt.
     public async Task ZeigtAufgabenAsync(int spalte, params (string Nummer, string Titel, string Zustaendige)[] erwartet)
     {

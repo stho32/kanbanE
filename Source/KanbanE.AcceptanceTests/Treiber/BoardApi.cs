@@ -21,6 +21,18 @@ internal sealed class BoardApi(Testinstanz instanz)
     public Task<Apiantwort> LiesAsync(string slug, string? cookie, string abfrage = "") =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{slug}{abfrage}", Cookie: cookie));
 
+    public Task<Apiantwort> BewegeAsync(string slug, string? cookie, Guid aufgabe, int spalte, int? platz)
+    {
+        var felder = new Dictionary<string, object> { ["aufgabe"] = aufgabe, ["spalte"] = spalte };
+        if (platz is int gewuenschterPlatz)
+        {
+            felder["index"] = gewuenschterPlatz - 1;
+        }
+
+        return instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/boards/{slug}/bewegen",
+            JsonSerializer.Serialize(felder), "application/json", cookie));
+    }
+
     public Task<Apiantwort> LiesSeiteAsync(string slug, int spalteId, string? cookie, string abfrage = "") =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{slug}/spalten/{spalteId}/karten{abfrage}", Cookie: cookie));
 
