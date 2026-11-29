@@ -252,6 +252,7 @@ public sealed class AufgabeAnlegenImBrowserTests
         await using var seite = await fall.GegebenMiImBrowserAufEntwicklungAsync();
         var dialog = seite.Aufgabendialog;
         await dialog.OeffneMitNAsync();
+        await dialog.ZustaendigeSindAsync("mi");
         await dialog.TippeTitelAsync("Login reparieren");
         await fall.BeendeDieSitzungDesBrowsersAsync(seite);
 
