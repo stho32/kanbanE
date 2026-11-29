@@ -77,6 +77,11 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
         return await SendeAngabenAsync(null, Jb, Jb, NameVonJb, PasswortVonJb);
     }
 
+    public async Task<Apiantwort> WennMitCookieAngelegtWerdenSollAsync(string? cookie, string anmeldename, string kuerzel, string name, string passwort)
+    {
+        return await SendeAngabenAsync(cookie, anmeldename, kuerzel, name, passwort);
+    }
+
     public async Task<Apiantwort> WennDerSuperadminDenKoerperSendetAsync(string? inhaltstyp, string inhalt, bool gestueckelt = false)
     {
         return await MerkeAsync(new Apianfrage(HttpMethod.Post, Benutzerpfad, inhalt, inhaltstyp, CookieDesSuperadmins, Gestueckelt: gestueckelt));
@@ -142,13 +147,17 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
         return _instanz.Konsolenausgabe();
     }
 
-    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(string text, int sekunden)
+    public IReadOnlyList<Protokollzeile> Konsolenprotokoll()
+    {
+        return _instanz.Konsolenprotokoll();
+    }
+
+    public async Task<bool> ProtokollEnthaeltBinnenSekundenAsync(Func<Protokollzeile, bool> gesucht, int sekunden)
     {
         var ende = DateTime.UtcNow.AddSeconds(sekunden);
         while (DateTime.UtcNow < ende)
         {
-            var steht = _instanz.Konsolenausgabe().Any(zeile => zeile.Contains(text, StringComparison.Ordinal));
-            if (steht)
+            if (_instanz.Konsolenprotokoll().Any(gesucht))
             {
                 return true;
             }

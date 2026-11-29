@@ -8,6 +8,9 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Benutzer;
 public class BenutzerAnlegenTests
 {
     private const string Marke = "Marke-7f3a-Passwort";
+    private const string AnmeldenameMarke = "markeanmeldename5d2c";
+    private const string PasswortMarke = "Marke-Erstpasswort-9e41";
+    private const string CookieMarke = "UngueltigerCookieWert-Marke-77b1";
 
     [Test]
     public async Task Wenn_der_superadmin_jb_anlegt_dann_201_mit_genau_den_vier_feldern_und_jb_meldet_sich_an_und_wer_nennt_jb_mit_kuerzel_jb()
@@ -19,7 +22,8 @@ public class BenutzerAnlegenTests
         var wer = await anlegen.WerBinIchAsync(SuperadminFestlegen.SitzungscookieAus(anmeldung));
 
         Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
-        Assert.That(antwort.Inhalt, Is.EqualTo("{\"anmeldename\":\"jb\",\"kuerzel\":\"jb\",\"name\":\"Jonas Bauer\",\"art\":\"human\"}"));
+        Assert.That(BenutzerAnlegen.FeldnamenAus(antwort), Is.EquivalentTo(new[] { "anmeldename", "kuerzel", "name", "art" }));
+        Assert.That(new[] { "anmeldename", "kuerzel", "name", "art" }.Select(feld => BenutzerAnlegen.TextfeldAus(antwort, feld)), Is.EqualTo(new[] { "jb", "jb", "Jonas Bauer", "human" }));
         Assert.That(antwort.Kopfzeilen, Has.None.StartWith("location:"));
         Assert.That(antwort.Kopfzeilen, Has.Some.StartWith("content-type:"), "Positivkontrolle: die Köpfe wurden gelesen");
         Assert.That(anmeldung.Status, Is.EqualTo(200), anmeldung.Inhalt);
@@ -164,19 +168,47 @@ public class BenutzerAnlegenTests
         var angelegt = await anlegen.WennDerSuperadminJbAnlegtAsync(Marke);
         var doppelt = await anlegen.WennDerSuperadminJbAnlegtAsync(Marke);
         var alsMi = await anlegen.WennMiJbAnlegenWillAsync(Marke);
-        var zeilenStehen = await anlegen.ProtokollEnthaeltBinnenSekundenAsync("benutzer.anlegen-abgewiesen grund=kein-recht", 10);
+        var zeilenStehen = await anlegen.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "benutzer.anlegen-abgewiesen" && zeile.Text("grund") == "kein-recht", 10);
 
         Assert.That((angelegt.Status, doppelt.Status, alsMi.Status), Is.EqualTo((201, 409, 403)));
         Assert.That(zeilenStehen, Is.True);
         Assert.That(anlegen.AlleGesendetenInhalte.Count(inhalt => inhalt.Contains(Marke, StringComparison.Ordinal)), Is.EqualTo(3), "Positivkontrolle: die Marke steht im gesendeten Körper");
         Assert.That(anlegen.AlleAntworten.Where(antwort => antwort.Inhalt.Contains(Marke, StringComparison.Ordinal)), Is.Empty);
-        var protokoll = anlegen.Konsolenausgabe();
-        Assert.That(protokoll.Where(zeile => zeile.Contains(Marke, StringComparison.Ordinal)), Is.Empty);
-        Assert.That(protokoll, Has.One.Contains("benutzer.angelegt kuerzel=jb"));
-        Assert.That(protokoll, Has.One.Contains("benutzer.anlegen-abgewiesen grund=kuerzel-vergeben"));
-        Assert.That(protokoll, Has.One.Contains("benutzer.anlegen-abgewiesen grund=kein-recht"));
-        var abweisungen = protokoll.Where(zeile => zeile.Contains("benutzer.anlegen-abgewiesen", StringComparison.Ordinal)).ToList();
-        Assert.That(abweisungen.Where(zeile => zeile.Contains("jb", StringComparison.Ordinal)), Is.Empty);
+        var protokoll = anlegen.Konsolenprotokoll();
+        Assert.That(anlegen.Konsolenausgabe().Where(zeile => zeile.Contains(Marke, StringComparison.Ordinal)), Is.Empty);
+        var angelegtZeilen = protokoll.Where(zeile => zeile.Ereignis == "benutzer.angelegt").ToList();
+        Assert.That(angelegtZeilen.Select(zeile => zeile.Text("kuerzel")), Is.EqualTo(new[] { "jb" }));
+        var abweisungen = protokoll.Where(zeile => zeile.Ereignis == "benutzer.anlegen-abgewiesen").ToList();
+        Assert.That(abweisungen.Select(zeile => zeile.Text("grund")), Is.EqualTo(new[] { "kuerzel-vergeben", "kein-recht" }));
+        Assert.That(abweisungen.Where(zeile => zeile.Hat("kuerzel") || zeile.Hat("anmeldename") || zeile.Hat("name") || zeile.Hat("passwort")), Is.Empty);
+        var anfragen = protokoll.Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("pfad") == "/api/benutzer").ToList();
+        Assert.That(anfragen.Select(zeile => (zeile.Zahl("status"), zeile.Text("grund"))), Is.EqualTo(new[] { ((int?)409, "benutzer.kuerzel-vergeben"), (403, "recht.fehlt") }));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_ohne_oder_mit_ungueltiger_sitzung_angelegt_werden_soll_dann_401_eine_zeile_anfrage_abgewiesen_ohne_marken_und_es_entsteht_nichts(bool mitUngueltigemCookie)
+    {
+        await using var anlegen = await BenutzerAnlegen.GegebenDerAngemeldeteSuperadminUndMiAsync();
+        var cookie = mitUngueltigemCookie ? "__Host-kanbanE-sitzung=" + CookieMarke : null;
+        var benutzerVorher = await anlegen.AnzahlBenutzerAsync();
+        var personenVorher = await anlegen.AnzahlPersonenAsync();
+
+        var antwort = await anlegen.WennMitCookieAngelegtWerdenSollAsync(cookie, AnmeldenameMarke, "mkz", "Marken Name", PasswortMarke);
+        var gezaehlt = await anlegen.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("pfad") == "/api/benutzer", 10);
+
+        Assert.That((antwort.Status, BenutzerAnlegen.FehlercodeAus(antwort)), Is.EqualTo((401, "anmeldung.erforderlich")));
+        Assert.That(gezaehlt, Is.True, "die Zeile anfrage.abgewiesen steht");
+        Assert.That(await anlegen.AnzahlBenutzerAsync(), Is.EqualTo(benutzerVorher));
+        Assert.That(await anlegen.AnzahlPersonenAsync(), Is.EqualTo(personenVorher));
+        var zeilen = anlegen.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("pfad") == "/api/benutzer").ToList();
+        Assert.That(zeilen, Has.Count.EqualTo(1));
+        Assert.That((zeilen[0].Zahl("status"), zeilen[0].Text("grund")), Is.EqualTo(((int?)401, "anmeldung.erforderlich")));
+        Assert.That(anlegen.Konsolenausgabe().Where(zeile => zeile.Contains(AnmeldenameMarke) || zeile.Contains(PasswortMarke) || zeile.Contains(CookieMarke)), Is.Empty);
+        var alsSuperadmin = await anlegen.WennMitCookieAngelegtWerdenSollAsync(anlegen.CookieDesSuperadmins, AnmeldenameMarke, "mkz", "Marken Name", PasswortMarke);
+        Assert.That(alsSuperadmin.Status, Is.EqualTo(201), "Positivkontrolle: derselbe Körper mit Superadmin-Sitzung legt an");
+        var angelegt = await anlegen.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "benutzer.angelegt" && zeile.Text("kuerzel") == "mkz", 10);
+        Assert.That(angelegt, Is.True, "Positivkontrolle: benutzer.angelegt steht im Protokoll");
     }
 
     private static string KoerperMitGenauBytes(int anzahlBytes)
