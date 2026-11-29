@@ -25,7 +25,8 @@
   // Je Spalte die Nummer des jüngsten Nachlesens: nur dessen Antwort darf die Spalte zeichnen, eine ältere kommt zu spät.
   const juengsteSpaltenlesung = new Map();
   const fehlgeschlageneSpalten = new Map();
-  let gegriffeneKarteDomElement = null;
+  const bewegungsfehlerDomElement = document.getElementById("board-bewegungsfehler");
+  const zugketten = new Map();
 
   async function zeige() {
     istAngemeldet = true;
@@ -34,6 +35,8 @@
   }
 
   function verberge() {
+    brichZiehenAb();
+    bewegungsfehlerDomElement.hidden = true;
     kanbanE.aufgabeNeu.vergiss();
     istAngemeldet = false;
     gefolgteAdresse = null;
@@ -60,6 +63,8 @@
   }
 
   async function folgeDerAdresse(fokusAufBoard) {
+    brichZiehenAb();
+    bewegungsfehlerDomElement.hidden = true;
     laufendeKennung += 1;
     gefolgteAdresse = window.location.hash;
     merkeFokusInDerSicht();
@@ -204,13 +209,11 @@
     titelDomElement.textContent = board.titel;
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
+    gezeigtesBoard = { ...board, offeneZuege: [] };
     bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
       return baueBahn(spalte, board.slug, darfAnlegen);
     }));
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
-    gezeigtesBoard = { slug: board.slug, titel: board.titel, recht: board.recht, spalten: board.spalten.map(function (spalte) {
-      return { id: spalte.id, name: spalte.name };
-    }) };
     kanbanE.tasten.setzeOrt("board");
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
@@ -295,7 +298,7 @@
   function baueKarte(karte, slug) {
     const karteDomElement = document.createElement("li");
     karteDomElement.className = "ka";
-    if (typeof karte.aufgabe === "string") {
+    if (typeof karte.aufgabe === "string" && gezeigtesBoard?.recht !== "eingeladen") {
       karteDomElement.dataset.aufgabe = karte.aufgabe;
     }
     const kopfzeileDomElement = document.createElement("span");
@@ -351,7 +354,7 @@
 
   // Nach dem Anlegen wird nur die betroffene Spalte einmal neu gelesen; Fokus und Ansagen der Sicht bleiben.
   // Antwortet true, wenn die Sicht stimmt (gezeichnet oder von einem jüngeren Nachlesen überholt), false, wenn das Lesen scheiterte.
-  async function aktualisiereSpalte(spalteId) {
+  async function aktualisiereSpalte(spalteId, sollZeichnen = true) {
     if (gezeigtesBoard === null) {
       return true;
     }
@@ -387,11 +390,10 @@
       return false;
     }
 
-    const neueBahnDomElement = baueBahn({ id: spalteId, name: spalte.name, anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten,
-      weiter: antwort.inhalt.weiter }, slug, gezeigtesBoard.recht !== "eingeladen");
-    const fokusUndStelle = merkeFokusInDerBahn(bahnDomElement);
-    bahnDomElement.replaceWith(neueBahnDomElement);
-    stelleFokusWiederHer(neueBahnDomElement, fokusUndStelle);
+    Object.assign(spalte, { anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten, weiter: antwort.inhalt.weiter });
+    if (sollZeichnen) {
+      zeichneProjektion(gezeigtesBoard, [spalteId]);
+    }
     vergissSpaltenfehler(spalteId);
     return true;
   }
@@ -523,18 +525,155 @@
     bereichDomElement.hidden = zustand === "";
   }
 
-  kanbanE.karteZiehen.binde(bahnenDomElement, function (karteDomElement) {
-    if (gezeigtesBoard?.recht !== "eingeladen") {
-      gegriffeneKarteDomElement = karteDomElement;
-      karteDomElement.classList.add("ka-gezogen");
+  function bewegeKarte(aufgabe, spalte, index) {
+    const board = gezeigtesBoard;
+    if (board === null || board.recht === "eingeladen") {
+      return;
     }
-  }, function () {}, beendeZiehen, beendeZiehen);
+    const sichtbareSpalten = projiziereSpalten(board);
+    const von = sichtbareSpalten.find(eintrag => eintrag.karten.some(karte => karte.aufgabe === aufgabe));
+    const nach = sichtbareSpalten.find(eintrag => eintrag.id === spalte);
+    if (von === undefined || nach === undefined) {
+      return;
+    }
 
-  function beendeZiehen() {
-    gegriffeneKarteDomElement?.classList.remove("ka-gezogen");
-    gegriffeneKarteDomElement = null;
+    const karte = von.karten.find(eintrag => eintrag.aufgabe === aufgabe);
+    const zug = { karte, von: von.id, nach: nach.id, index, spaltenname: nach.name };
+    bewegungsfehlerDomElement.hidden = true;
+    board.offeneZuege.push(zug);
+    zeichneProjektion(board, [zug.von, zug.nach]);
+    const vorheriger = zugketten.get(board.slug) || Promise.resolve();
+    const kette = vorheriger.then(() => sendeZug(board, zug)).catch(function (fehler) {
+      console.error("karte.bewegen-fehlgeschlagen", fehler);
+    });
+    zugketten.set(board.slug, kette);
+    kette.finally(function () {
+      if (zugketten.get(board.slug) === kette) {
+        zugketten.delete(board.slug);
+      }
+    });
   }
 
+  async function sendeZug(board, zug) {
+    const adresse = "/api/boards/" + encodeURIComponent(board.slug) + "/bewegen";
+    const inhalt = { aufgabe: zug.karte.aufgabe, spalte: zug.nach, index: zug.index };
+    const antwort = await seite.frage(adresse, jsonPost(inhalt), FRIST_IN_MILLISEKUNDEN);
+    if (gezeigtesBoard !== board) {
+      return;
+    }
+
+    board.offeneZuege.shift();
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    const betroffeneSpalten = new Set([zug.von, zug.nach]);
+    const gespeicherteHerkunft = board.spalten.find(spalte => spalte.karten.some(karte => karte.aufgabe === zug.karte.aufgabe));
+    if (gespeicherteHerkunft !== undefined) {
+      betroffeneSpalten.add(gespeicherteHerkunft.id);
+    }
+    const istBestaetigt = antwort.status === 200 && typeof antwort.inhalt.bewegt === "boolean" && Number.isInteger(antwort.inhalt.von?.id);
+    if (istBestaetigt) {
+      wendeZugAn(board.spalten, zug);
+      betroffeneSpalten.add(antwort.inhalt.von.id);
+      bewegungsfehlerDomElement.hidden = true;
+      meldeBewegung(zug, antwort.inhalt.bewegt);
+    } else {
+      meldeBewegungsfehler(antwort);
+    }
+
+    zeichneProjektion(board, betroffeneSpalten);
+    if (istBestaetigt || antwort.status === 0) {
+      await Promise.all(Array.from(betroffeneSpalten, id => aktualisiereSpalte(id, false)));
+      if (gezeigtesBoard === board) {
+        zeichneProjektion(board, betroffeneSpalten);
+      }
+    }
+  }
+
+  function jsonPost(inhalt) {
+    return { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(inhalt) };
+  }
+
+  function meldeBewegung(zug, wurdeBewegt) {
+    let aussage = " bleibt in ";
+    if (wurdeBewegt) {
+      aussage = " liegt jetzt in ";
+    }
+
+    ansageDomElement.textContent = "„" + zug.karte.titel + "“" + aussage + "„" + zug.spaltenname + "“ an Platz " + (zug.index + 1) + ".";
+  }
+
+  function meldeBewegungsfehler(antwort) {
+    const meldung = bewegungsfehler(antwort.status, antwort.inhalt.fehler);
+    bewegungsfehlerDomElement.textContent = meldung.text;
+    bewegungsfehlerDomElement.classList.toggle("meldung-unbestaetigt", antwort.status === 0);
+    bewegungsfehlerDomElement.hidden = false;
+    ansageDomElement.textContent = meldung.ansage;
+  }
+
+  function bewegungsfehler(status, grund) {
+    const nichtBestaetigt = "Die Bewegung konnte nicht bestätigt werden.";
+    switch (status) {
+      case 0: return { text: nichtBestaetigt, ansage: nichtBestaetigt + " Die Spalten werden neu gelesen." };
+      case 403: return abgewiesen("Du darfst auf diesem Board keine Karten bewegen.");
+      case 404: return abgewiesen("Diese Karte gibt es auf dem Board nicht mehr.");
+    }
+
+    if (status === 400 && grund === "spalte.ungueltig") {
+      return abgewiesen("Diese Spalte gibt es nicht mehr.");
+    }
+
+    const text = "Die Karte konnte nicht bewegt werden.";
+    return { text, ansage: "Bewegen fehlgeschlagen: " + text };
+  }
+
+  function abgewiesen(text) {
+    return { text, ansage: "Bewegen abgewiesen: " + text };
+  }
+
+  function zeichneProjektion(board, spaltenIds) {
+    brichZiehenAb();
+    const sichtbareSpalten = projiziereSpalten(board);
+    for (const id of new Set(spaltenIds)) {
+      const spalte = sichtbareSpalten.find(eintrag => eintrag.id === id);
+      const alteBahnDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + id + '"]');
+      if (spalte !== undefined && alteBahnDomElement !== null) {
+        ersetzeBahn(board, spalte, alteBahnDomElement);
+      }
+    }
+  }
+
+  function ersetzeBahn(board, spalte, alteBahnDomElement) {
+    const fokusUndStelle = merkeFokusInDerBahn(alteBahnDomElement);
+    const zuletztOben = alteBahnDomElement.querySelector(".karten").scrollTop;
+    const neueBahnDomElement = baueBahn(spalte, board.slug, board.recht !== "eingeladen");
+    alteBahnDomElement.replaceWith(neueBahnDomElement);
+    neueBahnDomElement.querySelector(".karten").scrollTop = zuletztOben;
+    stelleFokusWiederHer(neueBahnDomElement, fokusUndStelle);
+  }
+
+  function projiziereSpalten(board) {
+    const sichtbar = board.spalten.map(spalte => ({ ...spalte, karten: [...spalte.karten] }));
+    board.offeneZuege.forEach(zug => wendeZugAn(sichtbar, zug));
+    return sichtbar;
+  }
+
+  function wendeZugAn(spalten, zug) {
+    const von = spalten.find(spalte => spalte.karten.some(karte => karte.aufgabe === zug.karte.aufgabe));
+    const nach = spalten.find(spalte => spalte.id === zug.nach);
+    if (von === undefined || nach === undefined) {
+      return;
+    }
+
+    von.karten = von.karten.filter(karte => karte.aufgabe !== zug.karte.aufgabe);
+    nach.karten.splice(zug.index, 0, zug.karte);
+    von.anzahl -= 1;
+    nach.anzahl += 1;
+  }
+
+  const brichZiehenAb = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte);
   window.addEventListener("hashchange", beiAdresswechsel);
   erneutDomElement.addEventListener("click", function () {
     folgeDerAdresse(true);

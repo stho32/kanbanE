@@ -9,7 +9,7 @@ public enum Ladeausfall
     KeineAntwort
 }
 
-internal sealed class Boardsicht(IPage seite)
+internal sealed partial class Boardsicht(IPage seite)
 {
     private ILocator Bereich => seite.Locator("#board-bereich");
     private ILocator Spalten => seite.Locator("#board-bereich section.bahn");
@@ -60,6 +60,11 @@ internal sealed class Boardsicht(IPage seite)
 
     public async Task PruefeZiehschwelleAsync(bool mitTouch)
     {
+        if (mitTouch)
+        {
+            await seite.SetViewportSizeAsync(360, 700);
+        }
+
         var karte = Spalten.First.Locator("li.ka").First;
         var rect = await karte.BoundingBoxAsync() ?? throw new InvalidOperationException("Die Testkarte fehlt.");
         var x = rect.X + rect.Width / 2;
@@ -68,11 +73,11 @@ internal sealed class Boardsicht(IPage seite)
         if (mitTouch)
         {
             var sitzung = await seite.Context.NewCDPSessionAsync(seite);
-            await sendeTouch(sitzung, "touchStart", [new { x, y }]);
+            await SendeTouchAsync(sitzung, "touchStart", [new { x, y }]);
             await Assertions.Expect(gegriffen).ToHaveCountAsync(1);
-            await sendeTouch(sitzung, "touchMove", [new { x, y = y + 30 }]);
+            await SendeTouchAsync(sitzung, "touchMove", [new { x, y = y + 30 }]);
             await Assertions.Expect(gegriffen).ToHaveCountAsync(1);
-            await sendeTouch(sitzung, "touchCancel", []);
+            await SendeTouchAsync(sitzung, "touchCancel", []);
             await sitzung.DetachAsync();
         }
         else
@@ -91,7 +96,7 @@ internal sealed class Boardsicht(IPage seite)
         await Assertions.Expect(karte).ToContainTextAsync("Login reparieren");
     }
 
-    private static Task<System.Text.Json.JsonElement?> sendeTouch(ICDPSession sitzung, string art, object[] punkte) =>
+    private static Task<System.Text.Json.JsonElement?> SendeTouchAsync(ICDPSession sitzung, string art, object[] punkte) =>
         sitzung.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object> { ["type"] = art, ["touchPoints"] = punkte });
 
     // Je Karte Nummer, Titel und Zuständige, von oben nach unten; die Zuständigen als Kürzel mit Leerzeichen getrennt.

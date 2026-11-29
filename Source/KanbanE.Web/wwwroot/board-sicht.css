@@ -24,6 +24,17 @@
 .ka .nr{flex:none;font-family:var(--kd-mono);font-size:12px;color:var(--kd-muted)}
 .ka .titel{min-width:0;font-weight:500;overflow-wrap:anywhere}
 .ka .r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.ka[data-aufgabe]{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media (pointer:coarse){.ka[data-aufgabe]{min-height:var(--kd-ziel)}}
+.ka-gezogen{outline:1px dashed var(--kd-accent);outline-offset:-1px;border-color:transparent;background:transparent}
+.ka-gezogen>*{visibility:hidden}
+.zieh-karte{position:fixed;top:0;left:0;margin:0;pointer-events:none;z-index:20;box-shadow:var(--kd-shadow-mod);background:color-mix(in srgb,var(--kd-surface),var(--kd-text) 16%)}
+.zieh-einfuegemarke{position:absolute;left:4px;right:4px;height:3px;background:var(--kd-accent);pointer-events:none;transform:translateY(-50%)}
+.karten{position:relative}
+.zieh-einfuegemarke::before,.zieh-einfuegemarke::after{content:"";position:absolute;top:-2px;width:7px;height:7px;background:inherit}
+.zieh-einfuegemarke::after{right:0}
+.karten:has(>.zieh-einfuegemarke):not(:has(>.ka))::before{content:"";margin:5px 2px 0;min-height:var(--kd-ziel);border:1px dashed var(--kd-accent);background:var(--kd-accent-weak);pointer-events:none}
+#board-bewegungsfehler.meldung-unbestaetigt{color:var(--kd-text);background:var(--kd-sunken);border-color:var(--kd-line)}
 .zust{display:inline-flex;align-items:center;height:16px;padding:0 5px;border:1px solid var(--kd-line-strong);background:var(--kd-sunken);color:var(--kd-text);font-family:var(--kd-mono);font-size:11px}
 .bahn-fuss{margin:0;padding:6px var(--kd-s3);border-top:1px solid var(--kd-line);background:var(--kd-surface);font-size:11px;color:var(--kd-muted)}
 .hinweisseite{display:flex;flex-direction:column;gap:var(--kd-s3);max-width:560px}
