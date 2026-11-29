@@ -148,6 +148,37 @@ public class EigenesPasswortApiTests
         }
     }
 
+    [TestCase(1), TestCase(2), TestCase(3), TestCase(4), TestCase(5), TestCase(6)]
+    public async Task Wenn_mi_aendert_waehrend_sechs_clients_sich_mit_dem_alten_passwort_anmelden_dann_lebt_danach_keine_sitzung_mit_dem_alten(int lauf)
+    {
+        await using var instanz = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var passwort = new EigenesPasswort(instanz);
+        var w1 = await passwort.MiIstAngemeldetAsync();
+        var schleifen = passwort.StarteAnmeldeschleifenMitAltemPasswort(6);
+        await Task.Delay(1000);
+
+        var antwort = await passwort.AendereAsync(w1);
+        await Task.Delay(500);
+        await schleifen.HalteAnAsync();
+
+        Assert.That(antwort.Status, Is.EqualTo(204), $"Lauf {lauf}");
+        Assert.That(schleifen.Sitzungen, Is.Not.Empty, "Positivkontrolle: vor dem Wechsel gab es Anmeldungen mit dem alten Passwort");
+        var nochGueltig = new List<string>();
+        foreach (var sitzung in schleifen.Sitzungen)
+        {
+            if ((await instanz.WerBinIchAsync(sitzung)).Status == 200)
+            {
+                nochGueltig.Add(sitzung);
+            }
+        }
+
+        Assert.That(nochGueltig, Is.Empty, "mit dem alten Passwort erhaltene Sitzungen, die den Wechsel überleben");
+        await passwort.SitzungGehoertAsync(w1, "mi");
+        await passwort.NurDiesesPasswortGiltAsync(Neu, Alt);
+        var mitNeuem = SuperadminFestlegen.SitzungscookieAus(await instanz.WennSichEinClientAnmeldetAsync("mi", Neu));
+        await passwort.SitzungGehoertAsync(mitNeuem!, "mi");
+    }
+
     [TestCase("ohne Cookie", 401, "anmeldung.erforderlich")]
     [TestCase("ungültiger Cookie", 401, "anmeldung.erforderlich")]
     [TestCase("fremde Herkunft", 403, "herkunft.unzulaessig")]
