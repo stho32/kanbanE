@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Treiber;
 using static KanbanE.AcceptanceTests.Testsprache.Benutzer.EigenesPasswort;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Benutzer;
@@ -133,15 +134,67 @@ public class EigenesPasswortApiTests
         Assert.That((await passwort.AendereAsync(w1, Alt, neu)).Status, Is.EqualTo(204));
         await passwort.SitzungIstBeendetAsync(w2);
 
-        Assert.That(await instanz.ProtokollEnthaeltBinnenSekundenAsync("passwort.geaendert benutzer=mi beendeteSitzungen=1", 10), Is.True);
+        var geaendert = await instanz.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "passwort.geaendert" && zeile.Text("benutzer") == "mi" && zeile.Zahl("beendetesitzungen") == 1, 10);
+        Assert.That(geaendert, Is.True, string.Join(" | ", instanz.Konsolenausgabe()));
         var ausgabe = instanz.Konsolenausgabe();
-        Assert.That(ausgabe.Count(zeile => zeile.Contains("passwort.geaendert", StringComparison.Ordinal)), Is.EqualTo(1));
-        Assert.That(ausgabe.Count(zeile => zeile.Contains("passwort.aenderung-abgewiesen grund=passwort.bisheriges-falsch", StringComparison.Ordinal)), Is.EqualTo(1));
+        var protokoll = instanz.Konsolenprotokoll();
+        Assert.That(protokoll.Count(zeile => zeile.Ereignis == "passwort.geaendert"), Is.EqualTo(1));
+        Assert.That(protokoll.Count(zeile => zeile.Ereignis == "passwort.aenderung-abgewiesen" && zeile.Text("grund") == "passwort.bisheriges-falsch"), Is.EqualTo(1));
         foreach (var geheimnis in new[] { falsch, neu, Alt })
         {
             Assert.That(instanz.AlleGesendetenInhalte, Has.Some.Contains(geheimnis));
             Assert.That(ausgabe, Has.None.Contains(geheimnis));
             Assert.That(instanz.AlleAntworten.Select(antwort => antwort.Inhalt + string.Join(";", antwort.Kopfzeilen)), Has.None.Contains(geheimnis));
         }
+    }
+
+    [TestCase("ohne Cookie", 401, "anmeldung.erforderlich")]
+    [TestCase("ungültiger Cookie", 401, "anmeldung.erforderlich")]
+    [TestCase("fremde Herkunft", 403, "herkunft.unzulaessig")]
+    [TestCase("fremde Abrufstelle", 403, "herkunft.unzulaessig")]
+    [TestCase("falscher Typ", 415, "anfrage.kein-json")]
+    [TestCase("zu groß", 413, "anfrage.zu-gross")]
+    [TestCase("fehlendes Feld", 400, "anfrage.ungueltig")]
+    [TestCase("zu kurz", 400, "passwort.zu-kurz")]
+    [TestCase("zu lang", 400, "passwort.zu-lang")]
+    [TestCase("bisheriges falsch", 400, "passwort.bisheriges-falsch")]
+    public async Task Wenn_die_aenderung_abgewiesen_wird_dann_steht_genau_eine_zeile_anfrage_abgewiesen_mit_dem_grund_ohne_die_marken(string variante, int status, string grund)
+    {
+        const string bisheriges = "Kanbane-Marke-1101-alt";
+        const string neues = "Kanbane-Marke-2202-neu";
+        await using var instanz = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var passwort = new EigenesPasswort(instanz);
+        var w1 = await passwort.MiIstAngemeldetAsync();
+
+        var antwort = await SendeVarianteAsync(passwort, instanz, w1, variante, bisheriges, neues);
+        var gezaehlt = await instanz.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("pfad") == PasswortaenderungApi.Pfad, 10);
+
+        IstFehler(antwort, status, grund);
+        Assert.That(gezaehlt, Is.True, string.Join(" | ", instanz.Konsolenausgabe()));
+        var zeilen = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("pfad") == PasswortaenderungApi.Pfad).ToList();
+        Assert.That(zeilen, Has.Count.EqualTo(1));
+        Assert.That((zeilen[0].Zahl("status"), zeilen[0].Text("grund")), Is.EqualTo(((int?)status, grund)));
+        Assert.That(instanz.AlleGesendetenInhalte, Has.Some.Contains("Marke-"), "Positivkontrolle: die Marke wurde gesendet");
+        Assert.That(instanz.Konsolenausgabe().Where(zeile => zeile.Contains("Marke-", StringComparison.Ordinal)), Is.Empty);
+        await passwort.NurDiesesPasswortGiltAsync(Alt, Neu);
+    }
+
+    private static async Task<Apiantwort> SendeVarianteAsync(EigenesPasswort passwort, AnmeldenUndAbmelden instanz, string w1, string variante, string bisheriges, string neues)
+    {
+        var korrekt = "{\"bisheriges\":\"" + Alt + "\",\"neues\":\"" + bisheriges + neues + "\"}";
+        return variante switch
+        {
+            "ohne Cookie" => await passwort.AendereAsync(null, bisheriges, neues),
+            "ungültiger Cookie" => await passwort.AendereAsync("__Host-kanbanE-sitzung=erfunden" + bisheriges, bisheriges, neues),
+            "fremde Herkunft" => await passwort.AendereAsync(w1, bisheriges, neues, herkunft: AnmeldenUndAbmelden.FremdeHerkunft),
+            "fremde Abrufstelle" => await passwort.AendereAsync(w1, bisheriges, neues, abrufStelle: "cross-site"),
+            "falscher Typ" => await passwort.SendeKoerperAsync(w1, korrekt, "text/plain", false),
+            "zu groß" => await passwort.SendeKoerperAsync(w1, korrekt.PadRight(16 * 1024 + 1), "application/json", false),
+            "fehlendes Feld" => await passwort.SendeKoerperAsync(w1, "{\"neues\":\"" + neues + "\"}", "application/json", false),
+            "zu kurz" => await passwort.AendereAsync(w1, Alt, "Marke-12345"),
+            "zu lang" => await passwort.AendereAsync(w1, Alt, "Kanbane-Marke-" + new string('a', 120)),
+            "bisheriges falsch" => await passwort.AendereAsync(w1, bisheriges, neues),
+            _ => throw new ArgumentOutOfRangeException(nameof(variante))
+        };
     }
 }
