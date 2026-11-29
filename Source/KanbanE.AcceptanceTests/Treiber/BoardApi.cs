@@ -27,9 +27,9 @@ internal sealed class BoardApi(Testinstanz instanz)
     public Task<Apiantwort> LiesAuswahlAsync(string? cookie, string abfrage = "?sortierung=zuletzt&proSeite=1") =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards{abfrage}", Cookie: cookie));
 
-    public Task<Apiantwort> SucheAsync(string text, string? cookie, bool mitSortierung = false)
+    public Task<Apiantwort> SucheAsync(string text, string? cookie, bool mitSortierung = false, int seite = 1, int proSeite = 40)
     {
-        var abfrage = "?q=" + Uri.EscapeDataString(text);
+        var abfrage = FormattableString.Invariant($"?q={Uri.EscapeDataString(text)}&seite={seite}&proSeite={proSeite}");
         if (mitSortierung)
         {
             abfrage += "&sortierung=zuletzt";

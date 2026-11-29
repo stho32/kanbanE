@@ -93,6 +93,9 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
     public async Task<Anmeldeseite> WennJbImBrowserOeffnetAsync(string pfad) =>
         await ImBrowserAngemeldetAsync(Jb, PasswortVonJb, pfad, null);
 
+    public Task<Anmeldeseite> WennSuperadminImBrowserOeffnetAsync(string pfad) =>
+        ImBrowserAngemeldetAsync(KanbanE.BL.Benutzer.Superadmin.Anmeldename, SuperadminFestlegen.Beispielpasswort, pfad, null);
+
     public async Task<string> DannOeffnetSichNachNeuerAnmeldungAsync(bool imBrowser, string slug, string titel)
     {
         if (imBrowser)
@@ -188,12 +191,43 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         Assert.That(json.RootElement.GetProperty("weiter").GetBoolean(), Is.False);
     }
 
+    public async Task DannFindetDerSuperadminAlle1000BoardsAsync()
+    {
+        const int proSeite = 100;
+        var seitenanzahl = Boardsuchbestand.AlleBoards / proSeite;
+        var gefundeneTitel = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (var seite = 1; seite <= seitenanzahl; seite++)
+        {
+            var antwort = await Api.SucheAsync("suchbestand", Superadmin, seite: seite, proSeite: proSeite);
+            Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+            using var json = JsonDocument.Parse(antwort.Inhalt);
+            Assert.That(json.RootElement.GetProperty("weiter").GetBoolean(), Is.EqualTo(seite < seitenanzahl));
+            foreach (var treffer in json.RootElement.GetProperty("boards").EnumerateArray())
+            {
+                gefundeneTitel.Add(treffer.GetProperty("slug").GetString()!, treffer.GetProperty("titel").GetString()!);
+            }
+        }
+
+        Assert.That(gefundeneTitel, Has.Count.EqualTo(Boardsuchbestand.AlleBoards));
+        for (var nummer = 1; nummer <= Boardsuchbestand.AlleBoards; nummer++)
+        {
+            Assert.That(gefundeneTitel[Boardsuchbestand.Slug(nummer)], Is.EqualTo(Boardsuchbestand.Titel(nummer)));
+        }
+    }
+
     public Task<Apiantwort> WennGemerktWirdAsync(string slug, string? cookie, string? inhalt = null, bool gestueckelt = false) =>
         Api.MerkeAsync(slug, cookie, inhalt, gestueckelt);
 
     public Task<int> SpalteAsync(string slug, string spalte) => Datenbankleser.SpalteAsync(anmeldung.TestdatenbankVerbindung, slug, spalte);
 
     public Task<int> BenutzerIdAsync(string anmeldename) => Datenbankleser.BenutzerIdAsync(anmeldung.TestdatenbankVerbindung, anmeldename);
+
+    public async Task Gegeben1000BoardsVonDenenMi40SiehtAsync()
+    {
+        var mi = await BenutzerIdAsync(AnmeldenUndAbmelden.Mi);
+        var jb = await BenutzerIdAsync(Jb);
+        await Boardsuchbestand.LegeAnAsync(anmeldung.TestdatenbankVerbindung, mi, jb);
+    }
 
     public Task<Boardsperre> HalteDieBoardtabelleGesperrtAsync() => Boardsperre.HalteAsync(anmeldung.TestdatenbankVerbindung);
 

@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Boards;
+using KanbanE.AcceptanceTests.Testumgebung;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
@@ -6,6 +7,37 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Akzeptanz")]
 public sealed class BoardWechselnApiTests
 {
+    [Test]
+    public async Task Wenn_mi_40_von_1000_Boards_sieht_dann_antwortet_die_Suche_fuer_jedes_unsichtbare_wie_fuer_nichts()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await fall.Gegeben1000BoardsVonDenenMi40SiehtAsync();
+        await fall.DannFindetDerSuperadminAlle1000BoardsAsync();
+        var mi = await fall.MiAsync();
+        var jb = await fall.JbAsync();
+        var gibtsNicht = await fall.WennNachBoardsGesuchtWirdAsync("xyz-gibtsnicht", mi);
+        BoardAnsehen.DannFindetDieSuche(gibtsNicht);
+        Assert.That(gibtsNicht.Inhalt, Is.EqualTo("{\"boards\":[],\"weiter\":false}"));
+        var sichtbare = await fall.WennNachBoardsGesuchtWirdAsync("Freigabe", mi);
+        BoardAnsehen.DannFindetDieSuche(sichtbare, Enumerable.Range(1, Boardsuchbestand.SichtbareBoards).Select(Boardsuchbestand.Slug).ToArray());
+
+        var erstesUnsichtbares = Boardsuchbestand.SichtbareBoards + 1;
+        for (var nummer = erstesUnsichtbares; nummer <= Boardsuchbestand.AlleBoards; nummer++)
+        {
+            var nachTitel = await fall.WennNachBoardsGesuchtWirdAsync(Boardsuchbestand.Titel(nummer), mi);
+            var nachAdresse = await fall.WennNachBoardsGesuchtWirdAsync(Boardsuchbestand.Slug(nummer), mi);
+            Assert.That(nachTitel.Status, Is.EqualTo(gibtsNicht.Status), $"Titel Nr. {nummer}");
+            Assert.That(nachAdresse.Status, Is.EqualTo(gibtsNicht.Status), $"Adresse Nr. {nummer}");
+            Assert.That(nachTitel.Inhalt, Is.EqualTo(gibtsNicht.Inhalt), $"Titel Nr. {nummer}");
+            Assert.That(nachAdresse.Inhalt, Is.EqualTo(gibtsNicht.Inhalt), $"Adresse Nr. {nummer}");
+        }
+
+        var titel = Boardsuchbestand.Titel(erstesUnsichtbares);
+        var slug = Boardsuchbestand.Slug(erstesUnsichtbares);
+        BoardAnsehen.DannFindetDieSuche(await fall.WennNachBoardsGesuchtWirdAsync(titel, fall.Superadmin), slug);
+        BoardAnsehen.DannFindetDieSuche(await fall.WennNachBoardsGesuchtWirdAsync(titel, jb), slug);
+    }
+
     [Test]
     public async Task Wenn_mi_nach_Boards_sucht_dann_kommen_nur_sichtbare_Boards_in_Trefferreihenfolge()
     {
@@ -27,15 +59,16 @@ public sealed class BoardWechselnApiTests
         BoardAnsehen.DannFindetDieSuche(sichtbar, "personal");
     }
 
-    [Test]
-    public async Task Wenn_ein_Client_sucht_dann_gelten_Sitzung_und_die_Suchformgrenzen()
+    [TestCase("a")]
+    [TestCase("🚀")]
+    public async Task Wenn_ein_Client_sucht_dann_gelten_Sitzung_und_die_Suchformgrenzen(string zeichen)
     {
         await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
         var mi = await fall.MiAsync();
-        var hundert = string.Concat(Enumerable.Repeat("🚀", 100));
+        var hundert = string.Concat(Enumerable.Repeat(zeichen, 100));
 
         var gueltig = await fall.WennNachBoardsGesuchtWirdAsync(hundert, mi);
-        var zuLang = await fall.WennNachBoardsGesuchtWirdAsync(hundert + "🚀", mi);
+        var zuLang = await fall.WennNachBoardsGesuchtWirdAsync(hundert + zeichen, mi);
         var mitSortierung = await fall.WennNachBoardsGesuchtWirdAsync("ent", mi, mitSortierung: true);
         var ohneSitzung = await fall.WennNachBoardsGesuchtWirdAsync("ent", null);
 
