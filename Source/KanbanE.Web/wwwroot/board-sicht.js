@@ -11,6 +11,7 @@
   const FRIST_IN_MILLISEKUNDEN = 15000;
   const zahlformat = new Intl.NumberFormat("de-DE");
   let istAngemeldet = false;
+  let fokusGehoertDerSicht = false;
   let ladeansageSteht = false;
   let laufendeKennung = 0;
   let juengsteMerknummer = 0;
@@ -24,6 +25,7 @@
 
   function verberge() {
     istAngemeldet = false;
+    fokusGehoertDerSicht = false;
     laufendeKennung += 1;
     juengsteMerknummer += 1;
     leereLadeansage();
@@ -38,6 +40,7 @@
 
   async function folgeDerAdresse(fokusAufBoard) {
     laufendeKennung += 1;
+    merkeFokusInDerSicht();
     const kennung = laufendeKennung;
     // Die Region gehört dem jüngsten Laden: Die „Board wird geladen …“-Ansage eines früheren endet mit der neuen Adresse.
     leereLadeansage();
@@ -122,6 +125,20 @@
     zeigeLeseausgang(slug, antwort, fokusAufBoard);
   }
 
+  // Die Sicht ersetzt ihren Inhalt: Stand der Fokus darin, fiele er auf BODY; er folgt dem neuen Inhalt, solange er nirgends sonst gelandet ist.
+  function merkeFokusInDerSicht() {
+    if (bereichDomElement.contains(document.activeElement)) {
+      fokusGehoertDerSicht = true;
+    }
+  }
+
+  function sollFokussieren(fokusAufBoard) {
+    const istVerloren = document.activeElement === document.body || bereichDomElement.contains(document.activeElement);
+    const folgtDemInhalt = fokusGehoertDerSicht && istVerloren;
+    fokusGehoertDerSicht = false;
+    return fokusAufBoard || folgtDemInhalt;
+  }
+
   // Leert nur die eigene Ansage; die „angelegt“-Ansage des Umschalters bleibt stehen.
   function leereLadeansage() {
     if (ladeansageSteht) {
@@ -165,7 +182,8 @@
     titelDomElement.textContent = board.titel;
     bahnenDomElement.replaceChildren(...board.spalten.map(baueBahn));
     zeigeZustand("board", ["boardsicht-titel", "bahnen"]);
-    if (fokusAufBoard) {
+    seite.setzeTitel(board.titel);
+    if (sollFokussieren(fokusAufBoard)) {
       titelDomElement.focus();
     }
   }
@@ -243,10 +261,15 @@
     document.getElementById("hinweis-text").textContent = satz;
     document.getElementById("hinweis-link").hidden = !mitStartseitenlink;
     zeigeZustand(zustand, ["hinweisseite"]);
+    seite.setzeTitel(ueberschrift);
+    if (sollFokussieren(false)) {
+      document.getElementById("hinweis-titel").focus();
+    }
   }
 
   function zeigeLadefehler() {
     kanbanE.boardAnlegen.nenneKeinBoard();
+    fokusGehoertDerSicht = false;
     zeigeZustand("ladefehler", ["board-ladefehler"]);
     // Tippt der Mensch gerade im Umschalter-Popover, bleibt der Fokus dort, sonst ginge der getippte Titel verloren.
     const popoverDomElement = document.getElementById("board-popover");
@@ -263,6 +286,7 @@
       bereichDomElement.removeAttribute("aria-busy");
     }
 
+    seite.setzeTitel("");
     bereichDomElement.dataset.zustand = zustand;
     bereichDomElement.hidden = zustand === "";
   }

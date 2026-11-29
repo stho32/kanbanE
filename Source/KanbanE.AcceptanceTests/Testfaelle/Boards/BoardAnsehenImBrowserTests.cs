@@ -332,6 +332,98 @@ public sealed class BoardAnsehenImBrowserTests
         Assert.That(await fall.NutzungenAsync("mi"), Is.EqualTo(1));
     }
 
+    [Test]
+    public async Task Wenn_die_Sicht_wechselt_dann_nennt_der_Seitentitel_die_Anwendung_und_die_Ansicht()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Planung");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        var sicht = seite.Boardsicht;
+        await sicht.ZeigtTitelAsync("Entwicklung");
+        await sicht.SeitentitelIstAsync("kanbanE – Entwicklung");
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await sicht.VerzoegereLesenAsync("planung", freigabe);
+
+        await sicht.WechsleZurAdresseAsync("#/board/planung");
+        await sicht.IstImZustandAsync("laedt");
+        await sicht.SeitentitelIstAsync("kanbanE");
+        freigabe.SetResult();
+        await sicht.ZeigtTitelAsync("Planung");
+        await sicht.SeitentitelIstAsync("kanbanE – Planung");
+        await sicht.WechsleZurAdresseAsync("#/boards/entwicklung");
+        await sicht.ZeigtHinweisAsync("seite-nicht-gefunden", "Seite nicht gefunden", SeiteNichtGefunden, true);
+        await sicht.SeitentitelIstAsync("kanbanE – Seite nicht gefunden");
+        await sicht.WechsleZurAdresseAsync("#/board/gibtsnicht");
+        await sicht.ZeigtHinweisAsync("board-nicht-gefunden", "Board nicht gefunden", BoardNichtGefunden, true);
+        await sicht.SeitentitelIstAsync("kanbanE – Board nicht gefunden");
+    }
+
+    [Test]
+    public async Task Wenn_mi_noch_kein_Board_hat_dann_heisst_die_Seite_kanbanE_Noch_kein_Board()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/");
+
+        await seite.Boardsicht.ZeigtHinweisAsync("kein-board", "Noch kein Board", "Über den Board-Umschalter oben legst du ein Board an.", false);
+
+        await seite.Boardsicht.SeitentitelIstAsync("kanbanE – Noch kein Board");
+    }
+
+    [TestCase("#/board/planung", "Planung", false)]
+    [TestCase("#/board/planung", "Planung", true)]
+    [TestCase("#/boards/planung", "Seite nicht gefunden", false)]
+    [TestCase("#/board/gibtsnicht", "Board nicht gefunden", false)]
+    public async Task Wenn_die_Adresse_aus_einer_Kartenliste_heraus_wechselt_dann_steht_der_Fokus_auf_der_neuen_Ueberschrift(
+        string hash, string ueberschrift, bool verzoegert)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Planung");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        var sicht = seite.Boardsicht;
+        await sicht.ZeigtTitelAsync("Entwicklung");
+        await sicht.FokussiereDieKartenlisteAsync(1);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (verzoegert)
+        {
+            await sicht.VerzoegereLesenAsync("planung", freigabe);
+        }
+
+        await sicht.WechsleZurAdresseAsync(hash);
+        if (verzoegert)
+        {
+            await sicht.IstImZustandAsync("laedt");
+            freigabe.SetResult();
+        }
+
+        await sicht.UeberschriftIstFokussiertAsync(ueberschrift);
+    }
+
+    [Test]
+    public async Task Wenn_mi_im_Umschalter_tippt_waehrend_die_Adresse_wechselt_dann_bleibt_der_Fokus_im_Popover()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Planung");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        var sicht = seite.Boardsicht;
+        await sicht.ZeigtTitelAsync("Entwicklung");
+        await seite.Boardumschalter.OeffneAnlegenAsync("Betrieb");
+
+        await sicht.WechsleZurAdresseAsync("#/board/planung");
+        await sicht.ZeigtTitelAsync("Planung");
+
+        await seite.Boardumschalter.TitelIstFokussiertAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_Seite_Ansagen_macht_dann_hat_die_Statusregion_der_Boards_einen_Namen()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        await seite.Boardsicht.ZeigtTitelAsync("Entwicklung");
+
+        await seite.Boardsicht.AnsageRegionHatNamenAsync("Board-Ansagen");
+    }
+
     private static async Task PruefeMeldungAsync(Anmeldeseite seite, string adresse, string zustand, string ueberschrift, string satz)
     {
         var sicht = seite.Boardsicht;

@@ -2,6 +2,7 @@
   "use strict";
 
   const kanbanE = window.kanbanE = window.kanbanE || {};
+  const TITEL_DER_ANWENDUNG = "kanbanE";
   const INHALTE_DER_SEITE = ["angemeldet", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden"];
 
   function init() {
@@ -143,6 +144,16 @@
     document.body.dataset.zustand = zustand;
   }
 
-  kanbanE.seite = { frage: frage, zeigeNur: zeigeNur, setzeSichtbar: setzeSichtbar, setzeZustand: setzeZustand, setzePasswortAnzeige: setzePasswortAnzeige, sage: sage };
+  // Der Seitentitel nennt die Anwendung und, wenn es eine gibt, die Ansicht („kanbanE – Entwicklung“).
+  function setzeTitel(ansicht) {
+    if (ansicht) {
+      document.title = TITEL_DER_ANWENDUNG + " – " + ansicht;
+      return;
+    }
+
+    document.title = TITEL_DER_ANWENDUNG;
+  }
+
+  kanbanE.seite = { frage: frage, setzeTitel: setzeTitel, zeigeNur: zeigeNur, setzeSichtbar: setzeSichtbar, setzeZustand: setzeZustand, setzePasswortAnzeige: setzePasswortAnzeige, sage: sage };
   document.addEventListener("DOMContentLoaded", init);
 }());

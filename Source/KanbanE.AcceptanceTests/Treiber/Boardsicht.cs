@@ -115,6 +115,18 @@ internal sealed class Boardsicht(IPage seite)
         await Assertions.Expect(seite.GetByRole(AriaRole.Heading, new() { Level = 1, Name = titel, Exact = true })).ToBeFocusedAsync();
     }
 
+    public async Task FokussiereDieKartenlisteAsync(int spalte)
+    {
+        var liste = Spalten.Nth(spalte).GetByRole(AriaRole.List);
+        await liste.FocusAsync();
+        await Assertions.Expect(liste).ToBeFocusedAsync();
+    }
+
+    public Task SeitentitelIstAsync(string titel) => Assertions.Expect(seite).ToHaveTitleAsync(titel);
+
+    public Task AnsageRegionHatNamenAsync(string name) =>
+        Assertions.Expect(seite.GetByRole(AriaRole.Status, new() { Name = name, Exact = true })).ToHaveCountAsync(1);
+
     public async Task UmschalterIstBedienbarAsync()
     {
         var umschalter = seite.Locator("#board-umschalter");

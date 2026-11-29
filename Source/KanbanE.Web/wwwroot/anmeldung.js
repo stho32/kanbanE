@@ -4,7 +4,6 @@
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const seite = kanbanE.seite;
   const SITZUNGSPFAD = "/api/sitzung";
-  const TITEL_DER_ANWENDUNG = "kanbanE";
 
   let laufendeKennung = 0;
   let anmeldungLaeuft = false;
@@ -17,7 +16,7 @@
     seite.setzeSichtbar("abgemeldet", false);
     verbirgAnmeldemeldung();
     seite.setzePasswortAnzeige("passwort-anmeldung", false);
-    document.title = TITEL_DER_ANWENDUNG + " – Anmelden";
+    seite.setzeTitel("Anmelden");
     seite.setzeZustand("anmelden");
     fokussiereAnmeldenameAusserBeiTouch();
   }
@@ -26,7 +25,7 @@
   async function zeigeAngemeldet(anmeldename) {
     seite.zeigeNur(["board-bereich"]);
     zeigeKonto(anmeldename);
-    document.title = TITEL_DER_ANWENDUNG;
+    seite.setzeTitel("");
     const bleibtAngemeldet = await kanbanE.boardsicht.zeige();
     if (bleibtAngemeldet) {
       seite.setzeZustand("angemeldet");
