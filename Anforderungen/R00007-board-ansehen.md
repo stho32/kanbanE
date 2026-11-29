@@ -24,9 +24,51 @@ Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 1 (Weboberfläche und RES
 - [Superadmin](../Dokumentation/Domaenenwissen/D00008-superadmin.md)
 - [Sitzung](../Dokumentation/Domaenenwissen/D00013-sitzung.md)
 
-## Geschäftlicher Nutzen
+## User Stories
 
-Mit R00006 kann `mi` ein Board anlegen, aber nach dem Neuladen oder der nächsten Anmeldung kennt die Oberfläche kein aktuelles Board mehr. Mit dieser Anforderung wird das Board der Ort, an dem man landet und weiterarbeitet. Zugleich entsteht der Leseweg, über den jede spätere Karten-Interaction ihre Daten bekommt: I0094 Aufgabe anlegen, Karte bewegen, I0061 Große Spalte abschnittsweise laden, I0070 Änderungen live und I0051 Board wechseln (die „zuletzt benutzten“).
+Als Mitarbeiter `mi`, der jeden Tag auf demselben Board weiterarbeitet,
+möchte ich nach dem Anmelden sofort mein zuletzt benutztes Board mit seinen Spalten und der Zahl der Karten sehen,
+damit ich nicht erst suchen muss und auf einen Blick weiß, wie viel in jeder Spalte liegt.
+
+### US-1
+
+**Nach der Anmeldung öffnet das zuletzt benutzte Board**
+
+- **Gegeben** ich habe als `mi` „Entwicklung“ angelegt und geöffnet und habe mich abgemeldet
+- **Wenn** ich mich in einem anderen Browser an der Adresse, die auf `#/` endet, wieder anmelde
+- **Dann** endet die Adresse auf `#/board/entwicklung`, der Umschalter nennt „Entwicklung“, und ich sehe die Spalten „Zu erledigen“, „In Arbeit“ und „Erledigt“ in dieser Reihenfolge, jede mit der Zahl 0 im Kopf; nach dem Neuladen sehe ich dasselbe
+
+### US-2
+
+**Das zuletzt geöffnete gewinnt**
+
+- **Gegeben** ich habe „Entwicklung“ und danach „Planung“ angelegt und zuletzt `#/board/entwicklung` geöffnet
+- **Wenn** ich mich abmelde und wieder anmelde
+- **Dann** öffnet sich „Entwicklung“, nicht „Planung“
+
+### US-3
+
+**Ohne Board kein Board**
+
+- **Gegeben** ich bin `mi` und habe noch kein Board angelegt
+- **Wenn** ich mich anmelde
+- **Dann** nennt der Umschalter „Kein Board“, und die Adresse bleibt `#/`
+
+### US-4
+
+**Ein Client liest das Board über die API**
+
+- **Gegeben** ein Client mit der Sitzung von `mi` und das Board „Entwicklung“
+- **Wenn** er `GET /api/boards/entwicklung` sendet
+- **Dann** antwortet kanbanE 200 mit den Spalten „Zu erledigen“, „In Arbeit“ und „Erledigt“ in dieser Reihenfolge, jede mit `anzahl` 0 und ohne Karten, und nur „Erledigt“ ist Abschlussspalte
+
+### US-5
+
+**Fremde und unbekannte Boards sehen gleich aus**
+
+- **Gegeben** `mi` hat „Entwicklung“ angelegt, und ich bin als `jb` ohne Recht darauf angemeldet
+- **Wenn** ich `#/board/entwicklung` und danach `#/board/gibtsnicht` öffne
+- **Dann** lese ich in beiden Fällen „Board nicht gefunden“, die Adresse bleibt stehen, und nichts verrät mir, dass es „Entwicklung“ gibt; öffne ich `#/boards/entwicklung`, lese ich „Seite nicht gefunden“
 
 ## Funktionale Anforderungen
 
