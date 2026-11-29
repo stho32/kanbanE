@@ -1,4 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Boards;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
@@ -6,7 +8,12 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Akzeptanz")]
 public sealed class BoardWechselnImBrowserTests
 {
-    // Erwartet rot bis B0177.
+    private static IEnumerable<TestCaseData> SuchausgaengeUndSchliesswege =>
+        from ausgang in Enum.GetValues<Suchausgang>()
+        from weg in Enum.GetValues<Suchschliessweg>()
+        from rolle in Enum.GetValues<Suchrolle>()
+        select new TestCaseData(ausgang, weg, rolle);
+
     [Test]
     public async Task Wenn_mi_Boards_benutzt_hat_dann_beginnt_der_Umschalter_mit_dem_juengsten()
     {
@@ -23,7 +30,6 @@ public sealed class BoardWechselnImBrowserTests
         await seite.Boardwechsel.ZeigtBoardsAsync("Planung Entwicklung", "Gentest", "Entwicklung");
     }
 
-    // Erwartet rot bis B0179.
     [Test]
     public async Task Wenn_mi_sucht_und_Pfeil_und_Enter_drueckt_dann_oeffnet_das_zweite_Board()
     {
@@ -38,6 +44,129 @@ public sealed class BoardWechselnImBrowserTests
         await seite.Boardwechsel.WaehleZweitenTrefferAsync();
 
         await seite.Boardsicht.AdresseEndetAufAsync("/#/board/gentest");
-        await seite.Boardsicht.ZeigtTitelAsync("Gentest");
+        await seite.Boardsicht.UeberschriftIstFokussiertAsync("Gentest");
+    }
+
+    [Test]
+    public async Task Wenn_mi_12_Boards_benutzt_hat_dann_sieht_er_10_und_der_Superadmin_keine_Auffuellung()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await fall.Gegeben1000BoardsVonDenenMi40SiehtAsync();
+        await using var mi = await fall.WennMiImBrowserOeffnetAsync("/#/board/suchbestand-0012");
+        await mi.Boardwechsel.OeffneAsync();
+        var juengsteNutzungen = Enumerable.Range(3, 10).Reverse();
+        var reihenfolge = juengsteNutzungen.Select(Boardsuchbestand.Titel).ToArray();
+        await mi.Boardwechsel.ZeigtBoardsAsync(reihenfolge);
+        await mi.Boardwechsel.ZeigtHinweisAsync("Weitere über die Suche");
+        await mi.Boardwechsel.SuchfeldHatFokusAsync();
+
+        await using var sa = await fall.WennSuperadminImBrowserOeffnetAsync("/#/");
+        await sa.Boardwechsel.OeffneAsync();
+        await sa.Boardwechsel.ZeigtHinweisAsync("Noch kein Board benutzt. Suche nach einem Namen.");
+        await sa.Boardwechsel.ZeigtBoardsAsync();
+        await sa.Boardwechsel.SucheAsync("Geschützt 0041");
+        await sa.Boardwechsel.ZeigtBoardsAsync("Geschützt 0041");
+    }
+
+    [Test]
+    public async Task Wenn_mi_die_erste_Option_waehlt_dann_bleibt_die_Adresse_und_Titel_sind_Text_auch_bei_320_Pixeln()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        const string markup = "<b>x</b>";
+        var lang = new string('W', 99) + "x";
+        await fall.GegebenMiHatAngelegtAsync("Gentest");
+        await fall.GegebenMiHatAngelegtAsync(markup);
+        await fall.GegebenMiHatAngelegtAsync(lang);
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/gentest");
+        var wechsel = seite.Boardwechsel;
+        await wechsel.SetzeSchmalenViewportAsync();
+        await wechsel.OeffneAsync();
+        await wechsel.SucheAsync("ww");
+        await wechsel.ZeigtBoardsAsync(lang);
+        Assert.That(await wechsel.OptionenPassenInDenViewportAsync(), Is.True);
+        await wechsel.SucheAsync(markup);
+        await wechsel.ZeigtBoardsAsync(markup);
+        await wechsel.KeineHtmlElementeInOptionenAsync();
+        await wechsel.SucheAsync("ent");
+        await wechsel.ZeigtBoardsAsync("Entwicklung", "Gentest");
+        await wechsel.TasteAsync("ArrowUp");
+        await wechsel.TasteAsync("Enter");
+        await seite.Boardsicht.AdresseEndetAufAsync("/#/board/entwicklung");
+        await seite.Boardsicht.ZeigtTitelAsync("Entwicklung");
+
+        await wechsel.OeffneAsync();
+        await wechsel.SucheAsync("ent");
+        await wechsel.ZeigtBoardsAsync("Entwicklung", "Gentest");
+        await wechsel.TasteAsync("Enter");
+        await wechsel.IstGeschlossenAsync();
+        await wechsel.UmschalterHatFokusAsync();
+        await seite.Boardsicht.AdresseEndetAufAsync("/#/board/entwicklung");
+    }
+
+    [TestCaseSource(nameof(SuchausgaengeUndSchliesswege))]
+    public async Task Wenn_eine_Suche_antwortet_und_das_Popover_verlassen_wird_dann_bleibt_der_Fokus_stabil(
+        Suchausgang ausgang, Suchschliessweg weg, Suchrolle rolle)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        const string boardadresse = "/#/board/entwicklung";
+        await using var seite = await (rolle switch
+        {
+            Suchrolle.Mi => fall.WennMiImBrowserOeffnetAsync(boardadresse),
+            Suchrolle.Superadmin => fall.WennSuperadminImBrowserOeffnetAsync(boardadresse),
+            _ => throw new ArgumentOutOfRangeException(nameof(rolle), rolle, null)
+        });
+        await seite.Boardsicht.ZeigtTitelAsync("Entwicklung");
+
+        await seite.Boardwechsel.PruefeAusgangUndSchliesswegAsync(ausgang, weg);
+    }
+
+    [Test]
+    public async Task Wenn_eine_Folgeseite_die_letzte_ist_dann_haengt_sie_Treffer_an_und_der_Fokus_kehrt_zurueck()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await fall.Gegeben1000BoardsVonDenenMi40SiehtAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/suchbestand-0012");
+        var wechsel = seite.Boardwechsel;
+        await wechsel.OeffneAsync();
+        await wechsel.SucheAsync("Freigabe");
+        await wechsel.ZeigtBoardsAsync(Enumerable.Range(1, 20).Select(Boardsuchbestand.Titel).ToArray());
+        await wechsel.ZeigtHinweisAsync("20 Treffer angezeigt");
+        await wechsel.TasteAsync("Tab");
+        await wechsel.WeitereTrefferHatFokusAsync();
+
+        await wechsel.TasteAsync("Enter");
+
+        await wechsel.ZeigtBoardsAsync(Enumerable.Range(1, 40).Select(Boardsuchbestand.Titel).ToArray());
+        await wechsel.ZeigtHinweisAsync("40 Treffer angezeigt");
+        await wechsel.SuchfeldHatFokusAsync();
+
+        await wechsel.SucheAsync("   ");
+        await wechsel.ZeigtHinweisAsync("Weitere über die Suche");
+        await wechsel.SuchfeldHatFokusAsync();
+    }
+
+    [Test]
+    public async Task Wenn_mi_Personal_sucht_dann_bleibt_es_verborgen_und_bei_ungueltiger_Sitzung_folgt_die_Anmeldung()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenJbHatAngelegtAsync("Personal");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
+        await fall.WarteAufNutzungenAsync("mi", 1);
+        var wechsel = seite.Boardwechsel;
+        await wechsel.OeffneAsync();
+        await wechsel.ZeigtBoardsAsync("Entwicklung");
+
+        foreach (var text in new[] { "Personal", "personal" })
+        {
+            await wechsel.SucheAsync(text);
+            await wechsel.ZeigtHinweisAsync("Keine Treffer");
+            await wechsel.ZeigtBoardsAsync();
+            await wechsel.SuchfeldHatFokusAsync();
+        }
+
+        await wechsel.WeiseSucheWegenFehlenderSitzungAbAsync();
+        await wechsel.SucheAsync("ent");
+        await wechsel.ZeigtAnmeldungAsync();
+        await wechsel.IstGeschlossenAsync();
     }
 }

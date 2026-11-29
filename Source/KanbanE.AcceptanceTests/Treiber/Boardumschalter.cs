@@ -41,7 +41,7 @@ internal sealed class Boardumschalter(IPage seite)
     {
         await Umschalter.ClickAsync(new() { Timeout = 3000 });
         var boardAnlegen = seite.GetByRole(AriaRole.Button, new() { Name = "Board anlegen", Exact = true });
-        await Assertions.Expect(boardAnlegen).ToBeFocusedAsync();
+        await Assertions.Expect(seite.GetByRole(AriaRole.Combobox, new() { Name = "Board suchen" })).ToBeFocusedAsync();
         await boardAnlegen.ClickAsync();
         await Assertions.Expect(Titel).ToBeFocusedAsync();
         await Assertions.Expect(seite.GetByRole(AriaRole.Dialog, new() { Name = "Board anlegen" })).ToBeVisibleAsync();

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/einrichtung.css">
 <link rel="stylesheet" href="/anmeldung.css">
 <link rel="stylesheet" href="/board-anlegen.css">
+<link rel="stylesheet" href="/board-wechsel.css">
 <link rel="stylesheet" href="/board-sicht.css">
 <link rel="stylesheet" href="/aufgabe-neu.css">
 </head>
@@ -20,7 +21,18 @@
 <button class="board-umschalter" id="board-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="board-popover" aria-label="Board-Umschalter: Kein Board"><span id="board-aktuell">Kein Board</span></button>
 <div class="board-popover" id="board-popover" role="dialog" aria-labelledby="board-popover-titel" hidden>
 <h2 id="board-popover-titel">Boards</h2>
-<p class="board-leer" id="board-leer">Noch kein Board.</p>
+<div id="board-wechsel" hidden>
+<div class="feld">
+<label for="board-suche">Board suchen</label>
+<input class="inp" id="board-suche" type="text" role="combobox" autocomplete="off" spellcheck="false"
+  aria-autocomplete="list" aria-controls="board-optionen" aria-expanded="false" placeholder="Name oder Adresse">
+</div>
+<p class="board-listentitel" id="board-listentitel" hidden></p>
+<ul id="board-optionen" role="listbox" aria-labelledby="board-listentitel" tabindex="-1" hidden></ul>
+<p id="board-suchstatus" role="status"></p>
+<button class="board-suchaktion" id="board-weitere" type="button" hidden>Weitere Treffer</button>
+<button class="board-suchaktion" id="board-suche-erneut" type="button" hidden>Erneut versuchen</button>
+</div>
 <button class="board-eintrag" id="board-neu" type="button">Board anlegen</button>
 <form id="board-anlegen" novalidate aria-busy="false" hidden>
 <p class="meldung" id="board-fehler" role="alert" tabindex="-1" hidden></p>
@@ -210,10 +222,11 @@
 <script src="/seite.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/anmeldung.js"></script>
+<script src="/tasten.js"></script>
+<script src="/board-wechsel.js"></script>
 <script src="/board-anlegen.js"></script>
 <script src="/board-sicht.js"></script>
 <script src="/passwort-aendern.js"></script>
-<script src="/tasten.js"></script>
 <script src="/aufgabe-neu.js"></script>
 </body>
 </html>

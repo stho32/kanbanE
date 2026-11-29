@@ -15,7 +15,7 @@
       throw new Error("Die Kombination " + eintrag.kombination + " ist im Ort " + eintrag.ort + " schon vergeben.");
     }
 
-    eintraege.push({ ort: eintrag.ort, kombination: eintrag.kombination, text: eintrag.text, aktion: eintrag.aktion });
+    eintraege.push(eintrag);
   }
 
   function setzeOrt(ort) {
@@ -26,8 +26,10 @@
     offenesFenster = ort;
   }
 
-  function schliesseFenster() {
-    offenesFenster = "";
+  function schliesseFenster(ort = offenesFenster) {
+    if (offenesFenster === ort) {
+      offenesFenster = "";
+    }
   }
 
   function liste(ort) {
@@ -60,7 +62,7 @@
   }
 
   function findeEintrag(ereignis) {
-    if (ereignis.repeat) {
+    if (ereignis.repeat || ereignis.isComposing) {
       return null;
     }
 
@@ -73,8 +75,12 @@
       return null;
     }
 
+    if (eintrag.giltFuer && !eintrag.giltFuer(ereignis.target)) {
+      return null;
+    }
+
     const tipptGeradeText = istEingabefeld(ereignis.target) && !ereignis.ctrlKey && !ereignis.metaKey && !ereignis.altKey;
-    if (tipptGeradeText) {
+    if (tipptGeradeText && !eintrag.imEingabefeld) {
       return null;
     }
 

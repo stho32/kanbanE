@@ -52,6 +52,12 @@
     }
   }
 
+  function oeffneAusUmschalter(ziel) {
+    fokusGehoertDerSicht = true;
+    window.location.hash = ziel;
+    return folgeDerAdresse(false);
+  }
+
   async function folgeDerAdresse(fokusAufBoard) {
     laufendeKennung += 1;
     gefolgteAdresse = window.location.hash;
@@ -524,6 +530,7 @@
   kanbanE.boardsicht = {
     zeige: zeige,
     verberge: verberge,
+    oeffneAusUmschalter: oeffneAusUmschalter,
     warteAufDasMerken: warteAufDasMerken,
     aktuellesBoard: aktuellesBoard,
     aktualisiereSpalte: aktualisiereSpalte,

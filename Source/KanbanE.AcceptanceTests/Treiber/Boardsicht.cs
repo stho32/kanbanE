@@ -240,15 +240,16 @@ internal sealed class Boardsicht(IPage seite)
     {
         var umschalter = seite.Locator("#board-umschalter");
         await umschalter.ClickAsync();
-        var hinweis = seite.Locator("#board-leer");
-        await Assertions.Expect(hinweis).ToHaveTextAsync("Noch kein Board.");
+        var hinweis = seite.Locator("#board-suchstatus");
         if (sichtbar)
         {
+            await Assertions.Expect(hinweis).ToHaveTextAsync("Noch kein Board benutzt. Suche nach einem Namen.");
             await Assertions.Expect(hinweis).ToBeVisibleAsync();
         }
         else
         {
-            await Assertions.Expect(hinweis).ToBeHiddenAsync();
+            await Assertions.Expect(seite.GetByRole(AriaRole.Listbox, new() { Name = "Zuletzt benutzt" })).ToBeVisibleAsync();
+            await Assertions.Expect(hinweis).ToHaveTextAsync("");
         }
 
         await seite.Keyboard.PressAsync("Escape");

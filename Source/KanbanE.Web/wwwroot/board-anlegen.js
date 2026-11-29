@@ -3,12 +3,13 @@
 
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
+  const tasten = kanbanE.tasten;
+  const ort = "board-popover";
   const wahlDomElement = document.getElementById("board-wahl");
   const umschalterDomElement = document.getElementById("board-umschalter");
   const aktuellDomElement = document.getElementById("board-aktuell");
   const popoverDomElement = document.getElementById("board-popover");
   const ueberschriftDomElement = document.getElementById("board-popover-titel");
-  const leerDomElement = document.getElementById("board-leer");
   const neuDomElement = document.getElementById("board-neu");
   const formularDomElement = document.getElementById("board-anlegen");
   const titelDomElement = document.getElementById("board-titel");
@@ -19,6 +20,7 @@
   let anfrageLaeuft = false;
   let laufendeKennung = 0;
   let genannterSlug = null;
+  const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard);
 
   function zeige() {
     wahlDomElement.hidden = false;
@@ -27,7 +29,11 @@
   function verberge() {
     laufendeKennung += 1;
     zeigeLaufendeAnfrage(false);
-    schliessePopover(false);
+    if (popoverDomElement.hidden) {
+      zeigeBoardaktion();
+    } else {
+      schliessePopover(false);
+    }
     nenneKeinBoard();
     wahlDomElement.hidden = true;
   }
@@ -40,15 +46,22 @@
 
     umschalterDomElement.setAttribute("aria-expanded", "true");
     popoverDomElement.hidden = false;
+    tasten.oeffneFenster(ort);
     if (formularDomElement.hidden) {
-      neuDomElement.focus();
+      wechsel.oeffne();
     } else {
       titelDomElement.focus();
     }
   }
 
   function schliessePopover(mitFokus) {
+    if (popoverDomElement.hidden) {
+      return;
+    }
+
     popoverDomElement.hidden = true;
+    wechsel.schliesse();
+    tasten.schliesseFenster(ort);
     popoverDomElement.style.marginBlockStart = "";
     umschalterDomElement.setAttribute("aria-expanded", "false");
     if (!anfrageLaeuft) {
@@ -65,18 +78,13 @@
     titelDomElement.value = "";
     leereFehler();
     neuDomElement.hidden = false;
-    zeigeLeerhinweis();
-  }
-
-  function zeigeLeerhinweis() {
-    leerDomElement.hidden = genannterSlug !== null || !formularDomElement.hidden;
   }
 
   function zeigeAnlegeformular() {
     ueberschriftDomElement.textContent = "Board anlegen";
     formularDomElement.hidden = false;
     titelDomElement.focus();
-    leerDomElement.hidden = true;
+    wechsel.schliesse();
     neuDomElement.hidden = true;
     ansageDomElement.textContent = "";
   }
@@ -151,6 +159,19 @@
     return typeof slug === "string" && /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(slug);
   }
 
+  function waehleBoard(slug) {
+    if (!istGueltigerSlug(slug)) {
+      return;
+    }
+
+    const ziel = "#/board/" + slug;
+    const istDasselbeBoard = window.location.hash === ziel && genannterSlug === slug;
+    schliessePopover(istDasselbeBoard);
+    if (!istDasselbeBoard) {
+      kanbanE.boardsicht.oeffneAusUmschalter(ziel);
+    }
+  }
+
   function zeigeAngelegt(board, mitFokus) {
     nenneBoard(board.slug, board.titel);
     const ziel = "#/board/" + board.slug;
@@ -168,13 +189,11 @@
   function nenneBoard(slug, titel) {
     genannterSlug = slug;
     setzeAktuellenTitel(titel);
-    zeigeLeerhinweis();
   }
 
   function nenneKeinBoard() {
     genannterSlug = null;
     setzeAktuellenTitel("Kein Board");
-    zeigeLeerhinweis();
   }
 
   function setzeAktuellenTitel(titel) {
@@ -250,6 +269,7 @@
   function zeigeAusgangBeiGeschlossenemPopover() {
     umschalterDomElement.setAttribute("aria-expanded", "true");
     popoverDomElement.hidden = false;
+    tasten.oeffneFenster(ort);
     rueckeUnterOffenesKontomenue();
     ansageDomElement.textContent = meldungDomElement.textContent;
   }
@@ -294,13 +314,6 @@
     }
   }
 
-  function beiEscape(ereignis) {
-    if (ereignis.key === "Escape" && !popoverDomElement.hidden && !anfrageLaeuft) {
-      ereignis.preventDefault();
-      schliessePopover(true);
-    }
-  }
-
   umschalterDomElement.addEventListener("pointerdown", beimDrueckenDesUmschalters);
   umschalterDomElement.addEventListener("click", beimUmschalten);
   neuDomElement.addEventListener("click", zeigeAnlegeformular);
@@ -308,7 +321,8 @@
   abbrechenDomElement.addEventListener("click", () => schliessePopover(true));
   titelDomElement.addEventListener("input", leereFehler);
   popoverDomElement.addEventListener("focusout", beimFokusVerlassen);
-  wahlDomElement.addEventListener("keydown", beiEscape);
+  tasten.registriere({ ort: ort, kombination: "Escape", text: "Boards schließen", imEingabefeld: true,
+    giltFuer: ziel => !anfrageLaeuft && wahlDomElement.contains(ziel), aktion: () => schliessePopover(true) });
   document.addEventListener("click", beimKlickAusserhalb);
   kanbanE.boardAnlegen = {
     zeige: zeige,

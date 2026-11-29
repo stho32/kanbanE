@@ -289,6 +289,7 @@ public sealed class BoardAnsehenImBrowserTests
         await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
         await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung");
         await BoardAnsehen.PruefeImBrowserAsync(seite, "entwicklung", "Entwicklung");
+        await fall.WarteAufNutzungenAsync("mi", 1);
 
         await seite.Boardsicht.OeffnetDasPopoverMitNochKeinBoardAsync(false);
         await seite.Boardsicht.OeffnetDasPopoverMitNochKeinBoardAsync(false);
