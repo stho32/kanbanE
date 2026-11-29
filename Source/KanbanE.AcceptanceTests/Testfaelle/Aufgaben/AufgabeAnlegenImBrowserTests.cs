@@ -388,6 +388,7 @@ public sealed class AufgabeAnlegenImBrowserTests
         await dialog.SchliesseMitEscapeAsync();
         await dialog.OeffneMitNAsync();
         await dialog.ZustaendigeSindAsync(kuerzel);
+        Assert.That(await dialog.FokuszielIstAnklickbarAsync(), Is.True, "das Fokusziel des wieder geöffneten Fensters ist sichtbar und anklickbar");
     }
 
     private static string TitelFuer(Aufgabenausgang ausgang)
