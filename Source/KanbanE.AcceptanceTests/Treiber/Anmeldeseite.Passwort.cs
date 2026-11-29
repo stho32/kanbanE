@@ -76,7 +76,7 @@ internal sealed partial class Anmeldeseite
     public async Task PruefePassworterfolgAsync()
     {
         await WarteAufPasswortzustandAsync("passwort-geaendert");
-        await Assertions.Expect(_seite.GetByText("Andere Geräte wurden abgemeldet.")).ToBeVisibleAsync();
+        await Assertions.Expect(_seite.Locator("#passwort-erfolg").GetByText("Andere Geräte wurden abgemeldet.")).ToBeVisibleAsync();
         await Assertions.Expect(_seite.Locator(Passwortformular)).ToBeHiddenAsync();
         await PruefeMiImKontoAsync();
     }
@@ -154,6 +154,49 @@ internal sealed partial class Anmeldeseite
     public async Task PruefeFokusBleibtAmKopfAsync()
     {
         Assert.That(await FokusKennungAsync(), Is.EqualTo(FokusVorDemAusgang), "Der Ausgang hat den Fokus aus dem Kopf geholt");
+    }
+
+    public Task PruefeAnsageAsync(string text) => Assertions.Expect(_seite.Locator("#ansage")).ToHaveTextAsync(text);
+
+    public async Task SendeUndWechsleWaehrendDerAnfrageDieRouteAsync(string hash)
+    {
+        var gestartet = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var frei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await _seite.RouteAsync($"**{PasswortaenderungApi.Pfad}", async route =>
+        {
+            gestartet.TrySetResult();
+            await frei.Task;
+            await route.ContinueAsync();
+        });
+        try
+        {
+            await SendePasswortaenderungAsync();
+            await gestartet.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await _seite.EvaluateAsync("hash => { window.location.hash = hash; }", hash);
+            await Assertions.Expect(_seite.Locator("#startseite")).ToBeVisibleAsync();
+        }
+        finally
+        {
+            frei.TrySetResult();
+        }
+    }
+
+    public Task LasseDieAenderungMitAbgelaufenerSitzungBeantwortenAsync() =>
+        _seite.RouteAsync($"**{PasswortaenderungApi.Pfad}", route => BeendePasswortanfrageAsync(route, Passwortausgang.SitzungAbgelaufen));
+
+    public async Task TabbeAusDemKontomenueHinausAsync()
+    {
+        await OeffneKontomenueAsync();
+        await Assertions.Expect(_seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(_seite.Locator("#abmelden")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
+    }
+
+    public async Task PruefeKontomenueGeschlossenAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#kontomenue")).ToBeHiddenAsync();
+        await Assertions.Expect(_seite.Locator("#kontoknopf")).ToHaveAttributeAsync("aria-expanded", "false");
     }
 
     public Task PruefeFokusAufAsync(string auswahl) => Assertions.Expect(_seite.Locator(auswahl)).ToBeFocusedAsync();

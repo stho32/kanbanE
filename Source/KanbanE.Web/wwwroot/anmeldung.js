@@ -23,6 +23,11 @@
     fokussiereAnmeldenameAusserBeiTouch();
   }
 
+  function zeigeSitzungAbgelaufen() {
+    zeigeAnmeldeseite();
+    zeigeAnmeldemeldung("Deine Sitzung ist abgelaufen.", "Bitte melde dich erneut an.");
+  }
+
   // Der Zustand „angemeldet“ steht erst, wenn die Board-Fläche zur Adresse entschieden hat, was sie zeigt.
   async function zeigeAngemeldet(anmeldename) {
     zeigeKonto(anmeldename);
@@ -32,7 +37,7 @@
   // Die Passwortseite ist die einzige Route des Kontos; jede andere Adresse gehört der Board-Fläche.
   async function zeigeKontoroute() {
     warPasswortroute = kanbanE.passwortAendern.istRoute();
-    if (kanbanE.passwortAendern.istRoute()) {
+    if (warPasswortroute) {
       kanbanE.boardsicht.verberge();
       kanbanE.passwortAendern.zeige();
       return;
@@ -44,6 +49,12 @@
     const bleibtAngemeldet = await kanbanE.boardsicht.zeige();
     if (bleibtAngemeldet) {
       seite.setzeZustand("angemeldet");
+    }
+
+    // Wer das Board-Popover oder das Kontomenü bedient (Fokus im Kopf), behält seinen Fokus; wessen Fokus mit der Passwortseite verschwand, landet auf der Board-Fläche.
+    const fokusIstVerloren = document.activeElement === document.body || document.getElementById("passwort-aendern").contains(document.activeElement);
+    if (fokusIstVerloren) {
+      document.getElementById("board-bereich").focus();
     }
   }
 
@@ -179,6 +190,11 @@
       return;
     }
 
+    if (ereignis.key === "Tab" && verlaesstDenMenueRand(ereignis)) {
+      schliesseKontomenue();
+      return;
+    }
+
     const istPfeil = ereignis.key === "ArrowDown" || ereignis.key === "ArrowUp";
     if (istPfeil) {
       ereignis.preventDefault();
@@ -190,6 +206,29 @@
       }
 
       passwort.focus();
+    }
+  }
+
+  // Tab hinter dem letzten oder Umschalt+Tab vor dem ersten bedienbaren Eintrag verlässt das Menü; hinter dem letzten Eintrag
+  // gibt es kein Ziel im Dokument, daher meldet focusout hier kein relatedTarget.
+  function verlaesstDenMenueRand(ereignis) {
+    const eintraege = Array.from(document.querySelectorAll("#kontomenue [role=menuitem]")).filter(eintrag => !eintrag.disabled);
+    const randeintrag = ereignis.shiftKey ? eintraege[0] : eintraege[eintraege.length - 1];
+    return document.activeElement === randeintrag;
+  }
+
+  function beimFokusVerlassenDesKontomenues(ereignis) {
+    const menue = document.getElementById("kontomenue");
+    const neuesZiel = ereignis.relatedTarget;
+    if (neuesZiel && !menue.contains(neuesZiel)) {
+      schliesseKontomenue();
+    }
+  }
+
+  // Ist das Menü offen, bleibt der Fokus beim Druck auf den Kontoknopf im Menü; der Klick schließt es dann.
+  function beimDrueckenDesKontoknopfs(ereignis) {
+    if (!document.getElementById("kontomenue").hidden) {
+      ereignis.preventDefault();
     }
   }
 
@@ -256,6 +295,8 @@
   document.getElementById("anmeldung").addEventListener("submit", beimAnmelden);
   document.getElementById("kontoknopf").addEventListener("click", beimKontoknopf);
   document.getElementById("kontomenue").addEventListener("keydown", beiTasteImKontomenue);
+  document.getElementById("kontomenue").addEventListener("focusout", beimFokusVerlassenDesKontomenues);
+  document.getElementById("kontoknopf").addEventListener("pointerdown", beimDrueckenDesKontoknopfs);
   document.getElementById("abmelden").addEventListener("click", meldeAb);
   document.getElementById("abmelden-erneut").addEventListener("click", meldeAb);
   document.getElementById("passwort-aendern-link").addEventListener("click", function (ereignis) {
@@ -276,5 +317,5 @@
     }
   });
   document.addEventListener("click", beimKlickAusserhalbDesKontos);
-  kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeKonto: zeigeKonto };
+  kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto };
 }());

@@ -84,6 +84,7 @@
       body: JSON.stringify({ bisheriges, neues })
     });
     if (kennung !== ansichtskennung || !istRoute()) {
+      sageErfolgNachRoutenwechsel(antwort);
       return;
     }
 
@@ -91,11 +92,25 @@
     zeigeAusgang(antwort);
   }
 
+  // Verlässt der Nutzer die Seite, während die Anfrage läuft, ist das Passwort trotzdem geändert: Das sagt die Seite an.
+  function sageErfolgNachRoutenwechsel(antwort) {
+    if (antwort.status === 204) {
+      seite.sage(erfolgstext());
+    }
+  }
+
+  function erfolgstext() {
+    return document.querySelector("#passwort-erfolg .meldung").textContent.trim();
+  }
+
+  function fokusLiegtImKopf() {
+    return document.activeElement !== null && document.activeElement.closest("header.kz") !== null;
+  }
+
   // Hat der Nutzer während der Anfrage das Kontomenü oder das Board-Popover geöffnet, sitzt der Fokus im Kopf:
   // Der Ausgang erscheint dann ohne Fokuswechsel und wird angesagt, damit das offene Menü bedienbar bleibt.
   function setzeAusgangsfokus(element, ansagetext) {
-    const fokusLiegtImKopf = document.activeElement !== null && document.activeElement.closest("header.kz") !== null;
-    if (fokusLiegtImKopf) {
+    if (fokusLiegtImKopf()) {
       document.getElementById("passwort-sendeansage").textContent = ansagetext;
       return;
     }
@@ -109,12 +124,16 @@
       seite.setzeSichtbar(formular.id, false);
       seite.setzeSichtbar("passwort-erfolg", true);
       seite.setzeZustand("passwort-geaendert");
-      setzeAusgangsfokus(document.getElementById("passwort-aendern-titel"), document.querySelector("#passwort-erfolg .meldung").textContent.trim());
+      const warImKopf = fokusLiegtImKopf();
+      setzeAusgangsfokus(document.getElementById("passwort-aendern-titel"), erfolgstext());
+      if (!warImKopf) {
+        seite.sage(erfolgstext());
+      }
       return;
     }
 
     if (antwort.status === 401 && antwort.inhalt.fehler === "anmeldung.erforderlich") {
-      kanbanE.anmeldung.zeigeAnmeldeseite();
+      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
       return;
     }
 
