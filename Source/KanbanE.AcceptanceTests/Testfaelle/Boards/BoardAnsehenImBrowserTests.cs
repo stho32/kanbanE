@@ -20,12 +20,13 @@ public sealed class BoardAnsehenImBrowserTests
             (Guid.Parse("5d26d87a-0000-4000-8000-000000000001"), 30),
             (Guid.Parse("3fe29425-0000-4000-8000-000000000002"), 10),
             (Guid.Parse("4b8b4fd5-0000-4000-8000-000000000003"), 20));
+        await fall.GegebenKartenAsync("entwicklung", "In Arbeit", (Guid.Parse("7c1e0000-0000-4000-8000-000000000004"), 10));
         await fall.GegebenVieleKartenAsync("entwicklung", "Erledigt", 1234);
 
         await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/entwicklung", new Darstellung(false, dunkel));
         var sicht = seite.Boardsicht;
 
-        await sicht.ZeigtSpaltenAsync(("Zu erledigen", "3"), ("In Arbeit", "0"), ("Erledigt", "1.234"));
+        await sicht.ZeigtSpaltenAsync(("Zu erledigen", "3"), ("In Arbeit", "1"), ("Erledigt", "1.234"));
         await sicht.ZeigtKartenAsync(0, "3fe29425", "4b8b4fd5", "5d26d87a");
         Assert.That(await sicht.KartenanzahlAsync(2), Is.EqualTo(50));
         await sicht.ZeigtKeinenFussAsync(0);
@@ -57,6 +58,52 @@ public sealed class BoardAnsehenImBrowserTests
         freigabe.SetResult();
         await sicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
         await seite.Boardumschalter.ZeigtAktuellAsync("Entwicklung");
+        await sicht.AnsageIstLeerAsync();
+    }
+
+    [Test]
+    public async Task Wenn_mi_waehrend_des_Ladens_zu_einer_unbekannten_Adresse_wechselt_dann_ist_die_Ansage_sofort_und_nach_der_alten_Antwort_leer()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/irgendwo");
+        var sicht = seite.Boardsicht;
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await sicht.VerzoegereLesenAsync("entwicklung", freigabe);
+        await seite.OeffneAsync("/#/board/entwicklung");
+        await sicht.AnsageIstAsync("Board wird geladen …");
+
+        await sicht.WechsleZurAdresseAsync("#/boards/entwicklung");
+
+        await sicht.ZeigtHinweisAsync("seite-nicht-gefunden", "Seite nicht gefunden", SeiteNichtGefunden, true);
+        await sicht.AnsageIstLeerAsync();
+        await sicht.GibLesenFreiAsync("entwicklung", freigabe);
+        await sicht.AnsageIstLeerAsync();
+        await sicht.ZeigtHinweisAsync("seite-nicht-gefunden", "Seite nicht gefunden", SeiteNichtGefunden, true);
+        Assert.That(seite.Merkanfragen, Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_mi_waehrend_des_Ladens_zu_einem_anderen_Board_wechselt_dann_gehoert_die_Ansage_dem_neuen_Laden()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        await fall.GegebenMiHatAngelegtAsync("Planung");
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/irgendwo");
+        var sicht = seite.Boardsicht;
+        var alt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var neu = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await sicht.VerzoegereLesenAsync("entwicklung", alt);
+        await sicht.VerzoegereLesenAsync("planung", neu);
+        await seite.OeffneAsync("/#/board/entwicklung");
+        await sicht.AnsageIstAsync("Board wird geladen …");
+
+        await sicht.WechsleZurAdresseAsync("#/board/planung");
+        await sicht.GibLesenFreiAsync("entwicklung", alt);
+
+        await sicht.ZeigtLadenAsync();
+        await sicht.AnsageIstAsync("Board wird geladen …");
+        neu.SetResult();
+        await sicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "0"));
+        await seite.Boardumschalter.ZeigtAktuellAsync("Planung");
         await sicht.AnsageIstLeerAsync();
     }
 

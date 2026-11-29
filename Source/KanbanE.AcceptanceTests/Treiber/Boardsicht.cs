@@ -30,9 +30,10 @@ internal sealed class Boardsicht(IPage seite)
         {
             var spalte = Spalten.Nth(index);
             var kopf = spalte.GetByRole(AriaRole.Heading);
+            var einheit = erwartet[index].Zahl == "1" ? "Karte" : "Karten";
             await Assertions.Expect(kopf.Locator(".name")).ToHaveTextAsync(erwartet[index].Name);
-            await Assertions.Expect(kopf.Locator(".n")).ToHaveTextAsync($"{erwartet[index].Zahl} Karten");
-            await Assertions.Expect(spalte.GetByRole(AriaRole.List)).ToHaveAccessibleNameAsync($"{erwartet[index].Name} {erwartet[index].Zahl} Karten");
+            await Assertions.Expect(kopf.Locator(".n")).ToHaveTextAsync($"{erwartet[index].Zahl} {einheit}");
+            await Assertions.Expect(spalte.GetByRole(AriaRole.List)).ToHaveAccessibleNameAsync($"{erwartet[index].Name} {erwartet[index].Zahl} {einheit}");
         }
     }
 
@@ -92,6 +93,11 @@ internal sealed class Boardsicht(IPage seite)
 
     public Task AnsageIstLeerAsync() => Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync("");
 
+    public Task AnsageIstAsync(string text) => Assertions.Expect(seite.Locator("#board-ansage")).ToHaveTextAsync(text);
+
+    // Wie die Eingabe einer anderen Adresse in der Adressleiste: Nur der Fragment-Teil ändert sich, die Seite lädt nicht neu.
+    public Task WechsleZurAdresseAsync(string hash) => seite.EvaluateAsync("hash => { window.location.hash = hash; }", hash);
+
     public async Task ZurStartseiteAsync()
     {
         await seite.GetByRole(AriaRole.Link, new() { Name = "Zur Startseite", Exact = true }).ClickAsync();
@@ -149,6 +155,15 @@ internal sealed class Boardsicht(IPage seite)
         });
     }
 
+    // Gibt die gehaltene Leseantwort frei und kehrt erst zurück, nachdem die Seite sie verarbeitet hat.
+    public async Task GibLesenFreiAsync(string slug, TaskCompletionSource freigabe)
+    {
+        var antwort = seite.WaitForResponseAsync(new Regex($"/api/boards/{Regex.Escape(slug)}\\?"));
+        freigabe.TrySetResult();
+        await antwort;
+        await WarteBisDieSeiteDenAusgangVerarbeitetHatAsync();
+    }
+
     public async Task LasseMerkenScheiternAsync(Ladeausfall ausfall, TaskCompletionSource angekommen, TaskCompletionSource freigabe)
     {
         await seite.RouteAsync(new Regex("/api/boards/[^/]+/benutzt$"), async route =>
@@ -180,7 +195,7 @@ internal sealed class Boardsicht(IPage seite)
 
     public Task TaueDieUhrAufAsync() => seite.Clock.ResumeAsync();
 
-    // Der Ausgang ist das Ergebnis der Anfrage: der verspätete 500 kommt an bzw. die 15-Sekunden-Frist läuft ab.
+    // Der Ausgang ist das Ergebnis der Anfrage: Der verspätete 500 kommt an bzw. die 15-Sekunden-Frist läuft ab.
     public async Task LasseDasMerkenAusgehenAsync(Ladeausfall ausfall, TaskCompletionSource freigabe)
     {
         if (ausfall == Ladeausfall.KeineAntwort)

@@ -11,6 +11,7 @@
   const FRIST_IN_MILLISEKUNDEN = 15000;
   const zahlformat = new Intl.NumberFormat("de-DE");
   let istAngemeldet = false;
+  let ladeansageSteht = false;
   let laufendeKennung = 0;
   let juengsteMerknummer = 0;
   let merkkette = Promise.resolve();
@@ -25,6 +26,7 @@
     istAngemeldet = false;
     laufendeKennung += 1;
     juengsteMerknummer += 1;
+    leereLadeansage();
     zeigeZustand("", []);
   }
 
@@ -37,6 +39,8 @@
   async function folgeDerAdresse(fokusAufBoard) {
     laufendeKennung += 1;
     const kennung = laufendeKennung;
+    // Die Region gehört dem jüngsten Laden: Die „Board wird geladen …“-Ansage eines früheren endet mit der neuen Adresse.
+    leereLadeansage();
     const ziel = bestimmeZiel(window.location.hash);
     if (ziel.art === "start") {
       await oeffneZuletztBenutztes(kennung);
@@ -104,6 +108,7 @@
     if (!istSchonGenannt) {
       kanbanE.boardAnlegen.nenneKeinBoard();
       ansageDomElement.textContent = "Board wird geladen …";
+      ladeansageSteht = true;
     }
 
     zeigeLaden();
@@ -113,11 +118,16 @@
       return;
     }
 
-    if (!istSchonGenannt) {
-      ansageDomElement.textContent = "";
-    }
-
+    leereLadeansage();
     zeigeLeseausgang(slug, antwort, fokusAufBoard);
+  }
+
+  // Leert nur die eigene Ansage; die „angelegt“-Ansage des Umschalters bleibt stehen.
+  function leereLadeansage() {
+    if (ladeansageSteht) {
+      ansageDomElement.textContent = "";
+      ladeansageSteht = false;
+    }
   }
 
   function zeigeLeseausgang(slug, antwort, fokusAufBoard) {
@@ -187,7 +197,7 @@
     zahlDomElement.className = "n";
     const einheitDomElement = document.createElement("span");
     einheitDomElement.className = "nur-screen";
-    einheitDomElement.textContent = " Karten";
+    einheitDomElement.textContent = spalte.anzahl === 1 ? " Karte" : " Karten";
     zahlDomElement.append(zahlformat.format(spalte.anzahl), einheitDomElement);
     kopfDomElement.append(nameDomElement, " ", zahlDomElement);
     return kopfDomElement;
