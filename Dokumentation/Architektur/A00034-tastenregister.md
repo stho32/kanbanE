@@ -23,7 +23,7 @@ Das Register hält die Tastenkürzel der Oberfläche an einem Ort, entscheidet a
 
 ## Schnittstellen
 
-- eingehend: `registriere({ort, kombination, text, aktion})` von den Modulen der Oberfläche; `setzeOrt(ort)` vom Router ([A00030](A00030-board-sicht-der-oberflaeche.md)); `liste(ort)` für die Hilfe (`?`, D0018)
+- eingehend: `registriere({ort, kombination, text, aktion})` von den Modulen der Oberfläche; `setzeOrt(ort)` vom Router ([A00030](A00030-board-sicht-der-oberflaeche.md)); `oeffneFenster(ort)` und `schliesseFenster()` von Fenstern, die über das Register laufen (heute [A00033](A00033-neue-aufgabe-dialog.md); der Aufrufer ruft `schliesseFenster` nur, wenn sein Fenster wirklich zu ist); `liste(ort)` für die Hilfe (`?`, D0018)
 - ausgehend: ein `keydown`-Hörer am Dokument; reine Funktion `kombinationAus(ereignis)` → `"n"`, `"Strg+Enter"`, `"Umschalt+Strg+Enter"`
 
 ## Abhaengigkeiten

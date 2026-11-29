@@ -25,16 +25,16 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 
 ## Schnittstellen
 
-- eingehend: `AufgabeAnlegen.Ausfuehren(benutzer, board, titel, zustaendige, spalte?)` → `Angelegt | TitelUngueltig | BoardNichtGefunden | KeinRecht | ZustaendigeUnbekannt | SpalteUngueltig` aus `POST /api/aufgaben` ([A00003](A00003-host-und-api.md)); später Sammelanlegen (I0096), Duplizieren (I0097), Anlegen ohne Board (I0098), `key` (I0039)
+- eingehend: `AufgabeAnlegen.AusfuehrenAsync(AngemeldeterBenutzer, Aufgabenanfrage{Titel, Board, Zustaendige, Spalte?}, ct)` → `AufgabeAngelegt | TitelAbgelehnt | ZustaendigeAbgelehnt | OhneBoard | OhneSichtbaresBoard | OhneBearbeitungsrecht | UnzulaessigeSpalte | UnbekannteZustaendige` aus `POST /api/aufgaben` ([A00003](A00003-host-und-api.md)); später Sammelanlegen (I0096), Duplizieren (I0097), Anlegen ohne Board (I0098), `key` (I0039)
 - ausgehend: Tabellen `dbo.Aufgabe` und `dbo.AufgabeZustaendige` über [A00005 Datenzugriff](A00005-datenzugriff.md) (eigenes Repository im Topic)
-- ausgehend: `Boards.Platzieren(tx, …, Oben)` ([A00032](A00032-platzierung.md)), `Nummernkreise.Naechste(tx, kreis, 1)` ([A00025](A00025-nummernkreise.md)), `Rechte.Darf(benutzer, board, bearbeiten)` ([A00015](A00015-rechte.md)), `Ereignisse.Anhaengen(tx, …)` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
-- ausgehend: eine Frage an das Topic `Benutzer` („gibt es dieses Kürzel?“), nie die Tabelle
+- ausgehend: `PlatzRepository.LiesAnlageortAsync` und `PlatziereObenAsync(tx, ort, aufgabeId)` ([A00032](A00032-platzierung.md)), `NummernkreisRepository.NaechsteAsync(tx, kreis)` ([A00025](A00025-nummernkreise.md)), `RechteRepository.FindeSichtbaresAsync(benutzer, slug)` mit `Boardstufe.Bearbeiten` ([A00015](A00015-rechte.md)), `EreignisRepository.AufgabeAngelegtAnhaengenAsync` und `ZugangAnhaengenAsync` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
+- ausgehend: eine Frage an das Topic `Personen` („welche dieser Kürzel sind unbekannt?“, `PersonenRepository.UnbekannteKuerzelAsync`), nie die Tabelle
 - Zeit und GUID über Provider
 
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
-- [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00021 Benutzer](A00021-benutzer.md)
+- [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00052 Personen](A00052-personen.md) (Zuständige); vom Topic Benutzer kommt nur der angemeldete Benutzer als Eingabe ([A00021](A00021-benutzer.md))
 
 ## Entscheidungen
 
@@ -45,11 +45,12 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 ## Offene Fragen
 
 - Kürzel einer Person unveränderlich? Empfehlung ja (ADR-0016, Offene Fragen); Frage an den product-owner mit I0019/I0133.
+- Die kleine Kürzelliste gibt es zweimal, `Aufgaben/Kuerzelliste` (Eingabe, Ergebnis `UnbekannteZustaendige`) und `Boards/Ansicht/Kartenzustaendige` (Anzeige an der Karte); bewusst nicht zusammengelegt: sie gehören verschiedenen Topics mit verschiedenem Sinn (Eingabe der Anlage gegen Anzeige einer Karte), eine gemeinsame Klasse hängte die Ansicht an die Aufgaben oder verlangte einen geteilten Kern für zehn Zeilen.
 - Titel 1–200 Zeichen; der Auftrag nennt keine Grenze.
 
 ## Notizen / Quellen
 
-Eine Transaktion, Reihenfolge: Board lesen, Spalte lesen `WITH (HOLDLOCK)` → Aufgabe und Zuständige einfügen → Platz (Folge) → Ereignis und Zugang → Zähler → Kreis und Nummer in die eigene Zeile. `Aufgabe.Id` GUID, geclustert; `NummernkreisId`/`Nummer` NULL bis zum ersten Board; `UX_Aufgabe_Nummer (NummernkreisId, Nummer) WHERE Nummer IS NOT NULL` (ein `UNIQUE` ließe nur eine Aufgabe ohne Nummer zu, Probe). Zuständige als Kürzel (≤ 8), geprüft gegen `Benutzer.Kuerzel`, bis das Topic der Personen (I0019/I0133) den Fremdschlüssel nachreicht. Die API setzt bei fehlendem `zustaendige` keine Zuständigen; die Vorbelegung sendet der Dialog.
+Eine Transaktion, Reihenfolge: Board lesen, Spalte lesen `WITH (HOLDLOCK)` → Aufgabe und Zuständige einfügen → Platz (Folge) → Ereignis und Zugang → Zähler → Kreis und Nummer in die eigene Zeile. `Aufgabe.Id` GUID, geclustert; `NummernkreisId`/`Nummer` NULL bis zum ersten Board; `UX_Aufgabe_Nummer (NummernkreisId, Nummer) WHERE Nummer IS NOT NULL` (ein `UNIQUE` ließe nur eine Aufgabe ohne Nummer zu, Probe). Zuständige als Kürzel (≤ 8), geprüft über das Topic Personen, mit Fremdschlüssel auf `Person.Kuerzel` schon in `0006_aufgabe.sql`; `Titel` ist `NVARCHAR(400)` für höchstens 200 Codepunkte. Die API setzt bei fehlendem `zustaendige` keine Zuständigen; die Vorbelegung sendet der Dialog.
 
 Körpergrenze: Bestand 16 KiB (`Jsonanfrage.HoechstgroesseInByte`), vor dem Lesen gesetzt; Abweisung `413 anfrage.zu-gross`; Grenzprobe fürs Gate: `Content-Length: 16385` und chunked 1 MiB.
 

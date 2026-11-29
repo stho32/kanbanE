@@ -24,7 +24,7 @@ Die Komponente vergibt und schreibt den Platz einer Aufgabe in einer Spalte; die
 
 ## Schnittstellen
 
-- eingehend: `Platzieren(tx, board, spalte, aufgabe, Oben)` aus `Aufgaben` (I0094); später `Platzieren(…, An(n))`, `Neuordnen(tx, board, spalte)` und das Entfernen eines Platzes aus den Bewegen-Slices (I0062, I0129)
+- eingehend: `PlatzRepository.LiesAnlageortAsync(tx, board, spalte?)` (liefert den Anlageort samt Kreis und Spaltennamen oder nichts) und `PlatziereObenAsync(tx, ort, aufgabeId)` aus `Aufgaben` (I0094); später `Platzieren(…, An(n))`, `Neuordnen(tx, board, spalte)` und das Entfernen eines Platzes aus den Bewegen-Slices (I0062, I0129)
 - ausgehend: `dbo.Platz` und `SEQUENCE dbo.PlatzOben` über [A00005 Datenzugriff](A00005-datenzugriff.md)
 
 ## Abhaengigkeiten
