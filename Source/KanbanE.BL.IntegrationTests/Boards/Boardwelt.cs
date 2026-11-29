@@ -90,9 +90,19 @@ internal sealed class Boardwelt : IAsyncDisposable
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
         befehl.CommandText = """
+            INSERT INTO dbo.Aufgabe (Id, Titel, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 SELECT @AufgabeId, N'Aufgabe', SYSDATETIMEOFFSET(), @BenutzerId, SYSDATETIMEOFFSET(), @BenutzerId
+                  WHERE NOT EXISTS
+                        (
+                            SELECT 1
+                              FROM dbo.Aufgabe a
+                             WHERE a.Id = @AufgabeId
+                        );
+
             INSERT INTO dbo.Platz (BoardId, SpalteId, Position, AufgabeId)
                  VALUES (@BoardId, @SpalteId, @Position, @AufgabeId);
             """;
+        befehl.Parameters.AddWithValue("@BenutzerId", Mi.Id);
         befehl.Parameters.AddWithValue("@BoardId", board.Id);
         befehl.Parameters.AddWithValue("@SpalteId", Spalte(board, spalte).Id);
         befehl.Parameters.AddWithValue("@Position", position);
@@ -116,9 +126,33 @@ internal sealed class Boardwelt : IAsyncDisposable
 
         await using var verbindung = new SqlConnection(Verbindung);
         await verbindung.OpenAsync();
+        await LegeAufgabenAnAsync(verbindung, aufgaben);
         using var kopie = new SqlBulkCopy(verbindung) { DestinationTableName = "dbo.Platz" };
         await kopie.WriteToServerAsync(tabelle);
         return aufgaben;
+    }
+
+    private async Task LegeAufgabenAnAsync(SqlConnection verbindung, IReadOnlyList<Guid> aufgaben)
+    {
+        using var tabelle = new System.Data.DataTable();
+        tabelle.Columns.Add("Id", typeof(Guid));
+        tabelle.Columns.Add("Titel", typeof(string));
+        tabelle.Columns.Add("AngelegtAm", typeof(DateTimeOffset));
+        tabelle.Columns.Add("AngelegtVonBenutzerId", typeof(int));
+        tabelle.Columns.Add("GeaendertAm", typeof(DateTimeOffset));
+        tabelle.Columns.Add("GeaendertVonBenutzerId", typeof(int));
+        foreach (var aufgabe in aufgaben)
+        {
+            tabelle.Rows.Add(aufgabe, "Aufgabe", Zehn, Mi.Id, Zehn, Mi.Id);
+        }
+
+        using var kopie = new SqlBulkCopy(verbindung) { DestinationTableName = "dbo.Aufgabe" };
+        foreach (System.Data.DataColumn spalte in tabelle.Columns)
+        {
+            kopie.ColumnMappings.Add(spalte.ColumnName, spalte.ColumnName);
+        }
+
+        await kopie.WriteToServerAsync(tabelle);
     }
 
     public async Task EntferneAsync(Guid aufgabe)

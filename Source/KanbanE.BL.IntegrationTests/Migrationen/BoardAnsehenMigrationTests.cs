@@ -10,7 +10,7 @@ public sealed class BoardAnsehenMigrationTests
     private static readonly DateTimeOffset EingespieltAm = new(2026, 11, 28, 12, 0, 0, TimeSpan.Zero);
 
     [Test]
-    public async Task Wenn_migriert_wird_dann_haben_Platz_und_BoardNutzung_ihre_Schluessel_und_Platz_keinen_Fremdschluessel_auf_Aufgabe()
+    public async Task Wenn_migriert_wird_dann_haben_Platz_und_BoardNutzung_ihre_Schluessel_und_Platz_zeigt_seit_0006_auf_die_Aufgabe()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
         var verbindung = datenbank.Verbindungszeichenfolge;
@@ -46,7 +46,7 @@ public sealed class BoardAnsehenMigrationTests
             "BoardNutzung:PK_BoardNutzung:11:BenutzerId,BoardId|" +
             "Platz:PK_Platz:11:BoardId,SpalteId,Position|" +
             "Platz:UQ_Platz_Board_Aufgabe:01:BoardId,AufgabeId"));
-        Assert.That(fremdschluessel, Is.EqualTo("BoardNutzung->Benutzer|BoardNutzung->Board|Platz->Board|Platz->Spalte"));
+        Assert.That(fremdschluessel, Is.EqualTo("BoardNutzung->Benutzer|BoardNutzung->Board|Platz->Aufgabe|Platz->Board|Platz->Spalte"));
     }
 
     [Test]
@@ -57,6 +57,16 @@ public sealed class BoardAnsehenMigrationTests
         await new MigrationenEinspielen().EinspielenAsync(verbindung, EingespieltAm);
         await LegeBoardMitSpalteAnAsync(verbindung);
         const string platziere = """
+            INSERT INTO dbo.Aufgabe (Id, Titel, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 SELECT @AufgabeId, N'Aufgabe', SYSDATETIMEOFFSET(), b.Id, SYSDATETIMEOFFSET(), b.Id
+                   FROM dbo.Benutzer b
+                  WHERE NOT EXISTS
+                        (
+                            SELECT 1
+                              FROM dbo.Aufgabe a
+                             WHERE a.Id = @AufgabeId
+                        );
+
             INSERT INTO dbo.Platz (BoardId, SpalteId, Position, AufgabeId)
                  SELECT s.BoardId, s.Id, @Position, @AufgabeId
                    FROM dbo.Spalte s;
