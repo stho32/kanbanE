@@ -3,7 +3,7 @@ id: D00003
 name: Spalte
 status: Aktiv
 sprache: de
-verwandt: [D00001, D00004, D00007, D00015, D00021, D00022, D00045]
+verwandt: [D00001, D00004, D00007, D00015, D00021, D00022, D00045, D00046]
 gebiet: Board
 code: [Spalte, dbo.Spalte]
 ---
@@ -46,5 +46,6 @@ Eine Spalte ist ein Fach auf dem Board, in dem die Karten untereinander hängen,
 ## Notizen / Quellen
 
 - Quelle: `Dokumentation/Auftrag/kanbanE-auftrag.md`, Abschnitt „Board → Spalten“; [ADR-0013](../../Dokumentation/ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md), Punkte 4 und 5; [A00024](../../Dokumentation/Architektur/A00024-boards.md).
-- Nicht verwenden: „Status“ — die Quellen nennen den Ort Spalte; „Erledigt“ ist eine Spalte, kein Zustand der Aufgabe; der einzige Zustand der Aufgabe ist „archiviert“.
+- Sprachregel (PO #62, 2026-11-30): **Spalten werden „geordnet“** (ihre Reihenfolge ändern, Einrichten I0075), nie umsortiert; „Umsortieren“ heißt Karten innerhalb einer Spalte ([Umsortieren](D00046-umsortieren.md)). Quelle: [PO-Entscheidung](../../AI-Team/po-entscheidungen.md), #62 I0062, Zeile vom 2026-11-30.
+- Nicht verwenden: „Status“ — die Quellen nennen den Ort Spalte; „Erledigt“ ist eine Spalte, kein Zustand der Aufgabe; der einzige Zustand der Aufgabe ist „archiviert“; „Spalten umsortieren“ — Spalten werden geordnet.
 - Oberfläche (de): Spaltenkopf mit Name und Zahl aller Karten der Spalte, auch wenn nur ein Teil angezeigt wird; zusammengeklappt ein Streifen mit gedrehtem Namen. [Dialog D0007 Board](../Wireframes/D0007.dc.html), „Board-Sicht“, Spalten.
