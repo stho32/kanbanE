@@ -220,7 +220,8 @@ public sealed class AufgabeAnlegenTests
         var gross = await fall.WennEinClientDenRumpfSendetAsync(mi, zweiunddreissigMebibyte, gestueckelt: true);
         var zuwachs = fall.SpeicherDesProgrammsInByte() - speicherVorher;
 
-        Assert.That(new[] { einMebibyte.Status, gross.Status }, Is.All.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 201");
+        AufgabeAnlegen.DannWurdeAbgewiesen(einMebibyte, 413, "anfrage.zu-gross");
+        Assert.That(gross.Status, Is.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 201");
         Assert.That(zuwachs, Is.LessThan(1024 * 1024), $"Speicher wuchs bei 32 MiB Körper um {zuwachs} Byte");
         Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero);
     }
