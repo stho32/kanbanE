@@ -194,23 +194,45 @@ public sealed class BoardAnlegenTests
     {
         await Datenbank.FuehreAusAsync(verbindung, """
             INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
-                 VALUES (N'sa', N'Superadmin', 1, SYSDATETIMEOFFSET()),
-                        (N'mi', N'Mi', 1, SYSDATETIMEOFFSET()),
-                        (N'jb', N'Jb', 1, SYSDATETIMEOFFSET());
-            INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
-                 SELECT Id,
-                        CASE Kuerzel WHEN N'sa' THEN N'superadmin' ELSE Kuerzel END,
-                        'test',
-                        CASE Kuerzel WHEN N'sa' THEN 1 ELSE 0 END,
-                        0,
-                        SYSDATETIMEOFFSET()
-                   FROM dbo.Person;
+            VALUES (N'sa', N'Superadmin', 1, SYSDATETIMEOFFSET()),
+                   (N'mi', N'Mi', 1, SYSDATETIMEOFFSET()),
+                   (N'jb', N'Jb', 1, SYSDATETIMEOFFSET());
+
+            INSERT INTO dbo.Benutzer
+                   (
+                       PersonId,
+                       Anmeldename,
+                       PasswortHash,
+                       IstSuperadmin,
+                       MussPasswortAendern,
+                       AngelegtAm
+                   )
+            SELECT p.Id,
+                   CASE
+                       WHEN p.Kuerzel = N'sa'
+                       THEN N'superadmin'
+                       ELSE p.Kuerzel
+                   END,
+                   'test',
+                   CASE
+                       WHEN p.Kuerzel = N'sa'
+                       THEN 1
+                       ELSE 0
+                   END,
+                   0,
+                   SYSDATETIMEOFFSET()
+              FROM dbo.Person p;
             """);
     }
 
     private static async Task<AngemeldeterBenutzer> BenutzerAsync(string verbindung, string name, bool istSuperadmin = false)
     {
-        var zeile = await Datenbank.LiesWertAsync(verbindung, $"SELECT CONCAT(b.Id, '|', p.Kuerzel) FROM dbo.Benutzer b JOIN dbo.Person p ON p.Id = b.PersonId WHERE b.Anmeldename = '{name}'");
+        var zeile = await Datenbank.LiesWertAsync(verbindung, $"""
+            SELECT CONCAT(b.Id, '|', p.Kuerzel)
+              FROM dbo.Benutzer b
+              JOIN dbo.Person p ON p.Id = b.PersonId
+             WHERE b.Anmeldename = '{name}';
+            """);
         var teile = ((string)zeile!).Split('|');
         return new AngemeldeterBenutzer(int.Parse(teile[0]), name, teile[1], istSuperadmin);
     }
