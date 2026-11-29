@@ -49,6 +49,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public Boardumschalter Boardumschalter => new(_seite);
 
+    public BoardwechselImBrowser Boardwechsel => new(_seite);
+
     public Boardsicht Boardsicht => new(_seite);
 
     public Aufgabendialog Aufgabendialog => _aufgabendialog;

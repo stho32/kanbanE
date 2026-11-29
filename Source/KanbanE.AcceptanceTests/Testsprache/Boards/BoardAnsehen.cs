@@ -55,6 +55,12 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
     }
 
+    public async Task GegebenJbHatAngelegtAsync(string titel)
+    {
+        var antwort = await Api.LegeAnAsync(titel, await JbAsync());
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+    }
+
     public Task GegebenKartenAsync(string slug, string spalte, params (Guid Aufgabe, long Position)[] plaetze) =>
         Platzanlage.PlatziereAsync(anmeldung.TestdatenbankVerbindung, slug, spalte, plaetze);
 
@@ -170,6 +176,17 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         Api.LiesSeiteAsync(slug, spalteId, cookie, abfrage);
 
     public Task<Apiantwort> WennDieAuswahlGelesenWirdAsync(string? cookie, string abfrage) => Api.LiesAuswahlAsync(cookie, abfrage);
+
+    public Task<Apiantwort> WennNachBoardsGesuchtWirdAsync(string text, string? cookie, bool mitSortierung = false) =>
+        Api.SucheAsync(text, cookie, mitSortierung);
+
+    public static void DannFindetDieSuche(Apiantwort antwort, params string[] slugs)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        Assert.That(SlugsDerAuswahl(antwort), Is.EqualTo(slugs));
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(json.RootElement.GetProperty("weiter").GetBoolean(), Is.False);
+    }
 
     public Task<Apiantwort> WennGemerktWirdAsync(string slug, string? cookie, string? inhalt = null, bool gestueckelt = false) =>
         Api.MerkeAsync(slug, cookie, inhalt, gestueckelt);
