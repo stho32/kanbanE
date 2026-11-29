@@ -195,6 +195,6 @@ public sealed class BoardAnsehenAltbestandMigrationTests
              WHERE b.Anmeldename = N'{anmeldename}';
             """);
         var teile = ((string)zeile!).Split('|');
-        return new AngemeldeterBenutzer(int.Parse(teile[0]), anmeldename, anmeldename, teile[1] == "1");
+        return new AngemeldeterBenutzer(int.Parse(teile[0]), anmeldename, anmeldename, teile[1] == "1", Sitzungswert.IdHashVon("sitzung"));
     }
 }
