@@ -315,12 +315,15 @@ public sealed class BoardAnsehenTests
     }
 
     [Test]
-    public async Task Wenn_eine_Leseantwort_eine_Sekunde_oder_laenger_dauert_dann_steht_anfrage_langsam_auch_ohne_Debug_und_eine_schnelle_nicht()
+    public async Task Wenn_eine_Leseantwort_eine_Sekunde_oder_laenger_dauert_dann_steht_anfrage_langsam_auch_ohne_Debug_ohne_Titel_und_Rohpfad_und_eine_schnelle_nicht()
     {
-        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        const string titel = "Reviewmarke50";
+        const string slug = "reviewmarke50";
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await fall.GegebenMiHatAngelegtAsync(titel);
         var mi = await fall.MiAsync();
-        await fall.WennGelesenWirdAsync("entwicklung", mi);
-        await fall.WennGelesenWirdAsync("entwicklung", mi);
+        await fall.WennGelesenWirdAsync(slug, mi);
+        await fall.WennGelesenWirdAsync(slug, mi);
         Assert.That(await fall.ProtokollEnthaeltAsync(_ => fall.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "board.gelesen") == 2), Is.True,
             "Positivkontrolle: beide schnellen Antworten stehen im Protokoll");
         var langsamVorher = fall.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anfrage.langsam");
@@ -329,24 +332,40 @@ public sealed class BoardAnsehenTests
         Task<Apiantwort> langsam;
         await using (await fall.HalteDieBoardtabelleGesperrtAsync())
         {
-            langsam = fall.WennGelesenWirdAsync("entwicklung", mi);
+            langsam = fall.WennGelesenWirdAsync(slug, mi);
             await Task.Delay(1500);
         }
 
         var antwort = await langsam;
         Assert.That(antwort.Status, Is.EqualTo(200));
-        Assert.That(await fall.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "anfrage.langsam"), Is.True, string.Join(" | ", fall.Konsolenausgabe()));
-        var zeilen = fall.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.langsam").ToList();
-        Assert.That(zeilen, Has.Count.EqualTo(langsamVorher + 1));
+        var eigeneZeileInKonsole = await fall.ProtokollEnthaeltAsync(_ => EigeneLangsamzeilen(fall.Konsolenprotokoll(), langsamVorher).Count == 1);
+        Assert.That(eigeneZeileInKonsole, Is.True, string.Join(" | ", fall.Konsolenausgabe()));
+        var eigeneZeileInDatei = await fall.ProtokollDateiEnthaeltAsync(zeilen => EigeneLangsamzeilen(zeilen, langsamVorher).Count == 1);
+        Assert.That(eigeneZeileInDatei, Is.True, string.Join(" | ", fall.Dateiprotokoll().Select(zeile => zeile.Roh)));
+        var alleInKonsole = fall.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.langsam").ToList();
+        Assert.That(alleInKonsole, Has.Count.EqualTo(langsamVorher + 1));
+        var inKonsole = EigeneLangsamzeilen(fall.Konsolenprotokoll(), langsamVorher).Single();
+        var inDatei = EigeneLangsamzeilen(fall.Dateiprotokoll(), langsamVorher).Single();
         Assert.Multiple(() =>
         {
-            Assert.That(zeilen[^1].Stufe, Is.EqualTo("Warning"));
-            Assert.That(zeilen[^1].Zahl("status"), Is.EqualTo(200));
-            Assert.That(zeilen[^1].Text("methode"), Is.EqualTo("GET"));
-            Assert.That(zeilen[^1].Text("pfad"), Is.EqualTo("/api/boards/entwicklung"));
-            Assert.That(zeilen[^1].Zahl("dauer_ms"), Is.GreaterThanOrEqualTo(1000));
+            Assert.That(inKonsole.Stufe, Is.EqualTo("Warning"));
+            Assert.That(inKonsole.Zahl("status"), Is.EqualTo(200));
+            Assert.That(inKonsole.Text("methode"), Is.EqualTo("GET"));
+            Assert.That(inKonsole.Text("route"), Is.EqualTo("/api/boards/{slug}"), "die Vorlage der Route, nie der Pfad");
+            Assert.That(inKonsole.Hat("pfad"), Is.False);
+            Assert.That(inKonsole.Zahl("pfad_laenge"), Is.EqualTo(("/api/boards/" + slug).Length));
+            Assert.That(inKonsole.Zahl("dauer_ms"), Is.GreaterThanOrEqualTo(1000));
+            foreach (var zeile in new[] { inKonsole, inDatei })
+            {
+                Assert.That(zeile.Roh, Does.Not.Contain("reviewmarke50").IgnoreCase, "kein Titel, kein Slug");
+                Assert.That(zeile.Roh, Does.Not.Contain("/api/boards/" + slug), "kein Rohpfad");
+                Assert.That(zeile.Stufe, Is.EqualTo("Warning"));
+            }
         });
     }
+
+    private static List<Protokollzeile> EigeneLangsamzeilen(IEnumerable<Protokollzeile> zeilen, int vorher) =>
+        zeilen.Where(zeile => zeile.Ereignis == "anfrage.langsam").Skip(vorher).ToList();
 
     [Test]
     public async Task Wenn_mi_ein_Board_merkt_dann_steht_board_gemerkt_mit_Board_und_Benutzerkennung_nur_auf_Debug()

@@ -7,6 +7,7 @@ namespace KanbanE.Web.Protokoll;
 internal static class Anfragekontext
 {
     private const string GrundUnbenannt = "ohne-grund";
+    private const string RouteUnbekannt = "keine-route";
     private const int ErsteAbweisung = 400;
     private const int LetzteAbweisung = 499;
     private const long LangsamAbMillisekunden = 1000;
@@ -39,7 +40,8 @@ internal static class Anfragekontext
         var istLangsameLeseantwort = anfrage.Method == HttpMethods.Get && dauerMs >= LangsamAbMillisekunden;
         if (istLangsameLeseantwort)
         {
-            Log.Warning("anfrage.langsam status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, pfad, pfadLaenge, dauerMs);
+            // Auf der Standardstufe nie der Pfad: Er enthält den Slug des Boards, und der entsteht aus dessen Titel. Die Vorlage der Route ist fest.
+            Log.Warning("anfrage.langsam status={Status} methode={Methode} route={Route} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, RouteVon(kontext), pfadLaenge, dauerMs);
         }
 
         var istAbgewiesen = status is >= ErsteAbweisung and <= LetzteAbweisung;
@@ -48,5 +50,11 @@ internal static class Anfragekontext
             var grund = Abweisung.GrundVon(kontext) ?? GrundUnbenannt;
             Log.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}", status, grund, anfrage.Method, pfad, pfadLaenge);
         }
+    }
+
+    private static string RouteVon(HttpContext kontext)
+    {
+        var vorlage = (kontext.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText;
+        return vorlage ?? RouteUnbekannt;
     }
 }

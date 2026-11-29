@@ -154,6 +154,24 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
 
     public Task<bool> ProtokollEnthaeltAsync(Func<Protokollzeile, bool> gesucht) => anmeldung.ProtokollEnthaeltBinnenSekundenAsync(gesucht, 10);
 
+    public IReadOnlyList<Protokollzeile> Dateiprotokoll() => anmeldung.Instanz.Dateiprotokoll();
+
+    public async Task<bool> ProtokollDateiEnthaeltAsync(Func<IReadOnlyList<Protokollzeile>, bool> gesucht)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < ende)
+        {
+            if (gesucht(Dateiprotokoll()))
+            {
+                return true;
+            }
+
+            await Task.Delay(50);
+        }
+
+        return false;
+    }
+
     public async Task<IReadOnlyList<(int Status, string Grund)>> AbweisungenImProtokollAsync(int erwartet)
     {
         await anmeldung.ProtokollEnthaeltBinnenSekundenAsync(_ => Abweisungen().Count >= erwartet, 10);
