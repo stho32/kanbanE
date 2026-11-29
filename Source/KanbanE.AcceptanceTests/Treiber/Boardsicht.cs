@@ -142,6 +142,8 @@ internal sealed class Boardsicht(IPage seite)
     {
         var umschalter = seite.Locator("#board-umschalter");
         await umschalter.ClickAsync();
+        await Assertions.Expect(seite.GetByRole(AriaRole.Combobox, new() { Name = "Board suchen" })).ToBeFocusedAsync();
+        await seite.Keyboard.PressAsync("Tab");
         await Assertions.Expect(seite.GetByRole(AriaRole.Button, new() { Name = "Board anlegen", Exact = true })).ToBeFocusedAsync();
         await seite.Keyboard.PressAsync("Escape");
         await Assertions.Expect(umschalter).ToBeFocusedAsync();
