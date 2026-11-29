@@ -70,20 +70,65 @@ public class EigenesPasswortBremseApiTests
     }
 
     [Test]
+    public async Task Wenn_die_aenderung_zum_fuenften_mal_scheitert_und_dann_gesperrt_abweist_dann_steht_der_anmeldename_in_keiner_zeile_der_beiden_anfragen_in_konsole_und_datei()
+    {
+        await using var instanz = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var passwort = new EigenesPasswort(instanz);
+        var sitzung = await passwort.BenutzerIstAngemeldetAsync(Marke, $"{Marke}-passwort-4711", "marke");
+        await passwort.GegebenFehlversucheBeimAendernAsync(sitzung, 4);
+
+        var fuenfter = await passwort.AendereAsync(sitzung, Vertippt);
+        var gesperrt = await passwort.AendereAsync(sitzung, Vertippt);
+        await instanz.BeendeGeordnetAsync();
+
+        EigenesPasswort.IstFehler(fuenfter, 400, "passwort.bisheriges-falsch");
+        IstGesperrt(gesperrt, "passwort.warten");
+        foreach (var (senke, zeilen) in new[] { ("Konsole", instanz.Konsolenprotokoll()), ("Datei", instanz.Dateiprotokoll()) })
+        {
+            var sperrzeile = zeilen.Single(zeile => zeile.Ereignis == "passwort.gesperrt");
+            var abweisungDes429 = zeilen.Single(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") == 429);
+            Assert.That((sperrzeile.Zahl("fehlversuche"), sperrzeile.Zahl("wartezeitsekunden")), Is.EqualTo(((int?)5, (int?)30)), $"{senke}: Sperrzeile");
+            var beide = zeilen.Where(zeile => zeile.Anfrage == sperrzeile.Anfrage || zeile.Anfrage == abweisungDes429.Anfrage).ToList();
+            Assert.That(beide.Where(zeile => zeile.Ereignis == "passwort.aenderung-abgewiesen").Select(zeile => zeile.Text("grund")),
+                Is.EquivalentTo(new[] { "passwort.bisheriges-falsch", "passwort.warten" }), $"{senke}: Positivkontrolle, die Zeilen der beiden Anfragen sind da");
+            Assert.That(beide.Count(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Anfrage == abweisungDes429.Anfrage), Is.EqualTo(1), $"{senke}: eine Zeile je Abweisung");
+            Assert.That(beide.Select(zeile => zeile.Roh), Has.None.Contain(Marke), $"{senke}: der Anmeldename steht in keiner Zeile der beiden Anfragen");
+            Assert.That(beide.Where(zeile => zeile.Ereignis == "passwort.aenderung-abgewiesen").Select(zeile => zeile.Zahl("benutzerid") ?? 0), Has.All.GreaterThan(0), $"{senke}: nur die Benutzer-ID als Bezug");
+        }
+    }
+
+    [Test]
+    public async Task Wenn_viele_aenderungen_gleichzeitig_auf_einen_pruefplatz_warten_dann_steht_der_anmeldename_in_keiner_zeile_der_503_in_konsole_und_datei()
+    {
+        var einPlatz = new Dictionary<string, string> { ["DOTNET_PROCESSOR_COUNT"] = "2" };
+        await using var instanz = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync(umgebung: einPlatz);
+        var passwort = new EigenesPasswort(instanz);
+
+        var antworten = await FlutVonAenderungenAsync(passwort, Marke);
+        await instanz.BeendeGeordnetAsync();
+
+        var ueberlastet = antworten.Where(versuch => versuch.Antwort.Status == 503).ToArray();
+        Assert.That(ueberlastet, Is.Not.Empty, "Positivkontrolle: es gab eine 503");
+        foreach (var (senke, zeilen) in new[] { ("Konsole", instanz.Konsolenprotokoll()), ("Datei", instanz.Dateiprotokoll()) })
+        {
+            var zeilenDerAbweisung = zeilen.Where(zeile => zeile.Ereignis == "passwort.aenderung-abgewiesen" && zeile.Text("grund") == "passwort.ueberlastet").ToList();
+            Assert.That(zeilenDerAbweisung, Has.Count.EqualTo(ueberlastet.Length), $"{senke}: je 503 eine Zeile der Passwortänderung");
+            var anfragen = zeilenDerAbweisung.Select(zeile => zeile.Anfrage).ToHashSet();
+            var abweisungen = zeilen.Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") == 503).ToList();
+            Assert.That(abweisungen, Has.Count.EqualTo(ueberlastet.Length), $"{senke}: je 503 genau eine Zeile anfrage.abgewiesen");
+            var dieserAnfragen = zeilen.Where(zeile => anfragen.Contains(zeile.Anfrage)).ToList();
+            Assert.That(dieserAnfragen.Select(zeile => zeile.Roh), Has.None.Contain(Marke), $"{senke}: der Anmeldename steht in keiner Zeile der 503-Anfragen");
+        }
+    }
+
+    [Test]
     public async Task Wenn_viele_aenderungen_gleichzeitig_auf_einen_pruefplatz_warten_dann_503_passwort_ueberlastet_und_deren_versuch_zaehlt_nicht()
     {
         var einPlatz = new Dictionary<string, string> { ["DOTNET_PROCESSOR_COUNT"] = "2" };
         await using var instanz = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync(umgebung: einPlatz);
         var passwort = new EigenesPasswort(instanz);
-        var benutzer = new List<(string Name, string Sitzung)>();
-        foreach (var nummer in Enumerable.Range(1, 30))
-        {
-            var name = $"flut{nummer:00}";
-            benutzer.Add((name, await passwort.BenutzerIstAngemeldetAsync(name, $"{name}-passwort-4711")));
-        }
 
-        var versuche = benutzer.Select(person => Task.Run(async () => (person.Name, person.Sitzung, Antwort: await passwort.AendereAsync(person.Sitzung, Vertippt)))).ToArray();
-        var antworten = await Task.WhenAll(versuche);
+        var antworten = await FlutVonAenderungenAsync(passwort, "flut");
 
         var ueberlastet = antworten.Where(versuch => versuch.Antwort.Status == 503).ToArray();
         var geprueft = antworten.Where(versuch => versuch.Antwort.Status == 400).ToArray();
@@ -102,5 +147,20 @@ public class EigenesPasswortBremseApiTests
         var abgewiesen = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Zahl("status") == 503).ToArray();
         Assert.That(abgewiesen, Has.Length.EqualTo(ueberlastet.Length), "je 503 genau eine Zeile anfrage.abgewiesen");
         Assert.That(abgewiesen.Select(zeile => zeile.Text("grund")).Distinct(), Is.EqualTo(new[] { "passwort.ueberlastet" }));
+    }
+
+    private const string Marke = "Kanbane-Marke-7741";
+
+    private static async Task<(string Name, string Sitzung, Apiantwort Antwort)[]> FlutVonAenderungenAsync(EigenesPasswort passwort, string praefix)
+    {
+        var benutzer = new List<(string Name, string Sitzung)>();
+        foreach (var nummer in Enumerable.Range(1, 30))
+        {
+            var name = $"{praefix}{nummer:00}";
+            benutzer.Add((name, await passwort.BenutzerIstAngemeldetAsync(name, $"{name}-passwort-4711", $"f{nummer:00}")));
+        }
+
+        var versuche = benutzer.Select(person => Task.Run(async () => (person.Name, person.Sitzung, Antwort: await passwort.AendereAsync(person.Sitzung, Vertippt)))).ToArray();
+        return await Task.WhenAll(versuche);
     }
 }

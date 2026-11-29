@@ -224,7 +224,7 @@ public class EigenesPasswortApiTests
 
     [TestCase(Vertippt, Alt, "passwort.bisheriges-falsch", "Warning")]
     [TestCase(Alt, "kurz", "passwort.zu-kurz", "Information")]
-    public async Task Wenn_die_aenderung_fachlich_abgewiesen_wird_dann_nennt_die_zeile_den_benutzer_und_die_stufe_trennt_verdacht_von_vertippen(string bisheriges, string neues, string grund, string stufe)
+    public async Task Wenn_die_aenderung_fachlich_abgewiesen_wird_dann_nennt_die_zeile_nur_die_benutzer_id_und_die_stufe_trennt_verdacht_von_vertippen(string bisheriges, string neues, string grund, string stufe)
     {
         await using var instanz = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
         var passwort = new EigenesPasswort(instanz);
@@ -235,7 +235,9 @@ public class EigenesPasswortApiTests
         var gesehen = await instanz.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == "passwort.aenderung-abgewiesen", 10);
         Assert.That(gesehen, Is.True, string.Join(" | ", instanz.Konsolenausgabe()));
         var zeile = instanz.Konsolenprotokoll().Single(z => z.Ereignis == "passwort.aenderung-abgewiesen");
-        Assert.That((zeile.Text("grund"), zeile.Text("benutzer"), zeile.Stufe), Is.EqualTo((grund, "mi", stufe)));
+        Assert.That((zeile.Text("grund"), zeile.Stufe), Is.EqualTo((grund, stufe)));
+        Assert.That(zeile.Hat("benutzer"), Is.False, "der Anmeldename steht nicht in der Abweisung");
+        Assert.That(zeile.Zahl("benutzerid"), Is.GreaterThan(0), "die Benutzer-ID ist der Bezug");
     }
 
     [TestCase("ohne Cookie", 401, "anmeldung.erforderlich")]

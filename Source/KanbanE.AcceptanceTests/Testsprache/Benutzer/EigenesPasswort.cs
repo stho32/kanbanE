@@ -16,9 +16,9 @@ internal sealed class EigenesPasswort(AnmeldenUndAbmelden instanz)
 
     public Task<string> JbIstAngemeldetAsync() => BenutzerIstAngemeldetAsync("jb", PasswortVonJb);
 
-    public async Task<string> BenutzerIstAngemeldetAsync(string name, string passwort)
+    public async Task<string> BenutzerIstAngemeldetAsync(string name, string passwort, string? kuerzel = null)
     {
-        await instanz.LegeBenutzerAnAsync(name, passwort);
+        await instanz.LegeBenutzerAnAsync(name, passwort, kuerzel);
         var anmeldung = await instanz.WennSichEinClientAnmeldetAsync(name, passwort);
         Assert.That(anmeldung.Status, Is.EqualTo(200));
         return SuperadminFestlegen.SitzungscookieAus(anmeldung)!;
