@@ -143,11 +143,33 @@ public class ArchitekturTests
     {
         var verweise = _quelle.Topicverweise("KanbanE.BL");
 
-        var zyklen = verweise
-            .SelectMany(topic => topic.Value.Where(ziel => verweise[ziel].Contains(topic.Key)).Select(ziel => string.CompareOrdinal(topic.Key, ziel) < 0 ? $"{topic.Key} <-> {ziel}" : $"{ziel} <-> {topic.Key}"))
-            .Distinct()
-            .OrderBy(zyklus => zyklus, StringComparer.Ordinal);
+        Assert.That(GegenseitigeVerweise(verweise), Is.Empty);
+    }
 
-        Assert.That(zyklen, Is.Empty);
+    [TestCase("Boards")]
+    public void R6_die_komponenten_eines_topics_haengen_nur_in_eine_richtung_voneinander_ab(string topic)
+    {
+        var verweise = _quelle.Komponentenverweise("KanbanE.BL", topic);
+
+        Assert.That(GegenseitigeVerweise(verweise), Is.Empty);
+    }
+
+    private static IEnumerable<string> GegenseitigeVerweise(IReadOnlyDictionary<string, IReadOnlySet<string>> verweise)
+    {
+        return verweise
+            .SelectMany(eintrag => eintrag.Value.Where(ziel => verweise[ziel].Contains(eintrag.Key)).Select(ziel => Paar(eintrag.Key, ziel)))
+            .Distinct()
+            .OrderBy(paar => paar, StringComparer.Ordinal);
+    }
+
+    private static string Paar(string eins, string zwei)
+    {
+        var istGeordnet = string.CompareOrdinal(eins, zwei) < 0;
+        if (istGeordnet)
+        {
+            return $"{eins} <-> {zwei}";
+        }
+
+        return $"{zwei} <-> {eins}";
     }
 }

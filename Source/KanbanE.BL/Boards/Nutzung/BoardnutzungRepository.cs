@@ -1,5 +1,4 @@
 using KanbanE.BL.Benutzer;
-using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using Microsoft.Data.SqlClient;
@@ -41,19 +40,18 @@ internal sealed class BoardnutzungRepository(string verbindung)
         await transaktion.FuehreAusAsync(MerkeUnterSperre, parameter, ct);
     }
 
-    public async Task<(Boardauswahl Auswahl, long GelieferteZeilen)> ZuletztBenutzteAsync(AngemeldeterBenutzer benutzer, Boardauswahlform form,
-        CancellationToken ct)
+    public async Task<Nutzungsseite> ZuletztBenutzteAsync(AngemeldeterBenutzer benutzer, int seite, int proSeite, CancellationToken ct)
     {
-        var ueberspringen = (long)(form.Seite - 1) * form.ProSeite;
+        var ueberspringen = (long)(seite - 1) * proSeite;
         Abfrageparameter[] parameter =
         [
-            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@Ueberspringen", ueberspringen), new("@BoardsMitFortsetzung", form.ProSeite + 1)
+            .. Sichtbarkeitsfilter.Parameter(benutzer), new("@Ueberspringen", ueberspringen), new("@BoardsMitFortsetzung", proSeite + 1)
         ];
         var boards = await _sql.MitVerbindungAsync(verbindung,
-            sql => sql.LiesAsync(LiesZuletztBenutzte, parameter, LiesBoardeintrag, ct), ct);
-        var hatWeitere = boards.Count > form.ProSeite;
-        return (new Boardauswahl(boards.Take(form.ProSeite), hatWeitere), boards.Count);
+            sql => sql.LiesAsync(LiesZuletztBenutzte, parameter, LiesNutzungszeile, ct), ct);
+        var hatWeitere = boards.Count > proSeite;
+        return new Nutzungsseite(boards.Take(proSeite).ToList(), hatWeitere, boards.Count);
     }
 
-    private static Boardeintrag LiesBoardeintrag(SqlDataReader leser) => new(leser.GetString(0), leser.GetString(1));
+    private static Nutzungszeile LiesNutzungszeile(SqlDataReader leser) => new(leser.GetString(0), leser.GetString(1));
 }

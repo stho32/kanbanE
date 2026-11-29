@@ -168,7 +168,7 @@ public sealed class BoardnutzungTests
         var vonMi = await merken.AusfuehrenAsync(welt.Mi, "entwicklung");
         var vomSuperadmin = await merken.AusfuehrenAsync(welt.Superadmin, "entwicklung");
 
-        Assert.That(new[] { ohneRecht, fehlt, ungueltig }, Is.All.EqualTo(new Merkergebnis.NichtGefunden()));
+        Assert.That(new[] { ohneRecht, fehlt, ungueltig }, Is.All.EqualTo(new Merkergebnis.BoardNichtSichtbar()));
         Assert.That(await welt.NutzungenAsync(welt.Jb), Is.Zero);
         Assert.That(vonMi, Is.EqualTo(new Merkergebnis.Gemerkt()));
         Assert.That(await welt.NutzungenAsync(welt.Mi, entwicklung), Is.EqualTo(1));

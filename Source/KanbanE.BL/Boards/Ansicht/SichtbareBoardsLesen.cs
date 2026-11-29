@@ -17,7 +17,9 @@ public sealed class SichtbareBoardsLesen(string verbindung)
         }
 
         var auswahlform = (Boardauswahlform)form;
-        var (auswahl, gelieferteZeilen) = await _nutzungen.ZuletztBenutzteAsync(benutzer, auswahlform, ct);
-        return new Boardauswahlergebnis.Gefunden(auswahl, auswahlform, gelieferteZeilen);
+        var seiteDerNutzung = await _nutzungen.ZuletztBenutzteAsync(benutzer, auswahlform.Seite, auswahlform.ProSeite, ct);
+        var eintraege = seiteDerNutzung.Zeilen.Select(zeile => new Boardeintrag(zeile.Slug, zeile.Titel));
+        var auswahl = new Boardauswahl(eintraege, seiteDerNutzung.HatWeitere);
+        return new Boardauswahlergebnis.Gefunden(auswahl, auswahlform, seiteDerNutzung.GelieferteZeilen);
     }
 }

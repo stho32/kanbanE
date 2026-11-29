@@ -116,7 +116,7 @@ internal static class Boardleseendpunkt
         return ergebnis switch
         {
             Merkergebnis.Gemerkt => Results.NoContent(),
-            Merkergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "merken"),
+            Merkergebnis.BoardNichtSichtbar => AntworteNichtGefunden(kontext, "merken"),
             _ => throw new InvalidOperationException("Der Ausgang des Merkens ist unbekannt.")
         };
     }

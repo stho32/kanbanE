@@ -15,7 +15,7 @@ public sealed class BoardAlsBenutztMerken(string verbindung, TimeProvider uhr)
         var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);
         if (board is null)
         {
-            return new Merkergebnis.NichtGefunden();
+            return new Merkergebnis.BoardNichtSichtbar();
         }
 
         var jetzt = uhr.GetUtcNow();

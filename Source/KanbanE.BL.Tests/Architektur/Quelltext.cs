@@ -77,14 +77,31 @@ internal sealed class Quelltext
 
     public IReadOnlyDictionary<string, IReadOnlySet<string>> Topicverweise(string projekt)
     {
-        var typenJeTopic = ObersteOrdner(projekt)
-            .ToDictionary(topic => topic, topic => TypnamenIn(Path.Combine(Wurzel.FullName, projekt, topic)));
+        var wurzel = Path.Combine(Wurzel.FullName, projekt);
+        return Verweise(wurzel, ObersteOrdner(projekt));
+    }
+
+    // Die Komponenten eines Topics sind seine Unterordner mit Quelltext; Dateien direkt im Topic-Ordner gehören keiner Komponente.
+    public IReadOnlyDictionary<string, IReadOnlySet<string>> Komponentenverweise(string projekt, string topic)
+    {
+        var topicOrdner = Path.Combine(Wurzel.FullName, projekt, topic);
+        var komponenten = Directory.GetDirectories(topicOrdner)
+            .Where(ordner => Directory.EnumerateFiles(ordner, "*.cs", SearchOption.AllDirectories).Any())
+            .Select(pfad => Path.GetFileName(pfad))
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToList();
+        return Verweise(topicOrdner, komponenten);
+    }
+
+    private static IReadOnlyDictionary<string, IReadOnlySet<string>> Verweise(string wurzel, IReadOnlyList<string> ordner)
+    {
+        var typenJeOrdner = ordner.ToDictionary(name => name, name => TypnamenIn(Path.Combine(wurzel, name)));
         var verweise = new Dictionary<string, IReadOnlySet<string>>();
-        foreach (var (topic, _) in typenJeTopic)
+        foreach (var (name, _) in typenJeOrdner)
         {
-            var woerter = WoerterOhneMemberzugriff(Path.Combine(Wurzel.FullName, projekt, topic));
-            verweise[topic] = typenJeTopic
-                .Where(anderer => anderer.Key != topic && anderer.Value.Overlaps(woerter))
+            var woerter = WoerterOhneMemberzugriff(Path.Combine(wurzel, name));
+            verweise[name] = typenJeOrdner
+                .Where(anderer => anderer.Key != name && anderer.Value.Overlaps(woerter))
                 .Select(anderer => anderer.Key)
                 .ToHashSet();
         }
