@@ -12,6 +12,7 @@ betrifft:
   - A00024
   - A00025
   - A00026
+  - A00055
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Datenzugriff/
@@ -30,6 +31,7 @@ Keine — der Katalog lässt das je System entscheiden; entschieden ist es in [A
 - Scheitert ein Teil, bleibt nichts liegen (I0036, I0096, I0064).
 - Nummernkreise werden atomar vergeben: `UPDATE dbo.Nummernkreis SET Letzte = Letzte + @n OUTPUT inserted.Letzte` als **letzte** schreibende Anweisung der Transaktion; Rollback nimmt die Nummer mit (lückenlos), der Zähler sinkt nie (keine Wiederverwendung), eine Sammelanfrage reserviert einen Block in einer Anweisung. Zwei Aufgaben bekommen nie dieselbe Nummer (I0098; [ADR-0013](../../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md), Probe: 1787 von 2000 Versuchen mit 213 Rollbacks ergaben `1..1787`, `SEQUENCE` ergab 213 Lücken).
 - Ein neues Board entsteht in einer Transaktion aus Nummernkreis, Board, drei Spalten, Rechtezeile und Ereignis; die `UNIQUE`-Verletzung des Slugs entscheidet gleichzeitiges Anlegen (ein Board, sonst 409), eine Vorabfrage gibt es nicht.
+- Karten bewegen ordnet ein Board über die Sperre seiner Zeile (`UPDLOCK, ROWLOCK`, dann Zielspalte `HOLDLOCK`, dann Platz); Anlegen nimmt sie nicht, weil es nur Werte ≤ 0 vergibt; mehrere Boards in einer Transaktion werden aufsteigend nach Id gesperrt; keine Wiederholungsschleife ([ADR-0022](../../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md), Probe: 0 Verklemmungen gegen 26 ohne Sperre).
 - Topics reichen einander die Transaktion (`SqlTransaktion`), nie SQL; Sperrreihenfolge: Board-Zeile vor Rechte-Zeilen, Zähler zuletzt.
 - Historientabellen (`BoardEreignis`, `AufgabeEreignis`, `Spaltenwechsel`) sind nur anhängend; ein `INSTEAD OF`-Trigger sperrt `UPDATE`/`DELETE` (Leitplanke 7, „die Historie wird nie geändert"; [ADR-0014](../../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md)). `TRUNCATE` fängt er nicht (Probe); zweite Linie ist ein Login ohne `db_owner`.
 - Ereignisse an den Live-Strom verlassen den Prozess erst **nach** dem Commit ([ADR-0007](../../ADRs/0007-rechtepruefung-und-ereignisstrom.md)).

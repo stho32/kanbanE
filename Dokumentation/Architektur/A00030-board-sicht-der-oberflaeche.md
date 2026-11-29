@@ -14,6 +14,7 @@ verwandt:
   - A00029
   - A00033
   - A00034
+  - A00057
 domaene: []
 ---
 
@@ -27,6 +28,7 @@ Die Komponente ist der Adressrouter der Oberfläche und die Sicht eines Boards: 
 
 - eingehend: Adresse hinter `#` — `#/` (Start), `#/board/<slug>`, später `#/board/<slug>/aufgabe/<guid>` und `#/aufgaben/aufgabe/<guid>` (I0099); `#/boards/…` ist keine Route
 - ausgehend: `GET /api/boards?sortierung=zuletzt&proSeite=1`, `GET /api/boards/{slug}`, `GET /api/boards/{slug}/spalten/{id}/karten`, `POST /api/boards/{slug}/benutzt` ([A00003](A00003-host-und-api.md), [A00028](A00028-board-ansehen.md), [A00029](A00029-boardnutzung.md))
+- ausgehend: `POST /api/boards/{slug}/bewegen` über [A00057 Karte ziehen](A00057-karte-ziehen.md) (I0062)
 - ausgehend: später `EventSource` auf `/api/ereignisse` (I0070/I0071)
 
 ## Abhaengigkeiten
@@ -36,6 +38,7 @@ Die Komponente ist der Adressrouter der Oberfläche und die Sicht eines Boards: 
 
 ## Entscheidungen
 
+- [ADR-0022: Karte bewegen — Platz zwischen zwei Karten, Sperre je Board, Historie nur für den Spaltenwechsel, API mit Index, Ziehen per Zeiger](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md) — Akzeptiert, 2026-11-29
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
 - [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Rückkehr zur zuletzt geöffneten Adresse)
 

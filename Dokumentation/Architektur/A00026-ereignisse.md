@@ -26,6 +26,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - eingehend: `Anhaengen(tx, ereignis)` aus jeder schreibenden Integration (heute `Boards`, später `Aufgaben`, `Zeiten`, …); das Ereignis trägt `Art`, Bezug (Board, Aufgabe), `Zeitpunkt` (fachlich, bei Nachtrag früher), Benutzer und die Werte der Änderung
 - ausgehend: `dbo.BoardEreignis` (mit I0049), später `dbo.AufgabeEreignis` und `dbo.Spaltenwechsel` über [A00005 Datenzugriff](A00005-datenzugriff.md); `SEQUENCE dbo.EreignisNr` als gemeinsame Ordnung
 - ausgehend: `IEreignisverteiler.Melden(ereignis)` — von der Integration **nach** dem Commit gerufen; die Schnittstelle gehört hierher, die Umsetzung kommt mit I0070 in den Host ([A00003](A00003-host-und-api.md)), bis dahin ein Verteiler, der nichts tut
+- eingehend (I0062): `WechselAnhaengen(tx, aufgabe, board, von, nach, benutzer, person)` schreibt genau eine Zeile in `Spaltenwechsel`; `GeschriebenesEreignis` trägt zusätzlich `VonSpalteId`; ein Umsortieren schreibt **keine** Historienzeile und meldet nur (`aufgabe.umgeordnet`, `Nr` aus `EreignisNr` ohne Zeile)
 - Lesen für Verlauf und Berichte: `Verlauf` und `Wechsel` (I0043, I0113) mit dem Sichtbarkeitsfilter von [A00015 Rechte](A00015-rechte.md)
 
 ## Abhaengigkeiten
@@ -35,6 +36,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 
 ## Entscheidungen
 
+- [ADR-0022: Karte bewegen — Platz zwischen zwei Karten, Sperre je Board, Historie nur für den Spaltenwechsel, API mit Index, Ziehen per Zeiger](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md) — Akzeptiert, 2026-11-29
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
@@ -45,6 +47,8 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - Keine offen. Die Spalten von `AufgabeEreignis` und `Spaltenwechsel` legt [ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md), Punkt 6, fest. Der Verlauf einer Karte (I0043) zeigt den Zugang (`Spaltenwechsel` mit `VonSpalteId NULL`) und `aufgabe.angelegt` als **eine** Zeile.
 
 ## Notizen / Quellen
+
+**Historie nur für den Wechsel** ([ADR-0022](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md)): ein Wechsel (`Von ≠ Nach`) ist eine Zeile in `Spaltenwechsel` mit `PersonId` (aus `AngemeldeterBenutzer.PersonId`, ab jetzt auch beim Anlegen); Umsortieren und der Zug an dieselbe Stelle schreiben nichts. „Rückgängig“ (I0065) ist ein neuer Zug, kein Eintrag, der einen anderen widerruft. Zeilen aus der Zeit vor I0062 tragen `PersonId = NULL`; der Leser nimmt die Person des Benutzers.
 
 Nur anhängend: `INSTEAD OF UPDATE, DELETE`-Trigger mit `THROW`, in der Migration als `EXEC(N'CREATE TRIGGER …')` (kein `GO`). Der Trigger fängt `TRUNCATE` nicht (Probe) — zweite Linie ist ein Anwendungs-Login ohne `db_owner` (Empfehlung an den Betrieb). Eine Bewegung ist eine Zeile in `Spaltenwechsel`, kein zweites Aufgabenereignis. Bezugs-Ids ohne Fremdschlüssel, damit Ereignisse gelöschte Boards und Aufgaben überleben. Zustand trägt Audit-Spalten, ist aber nicht Quelle der Berichte.
 

@@ -43,9 +43,11 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [A00051 Benutzer anlegen](A00051-benutzer-anlegen.md) (geplant)
 - [A00052 Personen](A00052-personen.md) (geplant)
 - [A00041 Passwort ändern](A00041-passwort-aendern.md)
+- [A00055 Karte bewegen](A00055-karte-bewegen.md) (mit [A00056 Platzvergabe](A00056-platzvergabe.md), Kind von [A00032 Platzierung](A00032-platzierung.md))
 
 ## Entscheidungen
 
+- [ADR-0022: Karte bewegen — Platz zwischen zwei Karten, Sperre je Board, Historie nur für den Spaltenwechsel, API mit Index, Ziehen per Zeiger](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md) — Akzeptiert, 2026-11-29
 - [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
