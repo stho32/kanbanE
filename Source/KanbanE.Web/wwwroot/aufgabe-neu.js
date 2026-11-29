@@ -150,16 +150,24 @@
   }
 
   function zeigeAngelegt(aufgabe, offenLassen) {
-    kanbanE.boardsicht.aktualisiereSpalte(spalteDerAntwort(aufgabe));
+    const gelesen = kanbanE.boardsicht.aktualisiereSpalte(spalteDerAntwort(aufgabe));
     if (!offenLassen) {
       schliesse();
       return;
     }
 
     titelDomElement.value = "";
-    statusDomElement.textContent = nummerFuerDieKarte(aufgabe) + " „" + aufgabe.titel + "“ angelegt. Das Fenster ist offen für die nächste.";
+    const status = nummerFuerDieKarte(aufgabe) + " „" + aufgabe.titel + "“ angelegt. Das Fenster ist offen für die nächste.";
+    statusDomElement.textContent = status;
     statusDomElement.hidden = false;
     titelDomElement.focus();
+    // Das Board hinter dem Fenster ist für den Menschen nicht erreichbar: scheitert das Nachlesen, sagt es das Fenster selbst.
+    gelesen.then(function (istGelesen) {
+      const steht = fensterDomElement.open && statusDomElement.textContent === status;
+      if (!istGelesen && steht) {
+        statusDomElement.textContent = status + " Die Spalte konnte nicht neu geladen werden.";
+      }
+    });
   }
 
   function spalteDerAntwort(aufgabe) {
