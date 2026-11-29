@@ -62,6 +62,25 @@ public sealed class BoardsucheTests
     }
 
     [Test]
+    public async Task Wenn_Titel_oder_Adresse_mit_dem_Suchtext_beginnen_dann_kommen_sie_vor_den_uebrigen_Treffern()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        await welt.MiLegtAnAsync("Aufgabe Entwicklung");
+        await welt.MiLegtAnAsync("Entwicklung");
+        await welt.MiLegtAnAsync("Alpha Kaese");
+        await welt.MiLegtAnAsync("Käse");
+        var lesen = new SichtbareBoardsLesen(welt.Verbindung);
+
+        foreach (var benutzer in new[] { welt.Mi, welt.Superadmin })
+        {
+            var titelanfang = await SucheAsync(lesen, benutzer, "ent");
+            var adressanfang = await SucheAsync(lesen, benutzer, "kae");
+            Assert.That(Slugs(titelanfang), Is.EqualTo(new[] { "entwicklung", "aufgabe-entwicklung" }), "Titelanfang");
+            Assert.That(Slugs(adressanfang), Is.EqualTo(new[] { "kaese", "alpha-kaese" }), "Adressanfang");
+        }
+    }
+
+    [Test]
     public async Task Wenn_nach_Umlauten_und_Zeichen_gesucht_wird_dann_gelten_Kollation_und_woertliche_Teilwoerter()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
