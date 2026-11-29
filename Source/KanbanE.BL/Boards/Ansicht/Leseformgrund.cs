@@ -7,5 +7,7 @@ public enum Leseformgrund
     Cursor,
     Sortierung,
     Seite,
-    ProSeite
+    ProSeite,
+    Suche,
+    SortierungMitSuche
 }

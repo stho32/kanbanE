@@ -1,3 +1,3 @@
 namespace KanbanE.BL.Boards.Ansicht;
 
-public sealed record Boardauswahlform(int Seite, int ProSeite) : Leseformergebnis;
+public record Boardauswahlform(int Seite, int ProSeite) : Leseformergebnis;

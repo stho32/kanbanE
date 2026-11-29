@@ -5,6 +5,46 @@ namespace KanbanE.BL.Tests.Boards;
 [TestFixture]
 public sealed class LeseformpruefungTests
 {
+    [TestCase(" ent ", "ent", 3)]
+    [TestCase(" a  b ", "a  b", 4)]
+    public void Wenn_der_Suchtext_Randleerzeichen_hat_dann_bleiben_die_inneren_erhalten(string roh, string suchtext, int laenge)
+    {
+        var form = Leseformpruefung.PruefeBoardauswahl(null, null, null, roh);
+
+        Assert.That(form, Is.EqualTo(new Suchform(suchtext, laenge, 1, 40)));
+    }
+
+    [TestCase("a")]
+    [TestCase("🚀")]
+    public void Wenn_der_Suchtext_genau_100_Codepunkte_hat_dann_ist_er_gueltig_und_mit_101_nicht(string zeichen)
+    {
+        var hundert = string.Concat(Enumerable.Repeat(zeichen, 100));
+
+        var gueltig = Leseformpruefung.PruefeBoardauswahl(null, "2", "20", hundert);
+        var ungueltig = Leseformpruefung.PruefeBoardauswahl(null, "2", "20", hundert + zeichen);
+
+        Assert.That(gueltig, Is.EqualTo(new Suchform(hundert, 100, 2, 20)));
+        Assert.That(ungueltig, Is.EqualTo(new LeseformUngueltig(Leseformgrund.Suche)));
+    }
+
+    [TestCase("ent")]
+    [TestCase("")]
+    [TestCase(" \t ")]
+    public void Wenn_Sortierung_und_q_uebergeben_werden_dann_wird_die_Form_abgelehnt(string text)
+    {
+        var form = Leseformpruefung.PruefeBoardauswahl("zuletzt", null, null, text);
+
+        Assert.That(form, Is.EqualTo(new LeseformUngueltig(Leseformgrund.SortierungMitSuche)));
+    }
+
+    [Test]
+    public void Wenn_nur_Leerzeichen_gesucht_werden_dann_gilt_zuletzt_benutzt()
+    {
+        var form = Leseformpruefung.PruefeBoardauswahl(null, "2", "20", " \t ");
+
+        Assert.That(form, Is.EqualTo(new Boardauswahlform(2, 20)));
+    }
+
     [TestCase("0", 0)]
     [TestCase("1", 1)]
     [TestCase("200", 200)]

@@ -39,8 +39,14 @@ public static class Leseformpruefung
         return new Kartenseitenform(cursor, seitengroesse.Value);
     }
 
-    public static Leseformergebnis PruefeBoardauswahl(string? sortierung, string? seite, string? proSeite)
+    public static Leseformergebnis PruefeBoardauswahl(string? sortierung, string? seite, string? proSeite, string? q = null)
     {
+        var sindSucheUndSortierungGesetzt = q is not null && sortierung is not null;
+        if (sindSucheUndSortierungGesetzt)
+        {
+            return new LeseformUngueltig(Leseformgrund.SortierungMitSuche);
+        }
+
         var istSortierungUnbekannt = sortierung is not null && !string.Equals(sortierung, SortierungZuletzt, StringComparison.Ordinal);
         if (istSortierungUnbekannt)
         {
@@ -59,7 +65,25 @@ public static class Leseformpruefung
             return new LeseformUngueltig(Leseformgrund.ProSeite);
         }
 
-        return new Boardauswahlform(seitennummer.Value, seitengroesse.Value);
+        return BildeBoardauswahlform(q?.Trim(), seitennummer.Value, seitengroesse.Value);
+    }
+
+    private static Leseformergebnis BildeBoardauswahlform(string? suchtext, int seite, int proSeite)
+    {
+        if (suchtext is null or "")
+        {
+            return new Boardauswahlform(seite, proSeite);
+        }
+
+        const int hoechsteSuchlaenge = 100;
+        var suchlaenge = suchtext.EnumerateRunes().Count();
+        var istZuLang = suchlaenge > hoechsteSuchlaenge;
+        if (istZuLang)
+        {
+            return new LeseformUngueltig(Leseformgrund.Suche);
+        }
+
+        return new Suchform(suchtext, suchlaenge, seite, proSeite);
     }
 
     private static int? LiesZahlInSpanne(string? roh, int vorgabe, int kleinste, int groesste)
