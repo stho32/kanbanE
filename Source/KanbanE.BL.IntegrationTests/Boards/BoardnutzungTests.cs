@@ -49,7 +49,7 @@ public sealed class BoardnutzungTests
         start.SetResult();
         var ergebnisse = await Task.WhenAll(versuche);
 
-        Assert.That(ergebnisse, Is.All.EqualTo(new Merkergebnis.Gemerkt()));
+        Assert.That(ergebnisse, Is.All.EqualTo(new Merkergebnis.Gemerkt(entwicklung.Id)));
         Assert.That(await welt.NutzungenAsync(welt.Mi), Is.EqualTo(1));
         Assert.That(await welt.NutzungenAsync(welt.Mi, entwicklung), Is.EqualTo(1));
     }
@@ -80,7 +80,7 @@ public sealed class BoardnutzungTests
         start.SetResult();
         var ergebnisse = await Task.WhenAll(erstes, zweites);
 
-        Assert.That(ergebnisse, Is.All.EqualTo(new Merkergebnis.Gemerkt()));
+        Assert.That(ergebnisse, Is.All.EqualTo(new Merkergebnis.Gemerkt(entwicklung.Id)));
         Assert.That(await welt.NutzungenAsync(welt.Mi, entwicklung), Is.EqualTo(1));
     }
 
@@ -170,9 +170,9 @@ public sealed class BoardnutzungTests
 
         Assert.That(new[] { ohneRecht, fehlt, ungueltig }, Is.All.EqualTo(new Merkergebnis.BoardNichtSichtbar()));
         Assert.That(await welt.NutzungenAsync(welt.Jb), Is.Zero);
-        Assert.That(vonMi, Is.EqualTo(new Merkergebnis.Gemerkt()));
+        Assert.That(vonMi, Is.EqualTo(new Merkergebnis.Gemerkt(entwicklung.Id)));
         Assert.That(await welt.NutzungenAsync(welt.Mi, entwicklung), Is.EqualTo(1));
-        Assert.That(vomSuperadmin, Is.EqualTo(new Merkergebnis.Gemerkt()));
+        Assert.That(vomSuperadmin, Is.EqualTo(new Merkergebnis.Gemerkt(entwicklung.Id)));
         Assert.That(await welt.NutzungenAsync(welt.Superadmin, entwicklung), Is.EqualTo(1));
     }
 

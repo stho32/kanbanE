@@ -49,6 +49,16 @@ internal static class Datenbankleser
         return (int)(await befehl.ExecuteScalarAsync() ?? 0);
     }
 
+    public static async Task<int> BenutzerIdAsync(string verbindungszeichenfolge, string anmeldename)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = @Anmeldename";
+        befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
+        return (int)(await befehl.ExecuteScalarAsync() ?? throw new InvalidOperationException($"Benutzer {anmeldename} fehlt."));
+    }
+
     public static async Task<int> SpalteAsync(string verbindungszeichenfolge, string slug, string spalte)
     {
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);

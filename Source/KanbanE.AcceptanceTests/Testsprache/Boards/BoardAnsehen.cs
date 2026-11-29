@@ -13,9 +13,9 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
 
     private BoardApi Api => new(anmeldung.Instanz);
 
-    public static async Task<BoardAnsehen> GegebenMiUndJbAsync()
+    public static async Task<BoardAnsehen> GegebenMiUndJbAsync(string? logStufe = null)
     {
-        var anmeldung = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
+        var anmeldung = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync(logStufe);
         try
         {
             await Benutzeranlage.LegeAnAsync(anmeldung.TestdatenbankVerbindung, Jb, PasswortVonJb);
@@ -28,9 +28,9 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         }
     }
 
-    public static async Task<BoardAnsehen> GegebenMiHatEntwicklungAngelegtAsync()
+    public static async Task<BoardAnsehen> GegebenMiHatEntwicklungAngelegtAsync(string? logStufe = null)
     {
-        var fall = await GegebenMiUndJbAsync();
+        var fall = await GegebenMiUndJbAsync(logStufe);
         try
         {
             await fall.GegebenMiHatAngelegtAsync("Entwicklung");
@@ -141,6 +141,10 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         Api.MerkeAsync(slug, cookie, inhalt, gestueckelt);
 
     public Task<int> SpalteAsync(string slug, string spalte) => Datenbankleser.SpalteAsync(anmeldung.TestdatenbankVerbindung, slug, spalte);
+
+    public Task<int> BenutzerIdAsync(string anmeldename) => Datenbankleser.BenutzerIdAsync(anmeldung.TestdatenbankVerbindung, anmeldename);
+
+    public Task<Boardsperre> HalteDieBoardtabelleGesperrtAsync() => Boardsperre.HalteAsync(anmeldung.TestdatenbankVerbindung);
 
     public Task<int> NutzungenAsync(string anmeldename) => Datenbankleser.AnzahlNutzungenAsync(anmeldung.TestdatenbankVerbindung, anmeldename);
 

@@ -39,11 +39,11 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     public IReadOnlyList<string> AlleGesendetenInhalte => _gesendeteInhalte.ToArray();
 
-    public static async Task<AnmeldenUndAbmelden> GegebenMiMitPasswortAsync()
+    public static async Task<AnmeldenUndAbmelden> GegebenMiMitPasswortAsync(string? logStufe = null)
     {
         var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port);
+        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port, logStufe: logStufe);
         try
         {
             var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);

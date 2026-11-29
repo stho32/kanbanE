@@ -9,6 +9,7 @@ internal static class Anfragekontext
     private const string GrundUnbenannt = "ohne-grund";
     private const int ErsteAbweisung = 400;
     private const int LetzteAbweisung = 499;
+    private const long LangsamAbMillisekunden = 1000;
 
     public static void Setze(IApplicationBuilder app)
     {
@@ -35,6 +36,12 @@ internal static class Anfragekontext
         var pfad = Pfadfeld.Kappe(anfrage.Path.Value);
         var pfadLaenge = Pfadfeld.Laenge(anfrage.Path.Value);
         Log.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, pfad, pfadLaenge, dauerMs);
+        var istLangsameLeseantwort = anfrage.Method == HttpMethods.Get && dauerMs >= LangsamAbMillisekunden;
+        if (istLangsameLeseantwort)
+        {
+            Log.Warning("anfrage.langsam status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, pfad, pfadLaenge, dauerMs);
+        }
+
         var istAbgewiesen = status is >= ErsteAbweisung and <= LetzteAbweisung;
         if (istAbgewiesen)
         {

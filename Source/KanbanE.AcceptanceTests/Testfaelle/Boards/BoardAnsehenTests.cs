@@ -289,6 +289,92 @@ public sealed class BoardAnsehenTests
     }
 
     [Test]
+    public async Task Wenn_mi_und_jb_lesen_dann_nennt_jede_erfolgreiche_Lesezeile_die_numerische_Kennung_des_Lesers()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await fall.GegebenMiHatAngelegtAsync("Entwicklung");
+        await fall.GegebenKartenAsync("entwicklung", "Erledigt", (A, 10));
+        var mi = await fall.MiAsync();
+        var jb = await fall.JbAsync();
+        var miId = await fall.BenutzerIdAsync("mi");
+        var jbId = await fall.BenutzerIdAsync("jb");
+
+        await fall.WennGelesenWirdAsync("entwicklung", mi);
+        await fall.WennEineSeiteGelesenWirdAsync("entwicklung", "Erledigt", mi);
+        await fall.WennDieAuswahlGelesenWirdAsync(mi, "?sortierung=zuletzt");
+        await fall.WennDieAuswahlGelesenWirdAsync(jb, "?sortierung=zuletzt");
+
+        Assert.That(await fall.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "boards.gelesen" && zeile.Zahl("benutzerid") == jbId), Is.True,
+            string.Join(" | ", fall.Konsolenausgabe()));
+        var gelesen = fall.Konsolenprotokoll().Where(zeile => zeile.Ereignis is "board.gelesen" or "karten.gelesen" or "boards.gelesen").ToList();
+        Assert.That(miId, Is.Not.EqualTo(jbId));
+        Assert.That(gelesen.Select(zeile => (zeile.Ereignis, Leser: zeile.Zahl("benutzerid"))), Is.EquivalentTo(new (string, int?)[]
+        {
+            ("board.gelesen", miId), ("karten.gelesen", miId), ("boards.gelesen", miId), ("boards.gelesen", jbId)
+        }));
+    }
+
+    [Test]
+    public async Task Wenn_eine_Leseantwort_eine_Sekunde_oder_laenger_dauert_dann_steht_anfrage_langsam_auch_ohne_Debug_und_eine_schnelle_nicht()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        var mi = await fall.MiAsync();
+        await fall.WennGelesenWirdAsync("entwicklung", mi);
+        await fall.WennGelesenWirdAsync("entwicklung", mi);
+        Assert.That(await fall.ProtokollEnthaeltAsync(_ => fall.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "board.gelesen") == 2), Is.True,
+            "Positivkontrolle: beide schnellen Antworten stehen im Protokoll");
+        var langsamVorher = fall.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anfrage.langsam");
+        Assert.That(langsamVorher, Is.LessThanOrEqualTo(1), "höchstens die erste, kalte Antwort darf auffallen, die zweite nicht");
+
+        Task<Apiantwort> langsam;
+        await using (await fall.HalteDieBoardtabelleGesperrtAsync())
+        {
+            langsam = fall.WennGelesenWirdAsync("entwicklung", mi);
+            await Task.Delay(1500);
+        }
+
+        var antwort = await langsam;
+        Assert.That(antwort.Status, Is.EqualTo(200));
+        Assert.That(await fall.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "anfrage.langsam"), Is.True, string.Join(" | ", fall.Konsolenausgabe()));
+        var zeilen = fall.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.langsam").ToList();
+        Assert.That(zeilen, Has.Count.EqualTo(langsamVorher + 1));
+        Assert.Multiple(() =>
+        {
+            Assert.That(zeilen[^1].Stufe, Is.EqualTo("Warning"));
+            Assert.That(zeilen[^1].Zahl("status"), Is.EqualTo(200));
+            Assert.That(zeilen[^1].Text("methode"), Is.EqualTo("GET"));
+            Assert.That(zeilen[^1].Text("pfad"), Is.EqualTo("/api/boards/entwicklung"));
+            Assert.That(zeilen[^1].Zahl("dauer_ms"), Is.GreaterThanOrEqualTo(1000));
+        });
+    }
+
+    [Test]
+    public async Task Wenn_mi_ein_Board_merkt_dann_steht_board_gemerkt_mit_Board_und_Benutzerkennung_nur_auf_Debug()
+    {
+        await using var debug = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync("Debug");
+        await using var information = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        var miId = await debug.BenutzerIdAsync("mi");
+
+        var imDebug = await debug.WennGemerktWirdAsync("entwicklung", await debug.MiAsync());
+        var imInformation = await information.WennGemerktWirdAsync("entwicklung", await information.MiAsync());
+        await information.WennGelesenWirdAsync("entwicklung", await information.MiAsync());
+
+        Assert.That(imDebug.Status, Is.EqualTo(204));
+        Assert.That(imInformation.Status, Is.EqualTo(204));
+        Assert.That(await debug.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "board.gemerkt"), Is.True, string.Join(" | ", debug.Konsolenausgabe()));
+        var gemerkt = debug.Konsolenprotokoll().Single(zeile => zeile.Ereignis == "board.gemerkt");
+        Assert.Multiple(() =>
+        {
+            Assert.That(gemerkt.Stufe, Is.EqualTo("Debug"));
+            Assert.That(gemerkt.Zahl("benutzerid"), Is.EqualTo(miId));
+            Assert.That(gemerkt.Zahl("boardid"), Is.Not.Null);
+            Assert.That(gemerkt.Roh, Does.Not.Contain("entwicklung"));
+        });
+        Assert.That(await information.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "board.gelesen"), Is.True, "Positivkontrolle: die spätere Zeile steht im Protokoll");
+        Assert.That(information.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "board.gemerkt"), Is.Empty);
+    }
+
+    [Test]
     public async Task Wenn_die_Leseendpunkte_abweisen_dann_nennt_die_Zeile_den_Grund_der_Antwort()
     {
         await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();

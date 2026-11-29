@@ -27,6 +27,6 @@ public sealed class BoardAlsBenutztMerken(string verbindung, TimeProvider uhr)
         DateTimeOffset jetzt, CancellationToken ct)
     {
         await _nutzungen.MerkeAsync(transaktion, benutzer.Id, board.Id, jetzt, ct);
-        return new Merkergebnis.Gemerkt();
+        return new Merkergebnis.Gemerkt(board.Id);
     }
 }

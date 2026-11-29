@@ -1,3 +1,4 @@
+using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.Web.Anmeldung;
@@ -33,16 +34,16 @@ internal static class Boardleseendpunkt
             kontext.RequestAborted);
         return ergebnis switch
         {
-            Boardauswahlergebnis.Gefunden gefunden => AntworteMitAuswahl(gefunden),
+            Boardauswahlergebnis.Gefunden gefunden => AntworteMitAuswahl(gefunden, benutzer),
             Boardauswahlergebnis.FalscheLeseform ungueltig => FalscheLeseform(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens der Board-Liste ist unbekannt.")
         };
     }
 
-    private static IResult AntworteMitAuswahl(Boardauswahlergebnis.Gefunden gefunden)
+    private static IResult AntworteMitAuswahl(Boardauswahlergebnis.Gefunden gefunden, AngemeldeterBenutzer benutzer)
     {
-        Log.Information("boards.gelesen seite={Seite} proSeite={ProSeite} zeilen={Zeilen}",
-            gefunden.Form.Seite, gefunden.Form.ProSeite, gefunden.GelieferteZeilen);
+        Log.Information("boards.gelesen benutzerId={BenutzerId} seite={Seite} proSeite={ProSeite} zeilen={Zeilen}",
+            benutzer.Id, gefunden.Form.Seite, gefunden.Form.ProSeite, gefunden.GelieferteZeilen);
         var boards = new List<Boardauswahlantwort.Eintrag>(gefunden.Auswahl.Boardanzahl);
         foreach (var eintrag in gefunden.Auswahl)
         {
@@ -58,17 +59,17 @@ internal static class Boardleseendpunkt
         var ergebnis = await ansehen.AusfuehrenAsync(benutzer, slug, Wert(kontext.Request.Query, "kartenProSpalte"), kontext.RequestAborted);
         return ergebnis switch
         {
-            Boardleseergebnis.Gefunden gefunden => AntworteMitBoard(gefunden),
+            Boardleseergebnis.Gefunden gefunden => AntworteMitBoard(gefunden, benutzer),
             Boardleseergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "lesen"),
             Boardleseergebnis.FalscheLeseform ungueltig => FalscheLeseform(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Board-Lesens ist unbekannt.")
         };
     }
 
-    private static IResult AntworteMitBoard(Boardleseergebnis.Gefunden gefunden)
+    private static IResult AntworteMitBoard(Boardleseergebnis.Gefunden gefunden, AngemeldeterBenutzer benutzer)
     {
-        Log.Information("board.gelesen boardId={BoardId} kartenProSpalte={KartenProSpalte} zeilen={Zeilen}",
-            gefunden.Sicht.Id, gefunden.Form.KartenProSpalte, gefunden.GelieferteZeilen);
+        Log.Information("board.gelesen benutzerId={BenutzerId} boardId={BoardId} kartenProSpalte={KartenProSpalte} zeilen={Zeilen}",
+            benutzer.Id, gefunden.Sicht.Id, gefunden.Form.KartenProSpalte, gefunden.GelieferteZeilen);
         return Results.Ok(Boardsichtantwort.Aus(gefunden.Sicht));
     }
 
@@ -80,18 +81,18 @@ internal static class Boardleseendpunkt
             kontext.RequestAborted);
         return ergebnis switch
         {
-            Kartenseitenergebnis.Gefunden gefunden => AntworteMitSeite(gefunden, spalteId),
+            Kartenseitenergebnis.Gefunden gefunden => AntworteMitSeite(gefunden, spalteId, benutzer),
             Kartenseitenergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "seite"),
             Kartenseitenergebnis.FalscheLeseform ungueltig => FalscheLeseform(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens einer Kartenseite ist unbekannt.")
         };
     }
 
-    private static IResult AntworteMitSeite(Kartenseitenergebnis.Gefunden gefunden, int spalteId)
+    private static IResult AntworteMitSeite(Kartenseitenergebnis.Gefunden gefunden, int spalteId, AngemeldeterBenutzer benutzer)
     {
         var mitCursor = gefunden.Form.Nach is not null;
-        Log.Information("karten.gelesen boardId={BoardId} spalteId={SpalteId} limit={Limit} mitCursor={MitCursor} zeilen={Zeilen}",
-            gefunden.BoardId, spalteId, gefunden.Form.Limit, mitCursor, gefunden.GelieferteZeilen);
+        Log.Information("karten.gelesen benutzerId={BenutzerId} boardId={BoardId} spalteId={SpalteId} limit={Limit} mitCursor={MitCursor} zeilen={Zeilen}",
+            benutzer.Id, gefunden.BoardId, spalteId, gefunden.Form.Limit, mitCursor, gefunden.GelieferteZeilen);
         return Results.Ok(Kartenseitenantwort.Aus(gefunden.Seite));
     }
 
@@ -115,10 +116,16 @@ internal static class Boardleseendpunkt
         var ergebnis = await merken.AusfuehrenAsync(benutzer, slug, kontext.RequestAborted);
         return ergebnis switch
         {
-            Merkergebnis.Gemerkt => Results.NoContent(),
+            Merkergebnis.Gemerkt gemerkt => AntworteGemerkt(gemerkt, benutzer),
             Merkergebnis.BoardNichtSichtbar => AntworteNichtGefunden(kontext, "merken"),
             _ => throw new InvalidOperationException("Der Ausgang des Merkens ist unbekannt.")
         };
+    }
+
+    private static IResult AntworteGemerkt(Merkergebnis.Gemerkt gemerkt, AngemeldeterBenutzer benutzer)
+    {
+        Log.Debug("board.gemerkt benutzerId={BenutzerId} boardId={BoardId}", benutzer.Id, gemerkt.BoardId);
+        return Results.NoContent();
     }
 
     private static async Task LehneKoerperAbAsync(HttpContext kontext)
