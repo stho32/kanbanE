@@ -174,9 +174,7 @@ public class EigenesPasswortApiTests
 
         Assert.That(nochGueltig, Is.Empty, "mit dem alten Passwort erhaltene Sitzungen, die den Wechsel überleben");
         await passwort.SitzungGehoertAsync(w1, "mi");
-        await passwort.NurDiesesPasswortGiltAsync(Neu, Alt);
-        var mitNeuem = SuperadminFestlegen.SitzungscookieAus(await instanz.WennSichEinClientAnmeldetAsync("mi", Neu));
-        await passwort.SitzungGehoertAsync(mitNeuem!, "mi");
+        await passwort.NurDiesesPasswortGiltImBestandAsync(Neu, Alt);
     }
 
     [Test]

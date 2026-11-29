@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.BL.Benutzer;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Benutzer;
@@ -76,6 +77,15 @@ internal sealed class EigenesPasswort(AnmeldenUndAbmelden instanz)
         IstFehler(abgewiesen, 401, "anmeldung.fehlgeschlagen");
         var angemeldet = await instanz.WennSichEinClientAnmeldetAsync("mi", gueltig);
         Assert.That(angemeldet.Status, Is.EqualTo(200));
+    }
+
+    // Ohne Anmeldung gefragt: Wer das alte Passwort in Schleifen versucht, löst die Bremse aus, und eine Anmeldung wäre dann 429.
+    public async Task NurDiesesPasswortGiltImBestandAsync(string gueltig, string ungueltig)
+    {
+        var abgelegt = new Passworthash(await PasswortHashVonAsync("mi"));
+        var passwort = new Passwort(new Zufall());
+        Assert.That(passwort.Stimmt(abgelegt, gueltig), Is.True, "der abgelegte Hash gehört zum neuen Passwort");
+        Assert.That(passwort.Stimmt(abgelegt, ungueltig), Is.False, "der abgelegte Hash gehört nicht mehr zum alten Passwort");
     }
 
     public static void IstFehler(Apiantwort antwort, int status, string fehler)
