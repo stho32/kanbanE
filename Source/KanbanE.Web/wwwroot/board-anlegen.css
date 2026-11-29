@@ -4,7 +4,8 @@
 .board-umschalter span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board-umschalter::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin-block-end:3px}
 .board-umschalter:hover,.board-umschalter[aria-expanded="true"]{background:var(--kd-head-line);border-color:var(--kd-head-line)}
-.board-popover{position:absolute;z-index:11;inset-block-start:100%;inset-inline-start:0;width:320px;min-width:0;border:1px solid var(--kd-line-strong);color:var(--kd-text);background:var(--kd-surface);box-shadow:var(--kd-shadow-mod)}
+.board-popover{position:absolute;z-index:11;inset-block-start:100%;inset-inline-start:0;width:320px;min-width:0;display:flex;flex-direction:column;max-height:calc(100dvh - var(--kd-head-h) - var(--kd-s3));overflow:auto;overscroll-behavior:contain;border:1px solid var(--kd-line-strong);color:var(--kd-text);background:var(--kd-surface);box-shadow:var(--kd-shadow-mod)}
+.board-popover>*{flex:none}
 .board-popover h2{margin:0;padding:var(--kd-s3) var(--kd-s4);font-size:13px;font-weight:600;background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
 .board-eintrag{display:block;width:100%;min-height:var(--kd-row);padding:0 var(--kd-s4);border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .board-eintrag:hover{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}

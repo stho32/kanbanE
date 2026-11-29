@@ -14,6 +14,11 @@ public sealed class BoardWechselnImBrowserTests
         from rolle in Enum.GetValues<Suchrolle>()
         select new TestCaseData(ausgang, weg, rolle);
 
+    private static IEnumerable<Ansicht> KnappeAnsichten =>
+    [
+        new(320, 500, true), new(360, 500, true), new(414, 500, true), new(1280, 500, false)
+    ];
+
     [Test]
     public async Task Wenn_mi_Boards_benutzt_hat_dann_beginnt_der_Umschalter_mit_dem_juengsten()
     {
@@ -168,5 +173,32 @@ public sealed class BoardWechselnImBrowserTests
         await wechsel.SucheAsync("ent");
         await wechsel.ZeigtAnmeldungAsync();
         await wechsel.IstGeschlossenAsync();
+    }
+
+    [TestCaseSource(nameof(KnappeAnsichten))]
+    public async Task Wenn_der_Bildschirm_niedrig_ist_dann_bleiben_Suche_Status_und_Anlegen_ohne_Seitenscrollen_bedienbar(Ansicht ansicht)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await fall.Gegeben1000BoardsVonDenenMi40SiehtAsync();
+        await using var seite = await fall.WennMiImBrowserOeffnetAsync("/#/board/suchbestand-0012", ansicht.Darstellung);
+        var wechsel = seite.Boardwechsel;
+        await wechsel.SetzeAnsichtAsync(ansicht);
+        await wechsel.OeffneAsync();
+        await wechsel.SucheAsync("Freigabe");
+        await wechsel.ZeigtBoardsAsync(Enumerable.Range(1, 20).Select(Boardsuchbestand.Titel).ToArray());
+        await wechsel.ZeigtHinweisAsync("20 Treffer angezeigt");
+
+        Assert.That(await wechsel.NichtBedienbareStellenAsync(mitWeiterenTreffern: true), Is.Empty, "20 Treffer, Weitere Treffer angeboten");
+        var listenhoehe = await wechsel.HoeheDerTrefferlisteAsync();
+        Assert.That(listenhoehe, Is.GreaterThanOrEqualTo(96), "die Trefferliste behält mindestens zwei Zeilen");
+        var wischen = await wechsel.WischeUeberDieListeAsync();
+        Assert.That(wischen.ListeScrollTop, Is.GreaterThan(0), "die Wischgeste scrollt die Liste");
+        Assert.That(wischen.SeiteScrollY, Is.EqualTo(0), "die Seite scrollt nicht mit");
+        Assert.That(wischen.PopoverObenNachher, Is.EqualTo(wischen.PopoverObenVorher), "das Popover bleibt stehen");
+        Assert.That(await wechsel.NichtBedienbareStellenAsync(mitWeiterenTreffern: true), Is.Empty, "nach dem Wischen");
+
+        await wechsel.ZweiteSeiteAnfordernAsync();
+        await wechsel.ZeigtHinweisAsync("40 Treffer angezeigt");
+        Assert.That(await wechsel.NichtBedienbareStellenAsync(mitWeiterenTreffern: false), Is.Empty, "40 Treffer, letzte Seite");
     }
 }

@@ -59,6 +59,66 @@ internal sealed class BoardwechselImBrowser(IPage seite)
 
     public Task SetzeSchmalenViewportAsync() => seite.SetViewportSizeAsync(320, 800);
 
+    public Task SetzeAnsichtAsync(Ansicht ansicht) => seite.SetViewportSizeAsync(ansicht.Breite, ansicht.Hoehe);
+
+    public Task<double> HoeheDerTrefferlisteAsync() => seite.EvaluateAsync<double>("document.querySelector('#board-optionen').getBoundingClientRect().height");
+
+    /// <summary>Namen der Bedienstellen des Umschalters, die ohne Seitenscrollen nicht ganz im Bild liegen oder nicht anklickbar sind.</summary>
+    public async Task<string[]> NichtBedienbareStellenAsync(bool mitWeiterenTreffern)
+    {
+        var namen = new List<string> { "Suchfeld", "Status", "Board anlegen" };
+        if (mitWeiterenTreffern)
+        {
+            namen.Add("Weitere Treffer");
+        }
+
+        var stellen = new Dictionary<string, string>
+        {
+            ["Suchfeld"] = "#board-suche", ["Status"] = "#board-suchstatus",
+            ["Weitere Treffer"] = "#board-weitere", ["Board anlegen"] = "#board-neu"
+        };
+        var ergebnis = await seite.EvaluateAsync<string[]>("""
+            auswahl => auswahl.filter(([name, selektor]) => {
+              const element = document.querySelector(selektor);
+              const rect = element.getBoundingClientRect();
+              const mitte = document.elementFromPoint((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2);
+              const liegtImBild = rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight
+                && rect.left >= 0 && rect.right <= window.innerWidth;
+              return !(liegtImBild && mitte !== null && element.contains(mitte));
+            }).map(([name]) => name)
+            """, namen.Select(name => new[] { name, stellen[name] }).ToArray());
+        return ergebnis;
+    }
+
+    public async Task<Wischergebnis> WischeUeberDieListeAsync()
+    {
+        var vorher = await LesePositionenAsync();
+        var sitzung = await seite.Context.NewCDPSessionAsync(seite);
+        await sitzung.SendAsync("Input.synthesizeScrollGesture", new Dictionary<string, object>
+        {
+            ["x"] = vorher.ListeMitteX, ["y"] = vorher.ListeMitteY, ["yDistance"] = -240, ["speed"] = 800
+        });
+        var nachher = await LesePositionenAsync();
+        return new Wischergebnis(nachher.ListeScrollTop, nachher.SeiteScrollY, vorher.PopoverOben, nachher.PopoverOben);
+    }
+
+    private async Task<Positionen> LesePositionenAsync()
+    {
+        var werte = await seite.EvaluateAsync<System.Text.Json.JsonElement>("""
+        () => {
+          const liste = document.querySelector('#board-optionen');
+          const rect = liste.getBoundingClientRect();
+          return {
+            listeMitteX: (rect.left + rect.right) / 2, listeMitteY: (rect.top + rect.bottom) / 2,
+            listeScrollTop: liste.scrollTop, seiteScrollY: window.scrollY,
+            popoverOben: document.querySelector('#board-popover').getBoundingClientRect().top
+          };
+        }
+        """);
+        double Wert(string name) => werte.GetProperty(name).GetDouble();
+        return new Positionen(Wert("listeMitteX"), Wert("listeMitteY"), Wert("listeScrollTop"), Wert("seiteScrollY"), Wert("popoverOben"));
+    }
+
     public Task<bool> SuchfeldIstAnklickbarAsync() => Suche.EvaluateAsync<bool>("""
         element => {
           const rect = element.getBoundingClientRect();
@@ -270,3 +330,23 @@ internal sealed class BoardwechselImBrowser(IPage seite)
         await WarteAufBrowserNachNetzantwortAsync();
     }
 }
+
+public sealed record Ansicht(int Breite, int Hoehe, bool IstTouch)
+{
+    public Darstellung Darstellung => new(IstTouch, false);
+
+    public override string ToString()
+    {
+        var geraet = "desktop";
+        if (IstTouch)
+        {
+            geraet = "touch";
+        }
+
+        return $"{Breite}x{Hoehe} {geraet}";
+    }
+}
+
+internal sealed record Wischergebnis(double ListeScrollTop, double SeiteScrollY, double PopoverObenVorher, double PopoverObenNachher);
+
+internal sealed record Positionen(double ListeMitteX, double ListeMitteY, double ListeScrollTop, double SeiteScrollY, double PopoverOben);

@@ -1,15 +1,17 @@
-#board-wechsel{display:grid;gap:var(--kd-s3);padding:var(--kd-s3) var(--kd-s4);border-bottom:1px solid var(--kd-line)}
+/* Das Popover endet im Bild (board-anlegen.css, max-height): nur die Trefferliste gibt Höhe ab, Suchfeld, Status, Weitere Treffer und Board anlegen bleiben stehen. */
+#board-wechsel{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;gap:var(--kd-s3);padding:var(--kd-s3) var(--kd-s4);overflow:auto;border-bottom:1px solid var(--kd-line)}
+#board-wechsel>:not(#board-optionen){flex:none}
 #board-suche{min-width:0;width:100%;border-color:var(--kd-muted)}
 #board-suche::placeholder{color:var(--kd-muted);opacity:1}
 #board-wechsel p{margin:0;color:var(--kd-muted);overflow-wrap:anywhere}
 #board-suchstatus:empty{position:absolute}
 .board-listentitel{font-size:12px;font-weight:600}
-#board-optionen{--option-zeile:var(--kd-row);max-height:calc(5.5 * var(--option-zeile));margin:0;padding:0;
+#board-optionen{--option-zeile:var(--kd-row);flex:0 1 auto;min-height:calc(2 * var(--option-zeile));max-height:calc(5.5 * var(--option-zeile));margin:0;padding:0;
   overflow:auto;overscroll-behavior:contain;list-style:none;border-block:1px solid var(--kd-line)}
 #board-optionen li{min-block-size:var(--option-zeile);padding:var(--kd-s2) var(--kd-s3);overflow-wrap:anywhere;cursor:pointer}
 #board-optionen li[aria-selected="true"]{background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:600;
   outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
-.board-suchaktion{justify-self:start;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;
+.board-suchaktion{align-self:flex-start;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;
   text-underline-offset:2px;cursor:pointer}
 .board-suchaktion[aria-disabled="true"]{cursor:wait}
 @media (max-width:600px){
