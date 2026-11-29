@@ -78,6 +78,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
     }
 
+    public Task<int> BoardIdAsync(string slug) => Datenbankleser.BoardIdAsync(Verbindung, slug);
+
     public Task<int> SpalteAsync(string slug, string spalte) => Datenbankleser.SpalteAsync(Verbindung, slug, spalte);
 
     public Task<Apiantwort> WennEinClientAnlegtAsync(string? cookie, string titel, string board = Board, string[]? zustaendige = null,

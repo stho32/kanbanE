@@ -7,7 +7,7 @@ public abstract record Aufgabenanlageergebnis
     public sealed record ZustaendigeAbgelehnt : Aufgabenanlageergebnis;
     public sealed record OhneBoard : Aufgabenanlageergebnis;
     public sealed record OhneSichtbaresBoard : Aufgabenanlageergebnis;
-    public sealed record OhneBearbeitungsrecht : Aufgabenanlageergebnis;
-    public sealed record UnzulaessigeSpalte : Aufgabenanlageergebnis;
-    public sealed record UnbekannteZustaendige(Kuerzelliste Kuerzel) : Aufgabenanlageergebnis;
+    public sealed record OhneBearbeitungsrecht(int BoardId) : Aufgabenanlageergebnis;
+    public sealed record UnzulaessigeSpalte(int BoardId) : Aufgabenanlageergebnis;
+    public sealed record UnbekannteZustaendige(int BoardId, Kuerzelliste Kuerzel) : Aufgabenanlageergebnis;
 }

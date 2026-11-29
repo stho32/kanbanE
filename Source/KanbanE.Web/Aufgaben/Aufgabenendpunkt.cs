@@ -11,7 +11,9 @@ namespace KanbanE.Web.Aufgaben;
 internal static class Aufgabenendpunkt
 {
     private const string Pfad = "/api/aufgaben";
-    private const string Abgewiesen = "aufgabe.abgewiesen grund={Grund}";
+    private const string Abgewiesen = "aufgabe.abgewiesen grund={Grund} boardId={BoardId} aufgabeId={AufgabeId}";
+    private const string KeinBoard = "keines";
+    private const string KeineAufgabe = "keine";
 
     public static void Bilde(IEndpointRouteBuilder app, AufgabeAnlegen aufgabeAnlegen)
     {
@@ -120,9 +122,9 @@ internal static class Aufgabenendpunkt
         Aufgabenanlageergebnis.TitelAbgelehnt => Weise(kontext, StatusCodes.Status400BadRequest, "titel.ungueltig"),
         Aufgabenanlageergebnis.ZustaendigeAbgelehnt => Weise(kontext, StatusCodes.Status400BadRequest, "zustaendige.ungueltig"),
         Aufgabenanlageergebnis.OhneBoard => Weise(kontext, StatusCodes.Status400BadRequest, "board.fehlt"),
-        Aufgabenanlageergebnis.UnzulaessigeSpalte => Weise(kontext, StatusCodes.Status400BadRequest, "spalte.ungueltig"),
-        Aufgabenanlageergebnis.UnbekannteZustaendige => Weise(kontext, StatusCodes.Status400BadRequest, "zustaendige.unbekannt"),
-        Aufgabenanlageergebnis.OhneBearbeitungsrecht => Weise(kontext, StatusCodes.Status403Forbidden, "recht.fehlt"),
+        Aufgabenanlageergebnis.UnzulaessigeSpalte spalte => Weise(kontext, StatusCodes.Status400BadRequest, "spalte.ungueltig", spalte.BoardId),
+        Aufgabenanlageergebnis.UnbekannteZustaendige unbekannte => Weise(kontext, StatusCodes.Status400BadRequest, "zustaendige.unbekannt", unbekannte.BoardId),
+        Aufgabenanlageergebnis.OhneBearbeitungsrecht ohneRecht => Weise(kontext, StatusCodes.Status403Forbidden, "recht.fehlt", ohneRecht.BoardId),
         Aufgabenanlageergebnis.OhneSichtbaresBoard => Weise(kontext, StatusCodes.Status404NotFound, "board.nicht-gefunden"),
         _ => throw new InvalidOperationException("Der Ausgang des Anlegens einer Aufgabe ist unbekannt.")
     };
@@ -134,9 +136,16 @@ internal static class Aufgabenendpunkt
         return Results.Json(Aufgabenantwort.Aus(aufgabe), statusCode: StatusCodes.Status201Created);
     }
 
-    private static IResult Weise(HttpContext kontext, int status, string grund)
+    // Die Zeile nennt das Board nur, wenn der Interactor es dem Menschen zugestanden hat (ID, nie Slug oder Titel), und die fehlende Aufgabe.
+    private static IResult Weise(HttpContext kontext, int status, string grund, int? boardId = null)
     {
-        Log.Information(Abgewiesen, grund);
+        object board = KeinBoard;
+        if (boardId is int bekannt)
+        {
+            board = bekannt;
+        }
+
+        Log.Information(Abgewiesen, grund, board, KeineAufgabe);
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 

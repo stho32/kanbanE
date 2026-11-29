@@ -258,6 +258,41 @@ public sealed class AufgabeAnlegenTests
         Assert.That(fall.Konsolenausgabe(), Has.None.Contains(marke), "der Titel steht auf keiner Stufe im Protokoll");
     }
 
+    // R00009 „Protokoll“: auch eine Abweisung nennt das Board (die ID, nie den Slug), kennzeichnet die fehlende Aufgabe und nie den Titel;
+    // wer das Board nicht kennt oder nicht sehen darf, bekommt keine Board-ID ins Protokoll.
+    [Test]
+    public async Task Wenn_die_Anlage_nach_dem_Board_abgewiesen_wird_dann_nennt_die_Zeile_die_Board_ID_den_Grund_und_die_fehlende_Aufgabe_aber_weder_Titel_noch_Slug()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await fall.GegebenJbHatAufEntwicklungDieStufeAsync(1);
+        var mi = await fall.MiAsync();
+        var jb = await fall.JbAsync();
+        var boardId = await fall.BoardIdAsync("entwicklung");
+        const string marke = "Prüfmarke-Zebra-4711";
+
+        var ungueltigeSpalte = await fall.WennEinClientAnlegtAsync(mi, marke, zustaendige: Mi, spalte: 999999);
+        var unbekanntesKuerzel = await fall.WennEinClientAnlegtAsync(mi, marke, zustaendige: ["xy"]);
+        var eingeladen = await fall.WennEinClientAnlegtAsync(jb, marke, zustaendige: ["jb"]);
+        var kontrolle = await fall.WennEinClientAnlegtAsync(mi, marke, zustaendige: Mi, spalte: await fall.SpalteAsync("entwicklung", "In Arbeit"));
+        var ohneBoard = await fall.WennEinClientAnlegtAsync(mi, marke, "gibtsnicht", Mi);
+        var zeilen = await fall.ZeilenDesAnlegensAsync(5);
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(ungueltigeSpalte, 400, "spalte.ungueltig");
+        AufgabeAnlegen.DannWurdeAbgewiesen(unbekanntesKuerzel, 400, "zustaendige.unbekannt");
+        AufgabeAnlegen.DannWurdeAbgewiesen(eingeladen, 403, "recht.fehlt");
+        AufgabeAnlegen.DannIstAngelegt(kontrolle, "entwicklung#1", marke, "In Arbeit", "mi");
+        var abweisungen = zeilen.Where(zeile => zeile.Ereignis == "aufgabe.abgewiesen").ToList();
+        Assert.That(abweisungen.Select(zeile => zeile.Text("grund")),
+            Is.EqualTo(new[] { "spalte.ungueltig", "zustaendige.unbekannt", "recht.fehlt", "board.nicht-gefunden" }));
+        Assert.That(abweisungen.Take(3).Select(zeile => zeile.Zahl("boardid")), Is.All.EqualTo(boardId), "ein bekanntes Board steht mit seiner ID in der Zeile");
+        Assert.That(abweisungen.Select(zeile => zeile.Text("aufgabeid")), Is.All.EqualTo("keine"), "keine Aufgabe, und die Zeile sagt es");
+        Assert.That(abweisungen[3].Zahl("boardid"), Is.Null, "ein Board, das der Mensch nicht sehen darf, steht nicht im Protokoll");
+        Assert.That(abweisungen[3].Text("boardid"), Is.EqualTo("keines"));
+        Assert.That(zeilen.Single(zeile => zeile.Ereignis == "aufgabe.angelegt").Zahl("boardid"), Is.EqualTo(boardId), "Positivkontrolle: die Angelegt-Zeile nennt dieselbe ID");
+        Assert.That(abweisungen.Select(zeile => zeile.Roh), Has.None.Contains("entwicklung").IgnoreCase, "kein Slug");
+        Assert.That(fall.Konsolenausgabe(), Has.None.Contains(marke), "kein Titel");
+    }
+
     private static string GueltigerTitel(string beschreibung) => beschreibung switch
     {
         "Ein Titel aus genau zweihundert Zeichen" => new string('a', 200),

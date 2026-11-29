@@ -59,6 +59,9 @@ internal static class Datenbankleser
         return (int)(await befehl.ExecuteScalarAsync() ?? throw new InvalidOperationException($"Benutzer {anmeldename} fehlt."));
     }
 
+    public static Task<int> BoardIdAsync(string verbindungszeichenfolge, string slug) =>
+        LiesZahlAsync(verbindungszeichenfolge, $"SELECT Id FROM dbo.Board WHERE Slug = N'{slug}'");
+
     public static async Task<int> SpalteAsync(string verbindungszeichenfolge, string slug, string spalte)
     {
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);

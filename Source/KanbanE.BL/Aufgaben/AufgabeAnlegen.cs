@@ -37,7 +37,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         var darfBearbeiten = board.Recht >= Boardstufe.Bearbeiten;
         if (!darfBearbeiten)
         {
-            return new Aufgabenanlageergebnis.OhneBearbeitungsrecht();
+            return new Aufgabenanlageergebnis.OhneBearbeitungsrecht(board.Id);
         }
 
         var gespeichert = await _sql.MitVerbindungAsync(verbindung,
@@ -78,13 +78,13 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         var ort = await _plaetze.LiesAnlageortAsync(tx, boardId, spalteId, ct);
         if (ort is null)
         {
-            return new Gespeichert(new Aufgabenanlageergebnis.UnzulaessigeSpalte(), null);
+            return new Gespeichert(new Aufgabenanlageergebnis.UnzulaessigeSpalte(boardId), null);
         }
 
         var unbekannte = await _personen.UnbekannteKuerzelAsync(tx, eingabe.Zustaendige.AlsListe(), ct);
         if (unbekannte.Count > 0)
         {
-            return new Gespeichert(new Aufgabenanlageergebnis.UnbekannteZustaendige(new Kuerzelliste(unbekannte)), null);
+            return new Gespeichert(new Aufgabenanlageergebnis.UnbekannteZustaendige(boardId, new Kuerzelliste(unbekannte)), null);
         }
 
         var id = neueKennung();
