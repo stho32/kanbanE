@@ -58,7 +58,7 @@ public class BenutzerAnlegenTests
     }
 
     [Test]
-    public async Task Wenn_das_kuerzel_vergeben_ist_dann_kuerzel_vergeben_mit_genau_einem_hash()
+    public async Task Wenn_das_kuerzel_vergeben_ist_dann_je_konfliktaufruf_genau_ein_hash()
     {
         await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
         var superadmin = await Anlegebestand.RichteSuperadminEinAsync(datenbank);
@@ -68,11 +68,14 @@ public class BenutzerAnlegenTests
         var zweites = new BenutzerAnlegen(new BenutzerRepository(datenbank.Verbindungszeichenfolge), verfahren, new GestellteUhr(Anlegebestand.Jetzt));
 
         var gleichesKuerzel = await zweites.AnlegenAsync(superadmin, new Benutzerrohangaben("jonas", "jb", "Jonas Berger", Passwort));
+        var hashesNachDemErstenKonflikt = verfahren.AnzahlHashes;
         var gleicherAnmeldename = await zweites.AnlegenAsync(superadmin, new Benutzerrohangaben("JB", "jb2", "Jonas Berger", Passwort));
+        var hashesNachDemZweitenKonflikt = verfahren.AnzahlHashes;
 
         Assert.That(gleichesKuerzel, Is.EqualTo(Anlegeergebnis.KuerzelVergeben));
         Assert.That(gleicherAnmeldename, Is.EqualTo(Anlegeergebnis.AnmeldenameVergeben));
-        Assert.That(verfahren.AnzahlHashes, Is.EqualTo(2));
+        Assert.That(hashesNachDemErstenKonflikt, Is.EqualTo(1), "genau ein Hash je Konfliktaufruf");
+        Assert.That(hashesNachDemZweitenKonflikt - hashesNachDemErstenKonflikt, Is.EqualTo(1), "genau ein Hash je Konfliktaufruf");
     }
 
     [Test]
