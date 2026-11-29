@@ -241,8 +241,9 @@ internal sealed class Aufgabendialog(IPage seite)
         await Assertions.Expect(Fenster).ToBeVisibleAsync();
     }
 
-    public Task<bool> FokusLiegtImFensterAsync() =>
-        seite.EvaluateAsync<bool>("() => document.getElementById('aufgabe-neu').contains(document.activeElement)");
+    // Ein modales Fenster lässt den Fokus mit Tab zur Bedienung des Browsers hinaus (dann steht er auf body), nie auf die Seite dahinter.
+    public Task<bool> FokusLiegtNichtHinterDemFensterAsync() =>
+        seite.EvaluateAsync<bool>("() => document.activeElement === document.body || document.getElementById('aufgabe-neu').contains(document.activeElement)");
 
     // Das Fokusziel nach einem Fehlausgang muss sichtbar und anklickbar sein: der Mittelpunkt trifft das Element selbst.
     public Task<bool> FokuszielIstAnklickbarAsync() => seite.EvaluateAsync<bool>("""

@@ -1,0 +1,264 @@
+(function () {
+  "use strict";
+
+  // Fenster „Neue Aufgabe“ über dem Board: Titel tippen, Strg+Enter legt an, Umschalt+Strg+Enter lässt es für die nächste offen.
+  const kanbanE = window.kanbanE;
+  const seite = kanbanE.seite;
+  const tasten = kanbanE.tasten;
+  const ORT = "aufgabe-neu";
+  const FRIST_IN_MILLISEKUNDEN = 15000;
+  const fensterDomElement = document.getElementById("aufgabe-neu");
+  const formularDomElement = document.getElementById("aufgabe-neu-formular");
+  const titelDomElement = document.getElementById("aufgabe-titel");
+  const zustaendigeDomElement = document.getElementById("aufgabe-zustaendige");
+  const anlegenDomElement = document.getElementById("aufgabe-anlegen");
+  const naechsteDomElement = document.getElementById("aufgabe-naechste");
+  const abbrechenDomElement = document.getElementById("aufgabe-abbrechen");
+  const statusDomElement = document.getElementById("aufgabe-status");
+  const meldungDomElement = document.getElementById("aufgabe-meldung");
+  let anlegeort = null;
+  let laeuft = false;
+  let letzterWunschIstOffenLassen = false;
+  let vorbelegung = null;
+
+  function oeffne(spalteId) {
+    const board = kanbanE.boardsicht.aktuellesBoard();
+    const darfAnlegen = board !== null && board.recht !== "eingeladen";
+    if (!darfAnlegen || fensterDomElement.open) {
+      return;
+    }
+
+    anlegeort = bestimmeAnlegeort(board, spalteId);
+    document.getElementById("aufgabe-neu-ort").textContent = board.titel + " · " + anlegeort.spaltenname;
+    titelDomElement.value = "";
+    zustaendigeDomElement.value = "";
+    leereAusgang();
+    belegeZustaendigeVor();
+    fensterDomElement.showModal();
+    tasten.oeffneFenster(ORT);
+    titelDomElement.focus();
+  }
+
+  function bestimmeAnlegeort(board, spalteId) {
+    const gewaehlte = board.spalten.find(function (spalte) {
+      return spalte.id === spalteId;
+    });
+    if (gewaehlte === undefined) {
+      return { slug: board.slug, titel: board.titel, spalteId: null, spaltenname: board.spalten[0].name, ersteSpalteId: board.spalten[0].id };
+    }
+
+    return { slug: board.slug, titel: board.titel, spalteId: gewaehlte.id, spaltenname: gewaehlte.name, ersteSpalteId: gewaehlte.id };
+  }
+
+  // Die Vorbelegung ist das Kürzel der Anlegenden (F19), nicht ihr Anmeldename; der Dialog sendet sie ausdrücklich.
+  function belegeZustaendigeVor() {
+    if (vorbelegung === null) {
+      vorbelegung = seite.frage("/api/wer", undefined, FRIST_IN_MILLISEKUNDEN).then(function (antwort) {
+        if (antwort.status === 200 && typeof antwort.inhalt.kuerzel === "string") {
+          return antwort.inhalt.kuerzel;
+        }
+
+        vorbelegung = null;
+        return "";
+      });
+    }
+
+    vorbelegung.then(function (kuerzel) {
+      const istUnberuehrt = zustaendigeDomElement.value === "" && zustaendigeDomElement.dataset.beruehrt !== "ja";
+      if (istUnberuehrt) {
+        zustaendigeDomElement.value = kuerzel;
+      }
+    });
+    delete zustaendigeDomElement.dataset.beruehrt;
+  }
+
+  function vergiss() {
+    vorbelegung = null;
+    schliesse();
+  }
+
+  async function sende(offenLassen) {
+    if (laeuft || !fensterDomElement.open) {
+      return;
+    }
+
+    laeuft = true;
+    letzterWunschIstOffenLassen = offenLassen;
+    zeigeSenden(true);
+    if (vorbelegung !== null) {
+      await vorbelegung;
+    }
+
+    const titel = titelDomElement.value;
+    const anfrage = { titel: titel, board: anlegeort.slug, zustaendige: zerlegeKuerzel(zustaendigeDomElement.value) };
+    if (anlegeort.spalteId !== null) {
+      anfrage.spalte = anlegeort.spalteId;
+    }
+
+    const antwort = await seite.frage("/api/aufgaben", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(anfrage)
+    }, FRIST_IN_MILLISEKUNDEN);
+    laeuft = false;
+    zeigeSenden(false);
+    zeigeAusgang(antwort, offenLassen);
+  }
+
+  function zerlegeKuerzel(text) {
+    return text.split(",").map(function (kuerzel) {
+      return kuerzel.trim();
+    }).filter(function (kuerzel) {
+      return kuerzel !== "";
+    });
+  }
+
+  function zeigeAusgang(antwort, offenLassen) {
+    if (antwort.status === 201) {
+      zeigeAngelegt(antwort.inhalt, offenLassen);
+      return;
+    }
+
+    if (antwort.status === 401) {
+      schliesse();
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    const fehler = antwort.inhalt.fehler;
+    if (antwort.status === 400 && fehler === "titel.ungueltig") {
+      zeigeFeldfehler(titelDomElement, "aufgabe-titel-fehler", "Der Titel braucht 1 bis 200 Zeichen.");
+      return;
+    }
+
+    if (antwort.status === 400 && fehler === "zustaendige.unbekannt") {
+      zeigeFeldfehler(zustaendigeDomElement, "aufgabe-zustaendige-fehler", "Mindestens ein Kürzel ist unbekannt.");
+      return;
+    }
+
+    if (antwort.status === 400 && fehler === "zustaendige.ungueltig") {
+      zeigeFeldfehler(zustaendigeDomElement, "aufgabe-zustaendige-fehler", "Höchstens 20 Kürzel.");
+      return;
+    }
+
+    if (antwort.status === 0) {
+      zeigeMeldung("Die Aufgabe konnte nicht bestätigt werden.", "Sie kann trotzdem angelegt worden sein.", meldungDomElement);
+      return;
+    }
+
+    zeigeMeldung("Die Aufgabe konnte nicht angelegt werden.", "", document.getElementById("aufgabe-erneut"));
+  }
+
+  function zeigeAngelegt(aufgabe, offenLassen) {
+    kanbanE.boardsicht.aktualisiereSpalte(spalteDerAntwort(aufgabe));
+    if (!offenLassen) {
+      schliesse();
+      return;
+    }
+
+    titelDomElement.value = "";
+    statusDomElement.textContent = nummerFuerDieKarte(aufgabe) + " „" + aufgabe.titel + "“ angelegt. Das Fenster ist offen für die nächste.";
+    statusDomElement.hidden = false;
+    titelDomElement.focus();
+  }
+
+  function spalteDerAntwort(aufgabe) {
+    if (aufgabe.spalte !== null && typeof aufgabe.spalte === "object") {
+      return aufgabe.spalte.id;
+    }
+
+    return anlegeort.ersteSpalteId;
+  }
+
+  function nummerFuerDieKarte(aufgabe) {
+    return kanbanE.boardsicht.nummerAlsText(aufgabe.nummer, anlegeort.slug);
+  }
+
+  function zeigeFeldfehler(feldDomElement, fehlerId, text) {
+    const fehlerDomElement = document.getElementById(fehlerId);
+    fehlerDomElement.textContent = text;
+    fehlerDomElement.hidden = false;
+    feldDomElement.setAttribute("aria-invalid", "true");
+    feldDomElement.setAttribute("aria-describedby", fehlerId);
+    feldDomElement.focus();
+  }
+
+  function zeigeMeldung(titel, text, fokusDomElement) {
+    document.getElementById("aufgabe-meldung-titel").textContent = titel;
+    document.getElementById("aufgabe-meldung-text").textContent = text;
+    meldungDomElement.hidden = false;
+    fokusDomElement.focus();
+  }
+
+  function leereAusgang() {
+    statusDomElement.textContent = "";
+    statusDomElement.hidden = true;
+    meldungDomElement.hidden = true;
+    [["aufgabe-titel-fehler", titelDomElement, "aufgabe-titel-hilfe"], ["aufgabe-zustaendige-fehler", zustaendigeDomElement, "aufgabe-zustaendige-hilfe"]].forEach(function (paar) {
+      document.getElementById(paar[0]).hidden = true;
+      paar[1].removeAttribute("aria-invalid");
+      paar[1].setAttribute("aria-describedby", paar[2]);
+    });
+  }
+
+  function zeigeSenden(sendet) {
+    formularDomElement.setAttribute("aria-busy", String(sendet));
+    titelDomElement.readOnly = sendet;
+    zustaendigeDomElement.readOnly = sendet;
+    [anlegenDomElement, naechsteDomElement, abbrechenDomElement].forEach(function (knopfDomElement) {
+      knopfDomElement.disabled = sendet;
+    });
+    if (sendet) {
+      leereAusgang();
+      anlegenDomElement.textContent = "Wird angelegt …";
+      statusDomElement.textContent = "Aufgabe wird angelegt …";
+      statusDomElement.hidden = false;
+      return;
+    }
+
+    anlegenDomElement.textContent = "Anlegen";
+    statusDomElement.textContent = "";
+    statusDomElement.hidden = true;
+  }
+
+  function schliesse() {
+    if (fensterDomElement.open) {
+      fensterDomElement.close();
+    }
+  }
+
+  function bindeFenster() {
+    fensterDomElement.addEventListener("cancel", function (ereignis) {
+      if (laeuft) {
+        ereignis.preventDefault();
+      }
+    });
+    fensterDomElement.addEventListener("close", function () {
+      tasten.schliesseFenster();
+    });
+    formularDomElement.addEventListener("submit", function (ereignis) {
+      ereignis.preventDefault();
+      sende(false);
+    });
+    naechsteDomElement.addEventListener("click", function () {
+      sende(true);
+    });
+    abbrechenDomElement.addEventListener("click", schliesse);
+    document.getElementById("aufgabe-erneut").addEventListener("click", function () {
+      sende(letzterWunschIstOffenLassen);
+    });
+    zustaendigeDomElement.addEventListener("input", function () {
+      zustaendigeDomElement.dataset.beruehrt = "ja";
+    });
+  }
+
+  function registriereTasten() {
+    tasten.registriere({ ort: "board", kombination: "n", text: "Neue Aufgabe", aktion: function () { oeffne(null); } });
+    tasten.registriere({ ort: ORT, kombination: "Strg+Enter", text: "Anlegen", aktion: function () { sende(false); } });
+    tasten.registriere({ ort: ORT, kombination: "Umschalt+Strg+Enter", text: "Anlegen und nächste", aktion: function () { sende(true); } });
+  }
+
+  bindeFenster();
+  registriereTasten();
+  kanbanE.aufgabeNeu = { oeffne: oeffne, vergiss: vergiss };
+}());

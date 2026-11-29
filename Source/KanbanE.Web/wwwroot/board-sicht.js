@@ -8,6 +8,7 @@
   const bahnenDomElement = document.getElementById("bahnen");
   const erneutDomElement = document.getElementById("board-erneut");
   const ansageDomElement = document.getElementById("board-ansage");
+  const neueAufgabeDomElement = document.getElementById("aufgabe-neu-knopf");
   const FRIST_IN_MILLISEKUNDEN = 15000;
   const zahlformat = new Intl.NumberFormat("de-DE");
   let istAngemeldet = false;
@@ -17,6 +18,7 @@
   let laufendeKennung = 0;
   let juengsteMerknummer = 0;
   let merkkette = Promise.resolve();
+  let gezeigtesBoard = null;
 
   async function zeige() {
     istAngemeldet = true;
@@ -25,6 +27,7 @@
   }
 
   function verberge() {
+    kanbanE.aufgabeNeu.vergiss();
     istAngemeldet = false;
     gefolgteAdresse = null;
     fokusGehoertDerSicht = false;
@@ -186,33 +189,70 @@
   function zeigeBoard(board, fokusAufBoard) {
     kanbanE.boardAnlegen.nenneBoard(board.slug, board.titel);
     titelDomElement.textContent = board.titel;
-    bahnenDomElement.replaceChildren(...board.spalten.map(baueBahn));
-    zeigeZustand("board", ["boardsicht-titel", "bahnen"]);
+    const darfAnlegen = board.recht !== "eingeladen";
+    neueAufgabeDomElement.hidden = !darfAnlegen;
+    bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
+      return baueBahn(spalte, board.slug, darfAnlegen);
+    }));
+    zeigeZustand("board", ["board-titelzeile", "bahnen"]);
+    gezeigtesBoard = { slug: board.slug, titel: board.titel, recht: board.recht, spalten: board.spalten.map(function (spalte) {
+      return { id: spalte.id, name: spalte.name };
+    }) };
+    kanbanE.tasten.setzeOrt("board");
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
       titelDomElement.focus();
     }
   }
 
-  function baueBahn(spalte) {
+  function baueBahn(spalte, slug, darfAnlegen) {
     const kopfId = "bahn-" + spalte.id + "-kopf";
     const bahnDomElement = document.createElement("section");
     bahnDomElement.className = "bahn";
+    bahnDomElement.dataset.spalte = String(spalte.id);
     bahnDomElement.setAttribute("aria-labelledby", kopfId);
-    bahnDomElement.append(baueKopf(spalte, kopfId), baueKartenliste(spalte.karten, kopfId));
-    if (typeof spalte.weiter === "string") {
-      const fussDomElement = document.createElement("p");
-      fussDomElement.className = "bahn-fuss";
-      fussDomElement.textContent = zahlformat.format(spalte.karten.length) + " von " + zahlformat.format(spalte.anzahl) + " angezeigt";
+    const kopfzeileDomElement = document.createElement("div");
+    kopfzeileDomElement.className = "bahn-kopf";
+    kopfzeileDomElement.append(baueKopf(spalte, kopfId));
+    if (darfAnlegen) {
+      kopfzeileDomElement.append(bauePlus(spalte));
+    }
+
+    bahnDomElement.append(kopfzeileDomElement, baueKartenliste(spalte.karten, kopfId, slug));
+    const fussDomElement = baueFuss(spalte);
+    if (fussDomElement !== null) {
       bahnDomElement.append(fussDomElement);
     }
 
     return bahnDomElement;
   }
 
+  function baueFuss(spalte) {
+    if (typeof spalte.weiter !== "string") {
+      return null;
+    }
+
+    const fussDomElement = document.createElement("p");
+    fussDomElement.className = "bahn-fuss";
+    fussDomElement.textContent = zahlformat.format(spalte.karten.length) + " von " + zahlformat.format(spalte.anzahl) + " angezeigt";
+    return fussDomElement;
+  }
+
+  function bauePlus(spalte) {
+    const plusDomElement = document.createElement("button");
+    plusDomElement.type = "button";
+    plusDomElement.className = "plus";
+    plusDomElement.setAttribute("aria-label", "Neue Aufgabe in " + spalte.name);
+    plusDomElement.innerHTML = '<svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg>';
+    plusDomElement.addEventListener("click", function () {
+      kanbanE.aufgabeNeu.oeffne(spalte.id);
+    });
+    return plusDomElement;
+  }
+
   function baueKopf(spalte, kopfId) {
     const kopfDomElement = document.createElement("h2");
-    kopfDomElement.className = "bahn-kopf";
+    kopfDomElement.className = "bahn-kopf-titel";
     kopfDomElement.id = kopfId;
     const nameDomElement = document.createElement("span");
     nameDomElement.className = "name";
@@ -227,20 +267,98 @@
     return kopfDomElement;
   }
 
-  function baueKartenliste(karten, kopfId) {
+  function baueKartenliste(karten, kopfId, slug) {
     const listeDomElement = document.createElement("ol");
     listeDomElement.className = "karten";
     listeDomElement.tabIndex = 0;
     listeDomElement.setAttribute("aria-labelledby", kopfId);
     karten.forEach(function (karte) {
-      const kuerzel = String(karte.aufgabe).slice(0, 8);
-      const karteDomElement = document.createElement("li");
-      karteDomElement.className = "ka-platz";
-      karteDomElement.setAttribute("aria-label", "Karte " + kuerzel);
-      karteDomElement.textContent = kuerzel;
-      listeDomElement.append(karteDomElement);
+      listeDomElement.append(baueKarte(karte, slug));
     });
     return listeDomElement;
+  }
+
+  // Eine Karte: „#Nummer Titel“ in der ersten Zeile, darunter die Kürzel der Zuständigen; alles als Text, nie als Markup.
+  function baueKarte(karte, slug) {
+    const karteDomElement = document.createElement("li");
+    karteDomElement.className = "ka";
+    const kopfzeileDomElement = document.createElement("span");
+    kopfzeileDomElement.className = "r0";
+    if (karte.nummer !== null && typeof karte.nummer === "object") {
+      const nummerDomElement = document.createElement("span");
+      nummerDomElement.className = "nr";
+      nummerDomElement.textContent = nummerAlsText(karte.nummer, slug);
+      kopfzeileDomElement.append(nummerDomElement);
+    }
+
+    const titelDerKarteDomElement = document.createElement("span");
+    titelDerKarteDomElement.className = "titel";
+    titelDerKarteDomElement.textContent = karte.titel;
+    kopfzeileDomElement.append(titelDerKarteDomElement);
+    karteDomElement.append(kopfzeileDomElement);
+    const hatZustaendige = Array.isArray(karte.zustaendige) && karte.zustaendige.length > 0;
+    if (hatZustaendige) {
+      karteDomElement.append(baueZustaendige(karte.zustaendige));
+    }
+
+    return karteDomElement;
+  }
+
+  function baueZustaendige(zustaendige) {
+    const zeileDomElement = document.createElement("span");
+    zeileDomElement.className = "r1";
+    const vorspannDomElement = document.createElement("span");
+    vorspannDomElement.className = "nur-screen";
+    vorspannDomElement.textContent = "Zuständig: ";
+    zeileDomElement.append(vorspannDomElement);
+    zustaendige.forEach(function (kuerzel) {
+      const kuerzelDomElement = document.createElement("span");
+      kuerzelDomElement.className = "zust";
+      kuerzelDomElement.textContent = kuerzel;
+      zeileDomElement.append(kuerzelDomElement);
+    });
+    return zeileDomElement;
+  }
+
+  // Ist das Board selbst der Kreis, kürzt die Karte die Nummer auf „#12“.
+  function nummerAlsText(nummer, slug) {
+    if (nummer.kreis === slug) {
+      return "#" + nummer.nummer;
+    }
+
+    return nummer.anzeige;
+  }
+
+  function aktuellesBoard() {
+    return gezeigtesBoard;
+  }
+
+  // Nach dem Anlegen wird nur die betroffene Spalte einmal neu gelesen; Fokus und Ansagen der Sicht bleiben.
+  async function aktualisiereSpalte(spalteId) {
+    if (gezeigtesBoard === null) {
+      return;
+    }
+
+    const slug = gezeigtesBoard.slug;
+    const kennung = laufendeKennung;
+    const adresse = "/api/boards/" + encodeURIComponent(slug) + "/spalten/" + spalteId + "/karten?limit=50";
+    const antwort = await seite.frage(adresse, undefined, FRIST_IN_MILLISEKUNDEN);
+    const istNochDieseSicht = kennung === laufendeKennung && antwort.status === 200 && Array.isArray(antwort.inhalt.karten);
+    if (!istNochDieseSicht) {
+      return;
+    }
+
+    const bahnDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"]');
+    if (bahnDomElement === null) {
+      return;
+    }
+
+    const spalte = gezeigtesBoard.spalten.find(function (eintrag) {
+      return eintrag.id === spalteId;
+    });
+    const neueBahnDomElement = baueBahn({ id: spalteId, name: spalte.name, anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten,
+      weiter: antwort.inhalt.weiter }, slug, gezeigtesBoard.recht !== "eingeladen");
+    bahnDomElement.replaceWith(neueBahnDomElement);
   }
 
   // Der Server datiert die Verarbeitung, nicht die Anzeige: Merk-Anfragen gehen nacheinander in Anzeige-Reihenfolge
@@ -286,7 +404,12 @@
   }
 
   function zeigeZustand(zustand, sichtbare) {
-    ["boardsicht-titel", "board-laedt", "bahnen", "hinweisseite", "board-ladefehler"].forEach(function (id) {
+    if (zustand !== "board") {
+      gezeigtesBoard = null;
+      kanbanE.tasten.setzeOrt("");
+    }
+
+    ["board-titelzeile", "board-laedt", "bahnen", "hinweisseite", "board-ladefehler"].forEach(function (id) {
       seite.setzeSichtbar(id, sichtbare.includes(id));
     });
     if (zustand !== "laedt") {
@@ -302,5 +425,15 @@
   erneutDomElement.addEventListener("click", function () {
     folgeDerAdresse(true);
   });
-  kanbanE.boardsicht = { zeige: zeige, verberge: verberge, warteAufDasMerken: warteAufDasMerken };
+  neueAufgabeDomElement.addEventListener("click", function () {
+    kanbanE.aufgabeNeu.oeffne(null);
+  });
+  kanbanE.boardsicht = {
+    zeige: zeige,
+    verberge: verberge,
+    warteAufDasMerken: warteAufDasMerken,
+    aktuellesBoard: aktuellesBoard,
+    aktualisiereSpalte: aktualisiereSpalte,
+    nummerAlsText: nummerAlsText
+  };
 }());

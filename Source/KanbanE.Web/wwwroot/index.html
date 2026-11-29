@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/anmeldung.css">
 <link rel="stylesheet" href="/board-anlegen.css">
 <link rel="stylesheet" href="/board-sicht.css">
+<link rel="stylesheet" href="/aufgabe-neu.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -113,7 +114,10 @@
 <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
 </section>
 <section class="board-bereich" id="board-bereich" aria-labelledby="boardsicht-titel" tabindex="-1" data-zustand="" hidden>
-<h1 class="bordtitel" id="boardsicht-titel" tabindex="-1" hidden></h1>
+<div class="titelzeile" id="board-titelzeile" hidden>
+<h1 class="bordtitel" id="boardsicht-titel" tabindex="-1"></h1>
+<button class="btn btn-haupt" id="aufgabe-neu-knopf" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd aria-hidden="true">n</kbd></button>
+</div>
 <p class="laedt" id="board-laedt" hidden>Board wird geladen …</p>
 <div class="bahnen" id="bahnen" hidden></div>
 <div class="hinweisseite" id="hinweisseite" hidden>
@@ -176,11 +180,36 @@
 </div>
 </section>
 </main>
+<dialog class="dlg" id="aufgabe-neu" aria-labelledby="aufgabe-neu-titel" aria-describedby="aufgabe-neu-ort">
+<form id="aufgabe-neu-formular" novalidate aria-busy="false">
+<div class="dlg-kopf"><h2 id="aufgabe-neu-titel">Neue Aufgabe</h2><p class="ort" id="aufgabe-neu-ort"></p></div>
+<div class="dlg-inhalt">
+<p class="status-zeile" id="aufgabe-status" role="status" hidden></p>
+<div class="meldung" id="aufgabe-meldung" role="alert" tabindex="-1" hidden><b id="aufgabe-meldung-titel"></b> <span id="aufgabe-meldung-text"></span>
+<div class="zeile"><button class="btn" id="aufgabe-erneut" type="button">Erneut versuchen</button></div>
+</div>
+<div class="feld"><label for="aufgabe-titel">Titel</label><input class="inp" id="aufgabe-titel" name="titel" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-titel-hilfe"></div>
+<p class="hilfe" id="aufgabe-titel-hilfe">1 bis 200 Zeichen.</p>
+<p class="fehler-text" id="aufgabe-titel-fehler" hidden></p>
+<div class="feld"><label for="aufgabe-zustaendige">Zuständige</label><input class="inp mono-in" id="aufgabe-zustaendige" name="zustaendige" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-zustaendige-hilfe"></div>
+<p class="hilfe" id="aufgabe-zustaendige-hilfe">Kürzel, mit Komma getrennt. Leer lassen für niemanden.</p>
+<p class="fehler-text" id="aufgabe-zustaendige-fehler" hidden></p>
+<p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt</p>
+</div>
+<div class="dlg-fuss">
+<button class="textknopf" id="aufgabe-abbrechen" type="button">Abbrechen</button>
+<button class="btn" id="aufgabe-naechste" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
+<button class="btn btn-haupt" id="aufgabe-anlegen" type="submit" aria-keyshortcuts="Control+Enter">Anlegen</button>
+</div>
+</form>
+</dialog>
 <script src="/seite.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/anmeldung.js"></script>
 <script src="/board-anlegen.js"></script>
 <script src="/board-sicht.js"></script>
 <script src="/passwort-aendern.js"></script>
+<script src="/tasten.js"></script>
+<script src="/aufgabe-neu.js"></script>
 </body>
 </html>

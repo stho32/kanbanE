@@ -27,7 +27,7 @@ public sealed class BoardAnsehenImBrowserTests
         var sicht = seite.Boardsicht;
 
         await sicht.ZeigtSpaltenAsync(("Zu erledigen", "3"), ("In Arbeit", "1"), ("Erledigt", "1.234"));
-        await sicht.ZeigtKartenAsync(0, "3fe29425", "4b8b4fd5", "5d26d87a");
+        await sicht.ZeigtKartenAsync(0, "Aufgabe 3fe29425", "Aufgabe 4b8b4fd5", "Aufgabe 5d26d87a");
         Assert.That(await sicht.KartenanzahlAsync(2), Is.EqualTo(50));
         await sicht.ZeigtKeinenFussAsync(0);
         await sicht.ZeigtFussAsync(2, "50 von 1.234 angezeigt");

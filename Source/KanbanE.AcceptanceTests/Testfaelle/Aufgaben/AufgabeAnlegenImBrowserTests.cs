@@ -5,7 +5,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 
 [TestFixture]
 [Category("Akzeptanz")]
-[Category("ErwartetRot")]
 [Category("Browser")]
 public sealed class AufgabeAnlegenImBrowserTests
 {
@@ -329,7 +328,7 @@ public sealed class AufgabeAnlegenImBrowserTests
             if (versuch is Schliessversuch schliessversuch)
             {
                 await dialog.VersucheZuSchliessenAsync(schliessversuch);
-                Assert.That(await dialog.FokusLiegtImFensterAsync(), Is.True, "der Fokus bleibt im Fenster");
+                Assert.That(await dialog.FokusLiegtNichtHinterDemFensterAsync(), Is.True, "der Fokus geht nie auf die Seite hinter dem Fenster");
             }
 
             if (mitFrist)

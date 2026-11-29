@@ -5,14 +5,26 @@
 .bordtitel:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .board-bereich .laedt{margin:0;color:var(--kd-muted)}
 .bahnen{position:relative;display:flex;overflow-x:auto;min-width:0;height:max(240px,calc(100dvh - var(--kd-head-h) - 120px));background:var(--kd-surface);border:1px solid var(--kd-line-strong)}
-.bahn{flex:0 0 272px;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--kd-line-strong)}
+.titelzeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.titelzeile .bordtitel{margin-right:auto}
+.bahn{position:relative;flex:0 0 272px;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--kd-line-strong)}
 .bahn:last-child{border-right:0}
-.bahn-kopf{display:flex;align-items:center;gap:var(--kd-s3);margin:0;min-block-size:max(30px,var(--kd-ziel));padding:0 var(--kd-s3);background:var(--kd-sunken);border-bottom:1px solid var(--kd-line-strong);font-size:12px;font-weight:600}
-.bahn-kopf .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.bahn-kopf .n{margin-left:auto;font-family:var(--kd-mono);font-weight:400;color:var(--kd-muted)}
+.bahn-kopf{display:flex;align-items:center;gap:var(--kd-s3);min-block-size:max(30px,var(--kd-ziel));padding:0 var(--kd-s3);background:var(--kd-sunken);border-bottom:1px solid var(--kd-line-strong)}
+.bahn-kopf-titel{flex:1;display:flex;align-items:center;gap:var(--kd-s3);min-width:0;margin:0;font-size:12px;font-weight:600}
+.bahn-kopf-titel .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bahn-kopf-titel .n{margin-left:auto;font-family:var(--kd-mono);font-weight:400;color:var(--kd-muted)}
+.plus{flex:none;display:inline-flex;align-items:center;justify-content:center;width:max(24px,var(--kd-ziel));height:max(24px,var(--kd-ziel));margin:0 -8px 0 0;padding:0;border:1px solid transparent;background:none;color:var(--kd-accent-ink);cursor:pointer}
+.plus:hover{background:var(--kd-accent-weak)}
+.plus:focus-visible{outline:2px solid var(--kd-accent);outline-offset:-2px}
+.plus svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square}
 .karten{flex:1;min-height:0;overflow-y:auto;list-style:none;margin:0;padding:2px;display:flex;flex-direction:column;gap:2px;background:var(--kd-sunken)}
 .karten:focus-visible{outline:2px solid var(--kd-accent);outline-offset:-2px}
-.ka-platz{flex:none;display:flex;align-items:center;height:var(--kd-row);padding:0 var(--kd-s3);border:1px solid var(--kd-line);background:var(--kd-surface);color:var(--kd-text);font-family:var(--kd-mono);font-size:12px}
+.ka{flex:none;display:flex;flex-direction:column;gap:4px;min-width:0;padding:6px 8px 7px;border:1px solid var(--kd-line);background:var(--kd-surface);color:var(--kd-text);font-size:12px}
+.ka .r0{display:flex;align-items:baseline;gap:6px;min-width:0}
+.ka .nr{flex:none;font-family:var(--kd-mono);font-size:12px;color:var(--kd-muted)}
+.ka .titel{min-width:0;font-weight:500;overflow-wrap:anywhere}
+.ka .r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.zust{display:inline-flex;align-items:center;height:16px;padding:0 5px;border:1px solid var(--kd-line-strong);background:var(--kd-sunken);color:var(--kd-text);font-family:var(--kd-mono);font-size:11px}
 .bahn-fuss{margin:0;padding:6px var(--kd-s3);border-top:1px solid var(--kd-line);background:var(--kd-surface);font-size:11px;color:var(--kd-muted)}
 .hinweisseite{display:flex;flex-direction:column;gap:var(--kd-s3);max-width:560px}
 .hinweisseite p{margin:0}
