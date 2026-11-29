@@ -6,7 +6,7 @@ canvas:
 seed: .claude/wireframes/kanbanE.html
 art: mockup
 richtung: Blaugrau, eckig, dicht — IBM Plex Sans/Mono, dunkle Kopfzeile, Zeile 28 px (kd-tokens.css aus dem Host)
-stand: 2026-11-29
+stand: 2026-11-30
 zurueckgeholt:
 ---
 
@@ -64,6 +64,8 @@ Vorlage `Dokumentation/Auftrag/Wireframes/ErsterStart.html` die Vorgabe, für da
 | 2026-11-28 | Artboard D0003 um den Zustand „Wartezeit“ (I0015) | additiver zehnter Abschnitt `#zustand-wartezeit` am Ende der Zustandsliste, je hell, dunkel und 360 px: Meldung „Anmeldung fehlgeschlagen. Nächster Versuch in 30 s.“ in `role="alert"` mit der Zahl aus `wartezeitSekunden`, ohne Herunterzählen; Anmeldename bleibt stehen, Passwort leer, Fokus im Passwortfeld; 503 `anmeldung.ueberlastet` bleibt bei `#zustand-nicht-geklappt`; Punkt unter „Offen“ entfernt | I0015/R00011/ADR-0019; PO-Entscheidung 2026-11-28 (kein Herunterzählen); die vorhandenen Zustände bleiben unverändert (eine andere Karte ergänzt „Passwort ändern“) |
 
 | 2026-11-29 | D0007 – I0051 Board wechseln (R00013) | [Zuletzt benutzt](D0007.dc.html#umschalter-zuletzt), [Treffer](D0007.dc.html#umschalter-treffer), [keine Treffer](D0007.dc.html#umschalter-keine-treffer), [laden](D0007.dc.html#umschalter-laden), [Fehler](D0007.dc.html#umschalter-fehler) und [leer](D0007.dc.html#umschalter-leer), jeweils hell und dunkel bei 1120 und 360 px | Das vorhandene Popover „Boards“ erhält Combobox, rollende Liste und Status. „Board anlegen“ bleibt darunter in derselben Fläche; die Zustände von I0049 bleiben unverändert. Kein `<mark>`, weil ein Treffer auch nur in der Adresse stehen kann. |
+
+| 2026-11-30 | D0007 – I0062 Karte bewegen (R00014) | [gegriffen](D0007.dc.html#ziehen-gegriffen), [Einfügemarke](D0007.dc.html#ziehen-einfuegemarke), [leere Zielspalte](D0007.dc.html#ziehen-leere-spalte), [abgewiesen](D0007.dc.html#ziehen-abgewiesen) und [nicht bestätigt](D0007.dc.html#ziehen-unbestaetigt), jeweils hell und dunkel bei 1120 px und hell bei 360 px (Touch, Halten, Zielgröße 48 px) | Zeichenauftrag des planer (Karte #62); R00014, ADR-0022 Entscheidung 7 und A00057. Die gegriffene Karte hebt sich (Material 3: Elevation erhöhen, Zustandsschleier „dragged“ 16 %), an der alten Stelle bleibt eine Lücke; die Einfügemarke ist eine Akzentlinie mit eckigen Enden. Die Zustände der Board-Sicht aus #50/#94 und der Umschalter aus #51 bleiben unverändert; die Wortlaute der Meldungen sind Vorschlag bis zur Freigabe des product-owner. |
 
 ## Offene Fragen
 
