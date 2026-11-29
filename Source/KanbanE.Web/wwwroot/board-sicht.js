@@ -25,6 +25,7 @@
   // Je Spalte die Nummer des jüngsten Nachlesens: nur dessen Antwort darf die Spalte zeichnen, eine ältere kommt zu spät.
   const juengsteSpaltenlesung = new Map();
   const fehlgeschlageneSpalten = new Map();
+  let gegriffeneKarteDomElement = null;
 
   async function zeige() {
     istAngemeldet = true;
@@ -294,6 +295,9 @@
   function baueKarte(karte, slug) {
     const karteDomElement = document.createElement("li");
     karteDomElement.className = "ka";
+    if (typeof karte.aufgabe === "string") {
+      karteDomElement.dataset.aufgabe = karte.aufgabe;
+    }
     const kopfzeileDomElement = document.createElement("span");
     kopfzeileDomElement.className = "r0";
     if (karte.nummer !== null && typeof karte.nummer === "object") {
@@ -517,6 +521,18 @@
     seite.setzeTitel("");
     bereichDomElement.dataset.zustand = zustand;
     bereichDomElement.hidden = zustand === "";
+  }
+
+  kanbanE.karteZiehen.binde(bahnenDomElement, function (karteDomElement) {
+    if (gezeigtesBoard?.recht !== "eingeladen") {
+      gegriffeneKarteDomElement = karteDomElement;
+      karteDomElement.classList.add("ka-gezogen");
+    }
+  }, function () {}, beendeZiehen, beendeZiehen);
+
+  function beendeZiehen() {
+    gegriffeneKarteDomElement?.classList.remove("ka-gezogen");
+    gegriffeneKarteDomElement = null;
   }
 
   window.addEventListener("hashchange", beiAdresswechsel);
