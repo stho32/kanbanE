@@ -266,6 +266,15 @@ public sealed class BoardAnsehenTests
         Assert.That(adresse, Does.EndWith("/#/board/entwicklung"));
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_mi_vor_dem_Upgrade_Entwicklung_und_spaeter_Privat_angelegt_hat_dann_oeffnet_sich_nach_dem_Upgrade_ohne_Oeffnen_Privat_und_mi_liest_beide(bool imBrowser)
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatVorDemUpgradeEntwicklungUndSpaeterPrivatAngelegtAsync();
+
+        await fall.DannOeffnetSichBeiDerErstenAnmeldungNachDemUpgradePrivatUndMiLiestBeideAsync(imBrowser);
+    }
+
     [Test]
     public async Task Wenn_gelesen_wird_dann_protokolliert_die_Antwort_Board_Seitenform_und_Zeilenzahl_aber_keinen_Titel()
     {

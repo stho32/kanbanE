@@ -59,6 +59,26 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         }
     }
 
+    public static async Task<AnmeldenUndAbmelden> GegebenMiMitEntwicklungUndPrivatVorDemUpgradeAsync(string anmeldenameJb, string passwortJb)
+    {
+        var port = FreierPort.Ermittle();
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port);
+        try
+        {
+            await Altbestand.RichteMiMitEntwicklungUndPrivatImStandVorBoardAnsehenEinAsync(datenbank.Verbindungszeichenfolge,
+                SuperadminFestlegen.Beispielpasswort, PasswortVonMi, anmeldenameJb, passwortJb);
+            var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            return new AnmeldenUndAbmelden(datenbank, konfiguration, instanz, "");
+        }
+        catch
+        {
+            await konfiguration.DisposeAsync();
+            await datenbank.DisposeAsync();
+            throw;
+        }
+    }
+
     public async Task<Apiantwort> WennSichEinClientAnmeldetAsync(string anmeldename, string passwort, string? cookie = null, string? herkunft = null, string? abrufStelle = null)
     {
         var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["anmeldename"] = anmeldename, ["passwort"] = passwort });

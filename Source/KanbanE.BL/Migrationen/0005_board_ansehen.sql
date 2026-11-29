@@ -22,3 +22,20 @@ CREATE TABLE dbo.BoardNutzung
 
 CREATE INDEX IX_BoardNutzung_Benutzer_ZuletztAm
     ON dbo.BoardNutzung (BenutzerId, ZuletztAm DESC) INCLUDE (BoardId);
+
+-- Ein angelegtes Board gilt seit dieser Migration sofort als benutzt; für den Altbestand wird das nachgeholt.
+-- Nur Boards, die ihr Anleger noch sehen darf (Superadmin oder Recht ab der Stufe 1 „eingeladen“), nur nicht gelöschte.
+INSERT INTO dbo.BoardNutzung (BenutzerId, BoardId, ZuletztAm)
+SELECT b.AngelegtVonBenutzerId, b.Id, b.AngelegtAm
+  FROM dbo.Board b
+  JOIN dbo.Benutzer anleger ON anleger.Id = b.AngelegtVonBenutzerId
+ WHERE b.GeloeschtAm IS NULL
+   AND (anleger.IstSuperadmin = 1
+        OR EXISTS
+           (
+               SELECT 1
+                 FROM dbo.BoardRecht r
+                WHERE r.BoardId = b.Id
+                  AND r.BenutzerId = b.AngelegtVonBenutzerId
+                  AND r.Stufe >= 1
+           ));

@@ -43,6 +43,12 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         }
     }
 
+    public static async Task<BoardAnsehen> GegebenMiHatVorDemUpgradeEntwicklungUndSpaeterPrivatAngelegtAsync()
+    {
+        var anmeldung = await AnmeldenUndAbmelden.GegebenMiMitEntwicklungUndPrivatVorDemUpgradeAsync(Jb, PasswortVonJb);
+        return new BoardAnsehen(anmeldung);
+    }
+
     public async Task GegebenMiHatAngelegtAsync(string titel)
     {
         var antwort = await Api.LegeAnAsync(titel, await MiAsync());
@@ -101,6 +107,34 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         Assert.That(boards[0].GetProperty("titel").GetString(), Is.EqualTo(titel));
         DannZeigtDasBoardLeereSpalten(await Api.LiesAsync(slug, cookie), slug, titel);
         return "/#/board/" + slug;
+    }
+
+    public async Task DannOeffnetSichBeiDerErstenAnmeldungNachDemUpgradePrivatUndMiLiestBeideAsync(bool imBrowser)
+    {
+        var mi = await MiAsync();
+        var beide = await Api.LiesAuswahlAsync(mi, "?sortierung=zuletzt");
+        Assert.That(beide.Status, Is.EqualTo(200), beide.Inhalt);
+        Assert.That(SlugsDerAuswahl(beide), Is.EqualTo(new[] { "privat", "entwicklung" }));
+        var jb = await Api.LiesAuswahlAsync(await JbAsync(), "?sortierung=zuletzt");
+        Assert.That(jb.Status, Is.EqualTo(200), jb.Inhalt);
+        Assert.That(SlugsDerAuswahl(jb), Is.Empty, "jb hat kein Recht an den Boards von mi");
+        if (imBrowser)
+        {
+            await using var seite = await WennMiImBrowserOeffnetAsync("/#/");
+            await PruefeImBrowserAsync(seite, "privat", "Privat");
+            await seite.NeuLadenAsync();
+            await PruefeImBrowserAsync(seite, "privat", "Privat");
+            return;
+        }
+
+        var start = await Api.LiesAuswahlAsync(mi);
+        Assert.That(SlugsDerAuswahl(start), Is.EqualTo(new[] { "privat" }), "die Startadresse öffnet das zuletzt benutzte Board");
+    }
+
+    private static string[] SlugsDerAuswahl(Apiantwort antwort)
+    {
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        return json.RootElement.GetProperty("boards").EnumerateArray().Select(board => board.GetProperty("slug").GetString()!).ToArray();
     }
 
     public static async Task PruefeImBrowserAsync(Anmeldeseite seite, string slug, string titel)
