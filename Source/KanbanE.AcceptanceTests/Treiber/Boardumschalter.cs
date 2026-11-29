@@ -234,7 +234,7 @@ internal sealed class Boardumschalter(IPage seite)
         if (weg == Verlassen.Kontoknopf)
         {
             await seite.Locator("#kontoknopf").ClickAsync();
-            await Assertions.Expect(seite.Locator("#abmelden")).ToBeFocusedAsync();
+            await Assertions.Expect(seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
         }
         else if (weg == Verlassen.Tab)
         {
@@ -269,10 +269,13 @@ internal sealed class Boardumschalter(IPage seite)
 
     public async Task ZeigtAusgangUndOffenesKontomenueAsync(bool mitAusgang)
     {
-        var abmelden = seite.Locator("#abmelden");
-        await Assertions.Expect(abmelden).ToBeFocusedAsync();
-        await Assertions.Expect(abmelden).ToBeVisibleAsync();
-        Assert.That(await TrifftMittelpunktAsync("#abmelden"), Is.True, "Abmelden ist verdeckt");
+        await Assertions.Expect(seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
+        foreach (var eintrag in new[] { "#passwort-aendern-link", "#abmelden" })
+        {
+            await Assertions.Expect(seite.Locator(eintrag)).ToBeVisibleAsync();
+            Assert.That(await TrifftMittelpunktAsync(eintrag), Is.True, $"{eintrag} ist verdeckt");
+        }
+
         if (mitAusgang)
         {
             Assert.That(await TrifftMittelpunktAsync("#board-fehler"), Is.True, "Der Ausgang ist verdeckt");

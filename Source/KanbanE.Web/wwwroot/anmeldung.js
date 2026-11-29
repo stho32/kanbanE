@@ -8,6 +8,7 @@
   let laufendeKennung = 0;
   let anmeldungLaeuft = false;
   let abmeldenLaeuft = false;
+  let warPasswortroute = false;
 
   function zeigeAnmeldeseite() {
     kanbanE.boardsicht.verberge();
@@ -30,6 +31,7 @@
 
   // Die Passwortseite ist die einzige Route des Kontos; jede andere Adresse gehört der Board-Fläche.
   async function zeigeKontoroute() {
+    warPasswortroute = kanbanE.passwortAendern.istRoute();
     if (kanbanE.passwortAendern.istRoute()) {
       kanbanE.boardsicht.verberge();
       kanbanE.passwortAendern.zeige();
@@ -263,8 +265,12 @@
       kanbanE.passwortAendern.fokussiereTitel();
     }
   });
+  // Nur der Wechsel von oder zur Passwortseite ist eine Route des Kontos; ein Board-Wechsel (#/board/…)
+  // lässt Fokus und offenes Kontomenü in Ruhe.
   window.addEventListener("hashchange", function () {
-    if (!document.getElementById("konto").hidden) {
+    const istAngemeldet = !document.getElementById("konto").hidden;
+    const wechseltDieKontoroute = kanbanE.passwortAendern.istRoute() !== warPasswortroute;
+    if (istAngemeldet && wechseltDieKontoroute) {
       schliesseKontomenue();
       zeigeKontoroute();
     }
