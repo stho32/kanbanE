@@ -4,6 +4,8 @@ using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Ansicht;
+using KanbanE.BL.Boards.Platzierung;
+using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.IntegrationTests.Boards;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using Microsoft.Data.SqlClient;
@@ -186,6 +188,41 @@ public sealed class AufgabeAnlegenTests
         Assert.That(Kuerzel(letzte), Is.Empty);
         Assert.That(dritte.Weiter, Is.Null);
         Assert.That(new[] { erste.Anzahl, zweite.Anzahl, dritte.Anzahl }, Is.EqualTo(new[] { 3, 3, 3 }));
+    }
+
+    // Prüfen-dann-Handeln, deterministisch: die Zwischenstufe (Anlageort lesen) läuft mit gehaltener Transaktion; ein gleichzeitiges Entfernen
+    // der Spalte muss warten (Lock-Timeout 1222), sonst legte das Anlegen eine Karte in eine Spalte, die gerade verschwindet.
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_Anlageort_gelesen_und_die_Transaktion_gehalten_wird_dann_wartet_das_Entfernen_der_Spalte_bis_zum_Ende(bool ausdruecklicheSpalte)
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var board = await welt.MiLegtAnAsync("Entwicklung");
+        var zuErledigen = Boardwelt.Spalte(board, "Zu erledigen");
+        var gewaehlt = zuErledigen;
+        int? spalteId = null;
+        if (ausdruecklicheSpalte)
+        {
+            gewaehlt = Boardwelt.Spalte(board, "In Arbeit");
+            spalteId = gewaehlt.Id;
+        }
+
+        var entfernen = $"SET LOCK_TIMEOUT 500; UPDATE dbo.Spalte SET EntferntAm = SYSDATETIMEOFFSET() WHERE Id = {gewaehlt.Id};";
+        SqlException? waehrendDerTransaktion = null;
+        var ort = await new SqlZugriff().MitVerbindungAsync(welt.Verbindung, verbindung => verbindung.InTransaktionAsync(async transaktion =>
+        {
+            var gelesen = await new PlatzRepository().LiesAnlageortAsync(transaktion, board.Id, spalteId, CancellationToken.None);
+            waehrendDerTransaktion = Assert.ThrowsAsync<SqlException>(() => Datenbank.FuehreAusAsync(welt.Verbindung, entfernen));
+            return gelesen;
+        }, CancellationToken.None));
+
+        Assert.That(ort!.SpalteId, Is.EqualTo(gewaehlt.Id));
+        Assert.That(waehrendDerTransaktion!.Number, Is.EqualTo(1222), "das Entfernen wartet auf die Lesesperre und läuft in den Lock-Timeout");
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, $"SELECT COUNT(*) FROM dbo.Spalte WHERE Id = {gewaehlt.Id} AND EntferntAm IS NULL"), Is.EqualTo(1),
+            "die Spalte ist noch da");
+        await Datenbank.FuehreAusAsync(welt.Verbindung, entfernen);
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, $"SELECT COUNT(*) FROM dbo.Spalte WHERE Id = {gewaehlt.Id} AND EntferntAm IS NULL"), Is.Zero,
+            "Positivkontrolle: nach dem Ende der Transaktion lässt sich die Spalte entfernen");
     }
 
     // Haken am Repository ohne Testschnittstelle: ein Trigger der Test-Datenbank lässt die eine Anweisung scheitern.
