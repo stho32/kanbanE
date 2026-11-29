@@ -6,7 +6,7 @@ canvas:
 seed: .claude/wireframes/kanbanE.html
 art: mockup
 richtung: Blaugrau, eckig, dicht — IBM Plex Sans/Mono, dunkle Kopfzeile, Zeile 28 px (kd-tokens.css aus dem Host)
-stand: 2026-11-28
+stand: 2026-11-29
 zurueckgeholt:
 ---
 
@@ -63,10 +63,12 @@ Vorlage `Dokumentation/Auftrag/Wireframes/ErsterStart.html` die Vorgabe, für da
 | 2026-11-28 | `position:relative` an `.bahn` | in den neuen CSS-Teil von D0007 und D0010 aufgenommen (wie in `Board.html`) | die `nur-screen`-Texte der Spalten sprangen sonst aus dem Scrollbereich und verbreiterten das Blatt (gemessen: `scrollWidth` 773 bei 358 px) — gilt auch für den Bau |
 | 2026-11-28 | Artboard D0003 um den Zustand „Wartezeit“ (I0015) | additiver zehnter Abschnitt `#zustand-wartezeit` am Ende der Zustandsliste, je hell, dunkel und 360 px: Meldung „Anmeldung fehlgeschlagen. Nächster Versuch in 30 s.“ in `role="alert"` mit der Zahl aus `wartezeitSekunden`, ohne Herunterzählen; Anmeldename bleibt stehen, Passwort leer, Fokus im Passwortfeld; 503 `anmeldung.ueberlastet` bleibt bei `#zustand-nicht-geklappt`; Punkt unter „Offen“ entfernt | I0015/R00011/ADR-0019; PO-Entscheidung 2026-11-28 (kein Herunterzählen); die vorhandenen Zustände bleiben unverändert (eine andere Karte ergänzt „Passwort ändern“) |
 
+| 2026-11-29 | D0007 – I0051 Board wechseln (R00013) | [Zuletzt benutzt](D0007.dc.html#umschalter-zuletzt), [Treffer](D0007.dc.html#umschalter-treffer), [keine Treffer](D0007.dc.html#umschalter-keine-treffer), [laden](D0007.dc.html#umschalter-laden), [Fehler](D0007.dc.html#umschalter-fehler) und [leer](D0007.dc.html#umschalter-leer), jeweils hell und dunkel bei 1120 und 360 px | Das vorhandene Popover „Boards“ erhält Combobox, rollende Liste und Status. „Board anlegen“ bleibt darunter in derselben Fläche; die Zustände von I0049 bleiben unverändert. Kein `<mark>`, weil ein Treffer auch nur in der Adresse stehen kann. |
+
 ## Offene Fragen
 
 - Die Board-Ansicht (I0050) ist in eigenen Zuständen gezeichnet; in den Zuständen des Anlegens steht unter
-  der Kopfzeile weiter die markierte Lücke. Liste und Suche im Umschalter (I0051) und das Kürzel `b` (I0161) fehlen bewusst.
+  der Kopfzeile weiter die markierte Lücke. Das Kürzel `b` (I0161) fehlt bewusst.
   Die Meldung „Anlegen nicht bestätigt“ („Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem
-  angelegt worden sein.“, Frist 15 s, F21) verweist deshalb nicht auf eine Board-Liste.
+  angelegt worden sein.“, Frist 15 s, F21) verweist wie für I0049 entschieden nicht auf eine Board-Liste.
 - Unbestätigter Ausgang des Anlegens einer Aufgabe (Netzabbruch, Fristablauf), Wortlaut „Die Aufgabe konnte nicht bestätigt werden. Sie kann trotzdem angelegt worden sein.“ statt des Fehlschlags, Zwischenspeichern des Titels bei 401 und „+“ in der Abschlussspalte: offen in der Notiz von `D0010.dc.html`.

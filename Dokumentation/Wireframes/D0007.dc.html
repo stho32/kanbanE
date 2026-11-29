@@ -180,6 +180,26 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .textlink:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .meldung .btn.zeigt-fokus,.meldung .btn:focus-visible{outline-color:var(--kd-status-error-ink)}
 
+/* Board wechseln: nur die Liste scrollt. Suchfeld, Status und Aktionen bleiben stehen. */
+.umschalter .bild{--umschalter-zeile:max(var(--kd-row),var(--kd-ziel))}
+.umschalter .s360{--kd-ziel:48px}
+.umschalter .bild .haupt{min-height:430px}
+.umschalter .s360 .haupt{min-height:490px}
+.umschalter .pop-inhalt{gap:8px}
+.umschalter .feld .inp{border-color:var(--kd-muted)}
+.umschalter .inp::placeholder{color:var(--kd-muted);opacity:1}
+.umschalter .listen-titel{margin:0;color:var(--kd-muted);font-size:12px;font-weight:600}
+.umschalter .meldung{margin:0}
+.umschalter .pop-inhalt .textknopf{align-self:flex-start;text-decoration:underline;text-underline-offset:2px}
+.board-optionen{margin:0;padding:0;list-style:none;max-height:calc(5.5 * var(--umschalter-zeile));overflow:auto;
+  overscroll-behavior:contain;border-block:1px solid var(--kd-line)}
+.s360 .board-optionen{max-height:calc(4.5 * var(--umschalter-zeile))}
+.board-optionen[hidden]{display:none}
+.board-option{display:flex;align-items:center;min-block-size:var(--umschalter-zeile);padding:4px 8px;
+  overflow-wrap:anywhere;cursor:pointer}
+.board-option[aria-selected="true"]{background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:600;
+  outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+
 /* ── Notiz am Ende des Artboards ── */
 .noten{max-width:1000px;margin-top:36px;border-top:2px solid var(--kd-line-strong);padding-top:12px;font-size:12px}
 .noten h2{font-size:16px;font-weight:600;margin:0 0 4px}
@@ -212,11 +232,11 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <body>
 <div class="blatt">
 <header class="kopf">
-  <h1 class="art">D0007 · Board — Umschalter mit „Board anlegen“ und die Board-Sicht</h1>
+  <h1 class="art">D0007 · Board — Umschalter mit „Board anlegen“ und „Board wechseln“ und die Board-Sicht</h1>
   <p class="unter">R00006 · I0049 · B0089 und R00007 · I0050 · B0099 · Artboard des Dialogs D0007. Kopfzeile nach
     <code>Dokumentation/Auftrag/Wireframes/Board.html</code> und <code>BoardHandy.html</code>, das Popover
     „Boards“ nach kanbanD <code>web/ansicht.js</code>, ausgelegt nach Material 3. Neun Zustände des Anlegens und
-    sieben der Board-Sicht, je hell und dunkel sowie in Handy-Breite. Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
+    sieben der Board-Sicht sowie sechs des Board-Wechsels (I0051, R00013), je hell und dunkel sowie in Handy-Breite. Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
   <ol class="verz">
     <li><a href="#zustand-kein-board">kein Board</a></li>
     <li><a href="#zustand-eingabe">Eingabe</a></li>
@@ -235,6 +255,12 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#zustand-board-ladefehler">Ladefehler</a></li>
     <li><a href="#zustand-board-kein-board">kein Board beim Start</a></li>
     <li><a href="#zustand-board-aufgaben">Karten mit Aufgaben (I0094)</a></li>
+    <li><a href="#umschalter-zuletzt">zuletzt benutzt</a></li>
+    <li><a href="#umschalter-treffer">Suchtreffer</a></li>
+    <li><a href="#umschalter-keine-treffer">keine Treffer</a></li>
+    <li><a href="#umschalter-laden">Suche lädt</a></li>
+    <li><a href="#umschalter-fehler">Suchfehler</a></li>
+    <li><a href="#umschalter-leer">noch kein Board benutzt</a></li>
   </ol>
 </header>
 
@@ -1820,6 +1846,961 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
 </section>
 
+<section class="bst umschalter" id="umschalter-zuletzt">
+  <div class="bst-kopf">
+    <h2>Zuletzt benutzt <span class="id">#umschalter-zuletzt</span></h2>
+    <p>Beim Öffnen oder nach Leeren des Suchfelds: bis zu 10 Boards, das jüngste zuerst. „Weitere über die Suche“ ist ein Hinweis, keine Aktion. „Beispielboard …“ sind Platzhalter, um die volle Liste zu zeigen.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="umschalter-zuletzt-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-zuletzt-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Planung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-zuletzt-hell-pop" role="dialog" aria-labelledby="umschalter-zuletzt-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-zuletzt-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-zuletzt-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-zuletzt-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="umschalter-zuletzt-hell-liste" aria-activedescendant="umschalter-zuletzt-hell-option-1" autocomplete="off" placeholder="Titel oder Adresse" value="">
+            </div>
+            <p class="listen-titel" id="umschalter-zuletzt-hell-listentitel">Zuletzt benutzt</p>
+            <ul class="board-optionen" id="umschalter-zuletzt-hell-liste" role="listbox" aria-labelledby="umschalter-zuletzt-hell-listentitel">
+              <li id="umschalter-zuletzt-hell-option-1" class="board-option" role="option" aria-selected="true">Planung</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Gentest</li>
+              <li class="board-option" role="option" aria-selected="false">Planung Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 01</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 02</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 03</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 04</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 05</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 06</li>
+            </ul>
+            <p class="pop-leer" role="status">Weitere über die Suche</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="umschalter-zuletzt-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-zuletzt-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Planung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-zuletzt-dunkel-pop" role="dialog" aria-labelledby="umschalter-zuletzt-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-zuletzt-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-zuletzt-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-zuletzt-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="umschalter-zuletzt-dunkel-liste" aria-activedescendant="umschalter-zuletzt-dunkel-option-1" autocomplete="off" placeholder="Titel oder Adresse" value="">
+            </div>
+            <p class="listen-titel" id="umschalter-zuletzt-dunkel-listentitel">Zuletzt benutzt</p>
+            <ul class="board-optionen" id="umschalter-zuletzt-dunkel-liste" role="listbox" aria-labelledby="umschalter-zuletzt-dunkel-listentitel">
+              <li id="umschalter-zuletzt-dunkel-option-1" class="board-option" role="option" aria-selected="true">Planung</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Gentest</li>
+              <li class="board-option" role="option" aria-selected="false">Planung Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 01</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 02</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 03</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 04</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 05</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 06</li>
+            </ul>
+            <p class="pop-leer" role="status">Weitere über die Suche</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="umschalter-zuletzt-360-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-zuletzt-360-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Planung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-zuletzt-360-hell-pop" role="dialog" aria-labelledby="umschalter-zuletzt-360-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-zuletzt-360-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-zuletzt-360-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-zuletzt-360-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="umschalter-zuletzt-360-hell-liste" aria-activedescendant="umschalter-zuletzt-360-hell-option-1" autocomplete="off" placeholder="Titel oder Adresse" value="">
+            </div>
+            <p class="listen-titel" id="umschalter-zuletzt-360-hell-listentitel">Zuletzt benutzt</p>
+            <ul class="board-optionen" id="umschalter-zuletzt-360-hell-liste" role="listbox" aria-labelledby="umschalter-zuletzt-360-hell-listentitel">
+              <li id="umschalter-zuletzt-360-hell-option-1" class="board-option" role="option" aria-selected="true">Planung</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Gentest</li>
+              <li class="board-option" role="option" aria-selected="false">Planung Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 01</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 02</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 03</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 04</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 05</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 06</li>
+            </ul>
+            <p class="pop-leer" role="status">Weitere über die Suche</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild s360" data-theme="dark" data-zustand="umschalter-zuletzt-360-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-zuletzt-360-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Planung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-zuletzt-360-dunkel-pop" role="dialog" aria-labelledby="umschalter-zuletzt-360-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-zuletzt-360-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-zuletzt-360-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-zuletzt-360-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="umschalter-zuletzt-360-dunkel-liste" aria-activedescendant="umschalter-zuletzt-360-dunkel-option-1" autocomplete="off" placeholder="Titel oder Adresse" value="">
+            </div>
+            <p class="listen-titel" id="umschalter-zuletzt-360-dunkel-listentitel">Zuletzt benutzt</p>
+            <ul class="board-optionen" id="umschalter-zuletzt-360-dunkel-liste" role="listbox" aria-labelledby="umschalter-zuletzt-360-dunkel-listentitel">
+              <li id="umschalter-zuletzt-360-dunkel-option-1" class="board-option" role="option" aria-selected="true">Planung</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Gentest</li>
+              <li class="board-option" role="option" aria-selected="false">Planung Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 01</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 02</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 03</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 04</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 05</li>
+              <li class="board-option" role="option" aria-selected="false">Beispielboard 06</li>
+            </ul>
+            <p class="pop-leer" role="status">Weitere über die Suche</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst umschalter" id="umschalter-treffer">
+  <div class="bst-kopf">
+    <h2>Suche mit Treffern <span class="id">#umschalter-treffer</span></h2>
+    <p>Bis zu 20 Treffer je Seite. „Weitere Treffer“ hängt die nächste Seite an. Die Statusregion nennt die angezeigten Treffer, keine Gesamtzahl. „Beispielboard …“ sind Platzhalter für die volle Seite.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="umschalter-treffer-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-treffer-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-treffer-hell-pop" role="dialog" aria-labelledby="umschalter-treffer-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-treffer-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-treffer-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-treffer-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="umschalter-treffer-hell-liste" aria-activedescendant="umschalter-treffer-hell-option-1" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-treffer-hell-liste" role="listbox" aria-label="Suchtreffer">
+              <li id="umschalter-treffer-hell-option-1" class="board-option" role="option" aria-selected="true">Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 01</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 02</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 03</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 04</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 05</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 06</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 07</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 08</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 09</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 10</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 11</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 12</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 13</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 14</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 15</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 16</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 17</li>
+              <li class="board-option" role="option" aria-selected="false">Gentest</li>
+              <li class="board-option" role="option" aria-selected="false">Planung Entwicklung</li>
+            </ul>
+            <p class="pop-leer" role="status">20 Treffer angezeigt</p>
+            <button class="textknopf" type="button">Weitere Treffer</button>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="umschalter-treffer-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-treffer-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-treffer-dunkel-pop" role="dialog" aria-labelledby="umschalter-treffer-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-treffer-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-treffer-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-treffer-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="umschalter-treffer-dunkel-liste" aria-activedescendant="umschalter-treffer-dunkel-option-1" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-treffer-dunkel-liste" role="listbox" aria-label="Suchtreffer">
+              <li id="umschalter-treffer-dunkel-option-1" class="board-option" role="option" aria-selected="true">Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 01</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 02</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 03</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 04</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 05</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 06</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 07</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 08</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 09</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 10</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 11</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 12</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 13</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 14</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 15</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 16</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 17</li>
+              <li class="board-option" role="option" aria-selected="false">Gentest</li>
+              <li class="board-option" role="option" aria-selected="false">Planung Entwicklung</li>
+            </ul>
+            <p class="pop-leer" role="status">20 Treffer angezeigt</p>
+            <button class="textknopf" type="button">Weitere Treffer</button>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="umschalter-treffer-360-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-treffer-360-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-treffer-360-hell-pop" role="dialog" aria-labelledby="umschalter-treffer-360-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-treffer-360-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-treffer-360-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-treffer-360-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="umschalter-treffer-360-hell-liste" aria-activedescendant="umschalter-treffer-360-hell-option-1" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-treffer-360-hell-liste" role="listbox" aria-label="Suchtreffer">
+              <li id="umschalter-treffer-360-hell-option-1" class="board-option" role="option" aria-selected="true">Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 01</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 02</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 03</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 04</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 05</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 06</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 07</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 08</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 09</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 10</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 11</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 12</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 13</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 14</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 15</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 16</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 17</li>
+              <li class="board-option" role="option" aria-selected="false">Gentest</li>
+              <li class="board-option" role="option" aria-selected="false">Planung Entwicklung</li>
+            </ul>
+            <p class="pop-leer" role="status">20 Treffer angezeigt</p>
+            <button class="textknopf" type="button">Weitere Treffer</button>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild s360" data-theme="dark" data-zustand="umschalter-treffer-360-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-treffer-360-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-treffer-360-dunkel-pop" role="dialog" aria-labelledby="umschalter-treffer-360-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-treffer-360-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-treffer-360-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-treffer-360-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="umschalter-treffer-360-dunkel-liste" aria-activedescendant="umschalter-treffer-360-dunkel-option-1" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-treffer-360-dunkel-liste" role="listbox" aria-label="Suchtreffer">
+              <li id="umschalter-treffer-360-dunkel-option-1" class="board-option" role="option" aria-selected="true">Entwicklung</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 01</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 02</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 03</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 04</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 05</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 06</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 07</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 08</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 09</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 10</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 11</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 12</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 13</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 14</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 15</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 16</li>
+              <li class="board-option" role="option" aria-selected="false">Entwicklung – Beispielboard 17</li>
+              <li class="board-option" role="option" aria-selected="false">Gentest</li>
+              <li class="board-option" role="option" aria-selected="false">Planung Entwicklung</li>
+            </ul>
+            <p class="pop-leer" role="status">20 Treffer angezeigt</p>
+            <button class="textknopf" type="button">Weitere Treffer</button>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst umschalter" id="umschalter-keine-treffer">
+  <div class="bst-kopf">
+    <h2>Keine Treffer <span class="id">#umschalter-keine-treffer</span></h2>
+    <p>Das Suchfeld bleibt unverändert. Die Suche zeigt keine Optionen und lässt offen, ob ein Board mit diesem Namen existiert.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="umschalter-keine-treffer-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-keine-treffer-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-keine-treffer-hell-pop" role="dialog" aria-labelledby="umschalter-keine-treffer-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-keine-treffer-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-keine-treffer-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-keine-treffer-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-keine-treffer-hell-liste" autocomplete="off" placeholder="Titel oder Adresse" value="Personal">
+            </div>
+            <ul class="board-optionen" id="umschalter-keine-treffer-hell-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="pop-leer" role="status">Keine Treffer</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="umschalter-keine-treffer-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-keine-treffer-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-keine-treffer-dunkel-pop" role="dialog" aria-labelledby="umschalter-keine-treffer-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-keine-treffer-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-keine-treffer-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-keine-treffer-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-keine-treffer-dunkel-liste" autocomplete="off" placeholder="Titel oder Adresse" value="Personal">
+            </div>
+            <ul class="board-optionen" id="umschalter-keine-treffer-dunkel-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="pop-leer" role="status">Keine Treffer</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="umschalter-keine-treffer-360-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-keine-treffer-360-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-keine-treffer-360-hell-pop" role="dialog" aria-labelledby="umschalter-keine-treffer-360-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-keine-treffer-360-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-keine-treffer-360-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-keine-treffer-360-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-keine-treffer-360-hell-liste" autocomplete="off" placeholder="Titel oder Adresse" value="Personal">
+            </div>
+            <ul class="board-optionen" id="umschalter-keine-treffer-360-hell-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="pop-leer" role="status">Keine Treffer</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild s360" data-theme="dark" data-zustand="umschalter-keine-treffer-360-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-keine-treffer-360-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-keine-treffer-360-dunkel-pop" role="dialog" aria-labelledby="umschalter-keine-treffer-360-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-keine-treffer-360-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-keine-treffer-360-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-keine-treffer-360-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-keine-treffer-360-dunkel-liste" autocomplete="off" placeholder="Titel oder Adresse" value="Personal">
+            </div>
+            <ul class="board-optionen" id="umschalter-keine-treffer-360-dunkel-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="pop-leer" role="status">Keine Treffer</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst umschalter" id="umschalter-laden">
+  <div class="bst-kopf">
+    <h2>Laden <span class="id">#umschalter-laden</span></h2>
+    <p>Die Anfrage läuft. „Boards werden geladen …“ steht auch beim ersten Öffnen oder nach dem Leeren des Feldes an derselben Stelle. Es sind noch keine neuen Optionen auswählbar.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="umschalter-laden-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-laden-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-laden-hell-pop" role="dialog" aria-labelledby="umschalter-laden-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-laden-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-laden-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-laden-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-laden-hell-liste" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-laden-hell-liste" role="listbox" aria-label="Boards" hidden aria-busy="true"></ul>
+            <p class="pop-leer" role="status">Boards werden geladen …</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="umschalter-laden-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-laden-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-laden-dunkel-pop" role="dialog" aria-labelledby="umschalter-laden-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-laden-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-laden-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-laden-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-laden-dunkel-liste" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-laden-dunkel-liste" role="listbox" aria-label="Boards" hidden aria-busy="true"></ul>
+            <p class="pop-leer" role="status">Boards werden geladen …</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="umschalter-laden-360-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-laden-360-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-laden-360-hell-pop" role="dialog" aria-labelledby="umschalter-laden-360-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-laden-360-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-laden-360-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-laden-360-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-laden-360-hell-liste" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-laden-360-hell-liste" role="listbox" aria-label="Boards" hidden aria-busy="true"></ul>
+            <p class="pop-leer" role="status">Boards werden geladen …</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild s360" data-theme="dark" data-zustand="umschalter-laden-360-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-laden-360-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-laden-360-dunkel-pop" role="dialog" aria-labelledby="umschalter-laden-360-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-laden-360-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-laden-360-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-laden-360-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-laden-360-dunkel-liste" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-laden-360-dunkel-liste" role="listbox" aria-label="Boards" hidden aria-busy="true"></ul>
+            <p class="pop-leer" role="status">Boards werden geladen …</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst umschalter" id="umschalter-fehler">
+  <div class="bst-kopf">
+    <h2>Suche fehlgeschlagen <span class="id">#umschalter-fehler</span></h2>
+    <p>Bei Netzabbruch oder Serverfehler bleibt der Suchtext stehen. „Erneut versuchen“ wiederholt dieselbe Anfrage.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="umschalter-fehler-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-fehler-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-fehler-hell-pop" role="dialog" aria-labelledby="umschalter-fehler-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-fehler-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-fehler-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-fehler-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-fehler-hell-liste" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-fehler-hell-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="meldung" role="status">Suche fehlgeschlagen</p>
+            <button class="textknopf" type="button">Erneut versuchen</button>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="umschalter-fehler-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-fehler-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-fehler-dunkel-pop" role="dialog" aria-labelledby="umschalter-fehler-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-fehler-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-fehler-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-fehler-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-fehler-dunkel-liste" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-fehler-dunkel-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="meldung" role="status">Suche fehlgeschlagen</p>
+            <button class="textknopf" type="button">Erneut versuchen</button>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="umschalter-fehler-360-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-fehler-360-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-fehler-360-hell-pop" role="dialog" aria-labelledby="umschalter-fehler-360-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-fehler-360-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-fehler-360-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-fehler-360-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-fehler-360-hell-liste" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-fehler-360-hell-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="meldung" role="status">Suche fehlgeschlagen</p>
+            <button class="textknopf" type="button">Erneut versuchen</button>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild s360" data-theme="dark" data-zustand="umschalter-fehler-360-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-fehler-360-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-fehler-360-dunkel-pop" role="dialog" aria-labelledby="umschalter-fehler-360-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-fehler-360-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-fehler-360-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-fehler-360-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-fehler-360-dunkel-liste" autocomplete="off" placeholder="Titel oder Adresse" value="ent">
+            </div>
+            <ul class="board-optionen" id="umschalter-fehler-360-dunkel-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="meldung" role="status">Suche fehlgeschlagen</p>
+            <button class="textknopf" type="button">Erneut versuchen</button>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst umschalter" id="umschalter-leer">
+  <div class="bst-kopf">
+    <h2>Noch kein Board benutzt <span class="id">#umschalter-leer</span></h2>
+    <p>Ohne Suchtext und ohne zuletzt benutzte Boards: keine Optionen und kein Auffüllen mit anderen Boards.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="umschalter-leer-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-leer-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-leer-hell-pop" role="dialog" aria-labelledby="umschalter-leer-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-leer-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-leer-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-leer-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-leer-hell-liste" autocomplete="off" placeholder="Titel oder Adresse" value="">
+            </div>
+            <ul class="board-optionen" id="umschalter-leer-hell-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="pop-leer" role="status">Noch kein Board benutzt. Suche nach einem Namen.</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="umschalter-leer-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-leer-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-leer-dunkel-pop" role="dialog" aria-labelledby="umschalter-leer-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-leer-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-leer-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-leer-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-leer-dunkel-liste" autocomplete="off" placeholder="Titel oder Adresse" value="">
+            </div>
+            <ul class="board-optionen" id="umschalter-leer-dunkel-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="pop-leer" role="status">Noch kein Board benutzt. Suche nach einem Namen.</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" data-zustand="umschalter-leer-360-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-leer-360-hell-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-leer-360-hell-pop" role="dialog" aria-labelledby="umschalter-leer-360-hell-pop-h">
+          <h4 class="pop-kopf" id="umschalter-leer-360-hell-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-leer-360-hell-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-leer-360-hell-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-leer-360-hell-liste" autocomplete="off" placeholder="Titel oder Adresse" value="">
+            </div>
+            <ul class="board-optionen" id="umschalter-leer-360-hell-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="pop-leer" role="status">Noch kein Board benutzt. Suche nach einem Namen.</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild s360" data-theme="dark" data-zustand="umschalter-leer-360-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="true" aria-controls="umschalter-leer-360-dunkel-pop"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Kein Board</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="pop" id="umschalter-leer-360-dunkel-pop" role="dialog" aria-labelledby="umschalter-leer-360-dunkel-pop-h">
+          <h4 class="pop-kopf" id="umschalter-leer-360-dunkel-pop-h">Boards</h4>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="umschalter-leer-360-dunkel-suche">Board suchen</label>
+              <input class="inp zeigt-fokus" id="umschalter-leer-360-dunkel-suche" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                aria-controls="umschalter-leer-360-dunkel-liste" autocomplete="off" placeholder="Titel oder Adresse" value="">
+            </div>
+            <ul class="board-optionen" id="umschalter-leer-360-dunkel-liste" role="listbox" aria-label="Boards" hidden></ul>
+            <p class="pop-leer" role="status">Noch kein Board benutzt. Suche nach einem Namen.</p>
+          </div>
+          <button class="pop-aktion" type="button"><span class="plus" aria-hidden="true">+</span>Board anlegen</button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="noten" aria-labelledby="umschalter-notiz">
+  <h2 id="umschalter-notiz">Notiz — Vorgabe für „Board wechseln“ (I0051)</h2>
+  <ul>
+    <li>Der Umschalter öffnet das vorhandene nichtmodale Popover „Boards“ neben dem Kontoknopf.
+      Ein Klick auf das Konto schließt den Umschalter. „Board anlegen“ bleibt unterhalb der Liste und
+      öffnet in derselben Fläche das <a href="#zustand-eingabe">unveränderte Formular aus I0049</a>.</li>
+    <li>Der gezeichnete Fokus liegt im Suchfeld. Die erste Option ist nach dem Zeichnen aktiv, aber noch
+      nicht gewählt. <kbd>↓</kbd>/<kbd>↑</kbd> versetzen nur die aktive Option, ohne Umbruch; die Liste
+      scrollt sie bei Bedarf ins Bild. <kbd>Enter</kbd> öffnet sie. Ohne Optionen ist die Listbox verborgen,
+      <code>aria-expanded</code> am Suchfeld ist dann <code>false</code> und <code>aria-activedescendant</code>
+      fehlt; der Dialog bleibt offen. Das Artboard zeigt statische Momentaufnahmen.</li>
+    <li>Nur der Listenbereich scrollt; Suchfeld, Status und Aktionen bleiben sichtbar. Die Statusregion bleibt
+      beim Neuzeichnen bestehen und zählt nur angezeigte Treffer. Antworten öffnen nichts erneut und ändern
+      den Fokus nicht. „Weitere Treffer“ und „Erneut versuchen“ sind Aktionen außerhalb der Listbox.</li>
+  </ul>
+</section>
+
 <section class="noten">
   <h2>Notiz — Vorgabe für den Bau</h2>
   <p class="unter">Werte, Verhalten und offene Punkte. Was hier steht, gilt; die Bilder zeigen, wie es aussieht.</p>
@@ -1982,9 +2963,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </ul>
   <h3>Offen</h3>
   <ul>
-    <li>Liste und Suche im Popover (I0051) und das Kürzel <code>b</code> (I0161) fehlen bewusst; das Popover
-      ist so gebaut, dass beides darunter passt. Die Meldung bei unbestätigtem Ausgang verweist nicht auf
-      eine Board-Liste zum Nachsehen; die Liste kommt erst mit I0051 und wird hier nicht vorweggezeichnet.</li>
+    <li>Das Kürzel <code>b</code> (I0161) fehlt bewusst. Die Meldung bei unbestätigtem Ausgang
+      verweist wie für I0049 entschieden nicht auf die Board-Liste.</li>
     <li>In den Zuständen des Anlegens steht unter der Kopfzeile weiter die markierte Lücke; die Board-Sicht
       dort ist die aus <code>#zustand-board-leer</code> (I0050).</li>
     <li>„Leer“ und „zu lang“ (400) haben keinen eigenen Zustand; sie nutzen die Meldungsfläche von
