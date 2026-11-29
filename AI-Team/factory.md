@@ -242,7 +242,7 @@ Je Team-Spalte: was ausgelöst wird, wenn eine Karte sie betritt, und wie danach
   - Bau nicht bestanden oder Gate im Worktree rot → Nacharbeit; höchstens 2× („Gate bleibt rot nach zwei Nacharbeiten“)
 
 ### Nacharbeit
-- **Betritt die Karte die Spalte**: entwickler (Treiber `claude`, Modell `sonnet`, Betreiber 2026-11-28) behebt nur die Muss-Befunde, die wörtlich auf der Karte stehen, im Worktree der Karte. Wissen im Auftrag: Befunde aus Reviews und Tests.
+- **Betritt die Karte die Spalte**: entwickler (Treiber `claude`, Modell `sonnet`, Betreiber 2026-11-28) behebt nur die Muss-Befunde, die wörtlich auf der Karte stehen, im Worktree der Karte. Wissen im Auftrag: Befunde aus Reviews und Tests. Ändert oder ergänzt die Nacharbeit ein Board-Leseereignis im Protokoll, lautet ihr Abnahmepunkt: „Die erwartete Zeile erscheint auf der vorgesehenen Stufe; Titel und konkreter Slug fehlen in der ganzen Zeile.“ Ein Sollwert mit Rohpfad ist kein Abnahmebeleg (factory-optimizer #50).
 - **Entscheidung**
   - bestanden → zurück in die Spalte, aus der die Karte kam — dort wiederholen nur die Rollen mit Befund
   - Gate nach der Nacharbeit rot → Ohne Mensch nicht lösbar
