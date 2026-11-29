@@ -87,6 +87,8 @@ public class FehlversucheBremsenImBrowserTests
         Assert.That(await seite.ZustandAsync(), Is.EqualTo("anmelden-nicht-geklappt"));
         Assert.That(Regex.Replace(await seite.WarnmeldungAsync(), "\\s+", " "), Is.EqualTo("Die Anmeldung hat nicht geklappt. Bitte erneut versuchen."));
         Assert.That((await seite.FormularAsync()).Anmeldename, Is.EqualTo(Mi));
+        Assert.That(await seite.FokussiertesElementAsync(), Is.EqualTo("Passwort"), "der Fokus fällt nicht auf BODY, sondern steht im Passwortfeld wie nach 401 und 429");
+        Assert.That(await seite.BeschreibtDasPasswortfeldAsync(await seite.WarnmeldungAsync()), Is.True);
         Assert.That(await seite.AnmeldenameInDerKopfzeileAsync(), Is.Empty);
 
         await seite.HebeAbfangenAufAsync();

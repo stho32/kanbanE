@@ -2083,7 +2083,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       möglicherweise noch aktiv.“); „Abgemeldet.“, „kanbanE wird geladen …“ und die laufende Anmeldung
       („Anmeldung läuft …“, für den Blick unsichtbar) in <code>role="status"</code>. Kein Text sagt, ob Name
       oder Passwort falsch war.</li>
-    <li><b>Fokus</b>: nach 401 und 429 ins Passwortfeld, das <code>aria-describedby</code> auf die Meldung trägt, damit sie
+    <li><b>Fokus</b>: nach 401, 429 und „nicht geklappt“ (5xx, 503, Netzfehler) ins Passwortfeld, das <code>aria-describedby</code> auf die Meldung trägt, damit sie
       beim Zurückkehren in das Feld noch einmal vorgetragen wird; beim ersten Anzeigen und nach dem Abmelden in
       den Anmeldenamen, außer bei <code>pointer:coarse</code> (sonst öffnet die Bildschirmtastatur und schiebt den
       Knopf aus dem Bild); bei Ladefehler und beim Abmeldefehler auf den Ausweg („Seite neu laden“ bzw. „Erneut

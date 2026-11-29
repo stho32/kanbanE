@@ -112,6 +112,7 @@
 
     zeigeAnmeldemeldung("Die Anmeldung hat nicht geklappt.", "Bitte erneut versuchen.");
     seite.setzeZustand("anmelden-nicht-geklappt");
+    fokussiereDasPasswortfeldMitDerMeldung();
   }
 
   function lieseWartezeit(antwort) {
@@ -130,11 +131,16 @@
   }
 
   function zeigeFehlgeschlagen(text, zustand) {
-    const passwortfeld = document.getElementById("passwort-anmeldung");
     zeigeAnmeldemeldung("Anmeldung fehlgeschlagen.", text);
-    passwortfeld.value = "";
-    passwortfeld.setAttribute("aria-describedby", "anmeldemeldung");
+    document.getElementById("passwort-anmeldung").value = "";
     seite.setzeZustand(zustand);
+    fokussiereDasPasswortfeldMitDerMeldung();
+  }
+
+  // Nach dem Senden war der Knopf gesperrt und der Fokus ging verloren: jede Meldung bringt ihn ins Passwortfeld zurück.
+  function fokussiereDasPasswortfeldMitDerMeldung() {
+    const passwortfeld = document.getElementById("passwort-anmeldung");
+    passwortfeld.setAttribute("aria-describedby", "anmeldemeldung");
     passwortfeld.focus();
   }
 
