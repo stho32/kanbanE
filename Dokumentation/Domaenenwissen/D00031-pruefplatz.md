@@ -44,7 +44,7 @@ Prüfplätze sind wie Kassen im Supermarkt: Es sind nur halb so viele offen, wie
 
 - Bestätigt: R00011, „Beschreibung“, „Funktionale Anforderungen“ (Obergrenze, 1 s, 503), Akzeptanzkriterium „Überlast“ und User Story US-6; [ADR-0019](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md), „Obergrenze gleichzeitiger Passwortprüfungen“ (Option A); [ADR-0012](../ADRs/0012-anmelden-und-abmelden.md) verweist die Obergrenze hierher; Baustein [A00047](../Architektur/A00047-pruefplatz.md).
 - Das Wort ist eine Prägung des Projekts (R00011, ADR-0019); Auftrag und Vorgänger (Q01, Q03) kennen es nicht. Herkunft: bestätigt, nicht belegt.
-- „Belegfrist“ für die 1 s ist ein Vorschlag des fachspezialist (Karte #15), damit „Wartezeit“ eindeutig bei der [Wartezeit](D00030-wartezeit.md) nach Fehlversuchen bleibt; A00047 sagt dafür heute „Wartezeit“.
+- „Belegfrist“ für die 1 s ist ein Vorschlag des Fachspezialisten (Karte #15), damit „Wartezeit“ eindeutig bei der [Wartezeit](D00030-wartezeit.md) nach Fehlversuchen bleibt; A00047 verwendet dafür seit Karte #15 ebenfalls „Belegfrist“.
 - Oberfläche (de): kein eigenes Wort; bei 503 zeigt die Anmeldeseite wie bisher „Die Anmeldung hat nicht geklappt. Bitte erneut versuchen.“
 - Abgrenzung: nicht zu verwechseln mit dem Platz einer Aufgabe auf einem Board (Spalte und Position); der Bezeichner trägt darum immer „Pruef“, nie nur `Platz`. Nicht zu verwechseln mit der Flutgrenze je API-Key (I0047), die Anfragen eines Keys begrenzt, nicht Passwortprüfungen.
 - Nicht verwenden: „Slot“, „Semaphore“ als Fachwort (technisch: `SemaphoreSlim` ist die Umsetzung); „Ratenbegrenzung“, „Rate-Limit“ — der Prüfplatz begrenzt Gleichzeitigkeit, keine Rate; „Wartezeit“ für die Belegfrist.

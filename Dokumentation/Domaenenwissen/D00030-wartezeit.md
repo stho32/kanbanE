@@ -35,7 +35,7 @@ Wer sich fünfmal hintereinander vertippt, muss eine Weile warten, bevor kanbanE
 ## Wechselwirkungen
 
 - Versuch während der Wartezeit → 429 `{fehler: "anmeldung.warten", wartezeitSekunden}` mit `Retry-After` und `Cache-Control: no-store`; er wird nicht gezählt und verlängert die Wartezeit nicht
-- Fehlversuch nach Ablauf → beginnt die nächste, doppelt so lange Wartezeit und schreibt die Protokollzeile `anmeldung.gesperrt fehlversuche={n} wartezeitSekunden={s}`
+- Fehlversuch nach Ablauf → beginnt die nächste, doppelt so lange Wartezeit (höchstens die Obergrenze von 900 s) und schreibt die Protokollzeile `anmeldung.gesperrt fehlversuche={n} wartezeitSekunden={s}`
 - Ruhe nach Ablauf → nach 15 min ohne Versuch vergisst kanbanE die Fehlversuche (`Wartezeit.Vergessensfrist`)
 - Neustart des Programms → hebt jede Wartezeit auf; einen Befehl zum Entsperren gibt es nicht
 - „Eigenes Passwort ändern“ (I0016) antwortet in der Wartezeit mit 429 `passwort.warten` und derselben Zahl

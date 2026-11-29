@@ -1,6 +1,6 @@
 ---
 id: A00047
-name: Pruefplatz
+name: Prüfplatz
 code: KanbanE.BL/Benutzer/Pruefplatz
 ebene: Komponente
 eltern: A00021
@@ -15,16 +15,16 @@ verwandt:
 domaene: []
 ---
 
-# Pruefplatz
+# Prüfplatz
 
 ## Verantwortung
 
-Der Pruefplatz begrenzt die gleichzeitigen Passwortprüfungen (Hash-Rechnungen) auf die Hälfte der Kerne, damit eine Flut falscher Versuche die Antwortzeit der Angemeldeten nicht über die Schranke treibt.
+Der Prüfplatz begrenzt die gleichzeitigen Passwortprüfungen (Hash-Rechnungen) auf die Hälfte der Kerne, damit eine Flut falscher Versuche die Antwortzeit der Angemeldeten nicht über die Schranke treibt.
 
 ## Schnittstellen
 
-- eingehend: `BelegeAsync()` aus `Anmeldung` und der Passwortänderung ([A00021](A00021-benutzer.md)); Antwort: ein Platz (freigeben nach dem Hash) oder keiner nach 1 s Wartezeit — der Aufrufer meldet dann 503 mit `Retry-After: 1`
-- ausgehend: Kernzahl beim Start, Wartezeit über `TimeProvider`
+- eingehend: `BelegeAsync()` aus `Anmeldung` und der Passwortänderung ([A00021](A00021-benutzer.md)); Antwort: ein Platz (freigeben nach dem Hash) oder keiner nach der Belegfrist von 1 s — der Aufrufer meldet dann 503 mit `Retry-After: 1`
+- ausgehend: Kernzahl beim Start, Belegfrist über `TimeProvider`
 
 ## Abhaengigkeiten
 
@@ -40,4 +40,4 @@ Der Pruefplatz begrenzt die gleichzeitigen Passwortprüfungen (Hash-Rechnungen) 
 
 ## Notizen / Quellen
 
-`SemaphoreSlim` mit `max(1, Kernzahl / 2)` Plätzen, asynchron wartend (kein Pool-Faden gehalten); die Wartezeit über `Task.WaitAsync(TimeSpan, TimeProvider)`, damit ein Test sie mit fester Uhr treibt. Ein Platz umfasst `Stimmt` und, bei veralteten Runden, `Hashe`. Eine Abweisung wegen Sperre braucht keinen Platz. Erster Test: `N` Plätze belegt, der `N+1`. erhält nach 1 s (feste Uhr) `null`, nach Freigabe gibt es wieder einen Platz. Betrieb: kein Wert in der Konfiguration; bei Überlast Zeilen `anfrage.abgewiesen` mit Grund `anmeldung.ueberlastet`.
+`SemaphoreSlim` mit `max(1, Kernzahl / 2)` Plätzen, asynchron wartend (kein Pool-Faden gehalten); die Belegfrist über `Task.WaitAsync(TimeSpan, TimeProvider)`, damit ein Test sie mit fester Uhr treibt. Ein Platz umfasst bei der Anmeldung `Stimmt` und, bei veralteten Runden, `Hashe`, bei der Passwortänderung `Stimmt` und `Hashe` des neuen Passworts. Eine Abweisung wegen Sperre braucht keinen Platz. Erster Test: `N` Plätze belegt, der `N+1`. erhält nach 1 s (feste Uhr) `null`, nach Freigabe gibt es wieder einen Platz. Betrieb: kein Wert in der Konfiguration; bei Überlast Zeilen `anfrage.abgewiesen` mit Grund `anmeldung.ueberlastet` bzw. `passwort.ueberlastet`.

@@ -42,7 +42,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
 - [A00052 Personen](A00052-personen.md) (Kürzel und Name leben dort, `Benutzer.PersonId`)
 - [A00046 Fehlversuchsbremse](A00046-fehlversuchsbremse.md) (geplant, Kind)
-- [A00047 Pruefplatz](A00047-pruefplatz.md) (geplant, Kind)
+- [A00047 Prüfplatz](A00047-pruefplatz.md) (geplant, Kind)
 - [A00017 Konfiguration](A00017-konfiguration.md) (geplant)
 
 ## Entscheidungen
