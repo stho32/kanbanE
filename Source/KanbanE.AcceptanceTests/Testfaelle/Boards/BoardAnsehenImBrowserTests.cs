@@ -359,14 +359,14 @@ public sealed class BoardAnsehenImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_mi_noch_kein_Board_hat_dann_heisst_die_Seite_kanbanE_Noch_kein_Board()
+    public async Task Wenn_mi_noch_kein_Board_hat_dann_heisst_die_Startseite_wie_die_Anwendung()
     {
         await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
         await using var seite = await fall.WennMiImBrowserOeffnetAsync("/");
 
         await seite.Boardsicht.ZeigtHinweisAsync("kein-board", "Noch kein Board", "Über den Board-Umschalter oben legst du ein Board an.", false);
 
-        await seite.Boardsicht.SeitentitelIstAsync("kanbanE – Noch kein Board");
+        await seite.Boardsicht.SeitentitelIstAsync("kanbanE");
     }
 
     [TestCase("#/board/planung", "Planung", false)]

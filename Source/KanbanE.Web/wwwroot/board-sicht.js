@@ -56,7 +56,7 @@
     }
 
     kanbanE.boardAnlegen.nenneKeinBoard();
-    zeigeHinweis("seite-nicht-gefunden", "Seite nicht gefunden", "Diese Adresse führt zu keiner Seite.", true);
+    zeigeHinweis("seite-nicht-gefunden", "Seite nicht gefunden", "Diese Adresse führt zu keiner Seite.", true, "Seite nicht gefunden");
   }
 
   function bestimmeZiel(hash) {
@@ -98,7 +98,7 @@
 
     if (boards.length === 0 || typeof boards[0].slug !== "string") {
       kanbanE.boardAnlegen.nenneKeinBoard();
-      zeigeHinweis("kein-board", "Noch kein Board", "Über den Board-Umschalter oben legst du ein Board an.", false);
+      zeigeHinweis("kein-board", "Noch kein Board", "Über den Board-Umschalter oben legst du ein Board an.", false, "");
       return;
     }
 
@@ -161,7 +161,7 @@
 
     kanbanE.boardAnlegen.nenneKeinBoard();
     if (antwort.status === 404) {
-      zeigeHinweis("board-nicht-gefunden", "Board nicht gefunden", "Unter dieser Adresse gibt es kein Board, das du sehen kannst.", true);
+      zeigeHinweis("board-nicht-gefunden", "Board nicht gefunden", "Unter dieser Adresse gibt es kein Board, das du sehen kannst.", true, "Board nicht gefunden");
       return;
     }
 
@@ -256,12 +256,13 @@
     return merkkette;
   }
 
-  function zeigeHinweis(zustand, ueberschrift, satz, mitStartseitenlink) {
+  // Die Startansicht „Noch kein Board“ heißt wie die Anwendung (Titel leer); Fehlerseiten nennen sich im Seitentitel.
+  function zeigeHinweis(zustand, ueberschrift, satz, mitStartseitenlink, seitentitel) {
     document.getElementById("hinweis-titel").textContent = ueberschrift;
     document.getElementById("hinweis-text").textContent = satz;
     document.getElementById("hinweis-link").hidden = !mitStartseitenlink;
     zeigeZustand(zustand, ["hinweisseite"]);
-    seite.setzeTitel(ueberschrift);
+    seite.setzeTitel(seitentitel);
     if (sollFokussieren(false)) {
       document.getElementById("hinweis-titel").focus();
     }
