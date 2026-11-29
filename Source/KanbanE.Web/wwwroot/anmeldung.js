@@ -165,6 +165,7 @@
     const istOffen = document.getElementById("kontoknopf").getAttribute("aria-expanded") === "true";
     if (istOffen) {
       schliesseKontomenue();
+      document.getElementById("kontoknopf").focus();
       return;
     }
 
