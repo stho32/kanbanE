@@ -104,6 +104,8 @@ public sealed class AufgabeAnlegenTests
     [TestCase("""{"titel":"   ","board":"entwicklung"}""", "titel.ungueltig")]
     [TestCase("""{"titel":"Login\nreparieren","board":"entwicklung"}""", "titel.ungueltig")]
     [TestCase("""{"titel":"Login\u0007reparieren","board":"entwicklung"}""", "titel.ungueltig")]
+    [TestCase("""{"titel":"\u200b\ufeff\u00ad","board":"entwicklung"}""", "titel.ungueltig")]
+    [TestCase("""{"titel":"Login\u202ereparieren","board":"entwicklung"}""", "titel.ungueltig")]
     [TestCase("""{"board":"entwicklung"}""", "titel.ungueltig")]
     [TestCase("""{"titel":3,"board":"entwicklung"}""", "titel.ungueltig")]
     [TestCase("""{"titel":"Login reparieren"}""", "board.fehlt")]

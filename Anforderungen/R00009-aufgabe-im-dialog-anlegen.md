@@ -88,7 +88,7 @@ damit die Aufgabe ohne Griff zur Maus oben in der ersten Spalte liegt, mit Numme
 - Strg+Enter (auch Meta+Enter) legt an und schließt das Fenster; Umschalt+Strg+Enter legt an, leert den Titel und lässt das Fenster mit dem Fokus im Titel offen.
 - Das Fenster belegt die Zuständigen mit dem Kürzel der Anlegenden vor und sendet es ausdrücklich (F19); die API setzt ohne Angabe keine Zuständigen.
 - Eine neue Aufgabe bekommt eine GUID, die nächste Nummer aus dem Default-Nummernkreis des Boards und einen Platz oben in ihrer Spalte, vor jeder Karte, die vorher angelegt war; keine andere Karte wird dafür verschoben.
-- Der Titel ist getrimmt 1–200 Zeichen ohne Steuerzeichen (Vorschlag ADR-0016, Offene Fragen).
+- Der Titel ist getrimmt 1–200 Zeichen ohne Steuerzeichen (Vorschlag ADR-0016, Offene Fragen). Er trägt mindestens ein sichtbares Zeichen (Buchstabe, Ziffer, Satzzeichen oder Symbol; ein Titel nur aus Leer-, Format- oder Kombinationszeichen wirkt leer) und keine Zeichen, die die Textrichtung umschalten (U+202A–U+202E, U+2066–U+2069); alles andere lautet `400 titel.ungueltig` (Nacharbeit nach dem Sicherheits-Review, Sollte 6).
 - Zuständige sind 0 bis 20 Kürzel bekannter Benutzer; doppelte Kürzel zählen einmal.
 - Anlegen verlangt die Stufe „bearbeiten“ auf dem Board. Ein Board ohne Recht und ein nicht vorhandenes Board ergeben dieselbe Antwort 404 (PO-Entscheidung #49); „eingeladen“ ergibt 403.
 - Anlegen ist eine Transaktion: Aufgabe, Zuständige, Platz, Nummer, das Ereignis „angelegt“ und der Zugang in ihre Spalte entstehen zusammen oder gar nicht; ein Fehlschlag verbraucht keine Nummer.

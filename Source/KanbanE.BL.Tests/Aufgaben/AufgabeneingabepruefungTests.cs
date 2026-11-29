@@ -43,6 +43,42 @@ public sealed class AufgabeneingabepruefungTests
         Assert.That(ergebnis, Is.TypeOf<Aufgabeneingabeergebnis.UngueltigerTitel>());
     }
 
+    // Sicherheits-Review B: ein Titel, der nur aus Unsichtbarem besteht, wirkt leer; Bidi-Steuerzeichen verdrehen die Zeile um ihn.
+    [TestCase("\u200b", "Nullbreite Leerstelle")]
+    [TestCase("\ufeff", "Byte-Order-Mark")]
+    [TestCase("\u00ad", "weicher Trennstrich")]
+    [TestCase("\u200b\ufeff\u00ad", "alle drei")]
+    [TestCase("  \u2060 ", "Wortverbinder zwischen Leerzeichen")]
+    [TestCase("\u200d", "Zero Width Joiner allein")]
+    [TestCase("\u034f", "Combining Grapheme Joiner allein")]
+    [TestCase("Login\u202ereparieren", "Rechts-nach-links-Überschreibung")]
+    [TestCase("\u202aLogin", "Einbettung links-nach-rechts")]
+    [TestCase("Login\u202c", "Ende der Richtungsformatierung")]
+    [TestCase("Login\u2066reparieren\u2069", "Isolate")]
+    public void Wenn_der_Titel_nur_unsichtbar_ist_oder_Textrichtung_umschaltet_dann_ist_er_ungueltig(string roh, string beschreibung)
+    {
+        var ergebnis = Aufgabeneingabepruefung.Pruefe(roh, null);
+
+        Assert.That(ergebnis, Is.TypeOf<Aufgabeneingabeergebnis.UngueltigerTitel>(), beschreibung);
+    }
+
+    // Gegenprobe: was sichtbar ist oder nur die Richtung eines Wortes markiert, bleibt erlaubt.
+    [TestCase("a\u200b", "a\u200b")]
+    [TestCase("\u200ba", "\u200ba")]
+    [TestCase("\U0001F468\u200d\U0001F469\u200d\U0001F467", "\U0001F468\u200d\U0001F469\u200d\U0001F467")]
+    [TestCase("Login\u200e reparieren", "Login\u200e reparieren")]
+    [TestCase("שלום\u200f 1", "שלום\u200f 1")]
+    [TestCase("e\u0301", "e\u0301")]
+    [TestCase("1", "1")]
+    [TestCase("-", "-")]
+    [TestCase("\U0001F600", "\U0001F600")]
+    public void Wenn_der_Titel_ein_sichtbares_Zeichen_traegt_und_keine_Richtung_umschaltet_dann_bleibt_er_gueltig(string roh, string titel)
+    {
+        var ergebnis = Aufgabeneingabepruefung.Pruefe(roh, null);
+
+        Assert.That(TitelAus(ergebnis), Is.EqualTo(titel.Normalize(System.Text.NormalizationForm.FormC)));
+    }
+
     [Test]
     public void Wenn_der_Titel_ein_einzelnes_Surrogat_traegt_dann_ist_er_ungueltig_und_die_Pruefung_wirft_nicht()
     {
