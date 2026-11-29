@@ -11,6 +11,7 @@
   const FRIST_IN_MILLISEKUNDEN = 15000;
   const zahlformat = new Intl.NumberFormat("de-DE");
   let istAngemeldet = false;
+  let gefolgteAdresse = null;
   let fokusGehoertDerSicht = false;
   let ladeansageSteht = false;
   let laufendeKennung = 0;
@@ -25,6 +26,7 @@
 
   function verberge() {
     istAngemeldet = false;
+    gefolgteAdresse = null;
     fokusGehoertDerSicht = false;
     laufendeKennung += 1;
     juengsteMerknummer += 1;
@@ -32,14 +34,16 @@
     zeigeZustand("", []);
   }
 
+  // Hat ein Aufrufer (die Rückkehr von der Passwortseite) der Adresse schon gefolgt, liest dieser Zuhörer nicht noch einmal.
   function beiAdresswechsel() {
-    if (istAngemeldet) {
+    if (istAngemeldet && window.location.hash !== gefolgteAdresse) {
       folgeDerAdresse(false);
     }
   }
 
   async function folgeDerAdresse(fokusAufBoard) {
     laufendeKennung += 1;
+    gefolgteAdresse = window.location.hash;
     merkeFokusInDerSicht();
     const kennung = laufendeKennung;
     // Die Region gehört dem jüngsten Laden: Die „Board wird geladen …“-Ansage eines früheren endet mit der neuen Adresse.

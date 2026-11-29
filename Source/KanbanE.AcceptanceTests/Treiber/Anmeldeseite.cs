@@ -21,6 +21,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     private int _anmeldeanfragen;
     private int _abmeldeanfragen;
     private int _merkanfragen;
+    private int _leseanfragen;
     private int _alteDateiAusgeliefert;
 
     private Anmeldeseite(IPlaywright playwright, IBrowser browser, IBrowserContext kontext, IPage seite, string adresse)
@@ -37,6 +38,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     public int Abmeldeanfragen => Volatile.Read(ref _abmeldeanfragen);
 
     public int Merkanfragen => Volatile.Read(ref _merkanfragen);
+
+    public int Leseanfragen => Volatile.Read(ref _leseanfragen);
 
     public IReadOnlyList<string> Konsolenfehler => _konsolenfehler.Where(text => !text.StartsWith(Netzmeldung, StringComparison.Ordinal)).ToArray();
 
@@ -415,12 +418,20 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
             Interlocked.Increment(ref _abmeldeanfragen);
         }
 
+        if (anfrage.Method == "GET" && Lesepfad().IsMatch(anfrage.Url))
+        {
+            Interlocked.Increment(ref _leseanfragen);
+        }
+
         var istMerken = anfrage.Method == "POST" && Merkpfad().IsMatch(anfrage.Url);
         if (istMerken)
         {
             Interlocked.Increment(ref _merkanfragen);
         }
     }
+
+    [GeneratedRegex("/api/boards/[^/?]+\\?kartenProSpalte=")]
+    private static partial Regex Lesepfad();
 
     [GeneratedRegex("/api/boards/[^/?]+/benutzt$")]
     private static partial Regex Merkpfad();
