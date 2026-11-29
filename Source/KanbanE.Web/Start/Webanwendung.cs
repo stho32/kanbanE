@@ -1,4 +1,5 @@
 using System.Security.Cryptography.X509Certificates;
+using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Ansicht;
@@ -10,6 +11,7 @@ using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Start;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Aufgaben;
 using KanbanE.Web.Boards;
 using KanbanE.Web.Benutzer;
 using KanbanE.Web.Einrichtung;
@@ -76,6 +78,7 @@ internal static class Webanwendung
         Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
+        Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler(), Guid.NewGuid));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System));

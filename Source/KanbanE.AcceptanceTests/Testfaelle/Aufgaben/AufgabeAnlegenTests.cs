@@ -6,7 +6,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 
 [TestFixture]
 [Category("Akzeptanz")]
-[Category("ErwartetRot")]
 public sealed class AufgabeAnlegenTests
 {
     private const string ZuErledigen = "Zu erledigen";
@@ -252,8 +251,8 @@ public sealed class AufgabeAnlegenTests
 
         var aufgabe = AufgabeAnlegen.DannIstAngelegt(angelegt, "entwicklung#1", marke, ZuErledigen, "mi");
         var angelegtZeile = zeilen.Single(zeile => zeile.Ereignis == "aufgabe.angelegt");
-        Assert.That(angelegtZeile.Text("aufgabeId"), Is.EqualTo(aufgabe.Id.ToString()));
-        Assert.That(angelegtZeile.Zahl("boardId"), Is.Not.Null);
+        Assert.That(angelegtZeile.Text("aufgabeid"), Is.EqualTo(aufgabe.Id.ToString()));
+        Assert.That(angelegtZeile.Zahl("boardid"), Is.Not.Null);
         var abgewiesen = zeilen.Where(zeile => zeile.Ereignis == "aufgabe.abgewiesen").Select(zeile => zeile.Text("grund")).ToArray();
         Assert.That(abgewiesen, Is.EqualTo(new[] { "titel.ungueltig", "board.nicht-gefunden" }));
         Assert.That(fall.Konsolenausgabe(), Has.None.Contains(marke), "der Titel steht auf keiner Stufe im Protokoll");
