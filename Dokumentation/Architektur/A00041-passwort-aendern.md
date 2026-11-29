@@ -31,7 +31,7 @@ Die Komponente ändert das Passwort des angemeldeten Benutzers nach Prüfung des
 
 - [A00021 Benutzer](A00021-benutzer.md) (`Passwort`, `Passwortregel`, `Sitzung`)
 - [A00022](A00022-einrichtungssperre-und-sitzung-im-host.md) — Authentifizierung liefert Benutzer-Id und Sitzungs-IdHash
-- I0015 Fehlversuchsbremse (Richtung im ADR, noch nicht gebaut)
+- [A00046 Fehlversuchsbremse](A00046-fehlversuchsbremse.md) und [A00047 Prüfplatz](A00047-pruefplatz.md) (I0015): `AendernAsync` bucht vor dem Hash (Schlüssel: Id des Benutzers, derselbe Zähler wie die Anmeldung), belegt einen Prüfplatz um beide Hashes; Ausgänge „gesperrt“ (429 `passwort.warten`) und „überlastet“ (503 `passwort.ueberlastet`)
 
 ## Entscheidungen
 

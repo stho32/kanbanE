@@ -31,7 +31,12 @@ kanbanE steht im LAN, und jede Anmeldung prüft einen Passwort-Hash (rund 166 ms
 - Gleichzeitig laufen höchstens `max(1, Kernzahl / 2)` Passwortprüfungen. Wer binnen 1 s keinen Platz bekommt, erhält 503 `{fehler: "anmeldung.ueberlastet"}` mit `Retry-After: 1`, und sein Versuch zählt nicht.
 - Die Anmeldeseite zeigt bei 429 „Anmeldung fehlgeschlagen. Nächster Versuch in 30 s.“ mit der Zahl aus der Antwort. Eine 503 zeigt wie bisher „Die Anmeldung hat nicht geklappt. Bitte erneut versuchen.“
 - Die Fehlversuche liegen nur im Speicher des Programms. Ein Neustart hebt alle Sperren auf, und es gibt keinen Befehl zum Entsperren.
-- Dieselbe Bremse gilt für „Eigenes Passwort ändern“ (I0016, ADR-0018). Das Kriterium dazu steht dort, weil I0016 bei dieser Planung noch nicht auf main ist.
+- Dieselbe Bremse gilt für „Eigenes Passwort ändern“ (`PUT /api/wer/passwort`, I0016, [ADR-0018](../Dokumentation/ADRs/0018-eigenes-passwort-aendern.md), Weg A):
+  - Ein falsches bisheriges Passwort (`passwort.bisheriges-falsch`, auch ein zu langes) zählt im selben Zähler wie die Anmeldefehler desselben Benutzers. Fehlversuche beim Anmelden und beim Ändern zählen zusammen und sperren beide Wege.
+  - Der Versuch zählt, bevor das bisherige Passwort geprüft wird. Während der Wartezeit weist die Änderung mit 429 `{fehler: "passwort.warten", wartezeitSekunden}`, `Retry-After` und `Cache-Control: no-store` ab, ohne ein Passwort zu prüfen und ohne den Versuch zu zählen.
+  - Ein neues Passwort, das zu kurz oder zu lang ist (400), prüft kein Passwort und zählt nicht; es wird vor der Sperre beantwortet. Eine erfolgreiche Änderung setzt den Zähler zurück.
+  - Der Prüfplatz gilt auch hier, und zwar um beide Hashes der Änderung: Wer binnen 1 s keinen Platz bekommt, erhält 503 `{fehler: "passwort.ueberlastet"}` mit `Retry-After: 1`, und sein Versuch zählt nicht.
+- Jede Abweisung der Anmeldung und der Passwortänderung (401, 429, 503) nennt ihren Grund (der Fehlercode der Antwort) und schreibt genau eine Zeile `anfrage.abgewiesen`. Eine 503 mit genanntem Grund gilt dafür als Abweisung; ein Fehler des Servers ohne Grund bleibt `anfrage.fehlgeschlagen` (ADR-0017).
 
 ## Nicht-funktionale Anforderungen
 
@@ -64,7 +69,16 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 
 - [ ] Gegeben 2 Prüfplätze, beide mit einer laufenden Prüfung belegt, wenn 3 weitere Anmeldungen für `ab`, `cd` und `xy` eintreffen, dann erhalten sie nach 1 s (gestellte Uhr) 503 `{"fehler": "anmeldung.ueberlastet"}` mit `Retry-After: 1`, und ihr Versuch zählt nicht: Jeder der drei Namen hat danach weiterhin 5 Versuche vor einer Sperre. Rechenbeispiel Plätze: 8 Kerne → 4, 3 Kerne → 1, 1 Kern → 1. (Integration gegen `Anmeldung` mit gestellter Uhr und haltender Naht; Status, Rumpf und Kopf im Test des Endpunkts)
 
+### Passwort ändern (ADR-0018)
+
+- [ ] Gegeben `mi` ist angemeldet und hat beim Ändern 5-mal ein falsches bisheriges Passwort genannt (400 `passwort.bisheriges-falsch`), wenn er danach das richtige bisherige `mi-passwort-0815` und ein zulässiges neues nennt, dann ist die Antwort 429 `{"fehler": "passwort.warten", "wartezeitSekunden": N}` mit `Retry-After: N` und `Cache-Control: no-store`, ohne `Set-Cookie`; kanbanE prüft dafür kein Passwort (0 Hash-Prüfungen, kein neuer Hash), und das Passwort bleibt unverändert. Ein anderer Benutzer ändert sein Passwort derweil unberührt (204). (Integration gegen `Passwortaenderung` mit zählender Naht und gestellter Uhr; Akzeptanztest über den API-Treiber am echten Programm, N als Spanne 1 bis 30)
+- [ ] Gegeben die Fehlversuche beim Anmelden und beim Ändern von `mi` zusammen 5 (3 Anmeldefehler als `mi`, `MI` und `mi␣` und 2 falsche Änderungen, sowie umgekehrt 5 falsche Änderungen), dann sind Anmeldung und Änderung gesperrt (`anmeldung.warten` und `passwort.warten`), und keiner der gesperrten Wege prüft ein Passwort. (Integration gegen `Anmeldung` und `Passwortaenderung` mit gemeinsamer Bremse; Akzeptanztest über den API-Treiber in beiden Richtungen)
+- [ ] Gegeben `mi` hat 4 Fehlversuche beim Ändern, wenn die Änderung mit dem richtigen bisherigen Passwort gelingt, dann kann er wieder 4-mal fehlgehen, und die nächste richtige Änderung gelingt. Ein zu kurzes oder zu langes neues Passwort (je 6-mal) zählt nicht; ein zu langes bisheriges Passwort (129 Zeichen) zählt als Fehlversuch ohne Hash. (Integration gegen `Passwortaenderung`)
+- [ ] Gegeben 10 gleichzeitige falsche Änderungen von `mi`, wenn die Naht „Hash prüfen“ jede Prüfung anhält, dann prüft kanbanE genau 5 Passwörter, 5 Antworten sind `passwort.bisheriges-falsch` und 5 sind 429. Gegeben der einzige Prüfplatz ist belegt, dann ist eine weitere Änderung nach 1 s 503 `{"fehler": "passwort.ueberlastet"}` mit `Retry-After: 1` und zählt nicht. (Integration gegen `Passwortaenderung` mit haltender Naht und gestellter Uhr; Akzeptanztest mit 30 Benutzern gegen das echte Programm mit 1 Prüfplatz)
+
 ### Protokoll und Anmeldeseite
+
+- [ ] Gegeben eine gesperrte Anmeldung (429), eine überlastete Anmeldung (503), eine gesperrte und eine überlastete Passwortänderung, dann steht je Abweisung genau eine Zeile `anfrage.abgewiesen` mit dem `status` und dem `grund` gleich dem Fehlercode der Antwort (`anmeldung.warten`, `anmeldung.ueberlastet`, `passwort.warten`, `passwort.ueberlastet`). Beginnt mit dem 5. Fehlversuch beim Ändern eine Sperre, steht dazu die Zeile `passwort.gesperrt fehlversuche=5 wartezeitSekunden=30`, nie ein Passwort. (Akzeptanztest, echtes Programm, mit Positivkontrolle: die Passwörter stehen im gesendeten Anfragekörper)
 
 - [ ] Gegeben der Name `Kanbane-Marke-7741`, den es nicht gibt, wenn 6 Versuche mit diesem Namen kommen, dann steht in der Konsolen- und Protokollausgabe eine Zeile `anmeldung.gesperrt fehlversuche=5 wartezeitSekunden=30`, und `Kanbane-Marke-7741` steht in keiner Zeile. Rechenbeispiel: Ein weiterer Fehlversuch nach Ablauf schreibt `fehlversuche=6 wartezeitSekunden=60`. (Akzeptanztest, echtes Programm, mit Positivkontrolle: Die Marke steht im gesendeten Anfragekörper; die Folgezeile mit gestellter Uhr im Test des Endpunkts)
 - [ ] Gegeben `mi` ist gesperrt, wenn ein Mensch auf der Anmeldeseite `mi` mit `mi-passwort-0815` eingibt, dann erscheint in `role="alert"` „Anmeldung fehlgeschlagen. Nächster Versuch in 30 s.“ mit der Zahl aus der Antwort (im echten Programm zwischen 1 und 30). Er ist nicht angemeldet, der Anmeldename bleibt stehen, das Passwortfeld ist leer, und der Fokus steht im Passwortfeld. (Browser-E2E: Fehlerpfad durch die Oberfläche; der Test prüft die Zahl als Spanne, nicht fest 30)
@@ -140,7 +154,7 @@ Die Tests folgen dem Skill `test-pyramide` und der Regel „Interactor je Intera
 ## Abhängigkeiten
 
 - Abhängig von: R00005 Anmelden und abmelden (I0014, auf main) mit `Anmeldung`, Scheinhash, zählender Naht und Anmeldeseite; ADR-0010, ADR-0012, ADR-0019, A00021, A00022, A00046, A00047.
-- Blockiert: keine Interaction über `Braucht`. I0016 Eigenes Passwort ändern (R00008, im Bau auf `karte/16`) nutzt Bremse und Prüfplatz, sobald beide auf main sind (ADR-0018).
+- Blockiert: keine Interaction über `Braucht`. I0016 Eigenes Passwort ändern (R00008, auf main) nutzt Bremse und Prüfplatz mit dieser Anforderung (ADR-0018, „Passwort ändern“ in den Kriterien).
 
 ## Offene Fragen
 
@@ -175,6 +189,6 @@ Der Auftrag verlangt, dass wiederholte Fehlversuche gebremst werden. Heute kann 
 - Fehlschlag nach dem Hash buchen: verworfen, weil gleichzeitige Versuche die Schwelle überholen.
 - Verzögern statt Abweisen: verworfen, weil es Verbindungen offen hält und keine Wartezeit nennt.
 
-**Außerhalb dieses Slices:** Bremse für „Eigenes Passwort ändern“ (I0016), Entsperren durch den Superadmin, Zahlen als Einstellung der Konfiguration, Flutgrenze je Key (I0047).
+**Außerhalb dieses Slices:** eine eigene Meldung der Wartezeit auf der Seite „Passwort ändern“ (sie zeigt bei 429 und 503 wie bei jedem Ausfall „Die Passwortänderung hat nicht geklappt. Bitte erneut versuchen.“), Entsperren durch den Superadmin, Zahlen als Einstellung der Konfiguration, Flutgrenze je Key (I0047).
 
 **Umfang:** I0015 = 9 Bubbles: 6 Standard (~2h), 3 unklar (2–4h). Rest: 12h klar + 6–12h unklar · 0 von 9 Werten belegt, Richtwerte (ungemessen).
