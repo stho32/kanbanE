@@ -49,10 +49,13 @@ public class GeruestProgrammStartenTests
     [Test]
     public async Task Wenn_datei_umgebung_und_argument_den_port_nennen_dann_gewinnt_das_argument()
     {
-        var portAusDatei = FreierPort.Ermittle();
+        using var dateiport = FreierPort.Ermittle();
+        var portAusDatei = dateiport.Nummer;
         await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEineKonfigurationsdateiMitPort(portAusDatei);
-        var portAusUmgebung = FreierPort.Ermittle();
-        var portAusArgument = FreierPort.Ermittle();
+        using var umgebungsport = FreierPort.Ermittle();
+        using var argumentport = FreierPort.Ermittle();
+        var portAusUmgebung = umgebungsport.Nummer;
+        var portAusArgument = argumentport.Nummer;
 
         var instanz = await geruest.WennDasProgrammMitUmgebungUndArgumentStartet(portAusUmgebung, portAusArgument);
 
@@ -65,9 +68,11 @@ public class GeruestProgrammStartenTests
     [Test]
     public async Task Wenn_das_argument_fehlt_dann_gewinnt_die_umgebung_vor_der_datei()
     {
-        var portAusDatei = FreierPort.Ermittle();
+        using var dateiport = FreierPort.Ermittle();
+        var portAusDatei = dateiport.Nummer;
         await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEineKonfigurationsdateiMitPort(portAusDatei);
-        var portAusUmgebung = FreierPort.Ermittle();
+        using var umgebungsport = FreierPort.Ermittle();
+        var portAusUmgebung = umgebungsport.Nummer;
 
         var instanz = await geruest.WennDasProgrammMitUmgebungUndArgumentStartet(portAusUmgebung, null);
 

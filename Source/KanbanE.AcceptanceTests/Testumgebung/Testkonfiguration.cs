@@ -5,6 +5,7 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 internal sealed class Testkonfiguration : IAsyncDisposable
 {
     private readonly DirectoryInfo _ordner;
+    private FreierPort.Portreservierung? _portreservierung;
 
     private Testkonfiguration(DirectoryInfo ordner, string pfad)
     {
@@ -27,6 +28,24 @@ internal sealed class Testkonfiguration : IAsyncDisposable
     public string LiesDatei()
     {
         return File.ReadAllText(Pfad);
+    }
+
+    public static Testkonfiguration SchreibeMitFreiemPort(string verbindungszeichenfolge, string adresse,
+        out int port, string? logOrdner = null, string? logStufe = null)
+    {
+        var reservierung = FreierPort.Ermittle();
+        try
+        {
+            port = reservierung.Nummer;
+            var konfiguration = Schreibe(verbindungszeichenfolge, adresse, port, logOrdner, logStufe);
+            konfiguration._portreservierung = reservierung;
+            return konfiguration;
+        }
+        catch
+        {
+            reservierung.Dispose();
+            throw;
+        }
     }
 
     public static Testkonfiguration Schreibe(string verbindungszeichenfolge, string adresse, int? port, string? logOrdner = null, string? logStufe = null)
@@ -62,13 +81,20 @@ internal sealed class Testkonfiguration : IAsyncDisposable
 
     public ValueTask DisposeAsync()
     {
-        var zertifikatsordnerBesteht = Directory.Exists(Zertifikatsordner);
-        if (zertifikatsordnerBesteht && !OperatingSystem.IsWindows())
+        try
         {
-            File.SetUnixFileMode(Zertifikatsordner, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
+            var zertifikatsordnerBesteht = Directory.Exists(Zertifikatsordner);
+            if (zertifikatsordnerBesteht && !OperatingSystem.IsWindows())
+            {
+                File.SetUnixFileMode(Zertifikatsordner, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            }
 
-        _ordner.Delete(recursive: true);
-        return ValueTask.CompletedTask;
+            _ordner.Delete(recursive: true);
+            return ValueTask.CompletedTask;
+        }
+        finally
+        {
+            _portreservierung?.Dispose();
+        }
     }
 }

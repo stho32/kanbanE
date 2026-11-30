@@ -23,27 +23,47 @@ internal sealed class NurHttps : IAsyncDisposable
 
     public static async Task<NurHttps> GegebenErsterStartMitLeeremZertifikatsordnerUndAdresseAlleSchnittstellen()
     {
-        var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "::", port);
-        return new NurHttps(datenbank, konfiguration, port);
+        try
+        {
+            var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "::", out var port);
+            return new NurHttps(datenbank, konfiguration, port);
+        }
+        catch
+        {
+            await datenbank.DisposeAsync();
+            throw;
+        }
     }
 
     public static NurHttps GegebenEinNichtBeschreibbarerZertifikatsordner()
     {
-        var port = FreierPort.Ermittle();
-        var konfiguration = Testkonfiguration.Schreibe(UnerreichbareDatenbank, "::", port);
-        Directory.CreateDirectory(konfiguration.Zertifikatsordner, UnixFileMode.UserRead | UnixFileMode.UserExecute);
-        return new NurHttps(null, konfiguration, port);
+        return MitVorbereitetenZertifikaten(ordner =>
+            Directory.CreateDirectory(ordner.Zertifikatsordner, UnixFileMode.UserRead | UnixFileMode.UserExecute));
     }
 
     public static NurHttps GegebenEinZertifikatsordnerMitStammzertifikatOhneSchluessel()
     {
-        var port = FreierPort.Ermittle();
-        var konfiguration = Testkonfiguration.Schreibe(UnerreichbareDatenbank, "::", port);
-        Directory.CreateDirectory(konfiguration.Zertifikatsordner, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        File.WriteAllText(konfiguration.Stammzertifikat, ErzeugeFremdesStammzertifikatPem());
-        return new NurHttps(null, konfiguration, port);
+        return MitVorbereitetenZertifikaten(ordner =>
+        {
+            Directory.CreateDirectory(ordner.Zertifikatsordner, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            File.WriteAllText(ordner.Stammzertifikat, ErzeugeFremdesStammzertifikatPem());
+        });
+    }
+
+    private static NurHttps MitVorbereitetenZertifikaten(Action<Testkonfiguration> vorbereiten)
+    {
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(UnerreichbareDatenbank, "::", out var port);
+        try
+        {
+            vorbereiten(konfiguration);
+            return new NurHttps(null, konfiguration, port);
+        }
+        catch
+        {
+            konfiguration.DisposeAsync().GetAwaiter().GetResult();
+            throw;
+        }
     }
 
     public Rechneradressen DerTestrechner()

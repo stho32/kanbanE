@@ -175,9 +175,8 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
 
     private static async Task<ProtokollSchreiben> GegebenEineInstanzAsync(string? logStufe, string? logOrdner, bool einrichten, string? vorhandeneZeile = null)
     {
-        var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port, logOrdner, logStufe);
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logOrdner, logStufe);
         try
         {
             if (vorhandeneZeile is not null)

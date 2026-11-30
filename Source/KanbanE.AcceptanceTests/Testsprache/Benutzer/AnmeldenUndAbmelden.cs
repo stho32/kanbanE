@@ -45,9 +45,8 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     public static async Task<AnmeldenUndAbmelden> GegebenBenutzerMitPasswortAsync(string anmeldename, string kuerzel, string? logStufe = null, IReadOnlyDictionary<string, string>? umgebung = null)
     {
-        var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port, logStufe: logStufe);
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logStufe: logStufe);
         try
         {
             var instanz = await Testinstanz.StarteAsync(konfiguration, port, umgebung, null);
@@ -65,9 +64,8 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     public static async Task<AnmeldenUndAbmelden> GegebenMiMitEntwicklungUndPrivatVorDemUpgradeAsync(string anmeldenameJb, string passwortJb)
     {
-        var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port);
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
         try
         {
             await Altbestand.RichteMiMitEntwicklungUndPrivatImStandVorBoardAnsehenEinAsync(datenbank.Verbindungszeichenfolge,

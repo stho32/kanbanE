@@ -31,9 +31,8 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
 
     public static async Task<SuperadminFestlegen> GegebenEineLeereDatenbankAsync()
     {
-        var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port);
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
         try
         {
             var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);

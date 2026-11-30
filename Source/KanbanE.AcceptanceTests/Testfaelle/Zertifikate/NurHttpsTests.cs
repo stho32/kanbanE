@@ -79,9 +79,12 @@ public class NurHttpsTests
     public async Task Wenn_umgebungsvariablen_weitere_klartext_endpunkte_verlangen_dann_lauscht_der_prozess_trotzdem_nur_auf_einem_port()
     {
         await using var nurHttps = await NurHttps.GegebenErsterStartMitLeeremZertifikatsordnerUndAdresseAlleSchnittstellen();
-        var portAusUrls = FreierPort.Ermittle();
-        var portAusHttpPorts = FreierPort.Ermittle();
-        var portAusKestrelAbschnitt = FreierPort.Ermittle();
+        using var urlsPort = FreierPort.Ermittle();
+        using var httpPortsPort = FreierPort.Ermittle();
+        using var kestrelPort = FreierPort.Ermittle();
+        var portAusUrls = urlsPort.Nummer;
+        var portAusHttpPorts = httpPortsPort.Nummer;
+        var portAusKestrelAbschnitt = kestrelPort.Nummer;
         var umgebung = new Dictionary<string, string>
         {
             ["ASPNETCORE_URLS"] = $"http://127.0.0.1:{portAusUrls}",

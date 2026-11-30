@@ -212,9 +212,8 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
 
     private static async Task<BenutzerAnlegen> StarteAsync(Func<Testdatenbank, Task> bereiteDatenbankVor)
     {
-        var port = FreierPort.Ermittle();
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port);
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
         try
         {
             await bereiteDatenbankVor(datenbank);

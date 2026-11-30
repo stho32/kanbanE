@@ -138,7 +138,8 @@ public class ProtokollSchreibenTests
     public async Task Wenn_log_stufe_unbekannt_ist_dann_endet_der_start_mit_code_2_und_stderr_nennt_log_stufe()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
-        var port = FreierPort.Ermittle();
+        using var portreservierung = FreierPort.Ermittle();
+        var port = portreservierung.Nummer;
 
         var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port, logStufe: "Laut");
 
@@ -334,7 +335,8 @@ public class ProtokollSchreibenTests
     public async Task Wenn_der_log_ordner_unter_einer_datei_liegt_dann_endet_der_start_mit_code_2_ohne_bereitschaft_und_stderr_nennt_log_ordner()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
-        var port = FreierPort.Ermittle();
+        using var portreservierung = FreierPort.Ermittle();
+        var port = portreservierung.Nummer;
 
         var ausgang = await Startfehler.WennDerLogOrdnerUnterEinerDateiLiegtAsync(datenbank.Verbindungszeichenfolge, port);
 
@@ -369,7 +371,8 @@ public class ProtokollSchreibenTests
     public async Task Wenn_die_tagesdatei_ein_verzeichnis_ist_dann_endet_der_start_mit_code_2_ohne_bereitschaft_und_stderr_nennt_log_ordner()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
-        var port = FreierPort.Ermittle();
+        using var portreservierung = FreierPort.Ermittle();
+        var port = portreservierung.Nummer;
 
         var ausgang = await Startfehler.WennDieTagesdateiBlockiertIstAsync(datenbank.Verbindungszeichenfolge, port, Tagesdatei.Verzeichnis);
 
@@ -381,7 +384,8 @@ public class ProtokollSchreibenTests
     public async Task Wenn_die_tagesdatei_schreibgeschuetzt_ist_dann_endet_der_start_mit_code_2_ohne_bereitschaft_und_stderr_nennt_log_ordner()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
-        var port = FreierPort.Ermittle();
+        using var portreservierung = FreierPort.Ermittle();
+        var port = portreservierung.Nummer;
 
         var ausgang = await Startfehler.WennDieTagesdateiBlockiertIstAsync(datenbank.Verbindungszeichenfolge, port, Tagesdatei.Schreibgeschuetzt);
 

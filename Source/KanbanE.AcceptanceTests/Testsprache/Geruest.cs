@@ -24,7 +24,7 @@ internal sealed class Geruest : IAsyncDisposable
 
     public static async Task<Geruest> GegebenEineLeereTestdatenbankUndEinFreierPort()
     {
-        return await BildeAsync(FreierPort.Ermittle());
+        return await BildeAsync(null);
     }
 
     public static async Task<Geruest> GegebenEineLeereTestdatenbankUndEineKonfigurationsdateiMitPort(int port)
@@ -89,10 +89,24 @@ internal sealed class Geruest : IAsyncDisposable
         await _datenbank.DisposeAsync();
     }
 
-    private static async Task<Geruest> BildeAsync(int port)
+    private static async Task<Geruest> BildeAsync(int? portVorgabe)
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", port);
-        return new Geruest(datenbank, konfiguration, port);
+        try
+        {
+            if (portVorgabe is int portDerDatei)
+            {
+                var festeKonfiguration = Testkonfiguration.Schreibe(datenbank.Verbindungszeichenfolge, "127.0.0.1", portDerDatei);
+                return new Geruest(datenbank, festeKonfiguration, portDerDatei);
+            }
+
+            var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
+            return new Geruest(datenbank, konfiguration, port);
+        }
+        catch
+        {
+            await datenbank.DisposeAsync();
+            throw;
+        }
     }
 }

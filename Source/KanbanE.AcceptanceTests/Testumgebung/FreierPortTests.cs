@@ -1,0 +1,88 @@
+using System.Net;
+using System.Net.Sockets;
+namespace KanbanE.AcceptanceTests.Testumgebung;
+
+public sealed class FreierPortTests
+{
+    private static (int, int) KurzlebigePorts => (32768, 60999);
+
+    [Test]
+    public void Wenn_ein_Test_einen_Port_anfordert_dann_liegt_er_im_eigenen_Bereich()
+    {
+        using var port = FreierPort.Ermittle();
+
+        Assert.That(port.Nummer, Is.InRange(20000, 29999));
+    }
+
+    [Test]
+    public void Wenn_16_Threads_1000_Ports_halten_dann_ist_jeder_Port_eindeutig()
+    {
+        var reservierungen = new FreierPort.Portreservierung?[1000];
+        var optionen = new ParallelOptions { MaxDegreeOfParallelism = 16 };
+        var kandidaten = Enumerable.Range(20000, 10000).ToArray();
+        try
+        {
+            Parallel.For(0, reservierungen.Length, optionen, index =>
+                reservierungen[index] = FreierPort.Reserviere(KurzlebigePorts, kandidaten));
+            var nummern = reservierungen.Select(port => port!.Nummer).ToArray();
+
+            Assert.That(nummern.Distinct(), Has.Exactly(1000).Items);
+            Assert.That(nummern, Is.All.InRange(20000, 29999));
+        }
+        finally
+        {
+            foreach (var reservierung in reservierungen)
+            {
+                reservierung?.Dispose();
+            }
+        }
+    }
+
+    [Test]
+    public void Wenn_ein_fremder_Listener_den_ersten_Port_belegt_dann_wird_der_zweite_vergeben()
+    {
+        using var horcher = new TcpListener(IPAddress.Loopback, 25000);
+        horcher.Start();
+
+        using var port = FreierPort.Reserviere(KurzlebigePorts, [25000, 25001]);
+
+        Assert.That(port.Nummer, Is.EqualTo(25001));
+    }
+
+    [Test]
+    public void Wenn_eine_Reservierung_endet_dann_wird_der_Port_wieder_vergeben()
+    {
+        using var erster = FreierPort.Reserviere(KurzlebigePorts, [25000, 25001]);
+        using (var zweiter = FreierPort.Reserviere(KurzlebigePorts, [25000, 25001]))
+        {
+            Assert.That(zweiter.Nummer, Is.Not.EqualTo(erster.Nummer));
+        }
+
+        erster.Dispose();
+        using var wiedervergeben = FreierPort.Reserviere(KurzlebigePorts, [erster.Nummer]);
+
+        Assert.That(wiedervergeben.Nummer, Is.EqualTo(erster.Nummer));
+    }
+
+    [Test]
+    public void Wenn_der_kurzlebige_Bereich_ueberlappt_dann_nennt_die_Absage_beide_Bereiche()
+    {
+        var fehler = Assert.Throws<InvalidOperationException>(() =>
+            FreierPort.Reserviere((10000, 60999), [25000]));
+
+        Assert.That(fehler!.Message, Does.Contain("20000–29999").And.Contain("10000–60999"));
+    }
+
+    [Test]
+    public async Task Wenn_die_Testkonfiguration_entsorgt_wird_dann_gibt_sie_ihren_Port_frei()
+    {
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort("Test", "127.0.0.1", out var port);
+        await using (konfiguration)
+        {
+            Assert.Throws<InvalidOperationException>(() => FreierPort.Reserviere(KurzlebigePorts, [port]));
+        }
+
+        using var wiedervergeben = FreierPort.Reserviere(KurzlebigePorts, [port]);
+        Assert.That(wiedervergeben.Nummer, Is.EqualTo(port));
+    }
+}

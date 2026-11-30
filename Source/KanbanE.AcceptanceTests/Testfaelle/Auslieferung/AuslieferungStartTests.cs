@@ -26,7 +26,8 @@ public class AuslieferungStartTests
     [Test]
     public async Task Wenn_die_Datenbank_nicht_erreichbar_ist_dann_wird_der_Start_ohne_das_Passwort_verweigert()
     {
-        var port = FreierPort.Ermittle();
+        using var portreservierung = FreierPort.Ermittle();
+        var port = portreservierung.Nummer;
         await using var konfiguration = Testkonfiguration.Schreibe(UnerreichbareDatenbank, "127.0.0.1", port);
 
         var ausgang = await Startverweigerung.StarteAsync(konfiguration);

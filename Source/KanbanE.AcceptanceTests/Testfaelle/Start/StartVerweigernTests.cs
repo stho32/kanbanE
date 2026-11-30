@@ -36,7 +36,8 @@ public class StartVerweigernTests
         await using var datenbank = await Testdatenbank.AnlegenAsync();
         await StartfehlerDatenbank.LegeJournalOhneDauerMsAnAsync(datenbank.Verbindungszeichenfolge);
         var vorher = await StartfehlerDatenbank.ZaehleJournalzeilenAsync(datenbank.Verbindungszeichenfolge);
-        var port = FreierPort.Ermittle();
+        using var portreservierung = FreierPort.Ermittle();
+        var port = portreservierung.Nummer;
 
         var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port);
 
@@ -52,7 +53,8 @@ public class StartVerweigernTests
         using var serverport = Testport.Binde();
         const string passwort = "Marke-XY-42";
         var datenbank = Startfehler.UnerreichbareDatenbank(serverport, passwort);
-        var port = FreierPort.Ermittle();
+        using var portreservierung = FreierPort.Ermittle();
+        var port = portreservierung.Nummer;
         await using var konfiguration = Testkonfiguration.Schreibe(datenbank, "127.0.0.1", port);
         Assert.That(konfiguration.LiesDatei(), Does.Contain(passwort));
 
@@ -94,7 +96,8 @@ public class StartVerweigernTests
     public async Task Wenn_die_Adresse_dem_Rechner_fehlt_dann_nennt_die_Startverweigerung_die_Adresse_ohne_Datenbankkontakt(string adresse, string hinweis)
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
-        var port = FreierPort.Ermittle();
+        using var portreservierung = FreierPort.Ermittle();
+        var port = portreservierung.Nummer;
 
         var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port, adresse);
 
