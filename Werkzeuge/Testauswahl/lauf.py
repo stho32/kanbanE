@@ -110,6 +110,9 @@ def abgleichen(plan: dict, laeufe: list[Lauf], ist: float, bau: float) -> tuple[
         veraltet |= klasse["geschaetzt"] or abs(ist_klasse - soll) > soll * 0.5
 
     zeilen = sorted(fehler)
+    abweichungen = _schaetzabweichungen(plan, laeufe)
+    zeilen.extend(abweichungen)
+    veraltet |= bool(abweichungen)
     ausserhalb = len(alle) - len(ergebnisse)
     if ausserhalb:
         zeilen.append(f"Hinweis: {ausserhalb} ausdrücklich nicht im Gate (Zeit-Rauchprobe R00005)")
@@ -123,6 +126,28 @@ def abgleichen(plan: dict, laeufe: list[Lauf], ist: float, bau: float) -> tuple[
         f"(Bau {minuten(bau)} min) · {rueckstellung(plan)}, Liste: auswahl.md"
     )
     return int(bool(fehler)), "\n".join(zeilen)
+
+
+def _schaetzabweichungen(plan: dict, laeufe: list[Lauf]) -> list[str]:
+    gewaehlt = defaultdict(set)
+    for klasse in plan["gewaehlt"]:
+        gewaehlt[klasse["projekt"]].add(klasse["name"])
+    je_projekt = defaultdict(list)
+    for lauf in laeufe:
+        ergebnisse = [test for test in lauf.ergebnisse if not test.ausserhalb_des_gates]
+        projekte = {test.projekt for test in ergebnisse}
+        if len(projekte) == 1:
+            je_projekt[projekte.pop()].append((lauf.wanduhr, {test.klasse for test in ergebnisse}))
+    hinweise = []
+    for projekt, soll in sorted(plan.get("soll_projekt", {}).items()):
+        projektlaeufe = je_projekt[projekt]
+        if len(projektlaeufe) != 1:
+            continue
+        (ist, gelaufen), = projektlaeufe
+        if gelaufen == gewaehlt[projekt] and ist > 0 and abs(soll - ist) > .2 * ist:
+            hinweise.append(f"Hinweis: Schätzabweichung {projekt}: {abs(soll - ist) / ist:.1%} "
+                            f"(Soll {soll:.1f} s, Ist {ist:.1f} s)")
+    return hinweise
 
 
 def lese_laufzeiten(pfad: Path) -> dict:

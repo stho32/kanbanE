@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from Werkzeuge.Testauswahl import testauswahl
-from Werkzeuge.Testauswahl.lauf import Ergebnis, Lauf, lernen
+from Werkzeuge.Testauswahl.lauf import Ergebnis, Lauf, abgleichen, lernen
 from Werkzeuge.Testauswahl.planung import kappen
 
 
@@ -67,3 +67,17 @@ class WorkerVertrag(unittest.TestCase):
                                         for name, daten in gelernt["klassen"].items()})
             lernen(datei, trx, None, worker=3)
             self.assertEqual(vorher, datei.read_bytes())
+
+    def test_abgleich_meldet_abweichung_ueber_20_prozent_nur_bei_gleicher_auswahl(self):
+        plan = kappen([klasse("A", 100)], {PROJEKT: {"3": 1}}, 1000, 0, worker=3)
+        ergebnis = Ergebnis("A", PROJEKT, "A", "Passed", 100)
+        zusatz = Ergebnis("B", PROJEKT, "B", "Passed", 1)
+        for dauer, ergebnisse, hat_hinweis in [
+            (125, (ergebnis,), False),
+            (126, (ergebnis,), True),
+            (126, (ergebnis, zusatz), False),
+        ]:
+            with self.subTest(dauer=dauer, ergebnisse=ergebnisse):
+                code, bericht = abgleichen(plan, [Lauf(dauer, ergebnisse)], dauer, 0)
+                self.assertEqual(0, code)
+                self.assertEqual(hat_hinweis, "Schätzabweichung" in bericht)
