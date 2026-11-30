@@ -53,6 +53,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public Boardsicht Boardsicht => new(_seite);
 
+    public Boardinfo Boardinfo => new(_seite);
+
     public Aufgabendialog Aufgabendialog => _aufgabendialog;
 
     public async Task WarteAufMerkanfragenAsync(int anzahl)

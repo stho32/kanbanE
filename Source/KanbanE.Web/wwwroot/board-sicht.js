@@ -36,6 +36,7 @@
   }
 
   function verberge() {
+    kanbanE.infoBereich.schliesse();
     ziehen.brichAb();
     setzeBewegungsfehler(null);
     kanbanE.aufgabeNeu.vergiss();
@@ -64,6 +65,7 @@
   }
 
   async function folgeDerAdresse(fokusAufBoard) {
+    kanbanE.infoBereich.schliesse();
     ziehen.brichAb();
     setzeBewegungsfehler(null);
     laufendeKennung += 1;
@@ -216,6 +218,7 @@
     }));
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
     kanbanE.tasten.setzeOrt("board");
+    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen);
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
       titelDomElement.focus();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kanbanE</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/kd-tokens.css">
 <link rel="stylesheet" href="/kd-base.css">
 <link rel="stylesheet" href="/einrichtung.css">
@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/board-wechsel.css">
 <link rel="stylesheet" href="/board-sicht.css">
 <link rel="stylesheet" href="/aufgabe-neu.css">
+<link rel="stylesheet" href="/info-bereich.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -49,6 +50,7 @@
 </div>
 </div>
 <div class="rechts" id="konto" hidden>
+<button id="info-knopf" class="info-knopf" type="button" aria-expanded="false" aria-controls="info-bereich" hidden>Info<span id="info-punkt" class="info-punkt" aria-hidden="true" hidden></span><span id="info-punkt-text" class="nur-screen" hidden>, Text vorhanden</span></button>
 <button class="kontoknopf" id="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kontomenue"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span id="kontoname"></span></button>
 <div class="kontomenue" id="kontomenue" role="menu" hidden>
 <a class="konto-eintrag" id="passwort-aendern-link" href="#/konto/passwort" role="menuitem">Passwort ändern</a>
@@ -61,6 +63,7 @@
 <span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
 <button class="btn" id="abmelden-erneut" type="button">Erneut versuchen</button>
 </div>
+<div id="info-rahmen" class="info-rahmen">
 <main id="main" class="haupt">
 <div class="nur-screen" id="ansage" role="status"></div>
 <p class="statuszeile" id="angemeldet" role="status" hidden><b id="angemeldet-text"></b></p>
@@ -197,6 +200,50 @@
 </div>
 </section>
 </main>
+<aside id="info-bereich" class="info-bereich" role="region" aria-labelledby="info-titel" hidden>
+<div class="info-griff" id="info-griff" role="separator" tabindex="0" aria-label="Breite des Info-Bereichs ändern"></div>
+<div class="info-kopf">
+<h2 id="info-titel">Info</h2>
+<div class="info-aktionen">
+<button class="btn" id="info-bearbeiten" type="button" hidden>Bearbeiten</button>
+<button class="btn" id="info-lage-knopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="info-lage-menue">Lage</button>
+<div id="info-lage-menue" class="info-lage-menue" role="menu" aria-label="Lage" hidden>
+<button type="button" role="menuitemradio" value="oben">Oben</button>
+<button type="button" role="menuitemradio" value="unten">Unten</button>
+<button type="button" role="menuitemradio" value="links">Links</button>
+<button type="button" role="menuitemradio" value="rechts">Rechts</button>
+</div>
+<button class="btn btn-sym" id="info-schliessen" type="button" aria-label="Info-Bereich ausblenden">
+<svg viewBox="0 0 14 14" class="i" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>
+</button>
+</div>
+</div>
+<div id="info-lesefehler" class="info-meldung" hidden>
+<p role="status">Der Info-Text konnte nicht geladen werden.</p>
+<button class="btn" id="info-erneut" type="button">Erneut versuchen</button>
+</div>
+<div id="info-inhalt" class="info-inhalt md-text" tabindex="0" aria-label="Info-Text"></div>
+<p id="info-fuss" class="info-fuss" hidden></p>
+<div id="info-editor" class="info-editor" hidden>
+<div id="info-schreibmeldung" class="info-meldung" role="alert" hidden><b id="info-schreibmeldung-titel"></b><span id="info-schreibmeldung-text"></span></div>
+<p id="info-live-hinweis" class="info-gedaempft" role="status" hidden></p>
+<label for="info-feld" class="nur-screen">Info-Text als Markdown</label>
+<textarea class="info-feld" id="info-feld" spellcheck="false" aria-describedby="info-zaehler info-hilfe"></textarea>
+<div id="info-kopie" class="info-kopie" role="group" aria-labelledby="info-kopie-titel" hidden>
+<div class="info-kopie-kopf"><b id="info-kopie-titel">Dein Entwurf (Kopie)</b><button class="btn" id="info-kopie-verwerfen" type="button">Kopie verwerfen</button></div>
+<div id="info-kopie-text" class="info-kopie-text" tabindex="0" aria-label="Kopie des Entwurfs"></div>
+</div>
+<p id="info-hilfe" class="info-hilfe">Unveränderter Text behält seinen bisherigen Stand.</p>
+<div class="info-editor-fuss">
+<button class="btn" id="info-abbrechen" type="button">Abbrechen</button>
+<button class="btn" id="info-neuen-text" type="button" hidden>Neuen Text laden</button>
+<span id="info-zaehler" class="info-zaehler"></span>
+<button class="btn btn-haupt" id="info-speichern" type="button">Speichern</button>
+<button class="btn btn-haupt" id="info-meine-fassung" type="button" hidden>Meine Fassung speichern</button>
+</div>
+</div>
+</aside>
+</div>
 <dialog class="dlg" id="aufgabe-neu" aria-labelledby="aufgabe-neu-titel" aria-describedby="aufgabe-neu-ort">
 <form id="aufgabe-neu-formular" novalidate aria-busy="false">
 <div class="dlg-kopf"><h2 id="aufgabe-neu-titel">Neue Aufgabe</h2><p class="ort" id="aufgabe-neu-ort"></p></div>
@@ -227,6 +274,10 @@
 <script src="/board-wechsel.js"></script>
 <script src="/board-anlegen.js"></script>
 <script src="/karte-ziehen.js"></script>
+<script src="/markdown.js"></script>
+<script src="/info-lage.js"></script>
+<script src="/strom.js"></script>
+<script src="/info-bereich.js"></script>
 <script src="/board-sicht.js"></script>
 <script src="/passwort-aendern.js"></script>
 <script src="/aufgabe-neu.js"></script>
