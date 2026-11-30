@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testsprache;
 using KanbanE.AcceptanceTests.Testsprache.Boards;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
@@ -9,10 +10,8 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 public sealed class BoardWechselnImBrowserTests
 {
     internal static IEnumerable<TestCaseData> SuchausgaengeUndSchliesswege =>
-        from ausgang in Enum.GetValues<Suchausgang>()
-        from weg in Enum.GetValues<Suchschliessweg>()
-        from rolle in Enum.GetValues<Suchrolle>()
-        select new TestCaseData(ausgang, weg, rolle);
+        Variantenraster.Erzeuge(Enum.GetValues<Suchrolle>(), Suchausgangsklasse.Fuer,
+            (Suchrolle rolle, Suchschliessweg weg, Suchausgang ausgang) => new TestCaseData(ausgang, weg, rolle));
 
     private static IEnumerable<Ansicht> KnappeAnsichten =>
     [
