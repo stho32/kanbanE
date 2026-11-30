@@ -8,7 +8,7 @@ datum: 2026-11-30
 
 ## Beschreibung
 
-Wer kanbanE betreibt oder benutzt, öffnet die Lizenzhinweise in der laufenden Anwendung, ohne Anmeldung und auch vor der Einrichtung. Die Hinweise nennen die MIT-Lizenz von kanbanE, jede eingebettete Schrift und jedes Paket, das im Programm steckt, jeweils mit dem vollen Lizenztext, darunter die SIL Open Font License der Schriften. Sie erscheinen im Browser als lesbarer Text mit richtigen Umlauten, und dieselbe Datei liegt im Paket neben `LICENSE`. Die Hinweise entstehen aus dem Programm selbst; kommt ein Paket dazu, ohne dass sie erneuert werden, wird das Gate rot.
+Wer kanbanE betreibt oder benutzt, öffnet die Lizenzhinweise in der laufenden Anwendung, ohne Anmeldung und auch vor der Einrichtung. Die Hinweise nennen die MIT-Lizenz von kanbanE, jede eingebettete Schrift und jedes NuGet-Paket, das im Programm steckt, jeweils mit dem vollen Lizenztext, darunter die SIL Open Font License der Schriften. Sie erscheinen im Browser als lesbarer Text mit richtigen Umlauten, und dieselbe Datei liegt im Paket neben `LICENSE`. Die Hinweise entstehen aus dem Programm selbst; kommt ein NuGet-Paket dazu, ohne dass sie erneuert werden, wird das Gate rot.
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Leitplanke 4 („Lizenzhinweise gehen mit“), Leitplanke 14 (MIT wie kanbanD), Leitplanke 1 (ein Prozess, Oberfläche eingebettet) und Leitplanke 13 (Programm wird von Hand betrieben und weitergegeben).
 
@@ -72,9 +72,10 @@ Als Benutzer `mi`, der auf dem Board „Entwicklung“ arbeitet, möchte ich die
 - Die Lizenzhinweise sind eine Datei, die das Programm unter `/LIZENZEN.md` ausliefert, ohne Anmeldung und in jedem Zustand der Einrichtung.
 - `.md` und `.txt` werden als `text/plain; charset=utf-8` ausgeliefert; jede andere Datei behält ihren Inhaltstyp.
 - Die Datei entsteht mit einem Werkzeugbefehl (`lizenzen`) aus der Programmbeschreibung, den Schriftdateien, `LICENSE` und Standardtexten. Sie wird committet und eingebettet und nie von Hand geschrieben.
-- Sie nennt jedes Paket mit Name, Version, Lizenzausdruck und Urheber (wo die Quelle einen nennt) und jede Schriftfamilie mit Urheber. Jeder verschiedene Lizenztext steht einmal vollständig darin, ebenso die Hinweisdateien der Pakete und der Laufzeit beider Plattformen.
+- Sie nennt jedes NuGet-Paket mit Name, Version, Lizenzausdruck und Urheber (wo die Quelle einen nennt) und jede Schriftfamilie mit Urheber. Jeder verschiedene Lizenztext steht einmal vollständig darin, ebenso die Hinweisdateien der NuGet-Pakete und der Laufzeit beider Plattformen.
+- Beim Eintrag von `Microsoft.Data.SqlClient.SNI.runtime` steht neben dem Text seiner Bedingungen der Satz „Dieses NuGet-Paket steht nicht unter der MIT-Lizenz, sondern unter den folgenden Bedingungen; Ziffer 3 regelt die Weitergabe.“ Der Satz ist Standardtext des Werkzeugs, ohne Auslegung und ohne Rechtsbehauptung.
 - Die Liste ist eine Obermenge über Windows und Linux.
-- Ein unbekannter Lizenzausdruck bricht die Erzeugung ab und nennt das Paket; nichts wird still übersprungen.
+- Ein unbekannter Lizenzausdruck bricht die Erzeugung ab und nennt das NuGet-Paket; nichts wird still übersprungen.
 - Jede Seite der Oberfläche (Einrichtung, Anmeldung, Board) trägt einen Verweis „Lizenzen“, der die Hinweise in einem neuen Tab öffnet.
 - Das Paket jedes Release enthält `LIZENZEN.md` neben `LICENSE`.
 
@@ -87,7 +88,7 @@ Als Benutzer `mi`, der auf dem Board „Entwicklung“ arbeitet, möchte ich die
 
 ## Akzeptanzkriterien
 
-In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nennt der entwickler im Bericht. Einen Interactor gibt es nicht: Die Interaction hat keine Fachlogik, es gibt nur eine statische Datei und ein Werkzeug (ADR-0025). Die Kriterien zur Antwort und zum Inhalt laufen als Akzeptanztests mit dem API-Treiber gegen das echte Programm (A00066), der Verweis als Browser-Test. **Orakel** heißt: die Programmbeschreibung `KanbanE.Web.deps.json` neben dem gestarteten Programm. Laut Probe des architekt nennt sie heute 25 Pakete (19 nur mit Ausdruck: 16 × `MIT`, 3 × `Apache-2.0`; 5 MIT-Pakete mit Hinweisdatei; 1 mit eigener Lizenzdatei; 19 + 5 + 1 = 25). Der Test zählt aus dem Orakel und schreibt die Zahl nie fest.
+In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nennt der entwickler im Bericht. Einen Interactor gibt es nicht: Die Interaction hat keine Fachlogik, es gibt nur eine statische Datei und ein Werkzeug (ADR-0025). Die Kriterien zur Antwort und zum Inhalt laufen als Akzeptanztests mit dem API-Treiber gegen das echte Programm (A00066), der Verweis als Browser-Test. **Orakel** heißt: die Programmbeschreibung `KanbanE.Web.deps.json` neben dem gestarteten Programm. Laut Probe des architekt nennt sie heute 25 NuGet-Pakete (19 nur mit Ausdruck: 16 × `MIT`, 3 × `Apache-2.0`; 5 MIT-NuGet-Pakete mit Hinweisdatei; 1 mit eigener Lizenzdatei; 19 + 5 + 1 = 25). Der Test zählt aus dem Orakel und schreibt die Zahl nie fest.
 
 ### Öffnen ohne Anmeldung
 
@@ -97,12 +98,12 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 
 - [ ] Gegeben die Datei `LICENSE` im Repository, wenn die Lizenzhinweise geöffnet werden, dann steht ihr Text wörtlich darin, mit der Zeile „Copyright (c) 2026 Stefan Hoffmann“. Heute rot: die Hinweise verweisen nur auf `LICENSE`. (Akzeptanztest)
 - [ ] Gegeben die Schriftdateien unter `wwwroot/fonts` (heute drei Dateien IBM Plex Sans und zwei IBM Plex Mono, also zwei Familien), wenn die Lizenzhinweise geöffnet werden, dann steht jede Familie mit Urheber und der SIL Open Font License 1.1 darin, und der Text von `fonts/LICENSE-OFL.txt` steht wörtlich darin. Abtastung über alle Dateien des Ordners. Mutant: eine Schriftdatei einer dritten Familie ohne Eintrag → rot, die Meldung nennt die Datei. Heute rot: der OFL-Text fehlt. (Akzeptanztest, Orakel `wwwroot/fonts`)
-- [ ] Gegeben das Orakel, wenn die Lizenzhinweise geöffnet werden, dann steht jedes Paket mit `type: package` als `Name Version` darin (`Serilog/4.4.0` als `Serilog 4.4.0`) samt seinem Lizenzausdruck oder seiner Lizenzdatei, und zu jedem Ausdruck steht ein vollständiger Lizenztext darin. Abtastung über die ganze Menge. Mutant: ein Paket mehr im Programm, ohne die Hinweise neu zu erzeugen → rot, die Meldung nennt Name und Version. Heute rot: kein Paket genannt. (Akzeptanztest, Orakel)
-- [ ] Gegeben die Hinweise sind mit dem Werkzeug erzeugt, wenn sie mit den Quellen verglichen werden, dann steht jede Lizenz wörtlich darin: die MIT-Vorlage, die Apache License 2.0, die OFL 1.1 und die „MICROSOFT SOFTWARE LICENSE TERMS“ von `Microsoft.Data.SqlClient.SNI.runtime` so, wie sie im Paket liegen. Ebenso wörtlich stehen die Hinweisdateien der Pakete und die `THIRD-PARTY-NOTICES.TXT` der Laufzeitpakete beider Plattformen darin, je mit Name und Version. (Probe: `lizenzen --pruefen` am Stand der Karte, Ausgang 0; der Akzeptanztest prüft je Text die Kopfzeile)
+- [ ] Gegeben das Orakel, wenn die Lizenzhinweise geöffnet werden, dann steht jedes NuGet-Paket mit `type: package` als `Name Version` darin (`Serilog/4.4.0` als `Serilog 4.4.0`) samt seinem Lizenzausdruck oder seiner Lizenzdatei, und zu jedem Ausdruck steht ein vollständiger Lizenztext darin. Abtastung über die ganze Menge. Mutant: ein NuGet-Paket mehr im Programm, ohne die Hinweise neu zu erzeugen → rot, die Meldung nennt Name und Version. Heute rot: kein NuGet-Paket genannt. (Akzeptanztest, Orakel)
+- [ ] Gegeben die Hinweise sind mit dem Werkzeug erzeugt, wenn sie mit den Quellen verglichen werden, dann steht jede Lizenz wörtlich darin: die MIT-Vorlage, die Apache License 2.0, die OFL 1.1 und die „MICROSOFT SOFTWARE LICENSE TERMS“ von `Microsoft.Data.SqlClient.SNI.runtime` so, wie sie im NuGet-Paket liegen. Ebenso wörtlich stehen die Hinweisdateien der NuGet-Pakete und die `THIRD-PARTY-NOTICES.TXT` der Laufzeit-NuGet-Pakete beider Plattformen darin, je mit Name und Version. (Probe: `lizenzen --pruefen` am Stand der Karte, Ausgang 0; der Akzeptanztest prüft je Text die Kopfzeile)
 
 ### Erzeugung
 
-- [ ] Gegeben ein Paket mit dem Lizenzausdruck `BSD-3-Clause`, für den kein Standardtext vorliegt, wenn die Hinweise erzeugt werden, dann bricht die Erzeugung mit einem Ausgang ungleich 0 ab, die Meldung nennt Paket und Ausdruck, und die bisherige Datei bleibt unverändert. (Einheitstest der Zuordnung; Ort der Werkzeug-Tests siehe Offene Fragen)
+- [ ] Gegeben ein NuGet-Paket mit dem Lizenzausdruck `BSD-3-Clause`, für den kein Standardtext vorliegt, wenn die Hinweise erzeugt werden, dann bricht die Erzeugung mit einem Ausgang ungleich 0 ab, die Meldung nennt NuGet-Paket und Ausdruck, und die bisherige Datei bleibt unverändert. (Einheitstest der Zuordnung; Ort der Werkzeug-Tests siehe Offene Fragen)
 - [ ] Gegeben die committete Datei gleicht der Erzeugung, wenn `lizenzen --pruefen` läuft, dann ist der Ausgang 0; nach Änderung eines Zeichens in der Datei ist der Ausgang 1, und die Datei bleibt dabei unverändert. Zweimal erzeugt ergibt dieselben Bytes. (Probe am Werkzeug)
 
 ### Verweis
@@ -175,11 +176,10 @@ Nach dem Skill `test-pyramide`, mit der Ausnahme aus ADR-0025: Die Regel „Inte
 ## Abhängigkeiten
 
 - Abhängig von: R00001 Gerüst: Programm starten (I0001, auf `main`) mit Akzeptanztest-Projekt, API- und Browser-Treiber; R00015 Release ausliefern (I0011, in Review und Entwicklertest) für das Paket und das Veröffentlichungsskript — in der WBS als `Braucht I0011`; ADR-0025, A00064–A00066.
-- Blockiert: keine Interaction über `Braucht`. Jede spätere Karte, die ein Paket oder eine Schrift hinzufügt, muss die Hinweise neu erzeugen, sonst wird das Gate rot.
+- Blockiert: keine Interaction über `Braucht`. Jede spätere Karte, die ein NuGet-Paket oder eine Schrift hinzufügt, muss die Hinweise neu erzeugen, sonst wird das Gate rot.
 
 ## Offene Fragen
 
-- **Microsoft-Bedingungen der SNI-Bibliothek** (product-owner): Genügt es, die „MICROSOFT SOFTWARE LICENSE TERMS“ von `Microsoft.Data.SqlClient.SNI.runtime` wörtlich in den Hinweisen wiederzugeben? Vorläufig gilt die Empfehlung „ja, für ein von Hand betriebenes LAN-Programm“ (Director, Karte #165); das Kriterium „jede Lizenz wörtlich“ prüft die Wiedergabe. Keine Rechtsberatung.
 - **Fußzeile** (gestalter): Aussehen und Stelle des Verweises „Lizenzen“ legt der gestalter vor dem Bau fest (Leitplanke 3, kein Wireframe). Das Kriterium nennt nur „sichtbar auf Einrichtung, Anmeldung und Board“.
 - **Ort der Werkzeug-Tests** (entwickler): Kein Testprojekt referenziert `KanbanE.Tools`, und ein siebtes Projekt bricht R1 (ADR-0009). Empfehlung: Verweis aus `KanbanE.BL.Tests` auf `KanbanE.Tools`; R2 verbietet dort nur `KanbanE.Web`.
 - **`RestoreOutputPath`** (entwickler): Ob eine Wiederherstellung mit eigenem Ausgabeordner das `obj` des Web-Projekts unberührt lässt, ist nicht erprobt (A00065).
@@ -196,7 +196,7 @@ Nach dem Skill `test-pyramide`, mit der Ausnahme aus ADR-0025: Die Regel „Inte
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
 
-Heute nennen die Hinweise auf 513 Byte nur die MIT-Lizenz von kanbanE und die Schriften, ohne einen Lizenztext. Kein einziges der 25 Pakete im Programm steht darin, und der Browser zeigt die Umlaute kaputt, weil der Zeichensatz fehlt. Wer das Programm weitergibt, kann die Lizenztexte nicht mitgeben, die MIT und Apache-2.0 bei der Weitergabe verlangen. Leitplanke 4 („Lizenzhinweise gehen mit“) ist damit nicht eingelöst. Wird die Datei aus der Programmbeschreibung erzeugt, kann sie nur noch enthalten, was wirklich im Programm steckt. Der Test gegen dasselbe Orakel macht jedes neue Paket ohne Hinweis zu einem roten Gate, bevor es auf `main` landet. Der Zeichensatz macht den Text lesbar. Der Verweis auf jeder Seite und die Kopie im Paket bringen ihn zu dem, der das Programm betreibt oder weitergibt, ohne Anmeldung und ohne Start. Der Hebel ist die Programmbeschreibung als einzige Quelle; eine handgeführte Liste wäre mit dem ersten Dependabot-Lauf veraltet.
+Heute nennen die Hinweise auf 513 Byte nur die MIT-Lizenz von kanbanE und die Schriften, ohne einen Lizenztext. Kein einziges der 25 NuGet-Pakete im Programm steht darin, und der Browser zeigt die Umlaute kaputt, weil der Zeichensatz fehlt. Wer das Programm weitergibt, kann die Lizenztexte nicht mitgeben, die MIT und Apache-2.0 bei der Weitergabe verlangen. Leitplanke 4 („Lizenzhinweise gehen mit“) ist damit nicht eingelöst. Wird die Datei aus der Programmbeschreibung erzeugt, kann sie nur noch enthalten, was wirklich im Programm steckt. Der Test gegen dasselbe Orakel macht jedes neue NuGet-Paket ohne Hinweis zu einem roten Gate, bevor es auf `main` landet. Der Zeichensatz macht den Text lesbar. Der Verweis auf jeder Seite und die Kopie im Paket bringen ihn zu dem, der das Programm betreibt oder weitergibt, ohne Anmeldung und ohne Start. Der Hebel ist die Programmbeschreibung als einzige Quelle; eine handgeführte Liste wäre mit dem ersten Dependabot-Lauf veraltet.
 
 ## Missing-Docs
 
@@ -206,9 +206,9 @@ Heute nennen die Hinweise auf 513 Byte nur die MIT-Lizenz von kanbanE und die Sc
 ## Notizen
 
 **Verworfene Alternativen** (Umfang; die technischen Varianten stehen in ADR-0025):
-- Verweis und Zeichensatz als eigenes Feature vor der Erzeugung: verworfen. Ohne Erzeugung nennen die Hinweise kein Paket, und das Kriterium der Interaction bliebe unerfüllt. Das wäre ein Schnitt nach Schichten.
+- Verweis und Zeichensatz als eigenes Feature vor der Erzeugung: verworfen. Ohne Erzeugung nennen die Hinweise kein NuGet-Paket, und das Kriterium der Interaction bliebe unerfüllt. Das wäre ein Schnitt nach Schichten.
 - Paket als eigene Interaction: verworfen, weil es dieselbe Datei an einem zweiten Fundort ist. Die Bubble B0238 mit `Braucht I0011` reicht (Director, Karte #165).
-- Prüfung gegen die `PackageReference`-Zeilen: verworfen. Sie zeigen 9 statt 25 Paketen, und das Transitive bliebe ungeprüft (ADR-0025, Entscheidung 4).
+- Prüfung gegen die `PackageReference`-Zeilen: verworfen. Sie zeigen 9 statt 25 NuGet-Paketen, und das Transitive bliebe ungeprüft (ADR-0025, Entscheidung 4).
 - Feste Zahl 25 im Kriterium: verworfen. Dependabot und spätere Karten ändern die Menge; der Test zählt aus dem Orakel.
 
 **Außerhalb dieser Anforderung:** eine gerenderte HTML-Seite der Hinweise, ein Kommandozeilenbefehl `kanbanE lizenzen` im Programm, Prüfung von `lizenzen --pruefen` im Release-Lauf (Vorschlag oben).
