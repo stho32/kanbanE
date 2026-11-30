@@ -10,6 +10,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle;
 public class GeruestProgrammStartenTests
 {
     [Test]
+    [Category("Auslieferung")]
     public async Task Wenn_das_programm_auf_leerer_datenbank_startet_dann_stehen_alle_migrationen_vor_der_ersten_antwort_im_journal()
     {
         await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEinFreierPort();
@@ -101,8 +102,10 @@ public class GeruestProgrammStartenTests
         Assert.That(startzeile.Text("version"), Is.EqualTo(auskunft.Version));
     }
 
-    [Test]
-    public async Task Wenn_nach_der_einrichtung_ein_unbekannter_api_pfad_gerufen_wird_dann_antwortet_er_404_ohne_startseite()
+    [TestCase("/api/gibt-es-nicht")]
+    [TestCase("/api/gibtsnicht.js")]
+    [Category("Auslieferung")]
+    public async Task Wenn_nach_der_einrichtung_ein_unbekannter_api_pfad_gerufen_wird_dann_antwortet_er_404_ohne_startseite(string pfad)
     {
         await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEinFreierPort();
         var instanz = await geruest.WennDasProgrammStartet();
@@ -110,7 +113,7 @@ public class GeruestProgrammStartenTests
 
         var sitzung = einrichtung.GesetzteCookies.Single().Split(';')[0];
 
-        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/gibt-es-nicht", Cookie: sitzung));
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, pfad, Cookie: sitzung));
 
         Assert.That(einrichtung.Status, Is.EqualTo(200));
         Assert.That(antwort.Status, Is.EqualTo(404));

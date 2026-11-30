@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Testsprache;
 
 namespace KanbanE.AcceptanceTests.Treiber;
@@ -6,8 +8,12 @@ internal static class Oberflaechenabruf
 {
     public static async Task ErwarteStartseiteUndRueckfallAsync(Testinstanz instanz, byte[] startseite)
     {
-        await ErwarteAntwortAsync(instanz, "/", startseite);
-        await ErwarteAntwortAsync(instanz, "/gibtsnicht.js", startseite);
+        var (startstatus, startinhalt) = await instanz.RufeBytesAsync("/");
+        var html = Encoding.UTF8.GetString(startinhalt);
+        var htmlOhneDateiversion = Regex.Replace(html, "((?:src|href)=\"/[^\"?]+\\.(?:js|css))\\?v=[0-9a-f]{12}\"", "$1\"");
+        Assert.That(startstatus, Is.EqualTo(200));
+        Assert.That(htmlOhneDateiversion, Is.EqualTo(Encoding.UTF8.GetString(startseite)));
+        await ErwarteAntwortAsync(instanz, "/gibtsnicht.js", startinhalt);
     }
 
     public static async Task ErwarteDateiAsync(Testinstanz instanz, string name, byte[] inhalt)

@@ -34,6 +34,7 @@ internal sealed partial class Startseite
     public void Bilde(IEndpointRouteBuilder app)
     {
         app.MapGet("/" + Dateiname, Beantworte);
+        app.MapFallback(@"/{**skript:regex(\.js$)}", Beantworte);
         app.MapFallback(Beantworte);
     }
 
