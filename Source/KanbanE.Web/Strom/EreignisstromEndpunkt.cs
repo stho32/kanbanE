@@ -1,0 +1,175 @@
+using System.Text.Json;
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Info;
+using KanbanE.BL.Ereignisse;
+using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Protokoll;
+using Serilog;
+
+namespace KanbanE.Web.Strom;
+
+internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung, Ereignisverteiler verteiler,
+    CancellationToken programmstopp, TimeSpan herzschlagabstand)
+{
+    public const string Route = "/api/ereignisse";
+    private readonly Stromplaetze _plaetze = new();
+
+    public void Bilde(IEndpointRouteBuilder app)
+    {
+        Delegate oeffneStrom = OeffneAsync;
+        app.MapGet(Route, oeffneStrom)
+            .WithSummary("Weckrufe für ein sichtbares Board lesen: board ist genau einmal erforderlich.")
+            .Produces(200, contentType: "text/event-stream")
+            .Produces<Fehlerantwort>(400).Produces<Fehlerantwort>(401).Produces<Fehlerantwort>(403)
+            .Produces<Fehlerantwort>(404).Produces<Fehlerantwort>(503);
+    }
+
+    private async Task OeffneAsync(HttpContext kontext)
+    {
+        var hatBoard = kontext.Request.Query.TryGetValue("board", out var boards) && boards.Count == 1;
+        var slug = boards.ToString();
+        if (!hatBoard || string.IsNullOrEmpty(slug) || kontext.Request.Query.ContainsKey("board[]"))
+        {
+            await WeiseAbAsync(kontext, 400, "board.ungueltig");
+            return;
+        }
+
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var boardId = await info.SichtbareBoardIdAsync(benutzer, slug, kontext.RequestAborted);
+        if (boardId is not int id)
+        {
+            await WeiseAbAsync(kontext, 404, "board.nicht-gefunden");
+            return;
+        }
+
+        var offen = _plaetze.Belege(benutzer.Id);
+        if (offen == 0)
+        {
+            kontext.Response.Headers.RetryAfter = "2";
+            await WeiseAbAsync(kontext, 503, "strom.zu-viele");
+            return;
+        }
+
+        try
+        {
+            using var abo = verteiler.Abonniere(id);
+            Log.Information("strom.geoeffnet boardId={BoardId} benutzerId={BenutzerId} offen={Offen}", id, benutzer.Id, offen);
+            var grund = await SchreibeBisZumEndeAsync(kontext, abo, benutzer, slug, id);
+            Log.Information("strom.beendet boardId={BoardId} grund={Grund}", id, grund);
+        }
+        finally
+        {
+            _plaetze.Gib(benutzer.Id);
+        }
+    }
+
+    private async Task<string> SchreibeBisZumEndeAsync(HttpContext kontext, Ereignisverteiler.Abo abo, AngemeldeterBenutzer benutzer,
+        string slug, int boardId)
+    {
+        var ueberlauf = abo.IstUebergelaufen;
+        using var ende = CancellationTokenSource.CreateLinkedTokenSource(kontext.RequestAborted, programmstopp, ueberlauf);
+        var ct = ende.Token;
+        try
+        {
+            kontext.Response.ContentType = "text/event-stream";
+            await SchreibeRahmenAsync(kontext.Response, "retry: 2000\n\n", ct);
+            return await SchreibeMeldungenAsync(kontext.Response, abo, benutzer, slug, boardId, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            if (programmstopp.IsCancellationRequested)
+            {
+                return "stopp";
+            }
+
+            if (ueberlauf.IsCancellationRequested)
+            {
+                return "ueberlauf";
+            }
+
+            return "abgebrochen";
+        }
+    }
+
+    private async Task<string> SchreibeMeldungenAsync(HttpResponse antwort, Ereignisverteiler.Abo abo, AngemeldeterBenutzer benutzer,
+        string slug, int boardId, CancellationToken ct)
+    {
+        using var takt = new PeriodicTimer(herzschlagabstand);
+        var herzschlag = takt.WaitForNextTickAsync(ct).AsTask();
+        var bereit = abo.Meldungen.WaitToReadAsync(ct).AsTask();
+        while (true)
+        {
+            await Task.WhenAny(herzschlag, bereit);
+            ct.ThrowIfCancellationRequested();
+            if (herzschlag.IsCompleted)
+            {
+                var grund = await PruefeHerzschlagAsync(benutzer, slug, boardId, ct);
+                if (grund is not null)
+                {
+                    return grund;
+                }
+
+                await SchreibeRahmenAsync(antwort, ": herzschlag\n\n", ct);
+                herzschlag = takt.WaitForNextTickAsync(ct).AsTask();
+            }
+
+            if (bereit.IsCompleted)
+            {
+                if (!await bereit)
+                {
+                    return "abgebrochen";
+                }
+
+                if (abo.Meldungen.TryRead(out var ereignis))
+                {
+                    var rahmen = BildeMeldung(ereignis, slug);
+                    if (rahmen is not null)
+                    {
+                        await SchreibeRahmenAsync(antwort, rahmen, ct);
+                    }
+                }
+
+                bereit = abo.Meldungen.WaitToReadAsync(ct).AsTask();
+            }
+        }
+    }
+
+    private async Task<string?> PruefeHerzschlagAsync(AngemeldeterBenutzer benutzer, string slug, int boardId, CancellationToken ct)
+    {
+        var frisch = await sitzung.PruefeOhneVermerkAsync(benutzer.IdHash, ct);
+        if (frisch is null || frisch.Id != benutzer.Id)
+        {
+            return "sitzung";
+        }
+
+        var sichtbar = await info.SichtbareBoardIdAsync(frisch, slug, ct);
+        if (sichtbar != boardId)
+        {
+            return "recht";
+        }
+
+        return null;
+    }
+
+    private static string? BildeMeldung(GeschriebenesEreignis ereignis, string slug)
+    {
+        var art = ereignis.Art;
+        var istBekannt = art is "info.geaendert" or "board.angelegt" or "aufgabe.angelegt" or "aufgabe.bewegt" or "aufgabe.umgeordnet";
+        if (!istBekannt)
+        {
+            return null;
+        }
+
+        var daten = JsonSerializer.Serialize(new { id = ereignis.Nr, art, board = slug, zeit = ereignis.Zeitpunkt });
+        return FormattableString.Invariant($"id: {ereignis.Nr}\nevent: {art}\ndata: {daten}\n\n");
+    }
+
+    private static async Task SchreibeRahmenAsync(HttpResponse antwort, string rahmen, CancellationToken ct)
+    {
+        await antwort.WriteAsync(rahmen, ct);
+        await antwort.Body.FlushAsync(ct);
+    }
+
+    private static Task WeiseAbAsync(HttpContext kontext, int status, string grund) =>
+        Results.Json(Abweisung.Merke(kontext, grund), statusCode: status).ExecuteAsync(kontext);
+}

@@ -11,9 +11,14 @@ public sealed class Sitzung
         _uhr = uhr;
     }
 
-    public async Task<AngemeldeterBenutzer?> AufloesenAsync(string wert, CancellationToken ct = default)
+    public Task<AngemeldeterBenutzer?> AufloesenAsync(string wert, CancellationToken ct = default) =>
+        LiesGueltigeSitzungAsync(Sitzungswert.IdHashVon(wert), mitVermerk: true, ct);
+
+    public Task<AngemeldeterBenutzer?> PruefeOhneVermerkAsync(string idHash, CancellationToken ct) =>
+        LiesGueltigeSitzungAsync(idHash, mitVermerk: false, ct);
+
+    private async Task<AngemeldeterBenutzer?> LiesGueltigeSitzungAsync(string idHash, bool mitVermerk, CancellationToken ct)
     {
-        var idHash = Sitzungswert.IdHashVon(wert);
         var gespeichert = await _repository.LiesSitzungAsync(idHash, ct);
         if (gespeichert is null)
         {
@@ -27,7 +32,7 @@ public sealed class Sitzung
             return null;
         }
 
-        var mussVermerken = Sitzungsgueltigkeit.IstZuletztGesehenZuVermerken(gespeichert, jetzt);
+        var mussVermerken = mitVermerk && Sitzungsgueltigkeit.IstZuletztGesehenZuVermerken(gespeichert, jetzt);
         if (mussVermerken)
         {
             await _repository.VermerkeZuletztGesehenAsync(idHash, jetzt, ct);

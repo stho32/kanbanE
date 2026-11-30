@@ -20,6 +20,7 @@ using KanbanE.Web.Boards;
 using KanbanE.Web.Benutzer;
 using KanbanE.Web.Einrichtung;
 using KanbanE.Web.Protokoll;
+using KanbanE.Web.Strom;
 using KanbanE.Web.Zertifikate;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.Extensions.FileProviders;
@@ -59,8 +60,16 @@ internal static class Webanwendung
         var bremse = new Fehlversuchsbremse(TimeProvider.System);
         var pruefplatz = new BL.Benutzer.Pruefplatz.Pruefplatz(Environment.ProcessorCount, TimeProvider.System);
         var anmeldung = new BL.Benutzer.Anmelden.Anmeldung(benutzerRepository, passwort, passwort.ErzeugeScheinhash(), zufall, TimeProvider.System, bremse, pruefplatz);
-        var boardAnlegen = new BoardAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler());
+        var verteiler = new Ereignisverteiler();
+        var boardAnlegen = new BoardAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler);
         Anfragekontext.Setze(app);
+        app.Use(async (kontext, weiter) =>
+        {
+            kontext.Response.Headers.ContentSecurityPolicy =
+                "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; img-src 'self'";
+            kontext.Response.Headers.XContentTypeOptions = "nosniff";
+            await weiter(kontext);
+        });
         var benutzerAnlegen = new BenutzerAnlegen(benutzerRepository, passwort, TimeProvider.System);
         Fehlerprotokoll.Setze(app);
         Einrichtungssperre.Setze(app, einrichtung);
@@ -87,10 +96,11 @@ internal static class Webanwendung
         Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
-        BoardInfoEndpunkt.Bilde(app, new BoardInfoLesen(konfiguration.Datenbank),
-            new BoardInfoSetzen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler()));
-        Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler(), Guid.NewGuid));
-        Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler()));
+        var info = new BoardInfoLesen(konfiguration.Datenbank);
+        BoardInfoEndpunkt.Bilde(app, info, new BoardInfoSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        new EreignisstromEndpunkt(info, sitzung, verteiler, app.Lifetime.ApplicationStopping, TimeSpan.FromSeconds(20)).Bilde(app);
+        Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
+        Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System));

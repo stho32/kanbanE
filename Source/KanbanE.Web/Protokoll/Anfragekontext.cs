@@ -37,8 +37,9 @@ internal static class Anfragekontext
         var pfad = Pfadfeld.Standard(anfrage);
         var pfadLaenge = Pfadfeld.Laenge(anfrage.Path.Value);
         Log.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, pfad, pfadLaenge, dauerMs);
-        // Lesen und Schreiben zählen für p95 aus der Vorgabe (R00009: Anlegen unter 300 ms); später kommende Ströme brauchen eine eigene Regel.
-        var istAntwortAufLesenOderSchreiben = HttpMethods.IsGet(anfrage.Method) || HttpMethods.IsPost(anfrage.Method);
+        var istStrom = string.Equals(RouteVon(kontext), Strom.EreignisstromEndpunkt.Route, StringComparison.Ordinal);
+        var istAntwortAufLesenOderSchreiben = !istStrom &&
+            (HttpMethods.IsGet(anfrage.Method) || HttpMethods.IsPost(anfrage.Method) || HttpMethods.IsPut(anfrage.Method));
         var istLangsam = istAntwortAufLesenOderSchreiben && dauerMs >= LangsamAbMillisekunden;
         if (istLangsam)
         {
