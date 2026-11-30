@@ -6,6 +6,7 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 [TestFixture]
 [Category("Akzeptanz")]
+[NonParallelizable]
 public sealed class TestdatenbankLebenszyklusTests
 {
     [Test]
@@ -18,7 +19,9 @@ public sealed class TestdatenbankLebenszyklusTests
             await using (datenbank)
             {
                 await PoolBenutzenAsync(datenbank);
+                Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.True, datenbank.Name);
                 loeschzeiten.Add(await LoeschenMessenAsync(datenbank));
+                Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.False, datenbank.Name);
             }
         }
 
@@ -38,8 +41,10 @@ public sealed class TestdatenbankLebenszyklusTests
         await PoolBenutzenAsync(zweite);
         await PoolBenutzenAsync(dritte);
 
-        var loeschzeiten = await Task.WhenAll(
-            LoeschenMessenAsync(erste), LoeschenMessenAsync(zweite), LoeschenMessenAsync(dritte));
+        Testdatenbank[] datenbanken = [erste, zweite, dritte];
+        await PruefeKatalogzustandAsync(datenbanken, erwartetVorhanden: true);
+        var loeschzeiten = await Task.WhenAll(datenbanken.Select(LoeschenMessenAsync));
+        await PruefeKatalogzustandAsync(datenbanken, erwartetVorhanden: false);
 
         var loeschzeitenInMillisekunden = loeschzeiten.Select(zeit => zeit.TotalMilliseconds).ToArray();
         TestContext.Out.WriteLine($"Löschen parallel in ms: {string.Join(", ", loeschzeitenInMillisekunden)}");
@@ -70,12 +75,17 @@ public sealed class TestdatenbankLebenszyklusTests
 
     private static async Task<TimeSpan> LoeschenMessenAsync(Testdatenbank datenbank)
     {
-        Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.True, datenbank.Name);
         var stoppuhr = Stopwatch.StartNew();
         await datenbank.LoeschenAsync();
-        stoppuhr.Stop();
-        Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.False, datenbank.Name);
         return stoppuhr.Elapsed;
+    }
+
+    private static async Task PruefeKatalogzustandAsync(Testdatenbank[] datenbanken, bool erwartetVorhanden)
+    {
+        foreach (var datenbank in datenbanken)
+        {
+            Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.EqualTo(erwartetVorhanden), datenbank.Name);
+        }
     }
 
     private static async Task<bool> StehtImServerkatalogAsync(string name)
