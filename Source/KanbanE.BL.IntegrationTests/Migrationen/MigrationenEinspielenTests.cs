@@ -1,6 +1,7 @@
 using KanbanE.BL.Migrationen;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Start;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.IntegrationTests.Einspielwerk;
 
@@ -61,5 +62,29 @@ public class MigrationenEinspielenTests
         Assert.That(fehler.Code, Is.EqualTo(Startcode.DatenbankNichtErreichbar));
         Assert.That(fehler.Message, Does.StartWith("Datenbank nicht erreichbar: "));
         Assert.That(fehler.Message, Does.Not.Contain("Geheim-77"));
+    }
+
+    [Test]
+    public void Wenn_der_SQL_Server_ein_nicht_vertrautes_Zertifikat_praesentiert_dann_nennt_die_Meldung_die_Ursache_ohne_Zugangsdaten()
+    {
+        var zugang = new SqlConnectionStringBuilder(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank()) { TrustServerCertificate = false };
+
+        var fehler = Assert.ThrowsAsync<StartVerweigertException>(
+            () => new MigrationenEinspielen().EinspielenAsync(zugang.ConnectionString, DateTimeOffset.Now));
+
+        Assert.That(fehler.Code, Is.EqualTo(Startcode.DatenbankNichtErreichbar));
+        Assert.That(fehler.Message, Does.StartWith("Datenbank nicht erreichbar: ").And.Contain("Zertifikat des SQL Servers").And.Contain("LIESMICH.md"));
+        Assert.That(fehler.Message, Does.Not.Contain(zugang.Password).And.Not.Contain('\n'));
+    }
+
+    [Test]
+    public void Wenn_der_Datenbankzugang_falsch_ist_dann_enthaelt_die_Meldung_keinen_Zertifikathinweis()
+    {
+        var zugang = new SqlConnectionStringBuilder(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank()) { Password = "Falsch-77" };
+
+        var fehler = Assert.ThrowsAsync<StartVerweigertException>(
+            () => new MigrationenEinspielen().EinspielenAsync(zugang.ConnectionString, DateTimeOffset.Now));
+
+        Assert.That(fehler.Message, Does.StartWith("Datenbank nicht erreichbar: ").And.Not.Contain("Zertifikat"));
     }
 }

@@ -35,6 +35,11 @@ public sealed class SqlZugriff
             }
 
             var grund = SqlFehlertext.ErsteZeileOhneZugangsdaten(fehler, verbindungszeichenfolge);
+            if (SqlFehlertext.ScheitertAmZertifikat(fehler))
+            {
+                grund = $"{grund} {SqlFehlertext.Zertifikathinweis}";
+            }
+
             throw new StartVerweigertException(Startcode.DatenbankNichtErreichbar, $"Datenbank nicht erreichbar: {grund}", fehler);
         }
     }
