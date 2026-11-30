@@ -68,6 +68,11 @@ internal sealed class Testinstanz : IAsyncDisposable
         return await _apiTreiber.RufeAsync(Adresse, pfad);
     }
 
+    public Task<(int Status, byte[] Inhalt)> RufeBytesAsync(string pfad)
+    {
+        return _apiTreiber.RufeBytesAsync(Adresse, pfad);
+    }
+
     public async Task<Apiantwort> SendeAsync(Apianfrage anfrage)
     {
         return await _apiTreiber.SendeAsync(Adresse, anfrage);

@@ -51,6 +51,14 @@ internal sealed class ApiTreiber
         return await SendeAsync(adresse, new Apianfrage(HttpMethod.Get, pfad));
     }
 
+    public async Task<(int Status, byte[] Inhalt)> RufeBytesAsync(string adresse, string pfad)
+    {
+        using var client = ErzeugeClient();
+        using var antwort = await client.GetAsync(adresse + pfad);
+        var inhalt = await antwort.Content.ReadAsByteArrayAsync();
+        return ((int)antwort.StatusCode, inhalt);
+    }
+
     public async Task<Apiantwort> SendeAsync(string adresse, Apianfrage anfrage)
     {
         using var client = ErzeugeClient();
