@@ -26,7 +26,7 @@ Die Zuordnung hält fest, welche Änderung welche Tests zieht, soweit der Ordner
 ## Schnittstellen
 
 - eingehend: gelesen von `waehle` und `pruefen` ([A00067](A00067-testauswahl.md)); gepflegt von Hand im Review
-- Inhalt: Alias der Host-Ordner (`Anmeldung`, `Einrichtung` → `Benutzer`); geordnete Regeln (`muster`, `wirkung` = `kern` | `thema` | `stichprobe` | `breit`, `flaeche`, `direkt`, `ebenen`, `zusatz`); je Thema `leit` (höchstens eine API- und eine Browser-Klasse, Sollwert ≤ 90 s) und `zieht`; `kern.akzeptanz`; `budget` und `aufschlag`
+- Inhalt: Alias der Host-Ordner (`Anmeldung`, `Einrichtung` → `Benutzer`); geordnete Regeln (`muster`, `wirkung` = `kern` | `thema` | `stichprobe` | `breit`, `flaeche`, `direkt`, `ebenen`, `zusatz`); je Thema `leit` (höchstens eine API- und eine Browser-Klasse, Sollwert ≤ 90 s) und `zieht`; `kern.akzeptanz`; die Vorgabe `budget` ohne den gemessenen Aufschlag
 
 ## Abhaengigkeiten
 
