@@ -35,8 +35,10 @@ public sealed class BewegungsformTests
 
     [TestCase("{\"spalte\":17}", "aufgabe.ungueltig")]
     [TestCase("{\"aufgabe\":\"nein\",\"spalte\":17}", "aufgabe.ungueltig")]
+    [TestCase("{\"aufgabe\":\"\\ud83d\",\"spalte\":17}", "aufgabe.ungueltig")]
     [TestCase("{\"aufgabe\":\"" + Aufgabe + "\"}", "spalte.ungueltig")]
     [TestCase("{\"aufgabe\":\"" + Aufgabe + "\",\"spalte\":1.5}", "spalte.ungueltig")]
+    [TestCase("[]", "anfrage.ungueltig")]
     public void Wenn_Aufgabe_oder_Spalte_ungueltig_sind_dann_benennt_die_Abweisung_das_Feld(string roh, string erwartet)
     {
         using var dokument = JsonDocument.Parse(roh);

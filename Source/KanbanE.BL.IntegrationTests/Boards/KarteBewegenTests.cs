@@ -14,6 +14,38 @@ namespace KanbanE.BL.IntegrationTests.Boards;
 public sealed class KarteBewegenTests
 {
     [Test]
+    public async Task Wenn_die_Bewegungsanfrage_abgewiesen_wird_dann_verschieben_nur_Berechtigte_die_Karte()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var board = await welt.MiLegtAnAsync("Entwicklung");
+        var von = Boardwelt.Spalte(board, "Zu erledigen").Id;
+        var nach = Boardwelt.Spalte(board, "In Arbeit").Id;
+        var karte = await LegeAnAsync(welt, von);
+        var verteiler = new Bewegungsmeldungen(welt.Verbindung);
+        var interactor = new KarteBewegen(welt.Verbindung, welt.Uhr, verteiler);
+
+        var fehler = await interactor.AusfuehrenAsync(welt.Mi, "entwicklung", Rohwerte(karte, nach, -1));
+        Assert.That(fehler, Is.EqualTo(new Bewegungsergebnis.UngueltigeForm("index.ungueltig")));
+        var unbekannt = await interactor.AusfuehrenAsync(welt.Mi, "entwicklung", Rohwerte(Guid.NewGuid(), nach, 0));
+        Assert.That(unbekannt, Is.TypeOf<Bewegungsergebnis.AufgabeNichtGefunden>());
+        var ohneRecht = await interactor.AusfuehrenAsync(welt.Jb, "entwicklung", Rohwerte(karte, nach, 0));
+        Assert.That(ohneRecht, Is.TypeOf<Bewegungsergebnis.ZugOhneSichtbaresBoard>());
+        await welt.GewaehreAsync(board, welt.Jb, 1);
+        var eingeladen = await interactor.AusfuehrenAsync(welt.Jb, "entwicklung", Rohwerte(karte, nach, 0));
+        Assert.That(eingeladen, Is.TypeOf<Bewegungsergebnis.ZugOhneBearbeitungsrecht>());
+        Assert.That(await ReihenfolgeAsync(welt, von), Is.EqualTo(new[] { karte }));
+        Assert.That(await ReihenfolgeAsync(welt, nach), Is.Empty);
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Spaltenwechsel"), Is.EqualTo(1));
+        Assert.That(verteiler.Meldungen, Is.Empty);
+
+        var superadmin = await interactor.AusfuehrenAsync(welt.Superadmin, "entwicklung", Rohwerte(karte, nach, 0));
+        Assert.That(((Bewegungsergebnis.Bewegt)superadmin).HatSichBewegt, Is.True);
+        Assert.That(await ReihenfolgeAsync(welt, nach), Is.EqualTo(new[] { karte }));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Spaltenwechsel"), Is.EqualTo(2));
+        Assert.That(verteiler.Meldungen, Has.Count.EqualTo(1));
+    }
+
+    [Test]
     public async Task Wenn_die_Karte_wechselt_oder_umsortiert_dann_stimmen_Historie_und_Meldungen_nach_dem_Commit()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
