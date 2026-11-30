@@ -26,6 +26,7 @@ public class NurHttpsTests
     }
 
     [Test]
+    [Category("Auslieferung")]
     public async Task Wenn_der_client_ohne_stammzertifikat_oder_ueber_einen_namen_ausserhalb_des_zertifikats_ruft_dann_scheitert_tls()
     {
         await using var nurHttps = await NurHttps.GegebenErsterStartMitLeeremZertifikatsordnerUndAdresseAlleSchnittstellen();
