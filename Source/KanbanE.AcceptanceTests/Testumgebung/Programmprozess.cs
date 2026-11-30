@@ -19,14 +19,37 @@ internal sealed class Programmprozess : IAsyncDisposable
 
     public static Programmprozess Starte(Testkonfiguration konfiguration, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente, string? konfigurationspfad = null)
     {
-        var start = new ProcessStartInfo("dotnet")
+        var start = BereiteProgrammstartVor(konfiguration, umgebung, zusatzargumente, konfigurationspfad);
+        var prozess = new Process { StartInfo = start };
+        var lauf = new Programmprozess(prozess);
+        prozess.OutputDataReceived += (_, ereignis) => Merke(lauf._ausgabe, ereignis.Data);
+        prozess.ErrorDataReceived += (_, ereignis) => Merke(lauf._fehler, ereignis.Data);
+        prozess.Start();
+        prozess.BeginOutputReadLine();
+        prozess.BeginErrorReadLine();
+        return lauf;
+    }
+
+    private static ProcessStartInfo BereiteProgrammstartVor(Testkonfiguration konfiguration, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente, string? konfigurationspfad)
+    {
+        var paketprogramm = Programmpfad.Veroeffentlicht();
+        var start = new ProcessStartInfo
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
             WorkingDirectory = konfiguration.Ordner
         };
-        start.ArgumentList.Add(Programmpfad.Ermittle());
+        if (paketprogramm is null)
+        {
+            start.FileName = "dotnet";
+            start.ArgumentList.Add(Programmpfad.EntwicklungsDll());
+        }
+        else
+        {
+            start.FileName = paketprogramm;
+        }
+
         start.ArgumentList.Add("--konfiguration");
         start.ArgumentList.Add(konfigurationspfad ?? konfiguration.Pfad);
         foreach (var argument in zusatzargumente ?? [])
@@ -39,14 +62,44 @@ internal sealed class Programmprozess : IAsyncDisposable
             start.Environment[eintrag.Key] = eintrag.Value;
         }
 
-        var prozess = new Process { StartInfo = start };
-        var lauf = new Programmprozess(prozess);
-        prozess.OutputDataReceived += (_, ereignis) => Merke(lauf._ausgabe, ereignis.Data);
-        prozess.ErrorDataReceived += (_, ereignis) => Merke(lauf._fehler, ereignis.Data);
-        prozess.Start();
-        prozess.BeginOutputReadLine();
-        prozess.BeginErrorReadLine();
-        return lauf;
+        if (paketprogramm is not null)
+        {
+            BereinigeDotnetUmgebung(start);
+        }
+
+        return start;
+    }
+
+    private static void BereinigeDotnetUmgebung(ProcessStartInfo start)
+    {
+        var dotnetVariablen = start.Environment.Keys.Where(IstDotnetPfadvorgabe).ToArray();
+        foreach (var variable in dotnetVariablen)
+        {
+            start.Environment.Remove(variable);
+        }
+
+        var hatPfad = start.Environment.TryGetValue("PATH", out var pfad);
+        if (!hatPfad || pfad is null)
+        {
+            pfad = "";
+        }
+
+        var ordner = pfad.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+        // Ein leerer PATH kann die Shell auf ihre Standardpfade zurückfallen lassen.
+        var ordnerOhneDotnet = ordner.Where(eintrag => HatKeinDotnet(eintrag, start.WorkingDirectory)).DefaultIfEmpty(start.FileName);
+        start.Environment["PATH"] = string.Join(Path.PathSeparator, ordnerOhneDotnet);
+    }
+
+    private static bool IstDotnetPfadvorgabe(string name)
+    {
+        return name.StartsWith("DOTNET_ROOT", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("DOTNET_HOST_PATH", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool HatKeinDotnet(string eintrag, string arbeitsordner)
+    {
+        var ordner = Path.GetFullPath(eintrag.Trim('"'), arbeitsordner);
+        return !File.Exists(Path.Combine(ordner, "dotnet")) && !File.Exists(Path.Combine(ordner, "dotnet.exe"));
     }
 
     public async Task WarteAufBereitschaftAsync(Func<Task<bool>> istBereit)

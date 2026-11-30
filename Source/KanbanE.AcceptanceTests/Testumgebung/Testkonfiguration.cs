@@ -63,7 +63,7 @@ internal sealed class Testkonfiguration : IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         var zertifikatsordnerBesteht = Directory.Exists(Zertifikatsordner);
-        if (zertifikatsordnerBesteht)
+        if (zertifikatsordnerBesteht && !OperatingSystem.IsWindows())
         {
             File.SetUnixFileMode(Zertifikatsordner, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }

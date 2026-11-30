@@ -1,8 +1,28 @@
+using System.Reflection;
+
 namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal static class Programmpfad
 {
-    public static string Ermittle()
+    public static string? Veroeffentlicht()
+    {
+        var pfad = Environment.GetEnvironmentVariable("KANBANE_PROGRAMM");
+        if (pfad is null)
+        {
+            return null;
+        }
+
+        var vollstaendigerPfad = Path.GetFullPath(pfad);
+        var fehlt = !File.Exists(vollstaendigerPfad);
+        if (fehlt)
+        {
+            throw new FileNotFoundException("KANBANE_PROGRAMM muss auf eine Programmdatei zeigen.", vollstaendigerPfad);
+        }
+
+        return vollstaendigerPfad;
+    }
+
+    public static string EntwicklungsDll()
     {
         var verzeichnis = new DirectoryInfo(AppContext.BaseDirectory);
         while (verzeichnis is not null && verzeichnis.Name != "bin")
@@ -15,17 +35,20 @@ internal static class Programmpfad
             throw new InvalidOperationException("Der Ausgabeordner bin wurde nicht gefunden.");
         }
 
-        var kandidaten = Directory.GetFiles(verzeichnis.FullName, "KanbanE.Web.dll", SearchOption.AllDirectories);
-        var imHostOrdner = kandidaten
-            .Where(pfad => pfad.Contains($"{Path.DirectorySeparatorChar}KanbanE.Web{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .OrderByDescending(File.GetLastWriteTimeUtc)
-            .ToList();
-
-        if (imHostOrdner.Count == 0)
+        var konfiguration = typeof(Programmpfad).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration
+            ?? throw new InvalidOperationException("Die Baukonfiguration des Tests fehlt.");
+        var imArtefaktordner = Path.Combine(verzeichnis.FullName, "KanbanE.Web", konfiguration.ToLowerInvariant(), "KanbanE.Web.dll");
+        if (File.Exists(imArtefaktordner))
         {
-            throw new InvalidOperationException($"KanbanE.Web.dll fehlt unter {verzeichnis.FullName}.");
+            return imArtefaktordner;
         }
 
-        return imHostOrdner[0];
+        var imNachbarprojekt = Path.GetFullPath(Path.Combine(verzeichnis.FullName, $"../../KanbanE.Web/bin/{konfiguration}/net10.0/KanbanE.Web.dll"));
+        if (File.Exists(imNachbarprojekt))
+        {
+            return imNachbarprojekt;
+        }
+
+        throw new FileNotFoundException($"Die KanbanE.Web.dll für {konfiguration} fehlt.", imArtefaktordner);
     }
 }
