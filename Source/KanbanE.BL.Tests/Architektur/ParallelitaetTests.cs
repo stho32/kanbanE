@@ -64,6 +64,22 @@ public sealed class ParallelitaetTests
         Assert.That(verstoesse, Is.Empty, $"R7c {projekt}: Prozessweiter Aufruf ohne Ausschluss.");
     }
 
+    [TestCase("KanbanE.AcceptanceTests")]
+    [TestCase("KanbanE.BL.IntegrationTests")]
+    public void R7d_FestePortsAusDemPoolLaufenAufKlassenebeneExklusiv(string projekt)
+    {
+        const string festerPort = @"\bFreierPort\.Reserviere\s*\(";
+        const string klassenausschluss = @"\[\s*(?:NUnit\.Framework\.)?NonParallelizable(?:Attribute)?\s*(?:\(\s*\))?\s*\]\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|sealed|static|abstract|partial)\s+)*class\b";
+        var quelle = Quelltext.Finde();
+        var aufrufe = DateienMitCode(quelle, projekt, festerPort);
+        var exklusiveKlassen = DateienMitCode(quelle, projekt, klassenausschluss).ToHashSet();
+
+        var verstoesse = aufrufe.Except(exklusiveKlassen);
+
+        Assert.That(verstoesse, Is.Empty,
+            $"R7d {projekt}: Feste Ports aus dem Pool ohne [NonParallelizable] an der Klasse.");
+    }
+
     private static IReadOnlyList<string> DateienMitCode(Quelltext quelle, string projekt, string muster)
     {
         return quelle.QuelldateienMit(projekt, text => Regex.IsMatch(OhneKommentareUndStrings(text), muster));

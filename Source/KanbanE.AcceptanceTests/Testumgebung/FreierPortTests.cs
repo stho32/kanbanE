@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 namespace KanbanE.AcceptanceTests.Testumgebung;
 
+[NonParallelizable] // Die festen Ports 25000/25001 und die 1000 gehaltenen Ports kommen aus dem Pool aller parallelen Tests.
 public sealed class FreierPortTests
 {
     private static (int, int) KurzlebigePorts => (32768, 60999);
