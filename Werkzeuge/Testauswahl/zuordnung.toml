@@ -1,0 +1,181 @@
+budget = 1800
+
+[alias]
+Anmeldung = "Benutzer"
+Einrichtung = "Benutzer"
+
+[hilfsordner]
+"KanbanE.Web" = ["wwwroot"]
+"KanbanE.AcceptanceTests" = ["Testfaelle", "Testsprache", "Testumgebung", "Treiber", "Testdaten"]
+"KanbanE.BL.IntegrationTests" = ["Testhilfen"]
+"KanbanE.BL.Tests" = ["Architektur"]
+
+[kern]
+akzeptanz = ["GeruestProgrammStartenTests"]
+
+[themen.Aufgaben]
+leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests"]
+[themen.Benutzer]
+leit = ["BenutzerAnlegenTests", "EigenesPasswortBrowserTests"]
+[themen.Boards]
+leit = ["BoardWechselnApiTests"]
+zieht = ["Aufgaben"]
+[themen.Protokoll]
+leit = ["ProtokollSchreibenTests"]
+zieht = ["Aufgaben"]
+[themen.Start]
+leit = ["StartVerweigernTests"]
+[themen.Zertifikate]
+leit = ["NurHttpsTests"]
+[themen.Auslieferung]
+leit = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests"]
+[themen.Oberflaeche]
+leit = ["TastenregisterTests"]
+[themen.Ereignisse]
+zieht = ["Boards", "Aufgaben"]
+[themen.Nummernkreise]
+zieht = ["Boards", "Aufgaben"]
+[themen.Personen]
+zieht = ["Benutzer"]
+[themen.Instanz]
+[themen.Konfiguration]
+[themen.Geruest]
+[themen.Architektur]
+[themen.Datenzugriff]
+[themen.Migrationen]
+
+# Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-wechsel.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardWechseln*"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/karte-*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/aufgabe-*"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/anmeldung.*"
+wirkung = "thema"
+thema = "Benutzer"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/einrichtung.*"
+wirkung = "thema"
+thema = "Benutzer"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/passwort-*"
+wirkung = "thema"
+thema = "Benutzer"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/tasten.js"
+wirkung = "thema"
+thema = "Oberflaeche"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/seite.js"
+wirkung = "stichprobe"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/kd-*.css"
+wirkung = "stichprobe"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/index.html"
+wirkung = "stichprobe"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/fonts/**"
+wirkung = "stichprobe"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/LIZENZEN.md"
+wirkung = "stichprobe"
+[[regeln]]
+muster = "Source/KanbanE.Web/Startseite.cs"
+wirkung = "stichprobe"
+[[regeln]]
+muster = "Source/KanbanE.Web/*.cs"
+wirkung = "breit"
+[[regeln]]
+muster = "Source/KanbanE.BL/Datenzugriff/**"
+wirkung = "breit"
+[[regeln]]
+muster = "Source/KanbanE.BL/Migrationen/**"
+wirkung = "breit"
+[[regeln]]
+muster = "Source/**/*.csproj"
+wirkung = "breit"
+[[regeln]]
+muster = "Source/**/*.sln"
+wirkung = "breit"
+[[regeln]]
+muster = "Source/**/Directory.*.props"
+wirkung = "breit"
+[[regeln]]
+muster = "Source/KanbanE.Tools/**"
+wirkung = "breit"
+[[regeln]]
+muster = "Source/*/GlobalUsings.cs"
+wirkung = "breit"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testumgebung/**"
+wirkung = "breit"
+ebenen = ["akzeptanz"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testdaten/**"
+wirkung = "breit"
+ebenen = ["akzeptanz"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Testinstanz.cs"
+wirkung = "breit"
+ebenen = ["akzeptanz"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Board*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Aufgabe*"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/**"
+wirkung = "stichprobe"
+[[regeln]]
+muster = "Source/KanbanE.BL.IntegrationTests/Testhilfen/**"
+wirkung = "breit"
+ebenen = ["integration"]
+[[regeln]]
+muster = "Auslieferung/**"
+wirkung = "thema"
+thema = "Auslieferung"
+zusatz = ["bash Auslieferung/Tests/vertrag.sh"]
+[[regeln]]
+muster = ".github/workflows/**"
+wirkung = "thema"
+thema = "Auslieferung"
+zusatz = [
+    "bash Auslieferung/Tests/vertrag.sh",
+    'docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 .github/workflows/release.yml',
+]
+[[regeln]]
+muster = "Dokumentation/**"
+wirkung = "kern"
+[[regeln]]
+muster = "Anforderungen/**"
+wirkung = "kern"
+[[regeln]]
+muster = "AI-Team/**"
+wirkung = "kern"
