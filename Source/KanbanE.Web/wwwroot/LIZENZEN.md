@@ -10,5 +10,5 @@ in `fonts/LICENSE-OFL.txt`.
 
 ## Übernommene Gestaltung
 
-`kd-tokens.css`, `kd-base.css` und die Schriften stammen aus kanbanD (MIT-Lizenz, Stefan Hoffmann)
+`kd-tokens.css`, `kd-base.css`, `markdown.js` und die Schriften stammen aus kanbanD (MIT-Lizenz, Stefan Hoffmann)
 und werden hier weitergeführt.
