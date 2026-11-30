@@ -24,6 +24,7 @@ internal sealed class Testdatenbank : IAsyncDisposable
 
     internal static async Task<Testdatenbank> AnlegenFuerLaufAsync(Guid lauf)
     {
+        await Datenbankaufraeumer.VorDerErstenDatenbankAsync();
         var laufkennung = lauf.ToString("N")[..8];
         var name = $"{Praefix}{laufkennung}_{Guid.NewGuid():N}";
         await using var verbindung = new SqlConnection(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank());
