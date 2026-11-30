@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 from pathlib import Path
 import re
@@ -17,6 +19,27 @@ WERKZEUG = VORLAGEN.parent
 PROJEKT = WERKZEUG.parents[1]
 
 
+def lauf_main(*argv, wurzel):
+    ausgabe, fehler = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(ausgabe), contextlib.redirect_stderr(fehler):
+        code = gate.main(list(argv), wurzel=wurzel)
+    return code, ausgabe.getvalue(), fehler.getvalue()
+
+
+def kopie_mit_werkzeug(wurzel):
+    """Kopie von Source und Werkzeugdateien, auf der `main` ohne Folgen laufen darf."""
+    shutil.copytree(PROJEKT / "Source", wurzel / "Source")
+    werkzeug = wurzel / "Werkzeuge/Testauswahl"
+    werkzeug.mkdir(parents=True)
+    shutil.copyfile(WERKZEUG / "zuordnung.toml", werkzeug / "zuordnung.toml")
+    shutil.copyfile(VORLAGEN / "laufzeit-vorlage.json", werkzeug / "laufzeiten.json")
+    return wurzel
+
+
+FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", "muss",
+                  "direkt", "zusatz", "kern", "breit", "soll"}
+
+
 class FallbuchTests(unittest.TestCase):
     def test_fallbuch(self):
         klassen = gate.index(PROJEKT)
@@ -24,6 +47,7 @@ class FallbuchTests(unittest.TestCase):
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
         for fall in tomllib.loads((VORLAGEN / "faelle.toml").read_text())["fall"]:
             with self.subTest(fall=fall["name"]):
+                self.assertLessEqual(fall.keys(), FALLSCHLUESSEL)
                 pfade = fall.get("pfade")
                 if pfade is None:
                     pfade = (VORLAGEN / fall["pfaddatei"]).read_text().splitlines()
@@ -165,8 +189,8 @@ class BaumTests(unittest.TestCase):
             pfad.relative_to(PROJEKT).as_posix()
             for projekt in gate.PROJEKTE
             for pfad in (PROJEKT / "Source" / projekt).rglob("*.cs")
-            if re.search(r"\[(?:Test|TestCase|TestCaseSource)\b",
-                         pfad.read_text(encoding="utf-8-sig"))
+            if re.search(r"^[ \t]*\[[^\]\n]*\b(?:Test|TestCase|TestCaseSource|Theory)\b",
+                         pfad.read_text(encoding="utf-8-sig"), re.MULTILINE)
         }
         self.assertEqual(dateien, erwartet)
         self.assertTrue(any(k.thema == "Migrationen" and ".Einspielwerk." in k.name
@@ -203,6 +227,59 @@ namespace Proben.Zweite {
             self.assertEqual([(k.name, k.kategorien) for k in klassen], [
                 ("Proben.Erste.ErsteTests", ("Browser",)), ("Proben.Zweite.ZweiteTests", ()),
             ])
+
+    def test_index_erkennt_jede_form_einer_testklasse(self):
+        quellen = {
+            "RetryTests": "[TestFixture]\npublic class RetryTests {\n"
+                          "    [Retry(2), Test]\n    public void P() {}\n}\n",
+            "CategoryTests": "public class CategoryTests {\n"
+                             '    [Category("x"), Test]\n    public void P() {}\n}\n',
+            "TheoryTests": "public class TheoryTests {\n    [Theory]\n"
+                           "    public void P(int wert) {}\n}\n",
+            "EinzeiligTests": "[TestFixture] public class EinzeiligTests "
+                              "{ [Test] public void P() {} }\n",
+            "ReiheTests": "public class ReiheTests {\n"
+                          "    [TestCase(new[] { 1, 2 })]\n    public void Reihe(int[] werte) {}\n"
+                          "    [Test]\n    public void Wert([Values(1, 2)] int x) {}\n}\n",
+            "BasisTests": "public abstract class BasisTests {\n    [Test]\n"
+                          "    public void Geerbt() {}\n}\n",
+            "AbgeleitetTests": "public class AbgeleitetTests : BasisTests\n{\n}\n",
+            "Hilfe": "public class Hilfe<T> where T : class\n{\n"
+                     "    private string attribut = \"[Test]\";\n}\n",
+        }
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = Path(ordner)
+            for projekt in gate.PROJEKTE:
+                (wurzel / "Source" / projekt).mkdir(parents=True)
+            for name, text in quellen.items():
+                datei = wurzel / f"Source/KanbanE.BL.Tests/Boards/{name}.cs"
+                datei.parent.mkdir(exist_ok=True)
+                datei.write_text("namespace Proben.Formen;\n" + text, encoding="utf-8")
+            self.assertEqual([k.name for k in gate.index(wurzel)], [
+                f"Proben.Formen.{name}" for name in (
+                    "AbgeleitetTests", "CategoryTests", "EinzeiligTests",
+                    "ReiheTests", "RetryTests", "TheoryTests")])
+
+    def test_neue_testdatei_in_allen_formen_liegt_auf_rang_0(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        for text in ("[Retry(2), Test]", '[Category("x"), Test]', "[Theory]"):
+            with self.subTest(attribut=text), tempfile.TemporaryDirectory() as ordner:
+                wurzel = Path(ordner)
+                for projekt in gate.PROJEKTE:
+                    (wurzel / "Source" / projekt).mkdir(parents=True)
+                pfad = "Source/KanbanE.BL.Tests/Boards/NeuTests.cs"
+                (wurzel / pfad).parent.mkdir()
+                (wurzel / pfad).write_text(
+                    f"namespace KanbanE.BL.Tests.Boards;\npublic class NeuTests\n{{\n"
+                    f"    {text}\n    public void P() {{}}\n}}\n", encoding="utf-8")
+                zeiten = dict(aufschlag=0, faktoren={}, klassen={
+                    "Anderes.Test": dict(projekt="KanbanE.BL.Tests", sekunden=1, tests=1)})
+                plan = gate.auswahl([pfad], gate.index(wurzel), regeln, zeiten)
+                self.assertIn("FullyQualifiedName~KanbanE.BL.Tests.Boards.NeuTests.",
+                              gate.ausgabedateien(plan)["auswahl.filter"])
+                self.assertEqual({k["name"]: k["rang"] for k in plan["gewaehlt"]
+                                  if k["name"].endswith("NeuTests")},
+                                 {"KanbanE.BL.Tests.Boards.NeuTests": 0})
 
     def test_pfadwirkungen_und_erste_passende_regel(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
@@ -242,6 +319,26 @@ namespace Proben.Zweite {
             fehler, _ = gate.pruefen(wurzel, regeln, klassen, zeiten)
             self.assertTrue(any(neue_datei.name in f for f in fehler))
             self.assertTrue(any("KeineLeitklasse" in f for f in fehler))
+
+    def test_pruefen_meldet_testdatei_ohne_erkannte_klasse(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = kopie_mit_werkzeug(Path(ordner))
+            datei = wurzel / "Source/KanbanE.BL.Tests/Boards/RandfallTests.cs"
+            datei.write_text("namespace Proben;\npublic record RandfallTests\n{\n"
+                             "    [Test]\n    public void P() {}\n}\n", encoding="utf-8")
+            code, _, fehler = lauf_main("pruefen", wurzel=wurzel)
+            self.assertEqual(code, 1)
+            self.assertIn("Boards/RandfallTests.cs", fehler)
+
+    def test_pruefen_meldet_testklasse_ohne_themenordner(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = kopie_mit_werkzeug(Path(ordner))
+            datei = wurzel / "Source/KanbanE.BL.IntegrationTests/RandfallTests.cs"
+            datei.write_text("namespace Proben;\npublic class RandfallTests\n{\n"
+                             "    [Test]\n    public void P() {}\n}\n", encoding="utf-8")
+            code, _, fehler = lauf_main("pruefen", wurzel=wurzel)
+            self.assertEqual(code, 1)
+            self.assertIn("IntegrationTests/RandfallTests.cs", fehler)
 
     def test_unbekannte_regelmeldungen_nennen_zeile(self):
         quelle = (WERKZEUG / "zuordnung.toml").read_text()
@@ -321,16 +418,34 @@ class GitTests(unittest.TestCase):
             self.assertEqual(offen.returncode, 0, offen.stderr)
             self.assertIn("über Budget 5 min", offen.stdout)
 
+    def test_pfade_mit_umlaut_und_leerzeichen_kommen_unverstuemmelt_an(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            def git(*args):
+                subprocess.run(["git", "-C", ordner, *args], check=True, capture_output=True)
 
-def trx_vorlage(ordner, ergebnisse):
+            git("init", "-q")
+            git("config", "user.email", "test@example.invalid")
+            git("config", "user.name", "Test")
+            (Path(ordner) / "start").write_text("x\n")
+            git("add", "--", "start")
+            git("commit", "-qm", "Basis")
+            pfad = "Source/Größe Prüfung/Straße.cs"
+            (Path(ordner) / pfad).parent.mkdir(parents=True)
+            (Path(ordner) / pfad).write_text("y\n")
+            git("add", "--", pfad)
+            git("commit", "-qm", "Neu")
+            self.assertEqual(gate.diff_pfade(Path(ordner), "HEAD~1"), [pfad])
+
+
+def trx_vorlage(ordner, ergebnisse, name="probe.trx", projekt="P"):
     """Minimale VSTest-TRX mit Anzeigenamen, die nicht den Klassennamen tragen."""
     ausgaben, definitionen = [], []
     for nr, (klasse, status) in enumerate(ergebnisse):
         ausgaben.append(f'<UnitTestResult testId="{nr}" testName="Variantenfall(1)" '
                         f'outcome="{status}" duration="00:00:10.0000000" />')
         definitionen.append(f'<UnitTest id="{nr}"><TestMethod className="{klasse}" '
-                            'codeBase="/build/P.dll" /></UnitTest>')
-    (ordner / "probe.trx").write_text(
+                            f'codeBase="/build/{projekt}.dll" /></UnitTest>')
+    (ordner / name).write_text(
         '<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
         '<Times start="2026-11-30T10:00:00Z" finish="2026-11-30T10:00:15Z"/>'
         f'<Results>{"".join(ausgaben)}</Results>'
@@ -390,3 +505,75 @@ class LaufTests(unittest.TestCase):
             self.assertLess(vorher.index(b'"Beispiel.A"'), vorher.index(b'"Beispiel.B"'))
             gate.lernen(datei, trx, 140)
             self.assertEqual(datei.read_bytes(), vorher)
+
+    def test_lese_trx_liest_jede_datei_des_ordners(self):
+        plan = gate.kappen([kandidat("A", 0, 10), kandidat("D", 0, 10) | {"projekt": "Q"}],
+                           {"P": 1, "Q": 1}, 1800, 180)
+        with tempfile.TemporaryDirectory() as temp:
+            ordner = Path(temp)
+            trx_vorlage(ordner, [("Beispiel.A", "Passed")], "a.trx", "P")
+            trx_vorlage(ordner, [("Beispiel.D", "Passed")], "d.trx", "Q")
+            laeufe = gate.lese_trx(ordner)
+            self.assertEqual({e.klasse for lauf in laeufe for e in lauf.ergebnisse},
+                             {"Beispiel.A", "Beispiel.D"})
+            self.assertEqual(gate.abgleichen(plan, laeufe, 20, 0)[0], 0)
+            datei = ordner / "laufzeiten.json"
+            datei.write_text(json.dumps(dict(aufschlag=180, faktoren={}, klassen={})))
+            gate.lernen(datei, laeufe, None)
+            self.assertEqual(set(json.loads(datei.read_text())["faktoren"]), {"P", "Q"})
+
+
+class BefehlsTests(unittest.TestCase):
+    """Die Ausgänge, an denen das Gate hängt, über `main` wie im Gate-Aufruf."""
+
+    def test_pruefen_endet_mit_1_bei_neuem_ordner_und_mit_0_am_echten_baum(self):
+        code, ausgabe, fehler = lauf_main("pruefen", wurzel=PROJEKT)
+        self.assertEqual((code, fehler), (0, ""))
+        self.assertIn("Zuordnung geprüft", ausgabe)
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = kopie_mit_werkzeug(Path(ordner))
+            self.assertEqual(lauf_main("pruefen", wurzel=wurzel)[0], 0)
+            (wurzel / "Source/KanbanE.BL/Kommentare").mkdir()
+            code, _, fehler = lauf_main("pruefen", wurzel=wurzel)
+            self.assertEqual(code, 1)
+            self.assertIn("Source/KanbanE.BL/Kommentare/", fehler)
+
+    def test_abgleichen_endet_mit_1_ohne_ergebnis_und_mit_0_bei_bestandenen(self):
+        plan = gate.kappen([kandidat(n, 0, 10) for n in "ABC"], {"P": 1}, 1800, 180)
+        with tempfile.TemporaryDirectory() as temp:
+            wurzel = Path(temp)
+            auswahl, trx = wurzel / "auswahl.json", wurzel / "trx"
+            trx.mkdir()
+            auswahl.write_text(gate.ausgabedateien(plan)["auswahl.json"], encoding="utf-8")
+            argumente = ("abgleichen", "--auswahl", str(auswahl), "--trx", str(trx),
+                         "--sekunden", "40", "--build-sekunden", "140")
+            trx_vorlage(trx, [("Beispiel.A", "Passed"), ("Beispiel.B", "Passed")])
+            code, ausgabe, _ = lauf_main(*argumente, wurzel=wurzel)
+            self.assertEqual(code, 1)
+            self.assertIn("Klasse ohne Ergebnis: Beispiel.C", ausgabe)
+            trx_vorlage(trx, [(f"Beispiel.{n}", "Passed") for n in "ABC"])
+            code, ausgabe, _ = lauf_main(*argumente, wurzel=wurzel)
+            self.assertEqual(code, 0)
+            self.assertIn("(Bau 2,3 min)", ausgabe)
+
+    def test_lernen_schreibt_laufzeitdaten_mit_dem_aufschlag(self):
+        with tempfile.TemporaryDirectory() as temp:
+            wurzel = kopie_mit_werkzeug(Path(temp))
+            trx = wurzel / "trx"
+            trx.mkdir()
+            trx_vorlage(trx, [("Beispiel.A", "Passed")])
+            code, ausgabe, _ = lauf_main("lernen", "--trx", str(trx),
+                                         "--build-sekunden", "140", wurzel=wurzel)
+            self.assertEqual(code, 0)
+            self.assertIn("Laufzeitdaten geschrieben", ausgabe)
+            gelernt = json.loads((wurzel / "Werkzeuge/Testauswahl/laufzeiten.json").read_text())
+            self.assertEqual(gelernt["aufschlag"], 140)
+            self.assertEqual(gelernt["klassen"]["Beispiel.A"],
+                             {"projekt": "P", "sekunden": 10, "tests": 1})
+
+    def test_fehlender_trx_ordner_endet_mit_2(self):
+        with tempfile.TemporaryDirectory() as temp:
+            wurzel = kopie_mit_werkzeug(Path(temp))
+            code, _, fehler = lauf_main("lernen", "--trx", str(wurzel / "weg"), wurzel=wurzel)
+            self.assertEqual(code, 2)
+            self.assertIn("TRX-Ordner fehlt", fehler)
