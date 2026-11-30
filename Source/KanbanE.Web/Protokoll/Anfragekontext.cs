@@ -34,7 +34,7 @@ internal static class Anfragekontext
     {
         var anfrage = kontext.Request;
         var status = kontext.Response.StatusCode;
-        var pfad = Pfadfeld.Kappe(anfrage.Path.Value);
+        var pfad = Pfadfeld.Standard(anfrage);
         var pfadLaenge = Pfadfeld.Laenge(anfrage.Path.Value);
         Log.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, pfad, pfadLaenge, dauerMs);
         // Lesen und Schreiben zählen für p95 aus der Vorgabe (R00009: Anlegen unter 300 ms); später kommende Ströme brauchen eine eigene Regel.
