@@ -186,6 +186,7 @@ internal sealed partial class Boardsicht
             if (stand == Zugstand.ImZug)
             {
                 await Assertions.Expect(Bereich.Locator(".zieh-karte")).ToHaveCountAsync(1);
+                await Assertions.Expect(Bereich.Locator(".ka-gezogen")).ToHaveCountAsync(1);
                 await Assertions.Expect(seite.Locator("#board-ansage")).Not.ToHaveTextAsync("Bewegen abgebrochen.");
                 if (erstantwort == Erstantwort.Bestaetigt)
                 {
