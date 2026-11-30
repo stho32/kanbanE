@@ -17,7 +17,6 @@ internal sealed class BrowserTreiber
         var seite = await kontext.NewPageAsync();
 
         var fehler = new List<string>();
-        var dateien = new List<GeladeneDatei>();
         seite.Console += (_, nachricht) =>
         {
             if (nachricht.Type == "error")
@@ -26,13 +25,14 @@ internal sealed class BrowserTreiber
             }
         };
         seite.PageError += (_, ausnahme) => fehler.Add(ausnahme);
-        seite.Response += (_, antwort) => dateien.Add(new GeladeneDatei(antwort.Url, antwort.Status));
+        var dateiereignisse = BeobachteDateien(seite);
 
         await seite.GotoAsync(adresse, new PageGotoOptions { WaitUntil = WaitUntilState.Load });
         await seite.EvaluateAsync("document.fonts.ready.then(() => true)");
 
         var titel = await seite.TitleAsync();
         var schrift = await seite.EvaluateAsync<string>("getComputedStyle(document.body).fontFamily");
+        var dateien = dateiereignisse.Lies();
         var alleVonDerInstanzMit200 = dateien.All(datei => datei.Status == 200 && datei.Url.StartsWith(adresse, StringComparison.Ordinal));
         var befund = string.Join(" | ", dateien.Select(datei => $"{datei.Status} {datei.Url}"));
 
@@ -57,5 +57,12 @@ internal sealed class BrowserTreiber
         return "geladen ohne Zertifikatsfehler";
     }
 
-    private sealed record GeladeneDatei(string Url, int Status);
+    internal static BrowserEreignisse<GeladeneDatei> BeobachteDateien(IPage seite)
+    {
+        var dateien = new BrowserEreignisse<GeladeneDatei>();
+        seite.Response += (_, antwort) => dateien.Erfasse(new GeladeneDatei(antwort.Url, antwort.Status));
+        return dateien;
+    }
+
+    internal sealed record GeladeneDatei(string Url, int Status);
 }
