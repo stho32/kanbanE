@@ -126,6 +126,21 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
     public Task<Apiantwort> WennEinClientBewegtAsync(string? cookie, string slug, Guid aufgabe, int spalte, int? platz = null) =>
         Boards.BewegeAsync(slug, cookie, aufgabe, spalte, platz);
 
+    public Task<Apiantwort> WennInfoGelesenWirdAsync(string? cookie, string slug = Board) =>
+        Boards.LiesInfoAsync(slug, cookie);
+
+    public Task<Apiantwort> WennInfoGesetztWirdAsync(string? cookie, string inhalt, string slug = Board,
+        string? inhaltstyp = "application/json", bool gestueckelt = false, string? herkunft = null) =>
+        Boards.SetzeInfoAsync(slug, cookie, inhalt, inhaltstyp, gestueckelt, herkunft);
+
+    public Task WennInfoereignisseGelesenWerdenAsync(string cookie, Func<Func<Task<string>>, Task> pruefe) =>
+        Boards.LiesStromAsync(Board, cookie, pruefe);
+
+    public Task<Apiantwort> WennStromVerweigertWirdAsync(string? cookie, string slug = Board, string? abrufstelle = null) =>
+        Boards.VersucheStromAsync(slug, cookie, abrufstelle);
+
+    public Task WennDerServerGeordnetBeendetWirdAsync() => _anmeldung.Instanz.BeendeGeordnetAsync();
+
     public Task<Apiantwort> WennEinClientDenZugSendetAsync(string? cookie, string rumpf, string typ = "application/json",
         bool gestueckelt = false, string? herkunft = null) =>
         Boards.SendeBewegungAsync(Board, cookie, rumpf, typ, gestueckelt, herkunft);

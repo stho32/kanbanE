@@ -15,6 +15,13 @@ internal static class Pfadfeld
             return Bewegungsroute;
         }
 
+        var istInfo = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var boardrest)
+            && boardrest.Value?.TrimEnd('/').EndsWith("/info", StringComparison.OrdinalIgnoreCase) == true;
+        if (istInfo)
+        {
+            return Boards.BoardInfoEndpunkt.Route;
+        }
+
         return Kappe(pfad);
     }
 

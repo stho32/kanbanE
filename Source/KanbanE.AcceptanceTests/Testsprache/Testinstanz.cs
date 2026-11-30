@@ -78,6 +78,9 @@ internal sealed class Testinstanz : IAsyncDisposable
         return await _apiTreiber.SendeAsync(Adresse, anfrage);
     }
 
+    public Task LiesStromAsync(string pfad, string cookie, Func<Func<Task<string>>, Task> pruefe) =>
+        _apiTreiber.LiesStromAsync(Adresse, pfad, cookie, pruefe);
+
     public Task<string?> SendeOffenenChunkAsync(string pfad, string cookie, string anfang) =>
         _apiTreiber.SendeOffenenChunkAsync(new Uri(Adresse), pfad, cookie, anfang);
 

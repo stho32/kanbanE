@@ -94,6 +94,40 @@ internal sealed class ApiTreiber
         return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies, kopfzeilen, koerperbytes);
     }
 
+    public async Task LiesStromAsync(string adresse, string pfad, string cookie, Func<Func<Task<string>>, Task> pruefe)
+    {
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        using var client = ErzeugeClient();
+        using var anfrage = new HttpRequestMessage(HttpMethod.Get, adresse + pfad)
+        {
+            Version = HttpVersion.Version20,
+            VersionPolicy = HttpVersionPolicy.RequestVersionExact
+        };
+        anfrage.Headers.TryAddWithoutValidation("Cookie", cookie);
+        using var antwort = await client.SendAsync(anfrage, HttpCompletionOption.ResponseHeadersRead, frist.Token);
+        Assert.That((int)antwort.StatusCode, Is.EqualTo(200));
+        Assert.That(antwort.Content.Headers.ContentType?.MediaType, Is.EqualTo("text/event-stream"));
+        Assert.That(antwort.Version, Is.EqualTo(HttpVersion.Version20));
+        Assert.That(antwort.Headers.CacheControl?.NoStore, Is.True);
+        using var strom = new StreamReader(await antwort.Content.ReadAsStreamAsync(frist.Token));
+        Assert.That(await strom.ReadLineAsync(frist.Token), Is.EqualTo("retry: 2000"));
+        await pruefe(() => LiesNaechsteMeldungAsync(strom, frist.Token));
+    }
+
+    private static async Task<string> LiesNaechsteMeldungAsync(StreamReader strom, CancellationToken ct)
+    {
+        const string datenpraefix = "data: ";
+        while (await strom.ReadLineAsync(ct) is { } zeile)
+        {
+            if (zeile.StartsWith(datenpraefix, StringComparison.Ordinal))
+            {
+                return zeile[datenpraefix.Length..];
+            }
+        }
+
+        throw new EndOfStreamException("Der Ereignisstrom endete vor dem erwarteten Weckruf.");
+    }
+
     public async Task<string?> SendeOffenenChunkAsync(Uri adresse, string pfad, string cookie, string anfang)
     {
         var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");

@@ -9,7 +9,7 @@ internal static class Jsonanfrage
     private const string Json = "application/json";
     private const string Utf8 = "utf-8";
     private const int HoechstgroesseInByte = 16 * 1024;
-    private const int HoechstgroesseMitTransportrahmenInByte = 128 * 1024;
+    private const int TransportrahmenInByte = 112 * 1024;
 
     public static bool IstJson(string? inhaltstyp)
     {
@@ -25,9 +25,10 @@ internal static class Jsonanfrage
         return istJsonTyp && istUtf8OderOhneZeichensatz;
     }
 
-    public static async Task<byte[]?> LiesBegrenztAsync(HttpRequest anfrage, CancellationToken ct)
+    public static async Task<byte[]?> LiesBegrenztAsync(HttpRequest anfrage, CancellationToken ct,
+        int hoechstgroesseInByte = HoechstgroesseInByte)
     {
-        var istZuGross = BegrenzeInhalt(anfrage);
+        var istZuGross = BegrenzeInhalt(anfrage, hoechstgroesseInByte);
         if (istZuGross)
         {
             return null;
@@ -35,7 +36,7 @@ internal static class Jsonanfrage
 
         try
         {
-            var puffergroesse = HoechstgroesseInByte + 1;
+            var puffergroesse = hoechstgroesseInByte + 1;
             if (anfrage.ContentLength is long inhaltslaenge)
             {
                 puffergroesse = (int)inhaltslaenge;
@@ -43,7 +44,7 @@ internal static class Jsonanfrage
 
             var puffer = new byte[puffergroesse];
             var gelesen = await anfrage.Body.ReadAtLeastAsync(puffer, puffer.Length, throwOnEndOfStream: false, ct);
-            var enthaeltZuVieleNutzbytes = gelesen > HoechstgroesseInByte;
+            var enthaeltZuVieleNutzbytes = gelesen > hoechstgroesseInByte;
             if (enthaeltZuVieleNutzbytes)
             {
                 return null;
@@ -101,19 +102,19 @@ internal static class Jsonanfrage
         }
     }
 
-    private static bool BegrenzeInhalt(HttpRequest anfrage)
+    private static bool BegrenzeInhalt(HttpRequest anfrage, int hoechstgroesseInByte)
     {
         var grenze = anfrage.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
         if (grenze is { IsReadOnly: false })
         {
-            grenze.MaxRequestBodySize = HoechstgroesseInByte;
+            grenze.MaxRequestBodySize = hoechstgroesseInByte;
             if (anfrage.ContentLength is null)
             {
                 // Kestrel zählt bei chunked auch den Transportrahmen; die Nutzdaten begrenzen wir beim Lesen.
-                grenze.MaxRequestBodySize = HoechstgroesseMitTransportrahmenInByte;
+                grenze.MaxRequestBodySize = hoechstgroesseInByte + TransportrahmenInByte;
             }
         }
 
-        return anfrage.ContentLength > HoechstgroesseInByte;
+        return anfrage.ContentLength > hoechstgroesseInByte;
     }
 }

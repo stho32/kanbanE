@@ -5,6 +5,7 @@ using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Bewegen;
+using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Benutzer.Anlegen;
@@ -86,6 +87,8 @@ internal static class Webanwendung
         Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
+        BoardInfoEndpunkt.Bilde(app, new BoardInfoLesen(konfiguration.Datenbank),
+            new BoardInfoSetzen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler()));
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler(), Guid.NewGuid));
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, new LeererEreignisverteiler()));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);

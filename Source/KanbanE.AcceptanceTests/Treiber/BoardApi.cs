@@ -33,6 +33,21 @@ internal sealed class BoardApi(Testinstanz instanz)
         return SendeBewegungAsync(slug, cookie, JsonSerializer.Serialize(felder));
     }
 
+    public Task<Apiantwort> LiesInfoAsync(string slug, string? cookie) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{Uri.EscapeDataString(slug)}/info", Cookie: cookie));
+
+    public Task<Apiantwort> SetzeInfoAsync(string slug, string? cookie, string rumpf, string? inhaltstyp, bool gestueckelt, string? herkunft) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Put, $"/api/boards/{Uri.EscapeDataString(slug)}/info", rumpf, inhaltstyp,
+            Cookie: cookie, Herkunft: herkunft, Gestueckelt: gestueckelt));
+
+    public Task<Apiantwort> VersucheStromAsync(string slug, string? cookie, string? abrufstelle) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Strompfad(slug), Cookie: cookie, AbrufStelle: abrufstelle));
+
+    public Task LiesStromAsync(string slug, string cookie, Func<Func<Task<string>>, Task> pruefe) =>
+        instanz.LiesStromAsync(Strompfad(slug), cookie, pruefe);
+
+    private static string Strompfad(string slug) => $"/api/ereignisse?board={Uri.EscapeDataString(slug)}";
+
     public Task<Apiantwort> SendeBewegungAsync(string slug, string? cookie, string rumpf, string inhaltstyp = "application/json",
         bool gestueckelt = false, string? herkunft = null) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/boards/{slug}/bewegen", rumpf, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt));
