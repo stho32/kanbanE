@@ -57,10 +57,12 @@ soll = 1878
 name = "#11"
 pfaddatei = "diff-I0011.txt"
 muss = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests", "NurHttpsTests", "MigrationenEinspielenTests"]
+erwartet = ["DatenbankpoolTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 zusatz = ["vertrag.sh", "actionlint"]
-# Die wieder erfassten KarteBewegenTests laufen bei breiter Auswahl mit.
-soll = 1018.53
+# Die breite Auswahl umfasst auch die neuen Prüfungen der Testdatenbanken;
+# der explizite Messtest ist in den Laufzeiten der Prüfklassen nicht enthalten.
+soll = 1027.63
 
 [[fall]]
 name = "#177 – KarteBewegenTests mit verschachtelten Hilfstypen"
