@@ -3,7 +3,7 @@ id: D00012
 name: Einrichtung
 status: Aktiv
 sprache: de
-verwandt: [D00008, D00013, D00014]
+verwandt: [D00008, D00013, D00014, D00053]
 gebiet: Zugang und Rechte
 synonyme: [Erster Start, Einrichtungsmodus]
 code: [Einrichtung, Einrichtung.Zustand, Einrichtungssperre, Einrichtungsergebnis, einrichtung.offen, einrichtung.abgeschlossen]
@@ -13,7 +13,7 @@ code: [Einrichtung, Einrichtung.Zustand, Einrichtungssperre, Einrichtungsergebni
 
 ## Definition
 
-Die Einrichtung ist der Zustand und der Vorgang beim ersten Start, solange die Instanz keinen Superadmin hat: Nur Instanz, API-Beschreibung und der Einrichtungsendpunkt antworten, alles andere unter `/api/` erhält 409 `einrichtung.offen`.
+Die Einrichtung ist der Zustand und der Vorgang beim ersten Start, solange die Instanz keinen Superadmin hat: Nur Instanz, [API-Beschreibung](D00053-api-beschreibung.md) und der Einrichtungsendpunkt antworten, alles andere unter `/api/` erhält 409 `einrichtung.offen`.
 
 ## ELI14
 
@@ -33,7 +33,7 @@ Die Einrichtung ist das eine Formular beim allerersten Start, in dem das Passwor
 
 ## Wechselwirkungen
 
-- sperrt alle Wege außer `GET /api/instanz`, der API-Beschreibung, `POST /api/einrichtung/superadmin` und den Oberflächendateien
+- sperrt alle Wege außer `GET /api/instanz`, der [API-Beschreibung](D00053-api-beschreibung.md), `POST /api/einrichtung/superadmin` und den Oberflächendateien
 - ein zweites Festlegen antwortet 409 `einrichtung.abgeschlossen`
 - ein abgewiesenes Passwort und ein gescheitertes Festlegen lassen sie offen
 - sie fragt danach den Ablageordner (I0013); Boards und Benutzer entstehen im normalen Betrieb, nicht in einem Einrichtungsdialog
