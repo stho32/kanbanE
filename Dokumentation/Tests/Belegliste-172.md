@@ -72,21 +72,23 @@ Netzabbruch/Frist: kein Unterschied unten (beide Antworten im Browser gefälscht
 
 ## Mutationsproben
 
-Je Zeile genau eine Änderung in einer Kopie des committeten Stands. Die Fallnamen der Raster sind hier durch ihre eindeutigen Suffixe bezeichnet. Erwartetes Rot allein ist kein Nachweis.
+Je Zeile genau eine Änderung in einer Kopie des committeten Stands (`35451cc` bis A2, `3464a68` ab A3; unveränderte Raster und Prüfkörper). Die Fallnamen der Raster sind hier durch ihre Suffixe in der angegebenen Klasse bezeichnet. Die Builds der Mutanten waren grün; die roten Proben brachen jeweils an der angegebenen Beobachtung ab.
 
 | Probe | Änderung (Datei und Stelle) | Geforderter roter Fall bzw. Mengenzuwachs | Ergebnis |
 |---|---|---|---|
-| R1 | `Anmeldeseite.Passwort.cs`: `NochOhneKlasse` zu `Passwortausgang` hinzufügen | `Wenn_das_Passwortraster_entsteht_dann_deckt_es_beide_Behaelter_und_alle_Klassen_Wege_und_Rollen`: Fehler nennt den neuen Wert | offen |
-| R2 | `Variantenraster.cs`: beim Spiegel immer den ersten Behälter wählen | derselbe Rastertest: `Boardpopover` fehlt beim Superadmin | offen |
-| R3 | `Variantenraster.cs`: `mitgliedsfaelle` nicht ausgeben | derselbe Rastertest: Mitglied `Serverfehler` fehlt | offen |
-| R4 | `Anmeldeseite.Passwort.cs`: `NeuerSchliessweg` zu `Behaelterweg` hinzufügen | Passwort-Discovery: 60 statt 50 `Vertreter` | offen |
-| P1 | `passwort-aendern.js`, `zeigeAusgang`: Standardzweig „nicht geklappt“ entfernen | `Vertreter_Mi_Netzabbruch_Netzabbruch_BleibtOffen_Kontomenue` und `Mitglied_Mi_Netzabbruch_Serverfehler_BleibtOffen_Kontomenue` | offen |
-| P2 | `passwort-aendern.js`, `setzeAusgangsfokus`: `return` nach der Kopf-Ansage entfernen | `Vertreter_Mi_Geaendert_Geaendert_BleibtOffen_Kontomenue` | offen |
-| P3 | `passwort-aendern.js`, `setzeAusgangsfokus`: beim Superadmin auch aus dem Kopf in den Ausgang fokussieren | `Spiegel_Superadmin_Geaendert_Geaendert_BleibtOffen_Kontomenue` | offen |
-| B1 | `board-wechsel.js`: `zeigeSuchfehler` leeren | `Vertreter_Mi_Serverfehler_Serverfehler_Tab` und `Mitglied_Mi_Serverfehler_Netzabbruch_Tab` | offen |
-| B2 | `board-wechsel.js`, `oeffne`: beim Superadmin Fokus nicht ins Suchfeld setzen | `Spiegel_Superadmin_Treffer_Treffer_Tab` | offen |
-| A1 | `aufgabe-neu.js`, `zeigeAusgang`: Zweig `status === 0` entfernen | `Vertreter_Mi_Netzabbruch_Netzabbruch_KlickDaneben` und `Mitglied_Mi_Netzabbruch_Fristablauf_KlickDaneben` | offen |
-| A2 | `aufgabe-neu.js`, `zeigeFeldfehler`: Feld nicht fokussieren | `Vertreter_Mi_ZustaendigeUnbekannt_ZustaendigeUnbekannt_Escape` und `Mitglied_Mi_ZustaendigeUnbekannt_ZustaendigeUngueltig_Escape` | offen |
-| A3 | `aufgabe-neu.js`, `zeigeMeldung`: beim Superadmin den Titel statt des Retry-Ziels fokussieren | `Spiegel_Superadmin_Serverfehler_Serverfehler_Kontoknopf` | offen |
-| A4 | `Aufgabenendpunkt.cs`, `Beantworte`: bei `ZustaendigeAbgelehnt` den Fehlercode `zustaendige.unbekannt` statt `zustaendige.ungueltig` zurückgeben | `AufgabeAnlegenTests.Wenn_Zustaendige_doppelt_unbekannt_oder_zu_viele_sind_dann_zaehlen_Doppel_einmal_und_Fehlfaelle_legen_nichts_an` (API, ohne Browser) | offen |
-| A5 | `aufgabe-neu.js`, `zeigeMeldung`: Meldungs-/Retry-Fokussierung entfernen | `Vertreter_Mi_Serverfehler_Serverfehler_Escape` | offen |
+| R1 | `Anmeldeseite.Passwort.cs`: `NochOhneKlasse` zu `Passwortausgang` hinzufügen | `Wenn_das_Passwortraster_entsteht_dann_deckt_es_beide_Behaelter_und_alle_Klassen_Wege_und_Rollen`: Fehler nennt den neuen Wert | Exit 1: „Passwortausgang ohne Klasse“, Wert `NochOhneKlasse` |
+| R2 | `Variantenraster.cs`: beim Spiegel immer den ersten Behälter wählen | derselbe Rastertest: `Boardpopover` fehlt beim Superadmin | Exit 1: Behälterpaar fehlt |
+| R3 | `Variantenraster.cs`: `mitgliedsfaelle` nicht ausgeben | derselbe Rastertest: Mitglied `Serverfehler` fehlt | Exit 1: Mitglied fehlt |
+| R4 | `Anmeldeseite.Passwort.cs`: `NeuerSchliessweg` zu `Behaelterweg` hinzufügen | Passwort-Discovery: 60 statt 50 `Vertreter` | 60 gefunden |
+| P1 | `passwort-aendern.js`, `zeigeAusgang`: Standardzweig „nicht geklappt“ entfernen | `Vertreter_Mi_Netzabbruch_Netzabbruch_BleibtOffen_Kontomenue` und `Mitglied_Mi_Netzabbruch_Serverfehler_BleibtOffen_Kontomenue` | Exit 1, beide rot: erwarteter Ausgang erscheint nicht |
+| P2 | `passwort-aendern.js`, `setzeAusgangsfokus`: `return` nach der Kopf-Ansage entfernen | `Vertreter_Mi_Geaendert_Geaendert_BleibtOffen_Kontomenue` | Exit 1: Ausgang holt Fokus aus dem Kopf |
+| P3 | `passwort-aendern.js`, `setzeAusgangsfokus`: beim Superadmin auch aus dem Kopf in den Ausgang fokussieren | `Spiegel_Superadmin_Geaendert_Geaendert_BleibtOffen_Kontomenue` | Exit 1: Ausgang holt Fokus aus dem Kopf |
+| B1 | `board-wechsel.js`: `zeigeSuchfehler` leeren | `Vertreter_Mi_Serverfehler_Serverfehler_Tab` und `Mitglied_Mi_Serverfehler_Netzabbruch_Tab` | Exit 1, beide rot: „Suche fehlgeschlagen“ fehlt |
+| B2 | `board-wechsel.js`, `oeffne`: beim Superadmin Fokus nicht ins Suchfeld setzen | `Spiegel_Superadmin_Treffer_Treffer_Tab` | Exit 1: Suchfeld nicht fokussiert |
+| A1 | `aufgabe-neu.js`, `zeigeAusgang`: Zweig `status === 0` entfernen | `Vertreter_Mi_Netzabbruch_Netzabbruch_KlickDaneben` und `Mitglied_Mi_Netzabbruch_Fristablauf_KlickDaneben` | Exit 1, beide rot: Meldung „konnte nicht bestätigt werden“ fehlt |
+| A2 | `aufgabe-neu.js`, `zeigeFeldfehler`: Feld nicht fokussieren | `Vertreter_Mi_ZustaendigeUnbekannt_ZustaendigeUnbekannt_Escape` und `Mitglied_Mi_ZustaendigeUnbekannt_ZustaendigeUngueltig_Escape` | Exit 1, beide rot: Zuständigenfeld nicht fokussiert |
+| A3 | `aufgabe-neu.js`, `zeigeMeldung`: beim Superadmin den Titel statt des Retry-Ziels fokussieren | `Spiegel_Superadmin_Serverfehler_Serverfehler_Kontoknopf` | Exit 1: „Erneut versuchen“ nicht fokussiert |
+| A4 | `Aufgabenendpunkt.cs`, `Beantworte`: bei `ZustaendigeAbgelehnt` den Fehlercode `zustaendige.unbekannt` statt `zustaendige.ungueltig` zurückgeben | `AufgabeAnlegenTests.Wenn_Zustaendige_doppelt_unbekannt_oder_zu_viele_sind_dann_zaehlen_Doppel_einmal_und_Fehlfaelle_legen_nichts_an` (API, ohne Browser) | Exit 1: bei 21 Kürzeln falscher Fehlercode |
+| A5 | `aufgabe-neu.js`, `zeigeMeldung`: Meldungs-/Retry-Fokussierung entfernen | `Vertreter_Mi_Serverfehler_Serverfehler_Escape` | Exit 1: „Erneut versuchen“ nicht fokussiert |
+| S1 | `Passwortendpunkt.cs`: bei `passwort.bisheriges-falsch` 401 statt 400 | `EigenesPasswortApiTests.Wenn_das_bisherige_falsch_ist_dann_bleiben_passwort_und_sitzungen` (beide Eingaben; zusätzlicher tiefer Beleg aus ADR-0029) | Exit 1, beide rot: falscher Status |
+| S2 | `Aufgabenendpunkt.cs`: bei `titel.ungueltig` 500 statt 400 | `AufgabeAnlegenTests.Wenn_ein_Titel_aus_201_Zeichen_kommt_dann_ist_es_400_titel_ungueltig` (zusätzlicher tiefer Beleg aus ADR-0029) | Exit 1: falscher Status |
