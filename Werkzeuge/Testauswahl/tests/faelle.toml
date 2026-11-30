@@ -1,0 +1,52 @@
+[[fall]]
+name = "nur Dokumente"
+pfade = ["Dokumentation/Eintrag.md", "Anforderungen/Eintrag.md"]
+kern = true
+
+[[fall]]
+name = "Board-Wechsel"
+pfade = ["Source/KanbanE.Web/wwwroot/board-wechsel.js"]
+erwartet = ["BoardWechselnImBrowserTests", "BoardsucheTests", "AufgabeAnlegenProtokollTests"]
+fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
+direkt = ["BoardWechselnImBrowserTests"]
+
+[[fall]]
+name = "Datenzugriff"
+pfade = ["Source/KanbanE.BL/Datenzugriff/SqlZugriff.cs"]
+breit = true
+fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
+
+[[fall]]
+name = "Board-Treiber"
+pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Boardsicht.cs"]
+erwartet = ["BoardWechselnImBrowserTests", "BoardsucheTests"]
+fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
+
+[[fall]]
+name = "Paket"
+pfade = ["Auslieferung/pruefen.sh"]
+erwartet = ["AuslieferungTests"]
+fehlt = ["BoardsucheTests"]
+zusatz = ["vertrag.sh"]
+
+[[fall]]
+name = "Release-Workflow"
+pfade = [".github/workflows/release.yml"]
+erwartet = ["AuslieferungTests"]
+fehlt = ["BoardsucheTests"]
+zusatz = ["vertrag.sh", "actionlint"]
+
+[[fall]]
+name = "#51"
+pfaddatei = "diff-I0051.txt"
+muss = ["AufgabeAnlegenImBrowserTests", "BoardAnsehenImBrowserTests", "BoardWechselnApiTests", "BoardWechselnImBrowserTests", "BoardsucheTests"]
+ausgang = 11
+soll = 1878
+
+[[fall]]
+name = "#11"
+pfaddatei = "diff-I0011.txt"
+muss = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests", "NurHttpsTests", "MigrationenEinspielenTests"]
+fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
+zusatz = ["vertrag.sh", "actionlint"]
+soll = 960
