@@ -419,6 +419,22 @@
     }
   }
 
+  function fokussiereKartenliste(spalteId) {
+    const listeDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"] .karten');
+    if (listeDomElement !== null) {
+      listeDomElement.focus({ preventScroll: true });
+    }
+  }
+
+  // Kehrt die Karte an ihre alte Stelle zurück, kehrt der Fokus mit ihr zurück — wenn er noch in der Zielspalte liegt, wo ihn das Ablegen hinsetzte.
+  function bringeFokusMitDerKarteZurueck(zug) {
+    const aktiv = document.activeElement;
+    const liegtInDerZielliste = aktiv !== null && aktiv.classList.contains("karten") && aktiv.closest("section.bahn")?.dataset.spalte === String(zug.nach);
+    if (liegtInDerZielliste && zug.von !== zug.nach) {
+      fokussiereKartenliste(zug.von);
+    }
+  }
+
   function fokussierePlus(spalteId) {
     const plusDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"] .plus');
     if (plusDomElement !== null) {
@@ -546,6 +562,8 @@
     bewegungsfehlerDomElement.hidden = true;
     board.offeneZuege.push(zug);
     zeichneProjektion(board, [zug.von, zug.nach]);
+    // Der Fokus folgt der Karte: Nach dem Ablegen in einer anderen Spalte, die das Randscrollen ins Bild geholt hat, läge er sonst außerhalb.
+    fokussiereKartenliste(zug.nach);
     const vorheriger = zugketten.get(board.slug) || Promise.resolve();
     const kette = vorheriger.then(() => sendeZug(board, zug)).catch(function (fehler) {
       console.error("karte.bewegen-fehlgeschlagen", fehler);
@@ -588,6 +606,10 @@
     }
 
     zeichneProjektion(board, betroffeneSpalten);
+    if (!istBestaetigt) {
+      bringeFokusMitDerKarteZurueck(zug);
+    }
+
     if (istBestaetigt || antwort.status === 0) {
       await Promise.all(Array.from(betroffeneSpalten, id => liesSpalteNeu(id, false)));
       if (gezeigtesBoard === board) {
