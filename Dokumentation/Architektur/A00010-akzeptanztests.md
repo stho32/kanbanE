@@ -31,6 +31,7 @@ Die Akzeptanztests prüfen jeden Testfall der Fachsprache gegen das gestartete P
 - [A00012 Testsprache](A00012-testsprache.md) (geplant)
 - [A00013 Treiber](A00013-treiber.md) (geplant)
 - [A00014 Testumgebung](A00014-testumgebung.md) (geplant)
+- [A00063 Beschreibungsprüfung](A00063-beschreibungspruefung.md) (geplant)
 - [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md) (geplant) — Antworttypen und Journal als Datentypen, kein Aufruf
 - [A00002 kanbanE-Programm](A00002-kanbane-programm.md)
 
