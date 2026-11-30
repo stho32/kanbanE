@@ -53,6 +53,7 @@ public sealed class KarteBewegenTests
         await board.DannWirdEinGrosserZugSchonNachSeinemAnfangAbgewiesenAsync(mi, rumpf.PadRight(16385));
         Assert.That(await board.BestandAsync(), Is.EqualTo(bestand));
         Assert.That((await board.KartenAsync("Zu erledigen")).Select(eintrag => eintrag.Titel), Is.EqualTo(new[] { "Login reparieren" }));
+        Assert.That(await board.KartenAsync("In Arbeit"), Is.Empty, "auch die Zielspalte bleibt nach jeder Abweisung unberührt");
 
         var bewegt = await board.WennEinClientDenZugSendetAsync(board.Superadmin, rumpf.PadRight(16000));
         Assert.That(bewegt.Status, Is.EqualTo(200), bewegt.Inhalt);
