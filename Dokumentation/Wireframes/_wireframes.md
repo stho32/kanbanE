@@ -69,6 +69,8 @@ Vorlage `Dokumentation/Auftrag/Wireframes/ErsterStart.html` die Vorgabe, für da
 
 | 2026-11-30 | D0002, D0003, D0007 – I0165 Lizenzhinweise (R00017) | je ein Abschnitt [Fußzeile](D0002.dc.html#fusszeile), [Fußzeile](D0003.dc.html#fusszeile) und [Fußzeile](D0007.dc.html#fusszeile): die Seite im Zustand „leer“ (Einrichtung, Anmeldung) bzw. mit Karten (Board) und der Zeile „Lizenzen“ am Seitenende, je hell und dunkel bei 1280 und 360 px, Fokus im 360er-Dunkel-Bild | B0237/R00017: der Verweis steht auf jeder Seite; ADR-0025 Entscheidung 6 (Fußzeile in `index.html`). Stelle, Abstand, Schriftgröße, Fokus und Kontraste stehen in der Notiz der drei Artboards; die vorhandenen Zustände bleiben unverändert. Das Blatt ist auf 1344 px verbreitert, damit 1280-px-Bilder hineinpassen. |
 
+| 2026-11-30 | D0007 – I0176 Info-Bereich (ADR-0030) | acht Abschnitte [Knopf](D0007.dc.html#info-knopf), [Lage](D0007.dc.html#info-lage), [leer](D0007.dc.html#info-leer), [gesetzt](D0007.dc.html#info-gesetzt), [bearbeiten](D0007.dc.html#info-bearbeiten), [ohne Schreibrecht](D0007.dc.html#info-ohne-recht), [409](D0007.dc.html#info-veraltet) und [503](D0007.dc.html#info-zu-schnell), je hell, dunkel und 360 px; die vier Lagen im hellen Bild, rechts zusätzlich dunkel und 360 (Blatt von unten) | Zeichenauftrag des planer (Karte #176); ADR-0030 (Lage und Größe je Betrachter, Vorgabe ausgeblendet/rechts/320 px, Markdown-Renderer, 10 000 Codepunkte, 409/503, Rechte). Die vorhandenen Zustände bleiben unverändert; Wortlaute von 409/503 und der geteilten Fehlerflächen sind Vorschläge zur Freigabe durch den product-owner. |
+
 ## Offene Fragen
 
 - Die Board-Ansicht (I0050) ist in eigenen Zuständen gezeichnet; in den Zuständen des Anlegens steht unter

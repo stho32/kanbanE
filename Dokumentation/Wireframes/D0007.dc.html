@@ -266,6 +266,84 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .ziehen .bild.s360 .ka,.ziehen .bild.s360 .ka-abwurf,.ziehen .bild.s360 .ka-luecke{min-block-size:var(--kd-ziel)}
 .ziehen .bild.s360 .ka-luecke{min-block-size:calc(var(--kd-ziel) + 4px)}
 
+/* ── I0176 (ADR-0030): Info-Bereich am Board — ein Markdown-Text je Board, Lage und Größe je
+   Betrachter. Der Bereich ist ein Side Sheet (M3) mit Kopf, scrollendem Inhalt und Fußzeile;
+   oben und unten liegt er als Blatt über die Breite. Eckig, Maße aus den Tokens. ── */
+.info-bild{display:flex;flex-direction:column;height:600px}
+.info-bild .haupt{flex:1;min-height:0;min-width:0;overflow:auto}
+.info-bild .bahnen{height:auto;flex:1;min-height:180px}
+.info-rahmen{flex:1;min-height:0;display:flex;align-items:stretch;background:var(--kd-bg)}
+.info-rahmen.spalte{flex-direction:column}
+.info-bereich{position:relative;flex:0 0 320px;min-width:0;display:flex;flex-direction:column;
+  background:var(--kd-surface);border-left:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow)}
+.info-bereich.links{border-left:0;border-right:1px solid var(--kd-line-strong)}
+.info-bereich.oben,.info-bereich.unten{flex:0 0 224px;width:100%;border:0;border-bottom:1px solid var(--kd-line-strong)}
+.info-bereich.unten{border-bottom:0;border-top:1px solid var(--kd-line-strong)}
+.info-kopf{display:flex;align-items:center;gap:8px;min-block-size:max(32px,var(--kd-ziel));
+  padding:0 4px 0 12px;background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
+.info-kopf h3{margin:0;font:600 11px/16px var(--kd-font);letter-spacing:.05em;text-transform:uppercase;color:var(--kd-muted)}
+.info-kopf .info-aktionen{margin-left:auto;display:flex;align-items:center;gap:2px}
+.info-schliessen{display:inline-flex;align-items:center;justify-content:center;width:max(24px,var(--kd-ziel));height:max(24px,var(--kd-ziel));
+  padding:0;border:1px solid transparent;background:none;color:var(--kd-muted);cursor:pointer}
+.info-schliessen:hover{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.info-schliessen:focus-visible,.info-schliessen.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:-2px}
+.info-schliessen svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square}
+.info-inhalt{flex:1;min-height:0;overflow:auto;padding:12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.info-inhalt:focus-visible,.info-inhalt.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:-2px}
+.info-leer{margin:0;max-width:36ch;font-size:12px;line-height:1.6;color:var(--kd-muted)}
+.info-leer b{display:block;margin-bottom:2px;font-size:13px;color:var(--kd-text)}
+.info-fuss{flex:none;margin:0;padding:6px 12px;border-top:1px solid var(--kd-line);background:var(--kd-surface);
+  font-size:11px;line-height:16px;color:var(--kd-muted);overflow-wrap:anywhere}
+.info-griff{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none}
+.info-griff::before{content:"";background:var(--kd-line-strong)}
+.info-bereich .info-griff{left:-5px;top:0;bottom:0;width:11px;cursor:col-resize}
+.info-bereich .info-griff::before{width:3px;height:40px}
+.info-bereich.links .info-griff{left:auto;right:-5px}
+.info-bereich.oben .info-griff,.info-bereich.unten .info-griff{left:50%;right:auto;top:auto;bottom:-5px;width:72px;height:11px;
+  transform:translateX(-50%);cursor:row-resize}
+.info-bereich.oben .info-griff::before,.info-bereich.unten .info-griff::before{width:40px;height:3px}
+.info-bereich.unten .info-griff{top:-5px;bottom:auto}
+.info-griff:hover::before{background:var(--kd-accent)}
+.info-griff:focus-visible,.info-griff.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:-2px}
+.info-griff:focus-visible::before,.info-griff.zeigt-fokus::before{background:var(--kd-accent);box-shadow:0 0 0 2px var(--kd-accent)}
+.info-knopf{position:relative;padding-right:15px}
+.info-punkt{position:absolute;top:6px;right:5px;width:6px;height:6px;background:var(--kd-head-text)}
+/* Markdown-Ausgabe (Renderers: `#` wird hier h4, weil der Bereich selbst h3 trägt) */
+.md>*:first-child{margin-top:0}
+.md h4,.md h5,.md h6{margin:12px 0 4px;font-weight:600;line-height:1.3}
+.md h4{font-size:14px}.md h5{font-size:13px}.md h6{font-size:12px;color:var(--kd-muted)}
+.md p{margin:0 0 8px}
+.md ul,.md ol{margin:0 0 8px;padding-left:18px}
+.md li{margin:0 0 2px}
+.md code{padding:1px 4px;border:1px solid var(--kd-line);background:var(--kd-sunken);font-family:var(--kd-mono);font-size:12px}
+.md pre{margin:0 0 8px;padding:8px;overflow:auto;border:1px solid var(--kd-line);background:var(--kd-sunken);font:12px/1.5 var(--kd-mono)}
+.md pre code{padding:0;border:0;background:none}
+.md table{width:100%;margin:0 0 8px;border-collapse:collapse;font-size:12px}
+.md th,.md td{padding:3px 6px;border:1px solid var(--kd-line);text-align:left}
+.md th{background:var(--kd-sunken);font-weight:600}
+.md a{color:var(--kd-accent-ink);text-decoration:underline;text-underline-offset:2px}
+.md a:hover{color:var(--kd-link-hover)}
+.md a:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.md blockquote{margin:0 0 8px;padding:2px 0 2px 10px;border-left:3px solid var(--kd-line-strong);color:var(--kd-muted)}
+.md hr{margin:10px 0;border:0;border-top:1px solid var(--kd-line)}
+/* Bearbeiten: Textfeld, Zähler in Codepunkten, Speichern/Abbrechen */
+.info-editor{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px;overflow:auto}
+.info-feld{flex:1;min-height:120px;width:100%;padding:8px;resize:none;border:1px solid var(--kd-line-strong);
+  background:var(--kd-surface);color:var(--kd-text);font:12px/1.5 var(--kd-mono)}
+.info-feld.zeigt-fokus,.info-feld:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.info-editor-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.info-zaehler{order:-1;flex:0 0 100%;margin:0;text-align:right;font-family:var(--kd-mono);font-size:11px;color:var(--kd-muted)}
+.info-editor-fuss .btn-haupt{margin-left:auto}
+/* 409 ist ein bestätigter Konflikt (Fehlerfläche); 503 ein abgewiesener Versuch (gedämpft). */
+.info-hinweis{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--kd-line-strong);
+  background:var(--kd-sunken);color:var(--kd-text);font-size:12px}
+.info-hinweis b{font-size:12px;font-weight:600}
+.info-bereich .meldung{font-size:11.5px}
+/* 360 px: der Bereich ist ein Blatt von unten (M3 Bottom Sheet, standard) — nur oben und unten. */
+.info-bild.s360{height:640px}
+.info-bild.s360 .bahnen{min-height:120px}
+.info-bild.s360 .info-bereich{flex:0 0 376px;width:100%;border:0;border-top:1px solid var(--kd-line-strong)}
+
 </style>
 </helmet>
 </head>
@@ -308,6 +386,14 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#umschalter-fehler">Suchfehler</a></li>
     <li><a href="#umschalter-leer">noch kein Board benutzt</a></li>
     <li><a href="#fusszeile">Fußzeile „Lizenzen“</a></li>
+    <li><a href="#info-knopf">Info: Knopf (I0176)</a></li>
+    <li><a href="#info-lage">Info: Lage</a></li>
+    <li><a href="#info-leer">Info: leer</a></li>
+    <li><a href="#info-gesetzt">Info: gesetzt</a></li>
+    <li><a href="#info-bearbeiten">Info: bearbeiten</a></li>
+    <li><a href="#info-ohne-recht">Info: ohne Schreibrecht</a></li>
+    <li><a href="#info-veraltet">Info: 409</a></li>
+    <li><a href="#info-zu-schnell">Info: 503</a></li>
   </ol>
 </header>
 
@@ -3492,6 +3578,1000 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
 </section>
 
+<section class="bst" id="info-knopf">
+  <div class="bst-kopf">
+    <h2>Zustand „Info ausgeblendet“ <span class="id">#info-knopf</span></h2>
+    <p>Die Vorgabe ist ausgeblendet (ADR-0030, Festlegung 8): In der Kopfzeile der Board-Sicht steht rechts neben der Navigation der Knopf <b>„Info“</b>. Er blendet den Bereich ein und aus (<code>aria-expanded</code>, <code>aria-controls</code>); ein Punkt an seiner rechten oberen Ecke zeigt, dass Text vorhanden ist — ohne Text fehlt er (dunkles Bild). Der Knopf ist 28 px hoch (bei <code>pointer:coarse</code> 48 px) wie die übrigen Kopfzeilenknöpfe.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · Text vorhanden · <code>#/board/entwicklung</code></p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-knopf-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-label="Zu erledigen">
+            <h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="r1"><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span><span class="r1"><span class="zust">jb</span></span></li></ol>
+          </section>
+          <section class="bahn" aria-label="In Arbeit">
+            <h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span><span class="r1"><span class="zust">mi</span><span class="zust">jb</span></span></li></ol>
+          </section>
+          <section class="bahn" aria-label="Erledigt">
+            <h3 class="bahn-kopf"><span class="name">Erledigt</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-label="Erledigt"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span><span class="r1"><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#1</span><span class="titel">Board anlegen</span></span></li></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · noch kein Text · <code>#/board/entwicklung</code></p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-knopf-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="false">Info</button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-label="Zu erledigen">
+            <h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span><span class="r1"><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span><span class="r1"><span class="zust">jb</span></span></li></ol>
+          </section>
+          <section class="bahn" aria-label="In Arbeit">
+            <h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in In Arbeit"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span><span class="r1"><span class="zust">mi</span><span class="zust">jb</span></span></li></ol>
+          </section>
+          <section class="bahn" aria-label="Erledigt">
+            <h3 class="bahn-kopf"><span class="name">Erledigt</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Erledigt"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-label="Erledigt"><li class="ka"><span class="r0"><span class="nr">#2</span><span class="titel">Datenbank sichern</span></span><span class="r1"><span class="zust">mi</span></span></li><li class="ka"><span class="r0"><span class="nr">#1</span><span class="titel">Board anlegen</span></span></li></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Text vorhanden · <code>#/board/entwicklung</code></p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-knopf-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="false">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+        <div class="bahnen">
+          <section class="bahn" aria-label="Zu erledigen">
+            <h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span><button class="plus" type="button" aria-label="Neue Aufgabe in Zu erledigen"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M7 2v10M2 7h10"/></svg></button></h3>
+            <ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol>
+          </section>
+        </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-lage">
+  <div class="bst-kopf">
+    <h2>Zustand „Lage des Info-Bereichs“ <span class="id">#info-lage</span></h2>
+    <p>Der Bereich liegt auf einer der vier Seiten des Boards; gezogen wird seine Größe am Griff auf der inneren Kante (M3 Side Sheet: Breite bis 400 dp, hier 320 px; oben und unten ein Blatt über die Breite, 224 px hoch). Der Griff ist mit Tastatur bedienbar (<code>role="separator"</code>, Pfeiltasten), der Fokusring liegt innen. Im dunklen Bild liegt der Fokus auf dem Griff. Bei 360 px bleibt nur das Blatt von unten übrig; links und rechts entfallen dort (ADR-0030, Festlegung 8). Lage und Größe merkt sich der Browser je Board (<code>kanbanE.info.&lt;slug&gt;</code>).</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts · <code>#/board/entwicklung</code></p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-lage-rechts">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-lage-rechts-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-lage-rechts-bereich" role="region" aria-labelledby="info-lage-rechts-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-lage-rechts-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · links · <code>#/board/entwicklung</code></p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-lage-links">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-lage-links-bereich">Info<span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <aside class="info-bereich links" id="info-lage-links-bereich" role="region" aria-labelledby="info-lage-links-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-lage-links-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · oben · <code>#/board/entwicklung</code></p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-lage-oben">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-lage-oben-bereich">Info<span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <aside class="info-bereich oben" id="info-lage-oben-bereich" role="region" aria-labelledby="info-lage-oben-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="224"></div>
+          <div class="info-kopf"><h3 id="info-lage-oben-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · unten · <code>#/board/entwicklung</code></p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-lage-unten">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-lage-unten-bereich">Info<span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-lage-unten-bereich" role="region" aria-labelledby="info-lage-unten-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="224"></div>
+          <div class="info-kopf"><h3 id="info-lage-unten-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · rechts · Fokus auf dem Griff</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-lage-rechts-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-lage-rechtsd-bereich">Info<span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-lage-rechtsd-bereich" role="region" aria-labelledby="info-lage-rechtsd-h">
+          <div class="info-griff zeigt-fokus" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-lage-rechtsd-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · <code>#/board/entwicklung</code></p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-lage-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-lage-360-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-lage-360-bereich" role="region" aria-labelledby="info-lage-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-lage-360-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-leer">
+  <div class="bst-kopf">
+    <h2>Zustand „Info leer“ <span class="id">#info-leer</span></h2>
+    <p>Nie gesetzt heißt Version 0 und kein Bearbeiter: Der Bereich zeigt keinen Fuß, nur den Hinweis, wie er gefüllt wird. Ein leerer Text (jemand hat alles gelöscht) ist dagegen gesetzt und trägt den Fuß „zuletzt: …“. Die Fläche ist scrollbar und per Tastatur erreichbar; den Fokus zeichnet erst das Bearbeiten-Bild.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts · nie gesetzt</p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-leer-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-leer-hell-bereich">Info</button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-leer-hell-bereich" role="region" aria-labelledby="info-leer-hell-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-leer-hell-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · rechts · nie gesetzt</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-leer-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-leer-dunkel-bereich">Info</button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-leer-dunkel-bereich" role="region" aria-labelledby="info-leer-dunkel-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-leer-dunkel-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · nie gesetzt</p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-leer-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-leer-360-bereich">Info</button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-leer-360-bereich" role="region" aria-labelledby="info-leer-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-leer-360-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt" tabindex="0" aria-label="Info-Text"><p class="info-leer"><b>Noch kein Text.</b> „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.</p></div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-gesetzt">
+  <div class="bst-kopf">
+    <h2>Zustand „Info gesetzt“ <span class="id">#info-gesetzt</span></h2>
+    <p>Gerenderter Markdown-Text: Überschrift, Liste, Tabelle, Code und ein Link. Die Fußzeile nennt den letzten Bearbeiter und den Zeitpunkt in Ortszeit („zuletzt: mi · 30.11.2026, 16:58“). Der Renderer setzt keine Bilder, keine Skripte und nur <code>http(s)</code>-Links (ADR-0030, Festlegung 4); Überschriften des Textes stehen eine Stufe unter der Bereichsüberschrift.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts</p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-gesetzt-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-gesetzt-hell-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-gesetzt-hell-bereich" role="region" aria-labelledby="info-gesetzt-hell-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-gesetzt-hell-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt md" tabindex="0" aria-label="Info-Text">
+            <h4>Quellen und Gate</h4>
+            <ul><li>Anthropic: 82 % Credits</li><li>DeepSeek: 41 % Credits</li></ul>
+            <table><thead><tr><th>Quelle</th><th>Credits</th><th>Stand</th></tr></thead><tbody><tr><td>Anthropic</td><td>82 %</td><td>16:40</td></tr><tr><td>DeepSeek</td><td>41 %</td><td>16:42</td></tr></tbody></table>
+            <p><code>gate: 12 min 40 s</code></p>
+            <pre><code>make gate
+→ 128 Tests grün</code></pre>
+            <p><a href="https://status.example.com/quellen" target="_blank" rel="noopener">Credits-Quelle<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+          </div>
+          <p class="info-fuss">zuletzt: mi · 30.11.2026, 16:58</p>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · rechts</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-gesetzt-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-gesetzt-dunkel-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-gesetzt-dunkel-bereich" role="region" aria-labelledby="info-gesetzt-dunkel-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-gesetzt-dunkel-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt md" tabindex="0" aria-label="Info-Text">
+            <h4>Quellen und Gate</h4>
+            <ul><li>Anthropic: 82 % Credits</li><li>DeepSeek: 41 % Credits</li></ul>
+            <table><thead><tr><th>Quelle</th><th>Credits</th><th>Stand</th></tr></thead><tbody><tr><td>Anthropic</td><td>82 %</td><td>16:40</td></tr><tr><td>DeepSeek</td><td>41 %</td><td>16:42</td></tr></tbody></table>
+            <p><code>gate: 12 min 40 s</code></p>
+            <pre><code>make gate
+→ 128 Tests grün</code></pre>
+            <p><a href="https://status.example.com/quellen" target="_blank" rel="noopener">Credits-Quelle<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+          </div>
+          <p class="info-fuss">zuletzt: mi · 30.11.2026, 16:58</p>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · Fokus im Text</p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-gesetzt-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-gesetzt-360-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-gesetzt-360-bereich" role="region" aria-labelledby="info-gesetzt-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-gesetzt-360-h">Info</h3><div class="info-aktionen"><button class="textknopf" type="button">Bearbeiten</button><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt md zeigt-fokus" tabindex="0" aria-label="Info-Text">
+            <h4>Quellen und Gate</h4>
+            <ul><li>Anthropic: 82 % Credits</li><li>DeepSeek: 41 % Credits</li></ul>
+            <table><thead><tr><th>Quelle</th><th>Credits</th><th>Stand</th></tr></thead><tbody><tr><td>Anthropic</td><td>82 %</td><td>16:40</td></tr><tr><td>DeepSeek</td><td>41 %</td><td>16:42</td></tr></tbody></table>
+            <p><code>gate: 12 min 40 s</code></p>
+            <p><a href="https://status.example.com/quellen" target="_blank" rel="noopener">Credits-Quelle<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+          </div>
+          <p class="info-fuss">zuletzt: mi · 30.11.2026, 16:58</p>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-bearbeiten">
+  <div class="bst-kopf">
+    <h2>Zustand „Info bearbeiten“ <span class="id">#info-bearbeiten</span></h2>
+    <p>„Bearbeiten“ ersetzt den gerenderten Text durch ein Textfeld mit dem Markdown, darunter Zähler in Codepunkten („247 / 10 000 Zeichen“), „Abbrechen“ und „Speichern“. Kein <code>maxlength</code>: der Browser zählt UTF-16-Einheiten, der Server Codepunkte (ADR-0030, Festlegung 3). Im hellen Bild liegt der Fokus im Feld, im dunklen auf „Speichern“, am Handy im Feld.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · Fokus im Textfeld</p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-bearbeiten-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-bearbeiten-hell-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-bearbeiten-hell-bereich" role="region" aria-labelledby="info-bearbeiten-hell-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-bearbeiten-hell-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <label class="nur-screen" for="info-bearbeiten-hell-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld zeigt-fokus" id="info-bearbeiten-hell-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+- DeepSeek: 41 % Credits
+
+| Quelle | Credits | Stand |
+|---|---|---|
+| Anthropic | 82 % | 16:40 |
+| DeepSeek | 41 % | 16:42 |
+
+`gate: 12 min 40 s`
+
+[Credits-Quelle](https://status.example.com/quellen)</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">247 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · Fokus auf „Speichern“</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-bearbeiten-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-bearbeiten-dunkel-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-bearbeiten-dunkel-bereich" role="region" aria-labelledby="info-bearbeiten-dunkel-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-bearbeiten-dunkel-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <label class="nur-screen" for="info-bearbeiten-dunkel-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-bearbeiten-dunkel-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+- DeepSeek: 41 % Credits
+
+| Quelle | Credits | Stand |
+|---|---|---|
+| Anthropic | 82 % | 16:40 |
+| DeepSeek | 41 % | 16:42 |
+
+`gate: 12 min 40 s`
+
+[Credits-Quelle](https://status.example.com/quellen)</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">247 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt zeigt-fokus" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · Fokus im Textfeld</p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-bearbeiten-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-bearbeiten-360-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-bearbeiten-360-bereich" role="region" aria-labelledby="info-bearbeiten-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-bearbeiten-360-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <label class="nur-screen" for="info-bearbeiten-360-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld zeigt-fokus" id="info-bearbeiten-360-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+- DeepSeek: 41 % Credits
+
+`gate: 12 min 40 s`</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">92 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-ohne-recht">
+  <div class="bst-kopf">
+    <h2>Zustand „Info ohne Schreibrecht“ <span class="id">#info-ohne-recht</span></h2>
+    <p>Wer das Board nur sieht (Stufe <code>eingeladen</code>), liest den Text, bekommt aber keinen „Bearbeiten“-Knopf (ADR-0030, Festlegung 2: Setzen ab <code>bearbeiten</code>). Der Knopf fehlt vollständig statt ausgegraut zu sein — eine Aktion, die nie möglich ist, wird nicht angeboten (M3, „applying states“). Fußzeile und Bereich bleiben unverändert.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts · nur ansehen</p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-ohne-recht-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-ohne-recht-hell-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-ohne-recht-hell-bereich" role="region" aria-labelledby="info-ohne-recht-hell-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-ohne-recht-hell-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt md" tabindex="0" aria-label="Info-Text">
+            <h4>Quellen und Gate</h4>
+            <ul><li>Anthropic: 82 % Credits</li><li>DeepSeek: 41 % Credits</li></ul>
+            <p><code>gate: 12 min 40 s</code></p>
+            <p><a href="https://status.example.com/quellen" target="_blank" rel="noopener">Credits-Quelle<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+          </div>
+          <p class="info-fuss">zuletzt: mi · 30.11.2026, 16:58</p>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · rechts · nur ansehen</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-ohne-recht-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-ohne-recht-dunkel-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-ohne-recht-dunkel-bereich" role="region" aria-labelledby="info-ohne-recht-dunkel-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-ohne-recht-dunkel-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt md" tabindex="0" aria-label="Info-Text">
+            <h4>Quellen und Gate</h4>
+            <ul><li>Anthropic: 82 % Credits</li><li>DeepSeek: 41 % Credits</li></ul>
+            <p><code>gate: 12 min 40 s</code></p>
+            <p><a href="https://status.example.com/quellen" target="_blank" rel="noopener">Credits-Quelle<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+          </div>
+          <p class="info-fuss">zuletzt: mi · 30.11.2026, 16:58</p>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · nur ansehen</p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-ohne-recht-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-ohne-recht-360-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von jb"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>jb</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-ohne-recht-360-bereich" role="region" aria-labelledby="info-ohne-recht-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-ohne-recht-360-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Info-Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-inhalt md" tabindex="0" aria-label="Info-Text">
+            <h4>Quellen und Gate</h4>
+            <ul><li>Anthropic: 82 % Credits</li><li>DeepSeek: 41 % Credits</li></ul>
+            <p><code>gate: 12 min 40 s</code></p>
+            <p><a href="https://status.example.com/quellen" target="_blank" rel="noopener">Credits-Quelle<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+          </div>
+          <p class="info-fuss">zuletzt: mi · 30.11.2026, 16:58</p>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-veraltet">
+  <div class="bst-kopf">
+    <h2>Zustand „Info inzwischen geändert“ (409) <span class="id">#info-veraltet</span></h2>
+    <p>Beim Speichern war die gelesene Version nicht mehr die neueste (409 <code>info.veraltet</code>): Der Entwurf bleibt stehen, darüber steht in <code>role="alert"</code> „Der Text wurde inzwischen geändert.“ Zwei Wege: <b>„Meine Fassung speichern“</b> (neu lesen, Version übernehmen, erneut senden) und <b>„Neuen Text laden“</b> (Entwurf bleibt als Kopie sichtbar, bis er verworfen wird) — ADR-0030, Festlegung 10. Der Zähler bleibt.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts · Konflikt</p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-veraltet-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-veraltet-hell-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-veraltet-hell-bereich" role="region" aria-labelledby="info-veraltet-hell-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-veraltet-hell-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da. Speichere ihn als deine Fassung oder lade den neuen Text.</span></div>
+            <label class="nur-screen" for="info-veraltet-hell-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-veraltet-hell-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 78 % Credits
+- DeepSeek: 41 % Credits
+
+`gate: 12 min 40 s`</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">92 / 10 000 Zeichen</span>
+              <button class="btn" type="button">Neuen Text laden</button>
+              <button class="btn btn-haupt" type="button">Meine Fassung speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · rechts · Konflikt</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-veraltet-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-veraltet-dunkel-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-veraltet-dunkel-bereich" role="region" aria-labelledby="info-veraltet-dunkel-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-veraltet-dunkel-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da. Speichere ihn als deine Fassung oder lade den neuen Text.</span></div>
+            <label class="nur-screen" for="info-veraltet-dunkel-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-veraltet-dunkel-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 78 % Credits
+- DeepSeek: 41 % Credits
+
+`gate: 12 min 40 s`</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">92 / 10 000 Zeichen</span>
+              <button class="btn" type="button">Neuen Text laden</button>
+              <button class="btn btn-haupt" type="button">Meine Fassung speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · Konflikt</p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-veraltet-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-veraltet-360-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-veraltet-360-bereich" role="region" aria-labelledby="info-veraltet-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-veraltet-360-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da.</span></div>
+            <label class="nur-screen" for="info-veraltet-360-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-veraltet-360-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 78 % Credits
+
+`gate: 12 min 40 s`</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">67 / 10 000 Zeichen</span>
+              <button class="btn" type="button">Neuen Text laden</button>
+              <button class="btn btn-haupt" type="button">Meine Fassung speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-zu-schnell">
+  <div class="bst-kopf">
+    <h2>Zustand „Info zu schnell gesetzt“ (503) <span class="id">#info-zu-schnell</span></h2>
+    <p>Je Board darf höchstens einmal je Sekunde gesetzt werden; ein zweites Speichern bekommt <code>503 info.zu-schnell</code> mit <code>Retry-After: 1</code> (ADR-0030, Festlegung 7). Die Oberfläche zeigt „Bitte gleich noch einmal.“ in gedämpfter Fläche (kein bestätigter Fehler, kein Datenverlust), behält den Entwurf und lässt „Speichern“ stehen. Der Zähler bleibt unverändert.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts · abgewiesen</p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-zu-schnell-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-zu-schnell-hell-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-zu-schnell-hell-bereich" role="region" aria-labelledby="info-zu-schnell-hell-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-zu-schnell-hell-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="info-hinweis" role="alert"><b>Bitte gleich noch einmal.</b><span>Der Text wurde nicht gespeichert; dein Entwurf bleibt stehen.</span></div>
+            <label class="nur-screen" for="info-zu-schnell-hell-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-zu-schnell-hell-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+- DeepSeek: 45 % Credits
+
+`gate: 11 min 50 s`</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">92 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · rechts · abgewiesen</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-zu-schnell-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-zu-schnell-dunkel-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-zu-schnell-dunkel-bereich" role="region" aria-labelledby="info-zu-schnell-dunkel-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-zu-schnell-dunkel-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="info-hinweis" role="alert"><b>Bitte gleich noch einmal.</b><span>Der Text wurde nicht gespeichert; dein Entwurf bleibt stehen.</span></div>
+            <label class="nur-screen" for="info-zu-schnell-dunkel-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-zu-schnell-dunkel-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+- DeepSeek: 45 % Credits
+
+`gate: 11 min 50 s`</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">92 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · abgewiesen</p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-zu-schnell-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-zu-schnell-360-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-zu-schnell-360-bereich" role="region" aria-labelledby="info-zu-schnell-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-zu-schnell-360-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="info-hinweis" role="alert"><b>Bitte gleich noch einmal.</b><span>Der Entwurf bleibt stehen.</span></div>
+            <label class="nur-screen" for="info-zu-schnell-360-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-zu-schnell-360-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+
+`gate: 11 min 50 s`</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">67 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="noten" aria-labelledby="umschalter-notiz">
   <h2 id="umschalter-notiz">Notiz — Vorgabe für „Board wechseln“ (I0051)</h2>
   <ul>
@@ -3700,6 +4780,52 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       „Der Titel ist zu lang — höchstens 100 Zeichen.“</li>
     <li>Die 409 verrät die Adresse eines Boards, das der Benutzer nicht sieht (R00006, Offene Fragen; der
       product-owner hat die 409 beibehalten). Der Titel bleibt in jedem Fall verborgen.</li>
+  </ul>
+</section>
+
+<section class="noten" aria-labelledby="info-notiz">
+  <h2 id="info-notiz">Notiz — Info-Bereich am Board (I0176, ADR-0030)</h2>
+  <p class="unter">Werte, Verhalten und offene Punkte. Was hier steht, gilt; die Bilder zeigen, wie es aussieht.</p>
+  <h3>Stelle und Maße</h3>
+  <ul>
+    <li><b>Knopf „Info“</b> in der Kopfzeile der Board-Sicht, rechts vor dem Konto: <code>button.kz-btn.info-knopf</code> mit <code>aria-expanded</code> und <code>aria-controls</code> auf den Bereich; 28 px hoch (bei <code>pointer:coarse</code> 48 px), Text „Info“. Der Punkt (6 × 6 px, <code>--kd-head-text</code>) zeigt vorhandenen Text an, fehlt bei leerem Text; er ist kein zweiter Informationsträger für Hilfstechnik — der zugängliche Zusatz „, Text vorhanden“ steht als <code>.nur-screen</code> im Knopf.</li>
+    <li><b>Vorgabe</b> (ADR-0030, Festlegung 8): ausgeblendet, Lage rechts, Breite 320 px; gemerkt im Browser unter <code>kanbanE.info.&lt;slug&gt;</code> mit Prüfung und Klemmung (Breite/Höhe 160–60 % des Fensters, Lage nur <code>oben|unten|links|rechts</code>). Ein ungültiger oder fehlender Wert fällt still auf die Vorgabe zurück.</li>
+    <li><b>Lage</b>: rechts und links 320 px breit, oben und unten 224 px hoch, jeweils über die volle Breite des Arbeitsbereichs; der Bereich liegt als Geschwister von <code>&lt;main class="haupt"&gt;</code> in einem Flex-Rahmen, verdrängt also keine Karte, sondern nimmt Platz. Unter 600 px bleibt nur das Blatt von unten (<code>info-bereich.unten</code>), Höhe 376 px im 640-px-Bild; links und rechts entfallen.</li>
+    <li><b>Griff</b>: <code>div.info-griff[role="separator"]</code> auf der inneren Kante, <code>tabindex="0"</code>, <code>aria-orientation</code> passend zur Lage, <code>aria-valuemin/-max/-now</code> in Pixeln, Name „Breite/Höhe des Info-Bereichs ändern“. Zeiger: <code>col-resize</code>/<code>row-resize</code>; Tastatur: Pfeiltasten in 16-px-Schritten, Home/End an die Grenzen. Sichtbar ist eine 3 × 40 px Linie in <code>--kd-line-strong</code>, bei Hover und Fokus <code>--kd-accent</code>; Fokusring 2 px innen (<code>outline-offset:-2px</code>), weil der Griff am Rand sitzt.</li>
+    <li><b>Kopf</b> des Bereichs: Überschrift „Info“ (auf der Seite <code>h2</code>, im Artboard <code>h3</code>), rechts „Bearbeiten“ (Textknopf) und Schließen (Icon-Knopf, Zielgröße <code>--kd-ziel</code>); Hintergrund <code>--kd-sunken</code>, untere Linie <code>--kd-line</code>. Der Bereich hat <code>role="region"</code> und <code>aria-labelledby</code> auf seine Überschrift; das Schließen wirkt wie der Kopfzeilenknopf (ausblenden, Fokus zurück auf „Info“).</li>
+    <li><b>Inhalt</b>: <code>div.info-inhalt</code> scrollt in sich (<code>tabindex="0"</code>, Name „Info-Text“), Innenabstand 12 px. Die Fußzeile <code>p.info-fuss</code> steht darunter, 11 px <code>--kd-muted</code>, obere Linie <code>--kd-line</code>: „zuletzt: &lt;Kürzel&gt; · &lt;Datum, Uhrzeit&gt;“ in Ortszeit (deutsches Format, <code>Intl.DateTimeFormat("de-DE")</code>); bei Version 0 fehlt sie ganz.</li>
+  </ul>
+  <h3>Darstellung des Markdown</h3>
+  <ul>
+    <li><b>Nur der Renderer schreibt HTML</b> (ADR-0030, Festlegung 4): Der Bereich ist die einzige Senke für <code>innerHTML</code>; er setzt die Ausgabe von <code>wwwroot/markdown.js</code>. Kein <code>img</code>, kein Skript, kein Ereignis-Attribut; Links nur <code>http(s)://</code> mit Rechner, jeweils <code>target="_blank" rel="noopener"</code> und der Zusatz „(öffnet in einem neuen Tab)“ als <code>.nur-screen</code>.</li>
+    <li><b>Regeln</b> (Werte aus den Tokens, eckig): Absätze 13 px/1.5; Überschriften <code>h4</code>–<code>h6</code> 14/13/12 px, 600, Abstand 12 px oben; Listen mit 18 px Einzug; <code>code</code> 12 px mono auf <code>--kd-sunken</code> mit <code>--kd-line</code>-Rand; <code>pre</code> 12 px/1.5 mono, 8 px Innenabstand, scrollt waagrecht; Tabellen <code>border-collapse</code>, Zellen 1 px <code>--kd-line</code>, Kopf <code>--kd-sunken</code>; Zitat 3 px <code>--kd-line-strong</code> links, <code>--kd-muted</code>; Trennlinie 1 px <code>--kd-line</code>. Ein Link ist <code>--kd-accent-ink</code>, dauerhaft unterstrichen. Die Stufe der Überschriften folgt dem Renderer (<code>#</code> → <code>h3</code> auf der Seite); weil der Bereich selbst eine Überschrift trägt, steht im Artboard alles eine Stufe tiefer.</li>
+    <li><b>Lange Inhalte</b> brechen um (<code>overflow-wrap:anywhere</code> auch in der Fußzeile), eine breite Tabelle scrollt im <code>.info-inhalt</code> waagrecht, nie die Seite. Der Text ist höchstens 10 000 Codepunkte lang.</li>
+  </ul>
+  <h3>Bearbeiten, Rechte, Fehler</h3>
+  <ul>
+    <li><b>Bearbeiten</b> ersetzt den Inhalt durch <code>textarea.info-feld</code> (mono 12 px/1.5, mindestens 120 px hoch, wächst mit dem Bereich), darunter „Abbrechen“, Zähler und „Speichern“ (Hauptknopf). Kein <code>maxlength</code>; der Zähler zeigt Codepunkte („247 / 10 000 Zeichen“, <code>Intl.NumberFormat("de-DE")</code>), der Server entscheidet (400 <code>info.text-zu-lang</code>). Die gelesene <code>version</code> wird beim Öffnen gemerkt und immer mitgeschickt.</li>
+    <li><b>Kein Schreibrecht</b> (nur <code>eingeladen</code>): „Bearbeiten“ fehlt ganz; der Text bleibt lesbar. Kein ausgegrauter Knopf — eine nie mögliche Aktion wird nicht angeboten.</li>
+    <li><b>409 <code>info.veraltet</code></b>: Meldung in <code>role="alert"</code> über dem Feld: „Der Text wurde inzwischen geändert.“ mit dem Satz „Dein Entwurf steht noch da. Speichere ihn als deine Fassung oder lade den neuen Text.“ — darunter „Neuen Text laden“ und „Meine Fassung speichern“ (Hauptknopf), „Abbrechen“ bleibt links. Der Entwurf wird nie still verworfen; ein Live-Ereignis überschreibt ihn ebenfalls nicht, sondern zeigt nur „Geändert von … um …“ (Festlegung 10).</li>
+    <li><b>503 <code>info.zu-schnell</code></b>: gedämpfte Fläche <code>.info-hinweis</code> (<code>--kd-line-strong</code>, <code>--kd-sunken</code>, <code>--kd-text</code> — die Fehlerfarbe bleibt bestätigten Fehlern vorbehalten): „Bitte gleich noch einmal.“ mit „Der Text wurde nicht gespeichert; dein Entwurf bleibt stehen.“ Speichern bleibt bedienbar; die Oberfläche wartet die Sekunde nicht selbst ab.</li>
+    <li><b>Weitere Ausgänge</b> teilen die Meldungsfläche: 403 <code>recht.fehlt</code> nach einem Rechteentzug, 413 <code>anfrage.zu-gross</code>, 400 <code>info.text-ungueltig</code> und unbestätigter Ausgang (Netzabbruch, 15 s) — Wortlaute beim Bau als Vorschlag; 401 führt auf die Anmeldeseite. Ein Live-Ereignis lädt nach (ein Lesen je Sicht), ohne den Fokus zu verschieben und ohne einen offenen Entwurf zu ersetzen.</li>
+    <li><b>Tastatur</b>: Knopf → Bereich (Fokus auf den Griff), <kbd>Tab</kbd> weiter zu „Bearbeiten“, Schließen, Inhalt; <kbd>Esc</kbd> im Bearbeiten fragt nicht, sondern bricht ab und gibt den Fokus an „Bearbeiten“ zurück. Der Inhalt ist fokussierbar, damit er per Tastatur scrollt (wie die Kartenlisten).</li>
+  </ul>
+  <h3>Kontraste (eigene Rechnung, hell / dunkel)</h3>
+  <ul>
+    <li>Text <code>--kd-text</code> auf <code>--kd-surface</code> 16,12:1 / 12,65:1; <code>--kd-muted</code> (Fußzeile, Hinweis) auf Fläche 6,44:1 / 6,97:1, auf <code>--kd-sunken</code> 5,52:1 / 8,30:1; Code <code>--kd-text</code> auf <code>--kd-sunken</code> 13,80:1 / 15,10:1.</li>
+    <li>Link <code>--kd-accent-ink</code> (auf <code>--kd-bg</code> 9,14:1 / 11,11:1); Fokusring <code>--kd-accent</code> auf Fläche 5,96:1 / 3,41:1 und auf <code>--kd-sunken</code> 5,07:1 / 4,09:1 (nicht-Text, ≥ 3:1); Griff <code>--kd-line-strong</code> ist Gliederung und wird erst bei Hover/Fokus zur Akzentlinie.</li>
+    <li>Knopfpunkt <code>--kd-head-text</code> auf <code>--kd-head</code> 11,46:1 / 16,00:1; Schließen <code>--kd-muted</code> auf <code>--kd-sunken</code> 5,52:1 / 8,30:1. Der Befund am Token-Sheet bleibt: der Rand <code>--kd-line-strong</code> misst auf der Fläche 2,10:1 / 1,90:1 (WCAG 1.4.11, schon in D0002/D0003 gemeldet).</li>
+  </ul>
+  <h3>Material 3</h3>
+  <ul>
+    <li>https://m3.material.io/components/side-sheets/overview: Side Sheet für zusätzlichen Inhalt ohne Unterbrechung, Breite bis 400 dp — hier 320 px; https://m3.material.io/components/bottom-sheets/overview: Blatt von unten in „compact“, Ziehgriff mit 48-dp-Ziel — hier der Griff über die Breite; https://m3.material.io/foundations/interaction/states/applying-states: eine nie verfügbare Aktion ausblenden statt deaktivieren (ohne Schreibrecht).</li>
+    <li>Abweichungen bewusst: Ecken 0 statt 28 dp (die Richtung ist eckig), Kopf 32 px und Zeile 28 px statt 56 dp (Dichte aus A0001), kein Schleier hinter dem Blatt (standard, nicht modal — das Board bleibt bedienbar).</li>
+  </ul>
+  <h3>Offen</h3>
+  <ul>
+    <li>Die Wortlaute von 409, 503 und den geteilten Fehlerflächen sind Vorschläge; die ADR nennt nur „Der Text wurde inzwischen geändert“, „Meine Fassung speichern“, „Neuen Text laden“ und „Bitte gleich noch einmal“. Freigabe durch den product-owner.</li>
+    <li>Ob der 409-Zustand „Neuen Text laden“ zusätzlich den Entwurf als Kopie in einer eigenen Fläche zeigt, entscheidet der Bau mit der PO; das Artboard zeigt die zwei Wege und den stehen bleibenden Entwurf.</li>
+    <li>Der Punkt am „Info“-Knopf ist ein Vorschlag zur Orientierung; die ADR verlangt nur „einen Hinweis, wenn Text vorhanden ist“.</li>
   </ul>
 </section>
 </div>
