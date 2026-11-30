@@ -23,6 +23,7 @@ budget = 1800
 [alias]
 Anmeldung = "Benutzer"
 Einrichtung = "Benutzer"
+Strom = "Ereignisse"
 
 [hilfsordner]
 "KanbanE.Web" = ["wwwroot"]
@@ -69,6 +70,32 @@ zieht = ["Benutzer"]
 [themen.Migrationen]
 
 # Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/info-*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardInfoImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/markdown.js"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests"]
+zusatz = ["node --test Werkzeuge/Tests/markdown-info.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/markdown-info.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/markdown-info.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/strom.js"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/favicon.svg"
+wirkung = "stichprobe"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-wechsel.*"
 wirkung = "thema"
