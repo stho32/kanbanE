@@ -27,4 +27,11 @@ internal sealed class AufgabeApi(Testinstanz instanz)
         string? herkunft = null, int? abbruchNachMillisekunden = null) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Pfad, inhalt, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
             AbbruchNachMillisekunden: abbruchNachMillisekunden));
+
+    public async Task<bool> WeistOffenenRumpfAbAsync(string cookie)
+    {
+        var anfang = new string(' ', 16 * 1024 + 1);
+        var status = await instanz.SendeOffenenChunkAsync(Pfad, cookie, anfang);
+        return status?.StartsWith("HTTP/1.1 413 ", StringComparison.Ordinal) == true;
+    }
 }

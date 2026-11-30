@@ -169,6 +169,9 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         bool gestueckelt = false, string? herkunft = null) =>
         Api.SendeAsync(inhalt, cookie, inhaltstyp, gestueckelt, herkunft);
 
+    public Task<bool> WirdDerRumpfVorDemEndeAbgewiesenAsync(string cookie) =>
+        Api.WeistOffenenRumpfAbAsync(cookie);
+
     public async Task<Anmeldeseite> GegebenMiImBrowserAufEntwicklungAsync(Darstellung? darstellung = null) =>
         await ImBrowserAufEntwicklungAsync(_anmeldenameVonMi, AnmeldenUndAbmelden.PasswortVonMi, darstellung);
 
@@ -256,13 +259,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         return json.RootElement.GetProperty("kuerzel").GetString()!;
     }
 
-    public long SpeicherDesProgrammsInByte()
-    {
-        var status = File.ReadAllLines($"/proc/{_anmeldung.Instanz.ProzessId}/status");
-        var zeile = status.Single(eintrag => eintrag.StartsWith("VmRSS:", StringComparison.Ordinal));
-        var kilobyte = long.Parse(zeile.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1], System.Globalization.CultureInfo.InvariantCulture);
-        return kilobyte * 1024;
-    }
+    public long AnonymerProzessspeicherInByte() =>
+        Prozessspeicher.AnonymResidentInByte(_anmeldung.Instanz.ProzessId);
 
     public async Task<IReadOnlyList<Protokollzeile>> ZeilenDesAnlegensAsync(int erwartet)
     {

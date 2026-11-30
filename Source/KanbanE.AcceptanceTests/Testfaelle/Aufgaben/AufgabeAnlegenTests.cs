@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 
@@ -217,14 +218,15 @@ public sealed class AufgabeAnlegenTests
         var zweiunddreissigMebibyte = new string(' ', 32 * 1024 * 1024);
 
         var einMebibyte = await fall.WennEinClientDenRumpfSendetAsync(mi, mebibyte, gestueckelt: true);
-        await fall.WennEinClientDenRumpfSendetAsync(mi, zweiunddreissigMebibyte, gestueckelt: true);
-        var speicherVorher = fall.SpeicherDesProgrammsInByte();
+        var speicherVorher = fall.AnonymerProzessspeicherInByte();
         var gross = await fall.WennEinClientDenRumpfSendetAsync(mi, zweiunddreissigMebibyte, gestueckelt: true);
-        var zuwachs = fall.SpeicherDesProgrammsInByte() - speicherVorher;
+        var zuwachs = fall.AnonymerProzessspeicherInByte() - speicherVorher;
 
         AufgabeAnlegen.DannWurdeAbgewiesen(einMebibyte, 413, "anfrage.zu-gross");
         Assert.That(gross.Status, Is.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 201");
-        Assert.That(zuwachs, Is.LessThan(1024 * 1024), $"Speicher wuchs bei 32 MiB Körper um {zuwachs} Byte");
+        Prozessspeicher.PruefeGegenVollpufferung(zuwachs);
+        Assert.That(await fall.WirdDerRumpfVorDemEndeAbgewiesenAsync(mi), Is.True,
+            "413 muss eintreffen, bevor der Client das angekündigte MiB vollständig sendet.");
         Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero);
     }
 
