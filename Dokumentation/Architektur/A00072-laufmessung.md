@@ -25,7 +25,7 @@ Die Laufmessung belegt je Testlauf Wanduhr, Summe der Testdauern, größte Gleic
 ## Schnittstellen
 
 - eingehend: `python3 Werkzeuge/Testlauf/messen.py --trx <ordner> [--last <datei>] [--vorher <ordner>] [--grad <n>]`; Begleitskript `lastprobe.sh <datei>` schreibt alle 5 s `loadavg` und die CPU-Auslastung (`/proc/stat`) und endet mit dem Lauf
-- ausgehend: je Testprojekt Wanduhr, Σ, größte Gleichzeitigkeit (Überlappung der Testzeiten), Ergebnisse, nicht bestandene Tests, Reihenfolge der Klassen; Last: Maximum, 95. Perzentil, Stationärwert, CPU-Mittel; Vergleich mit dem Ausgangswert; Ausgang 1, wenn `--grad` gesetzt und die Gleichzeitigkeit darunter liegt (der Parameter wirkt nicht)
+- ausgehend: je Testprojekt Wanduhr, Σ, größte Gleichzeitigkeit (Überlappung der Testzeiten), Ergebnisse, nicht bestandene Tests, Reihenfolge der Klassen; Last: Maximum, 95. Perzentil, Stationärwert, CPU-Mittel; Vergleich mit dem Ausgangswert; bei Grad > 1 gibt es Ausgang 1 nur bei Gleichzeitigkeit 1 in einem parallelen Projekt mit mindestens zwei gelaufenen Klassen, sonst ist eine Unterschreitung des Grads ein Hinweis
 
 ## Abhaengigkeiten
 
