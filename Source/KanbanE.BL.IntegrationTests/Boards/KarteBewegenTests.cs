@@ -52,7 +52,7 @@ public sealed class KarteBewegenTests
     }
 
     [Test]
-    public async Task Wenn_die_Karte_wechselt_oder_umsortiert_dann_stimmen_Historie_und_Meldungen_nach_dem_Commit()
+    public async Task Wenn_die_Karte_wechselt_oder_umsortiert_wird_dann_stimmen_Historie_und_Meldungen_nach_dem_Commit()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
         var board = await welt.MiLegtAnAsync("Entwicklung");
@@ -93,7 +93,7 @@ public sealed class KarteBewegenTests
     }
 
     [Test]
-    public async Task Wenn_neue_Historie_eine_Person_traegt_dann_bleibt_ein_alter_Eintrag_ohne_Person()
+    public async Task Wenn_eine_neue_Historienzeile_eine_Person_traegt_dann_bleibt_ein_alter_Eintrag_ohne_Person()
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
         var board = await welt.MiLegtAnAsync("Entwicklung");
