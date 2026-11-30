@@ -190,7 +190,18 @@ public sealed class AufgabeMigrationTests
             """);
         Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.Platz"), Is.EqualTo(1), "Vorher-Stand mit Platz ohne Aufgabe");
 
-        var bericht = await new MigrationenEinspielen().EinspielenAsync(verbindung, EingespieltAm);
+        const int versionAufgabe = 6;
+        var bisAufgabe = new List<Migration>();
+        foreach (var migration in new MigrationenAusRessourcen().Lesen())
+        {
+            if (migration.Nummer <= versionAufgabe)
+            {
+                bisAufgabe.Add(migration);
+            }
+        }
+
+        var aufgabenstand = new MigrationenEinspielen(new KanbanE.BL.Migrationen.Migrationen(bisAufgabe));
+        var bericht = await aufgabenstand.EinspielenAsync(verbindung, EingespieltAm);
 
         Assert.That(bericht.AnzahlEingespielt, Is.EqualTo(1));
         Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.Platz"), Is.Zero);
@@ -199,7 +210,8 @@ public sealed class AufgabeMigrationTests
         Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.BoardRecht"), Is.EqualTo(1));
         Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.BoardNutzung"), Is.EqualTo(1));
         Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM sys.foreign_keys WHERE name = N'FK_Platz_Aufgabe'"), Is.EqualTo(1));
-        Assert.That((await new MigrationenEinspielen().EinspielenAsync(verbindung, EingespieltAm)).AnzahlEingespielt, Is.Zero, "ein zweiter Start spielt nichts mehr ein");
+        Assert.That((await aufgabenstand.EinspielenAsync(verbindung, EingespieltAm)).AnzahlEingespielt, Is.Zero,
+            "ein zweiter Start desselben Migrationsstands spielt nichts mehr ein");
     }
 
     private static async Task SpieleEinBisVorAufgabeAsync(string verbindung)
