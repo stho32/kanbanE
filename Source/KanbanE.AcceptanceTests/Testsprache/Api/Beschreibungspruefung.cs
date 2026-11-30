@@ -1,0 +1,225 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Api;
+
+internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz instanz) : IAsyncDisposable
+{
+    private readonly BeschreibungApi _api = new(instanz);
+    private string? _sitzung;
+
+    public static async Task<Beschreibungspruefung> StarteAsync()
+    {
+        var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEinFreierPort();
+        try
+        {
+            var instanz = await geruest.WennDasProgrammStartet();
+            await instanz.WarteAufStartzeileAsync();
+            return new Beschreibungspruefung(geruest, instanz);
+        }
+        catch
+        {
+            await geruest.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task RichteEinAsync() => _sitzung = await _api.RichteEinAsync();
+
+    public ValueTask DisposeAsync() => geruest.DisposeAsync();
+
+    public async Task PruefeFreieSichtenBeiOffenerEinrichtungAsync()
+    {
+        await PruefeFreieSichtenAsync(einrichtungOffen: true);
+        var anonymitaet = (await _api.WeglisteAsync()).EnumerateArray().ToDictionary(WegAus, eintrag => Text(eintrag, "anonym"));
+        Assert.That(anonymitaet[("POST", BeschreibungApi.Einrichtungsweg)], Is.EqualTo("einrichtung"));
+        Assert.That(anonymitaet[("GET", BeschreibungApi.Boardanlageweg)], Is.EqualTo("nein"));
+    }
+
+    public Task PruefeFreieSichtenNachEinrichtungAsync() => PruefeFreieSichtenAsync(einrichtungOffen: false);
+
+    public async Task PruefeVollstaendigkeitAsync()
+    {
+        var wege = ProtokollierteWege().Keys;
+        var dokument = await _api.DokumentAsync();
+        var liste = await _api.WeglisteAsync();
+        var seite = await _api.SichtAsync(2);
+        Assert.That(OperationenAus(dokument).Keys, Is.EquivalentTo(wege), "OpenAPI");
+        Assert.That(liste.EnumerateArray().Select(WegAus), Is.EquivalentTo(wege), "Wegliste");
+        Assert.That(BeschreibungApi.Seitenwege(seite), Is.EquivalentTo(wege), "HTML");
+    }
+
+    public async Task PruefePflichtangabenAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var anonymitaet = ProtokollierteWege();
+        foreach (var ((methode, pfad), operation) in OperationenAus(dokument))
+        {
+            var weg = $"{methode} {pfad}";
+            var zusammenfassung = operation.TryGetProperty("summary", out var titel) && !string.IsNullOrWhiteSpace(titel.GetString());
+            Assert.That(zusammenfassung, Is.True, $"{weg}: .Beschreibe fehlt oder ist leer.");
+            var anonym = Text(operation, "x-anonym");
+            Assert.That(anonym, Is.EqualTo(anonymitaet[(methode, pfad)]), weg);
+            Assert.That(operation.TryGetProperty("security", out var sicherheit), Is.True, weg);
+            if (anonym == "immer")
+            {
+                Assert.That(sicherheit.GetArrayLength(), Is.Zero, weg);
+            }
+
+            var antworten = operation.GetProperty("responses");
+            Assert.That(antworten.EnumerateObject().Any(antwort => antwort.Name.StartsWith('2')), Is.True, $"{weg}: .Produces fehlt.");
+            if (anonym == "nein")
+            {
+                Assert.That(sicherheit[0].TryGetProperty("Sitzung", out _), Is.True, weg);
+                var fehler = SchemaZu(dokument, SchemaVon(AntwortZu(antworten, "401", weg)));
+                Assert.That(fehler.GetProperty("properties").TryGetProperty("fehler", out _), Is.True, weg);
+            }
+
+            if (operation.TryGetProperty("requestBody", out var koerper))
+            {
+                Assert.That(Pflichtfelder(dokument, koerper), Is.Not.Empty, weg);
+                foreach (var status in new[] { "400", "413", "415" })
+                {
+                    AntwortZu(antworten, status, weg);
+                }
+            }
+        }
+    }
+
+    public async Task PruefeBoardanlageAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var operation = OperationenAus(dokument)[("POST", BeschreibungApi.Boardanlageweg)];
+        Assert.That(Pflichtfelder(dokument, operation.GetProperty("requestBody")), Is.EqualTo(new[] { "titel" }));
+        var antworten = operation.GetProperty("responses");
+        Assert.That(SchemaZu(dokument, SchemaVon(antworten.GetProperty("201"))).TryGetProperty("properties", out _), Is.True);
+        PruefeFehlercodes(antworten, "400", "anfrage.ungueltig", "board.titel-leer", "board.titel-zu-lang", "board.titel-ohne-adresse");
+        PruefeFehlercodes(antworten, "401", "anmeldung.erforderlich");
+        PruefeFehlercodes(antworten, "409", "board.adresse-vergeben", "einrichtung.offen");
+        PruefeFehlercodes(antworten, "413", "anfrage.zu-gross");
+        PruefeFehlercodes(antworten, "415", "anfrage.kein-json");
+        var varianten = SchemaVon(antworten.GetProperty("409")).GetProperty("oneOf");
+        var gesamt = varianten.EnumerateArray().Select(schema => SchemaZu(dokument, schema).GetProperty("properties"));
+        Assert.That(gesamt.Any(felder => felder.TryGetProperty("fehler", out _) && felder.TryGetProperty("slug", out _)), Is.True);
+        var ohneTitel = await _api.SendeJsonAsync("POST", BeschreibungApi.Boardanlageweg, "{}", _sitzung);
+        BeschreibungApi.PruefeUngueltig(ohneTitel, "Board anlegen ohne Titel");
+    }
+
+    public async Task PruefeWeglisteAsync()
+    {
+        var liste = (await _api.WeglisteAsync()).EnumerateArray().ToArray();
+        var sortiert = liste.Select(WegAus).OrderBy(weg => weg.Pfad, StringComparer.Ordinal).ThenBy(weg => weg.Methode, StringComparer.Ordinal);
+        Assert.That(liste.Select(WegAus), Is.EqualTo(sortiert));
+        var dokument = OperationenAus(await _api.DokumentAsync());
+        foreach (var eintrag in liste)
+        {
+            Assert.That(eintrag.EnumerateObject().Select(feld => feld.Name),
+                Is.EquivalentTo(new[] { "methode", "pfad", "anonym", "zusammenfassung" }));
+            var weg = WegAus(eintrag);
+            Assert.That(Text(eintrag, "zusammenfassung"), Is.EqualTo(Text(dokument[weg], "summary")), weg.ToString());
+            Assert.That(Text(eintrag, "anonym"), Is.EqualTo(Text(dokument[weg], "x-anonym")), weg.ToString());
+        }
+    }
+
+    public async Task PruefeSeiteAsync()
+    {
+        var seite = await _api.SichtAsync(2);
+        BeschreibungApi.PruefeLokaleSeite(seite);
+        var dokument = await _api.DokumentAsync();
+        var parameter = OperationenAus(dokument)[("GET", BeschreibungApi.Seitenweg)].GetProperty("parameters");
+        var limit = parameter.EnumerateArray().Single(eintrag => Text(eintrag, "name") == "limit");
+        var beschreibung = Text(limit, "description");
+        Assert.That(beschreibung, Does.Contain("<"));
+        Assert.That(seite.Inhalt, Does.Contain(WebUtility.HtmlEncode(beschreibung)).And.Not.Contain(beschreibung));
+    }
+
+    public async Task PruefeEinmaligenBauAsync()
+    {
+        var zuerst = await _api.SichtAsync(0, BeschreibungApi.FremderHost);
+        var dokument = BeschreibungApi.LiesJson(zuerst);
+        Assert.That(dokument.TryGetProperty("servers", out _), Is.False);
+        Assert.That(zuerst.Inhalt, Does.Not.Contain(BeschreibungApi.FremderHost));
+        Assert.That(Encoding.UTF8.GetByteCount(zuerst.Inhalt), Is.LessThanOrEqualTo(262_144));
+        for (var index = 1; index < 200; index++)
+        {
+            var sicht = index % 3;
+            var danach = await _api.SichtAsync(sicht);
+            Assert.That(danach.Inhalt, Does.Not.Contain(BeschreibungApi.FremderHost));
+            if (sicht == 0)
+            {
+                Assert.That(Encoding.UTF8.GetBytes(danach.Inhalt), Is.EqualTo(Encoding.UTF8.GetBytes(zuerst.Inhalt)));
+            }
+            if (sicht == 1)
+            {
+                Assert.That(Encoding.UTF8.GetByteCount(danach.Inhalt), Is.LessThanOrEqualTo(32_768));
+            }
+        }
+
+        var bauzeilen = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.beschreibung-gebaut").ToArray();
+        Assert.That(bauzeilen, Has.Length.EqualTo(1));
+        Assert.That(bauzeilen.Single().Zahl("anzahl"), Is.EqualTo(ProtokollierteWege().Count));
+    }
+
+    private async Task PruefeFreieSichtenAsync(bool einrichtungOffen)
+    {
+        var dokument = await _api.SichtAsync(0);
+        var liste = await _api.SichtAsync(1);
+        var seite = await _api.SichtAsync(2);
+        BeschreibungApi.PruefeInhaltstyp(dokument, BeschreibungApi.Json);
+        BeschreibungApi.PruefeInhaltstyp(liste, BeschreibungApi.Json);
+        BeschreibungApi.PruefeInhaltstyp(seite, BeschreibungApi.Html);
+        Assert.That(Text(BeschreibungApi.LiesJson(dokument), "openapi"), Does.StartWith("3.1."));
+        await _api.PruefeAnmeldegrenzeAsync(einrichtungOffen);
+    }
+
+    private Dictionary<(string Methode, string Pfad), string> ProtokollierteWege()
+    {
+        var zeilen = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt").ToArray();
+        var fangwege = zeilen.Where(zeile => zeile.Text("methode") == "*").Select(zeile => zeile.Text("pfad"));
+        Assert.That(fangwege, Is.EqualTo(new[] { "/api/{**rest}" }));
+        return zeilen.Where(zeile => zeile.Text("methode") != "*").ToDictionary(
+            zeile => (zeile.Text("methode") ?? "", BeschreibungApi.OhneRoutenbedingung(zeile.Text("pfad") ?? "")),
+            zeile => zeile.Text("anonym") ?? "");
+    }
+
+    private static Dictionary<(string Methode, string Pfad), JsonElement> OperationenAus(JsonElement dokument) =>
+        dokument.GetProperty("paths").EnumerateObject()
+            .SelectMany(pfad => pfad.Value.EnumerateObject().Select(operation => (pfad.Name, operation)))
+            .ToDictionary(eintrag => (eintrag.operation.Name.ToUpperInvariant(), eintrag.Name), eintrag => eintrag.operation.Value);
+
+    private static (string Methode, string Pfad) WegAus(JsonElement eintrag) => (Text(eintrag, "methode"), Text(eintrag, "pfad"));
+
+    private static string Text(JsonElement json, string feld) => json.GetProperty(feld).GetString() ?? "";
+
+    private static JsonElement AntwortZu(JsonElement antworten, string status, string weg)
+    {
+        Assert.That(antworten.TryGetProperty(status, out var antwort), Is.True, $"{weg}: .Fehler({status}, …) fehlt.");
+        return antwort;
+    }
+
+    private static void PruefeFehlercodes(JsonElement antworten, string status, params string[] codes)
+    {
+        var beschrieben = Text(antworten.GetProperty(status), "description").Split(" | ");
+        Assert.That(beschrieben, Is.SupersetOf(codes), status);
+    }
+
+    private static string[] Pflichtfelder(JsonElement dokument, JsonElement koerper) =>
+        SchemaZu(dokument, SchemaVon(koerper)).GetProperty("required").EnumerateArray().Select(feld => feld.GetString() ?? "").ToArray();
+
+    private static JsonElement SchemaVon(JsonElement nachricht) =>
+        nachricht.GetProperty("content").GetProperty(BeschreibungApi.Json).GetProperty("schema");
+
+    private static JsonElement SchemaZu(JsonElement dokument, JsonElement schema)
+    {
+        if (schema.TryGetProperty("$ref", out var verweis))
+        {
+            var name = (verweis.GetString() ?? "").Split('/').Last();
+            return dokument.GetProperty("components").GetProperty("schemas").GetProperty(name);
+        }
+
+        return schema;
+    }
+}

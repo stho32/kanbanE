@@ -1,0 +1,69 @@
+using KanbanE.AcceptanceTests.Testsprache.Api;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Api;
+
+[TestFixture]
+[Category("Akzeptanz")]
+// Erwartet rot, solange die drei Wege der API-Beschreibung noch 404 liefern.
+public class BeschreibungspruefungTests
+{
+    [Test]
+    public async Task Wenn_ein_Agent_ohne_Anmeldung_liest_dann_sind_alle_Sichten_vor_und_nach_der_Einrichtung_frei()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeFreieSichtenBeiOffenerEinrichtungAsync();
+        await instanz.RichteEinAsync();
+        await instanz.PruefeFreieSichtenNachEinrichtungAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_Instanz_ihre_Wege_beschreibt_dann_stimmt_jede_Sicht_mit_dem_Startprotokoll_ueberein()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeVollstaendigkeitAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_die_Wege_nachliest_dann_sind_alle_Operationen_beschrieben()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefePflichtangabenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_Board_Anlegen_nachliest_dann_findet_er_Koerper_Antwort_und_Abweisungen()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.RichteEinAsync();
+        await instanz.PruefeBoardanlageAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_Pflichtfelder_weglaesst_dann_weist_der_Lesepfad_diese_Koerper_ab()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefePflichtfelderAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_die_kurze_Liste_liest_dann_ist_sie_knapp_und_ordinal_geordnet()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeWeglisteAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_Mensch_die_Seite_liest_dann_uebertraegt_sie_nur_lokale_Inhalte_ohne_Skript()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.RichteEinAsync();
+        await instanz.PruefeSeiteAsync();
+    }
+
+    [Test]
+    public async Task Wenn_viele_Aufrufer_die_Beschreibung_lesen_dann_bleibt_sie_klein_und_wird_einmal_ohne_Host_gebaut()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeEinmaligenBauAsync();
+    }
+}

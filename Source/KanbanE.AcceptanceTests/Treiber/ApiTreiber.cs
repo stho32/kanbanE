@@ -63,8 +63,14 @@ internal sealed class ApiTreiber
 
     public async Task<Apiantwort> SendeAsync(string adresse, Apianfrage anfrage)
     {
-        using var client = ErzeugeClient();
         var unveraenderterPfad = new Uri($"{adresse}{anfrage.Pfad}", new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true });
+        string? verbindungshost = null;
+        if (anfrage.Host is not null)
+        {
+            verbindungshost = unveraenderterPfad.IdnHost;
+        }
+
+        using var client = ErzeugeClient(verbindungshost);
         using var nachricht = new HttpRequestMessage(anfrage.Methode, unveraenderterPfad);
         FuegeInhaltHinzu(nachricht, anfrage);
         nachricht.Headers.ExpectContinue = anfrage.Inhalt is not null && !anfrage.Gestueckelt && anfrage.Inhalt.Length > 1024 * 1024 ? true : null;
@@ -182,6 +188,12 @@ internal sealed class ApiTreiber
 
     private static void FuegeKopfzeilenHinzu(HttpRequestMessage nachricht, Apianfrage anfrage)
     {
+        nachricht.Headers.Host = anfrage.Host;
+        if (anfrage.Accept is not null)
+        {
+            nachricht.Headers.Accept.ParseAdd(anfrage.Accept);
+        }
+
         if (anfrage.Cookie is not null)
         {
             nachricht.Headers.TryAddWithoutValidation("Cookie", anfrage.Cookie);
@@ -226,7 +238,7 @@ internal sealed class ApiTreiber
         return $"{kopf.Key.ToLowerInvariant()}: {werte}";
     }
 
-    private HttpClient ErzeugeClient()
+    private HttpClient ErzeugeClient(string? verbindungshost = null)
     {
         var handler = new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero, UseCookies = false };
         var stammzertifikatPfad = _stammzertifikatPfad;
@@ -234,23 +246,28 @@ internal sealed class ApiTreiber
         {
             var stammzertifikat = X509Certificate2.CreateFromPem(File.ReadAllText(stammzertifikatPfad));
             handler.SslOptions.RemoteCertificateValidationCallback =
-                (_, zertifikat, _, fehler) => PruefeGegenStammzertifikat(stammzertifikat, zertifikat, fehler);
+                (_, zertifikat, _, fehler) => PruefeGegenStammzertifikat(stammzertifikat, zertifikat, fehler, verbindungshost);
         }
 
         return new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
     }
 
-    private bool PruefeGegenStammzertifikat(X509Certificate2 stammzertifikat, X509Certificate? zertifikat, SslPolicyErrors fehler)
+    private bool PruefeGegenStammzertifikat(X509Certificate2 stammzertifikat, X509Certificate? zertifikat,
+        SslPolicyErrors fehler, string? verbindungshost = null)
     {
         if (zertifikat is null)
         {
             return false;
         }
 
-        var serverzertifikat = new X509Certificate2(zertifikat);
+        using var serverzertifikat = new X509Certificate2(zertifikat);
         LetzterSchluesselPin = BildeSchluesselPin(serverzertifikat);
 
         var nameStehtNichtImZertifikat = fehler.HasFlag(SslPolicyErrors.RemoteCertificateNameMismatch);
+        if (verbindungshost is not null)
+        {
+            nameStehtNichtImZertifikat = !serverzertifikat.MatchesHostname(verbindungshost);
+        }
         if (nameStehtNichtImZertifikat)
         {
             return false;
@@ -272,7 +289,9 @@ internal sealed class ApiTreiber
     private sealed record Instanzantwort(string? Adresse, string? Version, string? Einrichtung);
 }
 
-internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null, string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false, string? Autorisierung = null, int? AbbruchNachMillisekunden = null);
+internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null,
+    string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false,
+    string? Autorisierung = null, int? AbbruchNachMillisekunden = null, string? Host = null, string? Accept = null);
 
 internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen);
 

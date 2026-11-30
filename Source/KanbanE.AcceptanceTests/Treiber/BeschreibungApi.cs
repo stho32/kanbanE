@@ -1,0 +1,92 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using KanbanE.AcceptanceTests.Testsprache;
+
+namespace KanbanE.AcceptanceTests.Treiber;
+
+internal sealed class BeschreibungApi(Testinstanz instanz)
+{
+    public const string FremderHost = "evil.example";
+    public const string Json = "application/json";
+    public const string Html = "text/html; charset=utf-8";
+    public const string SuperadminPasswort = "korrekt-pferd-42";
+    public const string Einrichtungsweg = "/api/einrichtung/superadmin";
+    public const string Boardanlageweg = "/api/boards";
+    public const string Seitenweg = "/api/boards/{slug}/spalten/{id}/karten";
+    private static readonly string[] Sichten = ["/api/openapi.json", "/api/endpunkte", "/api"];
+
+    public async Task<Apiantwort> SichtAsync(int index, string? host = null)
+    {
+        var pfad = Sichten[index];
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, pfad, Host: host, Accept: Json));
+        Assert.That(antwort.Status, Is.EqualTo(200), $"GET {pfad}: {antwort.Inhalt}");
+        Assert.That(antwort.Kopfzeilen, Does.Contain("cache-control: no-store"), pfad);
+        return antwort;
+    }
+
+    public async Task<JsonElement> DokumentAsync() => LiesJson(await SichtAsync(0));
+
+    public async Task<JsonElement> WeglisteAsync() => LiesJson(await SichtAsync(1)).GetProperty("endpunkte");
+
+    public async Task<string> RichteEinAsync()
+    {
+        var antwort = await SendeJsonAsync("POST", Einrichtungsweg, $$"""{"passwort":"{{SuperadminPasswort}}"}""");
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return antwort.GesetzteCookies.Single().Split(';')[0];
+    }
+
+    public async Task PruefeAnmeldegrenzeAsync(bool einrichtungOffen)
+    {
+        var antwort = await instanz.RufeAsync(Boardanlageweg);
+        if (einrichtungOffen)
+        {
+            Assert.That(antwort.Status, Is.EqualTo(409));
+            Assert.That(LiesJson(antwort).GetProperty("fehler").GetString(), Is.EqualTo("einrichtung.offen"));
+            return;
+        }
+
+        Assert.That(antwort.Status, Is.EqualTo(401));
+        Assert.That(LiesJson(antwort).GetProperty("fehler").GetString(), Is.EqualTo("anmeldung.erforderlich"));
+    }
+
+    public Task<Apiantwort> SendeJsonAsync(string methode, string pfad, string koerper, string? cookie = null) =>
+        instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, koerper, Json, Cookie: cookie));
+
+    public static void PruefeUngueltig(Apiantwort antwort, string weg) =>
+        Assert.That(antwort.Status, Is.EqualTo(400), $"{weg}: {antwort.Inhalt}");
+
+    public static void PruefeVollstaendigenKoerper(Apiantwort antwort, string weg) =>
+        Assert.That(antwort.Status, Is.InRange(200, 299), $"{weg}: {antwort.Inhalt}");
+
+    public static JsonElement LiesJson(Apiantwort antwort)
+    {
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        return dokument.RootElement.Clone();
+    }
+
+    public static string OhneRoutenbedingung(string pfad) => Regex.Replace(pfad, @":[^{}]+(?=\})", "");
+
+    public static void PruefeInhaltstyp(Apiantwort antwort, string typ) =>
+        Assert.That(antwort.Kopfzeilen, Does.Contain($"content-type: {typ}"));
+
+    public static IEnumerable<(string Methode, string Pfad)> Seitenwege(Apiantwort seite)
+    {
+        foreach (Match tabelle in Regex.Matches(seite.Inhalt, @"<h2[^>]*>(?<pfad>[^<]+)</h2>\s*<table>.*?</table>", RegexOptions.Singleline))
+        {
+            var pfad = System.Net.WebUtility.HtmlDecode(tabelle.Groups["pfad"].Value);
+            foreach (Match zeile in Regex.Matches(tabelle.Value, """<tr><th scope="row">(?<methode>[A-Z]+)</th>"""))
+            {
+                yield return (zeile.Groups["methode"].Value, pfad);
+            }
+        }
+    }
+
+    public static void PruefeLokaleSeite(Apiantwort seite)
+    {
+        const string csp = "default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+        PruefeInhaltstyp(seite, Html);
+        Assert.That(seite.Kopfzeilen, Does.Contain($"content-security-policy: {csp}"));
+        Assert.That(seite.Inhalt, Does.Not.Match(@"(?i)<script\b|https?://|(?:src|href)\s*=\s*['""]//"));
+        Assert.That(seite.Inhalt, Does.Contain("<th scope=\"col\">Antworten</th>"));
+    }
+}
