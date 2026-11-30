@@ -14,6 +14,18 @@ public enum Aufgabenausgang
     Fristablauf
 }
 
+internal static class Aufgabenausgangsklasse
+{
+    public static Aufgabenausgang Fuer(Aufgabenausgang ausgang) => ausgang switch
+    {
+        Aufgabenausgang.ZustaendigeUnbekannt or Aufgabenausgang.ZustaendigeUngueltig
+            => Aufgabenausgang.ZustaendigeUnbekannt,
+        Aufgabenausgang.Netzabbruch or Aufgabenausgang.Fristablauf => Aufgabenausgang.Netzabbruch,
+        Aufgabenausgang.Angelegt or Aufgabenausgang.TitelUngueltig or Aufgabenausgang.Serverfehler => ausgang,
+        _ => throw new ArgumentOutOfRangeException(nameof(ausgang), ausgang, "Aufgabenausgang ohne Klasse.")
+    };
+}
+
 public enum Schliessversuch
 {
     Escape,

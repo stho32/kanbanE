@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testsprache;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -264,27 +265,16 @@ public sealed class AufgabeAnlegenImBrowserTests
         Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero);
     }
 
-    // Kreuzprodukt aus den Enums: ein neuer Ausgang oder Schließversuch ist rot, bis er hier gedeckt ist
-    // (Projektregel „Formular in einem flüchtigen Behälter“).
-    public static IEnumerable<TestCaseData> AusgangMalSchliessversuchMalRolle()
+    private enum Sichtbar
     {
-        foreach (var superadmin in new[] { false, true })
-        {
-            foreach (var versuch in Enum.GetValues<Schliessversuch>())
-            {
-                foreach (var ausgang in Enum.GetValues<Aufgabenausgang>())
-                {
-                    var rolle = "mi";
-                    if (superadmin)
-                    {
-                        rolle = "superadmin";
-                    }
-
-                    yield return new TestCaseData(ausgang, versuch, superadmin).SetArgDisplayNames(ausgang.ToString(), versuch.ToString(), rolle);
-                }
-            }
-        }
+        Mi,
+        Superadmin
     }
+
+    public static IEnumerable<TestCaseData> AusgangMalSchliessversuchMalRolle() =>
+        Variantenraster.Erzeuge(Enum.GetValues<Sichtbar>(), Aufgabenausgangsklasse.Fuer,
+            (Sichtbar rolle, Schliessversuch versuch, Aufgabenausgang ausgang) =>
+                new TestCaseData(ausgang, versuch, rolle == Sichtbar.Superadmin));
 
     [TestCaseSource(nameof(AusgangMalSchliessversuchMalRolle))]
     public async Task Wenn_das_Fenster_waehrend_der_Anfrage_verlassen_werden_soll_dann_bleibt_es_offen_bis_zum_Ausgang_und_zeigt_ihn(
