@@ -24,6 +24,7 @@ public sealed class TestdatenbankLebenszyklusTests
 
         loeschzeiten.Sort();
         var median = (loeschzeiten[4] + loeschzeiten[5]) / 2;
+        TestContext.Out.WriteLine($"Median Löschen: {median.TotalMilliseconds:F1} ms");
         Assert.That(median.TotalMilliseconds, Is.LessThanOrEqualTo(1000), "Median Löschen in ms");
     }
 
@@ -40,7 +41,9 @@ public sealed class TestdatenbankLebenszyklusTests
         var loeschzeiten = await Task.WhenAll(
             LoeschenMessenAsync(erste), LoeschenMessenAsync(zweite), LoeschenMessenAsync(dritte));
 
-        Assert.That(loeschzeiten.Select(zeit => zeit.TotalMilliseconds), Is.All.LessThanOrEqualTo(1000));
+        var loeschzeitenInMillisekunden = loeschzeiten.Select(zeit => zeit.TotalMilliseconds).ToArray();
+        TestContext.Out.WriteLine($"Löschen parallel in ms: {string.Join(", ", loeschzeitenInMillisekunden)}");
+        Assert.That(loeschzeitenInMillisekunden, Is.All.LessThanOrEqualTo(1000));
     }
 
     [Test]

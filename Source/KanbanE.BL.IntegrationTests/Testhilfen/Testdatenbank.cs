@@ -29,6 +29,8 @@ internal sealed class Testdatenbank : IAsyncDisposable
 
     public async Task LoeschenAsync()
     {
+        using var poolverbindung = new SqlConnection(Verbindungszeichenfolge);
+        SqlConnection.ClearPool(poolverbindung);
         await using var verbindung = new SqlConnection(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank());
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
