@@ -28,6 +28,7 @@ Die Einheitstests prüfen die Operationen der Fachlogik ohne Datenbank, Uhr oder
 ## Abhaengigkeiten
 
 - [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md)
+- [A00071 Parallelitätswächter](A00071-parallelitaetswaechter.md) (geplant) — Architekturtest R7 über die parallelen Testprojekte
 
 ## Entscheidungen
 

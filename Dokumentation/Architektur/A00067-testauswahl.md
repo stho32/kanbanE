@@ -37,6 +37,7 @@ Die Testauswahl bestimmt aus einem Diff die Testklassen des Gates innerhalb des 
 ## Entscheidungen
 
 - [ADR-0026: Gate höchstens 30 Minuten — Testauswahl nach Diff](../ADRs/0026-gate-hoechstens-30-minuten-testauswahl-nach-diff-themenzuordnung-fester-kern-zeitbudget-und-python-werkzeug.md) — Akzeptiert, 2026-11-30 (Entscheidungen 1–7)
+- [ADR-0027: Testklassen parallel ausführen](../ADRs/0027-testklassen-parallel-ausfuehren-fixtures-ebene-grad-per-aufruf-ressourcenregeln-portvergabe-ausserhalb-des-kurzlebigen-bereichs-und-waechter-r7.md) — Akzeptiert, 2026-11-30 (ergänzt Entscheidungen 4 und 6: Schätzung als LPT-Makespan × `kontention`, Parameter `--worker`)
 
 ## Offene Fragen
 
@@ -45,3 +46,5 @@ Die Testauswahl bestimmt aus einem Diff die Testklassen des Gates innerhalb des 
 ## Notizen / Quellen
 
 Kern des Gates: Bau `--warnaserror`, alle Klassen von `KanbanE.BL.Tests` (samt Architekturtests), `GeruestProgrammStartenTests`, `pruefen` und die Selbsttests des Werkzeugs — rund eine Minute Test. Rang 0 (Muss, nie gekappt): Kern und alle Klassen, deren Testdatei im Diff liegt; Rang 1–5 füllen bis `Budget − Aufschlag` auf, billigste Klasse je Rang zuerst; was nicht passt, steht als zurückgestellt mit Dauer in der Ausgabe. Das Werkzeug ist reine Berechnung aus Git und Dateien (gleiche Eingaben, gleiche Ausgabe), startet keinen Dienst und schreibt außer `lernen` nur in den Ausgabeordner. Der volle Lauf ohne Filter bleibt ein eigener Befehl (Karte #174). Zeitmaß: Wanduhr je Projekt = Faktor × Summe der Klassendauern, die drei Projekte laufen gleichzeitig (TRX #51/#11). Mutanten und Fallbuch: ADR-0026, Abschnitt „Konsequenzen“.
+
+Parallelität (ADR-0027, Entscheidung 6): `waehle` bekommt `--worker <n>` (Vorgabe 2) und schätzt die Wanduhr je Testprojekt als `kontention(n) × Makespan_LPT(Klassendauern, n)`; für `n = 1` ist das `Σ` wie in ADR-0026. Die Messung liefert [A00072](A00072-laufmessung.md).

@@ -32,12 +32,15 @@ Die Test-Suite führt die drei Ebenen der Solution aus, jede gegen die Wirklichk
 - [A00009 Integrationstests](A00009-integrationstests.md) (geplant)
 - [A00010 Akzeptanztests](A00010-akzeptanztests.md) (geplant)
 - [A00067 Testauswahl](A00067-testauswahl.md) (geplant) — wählt die Testklassen des Gates nach dem Diff
+- [A00070 Testparallelität](A00070-testparallelitaet.md) (geplant) — Integration und Akzeptanz laufen klassenweise parallel
+- [A00072 Laufmessung](A00072-laufmessung.md) (geplant) — misst Wanduhr, Gleichzeitigkeit und Last eines Laufs
 
 ## Entscheidungen
 
 - [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28 (NUnit 4 und die drei Ebenen gelten)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 - [ADR-0026: Gate höchstens 30 Minuten — Testauswahl nach Diff](../ADRs/0026-gate-hoechstens-30-minuten-testauswahl-nach-diff-themenzuordnung-fester-kern-zeitbudget-und-python-werkzeug.md) — Akzeptiert, 2026-11-30
+- [ADR-0027: Testklassen parallel ausführen](../ADRs/0027-testklassen-parallel-ausfuehren-fixtures-ebene-grad-per-aufruf-ressourcenregeln-portvergabe-ausserhalb-des-kurzlebigen-bereichs-und-waechter-r7.md) — Akzeptiert, 2026-11-30 (Entscheidungen 1–7)
 
 ## Offene Fragen
 
@@ -50,3 +53,5 @@ Ebenen nach Skill `test-pyramide` und Leitplanke 10: viel Einheit, Integration g
 Testprojekte heißen wie das geprüfte Projekt plus Ebene, und ihre Ordner spiegeln die Topics der Fachlogik ([ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md)): `KanbanE.BL.Tests/Instanz/`, `KanbanE.BL.IntegrationTests/Migrationen/`, `KanbanE.AcceptanceTests/Testfaelle/`. `KanbanE.Tools` ist kein Testprojekt und nicht Teil der Suite ([A00020](A00020-werkzeuge.md)).
 
 Gate-Zeit (ADR-0026, Aspekt [X00008](Aspekte/X00008-gate-zeit-und-testauswahl.md)): heute rund 100 Minuten Testzeit, 87 Minuten Wanduhr (Einheit 11 s, Integration 13 Minuten, Akzeptanz 87 Minuten, davon 70 % im Browser); das Gate fährt höchstens 30 Minuten nach Diff-Auswahl, der volle Lauf bleibt eigener Lauf. Neue Themenordner und neue `wwwroot`-Dateien brauchen eine Zuordnung ([A00068](A00068-zuordnung.md)), sonst wird `pruefen` rot.
+
+Parallelität (ADR-0027, Aspekt [X00009](Aspekte/X00009-parallele-testausfuehrung.md)): Integration und Akzeptanz laufen klassenweise parallel, Vorgabe 2 Worker, im Aufruf `-- NUnit.NumberOfTestWorkers=<n>` (Tag 3, Nacht 2); gemessen: Integration 273 s statt 792 s bei 3 Workern, Akzeptanz mit vier Browserklassen Beschleunigung 2,6. Die Karte #170 zielt auf höchstens 45 Minuten Akzeptanz am Tag.

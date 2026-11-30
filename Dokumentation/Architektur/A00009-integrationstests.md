@@ -37,6 +37,7 @@ Die Integrationstests prüfen den Datenzugriff samt Migrationen gegen eine eigen
 - [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0027: Testklassen parallel ausführen](../ADRs/0027-testklassen-parallel-ausfuehren-fixtures-ebene-grad-per-aufruf-ressourcenregeln-portvergabe-ausserhalb-des-kurzlebigen-bereichs-und-waechter-r7.md) — Akzeptiert, 2026-11-30 (Entscheidungen 1–3, 5)
 
 ## Offene Fragen
 
@@ -47,3 +48,5 @@ Die Integrationstests prüfen den Datenzugriff samt Migrationen gegen eine eigen
 Erste Pflichttests der Ebene: Migrationen zweimal einspielen (zweiter Lauf ohne Wirkung), absichtlich fehlerhafte Migration lässt nichts halb zurück, Prüfsummen-Abweichung bricht ab. `kanbanE_Demo` wird nie angefasst.
 
 Die gemeinsamen Testhelfer liegen als Ordner `Testhilfen/` **in diesem Projekt** (vorher `Source/Testgemeinsam/`, per `<Compile Include>` verlinkt). Akzeptanztests nutzen ihre eigene Testumgebung; es gibt keinen Projektverweis zwischen Testprojekten ([ADR-0009](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md)). Ordner je Topic (`Migrationen/`, `Datenzugriff/`, `Zertifikate/` …).
+
+Parallel (ADR-0027): `[assembly: Parallelizable(ParallelScope.Fixtures)]` und Vorgabe `LevelOfParallelism(2)` in `GlobalUsings.cs`, Details in [A00070](A00070-testparallelitaet.md); veränderlicher statischer Zustand und prozessweite Aufrufe ohne `[NonParallelizable]` sind verboten ([A00071](A00071-parallelitaetswaechter.md)).

@@ -11,6 +11,8 @@ betrifft:
   - A00009
   - A00010
   - A00067
+  - A00070
+  - A00072
 herkunft: dialog
 quellen:
   - Werkzeuge/Testauswahl/
@@ -42,3 +44,5 @@ Keine — geplant.
 ## Notizen / Quellen
 
 Durchsetzung (Makro): `pruefen` ([A00067](../A00067-testauswahl.md)) im Kern des Gates und als `unittest` gegen den echten Baum — ein neuer Ordner oder eine neue `wwwroot`-Datei ohne Zuordnung macht es rot; `abgleichen` nach jedem Lauf — eine gewählte Klasse ohne Ergebnis oder Ist über 30 Minuten ohne gemeldete Kappung macht es rot; Review-Punkt für den code-reviewer: die Zeile `Gate: …` steht im Kartenkommentar. Mutanten: ADR-0026, Abschnitt „Konsequenzen“.
+
+Parallelität: Die Schätzung der Wanduhr bei mehreren Workern und die Messung stehen in ADR-0027 und [X00009](X00009-parallele-testausfuehrung.md).

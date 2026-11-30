@@ -22,8 +22,8 @@ Die Laufzeitdaten halten die gemessene Dauer der Testklassen fest.
 
 ## Schnittstellen
 
-- eingehend: `lernen --trx <ordner> [--build-sekunden <n>]` schreibt je gelaufener Klasse Sekunden und Testzahl, je Testprojekt den Parallelitätsfaktor (Wanduhr ÷ Summe der Testdauern) und auf Angabe den gemessenen Aufschlag für Bau und Start; Schlüssel sortiert, eine Klasse je Zeile
-- ausgehend: `waehle` schätzt die Auswahl als Faktor × Summe der Klassen; unbekannte Klassen mit dem 90-Perzentil ihres Projekts, markiert als geschätzt; `abgleichen` meldet „veraltet“ bei fehlenden oder um mehr als 50 % abweichenden Klassen
+- eingehend: `lernen --trx <ordner> [--build-sekunden <n>]` schreibt je gelaufener Klasse Sekunden und Testzahl, je Testprojekt und Worker-Zahl `kontention` (Wanduhr ÷ Makespan der seriell gemessenen Klassendauern auf `n` Workern; 1,0 für `n = 1`, ersetzt den bisherigen Parallelitätsfaktor) und auf Angabe den gemessenen Aufschlag für Bau und Start; Schlüssel sortiert, eine Klasse je Zeile
+- ausgehend: `waehle --worker <n>` schätzt die Auswahl als `kontention(n) × Makespan_LPT(Klassen, n)` (fehlt `n`, gilt das nächstkleinere, markiert „geschätzt“; für `n = 1` wie bisher Faktor × Summe); unbekannte Klassen mit dem 90-Perzentil ihres Projekts, markiert als geschätzt; `abgleichen` meldet „veraltet“ bei fehlenden oder um mehr als 50 % abweichenden Klassen
 
 ## Abhaengigkeiten
 
@@ -33,6 +33,7 @@ Die Laufzeitdaten halten die gemessene Dauer der Testklassen fest.
 ## Entscheidungen
 
 - [ADR-0026: Gate höchstens 30 Minuten — Testauswahl nach Diff](../ADRs/0026-gate-hoechstens-30-minuten-testauswahl-nach-diff-themenzuordnung-fester-kern-zeitbudget-und-python-werkzeug.md) — Akzeptiert, 2026-11-30 (Entscheidung 6)
+- [ADR-0027: Testklassen parallel ausführen](../ADRs/0027-testklassen-parallel-ausfuehren-fixtures-ebene-grad-per-aufruf-ressourcenregeln-portvergabe-ausserhalb-des-kurzlebigen-bereichs-und-waechter-r7.md) — Akzeptiert, 2026-11-30 (Entscheidung 6 ergänzt ADR-0026, Entscheidung 6)
 
 ## Offene Fragen
 
@@ -40,4 +41,4 @@ Die Laufzeitdaten halten die gemessene Dauer der Testklassen fest.
 
 ## Notizen / Quellen
 
-Anfangsstand aus den TRX der Gate-Läufe von #51 und #11: Einheit 11 s, Integration 781 s, Akzeptanz 5 197 s, Faktor je Projekt 1,0. Fortgeschrieben vom entwickler im Worktree nach seinem Gate, wenn `abgleichen` „veraltet“ meldet (Commit `[I…] Laufzeitdaten`). Nach #170 (Testklassen parallel) fällt der Faktor unter 1, nach #171 (Vorlagen-Datenbank) die Klassendauern; beides erscheint hier, ohne dass das Werkzeug sich ändert.
+Anfangsstand aus den TRX der Gate-Läufe von #51 und #11: Einheit 11 s, Integration 781 s, Akzeptanz 5 197 s, Faktor je Projekt 1,0. Fortgeschrieben vom entwickler im Worktree nach seinem Gate, wenn `abgleichen` „veraltet“ meldet (Commit `[I…] Laufzeitdaten`). Nach #170 (Testklassen parallel) steht `kontention` je Worker-Zahl hier — Messung ADR-0027: Akzeptanz `n = 3`: 1,12, Integration `n = 3`: 1,03; nach #171 (Vorlagen-Datenbank) die Klassendauern; beides erscheint hier, ohne dass das Werkzeug sich ändert.
