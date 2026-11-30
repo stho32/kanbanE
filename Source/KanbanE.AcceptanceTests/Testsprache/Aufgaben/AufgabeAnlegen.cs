@@ -74,8 +74,15 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     public async Task GegebenMiHatPlanungAngelegtAsync()
     {
-        var angelegt = await Boards.LegeAnAsync("Planung", await MiAsync());
+        await GegebenMiHatBoardAngelegtAsync("Planung");
+    }
+
+    public async Task<string> GegebenMiHatBoardAngelegtAsync(string titel)
+    {
+        var angelegt = await Boards.LegeAnAsync(titel, await MiAsync());
         Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        using var json = JsonDocument.Parse(angelegt.Inhalt);
+        return json.RootElement.GetProperty("slug").GetString()!;
     }
 
     public Task<int> BoardIdAsync(string slug) => Datenbankleser.BoardIdAsync(Verbindung, slug);
@@ -121,6 +128,9 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         bool gestueckelt = false, string? herkunft = null) =>
         Boards.SendeBewegungAsync(Board, cookie, rumpf, typ, gestueckelt, herkunft);
 
+    public Task<Apiantwort> WennEinClientDenZugAnBoardSendetAsync(string? cookie, string slug, string rumpf, string typ = "application/json") =>
+        Boards.SendeBewegungAsync(slug, cookie, rumpf, typ);
+
     public async Task DannWirdEinGrosserZugSchonNachSeinemAnfangAbgewiesenAsync(string cookie, string anfang)
     {
         var statuszeile = await Boards.BeginneGrossenKartenzugAsync(Board, cookie, anfang);
@@ -148,6 +158,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
     public Task<Boardsperre> HalteDieBoardtabelleGesperrtAsync() => Boardsperre.HalteAsync(Verbindung);
 
     public IReadOnlyList<Protokollzeile> Konsolenprotokoll() => _anmeldung.Konsolenprotokoll();
+
+    public IReadOnlyList<Protokollzeile> Dateiprotokoll() => _anmeldung.Dateiprotokoll();
 
     public Task<bool> ProtokollEnthaeltAsync(Func<Protokollzeile, bool> gesucht) => _anmeldung.ProtokollEnthaeltBinnenSekundenAsync(gesucht, 10);
 
