@@ -61,9 +61,9 @@ muss = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests", "N
 erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 zusatz = ["vertrag.sh", "actionlint"]
-# Die breite Auswahl umfasst auch die neuen Prüfungen der Testdatenbanken;
-# der explizite Messtest ist in den Laufzeiten der Prüfklassen nicht enthalten.
-soll = 1031.23
+# Die breite Auswahl umfasst die Testdatenbank- und die Info-Integrationsprüfungen;
+# der explizite Messtest ist nicht in den Laufzeiten der Prüfklassen enthalten.
+soll = 1089.66
 
 [[fall]]
 name = "#177 – KarteBewegenTests mit verschachtelten Hilfstypen"
