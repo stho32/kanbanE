@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from Werkzeuge.Testauswahl import testauswahl
-from Werkzeuge.Testauswahl.lauf import Ergebnis, Lauf, abgleichen, lernen
+from Werkzeuge.Testauswahl.lauf import Ergebnis, Lauf, abgleichen, lernen, lese_laufzeiten
 from Werkzeuge.Testauswahl.planung import kappen
 
 
@@ -47,7 +47,7 @@ class WorkerVertrag(unittest.TestCase):
                     testauswahl._parser().parse_args([*argumente, "--worker", "0"])
                 self.assertEqual(2, fehler.exception.code)
 
-    def test_lernen_verwendet_vorherige_dauern_und_dieselbe_trx_ist_idempotent(self):
+    def test_lernen_rechnet_gegen_die_gespeicherten_dauern_des_laufs_und_ist_idempotent(self):
         basis = dict(zip("ABCD", (600, 500, 400, 300)))
         klassen = {name: {"projekt": PROJEKT, "sekunden": sekunden, "tests": 1}
                    for name, sekunden in basis.items()}
@@ -62,11 +62,29 @@ class WorkerVertrag(unittest.TestCase):
             lernen(datei, trx, None, worker=3)
             vorher = datei.read_bytes()
             gelernt = json.loads(vorher)
-            self.assertEqual({"1": 1.03, "3": 1.12}, gelernt["kontention"][PROJEKT])
+            self.assertEqual(1.03, gelernt["kontention"][PROJEKT]["1"])
+            self.assertAlmostEqual(784 / 770, gelernt["kontention"][PROJEKT]["3"])
             self.assertEqual(gelaufen, {name: daten["sekunden"]
                                         for name, daten in gelernt["klassen"].items()})
             lernen(datei, trx, None, worker=3)
             self.assertEqual(vorher, datei.read_bytes())
+
+    def test_nach_lernen_trifft_die_schaetzung_die_gemessene_wanduhr(self):
+        zeit = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        for gespeichert in ({}, {name: {"projekt": PROJEKT, "sekunden": 100, "tests": 1} for name in "ABCD"}):
+            with self.subTest(vorher=len(gespeichert)), TemporaryDirectory() as ablage:
+                gelaufen = dict(zip("ABCD", (660, 550, 440, 330)))
+                trx = [Lauf(784, tuple(Ergebnis(name, PROJEKT, name, "Passed", dauer, zeit, zeit)
+                                       for name, dauer in gelaufen.items()))]
+                datei = Path(ablage) / "laufzeiten.json"
+                datei.write_text(json.dumps(dict(aufschlag=180, kontention={}, klassen=gespeichert)))
+
+                lernen(datei, trx, None, worker=3)
+
+                daten = lese_laufzeiten(datei)
+                kandidaten = [klasse(name, wert["sekunden"]) for name, wert in daten["klassen"].items()]
+                plan = kappen(kandidaten, daten["kontention"], 2000, 0, worker=3)
+                self.assertAlmostEqual(784, plan["soll_projekt"][PROJEKT], delta=0.001)
 
     def test_abgleich_meldet_abweichung_ueber_20_prozent_nur_bei_gleicher_auswahl(self):
         plan = kappen([klasse("A", 100)], {PROJEKT: {"3": 1}}, 1000, 0, worker=3)

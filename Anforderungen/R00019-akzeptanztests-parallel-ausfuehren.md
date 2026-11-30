@@ -18,7 +18,7 @@ Begriffe, die das Glossar nicht führt (Offene Fragen):
 - **Gleichzeitigkeit**: die größte Zahl von Tests, deren Laufzeiten sich in der TRX überdecken. Ende gleich Anfang zählt nicht.
 - **Überschneidung** einer Klasse: die Zahl der Paare aus eigenem und fremdem Test mit gemeinsamer Laufzeit.
 - **Makespan nach LPT**: die Wanduhr, wenn die Klassen von der längsten an jeweils dem am wenigsten belegten Worker zugeteilt werden.
-- **Kontention**: gemessene Wanduhr ÷ Makespan nach LPT der gespeicherten Klassendauern, je Testprojekt und Worker-Zahl.
+- **Kontention**: gemessene Wanduhr ÷ Makespan nach LPT der Klassendauern desselben Laufs, die danach gespeichert werden, je Testprojekt und Worker-Zahl.
 - **Stationärwert**: der Median der 1-Minuten-Werte von `loadavg` zwischen 20 % und 80 % der Zeitspanne der Lastdatei.
 - **Grundlast**: die erste Probe der Lastdatei.
 
@@ -94,7 +94,7 @@ Als Director, der das Gate nach Diff (R00018) mit 3 Workern fährt, möchte ich,
 - `lastprobe.sh <datei> <pid>` schreibt alle 5 s Zeit, den 1-Minuten-Wert von `/proc/loadavg` und die CPU-Zähler aus `/proc/stat`. Es endet, wenn der Prozess endet.
 - Grad-Empfehlung 2 gibt `messen.py` genau dann, wenn der Stationärwert über 6,0 oder das CPU-Mittel im selben Fenster über 75 % liegt (Director 2026-11-30). Liegen weniger als 3 Proben im Fenster, heißt es „Last nicht auswertbar“. Bei einer Grundlast über 2,0 kommt der Hinweis „Grundlast über 2,0“. Last ist Beobachtung, nie Ausgang 1.
 - Das Auswahlwerkzeug (`Werkzeuge/Testauswahl/`, R00018) bekommt `--worker <n>` (Vorgabe 2). Es schätzt je Testprojekt `kontention(n) × Makespan_LPT(Klassendauern, n)` und kappt danach. Fehlt `n`, nimmt es den Wert des nächstkleineren `n` und markiert „geschätzt“. Fehlt das Projekt ganz, gilt 1,0, ebenfalls „geschätzt“ (ADR-0027, Entscheidung 6).
-- `lernen --worker <n>` schreibt `kontention` je Testprojekt und Worker-Zahl. Es rechnet gegen die gespeicherten Dauern vor dem Überschreiben, danach schreibt es die Dauern des Laufs. Ein bisheriger `faktor` wird `kontention` für `n = 1`.
+- `lernen --worker <n>` schreibt `kontention` je Testprojekt und Worker-Zahl. Es rechnet gegen die Klassendauern desselben Laufs und schreibt genau diese Dauern; so passen gespeicherte Dauern und Kontention zusammen. Ein bisheriger `faktor` wird `kontention` für `n = 1`.
 
 ## Nicht-funktionale Anforderungen
 
@@ -191,7 +191,8 @@ E2E entfällt.
 - [ ] **`lernen` schreibt Kontention** (Einheit)
   - Gegeben gespeicherte Dauern 600, 500, 400 und 300 s und eine TRX eines Laufs mit `--worker 3`: Akzeptanz-Wanduhr 784 s, Klassendauern 660, 550, 440 und 330 s.
   - Wenn `lernen --trx <ordner> --worker 3` läuft, dann:
-    - `kontention` Akzeptanz „3“ ist 1,12 (784 ÷ 700, gegen die Dauern vor dem Überschreiben);
+    - `kontention` Akzeptanz „3“ ist 784 ÷ 770 = 1,018 (Makespan der Dauern des Laufs; die gespeicherten Dauern vorher gehen nicht ein);
+    - die Schätzung für diese Klassen mit 3 Workern ergibt danach wieder 784 s;
     - „1“ bleibt unverändert, die Dauern sind danach 660 bis 330 s;
     - ein zweiter Lauf mit derselben TRX ändert kein Byte;
     - eine Datei mit `faktoren` {Akzeptanz: 1,03} wird gelesen und als `kontention` Akzeptanz „1“ = 1,03 geschrieben.
@@ -318,7 +319,7 @@ Nach dem Skill `test-pyramide`, mit der Ausnahme aus ADR-0026/0027: Die Regel �
 - **45 Minuten bei Grad 2** (Director, bei Dissens Betreiber): Greift der Last-Auslöser, läuft der Tag mit 2 Workern. Das Modell ergibt dann 48–52 Minuten, mit `Children` 48. Empfehlung: Das Kriterium misst 3 Worker; den Tagesgrad setzt der Director als Betriebsregel, #171 senkt Last und Wanduhr danach.
 - **Gleichzeitigkeit unter dem Grad** (architekt): A00072 nennt Ausgang 1, sobald die Gleichzeitigkeit unter `--grad` liegt. Eine Auswahl aus zwei Klassen erreicht bei Grad 3 aber nie 3. Empfehlung: rot nur bei Gleichzeitigkeit 1 mit mindestens zwei gelaufenen Klassen, sonst Hinweis. Vorläufig gilt die Empfehlung; A00072 berichtigt der architekt.
 - **Stationärwert** (architekt): ADR-0027 nennt ihn ohne Rechenregel. Empfehlung: Median zwischen 20 % und 80 % der Zeitspanne, CPU-Mittel im selben Fenster. Vorläufig gilt die Empfehlung.
-- **Kontention aus einem parallelen Lauf** (architekt): ADR-0027 rechnet gegen seriell gemessene Dauern; nach dieser Karte laufen alle Gates parallel. Empfehlung: gegen die gespeicherten Dauern vor dem Überschreiben rechnen, dann die Dauern des Laufs schreiben. So bleibt die Schätzung in sich stimmig: höhere Dauern, kleinere Kontention. Vorläufig gilt die Empfehlung.
+- **Kontention aus einem parallelen Lauf** (architekt): ADR-0027 rechnet gegen seriell gemessene Dauern; nach dieser Karte laufen alle Gates parallel. Empfehlung war, gegen die Dauern vor dem Überschreiben zu rechnen; das zählte die Kontention doppelt (Code-Review, Nacharbeit 1). Es gilt: gegen die Dauern des Laufs rechnen und genau diese Dauern speichern.
 - **Begriffe** (fachspezialist): „Worker“, „Grad“, „Gleichzeitigkeit“, „Kontention“, „Stationärwert“ fehlen im Glossar, das nur Produktbegriffe führt. Empfehlung: Die Erklärung bleibt in dieser Anforderung.
 
 ## Manuelle Vorbereitungstätigkeiten

@@ -208,7 +208,7 @@ def gelernte_zeiten(alt: dict, laeufe: list[Lauf], aufschlag: float | None,
         kennung = sha256(repr(projektlaeufe).encode()).hexdigest()
         if letzter_lauf.get(projekt) == {"worker": grad, "kennung": kennung}:
             continue
-        faktor, neue_klassen = _lerne_projekt(klassen, projekt, projektlaeufe, grad)
+        faktor, neue_klassen = _lerne_projekt(projekt, projektlaeufe, grad)
         if faktor is not None:
             kontention.setdefault(projekt, {})[str(grad)] = faktor
         klassen.update(neue_klassen)
@@ -217,7 +217,7 @@ def gelernte_zeiten(alt: dict, laeufe: list[Lauf], aufschlag: float | None,
                 kontention=kontention, letzter_lauf=letzter_lauf, klassen=klassen)
 
 
-def _lerne_projekt(klassen, projekt, laeufe, grad):
+def _lerne_projekt(projekt, laeufe, grad):
     gemessen = defaultdict(list)
     soll_je_lauf = []
     for lauf in laeufe:
@@ -227,8 +227,7 @@ def _lerne_projekt(klassen, projekt, laeufe, grad):
                 continue
             gemessen[test.klasse].append(test.sekunden)
             im_lauf[test.klasse].append(test.sekunden)
-        basis = [klassen[name]["sekunden"] if grad > 1 and name in klassen else math.fsum(dauern)
-                 for name, dauern in im_lauf.items()]
+        basis = [math.fsum(dauern) for dauern in im_lauf.values()]
         soll_je_lauf.append(makespan(basis, grad))
     soll = math.fsum(soll_je_lauf)
     ist = math.fsum(lauf.wanduhr for lauf in laeufe)

@@ -1,6 +1,6 @@
 {
   "aufschlag": 35.0,
-  "kontention": {"KanbanE.AcceptanceTests": {"1": 1.031349718, "3": 1.228759113}, "KanbanE.BL.IntegrationTests": {"1": 1.0, "3": 1.167442715}, "KanbanE.BL.Tests": {"1": 1.244591955}},
+  "kontention": {"KanbanE.AcceptanceTests": {"1": 1.031349718, "3": 1.128738032}, "KanbanE.BL.IntegrationTests": {"1": 1.0, "3": 1.057878802}, "KanbanE.BL.Tests": {"1": 1.244591955}},
   "letzter_lauf": {"KanbanE.AcceptanceTests": {"kennung": "2cff10c334cb5827d6cb90a2f2dd5cfaee771f1cfca9ed8eed7aa8c13ae884e8", "worker": 3}, "KanbanE.BL.IntegrationTests": {"kennung": "a3a510cd706980a7c634564ebddce8a5ab65136c875914d68eae13b3a2756789", "worker": 3}, "KanbanE.BL.Tests": {"kennung": "10cd90672b718ecec3ecf6f1feaa09f964809d1131ded7a8a7a7e1d7c1256af2", "worker": 1}},
   "klassen": {
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenFokusUndDarstellungImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 150.1799399, "tests": 15},
