@@ -39,6 +39,21 @@ public class AuslieferungskonfigurationTests
     }
 
     [Test]
+    public void Wenn_die_Anleitung_gelesen_wird_dann_erklaert_sie_vor_dem_Start_das_Vertrauen_ins_SQL_Server_Zertifikat()
+    {
+        var anleitung = File.ReadAllText(Path.Combine(Auslieferungsordner(), "LIESMICH.md"));
+        var beispiel = File.ReadAllText(Path.Combine(Auslieferungsordner(), "kanbanE.beispiel.json"));
+
+        var abschnitt = anleitung.IndexOf("Zertifikat des SQL Servers", StringComparison.Ordinal);
+        var start = anleitung.IndexOf("./kanbanE", StringComparison.Ordinal);
+
+        Assert.That(abschnitt, Is.GreaterThanOrEqualTo(0).And.LessThan(start), "Das Vertrauen wird vor dem Start erklärt");
+        Assert.That(anleitung, Does.Contain("update-ca-certificates").And.Contain("Import-Certificate").And.Contain("Cert:\\LocalMachine\\Root")
+            .And.Contain("bereits vertraut").And.Contain("Encrypt=True").And.Contain("TrustServerCertificate").And.Contain("HostNameInCertificate"));
+        Assert.That(beispiel, Does.Contain("Encrypt=True").And.Not.Contain("TrustServerCertificate"));
+    }
+
+    [Test]
     public void Wenn_die_Anleitung_gelesen_wird_dann_sind_Plattform_und_SmartScreen_richtig_geschrieben()
     {
         var anleitung = File.ReadAllText(Path.Combine(Auslieferungsordner(), "LIESMICH.md"));

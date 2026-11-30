@@ -13,12 +13,38 @@ Migrationen ausführen darf. .NET muss nicht installiert sein.
    `kanbanE.json`. Ersetze die Platzhalter für SQL Server und Zugang. Setze die
    gewünschte Adresse und einen freien Port. `127.0.0.1` ist nur vom selben
    Rechner erreichbar. Schütze die Konfigurationsdatei vor fremdem Lesezugriff.
-3. Starte kanbanE **von Hand** im Terminal: unter Linux mit `./kanbanE`, unter
+3. Richte das Vertrauen ins Zertifikat des SQL Servers ein, **bevor** du kanbanE
+   startest. kanbanE verschlüsselt die Verbindung zum SQL Server (`Encrypt=True`)
+   und prüft dessen Zertifikat. Der Rechner, auf dem kanbanE läuft, muss diesem
+   Zertifikat vertrauen, und der Servername unter `Server=` muss zum Namen im
+   Zertifikat passen. Sonst endet der Start mit Exit 5 und der Meldung
+   „Datenbank nicht erreichbar“ beim Handshake vor der Anmeldung.
+   - Ist das Zertifikat auf diesem Rechner bereits vertraut, zum Beispiel weil
+     eine öffentliche oder die Firmen-CA es ausgestellt hat, ist nichts zu tun.
+   - Sonst besorge beim Betreiber des SQL Servers das öffentliche Zertifikat des
+     SQL Servers (oder seiner CA) als Datei, nie den privaten Schlüssel, und
+     richte es auf dem kanbanE-Rechner als vertrauenswürdig ein.
+     Unter Linux (Debian, Ubuntu): Datei als `sql-server.crt` nach
+     `/usr/local/share/ca-certificates/` kopieren, dann
+     `sudo update-ca-certificates`. Unter Fedora und RHEL: nach
+     `/etc/pki/ca-trust/source/anchors/` kopieren, dann `sudo update-ca-trust`.
+     Ohne Administratorrechte setze vor dem Start `SSL_CERT_FILE` auf die
+     PEM-Datei; das gilt dann nur für diesen Start und ersetzt dort die
+     Systemzertifikate.
+     Unter Windows, PowerShell als Administrator:
+     `Import-Certificate -FilePath .\sql-server.cer -CertStoreLocation Cert:\LocalMachine\Root`
+   - Das Zertifikat, das ein SQL Server ohne eigene Einrichtung selbst erzeugt,
+     trägt den Namen `SSL_Self_Signed_Fallback` und passt zu keinem Servernamen.
+     Besser ist ein eigenes Zertifikat auf dem SQL Server; sonst ergänze in
+     `datenbank` den Namen: `HostNameInCertificate=SSL_Self_Signed_Fallback`.
+   - Schalte die Prüfung nicht ab: `Encrypt=True` bleibt in `datenbank` stehen,
+     und `TrustServerCertificate=True` gehört dort nicht hinein.
+4. Starte kanbanE **von Hand** im Terminal: unter Linux mit `./kanbanE`, unter
    Windows mit `.\kanbanE.exe`. kanbanE ist **kein Dienst** und öffnet keinen
    Browser. Windows-SmartScreen kann vor dem unsignierten Programm warnen.
    Wenn der Entpackordner im temporären Verzeichnis gesperrt ist, setze vor dem
    Start `DOTNET_BUNDLE_EXTRACT_BASE_DIR` auf einen eigenen beschreibbaren Ordner.
-4. Beim ersten Start entstehen die Zertifikate neben der Konfiguration. Vertraue
+5. Beim ersten Start entstehen die Zertifikate neben der Konfiguration. Vertraue
    auf den vorgesehenen Clients dem Stammzertifikat `zertifikate/ca.pem` aus
    dieser Instanz. Gib niemals den zugehörigen privaten Schlüssel weiter.
    Öffne die in der Startzeile genannte HTTPS-Adresse und richte den Superadmin
