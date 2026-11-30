@@ -10,45 +10,29 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 public sealed class TestdatenbankLebenszyklusTests
 {
     [Test]
-    public async Task Wenn_der_pool_benutzt_wurde_dann_bleibt_der_median_unter_einer_sekunde()
+    public async Task Wenn_eine_gepoolte_datenbank_geloescht_wird_dann_ist_ihr_pool_vorher_leer_und_die_datenbank_danach_weg()
     {
-        var loeschzeiten = new List<TimeSpan>();
-        for (var durchgang = 0; durchgang < 10; durchgang++)
-        {
-            var datenbank = await Testdatenbank.AnlegenAsync();
-            await using (datenbank)
-            {
-                await PoolBenutzenAsync(datenbank);
-                Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.True, datenbank.Name);
-                loeschzeiten.Add(await LoeschenMessenAsync(datenbank));
-                Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.False, datenbank.Name);
-            }
-        }
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var verbindungskennung = await PoolBenutzenAsync(datenbank);
+        var wiederverwendeteKennung = await PoolBenutzenAsync(datenbank);
+        Assert.That(wiederverwendeteKennung, Is.EqualTo(verbindungskennung), "Positivkontrolle: Der Pool liefert dieselbe Verbindung.");
+        Guid? kennungVorDemLoeschen = null;
 
-        loeschzeiten.Sort();
-        var median = (loeschzeiten[4] + loeschzeiten[5]) / 2;
-        TestContext.Out.WriteLine($"Median Löschen: {median.TotalMilliseconds:F1} ms");
-        Assert.That(median.TotalMilliseconds, Is.LessThanOrEqualTo(1000), "Median Löschen in ms");
+        await datenbank.LoeschenAsync(async () =>
+        {
+            Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.True, datenbank.Name);
+            kennungVorDemLoeschen = await PoolBenutzenAsync(datenbank, poolDanachLeeren: true);
+        });
+
+        Assert.That(kennungVorDemLoeschen, Is.Not.Null.And.Not.EqualTo(verbindungskennung),
+            "Vor dem Löschen darf der Pool die alte Verbindung nicht mehr liefern.");
+        Assert.That(await StehtImServerkatalogAsync(datenbank.Name), Is.False, datenbank.Name);
     }
 
     [Test]
-    public async Task Wenn_drei_gepoolte_datenbanken_gleichzeitig_geloescht_werden_dann_braucht_jede_hoechstens_eine_sekunde()
+    public async Task Wenn_drei_gepoolte_datenbanken_gleichzeitig_geloescht_werden_dann_sind_alle_aus_dem_katalog_entfernt()
     {
-        await using var erste = await Testdatenbank.AnlegenAsync();
-        await using var zweite = await Testdatenbank.AnlegenAsync();
-        await using var dritte = await Testdatenbank.AnlegenAsync();
-        await PoolBenutzenAsync(erste);
-        await PoolBenutzenAsync(zweite);
-        await PoolBenutzenAsync(dritte);
-
-        Testdatenbank[] datenbanken = [erste, zweite, dritte];
-        await PruefeKatalogzustandAsync(datenbanken, erwartetVorhanden: true);
-        var loeschzeiten = await Task.WhenAll(datenbanken.Select(LoeschenMessenAsync));
-        await PruefeKatalogzustandAsync(datenbanken, erwartetVorhanden: false);
-
-        var loeschzeitenInMillisekunden = loeschzeiten.Select(zeit => zeit.TotalMilliseconds).ToArray();
-        TestContext.Out.WriteLine($"Löschen parallel in ms: {string.Join(", ", loeschzeitenInMillisekunden)}");
-        Assert.That(loeschzeitenInMillisekunden, Is.All.LessThanOrEqualTo(1000));
+        await MitGepooltenDatenbankenAsync(3, datenbanken => Task.WhenAll(datenbanken.Select(d => d.LoeschenAsync())));
     }
 
     [Test]
@@ -67,20 +51,113 @@ public sealed class TestdatenbankLebenszyklusTests
         });
     }
 
-    private static async Task PoolBenutzenAsync(Testdatenbank datenbank)
+    [TestCase(1, 10)]
+    [TestCase(3, 2)]
+    [Explicit("K1-Leistungsmessung auf vergleichbarer Last, kein Gate-Test.")]
+    [Category("Messung")]
+    public async Task Wenn_gepoolte_datenbanken_geloescht_werden_dann_haelt_pool_leeren_das_k1_zeitlimit_ein(
+        int loeschgrad, int anzahlPaare)
+    {
+        var mitPoolLeeren = new List<TimeSpan>();
+        var ohnePoolLeeren = new List<TimeSpan>();
+        for (var paar = 0; paar < anzahlPaare; paar++)
+        {
+            var mitPoolLeerenZuerst = paar % 2 == 0;
+            if (mitPoolLeerenZuerst)
+            {
+                mitPoolLeeren.AddRange(await MesseLoeschgruppeAsync(loeschgrad, d => d.LoeschenAsync()));
+                ohnePoolLeeren.AddRange(await MesseLoeschgruppeAsync(loeschgrad, d => d.LoeschenOhnePoolLeerenAsync()));
+            }
+            else
+            {
+                ohnePoolLeeren.AddRange(await MesseLoeschgruppeAsync(loeschgrad, d => d.LoeschenOhnePoolLeerenAsync()));
+                mitPoolLeeren.AddRange(await MesseLoeschgruppeAsync(loeschgrad, d => d.LoeschenAsync()));
+            }
+        }
+
+        var medianMitPoolLeeren = MedianInMillisekunden(mitPoolLeeren);
+        var medianOhnePoolLeeren = MedianInMillisekunden(ohnePoolLeeren);
+        var maximumMitPoolLeeren = mitPoolLeeren.Max().TotalMilliseconds;
+        TestContext.Out.WriteLine($"K1 Grad {loeschgrad}, n={mitPoolLeeren.Count} je Arm (ms): " +
+            $"Median mit/ohne ClearPool {medianMitPoolLeeren:F1}/{medianOhnePoolLeeren:F1}; " +
+            $"Maximum mit ClearPool {maximumMitPoolLeeren:F1}.");
+
+        const double k1GrenzeInMillisekunden = 1000;
+        Assert.That(medianMitPoolLeeren, Is.LessThan(medianOhnePoolLeeren), "Gepaarter Vergleich der Mediane");
+        var istParalleleLoeschung = loeschgrad > 1;
+        if (istParalleleLoeschung)
+        {
+            Assert.That(maximumMitPoolLeeren, Is.LessThanOrEqualTo(k1GrenzeInMillisekunden), "K1: jede parallele Löschung");
+        }
+        else
+        {
+            Assert.That(medianMitPoolLeeren, Is.LessThanOrEqualTo(k1GrenzeInMillisekunden), "K1: Median der einzelnen Löschungen");
+        }
+    }
+
+    private static double MedianInMillisekunden(List<TimeSpan> zeiten)
+    {
+        zeiten.Sort();
+        var mitte = zeiten.Count / 2;
+        return ((zeiten[mitte - 1] + zeiten[mitte]) / 2).TotalMilliseconds;
+    }
+
+    private static async Task<Guid> PoolBenutzenAsync(Testdatenbank datenbank, bool poolDanachLeeren = false)
     {
         await using var verbindung = new SqlConnection(datenbank.Verbindungszeichenfolge);
         await verbindung.OpenAsync();
+        var verbindungskennung = verbindung.ClientConnectionId;
+        if (poolDanachLeeren)
+        {
+            SqlConnection.ClearPool(verbindung);
+        }
+
+        await verbindung.CloseAsync();
+        Assert.That(verbindung.State, Is.EqualTo(ConnectionState.Closed));
+        return verbindungskennung;
     }
 
-    private static async Task<TimeSpan> LoeschenMessenAsync(Testdatenbank datenbank)
+    private static async Task<TimeSpan[]> MesseLoeschgruppeAsync(int anzahl, Func<Testdatenbank, Task> loeschen)
     {
-        var stoppuhr = Stopwatch.StartNew();
-        await datenbank.LoeschenAsync();
-        return stoppuhr.Elapsed;
+        TimeSpan[] zeiten = [];
+        await MitGepooltenDatenbankenAsync(anzahl, async datenbanken =>
+        {
+            var loeschungen = datenbanken.Select(d => MesseLoeschzeitAsync(d, loeschen));
+            zeiten = await Task.WhenAll(loeschungen);
+        });
+        return zeiten;
     }
 
-    private static async Task PruefeKatalogzustandAsync(Testdatenbank[] datenbanken, bool erwartetVorhanden)
+    private static async Task<TimeSpan> MesseLoeschzeitAsync(Testdatenbank datenbank, Func<Testdatenbank, Task> loeschen)
+    {
+        var start = Stopwatch.GetTimestamp();
+        await loeschen(datenbank);
+        return Stopwatch.GetElapsedTime(start);
+    }
+
+    private static async Task MitGepooltenDatenbankenAsync(int anzahl, Func<List<Testdatenbank>, Task> loeschen)
+    {
+        var datenbanken = new List<Testdatenbank>();
+        try
+        {
+            for (var i = 0; i < anzahl; i++)
+            {
+                var datenbank = await Testdatenbank.AnlegenAsync();
+                datenbanken.Add(datenbank);
+                await PoolBenutzenAsync(datenbank);
+            }
+
+            await PruefeKatalogzustandAsync(datenbanken, erwartetVorhanden: true);
+            await loeschen(datenbanken);
+            await PruefeKatalogzustandAsync(datenbanken, erwartetVorhanden: false);
+        }
+        finally
+        {
+            await Task.WhenAll(datenbanken.Select(d => d.DisposeAsync().AsTask()));
+        }
+    }
+
+    private static async Task PruefeKatalogzustandAsync(List<Testdatenbank> datenbanken, bool erwartetVorhanden)
     {
         foreach (var datenbank in datenbanken)
         {

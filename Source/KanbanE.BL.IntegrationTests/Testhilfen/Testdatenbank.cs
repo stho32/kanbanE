@@ -35,10 +35,25 @@ internal sealed class Testdatenbank : IAsyncDisposable
         return new Testdatenbank(name);
     }
 
-    public async Task LoeschenAsync()
+    public async Task LoeschenAsync(Func<Task>? beobachteVorDemLoeschen = null)
+    {
+        LeereVerbindungspool();
+        if (beobachteVorDemLoeschen is not null)
+        {
+            await beobachteVorDemLoeschen();
+        }
+
+        await LoeschenOhnePoolLeerenAsync();
+    }
+
+    private void LeereVerbindungspool()
     {
         using var poolverbindung = new SqlConnection(Verbindungszeichenfolge);
         SqlConnection.ClearPool(poolverbindung);
+    }
+
+    internal async Task LoeschenOhnePoolLeerenAsync()
+    {
         await using var verbindung = new SqlConnection(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank());
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
