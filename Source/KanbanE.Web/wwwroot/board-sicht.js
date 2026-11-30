@@ -35,7 +35,7 @@
   }
 
   function verberge() {
-    brichZiehenAb();
+    ziehen.brichAb();
     bewegungsfehlerDomElement.hidden = true;
     kanbanE.aufgabeNeu.vergiss();
     istAngemeldet = false;
@@ -63,7 +63,7 @@
   }
 
   async function folgeDerAdresse(fokusAufBoard) {
-    brichZiehenAb();
+    ziehen.brichAb();
     bewegungsfehlerDomElement.hidden = true;
     laufendeKennung += 1;
     gefolgteAdresse = window.location.hash;
@@ -638,7 +638,6 @@
   }
 
   function zeichneProjektion(board, spaltenIds) {
-    brichZiehenAb();
     const sichtbareSpalten = projiziereSpalten(board);
     for (const id of new Set(spaltenIds)) {
       const spalte = sichtbareSpalten.find(eintrag => eintrag.id === id);
@@ -647,6 +646,8 @@
         ersetzeBahn(board, spalte, alteBahnDomElement);
       }
     }
+
+    ziehen.nachNeuzeichnen();
   }
 
   function ersetzeBahn(board, spalte, alteBahnDomElement) {
@@ -677,7 +678,7 @@
     nach.anzahl += 1;
   }
 
-  const brichZiehenAb = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte);
+  const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte);
   window.addEventListener("hashchange", beiAdresswechsel);
   erneutDomElement.addEventListener("click", function () {
     folgeDerAdresse(true);

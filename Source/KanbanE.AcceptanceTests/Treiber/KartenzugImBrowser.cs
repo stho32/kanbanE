@@ -186,10 +186,15 @@ internal sealed partial class Boardsicht
             if (stand == Zugstand.ImZug)
             {
                 await Assertions.Expect(Bereich.Locator(".zieh-karte")).ToHaveCountAsync(1);
-                await Assertions.Expect(Bereich.Locator(".zieh-einfuegemarke")).ToHaveCountAsync(1);
                 await Assertions.Expect(seite.Locator("#board-ansage")).Not.ToHaveTextAsync("Bewegen abgebrochen.");
+                if (erstantwort == Erstantwort.Bestaetigt)
+                {
+                    // Nur die Fehlermeldung schiebt das Bild; ohne sie steht der Zeiger noch über der Stelle, und die Marke bleibt.
+                    await Assertions.Expect(Bereich.Locator(".zieh-einfuegemarke")).ToHaveCountAsync(1);
+                }
             }
 
+            zielpunkt = await ErmittleZielpunktAsync(ziel);
             await SetzeZweiteGesteFortAsync(stand, start, zielpunkt, sitzung);
             await LasseLosAsync(sitzung);
             var spalte = "In Arbeit";
@@ -236,18 +241,24 @@ internal sealed partial class Boardsicht
 
     private async Task SetzeZweiteGesteFortAsync(Zugstand stand, Zeigerpunkt start, Zeigerpunkt ziel, ICDPSession? sitzung)
     {
-        if (stand == Zugstand.ImZug)
-        {
-            return;
-        }
-
         if (sitzung is null)
         {
-            await seite.Mouse.MoveAsync(start.X + 6, start.Y);
+            if (stand == Zugstand.VorDemZug)
+            {
+                await seite.Mouse.MoveAsync(start.X + 6, start.Y);
+            }
+
             await seite.Mouse.MoveAsync(ziel.X, ziel.Y);
         }
         else
         {
+            if (stand == Zugstand.ImZug)
+            {
+                await SendeTouchAsync(sitzung, "touchMove", [new { x = ziel.X, y = ziel.Y }]);
+                await Assertions.Expect(Bereich.Locator(".zieh-einfuegemarke")).ToHaveCountAsync(1);
+                return;
+            }
+
             await seite.Clock.RunForAsync(400);
             await seite.Clock.ResumeAsync();
             await Assertions.Expect(Bereich.Locator(".zieh-karte")).ToHaveCountAsync(1);

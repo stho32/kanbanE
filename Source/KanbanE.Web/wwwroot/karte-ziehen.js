@@ -8,7 +8,8 @@
     const markeDomElement = document.createElement("div");
     markeDomElement.className = "zieh-einfuegemarke";
     markeDomElement.setAttribute("aria-hidden", "true");
-    return binde(bahnenDomElement, greife, ziehe, lasseFallen, brichAb);
+    const brichGesteAb = binde(bahnenDomElement, findeKarte, greife, ziehe, lasseFallen, brichAb);
+    return { brichAb: brichGesteAb, nachNeuzeichnen };
 
     function greife(karteDomElement, anfang) {
       const karteRect = karteDomElement.getBoundingClientRect();
@@ -23,7 +24,7 @@
       karteDomElement.closest(".karten").focus({ preventScroll: true });
       const titel = karteDomElement.querySelector(".titel").textContent;
       const randzone = Number.parseFloat(getComputedStyle(bahnenDomElement).getPropertyValue("--kd-ziel"));
-      zug = { karteDomElement, kopieDomElement, versatzX: anfang.x - karteRect.left, versatzY: anfang.y - karteRect.top,
+      zug = { aufgabe: karteDomElement.dataset.aufgabe, karteDomElement, kopieDomElement, versatzX: anfang.x - karteRect.left, versatzY: anfang.y - karteRect.top,
         punkt: anfang, stelle: null, bild: null, letztesBild: null, randzone };
       ansageDomElement.textContent = "Gegriffen: „" + titel + "“. Der Platz bleibt frei.";
       zug.bild = window.requestAnimationFrame(scrolleAmRand);
@@ -45,10 +46,10 @@
         return;
       }
 
-      const { listeDomElement, oben, index } = zug.stelle;
+      const { listeDomElement, oben, index, spalte } = zug.stelle;
       markeDomElement.style.top = (oben + listeDomElement.scrollTop) + "px";
       listeDomElement.append(markeDomElement);
-      if (vorher?.listeDomElement !== listeDomElement || vorher?.index !== index) {
+      if (vorher?.spalte !== spalte || vorher?.index !== index) {
         const name = listeDomElement.closest(".bahn").querySelector(".name").textContent;
         sageEinfuegestelle(index, name);
       }
@@ -106,8 +107,8 @@
         return;
       }
 
-      const aufgabe = zug.karteDomElement.dataset.aufgabe;
-      const spalte = Number(stelle.listeDomElement.closest(".bahn").dataset.spalte);
+      const aufgabe = zug.aufgabe;
+      const spalte = stelle.spalte;
       raeumeZugAuf();
       bewegeKarte(aufgabe, spalte, stelle.index);
     }
@@ -115,6 +116,24 @@
     function brichAb() {
       raeumeZugAuf();
       ansageDomElement.textContent = "Bewegen abgebrochen.";
+    }
+
+    // Die Sicht ersetzt Bahnen, während jemand zieht (Antwort auf einen früheren Zug, Nachlesen): Die Geste bleibt, nur ihre Bezüge
+    // auf die Karte und die Liste werden neu gesetzt. Ist die gegriffene Karte nicht mehr da, endet der Zug wie ein Abbruch.
+    function nachNeuzeichnen() {
+      if (zug === null) {
+        return;
+      }
+
+      const karteDomElement = findeKarte(bahnenDomElement, zug.aufgabe);
+      if (karteDomElement === null) {
+        brichGesteAb();
+        return;
+      }
+
+      zug.karteDomElement = karteDomElement;
+      karteDomElement.classList.add("ka-gezogen");
+      zeichneMarke(zug.punkt);
     }
 
     function raeumeZugAuf() {
@@ -139,7 +158,13 @@
     const vorher = kartenRechtecke[index - 1];
     const nachher = kartenRechtecke[index];
     const oben = positionDerMarke(listeRect, vorher, nachher) - listeRect.top;
-    return { listeDomElement, oben, index };
+    const spalte = Number(listeDomElement.closest(".bahn").dataset.spalte);
+    return { listeDomElement, oben, index, spalte };
+  }
+
+  function findeKarte(bahnenDomElement, aufgabe) {
+    const karten = bahnenDomElement.querySelectorAll(".ka[data-aufgabe]");
+    return Array.from(karten).find(karte => karte.dataset.aufgabe === aufgabe) ?? null;
   }
 
   function einfuegeindex(y, rechtecke) {
@@ -180,7 +205,7 @@
     return 0;
   }
 
-  function binde(bahnenDomElement, beimGreifen, beimZiehen, beimLoslassen, beimAbbruch) {
+  function binde(bahnenDomElement, findeKarteImBild, beimGreifen, beimZiehen, beimLoslassen, beimAbbruch) {
     let geste = null;
 
     bahnenDomElement.addEventListener("pointerdown", fasseAn);
@@ -189,11 +214,7 @@
     bahnenDomElement.addEventListener("lostpointercapture", zeigerVerloren);
     window.addEventListener("pointercancel", zeigerVerloren);
     window.addEventListener("blur", brichAb);
-    bahnenDomElement.addEventListener("touchmove", function (ereignis) {
-      if (geste?.zieht && geste.istTouch && ereignis.cancelable) {
-        ereignis.preventDefault();
-      }
-    }, { passive: false });
+    bahnenDomElement.addEventListener("touchmove", verhindereScrollen, { passive: false });
     bahnenDomElement.addEventListener("contextmenu", function (ereignis) {
       if (geste?.istTouch) {
         ereignis.preventDefault();
@@ -211,8 +232,13 @@
 
       const punkt = zeigerpunkt(ereignis);
       const istTouch = ereignis.pointerType === "touch";
-      geste = { karteDomElement, id: ereignis.pointerId, anfang: punkt, punkt, istTouch, zieht: false, frist: null };
+      geste = { aufgabe: karteDomElement.dataset.aufgabe, id: ereignis.pointerId, anfang: punkt, punkt, istTouch, zieht: false, frist: null,
+        beruehrtesElement: null };
       if (istTouch) {
+        // Ersetzt die Sicht die berührte Karte, solange der Finger liegt, gehen die Touch-Ereignisse weiter an das alte, ausgehängte
+        // Element und erreichen die Bahnen nicht mehr: dort am Element selbst das Scrollen verhindern.
+        geste.beruehrtesElement = ereignis.target;
+        ereignis.target.addEventListener("touchmove", verhindereScrollen, { passive: false });
         const haltezeitInMillisekunden = 350;
         geste.frist = window.setTimeout(beginneZug, haltezeitInMillisekunden);
       }
@@ -241,15 +267,23 @@
       }
     }
 
+    function verhindereScrollen(ereignis) {
+      if (geste?.zieht && geste.istTouch && ereignis.cancelable) {
+        ereignis.preventDefault();
+      }
+    }
+
+    // Die Karte wird erst jetzt gesucht: Eine Antwort oder ein Nachlesen kann ihre Bahn seit dem Berühren ersetzt haben.
     function beginneZug() {
-      if (!geste.karteDomElement.isConnected) {
+      const karteDomElement = findeKarteImBild(bahnenDomElement, geste.aufgabe);
+      if (karteDomElement === null) {
         beendeGeste();
         return;
       }
 
       bahnenDomElement.setPointerCapture(geste.id);
       geste.zieht = true;
-      beimGreifen(geste.karteDomElement, geste.anfang);
+      beimGreifen(karteDomElement, geste.anfang);
       if (!geste.istTouch) {
         beimZiehen(geste.punkt);
       }
@@ -283,6 +317,7 @@
       const beendet = geste;
       geste = null;
       window.clearTimeout(beendet.frist);
+      beendet.beruehrtesElement?.removeEventListener("touchmove", verhindereScrollen);
       if (bahnenDomElement.hasPointerCapture(beendet.id)) {
         bahnenDomElement.releasePointerCapture(beendet.id);
       }
