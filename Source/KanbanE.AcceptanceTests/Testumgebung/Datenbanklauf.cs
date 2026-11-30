@@ -5,6 +5,7 @@ namespace KanbanE.AcceptanceTests;
 [SetUpFixture]
 public sealed class Datenbanklauf
 {
+    // stil-check: C18 Aufräumen verwaister Datenbanken ist Lauf-Infrastruktur, kein Test-Arrange.
     [OneTimeSetUp]
     public async Task VorDemErstenTestAsync()
     {
@@ -13,6 +14,7 @@ public sealed class Datenbanklauf
         TestContext.Progress.WriteLine($"Testdatenbanklauf {Testdatenbank.Laufkennung}: {anzahl} alte Reste aufgeräumt.");
     }
 
+    // stil-check: C18 Nur am Laufende lässt sich feststellen, ob ein Test seine Datenbank zurückließ.
     [OneTimeTearDown]
     public async Task NachDemLetztenTestAsync()
     {

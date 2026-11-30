@@ -64,7 +64,7 @@ public sealed class TestdatenbankLebenszyklusTests
     [Test]
     [Explicit("Messung der Vorlagenschwelle, kein Gate-Test.")]
     [Category("Messung")]
-    public async Task Misst_anlegen_migrieren_und_loeschen_in_zehn_durchgaengen()
+    public async Task Wenn_die_messung_ausdruecklich_startet_dann_meldet_sie_anlegen_migrationen_und_loeschen()
     {
         var anlegezeiten = new List<TimeSpan>();
         var migrationszeiten = new List<TimeSpan>();
@@ -75,7 +75,7 @@ public sealed class TestdatenbankLebenszyklusTests
             var start = Stopwatch.GetTimestamp();
             await using var datenbank = await Testdatenbank.AnlegenAsync();
             var angelegt = Stopwatch.GetTimestamp();
-            await new MigrationenEinspielen().EinspielenAsync(datenbank.Verbindungszeichenfolge, DateTimeOffset.Now);
+            await new MigrationenEinspielen().EinspielenAsync(datenbank.Verbindungszeichenfolge, DateTimeOffset.UnixEpoch);
             anlegezeiten.Add(Stopwatch.GetElapsedTime(start, angelegt));
             migrationszeiten.Add(Stopwatch.GetElapsedTime(angelegt));
             anlegeUndMigrationszeiten.Add(Stopwatch.GetElapsedTime(start));

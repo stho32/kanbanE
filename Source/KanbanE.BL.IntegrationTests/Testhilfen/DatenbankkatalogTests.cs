@@ -28,8 +28,7 @@ public sealed class DatenbankkatalogTests
     private static async Task<string[]> NamenDerTestdatenbankenAsync(Testdatenbank fremd, Testdatenbank eigen)
     {
         var (_, datenbanken) = await Datenbankkatalog.LesenAsync();
-        return datenbanken.Where(eintrag => eintrag.Name == fremd.Name || eintrag.Name == eigen.Name)
-            .Select(eintrag => eintrag.Name)
-            .ToArray();
+        var testdatenbanken = datenbanken.Where(eintrag => eintrag.Name == fremd.Name || eintrag.Name == eigen.Name);
+        return testdatenbanken.Select(eintrag => eintrag.Name).ToArray();
     }
 }
