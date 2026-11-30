@@ -339,10 +339,25 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   background:var(--kd-sunken);color:var(--kd-text);font-size:12px}
 .info-hinweis b{font-size:12px;font-weight:600}
 .info-bereich .meldung{font-size:11.5px}
+/* 409-Kopie: der eigene Entwurf bleibt schreibgeschützt sichtbar, verwerfbar über einen Textknopf. */
+.info-kopie{display:flex;flex-direction:column;border:1px solid var(--kd-line-strong);background:var(--kd-sunken)}
+.info-kopie-kopf{display:flex;align-items:center;gap:6px;padding:2px 4px 2px 8px;border-bottom:1px solid var(--kd-line)}
+.info-kopie-kopf b{font-size:11.5px;font-weight:600;color:var(--kd-text)}
+.info-kopie .textknopf{margin-left:auto;font-size:11.5px}
+.info-kopie .textknopf.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:-2px}
+.info-kopie-text{max-height:112px;overflow:auto;padding:6px 8px;font:11.5px/1.45 var(--kd-mono);color:var(--kd-text);
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.info-kopie-text:focus-visible,.info-kopie-text.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:-2px}
+/* Live-Ereignis beim Bearbeiten: gedämpfte Statuszeile über dem Feld, keine Warnung. */
+.info-status{display:block;padding:8px 10px;border:1px solid var(--kd-line-strong);background:var(--kd-sunken);
+  color:var(--kd-text);font-size:12px}
+.info-status b{font-weight:600}
 /* 360 px: der Bereich ist ein Blatt von unten (M3 Bottom Sheet, standard) — nur oben und unten. */
 .info-bild.s360{height:640px}
 .info-bild.s360 .bahnen{min-height:120px}
 .info-bild.s360 .info-bereich{flex:0 0 376px;width:100%;border:0;border-top:1px solid var(--kd-line-strong)}
+.info-bild.s360 .info-editor.mit-kopie .info-feld{min-height:96px}
+.info-bild.s360 .info-kopie-text{max-height:none}
 
 </style>
 </helmet>
@@ -393,6 +408,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#info-bearbeiten">Info: bearbeiten</a></li>
     <li><a href="#info-ohne-recht">Info: ohne Schreibrecht</a></li>
     <li><a href="#info-veraltet">Info: 409</a></li>
+    <li><a href="#info-veraltet-kopie">Info: 409 mit Kopie</a></li>
+    <li><a href="#info-live-hinweis">Info: Live-Hinweis</a></li>
     <li><a href="#info-zu-schnell">Info: 503</a></li>
   </ol>
 </header>
@@ -4312,7 +4329,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="info-veraltet">
   <div class="bst-kopf">
     <h2>Zustand „Info inzwischen geändert“ (409) <span class="id">#info-veraltet</span></h2>
-    <p>Beim Speichern war die gelesene Version nicht mehr die neueste (409 <code>info.veraltet</code>): Der Entwurf bleibt stehen, darüber steht in <code>role="alert"</code> „Der Text wurde inzwischen geändert.“ Zwei Wege: <b>„Meine Fassung speichern“</b> (neu lesen, Version übernehmen, erneut senden) und <b>„Neuen Text laden“</b> (Entwurf bleibt als Kopie sichtbar, bis er verworfen wird) — ADR-0030, Festlegung 10. Der Zähler bleibt.</p>
+    <p>Beim Speichern war die gelesene Version nicht mehr die neueste (409 <code>info.veraltet</code>): Der Entwurf bleibt stehen, darüber steht in <code>role="alert"</code> „Der Text wurde inzwischen geändert.“ und der Satz „Dein Entwurf steht noch da. „Meine Fassung speichern“ ersetzt den neuen Text; „Neuen Text laden“ behält deinen Entwurf als Kopie.“ — bei jeder Breite wörtlich gleich. Zwei Wege: <b>„Meine Fassung speichern“</b> (neu lesen, Version übernehmen, erneut senden) und <b>„Neuen Text laden“</b> (der neue Text kommt ins Feld, der Entwurf bleibt als <a href="#info-veraltet-kopie">Kopie</a> sichtbar, bis er verworfen wird) — ADR-0030, Festlegung 10; PO #176. Der Zähler bleibt.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts · Konflikt</p>
@@ -4338,7 +4355,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
           <div class="info-kopf"><h3 id="info-veraltet-hell-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
           <div class="info-editor">
-            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da. Speichere ihn als deine Fassung oder lade den neuen Text.</span></div>
+            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da. „Meine Fassung speichern“ ersetzt den neuen Text; „Neuen Text laden“ behält deinen Entwurf als Kopie.</span></div>
             <label class="nur-screen" for="info-veraltet-hell-feld">Info-Text als Markdown</label>
             <textarea class="info-feld" id="info-veraltet-hell-feld" spellcheck="false">## Quellen und Gate
 
@@ -4380,7 +4397,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
           <div class="info-kopf"><h3 id="info-veraltet-dunkel-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
           <div class="info-editor">
-            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da. Speichere ihn als deine Fassung oder lade den neuen Text.</span></div>
+            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da. „Meine Fassung speichern“ ersetzt den neuen Text; „Neuen Text laden“ behält deinen Entwurf als Kopie.</span></div>
             <label class="nur-screen" for="info-veraltet-dunkel-feld">Info-Text als Markdown</label>
             <textarea class="info-feld" id="info-veraltet-dunkel-feld" spellcheck="false">## Quellen und Gate
 
@@ -4421,7 +4438,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
           <div class="info-kopf"><h3 id="info-veraltet-360-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
           <div class="info-editor">
-            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da.</span></div>
+            <div class="meldung" role="alert"><b>Der Text wurde inzwischen geändert.</b><span>Dein Entwurf steht noch da. „Meine Fassung speichern“ ersetzt den neuen Text; „Neuen Text laden“ behält deinen Entwurf als Kopie.</span></div>
             <label class="nur-screen" for="info-veraltet-360-feld">Info-Text als Markdown</label>
             <textarea class="info-feld" id="info-veraltet-360-feld" spellcheck="false">## Quellen und Gate
 
@@ -4433,6 +4450,305 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
               <span class="info-zaehler">67 / 10 000 Zeichen</span>
               <button class="btn" type="button">Neuen Text laden</button>
               <button class="btn btn-haupt" type="button">Meine Fassung speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-veraltet-kopie">
+  <div class="bst-kopf">
+    <h2>Zustand „409, Entwurf als Kopie“ <span class="id">#info-veraltet-kopie</span></h2>
+    <p>Nach <b>„Neuen Text laden“</b> trägt das Feld den neuen Text der anderen Fassung; darunter steht der eigene Entwurf schreibgeschützt in einer fokussierbaren Fläche <b>„Dein Entwurf (Kopie)“</b> mit dem Textknopf <b>„Kopie verwerfen“</b>. <b>„Abbrechen“</b> schließt beides. Ohne Historie wäre ein Überschreiben unwiederbringlich (PO #176; ADR-0030, Festlegung 10). Der Fokus liegt im hellen Bild in der Kopie, im dunklen auf „Kopie verwerfen“, am Handy in der Kopie.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts · Fokus in der Kopie</p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-veraltet-kopie-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-veraltet-kopie-hell-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-veraltet-kopie-hell-bereich" role="region" aria-labelledby="info-veraltet-kopie-hell-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-veraltet-kopie-hell-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor mit-kopie">
+            <label class="nur-screen" for="info-veraltet-kopie-hell-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-veraltet-kopie-hell-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 74 % Credits
+- DeepSeek: 39 % Credits
+- Mistral: 12 % Credits
+
+`gate: 13 min 05 s`</textarea>
+            <div class="info-kopie" role="group" aria-labelledby="info-veraltet-kopie-hell-k-h">
+              <div class="info-kopie-kopf"><b id="info-veraltet-kopie-hell-k-h">Dein Entwurf (Kopie)</b><button class="textknopf" type="button">Kopie verwerfen</button></div>
+              <div class="info-kopie-text zeigt-fokus" tabindex="0" aria-label="Dein Entwurf (Kopie)">## Quellen und Gate
+
+- Anthropic: 78 % Credits
+- DeepSeek: 41 % Credits
+
+`gate: 12 min 40 s`</div>
+            </div>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">116 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · rechts · Fokus auf „Kopie verwerfen“</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-veraltet-kopie-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-veraltet-kopie-dunkel-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-veraltet-kopie-dunkel-bereich" role="region" aria-labelledby="info-veraltet-kopie-dunkel-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-veraltet-kopie-dunkel-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor mit-kopie">
+            <label class="nur-screen" for="info-veraltet-kopie-dunkel-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-veraltet-kopie-dunkel-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 74 % Credits
+- DeepSeek: 39 % Credits
+- Mistral: 12 % Credits
+
+`gate: 13 min 05 s`</textarea>
+            <div class="info-kopie" role="group" aria-labelledby="info-veraltet-kopie-dunkel-k-h">
+              <div class="info-kopie-kopf"><b id="info-veraltet-kopie-dunkel-k-h">Dein Entwurf (Kopie)</b><button class="textknopf zeigt-fokus" type="button">Kopie verwerfen</button></div>
+              <div class="info-kopie-text" tabindex="0" aria-label="Dein Entwurf (Kopie)">## Quellen und Gate
+
+- Anthropic: 78 % Credits
+- DeepSeek: 41 % Credits
+
+`gate: 12 min 40 s`</div>
+            </div>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">116 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · Fokus in der Kopie</p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-veraltet-kopie-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-veraltet-kopie-360-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-veraltet-kopie-360-bereich" role="region" aria-labelledby="info-veraltet-kopie-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-veraltet-kopie-360-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor mit-kopie">
+            <label class="nur-screen" for="info-veraltet-kopie-360-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld" id="info-veraltet-kopie-360-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 74 % Credits
+- Mistral: 12 % Credits
+
+`gate: 13 min 05 s`</textarea>
+            <div class="info-kopie" role="group" aria-labelledby="info-veraltet-kopie-360-k-h">
+              <div class="info-kopie-kopf"><b id="info-veraltet-kopie-360-k-h">Dein Entwurf (Kopie)</b><button class="textknopf" type="button">Kopie verwerfen</button></div>
+              <div class="info-kopie-text zeigt-fokus" tabindex="0" aria-label="Dein Entwurf (Kopie)">## Quellen und Gate
+
+- Anthropic: 78 % Credits</div>
+            </div>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">91 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="info-live-hinweis">
+  <div class="bst-kopf">
+    <h2>Zustand „Live-Ereignis beim Bearbeiten“ <span class="id">#info-live-hinweis</span></h2>
+    <p>Ein Ereignis meldet eine fremde Änderung, während jemand bearbeitet: Über dem Feld steht gedämpft in <code>role="status"</code> „Inzwischen geändert von jb · 30.11.2026, 16:58. Dein Entwurf bleibt stehen.“ Ist der Bearbeiter unbekannt, lautet der erste Satz nur „Inzwischen geändert.“ Entwurf, Zähler und Fokus bleiben unberührt, der gezeigte Text wird nicht ersetzt (ADR-0030, Festlegung 10; PO #176).</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · rechts · Bearbeiter bekannt</p>
+      <div class="bild info-bild" data-theme="light" style="width:1280px" data-zustand="info-live-hinweis-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-live-hinweis-hell-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-live-hinweis-hell-bereich" role="region" aria-labelledby="info-live-hinweis-hell-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-live-hinweis-hell-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="info-status" role="status"><b>Inzwischen geändert von jb · 30.11.2026, 16:58.</b> Dein Entwurf bleibt stehen.</div>
+            <label class="nur-screen" for="info-live-hinweis-hell-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld zeigt-fokus" id="info-live-hinweis-hell-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+- DeepSeek: 41 % Credits
+
+| Quelle | Credits | Stand |
+|---|---|---|
+| Anthropic | 82 % | 16:40 |
+| DeepSeek | 41 % | 16:42 |
+
+`gate: 12 min 40 s`
+
+[Credits-Quelle](https://status.example.com/quellen)</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">247 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · rechts · Bearbeiter bekannt</p>
+      <div class="bild info-bild" data-theme="dark" style="width:1280px" data-zustand="info-live-hinweis-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-live-hinweis-dunkel-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button" aria-keyshortcuts="n">+ Neue Aufgabe<kbd>n</kbd></button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+            <section class="bahn" aria-label="In Arbeit"><h3 class="bahn-kopf"><span class="name">In Arbeit</span><span class="n">1<span class="nur-screen"> Karte</span></span></h3><ol class="karten" tabindex="0" aria-label="In Arbeit"><li class="ka"><span class="r0"><span class="nr">#4</span><span class="titel">Einladung per Link prüfen</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich" id="info-live-hinweis-dunkel-bereich" role="region" aria-labelledby="info-live-hinweis-dunkel-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite des Info-Bereichs ändern" aria-valuemin="160" aria-valuemax="768" aria-valuenow="320"></div>
+          <div class="info-kopf"><h3 id="info-live-hinweis-dunkel-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="info-status" role="status"><b>Inzwischen geändert von jb · 30.11.2026, 16:58.</b> Dein Entwurf bleibt stehen.</div>
+            <label class="nur-screen" for="info-live-hinweis-dunkel-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld zeigt-fokus" id="info-live-hinweis-dunkel-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+- DeepSeek: 41 % Credits
+
+| Quelle | Credits | Stand |
+|---|---|---|
+| Anthropic | 82 % | 16:40 |
+| DeepSeek | 41 % | 16:42 |
+
+`gate: 12 min 40 s`
+
+[Credits-Quelle](https://status.example.com/quellen)</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">247 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Blatt von unten · Bearbeiter unbekannt</p>
+      <div class="bild s360 touch info-bild" data-theme="light" data-zustand="info-live-hinweis-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl"><button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button></div>
+        <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a></nav>
+        <div class="rechts">
+          <button class="kz-btn info-knopf" type="button" aria-expanded="true" aria-controls="info-live-hinweis-360-bereich">Info<span class="info-punkt" aria-hidden="true"></span><span class="nur-screen">, Text vorhanden</span></button>
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <div class="info-rahmen spalte">
+        <main class="haupt">
+          <div class="titelzeile"><h2 class="bordtitel">Entwicklung</h2><button class="btn btn-haupt" type="button">+ Neue Aufgabe</button></div>
+          <div class="bahnen">
+            <section class="bahn" aria-label="Zu erledigen"><h3 class="bahn-kopf"><span class="name">Zu erledigen</span><span class="n">2<span class="nur-screen"> Karten</span></span></h3><ol class="karten" tabindex="0" aria-label="Zu erledigen"><li class="ka"><span class="r0"><span class="nr">#5</span><span class="titel">Login reparieren</span></span></li><li class="ka"><span class="r0"><span class="nr">#3</span><span class="titel">Credits in den Info-Bereich schreiben</span></span></li></ol></section>
+          </div>
+        </main>
+        <aside class="info-bereich unten" id="info-live-hinweis-360-bereich" role="region" aria-labelledby="info-live-hinweis-360-h">
+          <div class="info-griff" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Höhe des Info-Bereichs ändern" aria-valuemin="120" aria-valuemax="400" aria-valuenow="376"></div>
+          <div class="info-kopf"><h3 id="info-live-hinweis-360-h">Info</h3><div class="info-aktionen"><button class="info-schliessen" type="button" aria-label="Bearbeiten abbrechen und Bereich ausblenden"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></div>
+          <div class="info-editor">
+            <div class="info-status" role="status"><b>Inzwischen geändert.</b> Dein Entwurf bleibt stehen.</div>
+            <label class="nur-screen" for="info-live-hinweis-360-feld">Info-Text als Markdown</label>
+            <textarea class="info-feld zeigt-fokus" id="info-live-hinweis-360-feld" spellcheck="false">## Quellen und Gate
+
+- Anthropic: 82 % Credits
+- DeepSeek: 41 % Credits
+
+`gate: 12 min 40 s`</textarea>
+            <div class="info-editor-fuss">
+              <button class="textknopf" type="button">Abbrechen</button>
+              <span class="info-zaehler">92 / 10 000 Zeichen</span>
+              <button class="btn btn-haupt" type="button">Speichern</button>
             </div>
           </div>
         </aside>
@@ -4803,29 +5119,28 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </ul>
   <h3>Bearbeiten, Rechte, Fehler</h3>
   <ul>
-    <li><b>Bearbeiten</b> ersetzt den Inhalt durch <code>textarea.info-feld</code> (mono 12 px/1.5, mindestens 120 px hoch, wächst mit dem Bereich), darunter „Abbrechen“, Zähler und „Speichern“ (Hauptknopf). Kein <code>maxlength</code>; der Zähler zeigt Codepunkte („247 / 10 000 Zeichen“, <code>Intl.NumberFormat("de-DE")</code>), der Server entscheidet (400 <code>info.text-zu-lang</code>). Die gelesene <code>version</code> wird beim Öffnen gemerkt und immer mitgeschickt.</li>
-    <li><b>Kein Schreibrecht</b> (nur <code>eingeladen</code>): „Bearbeiten“ fehlt ganz; der Text bleibt lesbar. Kein ausgegrauter Knopf — eine nie mögliche Aktion wird nicht angeboten.</li>
-    <li><b>409 <code>info.veraltet</code></b>: Meldung in <code>role="alert"</code> über dem Feld: „Der Text wurde inzwischen geändert.“ mit dem Satz „Dein Entwurf steht noch da. Speichere ihn als deine Fassung oder lade den neuen Text.“ — darunter „Neuen Text laden“ und „Meine Fassung speichern“ (Hauptknopf), „Abbrechen“ bleibt links. Der Entwurf wird nie still verworfen; ein Live-Ereignis überschreibt ihn ebenfalls nicht, sondern zeigt nur „Geändert von … um …“ (Festlegung 10).</li>
+    <li><b>Bearbeiten</b> ersetzt den Inhalt durch <code>textarea.info-feld</code> (mono 12 px/1.5, mindestens 120 px hoch, wächst mit dem Bereich), darunter „Abbrechen“, Zähler und „Speichern“ (Hauptknopf). Kein <code>maxlength</code>; der Zähler zeigt Codepunkte („247 / 10 000 Zeichen“, <code>Intl.NumberFormat("de-DE")</code>), der Server entscheidet (400 <code>info.text-zu-lang</code>). Die gelesene <code>version</code> wird beim Öffnen gemerkt und immer mitgeschickt. <b>Beim Senden</b> ist „Speichern“ deaktiviert und heißt „Speichert …“; das Feld bleibt mit dem Entwurf stehen — ein zweiter Klick löst sonst <code>503 info.zu-schnell</code> für die eigene Eingabe aus (PO #176). Nach der Antwort trägt der Knopf wieder „Speichern“.</li>
+    <li><b>Kein Schreibrecht</b> (nur <code>eingeladen</code>): „Bearbeiten“ fehlt ganz; der Text bleibt lesbar. Kein ausgegrauter Knopf — eine nie mögliche Aktion wird nicht angeboten. Ist der Text zugleich leer, steht ausschließlich <b>„Noch kein Text.“</b> — der Satz über „Bearbeiten“ fehlt, weil die Aktion nicht angeboten wird (PO #176).</li>
+    <li><b>409 <code>info.veraltet</code></b>: Meldung in <code>role="alert"</code> über dem Feld: „Der Text wurde inzwischen geändert.“ mit dem Satz „Dein Entwurf steht noch da. „Meine Fassung speichern“ ersetzt den neuen Text; „Neuen Text laden“ behält deinen Entwurf als Kopie.“ — bei jeder Breite wörtlich gleich (PO #176). Darunter „Neuen Text laden“ und „Meine Fassung speichern“ (Hauptknopf), „Abbrechen“ bleibt links; bei 320/360 px stehen „Abbrechen“ und „Neuen Text laden“ in einer Zeile, „Meine Fassung speichern“ rechtsbündig darunter, nichts wird abgeschnitten oder umbenannt (hingenommen, PO #176). Nach <b>„Neuen Text laden“</b> trägt das Feld den neuen Text; darunter steht der Entwurf schreibgeschützt in einer fokussierbaren Fläche <b>„Dein Entwurf (Kopie)“</b> mit dem Textknopf „Kopie verwerfen“; „Abbrechen“ schließt beides (<a href="#info-veraltet-kopie">#info-veraltet-kopie</a>). Der Entwurf wird nie still verworfen.</li>
+    <li><b>Live-Ereignis beim Bearbeiten</b> (<a href="#info-live-hinweis">#info-live-hinweis</a>): Eine gedämpfte Zeile in <code>role="status"</code> über dem Feld (<code>.info-status</code>, dieselbe Fläche wie 503) sagt „Inzwischen geändert von jb · 30.11.2026, 16:58. Dein Entwurf bleibt stehen.“; ist der Bearbeiter unbekannt, lautet der erste Satz nur „Inzwischen geändert.“ Entwurf, Zähler und Fokus bleiben unberührt, der gezeigte Text wird nicht ersetzt.</li>
     <li><b>503 <code>info.zu-schnell</code></b>: gedämpfte Fläche <code>.info-hinweis</code> (<code>--kd-line-strong</code>, <code>--kd-sunken</code>, <code>--kd-text</code> — die Fehlerfarbe bleibt bestätigten Fehlern vorbehalten): „Bitte gleich noch einmal.“ mit „Der Text wurde nicht gespeichert; dein Entwurf bleibt stehen.“ Speichern bleibt bedienbar; die Oberfläche wartet die Sekunde nicht selbst ab.</li>
-    <li><b>Weitere Ausgänge</b> teilen die Meldungsfläche: 403 <code>recht.fehlt</code> nach einem Rechteentzug, 413 <code>anfrage.zu-gross</code>, 400 <code>info.text-ungueltig</code> und unbestätigter Ausgang (Netzabbruch, 15 s) — Wortlaute beim Bau als Vorschlag; 401 führt auf die Anmeldeseite. Ein Live-Ereignis lädt nach (ein Lesen je Sicht), ohne den Fokus zu verschieben und ohne einen offenen Entwurf zu ersetzen.</li>
+    <li><b>Weitere Ausgänge</b> teilen die Meldungsfläche: 403 <code>recht.fehlt</code> nach einem Rechteentzug, 413 <code>anfrage.zu-gross</code>, 400 <code>info.text-ungueltig</code> und unbestätigter Ausgang (Netzabbruch, 15 s) — die Wortlaute stehen im PO-Protokoll (<code>AI-Team/po-entscheidungen.md</code>, #176) und gelten so; 401 führt auf die Anmeldeseite. Ein Live-Ereignis lädt nach (ein Lesen je Sicht), ohne den Fokus zu verschieben und ohne einen offenen Entwurf zu ersetzen; während des Bearbeitens erscheint nur der Hinweis oben.</li>
     <li><b>Tastatur</b>: Knopf → Bereich (Fokus auf den Griff), <kbd>Tab</kbd> weiter zu „Bearbeiten“, Schließen, Inhalt; <kbd>Esc</kbd> im Bearbeiten fragt nicht, sondern bricht ab und gibt den Fokus an „Bearbeiten“ zurück. Der Inhalt ist fokussierbar, damit er per Tastatur scrollt (wie die Kartenlisten).</li>
   </ul>
   <h3>Kontraste (eigene Rechnung, hell / dunkel)</h3>
   <ul>
-    <li>Text <code>--kd-text</code> auf <code>--kd-surface</code> 16,12:1 / 12,65:1; <code>--kd-muted</code> (Fußzeile, Hinweis) auf Fläche 6,44:1 / 6,97:1, auf <code>--kd-sunken</code> 5,52:1 / 8,30:1; Code <code>--kd-text</code> auf <code>--kd-sunken</code> 13,80:1 / 15,10:1.</li>
+    <li>Text <code>--kd-text</code> auf <code>--kd-surface</code> 16,12:1 / 12,65:1; <code>--kd-muted</code> (Fußzeile, Hinweis) auf Fläche 6,44:1 / 6,97:1, auf <code>--kd-sunken</code> 5,52:1 / 8,30:1; Code <code>--kd-text</code> auf <code>--kd-sunken</code> 13,80:1 / 15,10:1. Die Kopie (<code>.info-kopie-text</code>) und die Statuszeile (<code>.info-status</code>) tragen <code>--kd-text</code> auf <code>--kd-sunken</code>; ihr Rand <code>--kd-line-strong</code> misst 2,10:1 / 1,90:1 wie im Befund unten.</li>
     <li>Link <code>--kd-accent-ink</code> (auf <code>--kd-bg</code> 9,14:1 / 11,11:1); Fokusring <code>--kd-accent</code> auf Fläche 5,96:1 / 3,41:1 und auf <code>--kd-sunken</code> 5,07:1 / 4,09:1 (nicht-Text, ≥ 3:1); Griff <code>--kd-line-strong</code> ist Gliederung und wird erst bei Hover/Fokus zur Akzentlinie.</li>
     <li>Knopfpunkt <code>--kd-head-text</code> auf <code>--kd-head</code> 11,46:1 / 16,00:1; Schließen <code>--kd-muted</code> auf <code>--kd-sunken</code> 5,52:1 / 8,30:1. Der Befund am Token-Sheet bleibt: der Rand <code>--kd-line-strong</code> misst auf der Fläche 2,10:1 / 1,90:1 (WCAG 1.4.11, schon in D0002/D0003 gemeldet).</li>
   </ul>
   <h3>Material 3</h3>
   <ul>
     <li>https://m3.material.io/components/side-sheets/overview: Side Sheet für zusätzlichen Inhalt ohne Unterbrechung, Breite bis 400 dp — hier 320 px; https://m3.material.io/components/bottom-sheets/overview: Blatt von unten in „compact“, Ziehgriff mit 48-dp-Ziel — hier der Griff über die Breite; https://m3.material.io/foundations/interaction/states/applying-states: eine nie verfügbare Aktion ausblenden statt deaktivieren (ohne Schreibrecht).</li>
-    <li>Abweichungen bewusst: Ecken 0 statt 28 dp (die Richtung ist eckig), Kopf 32 px und Zeile 28 px statt 56 dp (Dichte aus A0001), kein Schleier hinter dem Blatt (standard, nicht modal — das Board bleibt bedienbar).</li>
+    <li>Abweichungen bewusst: Ecken 0 statt 28 dp (die Richtung ist eckig), Kopf 32 px und Zeile 28 px statt 56 dp (Dichte aus A0001), kein Schleier hinter dem Blatt (standard, nicht modal — das Board bleibt bedienbar). Ein laufender Sendevorgang zeigt sich am Knopf (deaktiviert, Text „Speichert …“), nicht an einer zweiten Fortschrittsfläche: https://m3.material.io/components/buttons/overview und https://m3.material.io/foundations/interaction/states/applying-states (disabled vererbt an Buttons).</li>
   </ul>
   <h3>Offen</h3>
   <ul>
-    <li>Die Wortlaute von 409, 503 und den geteilten Fehlerflächen sind Vorschläge; die ADR nennt nur „Der Text wurde inzwischen geändert“, „Meine Fassung speichern“, „Neuen Text laden“ und „Bitte gleich noch einmal“. Freigabe durch den product-owner.</li>
-    <li>Ob der 409-Zustand „Neuen Text laden“ zusätzlich den Entwurf als Kopie in einer eigenen Fläche zeigt, entscheidet der Bau mit der PO; das Artboard zeigt die zwei Wege und den stehen bleibenden Entwurf.</li>
-    <li>Der Punkt am „Info“-Knopf ist ein Vorschlag zur Orientierung; die ADR verlangt nur „einen Hinweis, wenn Text vorhanden ist“.</li>
+    <li>Nichts offen: die Wortlaute von 409 und 503, die Kopie des Entwurfs nach „Neuen Text laden“, der Live-Hinweis, „Speichert …“ beim Senden, der Leertext ohne „Bearbeiten“-Satz für <code>eingeladen</code> und der Umbruch der drei 409-Aktionen bei 320/360 px sind freigegeben (PO #176). Der Punkt am „Info“-Knopf bleibt wie gezeichnet.</li>
   </ul>
 </section>
 </div>
