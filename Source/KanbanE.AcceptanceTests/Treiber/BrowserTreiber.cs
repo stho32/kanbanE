@@ -16,15 +16,15 @@ internal sealed class BrowserTreiber
         await using var kontext = await browser.NewContextAsync();
         var seite = await kontext.NewPageAsync();
 
-        var fehler = new List<string>();
+        var fehlerereignisse = new BrowserEreignisse<string>();
         seite.Console += (_, nachricht) =>
         {
             if (nachricht.Type == "error")
             {
-                fehler.Add(nachricht.Text);
+                fehlerereignisse.Erfasse(nachricht.Text);
             }
         };
-        seite.PageError += (_, ausnahme) => fehler.Add(ausnahme);
+        seite.PageError += (_, ausnahme) => fehlerereignisse.Erfasse(ausnahme);
         var dateiereignisse = BeobachteDateien(seite);
 
         await seite.GotoAsync(adresse, new PageGotoOptions { WaitUntil = WaitUntilState.Load });
@@ -32,11 +32,12 @@ internal sealed class BrowserTreiber
 
         var titel = await seite.TitleAsync();
         var schrift = await seite.EvaluateAsync<string>("getComputedStyle(document.body).fontFamily");
-        var dateien = dateiereignisse.Lies();
+        var dateien = dateiereignisse.Momentaufnahme();
+        var fehler = fehlerereignisse.Momentaufnahme();
         var alleVonDerInstanzMit200 = dateien.All(datei => datei.Status == 200 && datei.Url.StartsWith(adresse, StringComparison.Ordinal));
         var befund = string.Join(" | ", dateien.Select(datei => $"{datei.Status} {datei.Url}"));
 
-        return new Startseite(titel, schrift, alleVonDerInstanzMit200, fehler.Count == 0, $"{befund} · Fehler: {string.Join(" | ", fehler)}");
+        return new Startseite(titel, schrift, alleVonDerInstanzMit200, fehler.Length == 0, $"{befund} · Fehler: {string.Join(" | ", fehler)}");
     }
 
     public async Task<string> VersucheOberflaecheOhneSchluesselPinAsync(string adresse)

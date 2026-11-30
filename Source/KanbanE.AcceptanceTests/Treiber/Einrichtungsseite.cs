@@ -14,7 +14,7 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
     private readonly IBrowserContext _kontext;
     private readonly IPage _seite;
     private readonly string _adresse;
-    private readonly List<string> _konsolenfehler = [];
+    private readonly BrowserEreignisse<string> _konsolenfehler = new();
     private int _einrichtungsanfragen;
     private TaskCompletionSource? _festlegenFreigabe;
 
@@ -29,7 +29,7 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
 
     public int Einrichtungsanfragen => Volatile.Read(ref _einrichtungsanfragen);
 
-    public IReadOnlyList<string> Konsolenfehler => _konsolenfehler.ToArray();
+    public IReadOnlyList<string> Konsolenfehler => _konsolenfehler.Momentaufnahme();
 
     public static async Task<Einrichtungsseite> StarteAsync(string adresse, string schluesselPin, Seitenbreite breite)
     {
@@ -327,10 +327,10 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
         {
             if (nachricht.Type == "error")
             {
-                _konsolenfehler.Add(nachricht.Text);
+                _konsolenfehler.Erfasse(nachricht.Text);
             }
         };
-        _seite.PageError += (_, ausnahme) => _konsolenfehler.Add(ausnahme);
+        _seite.PageError += (_, ausnahme) => _konsolenfehler.Erfasse(ausnahme);
         _seite.Request += (_, anfrage) =>
         {
             var istEinrichtung = anfrage.Method == "POST" && anfrage.Url.EndsWith(Einrichtungspfad, StringComparison.Ordinal);

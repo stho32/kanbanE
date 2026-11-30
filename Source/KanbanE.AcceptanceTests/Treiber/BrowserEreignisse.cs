@@ -1,10 +1,12 @@
+using System.Collections.Concurrent;
+
 namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class BrowserEreignisse<T>
 {
-    private readonly List<T> _eintraege = [];
+    private readonly ConcurrentQueue<T> _eintraege = new();
 
-    internal void Erfasse(T eintrag) => _eintraege.Add(eintrag);
+    internal void Erfasse(T eintrag) => _eintraege.Enqueue(eintrag);
 
-    internal IReadOnlyList<T> Lies() => _eintraege;
+    internal T[] Momentaufnahme() => _eintraege.ToArray();
 }

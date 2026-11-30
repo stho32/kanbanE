@@ -17,7 +17,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     private readonly IBrowserContext _kontext;
     private readonly IPage _seite;
     private readonly string _adresse;
-    private readonly List<string> _konsolenfehler = [];
+    private readonly BrowserEreignisse<string> _konsolenfehler = new();
     private int _anmeldeanfragen;
     private int _abmeldeanfragen;
     private int _merkanfragen;
@@ -43,7 +43,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public int Leseanfragen => Volatile.Read(ref _leseanfragen);
 
-    public IReadOnlyList<string> Konsolenfehler => _konsolenfehler.Where(text => !text.StartsWith(Netzmeldung, StringComparison.Ordinal)).ToArray();
+    public IReadOnlyList<string> Konsolenfehler => _konsolenfehler.Momentaufnahme().Where(text => !text.StartsWith(Netzmeldung, StringComparison.Ordinal)).ToArray();
 
     public string Adresse => _seite.Url;
 
@@ -424,10 +424,10 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
         {
             if (nachricht.Type == "error")
             {
-                _konsolenfehler.Add(nachricht.Text);
+                _konsolenfehler.Erfasse(nachricht.Text);
             }
         };
-        _seite.PageError += (_, ausnahme) => _konsolenfehler.Add(ausnahme);
+        _seite.PageError += (_, ausnahme) => _konsolenfehler.Erfasse(ausnahme);
         _seite.Request += (_, anfrage) => ZaehleSitzungsanfrage(anfrage);
     }
 
