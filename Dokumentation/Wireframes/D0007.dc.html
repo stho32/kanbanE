@@ -19,7 +19,7 @@
 --kd-line:oklch(0.87 0.01 250);--kd-line-strong:oklch(0.76 0.014 250);
 --kd-text:oklch(0.24 0.02 255);--kd-muted:oklch(0.48 0.018 255);
 --kd-head:oklch(0.29 0.028 255);--kd-head-text:oklch(0.93 0.01 250);--kd-head-muted:oklch(0.77 0.02 250);--kd-head-line:oklch(0.38 0.03 255);
---kd-accent:oklch(0.5 0.13 255);--kd-accent-hover:oklch(0.44 0.13 255);--kd-accent-weak:oklch(0.93 0.035 255);--kd-accent-ink:oklch(0.38 0.12 255);--kd-on-accent:oklch(1 0 0);
+--kd-accent:oklch(0.5 0.13 255);--kd-accent-hover:oklch(0.44 0.13 255);--kd-accent-weak:oklch(0.93 0.035 255);--kd-accent-ink:oklch(0.38 0.12 255);--kd-on-accent:oklch(1 0 0);--kd-link-hover:var(--kd-accent);
 --kd-status-error:oklch(0.58 0.19 27);--kd-status-error-bg:oklch(0.95 0.04 25);--kd-status-error-ink:oklch(0.43 0.16 27);
 --kd-shadow:0 2px 8px oklch(0.24 0.02 255 / .14);
 --kd-shadow-mod:0 12px 40px oklch(0.24 0.02 255 / .35)}
@@ -28,7 +28,7 @@
 --kd-line:oklch(0.33 0.016 255);--kd-line-strong:oklch(0.42 0.018 255);
 --kd-text:oklch(0.92 0.008 250);--kd-muted:oklch(0.74 0.014 250);
 --kd-head:oklch(0.15 0.015 255);--kd-head-text:oklch(0.93 0.01 250);--kd-head-muted:oklch(0.77 0.02 250);--kd-head-line:oklch(0.3 0.02 255);
---kd-accent:oklch(0.56 0.13 255);--kd-accent-hover:oklch(0.52 0.13 255);--kd-accent-weak:oklch(0.32 0.06 255);--kd-accent-ink:oklch(0.84 0.08 255);--kd-on-accent:oklch(1 0 0);
+--kd-accent:oklch(0.56 0.13 255);--kd-accent-hover:oklch(0.52 0.13 255);--kd-accent-weak:oklch(0.32 0.06 255);--kd-accent-ink:oklch(0.84 0.08 255);--kd-on-accent:oklch(1 0 0);--kd-link-hover:var(--kd-accent-ink);
 --kd-status-error:oklch(0.72 0.14 27);--kd-status-error-bg:oklch(0.31 0.045 27);--kd-status-error-ink:oklch(0.84 0.1 27);
 --kd-shadow:0 2px 8px oklch(0 0 0 / .5);
 --kd-shadow-mod:0 12px 40px oklch(0 0 0 / .6)}
@@ -42,7 +42,7 @@
 body{margin:0;padding:24px 32px 72px;background:var(--kd-bg);color:var(--kd-text);font:13px/1.4 var(--kd-font)}
 a{color:var(--kd-accent-ink);text-decoration:none}a:hover{color:var(--kd-accent);text-decoration:underline}
 code,.mono{font-family:var(--kd-mono);font-size:12px}
-.blatt{max-width:1240px}
+.blatt{max-width:1344px}
 h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 .unter{margin:0;color:var(--kd-muted);max-width:960px}
 .verz{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none;font-size:12px}
@@ -200,6 +200,20 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .board-option[aria-selected="true"]{background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:600;
   outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
 
+/* ── Fußzeile „Lizenzen“ (I0165, R00017) — eine Zeile am Seitenende, in jedem Zustand ── */
+.fuss{flex:none;display:flex;align-items:center;min-height:var(--kd-row);padding:0 var(--kd-s6);
+  border-top:1px solid var(--kd-line);background:var(--kd-bg);font-size:12px;line-height:16px;color:var(--kd-muted)}
+.fuss a{display:inline-flex;align-items:center;min-block-size:var(--kd-ziel);font-weight:500;color:var(--kd-accent-ink);text-decoration:underline;text-underline-offset:2px}
+.fuss a:hover{color:var(--kd-link-hover)}
+.fuss a:focus-visible,.fuss a.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:-2px}
+/* Die Zeichnung zeigt die Seite als Spalte in Bildschirmhöhe: der Inhalt wächst, die Fußzeile steht unten. */
+.fussbild{display:flex;flex-direction:column;min-height:720px}
+.fussbild .haupt{flex:1;min-height:0}
+/* Das Board nimmt den Rest über der Fußzeile — nicht die feste Höhe aus calc(100dvh …). */
+.fussbild .bahnen{height:auto;flex:1;min-height:240px}
+.s360.fussbild{min-height:640px}
+.s360 .fuss{padding:0 var(--kd-s4)}
+
 /* ── Notiz am Ende des Artboards ── */
 .noten{max-width:1000px;margin-top:36px;border-top:2px solid var(--kd-line-strong);padding-top:12px;font-size:12px}
 .noten h2{font-size:16px;font-weight:600;margin:0 0 4px}
@@ -293,6 +307,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#umschalter-laden">Suche lädt</a></li>
     <li><a href="#umschalter-fehler">Suchfehler</a></li>
     <li><a href="#umschalter-leer">noch kein Board benutzt</a></li>
+    <li><a href="#fusszeile">Fußzeile „Lizenzen“</a></li>
   </ol>
 </header>
 
@@ -3332,6 +3347,151 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
 </section>
 
+<section class="bst" id="fusszeile">
+  <div class="bst-kopf">
+    <h2>Zustand „Fußzeile“ <span class="id">#fusszeile</span></h2>
+    <p>In jedem Zustand steht unten eine Zeile mit dem Verweis „Lizenzen“ (R00017, I0165). Gezeichnet über dem Board mit Karten — das Board nimmt den Platz über der Zeile ein und scrollt weiter in sich; die Fußzeile überlagert nichts. Die Bildhöhe 720 px (am Handy 640 px) steht für den Bildschirm. Am Handy ist der Verweis 48 px hoch (Zielgröße), die Zeile wächst mit; im letzten Bild liegt der Tastaturfokus auf dem Verweis. Stelle, Maße, Schrift und Fokus stehen in der Notiz.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1280 px · <code>#/board/entwicklung</code></p>
+      <div class="bild fussbild" data-theme="light" style="width:1280px" data-zustand="fusszeile-hell">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <h2 class="bordtitel" id="fuss-board-hell-h">Entwicklung</h2>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="fuss-board-hell-zu-h">
+            <h3 class="bahn-kopf" id="fuss-board-hell-zu-h"><span class="name">Zu erledigen</span><span class="n">3<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-hell-zu-h"><li class="ka-platz" aria-label="Karte 5d26d87a">5d26d87a</li><li class="ka-platz" aria-label="Karte 3fe29425">3fe29425</li><li class="ka-platz" aria-label="Karte 4b8b4fd5">4b8b4fd5</li></ol>
+          </section>
+          <section class="bahn" aria-labelledby="fuss-board-hell-ia-h">
+            <h3 class="bahn-kopf" id="fuss-board-hell-ia-h"><span class="name">In Arbeit</span><span class="n">0<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-hell-ia-h"></ol>
+          </section>
+          <section class="bahn" aria-labelledby="fuss-board-hell-er-h">
+            <h3 class="bahn-kopf" id="fuss-board-hell-er-h"><span class="name">Erledigt</span><span class="n">6<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-hell-er-h"><li class="ka-platz" aria-label="Karte 956a862c">956a862c</li><li class="ka-platz" aria-label="Karte b27ea68d">b27ea68d</li><li class="ka-platz" aria-label="Karte 995c3e5b">995c3e5b</li><li class="ka-platz" aria-label="Karte 877f79b1">877f79b1</li><li class="ka-platz" aria-label="Karte 998a7581">998a7581</li><li class="ka-platz" aria-label="Karte 7587b6a6">7587b6a6</li></ol>
+          </section>
+        </div>
+      </main>
+      <footer class="fuss"><a href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1280 px · <code>#/board/entwicklung</code></p>
+      <div class="bild fussbild" data-theme="dark" style="width:1280px" data-zustand="fusszeile-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <h2 class="bordtitel" id="fuss-board-dunkel-h">Entwicklung</h2>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="fuss-board-dunkel-zu-h">
+            <h3 class="bahn-kopf" id="fuss-board-dunkel-zu-h"><span class="name">Zu erledigen</span><span class="n">3<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-dunkel-zu-h"><li class="ka-platz" aria-label="Karte 5d26d87a">5d26d87a</li><li class="ka-platz" aria-label="Karte 3fe29425">3fe29425</li><li class="ka-platz" aria-label="Karte 4b8b4fd5">4b8b4fd5</li></ol>
+          </section>
+          <section class="bahn" aria-labelledby="fuss-board-dunkel-ia-h">
+            <h3 class="bahn-kopf" id="fuss-board-dunkel-ia-h"><span class="name">In Arbeit</span><span class="n">0<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-dunkel-ia-h"></ol>
+          </section>
+          <section class="bahn" aria-labelledby="fuss-board-dunkel-er-h">
+            <h3 class="bahn-kopf" id="fuss-board-dunkel-er-h"><span class="name">Erledigt</span><span class="n">6<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-dunkel-er-h"><li class="ka-platz" aria-label="Karte 956a862c">956a862c</li><li class="ka-platz" aria-label="Karte b27ea68d">b27ea68d</li><li class="ka-platz" aria-label="Karte 995c3e5b">995c3e5b</li><li class="ka-platz" aria-label="Karte 877f79b1">877f79b1</li><li class="ka-platz" aria-label="Karte 998a7581">998a7581</li><li class="ka-platz" aria-label="Karte 7587b6a6">7587b6a6</li></ol>
+          </section>
+        </div>
+      </main>
+      <footer class="fuss"><a href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · <code>#/board/entwicklung</code></p>
+      <div class="bild s360 fussbild" data-theme="light" style="--kd-ziel:48px" data-zustand="fusszeile-360">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <h2 class="bordtitel" id="fuss-board-360-h">Entwicklung</h2>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="fuss-board-360-zu-h">
+            <h3 class="bahn-kopf" id="fuss-board-360-zu-h"><span class="name">Zu erledigen</span><span class="n">3<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-360-zu-h"><li class="ka-platz" aria-label="Karte 5d26d87a">5d26d87a</li><li class="ka-platz" aria-label="Karte 3fe29425">3fe29425</li><li class="ka-platz" aria-label="Karte 4b8b4fd5">4b8b4fd5</li></ol>
+          </section>
+          <section class="bahn" aria-labelledby="fuss-board-360-ia-h">
+            <h3 class="bahn-kopf" id="fuss-board-360-ia-h"><span class="name">In Arbeit</span><span class="n">0<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-360-ia-h"></ol>
+          </section>
+          <section class="bahn" aria-labelledby="fuss-board-360-er-h">
+            <h3 class="bahn-kopf" id="fuss-board-360-er-h"><span class="name">Erledigt</span><span class="n">6<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-360-er-h"><li class="ka-platz" aria-label="Karte 956a862c">956a862c</li><li class="ka-platz" aria-label="Karte b27ea68d">b27ea68d</li><li class="ka-platz" aria-label="Karte 995c3e5b">995c3e5b</li><li class="ka-platz" aria-label="Karte 877f79b1">877f79b1</li><li class="ka-platz" aria-label="Karte 998a7581">998a7581</li><li class="ka-platz" aria-label="Karte 7587b6a6">7587b6a6</li></ol>
+          </section>
+        </div>
+      </main>
+      <footer class="fuss"><a href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px · Fokus auf „Lizenzen“</p>
+      <div class="bild s360 fussbild" data-theme="dark" style="--kd-ziel:48px" data-zustand="fusszeile-360-dunkel">
+      <header class="kz">
+        <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+        <div class="wahl">
+          <button class="kz-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="nur-screen">Board-Umschalter: </span><span class="txt">Entwicklung</span><span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <nav class="kz-nav" aria-label="Hauptnavigation">
+          <a href="#" class="an">Board</a><a href="#">Berichte</a><a href="#">Portfolio</a><a href="#">Mehr ▾</a>
+        </nav>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
+        </div>
+      </header>
+      <main class="haupt">
+        <h2 class="bordtitel" id="fuss-board-360d-h">Entwicklung</h2>
+        <div class="bahnen">
+          <section class="bahn" aria-labelledby="fuss-board-360d-zu-h">
+            <h3 class="bahn-kopf" id="fuss-board-360d-zu-h"><span class="name">Zu erledigen</span><span class="n">3<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-360d-zu-h"><li class="ka-platz" aria-label="Karte 5d26d87a">5d26d87a</li><li class="ka-platz" aria-label="Karte 3fe29425">3fe29425</li><li class="ka-platz" aria-label="Karte 4b8b4fd5">4b8b4fd5</li></ol>
+          </section>
+          <section class="bahn" aria-labelledby="fuss-board-360d-ia-h">
+            <h3 class="bahn-kopf" id="fuss-board-360d-ia-h"><span class="name">In Arbeit</span><span class="n">0<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-360d-ia-h"></ol>
+          </section>
+          <section class="bahn" aria-labelledby="fuss-board-360d-er-h">
+            <h3 class="bahn-kopf" id="fuss-board-360d-er-h"><span class="name">Erledigt</span><span class="n">6<span class="nur-screen"> Karten</span></span></h3>
+            <ol class="karten" tabindex="0" aria-labelledby="fuss-board-360d-er-h"><li class="ka-platz" aria-label="Karte 956a862c">956a862c</li><li class="ka-platz" aria-label="Karte b27ea68d">b27ea68d</li><li class="ka-platz" aria-label="Karte 995c3e5b">995c3e5b</li><li class="ka-platz" aria-label="Karte 877f79b1">877f79b1</li><li class="ka-platz" aria-label="Karte 998a7581">998a7581</li><li class="ka-platz" aria-label="Karte 7587b6a6">7587b6a6</li></ol>
+          </section>
+        </div>
+      </main>
+      <footer class="fuss"><a class="zeigt-fokus" href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="noten" aria-labelledby="umschalter-notiz">
   <h2 id="umschalter-notiz">Notiz — Vorgabe für „Board wechseln“ (I0051)</h2>
   <ul>
@@ -3461,8 +3621,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><b>Scrollen</b>: die Liste jeder Spalte scrollt senkrecht in sich, Köpfe und Zahlen bleiben stehen; die Bahnen scrollen
       waagrecht, die Seite selbst nie (auch bei 320 px). Weil die Karten nicht fokussierbar sind, trägt jede Liste
       <code>tabindex="0"</code> und den Namen der Spalte, damit sie per Tastatur scrollt; Fokusring 2 px <code>--kd-accent</code>
-      innen. Die Fläche unter Kopfzeile und Titel füllt den Bildschirm (<code>100dvh</code> abzüglich beider); die feste Höhe
-      im Artboard ist nur Zeichnung.</li>
+      innen. Die Fläche unter Kopfzeile, Titel und Fußzeile füllt den Bildschirm (<code>100dvh</code> abzüglich aller drei,
+      seit I0165 mit der Fußzeile); die feste Höhe im Artboard ist nur Zeichnung.</li>
     <li><b>Fortsetzung</b>: hat die Spalte <code>weiter</code>, steht im Fuß „&lt;geladen&gt; von &lt;anzahl&gt; angezeigt“
       (<code>--kd-muted</code>, 11 px), ohne Knopf. Nachladen, DOM-Obergrenze und Messung mit 10.000 Karten bringt I0061.</li>
     <li><b>Meldungsseiten</b>: Überschrift in der Größe des Boardtitels, ein Satz, bei „nicht gefunden“ ein Link „Zur Startseite“
@@ -3508,6 +3668,17 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><b>Wortlaute</b> (freigegeben, PO #62): sichtbare Meldung in <code>role="alert"</code>: 403 <code>recht.fehlt</code> „Du darfst auf diesem Board keine Karten bewegen.“; 404 für <code>aufgabe.nicht-gefunden</code> und <code>board.nicht-gefunden</code> „Diese Karte gibt es auf dem Board nicht mehr.“; 400 <code>spalte.ungueltig</code> „Diese Spalte gibt es nicht mehr.“; 500 und jeder andere Fehlerstatus mit Antwort (400 mit anderem Code, 413, 415, 429, 503) „Die Karte konnte nicht bewegt werden.“; Netzabbruch oder keine Antwort nach 15 s „Die Bewegung konnte nicht bestätigt werden.“ (gedämpfte Fläche); 401 führt zur Anmeldeseite ohne Meldung; ein Abbruch (Escape, Loslassen außerhalb, <code>pointercancel</code>) hat keine sichtbare Meldung. Ansage: Greifen „Gegriffen: „<code>Titel</code>“. Der Platz bleibt frei.“; Einfügestelle „Einfügestelle: oben in „<code>Spalte</code>“.“ bei Index 0, sonst „Einfügestelle: Platz <code>n</code> in „<code>Spalte</code>“.“, nur gesprochen, wenn die Stelle wechselt; Erfolg (auch Umsortieren) „„<code>Titel</code>“ liegt jetzt in „<code>Spalte</code>“ an Platz <code>n</code>.“; <code>bewegt:false</code> „„<code>Titel</code>“ bleibt in „<code>Spalte</code>“ an Platz <code>n</code>.“; Abbruch „Bewegen abgebrochen.“; 403, 404 und 400 <code>spalte.ungueltig</code> „Bewegen abgewiesen: <code>Meldung</code>“; 500 und die übrigen Fehlerstatus „Bewegen fehlgeschlagen: <code>Meldung</code>“; nicht bestätigt „Die Bewegung konnte nicht bestätigt werden. Die Spalten werden neu gelesen.“ Titel erscheinen überall nur als Text. Bei 403, 404, 400 und 500 liest die Sicht die Spalten nicht neu (wie gezeichnet); die gezeichneten Zustände zeigen 403 (abgewiesen) und den unbestätigten Ausgang, die übrigen teilen sich dieselbe Meldungsfläche.</li>
     <li>Kontraste (eigene Rechnung, hell / dunkel): Marke <code>--kd-accent</code> auf <code>--kd-sunken</code> 5,07:1 / 4,09:1 (nicht-Text, ≥ 3:1); Lücke-Rand <code>--kd-accent</code> auf <code>--kd-sunken</code> wie oben; Ablagefläche <code>--kd-accent-ink</code> auf <code>--kd-accent-weak</code> 8,24:1 / 7,79:1; Meldung wie in der Board-Sicht (Fehlerpaar 7,35:1 / 7,75:1, unbestätigt <code>--kd-text</code> auf <code>--kd-sunken</code>).</li>
     <li><b>Material 3</b> (https://m3.material.io/components/cards/overview, /foundations/interaction/states/state-layers): Elevation beim Ziehen erhöhen, Zustandsschleier „dragged“ 16 %; Ziele auf Touch ≥ 48 dp. Das Projekt bleibt dichter (Zeile 28 px, Karte nach Inhalt).</li>
+  </ul>
+  <h3>Fußzeile „Lizenzen“ (I0165, R00017)</h3>
+  <ul>
+    <li><b>Stelle</b>: <code>&lt;footer class="fuss"&gt;</code> als letztes Kind von <code>&lt;body&gt;</code> hinter <code>&lt;main&gt;</code> — ein <code>contentinfo</code>-Landmark. Sie ist statisch in <code>index.html</code> und steht darum in jedem Zustand (lädt, kein Board, Anlegen, Board lädt, Karten, Meldungsseiten, Einrichtung, Anmeldung); kein Zustandswechsel ersetzt sie. Kein Navigationspunkt, unabhängig von I0161/I0162.</li>
+    <li><b>Abstand</b>: Höhe mindestens <code>--kd-row</code> (28 px), bei <code>pointer:coarse</code> <code>--kd-ziel</code> (48 px); Innenabstand waagrecht 24 px (<code>--kd-s6</code>), ab 600 px 12 px (<code>--kd-s4</code>); obere Linie 1 px <code>--kd-line</code>; Grund <code>--kd-bg</code> — kein zweiter Flächenblock, kein Schatten. Senkrecht kein eigener Abstand: der Verweis ist in der Zeile zentriert, seine Zielgröße bestimmt die Höhe.</li>
+    <li><b>Schrift</b>: 12 px/16 px IBM Plex Sans (M3 body-small); Verweis 500 in <code>--kd-accent-ink</code>, dauerhaft unterstrichen (<code>text-underline-offset:2px</code>) — die Farbe ist nicht der einzige Träger des Verweises; beim Zeigen <code>--kd-link-hover</code> (hell <code>--kd-accent</code>, dunkel <code>--kd-accent-ink</code>). Fließtext der Zeile, falls je einer dazukommt: 400 in <code>--kd-muted</code>.</li>
+    <li><b>Fokus</b>: 2 px <code>--kd-accent</code> mit <code>outline-offset:-2px</code> (innen) — in der 28-px-Zeile bleibt der Ring sichtbar und wird nicht abgeschnitten; kein eigener Fokus-Token, dieselbe Farbe wie überall. Kontrast 5,46:1 hell / 3,87:1 dunkel (≥ 3:1, WCAG 1.4.11). Gezeichnet im 360er-Dunkel-Bild.</li>
+    <li><b>Kontrast</b> (eigene Rechnung, oklch → sRGB): Verweis <code>--kd-accent-ink</code> auf <code>--kd-bg</code> 9,14:1 hell / 11,11:1 dunkel; <code>--kd-muted</code> 5,90:1 / 7,86:1. Die Trennlinie <code>--kd-line</code> (1,34:1 / 1,48:1) ist Dekor und trägt keine Information.</li>
+    <li><b>Markup</b>: <code>&lt;a href="/LIZENZEN.md" target="_blank" rel="noopener"&gt;Lizenzen&lt;span class="nur-screen"&gt; (öffnet in einem neuen Tab)&lt;/span&gt;&lt;/a&gt;</code>. Der Zusatz wird vorgelesen, nicht gezeigt; der sichtbare Text bleibt „Lizenzen“ (WCAG 2.5.3). Adresse in Großschreibung wie die Datei (ADR-0025, Entscheidung 2).</li>
+    <li><b>Layout</b>: <code>body{display:flex;flex-direction:column;min-height:100dvh}</code>, <code>main{flex:1;min-height:0}</code>, <code>footer{flex:none}</code>. Das Board nimmt den Rest über der Zeile: <code>.bahnen{height:auto;flex:1;min-height:240px}</code> statt der festen Höhe <code>calc(100dvh - var(--kd-head-h) - 120px)</code> — die Formel verliert sonst die Fußzeile und die Seite begänne zu scrollen. Die Seite selbst scrollt weiter nicht; die Fußzeile überlagert nichts und verdrängt keine Karte, sie nimmt der Board-Fläche genau ihre Höhe.</li>
+    <li><b>Nicht</b>: keine zweite Zeile, kein Logo, kein Icon, keine Sprach- oder Themenwahl — nur der eine Verweis; der Rest der Zeile bleibt leer. Am Handy wächst die Zeile auf 48 px, weil der Verweis die Zielgröße braucht.</li>
   </ul>
   <h3>Breiten (gemessen, Kopfzeile der Probe)</h3>
   <ul>
