@@ -1,0 +1,7 @@
+{
+  "datenbank": "Server=<sql-server>;Database=<datenbank>;User ID=<benutzer>;Password=<passwort>;Encrypt=True",
+  "adresse": "127.0.0.1",
+  "port": 51234,
+  "log-ordner": "log",
+  "log-stufe": "Information"
+}
