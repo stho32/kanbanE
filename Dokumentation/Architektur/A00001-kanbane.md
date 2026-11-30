@@ -68,4 +68,4 @@ kanbanE gibt einem Team mit seinen Agenten ein gemeinsames Kanban als langlaufen
 4. **Start** — Auf leerer Datenbank spielt kanbanE alle Migrationen ein, bevor die erste Anfrage angenommen wird; scheitert eine, endet der Start mit Exit-Code ungleich 0 und nennt sie (I0001, I0002).
 5. **Nachvollziehbarkeit** — Eine mit 401 abgewiesene Anfrage steht als JSON-Zeile mit Kennung und Ursache in Konsole und Datei, ohne Rumpf und ohne Key (Leitplanke 11, I0006).
 
-**Lizenz:** MIT wie kanbanD (Leitplanke 14). `LICENSE` und `LIZENZEN.md` für übernommene Oberflächenteile kommen mit dem Gerüst; die ausgelieferte Anwendung nennt sie (I0165).
+**Lizenz:** MIT wie kanbanD (Leitplanke 14). `LICENSE` und `LIZENZEN.md` für übernommene Oberflächenteile kommen mit dem Gerüst; die ausgelieferte Anwendung nennt sie ([A00064 Lizenzhinweise](A00064-lizenzhinweise.md), [ADR-0025](../ADRs/0025-lizenzhinweise-mitliefern-erzeugte-datei-im-programm-utf-8-antwort-und-abdeckungspruefung-aus-der-programmbeschreibung.md), I0165).
