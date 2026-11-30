@@ -33,12 +33,14 @@ public sealed class ParallelitaetTests
         var felder = DateienMitCode(quelle, projekt,
             @"(?m)^\s*(?:(?:public|private|internal|protected|new|unsafe)\s+)*static\s+(?:volatile\s+)?(?!\s*readonly\b)[\w.<>?,\[\] ]+\s+\w+\s*(?:=(?!>)|;)");
         var sammlungen = DateienMitCode(quelle, projekt,
-            @"\bstatic\s+readonly\s+(?:[\w.]+\.)?(?:(?:List|Dictionary|HashSet|Queue|Concurrent\w+)\s*<|Random\s+\w|[\w.]+\[\]\s+\w)");
+            @"\bstatic\s+readonly\s+(?:[\w.]+\.)?(?:(?:I?List|ICollection|I?Dictionary|I?Set|HashSet|Queue|Stack|Concurrent\w+)\s*<|(?:StringBuilder|Random)\s+\w|[\w.]+\[\]\s+\w)");
+        var sammlungseigenschaften = DateienMitCode(quelle, projekt,
+            @"\bstatic\s+(?:[\w.]+\.)?(?:(?:I?List|ICollection|I?Dictionary|I?Set|HashSet|Queue|Stack|Concurrent\w+)\s*<[\w.<>?,\[\] ]*>|StringBuilder)\s+\w+\s*\{\s*get\s*;");
         var eigenschaften = DateienMitCode(quelle, projekt,
             @"\bstatic\s+[\w.<>?,\[\] ]+\s+\w+\s*\{(?:[^{}]|\{[^{}]*\})*?\b(?:set|init)\s*[;{=]");
         var verstoesse = sammlungen.Where(pfad => projekt != "KanbanE.AcceptanceTests" ||
                                                        !ausnahmen.ContainsKey(Normiere(pfad)));
-        var dateien = felder.Concat(eigenschaften).Concat(verstoesse).Distinct();
+        var dateien = felder.Concat(eigenschaften).Concat(sammlungseigenschaften).Concat(verstoesse).Distinct();
 
         Assert.That(dateien, Is.Empty, $"R7b {projekt}: Veränderlicher statischer Zustand.");
     }
@@ -47,7 +49,7 @@ public sealed class ParallelitaetTests
     [TestCase("KanbanE.BL.IntegrationTests")]
     public void R7c_ProzessweiteAenderungenLaufenExklusiv(string projekt)
     {
-        const string prozessweit = @"\b(?:Environment\.SetEnvironmentVariable\s*\(|Console\.Set(?:Out|Error|In)\s*\(|Directory\.SetCurrentDirectory\s*\(|(?:Environment\.CurrentDirectory|Log\.Logger|CultureInfo\.(?:DefaultThread\w*|Current\w*))\s*=(?!=)|umask\s*\(|SelfLog\.Enable\s*\(|AppContext\.SetSwitch\s*\()";
+        const string prozessweit = @"\b(?:Environment\.SetEnvironmentVariable\s*\(|Console\.Set(?:Out|Error|In)\s*\(|Directory\.SetCurrentDirectory\s*\(|(?:Environment\.CurrentDirectory|Log\.Logger|CultureInfo\.(?:DefaultThread\w*|Current\w*))\s*=(?!=)|umask\s*\(|SelfLog\.Enable\s*\(|AppContext\.SetSwitch\s*\(|\busing\s+static\s+System\.(?:Console|Environment|IO\.Directory|Globalization\.CultureInfo)\s*;)";
         const string ausschluss = @"\[\s*(?:NUnit\.Framework\.)?NonParallelizable(?:Attribute)?\s*(?:\(\s*\))?\s*\]";
         var quelle = Quelltext.Finde();
         var aufrufe = DateienMitCode(quelle, projekt, prozessweit);
@@ -62,6 +64,18 @@ public sealed class ParallelitaetTests
         var verstoesse = aufrufe.Except(exklusiveDateien).Except(initialisierteAusnahmen);
 
         Assert.That(verstoesse, Is.Empty, $"R7c {projekt}: Prozessweiter Aufruf ohne Ausschluss.");
+    }
+
+    [TestCase("KanbanE.AcceptanceTests")]
+    [TestCase("KanbanE.BL.IntegrationTests")]
+    public void R7e_ParallelitaetWirdNurAmProjektGesteuert(string projekt)
+    {
+        const string eigenerGrad = @"\[(?!\s*assembly\s*:)[^\]\r\n]*\bParallelizable(?:Attribute)?\b";
+        var quelle = Quelltext.Finde();
+
+        var verstoesse = DateienMitCode(quelle, projekt, eigenerGrad);
+
+        Assert.That(verstoesse, Is.Empty, $"R7e {projekt}: [Parallelizable] unterhalb der Assemblyebene.");
     }
 
     [TestCase("KanbanE.AcceptanceTests")]
