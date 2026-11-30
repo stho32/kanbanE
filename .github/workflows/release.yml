@@ -1,0 +1,163 @@
+name: Release ausliefern
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version für den Probelauf ohne Release
+        required: true
+        type: string
+        default: '0.0.0'
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tag prüfen und Version ableiten
+        id: tag
+        shell: bash
+        env:
+          PROBE_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ $GITHUB_EVENT_NAME == push ]]; then
+            tag=$GITHUB_REF_NAME
+            if ! git merge-base --is-ancestor HEAD origin/main; then
+              echo 'Der getaggte Commit liegt nicht auf origin/main.' >&2
+              exit 1
+            fi
+          else
+            tag="v$PROBE_VERSION"
+          fi
+          version=$(bash Auslieferung/veroeffentlichen.sh version "$tag")
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Bauen und Einheitstests ausführen
+        run: |
+          dotnet build Source/kanbanE.sln --artifacts-path "$RUNNER_TEMP/build" --warnaserror
+          dotnet test Source/KanbanE.BL.Tests --artifacts-path "$RUNNER_TEMP/build" --no-build
+          bash Auslieferung/Tests/vertrag.sh
+
+  bauen:
+    needs: pruefen
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            rid: linux-x64
+            endung: tar.gz
+          - runner: windows-latest
+            rid: win-x64
+            endung: zip
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.pruefen.outputs.version }}
+      RID: ${{ matrix.rid }}
+    services:
+      sql:
+        image: ${{ matrix.rid == 'linux-x64' && 'mcr.microsoft.com/mssql/server:2025-latest' || '' }}
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: 'Nur-fuer-diesen-Testlauf-47!'
+        ports:
+          - 1433/tcp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Linux-Paket bauen und starten
+        if: matrix.rid == 'linux-x64'
+        shell: bash
+        env:
+          MSSQL_PORT: ${{ job.services.sql.ports['1433'] }}
+          MSSQL_SA_PASSWORD: 'Nur-fuer-diesen-Testlauf-47!'
+          SQL_CONTAINER: ${{ job.services.sql.id }}
+        run: |
+          bereit=false
+          for ((versuch = 0; versuch < 60; versuch++)); do
+            if docker exec "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa \
+                -P "$MSSQL_SA_PASSWORD" -C -l 2 -b -Q 'SELECT 1' >/dev/null 2>&1; then
+              bereit=true
+              break
+            fi
+            sleep 2
+          done
+          if [[ $bereit != true ]]; then
+            echo 'Der Test-SQL-Server wurde nicht bereit.' >&2
+            exit 1
+          fi
+          bash Auslieferung/pruefen.sh "$RID" "v$VERSION" pakete
+      - name: Windows-Programm veröffentlichen
+        if: matrix.rid == 'win-x64'
+        shell: bash
+        run: bash Auslieferung/veroeffentlichen.sh "$RID" "v$VERSION" pakete
+      - name: Windows-Paket packen und starten
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: |
+          $paket = "kanbanE-$env:VERSION-$env:RID"
+          $archiv = "pakete/$paket.zip"
+          Compress-Archive -LiteralPath "pakete/$paket" -DestinationPath $archiv
+          python Auslieferung/Tests/paket.py $archiv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $entpackt = Join-Path $env:RUNNER_TEMP 'entpackt'
+          Expand-Archive -LiteralPath $archiv -DestinationPath $entpackt
+          $env:KANBANE_PROGRAMM = Join-Path $entpackt "$paket/kanbanE.exe"
+          $env:KANBANE_ERWARTETE_VERSION = $env:VERSION
+          $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = Join-Path $env:RUNNER_TEMP 'bundle'
+          dotnet test Source/KanbanE.AcceptanceTests --artifacts-path "$env:RUNNER_TEMP/build" --filter 'TestCategory=AuslieferungStart'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: pakete/kanbanE-${{ env.VERSION }}-${{ matrix.rid }}.${{ matrix.endung }}
+          if-no-files-found: error
+          compression-level: 0
+
+  veroeffentlichen:
+    needs: [pruefen, bauen]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.pruefen.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: pakete
+          merge-multiple: true
+      - name: Prüfsummen bilden
+        run: bash Auslieferung/pruefsummen.sh pakete "$VERSION"
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: |
+            pakete/kanbanE-${{ env.VERSION }}-linux-x64.tar.gz
+            pakete/kanbanE-${{ env.VERSION }}-win-x64.zip
+      - name: Release mit beiden Paketen veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            "pakete/kanbanE-$VERSION-linux-x64.tar.gz" "pakete/kanbanE-$VERSION-win-x64.zip" pakete/SHA256SUMS.txt
