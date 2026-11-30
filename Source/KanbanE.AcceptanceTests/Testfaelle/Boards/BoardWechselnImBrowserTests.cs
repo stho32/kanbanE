@@ -8,7 +8,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Akzeptanz")]
 public sealed class BoardWechselnImBrowserTests
 {
-    private static IEnumerable<TestCaseData> SuchausgaengeUndSchliesswege =>
+    internal static IEnumerable<TestCaseData> SuchausgaengeUndSchliesswege =>
         from ausgang in Enum.GetValues<Suchausgang>()
         from weg in Enum.GetValues<Suchschliessweg>()
         from rolle in Enum.GetValues<Suchrolle>()

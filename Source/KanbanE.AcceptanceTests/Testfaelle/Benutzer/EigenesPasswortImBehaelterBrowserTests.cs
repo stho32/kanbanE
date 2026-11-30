@@ -124,7 +124,7 @@ public class EigenesPasswortImBehaelterBrowserTests
         Assert.That((mitAltem.Status, mitNeuem.Status), Is.EqualTo(erwartet), "Anmeldung mit dem alten und mit dem neuen Passwort");
     }
 
-    private static IEnumerable<TestCaseData> Faelle()
+    internal static IEnumerable<TestCaseData> Faelle()
     {
         foreach (var rolle in Enum.GetValues<Sichtbar>())
         {
