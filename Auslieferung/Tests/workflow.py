@@ -24,17 +24,44 @@ def pruefe_workflow(text):
     assert schreibrechte == ['contents', 'id-token', 'attestations']
     assert re.findall(r'^\s+(\w[\w-]*): write\s*$', release, re.M) == schreibrechte
     aktionen = re.findall(r'\buses:\s*(\S+)', text)
-    assert aktionen and all(aktion.startswith('actions/') for aktion in aktionen)
+    assert aktionen and all(re.fullmatch(r'actions/[\w-]+@[0-9a-f]{40}', aktion) for aktion in aktionen)
+    assert 'write-all' not in text
+    assert 'permissions' not in pruefen and 'permissions' not in bauen
+    assert '::add-mask::$MSSQL_SA_PASSWORD' in bauen
 
     bescheinigung, veroeffentlichung = release.split('gh release create', 1)
     assert 'uses: actions/attest-build-provenance@' in bescheinigung
     assert 'subject-path:' in bescheinigung
     assert '--verify-tag' in veroeffentlichung and 'SHA256SUMS.txt' in veroeffentlichung
+    assert '--notes' in veroeffentlichung and '--generate-notes' not in veroeffentlichung
     for archiv in ('linux-x64.tar.gz', 'win-x64.zip'):
         assert archiv in bescheinigung.split('subject-path:', 1)[1]
         assert archiv in veroeffentlichung
 
 
+MUTANTEN = [
+    ('write-all im Job bauen', '    runs-on: ${{ matrix.runner }}\n', '    runs-on: ${{ matrix.runner }}\n    permissions: write-all\n'),
+    ('Schreibrecht im Job bauen als Fluss', '    runs-on: ${{ matrix.runner }}\n', '    runs-on: ${{ matrix.runner }}\n    permissions: {contents: write}\n'),
+    ('Schreibrecht im Job bauen gequotet', '    runs-on: ${{ matrix.runner }}\n', "    runs-on: ${{ matrix.runner }}\n    permissions:\n      contents: 'write'\n"),
+    ('write-all im Job veroeffentlichen', '      contents: write\n', '      contents: read\n    permissions: write-all\n'),
+    ('Aktion ohne SHA', 'actions/checkout@', 'actions/checkout@v4 #'),
+]
+
+
+def pruefe_selbst(text):
+    """Jeder Mutant des Workflows muss vom Vertrag erkannt werden."""
+    pruefe_workflow(text)
+    for name, alt, neu in MUTANTEN:
+        mutant = text.replace(alt, neu, 1)
+        assert mutant != text, f'Mutant [{name}] ändert nichts'
+        try:
+            pruefe_workflow(mutant)
+        except AssertionError:
+            continue
+        raise SystemExit(f'Mutant [{name}] blieb unentdeckt')
+
+
 if __name__ == '__main__':
-    pruefe_workflow(Path('.github/workflows/release.yml').read_text(encoding='utf-8'))
-    print('Workflow-Vertrag: Auslöser, Rechte, Wächter, zwei Bescheinigungen und Assets geprüft')
+    workflow = Path('.github/workflows/release.yml').read_text(encoding='utf-8')
+    pruefe_selbst(workflow)
+    print(f'Workflow-Vertrag: Auslöser, Rechte, Wächter, SHA-Bindung, zwei Bescheinigungen und Assets geprüft; {len(MUTANTEN)} Mutanten erkannt')

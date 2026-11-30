@@ -20,7 +20,7 @@ jobs:
     outputs:
       version: ${{ steps.tag.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -41,7 +41,7 @@ jobs:
           fi
           version=$(bash Auslieferung/veroeffentlichen.sh version "$tag")
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - name: Bauen und Einheitstests ausführen
@@ -76,10 +76,10 @@ jobs:
         ports:
           - 1433/tcp
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '10.0.x'
       - name: Linux-Paket bauen und starten
@@ -90,6 +90,7 @@ jobs:
           MSSQL_SA_PASSWORD: 'Nur-fuer-diesen-Testlauf-47!'
           SQL_CONTAINER: ${{ job.services.sql.id }}
         run: |
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
           bereit=false
           for ((versuch = 0; versuch < 60; versuch++)); do
             if docker exec "$SQL_CONTAINER" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa \
@@ -123,7 +124,7 @@ jobs:
           $env:KANBANE_ERWARTETE_VERSION = $env:VERSION
           $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = Join-Path $env:RUNNER_TEMP 'bundle'
           dotnet test Source/KanbanE.AcceptanceTests --artifacts-path "$env:RUNNER_TEMP/build" --filter 'TestCategory=AuslieferungStart'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.rid }}
           path: pakete/kanbanE-${{ env.VERSION }}-${{ matrix.rid }}.${{ matrix.endung }}
@@ -141,16 +142,16 @@ jobs:
     env:
       VERSION: ${{ needs.pruefen.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: pakete
           merge-multiple: true
       - name: Prüfsummen bilden
         run: bash Auslieferung/pruefsummen.sh pakete "$VERSION"
-      - uses: actions/attest-build-provenance@v3
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-path: |
             pakete/kanbanE-${{ env.VERSION }}-linux-x64.tar.gz
@@ -159,5 +160,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "kanbanE $VERSION" \
+            --notes "kanbanE $VERSION zum Selbsthosten für Linux x64 und Windows x64. Prüfe das Paket vor dem Entpacken mit SHA256SUMS.txt. Die Anleitung LIESMICH.md liegt im Paket." \
             "pakete/kanbanE-$VERSION-linux-x64.tar.gz" "pakete/kanbanE-$VERSION-win-x64.zip" pakete/SHA256SUMS.txt
