@@ -25,6 +25,7 @@ Die Oberfläche ist die aus kanbanD übernommene JavaScript-Anwendung, die im Br
 
 - eingehend: `GET /` und Dateipfade der Oberfläche aus dem Manifest-Dateianbieter ([ADR-0003](../ADRs/0003-oberflaeche-eingebettet.md))
 - ausgehend: `fetch` gegen `/api/…` mit Sitzung oder Key; `EventSource` gegen `/api/ereignisse`
+- ausgehend (geplant, ADR-0030): Markdown-Renderer [A00083](A00083-markdown-renderer.md), Info-Bereich [A00082](A00082-info-bereich-der-oberflaeche.md), Strom-Anschluss [A00084](A00084-strom-anschluss-der-oberflaeche.md)
 - ausgehend: nichts anderes — keine direkte Datenbank, keine Server-Renderteile (Leitplanke 3)
 
 ## Abhaengigkeiten
@@ -37,6 +38,7 @@ Die Oberfläche ist die aus kanbanD übernommene JavaScript-Anwendung, die im Br
 - [ADR-0003: Oberfläche eingebettet, nur REST und Ereignisstrom](../ADRs/0003-oberflaeche-eingebettet.md) — Akzeptiert, 2026-11-28
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28 (Adresse `#/board/<slug>`)
 - [ADR-0025: Lizenzhinweise mitliefern](../ADRs/0025-lizenzhinweise-mitliefern-erzeugte-datei-im-programm-utf-8-antwort-und-abdeckungspruefung-aus-der-programmbeschreibung.md) — Akzeptiert, 2026-11-30 (`LIZENZEN.md` erzeugt, Antwort `text/plain; charset=utf-8`, Link in der Fußzeile)
+- [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Info-Bereich, Markdown-Renderer `markdown.js`, Strom-Anschluss `strom.js`; Lage je Betrachter im Browser)
 
 ## Offene Fragen
 

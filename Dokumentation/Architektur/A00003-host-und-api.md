@@ -34,7 +34,8 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - eingehend: `POST /api/boards/{slug}/bewegen` `{aufgabe, spalte, index?}` → 200 `{bewegt, aufgabe, von, nach}` (ohne Position), 400 `aufgabe.ungueltig | spalte.ungueltig | index.ungueltig`, 401, 403 `recht.fehlt`, 404 `board.nicht-gefunden | aufgabe.nicht-gefunden`, 413 `anfrage.zu-gross` (Körper höchstens 16 KiB, `Jsonanfrage`; Grenzprobe `Content-Length: 16385` und chunked 1 MiB), kein 409 bis I0044; `index` 0-basiert ohne die bewegte Karte, fehlend = oben ([A00055](A00055-karte-bewegen.md), [ADR-0022](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md), I0062)
 - eingehend: `GET /api/openapi.json` (OpenAPI 3.1), `GET /api/endpunkte` (knappe Liste `{endpunkte: [{methode, pfad, anonym, zusammenfassung}]}`) und `GET /api` (lesbare Seite) ohne Anmeldung, aus einem Dokument, einmal gebaut ([A00062](A00062-api-beschreibung.md), [ADR-0024](../ADRs/0024-api-beschreibung-lesen-openapi-aus-der-routentabelle-eigenes-metadatum-einmal-gebaut-und-seite-ohne-fremdcode.md), I0033)
 - eingehend: `POST`/`DELETE /api/sitzung` und `POST /api/einrichtung/superadmin` — Endpunkte in [A00022](A00022-einrichtungssperre-und-sitzung-im-host.md); die Anmeldepflicht gilt für jeden Weg unter `/api/`, anonym ist nur Gekennzeichnetes ([ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
-- eingehend: `GET /api/ereignisse` als `text/event-stream` (Richtung nach [ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
+- eingehend (geplant, ADR-0030): `GET /api/ereignisse?board=<slug>` als `text/event-stream` (Weckrufe ohne Inhalt, Herzschlag alle 20 s, höchstens 10 Ströme je Benutzer, 503 mit `Retry-After`, 404 für nicht sichtbare Boards) — [A00081](A00081-ereignisstrom-endpunkt.md), Verteiler [A00080](A00080-ereignisverteiler.md); Richtung nach [ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md)
+- eingehend (geplant, ADR-0030): `GET /api/boards/{slug}/info` → 200 `{text, version, geaendertAm, geaendertVon}`, `PUT /api/boards/{slug}/info` `{text, version?}` → 200 wie `GET`, 400 `info.text-ungueltig | info.text-zu-lang | info.version-ungueltig`, 401, 403 `recht.fehlt`, 404 `board.nicht-gefunden`, 409 `info.veraltet`, 413 `anfrage.zu-gross` (Körper über 128 KiB), 415 `anfrage.kein-json`, 503 `info.zu-schnell` mit `Retry-After: 1` — [A00079](A00079-board-info.md)
 - ausgehend: je Anfrage genau eine Integration in [A00004 Anwendung und Domäne](A00004-anwendung-und-domaene.md); Authentifizierung an [A00015 Rechte](A00015-rechte.md) delegiert
 - ausgehend: Protokollzeilen über den Aspekt [X00001 Logging und Diagnose](Aspekte/X00001-logging-und-diagnose.md)
 
@@ -44,6 +45,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [A00005 Datenzugriff](A00005-datenzugriff.md) — nur mittelbar, über die Integrationen der Fachlogik
 - [A00015 Rechte](A00015-rechte.md)
 - [A00022 Einrichtungssperre und Sitzung im Host](A00022-einrichtungssperre-und-sitzung-im-host.md)
+- [A00080 Ereignisverteiler](A00080-ereignisverteiler.md) (geplant) und [A00081 Ereignisstrom-Endpunkt](A00081-ereignisstrom-endpunkt.md) (geplant) — der Strom aus ADR-0007, mit ADR-0030 gebaut
 - [A00062 API-Beschreibung](A00062-api-beschreibung.md) (geplant) — die drei Beschreibungswege und das Metadatum an jedem Endpunkt
 - [A00019 Zertifikate](A00019-zertifikate.md) (geplant) — das Serverzertifikat für den Kestrel-Endpunkt
 - [A00006 Eingebettete Oberfläche](A00006-eingebettete-oberflaeche.md)
@@ -70,6 +72,7 @@ Die Host-Komponente bildet die Systemgrenze nach außen, an der jede HTTP-Anfrag
 - [ADR-0012: Anmelden und Abmelden](../ADRs/0012-anmelden-und-abmelden.md) — Akzeptiert, 2026-11-28 (Anmeldepflicht und Herkunftsprüfung als Middleware des Hosts)
 - [ADR-0017: Protokollzeile bauen](../ADRs/0017-protokollzeile-ereignisname-abweisung-und-geheimnisse.md) — Akzeptiert, 2026-11-28
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
+- [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Weg `…/info`, Strom-Kern im Host)
 
 ## Offene Fragen
 

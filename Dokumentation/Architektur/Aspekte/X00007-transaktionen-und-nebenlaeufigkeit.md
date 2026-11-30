@@ -13,6 +13,7 @@ betrifft:
   - A00025
   - A00026
   - A00055
+  - A00079
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Datenzugriff/

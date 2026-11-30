@@ -25,6 +25,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 
 - eingehend: `Anhaengen(tx, ereignis)` aus jeder schreibenden Integration (heute `Boards`, später `Aufgaben`, `Zeiten`, …); das Ereignis trägt `Art`, Bezug (Board, Aufgabe), `Zeitpunkt` (fachlich, bei Nachtrag früher), Benutzer und die Werte der Änderung
 - ausgehend: `dbo.BoardEreignis` (mit I0049), später `dbo.AufgabeEreignis` und `dbo.Spaltenwechsel` über [A00005 Datenzugriff](A00005-datenzugriff.md); `SEQUENCE dbo.EreignisNr` als gemeinsame Ordnung
+- ausgehend (geplant, ADR-0030): die Umsetzung des Verteilers im Host ([A00080](A00080-ereignisverteiler.md)) und `info.geaendert` ([A00079](A00079-board-info.md)): eine Meldung ohne Historienzeile und ohne Inhalt, `Nr` aus `EreignisNr`
 - ausgehend: `IEreignisverteiler.Melden(ereignis)` — von der Integration **nach** dem Commit gerufen; die Schnittstelle gehört hierher, die Umsetzung kommt mit I0070 in den Host ([A00003](A00003-host-und-api.md)), bis dahin ein Verteiler, der nichts tut
 - eingehend (I0062): `WechselAnhaengen(tx, aufgabe, board, von, nach, benutzer, person)` schreibt genau eine Zeile in `Spaltenwechsel`; `GeschriebenesEreignis` trägt zusätzlich `VonSpalteId`; ein Umsortieren schreibt **keine** Historienzeile und meldet nur (`aufgabe.umgeordnet`, `Nr` aus `EreignisNr` ohne Zeile)
 - Lesen für Verlauf und Berichte: `Verlauf` und `Wechsel` (I0043, I0113) mit dem Sichtbarkeitsfilter von [A00015 Rechte](A00015-rechte.md)
@@ -41,6 +42,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
+- [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Verteiler und Strom-Kern; `info.geaendert` ohne Historienzeile)
 
 ## Offene Fragen
 

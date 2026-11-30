@@ -29,6 +29,7 @@ Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identit
 ## Schnittstellen
 
 - eingehend: `BoardAnlegen.Ausfuehren(benutzer, titel)` → `Angelegt | TitelUngueltig | SlugVergeben` aus dem Endpunkt `POST /api/boards` ([A00003](A00003-host-und-api.md)); `Board ansehen` mit I0050 ([A00028](A00028-board-ansehen.md)); später `Umbenennen`, `Spalten setzen`, `Duplizieren`, `Archivieren`, `Löschen`
+- ausgehend (geplant, ADR-0030): Unterordner `Boards/Info/` mit der Tabelle `dbo.BoardInfo` ([A00079 Board-Info](A00079-board-info.md)); eine Zeile je Board erst nach dem ersten Setzen, ohne Historie
 - ausgehend: Tabellen `dbo.Board`, `dbo.Spalte`, `dbo.Platz` (mit I0050; Platz einer Aufgabe in einer Spalte, Reihenfolge) und `dbo.BoardNutzung` ([A00029](A00029-boardnutzung.md)) über [A00005 Datenzugriff](A00005-datenzugriff.md) (eigenes Repository im Topic)
 - ausgehend: `Nummernkreise.EigenenAnlegen(tx, slug)` ([A00025](A00025-nummernkreise.md)), `Rechte.Gewaehren(tx, board, benutzer, Administrator)` ([A00015](A00015-rechte.md)), `Ereignisse.Anhaengen(tx, …)` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 - Zeit über den Zeit-Provider
@@ -49,6 +50,7 @@ Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identit
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Unterordner `Boards/Info`, Tabelle `BoardInfo`, [A00079](A00079-board-info.md))
 
 ## Offene Fragen
 
