@@ -97,6 +97,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
             await seite.Boardsicht.ZieheAnPlatzZweiAsync(titel, 0, 1);
             await seite.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "4"), ("Erledigt", "0"));
             await seite.Boardsicht.ZeigtKartenAsync(1, "Anmeldung prüfen", titel, "Bericht schreiben", "Server warten");
+            // Erst die Bestätigung des Servers abwarten: Die Karte steht schon vorher an der neuen Stelle, und ein Neuladen mittendrin bricht den Zug ab.
+            await seite.Boardsicht.AnsageIstAsync($"„{titel}“ liegt jetzt in „In Arbeit“ an Platz 2.");
             await seite.NeuLadenAsync();
             await seite.Boardsicht.ZeigtKartenAsync(1, "Anmeldung prüfen", titel, "Bericht schreiben", "Server warten");
             return;
