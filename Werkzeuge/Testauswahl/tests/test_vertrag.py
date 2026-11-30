@@ -1,6 +1,6 @@
 import json
-import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -9,6 +9,7 @@ import tomllib
 import unittest
 
 from Werkzeuge.Testauswahl import testauswahl as gate
+from Werkzeuge.Testauswahl.klassen import Testklasse
 
 
 VORLAGEN = Path(__file__).parent
@@ -114,12 +115,52 @@ class BudgetTests(unittest.TestCase):
             f"FullyQualifiedName~{k['name']}." for k in gespeichert["gewaehlt"]) + "\n")
         self.assertEqual(gespeichert["soll"], 330)
 
+    def test_unbekannte_klasse_nutzt_das_90_perzentil_ihres_projekts(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        pfad = "Source/KanbanE.BL.IntegrationTests/Boards/NeuTests.cs"
+        neu = Testklasse("Integration", "integration", "Boards", pfad, "Neu.Tests")
+        zeiten = dict(aufschlag=180, faktoren={"Integration": 0.5}, klassen={
+            f"Alt.Test{dauer}": dict(projekt="Integration", sekunden=dauer, tests=1)
+            for dauer in range(1, 11)
+        } | {"Anderes.Projekt": dict(projekt="Akzeptanz", sekunden=999, tests=1)})
+        plan = gate.auswahl([pfad], [neu], regeln, zeiten)
+        klasse, = plan["gewaehlt"]
+        self.assertEqual((klasse["rang"], klasse["sekunden"], klasse["geschaetzt"]),
+                         (0, 9, True))
+        self.assertEqual(plan["soll"], 184.5)
+        self.assertIn("9 s (geschätzt)", gate.ausgabedateien(plan)["auswahl.md"])
+
+    def test_niedrigster_rang_und_flaechen_der_pfadauswahl(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        projekt = "P"
+        specs = [
+            ("Boards", "integration", "BoardsucheTests", 1),
+            ("Boards", "akzeptanz", "BoardWechselnApiTests", 1),
+            ("Boards", "akzeptanz", "BoardAnsehenImBrowserTests", 2),
+            ("Boards", "akzeptanz", "BoardAnsehenApiTests", 3),
+            ("Aufgaben", "integration", "AufgabenTest", 4),
+            ("Aufgaben", "akzeptanz", "AufgabeAnlegenProtokollTests", 4),
+            ("Benutzer", "akzeptanz", "EigenesPasswortBrowserTests", 5),
+        ]
+        klassen = [
+            Testklasse(projekt, ebene, thema, f"/{name}.cs", f"Test.{name}")
+            for thema, ebene, name, _ in specs
+        ]
+        zeiten = dict(aufschlag=0, faktoren={}, klassen={
+            k.name: dict(projekt=projekt, sekunden=10, tests=1) for k in klassen
+        })
+        plan = gate.auswahl(
+            ["Source/KanbanE.Web/wwwroot/board-wechsel.js", "Source/KanbanE.Web/wwwroot/seite.js"],
+            klassen, regeln, zeiten,
+        )
+        self.assertEqual({k["name"]: k["rang"] for k in plan["gewaehlt"]},
+                         {f"Test.{name}": rang for _, _, name, rang in specs})
+
 
 class BaumTests(unittest.TestCase):
     def test_index_erfasst_testdateien_mit_echtem_namensraum(self):
         klassen = gate.index(PROJEKT)
         dateien = {k.datei for k in klassen}
-        import re
         erwartet = {
             pfad.relative_to(PROJEKT).as_posix()
             for projekt in gate.PROJEKTE
@@ -133,6 +174,53 @@ class BaumTests(unittest.TestCase):
         tasten, = [k for k in klassen if k.klasse == "TastenregisterTests"]
         self.assertIn("Browser", tasten.kategorien)
         self.assertEqual(tasten.flaeche, "browser")
+
+    def test_index_unterscheidet_mehrere_klassen_von_helfern(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = Path(ordner)
+            for projekt in gate.PROJEKTE:
+                (wurzel / "Source" / projekt).mkdir(parents=True)
+            quelle = wurzel / "Source/KanbanE.BL.Tests"
+            (quelle / "Mischung.cs").write_text('''
+namespace Proben.Erste {
+    [Category("Browser")]
+    public partial class ErsteTests {
+        [TestCase(1)]
+        public void Probe(int nr) {}
+    }
+    public class NurHelfer {
+        private string attribut = "[Test]";
+    }
+}
+namespace Proben.Zweite {
+    public class ZweiteTests {
+        [Test]
+        public void Probe() {}
+    }
+}
+''', encoding="utf-8")
+            klassen = gate.index(wurzel)
+            self.assertEqual([(k.name, k.kategorien) for k in klassen], [
+                ("Proben.Erste.ErsteTests", ("Browser",)), ("Proben.Zweite.ZweiteTests", ()),
+            ])
+
+    def test_pfadwirkungen_und_erste_passende_regel(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        for pfad, art, thema, flaeche in (
+            ("Source/KanbanE.BL/Boards/Board.cs", "thema", "Boards", "api"),
+            ("Source/KanbanE.Web/Anmeldung/Anmelden.cs", "thema", "Benutzer", "api"),
+            ("Source/KanbanE.Web/wwwroot/board-wechsel.js", "thema", "Boards", "browser"),
+            ("Source/KanbanE.Web/wwwroot/seite.js", "stichprobe", None, "api"),
+            ("Source/KanbanE.Web/Startseite.cs", "stichprobe", None, "api"),
+            ("Source/KanbanE.Web/Programm.cs", "breit", None, "api"),
+            ("Source/KanbanE.Web/KanbanE.Web.csproj", "breit", None, "api"),
+            ("Source/KanbanE.Web/wwwroot/unbekannt.js", "breit", None, "api"),
+            ("Dokumentation/Eintrag.md", "kern", None, "api"),
+        ):
+            with self.subTest(pfad=pfad):
+                folge = gate.wirkung(pfad, regeln)
+                self.assertEqual((folge.art, folge.thema, folge.flaeche), (art, thema, flaeche))
+                self.assertEqual(bool(folge.warnung), "unbekannt" in pfad)
 
     def test_pruefen_wacht_ueber_baum_und_ziele(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
@@ -173,6 +261,7 @@ class GitTests(unittest.TestCase):
     def test_fehlende_basis_und_umbenennung(self):
         with tempfile.TemporaryDirectory() as ordner:
             wurzel = Path(ordner)
+            shutil.copytree(PROJEKT / "Source", wurzel / "Source")
 
             def git(*args):
                 return subprocess.run(["git", "-C", ordner, *args], check=True,
@@ -189,29 +278,48 @@ class GitTests(unittest.TestCase):
                 pfad.write_text("Anfang\n")
             git("add", "--", alt, "weg", "geaendert")
             git("commit", "-qm", "Basis")
-            git("mv", "weg", "hin")
-            git("mv", "geaendert", "aenderung")
-            (wurzel / "aenderung").write_text("Anderer Inhalt\n")
-            (wurzel / neu).parent.mkdir()
+            git("rm", "weg")
+            (wurzel / "hin").write_text("Neu\n")
+            (wurzel / "geaendert").write_text("Anderer Inhalt\n")
             git("mv", alt, neu)
-            git("add", "--", "aenderung")
+            git("add", "--", "hin", "geaendert")
             git("commit", "-qm", "Änderung")
             ausgabe = wurzel / "ausgabe"
             ausgabe.mkdir()
-            lauf = subprocess.run(
-                [sys.executable, str(WERKZEUG / "testauswahl.py"), "waehle",
-                 "--basis", "refs/gate/gruen", "--ausgabe", str(ausgabe)],
-                cwd=wurzel, capture_output=True, text=True,
-            )
+            werkzeug = wurzel / "Werkzeuge/Testauswahl"
+            werkzeug.mkdir(parents=True)
+            for datei in [*WERKZEUG.glob("*.py"), WERKZEUG / "zuordnung.toml"]:
+                shutil.copyfile(datei, werkzeug / datei.name)
+            shutil.copyfile(VORLAGEN / "laufzeit-vorlage.json", werkzeug / "laufzeiten.json")
+
+            def waehle(*args):
+                return subprocess.run(
+                    [sys.executable, str(werkzeug / "testauswahl.py"), "waehle",
+                     "--basis", "refs/gate/gruen", "--ausgabe", str(ausgabe), *args],
+                    cwd=wurzel, capture_output=True, text=True,
+                )
+
+            lauf = waehle()
             self.assertEqual(lauf.returncode, 2)
             self.assertIn("refs/gate/gruen", lauf.stderr)
             self.assertEqual(list(ausgabe.iterdir()), [])
             git("update-ref", "refs/gate/gruen", "HEAD~1")
             pfade = gate.diff_pfade(wurzel, "refs/gate/gruen")
-            self.assertEqual(pfade, sorted([alt, neu, "weg", "hin", "geaendert", "aenderung"]))
+            self.assertEqual(pfade, sorted([alt, neu, "weg", "hin", "geaendert"]))
             regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
             self.assertEqual({gate.wirkung(p, regeln).thema for p in (alt, neu)},
                              {"Boards", "Aufgaben"})
+            lauf = waehle("--budget", "200")
+            self.assertEqual(lauf.returncode, 11, lauf.stderr)
+            erster = {p.name: p.read_bytes() for p in ausgabe.iterdir()}
+            self.assertEqual(set(erster), {"auswahl.json", "auswahl.filter", "auswahl.md"})
+            self.assertEqual(waehle("--budget", "200").returncode, 11)
+            self.assertEqual(erster, {p.name: p.read_bytes() for p in ausgabe.iterdir()})
+            knapp = waehle("--budget", "300")
+            self.assertEqual(knapp.returncode, 10, knapp.stderr)
+            offen = waehle("--budget", "300", "--ohne-kappung")
+            self.assertEqual(offen.returncode, 0, offen.stderr)
+            self.assertIn("über Budget 5 min", offen.stdout)
 
 
 def trx_vorlage(ordner, ergebnisse):
@@ -253,6 +361,13 @@ class LaufTests(unittest.TestCase):
                         self.assertIn("Gate: 3 Klassen / 3 Tests · Soll 3,5 min · Ist 31 min"
                                       " (Bau 2,3 min) · zurückgestellt 0 Klassen (0 min),"
                                       " Liste: auswahl.md", text)
+
+    def test_abgleich_ohne_trx_meldet_jede_fehlende_klasse(self):
+        plan = gate.kappen([kandidat("A", 0, 10)], {"P": 1}, 1800, 180)
+        with tempfile.TemporaryDirectory() as temp:
+            code, text = gate.abgleichen(plan, gate.lese_trx(Path(temp)), 0, 0)
+        self.assertEqual(code, 1)
+        self.assertIn("Klasse ohne Ergebnis: Beispiel.A", text)
 
     def test_lernen_schreibt_deterministisch_und_erhaelt_nichtgelaufenes(self):
         with tempfile.TemporaryDirectory() as temp:

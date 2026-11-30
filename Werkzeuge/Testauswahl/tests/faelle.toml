@@ -9,6 +9,14 @@ pfade = ["Source/KanbanE.Web/wwwroot/board-wechsel.js"]
 erwartet = ["BoardWechselnImBrowserTests", "BoardsucheTests", "AufgabeAnlegenProtokollTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 direkt = ["BoardWechselnImBrowserTests"]
+ausgang = 10
+
+[[fall]]
+name = "Board-Sicht"
+pfade = ["Source/KanbanE.Web/wwwroot/board-sicht.js"]
+erwartet = ["BoardsucheTests", "AufgabeAnlegenProtokollTests"]
+fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
+ausgang = 10
 
 [[fall]]
 name = "Datenzugriff"
@@ -21,6 +29,7 @@ name = "Board-Treiber"
 pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Boardsicht.cs"]
 erwartet = ["BoardWechselnImBrowserTests", "BoardsucheTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
+ausgang = 10
 
 [[fall]]
 name = "Paket"
