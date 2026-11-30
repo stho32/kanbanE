@@ -27,6 +27,7 @@
   const fehlgeschlageneSpalten = new Map();
   const bewegungsfehlerDomElement = document.getElementById("board-bewegungsfehler");
   const zugketten = new Map();
+  let gewollteBewegungsmeldung = null;
 
   async function zeige() {
     istAngemeldet = true;
@@ -36,7 +37,7 @@
 
   function verberge() {
     ziehen.brichAb();
-    bewegungsfehlerDomElement.hidden = true;
+    setzeBewegungsfehler(null);
     kanbanE.aufgabeNeu.vergiss();
     istAngemeldet = false;
     gefolgteAdresse = null;
@@ -64,7 +65,7 @@
 
   async function folgeDerAdresse(fokusAufBoard) {
     ziehen.brichAb();
-    bewegungsfehlerDomElement.hidden = true;
+    setzeBewegungsfehler(null);
     laufendeKennung += 1;
     gefolgteAdresse = window.location.hash;
     merkeFokusInDerSicht();
@@ -559,7 +560,7 @@
 
     const karte = von.karten.find(eintrag => eintrag.aufgabe === aufgabe);
     const zug = { karte, von: von.id, nach: nach.id, index, spaltenname: nach.name };
-    bewegungsfehlerDomElement.hidden = true;
+    setzeBewegungsfehler(null);
     board.offeneZuege.push(zug);
     zeichneProjektion(board, [zug.von, zug.nach]);
     // Der Fokus folgt der Karte: Nach dem Ablegen in einer anderen Spalte, die das Randscrollen ins Bild geholt hat, läge er sonst außerhalb.
@@ -579,7 +580,8 @@
   async function sendeZug(board, zug) {
     const adresse = "/api/boards/" + encodeURIComponent(board.slug) + "/bewegen";
     const inhalt = { aufgabe: zug.karte.aufgabe, spalte: zug.nach, index: zug.index };
-    const antwort = await seite.frage(adresse, jsonPost(inhalt), FRIST_IN_MILLISEKUNDEN);
+    // keepalive: Lädt die Seite neu, solange die Antwort aussteht, bricht der Browser eine gewöhnliche Anfrage ab, und der Zug ginge verloren.
+    const antwort = await seite.frage(adresse, { ...jsonPost(inhalt), keepalive: true }, FRIST_IN_MILLISEKUNDEN);
     if (gezeigtesBoard !== board) {
       return;
     }
@@ -599,7 +601,7 @@
     if (istBestaetigt) {
       wendeZugAn(board.spalten, zug);
       betroffeneSpalten.add(antwort.inhalt.von.id);
-      bewegungsfehlerDomElement.hidden = true;
+      setzeBewegungsfehler(null);
       meldeBewegung(zug, antwort.inhalt.bewegt);
     } else {
       meldeBewegungsfehler(antwort);
@@ -633,10 +635,29 @@
 
   function meldeBewegungsfehler(antwort) {
     const meldung = bewegungsfehler(antwort.status, antwort.inhalt.fehler);
-    bewegungsfehlerDomElement.textContent = meldung.text;
-    bewegungsfehlerDomElement.classList.toggle("meldung-unbestaetigt", antwort.status === 0);
-    bewegungsfehlerDomElement.hidden = false;
+    setzeBewegungsfehler({ text: meldung.text, unbestaetigt: antwort.status === 0 });
     ansageDomElement.textContent = meldung.ansage;
+  }
+
+  // Die Meldung steht im Fluss über den Bahnen: Erschiene oder verschwände sie unter einem gehaltenen Zeiger, rutschten die Ablageziele
+  // um ihre Höhe. Solange eine Karte gehalten wird, wird nur der gewollte Stand gemerkt; gezeichnet wird er mit dem Ende des Zugs.
+  function setzeBewegungsfehler(meldung) {
+    gewollteBewegungsmeldung = meldung;
+    if (!ziehen.haeltZug()) {
+      zeichneBewegungsfehler();
+    }
+  }
+
+  function zeichneBewegungsfehler() {
+    const meldung = gewollteBewegungsmeldung;
+    if (meldung === null) {
+      bewegungsfehlerDomElement.hidden = true;
+      return;
+    }
+
+    bewegungsfehlerDomElement.textContent = meldung.text;
+    bewegungsfehlerDomElement.classList.toggle("meldung-unbestaetigt", meldung.unbestaetigt);
+    bewegungsfehlerDomElement.hidden = false;
   }
 
   function bewegungsfehler(status, grund) {
@@ -700,7 +721,7 @@
     nach.anzahl += 1;
   }
 
-  const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte);
+  const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, zeichneBewegungsfehler);
   window.addEventListener("hashchange", beiAdresswechsel);
   erneutDomElement.addEventListener("click", function () {
     folgeDerAdresse(true);

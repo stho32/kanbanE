@@ -9,6 +9,9 @@ public enum Zieheingabe { Maus, Touch }
 public enum Erstantwort { Bestaetigt, Serverfehler }
 public enum Zugstand { ImZug, VorDemZug }
 public enum Zugziel { InArbeit, Erledigt }
+public enum Fehlerantwort { NichtGefunden, Serverfehler }
+public enum Haltepunkt { LueckeInDerZielspalte, EndeDerQuellspalte }
+public enum Zugende { Ablegen, Abbrechen }
 
 internal sealed partial class Boardsicht
 {
@@ -214,6 +217,171 @@ internal sealed partial class Boardsicht
             {
                 await sitzung.DetachAsync();
             }
+        }
+    }
+
+    // Der Zeiger bleibt, wo er war: Der Ablagepunkt wird vor der Fehlerantwort ermittelt und danach nicht neu gemessen.
+    // Touch zielt auf „In Arbeit“ (bei 360 px steht „Erledigt“ nicht im Bild), Maus auf „Erledigt“.
+    public async Task ZieheWaehrendDerFehlerantwortOhneNeuMessungAsync(Fehlerantwort antwort, Zieheingabe eingabe, Haltepunkt haltepunkt,
+        Zugende ende, string erste, string zweite)
+    {
+        var istTouch = eingabe == Zieheingabe.Touch;
+        if (istTouch)
+        {
+            await seite.SetViewportSizeAsync(360, 700);
+        }
+
+        var zielspalte = 2;
+        var zielname = "Erledigt";
+        if (istTouch)
+        {
+            zielspalte = 1;
+            zielname = "In Arbeit";
+        }
+
+        var status = 500;
+        var grund = "bewegung.fehlgeschlagen";
+        var meldung = "Die Karte konnte nicht bewegt werden.";
+        if (antwort == Fehlerantwort.NichtGefunden)
+        {
+            status = 404;
+            grund = "aufgabe.nicht-gefunden";
+            meldung = "Diese Karte gibt es auf dem Board nicht mehr.";
+        }
+
+        var ersterPostIstDa = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ersteAntwortDarfWeiter = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var zweiterRumpf = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var posts = 0;
+        await seite.RouteAsync("**/bewegen", async route =>
+        {
+            if (Interlocked.Increment(ref posts) > 1)
+            {
+                zweiterRumpf.TrySetResult(route.Request.PostData ?? string.Empty);
+                await route.ContinueAsync();
+                return;
+            }
+
+            ersterPostIstDa.SetResult();
+            await ersteAntwortDarfWeiter.Task;
+            await route.FulfillAsync(new() { Status = status, Json = new { fehler = grund } });
+        });
+
+        ICDPSession? sitzung = null;
+        if (istTouch)
+        {
+            sitzung = await seite.Context.NewCDPSessionAsync(seite);
+        }
+
+        try
+        {
+            var bahnen = await Bereich.Locator(".bahnen").BoundingBoxAsync() ?? throw new InvalidOperationException("Die Bahnen fehlen.");
+            var inArbeit = await ErmittleKartenAsync(1);
+            var ablage = new Zeigerpunkt(Math.Min(inArbeit[0].X + inArbeit[0].Width / 2, bahnen.X + bahnen.Width - 52), inArbeit[^1].Y + inArbeit[^1].Height + 20);
+            await GreifeUndZieheAsync(await ErmittleStartAsync(0, erste), ablage, sitzung);
+            await LasseLosAsync(sitzung);
+            await ersterPostIstDa.Task.WaitAsync(TimeSpan.FromSeconds(8));
+
+            var start = await ErmittleStartAsync(0, zweite);
+            Zeigerpunkt halt;
+            if (haltepunkt == Haltepunkt.LueckeInDerZielspalte)
+            {
+                var ziel = await ErmittleKartenAsync(zielspalte);
+                halt = new(Math.Min(ziel[0].X + ziel[0].Width / 2, bahnen.X + bahnen.Width - 52), (ziel[0].Y + ziel[0].Height + ziel[1].Y) / 2);
+            }
+            else
+            {
+                var quelle = await Spalten.Nth(0).Locator("li.ka").Filter(new() { HasText = zweite }).BoundingBoxAsync()
+                    ?? throw new InvalidOperationException("Die gegriffene Karte fehlt.");
+                halt = new(start.X, quelle.Y + quelle.Height + 120);
+            }
+
+            await GreifeUndZieheAsync(start, halt, sitzung);
+            var ansage = seite.Locator("#board-ansage");
+            await Assertions.Expect(ansage).ToContainTextAsync("Einfügestelle: ");
+            var bahnenVorher = await Bereich.Locator(".bahnen").BoundingBoxAsync() ?? throw new InvalidOperationException("Die Bahnen fehlen.");
+
+            var antwortDerErsten = seite.WaitForResponseAsync(a => a.Url.EndsWith("/bewegen", StringComparison.Ordinal));
+            ersteAntwortDarfWeiter.SetResult();
+            await antwortDerErsten;
+            await ZeigtKartenAsync(0, zweite, erste);
+            await WarteBisDieSeiteDenAusgangVerarbeitetHatAsync();
+            var bahnenNachher = await Bereich.Locator(".bahnen").BoundingBoxAsync() ?? throw new InvalidOperationException("Die Bahnen fehlen.");
+            Assert.That(bahnenNachher.Y, Is.EqualTo(bahnenVorher.Y).Within(0.5),
+                "die Fehlermeldung verschiebt die Ablageziele nicht unter dem gehaltenen Zeiger");
+            Assert.That(bahnenNachher.Height, Is.EqualTo(bahnenVorher.Height).Within(0.5));
+
+            if (ende == Zugende.Abbrechen)
+            {
+                await BrichGesteAbAsync(sitzung);
+                await Assertions.Expect(Bereich.Locator("#board-bewegungsfehler")).ToHaveTextAsync(meldung);
+                await Assertions.Expect(Bereich.Locator("#board-bewegungsfehler")).ToBeVisibleAsync();
+                Assert.That(Volatile.Read(ref posts), Is.EqualTo(1), "der abgebrochene Zug geht nicht hinaus");
+                return;
+            }
+
+            await LasseLosAsync(sitzung);
+            using var dokument = JsonDocument.Parse(await zweiterRumpf.Task.WaitAsync(TimeSpan.FromSeconds(8)));
+            Assert.That(dokument.RootElement.GetProperty("index").GetInt32(), Is.EqualTo(1), "der Zug trifft die Stelle, über der der Zeiger gehalten wurde");
+            var spalte = "Zu erledigen";
+            if (haltepunkt == Haltepunkt.LueckeInDerZielspalte)
+            {
+                spalte = zielname;
+            }
+
+            await Assertions.Expect(ansage).ToHaveTextAsync($"„{zweite}“ liegt jetzt in „{spalte}“ an Platz 2.");
+        }
+        finally
+        {
+            ersteAntwortDarfWeiter.TrySetResult();
+            if (sitzung is not null)
+            {
+                await sitzung.DetachAsync();
+            }
+        }
+    }
+
+    private async Task<IReadOnlyList<LocatorBoundingBoxResult>> ErmittleKartenAsync(int spalte)
+    {
+        var karten = Spalten.Nth(spalte).Locator("li.ka");
+        var anzahl = await karten.CountAsync();
+        var rechtecke = new List<LocatorBoundingBoxResult>();
+        for (var i = 0; i < anzahl; i++)
+        {
+            rechtecke.Add(await karten.Nth(i).BoundingBoxAsync() ?? throw new InvalidOperationException("Eine Karte ist nicht sichtbar."));
+        }
+
+        return rechtecke;
+    }
+
+    // Der Zug ist unterwegs (der Server hat die Anfrage, die Antwort steht aus), und die Seite lädt neu: Der Zug darf nicht mit der Seite sterben.
+    public async Task LegeAbUndLadeNeuWaehrendDieAntwortAussteht(string titel)
+    {
+        var anfrageIstDa = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var antwortDarfWeiter = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await seite.RouteAsync("**/bewegen", async route =>
+        {
+            anfrageIstDa.TrySetResult();
+            await antwortDarfWeiter.Task;
+            try
+            {
+                await route.ContinueAsync();
+            }
+            catch (PlaywrightException)
+            {
+                // Die Seite hat die Anfrage mit dem Neuladen abgebrochen: Es gibt nichts mehr weiterzuleiten.
+            }
+        });
+
+        try
+        {
+            await ZieheAnPlatzZweiAsync(titel, 0, 1);
+            await anfrageIstDa.Task.WaitAsync(TimeSpan.FromSeconds(8));
+            await seite.ReloadAsync();
+        }
+        finally
+        {
+            antwortDarfWeiter.TrySetResult();
         }
     }
 

@@ -83,6 +83,80 @@ public sealed class KarteZiehenTests
         Assert.That((await board.BestandAsync())[4], Is.EqualTo(spaltenwechsel), "die Historie zeigt je gespeichertem Zug einen Wechsel");
     }
 
+    public static IEnumerable<TestCaseData> ZuegeUnterFehlerantworten() =>
+        from antwort in Enum.GetValues<Fehlerantwort>()
+        from eingabe in Enum.GetValues<Zieheingabe>()
+        from haltepunkt in Enum.GetValues<Haltepunkt>()
+        from ende in Enum.GetValues<Zugende>()
+        where haltepunkt == Haltepunkt.LueckeInDerZielspalte || ende == Zugende.Ablegen
+        select new TestCaseData(antwort, eingabe, haltepunkt, ende);
+
+    // Gehaltene Karte, Fehlerantwort auf den ersten Zug, Loslassen ohne weitere Zeigerbewegung: Die Ablagestelle ist die, über der der Zeiger
+    // lag; die Meldung darf sie nicht verschieben. Mit „Quellspalte“ zeichnet die Antwort die Spalte der gegriffenen Karte neu: Die
+    // gegriffene Karte zählt dann auch nach dem Neuzeichnen nicht als Nachbar.
+    [TestCaseSource(nameof(ZuegeUnterFehlerantworten))]
+    public async Task Wenn_die_Fehlerantwort_auf_den_ersten_Zug_eintrifft_waehrend_eine_zweite_Karte_gehalten_wird_dann_gilt_die_Stelle_unter_dem_Zeiger(
+        Fehlerantwort antwort, Zieheingabe eingabe, Haltepunkt haltepunkt, Zugende ende)
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        foreach (var karte in new[] { "Beta", "Alpha" })
+        {
+            await board.GegebenKarteInSpalteAsync(karte, "In Arbeit");
+        }
+
+        foreach (var karte in new[] { "Delta", "Gamma" })
+        {
+            await board.GegebenKarteInSpalteAsync(karte, "Erledigt");
+        }
+
+        await board.GegebenKarteInSpalteAsync("Erste", "Zu erledigen");
+        await board.GegebenKarteInSpalteAsync("Zweite", "Zu erledigen");
+        await using var seite = await board.GegebenMiImBrowserAufEntwicklungAsync(new(eingabe == Zieheingabe.Touch, false));
+
+        await seite.Boardsicht.ZieheWaehrendDerFehlerantwortOhneNeuMessungAsync(antwort, eingabe, haltepunkt, ende, "Erste", "Zweite");
+
+        var zuErledigen = new List<string> { "Zweite", "Erste" };
+        var inArbeit = new List<string> { "Alpha", "Beta" };
+        var erledigt = new List<string> { "Gamma", "Delta" };
+        if (ende == Zugende.Ablegen)
+        {
+            var zielspalte = erledigt;
+            if (eingabe == Zieheingabe.Touch)
+            {
+                zielspalte = inArbeit;
+            }
+
+            if (haltepunkt == Haltepunkt.LueckeInDerZielspalte)
+            {
+                zuErledigen = ["Erste"];
+                zielspalte.Insert(1, "Zweite");
+            }
+            else
+            {
+                zuErledigen = ["Erste", "Zweite"];
+            }
+        }
+
+        Assert.That((await board.KartenAsync("Zu erledigen")).Select(karte => karte.Titel), Is.EqualTo(zuErledigen));
+        Assert.That((await board.KartenAsync("In Arbeit")).Select(karte => karte.Titel), Is.EqualTo(inArbeit));
+        Assert.That((await board.KartenAsync("Erledigt")).Select(karte => karte.Titel), Is.EqualTo(erledigt));
+    }
+
+    [Test]
+    public async Task Wenn_die_Seite_nach_dem_Ablegen_neu_laedt_waehrend_die_Antwort_aussteht_dann_kommt_der_Zug_beim_Server_an()
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await board.GegebenKarteInSpalteAsync("Zweite", "In Arbeit");
+        await board.GegebenKarteInSpalteAsync("Erste", "In Arbeit");
+        const string titel = "Login reparieren";
+        await board.GegebenKarteInSpalteAsync(titel, "Zu erledigen");
+        await using var seite = await board.GegebenMiImBrowserAufEntwicklungAsync();
+
+        await seite.Boardsicht.LegeAbUndLadeNeuWaehrendDieAntwortAussteht(titel);
+
+        await board.WartetBisKartenInSpalteStehenAsync("In Arbeit", "Erste", titel, "Zweite");
+    }
+
     [Test]
     public async Task Wenn_eine_Karte_gegriffen_und_ueber_Stellen_gehalten_wird_dann_nennt_die_Ansage_Karte_und_Einfuegestelle_wortgleich()
     {

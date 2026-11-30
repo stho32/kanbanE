@@ -3,13 +3,13 @@
 
   const kanbanE = window.kanbanE;
 
-  function bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte) {
+  function bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende) {
     let zug = null;
     const markeDomElement = document.createElement("div");
     markeDomElement.className = "zieh-einfuegemarke";
     markeDomElement.setAttribute("aria-hidden", "true");
     const brichGesteAb = binde(bahnenDomElement, findeKarte, greife, ziehe, lasseFallen, brichAb);
-    return { brichAb: brichGesteAb, nachNeuzeichnen };
+    return { brichAb: brichGesteAb, nachNeuzeichnen, haeltZug: () => zug !== null };
 
     function greife(karteDomElement, anfang) {
       const karteRect = karteDomElement.getBoundingClientRect();
@@ -142,6 +142,7 @@
       zug.kopieDomElement.remove();
       markeDomElement.remove();
       zug = null;
+      beimZugende();
     }
   }
 

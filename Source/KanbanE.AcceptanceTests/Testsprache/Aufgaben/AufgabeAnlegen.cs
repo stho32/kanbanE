@@ -191,6 +191,20 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         return await Api.LegeAnAsync(await MiAsync(), titel, Board, [AnmeldenUndAbmelden.Mi]);
     }
 
+    // Beim Server wartet niemand auf eine Antwort: Der Test fragt ihn, bis die Karten so stehen oder die Frist abläuft.
+    public async Task WartetBisKartenInSpalteStehenAsync(string spalte, params string[] titel)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(5);
+        var stand = (await KartenAsync(spalte)).Select(karte => karte.Titel).ToList();
+        while (!stand.SequenceEqual(titel) && DateTime.UtcNow < ende)
+        {
+            await Task.Delay(100);
+            stand = (await KartenAsync(spalte)).Select(karte => karte.Titel).ToList();
+        }
+
+        Assert.That(stand, Is.EqualTo(titel));
+    }
+
     public async Task<IReadOnlyList<Karteninhalt>> KartenAsync(string spalte, string? cookie = null)
     {
         var leser = cookie;
