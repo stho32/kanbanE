@@ -36,15 +36,19 @@ internal sealed class BoardApi(Testinstanz instanz)
     public Task<Apiantwort> LiesInfoAsync(string slug, string? cookie) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{Uri.EscapeDataString(slug)}/info", Cookie: cookie));
 
-    public Task<Apiantwort> SetzeInfoAsync(string slug, string? cookie, string rumpf, string? inhaltstyp, bool gestueckelt, string? herkunft) =>
+    public Task<Apiantwort> SetzeInfoAsync(string slug, string? cookie, string rumpf, string? inhaltstyp, bool gestueckelt, string? herkunft,
+        string? abrufstelle) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Put, $"/api/boards/{Uri.EscapeDataString(slug)}/info", rumpf, inhaltstyp,
-            Cookie: cookie, Herkunft: herkunft, Gestueckelt: gestueckelt));
+            Cookie: cookie, Herkunft: herkunft, AbrufStelle: abrufstelle, Gestueckelt: gestueckelt));
 
     public Task<Apiantwort> VersucheStromAsync(string slug, string? cookie, string? abrufstelle) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Strompfad(slug), Cookie: cookie, AbrufStelle: abrufstelle));
 
-    public Task LiesStromAsync(string slug, string cookie, Func<Func<Task<string>>, Task> pruefe) =>
-        instanz.LiesStromAsync(Strompfad(slug), cookie, pruefe);
+    public Task LiesStromAsync(string slug, string cookie, Func<Func<Task<string>>, Task> pruefe, int fristInSekunden) =>
+        instanz.LiesStromAsync(Strompfad(slug), cookie, pruefe, fristInSekunden);
+
+    public Task<Apiantwort> VersucheStromMitAbfrageAsync(string abfrage, string cookie) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/ereignisse" + abfrage, Cookie: cookie));
 
     private static string Strompfad(string slug) => $"/api/ereignisse?board={Uri.EscapeDataString(slug)}";
 

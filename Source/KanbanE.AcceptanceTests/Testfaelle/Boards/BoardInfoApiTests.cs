@@ -1,5 +1,6 @@
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
@@ -63,11 +64,29 @@ public sealed class BoardInfoApiTests
         foreach (var (rumpf, grund) in new[]
         {
             ("""{"text":null}""", "info.text-ungueltig"),
+            ("""{}""", "info.text-ungueltig"),
+            ("""{"text":123}""", "info.text-ungueltig"),
+            ("""{"text":[]}""", "info.text-ungueltig"),
+            ("""{"text":{}}""", "info.text-ungueltig"),
             ("""{"text":"\u0000"}""", "info.text-ungueltig"),
             ("""{"text":"\ud83d"}""", "info.text-ungueltig"),
+            ("""{"text":"\udc00"}""", "info.text-ungueltig"),
+            ("""{"text":"\ude00\ud83d"}""", "info.text-ungueltig"),
+            ("""[]""", "anfrage.ungueltig"),
+            ("\"x\"", "anfrage.ungueltig"),
             ("""{"text":"x","version":null}""", "info.version-ungueltig"),
+            ("""{"text":"x","version":-1}""", "info.version-ungueltig"),
+            ("""{"text":"x","version":"1"}""", "info.version-ungueltig"),
+            ("""{"text":"x","version":1.5}""", "info.version-ungueltig"),
             ("""{"text":"x","version":1e3}""", "info.version-ungueltig"),
-            (JsonSerializer.Serialize(new { text = new string('ä', 10_001) }), "info.text-zu-lang")
+            ("""{"text":"x","version":true}""", "info.version-ungueltig"),
+            ("""{"text":"x","version":2147483648}""", "info.version-ungueltig"),
+            ("""{"text":"x","version":1e400}""", "info.version-ungueltig"),
+            ("""{"text":"x","version":{}}""", "info.version-ungueltig"),
+            ("""{"text":"x","tiefe":""" + new string('[', 1_000) + "0" + new string(']', 1_000) + "}", "anfrage.ungueltig"),
+            (JsonSerializer.Serialize(new { text = new string('ä', 10_001) }), "info.text-zu-lang"),
+            (JsonSerializer.Serialize(new { text = string.Concat(Enumerable.Repeat("😀", 10_001)) }), "info.text-zu-lang"),
+            (JsonSerializer.Serialize(new { text = string.Concat(Enumerable.Repeat("\r\n", 10_001)) }), "info.text-zu-lang")
         })
         {
             var antwort = await board.WennInfoGesetztWirdAsync(mi, rumpf);
@@ -76,11 +95,90 @@ public sealed class BoardInfoApiTests
 
         var uebergross = await board.WennInfoGesetztWirdAsync(mi, new string(' ', 131_073));
         AufgabeAnlegen.DannWurdeAbgewiesen(uebergross, 413, "anfrage.zu-gross");
+        var zuVieleStuecke = await board.WennInfoGesetztWirdAsync(mi, new string(' ', 1024 * 1024), gestueckelt: true);
+        AufgabeAnlegen.DannWurdeAbgewiesen(zuVieleStuecke, 413, "anfrage.zu-gross");
         var gepruefterText = string.Concat(Enumerable.Repeat("\\ud83d\\ude00", 10_000));
         var gesetzt = await board.WennInfoGesetztWirdAsync(mi, $$"""{"text":"{{gepruefterText}}"}""", gestueckelt: true);
         Assert.That(gesetzt.Status, Is.EqualTo(200), gesetzt.Inhalt);
         using var stand = JsonDocument.Parse(gesetzt.Inhalt);
         Assert.That(stand.RootElement.GetProperty("text").GetString(), Is.EqualTo(string.Concat(Enumerable.Repeat("😀", 10_000))));
+    }
+
+    [Test]
+    public async Task Wenn_nur_der_Bearbeiter_ein_Board_sieht_dann_bleiben_Abweisung_und_gespeicherte_Person_unverfaelscht()
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await board.GegebenJbHatAufEntwicklungDieStufeAsync(2);
+        var jb = await board.JbAsync();
+        var personal = await board.GegebenMiHatBoardAngelegtAsync("Personal");
+        var unberechtigt = await board.WennInfoGesetztWirdAsync(jb, """{"text":"Fremder Text"}""", personal);
+        var unbekannt = await board.WennInfoGesetztWirdAsync(jb, """{"text":"Fremder Text"}""", "gibtsnicht");
+        Assert.That(unberechtigt.Status, Is.EqualTo(404));
+        Assert.That(unberechtigt.Inhalt, Is.EqualTo(unbekannt.Inhalt));
+        Assert.That(OhneDatum(unberechtigt.Kopfzeilen), Is.EqualTo(OhneDatum(unbekannt.Kopfzeilen)));
+
+        var gesetzt = await board.WennInfoGesetztWirdAsync(jb, """
+            {"text":"Erste Fassung","text":"Tatsächliche Fassung","geaendertVon":{"kuerzel":"mi"},"geaendertAm":"2020-01-01T00:00:00Z","boardId":2,"benutzerId":1,"personId":9}
+            """);
+        Assert.That(gesetzt.Status, Is.EqualTo(200), gesetzt.Inhalt);
+        using var stand = JsonDocument.Parse(gesetzt.Inhalt);
+        Assert.That(stand.RootElement.GetProperty("text").GetString(), Is.EqualTo("Tatsächliche Fassung"));
+        Assert.That(stand.RootElement.GetProperty("geaendertVon").GetProperty("kuerzel").GetString(), Is.EqualTo("jb"));
+        Assert.That(stand.RootElement.GetProperty("geaendertAm").GetDateTimeOffset().Year, Is.Not.EqualTo(2020));
+        var personalInfo = await board.WennInfoGelesenWirdAsync(board.Superadmin, personal);
+        using var leer = JsonDocument.Parse(personalInfo.Inhalt);
+        Assert.That(leer.RootElement.GetProperty("version").GetInt32(), Is.Zero);
+    }
+
+    private static string[] OhneDatum(string[] kopfzeilen) =>
+        kopfzeilen.Where(kopf => !kopf.StartsWith("date:", StringComparison.OrdinalIgnoreCase)).ToArray();
+
+    [Test]
+    public async Task Wenn_eine_alte_Version_gesendet_wird_dann_fehlt_der_Text_in_der_409_Antwort_und_im_Protokoll()
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await board.MiAsync();
+        const string marke = "ZEBRA7Q";
+        var erster = await board.WennInfoGesetztWirdAsync(mi, JsonSerializer.Serialize(new { text = marke, version = 0 }));
+        Assert.That(erster.Status, Is.EqualTo(200), erster.Inhalt);
+        using var kontrollfrist = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        Apiantwort veraltet;
+        do
+        {
+            veraltet = await board.WennInfoGesetztWirdAsync(mi, """{"text":"Andere Fassung","version":0}""");
+            if (veraltet.Status != 503) break;
+            Assert.That(veraltet.Kopfzeilen, Does.Contain("retry-after: 1"));
+            await Task.Delay(TimeSpan.FromSeconds(1), kontrollfrist.Token);
+        } while (true);
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(veraltet, 409, "info.veraltet");
+        Assert.That(veraltet.Inhalt, Is.EqualTo("""{"fehler":"info.veraltet"}"""));
+        Assert.That((await board.WennInfoGelesenWirdAsync(mi)).Inhalt, Is.EqualTo(erster.Inhalt));
+        Assert.That(await board.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "board.info-abgewiesen" && zeile.Text("grund") == "info.veraltet"), Is.True);
+        var konsole = board.Konsolenprotokoll();
+        var erfolg = konsole.Single(zeile => zeile.Ereignis == "board.info-gesetzt");
+        Assert.That(erfolg.Zahl("laenge"), Is.EqualTo(marke.Length));
+        Assert.That(konsole.Concat(board.Dateiprotokoll()).Select(zeile => zeile.Roh), Is.All.Not.Contain(marke));
+    }
+
+    [Test]
+    public async Task Wenn_ein_Text_genau_zehntausend_Codepunkte_hat_dann_wird_er_ohne_kuerzen_normalisiert()
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await board.MiAsync();
+        var personal = await board.GegebenMiHatBoardAngelegtAsync("Personal");
+        foreach (var (slug, text, erwartet) in new[]
+        {
+            (AufgabeAnlegen.Board, new string('ä', 10_000), new string('ä', 10_000)),
+            (personal, string.Concat(Enumerable.Repeat("\r\n", 10_000)), new string('\n', 10_000))
+        })
+        {
+            var gesetzt = await board.WennInfoGesetztWirdAsync(mi, JsonSerializer.Serialize(new { text }), slug);
+            Assert.That(gesetzt.Status, Is.EqualTo(200), gesetzt.Inhalt);
+            var gelesen = await board.WennInfoGelesenWirdAsync(mi, slug);
+            using var stand = JsonDocument.Parse(gelesen.Inhalt);
+            Assert.That(stand.RootElement.GetProperty("text").GetString(), Is.EqualTo(erwartet));
+        }
     }
 
     [Test]
@@ -92,6 +190,12 @@ public sealed class BoardInfoApiTests
         foreach (var herkunft in new[] { "https://fremd.example", "null", "https://127.0.0.1:12345", "http://127.0.0.1" })
         {
             var fremd = await board.WennInfoGesetztWirdAsync(mi, text, herkunft: herkunft);
+            AufgabeAnlegen.DannWurdeAbgewiesen(fremd, 403, "herkunft.unzulaessig");
+        }
+
+        foreach (var abrufstelle in new[] { "cross-site", "same-site" })
+        {
+            var fremd = await board.WennInfoGesetztWirdAsync(mi, text, abrufstelle: abrufstelle);
             AufgabeAnlegen.DannWurdeAbgewiesen(fremd, 403, "herkunft.unzulaessig");
         }
 

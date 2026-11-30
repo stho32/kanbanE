@@ -4,6 +4,24 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal static class Aufgabenbestand
 {
+    public static async Task EntzieheAsync(string verbindungszeichenfolge, string slug, string anmeldename)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            DELETE r
+              FROM dbo.BoardRecht r
+              JOIN dbo.Board b ON b.Id = r.BoardId
+              JOIN dbo.Benutzer u ON u.Id = r.BenutzerId
+             WHERE b.Slug = @Slug
+               AND u.Anmeldename = @Anmeldename;
+            """;
+        befehl.Parameters.AddWithValue("@Slug", slug);
+        befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
+        Assert.That(await befehl.ExecuteNonQueryAsync(), Is.EqualTo(1));
+    }
+
     private const string GewaehreRecht = """
         INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe)
              SELECT b.Id, u.Id, @Stufe

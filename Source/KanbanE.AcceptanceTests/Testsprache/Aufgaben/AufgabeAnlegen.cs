@@ -130,11 +130,18 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         Boards.LiesInfoAsync(slug, cookie);
 
     public Task<Apiantwort> WennInfoGesetztWirdAsync(string? cookie, string inhalt, string slug = Board,
-        string? inhaltstyp = "application/json", bool gestueckelt = false, string? herkunft = null) =>
-        Boards.SetzeInfoAsync(slug, cookie, inhalt, inhaltstyp, gestueckelt, herkunft);
+        string? inhaltstyp = "application/json", bool gestueckelt = false, string? herkunft = null, string? abrufstelle = null) =>
+        Boards.SetzeInfoAsync(slug, cookie, inhalt, inhaltstyp, gestueckelt, herkunft, abrufstelle);
 
-    public Task WennInfoereignisseGelesenWerdenAsync(string cookie, Func<Func<Task<string>>, Task> pruefe) =>
-        Boards.LiesStromAsync(Board, cookie, pruefe);
+    public Task WennInfoereignisseGelesenWerdenAsync(string cookie, Func<Func<Task<string>>, Task> pruefe, int fristInSekunden = 15) =>
+        Boards.LiesStromAsync(Board, cookie, pruefe, fristInSekunden);
+
+    public Task WennJbDasRechtVerliertAsync() => Aufgabenbestand.EntzieheAsync(Verbindung, Board, Jb);
+
+    public Task<Apiantwort> WennDieSitzungAbgemeldetWirdAsync(string cookie) => _anmeldung.WennSichEinClientAbmeldetAsync(cookie);
+
+    public Task<Apiantwort> WennStromMitAbfrageAngefordertWirdAsync(string abfrage, string cookie) =>
+        Boards.VersucheStromMitAbfrageAsync(abfrage, cookie);
 
     public Task<Apiantwort> WennStromVerweigertWirdAsync(string? cookie, string slug = Board, string? abrufstelle = null) =>
         Boards.VersucheStromAsync(slug, cookie, abrufstelle);
@@ -189,6 +196,31 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     public async Task<Anmeldeseite> GegebenMiImBrowserAufEntwicklungAsync(Darstellung? darstellung = null) =>
         await ImBrowserAufEntwicklungAsync(_anmeldenameVonMi, AnmeldenUndAbmelden.PasswortVonMi, darstellung);
+
+    public Task<Anmeldeseite> GegebenJbImBrowserAufEntwicklungAsync() =>
+        ImBrowserAufEntwicklungAsync(Jb, PasswortVonJb, null);
+
+    public async Task<Anmeldeseite> GegebenKaImBrowserAufEigenemBoardAsync()
+    {
+        const string ka = "ka";
+        const string passwort = "ka-test-passwort-4711";
+        await Benutzeranlage.LegeAnAsync(Verbindung, ka, passwort);
+        var cookie = await AngemeldetAsync(ka, passwort);
+        var angelegt = await Boards.LegeAnAsync("Personal", cookie);
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        using var board = JsonDocument.Parse(angelegt.Inhalt);
+        var slug = board.RootElement.GetProperty("slug").GetString()!;
+        return await ImBrowserAufEntwicklungAsync(ka, passwort, null, slug);
+    }
+
+    public async Task<string> GegebenStMitBearbeitungsrechtAsync()
+    {
+        const string st = "st";
+        const string passwort = "st-test-passwort-4711";
+        await Benutzeranlage.LegeAnAsync(Verbindung, st, passwort);
+        await Aufgabenbestand.GewaehreAsync(Verbindung, Board, st, 2);
+        return await AngemeldetAsync(st, passwort);
+    }
 
     public async Task<Anmeldeseite> GegebenDerSuperadminImBrowserAufEntwicklungAsync() =>
         await ImBrowserAufEntwicklungAsync("superadmin", SuperadminFestlegen.Beispielpasswort, null);
@@ -328,9 +360,9 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         return cookie!;
     }
 
-    private async Task<Anmeldeseite> ImBrowserAufEntwicklungAsync(string anmeldename, string passwort, Darstellung? darstellung)
+    private async Task<Anmeldeseite> ImBrowserAufEntwicklungAsync(string anmeldename, string passwort, Darstellung? darstellung, string slug = Board)
     {
-        var seite = await _anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/#/board/" + Board, darstellung);
+        var seite = await _anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/#/board/" + Uri.EscapeDataString(slug), darstellung);
         try
         {
             await seite.MeldeAnAsync(anmeldename, passwort);

@@ -94,9 +94,9 @@ internal sealed class ApiTreiber
         return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies, kopfzeilen, koerperbytes);
     }
 
-    public async Task LiesStromAsync(string adresse, string pfad, string cookie, Func<Func<Task<string>>, Task> pruefe)
+    public async Task LiesStromAsync(string adresse, string pfad, string cookie, Func<Func<Task<string>>, Task> pruefe, int fristInSekunden)
     {
-        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(fristInSekunden));
         using var client = ErzeugeClient();
         using var anfrage = new HttpRequestMessage(HttpMethod.Get, adresse + pfad)
         {
