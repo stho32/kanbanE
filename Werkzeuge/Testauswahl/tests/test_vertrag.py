@@ -45,8 +45,6 @@ class FallbuchTests(unittest.TestCase):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
         klassen = gate.index(PROJEKT)
-        # Numerische Sollwerte beziehen sich auf den Klassenstand der Laufzeitvorlage.
-        historische_klassen = [klasse for klasse in klassen if klasse.name in zeiten["klassen"]]
         for fall in tomllib.loads((VORLAGEN / "faelle.toml").read_text())["fall"]:
             with self.subTest(fall=fall["name"]):
                 self.assertLessEqual(fall.keys(), FALLSCHLUESSEL)
@@ -54,8 +52,7 @@ class FallbuchTests(unittest.TestCase):
                 if pfade is None:
                     pfade = (VORLAGEN / fall["pfaddatei"]).read_text().splitlines()
                 ohne_kappung = fall.get("ohne_kappung", False)
-                klassen_im_fall = historische_klassen if "soll" in fall else klassen
-                plan = gate.auswahl(pfade, klassen_im_fall, regeln, zeiten,
+                plan = gate.auswahl(pfade, klassen, regeln, zeiten,
                                     ohne_kappung=ohne_kappung, worker=1)
                 rang_null = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
                 kurznamen = {name.rsplit(".", 1)[-1] for name in rang_null}
