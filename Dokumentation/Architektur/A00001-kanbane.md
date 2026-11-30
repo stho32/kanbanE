@@ -26,13 +26,14 @@ kanbanE gibt einem Team mit seinen Agenten ein gemeinsames Kanban als langlaufen
 - eingehend: Start von Hand als CLI-Programm mit Konfiguration aus Datei, Umgebungsvariablen oder Argumenten
 - ausgehend: Microsoft SQL Server (eine Instanz je Datenbank)
 - ausgehend: Ablageordner für Anhänge und Transkripte; Log-Ordner für die Protokolldateien
-- später (I0011): selbstständige Programme für Windows und Linux, die ohne installiertes .NET starten
+- ausgehend: selbstständige Programme für Windows und Linux, die ohne installiertes .NET starten, als GitHub-Release zu einem Tag (geplant, I0011, [A00058 Auslieferung](A00058-auslieferung.md))
 
 ## Abhaengigkeiten
 
 - [A00002 kanbanE-Programm](A00002-kanbane-programm.md) (geplant)
 - [A00007 Test-Suite](A00007-test-suite.md) (geplant)
 - [A00020 Werkzeuge](A00020-werkzeuge.md) (geplant)
+- [A00058 Auslieferung](A00058-auslieferung.md) (geplant)
 
 ## Entscheidungen
 
@@ -49,6 +50,7 @@ kanbanE gibt einem Team mit seinen Agenten ein gemeinsames Kanban als langlaufen
 - [ADR-0017: Protokollzeile bauen](../ADRs/0017-protokollzeile-ereignisname-abweisung-und-geheimnisse.md) — Akzeptiert, 2026-11-28 (konkretisiert ADR-0006)
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
+- [ADR-0023: Release ausliefern](../ADRs/0023-release-ausliefern-tag-workflow-selbststaendiges-programm-version-aus-dem-tag-und-pruefung.md) — Akzeptiert, 2026-11-30
 
 ## Offene Fragen
 
