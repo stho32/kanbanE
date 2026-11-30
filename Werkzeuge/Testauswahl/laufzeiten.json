@@ -1,5 +1,5 @@
 {
-  "aufschlag": 8.0,
+  "aufschlag": 35.0,
   "faktoren": {"KanbanE.AcceptanceTests": 1.031349718, "KanbanE.BL.IntegrationTests": 1.0, "KanbanE.BL.Tests": 1.106408439},
   "klassen": {
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenFokusUndDarstellungImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 125.7973159, "tests": 15},
