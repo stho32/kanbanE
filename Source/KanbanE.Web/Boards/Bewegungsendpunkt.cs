@@ -1,3 +1,4 @@
+using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Bewegen;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Protokoll;
@@ -19,19 +20,19 @@ internal static class Bewegungsendpunkt
         var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
         if (!istJson)
         {
-            return WeiseAb(kontext, StatusCodes.Status415UnsupportedMediaType, "anfrage.kein-json");
+            return await WeiseFruehAbAsync(kontext, bewegen, benutzer, slug, StatusCodes.Status415UnsupportedMediaType, "anfrage.kein-json");
         }
 
         var bytes = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
         if (bytes is null)
         {
-            return WeiseAb(kontext, StatusCodes.Status413PayloadTooLarge, "anfrage.zu-gross");
+            return await WeiseFruehAbAsync(kontext, bewegen, benutzer, slug, StatusCodes.Status413PayloadTooLarge, "anfrage.zu-gross");
         }
 
         using var dokument = Jsonanfrage.LiesObjekt(bytes);
         if (dokument is null)
         {
-            return WeiseAb(kontext, StatusCodes.Status400BadRequest, "anfrage.ungueltig");
+            return await WeiseFruehAbAsync(kontext, bewegen, benutzer, slug, StatusCodes.Status400BadRequest, "anfrage.ungueltig");
         }
 
         var ergebnis = await bewegen.AusfuehrenAsync(benutzer, slug, dokument.RootElement, kontext.RequestAborted);
@@ -41,7 +42,7 @@ internal static class Bewegungsendpunkt
     private static IResult Beantworte(HttpContext kontext, Bewegungsergebnis ergebnis) => ergebnis switch
     {
         Bewegungsergebnis.Bewegt bewegt => AntworteMitBewegung(bewegt),
-        Bewegungsergebnis.UngueltigeForm ungueltig => WeiseAb(kontext, 400, ungueltig.Grund),
+        Bewegungsergebnis.UngueltigeForm ungueltig => WeiseAb(kontext, 400, ungueltig.Grund, ungueltig.BoardId),
         Bewegungsergebnis.ZugOhneSichtbaresBoard => WeiseAb(kontext, 404, "board.nicht-gefunden"),
         Bewegungsergebnis.ZugOhneBearbeitungsrecht ohneRecht => WeiseAb(kontext, 403, "recht.fehlt", ohneRecht.BoardId, ohneRecht.Aufgabe),
         Bewegungsergebnis.ZugInUnzulaessigeSpalte spalte => WeiseAb(kontext, 400, "spalte.ungueltig", spalte.BoardId, spalte.Aufgabe),
@@ -54,6 +55,14 @@ internal static class Bewegungsendpunkt
         Log.Information("aufgabe.bewegen boardId={BoardId} aufgabeId={AufgabeId} vonSpalteId={VonSpalteId} nachSpalteId={NachSpalteId} bewegt={Bewegt}",
             ergebnis.BoardId, ergebnis.Aufgabe, ergebnis.Von.Id, ergebnis.Nach.Id, ergebnis.HatSichBewegt);
         return Results.Ok(new { bewegt = ergebnis.HatSichBewegt, ergebnis.Aufgabe, ergebnis.Von, ergebnis.Nach });
+    }
+
+    // Noch vor der Logik: Das Board wird nur für die Zeile des Protokolls gelesen, damit auch diese Abweisung ihr Board nennt (nie die Adresse).
+    private static async Task<IResult> WeiseFruehAbAsync(HttpContext kontext, KarteBewegen bewegen, AngemeldeterBenutzer benutzer,
+        string slug, int status, string grund)
+    {
+        var board = await bewegen.LiesBoardIdAsync(benutzer, slug, kontext.RequestAborted);
+        return WeiseAb(kontext, status, grund, board);
     }
 
     private static IResult WeiseAb(HttpContext kontext, int status, string grund, int? board = null, Guid? aufgabe = null)

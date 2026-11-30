@@ -17,16 +17,23 @@ public sealed class KarteBewegen(string verbindung, TimeProvider uhr, IEreignisv
     public Task<Bewegungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, JsonElement roh, CancellationToken ct = default) =>
         AusfuehrenAsync(benutzer, slug, roh, null, ct);
 
+    // Das Board, das der Benutzer unter dieser Adresse sieht: Das Protokoll nennt jede Abweisung mit seiner Id, nie mit der Adresse.
+    public async Task<int?> LiesBoardIdAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct = default)
+    {
+        var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);
+        return board?.Id;
+    }
+
     internal async Task<Bewegungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, JsonElement roh,
         Bewegungsschritte? schritte, CancellationToken ct = default)
     {
+        var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);
         var (anfrage, grund) = Bewegungsform.Pruefe(roh);
         if (anfrage is null)
         {
-            return new Bewegungsergebnis.UngueltigeForm(grund!);
+            return new Bewegungsergebnis.UngueltigeForm(grund!, board?.Id);
         }
 
-        var board = await _rechte.FindeSichtbaresAsync(benutzer, slug, ct);
         if (board is null)
         {
             return new Bewegungsergebnis.ZugOhneSichtbaresBoard();

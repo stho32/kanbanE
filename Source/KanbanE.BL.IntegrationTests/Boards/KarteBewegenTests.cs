@@ -25,7 +25,13 @@ public sealed class KarteBewegenTests
         var interactor = new KarteBewegen(welt.Verbindung, welt.Uhr, verteiler);
 
         var fehler = await interactor.AusfuehrenAsync(welt.Mi, "entwicklung", Rohwerte(karte, nach, -1));
-        Assert.That(fehler, Is.EqualTo(new Bewegungsergebnis.UngueltigeForm("index.ungueltig")));
+        Assert.That(fehler, Is.EqualTo(new Bewegungsergebnis.UngueltigeForm("index.ungueltig", board.Id)));
+        var ohneSicht = await interactor.AusfuehrenAsync(welt.Jb, "entwicklung", Rohwerte(karte, nach, -1));
+        Assert.That(ohneSicht, Is.EqualTo(new Bewegungsergebnis.UngueltigeForm("index.ungueltig", null)),
+            "ein Board, das der Benutzer nicht sieht, wird in der Abweisung nicht genannt");
+        Assert.That(await interactor.LiesBoardIdAsync(welt.Mi, "entwicklung"), Is.EqualTo(board.Id));
+        Assert.That(await interactor.LiesBoardIdAsync(welt.Jb, "entwicklung"), Is.Null);
+        Assert.That(await interactor.LiesBoardIdAsync(welt.Mi, "gibtsnicht"), Is.Null);
         var unbekannt = await interactor.AusfuehrenAsync(welt.Mi, "entwicklung", Rohwerte(Guid.NewGuid(), nach, 0));
         Assert.That(unbekannt, Is.TypeOf<Bewegungsergebnis.AufgabeNichtGefunden>());
         var ohneRecht = await interactor.AusfuehrenAsync(welt.Jb, "entwicklung", Rohwerte(karte, nach, 0));
