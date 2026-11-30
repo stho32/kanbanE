@@ -1,3 +1,23 @@
+# Legende — wer eine Regel oder ein Thema ergänzt, braucht nur diese Felder.
+# Unbekannte Schlüssel lehnt das Werkzeug mit Zeilennummer ab; `pruefen` meldet
+# jeden Ordner und jede Datei in Source/, die hier keinen Platz hat.
+#
+# budget        Sekunden Wanduhr je Gate-Lauf, einschließlich Bau (Vorgabe 1 800).
+# [alias]       Ordner unter Source/KanbanE.Web, der als anderes Thema zählt.
+# [hilfsordner] Ordner je Testprojekt/Quellprojekt, die kein Thema sind.
+# [kern]        akzeptanz: Rauchtest-Klassen, die immer laufen (zusätzlich alle Einheitstests).
+# [themen.X]    leit  = Klassen, die das Thema bei Stichproben und Zug vertreten (Name oder Muster)
+#               zieht = Themen, deren Integration und Leitklassen mitlaufen (Rang 4)
+# [[regeln]]    Regel für Dateien außerhalb der Ordner-Zuordnung; die erste passende gewinnt.
+#   muster      Pfad mit `*` (ein Name) und `**` (beliebig tief), relativ zur Wurzel
+#   wirkung     kern (nur Kern) | thema (Klassen des Themas) | stichprobe (Leitklassen aller Themen)
+#               | breit (stichprobe + alle Integrationsklassen)
+#   thema       Pflicht bei wirkung = "thema"
+#   flaeche     "api" (Vorgabe) oder "browser": welche Akzeptanzklassen Rang 2 statt 3 bekommen
+#   direkt      Klassenmuster, die immer auf Rang 1 laufen
+#   ebenen      Testebenen, die breit/stichprobe berühren (Vorgabe: integration, akzeptanz)
+#   zusatz      Befehle, die das Gate zusätzlich ausführen muss (Ausgabe "Zusatz: …")
+
 budget = 1800
 
 [alias]
