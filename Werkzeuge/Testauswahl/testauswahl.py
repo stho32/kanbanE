@@ -30,6 +30,13 @@ def _budget(text: str) -> int:
     return wert
 
 
+def _worker(text: str) -> int:
+    wert = int(text)
+    if wert < 1:
+        raise argparse.ArgumentTypeError("Worker-Zahl muss positiv sein")
+    return wert
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Testauswahl des Gates aus dem Git-Diff")
     befehle = parser.add_subparsers(dest="befehl", required=True)
@@ -37,6 +44,7 @@ def _parser() -> argparse.ArgumentParser:
     waehle.add_argument("--basis", required=True)
     waehle.add_argument("--ausgabe", required=True, type=Path)
     waehle.add_argument("--budget", type=_budget)
+    waehle.add_argument("--worker", type=_worker, default=2)
     waehle.add_argument("--ohne-kappung", action="store_true")
     befehle.add_parser("pruefen", help="Zuordnung gegen den Baum prüfen")
     abgleich = befehle.add_parser("abgleichen", help="Auswahl mit den Ergebnissen vergleichen")
@@ -46,6 +54,7 @@ def _parser() -> argparse.ArgumentParser:
     abgleich.add_argument("--build-sekunden", default=0, type=_sekunden)
     lernbefehl = befehle.add_parser("lernen", help="Laufzeitdaten aus TRX fortschreiben")
     lernbefehl.add_argument("--trx", required=True, type=Path)
+    lernbefehl.add_argument("--worker", type=_worker, default=2)
     lernbefehl.add_argument("--build-sekunden", type=_sekunden,
                             help="gemessener Aufschlag für Bau und Start in Sekunden")
     return parser
@@ -60,7 +69,7 @@ def main(argv: list[str] | None = None, wurzel: Path | None = None) -> int:
         if args.befehl == "abgleichen":
             return _abgleichen(args)
         if args.befehl == "lernen":
-            lernen(laufzeiten, lese_trx(args.trx), args.build_sekunden)
+            lernen(laufzeiten, lese_trx(args.trx), args.build_sekunden, worker=args.worker)
             print("Laufzeitdaten geschrieben")
             return 0
         if args.befehl == "waehle":
@@ -85,7 +94,7 @@ def _waehle(args: argparse.Namespace, projekt: Path, werkzeug: Path, laufzeiten:
     regeln = lese_regeln(werkzeug / "zuordnung.toml")
     zeiten = lese_laufzeiten(laufzeiten)
     plan = auswahl(pfade, klassen, regeln, zeiten,
-                   budget=args.budget, ohne_kappung=args.ohne_kappung)
+                   budget=args.budget, ohne_kappung=args.ohne_kappung, worker=args.worker)
     schreibe_auswahl(args.ausgabe, plan)
     for warnung in plan["warnungen"]:
         print(f"Hinweis: {warnung}")

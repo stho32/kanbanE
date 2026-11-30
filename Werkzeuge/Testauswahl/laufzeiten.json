@@ -1,6 +1,7 @@
 {
   "aufschlag": 35.0,
-  "faktoren": {"KanbanE.AcceptanceTests": 1.031349718, "KanbanE.BL.IntegrationTests": 1.0, "KanbanE.BL.Tests": 1.106408439},
+  "kontention": {"KanbanE.AcceptanceTests": {"1": 1.031349718, "3": 1.12}, "KanbanE.BL.IntegrationTests": {"1": 1.0, "3": 1.03}, "KanbanE.BL.Tests": {"1": 1.106408439}},
+  "letzter_lauf": {},
   "klassen": {
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenFokusUndDarstellungImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 125.7973159, "tests": 15},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 596.4923217, "tests": 70},
@@ -31,6 +32,7 @@
     "KanbanE.AcceptanceTests.Testfaelle.Boards.BoardWechselnApiTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 51.952013, "tests": 5},
     "KanbanE.AcceptanceTests.Testfaelle.Boards.BoardWechselnImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 757.8421256, "tests": 85},
     "KanbanE.AcceptanceTests.Testfaelle.GeruestProgrammStartenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 37.3519819, "tests": 11},
+    "KanbanE.AcceptanceTests.Testumgebung.FreierPortTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 0.13, "tests": 6},
     "KanbanE.AcceptanceTests.Testfaelle.Oberflaeche.TastenregisterTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 7.3004978, "tests": 12},
     "KanbanE.AcceptanceTests.Testfaelle.Protokoll.ProtokollSchreibenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 45.8017248, "tests": 21},
     "KanbanE.AcceptanceTests.Testfaelle.Start.StartVerweigernTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 34.656972, "tests": 8},

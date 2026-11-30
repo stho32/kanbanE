@@ -6,6 +6,7 @@ import tomllib
 
 from .klassen import (PROJEKTE, Testklasse, quelle_dateien, thema_von_testpfad,
                       unerfasste_testdateien)
+from .lpt import kontention_aus
 
 
 @dataclass(frozen=True)
@@ -175,7 +176,8 @@ def pruefen(wurzel: Path, regeln: dict, klassen: list[Testklasse],
             dauer_leit[projekt] = dauer_leit.get(projekt, 0) + sekunden
             if sekunden > 90:
                 hinweise.append(f"Leitklasse über 90 s ({sekunden:.0f} s): {name}")
-    if any(sekunden * zeiten["faktoren"].get(projekt, 1) > 600
+    kontention = kontention_aus(zeiten)
+    if any(sekunden * kontention.get(projekt, {}).get("1", 1) > 600
            for projekt, sekunden in dauer_leit.items()):
         hinweise.append("Stichprobe über 600 s")
     return sorted(fehler), sorted(hinweise)

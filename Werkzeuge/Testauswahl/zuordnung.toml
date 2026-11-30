@@ -60,6 +60,7 @@ zieht = ["Benutzer"]
 [themen.Instanz]
 [themen.Konfiguration]
 [themen.Geruest]
+[themen.Testumgebung]
 [themen.Architektur]
 [themen.Datenzugriff]
 [themen.Migrationen]
@@ -152,6 +153,7 @@ wirkung = "breit"
 muster = "Source/KanbanE.AcceptanceTests/Testumgebung/**"
 wirkung = "breit"
 ebenen = ["akzeptanz"]
+direkt = ["FreierPortTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Testdaten/**"
 wirkung = "breit"

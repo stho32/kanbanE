@@ -47,9 +47,11 @@ def schreibe_auswahl(ordner: Path, plan: dict) -> None:
 
 def _bericht(plan: dict) -> str:
     zeilen = ["# Testauswahl", "", kurzfassung(plan), "",
-              f"Aufschlag: {plan['aufschlag']:g} s", "", "## Soll je Testprojekt", ""]
-    zeilen.extend(f"- {projekt}: {sekunden:.1f} s"
-                  for projekt, sekunden in sorted(plan["soll_projekt"].items()))
+              f"Aufschlag: {plan['aufschlag']:g} s · Worker: {plan['worker']}",
+              "", "## Soll je Testprojekt", ""]
+    for projekt, sekunden in sorted(plan["soll_projekt"].items()):
+        ersatz = " (Kontention geschätzt)" if projekt in plan["geschaetzte_kontention"] else ""
+        zeilen.append(f"- {projekt}: {sekunden:.1f} s{ersatz}")
     zeilen.extend(["", "## Gewählt", ""])
     for klasse in plan["gewaehlt"]:
         schaetzung = " (geschätzt)" if klasse["geschaetzt"] else ""

@@ -52,7 +52,8 @@ class FallbuchTests(unittest.TestCase):
                 if pfade is None:
                     pfade = (VORLAGEN / fall["pfaddatei"]).read_text().splitlines()
                 ohne_kappung = fall.get("ohne_kappung", False)
-                plan = gate.auswahl(pfade, klassen, regeln, zeiten, ohne_kappung=ohne_kappung)
+                plan = gate.auswahl(pfade, klassen, regeln, zeiten,
+                                    ohne_kappung=ohne_kappung, worker=1)
                 rang_null = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
                 kurznamen = {name.rsplit(".", 1)[-1] for name in rang_null}
                 self.assertEqual(set(fall.get("muss", [])) - rang_null - kurznamen, set())
@@ -502,7 +503,7 @@ class LaufTests(unittest.TestCase):
             vorher = datei.read_bytes()
             gelernt = json.loads(vorher)
             self.assertEqual(gelernt["aufschlag"], 140)
-            self.assertEqual(gelernt["faktoren"], {"P": 0.5, "Q": 1})
+            self.assertEqual(gelernt["kontention"], {"P": {"1": 0.5}, "Q": {"1": 1}})
             self.assertEqual(gelernt["klassen"]["Alt.Test"], alt["klassen"]["Alt.Test"])
             self.assertEqual(gelernt["klassen"]["Beispiel.A"],
                              {"projekt": "P", "sekunden": 20, "tests": 2})
@@ -524,7 +525,7 @@ class LaufTests(unittest.TestCase):
             datei = ordner / "laufzeiten.json"
             datei.write_text(json.dumps(dict(aufschlag=180, faktoren={}, klassen={})))
             gate.lernen(datei, laeufe, None)
-            self.assertEqual(set(json.loads(datei.read_text())["faktoren"]), {"P", "Q"})
+            self.assertEqual(set(json.loads(datei.read_text())["kontention"]), {"P", "Q"})
 
 
 class BefehlsTests(unittest.TestCase):

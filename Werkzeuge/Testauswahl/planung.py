@@ -3,17 +3,18 @@ from collections.abc import Iterable
 import math
 
 from .klassen import Testklasse
+from .lpt import kontention_aus, projektworker, schaetze
 from .zuordnung import Wirkung, klassenmuster, leitklassen, wirkung
 
 
 def auswahl(pfade: Iterable[str], klassen: list[Testklasse], regeln: dict, zeiten: dict,
-            *, budget: int | None = None, ohne_kappung: bool = False) -> dict:
+            *, budget: int | None = None, ohne_kappung: bool = False, worker: int = 1) -> dict:
     kandidaten, zusatz, warnungen = _kandidaten(sorted(set(pfade)), klassen, regeln)
     messungen = [_mit_dauer(klasse, rang, grund, zeiten)
                  for klasse, rang, grund in kandidaten.values()]
-    plan = kappen(messungen, zeiten["faktoren"],
+    plan = kappen(messungen, kontention_aus(zeiten),
                   regeln["budget"] if budget is None else budget,
-                  zeiten["aufschlag"], ohne_kappung=ohne_kappung)
+                  zeiten["aufschlag"], ohne_kappung=ohne_kappung, worker=worker)
     return plan | {"zusatz": zusatz, "warnungen": warnungen}
 
 
@@ -95,25 +96,31 @@ def _mit_dauer(klasse: Testklasse, rang: int, grund: str, zeiten: dict) -> dict:
                 tests=messung["tests"], geschaetzt=geschaetzt)
 
 
-def kappen(kandidaten: Iterable[dict], faktoren: dict, budget: int, aufschlag: float,
-           *, ohne_kappung: bool = False) -> dict:
+def kappen(kandidaten: Iterable[dict], kontention: dict, budget: int, aufschlag: float,
+           *, ohne_kappung: bool = False, worker: int = 1) -> dict:
     gewaehlt, zurueckgestellt = [], []
-    summen = defaultdict(float)
+    klassendauern = defaultdict(list)
     soll_projekt = {}
+    geschaetzte_kontention = set()
     muss_ueber_budget = False
     for kandidat in sorted(kandidaten, key=lambda k: (
         k["projekt"], k["rang"], k["sekunden"], k["name"],
     )):
         projekt = kandidat["projekt"]
-        neu = summen[projekt] + kandidat["sekunden"]
-        soll = neu * faktoren.get(projekt, 1)
+        neu = [*klassendauern[projekt], kandidat["sekunden"]]
+        werte = kontention.get(projekt, {})
+        if isinstance(werte, (int, float)):
+            werte = {"1": werte}
+        soll, geschaetzt = schaetze(neu, werte, projektworker(projekt, worker))
         passt = soll + aufschlag <= budget
         muss = kandidat["rang"] == 0
         muss_ueber_budget |= muss and not passt
         if muss or passt or ohne_kappung:
             gewaehlt.append(kandidat)
-            summen[projekt] = neu
+            klassendauern[projekt] = neu
             soll_projekt[projekt] = soll
+            if geschaetzt:
+                geschaetzte_kontention.add(projekt)
         else:
             zurueckgestellt.append(kandidat | {"auslassgrund": "budget"})
 
@@ -121,4 +128,5 @@ def kappen(kandidaten: Iterable[dict], faktoren: dict, budget: int, aufschlag: f
     soll = max(soll_projekt.values(), default=0) + aufschlag
     return dict(gewaehlt=gewaehlt, zurueckgestellt=zurueckgestellt, ausgang=ausgang,
                 soll=soll, soll_projekt=soll_projekt, budget=budget, aufschlag=aufschlag,
+                worker=worker, geschaetzte_kontention=sorted(geschaetzte_kontention),
                 zusatz=[], warnungen=[])
