@@ -259,6 +259,7 @@ internal sealed partial class Boardsicht
         {
             await SendeTouchAsync(sitzung, "touchStart", [new { x = start.X, y = start.Y }]);
             await Assertions.Expect(Bereich.Locator(".zieh-karte")).ToHaveCountAsync(1);
+            await SendeTouchAsync(sitzung, "touchMove", [new { x = start.X, y = start.Y + 12 }]);
             await SendeTouchAsync(sitzung, "touchMove", [new { x = ziel.X, y = ziel.Y }]);
         }
 

@@ -354,7 +354,11 @@
 
   // Nach dem Anlegen wird nur die betroffene Spalte einmal neu gelesen; Fokus und Ansagen der Sicht bleiben.
   // Antwortet true, wenn die Sicht stimmt (gezeichnet oder von einem jüngeren Nachlesen überholt), false, wenn das Lesen scheiterte.
-  async function aktualisiereSpalte(spalteId, sollZeichnen = true) {
+  function aktualisiereSpalte(spalteId) {
+    return liesSpalteNeu(spalteId, true);
+  }
+
+  async function liesSpalteNeu(spalteId, sollZeichnen) {
     if (gezeigtesBoard === null) {
       return true;
     }
@@ -585,7 +589,7 @@
 
     zeichneProjektion(board, betroffeneSpalten);
     if (istBestaetigt || antwort.status === 0) {
-      await Promise.all(Array.from(betroffeneSpalten, id => aktualisiereSpalte(id, false)));
+      await Promise.all(Array.from(betroffeneSpalten, id => liesSpalteNeu(id, false)));
       if (gezeigtesBoard === board) {
         zeichneProjektion(board, betroffeneSpalten);
       }
