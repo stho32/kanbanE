@@ -25,6 +25,18 @@ public sealed class DatenbankkatalogTests
         Assert.That(await NamenDerTestdatenbankenAsync(fremd, eigen), Is.EqualTo(new[] { eigen.Name }));
     }
 
+    [Test]
+    public async Task Wenn_der_katalog_gelesen_wird_dann_enthaelt_er_nur_testdatenbanken_mit_exaktem_praefix()
+    {
+        await using var eigen = await Testdatenbank.AnlegenAsync();
+
+        var (_, datenbanken) = await Datenbankkatalog.LesenAsync();
+
+        var namen = datenbanken.Select(eintrag => eintrag.Name).ToArray();
+        Assert.That(namen, Does.Contain(eigen.Name));
+        Assert.That(namen, Is.All.Matches<string>(name => name.StartsWith(Testdatenbank.Praefix, StringComparison.Ordinal)));
+    }
+
     private static async Task<string[]> NamenDerTestdatenbankenAsync(Testdatenbank fremd, Testdatenbank eigen)
     {
         var (_, datenbanken) = await Datenbankkatalog.LesenAsync();
