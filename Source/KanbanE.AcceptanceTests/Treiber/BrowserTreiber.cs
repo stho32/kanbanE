@@ -6,7 +6,6 @@ internal sealed class BrowserTreiber
 {
     public async Task<Startseite> OeffneOberflaecheAsync(string adresse, string schluesselPin)
     {
-        Browserpfad.StelleSicher();
         using var playwright = await Playwright.CreateAsync();
         var startoptionen = new BrowserTypeLaunchOptions
         {
@@ -42,7 +41,6 @@ internal sealed class BrowserTreiber
 
     public async Task<string> VersucheOberflaecheOhneSchluesselPinAsync(string adresse)
     {
-        Browserpfad.StelleSicher();
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
         await using var kontext = await browser.NewContextAsync();

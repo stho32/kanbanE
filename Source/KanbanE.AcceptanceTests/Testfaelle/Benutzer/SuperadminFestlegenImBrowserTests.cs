@@ -9,7 +9,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Benutzer;
 public class SuperadminFestlegenImBrowserTests
 {
     private const string FehlschlagMeldung = "Das Festlegen hat nicht geklappt. Bitte erneut versuchen.";
-    private static readonly int[] Breiten = [320, 375, 414, 768, 1280];
+    private static int[] Breiten => [320, 375, 414, 768, 1280];
 
     [Test]
     public async Task Wenn_ein_mensch_die_startseite_auf_leerer_datenbank_oeffnet_dann_sieht_er_erst_den_ladetext_und_dann_nur_die_einrichtung()

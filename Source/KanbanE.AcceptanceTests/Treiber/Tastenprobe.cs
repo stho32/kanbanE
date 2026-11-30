@@ -28,7 +28,6 @@ internal sealed class Tastenprobe : IAsyncDisposable
 
     public static async Task<Tastenprobe> StarteAsync([CallerFilePath] string dieseDatei = "")
     {
-        Browserpfad.StelleSicher();
         var playwright = await Playwright.CreateAsync();
         var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
         var seite = await browser.NewPageAsync();

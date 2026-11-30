@@ -3,7 +3,7 @@ using KanbanE.AcceptanceTests.Testumgebung;
 namespace KanbanE.AcceptanceTests.Testfaelle.Auslieferung;
 
 [TestFixture]
-[NonParallelizable]
+[NonParallelizable] // KANBANE_PROGRAMM gilt für alle Programmstarts im Testprozess.
 [Platform("Linux")]
 [Category("Akzeptanz")]
 public class ProgrammquelleTests

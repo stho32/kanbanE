@@ -9,7 +9,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 public sealed class AufgabeAnlegenTests
 {
     private const string ZuErledigen = "Zu erledigen";
-    private static readonly string[] Mi = [AnmeldenUndAbmelden.Mi];
+    private static string[] Mi => [AnmeldenUndAbmelden.Mi];
 
     [Test]
     public async Task Wenn_ein_Client_mit_der_Sitzung_von_mi_ohne_Zustaendige_anlegt_dann_hat_die_Aufgabe_eine_GUID_die_Nummer_1_und_keine_Zustaendigen()

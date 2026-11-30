@@ -9,8 +9,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     private const string Sitzungspfad = "/api/sitzung";
     private const string Formular = "form#anmeldung";
     private const string Netzmeldung = "Failed to load resource";
-    private static readonly string[] EndzustaendeDerAnmeldung = ["angemeldet", "passwort-eingabe", "anmelden-fehlgeschlagen", "anmelden-wartezeit", "anmelden-nicht-geklappt"];
-    private static readonly string[] EndzustaendeDesAbmeldens = ["abgemeldet", "abmelden-fehlgeschlagen"];
+    private static string[] EndzustaendeDerAnmeldung => ["angemeldet", "passwort-eingabe", "anmelden-fehlgeschlagen", "anmelden-wartezeit", "anmelden-nicht-geklappt"];
+    private static string[] EndzustaendeDesAbmeldens => ["abgemeldet", "abmelden-fehlgeschlagen"];
 
     private readonly IPlaywright _playwright;
     private readonly IBrowser _browser;
@@ -70,7 +70,6 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public static async Task<Anmeldeseite> StarteAsync(string adresse, string schluesselPin, Seitenbreite breite, Darstellung darstellung)
     {
-        Browserpfad.StelleSicher();
         var playwright = await Playwright.CreateAsync();
         var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
         {

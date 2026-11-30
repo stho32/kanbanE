@@ -9,7 +9,7 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
 {
     public const string Jb = "jb";
     public const string PasswortVonJb = "jb-passwort-4711";
-    public static readonly string[] Standardspalten = ["Zu erledigen", "In Arbeit", "Erledigt"];
+    private static string[] Standardspalten => ["Zu erledigen", "In Arbeit", "Erledigt"];
 
     private BoardApi Api => new(anmeldung.Instanz);
 

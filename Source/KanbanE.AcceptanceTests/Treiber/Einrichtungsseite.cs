@@ -33,7 +33,6 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
 
     public static async Task<Einrichtungsseite> StarteAsync(string adresse, string schluesselPin, Seitenbreite breite)
     {
-        Browserpfad.StelleSicher();
         var playwright = await Playwright.CreateAsync();
         var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
         {

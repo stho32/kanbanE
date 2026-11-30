@@ -10,7 +10,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 [Category("Browser")]
 public sealed class AufgabeAnlegenFokusUndDarstellungImBrowserTests
 {
-    private static readonly string[] Spalten = ["Zu erledigen", "In Arbeit", "Erledigt"];
+    private static string[] Spalten => ["Zu erledigen", "In Arbeit", "Erledigt"];
 
     // Alle drei Spalten × sofortige oder verzögerte Leseantwort × Anlegen (Fenster zu) oder Anlegen und nächste (Fenster offen, dann Escape).
     public static IEnumerable<TestCaseData> SpalteMalLesetempoMalAusgang()

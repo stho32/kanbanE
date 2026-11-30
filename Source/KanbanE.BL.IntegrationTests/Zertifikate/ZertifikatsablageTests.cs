@@ -40,7 +40,7 @@ public class ZertifikatsablageTests
     }
 
     [Test]
-    [NonParallelizable]
+    [NonParallelizable] // Die umask ändert die Dateirechte für den ganzen Testprozess.
     public void Wenn_die_dateimaske_des_prozesses_alles_ausser_dem_eigentuemer_sperrt_dann_tragen_die_dateien_trotzdem_genau_ihre_rechte()
     {
         var wurzel = Directory.CreateTempSubdirectory("kanbanE-Test-Ablage-");

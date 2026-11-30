@@ -1,8 +1,11 @@
+using System.Runtime.CompilerServices;
+
 namespace KanbanE.AcceptanceTests.Treiber;
 
 internal static class Browserpfad
 {
-    public static void StelleSicher()
+    [ModuleInitializer]
+    internal static void StelleSicher()
     {
         var gesetzt = Environment.GetEnvironmentVariable("PLAYWRIGHT_BROWSERS_PATH");
         if (!string.IsNullOrWhiteSpace(gesetzt))

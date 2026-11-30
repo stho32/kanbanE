@@ -10,7 +10,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 [Category("Akzeptanz")]
 public sealed class AufgabeAnlegenProtokollTests
 {
-    private static readonly string[] Mi = ["mi"];
+    private static string[] Mi => ["mi"];
     private const string Marke = "Prüfmarke-Zebra-4711";
 
     [Test]

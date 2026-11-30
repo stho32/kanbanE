@@ -10,7 +10,7 @@ namespace KanbanE.BL.IntegrationTests.Zertifikate;
 public class ZertifikateSicherstellenTests
 {
     private static readonly DateTimeOffset Jetzt = new(2026, 11, 28, 9, 30, 0, TimeSpan.Zero);
-    private static readonly string[] Dateinamen = ["ca.key", "ca.pem", "server.key", "server.pem"];
+    private static string[] Dateinamen => ["ca.key", "ca.pem", "server.key", "server.pem"];
 
     [Test]
     [Category("I0002")]

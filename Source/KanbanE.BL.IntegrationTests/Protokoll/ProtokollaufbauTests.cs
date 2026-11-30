@@ -9,6 +9,7 @@ using Serilog.Debugging;
 namespace KanbanE.BL.IntegrationTests.Protokoll;
 
 [TestFixture]
+[NonParallelizable] // Konsole und SelfLog werden für den ganzen Testprozess umgeleitet.
 public class ProtokollaufbauTests
 {
     private DirectoryInfo _wurzel = null!;
