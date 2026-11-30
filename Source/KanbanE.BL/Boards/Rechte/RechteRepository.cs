@@ -58,7 +58,7 @@ public sealed partial class RechteRepository(string verbindung)
         return new SichtbaresBoard(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), recht);
     }
 
-    [GeneratedRegex("^[a-z0-9-]{1,40}$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\A[a-z0-9-]{1,40}\z", RegexOptions.CultureInvariant)]
     private static partial Regex SlugForm();
 
     public async Task<bool> DarfAsync(AngemeldeterBenutzer benutzer, int boardId, Boardstufe stufe, CancellationToken ct = default)
