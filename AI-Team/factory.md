@@ -62,13 +62,13 @@ Wie die Dienste des Projekts starten und geprüft werden. Gilt für den Director
 
 - Höchstens etwa 75 % Systemlast, immer; vor jedem Start einer Rolle, eines Builds oder des Gates prüfen.
 - Rollen gleichzeitig: 1 entwickler; daneben 1 Vorlauf-Rolle (architekt oder planer) und die prüfenden Rollen des Betriebs, solange die Lastgrenze hält
-- **Tagbetrieb**: zeit: 8–21 Uhr; entwickler: 1; pruefende rollen: bis 3 parallel (Auto-Reviews); job grenze: 2; nice: 10; test worker: Standard; lasttests: auf Ansage
-- **Nachtbetrieb**: zeit: 21–8 Uhr; entwickler: 1; pruefende rollen: 1; job grenze: 1; nice: 19; test worker: 2; lasttests: nie
+- **Tagbetrieb**: zeit: 7–21 Uhr; entwickler: 1; pruefende rollen: bis 3 parallel (Auto-Reviews); job grenze: 2; nice: 10; test worker: Standard; lasttests: auf Ansage
+- **Nachtbetrieb**: zeit: 21–7 Uhr; entwickler: 1; pruefende rollen: 1; job grenze: 1; nice: 19; test worker: 2; lasttests: nie
 
 | Betrieb | Zeit | Entwickler | prüfende Rollen | Job-Grenze | nice | Test-Worker | Lasttests |
 |---|---|---|---|---|---|---|---|
-| Tag | 8–21 Uhr | 1 | bis 3 parallel (Auto-Reviews) | 2 | 10 | Standard | auf Ansage |
-| Nacht | 21–8 Uhr | 1 | 1 | 1 | 19 | 2 | nie |
+| Tag | 7–21 Uhr | 1 | bis 3 parallel (Auto-Reviews) | 2 | 10 | Standard | auf Ansage |
+| Nacht | 21–7 Uhr | 1 | 1 | 1 | 19 | 2 | nie |
 
 Rechner: 8 Kerne, 31 GB; der SQL-Server-Container ist auf 2 CPUs und 3 GB begrenzt.
 
