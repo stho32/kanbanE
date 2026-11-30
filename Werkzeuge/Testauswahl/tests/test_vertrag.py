@@ -52,14 +52,13 @@ class FallbuchTests(unittest.TestCase):
                 if pfade is None:
                     pfade = (VORLAGEN / fall["pfaddatei"]).read_text().splitlines()
                 plan = gate.auswahl(pfade, klassen, regeln, zeiten)
+                rang_null = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
+                kurznamen = {name.rsplit(".", 1)[-1] for name in rang_null}
+                self.assertEqual(set(fall.get("muss", [])) - rang_null - kurznamen, set())
                 namen = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"]}
                 self.assertEqual(plan["ausgang"], fall.get("ausgang", 0))
                 self.assertTrue(set(fall.get("erwartet", [])) <= namen, namen)
                 self.assertFalse(set(fall.get("fehlt", [])) & namen)
-                self.assertTrue(set(fall.get("muss", [])) <= {
-                    k["name"].rsplit(".", 1)[-1]
-                    for k in plan["gewaehlt"] if k["rang"] == 0
-                })
                 self.assertTrue(set(fall.get("direkt", [])) <= {
                     k["name"].rsplit(".", 1)[-1]
                     for k in plan["gewaehlt"] if k["grund"].startswith("direkt")

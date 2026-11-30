@@ -17,13 +17,12 @@ TESTATTRIBUTE = {"Test", "TestCase", "TestCaseSource", "Theory",
 # Attributliste beginnt und ein Testattribut nennt.
 GROBES_TESTATTRIBUT = re.compile(
     r"^[ \t]*\[[^\]\n]*\b(?:Test|TestCase|TestCaseSource|Theory)\b", re.MULTILINE)
-# Kommentare und Literale müssen vor den Klammern erkannt werden: sie können
-# C#-Beispiele, JSON und sogar ganze Programme enthalten.
+# Kommentare, Direktiven und Literale können Klammern ohne Blockwirkung enthalten.
 IGNORIERT = "|".join((
     r"//[^\n]*", r"/\*[\s\S]*?\*/", r'"""[\s\S]*?"""', r'@"(?:""|[^"])*"',
-    r'"(?:\\.|[^"\\])*"', r"'(?:\\.|[^'\\])*'",
+    r'"(?:\\.|[^"\\])*"', r"'(?:\\.|[^'\\])*'", r"^[ \t]*#[^\n]*",
 ))
-LITERAL = re.compile(IGNORIERT)
+LITERAL = re.compile(IGNORIERT, re.MULTILINE)
 CS_TOKEN = re.compile(
     rf"(?P<ignoriert>{IGNORIERT})"
     r"|(?P<namespace>\bnamespace\s+(?P<raum>[\w.]+)\s*(?P<raumende>[{;]))"
@@ -31,7 +30,8 @@ CS_TOKEN = re.compile(
     # Klammer, nicht hinter `where T :`.
     r"|(?P<klasse>(?:^|(?<=[\]};{]))[ \t]*(?P<modifikatoren>(?:(?:public|internal|protected|"
     r"private|sealed|static|abstract|partial|new|file)\s+)*)class\s+(?P<name>\w+)"
-    r"(?P<kopf>[^{;]*))"
+    # Ein Semikolon beendet die Klasse, ohne einen Block zu öffnen.
+    rf"(?P<kopf>(?>{IGNORIERT}|[^{{}};])*)(?P<klassenende>[{{;]))"
     r"|(?P<attribut>(?<![\w)\]])\[)"
     r"|(?P<klammer>[{}])",
     re.MULTILINE,
@@ -179,6 +179,10 @@ class _Deklaration:
     basen: tuple[str, ...]
     hat_test: bool = False
 
+    def fund(self) -> _Fund:
+        return _Fund(self.name, frozenset(self.kategorien), self.abstrakt,
+                     self.basen, self.hat_test)
+
 
 def _testklassen(text: str) -> list[_Fund]:
     klassen, raeume, gefunden = [], [], []
@@ -198,9 +202,15 @@ def _testklassen(text: str) -> list[_Fund]:
                 name = klassen[-1].name + "+" + name
             elif vorfahren:
                 name = f"{vorfahren}.{name}"
-            klassen.append(_Deklaration(
-                name, tiefe + 1, kategorien, "abstract" in token.group("modifikatoren").split(),
-                _basisklassen(token.group("kopf"))))
+            block = token.group("klassenende") == "{"
+            tiefe += int(block)
+            klasse = _Deklaration(
+                name, tiefe, kategorien, "abstract" in token.group("modifikatoren").split(),
+                _basisklassen(token.group("kopf")))
+            if block:
+                klassen.append(klasse)
+            elif klasse.basen:
+                gefunden.append(klasse.fund())
             kategorien = set()
         elif token.group("attribut"):
             position = _attributende(text, token.start())
@@ -217,9 +227,8 @@ def _testklassen(text: str) -> list[_Fund]:
             if klassen and klassen[-1].tiefe == tiefe:
                 klasse = klassen.pop()
                 if klasse.hat_test or klasse.basen:
-                    gefunden.append(_Fund(
-                        klasse.name, frozenset(klasse.kategorien | kategorien),
-                        klasse.abstrakt, klasse.basen, klasse.hat_test))
+                    klasse.kategorien.update(kategorien)
+                    gefunden.append(klasse.fund())
                 kategorien = set()
             if raeume and raeume[-1][0] == tiefe:
                 raeume.pop()
@@ -228,7 +237,7 @@ def _testklassen(text: str) -> list[_Fund]:
 
 
 def _basisklassen(kopf: str) -> tuple[str, ...]:
-    kopf = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", kopf)
+    kopf = LITERAL.sub(" ", kopf)
     while (kuerzer := re.sub(r"<[^<>]*>|\([^()]*\)", "", kopf)) != kopf:
         kopf = kuerzer
     liste = re.match(r"\s*:(.*)", re.split(r"\bwhere\b", kopf)[0], re.DOTALL)

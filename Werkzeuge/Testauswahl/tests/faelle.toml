@@ -58,4 +58,11 @@ pfaddatei = "diff-I0011.txt"
 muss = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests", "NurHttpsTests", "MigrationenEinspielenTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 zusatz = ["vertrag.sh", "actionlint"]
-soll = 960
+# Die wieder erfassten KarteBewegenTests laufen bei breiter Auswahl mit.
+soll = 1018.53
+
+[[fall]]
+name = "#177 – KarteBewegenTests mit verschachtelten Hilfstypen"
+pfade = ["Source/KanbanE.BL.IntegrationTests/Boards/KarteBewegenTests.cs"]
+muss = ["KanbanE.BL.IntegrationTests.Boards.KarteBewegenTests"]
+ausgang = 10
