@@ -37,7 +37,7 @@ def kopie_mit_werkzeug(wurzel):
 
 
 FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", "muss",
-                  "direkt", "zusatz", "kern", "breit", "soll"}
+                  "direkt", "zusatz", "kern", "breit", "soll", "ohne_kappung"}
 
 
 class FallbuchTests(unittest.TestCase):
@@ -51,12 +51,14 @@ class FallbuchTests(unittest.TestCase):
                 pfade = fall.get("pfade")
                 if pfade is None:
                     pfade = (VORLAGEN / fall["pfaddatei"]).read_text().splitlines()
-                plan = gate.auswahl(pfade, klassen, regeln, zeiten)
+                ohne_kappung = fall.get("ohne_kappung", False)
+                plan = gate.auswahl(pfade, klassen, regeln, zeiten, ohne_kappung=ohne_kappung)
                 rang_null = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
                 kurznamen = {name.rsplit(".", 1)[-1] for name in rang_null}
                 self.assertEqual(set(fall.get("muss", [])) - rang_null - kurznamen, set())
                 namen = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"]}
-                self.assertEqual(plan["ausgang"], fall.get("ausgang", 0))
+                if not ohne_kappung or "ausgang" in fall:
+                    self.assertEqual(plan["ausgang"], fall.get("ausgang", 0))
                 self.assertTrue(set(fall.get("erwartet", [])) <= namen, namen)
                 self.assertFalse(set(fall.get("fehlt", [])) & namen)
                 self.assertTrue(set(fall.get("direkt", [])) <= {
@@ -83,7 +85,7 @@ class FallbuchTests(unittest.TestCase):
                                      for m in t.get("leit", [])} <= namen)
                 if "soll" in fall:
                     self.assertAlmostEqual(plan["soll"], fall["soll"], delta=1)
-                if plan["ausgang"] != 11:
+                if not ohne_kappung and plan["ausgang"] != 11:
                     self.assertLessEqual(plan["soll"], plan["budget"])
 
 

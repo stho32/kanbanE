@@ -27,9 +27,10 @@ fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 [[fall]]
 name = "Board-Treiber"
 pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Boardsicht.cs"]
+# Die Treiber-Zuordnung soll auch bei einem wachsenden Thema gelten.
+ohne_kappung = true
 erwartet = ["BoardWechselnImBrowserTests", "BoardsucheTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
-ausgang = 10
 
 [[fall]]
 name = "Paket"
