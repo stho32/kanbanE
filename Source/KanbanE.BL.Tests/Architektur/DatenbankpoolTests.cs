@@ -29,7 +29,8 @@ public sealed class DatenbankpoolTests
     private static bool PoolVorJedemSingleUser(string text, string singleUser)
     {
         const string eigenerPool =
-            @"new\s+SqlConnection\s*\(\s*Verbindungszeichenfolge\s*\)\s*;\s*SqlConnection\.ClearPool\s*\(";
+            @"(?<pool>\w+)\s*=\s*new\s+SqlConnection\s*\(\s*Verbindungszeichenfolge\s*\)\s*;\s*" +
+            @"SqlConnection\.ClearPool\s*\(\s*\k<pool>\s*\)";
         var ohneKommentare = Regex.Replace(text, @"//[^\r\n]*|/\*[\s\S]*?\*/", "");
         var abschnitte = Regex.Split(ohneKommentare, singleUser, RegexOptions.IgnoreCase);
         return abschnitte.SkipLast(1).All(abschnitt => Regex.IsMatch(abschnitt, eigenerPool));
