@@ -27,6 +27,17 @@ public enum Passwortausgang
     SitzungAbgelaufen
 }
 
+internal static class Passwortausgangsklasse
+{
+    public static Passwortausgang Fuer(Passwortausgang ausgang) => ausgang switch
+    {
+        Passwortausgang.Netzabbruch or Passwortausgang.Serverfehler => Passwortausgang.Netzabbruch,
+        Passwortausgang.Geaendert or Passwortausgang.BisherigesFalsch
+            or Passwortausgang.RegelverstossAmServer or Passwortausgang.SitzungAbgelaufen => ausgang,
+        _ => throw new ArgumentOutOfRangeException(nameof(ausgang), ausgang, "Passwortausgang ohne Klasse.")
+    };
+}
+
 internal sealed partial class Anmeldeseite
 {
     private const string Passwortformular = "#passwort-aendern-formular";

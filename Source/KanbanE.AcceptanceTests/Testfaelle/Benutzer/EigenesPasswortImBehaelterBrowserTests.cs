@@ -1,13 +1,10 @@
+using KanbanE.AcceptanceTests.Testsprache;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Treiber;
 using static KanbanE.AcceptanceTests.Testsprache.Benutzer.EigenesPasswort;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Benutzer;
 
-// Kreuzprodukt nach der Projektregel „Formular in einem flüchtigen Behälter“: Das Passwortformular hat eine
-// eigene Seite, aber der Nutzer kann während der Anfrage das Kontomenü oder das Board-Popover öffnen. Jeder
-// Ausgang × jeder Schließweg × jede sichtbare Rolle; ein neuer Weg oder Ausgang in den Enums ist hier rot,
-// bis er gedeckt ist.
 [TestFixture, Category("Akzeptanz")]
 public class EigenesPasswortImBehaelterBrowserTests
 {
@@ -124,20 +121,8 @@ public class EigenesPasswortImBehaelterBrowserTests
         Assert.That((mitAltem.Status, mitNeuem.Status), Is.EqualTo(erwartet), "Anmeldung mit dem alten und mit dem neuen Passwort");
     }
 
-    internal static IEnumerable<TestCaseData> Faelle()
-    {
-        foreach (var rolle in Enum.GetValues<Sichtbar>())
-        {
-            foreach (var behaelter in Enum.GetValues<Behaelter>())
-            {
-                foreach (var weg in Enum.GetValues<Behaelterweg>())
-                {
-                    foreach (var ausgang in Enum.GetValues<Passwortausgang>())
-                    {
-                        yield return new TestCaseData(rolle, behaelter, weg, ausgang).SetName($"Wenn_{rolle}_{behaelter}_{weg}_{ausgang}");
-                    }
-                }
-            }
-        }
-    }
+    internal static IEnumerable<TestCaseData> Faelle() =>
+        Variantenraster.Erzeuge(Enum.GetValues<Sichtbar>(), Enum.GetValues<Behaelter>(), Passwortausgangsklasse.Fuer,
+            (Sichtbar rolle, Behaelter behaelter, Behaelterweg weg, Passwortausgang ausgang) =>
+                new TestCaseData(rolle, behaelter, weg, ausgang));
 }
