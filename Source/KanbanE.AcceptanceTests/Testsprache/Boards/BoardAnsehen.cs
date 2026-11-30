@@ -218,6 +218,9 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
     public Task<Apiantwort> WennGemerktWirdAsync(string slug, string? cookie, string? inhalt = null, bool gestueckelt = false) =>
         Api.MerkeAsync(slug, cookie, inhalt, gestueckelt);
 
+    public Task<bool> WirdDerMerkrumpfVorDemEndeAbgewiesenAsync(string slug, string cookie) =>
+        Api.WeistOffenenMerkrumpfAbAsync(slug, cookie);
+
     public Task<int> SpalteAsync(string slug, string spalte) => Datenbankleser.SpalteAsync(anmeldung.TestdatenbankVerbindung, slug, spalte);
 
     public Task<int> BenutzerIdAsync(string anmeldename) => Datenbankleser.BenutzerIdAsync(anmeldung.TestdatenbankVerbindung, anmeldename);
@@ -266,13 +269,8 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
     private List<(int Status, string Grund)> Abweisungen() =>
         anmeldung.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen").Select(zeile => (zeile.Zahl("status") ?? 0, zeile.Text("grund") ?? "")).ToList();
 
-    public long SpeicherDesProgrammsInByte()
-    {
-        var status = File.ReadAllLines($"/proc/{anmeldung.Instanz.ProzessId}/status");
-        var zeile = status.Single(eintrag => eintrag.StartsWith("VmRSS:", StringComparison.Ordinal));
-        var kilobyte = long.Parse(zeile.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1], System.Globalization.CultureInfo.InvariantCulture);
-        return kilobyte * 1024;
-    }
+    public long AnonymerProzessspeicherInByte() =>
+        Prozessspeicher.AnonymResidentInByte(anmeldung.Instanz.ProzessId);
 
     public static void DannZeigtDasBoardLeereSpalten(Apiantwort antwort, string slug, string titel)
     {

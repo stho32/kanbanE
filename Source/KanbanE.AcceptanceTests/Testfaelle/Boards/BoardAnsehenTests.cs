@@ -229,13 +229,14 @@ public sealed class BoardAnsehenTests
         var zweiunddreissigMebibyte = new string('x', 32 * 1024 * 1024);
 
         var einMebibyte = await fall.WennGemerktWirdAsync("entwicklung", mi, mebibyte, gestueckelt: true);
-        await fall.WennGemerktWirdAsync("entwicklung", mi, zweiunddreissigMebibyte, gestueckelt: true);
-        var speicherVorher = fall.SpeicherDesProgrammsInByte();
+        var speicherVorher = fall.AnonymerProzessspeicherInByte();
         var gross = await fall.WennGemerktWirdAsync("entwicklung", mi, zweiunddreissigMebibyte, gestueckelt: true);
-        var zuwachs = fall.SpeicherDesProgrammsInByte() - speicherVorher;
+        var zuwachs = fall.AnonymerProzessspeicherInByte() - speicherVorher;
 
         Assert.That(new[] { einMebibyte.Status, gross.Status }, Is.All.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 204");
-        Assert.That(zuwachs, Is.LessThan(1024 * 1024), $"Speicher wuchs bei 32 MiB Körper um {zuwachs} Byte");
+        Prozessspeicher.PruefeGegenVollpufferung(zuwachs);
+        Assert.That(await fall.WirdDerMerkrumpfVorDemEndeAbgewiesenAsync("entwicklung", mi), Is.True,
+            "Der Server muss abweisen, bevor der Client das angekündigte MiB vollständig sendet.");
         Assert.That(await fall.NutzungenAsync("mi"), Is.Zero);
         Assert.That((await fall.WennGemerktWirdAsync("entwicklung", mi)).Status, Is.EqualTo(204), "Positivkontrolle: ohne Körper");
     }

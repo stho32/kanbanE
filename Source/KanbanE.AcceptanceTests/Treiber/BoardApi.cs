@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache;
 
@@ -59,6 +60,20 @@ internal sealed class BoardApi(Testinstanz instanz)
     public Task<Apiantwort> MerkeAsync(string slug, string? cookie, string? inhalt = null, bool gestueckelt = false) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/boards/{slug}/benutzt", inhalt, Cookie: cookie,
             Gestueckelt: gestueckelt));
+
+    public async Task<bool> WeistOffenenMerkrumpfAbAsync(string slug, string cookie)
+    {
+        try
+        {
+            var status = await instanz.SendeOffenenChunkAsync($"/api/boards/{slug}/benutzt", cookie, "x");
+            return status is null || status.StartsWith("HTTP/1.1 413 ", StringComparison.Ordinal);
+        }
+        catch (IOException fehler) when (fehler.InnerException is SocketException { SocketErrorCode: SocketError.ConnectionReset })
+        {
+            // Die Board-Nutzung darf eine Anfrage mit Körper durch Verbindungsabbruch abweisen.
+            return true;
+        }
+    }
 
     public async Task PruefeGleichzeitigeAnlageAsync(string titel, string cookie, int anzahl)
     {
