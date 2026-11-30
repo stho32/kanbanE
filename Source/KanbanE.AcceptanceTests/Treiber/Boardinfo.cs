@@ -3,9 +3,9 @@ using Microsoft.Playwright;
 namespace KanbanE.AcceptanceTests.Treiber;
 
 internal enum Infoschliessweg { KnopfInfo, SchliessenImBereich }
-internal enum Infospeicherausgang { Konflikt, ZuSchnell, ZuLang, NichtErlaubt, ZuGross, Netzabbruch }
+internal enum Infospeicherausgang { Konflikt, ZuSchnell, ZuLang, NichtErlaubt, ZuGross, Netzabbruch, Fristablauf }
 
-internal sealed class Boardinfo(IPage seite)
+internal sealed partial class Boardinfo(IPage seite)
 {
     private ILocator Bereich => seite.GetByRole(AriaRole.Region, new() { Name = "Info", Exact = true });
     private ILocator Knopf => seite.GetByRole(AriaRole.Button, new() { NameRegex = new("^Info(, Text vorhanden)?$") });
@@ -17,12 +17,23 @@ internal sealed class Boardinfo(IPage seite)
         await Assertions.Expect(Bereich).ToBeVisibleAsync();
     }
 
+    public Task SchliesseAsync() => Knopf.ClickAsync();
+    public Task ZeigtTextAsync(string text) => Assertions.Expect(Bereich.Locator("#info-inhalt")).ToContainTextAsync(text);
+    public Task StelleBrowseruhrAsync() => seite.Clock.InstallAsync();
+
     public async Task SetzeTextAsync(string text)
     {
-        await Bereich.GetByRole(AriaRole.Button, new() { Name = "Bearbeiten", Exact = true }).ClickAsync();
-        await Bereich.GetByRole(AriaRole.Textbox, new() { Name = "Info-Text als Markdown" }).FillAsync(text);
-        await Bereich.GetByRole(AriaRole.Button, new() { Name = "Speichern", Exact = true }).ClickAsync();
+        await BeginneEntwurfAsync(text);
+        await SpeichereAsync();
     }
+
+    public async Task BeginneEntwurfAsync(string text)
+    {
+        await Bereich.GetByRole(AriaRole.Button, new() { Name = "Bearbeiten", Exact = true }).ClickAsync();
+        await Feld.FillAsync(text);
+    }
+
+    public Task SpeichereAsync() => Bereich.GetByRole(AriaRole.Button, new() { Name = "Speichern", Exact = true }).ClickAsync();
 
     public async Task ZeigtUeberschriftUndLinkAsync(string ueberschrift, string link)
     {
@@ -51,7 +62,7 @@ internal sealed class Boardinfo(IPage seite)
 
             gesendet.TrySetResult();
             await antworten.Task;
-            if (ausgang == Infospeicherausgang.Netzabbruch)
+            if (ausgang is Infospeicherausgang.Netzabbruch or Infospeicherausgang.Fristablauf)
             {
                 await anfrage.AbortAsync();
                 return;
@@ -76,7 +87,14 @@ internal sealed class Boardinfo(IPage seite)
             }
 
             await Assertions.Expect(Bereich).ToBeHiddenAsync();
-            antworten.TrySetResult();
+            if (ausgang == Infospeicherausgang.Fristablauf)
+            {
+                await seite.Clock.FastForwardAsync(15_001);
+            }
+            else
+            {
+                antworten.TrySetResult();
+            }
             await BlendeEinAsync();
             await Assertions.Expect(Feld).ToHaveValueAsync(text);
             await Assertions.Expect(Bereich.GetByRole(AriaRole.Alert)).ToContainTextAsync(meldung);
@@ -107,7 +125,7 @@ internal sealed class Boardinfo(IPage seite)
         Infospeicherausgang.ZuLang => (400, "info.text-zu-lang", "Der Text ist zu lang"),
         Infospeicherausgang.NichtErlaubt => (403, "recht.fehlt", "Du darfst auf diesem Board keinen Info-Text setzen."),
         Infospeicherausgang.ZuGross => (413, "anfrage.zu-gross", "Der Text konnte nicht gespeichert werden."),
-        Infospeicherausgang.Netzabbruch => (0, "", "Das Speichern konnte nicht bestätigt werden."),
+        Infospeicherausgang.Netzabbruch or Infospeicherausgang.Fristablauf => (0, "", "Das Speichern konnte nicht bestätigt werden."),
         _ => throw new ArgumentOutOfRangeException(nameof(ausgang))
     };
 }
