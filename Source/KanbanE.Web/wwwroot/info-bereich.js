@@ -93,7 +93,8 @@
     const stand = kontext.stand;
     const hatText = Boolean(stand && stand.text.trim());
     element("punkt").hidden = !hatText;
-    element("punkt-text").hidden = !hatText;
+    if (hatText) knopf.setAttribute("aria-label", "Info, Text vorhanden");
+    else knopf.removeAttribute("aria-label");
     element("lesefehler").hidden = !kontext.lesefehler;
     bearbeiten.hidden = !kontext.darfBearbeiten || !stand || Boolean(kontext.entwurf);
     editor.hidden = !kontext.entwurf;
