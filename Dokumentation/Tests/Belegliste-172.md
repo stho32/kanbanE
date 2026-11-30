@@ -19,7 +19,7 @@ Jeweils derselbe Rechner und 2 NUnit-Worker, `nice -n 10`, `-m:1`; ohne Coverage
 | Aufgabe | 463,29 | 327,08 |
 | **Summe** | **1.869,16** | **1.063,21 (−43,12 %)** |
 
-Wanduhr (TRX): 1.100,78 → 645,38 s. `lernen --worker 2` übernahm 56/50/41 Tests; `pruefen` endete mit Ausgang 0, `zuordnung.toml` blieb unverändert. Nur als Schätzung über sämtliche Akzeptanzklassen aus `laufzeiten.json`: Σ ÷ 3 = 35,96 → 29,16 min, kein gemessener Gesamtlauf.
+Wanduhr (TRX): 1.100,78 → 645,38 s. `lernen --worker 2` übernahm 56/50/41 Tests; `pruefen` endete mit Ausgang 0, `zuordnung.toml` blieb unverändert. Nur als Schätzung über sämtliche Akzeptanzklassen aus den Laufzeit-Snapshots vor/nach der Messung: Σ ÷ 3 = 35,96 → 29,16 min, kein gemessener Gesamtlauf.
 
 Die Testnamen sind innerhalb von `KanbanE.AcceptanceTests.Testfaelle` angegeben. `PW` steht für `Benutzer.EigenesPasswortImBehaelterBrowserTests`, `BW` für `Boards.BoardWechselnImBrowserTests`, `AA` für `Aufgaben.AufgabeAnlegenImBrowserTests`. Die unveränderten Einzeltests behalten Name, Argumente und Prüfkörper. R00013:124 wird nach Betreiberfreigabe als Vollprodukt über die Ausgangsklassen, mit je einem Mitgliedsfall und mit paarweiser Rollendeckung gelesen (nicht als Produkt über die einzelnen gleichwertigen Ausgänge und Rollen).
 
@@ -92,3 +92,21 @@ Je Zeile genau eine Änderung in einer Kopie des committeten Stands (`35451cc` b
 | A5 | `aufgabe-neu.js`, `zeigeMeldung`: Meldungs-/Retry-Fokussierung entfernen | `Vertreter_Mi_Serverfehler_Serverfehler_Escape` | Exit 1: „Erneut versuchen“ nicht fokussiert |
 | S1 | `Passwortendpunkt.cs`: bei `passwort.bisheriges-falsch` 401 statt 400 | `EigenesPasswortApiTests.Wenn_das_bisherige_falsch_ist_dann_bleiben_passwort_und_sitzungen` (beide Eingaben; zusätzlicher tiefer Beleg aus ADR-0029) | Exit 1, beide rot: falscher Status |
 | S2 | `Aufgabenendpunkt.cs`: bei `titel.ungueltig` 500 statt 400 | `AufgabeAnlegenTests.Wenn_ein_Titel_aus_201_Zeichen_kommt_dann_ist_es_400_titel_ungueltig` (zusätzlicher tiefer Beleg aus ADR-0029) | Exit 1: falscher Status |
+
+Die drei Fälle von S1 und S2 sind auf dem unveränderten Stand `77a59bf` grün (Exit 0); A4 ist dort Teil des Gates. Mutanten und Original liefen auf Testdatenbanken, nicht auf der Demo.
+
+## Abnahme auf `77a59bf`
+
+| R00021 | Test bzw. Aufruf | Ergebnis |
+|---|---|---|
+| K1 Fallzahlen | `VariantenrasterTests` und TRX des Messpaars | 56, 50, 41; 27 Einzeltestnamen unverändert |
+| K2 Rasterdeckung | `VariantenrasterTests`, ohne Browser; R2, R3 | 4 grün in 195 ms beim ersten grünen Lauf; beide Mutanten rot |
+| K3 Ergänzen einer Achse | R1 und R4 | nicht eingeordneter Ausgang wirft mit Namen; zusätzlicher Weg erzeugt 10 Vertreter |
+| K4 Oberfläche | P1, P2, B1, A1, A2, A5 | jeweilige Prüfkörper rot; bei den zusammengelegten Ausgängen Vertreter und Mitglieder rot |
+| K5 Rolle | P3, B2, A3 | je ein Spiegelfall rot |
+| K6 Tiefer Unterschied | A4 in `AufgabeAnlegenTests` (API) | rot bei vertauschtem Fehlercode |
+| K7 Belege | Nachher-Methoden und ihre Fälle gegen Akzeptanz-TRX des Gates | 24 namentliche Belege bestanden; erfundener Name wird als fehlend erkannt |
+| K8 Laufzeit | Messpaar oben | −43,12 % Klassenzeit |
+| K9 Gate-Werkzeuge | `lernen --trx … --worker 2`, `pruefen`, Diff der Zuordnung | 56/50/41 gelernt, Zuordnung unverändert, `pruefen` Exit 0 |
+
+Nacht-Gate mit `waehle --basis 3655201 --worker 2`, Warnungsbuild und `dotnet test --no-build` mit Diff-Filter, TRX und XPlat Code Coverage (2 Worker, `nice -n 19`, `-m:1`). `abgleichen` meldete: „Gate: 90 Klassen / 1192 Tests · Soll 29,2 min · Ist 25,1 min (Bau 0,1 min) · zurückgestellt 2 Klassen (24,5 min), Liste: auswahl.md“ (Exit 0). Zurückgestellt wegen Budget (Auswahl Exit 10): `KarteZiehenTests` (1.227,61 s) und `EigenesPasswortApiTests` (244,11 s; S1 als gezielte Kontrolle separat grün). Warnungsbuild 0 Warnungen / 0 Fehler; 485 Unit-, 148 Integrations-, 559 Akzeptanzprojekt-Tests und 34 Python-Tests grün. Linienabdeckung: 46,90 % Unit, 68,42 % Integration, 7,30 % Akzeptanzprojekt; Vereinigung 87,30 %. Der Diff betrifft Testcode, der Collector instrumentiert weder diesen noch den Web-Kindprozess; die Raster- und Browser-Mutanten belegen die betroffenen Pfade.
