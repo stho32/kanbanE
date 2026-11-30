@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testumgebung;
@@ -40,14 +41,33 @@ internal sealed class Testdatenbank : IAsyncDisposable
         await using var verbindung = new SqlConnection(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank());
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
+        var sqlBezeichner = "[" + Name.Replace("]", "]]", StringComparison.Ordinal) + "]";
         befehl.CommandText = $"""
-            IF DB_ID(N'{Name}') IS NOT NULL
-            BEGIN
-                ALTER DATABASE [{Name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-                DROP DATABASE [{Name}];
-            END;
+            BEGIN TRY
+                IF DB_ID(@name) IS NOT NULL
+                BEGIN
+                    ALTER DATABASE {sqlBezeichner} SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+                    DROP DATABASE {sqlBezeichner};
+                END;
+            END TRY
+            BEGIN CATCH
+                IF DB_ID(@name) IS NOT NULL
+                    THROW;
+            END CATCH;
             """;
+        befehl.Parameters.Add("@name", SqlDbType.NVarChar, 128).Value = Name;
         await befehl.ExecuteNonQueryAsync();
+    }
+
+    internal static Task LoeschenAsync(string name)
+    {
+        var istTestdatenbank = name.StartsWith(Praefix, StringComparison.Ordinal);
+        if (!istTestdatenbank)
+        {
+            throw new ArgumentException("Nur Testdatenbanken dürfen gelöscht werden.", nameof(name));
+        }
+
+        return new Testdatenbank(name).LoeschenAsync();
     }
 
     public async ValueTask DisposeAsync()

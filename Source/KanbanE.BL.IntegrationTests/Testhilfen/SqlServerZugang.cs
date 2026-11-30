@@ -1,3 +1,5 @@
+using Microsoft.Data.SqlClient;
+
 namespace KanbanE.BL.IntegrationTests.Testhilfen;
 
 internal static class SqlServerZugang
@@ -16,7 +18,14 @@ internal static class SqlServerZugang
     {
         var port = Hole("MSSQL_PORT");
         var passwort = Hole("MSSQL_SA_PASSWORD");
-        return $"Server=127.0.0.1,{port};Database={datenbank};User Id=sa;Password={passwort};TrustServerCertificate=true";
+        return new SqlConnectionStringBuilder
+        {
+            DataSource = $"127.0.0.1,{port}",
+            InitialCatalog = datenbank,
+            UserID = "sa",
+            Password = passwort,
+            TrustServerCertificate = true
+        }.ConnectionString;
     }
 
     private static string Hole(string schluessel)
