@@ -1,5 +1,6 @@
 using System.Data;
 using System.Diagnostics;
+using KanbanE.BL.Migrationen;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.IntegrationTests.Testhilfen;
@@ -21,10 +22,9 @@ public sealed class TestdatenbankLebenszyklusTests
             }
         }
 
-        loeschzeiten.Sort();
-        var median = (loeschzeiten[4] + loeschzeiten[5]) / 2;
-        TestContext.Out.WriteLine($"Median Löschen: {median.TotalMilliseconds:F1} ms");
-        Assert.That(median.TotalMilliseconds, Is.LessThanOrEqualTo(1000), "Median Löschen in ms");
+        var medianInMillisekunden = MedianInMillisekunden(loeschzeiten);
+        TestContext.Out.WriteLine($"Median Löschen: {medianInMillisekunden:F1} ms");
+        Assert.That(medianInMillisekunden, Is.LessThanOrEqualTo(1000), "Median Löschen in ms");
     }
 
     [Test]
@@ -59,6 +59,40 @@ public sealed class TestdatenbankLebenszyklusTests
             Assert.That(erste.Name[..22], Is.EqualTo(zweite.Name[..22]));
             Assert.That(erste.Name[22..], Is.Not.EqualTo(zweite.Name[22..]));
         });
+    }
+
+    [Test]
+    [Explicit("Messung der Vorlagenschwelle, kein Gate-Test.")]
+    [Category("Messung")]
+    public async Task Misst_anlegen_migrieren_und_loeschen_in_zehn_durchgaengen()
+    {
+        var anlegezeiten = new List<TimeSpan>();
+        var migrationszeiten = new List<TimeSpan>();
+        var anlegeUndMigrationszeiten = new List<TimeSpan>();
+        var loeschzeiten = new List<TimeSpan>();
+        for (var durchgang = 0; durchgang < 10; durchgang++)
+        {
+            var start = Stopwatch.GetTimestamp();
+            await using var datenbank = await Testdatenbank.AnlegenAsync();
+            var angelegt = Stopwatch.GetTimestamp();
+            await new MigrationenEinspielen().EinspielenAsync(datenbank.Verbindungszeichenfolge, DateTimeOffset.Now);
+            anlegezeiten.Add(Stopwatch.GetElapsedTime(start, angelegt));
+            migrationszeiten.Add(Stopwatch.GetElapsedTime(angelegt));
+            anlegeUndMigrationszeiten.Add(Stopwatch.GetElapsedTime(start));
+            loeschzeiten.Add(await LoeschenMessenAsync(datenbank));
+        }
+
+        TestContext.Out.WriteLine(
+            $"Median (10, ms): Anlegen {MedianInMillisekunden(anlegezeiten):F1}; " +
+            $"Migrationen {MedianInMillisekunden(migrationszeiten):F1}; " +
+            $"Anlegen + Migrationen {MedianInMillisekunden(anlegeUndMigrationszeiten):F1}; " +
+            $"Löschen {MedianInMillisekunden(loeschzeiten):F1}");
+    }
+
+    private static double MedianInMillisekunden(List<TimeSpan> zeiten)
+    {
+        zeiten.Sort();
+        return ((zeiten[4] + zeiten[5]) / 2).TotalMilliseconds;
     }
 
     private static async Task PoolBenutzenAsync(Testdatenbank datenbank)
