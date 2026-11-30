@@ -42,9 +42,11 @@ FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", 
 
 class FallbuchTests(unittest.TestCase):
     def test_fallbuch(self):
-        klassen = gate.index(PROJEKT)
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        # Numerische Sollwerte beziehen sich auf den Klassenstand der Laufzeitvorlage.
+        historische_klassen = [klasse for klasse in klassen if klasse.name in zeiten["klassen"]]
         for fall in tomllib.loads((VORLAGEN / "faelle.toml").read_text())["fall"]:
             with self.subTest(fall=fall["name"]):
                 self.assertLessEqual(fall.keys(), FALLSCHLUESSEL)
@@ -52,7 +54,8 @@ class FallbuchTests(unittest.TestCase):
                 if pfade is None:
                     pfade = (VORLAGEN / fall["pfaddatei"]).read_text().splitlines()
                 ohne_kappung = fall.get("ohne_kappung", False)
-                plan = gate.auswahl(pfade, klassen, regeln, zeiten,
+                klassen_im_fall = historische_klassen if "soll" in fall else klassen
+                plan = gate.auswahl(pfade, klassen_im_fall, regeln, zeiten,
                                     ohne_kappung=ohne_kappung, worker=1)
                 rang_null = {k["name"] for k in plan["gewaehlt"] if k["rang"] == 0}
                 kurznamen = {name.rsplit(".", 1)[-1] for name in rang_null}
@@ -460,6 +463,38 @@ def trx_vorlage(ordner, ergebnisse, name="probe.trx", projekt="P"):
 
 
 class LaufTests(unittest.TestCase):
+    def test_abgleich_unterscheidet_r00005_zeitprobe_von_ausgefallenen_gatetests(self):
+        projekt = "KanbanE.AcceptanceTests"
+        klasse = projekt + ".Testfaelle.Benutzer.AnmeldenUndAbmeldenTests"
+        zeitprobe = ("Wenn_unbekannter_name_und_falsches_passwort_abwechselnd_"
+                     "gemessen_werden_dann_brauchen_beide_vergleichbar_lange")
+        plan = gate.kappen([kandidat("A", 0, 10) | {"name": klasse, "projekt": projekt}],
+                           {projekt: 1}, 1800, 180)
+        with tempfile.TemporaryDirectory() as temp:
+            ordner = Path(temp)
+            for status, grund, erwartet in [
+                ("NotExecuted", "Zeit-Rauchprobe, kein Gate (R00005)", 0),
+                ("NotExecuted", "Anderer Grund", 1),
+                ("Failed", "Zeit-Rauchprobe, kein Gate (R00005)", 1),
+            ]:
+                with self.subTest(status=status, grund=grund):
+                    trx_vorlage(ordner, [(klasse, "Passed"), (klasse, status)], "probe.trx", projekt)
+                    datei = ordner / "probe.trx"
+                    text = datei.read_text()
+                    alt = (f'<UnitTestResult testId="1" testName="Variantenfall(1)" '
+                           f'outcome="{status}" duration="00:00:10.0000000" />')
+                    neu = (f'<UnitTestResult testId="1" testName="{zeitprobe}" '
+                           f'outcome="{status}" duration="00:00:10.0000000">'
+                           f'<Output><ErrorInfo><Message>{grund}</Message></ErrorInfo>'
+                           f'</Output></UnitTestResult>')
+                    self.assertIn(alt, text)
+                    text = text.replace(alt, neu)
+                    datei.write_text(text)
+                    code, meldung = gate.abgleichen(plan, gate.lese_trx(ordner), 20, 0)
+                    self.assertEqual(erwartet, code, meldung)
+                    if erwartet == 0:
+                        self.assertIn("1 ausdrücklich nicht im Gate", meldung)
+
     def test_abgleich_fehlt_rot_oder_gruen_mit_zeithinweis(self):
         plan = gate.kappen([kandidat(n, 0, 10) for n in "ABC"], {"P": 1}, 1800, 180)
         with tempfile.TemporaryDirectory() as temp:

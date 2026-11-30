@@ -24,6 +24,7 @@ class Ergebnis:
     sekunden: float
     start: datetime | None = None
     ende: datetime | None = None
+    ausserhalb_des_gates: bool = False
 
 
 @dataclass(frozen=True)
@@ -71,13 +72,25 @@ def _lese_trx_datei(datei: Path) -> Lauf:
             raise ValueError("ungültige Testdauer")
         start = datetime.fromisoformat(daten["startTime"]) if "startTime" in daten else None
         ende = datetime.fromisoformat(daten["endTime"]) if "endTime" in daten else None
-        ergebnisse.append(Ergebnis(klasse, projekt, daten["testName"], daten["outcome"],
-                                  dauer, start, ende))
+        test, status = daten["testName"], daten["outcome"]
+        grund = element.findtext("t:Output/t:ErrorInfo/t:Message", default="", namespaces=TRX_NS)
+        ergebnisse.append(Ergebnis(klasse, projekt, test, status, dauer, start, ende,
+                                  _ist_explizite_zeitprobe(klasse, test, status, grund)))
     return Lauf(wanduhr, tuple(ergebnisse))
 
 
+def _ist_explizite_zeitprobe(klasse, test, status, grund):
+    # R00005 führt genau diesen Test als manuelle Rauchprobe, nicht als Teil des Gates.
+    return (status == "NotExecuted"
+            and klasse == "KanbanE.AcceptanceTests.Testfaelle.Benutzer.AnmeldenUndAbmeldenTests"
+            and test == ("Wenn_unbekannter_name_und_falsches_passwort_abwechselnd_"
+                         "gemessen_werden_dann_brauchen_beide_vergleichbar_lange")
+            and grund.startswith("Zeit-Rauchprobe, kein Gate (R00005)"))
+
+
 def abgleichen(plan: dict, laeufe: list[Lauf], ist: float, bau: float) -> tuple[int, str]:
-    ergebnisse = [ergebnis for lauf in laeufe for ergebnis in lauf.ergebnisse]
+    alle = [ergebnis for lauf in laeufe for ergebnis in lauf.ergebnisse]
+    ergebnisse = [ergebnis for ergebnis in alle if not ergebnis.ausserhalb_des_gates]
     pro_klasse = defaultdict(list)
     fehler = []
     for ergebnis in ergebnisse:
@@ -97,6 +110,9 @@ def abgleichen(plan: dict, laeufe: list[Lauf], ist: float, bau: float) -> tuple[
         veraltet |= klasse["geschaetzt"] or abs(ist_klasse - soll) > soll * 0.5
 
     zeilen = sorted(fehler)
+    ausserhalb = len(alle) - len(ergebnisse)
+    if ausserhalb:
+        zeilen.append(f"Hinweis: {ausserhalb} ausdrücklich nicht im Gate (Zeit-Rauchprobe R00005)")
     if ist > 1800:
         zeilen.append("Hinweis: Ist über 30 min")
     if veraltet:
@@ -155,7 +171,7 @@ def gelernte_zeiten(alt: dict, laeufe: list[Lauf], aufschlag: float | None,
     letzter_lauf = alt.get("letzter_lauf", {}).copy()
     je_projekt = defaultdict(list)
     for lauf in laeufe:
-        projekte = {ergebnis.projekt for ergebnis in lauf.ergebnisse}
+        projekte = {ergebnis.projekt for ergebnis in lauf.ergebnisse if not ergebnis.ausserhalb_des_gates}
         if len(projekte) > 1:
             raise ValueError("Lernen erwartet eine TRX je Testprojekt")
         for projekt in projekte:
@@ -182,6 +198,8 @@ def _lerne_projekt(klassen, projekt, laeufe, grad):
     for lauf in laeufe:
         im_lauf = defaultdict(list)
         for test in lauf.ergebnisse:
+            if test.ausserhalb_des_gates:
+                continue
             gemessen[test.klasse].append(test.sekunden)
             im_lauf[test.klasse].append(test.sekunden)
         basis = [klassen[name]["sekunden"] if grad > 1 and name in klassen else math.fsum(dauern)

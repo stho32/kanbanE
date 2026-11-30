@@ -22,18 +22,20 @@ class Laufmessung:
     ueberschneidungen: dict[str, int]
     reihenfolge: tuple[str, ...]
     anzahl: int
+    ausserhalb_des_gates: int
     fehler: tuple[str, ...]
     klassendauern: dict[str, float]
 
 
 def werte_lauf_aus(lauf: Lauf) -> Laufmessung:
-    projekte = {test.projekt for test in lauf.ergebnisse}
+    ergebnisse = [test for test in lauf.ergebnisse if not test.ausserhalb_des_gates]
+    projekte = {test.projekt for test in ergebnisse}
     if len(projekte) != 1:
         raise ValueError("Es wird eine TRX je Testprojekt mit Ergebnissen erwartet")
     if any(test.start is None or test.ende is None or test.ende < test.start
-           for test in lauf.ergebnisse):
+           for test in ergebnisse):
         raise ValueError("Ungültiges oder fehlendes Testintervall")
-    tests = sorted(lauf.ergebnisse, key=lambda test: test.start)
+    tests = sorted(ergebnisse, key=lambda test: test.start)
     reihenfolge = tuple(dict.fromkeys(test.klasse for test in tests))
     ueberschneidungen = dict.fromkeys(reihenfolge, 0)
     klassendauern = dict.fromkeys(reihenfolge, 0.0)
@@ -53,8 +55,8 @@ def werte_lauf_aus(lauf: Lauf) -> Laufmessung:
     fehler = tuple(f"{test.status}: {test.klasse} · {test.test}"
                    for test in tests if test.status != "Passed")
     return Laufmessung(projekte.pop(), lauf.wanduhr, math.fsum(klassendauern.values()),
-                       gleichzeitig, ueberschneidungen, reihenfolge, len(tests), fehler,
-                       klassendauern)
+                       gleichzeitig, ueberschneidungen, reihenfolge, len(tests),
+                       len(lauf.ergebnisse) - len(tests), fehler, klassendauern)
 
 
 @dataclass(frozen=True)
@@ -150,6 +152,8 @@ def _berichte_lauf(messung: Laufmessung, vorher: Laufmessung | None, grad: int |
     print(f"{messung.projekt}: Wanduhr {messung.wanduhr:.1f} s, Σ {messung.summe:.1f} s, "
           f"Gleichzeitigkeit {messung.gleichzeitig}, {messung.anzahl} Ergebnisse, "
           f"{len(messung.fehler)} nicht bestanden")
+    if messung.ausserhalb_des_gates:
+        print(f"  {messung.ausserhalb_des_gates} ausdrücklich nicht im Gate (Zeit-Rauchprobe R00005)")
     if vorher:
         print(f"  Vorher: Wanduhr {vorher.wanduhr:.1f} s, "
               f"Differenz {messung.wanduhr - vorher.wanduhr:+.1f} s")
