@@ -244,6 +244,9 @@ namespace Proben.Zweite {
             "BasisTests": "public abstract class BasisTests {\n    [Test]\n"
                           "    public void Geerbt() {}\n}\n",
             "AbgeleitetTests": "public class AbgeleitetTests : BasisTests\n{\n}\n",
+            "AAFolgeTests": "public sealed class AAFolgeTests : AErbeTests\n{\n}\n",
+            "AErbeTests": "public class AErbeTests : MittelTests\n{\n}\n",
+            "MittelTests": "public abstract class MittelTests : BasisTests\n{\n}\n",
             "Hilfe": "public class Hilfe<T> where T : class\n{\n"
                      "    private string attribut = \"[Test]\";\n}\n",
         }
@@ -257,8 +260,8 @@ namespace Proben.Zweite {
                 datei.write_text("namespace Proben.Formen;\n" + text, encoding="utf-8")
             self.assertEqual([k.name for k in gate.index(wurzel)], [
                 f"Proben.Formen.{name}" for name in (
-                    "AbgeleitetTests", "CategoryTests", "EinzeiligTests",
-                    "ReiheTests", "RetryTests", "TheoryTests")])
+                    "AAFolgeTests", "AErbeTests", "AbgeleitetTests", "CategoryTests",
+                    "EinzeiligTests", "ReiheTests", "RetryTests", "TheoryTests")])
 
     def test_neue_testdatei_in_allen_formen_liegt_auf_rang_0(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")

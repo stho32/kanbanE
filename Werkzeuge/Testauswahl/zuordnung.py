@@ -4,7 +4,8 @@ from pathlib import Path
 import re
 import tomllib
 
-from .klassen import PROJEKTE, Testklasse, quelle_dateien, thema_von_testpfad
+from .klassen import (PROJEKTE, Testklasse, quelle_dateien, thema_von_testpfad,
+                      unerfasste_testdateien)
 
 
 @dataclass(frozen=True)
@@ -144,6 +145,10 @@ def leitklassen(klassen: list[Testklasse], regeln: dict) -> set[str]:
 def pruefen(wurzel: Path, regeln: dict, klassen: list[Testklasse],
             zeiten: dict) -> tuple[list[str], list[str]]:
     fehler, hinweise = _pruefe_zuordnungen(wurzel, regeln)
+    fehler.extend(f"Testdatei ohne erkannte Testklasse: {datei}"
+                  for datei in unerfasste_testdateien(wurzel))
+    fehler.extend(f"Testklasse ohne Themenordner: {datei}"
+                  for datei in sorted({k.datei for k in klassen if k.datei.count("/") == 2}))
     for thema, daten in sorted(regeln["themen"].items()):
         for muster in daten.get("leit", []):
             treffer = [k for k in klassen if k.thema == thema and klassenmuster(k, muster)]

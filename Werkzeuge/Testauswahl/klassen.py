@@ -10,17 +10,29 @@ PROJEKTE = {
     "KanbanE.AcceptanceTests": "akzeptanz",
 }
 
-TESTATTRIBUT = re.compile(r"\[(?:Test|TestCase|TestCaseSource)\b")
+# NUnit-Attribute, die eine Methode zum Test machen.
+TESTATTRIBUTE = {"Test", "TestCase", "TestCaseSource", "Theory",
+                 "Combinatorial", "Sequential", "Pairwise"}
+# Grobes Netz, unabhängig vom Klassenparser: eine Zeile, die mit einer
+# Attributliste beginnt und ein Testattribut nennt.
+GROBES_TESTATTRIBUT = re.compile(
+    r"^[ \t]*\[[^\]\n]*\b(?:Test|TestCase|TestCaseSource|Theory)\b", re.MULTILINE)
 # Kommentare und Literale müssen vor den Klammern erkannt werden: sie können
 # C#-Beispiele, JSON und sogar ganze Programme enthalten.
+IGNORIERT = "|".join((
+    r"//[^\n]*", r"/\*[\s\S]*?\*/", r'"""[\s\S]*?"""', r'@"(?:""|[^"])*"',
+    r'"(?:\\.|[^"\\])*"', r"'(?:\\.|[^'\\])*'",
+))
+LITERAL = re.compile(IGNORIERT)
 CS_TOKEN = re.compile(
-    r'(?P<ignoriert>//[^\n]*|/\*[\s\S]*?\*/|"""[\s\S]*?"""|@"(?:""|[^"])*"'
-    r'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')'''
+    rf"(?P<ignoriert>{IGNORIERT})"
     r"|(?P<namespace>\bnamespace\s+(?P<raum>[\w.]+)\s*(?P<raumende>[{;]))"
-    r"|(?P<klasse>^[ \t]*(?:(?:public|internal|protected|private|sealed|static|abstract|partial|"
-    r"new|file)\s+)*class\s+(?P<name>\w+))"
-    r'|(?P<kategorie>\bCategory\("(?P<wert>[^"]+)"\))'
-    r"|(?P<test>\[(?:Test|TestCase|TestCaseSource)\b)"
+    # Eine Klasse beginnt am Zeilenanfang oder hinter einer Attributliste oder
+    # Klammer, nicht hinter `where T :`.
+    r"|(?P<klasse>(?:^|(?<=[\]};{]))[ \t]*(?P<modifikatoren>(?:(?:public|internal|protected|"
+    r"private|sealed|static|abstract|partial|new|file)\s+)*)class\s+(?P<name>\w+)"
+    r"(?P<kopf>[^{;]*))"
+    r"|(?P<attribut>(?<![\w)\]])\[)"
     r"|(?P<klammer>[{}])",
     re.MULTILINE,
 )
@@ -75,7 +87,74 @@ def quelle_dateien(ordner: Path) -> list[Path]:
 
 
 def index(wurzel: Path) -> list[Testklasse]:
+    funde = _alle_funde(wurzel)
+    bekannt: dict[str, set[str]] = {}
+    for fund in funde:
+        if fund.eigene_tests:
+            bekannt.setdefault(fund.kurzname, set()).update(fund.kategorien)
+    # Eine Klasse ohne eigene Tests, die von einer Testklasse erbt, führt deren
+    # Tests aus: sie gehört in den Index, auch über mehrere Stufen.
+    wachstum = True
+    while wachstum:
+        wachstum = False
+        for fund in funde:
+            erbt = [basis for basis in fund.basen if basis in bekannt]
+            if not erbt:
+                continue
+            kategorien = fund.kategorien.union(*(bekannt[basis] for basis in erbt))
+            if fund.kurzname not in bekannt or not kategorien <= bekannt[fund.kurzname]:
+                bekannt.setdefault(fund.kurzname, set()).update(kategorien)
+                wachstum = True
     klassen = {}
+    for fund in funde:
+        erbt = [basis for basis in fund.basen if basis in bekannt]
+        if fund.abstrakt or not (fund.eigene_tests or erbt):
+            continue
+        kategorien = set(fund.kategorien).union(*(bekannt[basis] for basis in erbt))
+        klassen[fund.name, fund.datei] = Testklasse(
+            fund.projekt, fund.ebene, fund.thema, fund.datei, fund.name,
+            tuple(sorted(kategorien)))
+    return sorted(klassen.values(), key=lambda k: (k.name, k.datei))
+
+
+def unerfasste_testdateien(wurzel: Path) -> list[str]:
+    """Dateien `*Tests.cs` mit Testattribut, in denen der Parser keine Testklasse fand."""
+    unerfasst = []
+    for projekt in PROJEKTE:
+        ordner = wurzel / "Source" / projekt
+        for pfad in quelle_dateien(ordner):
+            if not pfad.name.endswith("Tests.cs"):
+                continue
+            text = pfad.read_text(encoding="utf-8-sig")
+            if GROBES_TESTATTRIBUT.search(text) and not any(
+                    fund.eigene_tests for fund in _testklassen(text)):
+                unerfasst.append(pfad.relative_to(wurzel).as_posix())
+    return unerfasst
+
+
+@dataclass(frozen=True)
+class _Fund:
+    name: str
+    kategorien: frozenset[str]
+    abstrakt: bool
+    basen: tuple[str, ...]
+    eigene_tests: bool
+
+    @property
+    def kurzname(self) -> str:
+        return self.name.rsplit(".", 1)[-1].rsplit("+", 1)[-1]
+
+
+@dataclass(frozen=True)
+class _OrtFund(_Fund):
+    projekt: str = ""
+    ebene: str = ""
+    thema: str = ""
+    datei: str = ""
+
+
+def _alle_funde(wurzel: Path) -> list[_OrtFund]:
+    funde = []
     for projekt, ebene in PROJEKTE.items():
         ordner = wurzel / "Source" / projekt
         if not ordner.is_dir():
@@ -85,11 +164,10 @@ def index(wurzel: Path) -> list[Testklasse]:
                 continue
             datei = pfad.relative_to(wurzel).as_posix()
             thema = thema_von_testpfad(datei)
-            for name, kategorien in _testklassen(pfad.read_text(encoding="utf-8-sig")):
-                schluessel = name, datei
-                neu = Testklasse(projekt, ebene, thema, datei, name, kategorien)
-                klassen[schluessel] = neu
-    return sorted(klassen.values(), key=lambda k: (k.name, k.datei))
+            for fund in _testklassen(pfad.read_text(encoding="utf-8-sig")):
+                funde.append(_OrtFund(**vars(fund), projekt=projekt, ebene=ebene,
+                                      thema=thema, datei=datei))
+    return funde
 
 
 @dataclass
@@ -97,16 +175,18 @@ class _Deklaration:
     name: str
     tiefe: int
     kategorien: set[str]
+    abstrakt: bool
+    basen: tuple[str, ...]
     hat_test: bool = False
 
 
-def _testklassen(text: str) -> list[tuple[str, tuple[str, ...]]]:
-    if not TESTATTRIBUT.search(text):
-        return []
+def _testklassen(text: str) -> list[_Fund]:
     klassen, raeume, gefunden = [], [], []
     tiefe = 0
     kategorien = set()
-    for token in CS_TOKEN.finditer(text):
+    position = 0
+    while token := CS_TOKEN.search(text, position):
+        position = token.end()
         if token.group("namespace"):
             block = token.group("raumende") == "{"
             tiefe += int(block)
@@ -118,12 +198,16 @@ def _testklassen(text: str) -> list[tuple[str, tuple[str, ...]]]:
                 name = klassen[-1].name + "+" + name
             elif vorfahren:
                 name = f"{vorfahren}.{name}"
-            klassen.append(_Deklaration(name, tiefe + 1, kategorien))
+            klassen.append(_Deklaration(
+                name, tiefe + 1, kategorien, "abstract" in token.group("modifikatoren").split(),
+                _basisklassen(token.group("kopf"))))
             kategorien = set()
-        elif token.group("kategorie"):
-            kategorien.add(token.group("wert"))
-        elif token.group("test") and klassen:
-            klassen[-1].hat_test = True
+        elif token.group("attribut"):
+            position = _attributende(text, token.start())
+            testet, neue = _attributliste(text[token.start():position])
+            kategorien.update(neue)
+            if testet and klassen:
+                klassen[-1].hat_test = True
         elif token.group("klammer") == "{":
             if klassen and klassen[-1].tiefe <= tiefe:
                 klassen[-1].kategorien.update(kategorien)
@@ -132,10 +216,66 @@ def _testklassen(text: str) -> list[tuple[str, tuple[str, ...]]]:
         elif token.group("klammer") == "}":
             if klassen and klassen[-1].tiefe == tiefe:
                 klasse = klassen.pop()
-                if klasse.hat_test:
-                    gefunden.append((klasse.name, tuple(sorted(klasse.kategorien | kategorien))))
+                if klasse.hat_test or klasse.basen:
+                    gefunden.append(_Fund(
+                        klasse.name, frozenset(klasse.kategorien | kategorien),
+                        klasse.abstrakt, klasse.basen, klasse.hat_test))
                 kategorien = set()
             if raeume and raeume[-1][0] == tiefe:
                 raeume.pop()
             tiefe -= 1
     return gefunden
+
+
+def _basisklassen(kopf: str) -> tuple[str, ...]:
+    kopf = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", kopf)
+    while (kuerzer := re.sub(r"<[^<>]*>|\([^()]*\)", "", kopf)) != kopf:
+        kopf = kuerzer
+    liste = re.match(r"\s*:(.*)", re.split(r"\bwhere\b", kopf)[0], re.DOTALL)
+    if liste is None:
+        return ()
+    return tuple(name.strip().rsplit(".", 1)[-1] for name in liste.group(1).split(",")
+                 if name.strip())
+
+
+def _attributende(text: str, start: int) -> int:
+    """Position hinter der `]`, die die Attributliste ab `text[start]` schließt."""
+    tiefe, position = 0, start
+    while position < len(text):
+        literal = LITERAL.match(text, position)
+        if literal:
+            position = literal.end()
+            continue
+        tiefe += {"[": 1, "]": -1}.get(text[position], 0)
+        position += 1
+        if tiefe == 0:
+            return position
+    return position
+
+
+def _attributliste(liste: str) -> tuple[bool, set[str]]:
+    """Ob die Liste ein Testattribut enthält, und ihre Category-Werte."""
+    elemente, tiefe, anfang, position = [], 0, 1, 1
+    while position < len(liste):
+        literal = LITERAL.match(liste, position)
+        if literal:
+            position = literal.end()
+            continue
+        zeichen = liste[position]
+        tiefe += (zeichen in "([{") - (zeichen in ")]}")
+        if zeichen == "," and tiefe == 0:
+            elemente.append(liste[anfang:position])
+            anfang = position + 1
+        position += 1
+    elemente.append(liste[anfang:position])
+    testet, kategorien = False, set()
+    for element in elemente:
+        treffer = re.match(r"\s*(?:\w+\s*:\s*)?([\w.]+)", element)
+        if treffer is None:
+            continue
+        name = treffer.group(1).rsplit(".", 1)[-1].removesuffix("Attribute")
+        testet |= name in TESTATTRIBUTE
+        wert = re.search(r'\(\s*"([^"]+)"', element)
+        if name == "Category" and wert:
+            kategorien.add(wert.group(1))
+    return testet, kategorien
