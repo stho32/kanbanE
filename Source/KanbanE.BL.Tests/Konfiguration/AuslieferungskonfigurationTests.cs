@@ -38,6 +38,15 @@ public class AuslieferungskonfigurationTests
             .And.Contain("SmartScreen").And.Contain("DOTNET_BUNDLE_EXTRACT_BASE_DIR"));
     }
 
+    [Test]
+    public void Wenn_die_Anleitung_gelesen_wird_dann_sind_Plattform_und_SmartScreen_richtig_geschrieben()
+    {
+        var anleitung = File.ReadAllText(Path.Combine(Auslieferungsordner(), "LIESMICH.md"));
+
+        Assert.That(anleitung, Does.Contain("für genau eine Plattform").And.Contain("Windows-SmartScreen"));
+        Assert.That(anleitung, Does.Not.Contain("Windows SmartScreen"));
+    }
+
     private static string Auslieferungsordner([CallerFilePath] string quelldatei = "")
     {
         var ausgang = Path.GetDirectoryName(quelldatei)!;

@@ -1,9 +1,9 @@
 # kanbanE starten
 
-Dieses Paket ist für Windows x64 oder Linux x64 bestimmt. Unter Linux braucht
-kanbanE glibc, `libicu` und OpenSSL. Auf beiden Plattformen braucht es einen
-erreichbaren SQL Server und einen Datenbankzugang, der die Migrationen ausführen
-darf. .NET muss nicht installiert sein.
+Jedes Paket ist für genau eine Plattform bestimmt: Windows x64 oder Linux x64.
+Unter Linux braucht kanbanE glibc, `libicu` und OpenSSL. Auf beiden Plattformen
+braucht es einen erreichbaren SQL Server und einen Datenbankzugang, der die
+Migrationen ausführen darf. .NET muss nicht installiert sein.
 
 1. Lade das Paket für dein Betriebssystem und `SHA256SUMS.txt` aus demselben Release.
    Prüfe das Paket vor dem Entpacken. Unter Linux meldet
@@ -15,7 +15,7 @@ darf. .NET muss nicht installiert sein.
    Rechner erreichbar. Schütze die Konfigurationsdatei vor fremdem Lesezugriff.
 3. Starte kanbanE **von Hand** im Terminal: unter Linux mit `./kanbanE`, unter
    Windows mit `.\kanbanE.exe`. kanbanE ist **kein Dienst** und öffnet keinen
-   Browser. Windows SmartScreen kann vor dem unsignierten Programm warnen.
+   Browser. Windows-SmartScreen kann vor dem unsignierten Programm warnen.
    Wenn der Entpackordner im temporären Verzeichnis gesperrt ist, setze vor dem
    Start `DOTNET_BUNDLE_EXTRACT_BASE_DIR` auf einen eigenen beschreibbaren Ordner.
 4. Beim ersten Start entstehen die Zertifikate neben der Konfiguration. Vertraue
