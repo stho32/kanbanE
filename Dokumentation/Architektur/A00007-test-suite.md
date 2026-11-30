@@ -34,6 +34,9 @@ Die Test-Suite führt die drei Ebenen der Solution aus, jede gegen die Wirklichk
 - [A00067 Testauswahl](A00067-testauswahl.md) (geplant) — wählt die Testklassen des Gates nach dem Diff
 - [A00070 Testparallelität](A00070-testparallelitaet.md) (geplant) — Integration und Akzeptanz laufen klassenweise parallel
 - [A00072 Laufmessung](A00072-laufmessung.md) (geplant) — misst Wanduhr, Gleichzeitigkeit und Last eines Laufs
+- [A00074 Testdatenbank](A00074-testdatenbank.md) — je Test eine eigene Datenbank auf dem echten SQL Server
+- [A00075 Datenbankvorlage](A00075-datenbankvorlage.md) (geplant) — Entwurf ab Schwelle, ADR-0028
+- [A00076 Datenbankaufräumer](A00076-datenbankaufraeumer.md) (geplant)
 
 ## Entscheidungen
 
@@ -41,6 +44,7 @@ Die Test-Suite führt die drei Ebenen der Solution aus, jede gegen die Wirklichk
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 - [ADR-0026: Gate höchstens 30 Minuten — Testauswahl nach Diff](../ADRs/0026-gate-hoechstens-30-minuten-testauswahl-nach-diff-themenzuordnung-fester-kern-zeitbudget-und-python-werkzeug.md) — Akzeptiert, 2026-11-30
 - [ADR-0027: Testklassen parallel ausführen](../ADRs/0027-testklassen-parallel-ausfuehren-fixtures-ebene-grad-per-aufruf-ressourcenregeln-portvergabe-ausserhalb-des-kurzlebigen-bereichs-und-waechter-r7.md) — Akzeptiert, 2026-11-30 (Entscheidungen 1–7)
+- [ADR-0028: Testdatenbank — Pool vor dem Löschen leeren, Vorlage per Restore erst ab Schwelle, echter Weg für Migrationen und Start, Aufräumen je Lauf](../ADRs/0028-testdatenbank-pool-vor-dem-loeschen-leeren-vorlage-per-restore-erst-ab-schwelle-echter-weg-fuer-migrationen-und-start-aufraeumen-je-lauf.md) — Akzeptiert, 2026-11-30
 
 ## Offene Fragen
 
