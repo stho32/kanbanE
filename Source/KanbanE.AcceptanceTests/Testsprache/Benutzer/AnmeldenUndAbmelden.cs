@@ -45,14 +45,15 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
     public static Task<AnmeldenUndAbmelden> GegebenMiMitPasswortAsync(string? logStufe = null, IReadOnlyDictionary<string, string>? umgebung = null) =>
         GegebenBenutzerMitPasswortAsync(Mi, Mi, logStufe, umgebung);
 
-    public static async Task<AnmeldenUndAbmelden> GegebenBenutzerMitPasswortAsync(string anmeldename, string kuerzel, string? logStufe = null, IReadOnlyDictionary<string, string>? umgebung = null)
+    public static async Task<AnmeldenUndAbmelden> GegebenBenutzerMitPasswortAsync(string anmeldename, string kuerzel,
+        string? logStufe = null, IReadOnlyDictionary<string, string>? umgebung = null, string superadminPasswort = SuperadminFestlegen.Beispielpasswort)
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
         var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logStufe: logStufe);
         try
         {
             var instanz = await Testinstanz.StarteAsync(konfiguration, port, umgebung, null);
-            var cookie = await RichteEinAsync(instanz);
+            var cookie = await RichteEinAsync(instanz, superadminPasswort);
             await Benutzeranlage.LegeAnAsync(datenbank.Verbindungszeichenfolge, anmeldename, kuerzel, PasswortVonMi);
             return new AnmeldenUndAbmelden(datenbank, konfiguration, instanz, cookie);
         }
@@ -202,9 +203,9 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         await _datenbank.DisposeAsync();
     }
 
-    private static async Task<string> RichteEinAsync(Testinstanz instanz)
+    private static async Task<string> RichteEinAsync(Testinstanz instanz, string passwort)
     {
-        var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["passwort"] = SuperadminFestlegen.Beispielpasswort });
+        var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["passwort"] = passwort });
         var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Post, SuperadminFestlegen.Einrichtungspfad, inhalt, "application/json"));
         var cookie = SuperadminFestlegen.SitzungscookieAus(antwort);
         if (antwort.Status != 200 || cookie is null)
