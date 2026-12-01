@@ -13,6 +13,7 @@ verwandt:
   - A00021
   - A00051
   - A00026
+  - A00090
 domaene:
   - D00018
 ---
@@ -25,7 +26,7 @@ Das Topic Personen besitzt `dbo.Person` (Kürzel, Name, Art) für die ganze Inst
 
 ## Schnittstellen
 
-- eingehend: `Personen.Anlegen(tx, kuerzel, name, art, vonBenutzerId)` → `Id`, innerhalb der Transaktion des Aufrufers (heute `Einrichtung` für `sa`, `BenutzerAnlegen` für Menschen; mit I0133 die Anlage von Agenten und abgebildeten Menschen)
+- eingehend: `Personen.Anlegen(tx, kuerzel, name, art, vonBenutzerId)` → `Id`, innerhalb der Transaktion des Aufrufers (heute `Einrichtung` für `sa`, `BenutzerAnlegen` für Menschen mit Zugang; die Anlage von Agenten und abgebildeten Menschen ohne Benutzer geht über [A00090 Person anlegen](A00090-person-anlegen.md), I0133)
 - eingehend: Lesefragen nach Kürzel, Name und Art für `Sitzung.Aufloesen`, Zuständige (I0094), Wer-Kopf (I0032)
 - ausgehend: Tabelle `dbo.Person` über [A00005 Datenzugriff](A00005-datenzugriff.md); kein Aufruf in `Benutzer` (die Spalte `AngelegtVonBenutzerId` ist nur eine Zahl mit Fremdschlüssel)
 
@@ -36,10 +37,11 @@ Das Topic Personen besitzt `dbo.Person` (Kürzel, Name, Art) für die ganze Inst
 ## Entscheidungen
 
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
+- [ADR-0041: Person anlegen — eigener Weg, für jeden Angemeldeten, Person ohne Benutzer, Obergrenze 1000](../ADRs/0041-person-anlegen-eigener-weg-post-api-personen-fuer-jeden-angemeldeten-person-ohne-benutzer-fuer-agenten-und-abgebildete-menschen-kuerzel-eindeutig-ueber-die-person-obergrenze-1000.md) — Akzeptiert, 2026-12-01
 
 ## Offene Fragen
 
-- Stilllegen (`StillgelegtAm`) und die Anlage von Agenten kommen mit I0133/I0134; die Spalte wird dann ergänzt, nicht vorab gebaut.
+- Stilllegen (`StillgelegtAm`) kommt mit I0134; die Spalte wird dann ergänzt, nicht vorab gebaut. Die Anlage von Agenten und abgebildeten Menschen (I0133) braucht keine neue Spalte.
 
 ## Notizen / Quellen
 
