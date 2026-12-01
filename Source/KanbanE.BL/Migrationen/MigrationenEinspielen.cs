@@ -7,6 +7,7 @@ public sealed class MigrationenEinspielen
 {
     private readonly Journal _journal = new();
     private readonly MigrationEinspielen _einspielen = new();
+    private readonly Datenbankeinstellung _einstellung = new();
     private readonly Func<Migrationen> _liesMigrationen;
 
     public MigrationenEinspielen() : this(() => new MigrationenAusRessourcen().Lesen())
@@ -26,6 +27,7 @@ public sealed class MigrationenEinspielen
     {
         await using var verbindung = await new SqlZugriff().OeffneZumStartAsync(verbindungszeichenfolge, ct);
         var alle = _liesMigrationen();
+        var einstellungGesetzt = await _einstellung.StelleSicherAsync(verbindung, ct);
         var journal = await LiesJournalAsync(verbindung, ct);
         var ausstehende = AusstehendeMigrationenBestimmen.Bestimme(alle, journal);
         MigrationenVorpruefen.Pruefe(alle, journal, ausstehende);
@@ -35,7 +37,7 @@ public sealed class MigrationenEinspielen
             await _einspielen.EinspielenAsync(verbindung, migration, zeitpunkt, ct);
         }
 
-        return new Einspielbericht(ausstehende.Anzahl);
+        return new Einspielbericht(ausstehende.Anzahl, einstellungGesetzt);
     }
 
     private async Task<Journalzeilen> LiesJournalAsync(SqlVerbindung verbindung, CancellationToken ct)

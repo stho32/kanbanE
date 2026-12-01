@@ -24,6 +24,11 @@ try
 
     new Startvoraussetzungen(new Portprobe()).Pruefe(konfiguration.Adresse, konfiguration.Port);
     var einspielbericht = await new MigrationenEinspielen().EinspielenAsync(konfiguration.Datenbank, DateTimeOffset.Now);
+    if (einspielbericht.EinstellungGesetzt)
+    {
+        Log.Information("datenbank.einstellung gesetzt=read_committed_snapshot");
+    }
+
     Log.Information("migration.eingespielt anzahl={Anzahl}", einspielbericht.AnzahlEingespielt);
 
     await Webanwendung.StarteUndWarteAsync(konfiguration, serverzertifikat);
