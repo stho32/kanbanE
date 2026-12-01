@@ -1,4 +1,4 @@
-/* kanbanD — kleines, sicheres Markdown: erst maskieren, dann formatieren. Im Browser und in Node nutzbar. */
+/* kanbanE — kleines, sicheres Markdown für den Info-Bereich (ADR-0030): erst maskieren, dann formatieren. Im Browser und in Node nutzbar. */
 (function (ziel) {
   "use strict";
 
@@ -15,7 +15,7 @@
     }
   }
 
-  /** `__fett__`, `~~durchgestrichen~~` und `_kursiv_` nur an Wortgrenzen (ADR-0030 Punkt 6, R00178 AK 2): davor und danach
+  /** `__fett__`, `~~durchgestrichen~~` und `_kursiv_` nur an Wortgrenzen (ADR-0030 Punkt 6): davor und danach
    *  steht weder Buchstabe, Ziffer noch Unterstrich — und kein Zeichen, das einen Bezeichner fortsetzt (`__init__.py`,
    *  `obj.__dict__`, `__init__()`). Der Inhalt beginnt und endet ohne Leerraum und trägt das eigene Zeichen nicht: so endet
    *  jede Suche am nächsten Zeichen derselben Art, ohne Rücklauf über die Zeile. */
@@ -24,7 +24,7 @@
   const AN_WORTGRENZEN = new RegExp(`(?<!${WORT}|${WORT}${KLEBT})(?:__${inhalt('_')}__|~~${inhalt('~')}~~|_${inhalt('_')}_)(?!${WORT}|${KLEBT}${WORT}|\\()`, 'gu');
 
   /** Ersetzt jedes `[Text](Adresse)` durch `ersatz(text, adresse)` — in einem Durchlauf von links nach rechts, mit der
-   *  Rechenzeit linear in der Länge (ADR-0030 Punkt 9, Karte #186 Befund M1). Es findet dieselben Stellen wie das Muster
+   *  Rechenzeit linear in der Länge (ADR-0030 Punkt 9). Es findet dieselben Stellen wie das Muster
    *  `\[([^\]]+)\]\(([^)\s]+)\)`, das von jeder öffnenden Klammer bis zum Zeilenende suchte: der Text reicht von einem `[`
    *  bis zum nächsten `]`, die Adresse danach in runden Klammern ohne Leerraum. Scheitert ein `[`, scheitern alle weiteren
    *  vor demselben `]` ebenso — die Suche geht dahinter weiter; das Ende einer Adresse wird je Strecke nur einmal gesucht. */
@@ -154,11 +154,11 @@
   }
 
   const UEBERSCHRIFT = /^(#{1,4})\s+(.*)$/, PUNKT = /^(\s*)[-*+]\s+(.*)$/, NUMMER = /^(\s*)\d+[.)]\s+(.*)$/, ZITAT = /^>\s?(.*)$/, ZAUN = /^```/;
-  /** Die Trennlinie (R00178 AK 4): nur Minuszeichen, mindestens drei, allein auf der Zeile — `***` und `___` bleiben Text. */
+  /** Die Trennlinie: nur Minuszeichen, mindestens drei, allein auf der Zeile — `***` und `___` bleiben Text. */
   const LINIE = /^ {0,3}-{3,}[ \t]*$/;
   const blockBeginn = z => ZAUN.test(z) || LINIE.test(z) || UEBERSCHRIFT.test(z) || PUNKT.test(z) || NUMMER.test(z) || ZITAT.test(z);
 
-  /** Geschachtelte Listen (R00178 AK 3): höchstens MAX_EBENEN ineinander, darüber bleibt die Einrückung flach — so wächst die
+  /** Geschachtelte Listen: höchstens MAX_EBENEN ineinander, darüber bleibt die Einrückung flach — so wächst die
    *  Ausgabe mit der Zahl der Zeilen, nie mit der Tiefe (ADR-0030 Punkt 9). Ein Tabulator rückt um TAB_BREITE Zeichen ein. */
   const MAX_EBENEN = 8, TAB_BREITE = 4;
   const einrueckung = leerraum => leerraum.length + (TAB_BREITE - 1) * (leerraum.split('\t').length - 1);
@@ -202,7 +202,7 @@
       let spalten = null;
       if (i >= textBis) spalten = tabellenSpalten(z, zeilen[i + 1]);
       if (spalten) {
-        // Die Tabelle reicht bis zur Leerzeile oder zum nächsten Block; sie beendet Absatz und Liste (R00176 AK 5).
+        // Die Tabelle reicht bis zur Leerzeile oder zum nächsten Block; sie beendet Absatz und Liste.
         let ende = i + 2;
         while (ende < zeilen.length && zeilen[ende].trim() && !blockBeginn(zeilen[ende])) ende++;
         const zellenzahl = spalten * (ende - i - 1);
