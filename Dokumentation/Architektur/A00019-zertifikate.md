@@ -24,6 +24,7 @@ Das Topic Zertifikate stellt beim Start die eigene Zertifizierungsstelle samt Se
 - eingehend: `ZertifikateSicherstellen.SicherstellenAsync(konfiguration)` aus `Program.cs`, nach der Konfiguration und vor den Migrationen
 - eingehend: die konfigurierte Adresse aus [A00017 Konfiguration](A00017-konfiguration.md) und die Unicast-Adressen der aufwärts gerichteten Schnittstellen
 - ausgehend: Zertifikatsordner `zertifikate/` über eine API-Klasse — `ca.pem` und `server.pem` `0644`, `ca.key` und `server.key` `0600`, Ordner `0700`, Schreiben über Zwischendatei und Umbenennen
+- ausgehend (I0004): Protokollzeilen `zertifikate.bereit` (mit `server_ablauf`, `restlaufzeit_tage`, `ca_ablauf`), `zertifikate.erneuert` (mit `grund`) und `zertifikate.ca-laeuft-ab` (Warnung unter 90 Tagen)
 - ausgehend: das geladene Serverzertifikat an den Kestrel-Endpunkt in [A00003 Host und API](A00003-host-und-api.md)
 
 ## Abhaengigkeiten
@@ -36,12 +37,17 @@ Das Topic Zertifikate stellt beim Start die eigene Zertifizierungsstelle samt Se
 
 - [ADR-0005: HTTPS mit eigener Zertifizierungsstelle](../ADRs/0005-https-mit-eigener-ca.md) — Akzeptiert, 2026-11-28
 - [ADR-0008: Zertifikatsablage, SAN-Liste und TLS-Prüfung der Treiber](../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md) — Akzeptiert, 2026-11-28 (ergänzt ADR-0005)
+- [ADR-0032: Serverzertifikat erneuern — Frist unter 30 Tagen, Paar- und Signaturprüfung, abgelaufene CA verweigert den Start, Schlüssel vor Zertifikat](../ADRs/0032-serverzertifikat-erneuern-frist-30-tage-paar-und-signaturpruefung-abgelaufene-ca-verweigert-den-start-schluessel-vor-zertifikat.md) — Akzeptiert, 2026-12-01 (ergänzt ADR-0005, ADR-0008)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 - [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
+## Erneuerung (I0004, ADR-0032)
+
+`Ausstellbedarf.Bestimme(bestand, aktuell, jetzt)` ist die eine Regel (pur): CA-Paar `ca.pem`↔`ca.key` und CA-Gültigkeit vor allem anderen (Verstoß: `Unmoeglich`, Exit 2, nie eine stille neue CA); danach Server-Paar, Signatur durch die CA, SAN, Gültigkeit und Restlaufzeit unter 30 Tagen (Verstoß: `NurServer`, gleiche CA, neues Schlüsselpaar, `NotAfter` höchstens das der CA). `ErsetzeServer` benennt `server.key` vor `server.pem` um; ein Abbruch dazwischen heilt der nächste Start. Erkannt wird nur beim Start.
+
 ## Offene Fragen
 
-- Keine; R00002 entscheidet den Slice.
+- Keine; R00002 entscheidet den Slice. Erneuern im laufenden Prozess ohne Neustart ist bewusst nicht Teil von I0004 (ADR-0032, Konsequenzen).
 
 ## Notizen / Quellen
 
