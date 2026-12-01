@@ -76,6 +76,11 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 direkt = ["BoardInfoImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/info-lage.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/markdown.js"
 wirkung = "thema"
