@@ -13,6 +13,7 @@ using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Start;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
 using KanbanE.Web.Aufgaben;
 using KanbanE.Web.Boards;
 using KanbanE.Web.Benutzer;
@@ -40,6 +41,7 @@ internal static class Webanwendung
         builder.Logging.ClearProviders();
         builder.WebHost.PreferHostingUrls(false);
         builder.WebHost.ConfigureKestrel(kestrel => HttpsEndpunkt.Richte(kestrel, konfiguration.Adresse, konfiguration.Port, zertifikat));
+        ApiBeschreibung.Registriere(builder.Services);
         var app = builder.Build();
         BindeEndpunkteAn(app, konfiguration);
         return app;
@@ -75,7 +77,8 @@ internal static class Webanwendung
 
         var version = Programmversion.Lies();
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
-        app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtung.ZustandAsync(ct)))).Anonym();
+        app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtung.ZustandAsync(ct)))).Anonym()
+            .Beschreibe("Nennt Adresse, Programmversion und Einrichtungszustand der Instanz.").Produces<Instanzauskunft>();
         ApiBeschreibung.Bilde(app);
         Einrichtungsendpunkt.Bilde(app, einrichtung);
         Anmeldeendpunkt.Bilde(app);

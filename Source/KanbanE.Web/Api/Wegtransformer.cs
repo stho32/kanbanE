@@ -1,0 +1,131 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Einrichtung;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.OpenApi;
+
+namespace KanbanE.Web.Api;
+
+internal static class Wegtransformer
+{
+    public const string Anonymitaetsfeld = "x-anonym";
+    private const string Json = "application/json";
+
+    public static async Task Ergaenze(OpenApiOperation operation, OpenApiOperationTransformerContext kontext, CancellationToken ct)
+    {
+        var metadaten = kontext.Description.ActionDescriptor.EndpointMetadata;
+        var anonymitaet = metadaten.OfType<Anonymitaet>().LastOrDefault() ?? Anonymitaet.Keine;
+        operation.Summary = metadaten.OfType<Wegmetadatum>().LastOrDefault()?.Zusammenfassung;
+        var dokument = kontext.Document ?? throw new InvalidOperationException("Das OpenAPI-Dokument fehlt im Wegtransformer.");
+        ErgaenzeZugang(operation, dokument, anonymitaet);
+        ErgaenzeAbfragen(operation, metadaten.OfType<Abfrageangabe>());
+        var koerper = metadaten.OfType<Koerperangabe>().LastOrDefault();
+        if (koerper is not null)
+        {
+            var schema = await kontext.GetOrCreateSchemaAsync(koerper.Typ, cancellationToken: ct);
+            operation.RequestBody = new OpenApiRequestBody
+            {
+                Required = true,
+                Content = new Dictionary<string, OpenApiMediaType> { [Json] = new() { Schema = schema } }
+            };
+        }
+
+        ErgaenzeAbweisungen(operation, dokument, kontext.Description.HttpMethod ?? "", "/" + kontext.Description.RelativePath,
+            anonymitaet, metadaten.OfType<Fehlerangabe>());
+    }
+
+    private static void ErgaenzeZugang(OpenApiOperation operation, OpenApiDocument dokument, Anonymitaet anonymitaet)
+    {
+        operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+        operation.Extensions[Anonymitaetsfeld] = new JsonNodeExtension(JsonValue.Create(anonymitaet.Art));
+        operation.Security = [];
+        if (anonymitaet == Anonymitaet.Immer)
+        {
+            return;
+        }
+
+        if (anonymitaet == Anonymitaet.WaehrendDerEinrichtung)
+        {
+            operation.Security.Add(new OpenApiSecurityRequirement());
+        }
+
+        operation.Security.Add(new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference(Dokumenttransformer.Sitzung, dokument)] = []
+        });
+    }
+
+    private static void ErgaenzeAbfragen(OpenApiOperation operation, IEnumerable<Abfrageangabe> abfragen)
+    {
+        foreach (var abfrage in abfragen)
+        {
+            operation.Parameters ??= [];
+            operation.Parameters.Add(new OpenApiParameter
+            {
+                Name = abfrage.Name,
+                In = ParameterLocation.Query,
+                Description = abfrage.Text,
+                Schema = new OpenApiSchema { Type = abfrage.Typ }
+            });
+        }
+    }
+
+    private static void ErgaenzeAbweisungen(OpenApiOperation operation, OpenApiDocument dokument, string methode, string pfad,
+        Anonymitaet anonymitaet, IEnumerable<Fehlerangabe> fehler)
+    {
+        var antworten = operation.Responses ??= new OpenApiResponses();
+        foreach (var angabe in fehler)
+        {
+            SetzeFehler(antworten, dokument, angabe);
+        }
+
+        if (anonymitaet != Anonymitaet.Immer)
+        {
+            SetzeFehler(antworten, dokument, new(401, "anmeldung.erforderlich"));
+        }
+
+        if (!Einrichtungssperre.IstFreigegeben(methode, pfad))
+        {
+            SetzeFehler(antworten, dokument, new(409, "einrichtung.offen"), mitAllgemeinerFehlerform: true);
+        }
+
+        var istLesend = HttpMethods.IsGet(methode) || HttpMethods.IsHead(methode) || HttpMethods.IsOptions(methode);
+        if (!istLesend)
+        {
+            SetzeFehler(antworten, dokument, new(403, "herkunft.unzulaessig"));
+        }
+    }
+
+    private static void SetzeFehler(OpenApiResponses antworten, OpenApiDocument dokument, Fehlerangabe fehler,
+        bool mitAllgemeinerFehlerform = false)
+    {
+        var status = fehler.Status.ToString(CultureInfo.InvariantCulture);
+        antworten.TryGetValue(status, out var bisher);
+        var beschreibung = bisher?.Description;
+        var codes = fehler.Codes;
+        if (!string.IsNullOrEmpty(beschreibung))
+        {
+            codes = $"{beschreibung} | {codes}";
+        }
+
+        var schemaname = nameof(Fehlerantwort);
+        if (fehler.Status == 429)
+        {
+            schemaname = nameof(Wartezeitantwort);
+        }
+
+        var schema = new OpenApiSchemaReference(schemaname, dokument);
+        var inhalt = new OpenApiMediaType { Schema = schema };
+        if (bisher?.Content?.TryGetValue(Json, out var bestehenderInhalt) == true && bestehenderInhalt.Schema is { } vorhandenesSchema)
+        {
+            inhalt = bestehenderInhalt;
+            if (mitAllgemeinerFehlerform && vorhandenesSchema is not OpenApiSchemaReference { Reference.Id: nameof(Fehlerantwort) })
+            {
+                inhalt.Schema = new OpenApiSchema { OneOf = [vorhandenesSchema, schema] };
+            }
+        }
+
+        antworten[status] = new OpenApiResponse { Description = codes, Content = new Dictionary<string, OpenApiMediaType> { [Json] = inhalt } };
+    }
+}

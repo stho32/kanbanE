@@ -32,3 +32,13 @@ a{color:var(--kd-accent-ink);text-decoration:none}a:hover{color:var(--kd-link-ho
 svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square;flex:none}
 .leiste{flex:none;display:flex;align-items:center;gap:var(--kd-s3);padding:6px var(--kd-s4);border-bottom:1px solid var(--kd-line);background:var(--kd-surface)}
 .leiste .rechts{margin-left:auto;display:flex;gap:var(--kd-s3);align-items:center}
+
+.api-beschreibung{background:var(--kd-surface)}
+.api-beschreibung main{padding:var(--kd-s4)}
+.api-beschreibung table{width:100%;border-collapse:collapse;table-layout:fixed}
+.api-beschreibung :is(th,td){padding:var(--kd-s2);border:1px solid var(--kd-line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.api-beschreibung thead{background:var(--kd-sunken)}
+.api-beschreibung dl{margin:0}
+.api-beschreibung dt{font-weight:600}
+.api-beschreibung dd{margin:0 0 var(--kd-s2)}
+.api-beschreibung pre{white-space:pre-wrap;overflow-wrap:anywhere}

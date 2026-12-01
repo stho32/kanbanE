@@ -1,16 +1,109 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.OpenApi;
+using Serilog;
 
 namespace KanbanE.Web;
 
-internal static class ApiBeschreibung
+internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
 {
-    private static readonly string[] Pfade = ["/api", "/api/openapi.json", "/api/endpunkte"];
+    public const string Seite = "/api";
+    public const string Dokument = Seite + "/openapi.json";
+    public const string Liste = Seite + "/endpunkte";
+    private const string Dokumentname = "v1";
+    private const string Json = "application/json";
+    private const string Html = "text/html; charset=utf-8";
+    private const string Seitenrichtlinie =
+        "default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    private readonly SemaphoreSlim _bauwache = new(1);
+    private volatile Beschreibungssichten? _sichten;
+
+    public static void Registriere(IServiceCollection dienste) =>
+        dienste.AddOpenApi(Dokumentname, optionen =>
+        {
+            optionen.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
+            optionen.ShouldInclude = beschreibung => beschreibung.RelativePath is { } pfad
+                && (pfad == "api" || pfad.StartsWith("api/", StringComparison.Ordinal));
+            optionen.AddOperationTransformer(Wegtransformer.Ergaenze);
+            optionen.AddDocumentTransformer(Dokumenttransformer.Ergaenze);
+        });
 
     public static void Bilde(IEndpointRouteBuilder app)
     {
-        foreach (var pfad in Pfade)
+        var anbieter = app.ServiceProvider.GetRequiredKeyedService<IOpenApiDocumentProvider>(Dokumentname);
+        var beschreibung = new ApiBeschreibung(anbieter);
+        Func<HttpContext, Task<IResult>> dokument = beschreibung.LiefereDokumentAsync;
+        Func<HttpContext, Task<IResult>> liste = beschreibung.LiefereListeAsync;
+        Func<HttpContext, Task<IResult>> seite = beschreibung.LiefereSeiteAsync;
+        app.MapGet(Dokument, dokument).Anonym()
+            .Beschreibe("Liefert die vollständige API-Beschreibung als OpenAPI 3.1.").Produces<JsonObject>();
+        app.MapGet(Liste, liste).Anonym()
+            .Beschreibe("Listet die Wege der Instanz knapp nach Pfad und Methode.").Produces<Wegliste>();
+        app.MapGet(Seite, seite).Anonym()
+            .Beschreibe("Zeigt die API-Beschreibung als lesbare HTML-Seite.").Produces<string>(contentType: "text/html");
+    }
+
+    private async Task<IResult> LiefereDokumentAsync(HttpContext kontext) =>
+        Results.Bytes((await HoleOderBaueAsync(kontext.RequestAborted)).Dokument, Json);
+
+    private async Task<IResult> LiefereListeAsync(HttpContext kontext) =>
+        Results.Bytes((await HoleOderBaueAsync(kontext.RequestAborted)).Liste, Json);
+
+    private async Task<IResult> LiefereSeiteAsync(HttpContext kontext)
+    {
+        var sichten = await HoleOderBaueAsync(kontext.RequestAborted);
+        kontext.Response.Headers.ContentSecurityPolicy = Seitenrichtlinie;
+        return Results.Bytes(sichten.Seite, Html);
+    }
+
+    private async Task<Beschreibungssichten> HoleOderBaueAsync(CancellationToken ct)
+    {
+        var vorhanden = _sichten;
+        if (vorhanden is not null)
         {
-            app.MapGet(pfad, () => Results.NotFound()).Anonym();
+            return vorhanden;
         }
+
+        await _bauwache.WaitAsync(ct);
+        try
+        {
+            vorhanden = _sichten;
+            if (vorhanden is not null)
+            {
+                return vorhanden;
+            }
+
+            // Ein Abbruch des ersten Clients soll den instanzweiten Bau nicht abbrechen.
+            var gebaut = await BaueSichtenAsync();
+            _sichten = gebaut;
+            return gebaut;
+        }
+        finally
+        {
+            _bauwache.Release();
+        }
+    }
+
+    private async Task<Beschreibungssichten> BaueSichtenAsync()
+    {
+        var dokument = await anbieter.GetOpenApiDocumentAsync(CancellationToken.None);
+        using var strom = new MemoryStream();
+        await dokument.SerializeAsJsonAsync(strom, OpenApiSpecVersion.OpenApi3_1, CancellationToken.None);
+        var bytes = strom.ToArray();
+        using var json = JsonDocument.Parse(bytes);
+        var wege = Wegliste.Aus(json.RootElement);
+        var sichten = new Beschreibungssichten(bytes, wege.AlsJson(), Beschreibungsseite.Rendere(json.RootElement));
+        Log.Information("api.beschreibung-gebaut anzahl={Anzahl}", wege.Endpunkte.Count);
+        return sichten;
+    }
+
+    private sealed class Beschreibungssichten(byte[] dokument, byte[] liste, byte[] seite)
+    {
+        public byte[] Dokument { get; } = dokument;
+        public byte[] Liste { get; } = liste;
+        public byte[] Seite { get; } = seite;
     }
 }

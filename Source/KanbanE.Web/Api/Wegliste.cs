@@ -1,0 +1,42 @@
+using System.Collections.ObjectModel;
+using System.Text.Json;
+
+namespace KanbanE.Web.Api;
+
+internal sealed class Wegliste
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private Wegliste(List<Eintrag> wege)
+    {
+        Endpunkte = wege.AsReadOnly();
+    }
+
+    public ReadOnlyCollection<Eintrag> Endpunkte { get; }
+
+    public static Wegliste Aus(JsonElement dokument)
+    {
+        var wege = new List<Eintrag>();
+        foreach (var pfad in dokument.GetProperty("paths").EnumerateObject().OrderBy(pfad => pfad.Name, StringComparer.Ordinal))
+        {
+            foreach (var operation in pfad.Value.EnumerateObject().OrderBy(verb => verb.Name, StringComparer.Ordinal))
+            {
+                var anonym = operation.Value.GetProperty(Wegtransformer.Anonymitaetsfeld).GetString() ?? "";
+                operation.Value.TryGetProperty("summary", out var zusammenfassung);
+                var titel = "";
+                if (zusammenfassung.ValueKind == JsonValueKind.String)
+                {
+                    titel = zusammenfassung.GetString() ?? "";
+                }
+
+                wege.Add(new Eintrag(operation.Name.ToUpperInvariant(), pfad.Name, anonym, titel));
+            }
+        }
+
+        return new Wegliste(wege);
+    }
+
+    public byte[] AlsJson() => JsonSerializer.SerializeToUtf8Bytes(this, Json);
+
+    internal sealed record Eintrag(string Methode, string Pfad, string Anonym, string Zusammenfassung);
+}

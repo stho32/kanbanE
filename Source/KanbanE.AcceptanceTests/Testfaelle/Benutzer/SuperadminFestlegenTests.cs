@@ -30,8 +30,8 @@ public class SuperadminFestlegenTests
         Assert.That(zustand, Is.EqualTo("offen"));
         foreach (var antwort in beschreibungen)
         {
-            Assert.That(antwort.Status, Is.EqualTo(404), antwort.Inhalt);
-            Assert.That(SuperadminFestlegen.FehlercodeAus(antwort), Is.Not.EqualTo(EinrichtungOffen));
+            Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+            Assert.That(antwort.Kopfzeilen, Does.Contain("cache-control: no-store"));
         }
     }
 

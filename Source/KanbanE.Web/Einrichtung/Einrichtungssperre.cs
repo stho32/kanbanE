@@ -8,9 +8,9 @@ internal static class Einrichtungssperre
     private static readonly (string Methode, string Pfad)[] FreigegebeneWege =
     [
         ("GET", "/api/instanz"),
-        ("GET", "/api"),
-        ("GET", "/api/openapi.json"),
-        ("GET", "/api/endpunkte"),
+        ("GET", ApiBeschreibung.Seite),
+        ("GET", ApiBeschreibung.Dokument),
+        ("GET", ApiBeschreibung.Liste),
         ("POST", Einrichtungsendpunkt.Pfad)
     ];
 
@@ -19,7 +19,7 @@ internal static class Einrichtungssperre
         app.Use(async (kontext, weiter) =>
         {
             var liegtUnterApi = kontext.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase);
-            var istFreigegeben = IstFreigegeben(kontext.Request);
+            var istFreigegeben = IstFreigegeben(kontext.Request.Method, kontext.Request.Path);
             if (!liegtUnterApi || istFreigegeben)
             {
                 await weiter(kontext);
@@ -38,10 +38,10 @@ internal static class Einrichtungssperre
         });
     }
 
-    private static bool IstFreigegeben(HttpRequest anfrage)
+    public static bool IstFreigegeben(string methode, PathString pfad)
     {
         return FreigegebeneWege.Any(weg =>
-            string.Equals(weg.Methode, anfrage.Method, StringComparison.Ordinal)
-            && anfrage.Path.Equals(new PathString(weg.Pfad), StringComparison.OrdinalIgnoreCase));
+            string.Equals(weg.Methode, methode, StringComparison.Ordinal)
+            && pfad.Equals(new PathString(weg.Pfad), StringComparison.OrdinalIgnoreCase));
     }
 }
