@@ -10,10 +10,15 @@ internal sealed class Signalansicht(IPage seite)
 
     public async Task OeffneUeberKontoAsync()
     {
+        await WaehleKontoeintragAsync();
+        await Expect(Liste).ToBeVisibleAsync();
+    }
+
+    private async Task WaehleKontoeintragAsync()
+    {
         await seite.Locator("#kontoknopf").ClickAsync();
         await seite.GetByRole(AriaRole.Menuitem, new() { Name = "Einstellungen der Instanz" })
             .ClickAsync(new() { Timeout = 4000 });
-        await Expect(Liste).ToBeVisibleAsync();
     }
 
     public async Task PruefeKeinenZugangAsync()
@@ -36,7 +41,7 @@ internal sealed class Signalansicht(IPage seite)
         await Formular.GetByLabel("Bezeichnung", new() { Exact = true }).FillAsync(bezeichnung);
         await Expect(Formular.GetByRole(AriaRole.Radio)).ToHaveCountAsync(16);
         await Formular.GetByRole(AriaRole.Radio, new() { Name = farbe, Exact = true }).CheckAsync();
-        await Formular.GetByRole(AriaRole.Button, new() { Name = "Anlegen", Exact = true }).ClickAsync();
+        await Formular.GetByRole(AriaRole.Button, new() { Name = "Signal anlegen", Exact = true }).ClickAsync();
     }
 
     public async Task PruefeReihenfolgeAsync(params string[] bezeichnungen)
@@ -55,6 +60,22 @@ internal sealed class Signalansicht(IPage seite)
         await Expect(feld).ToBeFocusedAsync();
         await feld.PressAsync("Escape");
         await Expect(Formular).ToBeHiddenAsync();
+        await Expect(seite.GetByRole(AriaRole.Button, new() { Name = "+ Signal", Exact = true })).ToBeFocusedAsync();
+    }
+
+    public async Task AendereAsync(string vorher, string schluessel, string bezeichnung, string farbe)
+    {
+        await Zeile(vorher).GetByRole(AriaRole.Button, new() { Name = "ändern" }).ClickAsync();
+        var dialog = seite.GetByRole(AriaRole.Dialog, new() { Name = "Signal ändern" });
+        var schluesselfeld = dialog.GetByLabel("Schlüssel", new() { Exact = true });
+        var bezeichnungsfeld = dialog.GetByLabel("Bezeichnung", new() { Exact = true });
+        await Expect(schluesselfeld).Not.ToBeEditableAsync();
+        await Expect(schluesselfeld).ToHaveValueAsync(schluessel);
+        await Expect(bezeichnungsfeld).ToBeFocusedAsync();
+        await bezeichnungsfeld.FillAsync(bezeichnung);
+        await dialog.GetByRole(AriaRole.Radio, new() { Name = farbe, Exact = true }).CheckAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Änderung speichern", Exact = true }).ClickAsync(new() { Timeout = 4000 });
+        await Expect(Zeile(bezeichnung).GetByText(bezeichnung, new() { Exact = true })).ToBeFocusedAsync();
     }
 
     public async Task PruefeTextAsync(string bezeichnung)
@@ -71,6 +92,91 @@ internal sealed class Signalansicht(IPage seite)
         await Expect(dialog.GetByRole(AriaRole.Button, new() { Name = "Abbrechen" })).ToBeFocusedAsync();
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Entfernen" }).ClickAsync();
         await Expect(Zeile(bezeichnung)).ToHaveCountAsync(0);
+    }
+
+    public async Task PruefeVerzoegertenLadefehlerUndWiederholungAsync()
+    {
+        const string signalweg = "**/api/signale";
+        var antworte = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var angekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var erledigt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await seite.RouteAsync(signalweg, async route =>
+        {
+            angekommen.TrySetResult();
+            await antworte.Task;
+            try
+            {
+                await route.FulfillAsync(new() { Status = 503, Json = new { fehler = "Testantwort" } });
+            }
+            finally
+            {
+                erledigt.TrySetResult();
+            }
+        });
+
+        try
+        {
+            await WaehleKontoeintragAsync();
+            await angekommen.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await Expect(seite.GetByText("Signale werden geladen …", new() { Exact = true })).ToBeVisibleAsync();
+            await Expect(Liste).ToBeHiddenAsync();
+            antworte.SetResult();
+            var erneut = seite.GetByRole(AriaRole.Button, new() { Name = "Erneut versuchen", Exact = true });
+            await Expect(erneut).ToBeFocusedAsync();
+            await erledigt.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await seite.UnrouteAsync(signalweg);
+            await erneut.ClickAsync();
+            await PruefeReihenfolgeAsync("Fällig");
+        }
+        finally
+        {
+            antworte.TrySetResult();
+        }
+    }
+
+    public async Task PruefeSendendeAbweisungAsync()
+    {
+        var antworte = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var angekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var anfragen = 0;
+        await seite.RouteAsync("**/api/signale", async route =>
+        {
+            if (route.Request.Method != "POST")
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            Interlocked.Increment(ref anfragen);
+            angekommen.TrySetResult();
+            await antworte.Task;
+            await route.FulfillAsync(new() { Status = 403, Json = new { fehler = "recht.fehlt" } });
+        });
+
+        try
+        {
+            await LegeAnAsync("neu", "Verweigert", "Violett");
+            await angekommen.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await Expect(Formular.GetByRole(AriaRole.Status)).ToHaveTextAsync("Signal wird angelegt …");
+            await Expect(Formular.GetByRole(AriaRole.Button, new() { Name = "Wird angelegt …" })).ToBeDisabledAsync();
+            var bezeichnung = Formular.GetByLabel("Bezeichnung", new() { Exact = true });
+            await Expect(bezeichnung).ToHaveAttributeAsync("readonly", "");
+            await bezeichnung.PressAsync("Enter");
+            antworte.SetResult();
+
+            await Expect(Formular).ToBeHiddenAsync();
+            var meldung = seite.GetByText("Du darfst die Signale nicht mehr pflegen. Nur der Superadmin ändert sie. Die Liste bleibt zum Lesen.");
+            await Expect(meldung).ToBeFocusedAsync();
+            await PruefeReihenfolgeAsync("Ich habe Fragen", "Fällig");
+            await Expect(seite.GetByRole(AriaRole.Button, new() { Name = "+ Signal", Exact = true })).ToHaveCountAsync(0);
+            await Expect(Liste.GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+            await Expect(seite.GetByText("Superadmin", new() { Exact = true }).And(seite.Locator("#signale-superadmin"))).ToBeHiddenAsync();
+            Assert.That(Volatile.Read(ref anfragen), Is.EqualTo(1));
+        }
+        finally
+        {
+            antworte.TrySetResult();
+        }
     }
 
     private ILocator Zeile(string bezeichnung) =>

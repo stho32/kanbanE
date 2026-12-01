@@ -1,3 +1,3 @@
 namespace KanbanE.Web.Anmeldung;
 
-internal sealed record Werantwort(string Anmeldename, string Kuerzel);
+internal sealed record Werantwort(string Anmeldename, string Kuerzel, bool DarfSignalePflegen);

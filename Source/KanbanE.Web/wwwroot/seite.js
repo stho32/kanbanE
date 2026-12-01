@@ -3,7 +3,7 @@
 
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const TITEL_DER_ANWENDUNG = "kanbanE";
-  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern"];
+  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern", "instanz-signale"];
 
   function init() {
     bindeSeiteNeuLaden();
@@ -32,7 +32,7 @@
 
   function entscheideNachWer(wer) {
     if (wer.status === 200) {
-      kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename);
+      kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true);
       return;
     }
 

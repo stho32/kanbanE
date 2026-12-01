@@ -133,7 +133,7 @@
   function zeigeErfolg(pfad) {
     merkeOffen(false);
     window.history.replaceState(null, "", "#/");
-    kanbanE.anmeldung.zeigeKonto("superadmin");
+    kanbanE.anmeldung.zeigeKonto("superadmin", false, true);
     zeigeSchritte(true);
     formular.hidden = true;
     seite.setzeSichtbar("ablage-fertig", true);

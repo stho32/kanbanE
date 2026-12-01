@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/board-sicht.css">
 <link rel="stylesheet" href="/aufgabe-neu.css">
 <link rel="stylesheet" href="/info-bereich.css">
+<link rel="stylesheet" href="/signale.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -49,10 +50,15 @@
 </form>
 </div>
 </div>
+<nav id="signale-hauptnavigation" class="signale-hauptnavigation" aria-label="Hauptnavigation" hidden>
+<a href="#/">Board</a><span>Berichte</span><span>Portfolio</span><span aria-current="true">Mehr</span>
+</nav>
 <div class="rechts" id="konto" hidden>
+<span class="signale-rollenhinweis" id="signale-superadmin" hidden>Superadmin</span>
 <button class="kontoknopf" id="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kontomenue"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span id="kontoname"></span></button>
 <div class="kontomenue" id="kontomenue" role="menu" hidden>
 <a class="konto-eintrag" id="passwort-aendern-link" href="#/konto/passwort" role="menuitem">Passwort ändern</a>
+<a class="konto-eintrag" id="signale-kontoeintrag" href="#/instanz/signale" role="menuitem" hidden>Einstellungen der Instanz</a>
 <button class="konto-eintrag" id="abmelden" type="button" role="menuitem">Abmelden</button>
 </div>
 <button id="info-knopf" class="info-knopf" type="button" aria-expanded="false" aria-controls="info-bereich" hidden>Info<span id="info-punkt" class="info-punkt" aria-hidden="true" hidden></span></button>
@@ -210,6 +216,43 @@
 <div class="zeile"><a class="btn" href="#/">Zur Startseite</a></div>
 </div>
 </section>
+<section id="instanz-signale" class="signale-rahmen" aria-labelledby="signale-titel" hidden>
+<nav class="signale-navigation" aria-label="Instanz">
+<b>Instanz</b>
+<ul>
+<li>Benutzer</li><li>Ablageordner</li><li>Klassen-Vorgabe</li>
+<li><a href="#/instanz/signale" aria-current="page">Signale</a></li>
+<li>Anwendungen</li><li>Transkripte erfassen</li><li>Nummernkreise</li>
+</ul>
+</nav>
+<div class="signale-bereichsauswahl">
+<label for="signale-bereich">Instanz</label>
+<select id="signale-bereich" class="inp">
+<option disabled>Benutzer</option><option disabled>Ablageordner</option><option disabled>Klassen-Vorgabe</option>
+<option selected>Signale</option><option disabled>Anwendungen</option><option disabled>Transkripte erfassen</option>
+<option disabled>Nummernkreise</option>
+</select>
+</div>
+<div class="signale-inhalt">
+<div class="signale-kopf">
+<h1 id="signale-titel" tabindex="-1">Signale</h1>
+<p>Jede Aufgabe bietet genau diese Signale an. „Fällig“ ist eingebaut.</p>
+<button id="signal-neu" class="btn btn-haupt" type="button" hidden>+ Signal</button>
+</div>
+<p id="signale-erfolg" class="signale-erfolg" role="status" hidden></p>
+<p id="signale-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<p id="signale-fehler-403" class="meldung" role="alert" tabindex="-1" hidden>Du darfst die Signale nicht mehr pflegen. Nur der Superadmin ändert sie. Die Liste bleibt zum Lesen.</p>
+<p id="signale-laedt" class="lade" role="status" aria-busy="true" hidden>Signale werden geladen …</p>
+<div id="signale-ladefehler" class="lade" hidden>
+<div class="meldung" role="alert"><b>Die Signale konnten nicht geladen werden.</b><span>Bitte erneut versuchen.</span></div>
+<div><button id="signale-erneut" class="btn" type="button">Erneut versuchen</button></div>
+</div>
+<div id="signale-liste" hidden>
+<ul id="signal-zeilen" class="signal-zeilen" aria-label="Signale" role="list"></ul>
+<p id="signal-anzahl" class="hin"></p>
+</div>
+</div>
+</section>
 </main>
 <aside id="info-bereich" class="info-bereich" role="region" aria-labelledby="info-titel" hidden>
 <div class="info-griff" id="info-griff" role="separator" tabindex="0" aria-label="Breite des Info-Bereichs ändern"></div>
@@ -287,7 +330,59 @@
 </div>
 </form>
 </dialog>
+<dialog id="signal-formulardialog" class="signal-dialog" aria-labelledby="signal-formulartitel">
+<h2 id="signal-formulartitel">Signal anlegen</h2>
+<p class="nur-screen" role="status" data-signal-sendestatus></p>
+<form id="signal-formular" novalidate>
+<div class="signal-steuerung">
+<p id="signal-formularfehler" class="meldung" role="alert" tabindex="-1" hidden></p>
+<div class="feld">
+<label for="signal-schluessel">Schlüssel</label>
+<input id="signal-schluessel" name="schluessel" class="inp mono" type="text" autocomplete="off" spellcheck="false"
+ aria-describedby="signal-schluessel-hilfe signal-schluessel-fehler">
+<p id="signal-schluessel-hilfe" class="hilfe">1 bis 24 Zeichen, beginnt mit einem Kleinbuchstaben. Der Schlüssel bleibt fest.</p>
+<p id="signal-schluessel-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="feld">
+<label for="signal-bezeichnung">Bezeichnung</label>
+<input id="signal-bezeichnung" name="bezeichnung" class="inp" type="text" autocomplete="off"
+ aria-describedby="signal-bezeichnung-hilfe signal-bezeichnung-fehler">
+<p id="signal-bezeichnung-hilfe" class="hilfe">1 bis 60 Zeichen.</p>
+<p id="signal-bezeichnung-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<fieldset class="signal-farbgruppe" aria-describedby="signal-farbe-fehler">
+<legend>Farbe</legend>
+<div id="signal-farben" class="signal-farben"></div>
+<p id="signal-farbe-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</fieldset>
+<div class="signal-dialogaktionen">
+<button class="btn" data-signal-abbrechen type="button">Abbrechen</button>
+<button id="signal-speichern" class="btn btn-haupt" type="submit">Signal anlegen</button>
+</div>
+</div>
+</form>
+</dialog>
+<dialog id="signal-entfernen-dialog" class="signal-dialog" role="alertdialog" aria-labelledby="signal-entfernen-titel"
+ aria-describedby="signal-entfernen-wirkung">
+<h2 id="signal-entfernen-titel">Signal entfernen?</h2>
+<p class="nur-screen" role="status" data-signal-sendestatus></p>
+<form id="signal-entfernen-formular">
+<div class="signal-steuerung">
+<div id="signal-entfernen-wirkung">
+<p>Es wird keiner Aufgabe mehr angeboten.</p>
+<p>Karten, die es tragen, behalten es als Text ohne Farbe.</p>
+<p>Der Schlüssel <span id="signal-entfernen-schluessel" class="mono"></span> bleibt an ihnen stehen. Ein neues Signal mit demselben Schlüssel gibt ihnen die Farbe zurück.</p>
+</div>
+<p id="signal-entfernen-fehler" class="meldung" role="alert" tabindex="-1" hidden></p>
+<div class="signal-dialogaktionen">
+<button id="signal-entfernen-abbrechen" class="btn" data-signal-abbrechen type="button">Abbrechen</button>
+<button id="signal-entfernen-absenden" class="btn signal-gefahr" type="submit">Entfernen</button>
+</div>
+</div>
+</form>
+</dialog>
 <script src="/seite.js"></script>
+<script src="/signale.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/ablage.js"></script>
 <script src="/anmeldung.js"></script>
