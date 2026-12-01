@@ -12,6 +12,15 @@ Log.Logger = Protokollaufbau.BaueStartlogger();
 IReadOnlyList<string> geheimnisse = [];
 try
 {
+    var stammzertifikatziel = Sonderlauf.ErmittleStammzertifikatziel(args);
+    if (stammzertifikatziel is not null)
+    {
+        var ausgabe = StammzertifikatAusgebenInteractor.GibAus(args, stammzertifikatziel);
+        await Console.Out.WriteLineAsync(FormattableString.Invariant(
+            $"Stammzertifikat: {ausgabe.Pfad} · SHA-256: {ausgabe.Fingerabdruck} · Ablauf: {ausgabe.Ablauf:yyyy-MM-ddTHH:mm:ssZ}"));
+        return (int)Startcode.Erfolg;
+    }
+
     var startkonfiguration = Startkonfiguration.Lies(args);
     var konfiguration = startkonfiguration.Werte;
     geheimnisse = Verbindungsgeheimnisse.Aus(konfiguration.Datenbank);
