@@ -1,7 +1,9 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 using Serilog.Events;
@@ -20,7 +22,11 @@ internal static class Aufgabenendpunkt
     public static void Bilde(IEndpointRouteBuilder app, AufgabeAnlegen aufgabeAnlegen)
     {
         Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, aufgabeAnlegen);
-        app.MapPost(Pfad, handler);
+        app.MapPost(Pfad, handler).Beschreibe("Legt eine Aufgabe in einem bearbeitbaren Board an.")
+            .BeschreibeKoerper<Aufgabeneingabe>().Produces<Aufgabenantwort>(201)
+            .Fehler(400, "anfrage.ungueltig | titel.ungueltig | board.fehlt | spalte.ungueltig | zustaendige.ungueltig | zustaendige.unbekannt")
+            .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden")
+            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private static async Task<IResult> LegeAnAsync(HttpContext kontext, AufgabeAnlegen aufgabeAnlegen)
@@ -157,6 +163,9 @@ internal static class Aufgabenendpunkt
         Log.Write(stufe, Abgewiesen, benutzer.Id, grund, board, KeineAufgabe);
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
+
+    private sealed record Aufgabeneingabe([property: JsonRequired] string Titel, [property: JsonRequired] string Board,
+        IReadOnlyList<string>? Zustaendige = null, int? Spalte = null);
 
     private sealed record Lesung(Aufgabenanfrage? Anfrage, string? Fehler)
     {

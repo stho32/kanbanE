@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -13,7 +15,7 @@ internal static class Benutzerendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, BenutzerAnlegen benutzerAnlegen)
     {
-        app.MapPost(Pfad, async (HttpContext kontext) =>
+        Func<HttpContext, Task<IResult>> handler = async kontext =>
         {
             var aufrufer = Anmeldepflicht.BenutzerAus(kontext);
             var darfBenutzerVerwalten = Instanzrecht.DarfBenutzerVerwalten(aufrufer);
@@ -45,7 +47,12 @@ internal static class Benutzerendpunkt
 
             var ergebnis = await benutzerAnlegen.AnlegenAsync(aufrufer, rohangaben, kontext.RequestAborted);
             return Beantworte(kontext, ergebnis);
-        });
+        };
+        app.MapPost(Pfad, handler).Beschreibe("Legt als Superadmin einen menschlichen Benutzer an.")
+            .BeschreibeKoerper<Benutzereingabe>().Produces<Benutzerantwort>(201)
+            .Fehler(400, "anfrage.ungueltig | anmeldename.ungueltig | kuerzel.ungueltig | name.ungueltig | passwort.zu-kurz | passwort.zu-lang")
+            .Fehler(403, "recht.fehlt").Fehler(409, "benutzer.kuerzel-vergeben | benutzer.anmeldename-vergeben")
+            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private static Benutzerrohangaben? LiesRohangaben(byte[] inhalt)
@@ -67,6 +74,9 @@ internal static class Benutzerendpunkt
 
         return new Benutzerrohangaben(anmeldename, kuerzel, name, passwort);
     }
+
+    private sealed record Benutzereingabe([property: JsonRequired] string Anmeldename, [property: JsonRequired] string Kuerzel,
+        [property: JsonRequired] string Name, [property: JsonRequired] string Passwort);
 
     private static IResult Beantworte(HttpContext kontext, Anlegeergebnis ergebnis)
     {
