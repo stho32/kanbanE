@@ -153,11 +153,12 @@ h2.seite{font-size:18px;font-weight:600;margin:0 0 4px}
 <body>
 <div class="blatt">
 <header class="kopf">
-  <h1 class="art">D0002 · Erster Start — Schritt 1 „Passwort des Superadmins“</h1>
+  <h1 class="art">D0002 · Erster Start — Schritt 1 „Passwort des Superadmins“, Schritt 2 „Ablageordner“</h1>
   <p class="unter">R00003 · I0012 · B0038 · Artboard des Dialogs D0002; Vorlage
     <code>Dokumentation/Auftrag/Wireframes/ErsterStart.html</code>, Abschnitt „Passwort des Superadmins“.
-    Zehn Zustände, je hell und dunkel sowie in Handy-Breite; Schritt 2 (Ablageordner, I0013) ist sichtbar und
-    folgt. Maße, Verhalten und offene Punkte stehen in der Notiz am Ende.</p>
+    Zehn Zustände zu Schritt 1, je hell und dunkel sowie in Handy-Breite; Schritt 2 (Ablageordner, I0013,
+    R00028) ist gezeichnet — Eingabe, sendet, fünf Gründe, kein Recht, Erfolg, Neuladen. Maße, Verhalten
+    und offene Punkte stehen in der Notiz am Ende.</p>
   <ol class="verz">
     <li><a href="#zustand-laedt">lädt</a></li>
     <li><a href="#zustand-ladefehler">Ladefehler</a></li>
@@ -169,6 +170,16 @@ h2.seite{font-size:18px;font-weight:600;margin:0 0 4px}
     <li><a href="#zustand-fehlgeschlagen">fehlgeschlagen</a></li>
     <li><a href="#zustand-bereits-festgelegt">bereits festgelegt</a></li>
     <li><a href="#zustand-erledigt">erledigt</a></li>
+    <li><a href="#ablage-eingabe">Schritt 2 · Eingabe</a></li>
+    <li><a href="#ablage-sendet">Schritt 2 · sendet</a></li>
+    <li><a href="#ablage-pfad-ungueltig">Schritt 2 · Pfad ungültig</a></li>
+    <li><a href="#ablage-nicht-vorhanden">Schritt 2 · nicht vorhanden</a></li>
+    <li><a href="#ablage-kein-ordner">Schritt 2 · kein Ordner</a></li>
+    <li><a href="#ablage-nicht-erlaubt">Schritt 2 · nicht erlaubt</a></li>
+    <li><a href="#ablage-nicht-schreibbar">Schritt 2 · nicht schreibbar</a></li>
+    <li><a href="#ablage-kein-recht">Schritt 2 · kein Recht</a></li>
+    <li><a href="#ablage-erfolg">Schritt 2 · Erfolg</a></li>
+    <li><a href="#ablage-neuladen">Schritt 2 · Neuladen</a></li>
     <li><a href="#fusszeile">Fußzeile „Lizenzen“</a></li>
   </ol>
 </header>
@@ -1137,7 +1148,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
 <section class="bst" id="zustand-bereits-festgelegt">
   <div class="bst-kopf">
     <h2>Zustand „bereits festgelegt“ <span class="id">#bereits-festgelegt</span></h2>
-    <p>Antwort 409 <code>einrichtung.abgeschlossen</code> oder <code>GET /api/instanz</code> meldet eine abgeschlossene Einrichtung: Lead, Schrittleiste und Meldung sagen dasselbe — Schritt 1 ist abgeschlossen, Schritt 2 folgt. Felder und „Superadmin anlegen“ sind gesperrt, einziger Ausweg „Seite neu laden“ (Fokus).</p>
+    <p>Antwort 409 <code>einrichtung.abgeschlossen</code> des Passwort-Endpunkts: der Superadmin besteht schon, das eingegebene Passwort wurde nicht übernommen. Lead, Schrittleiste und Meldung sagen dasselbe — Schritt 1 ist erledigt; Schritt 2 bleibt offen, bis ein Ordner vermerkt ist. Felder und „Superadmin anlegen“ sind gesperrt, einziger Ausweg „Seite neu laden“ (Fokus).</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -1146,14 +1157,14 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <main class="haupt">
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
-        <p class="lead">Diese Einrichtung ist bereits abgeschlossen. Ein zweites Festlegen ist nicht möglich.</p>
+        <p class="lead">Der Superadmin ist bereits festgelegt. Ein zweites Festlegen ist nicht möglich.</p>
       </div>
-      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">folgt</span></li></ol>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">offen</span></li></ol>
       <div class="weg">
       <section class="schritt" aria-labelledby="bereits-festgelegt-hell-h">
         <div class="schritt-kopf"><h3 id="bereits-festgelegt-hell-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
         <form class="schritt-inhalt">
-          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
+          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Das eingegebene Passwort wurde nicht übernommen. Ist der Ablageordner noch offen, geht es mit Schritt 2 weiter.</span></div>
           <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
         <div class="feld">
           <label for="bereits-festgelegt-hell-an">Anmeldename</label>
@@ -1175,7 +1186,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
         </form>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">offen</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="bereits-festgelegt-hell-pfad">Pfad auf dem Server</label><input class="inp" id="bereits-festgelegt-hell-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -1192,14 +1203,14 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <main class="haupt">
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
-        <p class="lead">Diese Einrichtung ist bereits abgeschlossen. Ein zweites Festlegen ist nicht möglich.</p>
+        <p class="lead">Der Superadmin ist bereits festgelegt. Ein zweites Festlegen ist nicht möglich.</p>
       </div>
-      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">folgt</span></li></ol>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">offen</span></li></ol>
       <div class="weg">
       <section class="schritt" aria-labelledby="bereits-festgelegt-dunkel-h">
         <div class="schritt-kopf"><h3 id="bereits-festgelegt-dunkel-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
         <form class="schritt-inhalt">
-          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
+          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Das eingegebene Passwort wurde nicht übernommen. Ist der Ablageordner noch offen, geht es mit Schritt 2 weiter.</span></div>
           <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
         <div class="feld">
           <label for="bereits-festgelegt-dunkel-an">Anmeldename</label>
@@ -1221,7 +1232,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
         </form>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">offen</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="bereits-festgelegt-dunkel-pfad">Pfad auf dem Server</label><input class="inp" id="bereits-festgelegt-dunkel-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -1238,14 +1249,14 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <main class="haupt">
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
-        <p class="lead">Diese Einrichtung ist bereits abgeschlossen. Ein zweites Festlegen ist nicht möglich.</p>
+        <p class="lead">Der Superadmin ist bereits festgelegt. Ein zweites Festlegen ist nicht möglich.</p>
       </div>
-      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">folgt</span></li></ol>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">abgeschlossen</span></li><li><span class="nr">2</span>Ablageordner<span class="z">offen</span></li></ol>
       <div class="weg">
       <section class="schritt" aria-labelledby="bereits-festgelegt-360-h">
         <div class="schritt-kopf"><h3 id="bereits-festgelegt-360-h">Passwort des Superadmins</h3><span class="nr">Schritt 1</span></div>
         <form class="schritt-inhalt">
-          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.</span></div>
+          <div class="meldung" role="alert"><b>Der Superadmin ist bereits festgelegt.</b> <span>Das eingegebene Passwort wurde nicht übernommen. Ist der Ablageordner noch offen, geht es mit Schritt 2 weiter.</span></div>
           <p class="hin">Verwahre das Passwort sicher — einen Reset per E-Mail gibt es nicht.</p>
         <div class="feld">
           <label for="bereits-festgelegt-360-an">Anmeldename</label>
@@ -1267,7 +1278,7 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
         </form>
       </section>
       <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt</span><span class="nr">Schritt 2</span></div>
+        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">offen</span><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
           <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
           <div class="feld"><label for="bereits-festgelegt-360-pfad">Pfad auf dem Server</label><input class="inp" id="bereits-festgelegt-360-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
@@ -1283,8 +1294,8 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
 
 <section class="bst" id="zustand-erledigt">
   <div class="bst-kopf">
-    <h2>Zustand „erledigt“ <span class="id">#erledigt</span></h2>
-    <p>Antwort 200 mit Sitzungs-Cookie: Statuszeile „Angemeldet als superadmin“ in <code>role="status"</code>, Schritt 1 fasst zusammen, Schritt 2 folgt mit I0013. Darunter die Startseite, die I0001 heute ausliefert (<code>Source/KanbanE.Host/wwwroot/index.html</code>).</p>
+    <h2>Zustand „erledigt“ (Schritt 1) <span class="id">#erledigt</span></h2>
+    <p>Antwort 200 des Passworts mit Sitzungs-Cookie: Statuszeile „Angemeldet als superadmin“ in <code>role="status"</code>, Schritt 1 fasst zusammen, Schritt 2 ist offen und steht als Formular bereit. Die Startseite erscheint erst nach dem Ablageordner (<a href="#ablage-erfolg">#ablage-erfolg</a>); bis dahin antwortet der Betrieb 409 <code>einrichtung.ablage-fehlt</code>.</p>
   </div>
   <div class="buehne">
     <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -1294,31 +1305,30 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <p class="statuszeile" role="status"><b>Angemeldet als superadmin</b></p>
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
-        <p class="lead">Die Einrichtung ist abgeschlossen.</p>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
       </div>
-      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li><span class="nr">2</span>Ablageordner<span class="z">als nächstes</span></li></ol>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
       <div class="weg">
-      <section class="schritt" aria-labelledby="erledigt-hell-h">
-        <div class="schritt-kopf"><h3 id="erledigt-hell-h">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+      <section class="schritt" aria-labelledby="erledigt-hell-h1">
+        <div class="schritt-kopf"><h3 id="erledigt-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
         <div class="fertig">
           <p class="z">Passwort festgelegt</p>
           <p class="mono">Anmeldename superadmin</p>
-          <p class="hin">Das Passwort gilt ab sofort. Ein zweites Festlegen über diese Seite gibt es nicht.</p>
         </div>
       </section>
-      <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt mit I0013</span><span class="nr">Schritt 2</span></div>
+      <section class="schritt" aria-labelledby="erledigt-hell-h2">
+        <div class="schritt-kopf"><h3 id="erledigt-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
-          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
-          <div class="feld"><label for="erledigt-hell-pfad">Pfad auf dem Server</label><input class="inp" id="erledigt-hell-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
-          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="erledigt-hell-pfad">Ablageordner</label>
+            <input class="inp zeigt-fokus" id="erledigt-hell-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="erledigt-hell-pfad-hilfe">
+            <p class="hilfe" id="erledigt-hell-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
         </form>
       </section>
       </div>
-      <section class="startseite">
-        <h3>kanbanE</h3>
-        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
-      </section>
       </main>
       </div>
     </div>
@@ -1329,25 +1339,1017 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       <p class="statuszeile" role="status"><b>Angemeldet als superadmin</b></p>
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
-        <p class="lead">Die Einrichtung ist abgeschlossen.</p>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
       </div>
-      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li><span class="nr">2</span>Ablageordner<span class="z">als nächstes</span></li></ol>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
       <div class="weg">
-      <section class="schritt" aria-labelledby="erledigt-dunkel-h">
-        <div class="schritt-kopf"><h3 id="erledigt-dunkel-h">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+      <section class="schritt" aria-labelledby="erledigt-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="erledigt-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
         <div class="fertig">
           <p class="z">Passwort festgelegt</p>
           <p class="mono">Anmeldename superadmin</p>
-          <p class="hin">Das Passwort gilt ab sofort. Ein zweites Festlegen über diese Seite gibt es nicht.</p>
         </div>
       </section>
-      <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt mit I0013</span><span class="nr">Schritt 2</span></div>
+      <section class="schritt" aria-labelledby="erledigt-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="erledigt-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
         <form class="schritt-inhalt">
-          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
-          <div class="feld"><label for="erledigt-dunkel-pfad">Pfad auf dem Server</label><input class="inp" id="erledigt-dunkel-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="erledigt-dunkel-pfad">Ablageordner</label>
+            <input class="inp zeigt-fokus" id="erledigt-dunkel-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="erledigt-dunkel-pfad-hilfe">
+            <p class="hilfe" id="erledigt-dunkel-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="erledigt-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <p class="statuszeile" role="status"><b>Angemeldet als superadmin</b></p>
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="erledigt-360-h1">
+        <div class="schritt-kopf"><h3 id="erledigt-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="erledigt-360-h2">
+        <div class="schritt-kopf"><h3 id="erledigt-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="erledigt-360-pfad">Ablageordner</label>
+            <input class="inp" id="erledigt-360-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="erledigt-360-pfad-hilfe">
+            <p class="hilfe" id="erledigt-360-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-eingabe">
+  <div class="bst-kopf">
+    <h2>Schritt 2 „Ablageordner“ — Eingabe <span class="id">#eingabe</span></h2>
+    <p>Nach dem Passwort ist Schritt 2 der einzige Weg weiter. Feld „Ablageordner“ ohne Vorbelegung, darüber der Hinweis auf Vorhandensein und Schreibrecht; der Server prüft, der Browser prüft den Pfad nicht. Schritt 1 fasst zusammen. Fokus im Feld (bei 360 px ohne Ring), ein Absendeknopf.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-eingabe-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-eingabe-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-eingabe-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-eingabe-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-eingabe-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-eingabe-hell-pfad">Ablageordner</label>
+            <input class="inp zeigt-fokus" id="ablage-eingabe-hell-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="ablage-eingabe-hell-pfad-hilfe">
+            <p class="hilfe" id="ablage-eingabe-hell-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-eingabe-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-eingabe-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-eingabe-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-eingabe-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-eingabe-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-eingabe-dunkel-pfad">Ablageordner</label>
+            <input class="inp zeigt-fokus" id="ablage-eingabe-dunkel-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="ablage-eingabe-dunkel-pfad-hilfe">
+            <p class="hilfe" id="ablage-eingabe-dunkel-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-eingabe-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-eingabe-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-eingabe-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-eingabe-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-eingabe-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-eingabe-360-pfad">Ablageordner</label>
+            <input class="inp" id="ablage-eingabe-360-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="ablage-eingabe-360-pfad-hilfe">
+            <p class="hilfe" id="ablage-eingabe-360-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-sendet">
+  <div class="bst-kopf">
+    <h2>Schritt 2 „Ablageordner“ — sendet <span class="id">#sendet</span></h2>
+    <p>Die Anfrage läuft: Formular <code>aria-busy="true"</code>, Feld schreibgeschützt, Knopf „Wird geprüft …“ deaktiviert. Die Probe (anlegen, schreiben, lesen, löschen) dauert bis zu 10 s; ein zweiter Klick oder <kbd>Enter</kbd> sendet nicht.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-sendet-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-sendet-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-sendet-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-sendet-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-sendet-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt" aria-busy="true">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-sendet-hell-pfad">Ablageordner</label>
+            <input class="inp" id="ablage-sendet-hell-pfad" type="text" value="/srv/kanbane/ablage" autocomplete="off" spellcheck="false" readonly aria-describedby="ablage-sendet-hell-pfad-hilfe">
+            <p class="hilfe" id="ablage-sendet-hell-pfad-hilfe">kanbanE prüft den Ordner: Es legt eine Probedatei an, liest sie und löscht sie wieder. Das dauert höchstens 10 Sekunden.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird geprüft …</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-sendet-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-sendet-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-sendet-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-sendet-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-sendet-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt" aria-busy="true">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-sendet-dunkel-pfad">Ablageordner</label>
+            <input class="inp" id="ablage-sendet-dunkel-pfad" type="text" value="/srv/kanbane/ablage" autocomplete="off" spellcheck="false" readonly aria-describedby="ablage-sendet-dunkel-pfad-hilfe">
+            <p class="hilfe" id="ablage-sendet-dunkel-pfad-hilfe">kanbanE prüft den Ordner: Es legt eine Probedatei an, liest sie und löscht sie wieder. Das dauert höchstens 10 Sekunden.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird geprüft …</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-sendet-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-sendet-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-sendet-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-sendet-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-sendet-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt" aria-busy="true">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-sendet-360-pfad">Ablageordner</label>
+            <input class="inp" id="ablage-sendet-360-pfad" type="text" value="/srv/kanbane/ablage" autocomplete="off" spellcheck="false" readonly aria-describedby="ablage-sendet-360-pfad-hilfe">
+            <p class="hilfe" id="ablage-sendet-360-pfad-hilfe">kanbanE prüft den Ordner: Es legt eine Probedatei an, liest sie und löscht sie wieder. Das dauert höchstens 10 Sekunden.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird geprüft …</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-pfad-ungueltig">
+  <div class="bst-kopf">
+    <h2>Schritt 2 — abgewiesen: Ungültiger Pfad <span class="id">#pfad-ungueltig</span></h2>
+    <p>400 <code>ablage.pfad-ungueltig</code>: leer, kein absoluter Pfad, über 1000 Zeichen, Steuer- oder Umkehrzeichen. Die Eingabe bleibt stehen, der Fokus sitzt im Feld, die Meldung ist angebunden (<code>aria-describedby</code>, <code>role="alert"</code>).</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-pfad-ungueltig-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-pfad-ungueltig-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-pfad-ungueltig-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-pfad-ungueltig-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-pfad-ungueltig-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-pfad-ungueltig-hell-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-pfad-ungueltig-hell-pfad" type="text" value="ablage/relativ" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-pfad-ungueltig-hell-pfad-hilfe ablage-pfad-ungueltig-hell-pfad-fehler">
+            <p class="hilfe" id="ablage-pfad-ungueltig-hell-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-pfad-ungueltig-hell-pfad-fehler" role="alert">Ungültiger Pfad: Nenne einen absoluten Ordnerpfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-pfad-ungueltig-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-pfad-ungueltig-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-pfad-ungueltig-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-pfad-ungueltig-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-pfad-ungueltig-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-pfad-ungueltig-dunkel-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-pfad-ungueltig-dunkel-pfad" type="text" value="ablage/relativ" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-pfad-ungueltig-dunkel-pfad-hilfe ablage-pfad-ungueltig-dunkel-pfad-fehler">
+            <p class="hilfe" id="ablage-pfad-ungueltig-dunkel-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-pfad-ungueltig-dunkel-pfad-fehler" role="alert">Ungültiger Pfad: Nenne einen absoluten Ordnerpfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-pfad-ungueltig-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-pfad-ungueltig-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-pfad-ungueltig-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-pfad-ungueltig-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-pfad-ungueltig-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-pfad-ungueltig-360-pfad">Ablageordner</label>
+            <input class="inp fehler" id="ablage-pfad-ungueltig-360-pfad" type="text" value="ablage/relativ" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-pfad-ungueltig-360-pfad-hilfe ablage-pfad-ungueltig-360-pfad-fehler">
+            <p class="hilfe" id="ablage-pfad-ungueltig-360-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-pfad-ungueltig-360-pfad-fehler" role="alert">Ungültiger Pfad: Nenne einen absoluten Ordnerpfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-nicht-vorhanden">
+  <div class="bst-kopf">
+    <h2>Schritt 2 — abgewiesen: Nicht vorhanden <span class="id">#nicht-vorhanden</span></h2>
+    <p>400 <code>ablage.nicht-vorhanden</code>: der Ordner fehlt. kanbanE legt ihn nicht an; die Frage bleibt stehen und der nächste Versuch geht weiter.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-nicht-vorhanden-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-vorhanden-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-vorhanden-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-vorhanden-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-vorhanden-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-vorhanden-hell-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-nicht-vorhanden-hell-pfad" type="text" value="/srv/kanbane/anhaenge" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-vorhanden-hell-pfad-hilfe ablage-nicht-vorhanden-hell-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-vorhanden-hell-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-vorhanden-hell-pfad-fehler" role="alert">Nicht vorhanden: Diesen Ordner gibt es auf dem Server nicht. Lege ihn vorher an.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-nicht-vorhanden-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-vorhanden-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-vorhanden-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-vorhanden-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-vorhanden-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-vorhanden-dunkel-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-nicht-vorhanden-dunkel-pfad" type="text" value="/srv/kanbane/anhaenge" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-vorhanden-dunkel-pfad-hilfe ablage-nicht-vorhanden-dunkel-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-vorhanden-dunkel-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-vorhanden-dunkel-pfad-fehler" role="alert">Nicht vorhanden: Diesen Ordner gibt es auf dem Server nicht. Lege ihn vorher an.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-nicht-vorhanden-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-vorhanden-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-vorhanden-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-vorhanden-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-vorhanden-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-vorhanden-360-pfad">Ablageordner</label>
+            <input class="inp fehler" id="ablage-nicht-vorhanden-360-pfad" type="text" value="/srv/kanbane/anhaenge" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-vorhanden-360-pfad-hilfe ablage-nicht-vorhanden-360-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-vorhanden-360-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-vorhanden-360-pfad-fehler" role="alert">Nicht vorhanden: Diesen Ordner gibt es auf dem Server nicht. Lege ihn vorher an.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-kein-ordner">
+  <div class="bst-kopf">
+    <h2>Schritt 2 — abgewiesen: Kein Ordner <span class="id">#kein-ordner</span></h2>
+    <p>400 <code>ablage.kein-ordner</code>: der Pfad zeigt auf eine Datei.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-kein-ordner-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-kein-ordner-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-kein-ordner-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-kein-ordner-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-kein-ordner-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-kein-ordner-hell-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-kein-ordner-hell-pfad" type="text" value="/srv/kanbane/ablage.txt" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-kein-ordner-hell-pfad-hilfe ablage-kein-ordner-hell-pfad-fehler">
+            <p class="hilfe" id="ablage-kein-ordner-hell-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-kein-ordner-hell-pfad-fehler" role="alert">Kein Ordner: Dieser Pfad zeigt auf eine Datei. Nenne einen Ordner.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-kein-ordner-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-kein-ordner-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-kein-ordner-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-kein-ordner-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-kein-ordner-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-kein-ordner-dunkel-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-kein-ordner-dunkel-pfad" type="text" value="/srv/kanbane/ablage.txt" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-kein-ordner-dunkel-pfad-hilfe ablage-kein-ordner-dunkel-pfad-fehler">
+            <p class="hilfe" id="ablage-kein-ordner-dunkel-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-kein-ordner-dunkel-pfad-fehler" role="alert">Kein Ordner: Dieser Pfad zeigt auf eine Datei. Nenne einen Ordner.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-kein-ordner-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-kein-ordner-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-kein-ordner-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-kein-ordner-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-kein-ordner-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-kein-ordner-360-pfad">Ablageordner</label>
+            <input class="inp fehler" id="ablage-kein-ordner-360-pfad" type="text" value="/srv/kanbane/ablage.txt" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-kein-ordner-360-pfad-hilfe ablage-kein-ordner-360-pfad-fehler">
+            <p class="hilfe" id="ablage-kein-ordner-360-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-kein-ordner-360-pfad-fehler" role="alert">Kein Ordner: Dieser Pfad zeigt auf eine Datei. Nenne einen Ordner.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-nicht-erlaubt">
+  <div class="bst-kopf">
+    <h2>Schritt 2 — abgewiesen: Nicht erlaubt <span class="id">#nicht-erlaubt</span></h2>
+    <p>400 <code>ablage.nicht-erlaubt</code>: Wurzel, Zertifikats-, Log-, Konfigurations- oder Systemordner (geprüft vor und nach dem Auflösen von Verweisen). Die Meldung nennt nie, welcher geschützte Ort getroffen wurde.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-nicht-erlaubt-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-erlaubt-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-erlaubt-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-erlaubt-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-erlaubt-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-erlaubt-hell-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-nicht-erlaubt-hell-pfad" type="text" value="/etc/kanbane" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-erlaubt-hell-pfad-hilfe ablage-nicht-erlaubt-hell-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-erlaubt-hell-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-erlaubt-hell-pfad-fehler" role="alert">Nicht erlaubt: Diesen Ordner darfst du nicht als Ablage wählen. Nimm einen anderen.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-nicht-erlaubt-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-erlaubt-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-erlaubt-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-erlaubt-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-erlaubt-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-erlaubt-dunkel-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-nicht-erlaubt-dunkel-pfad" type="text" value="/etc/kanbane" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-erlaubt-dunkel-pfad-hilfe ablage-nicht-erlaubt-dunkel-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-erlaubt-dunkel-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-erlaubt-dunkel-pfad-fehler" role="alert">Nicht erlaubt: Diesen Ordner darfst du nicht als Ablage wählen. Nimm einen anderen.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-nicht-erlaubt-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-erlaubt-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-erlaubt-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-erlaubt-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-erlaubt-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-erlaubt-360-pfad">Ablageordner</label>
+            <input class="inp fehler" id="ablage-nicht-erlaubt-360-pfad" type="text" value="/etc/kanbane" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-erlaubt-360-pfad-hilfe ablage-nicht-erlaubt-360-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-erlaubt-360-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-erlaubt-360-pfad-fehler" role="alert">Nicht erlaubt: Diesen Ordner darfst du nicht als Ablage wählen. Nimm einen anderen.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-nicht-schreibbar">
+  <div class="bst-kopf">
+    <h2>Schritt 2 — abgewiesen: Nicht beschreibbar <span class="id">#nicht-schreibbar</span></h2>
+    <p>400 <code>ablage.nicht-schreibbar</code>: die Probe scheitert oder braucht über 10 s (Rechte, ACL, schreibgeschützter Mount, volle Platte).</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-nicht-schreibbar-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-schreibbar-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-schreibbar-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-schreibbar-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-schreibbar-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-schreibbar-hell-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-nicht-schreibbar-hell-pfad" type="text" value="/mnt/daten/ablage" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-schreibbar-hell-pfad-hilfe ablage-nicht-schreibbar-hell-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-schreibbar-hell-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-schreibbar-hell-pfad-fehler" role="alert">Nicht beschreibbar: kanbanE kann in diesem Ordner nicht anlegen, schreiben oder löschen. Prüfe die Rechte des Ordners und ob der Datenträger erreichbar ist.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-nicht-schreibbar-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-schreibbar-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-schreibbar-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-schreibbar-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-schreibbar-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-schreibbar-dunkel-pfad">Ablageordner</label>
+            <input class="inp fehler zeigt-fokus" id="ablage-nicht-schreibbar-dunkel-pfad" type="text" value="/mnt/daten/ablage" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-schreibbar-dunkel-pfad-hilfe ablage-nicht-schreibbar-dunkel-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-schreibbar-dunkel-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-schreibbar-dunkel-pfad-fehler" role="alert">Nicht beschreibbar: kanbanE kann in diesem Ordner nicht anlegen, schreiben oder löschen. Prüfe die Rechte des Ordners und ob der Datenträger erreichbar ist.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-nicht-schreibbar-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-nicht-schreibbar-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-schreibbar-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-nicht-schreibbar-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-nicht-schreibbar-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-nicht-schreibbar-360-pfad">Ablageordner</label>
+            <input class="inp fehler" id="ablage-nicht-schreibbar-360-pfad" type="text" value="/mnt/daten/ablage" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="ablage-nicht-schreibbar-360-pfad-hilfe ablage-nicht-schreibbar-360-pfad-fehler">
+            <p class="hilfe" id="ablage-nicht-schreibbar-360-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+            <p class="fehlertext" id="ablage-nicht-schreibbar-360-pfad-fehler" role="alert">Nicht beschreibbar: kanbanE kann in diesem Ordner nicht anlegen, schreiben oder löschen. Prüfe die Rechte des Ordners und ob der Datenträger erreichbar ist.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-kein-recht">
+  <div class="bst-kopf">
+    <h2>Schritt 2 — kein Recht (403) <span class="id">#kein-recht</span></h2>
+    <p>403 <code>recht.fehlt</code>: die Sperre lässt die Anmeldung zu, also erreicht auch eine Sitzung ohne Superadmin-Recht Schritt 2. Meldung über den Feldern (<code>role="alert"</code>, Fokus auf der Meldung), Feld und Knopf gesperrt; der Ausweg ist die Anmeldung als superadmin.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-kein-recht-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-kein-recht-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-kein-recht-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-kein-recht-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-kein-recht-hell-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <div class="meldung" role="alert" tabindex="-1"><b>Nur der Superadmin legt den Ablageordner fest.</b> <span>Melde dich als superadmin an, um die Einrichtung abzuschließen.</span></div>
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-kein-recht-hell-pfad">Ablageordner</label>
+            <input class="inp" id="ablage-kein-recht-hell-pfad" type="text" autocomplete="off" spellcheck="false" disabled aria-describedby="ablage-kein-recht-hell-pfad-hilfe">
+            <p class="hilfe" id="ablage-kein-recht-hell-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
           <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
         </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-kein-recht-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-kein-recht-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-kein-recht-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-kein-recht-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-kein-recht-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <div class="meldung" role="alert" tabindex="-1"><b>Nur der Superadmin legt den Ablageordner fest.</b> <span>Melde dich als superadmin an, um die Einrichtung abzuschließen.</span></div>
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-kein-recht-dunkel-pfad">Ablageordner</label>
+            <input class="inp" id="ablage-kein-recht-dunkel-pfad" type="text" autocomplete="off" spellcheck="false" disabled aria-describedby="ablage-kein-recht-dunkel-pfad-hilfe">
+            <p class="hilfe" id="ablage-kein-recht-dunkel-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-kein-recht-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-kein-recht-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-kein-recht-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-kein-recht-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-kein-recht-360-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <div class="meldung" role="alert" tabindex="-1"><b>Nur der Superadmin legt den Ablageordner fest.</b> <span>Melde dich als superadmin an, um die Einrichtung abzuschließen.</span></div>
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-kein-recht-360-pfad">Ablageordner</label>
+            <input class="inp" id="ablage-kein-recht-360-pfad" type="text" autocomplete="off" spellcheck="false" disabled aria-describedby="ablage-kein-recht-360-pfad-hilfe">
+            <p class="hilfe" id="ablage-kein-recht-360-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-erfolg">
+  <div class="bst-kopf">
+    <h2>Schritt 2 — Erfolg <span class="id">#erfolg</span></h2>
+    <p>200: Statuszeile in <code>role="status"</code> mit dem aufgelösten Pfad, beide Schritte erledigt, darunter die Startseite (I0001). Nach dem Neuladen bleibt es dabei. Ein zweites Festlegen (409 <code>ablage.bereits-festgelegt</code>, etwa aus einem zweiten Tab) führt auf denselben Zustand mit der Statuszeile „Der Ablageordner ist bereits festgelegt.“</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-erfolg-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <p class="statuszeile" role="status"><b>Ablageordner festgelegt: /srv/kanbane/ablage</b></p>
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Die Einrichtung ist abgeschlossen.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li><span class="nr">2</span>Ablageordner<span class="z ok">erledigt</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-erfolg-hell-h1">
+        <div class="schritt-kopf"><h3 id="ablage-erfolg-hell-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-erfolg-hell-h2">
+        <div class="schritt-kopf"><h3 id="ablage-erfolg-hell-h2">Ablageordner</h3><span class="nr">Schritt 2 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Ablageordner vermerkt</p>
+          <p class="mono">/srv/kanbane/ablage</p>
+          <p class="hin">Der Ordner ist in der Datenbank vermerkt und in dieser Fassung nicht änderbar.</p>
+        </div>
+      </section>
+      </div>
+      <section class="startseite">
+        <h3>kanbanE</h3>
+        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
+      </section>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-erfolg-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <p class="statuszeile" role="status"><b>Ablageordner festgelegt: /srv/kanbane/ablage</b></p>
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Die Einrichtung ist abgeschlossen.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li><span class="nr">2</span>Ablageordner<span class="z ok">erledigt</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-erfolg-dunkel-h1">
+        <div class="schritt-kopf"><h3 id="ablage-erfolg-dunkel-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-erfolg-dunkel-h2">
+        <div class="schritt-kopf"><h3 id="ablage-erfolg-dunkel-h2">Ablageordner</h3><span class="nr">Schritt 2 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Ablageordner vermerkt</p>
+          <p class="mono">/srv/kanbane/ablage</p>
+          <p class="hin">Der Ordner ist in der Datenbank vermerkt und in dieser Fassung nicht änderbar.</p>
+        </div>
       </section>
       </div>
       <section class="startseite">
@@ -1358,37 +2360,219 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       </div>
     </div>
     <div class="fall"><p class="fall-titel">Hell · 360 px</p>
-      <div class="bild s360" data-theme="light" data-zustand="erledigt-360">
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-erfolg-360">
       <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
       <main class="haupt">
-      <p class="statuszeile" role="status"><b>Angemeldet als superadmin</b></p>
+      <p class="statuszeile" role="status"><b>Ablageordner festgelegt: /srv/kanbane/ablage</b></p>
       <div class="kopf2">
         <h2 class="seite">Erster Start</h2>
         <p class="lead">Die Einrichtung ist abgeschlossen.</p>
       </div>
-      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li><span class="nr">2</span>Ablageordner<span class="z">als nächstes</span></li></ol>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li><span class="nr">2</span>Ablageordner<span class="z ok">erledigt</span></li></ol>
       <div class="weg">
-      <section class="schritt" aria-labelledby="erledigt-360-h">
-        <div class="schritt-kopf"><h3 id="erledigt-360-h">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+      <section class="schritt" aria-labelledby="ablage-erfolg-360-h1">
+        <div class="schritt-kopf"><h3 id="ablage-erfolg-360-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
         <div class="fertig">
           <p class="z">Passwort festgelegt</p>
           <p class="mono">Anmeldename superadmin</p>
-          <p class="hin">Das Passwort gilt ab sofort. Ein zweites Festlegen über diese Seite gibt es nicht.</p>
         </div>
       </section>
-      <section class="schritt wartet" aria-disabled="true">
-        <div class="schritt-kopf"><h3>Ablageordner</h3><span class="lbl">folgt mit I0013</span><span class="nr">Schritt 2</span></div>
-        <form class="schritt-inhalt">
-          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
-          <div class="feld"><label for="erledigt-360-pfad">Pfad auf dem Server</label><input class="inp" id="erledigt-360-pfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
-          <div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
-        </form>
+      <section class="schritt" aria-labelledby="ablage-erfolg-360-h2">
+        <div class="schritt-kopf"><h3 id="ablage-erfolg-360-h2">Ablageordner</h3><span class="nr">Schritt 2 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Ablageordner vermerkt</p>
+          <p class="mono">/srv/kanbane/ablage</p>
+          <p class="hin">Der Ordner ist in der Datenbank vermerkt und in dieser Fassung nicht änderbar.</p>
+        </div>
       </section>
       </div>
       <section class="startseite">
         <h3>kanbanE</h3>
         <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
       </section>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="ablage-neuladen">
+  <div class="bst-kopf">
+    <h2>Neuladen oder anderer Browser im Schritt <code>ablage</code> <span class="id">#neuladen</span></h2>
+    <p>Die Sitzung ist weg (Neuladen, anderer Browser, 401): die Sperre lässt nur die Anmeldung zu. Nach der Anmeldung als superadmin steht Schritt 2 offen, Schritt 1 bleibt erledigt — dieselbe Seite wie <a href="#ablage-eingabe">#ablage-eingabe</a>.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · Anmelden</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-neuladen-hell-anmelden">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-neuladen-hell-anmelden-h">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-hell-anmelden-h">Anmelden</h3></div>
+        <form class="schritt-inhalt">
+          <div class="feld">
+            <label for="ablage-neuladen-hell-anmelden-an">Anmeldename</label>
+            <input class="inp zeigt-fokus" id="ablage-neuladen-hell-anmelden-an" type="text" autocomplete="username">
+          </div>
+          <div class="feld">
+            <label for="ablage-neuladen-hell-anmelden-pw">Passwort</label>
+            <input class="inp" id="ablage-neuladen-hell-anmelden-pw" type="password" autocomplete="current-password">
+            <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ablage-neuladen-hell-anmelden-pw">Passwort anzeigen</button>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 1120 px · danach Schritt 2</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="ablage-neuladen-hell-schritt2">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-neuladen-hell-schritt2-h1">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-hell-schritt2-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-neuladen-hell-schritt2-h2">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-hell-schritt2-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-neuladen-hell-schritt2-pfad">Ablageordner</label>
+            <input class="inp zeigt-fokus" id="ablage-neuladen-hell-schritt2-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="ablage-neuladen-hell-schritt2-pfad-hilfe">
+            <p class="hilfe" id="ablage-neuladen-hell-schritt2-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · Anmelden</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-neuladen-dunkel-anmelden">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-neuladen-dunkel-anmelden-h">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-dunkel-anmelden-h">Anmelden</h3></div>
+        <form class="schritt-inhalt">
+          <div class="feld">
+            <label for="ablage-neuladen-dunkel-anmelden-an">Anmeldename</label>
+            <input class="inp zeigt-fokus" id="ablage-neuladen-dunkel-anmelden-an" type="text" autocomplete="username">
+          </div>
+          <div class="feld">
+            <label for="ablage-neuladen-dunkel-anmelden-pw">Passwort</label>
+            <input class="inp" id="ablage-neuladen-dunkel-anmelden-pw" type="password" autocomplete="current-password">
+            <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ablage-neuladen-dunkel-anmelden-pw">Passwort anzeigen</button>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px · danach Schritt 2</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="ablage-neuladen-dunkel-schritt2">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-neuladen-dunkel-schritt2-h1">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-dunkel-schritt2-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-neuladen-dunkel-schritt2-h2">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-dunkel-schritt2-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-neuladen-dunkel-schritt2-pfad">Ablageordner</label>
+            <input class="inp zeigt-fokus" id="ablage-neuladen-dunkel-schritt2-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="ablage-neuladen-dunkel-schritt2-pfad-hilfe">
+            <p class="hilfe" id="ablage-neuladen-dunkel-schritt2-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Anmelden</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-neuladen-360-anmelden">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-neuladen-360-anmelden-h">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-360-anmelden-h">Anmelden</h3></div>
+        <form class="schritt-inhalt">
+          <div class="feld">
+            <label for="ablage-neuladen-360-anmelden-an">Anmeldename</label>
+            <input class="inp zeigt-fokus" id="ablage-neuladen-360-anmelden-an" type="text" autocomplete="username">
+          </div>
+          <div class="feld">
+            <label for="ablage-neuladen-360-anmelden-pw">Passwort</label>
+            <input class="inp" id="ablage-neuladen-360-anmelden-pw" type="password" autocomplete="current-password">
+            <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="ablage-neuladen-360-anmelden-pw">Passwort anzeigen</button>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px · danach Schritt 2</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="ablage-neuladen-360-schritt2">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">erster Start</span></div></header>
+      <main class="haupt">
+      <div class="kopf2">
+        <h2 class="seite">Erster Start</h2>
+        <p class="lead">Das Passwort ist festgelegt. Jetzt fehlt der Ordner, in dem kanbanE Anhänge und Transkripte ablegt.</p>
+      </div>
+      <ol class="schritte" aria-label="Schritte der Einrichtung"><li><span class="nr">1</span>Superadmin<span class="z ok">erledigt</span></li><li class="an"><span class="nr">2</span>Ablageordner<span class="z">in Arbeit</span></li></ol>
+      <div class="weg">
+      <section class="schritt" aria-labelledby="ablage-neuladen-360-schritt2-h1">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-360-schritt2-h1">Passwort des Superadmins</h3><span class="nr">Schritt 1 · erledigt</span></div>
+        <div class="fertig">
+          <p class="z">Passwort festgelegt</p>
+          <p class="mono">Anmeldename superadmin</p>
+        </div>
+      </section>
+      <section class="schritt" aria-labelledby="ablage-neuladen-360-schritt2-h2">
+        <div class="schritt-kopf"><h3 id="ablage-neuladen-360-schritt2-h2">Ablageordner</h3><span class="nr">Schritt 2</span></div>
+        <form class="schritt-inhalt">
+          <p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+          <div class="feld">
+            <label for="ablage-neuladen-360-schritt2-pfad">Ablageordner</label>
+            <input class="inp" id="ablage-neuladen-360-schritt2-pfad" type="text" autocomplete="off" spellcheck="false" aria-describedby="ablage-neuladen-360-schritt2-pfad-hilfe">
+            <p class="hilfe" id="ablage-neuladen-360-schritt2-pfad-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+          </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Speichern und loslegen</button></div>
+        </form>
+      </section>
+      </div>
       </main>
       </div>
     </div>
@@ -1628,11 +2812,10 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
     <li>Fokusring 2 px <code>--kd-accent</code>, am Feld mit <code>outline-offset:2px</code> — außen statt innen wie
       in <code>kd-base.css</code>, damit ein Fehlerrand im fokussierten Feld sichtbar bleibt; am Knopf ebenfalls
       <code>offset:2px</code>.</li>
-    <li>Schritt 2 ist gezeichnet, aber ohne Daten: kein Pfad, keine Prüfung, <code>disabled</code> und
-      <code>aria-disabled="true"</code> am Block. Sein Chip sagt je nach Zustand dasselbe wie die Schrittleiste:
-      „wartet auf Schritt 1“, solange Schritt 1 läuft; „folgt“, wenn die Einrichtung schon
-      abgeschlossen ist; „folgt mit I0013“ nach erfolgreichem Schritt 1. „wartet auf Schritt 1“ steht
-      nie neben einem fertigen Schritt 1. Erst I0013 füllt den Block.</li>
+    <li>Schritt 2 ist mit I0013 gezeichnet (Abschnitte <code>#ablage-*</code>). In den Zuständen mit
+      laufendem Schritt 1 bleibt er inaktiv (<code>disabled</code>, <code>aria-disabled="true"</code>),
+      sein Chip sagt „wartet auf Schritt 1“ — nie neben einem fertigen Schritt 1. Nach Schritt 1 ist er
+      das offene Formular (<a href="#zustand-erledigt">#zustand-erledigt</a>).</li>
     <li>Die Überschrift „Erster Start“ ist auf der echten Seite <code>h1</code>; im Artboard ist sie
       <code>h2</code>, weil die Artboard-Überschrift die <code>h1</code> trägt.</li>
     <li>Keine Symbole nötig: Zustände tragen Text und Farbe, die Farbe ist nie der einzige Träger
@@ -1658,6 +2841,64 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
     <li><b>Layout</b>: <code>body{display:flex;flex-direction:column;min-height:100dvh}</code>, <code>main{flex:1}</code>, <code>footer{flex:none}</code>. Bei kurzem Inhalt steht die Zeile unten im Bild, bei langem (Einrichtung am Handy) am Ende des Dokuments — dann ist sie per Scrollen erreichbar. Kein <code>position:fixed</code> oder <code>sticky</code>: das überlagerte den Inhalt.</li>
     <li><b>Nicht</b>: keine zweite Zeile, kein Logo, kein Icon, keine Sprach- oder Themenwahl — nur der eine Verweis; der Rest der Zeile bleibt leer. Am Handy wächst die Zeile auf 48 px, weil der Verweis die Zielgröße braucht.</li>
   </ul>
+  <h3>Schritt 2 — Ablageordner (I0013, R00028, ADR-0036)</h3>
+  <ul>
+    <li><b>Stelle</b>: Schritt 2 ist das Formular der zweiten Karte im Zustand <code>ablage</code>
+      (Superadmin festgelegt, kein Ordner vermerkt). Erreichbar nach Schritt 1
+      (<a href="#zustand-erledigt">#zustand-erledigt</a>), nach Neuladen oder in einem anderen Browser
+      über die Anmeldung (<a href="#ablage-neuladen">#ablage-neuladen</a>). Schritt 1 fasst in diesen
+      Zuständen nur noch zusammen; die Startseite kommt erst nach dem Ordner.</li>
+    <li><b>Feld</b>: <code>&lt;label&gt;</code> „Ablageordner“, <code>type="text"</code>, keine
+      Vorbelegung, kein <code>placeholder</code> mit Pfad, <code>autocomplete="off"</code>,
+      <code>spellcheck="false"</code>. Der Hilfetext nennt ein Beispiel („Absoluter Pfad auf dem
+      Server, zum Beispiel /srv/kanbane/ablage.“); der Hinweis über dem Feld sagt: „Der Ordner muss auf
+      dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.“</li>
+    <li><b>Keine Regel im Browser</b>: kein <code>maxlength</code>, kein Vorprüfen, kein Normalisieren,
+      kein Trimmen, kein Sperren des Knopfs bei leerem Feld — der Server entscheidet (400 mit Grund).
+      Eine zweite Pfadregel im Browser hätte eigene Grenzwerte („Regel in zwei Sprachen — Grenzwerte
+      abgleichen“); R00028 legt die Regel beim Server ab. Auch ein leeres Feld wird gesendet und
+      bekommt die Meldung „Ungültiger Pfad“ — der Browser entscheidet nichts.</li>
+    <li><b>Einmal absenden</b>: während der Anfrage trägt das Formular <code>aria-busy="true"</code>,
+      das Feld ist <code>readonly</code>, der Knopf ist deaktiviert und heißt „Wird geprüft …“; ein
+      zweiter Klick oder <kbd>Enter</kbd> sendet nicht. Jeder Aufruf trägt eine laufende Kennung;
+      Antworten auf einen älteren Aufruf werden verworfen.</li>
+    <li><b>Abweisungen</b> (400): die Eingabe bleibt stehen, der Fokus springt ins Feld, das Feld trägt
+      <code>aria-invalid="true"</code> und <code>aria-describedby</code> auf Hilfetext und Meldung; die
+      Meldung steht in <code>role="alert"</code>. Wortlaute:
+      <ul>
+        <li><code>ablage.pfad-ungueltig</code> → „Ungültiger Pfad: Nenne einen absoluten Ordnerpfad auf
+          dem Server, zum Beispiel /srv/kanbane/ablage.“</li>
+        <li><code>ablage.nicht-vorhanden</code> → „Nicht vorhanden: Diesen Ordner gibt es auf dem Server
+          nicht. Lege ihn vorher an.“</li>
+        <li><code>ablage.kein-ordner</code> → „Kein Ordner: Dieser Pfad zeigt auf eine Datei. Nenne einen
+          Ordner.“</li>
+        <li><code>ablage.nicht-erlaubt</code> → „Nicht erlaubt: Diesen Ordner darfst du nicht als
+          Ablage wählen. Nimm einen anderen.“ — nennt nie den getroffenen geschützten Ort.</li>
+        <li><code>ablage.nicht-schreibbar</code> → „Nicht beschreibbar: kanbanE kann in diesem Ordner
+          nicht anlegen, schreiben oder löschen. Prüfe die Rechte des Ordners und ob der Datenträger
+          erreichbar ist.“</li>
+      </ul></li>
+    <li><b>Weitere Ausgänge</b>: 403 <code>recht.fehlt</code> → Meldung über den Feldern
+      (<code>role="alert"</code>, Fokus auf der Meldung, Feld und Knopf gesperrt), siehe
+      <a href="#ablage-kein-recht">#ablage-kein-recht</a>. 401 → Anmeldung (D0003), danach zurück in
+      Schritt 2. 409 <code>ablage.bereits-festgelegt</code> → Erfolgszustand mit der Statuszeile „Der
+      Ablageordner ist bereits festgelegt.“ 415, 5xx und Netzfehler → dieselbe Meldungsfläche wie
+      <a href="#zustand-fehlgeschlagen">#zustand-fehlgeschlagen</a> („Das Festlegen hat nicht
+      geklappt. Bitte erneut versuchen.“), Eingaben bleiben, Knopf wieder aktiv; nicht neu gezeichnet.</li>
+    <li><b>Erfolg</b>: 200 → Statuszeile „Ablageordner festgelegt: &lt;aufgelöster Pfad&gt;“ in
+      <code>role="status"</code>, beide Schritte erledigt, Startseite (I0001). Die Adresse ist
+      <code>#/</code>; die Statuszeile wird auf der Startseite angesagt.</li>
+    <li><b>Fokus</b>: beim Anzeigen im Feld; bei <code>pointer:coarse</code> setzt die Seite ihn nicht
+      selbst — die Bildschirmtastatur schöbe den Knopf aus dem Bild, die 360er-Bilder zeigen darum
+      keinen Ring. Nach einer Abweisung im Feld; bei 403 auf der Meldung.</li>
+    <li><b>Maße und Farbe</b>: wie Schritt 1 — Feld und Knopf <code>--kd-row</code> 28 px; die
+      360er-Bilder setzen <code>--kd-ziel:48px</code> wie die Fußzeile (in Schritt 2 nutzt sie kein
+      Element). Fehlerzeile <code>--kd-warn</code> auf der Fläche 5,87:1 hell / 6,04:1
+      dunkel, Fehlerpaar der Meldungsfläche 7,35:1 / 7,75:1, Erfolgspaar 8,54:1 / 8,73:1 (Rechnung aus
+      der Notiz oben, dieselben Tokens).</li>
+    <li><b>Nicht</b>: keine Vorbelegung aus einer Konfiguration (ADR-0036 Frage 1 C), kein zweiter Weg,
+      kein „Ordner anlegen“, keine Ordnerauswahl, kein Bild.</li>
+  </ul>
   <h3>Breiten (gemessen, Kopfzeile der Probe)</h3>
   <ul>
     <li>Viewport-Meta bleibt <code>width=device-width, initial-scale=1</code>; die Seite ist eine Spalte, die
@@ -1674,6 +2915,10 @@ Enter in einem Feld sendet (<code>&lt;form&gt;</code> mit einem Submit-Knopf), <
       Startseite aus I0001.</li>
     <li>Der Hinweis auf den Notweg <code>kanbanE --superadmin-passwort</code> aus der Vorlage entfällt hier —
       I0010 ist nicht gebaut.</li>
+    <li>Die Wortlaute der fünf Gründe, der 403-Meldung und der Statuszeilen sind Vorschläge; Freigabe
+      durch den <code>product-owner</code>.</li>
+    <li>415, 5xx und Netzfehler in Schritt 2 sind nicht neu gezeichnet: sie nutzen die Meldungsfläche
+      aus <a href="#zustand-fehlgeschlagen">#zustand-fehlgeschlagen</a>.</li>
   </ul>
 </section>
 </div>
