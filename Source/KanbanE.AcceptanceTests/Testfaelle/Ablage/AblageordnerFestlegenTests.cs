@@ -211,6 +211,7 @@ public sealed class AblageordnerFestlegenTests
             "POST /api/einrichtung/superadmin"];
         var registrierte = einrichtung.RegistrierteApiWege().Except(frei).ToArray();
         Assert.That(registrierte.Length, Is.GreaterThanOrEqualTo(3));
+        Assert.That(registrierte, Is.SupersetOf(["GET /api/signale", "POST /api/signale", "PUT /api/signale/{schluessel}", "DELETE /api/signale/{schluessel}"]));
         var wege = registrierte.Concat(["GET /API/boards", "GET /api/boards/", "GET /api/instanz/../boards", "PUT /api/einrichtung/ablage"]);
         foreach (var weg in wege)
         {

@@ -23,6 +23,8 @@ ausgang = 10
 name = "Datenzugriff"
 pfade = ["Source/KanbanE.BL/Datenzugriff/SqlZugriff.cs"]
 breit = true
+# Die breite Auswahl soll auch bei wachsender Zahl der Integrationsklassen alle enthalten (I0022: drei Signale-Klassen mehr).
+ohne_kappung = true
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 
 [[fall]]
@@ -44,6 +46,8 @@ zusatz = ["vertrag.sh"]
 name = "NuGet-Paket in der Programmbeschreibung"
 pfade = ["Source/KanbanE.Web/KanbanE.Web.csproj"]
 direkt = ["LizenzinhaltTests"]
+# Die breite Auswahl muss mit den Signale-Integrationsklassen (I0022) bei einem Worker kappen.
+ausgang = 10
 
 [[fall]]
 name = "Neue eingebettete Schrift"
@@ -80,8 +84,9 @@ zusatz = ["vertrag.sh", "actionlint"]
 # Für neue Klassen ohne Laufzeit in der Vorlage gilt das 90. Perzentil des jeweiligen Projekts.
 # Dazu die vier Datei-Integrationsklassen von I0005 (Zusammenführung in der Merge-Wache).
 # Mit den Integrations- und Leitklassen der Ablage muss ein einzelner Worker kappen.
+# I0022: drei SQL-Integrationsklassen zum 90. Perzentil der Laufzeitvorlage.
 ausgang = 10
-soll = 1718.70
+soll = 1776.64
 
 [[fall]]
 name = "I0013 – Ablageordner"
