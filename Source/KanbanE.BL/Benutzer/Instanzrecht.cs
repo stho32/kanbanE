@@ -13,4 +13,6 @@ public static class Instanzrecht
         benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 
     public static bool DarfKlassenvorgabePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
+
+    public static bool DarfAnwendungsregisterPflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
 }
