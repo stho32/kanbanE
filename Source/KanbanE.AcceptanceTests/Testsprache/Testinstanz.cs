@@ -87,6 +87,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task<string?> SendeAngekuendigtenRumpfNieAsync(string pfad, string cookie, int fristInSekunden) =>
         _apiTreiber.SendeAngekuendigtenRumpfNieAsync(new Uri(Adresse), pfad, cookie, fristInSekunden);
 
+    public Task<string?> SendeNurKopfAsync(string pfad, string cookie, int inhaltslaenge) =>
+        _apiTreiber.SendeNurKopfAsync(new Uri(Adresse), pfad, cookie, inhaltslaenge);
+
     public async Task<string> RufeEinrichtungszustandAsync()
     {
         return await _apiTreiber.RufeEinrichtungszustandAsync(Adresse);

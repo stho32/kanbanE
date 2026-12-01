@@ -7,7 +7,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 [Category("Akzeptanz")]
 public sealed class PersonAnlegenTests
 {
-    // Erwartet rot, solange der Personenendpunkt noch fehlt (R00033).
     [Test]
     public async Task Wenn_Mi_und_Jb_Personen_anlegen_dann_entstehen_ein_Agent_und_ein_Mensch_ohne_Benutzer()
     {
@@ -83,14 +82,40 @@ public sealed class PersonAnlegenTests
     }
 
     [Test]
+    public async Task Wenn_die_tausendste_Person_angelegt_ist_dann_darf_nur_noch_ein_Benutzer_hinzu()
+    {
+        await using var anlegen = await PersonAnlegen.GegebenEingerichtetMitMiUndJbAsync();
+        await anlegen.Gegeben999PersonenAsync();
+
+        var letzte = await anlegen.WennMiAnlegtAsync("letzte", "Letzte Person", "human");
+        PersonenApi.PruefeAngelegt(letzte, "letzte", "Letzte Person", "human");
+        var zuViel = await anlegen.WennMiAnlegtAsync("weitere", "Weitere Person", "agent");
+        PersonenApi.PruefeAbgewiesen(zuViel, 409, "person.zu-viele");
+        Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((1000, 3)));
+        var benutzer = await anlegen.WennSuperadminBenutzerAnlegtAsync("tk", "tk");
+        Assert.That(benutzer.Status, Is.EqualTo(201), benutzer.Inhalt);
+        Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((1001, 4)));
+    }
+
+    [Test]
     public async Task Wenn_derselbe_Name_bei_Erfolg_und_Abweisung_gesendet_wird_dann_steht_er_nicht_im_Protokoll()
     {
         await using var anlegen = await PersonAnlegen.GegebenEingerichtetMitMiUndJbAsync();
-        const string marke = "<b>Marke7Q</b>";
+        const string marke = "Marke7Q";
 
         PersonenApi.PruefeAngelegt(await anlegen.WennMiAnlegtAsync("entw", marke, "agent"), "entw", marke, "agent");
         PersonenApi.PruefeAbgewiesen(await anlegen.WennMiAnlegtAsync("entw", marke, "agent"), 409, "person.kuerzel-vergeben");
         PersonenApi.PruefeAbgewiesen(await anlegen.WennMiAnlegtAsync("ENTW", marke, "agent"), 400, "kuerzel.ungueltig");
-        await anlegen.DannStehenNurKennungenImProtokollAsync("Marke7Q");
+        await anlegen.DannStehenNurKennungenImProtokollAsync(marke);
+    }
+
+    [Test]
+    public async Task Wenn_ein_Name_Fremdtext_enthaelt_dann_bleibt_er_ein_unveraenderter_Textwert()
+    {
+        await using var anlegen = await PersonAnlegen.GegebenEingerichtetMitMiUndJbAsync();
+        const string name = "<b>Beschriftung</b>";
+        var mensch = await anlegen.WennJbAnlegtAsync("text", name, "human");
+        PersonenApi.PruefeAngelegt(mensch, "text", name, "human");
+        Assert.That((await anlegen.PersonenMitKuerzelAsync("text")).Select(p => p.Name), Is.EqualTo(new[] { name }));
     }
 }

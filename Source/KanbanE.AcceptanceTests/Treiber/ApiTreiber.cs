@@ -159,6 +159,19 @@ internal sealed class ApiTreiber
         return await antwort.ReadLineAsync(ende.Token);
     }
 
+    public async Task<string?> SendeNurKopfAsync(Uri adresse, string pfad, string cookie, int inhaltslaenge)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        using var tcp = new TcpClient();
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
+        var kopf = $"POST {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nCookie: {cookie}\r\n" +
+            $"Content-Type: application/json\r\nContent-Length: {inhaltslaenge}\r\nConnection: close\r\n\r\n";
+        await tls.WriteAsync(Encoding.ASCII.GetBytes(kopf), ende.Token);
+        await tls.FlushAsync(ende.Token);
+        using var antwort = new StreamReader(tls);
+        return await antwort.ReadLineAsync(ende.Token);
+    }
+
     private async Task<SslStream> VerbindeTlsAsync(TcpClient tcp, Uri adresse, CancellationToken ct)
     {
         var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");

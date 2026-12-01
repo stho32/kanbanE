@@ -87,7 +87,18 @@ zusatz = ["vertrag.sh", "actionlint"]
 # I0022: drei SQL-Integrationsklassen zum 90. Perzentil der Laufzeitvorlage.
 # Der Download des Stammzertifikats (I0018) ergänzt die Datei-Integration und die Browserfläche.
 ausgang = 10
-soll = 1799.31
+# I0133 ergänzt eine weitere Integrationsklasse für den Personen-Interactor.
+soll = 1799.66
+
+[[fall]]
+name = "I0133 – Person anlegen"
+pfade = ["Source/KanbanE.BL/Personen/PersonAnlegen.cs",
+         "Source/KanbanE.Web/Personen/Personenendpunkt.cs",
+         "Source/KanbanE.BL.IntegrationTests/Personen/PersonAnlegenTests.cs",
+         "Source/KanbanE.AcceptanceTests/Testfaelle/Personen/PersonAnlegenTests.cs"]
+ohne_kappung = true
+muss = ["KanbanE.BL.IntegrationTests.Personen.PersonAnlegenTests",
+        "KanbanE.AcceptanceTests.Testfaelle.Personen.PersonAnlegenTests"]
 
 [[fall]]
 name = "I0013 – Ablageordner"

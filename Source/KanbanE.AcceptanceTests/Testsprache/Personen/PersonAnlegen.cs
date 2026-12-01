@@ -2,6 +2,7 @@ using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Personen;
 
@@ -13,6 +14,7 @@ internal sealed class PersonAnlegen : IAsyncDisposable
     private readonly PersonenApi _api;
     private readonly string _mi;
     private readonly string _jb;
+    private readonly List<string> _gesendetePersonenangaben = [];
 
     private PersonAnlegen(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz,
         PersonenApi api, string mi, string jb)
@@ -54,12 +56,30 @@ internal sealed class PersonAnlegen : IAsyncDisposable
 
     // Ein Key darf später wie eine Sitzung anlegen (I0031).
     public Task<Apiantwort> WennMiAnlegtAsync(string kuerzel, string name, string art) =>
-        _api.SendeAsync(Angaben(kuerzel, name, art), _mi);
+        WennMiRohangabenSendetAsync(Angaben(kuerzel, name, art));
 
     public Task<Apiantwort> WennJbAnlegtAsync(string kuerzel, string name, string art) =>
         _api.SendeAsync(Angaben(kuerzel, name, art), _jb);
 
-    public Task<Apiantwort> WennMiRohangabenSendetAsync(string inhalt) => _api.SendeAsync(inhalt, _mi);
+    public Task<Apiantwort> WennMiRohangabenSendetAsync(string inhalt)
+    {
+        _gesendetePersonenangaben.Add(inhalt);
+        return _api.SendeAsync(inhalt, _mi);
+    }
+
+    public async Task Gegeben999PersonenAsync()
+    {
+        await using var verbindung = new SqlConnection(_datenbank.Verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 SELECT CONCAT(N'fuell', value), N'Füllperson', 2, SYSDATETIMEOFFSET()
+                   FROM GENERATE_SERIES(1, 996);
+            """;
+        await befehl.ExecuteNonQueryAsync();
+        Assert.That(await ZaehleAsync(), Is.EqualTo((999, 3)));
+    }
 
     public async Task DannIstDieZugangsgrenzeWirksamAsync()
     {
@@ -67,6 +87,8 @@ internal sealed class PersonAnlegen : IAsyncDisposable
         var zuGross = angaben.PadRight(16385);
         await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, null, "text/plain"), 401, "anmeldung.erforderlich");
         await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, _mi, "text/plain"), 415, "anfrage.kein-json");
+        await _api.PruefeAbweisungVorDemLesenAsync(_mi);
+        Assert.That(await ZaehleAsync(), Is.EqualTo((3, 3)));
         await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, _mi), 413, "anfrage.zu-gross");
         await PruefeOhneAnlageAsync(_api.SendeAsync(angaben.PadRight(1024 * 1024), _mi, gestueckelt: true), 413, "anfrage.zu-gross");
         var erlaubt = await _api.SendeAsync(angaben.PadRight(16384), _mi);
@@ -112,14 +134,21 @@ internal sealed class PersonAnlegen : IAsyncDisposable
         var roheZeilen = _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToArray();
         Assert.That(roheZeilen.Count(EnthaeltMarke), Is.Zero);
         Assert.That(roheZeilen.Append($"{{\"name\":\"{marke}\"}}").Count(EnthaeltMarke), Is.EqualTo(1));
-        Assert.That(EnthaeltMarke(Angaben("entw", marke, "agent")), Is.True);
+        Assert.That(_gesendetePersonenangaben.Count(EnthaeltMarke), Is.EqualTo(3));
     }
 
     public async ValueTask DisposeAsync()
     {
-        await _instanz.DisposeAsync();
-        await _konfiguration.DisposeAsync();
-        await _datenbank.DisposeAsync();
+        try
+        {
+            await _instanz.BeendeGeordnetAsync();
+        }
+        finally
+        {
+            await _instanz.DisposeAsync();
+            await _konfiguration.DisposeAsync();
+            await _datenbank.DisposeAsync();
+        }
     }
 
     private static string Angaben(string kuerzel, string name, string art) => JsonSerializer.Serialize(new { kuerzel, name, art });

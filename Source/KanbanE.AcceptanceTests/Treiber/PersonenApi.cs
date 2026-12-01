@@ -26,6 +26,12 @@ internal sealed class PersonenApi(Testinstanz instanz, string superadmin)
     public Task<Apiantwort> SendeAsync(string inhalt, string? cookie, string typ = Json, bool gestueckelt = false) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Pfad, inhalt, typ, cookie, Gestueckelt: gestueckelt));
 
+    public async Task PruefeAbweisungVorDemLesenAsync(string cookie)
+    {
+        var statuszeile = await instanz.SendeNurKopfAsync(Pfad, cookie, 16385);
+        Assert.That(statuszeile, Does.StartWith("HTTP/1.1 413 "));
+    }
+
     public Task<Apiantwort> VersucheArtAendernAsync(string cookie) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, Pfad + "/entw", """{"art":"human"}""", Json, cookie));
 
