@@ -78,8 +78,17 @@ fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 zusatz = ["vertrag.sh", "actionlint"]
 # Die breite Auswahl umfasst nun auch die Integrationsprüfungen für den Zertifikatswechsel (I0004).
 # Für neue Klassen ohne Laufzeit in der Vorlage gilt das 90. Perzentil des jeweiligen Projekts.
+# Dazu die vier Datei-Integrationsklassen von I0005 (Zusammenführung in der Merge-Wache).
 # Der explizite Messtest ist weiterhin nicht in den Laufzeiten der Prüfklassen enthalten.
-soll = 1323.40
+soll = 1600.30
+
+[[fall]]
+name = "I0005 – Stammzertifikat ausgeben"
+pfade = ["Source/KanbanE.BL/Zertifikate/StammzertifikatAusgebenInteractor.cs",
+         "Source/KanbanE.AcceptanceTests/Testfaelle/Zertifikate/StammzertifikatAusgebenTests.cs"]
+muss = ["StammzertifikatAusgebenTests", "StammzertifikatTests", "SonderlaufTests"]
+erwartet = ["AusgabezielTests", "StammzertifikatAusgebenInteractorTests",
+            "StammzertifikatdateiTests", "StammzertifikatsablageTests", "NurHttpsTests"]
 
 [[fall]]
 name = "#177 – KarteBewegenTests mit verschachtelten Hilfstypen"
