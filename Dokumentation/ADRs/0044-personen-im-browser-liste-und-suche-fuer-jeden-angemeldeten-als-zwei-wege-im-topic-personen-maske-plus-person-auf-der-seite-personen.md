@@ -79,7 +79,7 @@ Das Merkmal „mit Benutzer“ heißt: existiert eine Zeile in `dbo.Benutzer` mi
 
 | Aufruf | Wer | Antwort |
 |---|---|---|
-| `GET /api/personen?q=&art=&seite=&proSeite=` | jeder Angemeldete, Sitzung **oder** Key (`.AuchMitKey()`; I0031 trägt ihn in die Liste der Key-Wege ein) | 200 `{eintraege: [{kuerzel, name, art, mitBenutzer}], seite, proSeite, gesamt}` |
+| `GET /api/personen?q=&art=&seite=&proSeite=` | jeder Angemeldete, Sitzung **oder** Key (`.AuchMitKey()`, seit der Berichtigung vom 2026-12-01 schon in #189; der Eintrag in die Key-Wege und der Abtasttest B0388 gehören zu den Bubbles dieser Karte) | 200 `{eintraege: [{kuerzel, name, art, mitBenutzer}], seite, proSeite, gesamt}` |
 | `GET /api/personen-suche?q=` | jeder Angemeldete, Sitzung **oder** Key (wie oben) | 200 `{treffer: [{kuerzel, name, art}], mehr}` |
 | `POST /api/personen` | jeder Angemeldete | unverändert (ADR-0041) |
 
@@ -87,7 +87,7 @@ Es gibt **kein 403** an diesen Wegen (kein Recht, nur Anmeldepflicht), **keinen 
 
 - **Liste**: `q` (Teilzeichenkette in Name oder Kürzel; nach Trimmen 0–64 UTF-16-Einheiten, ohne Steuerzeichen; die LIKE-Zeichen `% _ [` werden maskiert; sonst `lesen.suche-ungueltig`), `art` (`human` oder `agent`; fehlt = beide; anderer Text, auch `Human` oder leer ⇒ 400 `lesen.art-ungueltig`), `seite` 1–1000 (Vorgabe 1; 0, negativ, kein Zahlwert, über 1000 ⇒ 400 `lesen.seite-ungueltig`; eine Seite hinter dem Ende ist 200 mit leerem `eintraege`, `gesamt` bleibt), `proSeite` 1–100 (Vorgabe 40; sonst 400 `lesen.pro-seite-ungueltig`). Die Obergrenze 1000 für `seite` folgt aus Obergrenze 1000 Personen bei `proSeite = 1`; sie macht Überlauf im `OFFSET` unmöglich. Reihenfolge: nach `Name`, dann `Kürzel` (Gleichstand eindeutig). `art` in der Antwort `human`/`agent`; `mitBenutzer` ist `true`, wenn die Person einen Benutzer hat (der Superadmin `sa`: `true`). Nie `Id`, nie Anmeldename, nie `AngelegtVonBenutzerId`. Mit I0134 kommen **nur** `zustand` (`aktiv`/`stillgelegt`) und der Parameter `zustand` hinzu, die Sortierung stellt dann aktive voran; der Test „Felder genau …“ wird dort um `zustand` erweitert.
 - **Suche**: `q` nach Trimmen 1–64, ohne Steuerzeichen (leer, nur Leerraum ⇒ 400 `lesen.suche-ungueltig`: es gibt kein „alle auflisten“); trifft, wenn das Kürzel mit dem kleingeschriebenen `q` beginnt (Kürzel sind klein; Kleinschreibung unabhängig von der Kultur) **oder** der Name `q` enthält; Kürzel-Gleichheit zuerst, dann Kürzel-Anfang, dann Name; **höchstens 20**, die Abfrage liest `TOP 21` und meldet `mehr`. Felder nur `kuerzel`, `name`, `art`. Mit I0134 kommt der Filter „nicht stillgelegt“ in diese Abfrage (Kriterium dort, wie „nie Gelöschte“ bei I0021).
-- **Zwischenspeicher**: Antworten mit `Cache-Control: no-cache` und `Vary: Cookie` (wie `GET /api/klassen`); die Seite zeigt nach dem Anlegen den aktuellen Stand.
+- **Zwischenspeicher**: *berichtigt 2026-12-01* — der Weg setzt **keinen eigenen** `Cache-Control`-Kopf; es gilt `no-store` aus der Kette für alle `/api` (Angriffsmatrix E2). Die Seite zeigt nach dem Anlegen den aktuellen Stand. (Ursprünglich: `no-cache` und `Vary: Cookie` wie `GET /api/klassen`.)
 - **Protokoll**: `personen.gelesen seite=<n> proSeite=<n> art=<…|->` und `personen.gesucht treffer=<n>`; **nie** der Suchtext, nie ein Name (Probe „Markenwort im Log“, wie bei `GET /api/boards`); Abweisungen als `anfrage.abgewiesen grund=lesen.…` wie dort.
 - **Datenbank**: keine Migration, kein neuer Index (≤ 1000 Zeilen, `UQ_Person_Kuerzel` trägt den Kürzelvergleich). Lesen mit der Standardisolation, **ohne** `UPDLOCK`; ein paralleles Anlegen kann eine Seite verschieben (Reihenfolge nach Name/Kürzel ist eindeutig, eine Person erscheint nie doppelt in **einer** Antwort), über zwei Aufrufe kann sie auf keiner oder beiden Seiten stehen — benannte Schwäche, kein Korrekturbedarf bei ≤ 1000 Personen.
 
@@ -142,9 +142,18 @@ Die Übersicht trägt Rechtefilter, das Verzeichnis nicht: darum nie beides an e
 - Das Topic `Personen` liest `dbo.Benutzer` (Merkmal „mit Benutzer“); kein Aufruf in `Benutzer`. Der Abtasttest über SQL-Texte von ADR-0043 deckt diese Abfrage, sobald die Spalte `GeloeschtAm` existiert; wer I0021 baut, ergänzt `GeloeschtAm IS NULL` hier.
 - `index.html`: neuer Eintrag im Kontomenü, Route `#/personen`; `personen.js` und `personen.css` (A00095). **Gemeinsame Hilfen mit #188**: Seitenwähler, Dialograhmen, Fehlerabbildung und Fokusführung der Masken liegen in einer Datei, die der **zuerst Bauende** von #188 und #189 anlegt (`wwwroot/maske-bausteine.js`), der zweite nutzt sie; keine Kopie. Bestand zum Ableiten: `board-anlegen.js`, `aufgabe-neu.js`, `signale.js`, `klassen.js`.
 - A00003 nennt die zwei Wege, A00006 die Maske, A00004 die neuen Integrationen, A00052 die Lesefragen, A00090 verwandt A00094.
-- Der Abtasttest „jeder Weg ist anonym, nur Sitzung oder auch Key“ (ADR-0042) deckt zwei neue Wege: beide mit Key; **bis I0031** gibt es keine Keys, der Satz steht als Hinweis im Test, I0031 trägt `personen` und `personen-suche` in die Key-Wege ein.
+- Der Abtasttest „jeder Weg ist anonym, nur Sitzung oder auch Key“ (ADR-0042) deckt zwei neue Wege: beide mit Key; *berichtigt 2026-12-01*: API-Keys (#28, `Keyfreigabe`, `.AuchMitKey()`) liegen auf `main`, „bis I0031 gibt es keine Keys“ ist überholt. Der Abtasttest B0388 („Key-Wege genau …“) wird in #189 um `GET /api/personen` und `GET /api/personen-suche` erweitert; `POST /api/personen` bleibt ohne Key (403 `anmeldung.sitzung-erforderlich`). Der Zweig wird vor B0427/B0428 auf `main` rebased.
 - Bubble-Nummern ab B0421 (Reservierung im Bericht; B0420 ist über `main` und alle `karte/*` die höchste), R00038, Interactions ab I0190 (I0187 ist die höchste auf `karte/188`; I0188 und I0189 sind frei geblieben und nicht Teil dieser Karte).
 - Fehlercodes `lesen.*` statt eigener Namen; ADR-0043 sagt `suche.ungueltig`, der planer von #188 hat auf `lesen.suche-ungueltig` angeglichen — diese ADR nimmt die `lesen.*`-Form von vornherein.
+
+## Berichtigung 2026-12-01 (nach der Angriffsmatrix, Karte #189)
+
+Quelle: `Dokumentation/Sicherheit/Angriffsmatrix-I0190.md`, Entscheidungen E1 und E2 (security-reviewer), vom Director übernommen. Die Entscheidung der ADR (Sitzung oder Key) bleibt; berichtigt sind zwei Ausführungsdetails:
+
+1. **Key (E1)**: der Key ist an `GET /api/personen` und `GET /api/personen-suche` erlaubt (`.AuchMitKey()`), an `POST /api/personen` nicht. Die Vertagung auf I0031 entfällt, weil #28 (API-Keys) auf `main` liegt; der Key-Wege-Abtasttest B0388 wird in #189 um beide Wege erweitert.
+2. **Cache-Control (E2)**: `no-store` aus der Kette bleibt, der Weg setzt keinen eigenen Kopf (statt `no-cache` + `Vary: Cookie`); ein Key-Aufruf und ein Cookie-Aufruf teilen so nie eine Antwort.
+
+Modell A00094 nennt „Sitzung oder Key“ schon und braucht keine Änderung.
 
 ## Pre-Mortem
 
@@ -153,7 +162,7 @@ Die Übersicht trägt Rechtefilter, das Verzeichnis nicht: darum nie beides an e
 - *…weil* ein Name mit Markup in der Liste ausgeführt wurde. Gegenmittel: X00013; Browserprobe mit Markenname in allen Anzeigeorten, auch in der Statuszeile nach dem Anlegen und im Fehlerfall.
 - *…weil* I0134 oder I0135 eine Adresse oder einen Feldnamen von Liste oder Suche änderte und die Auswahl brach. Gegenmittel: der Test „Felder genau …“ steht je Weg (nur ergänzen, nie umbenennen); die Übersicht bekommt einen eigenen Weg; Abgrenzungstabelle oben.
 - *…weil* `GET /api/personen/{kuerzel}` oder `…/suche` mit dem Kürzel `suche` kollidierte. Gegenmittel: Suche unter `/api/personen-suche`; Architektur-/Akzeptanztest legt die Person `suche` an und ruft `GET /api/personen-suche?q=suche` → 200 mit Treffer (kein 405).
-- *…weil* ein Agent mit Key die Seite nicht lesen konnte (403 aus Gewohnheit der Instanzwege). Gegenmittel: kein 403 an diesen Wegen; Test mit Nicht-Superadmin; Key-Fall mit I0031.
+- *…weil* ein Agent mit Key die Seite nicht lesen konnte (403 aus Gewohnheit der Instanzwege). Gegenmittel: kein 403 an diesen Wegen; Test mit Nicht-Superadmin; Key-Fall in #189 (B0388, nach Berichtigung 2026-12-01).
 - *…weil* eine Seite beim parallelen Anlegen eine Person doppelt oder gar nicht zeigte. Gegenmittel: eindeutige Reihenfolge (Name, Kürzel), die Seite lädt nach dem Anlegen neu; benannte Schwäche, kein Fehler bei dieser Größe.
 - *…weil* der Kontomenü-Eintrag nach I0161 doppelt stand (Menü „Mehr“ und Konto). Gegenmittel: I0161 bekommt den Hinweis, den Eintrag zu **verlegen**; Test auf genau einen Eintrag „Personen“ in der Kopfzeile.
 
