@@ -237,7 +237,7 @@ Je Team-Spalte: was ausgelöst wird, wenn eine Karte sie betritt, und wie danach
   - Muss offen → Ohne Mensch nicht lösbar („Architektur: Muss offen“)
 
 ### Detailplanung
-- **Betritt die Karte die Spalte**, nacheinander. Wissen im Auftrag: Freigabe von Artboards.
+- **Betritt die Karte die Spalte**, nacheinander. Wissen im Auftrag: Freigabe von Artboards; hat der architekt für denselben Bibliotheksstand eine Wegwerfprobe gebaut, nennt der Auftrag ihren Quelltextpfad — der planer übernimmt den passenden Aufbau in die eigene Ablage und fährt nur seine eigenen Fälle (factory-optimizer kanbanE #7).
   - planer verfeinert bis Bubble, schreibt die Anforderung und setzt die Labels — immer `beginne … --treiber claude --modell opus` (Betreiber 2026-11-28), nicht Flash (factory-optimizer #272: planer-1 auf Flash entartete, 3,10 $)
   - fachspezialist klärt neue Begriffe, wenn Label `begriffe`
   - ux-reviewer als Vorprüfung der Anforderung, wenn Label `oberflaeche`
