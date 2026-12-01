@@ -1,0 +1,106 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Keys;
+using KanbanE.BL.IntegrationTests.Testhilfen;
+using KanbanE.BL.Migrationen;
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.BL.IntegrationTests.Benutzer.Keys;
+
+[TestFixture]
+public sealed class ApiKeyRepositoryTests
+{
+    private static readonly DateTimeOffset Jetzt = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+    private static readonly CancellationToken Ct = CancellationToken.None;
+
+    [Test]
+    public async Task Wenn_ein_Key_gespeichert_wird_dann_ist_er_nach_Hash_und_nur_in_der_eigenen_Liste_auffindbar()
+    {
+        await using var datenbank = await MitSuperadminAsync();
+        var (repository, benutzerId) = await RepositoryMitBenutzerAsync(datenbank);
+        var key = Key("factory");
+
+        var ausgang = await repository.LegeAnAsync(benutzerId, key.Eintrag, key.Hash, Ct);
+
+        Assert.That(ausgang, Is.EqualTo(Keyanlegeausgang.Angelegt));
+        var gefunden = await repository.FindeAktivenBenutzerAsync(key.Hash, Ct);
+        Assert.That(gefunden?.Id, Is.EqualTo(benutzerId));
+        Assert.That(gefunden?.KeyId, Is.EqualTo(key.Eintrag.Id));
+        Assert.That(await repository.FindeAktivenBenutzerAsync(new string('f', 64), Ct), Is.Null);
+        Assert.That((await repository.LiesEigeneAsync(benutzerId, Ct)).Anzahl, Is.EqualTo(1));
+        Assert.That((await repository.LiesEigeneAsync(benutzerId + 1, Ct)).Anzahl, Is.Zero);
+        var vergeben = await LegeAnAsync(repository, benutzerId, "factory");
+        Assert.That(vergeben, Is.EqualTo(Keyanlegeausgang.NameVergeben));
+        Assert.That((await repository.LiesEigeneAsync(benutzerId, Ct)).Anzahl, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_nach_dem_Zaehlen_ein_zweiter_Schreiber_kommt_dann_bleibt_der_Platz_bis_zum_Einfuegen_gesperrt()
+    {
+        await using var datenbank = await MitSuperadminAsync();
+        var (repository, benutzerId) = await RepositoryMitBenutzerAsync(datenbank);
+        for (var nummer = 0; nummer < 19; nummer++)
+        {
+            Assert.That(await LegeAnAsync(repository, benutzerId, $"Key {nummer}"), Is.EqualTo(Keyanlegeausgang.Angelegt));
+        }
+
+        var hakenAufgerufen = false;
+        var mitHaken = new ApiKeyRepository(datenbank.Verbindungszeichenfolge, async ct =>
+        {
+            hakenAufgerufen = true;
+            await using var verbindung = new SqlConnection(datenbank.Verbindungszeichenfolge);
+            await verbindung.OpenAsync(ct);
+            await using var befehl = verbindung.CreateCommand();
+            befehl.CommandText = """
+                SET LOCK_TIMEOUT 0;
+                SELECT Id
+                  FROM dbo.Benutzer WITH (UPDLOCK, HOLDLOCK)
+                 WHERE Id = @BenutzerId;
+                """;
+            befehl.Parameters.AddWithValue("@BenutzerId", benutzerId);
+            var fehler = Assert.ThrowsAsync<SqlException>(async () => await befehl.ExecuteScalarAsync(ct));
+            Assert.That(fehler!.Number, Is.EqualTo(1222), "Die Schreibsperre muss bis nach dem Einfügen gelten.");
+        });
+
+        Assert.That(await LegeAnAsync(mitHaken, benutzerId, "Letzter Platz"), Is.EqualTo(Keyanlegeausgang.Angelegt));
+        Assert.That(hakenAufgerufen, Is.True);
+        Assert.That(await LegeAnAsync(repository, benutzerId, "Ein weiterer"), Is.EqualTo(Keyanlegeausgang.ZuViele));
+        Assert.That((await repository.LiesEigeneAsync(benutzerId, Ct)).Anzahl, Is.EqualTo(20));
+    }
+
+    private static async Task<Testdatenbank> MitSuperadminAsync()
+    {
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        try
+        {
+            await new MigrationenEinspielen().EinspielenAsync(datenbank.Verbindungszeichenfolge, Jetzt, Ct);
+            var benutzer = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
+            var sitzung = Sitzungswert.StelleAus(new byte[32], Jetzt);
+            await benutzer.LegeSuperadminMitSitzungAnAsync(new Passworthash("Test-Hash"), sitzung, Ct);
+            return datenbank;
+        }
+        catch
+        {
+            await datenbank.DisposeAsync();
+            throw;
+        }
+    }
+
+    private static async Task<(ApiKeyRepository Repository, int BenutzerId)> RepositoryMitBenutzerAsync(Testdatenbank datenbank)
+    {
+        var id = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer");
+        return (new ApiKeyRepository(datenbank.Verbindungszeichenfolge), id);
+    }
+
+    private static Task<Keyanlegeausgang> LegeAnAsync(ApiKeyRepository repository, int id, string name)
+    {
+        var key = Key(name);
+        return repository.LegeAnAsync(id, key.Eintrag, key.Hash, Ct);
+    }
+
+    private static (Keyeintrag Eintrag, string Hash) Key(string name)
+    {
+        var eintrag = new Keyeintrag(Guid.NewGuid(), name, Jetzt, null);
+        var wert = Schluesselwert.StelleAus(new Zufall().Bytes(Schluesselwert.ZufallInByte));
+        return (eintrag, Schluesselwert.HashVon(wert));
+    }
+}
