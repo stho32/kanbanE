@@ -105,6 +105,30 @@ internal sealed class StammzertifikatTreiber(Testkonfiguration konfiguration)
         Assert.That(download.GetProperty("anonym").GetString(), Is.EqualTo("immer"));
     }
 
+    public async Task WarteAufProtokollierteAbweisungAsync(Testinstanz instanz)
+    {
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var takt = new PeriodicTimer(TimeSpan.FromMilliseconds(50));
+        try
+        {
+            while (await takt.WaitForNextTickAsync(frist.Token))
+            {
+                var abrufe = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen"
+                    && zeile.Text("pfad") == Abrufpfad).ToArray();
+                if (abrufe.Length > 0)
+                {
+                    Assert.That(abrufe.Select(zeile => (zeile.Zahl("status"), zeile.Text("grund"))),
+                        Is.EqualTo(new[] { ((int?)404, AbrufAbgewiesen) }));
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException) when (frist.IsCancellationRequested)
+        {
+            Assert.Fail("Im Protokoll fehlt der abgewiesene Abruf des Browsers.");
+        }
+    }
+
     private void PruefeKeineInterna(string text)
     {
         Assert.That(text, Does.Not.Contain(konfiguration.Zertifikatsordner)

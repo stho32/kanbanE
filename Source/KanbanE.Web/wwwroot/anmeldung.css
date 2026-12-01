@@ -25,6 +25,12 @@
 .passwortkarte .fehlertext{color:var(--kd-status-error-ink)}
 .passwortkarte .meldung:focus{outline:2px solid var(--kd-accent);outline-offset:2px}
 
+#anmelden[hidden] ~ .zertifikat{display:none}
+.zertifikat{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:flex-start;gap:var(--kd-s2)}
+.zertifikat-link{display:inline-flex;align-items:center;min-block-size:var(--kd-ziel);font-size:13px;font-weight:500;color:var(--kd-accent-ink);text-decoration:underline;text-underline-offset:2px}
+.zertifikat-link:hover{color:var(--kd-link-hover)}
+.zertifikat-hilfe{margin:0;font-size:12px;line-height:16px;color:var(--kd-muted)}
+
 @media (max-width:600px){
 .karte{max-width:none;margin-top:0}
 .karte-kopf,.karte-inhalt{padding-inline:var(--kd-s5)}

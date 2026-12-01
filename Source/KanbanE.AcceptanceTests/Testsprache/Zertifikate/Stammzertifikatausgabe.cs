@@ -132,6 +132,20 @@ internal sealed class Stammzertifikatausgabe : IAsyncDisposable
 
     public Task DannIstDerDownloadAlsAnonymBeschrieben() => _treiber.PruefeAnonymeBeschreibungAsync(LaufendeInstanz);
 
+    public async Task DannLaedtDerBrowserDieselbeDatei(string zustand, byte[] datei)
+    {
+        await using var seite = await LaufendeInstanz.StarteAnmeldeseiteAsync();
+        await seite.PruefeZertifikatdownloadAsync(zustand, datei);
+    }
+
+    public async Task DannBleibtBeimFehlendenZertifikatDieAnmeldungStehen()
+    {
+        await using var seite = await LaufendeInstanz.StarteAnmeldeseiteAsync();
+        await seite.PruefeFehlgeschlagenenZertifikatdownloadAsync(
+            () => WennDasZertifikatNichtMehrLesbarIst(defekt: false),
+            () => _treiber.WarteAufProtokollierteAbweisungAsync(LaufendeInstanz));
+    }
+
     public async ValueTask DisposeAsync()
     {
         if (_instanz is not null)
