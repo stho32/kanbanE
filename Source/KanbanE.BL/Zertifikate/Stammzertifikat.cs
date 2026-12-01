@@ -6,6 +6,8 @@ namespace KanbanE.BL.Zertifikate;
 
 public sealed record Stammzertifikat(string Pem, string Fingerabdruck, DateTimeOffset Ablauf)
 {
+    public static Stammzertifikat Lies(IZertifikatsablage ablage) => Bilde(ablage.LiesStammzertifikat(), ablage.Ordner);
+
     internal static Stammzertifikat Bilde(string pemText, string ort = "ca.pem")
     {
         try

@@ -45,6 +45,23 @@ public sealed class Zertifikatsablage : IZertifikatsablage
         }
     }
 
+    public string LiesStammzertifikat()
+    {
+        var pfad = Path.Combine(Ordner, CaZertifikat);
+        try
+        {
+            return File.ReadAllText(pfad, Encoding.ASCII);
+        }
+        catch (Exception fehler) when (fehler is FileNotFoundException or DirectoryNotFoundException)
+        {
+            throw new ZertifikateNichtVerfuegbarException(Ordner, "ca.pem fehlt. Instanz zuerst einmal starten.", fehler);
+        }
+        catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
+        {
+            throw new ZertifikateNichtVerfuegbarException(Ordner, "ca.pem ist nicht lesbar.", fehler);
+        }
+    }
+
     public void SchreibeNeu(Zertifizierungsstelle zertifizierungsstelle, Serverzertifikat serverzertifikat)
     {
         SchreibeGemeinsam(

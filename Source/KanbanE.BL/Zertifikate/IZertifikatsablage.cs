@@ -6,6 +6,8 @@ public interface IZertifikatsablage
 
     Zertifikatsbestand Lies();
 
+    string LiesStammzertifikat();
+
     void SchreibeNeu(Zertifizierungsstelle zertifizierungsstelle, Serverzertifikat serverzertifikat);
 
     void ErsetzeServer(Serverzertifikat serverzertifikat);
