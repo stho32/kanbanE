@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -24,9 +25,13 @@ internal static class Lizenzhinweise
         var hinweise = await Lizenzabruf.LadeHinweiseAsync(instanz, null, pruefeInhaltstyp: false);
         var text = Encoding.UTF8.GetString(hinweise.Span);
         using var beschreibung = JsonDocument.Parse(File.ReadAllBytes(Path.ChangeExtension(Programmpfad.EntwicklungsDll(), ".deps.json")));
-        var pakete = beschreibung.RootElement.GetProperty("libraries").EnumerateObject()
-            .Where(eintrag => eintrag.Value.GetProperty("type").GetString() == "package").ToArray();
         var repo = Repository();
+        var laufzeit = Regex.Match(File.ReadAllText(Path.Combine(repo, "Source/KanbanE.Web/KanbanE.Web.csproj")), "<KanbanELaufzeit>([^<]+)</KanbanELaufzeit>").Groups[1].Value;
+        Assert.That(laufzeit, Is.Not.Empty, "Laufzeitversion der Pakete fehlt in KanbanE.Web.csproj");
+        var vomFramework = FrameworkAssemblies();
+        var pakete = beschreibung.RootElement.GetProperty("libraries").EnumerateObject()
+            .Where(eintrag => eintrag.Value.GetProperty("type").GetString() == "package")
+            .Where(eintrag => !LiefertDieLaufzeit(eintrag.Name, laufzeit, vomFramework)).ToArray();
         var fonts = Path.Combine(repo, "Source/KanbanE.Web/wwwroot/fonts");
         var schriften = Directory.GetFiles(fonts, "*", SearchOption.AllDirectories)
             .Where(datei => Path.GetExtension(datei).ToLowerInvariant() is ".woff2" or ".woff" or ".otf" or ".ttf").ToArray();
@@ -76,12 +81,40 @@ internal static class Lizenzhinweise
         Assert.That(text, Does.Contain("### Serilog 4.4.0\nLizenz: Apache-2.0"));
         foreach (var plattform in new[] { "win-x64", "linux-x64" })
         {
-            foreach (var runtime in new[] { "Microsoft.NETCore.App", "Microsoft.AspNetCore.App" })
+            foreach (var paket in new[] { "Microsoft.NETCore.App.Runtime", "Microsoft.AspNetCore.App.Runtime", "Microsoft.NETCore.App.Host" })
             {
-                var name = Regex.Escape($"{runtime}.Runtime.{plattform}");
-                Assert.That(text, Does.Match($@"(?m)^### (?<paket>{name} [^\n]+)\n(?:- [^\n]*\n)*- \k<paket>/THIRD-PARTY-NOTICES\.TXT"), $"{runtime}: {plattform}");
+                var name = Regex.Escape($"{paket}.{plattform}");
+                var version = paket.EndsWith(".Host", StringComparison.Ordinal) ? @"[^\n]+" : Regex.Escape(laufzeit);
+                Assert.That(text, Does.Match($@"(?m)^### (?<paket>{name} {version})\n(?:- [^\n]*\n)*- \k<paket>/THIRD-PARTY-NOTICES\.TXT"), $"{paket}: {plattform}");
             }
         }
+    }
+
+    // Ein Paket, das die selbstenthaltene Laufzeit mindestens in seinem Stand mitbringt, kommt aus der Laufzeit
+    // und steht unter deren Hinweisen; nur ein neueres Paket liegt als eigener Bestandteil im Programm.
+    private static bool LiefertDieLaufzeit(string paketUndVersion, string laufzeit, HashSet<string> frameworkAssemblies)
+    {
+        var teile = paketUndVersion.Split('/');
+        return frameworkAssemblies.Contains(teile[0]) && Version.Parse(teile[1]) <= Version.Parse(laufzeit);
+    }
+
+    private static HashSet<string> FrameworkAssemblies()
+    {
+        var gemeinsam = Directory.GetParent(RuntimeEnvironment.GetRuntimeDirectory().TrimEnd('/', '\\'))!.Parent!.FullName;
+        var beschreibungen = new[] { "Microsoft.NETCore.App", "Microsoft.AspNetCore.App" }
+            .Select(name => Directory.GetFiles(Path.Combine(gemeinsam, name), $"{name}.deps.json", SearchOption.AllDirectories).First()).ToArray();
+        Assert.That(beschreibungen, Has.Length.EqualTo(2));
+        var assemblies = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var datei in beschreibungen)
+        {
+            using var inhalt = JsonDocument.Parse(File.ReadAllBytes(datei));
+            var dateien = inhalt.RootElement.GetProperty("targets").EnumerateObject().SelectMany(ziel => ziel.Value.EnumerateObject())
+                .Where(bibliothek => bibliothek.Value.TryGetProperty("runtime", out _))
+                .SelectMany(bibliothek => bibliothek.Value.GetProperty("runtime").EnumerateObject());
+            assemblies.UnionWith(dateien.Select(eintrag => Path.GetFileNameWithoutExtension(eintrag.Name)));
+        }
+
+        return assemblies;
     }
 
     private static string Normalisiere(string text) => text.ReplaceLineEndings("\n");

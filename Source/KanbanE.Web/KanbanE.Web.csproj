@@ -2,7 +2,15 @@
 
   <PropertyGroup>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+    <!-- Laufzeit der selbstenthaltenen Pakete: fest und unabhängig vom SDK-Stand (SDK 10.0.100 kennt nur 10.0.0).
+         Generator und Release lesen denselben Wert; Auslieferung/Tests/paket.py hält den Mindeststand fest. -->
+    <KanbanELaufzeit>10.0.15</KanbanELaufzeit>
   </PropertyGroup>
+
+  <ItemGroup>
+    <KnownFrameworkReference Update="Microsoft.NETCore.App" LatestRuntimeFrameworkVersion="$(KanbanELaufzeit)" />
+    <KnownFrameworkReference Update="Microsoft.AspNetCore.App" LatestRuntimeFrameworkVersion="$(KanbanELaufzeit)" />
+  </ItemGroup>
 
   <ItemGroup>
     <Content Remove="wwwroot/**" />

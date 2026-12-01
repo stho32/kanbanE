@@ -44,6 +44,6 @@ export LC_ALL=C
 case ${1:-alle} in
     tags) pruefe_tags ;;
     summen) pruefe_summen ;;
-    alle) pruefe_tags; pruefe_summen; python3 Auslieferung/Tests/workflow.py ;;
+    alle) pruefe_tags; pruefe_summen; python3 Auslieferung/Tests/workflow.py; python3 Auslieferung/Tests/paket.py --selbst ;;
     *) fehler 'Unbekannte Probe' ;;
 esac

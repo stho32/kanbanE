@@ -173,11 +173,6 @@ Urheber: © Microsoft Corporation. All rights reserved.
 Dieses NuGet-Paket steht nicht unter der MIT-Lizenz, sondern unter den folgenden Bedingungen; Ziffer 3 regelt die Weitergabe.
 Volltext: Microsoft.Data.SqlClient.SNI.runtime 6.0.2/LICENSE.txt
 
-### Microsoft.Extensions.FileProviders.Embedded 10.0.1
-Lizenz: MIT
-Urheber: © Microsoft Corporation. All rights reserved.
-Volltext: MIT
-
 ### Microsoft.Identity.Client 4.61.3
 Lizenz: MIT
 Urheber: © Microsoft Corporation. All rights reserved.
@@ -262,12 +257,6 @@ Volltext: MIT
 Lizenz: MIT
 Urheber: © Microsoft Corporation. All rights reserved.
 Volltext: MIT
-
-### System.Security.Cryptography.Pkcs 10.0.15
-Lizenz: MIT
-Urheber: © Microsoft Corporation. All rights reserved.
-Volltext: MIT
-- System.Security.Cryptography.Pkcs 10.0.15/THIRD-PARTY-NOTICES.TXT
 
 ### System.Security.Cryptography.ProtectedData 9.0.4
 Lizenz: MIT
@@ -3472,7 +3461,33 @@ IF YOU COMPLY WITH THESE LICENSE TERMS, YOU HAVE THE RIGHTS BELOW.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-### System.Security.Cryptography.Pkcs 10.0.15/THIRD-PARTY-NOTICES.TXT
+## Laufzeit
+
+### Microsoft.AspNetCore.App.Runtime.linux-x64 10.0.15
+- Microsoft.AspNetCore.App.Runtime.linux-x64 10.0.15/LICENSE.txt (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
+- Microsoft.AspNetCore.App.Runtime.linux-x64 10.0.15/THIRD-PARTY-NOTICES.TXT (Volltext: Microsoft.AspNetCore.OpenApi 10.0.11/THIRD-PARTY-NOTICES.TXT)
+
+### Microsoft.AspNetCore.App.Runtime.win-x64 10.0.15
+- Microsoft.AspNetCore.App.Runtime.win-x64 10.0.15/LICENSE.txt (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
+- Microsoft.AspNetCore.App.Runtime.win-x64 10.0.15/THIRD-PARTY-NOTICES.TXT (Volltext: Microsoft.AspNetCore.OpenApi 10.0.11/THIRD-PARTY-NOTICES.TXT)
+
+### Microsoft.NETCore.App.Host.linux-x64 10.0.0
+- Microsoft.NETCore.App.Host.linux-x64 10.0.0/LICENSE.TXT (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
+- Microsoft.NETCore.App.Host.linux-x64 10.0.0/THIRD-PARTY-NOTICES.TXT
+
+### Microsoft.NETCore.App.Host.win-x64 10.0.0
+- Microsoft.NETCore.App.Host.win-x64 10.0.0/LICENSE.TXT (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
+- Microsoft.NETCore.App.Host.win-x64 10.0.0/THIRD-PARTY-NOTICES.TXT (Volltext: Microsoft.NETCore.App.Host.linux-x64 10.0.0/THIRD-PARTY-NOTICES.TXT)
+
+### Microsoft.NETCore.App.Runtime.linux-x64 10.0.15
+- Microsoft.NETCore.App.Runtime.linux-x64 10.0.15/LICENSE.TXT (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
+- Microsoft.NETCore.App.Runtime.linux-x64 10.0.15/THIRD-PARTY-NOTICES.TXT (Volltext: Microsoft.NETCore.App.Host.linux-x64 10.0.0/THIRD-PARTY-NOTICES.TXT)
+
+### Microsoft.NETCore.App.Runtime.win-x64 10.0.15
+- Microsoft.NETCore.App.Runtime.win-x64 10.0.15/LICENSE.TXT (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
+- Microsoft.NETCore.App.Runtime.win-x64 10.0.15/THIRD-PARTY-NOTICES.TXT (Volltext: Microsoft.NETCore.App.Host.linux-x64 10.0.0/THIRD-PARTY-NOTICES.TXT)
+
+### Microsoft.NETCore.App.Host.linux-x64 10.0.0/THIRD-PARTY-NOTICES.TXT
 
 .NET Runtime uses third-party libraries or other resources that may be
 distributed under licenses different than the .NET Runtime software.
@@ -4892,30 +4907,4 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 
-
-## Laufzeit
-
-### Microsoft.AspNetCore.App.Runtime.linux-x64 10.0.0
-- Microsoft.AspNetCore.App.Runtime.linux-x64 10.0.0/LICENSE.txt (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
-- Microsoft.AspNetCore.App.Runtime.linux-x64 10.0.0/THIRD-PARTY-NOTICES.TXT (Volltext: Microsoft.AspNetCore.OpenApi 10.0.11/THIRD-PARTY-NOTICES.TXT)
-
-### Microsoft.AspNetCore.App.Runtime.win-x64 10.0.0
-- Microsoft.AspNetCore.App.Runtime.win-x64 10.0.0/LICENSE.txt (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
-- Microsoft.AspNetCore.App.Runtime.win-x64 10.0.0/THIRD-PARTY-NOTICES.TXT (Volltext: Microsoft.AspNetCore.OpenApi 10.0.11/THIRD-PARTY-NOTICES.TXT)
-
-### Microsoft.NETCore.App.Host.linux-x64 10.0.0
-- Microsoft.NETCore.App.Host.linux-x64 10.0.0/LICENSE.TXT (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
-- Microsoft.NETCore.App.Host.linux-x64 10.0.0/THIRD-PARTY-NOTICES.TXT (Volltext: System.Security.Cryptography.Pkcs 10.0.15/THIRD-PARTY-NOTICES.TXT)
-
-### Microsoft.NETCore.App.Host.win-x64 10.0.0
-- Microsoft.NETCore.App.Host.win-x64 10.0.0/LICENSE.TXT (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
-- Microsoft.NETCore.App.Host.win-x64 10.0.0/THIRD-PARTY-NOTICES.TXT (Volltext: System.Security.Cryptography.Pkcs 10.0.15/THIRD-PARTY-NOTICES.TXT)
-
-### Microsoft.NETCore.App.Runtime.linux-x64 10.0.0
-- Microsoft.NETCore.App.Runtime.linux-x64 10.0.0/LICENSE.TXT (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
-- Microsoft.NETCore.App.Runtime.linux-x64 10.0.0/THIRD-PARTY-NOTICES.TXT (Volltext: System.Security.Cryptography.Pkcs 10.0.15/THIRD-PARTY-NOTICES.TXT)
-
-### Microsoft.NETCore.App.Runtime.win-x64 10.0.0
-- Microsoft.NETCore.App.Runtime.win-x64 10.0.0/LICENSE.TXT (Volltext: Microsoft.Bcl.AsyncInterfaces 1.1.1/LICENSE.TXT)
-- Microsoft.NETCore.App.Runtime.win-x64 10.0.0/THIRD-PARTY-NOTICES.TXT (Volltext: System.Security.Cryptography.Pkcs 10.0.15/THIRD-PARTY-NOTICES.TXT)
 

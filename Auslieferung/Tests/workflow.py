@@ -2,6 +2,8 @@
 from pathlib import Path
 import re
 
+from paket import MINDEST_LAUFZEIT
+
 
 def pruefe_workflow(text):
     kopf, jobs = text.split('\njobs:\n', 1)
@@ -65,7 +67,40 @@ def pruefe_selbst(text):
         raise SystemExit(f'Mutant [{name}] blieb unentdeckt')
 
 
+def pruefe_laufzeitpin(projekt):
+    """Das gebundene SDK kennt nur die GA-Laufzeit; die Pakete bekommen ihre Laufzeit daher fest aus dem Projekt."""
+    version = re.search(r'<KanbanELaufzeit>(\d+)\.(\d+)\.(\d+)</KanbanELaufzeit>', projekt)
+    assert version, 'KanbanELaufzeit fehlt'
+    assert tuple(map(int, version.groups())) >= MINDEST_LAUFZEIT, 'KanbanELaufzeit unter dem Mindeststand'
+    for name in ('Microsoft.NETCore.App', 'Microsoft.AspNetCore.App'):
+        assert (f'<KnownFrameworkReference Update="{name}" '
+                'LatestRuntimeFrameworkVersion="$(KanbanELaufzeit)" />') in projekt, name
+
+
+PIN_MUTANTEN = [
+    ('Pin entfernt', '<KanbanELaufzeit>', '<Anderes>'),
+    ('GA-Laufzeit', '<KanbanELaufzeit>10.0.15<', '<KanbanELaufzeit>10.0.0<'),
+    ('ASP.NET ohne Pin', 'Update="Microsoft.AspNetCore.App"', 'Update="Microsoft.AspNetCore.Server"'),
+    ('NETCore ohne Pin', 'Update="Microsoft.NETCore.App"', 'Update="Microsoft.NETCore.Foo"'),
+    ('feste Version statt Eigenschaft', 'LatestRuntimeFrameworkVersion="$(KanbanELaufzeit)"', 'LatestRuntimeFrameworkVersion="10.0.0"'),
+]
+
+
+def pruefe_pin_selbst(projekt):
+    pruefe_laufzeitpin(projekt)
+    for name, alt, neu in PIN_MUTANTEN:
+        mutant = projekt.replace(alt, neu, 1)
+        assert mutant != projekt, f'Mutant [{name}] ändert nichts'
+        try:
+            pruefe_laufzeitpin(mutant)
+        except AssertionError:
+            continue
+        raise SystemExit(f'Mutant [{name}] blieb unentdeckt')
+
+
 if __name__ == '__main__':
     workflow = Path('.github/workflows/release.yml').read_text(encoding='utf-8')
     pruefe_selbst(workflow)
+    pruefe_pin_selbst(Path('Source/KanbanE.Web/KanbanE.Web.csproj').read_text(encoding='utf-8'))
     print(f'Workflow-Vertrag: Auslöser, Rechte, Wächter, SHA-Bindung, zwei Bescheinigungen und Assets geprüft; {len(MUTANTEN)} Mutanten erkannt')
+    print(f'Laufzeit-Pin: KanbanE.Web.csproj hält Mindeststand und beide Rahmen fest; {len(PIN_MUTANTEN)} Mutanten erkannt')
