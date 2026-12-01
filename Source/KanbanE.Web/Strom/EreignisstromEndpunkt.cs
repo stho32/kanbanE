@@ -3,6 +3,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Ereignisse;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -18,10 +19,10 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
     {
         Delegate oeffneStrom = OeffneAsync;
         app.MapGet(Route, oeffneStrom)
-            .WithSummary("Weckrufe für ein sichtbares Board lesen: board ist genau einmal erforderlich.")
-            .Produces(200, contentType: "text/event-stream")
-            .Produces<Fehlerantwort>(400).Produces<Fehlerantwort>(401).Produces<Fehlerantwort>(403)
-            .Produces<Fehlerantwort>(404).Produces<Fehlerantwort>(503);
+            .Beschreibe("Liest Weckrufe für ein sichtbares Board als Ereignisstrom (text/event-stream); jede Meldung nennt Art, Nummer und Zeit.")
+            .Abfrage("board", "Adresse des Boards; genau einmal erforderlich.")
+            .Produces<string>(200, "text/event-stream")
+            .Fehler(400, "board.ungueltig").Fehler(403, "herkunft.unzulaessig").Fehler(404, "board.nicht-gefunden").Fehler(503, "strom.zu-viele");
     }
 
     private async Task OeffneAsync(HttpContext kontext)

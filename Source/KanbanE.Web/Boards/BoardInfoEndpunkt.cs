@@ -1,7 +1,9 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.Unicode;
 using KanbanE.BL.Boards.Info;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -15,14 +17,15 @@ internal static class BoardInfoEndpunkt
     public static void Bilde(IEndpointRouteBuilder app, BoardInfoLesen lesen, BoardInfoSetzen setzen)
     {
         app.MapGet(Route, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen))
-            .WithSummary("Info-Text eines sichtbaren Boards lesen.")
-            .Produces<Infostand>().Produces<Fehlerantwort>(401).Produces<Fehlerantwort>(404);
+            .Beschreibe("Liest den Info-Text eines sichtbaren Boards mit seiner Version.")
+            .Produces<Infostand>().Fehler(404, "board.nicht-gefunden");
         app.MapPut(Route, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, setzen))
-            .WithSummary("Info-Text setzen. Unveränderter Text behält seinen bisherigen Stand.")
-            .Produces<Infostand>()
-            .Produces<Fehlerantwort>(400).Produces<Fehlerantwort>(401).Produces<Fehlerantwort>(403)
-            .Produces<Fehlerantwort>(404).Produces<Fehlerantwort>(409).Produces<Fehlerantwort>(413)
-            .Produces<Fehlerantwort>(415).Produces<Fehlerantwort>(503);
+            .Beschreibe("Setzt den Info-Text eines bearbeitbaren Boards. Ein unveränderter Text behält seinen bisherigen Stand.")
+            .BeschreibeKoerper<Infoeingabe>().Produces<Infostand>()
+            .Fehler(400, "anfrage.ungueltig | info.text-ungueltig | info.text-zu-lang | info.version-ungueltig")
+            .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden").Fehler(408, "anfrage.zu-langsam")
+            .Fehler(409, "info.veraltet").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json")
+            .Fehler(503, "info.zu-schnell");
     }
 
     public static IResult BoardNichtGefunden(HttpContext kontext) => WeiseAb(kontext, 404, "board.nicht-gefunden");
@@ -150,4 +153,5 @@ internal static class BoardInfoEndpunkt
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
+    private sealed record Infoeingabe([property: JsonRequired] string Text, int? Version = null);
 }
