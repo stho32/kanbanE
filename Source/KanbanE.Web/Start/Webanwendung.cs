@@ -12,6 +12,7 @@ using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Instanz;
+using KanbanE.BL.Klassenvorgabe;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Signale;
 using KanbanE.BL.Personen;
@@ -24,6 +25,7 @@ using KanbanE.Web.Boards;
 using KanbanE.Web.Benutzer;
 using KanbanE.Web.Einrichtung;
 using KanbanE.Web.Personen;
+using KanbanE.Web.Klassenvorgabe;
 using KanbanE.Web.Protokoll;
 using KanbanE.Web.Signale;
 using KanbanE.Web.Strom;
@@ -122,8 +124,12 @@ internal static class Webanwendung
         var signale = new SignalRepository(konfiguration.Datenbank);
         new Signaleendpunkt(new SignalAuskunft(signale), new SignalePflegen(signale, TimeProvider.System, Log.Logger)).Bilde(app);
         Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System));
+        var klassen = new KlassenRepository(konfiguration.Datenbank);
+        var klassenauskunft = new KlassenAuskunft(klassen);
+        new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
-            new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System));
+            new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
+            klassenauskunft);
         app.MapFallback("/api/{**rest}", (HttpContext kontext) =>
         {
             Abweisung.Merke(kontext, "weg.unbekannt");

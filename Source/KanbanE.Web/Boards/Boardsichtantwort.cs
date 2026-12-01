@@ -1,25 +1,28 @@
 using System.Collections.ObjectModel;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Rechte;
+using KanbanE.BL.Klassenvorgabe;
 
 namespace KanbanE.Web.Boards;
 
 internal sealed class Boardsichtantwort
 {
-    private Boardsichtantwort(Boardsicht sicht, List<Spaltenantwort> spalten)
+    private Boardsichtantwort(Boardsicht sicht, List<Spaltenantwort> spalten, Klasse[] klassen)
     {
         Slug = sicht.Slug;
         Titel = sicht.Titel;
         Recht = Rechtname(sicht.Recht);
         Spalten = spalten.AsReadOnly();
+        Klassen = Array.AsReadOnly(klassen);
     }
 
     public string Slug { get; }
     public string Titel { get; }
     public string Recht { get; }
     public ReadOnlyCollection<Spaltenantwort> Spalten { get; }
+    public ReadOnlyCollection<Klasse> Klassen { get; }
 
-    public static Boardsichtantwort Aus(Boardsicht sicht)
+    public static Boardsichtantwort Aus(Boardsicht sicht, Klassenliste klassen)
     {
         var spalten = new List<Spaltenantwort>(sicht.Spalten.Spaltenanzahl);
         foreach (var spalte in sicht.Spalten)
@@ -28,7 +31,7 @@ internal sealed class Boardsichtantwort
             spalten.Add(new Spaltenantwort(spalte.Id, spalte.Name, spalte.IstAbschluss, seite.Anzahl, seite.Karten, seite.Weiter));
         }
 
-        return new Boardsichtantwort(sicht, spalten);
+        return new Boardsichtantwort(sicht, spalten, [.. klassen]);
     }
 
     private static string Rechtname(Boardstufe stufe) => stufe switch
