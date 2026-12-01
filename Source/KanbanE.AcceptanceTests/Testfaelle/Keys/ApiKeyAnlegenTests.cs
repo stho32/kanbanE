@@ -14,6 +14,7 @@ public sealed class ApiKeyAnlegenTests
         await keys.MiLegtKeyAnAsync("factory");
         await keys.DannSiehtNurMiDenKeyeintragAsync("factory");
         await keys.DannIstNurDerHashGespeichertAsync();
+        await keys.DannSindWeitereKeysEindeutigUndBleibenPrivatAsync();
     }
 
     [Test]
@@ -40,6 +41,13 @@ public sealed class ApiKeyAnlegenTests
         await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
         await keys.MiLegtKeyAnAsync("factory");
         await keys.DannBleibenSitzungswegeGeschlossenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_alle_registrierten_Api_Wege_abgetastet_werden_dann_erlaubt_nur_der_Wer_Weg_einen_Key()
+    {
+        await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
+        await keys.DannIstGenauDerWerWegFuerKeysGeoeffnetAsync();
     }
 
     [Test]

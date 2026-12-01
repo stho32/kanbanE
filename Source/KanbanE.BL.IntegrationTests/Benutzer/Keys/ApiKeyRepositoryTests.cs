@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Keys;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Migrationen;
@@ -65,6 +66,26 @@ public sealed class ApiKeyRepositoryTests
         Assert.That(hakenAufgerufen, Is.True);
         Assert.That(await LegeAnAsync(repository, benutzerId, "Ein weiterer"), Is.EqualTo(Keyanlegeausgang.ZuViele));
         Assert.That((await repository.LiesEigeneAsync(benutzerId, Ct)).Anzahl, Is.EqualTo(20));
+    }
+
+    [Test]
+    public async Task Wenn_zwei_Anlagen_denselben_Namen_haben_dann_ist_er_nur_je_Benutzer_einmal_vergeben()
+    {
+        await using var datenbank = await MitSuperadminAsync();
+        var (repository, adminId) = await RepositoryMitBenutzerAsync(datenbank);
+        var angaben = new Benutzerangaben("mi", "mi", "Mia");
+        var benutzer = new NeuerBenutzer(angaben, new Passworthash("Test-Hash-2"), adminId, Jetzt);
+        var benutzerRepository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
+        await benutzerRepository.LegeBenutzerMitPersonAnAsync(benutzer, Ct);
+        var miId = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'mi'");
+
+        var gleichzeitig = await Task.WhenAll(LegeAnAsync(repository, miId, "factory"), LegeAnAsync(repository, miId, "factory"));
+        var andererBesitzer = await LegeAnAsync(repository, adminId, "factory");
+
+        Assert.That(gleichzeitig, Is.EquivalentTo(new[] { Keyanlegeausgang.Angelegt, Keyanlegeausgang.NameVergeben }));
+        Assert.That(andererBesitzer, Is.EqualTo(Keyanlegeausgang.Angelegt));
+        Assert.That((await repository.LiesEigeneAsync(miId, Ct)).Anzahl, Is.EqualTo(1));
+        Assert.That((await repository.LiesEigeneAsync(adminId, Ct)).Anzahl, Is.EqualTo(1));
     }
 
     private static async Task<Testdatenbank> MitSuperadminAsync()

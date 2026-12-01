@@ -26,7 +26,8 @@ public sealed class ApiKeyInteractorTests
         Assert.That(aufrufer, Is.Not.Null);
         var senke = new Protokollsenke();
         using var protokoll = new LoggerConfiguration().WriteTo.Sink(senke).CreateLogger();
-        var interactor = new ApiKeyAnlegen(new ApiKeyRepository(datenbank.Verbindungszeichenfolge), zufall, TimeProvider.System, protokoll);
+        var repository = new ApiKeyRepository(datenbank.Verbindungszeichenfolge);
+        var interactor = new ApiKeyAnlegen(repository, zufall, TimeProvider.System, protokoll);
 
         var vorDerAnlage = await interactor.LiesEigeneAsync(aufrufer!, ct);
         var ungueltig = await interactor.AnlegenAsync(aufrufer!, " \t ", ct);
@@ -45,6 +46,12 @@ public sealed class ApiKeyInteractorTests
         Assert.That(zeile.MessageTemplate.Text, Does.StartWith("key.angelegt"));
         Assert.That(zeile.Properties.Keys, Is.EqualTo(new[] { "KeyId" }));
         Assert.That(((ScalarValue)zeile.Properties["KeyId"]).Value, Is.EqualTo(angelegt.Eintrag?.Id));
+
+        var identitaet = await new Schluesselaufloesung(repository).AufloesenAsync(angelegt.Schluessel!, ct);
+        Assert.That(identitaet.Benutzer?.Id, Is.EqualTo(aufrufer!.Id));
+        Assert.That(identitaet.Benutzer?.KeyId, Is.EqualTo(angelegt.Eintrag?.Id));
+        Assert.That(identitaet.Benutzer?.Zugang, Is.EqualTo(Zugangsart.Key));
+        Assert.That(identitaet.Benutzer?.IdHash, Is.Empty);
     }
 
     private sealed class Protokollsenke : ILogEventSink

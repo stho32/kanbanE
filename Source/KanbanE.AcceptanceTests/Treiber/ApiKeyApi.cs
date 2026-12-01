@@ -6,7 +6,7 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class ApiKeyApi(Testinstanz instanz)
 {
-    private const string Keys = "/api/wer/keys";
+    public const string Keys = "/api/wer/keys";
     private const string Wer = "/api/wer";
     private const string Json = "application/json";
 
@@ -24,6 +24,83 @@ internal sealed class ApiKeyApi(Testinstanz instanz)
     public Task<Apiantwort> FrageWerAsync(string? autorisierung = null, string? cookie = null, string zusatz = "") =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Wer + zusatz, Cookie: cookie,
             Autorisierung: autorisierung, KoerperbytesLesen: true));
+
+    public Task<Apiantwort> EndpunktlisteAsync() => instanz.RufeAsync("/api/endpunkte");
+
+    public Task<Apiantwort> PasswortMitKeyAsync(string autorisierung, string inhalt, string typ) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Put, "/api/wer/passwort", inhalt, typ, Autorisierung: autorisierung));
+
+    public Task<Apiantwort> VorabanfrageAsync(string herkunft) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Options, Wer, Herkunft: herkunft,
+            Zusatzkoepfe: [new("Access-Control-Request-Headers", "authorization")]));
+
+    public Task<Apiantwort> FrageWerVonFremderHerkunftAsync(string autorisierung, string herkunft) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Wer, Herkunft: herkunft, Autorisierung: autorisierung));
+
+    public Task<Apiantwort> FrageWerMitKopfwertenAsync(string erster, string zweiter, string cookie) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Wer, Cookie: cookie, KoerperbytesLesen: true,
+            Zusatzkoepfe: [new("Authorization", erster), new("Authorization", zweiter)]));
+
+    public IEnumerable<Task<Apiantwort>> RufePfadUndMethodenvariantenAsync(string autorisierung)
+    {
+        yield return RufeWegAsync("PUT", "/API/WER/PASSWORT", autorisierung);
+        yield return RufeWegAsync("PUT", "/api/wer/passwort/", autorisierung);
+        yield return RufeWegAsync("PUT", "//api/wer/passwort", autorisierung);
+        yield return RufeWegAsync("PUT", "/api/wer/./passwort", autorisierung);
+        yield return RufeWegAsync("GET", Keys + "/", autorisierung);
+        yield return RufeWegAsync("HEAD", Keys, autorisierung);
+        yield return RufeWegAsync("GET", "/api/gibt-es-nicht", autorisierung);
+        yield return instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Wer, Autorisierung: autorisierung,
+            Zusatzkoepfe: [new("X-HTTP-Method-Override", "PUT")]));
+    }
+
+    public IEnumerable<Task<Apiantwort>> FrageWerAndersAsync(string key)
+    {
+        yield return FrageWerAsync(zusatz: "?key=" + key);
+        yield return FrageWerAsync(zusatz: "?access_token=" + key);
+        yield return FrageWerAsync(cookie: $"__Host-kanbanE-sitzung={key}");
+        yield return instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Wer, KoerperbytesLesen: true,
+            Zusatzkoepfe: [new("X-Api-Key", key)]));
+        yield return instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Wer,
+            JsonSerializer.Serialize(new { schluessel = key }), Json, KoerperbytesLesen: true));
+    }
+
+    public async Task PruefeSitzungswegeMitSitzungAsync(string cookie, string admin)
+    {
+        var aenderung = PasswortaenderungApi.Aenderung(cookie, BenutzerAnlegen.PasswortVonJb, "Geaendert-fuer-die-Key-Probe", null, null);
+        Assert.That((await instanz.SendeAsync(aenderung)).Status, Is.EqualTo(204));
+        var boards = new BoardApi(instanz);
+        Assert.That((await boards.LegeAnAsync("Probe", cookie)).Status, Is.EqualTo(201));
+        Assert.That((await boards.MerkeAsync("probe", cookie)).Status, Is.EqualTo(204));
+        var signale = new SignalApi(instanz);
+        Assert.That((await signale.AnlegenAsync(admin, "probe", "Probe", "blue")).Status, Is.EqualTo(201));
+        Assert.That((await LegeAnAsync("Sitzungsprobe", cookie)).Status, Is.EqualTo(201));
+        Assert.That((await ListeAsync(cookie)).Status, Is.EqualTo(200));
+    }
+
+    public Task<Apiantwort> RufeWegAsync(string methode, string pfad, string autorisierung)
+    {
+        var httpMethode = HttpMethod.Get;
+        if (methode != "*")
+        {
+            httpMethode = new HttpMethod(methode);
+        }
+        return instanz.SendeAsync(new Apianfrage(httpMethode, pfad, Autorisierung: autorisierung));
+    }
+
+    public async Task PruefeAbweisungVorRumpfAsync(string autorisierung, string cookie)
+    {
+        var abgewiesen = await instanz.SendeErwartungVorRumpfAsync(Keys, autorisierung, null);
+        Assert.That(abgewiesen, Does.StartWith("HTTP/1.1 403 "));
+        var darfLesen = await instanz.SendeErwartungVorRumpfAsync(Keys, null, cookie);
+        Assert.That(darfLesen, Does.StartWith("HTTP/1.1 100 "));
+    }
+
+    public async Task PruefeAnlagegroesseVorRumpfAsync(string cookie, int groesse)
+    {
+        var status = await instanz.SendeNurKopfAsync(Keys, cookie, groesse);
+        Assert.That(status, Does.StartWith("HTTP/1.1 413 "));
+    }
 
     public IEnumerable<Task<Apiantwort>> RufeSitzungswegeAsync(string autorisierung, string adminAutorisierung)
     {

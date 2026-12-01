@@ -172,6 +172,27 @@ internal sealed class ApiTreiber
         return await antwort.ReadLineAsync(ende.Token);
     }
 
+    public async Task<string?> SendeErwartungVorRumpfAsync(Uri adresse, string pfad, string? autorisierung, string? cookie)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        using var tcp = new TcpClient();
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
+        var kopf = $"POST {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\n";
+        if (autorisierung is not null)
+        {
+            kopf += $"Authorization: {autorisierung}\r\n";
+        }
+        if (cookie is not null)
+        {
+            kopf += $"Cookie: {cookie}\r\n";
+        }
+        kopf += "Content-Type: application/json\r\nContent-Length: 15\r\nExpect: 100-continue\r\nConnection: close\r\n\r\n";
+        await tls.WriteAsync(Encoding.ASCII.GetBytes(kopf), ende.Token);
+        await tls.FlushAsync(ende.Token);
+        using var antwort = new StreamReader(tls);
+        return await antwort.ReadLineAsync(ende.Token);
+    }
+
     private async Task<SslStream> VerbindeTlsAsync(TcpClient tcp, Uri adresse, CancellationToken ct)
     {
         var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");
@@ -286,6 +307,14 @@ internal sealed class ApiTreiber
         {
             nachricht.Headers.TryAddWithoutValidation("Authorization", anfrage.Autorisierung);
         }
+
+        if (anfrage.Zusatzkoepfe is not null)
+        {
+            foreach (var kopf in anfrage.Zusatzkoepfe)
+            {
+                nachricht.Headers.TryAddWithoutValidation(kopf.Key, kopf.Value);
+            }
+        }
     }
 
     private static string[] LiesGesetzteCookies(HttpResponseMessage antwort)
@@ -365,7 +394,7 @@ internal sealed class ApiTreiber
 internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null,
     string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false,
     string? Autorisierung = null, int? AbbruchNachMillisekunden = null, string? Host = null, string? Accept = null,
-    bool KoerperbytesLesen = false);
+    bool KoerperbytesLesen = false, IReadOnlyList<KeyValuePair<string, string>>? Zusatzkoepfe = null);
 
 internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen,
     ReadOnlyMemory<byte> Koerperbytes = default);

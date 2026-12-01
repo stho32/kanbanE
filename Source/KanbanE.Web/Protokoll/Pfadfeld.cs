@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
+
 namespace KanbanE.Web.Protokoll;
 
-internal static class Pfadfeld
+internal static partial class Pfadfeld
 {
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
     private const int Hoechstlaenge = 200;
@@ -28,7 +30,12 @@ internal static class Pfadfeld
     // Ein Pfad kommt ungeprüft vom Client: gekappt und mit seiner wahren Länge geschrieben bleibt jede Zeile klein.
     public static string Kappe(string? pfad)
     {
-        var text = pfad ?? "";
+        if (pfad is null)
+        {
+            return "";
+        }
+
+        var text = Schluesselform().Replace(pfad, "kbe_…");
         if (text.Length <= Hoechstlaenge)
         {
             return text;
@@ -48,4 +55,7 @@ internal static class Pfadfeld
     {
         return pfad?.Length ?? 0;
     }
+
+    [GeneratedRegex("kbe_[A-Za-z0-9_-]{43}", RegexOptions.CultureInvariant)]
+    private static partial Regex Schluesselform();
 }
