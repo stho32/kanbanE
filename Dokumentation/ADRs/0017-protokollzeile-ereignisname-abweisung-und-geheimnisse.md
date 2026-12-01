@@ -60,7 +60,7 @@ Gewählt: **1 A, 2 A, 3 A.**
 
 - Senke und Formatierer in `KanbanE.Web/Protokoll/` (A00036), die Middleware ganz außen in der Kette, vor `Fehlerprotokoll` (A00037).
 - `Program.cs` baut den Logger zweimal: zuerst nur Konsole (Information) für die Zeilen vor der Konfiguration, dann nach dem Lesen der Konfiguration mit Konsole und Datei, Stufe aus `log-stufe`, Ordner aus `log-ordner`. Der Log-Ordner wird beim Start angelegt und auf Schreibbarkeit geprüft (ADR-0004: Verstoß Exit 2).
-- Datei und Zeilenform nach ADR-0006 (`<log-ordner>/kanbanE-<yyyyMMdd>.json`, UTF-8, eine Zeile je Eintrag; Rotation und Aufbewahrung sind I0007: hier nur `rollingInterval: Day`, die Größen- und Altersgrenzen setzt I0007).
+- Datei und Zeilenform nach ADR-0006 (`<log-ordner>/kanbanE-<yyyyMMdd>.json`, UTF-8, eine Zeile je Eintrag; Rotation und Aufbewahrung sind I0007: hier nur `rollingInterval: Day`, die Größen- und Altersgrenzen setzt I0007, festgelegt in ADR-0034).
 - Feldnamen in der Zeile klein (`status`, `grund`, `anfrage`); die Senke macht aus `Grund` → `grund`.
 - Pakete in `KanbanE.Web.csproj` (nicht `Source/KanbanE.Host`, wie ADR-0006 nannte): `Serilog.Sinks.File` 7.0.0 kommt dazu; kein `Serilog.AspNetCore`, kein `HttpLogging`.
 

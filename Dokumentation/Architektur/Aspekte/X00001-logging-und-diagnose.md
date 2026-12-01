@@ -29,7 +29,7 @@ Eine zentrale Protokollquelle für das ganze Programm, hier Serilog mit eigener 
 - Konfiguration: `log-ordner` und `log-stufe` aus der Konfiguration der Instanz ([ADR-0004](../../ADRs/0004-konfiguration.md)).
 - Eine Middleware im Host setzt je Anfrage die Felder `anfrage` (aus `HttpContext.TraceIdentifier`), nach der Auflösung `person` und `benutzer`; die Zeile nennt `zeit` mit Versatz, `stufe`, `ereignis`, `nachricht` und die Felder der Anfrage.
 - Abgewiesene Anfragen nennen nur `status`, `grund`, `methode`, `pfad` (ADR-0017); Rumpf, Passwörter und Keys erscheinen nie (Leitplanke 11).
-- Rotation täglich und ab 50 MB, 30 Tage Aufbewahrung.
+- Rotation täglich und ab 50 MB, 30 Tage Aufbewahrung nach Namensdatum, keine Anzahlgrenze ([ADR-0034](../../ADRs/0034-protokoll-rotieren-und-aufraeumen-serilog-mittel-mit-wert-fuer-die-anzahl-aus-dem-namen-datierte-aufbewahrung-ordnerrechte-beim-anlegen-und-uhr-ueber-die-testklappe-der-senke.md)).
 - Fluten werden als Episode zusammengefasst, lange Transaktionen über der Schwelle mit Dauer gemeldet (I0008).
 - `GET /api/instanz` meldet zusätzlich den Zustand von Datenbank und Ablageordner (I0009).
 
