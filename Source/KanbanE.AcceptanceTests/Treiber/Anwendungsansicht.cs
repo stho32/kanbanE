@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -40,7 +41,7 @@ internal sealed class Anwendungsansicht(IPage seite)
 
     public async Task AendereBeiFestemKuerzelAsync(Anwendungszeile anwendung)
     {
-        await Zeile(anwendung).GetByRole(AriaRole.Button, new() { Name = "Ändern", Exact = true }).ClickAsync();
+        await Zeile(anwendung).GetByRole(AriaRole.Button, new() { NameRegex = new Regex(" ändern$") }).ClickAsync();
         await Expect(Feld("Kürzel")).ToHaveAttributeAsync("readonly", "");
         await Expect(Feld("Kürzel")).ToHaveValueAsync(anwendung.Kuerzel);
         await Expect(seite.GetByText("Das Kürzel bleibt fest. Soll die Anwendung anders heißen, lege eine neue an.",
@@ -77,7 +78,7 @@ internal sealed class Anwendungsansicht(IPage seite)
 
     public async Task EntferneNachAbbruchUndBestaetigungAsync(Anwendungszeile anwendung)
     {
-        var entferne = Zeile(anwendung).GetByRole(AriaRole.Button, new() { Name = "Entfernen", Exact = true });
+        var entferne = Zeile(anwendung).GetByRole(AriaRole.Button, new() { NameRegex = new Regex(" entfernen$") });
         var dialog = seite.GetByRole(AriaRole.Alertdialog);
         await entferne.ClickAsync();
         var abbruch = dialog.GetByRole(AriaRole.Button, new() { Name = "Abbrechen" });

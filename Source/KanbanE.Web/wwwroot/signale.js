@@ -51,6 +51,9 @@
 
   function wechsleBereich(ereignis) {
     switch (ereignis.currentTarget.value) {
+      case "#/instanz/anwendungen":
+        element("instanz-anwendungen-link").click();
+        return;
       case "#/instanz/klassen":
         element("instanz-klassen-link").click();
         return;
@@ -93,12 +96,12 @@
     seite.setzeZustand("angemeldet");
     element("signale-hauptnavigation").hidden = false;
     element("signale-superadmin").hidden = !darfPflegen;
-    const istKlassenVorgabe = bereich === "klassen";
-    element("signale-inhalt").hidden = istKlassenVorgabe;
-    element("klassen-inhalt").hidden = !istKlassenVorgabe;
+    for (const abschnitt of ["signale", "klassen", "anwendungen"]) {
+      element(`${abschnitt}-inhalt`).hidden = abschnitt !== bereich;
+      element(`instanz-${abschnitt}-link`).removeAttribute("aria-current");
+    }
+
     const aktiv = element(`instanz-${bereich}-link`);
-    element("instanz-signale-link").removeAttribute("aria-current");
-    element("instanz-klassen-link").removeAttribute("aria-current");
     aktiv.setAttribute("aria-current", "page");
     element("signale-bereich").value = aktiv.getAttribute("href");
   }

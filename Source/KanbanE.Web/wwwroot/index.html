@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/info-bereich.css">
 <link rel="stylesheet" href="/signale.css">
 <link rel="stylesheet" href="/klassen.css">
+<link rel="stylesheet" href="/anwendungen.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -223,14 +224,14 @@
 <ul>
 <li>Benutzer</li><li>Ablageordner</li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
 <li><a id="instanz-signale-link" href="#/instanz/signale" aria-current="page">Signale</a></li>
-<li>Anwendungen</li><li>Transkripte erfassen</li><li>Nummernkreise</li>
+<li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li>Transkripte erfassen</li><li>Nummernkreise</li>
 </ul>
 </nav>
 <div class="signale-bereichsauswahl">
 <label for="signale-bereich">Instanz</label>
 <select id="signale-bereich" class="inp">
 <option disabled>Benutzer</option><option disabled>Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
-<option value="#/instanz/signale" selected>Signale</option><option disabled>Anwendungen</option><option disabled>Transkripte erfassen</option>
+<option value="#/instanz/signale" selected>Signale</option><option value="#/instanz/anwendungen">Anwendungen</option><option disabled>Transkripte erfassen</option>
 <option disabled>Nummernkreise</option>
 </select>
 </div>
@@ -271,6 +272,26 @@
 <ul id="klasse-zeilen" class="signal-zeilen" aria-label="Klassen" role="list" hidden></ul>
 <p id="klasse-anzahl" class="hin"></p>
 </div>
+</div>
+<div class="signale-inhalt" id="anwendungen-inhalt" hidden>
+  <div class="signale-kopf">
+    <h1 id="anwendungen-titel" tabindex="-1">Anwendungen</h1>
+    <p>Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Der Repository-Text ist nur zum Nachlesen.</p>
+    <button id="anwendung-neu" class="btn btn-haupt" type="button" hidden>+ Anwendung</button>
+  </div>
+  <p id="anwendungen-erfolg" class="signale-erfolg" role="status" hidden></p>
+  <p id="anwendungen-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+  <p id="anwendungen-rechtsverlust" class="meldung" role="alert" tabindex="-1" hidden>Du darfst das Register der Anwendungen nicht mehr pflegen. Nur der Superadmin ändert es. Die Liste bleibt zum Lesen.</p>
+  <p id="anwendungen-laedt" class="lade" role="status" aria-busy="true" hidden>Anwendungen werden geladen …</p>
+  <div id="anwendungen-ladefehler" class="lade" hidden>
+    <div class="meldung" role="alert"><b>Die Anwendungen konnten nicht geladen werden.</b><span>Bitte erneut versuchen.</span></div>
+    <button id="anwendungen-erneut" class="btn" type="button">Erneut versuchen</button>
+  </div>
+  <div id="anwendungen-liste" hidden>
+    <p id="anwendungen-leer" class="lade" hidden><b>Noch keine Anwendungen eingetragen.</b> Kürzel, Name und Repository-Text trägst du hier ein; Aufgaben können sich dann auf das Kürzel beziehen. <span id="anwendungen-erster-eintrag" hidden>„+ Anwendung“ legt die erste an.</span></p>
+    <ul id="anwendung-zeilen" class="signal-zeilen" aria-label="Anwendungen" role="list" hidden></ul>
+    <p id="anwendung-anzahl" class="hin"></p>
+  </div>
 </div>
 </section>
 <div class="zertifikat">
@@ -405,6 +426,51 @@
 </div>
 </form>
 </dialog>
+<dialog id="anwendung-eingabedialog" class="signal-dialog anwendung-dialog" aria-labelledby="anwendung-eingabetitel">
+  <h2 id="anwendung-eingabetitel">Anwendung anlegen</h2>
+  <form class="signal-steuerung" novalidate>
+    <p class="meldung" role="alert" tabindex="-1" data-anwendung-fehler hidden></p>
+    <div class="feld">
+      <label for="anwendung-kuerzel">Kürzel</label>
+      <input id="anwendung-kuerzel" class="inp mono" type="text" placeholder="z. B. kd" autocomplete="off" spellcheck="false"
+        aria-describedby="anwendung-kuerzel-hilfe anwendung-kuerzel-fehler">
+      <p class="hilfe" id="anwendung-kuerzel-hilfe"></p>
+      <p class="signal-feldfehler" id="anwendung-kuerzel-fehler" role="alert" hidden></p>
+    </div>
+    <div class="feld">
+      <label for="anwendung-name">Name</label>
+      <input id="anwendung-name" class="inp" type="text" placeholder="z. B. kanbanD" autocomplete="off" spellcheck="false"
+        aria-describedby="anwendung-name-hilfe anwendung-name-fehler">
+      <p class="hilfe" id="anwendung-name-hilfe">1 bis 60 Zeichen, ohne Steuer- und Zeilenumbruchzeichen. Erscheint im Register.</p>
+      <p class="signal-feldfehler" id="anwendung-name-fehler" role="alert" hidden></p>
+    </div>
+    <div class="feld">
+      <label for="anwendung-repository">Repository-Text</label>
+      <textarea id="anwendung-repository" class="inp mono" rows="3" autocomplete="off" spellcheck="false"
+        aria-describedby="anwendung-repository-hilfe anwendung-repository-fehler"></textarea>
+      <p class="hilfe" id="anwendung-repository-hilfe">Wahlweise. 1 bis 500 Zeichen, ohne Zeilenumbruch und ohne Leerraum am Anfang oder Ende. Das Register ruft den Text nie auf.</p>
+      <p class="signal-feldfehler" id="anwendung-repository-fehler" role="alert" hidden></p>
+    </div>
+    <p class="hin" role="status" data-anwendung-sendestatus></p>
+    <div class="signal-dialogaktionen">
+      <button class="btn" type="button" data-anwendung-abbrechen>Abbrechen</button>
+      <button class="btn btn-haupt" type="submit">Anwendung anlegen</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="anwendung-entfernendialog" class="signal-dialog anwendung-dialog" role="alertdialog"
+    aria-labelledby="anwendung-entfernentitel" aria-describedby="anwendung-entfernen-wirkung">
+  <h2 id="anwendung-entfernentitel">Anwendung entfernen?</h2>
+  <form class="signal-steuerung">
+    <p id="anwendung-entfernen-wirkung">Sie wird keinem Board und keiner Aufgabe mehr zum Binden angeboten. Herkunfts- und Commit-Verweise tragen das Kürzel <span class="mono" id="anwendung-entfernen-kuerzel"></span> als Text und bleiben stehen.</p>
+    <p class="meldung" role="alert" tabindex="-1" data-anwendung-fehler hidden></p>
+    <p class="hin" role="status" data-anwendung-sendestatus></p>
+    <div class="signal-dialogaktionen">
+      <button class="btn" type="button" data-anwendung-abbrechen>Abbrechen</button>
+      <button class="btn signal-gefahr" type="submit">Entfernen</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="klasse-formulardialog" class="signal-dialog" aria-labelledby="klasse-formulartitel">
 <h2 id="klasse-formulartitel">Klasse anlegen</h2>
 <p class="klasse-sendestatus" role="status" data-klasse-sendestatus></p>
@@ -455,6 +521,7 @@
 <script src="/seite.js"></script>
 <script src="/signale.js"></script>
 <script src="/klassen.js"></script>
+<script src="/anwendungen.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/ablage.js"></script>
 <script src="/anmeldung.js"></script>

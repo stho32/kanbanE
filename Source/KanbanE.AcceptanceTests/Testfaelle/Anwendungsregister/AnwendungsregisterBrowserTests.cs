@@ -2,7 +2,6 @@ using static KanbanE.AcceptanceTests.Testsprache.Anwendungsregister.Registerpfle
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Anwendungsregister;
 
-// Erwartet rot bis der jeweilige Programmeinstieg existiert.
 [TestFixture, Category("Akzeptanz")]
 public sealed class AnwendungsregisterBrowserTests
 {
