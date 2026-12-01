@@ -317,6 +317,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .bz-bild .dlg-inhalt ul{margin:0;padding-left:20px}
 .bz-bild .dlg-inhalt p:not(.hilfe):not(.feldfehler){margin:0}
 .bz-bild .dlg-inhalt .bz-vorschlag{align-self:flex-start}
+#benutzer-passwort-vorschlag-erzeugt .bz-klartext{font-family:var(--kd-mono)}
+#benutzer-passwort-vorschlag-erzeugt .bz-passwortwerkzeuge{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .bz-bild .bz-weitere-aktionen .bz-zeile{grid-template-columns:minmax(0,1.25fr) 54px minmax(0,1fr) minmax(0,1.35fr) 90px minmax(236px,auto)}
 .bz-bild .bz-aktionen{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .bz-auswahl{display:none}
@@ -426,6 +428,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#benutzer-unbekannter-fehler">Anlegen · unbekannter Fehlercode</a></li>
     <li><a href="#benutzer-angelegt">Benutzer angelegt</a></li>
     <li><a href="#benutzer-passwort-vorschlag">Variante · Vorschlag erzeugen</a></li>
+    <li><a href="#benutzer-passwort-vorschlag-erzeugt">Passwort-Vorschlag erzeugt · Anlegen und neu setzen</a></li>
     <li><a href="#benutzer-passwort-aktionen">#20 · Aktionen in der Liste</a></li>
     <li><a href="#benutzer-passwort-setzen">#20 · Passwort neu setzen</a></li>
     <li><a href="#benutzer-verlauf">#20 · Verlauf</a></li>
@@ -13594,7 +13597,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="benutzer-passwort-vorschlag">
 <div class="bst-kopf">
 <h2>Variante · Vorschlag erzeugen <span class="id">#benutzer-passwort-vorschlag</span></h2>
-<p>Optional, nicht freigegeben. Der Knopf gehört zum Passwortfeld.</p>
+<p>Vor dem Erzeugen: Der Knopf gehört zum Passwortfeld. Der freigegebene Folgezustand
+zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in beiden Dialogen</a>.</p>
 </div>
 <div class="buehne">
 <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -13904,6 +13908,682 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <p class="hilfe" id="benutzer-passwort-vorschlag-dunkel-360-feld-3-hilfe">12 bis 128 Zeichen.</p>
 </div><button type="button" class="btn bz-vorschlag" aria-controls="benutzer-passwort-vorschlag-dunkel-360-feld-3">Vorschlag erzeugen</button><p class="hilfe">Erzeugt 20 Zeichen im Browser und trägt sie ins Passwortfeld ein.</p>
 </div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Anlegen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="bst" id="benutzer-passwort-vorschlag-erzeugt">
+<div class="bst-kopf">
+<h2>Passwort-Vorschlag erzeugt <span class="id">#benutzer-passwort-vorschlag-erzeugt</span></h2>
+<p>Beispielwert in beiden Dialogen. „Kopiert.“ zeigt den Stand nach erfolgreichem Kopieren.</p>
+</div>
+<div class="bst-kopf"><h3>Benutzer anlegen</h3></div>
+<div class="buehne">
+<div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+<div class="bild bz-bild dialogbild" data-theme="light" data-zustand="benutzer-passwort-vorschlag-erzeugt-anlegen-hell">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-suche">Benutzer suchen</label>
+<input id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-titel">
+<div class="dlg-kopf"><h3 id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-titel">Benutzer anlegen</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-0" type="text" autocomplete="off" value="">
+
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1">Kürzel</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1-hilfe">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-2">Name</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-2" type="text" autocomplete="off" value="">
+
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-3">Passwort</label>
+<input class="inp bz-klartext" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-3" type="text" autocomplete="new-password" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-3-hilfe" spellcheck="false" autocapitalize="none">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-3-hilfe">20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.</p>
+<div class="bz-passwortwerkzeuge">
+<button type="button" class="btn" aria-controls="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-3">Vorschlag erzeugen</button>
+<button type="button" class="btn">Kopieren</button>
+<p class="hilfe" role="status">Kopiert.</p>
+</div>
+<p class="hilfe">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Anlegen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+<div class="bild bz-bild dialogbild" data-theme="dark" data-zustand="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-suche">Benutzer suchen</label>
+<input id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-titel">
+<div class="dlg-kopf"><h3 id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-titel">Benutzer anlegen</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-0" type="text" autocomplete="off" value="">
+
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1">Kürzel</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1-hilfe">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-2">Name</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-2" type="text" autocomplete="off" value="">
+
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-3">Passwort</label>
+<input class="inp bz-klartext" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-3" type="text" autocomplete="new-password" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-3-hilfe" spellcheck="false" autocapitalize="none">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-3-hilfe">20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.</p>
+<div class="bz-passwortwerkzeuge">
+<button type="button" class="btn" aria-controls="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-3">Vorschlag erzeugen</button>
+<button type="button" class="btn">Kopieren</button>
+<p class="hilfe" role="status">Kopiert.</p>
+</div>
+<p class="hilfe">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Anlegen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Hell · 360 px</p>
+<div class="bild bz-bild s360 dialogbild" data-theme="light" data-zustand="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-suche">Benutzer suchen</label>
+<input id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-titel">
+<div class="dlg-kopf"><h3 id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-titel">Benutzer anlegen</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-0" type="text" autocomplete="off" value="">
+
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1">Kürzel</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1-hilfe">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-2">Name</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-2" type="text" autocomplete="off" value="">
+
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-3">Passwort</label>
+<input class="inp bz-klartext" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-3" type="text" autocomplete="new-password" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-3-hilfe" spellcheck="false" autocapitalize="none">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-3-hilfe">20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.</p>
+<div class="bz-passwortwerkzeuge">
+<button type="button" class="btn" aria-controls="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-3">Vorschlag erzeugen</button>
+<button type="button" class="btn">Kopieren</button>
+<p class="hilfe" role="status">Kopiert.</p>
+</div>
+<p class="hilfe">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Anlegen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+<div class="bild bz-bild s360 dialogbild" data-theme="dark" data-zustand="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-suche">Benutzer suchen</label>
+<input id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-titel">
+<div class="dlg-kopf"><h3 id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-titel">Benutzer anlegen</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-0" type="text" autocomplete="off" value="">
+
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1">Kürzel</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1-hilfe">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-2">Name</label>
+<input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-2" type="text" autocomplete="off" value="">
+
+</div><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-3">Passwort</label>
+<input class="inp bz-klartext" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-3" type="text" autocomplete="new-password" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-3-hilfe" spellcheck="false" autocapitalize="none">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-3-hilfe">20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.</p>
+<div class="bz-passwortwerkzeuge">
+<button type="button" class="btn" aria-controls="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-3">Vorschlag erzeugen</button>
+<button type="button" class="btn">Kopieren</button>
+<p class="hilfe" role="status">Kopiert.</p>
+</div>
+<p class="hilfe">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Anlegen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bst-kopf"><h3>Passwort neu setzen</h3></div>
+<div class="buehne">
+<div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+<div class="bild bz-bild dialogbild" data-theme="light" data-zustand="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-suche">Benutzer suchen</label>
+<input id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Jonas Bauer</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">jb</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">jb</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span><span class="bz-passwortstatus">muss Passwort ändern</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Passwort für Jonas Bauer setzen">Passwort setzen</button><button type="button" class="btn" aria-label="Verlauf für Jonas Bauer">Verlauf</button></span>
+</div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Verlauf für Superadmin">Verlauf</button></span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-titel">
+<div class="dlg-kopf"><h3 id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-titel">Passwort neu setzen · Jonas Bauer (jb)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<p>Jonas Bauer muss das neue Passwort bei der nächsten Anmeldung ersetzen. Alle seine Sitzungen enden.
+Vorhandene API-Keys bleiben gültig.</p><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-feld-3">Passwort</label>
+<input class="inp bz-klartext" id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-feld-3" type="text" autocomplete="new-password" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-feld-3-hilfe" spellcheck="false" autocapitalize="none">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-feld-3-hilfe">20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.</p>
+<div class="bz-passwortwerkzeuge">
+<button type="button" class="btn" aria-controls="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-feld-3">Vorschlag erzeugen</button>
+<button type="button" class="btn">Kopieren</button>
+<p class="hilfe" role="status">Kopiert.</p>
+</div>
+<p class="hilfe">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Passwort setzen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+<div class="bild bz-bild dialogbild" data-theme="dark" data-zustand="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-suche">Benutzer suchen</label>
+<input id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Jonas Bauer</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">jb</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">jb</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span><span class="bz-passwortstatus">muss Passwort ändern</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Passwort für Jonas Bauer setzen">Passwort setzen</button><button type="button" class="btn" aria-label="Verlauf für Jonas Bauer">Verlauf</button></span>
+</div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Verlauf für Superadmin">Verlauf</button></span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-titel">
+<div class="dlg-kopf"><h3 id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-titel">Passwort neu setzen · Jonas Bauer (jb)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<p>Jonas Bauer muss das neue Passwort bei der nächsten Anmeldung ersetzen. Alle seine Sitzungen enden.
+Vorhandene API-Keys bleiben gültig.</p><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-feld-3">Passwort</label>
+<input class="inp bz-klartext" id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-feld-3" type="text" autocomplete="new-password" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-feld-3-hilfe" spellcheck="false" autocapitalize="none">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-feld-3-hilfe">20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.</p>
+<div class="bz-passwortwerkzeuge">
+<button type="button" class="btn" aria-controls="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-feld-3">Vorschlag erzeugen</button>
+<button type="button" class="btn">Kopieren</button>
+<p class="hilfe" role="status">Kopiert.</p>
+</div>
+<p class="hilfe">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Passwort setzen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Hell · 360 px</p>
+<div class="bild bz-bild s360 dialogbild" data-theme="light" data-zustand="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-suche">Benutzer suchen</label>
+<input id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Jonas Bauer</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">jb</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">jb</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span><span class="bz-passwortstatus">muss Passwort ändern</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Passwort für Jonas Bauer setzen">Passwort setzen</button><button type="button" class="btn" aria-label="Verlauf für Jonas Bauer">Verlauf</button></span>
+</div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Verlauf für Superadmin">Verlauf</button></span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-titel">
+<div class="dlg-kopf"><h3 id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-titel">Passwort neu setzen · Jonas Bauer (jb)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<p>Jonas Bauer muss das neue Passwort bei der nächsten Anmeldung ersetzen. Alle seine Sitzungen enden.
+Vorhandene API-Keys bleiben gültig.</p><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-feld-3">Passwort</label>
+<input class="inp bz-klartext" id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-feld-3" type="text" autocomplete="new-password" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-feld-3-hilfe" spellcheck="false" autocapitalize="none">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-feld-3-hilfe">20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.</p>
+<div class="bz-passwortwerkzeuge">
+<button type="button" class="btn" aria-controls="benutzer-passwort-vorschlag-erzeugt-neu-setzen-hell-360-feld-3">Vorschlag erzeugen</button>
+<button type="button" class="btn">Kopieren</button>
+<p class="hilfe" role="status">Kopiert.</p>
+</div>
+<p class="hilfe">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Passwort setzen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+<div class="bild bz-bild s360 dialogbild" data-theme="dark" data-zustand="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#signale-rahmen">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-suche">Benutzer suchen</label>
+<input id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Jonas Bauer</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">jb</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">jb</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span><span class="bz-passwortstatus">muss Passwort ändern</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Passwort für Jonas Bauer setzen">Passwort setzen</button><button type="button" class="btn" aria-label="Verlauf für Jonas Bauer">Verlauf</button></span>
+</div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Verlauf für Superadmin">Verlauf</button></span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-titel">
+<div class="dlg-kopf"><h3 id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-titel">Passwort neu setzen · Jonas Bauer (jb)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<p>Jonas Bauer muss das neue Passwort bei der nächsten Anmeldung ersetzen. Alle seine Sitzungen enden.
+Vorhandene API-Keys bleiben gültig.</p><div class="feld">
+<label for="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-feld-3">Passwort</label>
+<input class="inp bz-klartext" id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-feld-3" type="text" autocomplete="new-password" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-feld-3-hilfe" spellcheck="false" autocapitalize="none">
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-feld-3-hilfe">20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.</p>
+<div class="bz-passwortwerkzeuge">
+<button type="button" class="btn" aria-controls="benutzer-passwort-vorschlag-erzeugt-neu-setzen-dunkel-360-feld-3">Vorschlag erzeugen</button>
+<button type="button" class="btn">Kopieren</button>
+<p class="hilfe" role="status">Kopiert.</p>
+</div>
+<p class="hilfe">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Passwort setzen</button></div>
 </form>
 </div>
 </div>
@@ -15723,8 +16403,10 @@ Vorhandene API-Keys bleiben gültig.</p><div class="feld">
       „Einstellungen der Instanz“ und den Link „Benutzer“ (<code>#/instanz/benutzer</code>), auch in
       der schmalen Bereichsauswahl. 401 → Anmeldeseite; 403 → keine Daten, kein Verwaltungseinstieg.
       Die separate Suche für das Einladen (I0186) hat hier keine eigene Oberfläche; sie ist nicht der Listenfilter.</li>
-    <li><b>Liste:</b> Seite und Suchtext in der Adresse, etwa <code>#/instanz/benutzer?q=bauer&amp;seite=1</code>.
-      Neue Suche → Seite 1; Neuladen und Zurück stellen Seite und Suchtext wieder her. Eine leere Seite außerhalb
+    <li><b>Liste:</b> Seite und Suchtext in der Adresse <code>#/instanz/benutzer?q=…&amp;seite=…</code>,
+      etwa <code>#/instanz/benutzer?q=bauer&amp;seite=2</code>. Seitenwechsel legt einen neuen Verlaufseintrag an;
+      Tippen im Suchfeld ersetzt den Eintrag und setzt die Seite auf 1. Neuladen und Zurück stellen Seite und
+      Suchtext wieder her. Ungültige Adresswerte fallen auf Seite 1 bzw. leeren Suchtext zurück. Eine leere Seite außerhalb
       der Trefferzahl bietet „Zurück“ statt einer Sackgasse. Unbekannte Zustände und Benutzerdaten nur als Text,
       nie als HTML oder Link. Lange Werte umbrechen. Boards und API-Keys sind in #188 keine Spalten
       (erst nach I0087 bzw. I0028); keine Platzhalter dafür.</li>
@@ -15747,11 +16429,16 @@ Vorhandene API-Keys bleiben gültig.</p><div class="feld">
       die Meldung. Unbekannter Code als Text, keine rohe Serverantwort. Beim Ladefehler Fokus auf „Erneut laden“.</li>
     <li>Bei 201 Dialog schließen, Fokus zurück auf „Benutzer anlegen“, Liste aktualisieren und Erfolg ansagen.
       Passt der neue Benutzer nicht in die aktuelle Seite oder den Filter, bleibt die Erfolgsmeldung sichtbar.</li>
-    <li>Die Maskierung in den Bildern enthält nur Platzhalterzeichen. Echte Passwortfelder sind
-      <code>type="password"</code> und <code>autocomplete="new-password"</code>; nach Erfolg und nach jedem
-      Fehler außer 400 leeren. Nie in Adresse, Browser-Speicher, Protokoll oder Verlauf übernehmen.</li>
-    <li>„Vorschlag erzeugen“ ist nur eine Variante zur Freigabe. Falls freigegeben, entsteht der 20-Zeichen-Vorschlag
-      lokal im Browser, ohne Serveranfrage; derselbe Feldbaustein kann für #20 verwendet werden.</li>
+    <li>Die Bilder zeigen nur Beispielwerte. Echte Passwortfelder sind im Ruhezustand
+      <code>type="password"</code> mit <code>autocomplete="new-password"</code>; nach Absenden oder Schließen
+      das sichtbare Vorschlagsfeld leeren und wieder verdecken. Bei manueller Eingabe das Feld nach Erfolg und
+      nach jedem Fehler außer 400 leeren. Nie einen Passwortwert in Adresse, Browser-Speicher, Protokoll
+      oder Verlauf übernehmen.</li>
+    <li><a href="#benutzer-passwort-vorschlag-erzeugt">Passwort-Vorschlag erzeugt:</a> derselbe Feldbaustein für
+      „Benutzer anlegen“ und „Passwort neu setzen“. 20 Zeichen entstehen lokal per <code>crypto.getRandomValues</code>,
+      ohne 0, O, 1, l und I und ohne Serveranfrage. Das Feld zeigt den Vorschlag in Festbreitenschrift
+      und bleibt überschreibbar (12 bis 128 Zeichen). Erst nach erfolgreichem Kopieren erscheint
+      „Kopiert.“ in <code>role="status"</code>.</li>
   </ul>
   <h3>Gestaltung</h3>
   <p>Wie Signale, Klassen und Anwendungen: eckig, IBM Plex Sans/Mono, <code>--kd-*</code>-Tokens und
