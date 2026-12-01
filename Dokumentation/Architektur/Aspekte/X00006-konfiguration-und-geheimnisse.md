@@ -24,12 +24,12 @@ Eine Konfiguration aus Datei, Umgebungsvariablen und Argumenten, beim Start einm
 
 ## Systemantwort
 
-- Ein Bindungstyp `Konfiguration` mit `datenbank`, `adresse`, `port`, `ablage`, `log-ordner`, `log-stufe` und den späteren Grenzwerten.
+- Ein Bindungstyp `Konfiguration` mit `datenbank`, `adresse`, `port`, `log-ordner`, `log-stufe` und den späteren Grenzwerten.
 - Vorrang: Argumente > Umgebungsvariablen (`KANBANE_*`) > Datei > Vorgabe.
 - Prüfung beim Start mit Exit-Code 2 und einer Zeile je Verstoß; keine halb angenommene Konfiguration.
 - Geheimnisse: nur in `kanbanE.json` (Dateirechte des Eigentümers) oder Umgebungsvariablen; nie im Repository, nie im Protokoll, nie in einer Fehlermeldung.
 - Kryptomaterial: `zertifikate/ca.key` und `zertifikate/server.key` sind Geheimnisse desselben Ranges — Dateirechte `0600`, Ordner `0700`, nie im Protokoll, nie in einer Antwort; ausgeliefert wird nur `ca.pem` ([ADR-0008](../../ADRs/0008-zertifikatsablage-san-liste-und-treiberpruefung.md)).
-- Der Ablageordner ist beim ersten Start eine Vorgabe; verbindlich wird er durch den Superadmin in der Datenbank (I0013).
+- Der Ablageordner steht **nicht** in der Konfiguration: der Superadmin vermerkt ihn in der Datenbank (I0013, [ADR-0036](../../ADRs/0036-ablageordner-festlegen-in-der-datenbank-vermerkt-verweise-aufgeloest-schreibprobe-mit-loeschen-sperre-bis-zum-ordner-und-ein-spaeterer-wegfall-sperrt-nicht.md)); die Konfiguration nennt nur die Orte, die er nie sein darf (Zertifikats-, Log-Ordner, Konfigurationsdatei).
 
 ## Abweichungen
 

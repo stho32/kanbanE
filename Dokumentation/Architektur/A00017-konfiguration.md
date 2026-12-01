@@ -39,7 +39,7 @@ Das Topic Konfiguration stellt die geprüfte Konfiguration der Instanz aus Datei
 
 ## Offene Fragen
 
-- Keine für I0001.
+- Keine für I0001. Der Schlüssel `ablage` aus ADR-0004 wird **nicht gebaut**: der Ablageordner steht in der Datenbank ([ADR-0036](../ADRs/0036-ablageordner-festlegen-in-der-datenbank-vermerkt-verweise-aufgeloest-schreibprobe-mit-loeschen-sperre-bis-zum-ordner-und-ein-spaeterer-wegfall-sperrt-nicht.md), [A00086](A00086-ablageordner.md)); die Startprüfung „Ablageordner beschreibbar“ entfällt, ein Wegfall wird gemeldet (I0009), nicht verweigert.
 
 ## Notizen / Quellen
 

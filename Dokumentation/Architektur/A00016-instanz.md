@@ -9,7 +9,8 @@ status: Geplant
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Instanz/
-verwandt: []
+verwandt:
+  - A00086
 domaene: []
 ---
 
@@ -23,6 +24,7 @@ Das Topic Instanz liefert Auskunft über die laufende Instanz: Adresse samt Vers
 
 - eingehend: `InstanzInteractor.Auskunft()` aus `GET /api/instanz` ([A00003](A00003-host-und-api.md))
 - ausgehend: die Programmversion aus `Programmversion` (Assembly-Metadaten, keine Datei); im Entwicklungsstand `0.1.0` aus `Directory.Build.props`, im ausgelieferten Programm die Version des Tags über `-p:Version` ([A00058 Auslieferung](A00058-auslieferung.md))
+- eingehend (I0013, ADR-0036): `Einrichtungsstand.LiesAsync()` — `Superadmin | Ablage | Abgeschlossen`, gebildet aus `Einrichtung.Zustand()` ([A00021](A00021-benutzer.md)) und `Ablageordner.LiesAsync()` ([A00086](A00086-ablageordner.md)); ein positives Ergebnis wird gemerkt; `GET /api/instanz` nennt ihn im Feld `einrichtung` als `offen | ablage | abgeschlossen`; die Einrichtungssperre ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)) fragt ihn
 - ausgehend: Adresse und Schema aus [A00017 Konfiguration](A00017-konfiguration.md); der Zustand von Datenbank und Ablageordner kommt später über [A00005 Datenzugriff](A00005-datenzugriff.md)
 
 ## Abhaengigkeiten
@@ -35,6 +37,7 @@ Das Topic Instanz liefert Auskunft über die laufende Instanz: Adresse samt Vers
 - [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
 - [ADR-0005: HTTPS mit eigener Zertifizierungsstelle](../ADRs/0005-https-mit-eigener-ca.md) — Akzeptiert, 2026-11-28 (die Auskunft nennt `https://`)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0036: Ablageordner festlegen](../ADRs/0036-ablageordner-festlegen-in-der-datenbank-vermerkt-verweise-aufgeloest-schreibprobe-mit-loeschen-sperre-bis-zum-ordner-und-ein-spaeterer-wegfall-sperrt-nicht.md) — Akzeptiert, 2026-12-01 (Einrichtungsstand mit drei Schritten)
 - [ADR-0023: Release ausliefern](../ADRs/0023-release-ausliefern-tag-workflow-selbststaendiges-programm-version-aus-dem-tag-und-pruefung.md) — Akzeptiert, 2026-11-30 (die Version kommt im Release nur aus dem Tag; `Programmversion` bleibt unverändert)
 
 ## Offene Fragen
