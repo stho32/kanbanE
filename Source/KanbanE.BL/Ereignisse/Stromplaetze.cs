@@ -6,18 +6,19 @@ public sealed class Stromplaetze
     private readonly Dictionary<int, int> _belegt = [];
     private readonly Lock _sperre = new();
 
-    public int Belege(int benutzerId)
+    public bool Belege(int benutzerId, out int offen)
     {
         lock (_sperre)
         {
-            var offen = _belegt.GetValueOrDefault(benutzerId);
+            offen = _belegt.GetValueOrDefault(benutzerId);
             if (offen >= AnzahlJeBenutzer)
             {
-                return 0;
+                return false;
             }
 
-            _belegt[benutzerId] = offen + 1;
-            return offen + 1;
+            offen++;
+            _belegt[benutzerId] = offen;
+            return true;
         }
     }
 

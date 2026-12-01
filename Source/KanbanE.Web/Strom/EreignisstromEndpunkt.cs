@@ -42,9 +42,9 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
             return;
         }
 
-        var offen = _plaetze.Belege(benutzer.Id);
-        if (offen == 0)
+        if (!_plaetze.Belege(benutzer.Id, out var offen))
         {
+            Log.Information("strom.abgewiesen boardId={BoardId} grund={Grund} offen={Offen}", id, "strom.zu-viele", offen);
             kontext.Response.Headers.RetryAfter = "2";
             await WeiseAbAsync(kontext, 503, "strom.zu-viele");
             return;
