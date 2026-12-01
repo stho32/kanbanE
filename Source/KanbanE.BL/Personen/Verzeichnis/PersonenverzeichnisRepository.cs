@@ -1,0 +1,73 @@
+using KanbanE.BL.Datenzugriff;
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.BL.Personen.Verzeichnis;
+
+public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge) : IPersonenverzeichnis
+{
+    private const byte BeideArten = 0;
+
+    // Suchtext als Parameter in CHARINDEX statt LIKE: %, _ und [ bleiben gewöhnliche Zeichen.
+    private const string Filter = """
+         WHERE (@Art = 0
+            OR p.Art = @Art)
+           AND (@Suchtext = N''
+            OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
+            OR CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) > 0)
+        """;
+
+    private const string LiesListenseite = """
+        SELECT p.Kuerzel, p.Name, p.Art,
+               CAST(CASE
+                        WHEN b.Id IS NULL
+                        THEN 0
+                        ELSE 1
+                    END AS BIT) AS MitBenutzer
+          FROM dbo.Person p
+          LEFT JOIN dbo.Benutzer b ON b.PersonId = p.Id
+        """ + "\n" + Filter + "\n" + """
+         ORDER BY p.Name    COLLATE Latin1_General_100_CI_AS_SC,
+                  p.Kuerzel COLLATE Latin1_General_100_BIN2
+        OFFSET @Ueberspringen ROWS
+         FETCH NEXT @ProSeite ROWS ONLY;
+        """;
+
+    private const string ZaehleListe = """
+        SELECT COUNT(*)
+          FROM dbo.Person p
+        """ + "\n" + Filter + ";";
+
+    private readonly SqlZugriff _sql = new();
+
+    public Task<Personenseite> LiesSeiteAsync(Personenlistenform form, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@Suchtext", form.Suchtext), new("@Art", ArtAlsZahl(form.Art)), new("@Ueberspringen", form.Ueberspringen),
+            new("@ProSeite", form.ProSeite)
+        ];
+        return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => LiesSeiteMitGesamtzahlAsync(sql, parameter, ct), ct);
+    }
+
+    private static byte ArtAlsZahl(Personenart? art)
+    {
+        if (art is Personenart gewaehlt)
+        {
+            return (byte)gewaehlt;
+        }
+
+        return BeideArten;
+    }
+
+    private static async Task<Personenseite> LiesSeiteMitGesamtzahlAsync(SqlVerbindung sql, Abfrageparameter[] parameter, CancellationToken ct)
+    {
+        sql.ZaehleGelieferteZeilen();
+        var zeilen = await sql.LiesAsync(LiesListenseite, parameter, LiesPersonenzeile, ct);
+        var gesamt = await sql.LiesAsync(ZaehleListe, parameter, leser => leser.GetInt32(0), ct);
+        var lesezaehlung = new Lesezaehlung(sql.GelieferteAbfragen(), sql.GelieferteZeilen());
+        return new Personenseite(zeilen, gesamt.Single(), lesezaehlung);
+    }
+
+    private static Personenzeile LiesPersonenzeile(SqlDataReader leser) =>
+        new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2), leser.GetBoolean(3));
+}
