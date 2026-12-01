@@ -1,0 +1,6 @@
+namespace KanbanE.BL.Personen.Verzeichnis;
+
+public sealed record Personenlistenform(string Suchtext, Personenart? Art, int Seite, int ProSeite)
+{
+    public long Ueberspringen => (long)(Seite - 1) * ProSeite;
+}
