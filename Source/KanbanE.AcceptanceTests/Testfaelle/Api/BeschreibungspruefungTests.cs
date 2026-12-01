@@ -45,6 +45,13 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_Person_Anlegen_nachliest_dann_findet_er_Weg_Pflichtfelder_Antwort_und_Abweisungen()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefePersonenanlageAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_den_Ereignisstrom_nachliest_dann_nennt_die_Beschreibung_board_und_Medientyp()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();

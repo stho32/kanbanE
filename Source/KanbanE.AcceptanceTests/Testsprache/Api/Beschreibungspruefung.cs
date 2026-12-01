@@ -151,6 +151,25 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         PruefeFehlercodes(antworten, "503", "info.zu-schnell");
     }
 
+    public async Task PruefePersonenanlageAsync()
+    {
+        var liste = await _api.WeglisteAsync();
+        Assert.That(liste.EnumerateArray().Select(WegAus), Does.Contain(("POST", BeschreibungApi.Personenweg)));
+        var dokument = await _api.DokumentAsync();
+        var operation = OperationenAus(dokument)[("POST", BeschreibungApi.Personenweg)];
+        Assert.That(Pflichtfelder(dokument, operation.GetProperty("requestBody")),
+            Is.EquivalentTo(new[] { "kuerzel", "name", "art" }));
+        var antworten = operation.GetProperty("responses");
+        PruefeFehlercodes(antworten, "400", "anfrage.ungueltig", "kuerzel.ungueltig", "name.ungueltig", "art.ungueltig");
+        PruefeFehlercodes(antworten, "401", "anmeldung.erforderlich");
+        PruefeFehlercodes(antworten, "409", "person.kuerzel-vergeben", "person.zu-viele", "einrichtung.offen");
+        PruefeFehlercodes(antworten, "413", "anfrage.zu-gross");
+        PruefeFehlercodes(antworten, "415", "anfrage.kein-json");
+        var antwortschema = SchemaZu(dokument, SchemaVon(antworten.GetProperty("201")));
+        Assert.That(antwortschema.GetProperty("properties").EnumerateObject().Select(feld => feld.Name),
+            Is.EquivalentTo(new[] { "kuerzel", "name", "art" }));
+    }
+
     public async Task PruefeStromwegAsync()
     {
         var dokument = await _api.DokumentAsync();

@@ -83,6 +83,8 @@ internal sealed partial class Beschreibungspruefung
                 () => (BeschreibungApi.Infoweg.Replace("{slug}", Boardslug(), StringComparison.Ordinal), """{"text":"Probe"}"""));
             yield return new(("POST", BeschreibungApi.Benutzerweg),
                 () => (BeschreibungApi.Benutzerweg, """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""));
+            yield return new(("POST", BeschreibungApi.Personenweg),
+                () => (BeschreibungApi.Personenweg, """{"kuerzel":"entw","name":"Entwickler","art":"agent"}"""));
             yield return new(("POST", BeschreibungApi.Aufgabenweg), () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{Boardslug()}}"}"""));
             yield return new(("POST", BeschreibungApi.Bewegungsroute), Bewegung);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""));
