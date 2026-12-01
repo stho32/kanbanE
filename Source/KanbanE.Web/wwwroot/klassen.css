@@ -1,0 +1,20 @@
+.signal-zeile.klasse-zeile{grid-template-columns:auto minmax(0,1fr) minmax(0,2fr) auto}
+.klasse-farbpunkt{display:inline-block;inline-size:14px;block-size:14px;flex:none;
+  background:var(--klasse-linie,var(--kd-status-neutral))}
+.klasse-vorschauen{display:flex;flex-wrap:wrap;gap:var(--kd-s3);min-inline-size:0}
+.klasse-vorschauthema{display:grid;gap:var(--kd-s1);min-inline-size:0;max-inline-size:100%}
+.klasse-vorschauthema small{color:var(--kd-muted)}
+.klasse-vorschau{display:block;color:var(--kd-text);background:var(--klasse-grund,var(--kd-surface));
+  border:1px solid var(--kd-line);border-inline-start:3px solid var(--klasse-linie,var(--kd-line));
+  padding:var(--kd-s1) var(--kd-s3);font-size:12px;overflow-wrap:anywhere}
+.klasse-farbwahl-eigen{display:flex;flex-wrap:wrap;align-items:center;gap:var(--kd-s2);margin-block:var(--kd-s2)}
+.klasse-farbwahl-eigen input[type="text"]{inline-size:9ch}
+.klasse-farbwahl-eigen input[type="color"]{min-block-size:var(--kd-ziel);min-inline-size:var(--kd-ziel)}
+.klasse-farbwahl-eigen input[aria-invalid="true"],#klasse-formulardialog input[aria-invalid="true"]{
+  border-color:var(--kd-status-error)}
+.klasse-sendestatus{margin:0}
+.klasse-sendestatus:not(:empty){padding:var(--kd-s3) var(--kd-s5);color:var(--kd-muted)}
+@media (width < 600px){
+  .signal-zeile.klasse-zeile{grid-template-columns:auto minmax(0,1fr)}
+  .klasse-zeile .klasse-vorschauen,.klasse-zeile .signal-zeile-aktionen{grid-column:2 / -1}
+}

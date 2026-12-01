@@ -67,14 +67,26 @@
   }
 
   function zeige() {
+    zeigeRahmen("signale");
+    verbergeMeldungen();
+    fokussiereTitel();
+    ladeListe();
+  }
+
+  function zeigeRahmen(bereich) {
     seite.zeigeNur(["instanz-signale"]);
     seite.setzeTitel("Einstellungen der Instanz");
     seite.setzeZustand("angemeldet");
     element("signale-hauptnavigation").hidden = false;
     element("signale-superadmin").hidden = !darfPflegen;
-    verbergeMeldungen();
-    fokussiereTitel();
-    ladeListe();
+    const istKlassenVorgabe = bereich === "klassen";
+    element("signale-inhalt").hidden = istKlassenVorgabe;
+    element("klassen-inhalt").hidden = !istKlassenVorgabe;
+    const aktiv = element(`instanz-${bereich}-link`);
+    element("instanz-signale-link").removeAttribute("aria-current");
+    element("instanz-klassen-link").removeAttribute("aria-current");
+    aktiv.setAttribute("aria-current", "page");
+    element("signale-bereich").value = aktiv.getAttribute("href");
   }
 
   function fokussiereTitel() {
@@ -437,6 +449,6 @@
     }
   }
 
-  kanbanE.signale = { istRoute, setzePflegerecht, darfOeffnen: () => darfPflegen, zeige, fokussiereTitel, verwirf };
+  kanbanE.signale = { istRoute, setzePflegerecht, darfOeffnen: () => darfPflegen, zeige, zeigeRahmen, fokussiereTitel, verwirf };
   init();
 }());

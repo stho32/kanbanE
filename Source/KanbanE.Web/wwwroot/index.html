@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/aufgabe-neu.css">
 <link rel="stylesheet" href="/info-bereich.css">
 <link rel="stylesheet" href="/signale.css">
+<link rel="stylesheet" href="/klassen.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -216,24 +217,24 @@
 <div class="zeile"><a class="btn" href="#/">Zur Startseite</a></div>
 </div>
 </section>
-<section id="instanz-signale" class="signale-rahmen" aria-labelledby="signale-titel" hidden>
+<section id="instanz-signale" class="signale-rahmen" aria-label="Einstellungen der Instanz" hidden>
 <nav class="signale-navigation" aria-label="Instanz">
 <b>Instanz</b>
 <ul>
-<li>Benutzer</li><li>Ablageordner</li><li>Klassen-Vorgabe</li>
-<li><a href="#/instanz/signale" aria-current="page">Signale</a></li>
+<li>Benutzer</li><li>Ablageordner</li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
+<li><a id="instanz-signale-link" href="#/instanz/signale" aria-current="page">Signale</a></li>
 <li>Anwendungen</li><li>Transkripte erfassen</li><li>Nummernkreise</li>
 </ul>
 </nav>
 <div class="signale-bereichsauswahl">
 <label for="signale-bereich">Instanz</label>
 <select id="signale-bereich" class="inp">
-<option disabled>Benutzer</option><option disabled>Ablageordner</option><option disabled>Klassen-Vorgabe</option>
-<option selected>Signale</option><option disabled>Anwendungen</option><option disabled>Transkripte erfassen</option>
+<option disabled>Benutzer</option><option disabled>Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
+<option value="#/instanz/signale" selected>Signale</option><option disabled>Anwendungen</option><option disabled>Transkripte erfassen</option>
 <option disabled>Nummernkreise</option>
 </select>
 </div>
-<div class="signale-inhalt">
+<div class="signale-inhalt" id="signale-inhalt">
 <div class="signale-kopf">
 <h1 id="signale-titel" tabindex="-1">Signale</h1>
 <p>Jede Aufgabe bietet genau diese Signale an. „Fällig“ ist eingebaut.</p>
@@ -250,6 +251,25 @@
 <div id="signale-liste" hidden>
 <ul id="signal-zeilen" class="signal-zeilen" aria-label="Signale" role="list"></ul>
 <p id="signal-anzahl" class="hin"></p>
+</div>
+</div>
+<div class="signale-inhalt" id="klassen-inhalt" hidden>
+<div class="signale-kopf">
+<h1 id="klassen-titel" tabindex="-1">Klassen-Vorgabe</h1>
+<p>Boards ohne eigene Klassen zeigen genau diese Klassen. Eine Änderung wirkt sofort.</p>
+<button id="klasse-neu" class="btn btn-haupt" type="button" hidden>+ Klasse</button>
+</div>
+<p id="klassen-erfolg" class="signale-erfolg" role="status" hidden></p>
+<p id="klassen-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<p id="klassen-laedt" class="lade" role="status" aria-busy="true" hidden>Klassen werden geladen …</p>
+<div id="klassen-ladefehler" class="lade" hidden>
+<div class="meldung" role="alert"><b>Die Klassen-Vorgabe konnte nicht geladen werden.</b><span>Bitte erneut versuchen.</span></div>
+<button id="klassen-erneut" class="btn" type="button">Erneut versuchen</button>
+</div>
+<div id="klassen-liste" hidden>
+<p id="klassen-leer" class="lade" hidden><b>Noch keine Klassen eingerichtet.</b> Boards ohne eigene Klassen zeigen dann keine Klassen. „+ Klasse“ legt die erste an.</p>
+<ul id="klasse-zeilen" class="signal-zeilen" aria-label="Klassen" role="list" hidden></ul>
+<p id="klasse-anzahl" class="hin"></p>
 </div>
 </div>
 </section>
@@ -385,8 +405,56 @@
 </div>
 </form>
 </dialog>
+<dialog id="klasse-formulardialog" class="signal-dialog" aria-labelledby="klasse-formulartitel">
+<h2 id="klasse-formulartitel">Klasse anlegen</h2>
+<p class="klasse-sendestatus" role="status" data-klasse-sendestatus></p>
+<form class="signal-steuerung" novalidate>
+<p class="meldung" role="alert" tabindex="-1" hidden data-klasse-fehler></p>
+<div class="feld">
+<label for="klasse-schluessel">Schlüssel</label>
+<input id="klasse-schluessel" name="schluessel" class="inp mono" placeholder="z. B. bug" autocomplete="off" spellcheck="false" aria-describedby="klasse-schluessel-hilfe klasse-schluessel-fehler">
+<p id="klasse-schluessel-fehler" class="signal-feldfehler" hidden></p>
+<p id="klasse-schluessel-hilfe" class="hin">Kleinbuchstaben, Ziffern und Bindestriche; 1 bis 24 Zeichen; beginnt mit einem Buchstaben. „none“ ist reserviert.</p>
+</div>
+<div class="feld">
+<label for="klasse-bezeichnung">Bezeichnung</label>
+<input id="klasse-bezeichnung" name="bezeichnung" class="inp" placeholder="z. B. Fehler" aria-describedby="klasse-bezeichnung-hilfe klasse-bezeichnung-fehler">
+<p id="klasse-bezeichnung-fehler" class="signal-feldfehler" hidden></p>
+<p id="klasse-bezeichnung-hilfe" class="hin">1 bis 60 Zeichen. Erscheint an jeder Aufgabe als Text.</p>
+</div>
+<fieldset class="signal-farbgruppe">
+<legend>Farbe</legend>
+<div id="klasse-farben" class="signal-farben"></div>
+<div class="klasse-farbwahl-eigen">
+<label class="signal-farbwahl"><input id="klasse-eigen" name="farbe" type="radio" value="eigen">Eigene Farbe</label>
+<input id="klasse-farbe" class="inp mono" type="text" placeholder="#rrggbb" aria-label="Eigene Farbe als Hex-Wert" aria-describedby="klasse-farbe-hilfe klasse-farbe-fehler" spellcheck="false">
+<input id="klasse-farbwaehler" type="color" aria-label="Eigene Farbe wählen">
+</div>
+<p id="klasse-farbe-fehler" class="signal-feldfehler" hidden></p>
+<p id="klasse-farbe-hilfe" class="hin">Eigene Farbe als # mit sechs Hexziffern, zum Beispiel #b04a8c. Palettennamen brauchen keine eigene Farbe.</p>
+</fieldset>
+<div id="klasse-formularvorschau"></div>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" data-klasse-abbrechen>Abbrechen</button>
+<button class="btn btn-haupt" type="submit">Klasse anlegen</button>
+</div>
+</form>
+</dialog>
+<dialog id="klasse-entfernen-dialog" class="signal-dialog" role="alertdialog" aria-labelledby="klasse-entfernen-titel" aria-describedby="klasse-entfernen-wirkung">
+<h2 id="klasse-entfernen-titel"></h2>
+<p class="klasse-sendestatus" role="status" data-klasse-sendestatus></p>
+<form class="signal-steuerung">
+<p id="klasse-entfernen-wirkung">Sie wird keinem Board ohne eigene Klassen mehr angeboten. Karten mit dieser Klasse zeigen sie auf Boards ohne eigene Klassen als Text ohne Farbe — der Schlüssel <span id="klasse-entfernen-schluessel" class="mono"></span> bleibt an ihnen stehen.</p>
+<p class="meldung" role="alert" tabindex="-1" hidden data-klasse-fehler></p>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" data-klasse-abbrechen>Abbrechen</button>
+<button class="btn signal-gefahr" type="submit">Entfernen</button>
+</div>
+</form>
+</dialog>
 <script src="/seite.js"></script>
 <script src="/signale.js"></script>
+<script src="/klassen.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/ablage.js"></script>
 <script src="/anmeldung.js"></script>

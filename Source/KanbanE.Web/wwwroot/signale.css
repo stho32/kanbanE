@@ -11,8 +11,8 @@ body:has(.signale-rahmen:not([hidden])) #board-wahl{display:none}
 .signale-navigation > b{padding-inline:var(--kd-s3);color:var(--kd-muted);text-transform:uppercase;font-size:11px}
 .signale-navigation ul{list-style:none;padding:0;margin:var(--kd-s3) 0;color:var(--kd-muted)}
 .signale-navigation li{min-block-size:max(var(--kd-ziel),var(--kd-row));display:flex;align-items:center;padding-inline:var(--kd-s3)}
-.signale-navigation li:has(a){background:var(--kd-accent-weak);color:var(--kd-accent-ink);box-shadow:inset 2px 0 var(--kd-accent)}
-.signale-navigation li a{display:flex;align-items:center;width:100%;font-weight:600}
+.signale-navigation li:has(a[aria-current="page"]){background:var(--kd-accent-weak);color:var(--kd-accent-ink);box-shadow:inset 2px 0 var(--kd-accent)}
+.signale-navigation li a{display:flex;align-items:center;width:100%;min-block-size:var(--kd-ziel);font-weight:600}
 .signale-bereichsauswahl{display:none}
 .signale-inhalt{max-inline-size:900px;padding:var(--kd-s6);display:flex;flex-direction:column;gap:var(--kd-s4)}
 .signale-kopf{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--kd-s2) var(--kd-s4)}
