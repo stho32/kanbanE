@@ -33,6 +33,35 @@ public class BenutzerSuchenApiTests
     }
 
     [Test]
+    public async Task Wenn_ein_key_sucht_dann_antwortet_die_suche_mit_den_treffern_und_ein_erfundener_oder_gemischter_key_wird_abgewiesen()
+    {
+        await using var verwaltung = await Testsprache.Benutzerverwaltung.Benutzerverwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await GegebenDieKollegenAsync(verwaltung);
+        var (keyVonMi, keyDesSuperadmins) = await verwaltung.GegebenKeysVonMiUndDemSuperadminAsync();
+
+        var mitKeyVonMi = await verwaltung.WennMitKeyGesuchtWirdAsync(keyVonMi, "?q=j");
+        var mitKeyDesSuperadmins = await verwaltung.WennMitKeyGesuchtWirdAsync(keyDesSuperadmins, "?q=j");
+        var mitSitzung = await verwaltung.WennMiSuchtAsync("?q=j");
+        var erfunden = await verwaltung.WennMitKeyGesuchtWirdAsync(Testsprache.Benutzerverwaltung.Benutzerverwaltung.ErfundenerKey(keyVonMi), "?q=j");
+        var cookieUndFalscherKey = await verwaltung.WennMitKeyGesuchtWirdAsync(
+            Testsprache.Benutzerverwaltung.Benutzerverwaltung.ErfundenerKey(keyVonMi), "?q=j", verwaltung.CookieVonMi);
+
+        foreach (var antwort in new[] { mitKeyVonMi, mitKeyDesSuperadmins })
+        {
+            Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+            Assert.That(antwort.Inhalt, Is.EqualTo(mitSitzung.Inhalt), "der Key sieht dieselben Treffer wie die Sitzung");
+            Assert.That(antwort.GesetzteCookies, Is.Empty, "ein Key setzt kein Cookie");
+        }
+
+        Assert.That(BenutzerverwaltungApi.Treffer(mitKeyVonMi).Select(treffer => treffer["kuerzel"]), Is.EqualTo(new[] { "jb", "jk", "ma" }));
+        foreach (var antwort in new[] { erfunden, cookieUndFalscherKey })
+        {
+            Assert.That((antwort.Status, BenutzerverwaltungApi.Fehlercode(antwort)), Is.EqualTo((401, "anmeldung.erforderlich")));
+            Assert.That(antwort.Inhalt, Does.Not.Contain("treffer"));
+        }
+    }
+
+    [Test]
     public async Task Wenn_mi_nach_jedem_buchstaben_und_jeder_ziffer_sucht_dann_hat_jeder_treffer_genau_kuerzel_und_name_und_mehr_ist_ein_wahrheitswert()
     {
         await using var verwaltung = await Testsprache.Benutzerverwaltung.Benutzerverwaltung.GegebenEineEingerichteteInstanzMitMiAsync();

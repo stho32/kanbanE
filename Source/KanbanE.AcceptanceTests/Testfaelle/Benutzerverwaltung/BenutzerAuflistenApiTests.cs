@@ -131,6 +131,30 @@ public class BenutzerAuflistenApiTests
     }
 
     [Test]
+    public async Task Wenn_ein_key_die_liste_liest_dann_ist_sie_ein_sitzungsweg_auch_beim_superadmin_und_ein_falscher_key_gewinnt_gegen_das_cookie()
+    {
+        await using var verwaltung = await Testsprache.Benutzerverwaltung.Benutzerverwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        var (keyVonMi, keyDesSuperadmins) = await verwaltung.GegebenKeysVonMiUndDemSuperadminAsync();
+
+        var mitKeyVonMi = await verwaltung.WennMitKeyDieListeGelesenWirdAsync(keyVonMi);
+        var mitKeyDesSuperadmins = await verwaltung.WennMitKeyDieListeGelesenWirdAsync(keyDesSuperadmins);
+        var cookieUndFalscherKey = await verwaltung.WennMitKeyDieListeGelesenWirdAsync(
+            Testsprache.Benutzerverwaltung.Benutzerverwaltung.ErfundenerKey(keyDesSuperadmins), verwaltung.CookieDesSuperadmins);
+        var positivkontrolle = await verwaltung.WennDerSuperadminDieListeLiestAsync();
+
+        foreach (var antwort in new[] { mitKeyVonMi, mitKeyDesSuperadmins })
+        {
+            Assert.That((antwort.Status, BenutzerverwaltungApi.Fehlercode(antwort)), Is.EqualTo((403, "anmeldung.sitzung-erforderlich")), antwort.Inhalt);
+            Assert.That(antwort.Inhalt, Does.Not.Contain("eintraege"));
+        }
+
+        Assert.That((cookieUndFalscherKey.Status, BenutzerverwaltungApi.Fehlercode(cookieUndFalscherKey)), Is.EqualTo((401, "anmeldung.erforderlich")));
+        Assert.That(positivkontrolle.Status, Is.EqualTo(200), "Positivkontrolle: dieselbe Liste liest der Superadmin mit der Sitzung");
+        var protokoll = await verwaltung.ProtokollNachAbweisungenAsync(0);
+        Assert.That(protokoll.Count(zeile => zeile.Ereignis == "benutzer.aufgelistet"), Is.EqualTo(1), "nur das Lesen mit der Sitzung hat die Liste gelesen");
+    }
+
+    [Test]
     public async Task Wenn_eine_andere_methode_oder_ein_anderer_pfad_benutzt_wird_dann_nie_die_liste()
     {
         await using var verwaltung = await Testsprache.Benutzerverwaltung.Benutzerverwaltung.GegebenEineEingerichteteInstanzMitMiAsync();

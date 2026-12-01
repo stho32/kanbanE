@@ -92,6 +92,33 @@ internal sealed class Benutzerverwaltung : IAsyncDisposable
 
     public Task<Apiantwort> WennMitCookieGesuchtWirdAsync(string? cookie, string abfrage) => SendeAsync(BenutzerverwaltungApi.Suche(abfrage, cookie));
 
+    public async Task<(string Mi, string Superadmin)> GegebenKeysVonMiUndDemSuperadminAsync()
+    {
+        var api = new ApiKeyApi(_instanz);
+        var keyVonMi = await LegeKeyAnAsync(api, "key-von-mi", CookieVonMi);
+        var keyDesSuperadmins = await LegeKeyAnAsync(api, "key-des-superadmins", CookieDesSuperadmins);
+        return ($"Bearer {keyVonMi}", $"Bearer {keyDesSuperadmins}");
+    }
+
+    public Task<Apiantwort> WennMitKeyDieListeGelesenWirdAsync(string autorisierung, string? cookie = null) =>
+        SendeAsync(new Apianfrage(HttpMethod.Get, BenutzerverwaltungApi.Listenweg, Cookie: cookie, Accept: "application/json", Autorisierung: autorisierung));
+
+    public Task<Apiantwort> WennMitKeyGesuchtWirdAsync(string autorisierung, string abfrage, string? cookie = null) =>
+        SendeAsync(new Apianfrage(HttpMethod.Get, BenutzerverwaltungApi.Suchweg + abfrage, Cookie: cookie, Accept: "application/json", Autorisierung: autorisierung));
+
+    public static string ErfundenerKey(string autorisierung)
+    {
+        var anderesZeichen = autorisierung[11] == 'A' ? 'B' : 'A';
+        return autorisierung[..11] + anderesZeichen + autorisierung[12..];
+    }
+
+    private static async Task<string> LegeKeyAnAsync(ApiKeyApi api, string name, string cookie)
+    {
+        var angelegt = await api.LegeAnAsync(name, cookie);
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        return BenutzerAnlegen.TextfeldAus(angelegt, "schluessel");
+    }
+
     public async Task<Apiantwort> SendeAsync(Apianfrage anfrage)
     {
         lock (_anfragen)

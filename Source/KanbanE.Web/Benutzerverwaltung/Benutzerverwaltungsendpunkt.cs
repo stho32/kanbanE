@@ -26,7 +26,8 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
         app.MapGet(Suchpfad, sucheBenutzer).Beschreibe("Sucht Benutzer nach dem Anfang des Kürzels oder einem Teil des Namens; höchstens 20 Treffer.")
             .Abfrage("q", "Pflicht: Suchtext mit 1 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen.")
             .Produces<Benutzersuchantwort>()
-            .Fehler(400, Suchtextfehler);
+            .Fehler(400, Suchtextfehler)
+            .AuchMitKey();
     }
 
     private async Task<IResult> LiesListeAsync(HttpContext kontext)
