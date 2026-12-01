@@ -34,6 +34,17 @@ public sealed class SqlVerbindung : IAsyncDisposable
         return zeilen;
     }
 
+    internal long GelieferteAbfragen()
+    {
+        var zaehler = _verbindung.RetrieveStatistics()["SelectCount"];
+        if (zaehler is not long abfragen)
+        {
+            throw new InvalidOperationException("SqlClient liefert keinen Zähler der Abfragen.");
+        }
+
+        return abfragen;
+    }
+
     public async Task<List<T>> LiesAsync<T>(string sql, IReadOnlyCollection<Abfrageparameter> parameter, Func<SqlDataReader, T> liesZeile, CancellationToken ct)
     {
         await using var befehl = ErzeugeBefehl(sql, parameter);
