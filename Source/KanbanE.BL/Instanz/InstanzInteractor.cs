@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Sockets;
-using KanbanE.BL.Benutzer;
 
 namespace KanbanE.BL.Instanz;
 
@@ -17,7 +16,7 @@ public sealed class InstanzInteractor
         _version = version;
     }
 
-    public Instanzauskunft Auskunft(Einrichtungszustand einrichtung)
+    public Instanzauskunft Auskunft(Einrichtungsschritt einrichtung)
     {
         return new Instanzauskunft(Adresse(), _version, NameDesZustands(einrichtung));
     }
@@ -27,13 +26,15 @@ public sealed class InstanzInteractor
         return $"https://{HostteilDerAdresse()}:{_port}";
     }
 
-    private static string NameDesZustands(Einrichtungszustand einrichtung)
+    private static string NameDesZustands(Einrichtungsschritt einrichtung)
     {
         switch (einrichtung)
         {
-            case Einrichtungszustand.Offen:
+            case Einrichtungsschritt.Offen:
                 return "offen";
-            case Einrichtungszustand.Abgeschlossen:
+            case Einrichtungsschritt.Ablage:
+                return "ablage";
+            case Einrichtungsschritt.Abgeschlossen:
                 return "abgeschlossen";
             default:
                 throw new ArgumentOutOfRangeException(nameof(einrichtung), einrichtung, "Unbekannter Einrichtungszustand.");
