@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../KanbanE.BL/KanbanE.BL.csproj" />
+    <ProjectReference Include="../KanbanE.Tools/KanbanE.Tools.csproj" />
   </ItemGroup>
 
 </Project>
