@@ -1,12 +1,19 @@
 /* Erster Start (Artboard D0002). Werte nur aus kd-tokens.css. */
 [hidden]{display:none !important}
-body{background:var(--kd-bg);font-size:13px;line-height:1.4}
+body{background:var(--kd-bg);font-size:13px;line-height:1.4;display:flex;flex-direction:column;min-height:100dvh}
+body:has(.board-bereich:not([hidden])){height:100dvh}
 
 .kz{height:var(--kd-head-h);display:flex;align-items:stretch;background:var(--kd-head);color:var(--kd-head-text)}
 .kz .z1{display:flex;align-items:center;gap:var(--kd-s3);padding:0 var(--kd-s5);font-weight:600;font-size:14px}
 .kz .z1 .mono{font-weight:400;color:var(--kd-head-muted)}
 
-.haupt{padding:28px var(--kd-s6) 40px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.haupt{padding:28px var(--kd-s6) 40px;display:flex;flex-direction:column;flex:1;min-height:0;align-items:center;gap:20px}
+.haupt:has(.board-bereich:not([hidden])){overflow:auto}
+.fuss{flex:none;display:flex;align-items:center;min-height:var(--kd-row);padding:0 var(--kd-s6);border-top:1px solid var(--kd-line);background:var(--kd-bg);font-size:12px;line-height:16px;color:var(--kd-muted)}
+.fuss a{display:inline-flex;align-items:center;min-block-size:var(--kd-ziel);font-weight:500;color:var(--kd-accent-ink);text-decoration:underline;text-underline-offset:2px}
+.fuss a:hover{color:var(--kd-link-hover)}
+.fuss a:focus-visible{outline:2px solid var(--kd-accent);outline-offset:-2px}
+@media (max-width:600px){.fuss{padding:0 var(--kd-s4)}}
 .kopf2{width:100%;max-width:1040px}
 h1.seite{font-size:18px;font-weight:600;margin:0 0 var(--kd-s2)}
 .lead{margin:0;color:var(--kd-muted);max-width:640px}
