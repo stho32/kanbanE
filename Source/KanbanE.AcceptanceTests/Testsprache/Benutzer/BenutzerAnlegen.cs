@@ -40,7 +40,8 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
         var anlegen = await StarteAsync(async _ => await Task.CompletedTask);
         try
         {
-            anlegen.CookieDesSuperadmins = await anlegen.RichteDenSuperadminEinAsync();
+            var (cookie, _) = await EingerichteteInstanz.RichteEinAsync(anlegen._instanz);
+            anlegen.CookieDesSuperadmins = cookie;
             await Benutzeranlage.LegeAnAsync(anlegen._datenbank.Verbindungszeichenfolge, Mi, PasswortVonMi);
             return anlegen;
         }
@@ -53,7 +54,17 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
 
     public static async Task<BenutzerAnlegen> GegebenEineDatenbankVorDenPersonenMitEingerichtetemSuperadminAsync()
     {
-        return await StarteAsync(datenbank => Altbestand.RichteSuperadminImStandVorDenPersonenEinAsync(datenbank.Verbindungszeichenfolge, SuperadminFestlegen.Beispielpasswort));
+        var lauf = await StarteAsync(datenbank => Altbestand.RichteSuperadminImStandVorDenPersonenEinAsync(datenbank.Verbindungszeichenfolge, SuperadminFestlegen.Beispielpasswort));
+        try
+        {
+            await EingerichteteInstanz.VervollstaendigeBestandAsync(lauf._instanz);
+            return lauf;
+        }
+        catch
+        {
+            await lauf.DisposeAsync();
+            throw;
+        }
     }
 
     public async Task<Apiantwort> WennDerSuperadminAnlegtAsync(string anmeldename, string kuerzel, string name, string passwort)
@@ -226,20 +237,6 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
             await datenbank.DisposeAsync();
             throw;
         }
-    }
-
-    private async Task<string> RichteDenSuperadminEinAsync()
-    {
-        var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["passwort"] = SuperadminFestlegen.Beispielpasswort });
-        var antwort = await MerkeAsync(new Apianfrage(HttpMethod.Post, SuperadminFestlegen.Einrichtungspfad, inhalt, Json));
-        var cookie = SuperadminFestlegen.SitzungscookieAus(antwort);
-        var istEingerichtet = antwort.Status == 200 && cookie is not null;
-        if (!istEingerichtet)
-        {
-            throw new InvalidOperationException($"Die Einrichtung antwortete {antwort.Status}: {antwort.Inhalt}");
-        }
-
-        return cookie!;
     }
 
     private async Task<Apiantwort> SendeAngabenAsync(string? cookie, string anmeldename, string kuerzel, string name, string passwort)

@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Testsprache;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
@@ -39,9 +40,8 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
 
     public async Task<string> RichteEinAsync()
     {
-        var antwort = await SendeJsonAsync("POST", Einrichtungsweg, $$"""{"passwort":"{{SuperadminPasswort}}"}""");
-        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
-        return antwort.GesetzteCookies.Single().Split(';')[0];
+        var (cookie, _) = await EingerichteteInstanz.RichteEinAsync(instanz);
+        return cookie;
     }
 
     public async Task PruefeAnmeldegrenzeAsync(bool einrichtungOffen)

@@ -193,6 +193,11 @@ internal sealed class Testinstanz : IAsyncDisposable
 
     public string Logordner => _konfiguration.Logordner;
 
+    public string NeuerAblageordner()
+    {
+        return Directory.CreateDirectory(Path.Combine(_konfiguration.Ordner, $"ablage-{Guid.NewGuid():N}")).FullName;
+    }
+
     public async Task BeendeAsync()
     {
         await _prozess.BeendeAsync();

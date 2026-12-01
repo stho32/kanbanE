@@ -115,13 +115,10 @@ public class GeruestProgrammStartenTests
     {
         await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEinFreierPort();
         var instanz = await geruest.WennDasProgrammStartet();
-        var einrichtung = await instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/einrichtung/superadmin", "{\"passwort\":\"korrekt-pferd-42\"}", "application/json"));
-
-        var sitzung = einrichtung.GesetzteCookies.Single().Split(';')[0];
+        var (sitzung, _) = await Testsprache.Benutzer.EingerichteteInstanz.RichteEinAsync(instanz);
 
         var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, pfad, Cookie: sitzung));
 
-        Assert.That(einrichtung.Status, Is.EqualTo(200));
         Assert.That(antwort.Status, Is.EqualTo(404));
         Assert.That(antwort.Inhalt, Does.Not.Contain("<html"));
         Assert.That(antwort.Inhalt, Does.Not.Contain("kanbanE"));

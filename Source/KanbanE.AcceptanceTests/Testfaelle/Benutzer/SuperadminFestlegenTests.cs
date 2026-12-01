@@ -65,7 +65,7 @@ public class SuperadminFestlegenTests
     }
 
     [Test]
-    public async Task Wenn_der_superadmin_sein_passwort_festlegt_dann_ist_er_mit_dem_sitzungscookie_angemeldet_und_die_sperre_faellt()
+    public async Task Wenn_der_superadmin_sein_passwort_festlegt_dann_ist_er_angemeldet_und_die_ablage_fehlt()
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
 
@@ -87,9 +87,9 @@ public class SuperadminFestlegenTests
         Assert.That(SuperadminFestlegen.AnmeldenameAus(werMitCookie), Is.EqualTo("superadmin"));
         Assert.That(werOhneCookie.Status, Is.EqualTo(401));
         Assert.That(werMitFremdemCookie.Status, Is.EqualTo(401));
-        Assert.That(zustand, Is.EqualTo("abgeschlossen"));
-        Assert.That(SuperadminFestlegen.FehlercodeAus(boards), Is.Not.EqualTo(EinrichtungOffen));
-        Assert.That(boards.Status, Is.EqualTo(200), "seit I0050 gibt es GET /api/boards; die Sperre ist gefallen");
+        Assert.That(zustand, Is.EqualTo("ablage"));
+        Assert.That(SuperadminFestlegen.FehlercodeAus(boards), Is.EqualTo("einrichtung.ablage-fehlt"));
+        Assert.That(boards.Status, Is.EqualTo(409));
         Assert.That(await einrichtung.AnzahlSuperadminsAsync(), Is.EqualTo(1));
     }
 
@@ -117,7 +117,7 @@ public class SuperadminFestlegenTests
         Assert.That(zustandNachAbweisung, Is.EqualTo("offen"));
         Assert.That(superadminsNachAbweisung, Is.EqualTo(0));
         Assert.That(zwoelf.Status, Is.EqualTo(200), zwoelf.Inhalt);
-        Assert.That(await einrichtung.WennDieInstanzNachDerEinrichtungGefragtWirdAsync(), Is.EqualTo("abgeschlossen"));
+        Assert.That(await einrichtung.WennDieInstanzNachDerEinrichtungGefragtWirdAsync(), Is.EqualTo("ablage"));
     }
 
     [Test]

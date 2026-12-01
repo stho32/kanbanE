@@ -204,9 +204,8 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
 
     private async Task RichteEinAsync()
     {
-        var inhalt = JsonSerializer.Serialize(new Dictionary<string, string> { ["passwort"] = SuperadminFestlegen.Beispielpasswort });
-        var antwort = await SendeAsync(new Apianfrage(HttpMethod.Post, SuperadminFestlegen.Einrichtungspfad, inhalt, "application/json"));
-        _cookie = SuperadminFestlegen.SitzungscookieAus(antwort) ?? throw new InvalidOperationException($"Die Einrichtung antwortete {antwort.Status}: {antwort.Inhalt}");
+        var (cookie, _) = await EingerichteteInstanz.RichteEinAsync(_instanz);
+        _cookie = cookie;
     }
 
     private async Task<Apiantwort> SendeAsync(Apianfrage anfrage)
