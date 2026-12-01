@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
 namespace KanbanE.BL.Zertifikate;
@@ -26,43 +25,20 @@ public sealed record Ausstellbedarf(Ausstellart Art, string Grund)
             return new Ausstellbedarf(Ausstellart.Unmoeglich, "ca.key liegt ohne ca.pem; ca.pem aus der Sicherung zurücklegen");
         }
 
-        using var ca = LeseCa(bestand.CaZertifikatPem);
-        if (ca is null)
+        using var ca = ZertifikatspaarPruefen.LiesZertifikat(bestand.CaZertifikatPem);
+        var caPaarPasst = ca is not null && ZertifikatspaarPruefen.PasstZumPrivatenSchluessel(ca, bestand.CaSchluesselPem);
+        if (!caPaarPasst)
         {
-            return new Ausstellbedarf(Ausstellart.Unmoeglich, "ca.pem ist nicht lesbar");
+            return new Ausstellbedarf(Ausstellart.Unmoeglich, "ca.pem passt nicht zu ca.key");
         }
 
-        var caStatus = GueltigkeitsfehlerDerCa(ca, jetzt);
+        var caStatus = GueltigkeitsfehlerDerCa(ca!, jetzt);
         if (caStatus is not null)
         {
             return caStatus;
         }
 
-        using var server = LeseServerpaar(bestand);
-        if (server is null)
-        {
-            return new Ausstellbedarf(Ausstellart.NurServer, "server.pem oder server.key fehlt oder ist nicht lesbar");
-        }
-
-        var serverPasstZumRechner = aktuell.Equals(SanListe.AusZertifikat(server));
-        if (!serverPasstZumRechner)
-        {
-            return new Ausstellbedarf(Ausstellart.NurServer, "Serverzertifikat nennt andere Namen und Adressen");
-        }
-
-        return BestimmeServerfrist(server, jetzt);
-    }
-
-    private static X509Certificate2? LeseCa(string pem)
-    {
-        try
-        {
-            return X509Certificate2.CreateFromPem(pem);
-        }
-        catch (CryptographicException)
-        {
-            return null;
-        }
+        return BestimmeServerbedarf(bestand, aktuell, ca!, jetzt);
     }
 
     private static Ausstellbedarf? GueltigkeitsfehlerDerCa(X509Certificate2 ca, DateTimeOffset jetzt)
@@ -85,22 +61,43 @@ public sealed record Ausstellbedarf(Ausstellart Art, string Grund)
         return null;
     }
 
-    private static X509Certificate2? LeseServerpaar(Zertifikatsbestand bestand)
+    private static Ausstellbedarf BestimmeServerbedarf(Zertifikatsbestand bestand, SanListe aktuell, X509Certificate2 ca, DateTimeOffset jetzt)
     {
-        var serverIstVollstaendig = bestand.ServerZertifikatPem is not null && bestand.ServerSchluesselPem is not null;
-        if (!serverIstVollstaendig)
+        if (bestand.ServerZertifikatPem is null)
         {
-            return null;
+            return new Ausstellbedarf(Ausstellart.NurServer, "server.pem fehlt");
         }
 
-        try
+        if (bestand.ServerSchluesselPem is null)
         {
-            return X509Certificate2.CreateFromPem(bestand.ServerZertifikatPem, bestand.ServerSchluesselPem);
+            return new Ausstellbedarf(Ausstellart.NurServer, "server.key fehlt");
         }
-        catch (CryptographicException)
+
+        using var server = ZertifikatspaarPruefen.LiesZertifikat(bestand.ServerZertifikatPem);
+        if (server is null)
         {
-            return null;
+            return new Ausstellbedarf(Ausstellart.NurServer, "server.pem ist nicht lesbar");
         }
+
+        var serverPaarPasst = ZertifikatspaarPruefen.PasstZumPrivatenSchluessel(server, bestand.ServerSchluesselPem);
+        if (!serverPaarPasst)
+        {
+            return new Ausstellbedarf(Ausstellart.NurServer, "server.pem passt nicht zu server.key");
+        }
+
+        var serverIstVonDieserCaSigniert = ZertifikatspaarPruefen.IstVonDieserCaSigniert(server, ca, jetzt);
+        if (!serverIstVonDieserCaSigniert)
+        {
+            return new Ausstellbedarf(Ausstellart.NurServer, "server.pem ist nicht von dieser Zertifizierungsstelle signiert");
+        }
+
+        var serverPasstZumRechner = aktuell.Equals(SanListe.AusZertifikat(server));
+        if (!serverPasstZumRechner)
+        {
+            return new Ausstellbedarf(Ausstellart.NurServer, "Serverzertifikat nennt andere Namen und Adressen");
+        }
+
+        return BestimmeServerfrist(server, jetzt);
     }
 
     private static Ausstellbedarf BestimmeServerfrist(X509Certificate2 server, DateTimeOffset jetzt)

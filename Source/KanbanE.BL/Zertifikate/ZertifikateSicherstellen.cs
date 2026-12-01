@@ -67,7 +67,7 @@ public sealed class ZertifikateSicherstellen
         }
         catch (CryptographicException fehler)
         {
-            throw new ZertifikateNichtVerfuegbarException(_ablage.Ordner, $"ca.pem oder ca.key nicht lesbar ({fehler.Message})", fehler);
+            throw new ZertifikateNichtVerfuegbarException(_ablage.Ordner, "Serverzertifikat konnte mit ca.pem und ca.key nicht ausgestellt werden.", fehler);
         }
 
         _ablage.ErsetzeServer(server);

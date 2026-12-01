@@ -96,6 +96,7 @@ public class AusstellbedarfTests
         var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2(), Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.NurServer));
+        Assert.That(bedarf.Grund, Is.EqualTo("server.pem passt nicht zu server.key"));
     }
 
     private static SanListe SanListeMitA1UndA2()
