@@ -55,9 +55,14 @@ internal sealed partial class Boardinfo
         }
     }
 
-    public async Task ZeigtDenLeerenBereichAsync()
+    // Wortlaut des Artboards D0007 (#info-leer); wer nicht bearbeiten darf, liest nur den ersten Satz.
+    private const string LeerzustandMitBearbeiten = "Noch kein Text. „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.";
+    private const string LeerzustandNurLesen = "Noch kein Text.";
+
+    public async Task ZeigtDenLeerenBereichAsync(bool darfBearbeiten)
     {
-        await Assertions.Expect(Bereich.Locator("#info-inhalt")).ToContainTextAsync("Noch kein Text.");
+        var wortlaut = darfBearbeiten ? LeerzustandMitBearbeiten : LeerzustandNurLesen;
+        await Assertions.Expect(Bereich.Locator("#info-inhalt")).ToHaveTextAsync(wortlaut);
         await Assertions.Expect(Knopf).ToHaveAccessibleNameAsync("Info");
     }
 

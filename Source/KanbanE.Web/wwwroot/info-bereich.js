@@ -128,7 +128,7 @@
       if (kontext.lesefehler) return "";
       return "Info wird geladen …";
     }
-    if (kontext.darfBearbeiten) return "Noch kein Text. Über „Bearbeiten“ kannst du einen Hinweis für alle hinterlegen.";
+    if (kontext.darfBearbeiten) return "Noch kein Text. „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.";
     return "Noch kein Text.";
   }
 

@@ -47,10 +47,10 @@ public sealed class BoardInfoImBrowserTests
         var client = await board.MiAsync();
         using var beobachtung = await mi.Boardinfo.NachEinemStromabrissAsync(async () =>
         {
-            await mi.Boardinfo.ZeigtDenLeerenBereichAsync();
+            await mi.Boardinfo.ZeigtDenLeerenBereichAsync(darfBearbeiten: true);
             var gesetzt = await board.WennInfoGesetztWirdAsync(client, """{"text":"### Stand beim Abriss"}""");
             Assert.That(gesetzt.Status, Is.EqualTo(200), gesetzt.Inhalt);
-            await mi.Boardinfo.ZeigtDenLeerenBereichAsync();
+            await mi.Boardinfo.ZeigtDenLeerenBereichAsync(darfBearbeiten: true);
         });
 
         await mi.Boardinfo.ZeigtUeberschriftAsync("Stand beim Abriss");
@@ -68,12 +68,12 @@ public sealed class BoardInfoImBrowserTests
         await using var jb = await board.GegebenJbImBrowserAufEntwicklungAsync();
         await using var personal = await board.GegebenKaImBrowserAufEigenemBoardAsync();
         await mi.Boardinfo.BlendeEinAsync();
-        await mi.Boardinfo.ZeigtDenLeerenBereichAsync();
+        await mi.Boardinfo.ZeigtDenLeerenBereichAsync(darfBearbeiten: true);
         await jb.Boardinfo.BlendeEinAsync();
-        await jb.Boardinfo.ZeigtDenLeerenBereichAsync();
+        await jb.Boardinfo.ZeigtDenLeerenBereichAsync(darfBearbeiten: false);
         await jb.Boardinfo.SchliesseAsync();
         await personal.Boardinfo.BlendeEinAsync();
-        await personal.Boardinfo.ZeigtDenLeerenBereichAsync();
+        await personal.Boardinfo.ZeigtDenLeerenBereichAsync(darfBearbeiten: true);
         using var miProbe = await mi.Boardinfo.BeobachteNachlesenAsync();
         using var jbProbe = await jb.Boardinfo.BeobachteNachlesenAsync();
         using var personalProbe = await personal.Boardinfo.BeobachteNachlesenAsync();
@@ -96,7 +96,7 @@ public sealed class BoardInfoImBrowserTests
 
         Assert.That(new[] { miProbe.Lesungen, jbProbe.Lesungen, personalProbe.Lesungen }, Is.EqualTo(new[] { 1, 1, 0 }));
         Assert.That(new[] { miProbe.Neuladungen, jbProbe.Neuladungen, personalProbe.Neuladungen }, Is.All.Zero);
-        await personal.Boardinfo.ZeigtDenLeerenBereichAsync();
+        await personal.Boardinfo.ZeigtDenLeerenBereichAsync(darfBearbeiten: true);
         await jb.Boardinfo.BleibtAusgeblendetAsync();
         await jb.Boardinfo.BlendeEinAsync();
         await jb.Boardinfo.ZeigtTextAsync(text);
