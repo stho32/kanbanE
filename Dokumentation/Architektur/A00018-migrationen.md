@@ -25,6 +25,7 @@ Das Topic Migrationen spielt die eingebetteten SQL-Dateien in Nummernfolge, jede
 - eingehend: die Migrationsdateien als eingebettete Ressourcen `NNNN_name.sql`
 - ausgehend: `SqlVerbindung` und `SqlTransaktion` aus [A00005 Datenzugriff](A00005-datenzugriff.md); Journal `dbo.Schemamigration` mit Prüfsumme
 - eingehend: vor der ersten Ausführung prüft `MigrationenEinspielen` alle ausstehenden Dateien auf Transaktionssteuerung (`BEGIN TRAN`, `COMMIT`, `ROLLBACK`, `SAVE TRAN`) und gegen das Journal auf geänderte Prüfsummen
+- eingehend: vor dem Lesen des Journals, außerhalb jeder Transaktion, stellt der Läufer `READ_COMMITTED_SNAPSHOT` der Datenbank sicher (`ALTER DATABASE CURRENT … ON WITH ROLLBACK IMMEDIATE`, nur wenn aus); fehlendes Recht → Code 3 mit der Einstellung im Text ([ADR-0031](../ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md))
 - Ergebnis: `Einspielbericht` oder `StartVerweigertException` mit Code 3 und dem Migrationsnamen (gescheitert, abgelehnt, verändert), bei nicht erreichbarer Datenbank mit Code 5 ([A00023 Start](A00023-start.md))
 
 ## Abhaengigkeiten
@@ -37,6 +38,7 @@ Das Topic Migrationen spielt die eingebetteten SQL-Dateien in Nummernfolge, jede
 
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0031: Lesen ohne Sperren — `READ_COMMITTED_SNAPSHOT` vom Läufer gesetzt, Lesezugriffe schreibender Transaktionen behalten ihre Sperren](../ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md) — Akzeptiert, 2026-12-01
 - [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen

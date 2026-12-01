@@ -39,18 +39,19 @@ Die Komponente liest ein Board mit Spalten, Kartenzahl und Kartenseiten in Board
 
 ## Entscheidungen
 
+- [ADR-0031: Lesen ohne Sperren — `READ_COMMITTED_SNAPSHOT` vom Läufer gesetzt, Lesezugriffe schreibender Transaktionen behalten ihre Sperren](../ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md) — Akzeptiert, 2026-12-01
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen
 
-- Unter Schreiblast wartet das Zählen auf offene Einfügungen in `Platz`; die Boardsicht muss im 20er-Test von I0094 unter 300 ms bleiben, sonst `READ_COMMITTED_SNAPSHOT` ([ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md)).
+- Erledigt mit Karte #184: Die Datenbank liest mit `READ_COMMITTED_SNAPSHOT` ([ADR-0031](../ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md)); die Boardsicht wartet nicht auf offene Einfügungen und verklemmt nicht mit dem Anlegen (vorher `SqlException 1205` → 500). Ob Board-p95 < 300 ms unter dem Lastprofil hält, zeigt die Lastprobe der Karte.
 - Karten je Spalte beim Öffnen: 50 als Vorgabe; der Wert für die Handy-Sicht (I0073) ergibt sich aus dem ersten Messen im Browser.
 
 ## Notizen / Quellen
 
-Lesen heißt: `COUNT` je Spalte über den Index `(BoardId, SpalteId, Position)`, erste Seite je Spalte per `CROSS APPLY TOP (limit+1)`, Folgeseiten per Keyset `Position > nach`. Das `+1` verrät, ob es weitergeht (`weiter`), ohne die Gesamtzahl zu kennen. `Position` verlässt nie die Schicht (BIGINT, JavaScript trägt nur 2^53); der Cursor ist Text. Ein nicht sichtbares und ein nicht vorhandenes Board liefern dieselbe 404. Die Antwort wächst nur um Felder; heute ist `karten` leer und `anzahl` 0.
+Lesen heißt (ohne Sperren, auf der letzten bestätigten Version, ADR-0031; eine Karte, deren Anlegen noch läuft, fehlt in der Sicht): `COUNT` je Spalte über den Index `(BoardId, SpalteId, Position)`, erste Seite je Spalte per `CROSS APPLY TOP (limit+1)`, Folgeseiten per Keyset `Position > nach`. Das `+1` verrät, ob es weitergeht (`weiter`), ohne die Gesamtzahl zu kennen. `Position` verlässt nie die Schicht (BIGINT, JavaScript trägt nur 2^53); der Cursor ist Text. Ein nicht sichtbares und ein nicht vorhandenes Board liefern dieselbe 404. Die Antwort wächst nur um Felder; heute ist `karten` leer und `anzahl` 0.
 
 Erster Test (Integration gegen SQL Server): Board mit 10 000 von Hand eingefügten Plätzen in der Abschlussspalte → `anzahl` 10 000, erste Seite 50 Karten und ein Cursor, die Folge aller Cursor liefert jede Karte genau einmal; Zähler der gelieferten Zeilen je Aufruf ≤ `limit` + 1. Ersetzte Provider: keine (Uhr nicht beteiligt); Sichtbarkeit über die echte Rechtetabelle.
 

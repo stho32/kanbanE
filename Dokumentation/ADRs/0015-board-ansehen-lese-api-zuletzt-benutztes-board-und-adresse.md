@@ -5,6 +5,7 @@
 **Entscheider**: Claude (autonom, architekt, Auftrag Betreiber)
 **Kontext-Anforderung**: — (WBS I0050 Board ansehen; Vision Leitplanken 1, 3, 7, 12; Auftrag Abschnitt Board; Vorgänger F20)
 **Erprobt durch**: Probe gegen die lokale SQL-Server-Instanz, Wegwerf-Datenbank `kanbanE_Test_arch50_<guid>` (gelöscht), Programm unter `gemeinsam/scratchpad/arch-50/probe/` der Factory-Ablage; Ergebnisse im Abschnitt „Erprobt“
+**Ergänzt durch ADR-0031**: die Konsequenz „Isolationsstufe der Datenbank unverändert“ gilt nicht mehr — die Datenbank liest mit `READ_COMMITTED_SNAPSHOT`; die Entscheidung selbst gilt unverändert
 
 ## Kontext
 

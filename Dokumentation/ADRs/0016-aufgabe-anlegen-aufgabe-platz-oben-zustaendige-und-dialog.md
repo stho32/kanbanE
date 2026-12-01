@@ -5,6 +5,7 @@
 **Entscheider**: Claude (autonom, architekt, Auftrag Betreiber)
 **Kontext-Anforderung**: — (WBS I0094 Aufgabe im Dialog anlegen; Vision Leitplanken 3, 7, 10, 12; Auftrag Abschnitte Aufgabe → Grundlagen, Nummernkreise, Anlegen, Bewegen, Oberfläche → Tastatur)
 **Erprobt durch**: Probe gegen die lokale SQL-Server-Instanz, Wegwerf-Datenbank `kanbanE_Test_arch94_<guid>` (gelöscht), Programm unter `gemeinsam/scratchpad/arch-94/probe/` der Factory-Ablage; Ergebnisse im Abschnitt „Erprobt“
+**Ergänzt durch ADR-0031**: der Rückweg `READ_COMMITTED_SNAPSHOT` ist gegangen (Verklemmung Boardsicht gegen Anlegen, Karte #184); Nummer zuletzt und alle Festlegungen gelten unverändert
 
 ## Kontext
 

@@ -41,7 +41,7 @@ Die Komponente vergibt und schreibt den Platz einer Aufgabe in einer Spalte; die
 
 ## Offene Fragen
 
-- Keine für I0094. Ob die Boardsicht im 20er-Test unter 300 ms bleibt, zeigt der Durchsetzungstest; sonst `READ_COMMITTED_SNAPSHOT` (ADR-0002).
+- Keine für I0094. Erledigt mit Karte #184: `READ_COMMITTED_SNAPSHOT` gilt (ADR-0031); die Boardsicht wartet nicht auf offene Einfügungen.
 
 ## Notizen / Quellen
 

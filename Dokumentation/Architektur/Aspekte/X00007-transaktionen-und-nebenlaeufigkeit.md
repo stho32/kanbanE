@@ -18,6 +18,7 @@ herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Datenzugriff/
   - Dokumentation/ADRs/0002-datenzugriff-und-migrationen.md
+  - Dokumentation/ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md
 ---
 
 # Transaktionen und Nebenläufigkeit
@@ -33,6 +34,7 @@ Keine — der Katalog lässt das je System entscheiden; entschieden ist es in [A
 - Nummernkreise werden atomar vergeben: `UPDATE dbo.Nummernkreis SET Letzte = Letzte + @n OUTPUT inserted.Letzte` als **letzte** schreibende Anweisung der Transaktion; Rollback nimmt die Nummer mit (lückenlos), der Zähler sinkt nie (keine Wiederverwendung), eine Sammelanfrage reserviert einen Block in einer Anweisung. Zwei Aufgaben bekommen nie dieselbe Nummer (I0098; [ADR-0013](../../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md), Probe: 1787 von 2000 Versuchen mit 213 Rollbacks ergaben `1..1787`, `SEQUENCE` ergab 213 Lücken).
 - Ein neues Board entsteht in einer Transaktion aus Nummernkreis, Board, drei Spalten, Rechtezeile und Ereignis; die `UNIQUE`-Verletzung des Slugs entscheidet gleichzeitiges Anlegen (ein Board, sonst 409), eine Vorabfrage gibt es nicht.
 - Karten bewegen ordnet ein Board über die Sperre seiner Zeile (`UPDLOCK, ROWLOCK`, dann Zielspalte `HOLDLOCK`, dann Platz); Anlegen nimmt sie nicht, weil es nur Werte ≤ 0 vergibt; mehrere Boards in einer Transaktion werden aufsteigend nach Id gesperrt; keine Wiederholungsschleife ([ADR-0022](../../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md), Probe: 0 Verklemmungen gegen 26 ohne Sperre).
+- **Isolation:** die Datenbank liest mit `READ_COMMITTED_SNAPSHOT` (der Läufer setzt es vor dem ersten Journalzugriff); Lesen ohne Hinweis sieht die letzte bestätigte Version und nimmt keine Sperren, Leser und Schreiber verklemmen nicht (Karte #184: Boardsicht gegen Anlegen, vorher 1205 → 500; [ADR-0031](../../ADRs/0031-lesen-ohne-sperren-read-committed-snapshot-vom-laeufer-gesetzt-schreibende-lesezugriffe-behalten-ihre-sperren.md)). **Regel:** ein Lesen in einer schreibenden Transaktion, das als Wache dient, nennt `READCOMMITTEDLOCK`, `UPDLOCK` oder `HOLDLOCK` (Beispiel: Platz-Lesungen des Bewegens).
 - Topics reichen einander die Transaktion (`SqlTransaktion`), nie SQL; Sperrreihenfolge: Board-Zeile vor Rechte-Zeilen, Zähler zuletzt.
 - Historientabellen (`BoardEreignis`, `AufgabeEreignis`, `Spaltenwechsel`) sind nur anhängend; ein `INSTEAD OF`-Trigger sperrt `UPDATE`/`DELETE` (Leitplanke 7, „die Historie wird nie geändert"; [ADR-0014](../../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md)). `TRUNCATE` fängt er nicht (Probe); zweite Linie ist ein Login ohne `db_owner`.
 - Ereignisse an den Live-Strom verlassen den Prozess erst **nach** dem Commit ([ADR-0007](../../ADRs/0007-rechtepruefung-und-ereignisstrom.md)).
@@ -48,4 +50,4 @@ Keine — geplant.
 
 ## Notizen / Quellen
 
-Durchsetzung (Makro): Integrationstest „20 gleichzeitige Board-Anlegeaufrufe mit gleichem Titel → ein Board, 19 × 409, in allen fünf Tabellen je eine Zeile“; Test „Ereignis erst nach dem Commit“ (aufzeichnender Verteiler sieht die Zeile); Zählertest am einzigen Vergabeort (ein UPDATE je Aufgabe, eines je Sammelanfrage); Integrationstest „dritte von drei Änderungen ungültig → keine geändert, kein Historieneintrag"; Test „zwei gleichzeitige Anlegeaufrufe → zwei verschiedene Nummern"; Test „UPDATE auf Historientabelle wird abgewiesen".
+Durchsetzung (Makro): Integrationstest „Leser fertig, während ein früher begonnener Anleger noch offen ist, ein später begonnener bestätigt ist: keine 1205“ (Haken im Repository, ADR-0031); Läufertest „Einstellung gesetzt“; Mutationsprobe „`READCOMMITTEDLOCK` weg → Bewegen verletzt `PK_Platz`“; Integrationstest „20 gleichzeitige Board-Anlegeaufrufe mit gleichem Titel → ein Board, 19 × 409, in allen fünf Tabellen je eine Zeile“; Test „Ereignis erst nach dem Commit“ (aufzeichnender Verteiler sieht die Zeile); Zählertest am einzigen Vergabeort (ein UPDATE je Aufgabe, eines je Sammelanfrage); Integrationstest „dritte von drei Änderungen ungültig → keine geändert, kein Historieneintrag"; Test „zwei gleichzeitige Anlegeaufrufe → zwei verschiedene Nummern"; Test „UPDATE auf Historientabelle wird abgewiesen".

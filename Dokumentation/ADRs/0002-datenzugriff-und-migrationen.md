@@ -5,6 +5,7 @@
 **Entscheider**: Claude (autonom, architekt, Auftrag Betreiber)
 **Kontext-Anforderung**: — (Vision Leitplanken 2 und 7; WBS I0001, I0002)
 **Erprobt durch**: —
+**Ergänzt durch ADR-0031**: Isolationsstufe der Datenbank ist `READ_COMMITTED_SNAPSHOT` (vom Läufer gesetzt); die Entscheidung selbst gilt unverändert
 **Pfade nach ADR-0009**: die Migrationsdateien liegen in `Source/KanbanE.BL/Migrationen/NNNN_name.sql`, der SQL-Zugriff in `Source/KanbanE.BL/Datenzugriff/`; die Entscheidung selbst — eigener Läufer, handgeschriebenes SQL, Journal — gilt unverändert
 **Ergänzt durch ADR-0011**: Exit-Codes als feste Liste (3 und 5), Vorprüfung der Migrationsdateien auf Transaktionssteuerung und Prüfsumme vor der ersten Ausführung; die Entscheidung selbst gilt unverändert
 
