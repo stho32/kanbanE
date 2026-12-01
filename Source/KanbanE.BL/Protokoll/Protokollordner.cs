@@ -21,7 +21,7 @@ internal static class Protokollordner
     {
         try
         {
-            Directory.CreateDirectory(ordner);
+            LegeFehlendenOrdnerAn(ordner);
             SchreibeProbe(ordner);
             var tagesdatei = Tagesdatei(ordner, DateTime.Now);
             var zielBesteht = File.Exists(tagesdatei) || Directory.Exists(tagesdatei);
@@ -34,6 +34,20 @@ internal static class Protokollordner
         {
             throw new StartVerweigertException(Startcode.Konfiguration, $"Konfiguration: der Schlüssel log-ordner ({ordner}) lässt sich nicht anlegen oder beschreiben.", fehler);
         }
+    }
+
+    private static void LegeFehlendenOrdnerAn(string ordner)
+    {
+        if (OperatingSystem.IsLinux())
+        {
+            const UnixFileMode besitzerUndGruppe =
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+                UnixFileMode.GroupRead | UnixFileMode.GroupExecute;
+            Directory.CreateDirectory(ordner, besitzerUndGruppe);
+            return;
+        }
+
+        Directory.CreateDirectory(ordner);
     }
 
     private static void PruefeVorhandenesZiel(string tagesdatei)

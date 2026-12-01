@@ -1,9 +1,47 @@
+using KanbanE.BL.Konfiguration;
+using KanbanE.BL.Protokoll;
+
 namespace KanbanE.BL.IntegrationTests.Protokoll;
 
 [TestFixture]
 [NonParallelizable]
 public sealed class ProtokollrotationTests
 {
+    private const UnixFileMode BesitzerUndGruppe =
+        UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+        UnixFileMode.GroupRead | UnixFileMode.GroupExecute;
+    private const UnixFileMode VorhandeneOrdnerrechte =
+        BesitzerUndGruppe | UnixFileMode.GroupWrite | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
+
+    [Platform("Linux")]
+    [TestCase(false, BesitzerUndGruppe)]
+    [TestCase(true, VorhandeneOrdnerrechte)]
+    public void Wenn_das_Protokoll_startet_dann_wird_nur_ein_neuer_Ordner_auf_750_begrenzt(
+        bool ordnerBesteht, UnixFileMode erwarteteRechte)
+    {
+        var wurzel = Directory.CreateTempSubdirectory("kanbanE-Rotationsrechte-");
+        try
+        {
+            var ordner = Path.Combine(wurzel.FullName, "log");
+            if (ordnerBesteht)
+            {
+                Directory.CreateDirectory(ordner);
+                File.SetUnixFileMode(ordner, VorhandeneOrdnerrechte);
+            }
+
+            var einstellungen = new Protokolleinstellungen(ordner, Protokollstufe.Information);
+            using var logger = Protokollaufbau.Baue(einstellungen);
+            logger.Information("rotation.rechte");
+
+            Assert.That(File.GetUnixFileMode(ordner), Is.EqualTo(erwarteteRechte));
+            Assert.That(Directory.GetFiles(ordner), Has.Length.EqualTo(1));
+        }
+        finally
+        {
+            wurzel.Delete(recursive: true);
+        }
+    }
+
     [TestCase(0)]
     [TestCase(1)]
     public void Wenn_der_Tag_wechselt_dann_beginnt_eine_neue_Datei_und_die_30_Tage_alte_verschwindet(int sekundenNachMitternacht)
