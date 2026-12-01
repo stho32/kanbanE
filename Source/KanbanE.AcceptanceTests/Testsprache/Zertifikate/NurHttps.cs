@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.BL.Zertifikate;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Zertifikate;
 
@@ -114,6 +115,38 @@ internal sealed class NurHttps : IAsyncDisposable
     }
 
     public string Zertifikatsordner => _konfiguration.Zertifikatsordner;
+
+    public void LegeBaldAblaufendesServerzertifikatBereit(bool vertauscheCaSchluessel)
+    {
+        var ausstellzeit = DateTimeOffset.UtcNow.AddDays(-340);
+        var hostname = Environment.MachineName;
+        var sanListe = SanListeBilden.Aus(hostname, "::", new Netzwerkschnittstellen().LiesAdressen());
+        var aussteller = new Zertifikatsaussteller();
+        var ca = aussteller.StelleZertifizierungsstelleAus(hostname, ausstellzeit);
+        var server = aussteller.StelleServerzertifikatAus(ca, sanListe, ausstellzeit);
+        if (vertauscheCaSchluessel)
+        {
+            var fremdeCa = aussteller.StelleZertifizierungsstelleAus(hostname, ausstellzeit);
+            ca = new Zertifizierungsstelle(ca.ZertifikatPem, fremdeCa.SchluesselPem);
+        }
+
+        new Zertifikatsablage(Zertifikatsordner).SchreibeNeu(ca, server);
+    }
+
+    public static NurHttps GegebenVertauschterCASchluessel()
+    {
+        var instanz = MitVorbereitetenZertifikaten(_ => { });
+        try
+        {
+            instanz.LegeBaldAblaufendesServerzertifikatBereit(vertauscheCaSchluessel: true);
+            return instanz;
+        }
+        catch
+        {
+            instanz.DisposeAsync().GetAwaiter().GetResult();
+            throw;
+        }
+    }
 
     public IReadOnlyList<string> DateienImZertifikatsordner()
     {
