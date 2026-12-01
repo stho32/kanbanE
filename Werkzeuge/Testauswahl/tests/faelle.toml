@@ -73,7 +73,7 @@ soll = 1907.75
 name = "#11"
 pfaddatei = "diff-I0011.txt"
 muss = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests", "NurHttpsTests", "MigrationenEinspielenTests"]
-erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests", "ServerpaarAustauschTests", "ZertifikatserneuerungTests"]
+erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests", "ServerpaarAustauschTests", "ZertifikatserneuerungTests", "SignalRepositoryTests", "SignalAuskunftTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 zusatz = ["vertrag.sh", "actionlint"]
 # Die breite Auswahl umfasst nun auch die Integrationsprüfungen für den Zertifikatswechsel (I0004).
