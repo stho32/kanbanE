@@ -162,7 +162,7 @@ Wörtlich: „Bei jeder abgeschlossenen Aufgabe pusht du nach github (dort wie k
 - **Neue Karte nur mit Nutzerwirkung**: Ein Befund außerhalb des Pakets (Vorbestand) wird nur dann Karte, wenn er für Mensch oder Agent beobachtbar ist — sichtbarer Fehler, Datenverlust, Bruch des API-Kontrakts, Sicherheit. Vorher gleicht der Director mit dem Backlog ab: Passt der Befund zu einer offenen Karte, wird er dort ein Kommentar.
 - **Nie eine Karte** (verwerfen, im Bericht genügt eine Zeile): überlebende Mutanten und Lücken in Wächtern ohne beobachtbaren Fehler, Stil und Benennung, Zeilen- und SHA-Verweise in Doku, Rechtschreibung in Anforderungen, WBS und `Gelerntes.md`, Drift in Architektur-Modell und ADRs (die nimmt `/architektur pruefen` mit).
 - **Keine Härtung der Härtung**: Reviews einer Karte, die selbst aus Befunden entstanden ist, melden nur Muss.
-- **Wackler**: ein neuer Wackler wird Kommentar an einer Sammelkarte „Wackler“, keine eigene Karte. Ein Test, der unter einer benennbaren Bedingung immer scheitert (Wochentag, Uhrzeit), ist kein Wackler, sondern ein Bug.
+- **Wackler**: ein neuer Wackler wird Kommentar an einer Sammelkarte „Wackler“, keine eigene Karte. Ein Test, der unter einer benennbaren Bedingung immer scheitert (Wochentag, Uhrzeit), ist kein Wackler, sondern ein Bug. Bei Browser-Rot an einem asynchronen Schreibweg nennt der Sammelkommentar den Messpunkt (Anfrage, Antwort oder gespeicherter Zustand); ohne Ursachenbeleg bleibt die Ursache offen — ein grüner Nachlauf bei ruhiger Last beweist keine Lastursache (factory-optimizer kanbanE #185).
 - **Prüfende Rollen** bekommen im Auftrag die Liste oben mit. Was dort schon steht oder hier verworfen ist, melden sie nicht erneut.
 
 ### Signal „Ich habe Fragen“ (Betreiber 2026-10-31)
