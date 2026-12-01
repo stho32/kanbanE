@@ -1,5 +1,6 @@
 using KanbanE.BL.Instanz;
 using KanbanE.Web.Protokoll;
+using KanbanE.Web.Zertifikate;
 
 namespace KanbanE.Web.Einrichtung;
 
@@ -8,6 +9,7 @@ internal static class Einrichtungssperre
     private static readonly (string Methode, string Pfad)[] FreigegebeneWege =
     [
         ("GET", "/api/instanz"),
+        ("GET", Stammzertifikatendpunkt.Pfad),
         ("GET", ApiBeschreibung.Seite),
         ("GET", ApiBeschreibung.Dokument),
         ("GET", ApiBeschreibung.Liste),

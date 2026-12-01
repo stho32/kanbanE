@@ -39,7 +39,11 @@ public class SuperadminFestlegenTests
     public async Task Wenn_auf_leerer_datenbank_die_abtastung_unter_api_gerufen_wird_dann_antwortet_jede_mit_409_einrichtung_offen_und_die_oberflaeche_kommt()
     {
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
-        var freigegeben = new[] { "GET /api/instanz", "POST /api/einrichtung/superadmin", "GET /api", "GET /api/openapi.json", "GET /api/endpunkte" };
+        var freigegeben = new[]
+        {
+            "GET /api/instanz", "POST /api/einrichtung/superadmin", "GET /api", "GET /api/openapi.json",
+            "GET /api/endpunkte", "GET /api/zertifikat"
+        };
         var registrierte = einrichtung.RegistrierteApiWege();
         var abtastung = new List<string>
         {

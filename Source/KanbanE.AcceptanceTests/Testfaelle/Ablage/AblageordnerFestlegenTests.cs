@@ -208,7 +208,7 @@ public sealed class AblageordnerFestlegenTests
     {
         string[] frei = ["POST /api/sitzung", "DELETE /api/sitzung", "GET /api/wer", "GET /api/instanz",
             "GET /api", "GET /api/endpunkte", "GET /api/openapi.json", "POST /api/einrichtung/ablage",
-            "POST /api/einrichtung/superadmin"];
+            "POST /api/einrichtung/superadmin", "GET /api/zertifikat"];
         var registrierte = einrichtung.RegistrierteApiWege().Except(frei).ToArray();
         Assert.That(registrierte.Length, Is.GreaterThanOrEqualTo(3));
         Assert.That(registrierte, Is.SupersetOf(["GET /api/signale", "POST /api/signale", "PUT /api/signale/{schluessel}", "DELETE /api/signale/{schluessel}"]));

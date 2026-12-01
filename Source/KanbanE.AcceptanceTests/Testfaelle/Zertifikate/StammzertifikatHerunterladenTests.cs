@@ -4,7 +4,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Zertifikate;
 
 [TestFixture]
 [Category("Akzeptanz")]
-[Category("ErwartetRot")]
 public sealed class StammzertifikatHerunterladenTests
 {
     [TestCase("offen", "Information")]

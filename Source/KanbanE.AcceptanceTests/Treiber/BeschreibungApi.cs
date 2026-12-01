@@ -81,7 +81,7 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public static string Bewegungsweg(string slug) => Bewegungsroute.Replace("{slug}", slug, StringComparison.Ordinal);
 
     public static bool BeiOffenerEinrichtungFrei(string methode, string pfad) =>
-        (methode == "GET" && (pfad == "/api/instanz" || Sichten.Contains(pfad, StringComparer.Ordinal)))
+        (methode == "GET" && (pfad == "/api/instanz" || pfad == StammzertifikatTreiber.Abrufpfad || Sichten.Contains(pfad, StringComparer.Ordinal)))
         || (methode == "POST" && pfad == Einrichtungsweg);
 
     public static void PruefeInhaltstyp(Apiantwort antwort, string typ) =>
