@@ -129,6 +129,43 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         BeschreibungApi.PruefeUngueltig(ohneTitel, "Board anlegen ohne Titel");
     }
 
+    public async Task PruefeInfowegeAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var operationen = OperationenAus(dokument);
+        var lesen = operationen[("GET", BeschreibungApi.Infoweg)].GetProperty("responses");
+        Assert.That(SchemaZu(dokument, SchemaVon(lesen.GetProperty("200"))).GetProperty("properties").TryGetProperty("version", out _), Is.True);
+        PruefeFehlercodes(lesen, "401", "anmeldung.erforderlich");
+        PruefeFehlercodes(lesen, "404", "board.nicht-gefunden");
+        var setzen = operationen[("PUT", BeschreibungApi.Infoweg)];
+        Assert.That(Pflichtfelder(dokument, setzen.GetProperty("requestBody")), Is.EqualTo(new[] { "text" }));
+        var antworten = setzen.GetProperty("responses");
+        PruefeFehlercodes(antworten, "400", "anfrage.ungueltig", "info.text-ungueltig", "info.text-zu-lang", "info.version-ungueltig");
+        PruefeFehlercodes(antworten, "401", "anmeldung.erforderlich");
+        PruefeFehlercodes(antworten, "403", "recht.fehlt", "herkunft.unzulaessig");
+        PruefeFehlercodes(antworten, "404", "board.nicht-gefunden");
+        PruefeFehlercodes(antworten, "408", "anfrage.zu-langsam");
+        PruefeFehlercodes(antworten, "409", "info.veraltet", "einrichtung.offen");
+        PruefeFehlercodes(antworten, "413", "anfrage.zu-gross");
+        PruefeFehlercodes(antworten, "415", "anfrage.kein-json");
+        PruefeFehlercodes(antworten, "503", "info.zu-schnell");
+    }
+
+    public async Task PruefeStromwegAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var strom = OperationenAus(dokument)[("GET", BeschreibungApi.Stromweg)];
+        var parameter = strom.GetProperty("parameters").EnumerateArray().Single(eintrag => Text(eintrag, "name") == "board");
+        Assert.That(Text(parameter, "in"), Is.EqualTo("query"));
+        var antworten = strom.GetProperty("responses");
+        Assert.That(antworten.GetProperty("200").GetProperty("content").TryGetProperty("text/event-stream", out _), Is.True);
+        PruefeFehlercodes(antworten, "400", "board.ungueltig");
+        PruefeFehlercodes(antworten, "401", "anmeldung.erforderlich");
+        PruefeFehlercodes(antworten, "403", "herkunft.unzulaessig");
+        PruefeFehlercodes(antworten, "404", "board.nicht-gefunden");
+        PruefeFehlercodes(antworten, "503", "strom.zu-viele");
+    }
+
     public async Task PruefeWeglisteAsync()
     {
         var liste = (await _api.WeglisteAsync()).EnumerateArray().ToArray();

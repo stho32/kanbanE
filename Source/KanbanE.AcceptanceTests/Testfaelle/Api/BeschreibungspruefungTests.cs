@@ -38,6 +38,20 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_den_Info_Bereich_nachliest_dann_findet_er_Lesen_und_Setzen_mit_allen_Abweisungen()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeInfowegeAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_den_Ereignisstrom_nachliest_dann_nennt_die_Beschreibung_board_und_Medientyp()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeStromwegAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_Pflichtfelder_weglaesst_dann_weist_der_Lesepfad_diese_Koerper_ab()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();

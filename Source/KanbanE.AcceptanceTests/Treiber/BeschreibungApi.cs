@@ -18,6 +18,8 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Aufgabenweg = "/api/aufgaben";
     public const string Passwortweg = "/api/wer/passwort";
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
+    public const string Infoweg = "/api/boards/{slug}/info";
+    public const string Stromweg = "/api/ereignisse";
     public const string Seitenweg = "/api/boards/{slug}/spalten/{id}/karten";
     private static readonly ImmutableArray<string> Sichten = ["/api/openapi.json", "/api/endpunkte", "/api"];
 
