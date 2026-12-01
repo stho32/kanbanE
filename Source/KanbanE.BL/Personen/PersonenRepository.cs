@@ -1,10 +1,17 @@
 using System.Text.Json;
 using KanbanE.BL.Datenzugriff;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Personen;
 
 public sealed class PersonenRepository
 {
+    private const int Obergrenze = 1000;
+    private const string ZaehleUnterAnlagesperre = """
+        SELECT COUNT(*)
+          FROM dbo.Person WITH (UPDLOCK, HOLDLOCK);
+        """;
+
     private const string LegePersonAn = """
         INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm, AngelegtVonBenutzerId)
         OUTPUT inserted.Id
@@ -53,6 +60,32 @@ public sealed class PersonenRepository
         };
         var ids = await transaktion.LiesAsync(LegePersonAn, parameter, leser => leser.GetInt32(0), ct);
         return ids[0];
+    }
+
+    internal async Task<(Personenspeicherung Ausgang, int? Id)> LegeUnterObergrenzeAnAsync(
+        SqlTransaktion transaktion, NeuePerson person, CancellationToken ct)
+    {
+        var hatPlatz = await HatPlatzUnterAnlagesperreAsync(transaktion, ct);
+        if (!hatPlatz)
+        {
+            return (Personenspeicherung.ZuViele, null);
+        }
+
+        try
+        {
+            var id = await LegeAnAsync(transaktion, person, ct);
+            return (Personenspeicherung.Angelegt, id);
+        }
+        catch (SqlException fehler) when (Kuerzelverletzung.LiegtVor(fehler.Number, fehler.Message))
+        {
+            return (Personenspeicherung.KuerzelVergeben, null);
+        }
+    }
+
+    internal async Task<bool> HatPlatzUnterAnlagesperreAsync(SqlTransaktion transaktion, CancellationToken ct)
+    {
+        var anzahl = await transaktion.LiesAsync(ZaehleUnterAnlagesperre, [], leser => leser.GetInt32(0), ct);
+        return anzahl.Single() < Obergrenze;
     }
 
     private static object WertOderDbNull(int? benutzerId)
