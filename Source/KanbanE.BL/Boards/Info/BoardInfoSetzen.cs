@@ -35,13 +35,13 @@ public sealed class BoardInfoSetzen(string verbindung, TimeProvider uhr, IEreign
         var darfSetzen = RechteRepository.Darf(benutzer, board, Boardstufe.Bearbeiten);
         if (!darfSetzen)
         {
-            return new Infosetzergebnis.InfoSchreibenNichtErlaubt();
+            return new Infosetzergebnis.InfoSchreibenNichtErlaubt(board.Id);
         }
 
         var darfJetztSetzen = _takt.Reserviere(board.Id);
         if (!darfJetztSetzen)
         {
-            return new Infosetzergebnis.ZuSchnell();
+            return new Infosetzergebnis.ZuSchnell(board.Id);
         }
 
         var schreibung = await _info.SchreibeAsync(board.Id, benutzer, text, version, uhr.GetUtcNow(), ct);
@@ -52,7 +52,7 @@ public sealed class BoardInfoSetzen(string verbindung, TimeProvider uhr, IEreign
     {
         if (schreibung.Stand is null)
         {
-            return new Infosetzergebnis.Veraltet();
+            return new Infosetzergebnis.Veraltet(boardId);
         }
 
         if (schreibung.Meldung is null)

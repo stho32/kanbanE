@@ -132,6 +132,13 @@ public sealed class BoardInfostromTests
             });
         });
         await board.WennInfoereignisseGelesenWerdenAsync(mi, _ => Task.CompletedTask);
+        var boardId = await board.BoardIdAsync(AufgabeAnlegen.Board);
+        var abweisung = board.Konsolenprotokoll().Single(zeile => zeile.Ereignis == "strom.abgewiesen");
+        Assert.That(abweisung.Text("grund"), Is.EqualTo("strom.zu-viele"));
+        Assert.That(abweisung.Zahl("boardid"), Is.EqualTo(boardId));
+        Assert.That(abweisung.Zahl("offen"), Is.EqualTo(10));
+        Assert.That(abweisung.Anfrage, Is.Not.Empty);
+        Assert.That(abweisung.Roh, Does.Not.Contain(AufgabeAnlegen.Board).IgnoreCase);
     }
 
     private static Task HalteStroemeAsync(AufgabeAnlegen board, string cookie, int anzahl, Func<Task> pruefe)

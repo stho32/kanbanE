@@ -8,7 +8,7 @@ public abstract record Infosetzergebnis
     public sealed record Unveraendert(Infostand Stand) : Infosetzergebnis;
     public sealed record InfoformUngueltig(string Grund) : Infosetzergebnis;
     public sealed record InfoBoardNichtSichtbar : Infosetzergebnis;
-    public sealed record InfoSchreibenNichtErlaubt : Infosetzergebnis;
-    public sealed record ZuSchnell : Infosetzergebnis;
-    public sealed record Veraltet : Infosetzergebnis;
+    public sealed record InfoSchreibenNichtErlaubt(int BoardId) : Infosetzergebnis;
+    public sealed record ZuSchnell(int BoardId) : Infosetzergebnis;
+    public sealed record Veraltet(int BoardId) : Infosetzergebnis;
 }

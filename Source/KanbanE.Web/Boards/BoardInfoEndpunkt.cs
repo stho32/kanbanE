@@ -57,6 +57,11 @@ internal static class BoardInfoEndpunkt
         {
             return WeiseAb(kontext, 400, "anfrage.ungueltig");
         }
+        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)
+        {
+            // Mindestrate des Transports unterschritten: der Rumpf kommt nicht mehr an, der Takt bleibt unberührt.
+            return WeiseAb(kontext, 408, "anfrage.zu-langsam");
+        }
 
         if (bytes is null)
         {
@@ -107,9 +112,9 @@ internal static class BoardInfoEndpunkt
         Infosetzergebnis.Unveraendert unveraendert => Results.Ok(unveraendert.Stand),
         Infosetzergebnis.InfoformUngueltig ungueltig => WeiseAb(kontext, 400, ungueltig.Grund),
         Infosetzergebnis.InfoBoardNichtSichtbar => BoardNichtGefunden(kontext),
-        Infosetzergebnis.InfoSchreibenNichtErlaubt => WeiseAb(kontext, 403, "recht.fehlt"),
-        Infosetzergebnis.ZuSchnell => WeiseAb(kontext, 503, "info.zu-schnell"),
-        Infosetzergebnis.Veraltet => WeiseAb(kontext, 409, "info.veraltet"),
+        Infosetzergebnis.InfoSchreibenNichtErlaubt verboten => WeiseAb(kontext, 403, "recht.fehlt", verboten.BoardId),
+        Infosetzergebnis.ZuSchnell zuSchnell => WeiseAb(kontext, 503, "info.zu-schnell", zuSchnell.BoardId),
+        Infosetzergebnis.Veraltet veraltet => WeiseAb(kontext, 409, "info.veraltet", veraltet.BoardId),
         _ => throw new InvalidOperationException("Unbekannter Ausgang beim Setzen des Info-Texts.")
     };
 
@@ -120,15 +125,24 @@ internal static class BoardInfoEndpunkt
         return Results.Ok(gesetzt.Stand);
     }
 
-    private static IResult WeiseAb(HttpContext kontext, int status, string grund)
+    // Die Board-Id steht nur in der Zeile, wenn der Benutzer das Board sehen darf; der Slug nie (er entsteht aus dem Titel).
+    private static IResult WeiseAb(HttpContext kontext, int status, string grund, int? boardId = null)
     {
-        Log.Information("board.info-abgewiesen grund={Grund}", grund);
+        if (boardId is int id)
+        {
+            Log.Information("board.info-abgewiesen grund={Grund} boardId={BoardId}", grund, id);
+        }
+        else
+        {
+            Log.Information("board.info-abgewiesen grund={Grund}", grund);
+        }
+
         if (status == 503)
         {
             kontext.Response.Headers.RetryAfter = "1";
         }
 
-        if (status == 413 && kontext.Request.Protocol == "HTTP/1.1")
+        if ((status is 408 or 413) && kontext.Request.Protocol == "HTTP/1.1")
         {
             kontext.Response.Headers.Connection = "close";
         }

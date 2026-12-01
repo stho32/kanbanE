@@ -213,4 +213,79 @@ public sealed class BoardInfoApiTests
         AufgabeAnlegen.DannWurdeAbgewiesen(gebremst, 503, "info.zu-schnell");
         Assert.That(gebremst.Kopfzeilen, Does.Contain("retry-after: 1"));
     }
+
+    [Test]
+    public async Task Wenn_ein_sichtbares_Board_abweist_dann_nennt_die_Zeile_die_Board_Id_und_nie_den_Slug()
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await board.GegebenJbHatAufEntwicklungDieStufeAsync(1);
+        var boardId = await board.BoardIdAsync(AufgabeAnlegen.Board);
+        var mi = await board.MiAsync();
+        var jb = await board.JbAsync();
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(await board.WennInfoGesetztWirdAsync(jb, """{"text":"Nicht erlaubt"}"""), 403, "recht.fehlt");
+        Assert.That((await board.WennInfoGesetztWirdAsync(mi, """{"text":"Stand","version":0}""")).Status, Is.EqualTo(200));
+        AufgabeAnlegen.DannWurdeAbgewiesen(await board.WennInfoGesetztWirdAsync(mi, """{"text":"Zu früh","version":1}"""), 503, "info.zu-schnell");
+        await WarteBisTaktFreiIstAsync();
+        AufgabeAnlegen.DannWurdeAbgewiesen(await board.WennInfoGesetztWirdAsync(mi, """{"text":"Andere Fassung","version":0}"""), 409, "info.veraltet");
+        foreach (var grund in new[] { "recht.fehlt", "info.zu-schnell", "info.veraltet" })
+        {
+            var gefunden = await board.ProtokollEnthaeltAsync(zeile =>
+                zeile.Ereignis == "board.info-abgewiesen" && zeile.Text("grund") == grund && zeile.Zahl("boardid") == boardId && zeile.Anfrage != "");
+            Assert.That(gefunden, Is.True, grund);
+        }
+
+        var zeilen = board.Konsolenprotokoll().Where(zeile => zeile.Ereignis.StartsWith("board.info-", StringComparison.Ordinal)).ToList();
+        Assert.That(zeilen.Select(zeile => zeile.Roh), Is.All.Not.Contain(AufgabeAnlegen.Board).IgnoreCase);
+    }
+
+    [Test]
+    public async Task Wenn_gelesen_oder_unveraendert_gesetzt_wird_oder_das_Board_unsichtbar_ist_dann_gibt_es_keine_Board_Zeile_mit_Id()
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await board.MiAsync();
+        var jb = await board.JbAsync();
+        Assert.That((await board.WennInfoGesetztWirdAsync(mi, """{"text":"Stand"}""")).Status, Is.EqualTo(200));
+        await WarteBisTaktFreiIstAsync();
+        var vorher = await ZaehleInfozeilenAsync(board);
+
+        Assert.That((await board.WennInfoGelesenWirdAsync(mi)).Status, Is.EqualTo(200));
+        Assert.That((await board.WennInfoGesetztWirdAsync(mi, """{"text":"Stand","version":1}""")).Status, Is.EqualTo(200));
+        AufgabeAnlegen.DannWurdeAbgewiesen(await board.WennInfoGelesenWirdAsync(jb), 404, "board.nicht-gefunden");
+        AufgabeAnlegen.DannWurdeAbgewiesen(await board.WennInfoGesetztWirdAsync(jb, """{"text":"Fremd"}"""), 404, "board.nicht-gefunden");
+        AufgabeAnlegen.DannWurdeAbgewiesen(await board.WennInfoGesetztWirdAsync(mi, "{}", inhaltstyp: "text/plain"), 415, "anfrage.kein-json");
+        AufgabeAnlegen.DannWurdeAbgewiesen(await board.WennInfoGesetztWirdAsync(mi, """{"text":null}"""), 400, "info.text-ungueltig");
+
+        Assert.That(await ZaehleInfozeilenAsync(board), Is.EqualTo(vorher + 4), "nur die vier Abweisungen schreiben je eine Zeile");
+        var abweisungen = board.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "board.info-abgewiesen").ToList();
+        Assert.That(abweisungen, Has.Count.EqualTo(4));
+        Assert.That(abweisungen.Any(zeile => zeile.Hat("boardid")), Is.False);
+    }
+
+    [Test]
+    public async Task Wenn_der_Rumpf_nie_ankommt_dann_antwortet_der_Server_mit_408_und_ein_paralleler_Schreibzug_bleibt_moeglich()
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await board.MiAsync();
+        var haengend = board.WennInfoMitNieGeliefertemRumpfGesetztWirdAsync(mi);
+
+        var parallel = await board.WennInfoGesetztWirdAsync(mi, """{"text":"Paralleler Text"}""");
+        Assert.That(parallel.Status, Is.EqualTo(200), parallel.Inhalt);
+        var statuszeile = await haengend;
+
+        Assert.That(statuszeile, Does.StartWith("HTTP/1.1 408 "));
+        Assert.That(await board.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "board.info-abgewiesen" && zeile.Text("grund") == "anfrage.zu-langsam"), Is.True);
+        var konsole = board.Konsolenprotokoll();
+        Assert.That(konsole.Where(zeile => zeile.Stufe == "Error"), Is.Empty);
+        Assert.That(konsole.Any(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen"), Is.False);
+        using var stand = JsonDocument.Parse((await board.WennInfoGelesenWirdAsync(mi)).Inhalt);
+        Assert.That(stand.RootElement.GetProperty("text").GetString(), Is.EqualTo("Paralleler Text"));
+        Assert.That(stand.RootElement.GetProperty("version").GetInt32(), Is.EqualTo(1));
+    }
+
+    // Der Schreibtakt gibt ein Board nach einer Sekunde wieder frei.
+    private static Task WarteBisTaktFreiIstAsync() => Task.Delay(TimeSpan.FromMilliseconds(1100));
+
+    private static Task<int> ZaehleInfozeilenAsync(AufgabeAnlegen board) =>
+        Task.FromResult(board.Konsolenprotokoll().Count(zeile => zeile.Ereignis.StartsWith("board.info-", StringComparison.Ordinal)));
 }

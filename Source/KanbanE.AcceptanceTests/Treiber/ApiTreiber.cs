@@ -130,14 +130,9 @@ internal sealed class ApiTreiber
 
     public async Task<string?> SendeOffenenChunkAsync(Uri adresse, string pfad, string cookie, string anfang)
     {
-        var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");
-        using var ca = X509Certificate2.CreateFromPem(File.ReadAllText(caPfad));
         using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(8));
         using var tcp = new TcpClient();
-        await tcp.ConnectAsync(adresse.Host, adresse.Port, frist.Token);
-        await using var tls = new SslStream(tcp.GetStream(), false, (_, zertifikat, _, fehler) => PruefeGegenStammzertifikat(ca, zertifikat, fehler));
-        await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = adresse.Host }, frist.Token);
-
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, frist.Token);
         var inhalt = Encoding.UTF8.GetBytes(anfang);
         const int angekuendigteChunkGroesse = 1024 * 1024;
         var kopf = $"POST {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nCookie: {cookie}\r\nContent-Type: application/json\r\n" +
@@ -147,6 +142,31 @@ internal sealed class ApiTreiber
         await tls.FlushAsync(frist.Token);
         using var antwort = new StreamReader(tls);
         return await antwort.ReadLineAsync(frist.Token);
+    }
+
+    // Kündigt einen Rumpf an und liefert ihn nie: Der Server beendet die Anfrage erst an der Mindestrate seines Transports.
+    public async Task<string?> SendeAngekuendigtenRumpfNieAsync(Uri adresse, string pfad, string cookie, int frist)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(frist));
+        using var tcp = new TcpClient();
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
+        var kopf = $"PUT {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nCookie: {cookie}\r\nContent-Type: application/json\r\n" +
+            "Content-Length: 4096\r\nConnection: close\r\n\r\n";
+        await tls.WriteAsync(Encoding.ASCII.GetBytes(kopf), ende.Token);
+        await tls.WriteAsync(Encoding.ASCII.GetBytes("{\"text\":\""), ende.Token);
+        await tls.FlushAsync(ende.Token);
+        using var antwort = new StreamReader(tls);
+        return await antwort.ReadLineAsync(ende.Token);
+    }
+
+    private async Task<SslStream> VerbindeTlsAsync(TcpClient tcp, Uri adresse, CancellationToken ct)
+    {
+        var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");
+        using var ca = X509Certificate2.CreateFromPem(File.ReadAllText(caPfad));
+        await tcp.ConnectAsync(adresse.Host, adresse.Port, ct);
+        var tls = new SslStream(tcp.GetStream(), false, (_, zertifikat, _, fehler) => PruefeGegenStammzertifikat(ca, zertifikat, fehler));
+        await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = adresse.Host }, ct);
+        return tls;
     }
 
     private static async Task<HttpResponseMessage?> SendeOderMeldeAbbruchAsync(HttpClient client, HttpRequestMessage nachricht, Apianfrage anfrage)

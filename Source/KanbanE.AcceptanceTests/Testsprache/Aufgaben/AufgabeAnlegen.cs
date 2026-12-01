@@ -133,6 +133,9 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         string? inhaltstyp = "application/json", bool gestueckelt = false, string? herkunft = null, string? abrufstelle = null) =>
         Boards.SetzeInfoAsync(slug, cookie, inhalt, inhaltstyp, gestueckelt, herkunft, abrufstelle);
 
+    public Task<string?> WennInfoMitNieGeliefertemRumpfGesetztWirdAsync(string cookie, string slug = Board, int fristInSekunden = 20) =>
+        Boards.SetzeInfoMitNieGeliefertemRumpfAsync(slug, cookie, fristInSekunden);
+
     public Task WennInfoereignisseGelesenWerdenAsync(string cookie, Func<Func<Task<string>>, Task> pruefe, int fristInSekunden = 15) =>
         Boards.LiesStromAsync(Board, cookie, pruefe, fristInSekunden);
 
