@@ -50,12 +50,18 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         Assert.That(OperationenAus(dokument).Keys, Is.EquivalentTo(wege), "OpenAPI");
         Assert.That(liste.EnumerateArray().Select(WegAus), Is.EquivalentTo(wege), "Wegliste");
         Assert.That(BeschreibungApi.Seitenwege(seite), Is.EquivalentTo(wege), "HTML");
+        TestContext.Out.WriteLine($"{wege.Count} Wege in allen drei Sichten, ein Fangweg nur im Startprotokoll.");
     }
 
     public async Task PruefePflichtangabenAsync()
     {
         var dokument = await _api.DokumentAsync();
         var anonymitaet = ProtokollierteWege();
+        var schemas = dokument.GetProperty("components").GetProperty("securitySchemes");
+        var sitzung = schemas.GetProperty("Sitzung");
+        Assert.That(Text(sitzung, "type"), Is.EqualTo("apiKey"), "OpenAPI bezeichnet auch Cookies mit dem Typ apiKey.");
+        Assert.That(Text(sitzung, "in"), Is.EqualTo("cookie"));
+        Assert.That(Text(sitzung, "name"), Is.EqualTo("__Host-kanbanE-sitzung"));
         foreach (var ((methode, pfad), operation) in OperationenAus(dokument))
         {
             var weg = $"{methode} {pfad}";
@@ -68,6 +74,12 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
             {
                 Assert.That(sicherheit.GetArrayLength(), Is.Zero, weg);
             }
+            if (anonym == "einrichtung")
+            {
+                Assert.That(sicherheit.GetArrayLength(), Is.EqualTo(2), weg);
+                Assert.That(sicherheit[0].EnumerateObject(), Is.Empty, weg);
+                Assert.That(sicherheit[1].TryGetProperty("Sitzung", out _), Is.True, weg);
+            }
 
             var antworten = operation.GetProperty("responses");
             Assert.That(antworten.EnumerateObject().Any(antwort => antwort.Name.StartsWith('2')), Is.True, $"{weg}: .Produces fehlt.");
@@ -76,6 +88,11 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
                 Assert.That(sicherheit[0].TryGetProperty("Sitzung", out _), Is.True, weg);
                 var fehler = SchemaZu(dokument, SchemaVon(AntwortZu(antworten, "401", weg)));
                 Assert.That(fehler.GetProperty("properties").TryGetProperty("fehler", out _), Is.True, weg);
+            }
+
+            if (!BeschreibungApi.BeiOffenerEinrichtungFrei(methode, pfad))
+            {
+                PruefeFehlercodes(antworten, "409", "einrichtung.offen");
             }
 
             if (operation.TryGetProperty("requestBody", out var koerper))
@@ -131,6 +148,11 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var dokument = await _api.DokumentAsync();
         var parameter = OperationenAus(dokument)[("GET", BeschreibungApi.Seitenweg)].GetProperty("parameters");
         var limit = parameter.EnumerateArray().Single(eintrag => Text(eintrag, "name") == "limit");
+        Assert.That(parameter.EnumerateArray().Select(eintrag => Text(eintrag, "name")),
+            Is.EquivalentTo(new[] { "slug", "id", "nach", "limit" }));
+        var spaltenId = parameter.EnumerateArray().Single(eintrag => Text(eintrag, "name") == "id");
+        Assert.That(Text(spaltenId, "in"), Is.EqualTo("path"));
+        Assert.That(spaltenId.GetProperty("required").GetBoolean(), Is.True);
         var beschreibung = Text(limit, "description");
         Assert.That(beschreibung, Does.Contain("<"));
         Assert.That(seite.Inhalt, Does.Contain(WebUtility.HtmlEncode(beschreibung)).And.Not.Contain(beschreibung));
@@ -161,6 +183,7 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var bauzeilen = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.beschreibung-gebaut").ToArray();
         Assert.That(bauzeilen, Has.Length.EqualTo(1));
         Assert.That(bauzeilen.Single().Zahl("anzahl"), Is.EqualTo(ProtokollierteWege().Count));
+        TestContext.Out.WriteLine($"200 Abrufe, ein Bau, OpenAPI: {Encoding.UTF8.GetByteCount(zuerst.Inhalt)} Byte.");
     }
 
     private async Task PruefeFreieSichtenAsync(bool einrichtungOffen)
@@ -185,10 +208,19 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
             zeile => zeile.Text("anonym") ?? "");
     }
 
-    private static Dictionary<(string Methode, string Pfad), JsonElement> OperationenAus(JsonElement dokument) =>
-        dokument.GetProperty("paths").EnumerateObject()
-            .SelectMany(pfad => pfad.Value.EnumerateObject().Select(operation => (pfad.Name, operation)))
-            .ToDictionary(eintrag => (eintrag.operation.Name.ToUpperInvariant(), eintrag.Name), eintrag => eintrag.operation.Value);
+    private static Dictionary<(string Methode, string Pfad), JsonElement> OperationenAus(JsonElement dokument)
+    {
+        var operationen = new Dictionary<(string Methode, string Pfad), JsonElement>();
+        foreach (var pfad in dokument.GetProperty("paths").EnumerateObject())
+        {
+            foreach (var operation in pfad.Value.EnumerateObject())
+            {
+                operationen.Add((operation.Name.ToUpperInvariant(), pfad.Name), operation.Value);
+            }
+        }
+
+        return operationen;
+    }
 
     private static (string Methode, string Pfad) WegAus(JsonElement eintrag) => (Text(eintrag, "methode"), Text(eintrag, "pfad"));
 

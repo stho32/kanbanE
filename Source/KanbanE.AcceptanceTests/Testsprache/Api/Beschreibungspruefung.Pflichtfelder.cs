@@ -48,9 +48,11 @@ internal sealed partial class Beschreibungspruefung
         private async Task PruefeBeispielAsync(string methode, string pfad, string vollstaendig, string[] pflichtfelder, bool anonym)
         {
             Assert.That(pflichtfelder, Is.Not.Empty, $"{methode} {pfad}");
+            var beispiel = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
+            Assert.That(pflichtfelder, Is.EquivalentTo(beispiel.Select(feld => feld.Key)), $"{methode} {pfad}: Pflichtfelder des Minimalbeispiels");
             foreach (var feld in pflichtfelder)
             {
-                var gekuerzt = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
+                var gekuerzt = beispiel.DeepClone().AsObject();
                 Assert.That(gekuerzt.Remove(feld), Is.True, $"{methode} {pfad}: Pflichtfeld '{feld}' fehlt im Beispiel.");
                 var antwort = await SendeAsync(methode, pfad, gekuerzt.ToJsonString(), anonym);
                 BeschreibungApi.PruefeUngueltig(antwort, $"{methode} {pfad} ohne '{feld}'");
@@ -72,22 +74,25 @@ internal sealed partial class Beschreibungspruefung
             const string einrichtung = BeschreibungApi.Einrichtungsweg;
             const string passwort = BeschreibungApi.SuperadminPasswort;
             yield return new(("POST", einrichtung), () => (einrichtung, $$"""{"passwort":"{{passwort}}"}"""), Anonym: true);
-            yield return new(("POST", "/api/sitzung"), () => ("/api/sitzung", $$"""{"anmeldename":"superadmin","passwort":"{{passwort}}"}"""), Anonym: true);
+            yield return new(("POST", BeschreibungApi.Sitzungsweg),
+                () => (BeschreibungApi.Sitzungsweg, $$"""{"anmeldename":"superadmin","passwort":"{{passwort}}"}"""), Anonym: true);
             yield return new(("POST", BeschreibungApi.Boardanlageweg), () => (BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}"""));
-            yield return new(("POST", "/api/benutzer"), () => ("/api/benutzer", """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""));
-            yield return new(("POST", "/api/aufgaben"), () => ("/api/aufgaben", $$"""{"titel":"Probe","board":"{{Boardslug()}}"}"""));
-            yield return new(("POST", "/api/boards/{slug}/bewegen"), Bewegung);
-            yield return new(("PUT", "/api/wer/passwort"), () => ("/api/wer/passwort", $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""));
+            yield return new(("POST", BeschreibungApi.Benutzerweg),
+                () => (BeschreibungApi.Benutzerweg, """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""));
+            yield return new(("POST", BeschreibungApi.Aufgabenweg), () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{Boardslug()}}"}"""));
+            yield return new(("POST", BeschreibungApi.Bewegungsroute), Bewegung);
+            yield return new(("PUT", BeschreibungApi.Passwortweg),
+                () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""));
         }
 
         private string Boardslug() => Text(_antworten[("POST", BeschreibungApi.Boardanlageweg)], "slug");
 
         private (string Pfad, string Inhalt) Bewegung()
         {
-            var aufgabe = _antworten[("POST", "/api/aufgaben")];
+            var aufgabe = _antworten[("POST", BeschreibungApi.Aufgabenweg)];
             var id = Text(aufgabe, "id");
             var spalte = aufgabe.GetProperty("spalte").GetProperty("id").GetInt32();
-            return ($"/api/boards/{Boardslug()}/bewegen", $$"""{"aufgabe":"{{id}}","spalte":{{spalte}}}""");
+            return (BeschreibungApi.Bewegungsweg(Boardslug()), $$"""{"aufgabe":"{{id}}","spalte":{{spalte}}}""");
         }
     }
 

@@ -4,7 +4,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Api;
 
 [TestFixture]
 [Category("Akzeptanz")]
-// Erwartet rot, solange die drei Wege der API-Beschreibung noch 404 liefern.
 public class BeschreibungspruefungTests
 {
     [Test]

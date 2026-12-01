@@ -31,7 +31,10 @@ Einrichtung = "Benutzer"
 "KanbanE.BL.Tests" = ["Architektur"]
 
 [kern]
-akzeptanz = ["GeruestProgrammStartenTests"]
+akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
+
+[themen.Api]
+leit = ["BeschreibungspruefungTests"]
 
 [themen.Aufgaben]
 leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests"]

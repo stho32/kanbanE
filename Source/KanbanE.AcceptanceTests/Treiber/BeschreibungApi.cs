@@ -12,6 +12,11 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string SuperadminPasswort = "korrekt-pferd-42";
     public const string Einrichtungsweg = "/api/einrichtung/superadmin";
     public const string Boardanlageweg = "/api/boards";
+    public const string Sitzungsweg = "/api/sitzung";
+    public const string Benutzerweg = "/api/benutzer";
+    public const string Aufgabenweg = "/api/aufgaben";
+    public const string Passwortweg = "/api/wer/passwort";
+    public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
     public const string Seitenweg = "/api/boards/{slug}/spalten/{id}/karten";
     private static readonly string[] Sichten = ["/api/openapi.json", "/api/endpunkte", "/api"];
 
@@ -66,6 +71,12 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
 
     public static string OhneRoutenbedingung(string pfad) => Regex.Replace(pfad, @":[^{}]+(?=\})", "");
 
+    public static string Bewegungsweg(string slug) => Bewegungsroute.Replace("{slug}", slug, StringComparison.Ordinal);
+
+    public static bool BeiOffenerEinrichtungFrei(string methode, string pfad) =>
+        (methode == "GET" && (pfad == "/api/instanz" || Sichten.Contains(pfad, StringComparer.Ordinal)))
+        || (methode == "POST" && pfad == Einrichtungsweg);
+
     public static void PruefeInhaltstyp(Apiantwort antwort, string typ) =>
         Assert.That(antwort.Kopfzeilen, Does.Contain($"content-type: {typ}"));
 
@@ -86,7 +97,14 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
         const string csp = "default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
         PruefeInhaltstyp(seite, Html);
         Assert.That(seite.Kopfzeilen, Does.Contain($"content-security-policy: {csp}"));
-        Assert.That(seite.Inhalt, Does.Not.Match(@"(?i)<script\b|https?://|(?:src|href)\s*=\s*['""]//"));
+        Assert.That(seite.Inhalt, Does.Not.Match(@"(?i)<script\b|https?://"));
+        foreach (Match attribut in Regex.Matches(seite.Inhalt, """(?i)\b(?:src|href)\s*=\s*["'](?<ziel>[^"']+)["']"""))
+        {
+            var ziel = attribut.Groups["ziel"].Value;
+            var istLokal = ziel.StartsWith('#') || (ziel.StartsWith('/') && !ziel.StartsWith("//", StringComparison.Ordinal));
+            Assert.That(istLokal, Is.True, ziel);
+        }
+
         Assert.That(seite.Inhalt, Does.Contain("<th scope=\"col\">Antworten</th>"));
     }
 }
