@@ -37,9 +37,9 @@ public sealed class StammzertifikatBereitstellenInteractorTests
         Assert.That(ergebnis.Zertifikat!.Pem.Equals(ca.ZertifikatPem, StringComparison.Ordinal), Is.True, "Nur der Zertifikatsblock ist öffentlich.");
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public void Wenn_das_Stammzertifikat_nicht_lesbar_ist_dann_bleibt_der_Bestand_unveraendert(bool defekt)
+    [TestCase(false, "nicht-lesbar")]
+    [TestCase(true, "ungueltig")]
+    public void Wenn_das_Stammzertifikat_nicht_lesbar_ist_dann_bleibt_der_Bestand_unveraendert(bool defekt, string grund)
     {
         using var bestand = new StammzertifikatTestbestand();
         bestand.StelleCaAus(2026);
@@ -56,7 +56,7 @@ public sealed class StammzertifikatBereitstellenInteractorTests
         var ergebnis = StammzertifikatBereitstellenInteractor.Lies(bestand.Ablage);
 
         Assert.That(ergebnis.Zertifikat, Is.Null);
-        Assert.That(ergebnis.Grund, Is.EqualTo(defekt ? "ungueltig" : "nicht-lesbar"));
+        Assert.That(ergebnis.Grund, Is.EqualTo(grund));
         Assert.That(ergebnis.ToString(), Does.Not.Contain(bestand.Ablage.Ordner).And.Not.Contain("ca.pem"));
         Assert.That(bestand.DateienImZertifikatsordner(), Is.EqualTo(dateienVorher));
     }

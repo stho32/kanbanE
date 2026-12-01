@@ -85,8 +85,9 @@ zusatz = ["vertrag.sh", "actionlint"]
 # Dazu die vier Datei-Integrationsklassen von I0005 (Zusammenführung in der Merge-Wache).
 # Mit den Integrations- und Leitklassen der Ablage muss ein einzelner Worker kappen.
 # I0022: drei SQL-Integrationsklassen zum 90. Perzentil der Laufzeitvorlage.
+# Der Download des Stammzertifikats (I0018) ergänzt die Datei-Integration und die Browserfläche.
 ausgang = 10
-soll = 1776.64
+soll = 1799.31
 
 [[fall]]
 name = "I0013 – Ablageordner"
