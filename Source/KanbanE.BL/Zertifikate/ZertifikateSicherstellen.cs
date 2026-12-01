@@ -18,7 +18,7 @@ public sealed class ZertifikateSicherstellen
     {
         var sanListe = SanListeBilden.Aus(hostname, konfigurierteAdresse, _schnittstellen.LiesAdressen());
         var bestand = _ablage.Lies();
-        var bedarf = Ausstellbedarf.Bestimme(bestand, sanListe);
+        var bedarf = Ausstellbedarf.Bestimme(bestand, sanListe, jetzt);
         StelleAusWasFehlt(bedarf, bestand, hostname, sanListe, jetzt);
         var server = LadeServerzertifikat();
         return new SichergestellteZertifikate(server, bedarf.Art);

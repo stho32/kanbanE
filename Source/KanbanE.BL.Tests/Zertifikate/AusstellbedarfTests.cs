@@ -13,7 +13,7 @@ public class AusstellbedarfTests
     {
         var bestand = new Zertifikatsbestand(null, null, null, null);
 
-        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2());
+        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2(), Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.ZertifizierungsstelleUndServer));
     }
@@ -24,7 +24,7 @@ public class AusstellbedarfTests
         var stelle = new Zertifikatsaussteller().StelleZertifizierungsstelleAus("nuc5", Jetzt);
         var bestand = new Zertifikatsbestand(stelle.ZertifikatPem, null, null, null);
 
-        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2());
+        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2(), Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.Unmoeglich));
         Assert.That(bedarf.Grund, Does.Contain("ca.pem").And.Contain("ca.key"));
@@ -36,7 +36,7 @@ public class AusstellbedarfTests
         var stelle = new Zertifikatsaussteller().StelleZertifizierungsstelleAus("nuc5", Jetzt);
         var bestand = new Zertifikatsbestand(null, stelle.SchluesselPem, null, null);
 
-        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2());
+        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2(), Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.Unmoeglich));
         Assert.That(bedarf.Grund, Does.Contain("ca.key").And.Contain("ca.pem"));
@@ -48,7 +48,7 @@ public class AusstellbedarfTests
         var bestand = VollstaendigerBestandFuer(SanListeMitA1UndA2());
         var aktuell = new SanListe(["nuc5"], [IPAddress.Parse("192.168.178.65"), IPAddress.Parse("::1"), IPAddress.Parse("127.0.0.1")]);
 
-        var bedarf = Ausstellbedarf.Bestimme(bestand, aktuell);
+        var bedarf = Ausstellbedarf.Bestimme(bestand, aktuell, Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.Keine));
     }
@@ -59,7 +59,7 @@ public class AusstellbedarfTests
         var bestand = VollstaendigerBestandFuer(SanListeMitA1UndA2());
         var aktuell = new SanListe(["nuc5"], [IPAddress.Parse("127.0.0.1"), IPAddress.Parse("::1"), IPAddress.Parse("192.168.178.65"), IPAddress.Parse("192.168.178.70")]);
 
-        var bedarf = Ausstellbedarf.Bestimme(bestand, aktuell);
+        var bedarf = Ausstellbedarf.Bestimme(bestand, aktuell, Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.NurServer));
     }
@@ -70,7 +70,7 @@ public class AusstellbedarfTests
         var vollstaendig = VollstaendigerBestandFuer(SanListeMitA1UndA2());
         var bestand = new Zertifikatsbestand(vollstaendig.CaZertifikatPem, vollstaendig.CaSchluesselPem, vollstaendig.ServerZertifikatPem, null);
 
-        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2());
+        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2(), Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.NurServer));
     }
@@ -81,7 +81,7 @@ public class AusstellbedarfTests
         var vollstaendig = VollstaendigerBestandFuer(SanListeMitA1UndA2());
         var bestand = new Zertifikatsbestand(vollstaendig.CaZertifikatPem, vollstaendig.CaSchluesselPem, "kein Zertifikat", vollstaendig.ServerSchluesselPem);
 
-        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2());
+        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2(), Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.NurServer));
     }
@@ -93,7 +93,7 @@ public class AusstellbedarfTests
         var fremd = VollstaendigerBestandFuer(SanListeMitA1UndA2());
         var bestand = new Zertifikatsbestand(vollstaendig.CaZertifikatPem, vollstaendig.CaSchluesselPem, vollstaendig.ServerZertifikatPem, fremd.ServerSchluesselPem);
 
-        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2());
+        var bedarf = Ausstellbedarf.Bestimme(bestand, SanListeMitA1UndA2(), Jetzt);
 
         Assert.That(bedarf.Art, Is.EqualTo(Ausstellart.NurServer));
     }
