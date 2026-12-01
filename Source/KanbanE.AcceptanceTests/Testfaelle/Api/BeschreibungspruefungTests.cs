@@ -75,6 +75,13 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_viele_Aufrufer_gleichzeitig_zum_ersten_Mal_lesen_dann_wird_die_Beschreibung_einmal_gebaut()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeGleichzeitigenErstenAufrufAsync();
+    }
+
+    [Test]
     public async Task Wenn_viele_Aufrufer_die_Beschreibung_lesen_dann_bleibt_sie_klein_und_wird_einmal_ohne_Host_gebaut()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();

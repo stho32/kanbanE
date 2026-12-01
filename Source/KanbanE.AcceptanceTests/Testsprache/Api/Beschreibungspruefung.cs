@@ -177,6 +177,16 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         }
     }
 
+    public async Task PruefeGleichzeitigenErstenAufrufAsync()
+    {
+        var aufrufe = Enumerable.Range(0, 16).Select(index => _api.SichtAsync(index % 3)).ToArray();
+        await Task.WhenAll(aufrufe);
+        var bauzeilen = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.beschreibung-gebaut").ToArray();
+        Assert.That(bauzeilen, Has.Length.EqualTo(1), "Gleichzeitige erste Aufrufe bauen die Beschreibung genau einmal.");
+        var dokumente = aufrufe.Where((_, index) => index % 3 == 0).Select(aufruf => aufruf.Result.Inhalt).Distinct().ToArray();
+        Assert.That(dokumente, Has.Length.EqualTo(1));
+    }
+
     public async Task PruefeEinmaligenBauAsync()
     {
         var zuerst = await _api.SichtAsync(0, BeschreibungApi.FremderHost);
