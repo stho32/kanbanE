@@ -68,4 +68,24 @@ public sealed class AusgabezielTests
         Assert.That(fehler?.Message, Does.Contain("liegt im Zertifikatsordner"));
         Assert.That(bestand.DateienImZertifikatsordner(), Is.Empty);
     }
+
+    [Test]
+    [Platform(Include = "Linux")]
+    public void Wenn_ein_Verweis_erst_nach_einem_Elternschritt_im_Zertifikatsordner_landet_dann_ist_das_Ziel_unzulaessig()
+    {
+        using var bestand = new StammzertifikatTestbestand();
+        Directory.CreateDirectory(bestand.Ablage.Ordner);
+        var nebenordner = Directory.CreateDirectory(Path.Combine(bestand.Ordner, "nebenordner"));
+        var umweg = Directory.CreateDirectory(Path.Combine(bestand.Ordner, "umweg"));
+        Directory.CreateSymbolicLink(Path.Combine(umweg.FullName, "zwischenstation"), nebenordner.FullName);
+        var aliasOrdner = Path.Combine(bestand.Ordner, "verweis");
+        Directory.CreateSymbolicLink(aliasOrdner, "umweg/zwischenstation/../zertifikate");
+        Assert.That(Directory.Exists(aliasOrdner), Is.True, "Der Verweis muss tatsächlich auf einen Ordner zeigen.");
+        var ziel = Path.Combine(aliasOrdner, "neu.pem");
+
+        var fehler = Assert.Throws<StartVerweigertException>(() => Ausgabeziel.Pruefe(ziel, bestand.Ablage.Ordner));
+
+        Assert.That(fehler?.Message, Does.Contain("liegt im Zertifikatsordner"));
+        Assert.That(bestand.DateienImZertifikatsordner(), Is.Empty);
+    }
 }

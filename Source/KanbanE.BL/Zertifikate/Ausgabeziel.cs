@@ -58,7 +58,30 @@ internal sealed class Ausgabeziel
         }
 
         var ordner = LoeseVerweiseAuf(uebergeordnet, verbleibendeVerweise);
-        var eintrag = Path.Combine(ordner, Path.GetFileName(pfad));
+        var eintrag = BildeEintrag(ordner, Path.GetFileName(pfad));
+        return FolgeVerweis(eintrag, ordner, verbleibendeVerweise);
+    }
+
+    private static string BildeEintrag(string ordner, string name)
+    {
+        switch (name)
+        {
+            case ".":
+                return ordner;
+            case "..":
+                var elternordner = Path.GetDirectoryName(ordner);
+                if (elternordner is null)
+                {
+                    return ordner;
+                }
+                return elternordner;
+            default:
+                return Path.Combine(ordner, name);
+        }
+    }
+
+    private static string FolgeVerweis(string eintrag, string ordner, int verbleibendeVerweise)
+    {
         FileSystemInfo info = new FileInfo(eintrag);
         if (Directory.Exists(eintrag))
         {
@@ -75,7 +98,7 @@ internal sealed class Ausgabeziel
             throw new IOException("Zu viele Verweise im Ausgabeziel.");
         }
 
-        return LoeseVerweiseAuf(Path.GetFullPath(verweis, ordner), verbleibendeVerweise - 1);
+        return LoeseVerweiseAuf(Path.Combine(ordner, verweis), verbleibendeVerweise - 1);
     }
 
     private static string ErmittleZielordner(string ziel)
