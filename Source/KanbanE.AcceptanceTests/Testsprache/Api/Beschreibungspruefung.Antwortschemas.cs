@@ -179,6 +179,6 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(seite, Does.Contain("(Pfad)").And.Contain("(Abfrage)"));
         var anlage = OperationenAus(dokument)[("POST", BeschreibungApi.Boardanlageweg)].GetProperty("responses");
         Assert.That(Text(anlage.GetProperty("409"), "description").Split(" | "),
-            Is.EqualTo(new[] { "board.adresse-vergeben", "einrichtung.offen" }), "409 nennt nur die Fehlercodes.");
+            Is.EqualTo(new[] { "board.adresse-vergeben", "einrichtung.offen", "einrichtung.ablage-fehlt" }), "409 nennt nur die Fehlercodes.");
     }
 }

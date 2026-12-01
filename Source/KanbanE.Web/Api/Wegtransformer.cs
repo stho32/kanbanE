@@ -88,12 +88,9 @@ internal static class Wegtransformer
 
         if (!Einrichtungssperre.IstFreigegeben(methode, pfad))
         {
-            SetzeFehler(antworten, dokument, new(409, "einrichtung.offen"), mitAllgemeinerFehlerform: true);
-        }
-
-        if (!Einrichtungssperre.InAblageschrittFreigegeben(methode, pfad))
-        {
-            SetzeFehler(antworten, dokument, new(409, "einrichtung.ablage-fehlt"), mitAllgemeinerFehlerform: true);
+            var gruende = Einrichtungssperre.InAblageschrittFreigegeben(methode, pfad)
+                ? "einrichtung.offen" : "einrichtung.offen | einrichtung.ablage-fehlt";
+            SetzeFehler(antworten, dokument, new(409, gruende), mitAllgemeinerFehlerform: true);
         }
 
         var istLesend = HttpMethods.IsGet(methode) || HttpMethods.IsHead(methode) || HttpMethods.IsOptions(methode);

@@ -67,6 +67,10 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
     internal async Task StarteNeuAsync()
     {
         var port = _instanz.Port;
+        if (!OperatingSystem.IsWindows())
+        {
+            await _instanz.BeendeGeordnetAsync();
+        }
         await _instanz.DisposeAsync();
         _instanz = await Testinstanz.StarteAsync(_konfiguration, port, null, null);
     }
