@@ -1,0 +1,58 @@
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Api;
+
+internal sealed partial class Beschreibungspruefung
+{
+    public async Task PruefeAbweisungenAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var operationen = OperationenAus(dokument);
+        var abweichungen = new List<string>();
+        var stichproben = LeseAbweisungen().Concat(OhneAnmeldung(operationen)).ToArray();
+        foreach (var (methode, pfad, abruf, koerper, cookie) in stichproben)
+        {
+            var antwort = await instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), abruf, koerper, koerper is null ? null : BeschreibungApi.Json,
+                Cookie: cookie, Accept: BeschreibungApi.Json));
+            var code = Text(BeschreibungApi.LiesJson(antwort), "fehler");
+            var antworten = operationen[(methode, pfad)].GetProperty("responses");
+            var beschrieben = antworten.TryGetProperty(antwort.Status.ToString(), out var angabe)
+                ? Text(angabe, "description").Split(" | ")
+                : [];
+            if (!beschrieben.Contains(code))
+            {
+                abweichungen.Add($"{methode} {abruf}: echt {antwort.Status} {code}, beschrieben [{string.Join(", ", beschrieben)}]");
+            }
+        }
+
+        Assert.That(abweichungen, Is.Empty, "Abweisungen stehen mit Status und Code in der Beschreibung des Wegs.");
+        TestContext.Out.WriteLine($"{stichproben.Length} echte Abweisungen gegen die Beschreibung gehalten.");
+    }
+
+    private IEnumerable<Abweisung> LeseAbweisungen()
+    {
+        const string boards = BeschreibungApi.Boardanlageweg;
+        const string board = boards + "/{slug}";
+        yield return new("GET", boards, $"{boards}?sortierung=x", null, _sitzung);
+        yield return new("GET", boards, $"{boards}?seite=0", null, _sitzung);
+        yield return new("GET", boards, $"{boards}?proSeite=0", null, _sitzung);
+        yield return new("GET", boards, $"{boards}?sortierung=zuletzt&q=x", null, _sitzung);
+        yield return new("GET", board, $"{boards}/unbekannt", null, _sitzung);
+        yield return new("GET", board, $"{boards}/unbekannt?kartenProSpalte=999", null, _sitzung);
+        yield return new("GET", BeschreibungApi.Seitenweg, $"{boards}/unbekannt/spalten/1/karten", null, _sitzung);
+        yield return new("GET", BeschreibungApi.Seitenweg, $"{boards}/unbekannt/spalten/1/karten?limit=0", null, _sitzung);
+        yield return new("POST", board + "/benutzt", $"{boards}/unbekannt/benutzt", null, _sitzung);
+    }
+
+    private static IEnumerable<Abweisung> OhneAnmeldung(Dictionary<(string Methode, string Pfad), System.Text.Json.JsonElement> operationen)
+    {
+        foreach (var ((methode, pfad), operation) in operationen.Where(eintrag => Text(eintrag.Value, "x-anonym") == "nein"))
+        {
+            var abruf = pfad.Replace("{slug}", "x", StringComparison.Ordinal).Replace("{id}", "1", StringComparison.Ordinal);
+            var koerper = operation.TryGetProperty("requestBody", out _) ? "{}" : null;
+            yield return new(methode, pfad, abruf, koerper, null);
+        }
+    }
+
+    private sealed record Abweisung(string Methode, string Pfad, string Abruf, string? Koerper, string? Cookie);
+}

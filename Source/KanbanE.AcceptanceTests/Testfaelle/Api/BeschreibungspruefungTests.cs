@@ -53,6 +53,14 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_eine_Abweisung_erhaelt_dann_steht_ihr_Code_in_der_Beschreibung_des_Wegs()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.RichteEinAsync();
+        await instanz.PruefeAbweisungenAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Mensch_die_Beschreibung_liest_dann_sind_Statustexte_und_Ortsangaben_deutsch()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();
