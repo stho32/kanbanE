@@ -27,6 +27,7 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
         var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, pfad, Host: host, Accept: Json, KoerperbytesLesen: true));
         Assert.That(antwort.Status, Is.EqualTo(200), $"GET {pfad}: {antwort.Inhalt}");
         Assert.That(antwort.Kopfzeilen, Does.Contain("cache-control: no-store"), pfad);
+        Assert.That(antwort.Kopfzeilen, Does.Contain("x-content-type-options: nosniff"), pfad);
         return antwort;
     }
 

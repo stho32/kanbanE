@@ -47,15 +47,26 @@ internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
             .Beschreibe("Zeigt die API-Beschreibung als lesbare HTML-Seite.").Produces<string>(contentType: "text/html");
     }
 
-    private async Task<IResult> LiefereDokumentAsync(HttpContext kontext) =>
-        Results.Bytes((await HoleOderBaueAsync(kontext.RequestAborted)).Dokument, Json);
+    private async Task<IResult> LiefereDokumentAsync(HttpContext kontext)
+    {
+        var sichten = await HoleOderBaueAsync(kontext.RequestAborted);
+        VerbieteTypraten(kontext);
+        return Results.Bytes(sichten.Dokument, Json);
+    }
 
-    private async Task<IResult> LiefereListeAsync(HttpContext kontext) =>
-        Results.Bytes((await HoleOderBaueAsync(kontext.RequestAborted)).Liste, Json);
+    private async Task<IResult> LiefereListeAsync(HttpContext kontext)
+    {
+        var sichten = await HoleOderBaueAsync(kontext.RequestAborted);
+        VerbieteTypraten(kontext);
+        return Results.Bytes(sichten.Liste, Json);
+    }
+
+    private static void VerbieteTypraten(HttpContext kontext) => kontext.Response.Headers.XContentTypeOptions = "nosniff";
 
     private async Task<IResult> LiefereSeiteAsync(HttpContext kontext)
     {
         var sichten = await HoleOderBaueAsync(kontext.RequestAborted);
+        VerbieteTypraten(kontext);
         kontext.Response.Headers.ContentSecurityPolicy = Seitenrichtlinie;
         return Results.Bytes(sichten.Seite, Html);
     }
