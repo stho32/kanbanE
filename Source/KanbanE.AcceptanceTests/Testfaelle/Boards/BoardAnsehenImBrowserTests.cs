@@ -329,8 +329,8 @@ public sealed class BoardAnsehenImBrowserTests
         await seite.Boardumschalter.SendeAsync();
 
         await BoardAnsehen.PruefeImBrowserAsync(seite, "entwicklung", "Entwicklung");
-        await seite.WarteAufMerkanfragenAsync(1);
-        Assert.That(await fall.NutzungenAsync("mi"), Is.EqualTo(1));
+        await fall.WarteAufNutzungenAsync("mi", 1);
+        Assert.That(seite.Merkanfragen, Is.EqualTo(1));
     }
 
     [Test]
