@@ -44,6 +44,7 @@ internal static class Webanwendung
         ApiBeschreibung.Registriere(builder.Services);
         var app = builder.Build();
         BindeEndpunkteAn(app, konfiguration);
+        Wegmetadaten.PruefeEindeutigeFehlerstatus(app);
         return app;
     }
 

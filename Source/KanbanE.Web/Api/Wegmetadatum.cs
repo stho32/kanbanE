@@ -4,6 +4,15 @@ namespace KanbanE.Web.Api;
 
 internal static class Wegmetadaten
 {
+    public static void PruefeEindeutigeFehlerstatus(IEndpointRouteBuilder app)
+    {
+        var wege = app.DataSources.SelectMany(quelle => quelle.Endpoints).OfType<RouteEndpoint>();
+        foreach (var weg in wege)
+        {
+            PruefeFehlerstatusDesWegs(weg);
+        }
+    }
+
     public static TBuilder Beschreibe<TBuilder>(this TBuilder weg, string zusammenfassung) where TBuilder : IEndpointConventionBuilder =>
         weg.WithMetadata(new Wegmetadatum(zusammenfassung));
 
@@ -19,6 +28,19 @@ internal static class Wegmetadaten
     // Accepts<T> greift auch ins Routing ein; bei falschem Medientyp soll der Handler selbst antworten.
     public static RouteHandlerBuilder BeschreibeKoerper<T>(this RouteHandlerBuilder weg) =>
         weg.WithMetadata(new Koerperangabe(typeof(T)));
+
+    private static void PruefeFehlerstatusDesWegs(RouteEndpoint weg)
+    {
+        var statusAmWeg = new HashSet<int>();
+        foreach (var fehler in weg.Metadata.GetOrderedMetadata<Fehlerangabe>())
+        {
+            var istNeu = statusAmWeg.Add(fehler.Status);
+            if (!istNeu)
+            {
+                throw new InvalidOperationException($"{weg.DisplayName}: .Fehler({fehler.Status}, …) ist doppelt angegeben.");
+            }
+        }
+    }
 }
 
 internal sealed record Wegmetadatum(string Zusammenfassung);
