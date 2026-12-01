@@ -1,0 +1,145 @@
+using KanbanE.BL.Datenzugriff;
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.BL.Anwendungsregister;
+
+public sealed class AnwendungRepository
+{
+    private const int MaximaleAnzahl = 50;
+    private const string LiesAnwendungen = """
+        SELECT Kuerzel, Name, Repository
+          FROM dbo.Anwendung
+         ORDER BY Kuerzel;
+        """;
+    private const string ZaehleAnwendungenFuerAnlage = """
+        SELECT COUNT(*)
+          FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Anwendung));
+        """;
+    private const string FuegeEin = """
+        INSERT INTO dbo.Anwendung (Kuerzel, Name, Repository, GeaendertAm, GeaendertVonBenutzerId)
+             VALUES (@Kuerzel, @Name, @Repository, @GeaendertAm, @BenutzerId);
+        """;
+    private const string Aendere = """
+        UPDATE dbo.Anwendung
+           SET Name = @Name, Repository = @Repository, GeaendertAm = @GeaendertAm,
+               GeaendertVonBenutzerId = @BenutzerId
+         WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
+        """;
+    private const string Entferne = """
+        DELETE
+          FROM dbo.Anwendung
+         WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
+        """;
+
+    private readonly string _verbindungszeichenfolge;
+    private readonly Func<CancellationToken, Task>? _nachDemZaehlen;
+    private readonly SqlZugriff _zugriff = new();
+
+    public AnwendungRepository(string verbindungszeichenfolge) : this(verbindungszeichenfolge, null) { }
+
+    internal AnwendungRepository(string verbindungszeichenfolge, Func<CancellationToken, Task>? nachDemZaehlen)
+    {
+        _verbindungszeichenfolge = verbindungszeichenfolge;
+        _nachDemZaehlen = nachDemZaehlen;
+    }
+
+    internal async Task<IReadOnlyList<Anwendung>> LiesAsync(CancellationToken ct = default) =>
+        await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(LiesAnwendungen, [], LiesAnwendung, ct), ct);
+
+    internal async Task<Anwendungsausgang> AnlegenAsync(Anwendung anwendung, int benutzerId, DateTimeOffset jetzt,
+        CancellationToken ct = default)
+    {
+        var parameter = ParameterFuer(anwendung, benutzerId, jetzt);
+        try
+        {
+            return await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+                verbindung.InTransaktionAsync(transaktion => LegeUnterSperreAnAsync(transaktion, parameter, ct), ct), ct);
+        }
+        catch (SqlException fehler) when (fehler.Number == 2627)
+        {
+            return Anwendungsausgang.KuerzelVergeben;
+        }
+        catch (SqlException fehler) when (fehler.Number == 2601)
+        {
+            return Anwendungsausgang.NameVergeben;
+        }
+    }
+
+    internal async Task<Anwendungsausgang> AendernAsync(Anwendung anwendung, int benutzerId, DateTimeOffset jetzt,
+        CancellationToken ct = default)
+    {
+        var parameter = ParameterFuer(anwendung, benutzerId, jetzt);
+        try
+        {
+            var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+                verbindung.FuehreAusAsync(Aendere, parameter, ct), ct);
+            return AusgangDerAenderung(zeilen);
+        }
+        catch (SqlException fehler) when (fehler.Number == 2601)
+        {
+            return Anwendungsausgang.NameVergeben;
+        }
+    }
+
+    internal async Task<Anwendungsausgang> EntfernenAsync(string kuerzel, CancellationToken ct = default)
+    {
+        var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.FuehreAusAsync(Entferne, [new("@Kuerzel", kuerzel)], ct), ct);
+        return AusgangDerAenderung(zeilen);
+    }
+
+    private async Task<Anwendungsausgang> LegeUnterSperreAnAsync(SqlTransaktion transaktion,
+        IReadOnlyCollection<Abfrageparameter> parameter, CancellationToken ct)
+    {
+        var anzahl = await transaktion.LiesAsync(ZaehleAnwendungenFuerAnlage, [], leser => leser.GetInt32(0), ct);
+        var istObergrenzeErreicht = anzahl.Single() >= MaximaleAnzahl;
+        if (istObergrenzeErreicht)
+        {
+            return Anwendungsausgang.ZuViele;
+        }
+
+        if (_nachDemZaehlen is not null)
+        {
+            await _nachDemZaehlen(ct);
+        }
+
+        await transaktion.FuehreAusAsync(FuegeEin, parameter, ct);
+        return Anwendungsausgang.Erfolg;
+    }
+
+    private static Anwendungsausgang AusgangDerAenderung(int zeilen)
+    {
+        if (zeilen == 0)
+        {
+            return Anwendungsausgang.Unbekannt;
+        }
+
+        return Anwendungsausgang.Erfolg;
+    }
+
+    private static Anwendung LiesAnwendung(SqlDataReader leser)
+    {
+        string? repository = null;
+        if (!leser.IsDBNull(2))
+        {
+            repository = leser.GetString(2);
+        }
+
+        return new Anwendung(leser.GetString(0), leser.GetString(1), repository);
+    }
+
+    private static Abfrageparameter[] ParameterFuer(Anwendung anwendung, int benutzerId, DateTimeOffset jetzt)
+    {
+        object repository = DBNull.Value;
+        if (anwendung.Repository is { } text)
+        {
+            repository = text;
+        }
+
+        return [new("@Kuerzel", anwendung.Kuerzel), new("@Name", anwendung.Name), new("@Repository", repository),
+            new("@GeaendertAm", jetzt), new("@BenutzerId", benutzerId)];
+    }
+}
+
+internal enum Anwendungsausgang { Erfolg, Unbekannt, KuerzelVergeben, NameVergeben, ZuViele }
