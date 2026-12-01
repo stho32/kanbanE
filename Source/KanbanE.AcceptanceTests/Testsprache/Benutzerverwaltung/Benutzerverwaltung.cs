@@ -127,6 +127,43 @@ internal sealed class Benutzerverwaltung : IAsyncDisposable
         return _instanz.Konsolenprotokoll();
     }
 
+    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(bool alsSuperadmin, bool dunkel = false, int breite = 1120)
+    {
+        var seite = await _instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        try
+        {
+            await seite.Signale.StellBreiteEinAsync(breite);
+            await seite.OeffneAsync("/");
+            if (alsSuperadmin)
+            {
+                await seite.MeldeAnAsync("superadmin", SuperadminFestlegen.Beispielpasswort);
+            }
+            else
+            {
+                await seite.MeldeAnAsync(Mi, PasswortVonMi);
+            }
+
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task<int> AnmeldestatusAsync(string anmeldename, string passwort)
+    {
+        var inhalt = System.Text.Json.JsonSerializer.Serialize(new { anmeldename, passwort });
+        var antwort = await _instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", inhalt, "application/json"));
+        return antwort.Status;
+    }
+
+    public Task<IReadOnlyList<Benutzerzeile>> BenutzerMitAnmeldenameAsync(string anmeldename) =>
+        Benutzerbestand.BenutzerMitAnmeldenameAsync(_datenbank.Verbindungszeichenfolge, anmeldename);
+
+    public Task<int> AnzahlBenutzerAsync() => Benutzerbestand.AnzahlBenutzerAsync(_datenbank.Verbindungszeichenfolge);
+
     public IReadOnlyList<string> Konsolenausgabe() => _instanz.Konsolenausgabe();
 
     public IReadOnlyList<string> RoheDateizeilen() => _instanz.RoheDateizeilen();

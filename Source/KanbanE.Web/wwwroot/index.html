@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/signale.css">
 <link rel="stylesheet" href="/klassen.css">
 <link rel="stylesheet" href="/anwendungen.css">
+<link rel="stylesheet" href="/benutzer.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -222,7 +223,7 @@
 <nav class="signale-navigation" aria-label="Instanz">
 <b>Instanz</b>
 <ul>
-<li>Benutzer</li><li>Ablageordner</li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
+<li><a id="instanz-benutzer-link" href="#/instanz/benutzer">Benutzer</a></li><li>Ablageordner</li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
 <li><a id="instanz-signale-link" href="#/instanz/signale" aria-current="page">Signale</a></li>
 <li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li>Transkripte erfassen</li><li>Nummernkreise</li>
 </ul>
@@ -230,7 +231,7 @@
 <div class="signale-bereichsauswahl">
 <label for="signale-bereich">Instanz</label>
 <select id="signale-bereich" class="inp">
-<option disabled>Benutzer</option><option disabled>Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
+<option value="#/instanz/benutzer">Benutzer</option><option disabled>Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
 <option value="#/instanz/signale" selected>Signale</option><option value="#/instanz/anwendungen">Anwendungen</option><option disabled>Transkripte erfassen</option>
 <option disabled>Nummernkreise</option>
 </select>
@@ -293,6 +294,36 @@
     <p id="anwendung-anzahl" class="hin"></p>
   </div>
 </div>
+<div class="signale-inhalt" id="benutzer-inhalt" hidden>
+<div class="signale-kopf">
+<h1 id="benutzer-titel" tabindex="-1">Benutzer</h1>
+<p>Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<button id="benutzer-neu" class="btn btn-haupt" type="button">+ Benutzer anlegen</button>
+</div>
+<div class="feld benutzer-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-suchfeld">Benutzer suchen</label>
+<input id="benutzer-suchfeld" class="inp" type="search" maxlength="64" placeholder="Name, Kürzel oder Anmeldename" autocomplete="off" spellcheck="false">
+</div>
+<p id="benutzer-erfolg" class="hin" role="status"></p>
+<p id="benutzer-laedt" class="lade" role="status" aria-busy="true" hidden>Benutzerliste lädt …</p>
+<p id="benutzer-leer" class="lade" role="status" hidden>Keine Benutzer gefunden.</p>
+<div id="benutzer-ladefehler" hidden>
+<p class="meldung" role="alert">Die Benutzerliste konnte nicht geladen werden.</p>
+<div><button id="benutzer-erneut" class="btn" type="button">Erneut laden</button></div>
+</div>
+<div id="benutzer-liste" hidden>
+<div class="benutzer-tabelle" role="table" aria-label="Benutzer der Instanz">
+<div role="rowgroup"><div role="row" class="benutzer-zeile benutzer-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span></div></div>
+<div role="rowgroup" id="benutzer-zeilen"></div>
+</div>
+<nav id="benutzer-seiten" class="benutzer-seiten" aria-label="Seiten der Benutzerliste"></nav>
+</div>
+</div>
+</section>
+<section id="benutzer-ohne-recht" class="benutzer-ohne-recht" aria-labelledby="benutzer-ohne-recht-titel" hidden>
+<h1 id="benutzer-ohne-recht-titel" tabindex="-1">Benutzer</h1>
+<p class="meldung" role="alert">Nur der Superadmin darf Benutzer verwalten.</p>
+<p><a href="#/">Zur Startseite</a></p>
 </section>
 <div class="zertifikat">
 <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
@@ -518,10 +549,51 @@
 </div>
 </form>
 </dialog>
+<dialog id="benutzer-anlegen-dialog" class="signal-dialog" aria-labelledby="benutzer-anlegen-titel">
+<h2 id="benutzer-anlegen-titel">Benutzer anlegen</h2>
+<p class="benutzer-sendestatus" role="status" id="benutzer-sendestatus"></p>
+<form class="signal-steuerung" novalidate>
+<p id="benutzer-dialogmeldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<div class="feld">
+<label for="benutzer-anmeldename">Anmeldename</label>
+<input id="benutzer-anmeldename" name="anmeldename" class="inp" type="text" autocomplete="off" spellcheck="false" aria-describedby="benutzer-anmeldename-fehler">
+<p id="benutzer-anmeldename-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="feld">
+<label for="benutzer-kuerzel">Kürzel</label>
+<input id="benutzer-kuerzel" name="kuerzel" class="inp" type="text" autocomplete="off" spellcheck="false" aria-describedby="benutzer-kuerzel-hilfe benutzer-kuerzel-fehler">
+<p id="benutzer-kuerzel-hilfe" class="hin">Kürzel nicht änderbar.</p>
+<p id="benutzer-kuerzel-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="feld">
+<label for="benutzer-name">Name</label>
+<input id="benutzer-name" name="name" class="inp" type="text" autocomplete="off" aria-describedby="benutzer-name-fehler">
+<p id="benutzer-name-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="feld">
+<label for="benutzer-passwort">Passwort</label>
+<input id="benutzer-passwort" name="passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" aria-describedby="benutzer-passwort-hilfe benutzer-passwort-fehler">
+<p id="benutzer-passwort-hilfe" class="hin">12 bis 128 Zeichen.</p>
+<p id="benutzer-passwort-fehler" class="signal-feldfehler" role="alert" hidden></p>
+<div class="benutzer-vorschlag">
+<button id="benutzer-vorschlag-erzeugen" class="btn" type="button">Vorschlag erzeugen</button>
+<button id="benutzer-vorschlag-kopieren" class="btn" type="button" hidden>Kopieren</button>
+<p id="benutzer-vorschlag-status" class="hin" role="status"></p>
+</div>
+<p id="benutzer-vorschlag-hilfe" class="hin">Erzeugt 20 Zeichen im Browser, zeigt sie an und trägt sie ins Passwortfeld ein.</p>
+</div>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="benutzer-abbrechen">Abbrechen</button>
+<button class="btn btn-haupt" type="submit" id="benutzer-anlegen">Anlegen</button>
+</div>
+</form>
+</dialog>
 <script src="/seite.js"></script>
 <script src="/signale.js"></script>
 <script src="/klassen.js"></script>
 <script src="/anwendungen.js"></script>
+<script src="/maske-bausteine.js"></script>
+<script src="/benutzer.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/ablage.js"></script>
 <script src="/anmeldung.js"></script>

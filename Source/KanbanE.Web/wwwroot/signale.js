@@ -57,6 +57,9 @@
       case "#/instanz/klassen":
         element("instanz-klassen-link").click();
         return;
+      case "#/instanz/benutzer":
+        element("instanz-benutzer-link").click();
+        return;
       case route:
         element("instanz-signale-link").click();
         return;
@@ -96,7 +99,7 @@
     seite.setzeZustand("angemeldet");
     element("signale-hauptnavigation").hidden = false;
     element("signale-superadmin").hidden = !darfPflegen;
-    for (const abschnitt of ["signale", "klassen", "anwendungen"]) {
+    for (const abschnitt of ["signale", "klassen", "anwendungen", "benutzer"]) {
       element(`${abschnitt}-inhalt`).hidden = abschnitt !== bereich;
       element(`instanz-${abschnitt}-link`).removeAttribute("aria-current");
     }

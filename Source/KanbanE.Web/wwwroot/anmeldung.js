@@ -18,6 +18,7 @@
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
+    kanbanE.benutzer.verwirf();
     seite.zeigeNur(["anmelden"]);
     verbirgKonto();
     seite.setzeSichtbar("abgemeldet", false);
@@ -65,6 +66,10 @@
       return "klassen";
     }
 
+    if (kanbanE.benutzer.istRoute()) {
+      return "benutzer";
+    }
+
     return "board";
   }
 
@@ -73,6 +78,7 @@
     letzteKontoroute = ziel;
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
+    kanbanE.benutzer.verwirf();
     if (ziel === "passwort") {
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
@@ -85,6 +91,13 @@
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
       kanbanE.anwendungen.zeige();
+      return;
+    }
+
+    if (ziel === "benutzer") {
+      kanbanE.signale.verwirf();
+      kanbanE.boardsicht.verberge();
+      kanbanE.benutzer.zeige();
       return;
     }
 
@@ -253,6 +266,7 @@
     kanbanE.signale.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
+    kanbanE.benutzer.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     if (nurEinrichtung) {
       kanbanE.boardAnlegen.verberge();
     } else {
@@ -265,6 +279,7 @@
     kanbanE.signale.setzePflegerecht(false);
     kanbanE.klassen.setzePflegerecht(false);
     kanbanE.anwendungen.setzePflegerecht(false);
+    kanbanE.benutzer.setzeVerwaltungsrecht(false);
     schliesseKontomenue();
     seite.setzeSichtbar("konto", false);
     seite.setzeSichtbar("abmeldefehler", false);
