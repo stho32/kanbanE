@@ -544,3 +544,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-01 | #189 | Detailplanung | planer | bestanden | 5 min | R00038, I0190–I0193, B0421–B0431 (08e245d) · claude · sonnet · Lauf 189-planer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-01 | #24 | Auto-Reviews | ux-reviewer | bestanden | 6 min | Muss behoben, 640 px bestanden · opencode · openai/gpt-6.2-sol · Lauf 24-ux-reviewer-2 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-01 | #188 | Detailplanung | security-reviewer | bestanden | 6 min | Angriffsmatrix-I0019-I0021: 50 Muss/16 Sollte für #188, H/I vorgemerkt (7cfbf15) · claude · sonnet · Lauf 188-security-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-01 | #28 | Kennzahlen | — | — | 2 h 58 min | Läufe 10 (befund 3, bestanden 7) · Rollenzeit 2 h 20 min · Wartezeit 14 min · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 2 h 58 min |
+| 2026-12-01 | #24 | Entwicklertest | entwicklertester | bestanden | 6 min | US-1–US-5 bestanden · opencode · openai/gpt-6.2-sol · Lauf 24-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
