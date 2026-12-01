@@ -362,6 +362,7 @@ public class PersonenImBrowserTests
             await Expect(maske.Sendestatus).ToHaveTextAsync("Person wird angelegt …");
             await maske.Feld("name").PressAsync("Enter");
             await maske.Feld("name").PressAsync("Enter");
+            await maske.Artauswahl.PressAsync("Enter");
             await Expect(maske.Dialog).ToBeHiddenAsync(new() { Timeout = 8000 });
         });
 
