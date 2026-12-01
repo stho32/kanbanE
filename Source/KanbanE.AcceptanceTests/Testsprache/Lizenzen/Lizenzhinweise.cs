@@ -66,6 +66,13 @@ internal static class Lizenzhinweise
             Assert.That(zeile, Is.True, $"Schrift ohne Urheber oder Lizenz: {dateiname}");
         }
 
+        var uebernommen = File.ReadAllLines(Path.Combine(repo, "Source/KanbanE.Tools/Lizenztexte/kanbanD-uebernommen.txt")).Where(name => name != "").ToArray();
+        Assert.That(uebernommen, Does.Contain("markdown.js"));
+        foreach (var datei in uebernommen)
+        {
+            Assert.That(text, Does.Contain($"`{datei}`"), $"Aus kanbanD übernommene Datei ohne Herkunftshinweis: {datei}");
+        }
+
         Assert.That(text, Does.Contain(Normalisiere(File.ReadAllText(Path.Combine(repo, "LICENSE")))));
         Assert.That(text, Does.Contain(Normalisiere(File.ReadAllText(Path.Combine(fonts, "LICENSE-OFL.txt")))));
         var standardtexte = Path.Combine(repo, "Source/KanbanE.Tools/Lizenztexte");

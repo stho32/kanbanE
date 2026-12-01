@@ -127,7 +127,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## Übernommene Gestaltung
 
-`kd-tokens.css`, `kd-base.css` und die Schriften der Oberfläche stammen aus kanbanD.
+`kd-base.css`, `kd-tokens.css`, `markdown.js` und die Schriften der Oberfläche stammen aus kanbanD.
 Die Gestaltung steht unter der MIT-Lizenz (Stefan Hoffmann), die Schriften unter der oben genannten Schriftlizenz.
 
 ## NuGet-Pakete

@@ -6,13 +6,14 @@ namespace KanbanE.Tools.Lizenzen;
 internal static class Lizenzsatz
 {
     public static string Setze(string eigenlizenz, string schriftlizenz, string[] schriftfamilien,
-        Paketangaben[] pakete, Laufzeitangaben[] laufzeit)
+        string[] uebernommeneDateien, Paketangaben[] pakete, Laufzeitangaben[] laufzeit)
     {
         var hinweise = new StringBuilder("# Lizenzhinweise\n\nErzeugt mit `KanbanE.Tools lizenzen`. Nicht von Hand ändern.\n\n");
         hinweise.Append("kanbanE steht unter der MIT-Lizenz.\n\n");
         FuegeVolltextAn(hinweise, eigenlizenz);
         SetzeSchriften(hinweise, schriftlizenz, schriftfamilien);
-        hinweise.Append("## Übernommene Gestaltung\n\n`kd-tokens.css`, `kd-base.css` und die Schriften der Oberfläche stammen aus kanbanD.\n")
+        var dateinamen = string.Join(", ", uebernommeneDateien.Select(datei => $"`{datei}`"));
+        hinweise.Append($"## Übernommene Gestaltung\n\n{dateinamen} und die Schriften der Oberfläche stammen aus kanbanD.\n")
             .Append("Die Gestaltung steht unter der MIT-Lizenz (Stefan Hoffmann), die Schriften unter der oben genannten Schriftlizenz.\n\n");
 
         var lizenztexte = new Lizenzsammlung();

@@ -48,9 +48,25 @@ internal static class Lizenzbefehl
         var schriftfamilien = Schriftfamilien.Lies(schriftschnitte);
         var schriftlizenz = await File.ReadAllTextAsync(Path.Combine(fonts, "LICENSE-OFL.txt"));
         var eigenlizenz = await File.ReadAllTextAsync(Path.Combine(repo, "LICENSE"));
-        var hinweise = Lizenzsatz.Setze(eigenlizenz, schriftlizenz, schriftfamilien, pakete, laufzeit);
+        var uebernommen = await LiesUebernahmenAsync(wwwroot, standardtexte);
+        var hinweise = Lizenzsatz.Setze(eigenlizenz, schriftlizenz, schriftfamilien, uebernommen, pakete, laufzeit);
         return Encoding.UTF8.GetBytes(hinweise);
     }
+
+    private static async Task<string[]> LiesUebernahmenAsync(string wwwroot, string standardtexte)
+    {
+        var liste = await File.ReadAllTextAsync(Path.Combine(standardtexte, "kanbanD-uebernommen.txt"));
+        var ersteZeilen = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var datei in Directory.EnumerateFiles(wwwroot).Where(IstTextdatei))
+        {
+            ersteZeilen.Add(Path.GetFileName(datei), File.ReadLines(datei).FirstOrDefault() ?? "");
+        }
+
+        return Uebernahmen.Lies(liste, ersteZeilen);
+    }
+
+    private static bool IstTextdatei(string datei) =>
+        Path.GetExtension(datei).ToLowerInvariant() is ".js" or ".css" or ".html" or ".svg";
 
     private static bool IstSchriftschnitt(string datei)
     {

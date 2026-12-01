@@ -70,11 +70,50 @@ public class LizenzgeneratorTests
         var paket = new Paketangaben(new("Azure.Core", "1.38.0"), "Microsoft", new("MIT", "MIT-Volltext\n"), []);
 
         var hinweise = Lizenzsatz.Setze("Eigene Lizenz\n", "Copyright 2019 IBM Corp. All rights reserved.\nOFL-Volltext\n",
-            ["IBM Plex Sans"], [paket], laufzeit);
+            ["IBM Plex Sans"], ["kd-tokens.css", "markdown.js"], [paket], laufzeit);
 
         Assert.That(hinweise, Does.Contain("IBM Plex Sans (IBM Corp.)")
             .And.Contain("Azure.Core 1.38.0\nLizenz: MIT\nUrheber: Microsoft")
             .And.Contain($"### {linux}").And.Contain($"### {windows}").And.Not.Contain("\r"));
         Assert.That(hinweise.Split("Hinweis\nmit Umlaut ä\n"), Has.Length.EqualTo(2));
+    }
+
+    [Test]
+    public void Wenn_Dateien_aus_kanbanD_uebernommen_sind_dann_nennt_der_Hinweis_jede_von_ihnen()
+    {
+        var hinweise = Lizenzsatz.Setze("Eigene Lizenz\n", "Copyright 2019 IBM Corp. All rights reserved.\nOFL-Volltext\n",
+            ["IBM Plex Sans"], ["kd-base.css", "kd-tokens.css", "markdown.js"], [], []);
+
+        Assert.That(hinweise, Does.Contain("`kd-base.css`, `kd-tokens.css`, `markdown.js` und die Schriften der Oberfläche stammen aus kanbanD"));
+    }
+
+    [Test]
+    public void Wenn_eine_gelistete_Uebernahme_in_wwwroot_fehlt_dann_nennt_der_Abbruch_die_Datei()
+    {
+        var web = new Dictionary<string, string> { ["kd-base.css"] = "/* kanbanD */" };
+
+        var fehler = Assert.Throws<InvalidDataException>(() => Uebernahmen.Lies("kd-base.css\nmarkdown.js\n", web));
+
+        Assert.That(fehler!.Message, Does.Contain("markdown.js"));
+    }
+
+    [Test]
+    public void Wenn_eine_Webdatei_kanbanD_nennt_aber_nicht_gelistet_ist_dann_nennt_der_Abbruch_die_Datei()
+    {
+        var web = new Dictionary<string, string> { ["kd-base.css"] = "/* kanbanD */", ["neu.css"] = "/* kanbanD — Entwurf */" };
+
+        var fehler = Assert.Throws<InvalidDataException>(() => Uebernahmen.Lies("kd-base.css\n", web));
+
+        Assert.That(fehler!.Message, Does.Contain("neu.css"));
+    }
+
+    [Test]
+    public void Wenn_Uebernahmen_gelistet_sind_dann_kommen_sie_sortiert_und_einmal()
+    {
+        var web = new Dictionary<string, string> { ["markdown.js"] = "// eigen", ["kd-base.css"] = "/* kanbanD */", ["seite.js"] = "// eigen" };
+
+        var namen = Uebernahmen.Lies("markdown.js\nkd-base.css\nmarkdown.js\n", web);
+
+        Assert.That(namen, Is.EqualTo(new[] { "kd-base.css", "markdown.js" }));
     }
 }
