@@ -35,6 +35,7 @@ svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke
 
 .api-beschreibung{background:var(--kd-surface)}
 .api-beschreibung main{padding:var(--kd-s4)}
+.api-beschreibung :is(h1,h2,h3){overflow-wrap:anywhere}
 .api-beschreibung table{width:100%;border-collapse:collapse;table-layout:fixed}
 .api-beschreibung :is(th,td){padding:var(--kd-s2);border:1px solid var(--kd-line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
 .api-beschreibung thead{background:var(--kd-sunken)}

@@ -97,6 +97,17 @@ internal sealed class Testinstanz : IAsyncDisposable
         return await Einrichtungsseite.StarteAsync(Adresse, schluesselPin, breite);
     }
 
+    public async Task<Pfadmessung> MessePfadueberschriftDerBeschreibungAsync(Seitenbreite breite, bool dunkel, string pfad)
+    {
+        var schluesselPin = _apiTreiber.LetzterSchluesselPin;
+        if (schluesselPin is null)
+        {
+            throw new InvalidOperationException("Kein TLS-Handschlag gesehen, der Schlüssel-Pin fehlt.");
+        }
+
+        return await Beschreibungsansicht.MessePfadueberschriftAsync(Adresse, schluesselPin, breite, dunkel, pfad);
+    }
+
     public async Task<Anmeldeseite> StarteAnmeldeseiteAsync(Darstellung? darstellung = null)
     {
         var schluesselPin = _apiTreiber.LetzterSchluesselPin;

@@ -162,6 +162,21 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         Assert.That(seite.Inhalt, Does.Contain(WebUtility.HtmlEncode(beschreibung)).And.Not.Contain(beschreibung));
     }
 
+    public async Task PruefePfadueberschriftenAufSchmalenSeitenAsync()
+    {
+        await _api.SichtAsync(2);
+        foreach (var breite in new[] { 320, 360, 375, 1280 })
+        {
+            foreach (var dunkel in new[] { false, true })
+            {
+                var fall = $"{breite} px, {(dunkel ? "dunkel" : "hell")}";
+                var messung = await instanz.MessePfadueberschriftDerBeschreibungAsync(new Seitenbreite(breite, 800), dunkel, BeschreibungApi.Seitenweg);
+                Assert.That(messung.RechterRand, Is.LessThanOrEqualTo(messung.Sichtbar), $"{fall}: Die Pfadüberschrift ragt über den sichtbaren Bereich.");
+                Assert.That(messung.Dokumentbreite, Is.LessThanOrEqualTo(messung.Sichtbar), $"{fall}: Die Seite braucht eine horizontale Geste.");
+            }
+        }
+    }
+
     public async Task PruefeEinmaligenBauAsync()
     {
         var zuerst = await _api.SichtAsync(0, BeschreibungApi.FremderHost);

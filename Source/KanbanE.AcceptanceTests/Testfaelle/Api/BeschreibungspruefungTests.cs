@@ -73,4 +73,12 @@ public class BeschreibungspruefungTests
         await using var instanz = await Beschreibungspruefung.StarteAsync();
         await instanz.PruefeEinmaligenBauAsync();
     }
+
+    [Test]
+    [Category("Browser")]
+    public async Task Wenn_ein_Mensch_die_Seite_auf_dem_Handy_liest_dann_liegt_die_Pfadueberschrift_vollstaendig_im_sichtbaren_Bereich()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefePfadueberschriftenAufSchmalenSeitenAsync();
+    }
 }
