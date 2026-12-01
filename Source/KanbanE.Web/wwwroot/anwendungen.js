@@ -111,7 +111,7 @@
   function fokussiereZeile(zeilen, kuerzel) {
     const zeile = zeilen.find(kandidat => kandidat.dataset.kuerzel === kuerzel);
     if (zeile) {
-      zeile.focus({ preventScroll: true });
+      zeile.focus();
     } else if (darfPflegen) {
       element("anwendung-neu").focus();
     }

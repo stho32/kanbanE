@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Treiber;
 using static KanbanE.AcceptanceTests.Testsprache.Anwendungsregister.Registerpflege;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Anwendungsregister;
@@ -49,5 +50,33 @@ public sealed class AnwendungsregisterBrowserTests
 
         await browser.Anwendungen.PruefeVerzoegertenRechtsverlustAsync(Gitreview, KanbanD);
         await register.ErwarteRegisterAsync(KanbanD);
+    }
+
+    [TestCase(false, 1280)]
+    [TestCase(true, 360)]
+    public async Task Wenn_am_Ende_der_vollen_Liste_per_Tastatur_gespeichert_wird_dann_ist_die_Zeile_mit_Fokusring_sichtbar(bool dunkel, int breite)
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        var zeilen = Enumerable.Range(1, 50).Select(nummer => new Anwendungszeile($"k{nummer:D2}", $"Anwendung {nummer:D2}", null)).ToArray();
+        foreach (var zeile in zeilen)
+        {
+            await register.TrageEinAsync(zeile);
+        }
+
+        await using var browser = await register.MeldeImBrowserAnAsync(dunkel, breite);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        await browser.Anwendungen.AendereLetzteZeilePerTastaturUndPruefeSichtbarenFokusAsync(zeilen[^1] with { Name = "Zuletzt geändert" });
+    }
+
+    [Test]
+    public async Task Wenn_die_Instanzeinstellungen_bei_640_Pixeln_stehen_dann_passt_der_gemeinsame_Kopf_in_den_Sichtbereich()
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        await using var browser = await register.MeldeImBrowserAnAsync(false, 640);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        foreach (var bereich in new[] { "anwendungen", "signale", "klassen" })
+        {
+            await browser.Anwendungen.WechsleZuBereichUndPruefeKopfAsync(bereich);
+        }
     }
 }

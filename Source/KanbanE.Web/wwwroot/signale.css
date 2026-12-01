@@ -53,6 +53,10 @@ body:has(.signale-rahmen:not([hidden])) #board-wahl{display:none}
 .signal-farbgruppe[aria-invalid="true"] .signal-farben{outline:1px solid var(--kd-status-error)}
 form[aria-busy="true"] .signal-farbwahl{cursor:default}
 
+@media (width < 720px){
+  .signale-hauptnavigation > *{padding-inline:var(--kd-s2)}
+}
+
 @media (width < 600px){
   .signale-rahmen{grid-template-columns:minmax(0,1fr);align-content:start}
   .signale-hauptnavigation,.signale-navigation{display:none}

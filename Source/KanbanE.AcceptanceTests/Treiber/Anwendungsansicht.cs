@@ -50,6 +50,34 @@ internal sealed class Anwendungsansicht(IPage seite)
         await Knopf("Speichern").ClickAsync();
     }
 
+    public async Task AendereLetzteZeilePerTastaturUndPruefeSichtbarenFokusAsync(Anwendungszeile geaendert)
+    {
+        var aendern = Zeile(geaendert).GetByRole(AriaRole.Button, new() { NameRegex = new Regex(" ändern$") });
+        await aendern.FocusAsync();
+        await seite.Keyboard.PressAsync("Enter");
+        await Expect(Feld("Name")).ToBeFocusedAsync();
+        await Feld("Name").FillAsync(geaendert.Name);
+        await Feld("Name").PressAsync("Enter");
+        await Expect(seite.Locator("#anwendungen-erfolg")).ToBeVisibleAsync();
+
+        var zeile = seite.Locator("#anwendung-zeilen > li:focus");
+        await Expect(zeile).ToHaveCountAsync(1);
+        await Expect(zeile).ToContainTextAsync(geaendert.Name);
+        var sichtbar = await zeile.EvaluateAsync<bool>(
+            "z => { const r = z.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight && z.matches(':focus-visible'); }");
+        Assert.That(sichtbar, Is.True, "geänderte Zeile samt Fokusring liegt nicht im Sichtbereich");
+    }
+
+    public async Task WechsleZuBereichUndPruefeKopfAsync(string bereich)
+    {
+        await seite.EvaluateAsync("hash => { window.location.hash = hash; }", $"#/instanz/{bereich}");
+        await Expect(seite.Locator($"#{bereich}-liste")).ToBeVisibleAsync();
+        var breiten = await seite.EvaluateAsync<int[]>(
+            "() => [document.documentElement.scrollWidth, window.innerWidth, Math.ceil(document.getElementById('kontoknopf').getBoundingClientRect().right)]");
+        Assert.That(breiten[0], Is.LessThanOrEqualTo(breiten[1]), $"{bereich}: Dokument breiter als der Sichtbereich");
+        Assert.That(breiten[2], Is.LessThanOrEqualTo(breiten[1]), $"{bereich}: Kontoknopf ragt aus dem Sichtbereich");
+    }
+
     public async Task PruefeReinenTextAsync(Anwendungszeile anwendung)
     {
         var zeile = Zeile(anwendung);
