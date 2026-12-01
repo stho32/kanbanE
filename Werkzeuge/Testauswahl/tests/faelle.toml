@@ -41,6 +41,21 @@ fehlt = ["BoardsucheTests"]
 zusatz = ["vertrag.sh"]
 
 [[fall]]
+name = "NuGet-Paket in der Programmbeschreibung"
+pfade = ["Source/KanbanE.Web/KanbanE.Web.csproj"]
+direkt = ["LizenzinhaltTests"]
+
+[[fall]]
+name = "Neue eingebettete Schrift"
+pfade = ["Source/KanbanE.Web/wwwroot/fonts/andere-schrift-latin-400-normal.woff2"]
+direkt = ["LizenzinhaltTests"]
+
+[[fall]]
+name = "Geänderte Lizenzhinweise"
+pfade = ["Source/KanbanE.Web/wwwroot/LIZENZEN.md"]
+direkt = ["LizenzinhaltTests", "LizenzzugangTests"]
+
+[[fall]]
 name = "Release-Workflow"
 pfade = [".github/workflows/release.yml"]
 erwartet = ["AuslieferungTests"]

@@ -20,6 +20,9 @@ def pruefe_workflow(text):
     assert all(runner in bauen for runner in ('windows-latest', 'ubuntu-latest'))
     assert 'needs: [pruefen, bauen]' in release
     assert "if: github.event_name == 'push' && github.ref_type == 'tag'" in release
+    for job in (pruefen, bauen):
+        assert 'global-json-file: global.json' in job
+        assert 'dotnet-version:' not in job
     schreibrechte = re.findall(r'^\s+(\w[\w-]*): write\s*$', text, re.M)
     assert schreibrechte == ['contents', 'id-token', 'attestations']
     assert re.findall(r'^\s+(\w[\w-]*): write\s*$', release, re.M) == schreibrechte
@@ -45,6 +48,7 @@ MUTANTEN = [
     ('Schreibrecht im Job bauen gequotet', '    runs-on: ${{ matrix.runner }}\n', "    runs-on: ${{ matrix.runner }}\n    permissions:\n      contents: 'write'\n"),
     ('write-all im Job veroeffentlichen', '      contents: write\n', '      contents: read\n    permissions: write-all\n'),
     ('Aktion ohne SHA', 'actions/checkout@', 'actions/checkout@v4 #'),
+    ('Schwimmendes SDK bei Auslieferung', 'global-json-file: global.json', "dotnet-version: '10.0.x'"),
 ]
 
 

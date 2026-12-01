@@ -160,7 +160,9 @@ wirkung = "stichprobe"
 direkt = ["LizenzinhaltTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/LIZENZEN.md"
-wirkung = "stichprobe"
+wirkung = "thema"
+thema = "Lizenzen"
+direkt = ["LizenzinhaltTests", "LizenzzugangTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/Startseite.cs"
 wirkung = "stichprobe"
@@ -183,6 +185,12 @@ wirkung = "breit"
 [[regeln]]
 muster = "Source/**/Directory.*.props"
 wirkung = "breit"
+direkt = ["LizenzinhaltTests"]
+[[regeln]]
+muster = "global.json"
+wirkung = "thema"
+thema = "Lizenzen"
+zusatz = ["bash Auslieferung/Tests/vertrag.sh"]
 [[regeln]]
 muster = "Source/KanbanE.Tools/**"
 wirkung = "breit"
