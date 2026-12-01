@@ -72,6 +72,8 @@
     "KanbanE.BL.IntegrationTests.Personen.PersonenRepositoryTests": {"projekt": "KanbanE.BL.IntegrationTests", "sekunden": 7.946617, "tests": 2},
     "KanbanE.BL.IntegrationTests.Protokoll.ProtokollaufbauTests": {"projekt": "KanbanE.BL.IntegrationTests", "sekunden": 0.107011, "tests": 12},
     "KanbanE.BL.IntegrationTests.Protokoll.ProtokollordnerTests": {"projekt": "KanbanE.BL.IntegrationTests", "sekunden": 0.005358, "tests": 9},
+    "KanbanE.BL.IntegrationTests.Protokoll.ProtokollrotationTests": {"projekt": "KanbanE.BL.IntegrationTests", "sekunden": 0.147524, "tests": 10},
+    "KanbanE.BL.IntegrationTests.Protokoll.SenkenuhrTests": {"projekt": "KanbanE.BL.IntegrationTests", "sekunden": 0.021260, "tests": 2},
     "KanbanE.BL.IntegrationTests.Start.PortprobeTests": {"projekt": "KanbanE.BL.IntegrationTests", "sekunden": 0.015423, "tests": 6},
     "KanbanE.BL.IntegrationTests.Testhilfen.DatenbankaufraeumerTests": {"projekt": "KanbanE.BL.IntegrationTests", "sekunden": 3.0, "tests": 4},
     "KanbanE.BL.IntegrationTests.Testhilfen.DatenbankkatalogTests": {"projekt": "KanbanE.BL.IntegrationTests", "sekunden": 1.5, "tests": 2},
