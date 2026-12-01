@@ -14,6 +14,8 @@ public sealed class SanListe : IEquatable<SanListe>
         _ipAdressen = SortiertOhneDoppelte(ipAdressen.Select(adresse => adresse.ToString()));
     }
 
+    internal int Eintragsanzahl => _dnsNamen.Length + _ipAdressen.Length;
+
     public static SanListe AusZertifikat(X509Certificate2 zertifikat)
     {
         var erweiterung = zertifikat.Extensions.OfType<X509SubjectAlternativeNameExtension>().SingleOrDefault();

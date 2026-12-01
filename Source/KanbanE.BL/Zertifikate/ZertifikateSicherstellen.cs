@@ -19,9 +19,20 @@ public sealed class ZertifikateSicherstellen
         var sanListe = SanListeBilden.Aus(hostname, konfigurierteAdresse, _schnittstellen.LiesAdressen());
         var bestand = _ablage.Lies();
         var bedarf = Ausstellbedarf.Bestimme(bestand, sanListe, jetzt);
+        var alterServerablauf = LiesAlterServerablauf(bedarf, bestand);
         StelleAusWasFehlt(bedarf, bestand, hostname, sanListe, jetzt);
-        var server = LadeServerzertifikat();
-        return new SichergestellteZertifikate(server, bedarf.Art);
+        return LadeSichergestellteZertifikate(bedarf, alterServerablauf, sanListe.Eintragsanzahl);
+    }
+
+    private static DateTimeOffset? LiesAlterServerablauf(Ausstellbedarf bedarf, Zertifikatsbestand bestand)
+    {
+        var wirdErneuert = bedarf.Art == Ausstellart.NurServer;
+        if (!wirdErneuert)
+        {
+            return null;
+        }
+
+        return LiesAblauf(bestand.ServerZertifikatPem);
     }
 
     private void StelleAusWasFehlt(Ausstellbedarf bedarf, Zertifikatsbestand bestand, string hostname, SanListe sanListe, DateTimeOffset jetzt)
@@ -65,7 +76,7 @@ public sealed class ZertifikateSicherstellen
         {
             server = _aussteller.StelleServerzertifikatAus(zertifizierungsstelle, sanListe, jetzt);
         }
-        catch (CryptographicException fehler)
+        catch (Exception fehler) when (fehler is CryptographicException or ArgumentException)
         {
             throw new ZertifikateNichtVerfuegbarException(_ablage.Ordner, "Serverzertifikat konnte mit ca.pem und ca.key nicht ausgestellt werden.", fehler);
         }
@@ -83,7 +94,7 @@ public sealed class ZertifikateSicherstellen
         return new Zertifizierungsstelle(bestand.CaZertifikatPem, bestand.CaSchluesselPem);
     }
 
-    private Serverzertifikat LadeServerzertifikat()
+    private SichergestellteZertifikate LadeSichergestellteZertifikate(Ausstellbedarf bedarf, DateTimeOffset? alterServerablauf, int sanAnzahl)
     {
         var bestand = _ablage.Lies();
         if (bestand.ServerZertifikatPem is null || bestand.ServerSchluesselPem is null)
@@ -91,6 +102,31 @@ public sealed class ZertifikateSicherstellen
             throw new ZertifikateNichtVerfuegbarException(_ablage.Ordner, "server.pem oder server.key fehlt nach dem Ausstellen");
         }
 
-        return new Serverzertifikat(bestand.ServerZertifikatPem, bestand.ServerSchluesselPem);
+        var server = new Serverzertifikat(bestand.ServerZertifikatPem, bestand.ServerSchluesselPem);
+        var serverablauf = LiesErforderlichenAblauf(server.ZertifikatPem, "server.pem");
+        var caAblauf = LiesErforderlichenAblauf(bestand.CaZertifikatPem, "ca.pem");
+        return new SichergestellteZertifikate(server, bedarf.Art, bedarf.Grund, alterServerablauf, serverablauf, caAblauf, sanAnzahl);
+    }
+
+    private DateTimeOffset LiesErforderlichenAblauf(string? pem, string dateiname)
+    {
+        var ablauf = LiesAblauf(pem);
+        if (ablauf is null)
+        {
+            throw new ZertifikateNichtVerfuegbarException(_ablage.Ordner, $"{dateiname} ist nach dem Ausstellen nicht lesbar");
+        }
+
+        return ablauf.Value;
+    }
+
+    private static DateTimeOffset? LiesAblauf(string? pem)
+    {
+        if (pem is null)
+        {
+            return null;
+        }
+
+        using var zertifikat = ZertifikatspaarPruefen.LiesZertifikat(pem);
+        return zertifikat?.NotAfter.ToUniversalTime();
     }
 }
