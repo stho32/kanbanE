@@ -248,7 +248,7 @@ public class AnmeldenUndAbmeldenTests
         string[] anonymErwartet =
         [
             "DELETE /api/sitzung immer", "GET /api immer", "GET /api/endpunkte immer", "GET /api/instanz immer", "GET /api/openapi.json immer",
-            "POST /api/einrichtung/superadmin einrichtung", "POST /api/sitzung immer"
+            "GET /api/zertifikat immer", "POST /api/einrichtung/superadmin einrichtung", "POST /api/sitzung immer"
         ];
 
         var anonymRegistriert = registrierte.Where(weg => weg.Anonym != "nein").Select(weg => $"{weg} {weg.Anonym}").Order(StringComparer.Ordinal).ToList();

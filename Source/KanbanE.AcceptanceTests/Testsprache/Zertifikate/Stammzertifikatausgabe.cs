@@ -1,5 +1,6 @@
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Zertifikate;
 
@@ -16,13 +17,13 @@ internal sealed class Stammzertifikatausgabe : IAsyncDisposable
         _treiber = new StammzertifikatTreiber(konfiguration);
     }
 
-    public static async Task<Stammzertifikatausgabe> GegebenEineGestarteteInstanz()
+    public static async Task<Stammzertifikatausgabe> GegebenEineGestarteteInstanz(string? logStufe = null)
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
         Stammzertifikatausgabe? ausgabe = null;
         try
         {
-            var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
+            var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logStufe: logStufe);
             ausgabe = new Stammzertifikatausgabe(konfiguration) { _datenbank = datenbank };
             ausgabe._instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
             return ausgabe;
@@ -82,6 +83,54 @@ internal sealed class Stammzertifikatausgabe : IAsyncDisposable
     public Task DannMussDieInstanzZuerstStarten() => _treiber.PruefeFehlendenBestandAsync();
 
     public Task DannWirdDerUngueltigeBefehlVerweigert(bool doppelt) => _treiber.PruefeUngueltigenBefehlAsync(doppelt);
+
+    private Testinstanz LaufendeInstanz => _instanz ?? throw new InvalidOperationException("Keine laufende Instanz.");
+
+    public async Task GegebenDerEinrichtungsschritt(string schritt)
+    {
+        var beginntMitSuperadmin = schritt is "ablage" or "abgeschlossen";
+        if (beginntMitSuperadmin)
+        {
+            var cookie = await EingerichteteInstanz.LegeNurSuperadminFestAsync(LaufendeInstanz);
+            if (schritt == "abgeschlossen")
+            {
+                await EingerichteteInstanz.LegeAblageFestAsync(LaufendeInstanz, cookie);
+            }
+        }
+        Assert.That(await LaufendeInstanz.RufeEinrichtungszustandAsync(), Is.EqualTo(schritt));
+    }
+
+    public Task<byte[]> DateiDesBefehls() => _treiber.HoleDateiDesBefehlsAsync();
+
+    public Task DannLaedtEinAnonymerClientDieselbeDatei(byte[] datei, bool mitAnderemDateinamen = false) =>
+        _treiber.PruefeAnonymenAbrufAsync(LaufendeInstanz, datei, mitAnderemDateinamen);
+
+    public Task DannIstDerAbrufNurBeiDebugProtokolliert(byte[] datei, bool debug) =>
+        _treiber.PruefeProtokolliertenErfolgAsync(LaufendeInstanz, datei, debug);
+
+    public void GegebenEinSchluesselblockImZertifikat()
+    {
+        const string schluesselblock = "-----BEGIN PRIVATE KEY-----\nVGVzdGRhdGVu\n-----END PRIVATE KEY-----";
+        File.AppendAllText(_konfiguration.Stammzertifikat, "\n" + schluesselblock);
+        Assert.That(File.ReadAllText(_konfiguration.Stammzertifikat), Does.Contain(schluesselblock));
+    }
+
+    public void WennDasZertifikatNichtMehrLesbarIst(bool defekt)
+    {
+        if (defekt)
+        {
+            File.WriteAllText(_konfiguration.Stammzertifikat, "kein zertifikat");
+            return;
+        }
+
+        File.Delete(_konfiguration.Stammzertifikat);
+    }
+
+    public Task DannWirdDerDownloadOhneInternaAbgewiesen() => _treiber.PruefeAblehnungAsync(LaufendeInstanz);
+
+    public Task DannGelingtKeinSchreibenderAbruf() => _treiber.PruefeNurLesemethodeAsync(LaufendeInstanz);
+
+    public Task DannIstDerDownloadAlsAnonymBeschrieben() => _treiber.PruefeAnonymeBeschreibungAsync(LaufendeInstanz);
 
     public async ValueTask DisposeAsync()
     {
