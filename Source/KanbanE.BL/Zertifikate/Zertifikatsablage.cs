@@ -36,7 +36,8 @@ public sealed class Zertifikatsablage : IZertifikatsablage
     {
         try
         {
-            return new Zertifikatsbestand(LiesDatei(CaZertifikat), LiesDatei(CaSchluessel), LiesDatei(ServerZertifikat), LiesDatei(ServerSchluessel));
+            return new Zertifikatsbestand(LiesDatei(CaZertifikat), LiesDatei(CaSchluessel),
+                LiesErsetzbareServerdatei(ServerZertifikat), LiesErsetzbareServerdatei(ServerSchluessel));
         }
         catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
         {
@@ -57,26 +58,45 @@ public sealed class Zertifikatsablage : IZertifikatsablage
 
     public void ErsetzeServer(Serverzertifikat serverzertifikat)
     {
+        ErsetzeServer(serverzertifikat, null);
+    }
+
+    internal void ErsetzeServer(Serverzertifikat serverzertifikat, Action? nachSchluesseltausch)
+    {
         SchreibeGemeinsam(
         [
             new Zertifikatsdatei(ServerSchluessel, serverzertifikat.SchluesselPem, NurEigentuemer),
             new Zertifikatsdatei(ServerZertifikat, serverzertifikat.ZertifikatPem, FuerAlleLesbar)
-        ]);
+        ], nachSchluesseltausch);
     }
 
     private string? LiesDatei(string name)
     {
         var pfad = Path.Combine(Ordner, name);
-        var dateiFehlt = !File.Exists(pfad);
-        if (dateiFehlt)
+        try
+        {
+            return File.ReadAllText(pfad, Encoding.ASCII);
+        }
+        catch (Exception fehler) when (fehler is FileNotFoundException or DirectoryNotFoundException)
         {
             return null;
         }
-
-        return File.ReadAllText(pfad, Encoding.ASCII);
     }
 
-    private void SchreibeGemeinsam(IReadOnlyList<Zertifikatsdatei> dateien)
+    private string? LiesErsetzbareServerdatei(string name)
+    {
+        try
+        {
+            return LiesDatei(name);
+        }
+        catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
+        {
+            // Für die Paarprüfung zählt eine nicht lesbare Serverdatei wie ein ungültiges PEM.
+            return string.Empty;
+        }
+    }
+
+    private void SchreibeGemeinsam(IReadOnlyList<Zertifikatsdatei> dateien, Action? nachErsterUmbenennung = null)
     {
         var zwischendateien = new List<string>();
         try
@@ -90,6 +110,10 @@ public sealed class Zertifikatsablage : IZertifikatsablage
             for (var index = 0; index < dateien.Count; index++)
             {
                 File.Move(zwischendateien[index], Path.Combine(Ordner, dateien[index].Name), overwrite: true);
+                if (index == 0)
+                {
+                    nachErsterUmbenennung?.Invoke();
+                }
             }
         }
         catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
