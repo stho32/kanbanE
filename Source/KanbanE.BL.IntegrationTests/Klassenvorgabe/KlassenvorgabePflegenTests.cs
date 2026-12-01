@@ -66,6 +66,24 @@ public sealed class KlassenvorgabePflegenTests
         Assert.That(protokoll.Zeilen, Has.Count.EqualTo(1));
     }
 
+    [Test]
+    public async Task Die_51_Klasse_wird_mit_klasse_zu_viele_abgewiesen_und_nicht_gespeichert()
+    {
+        await using var datenbank = await EingerichteteDatenbankAsync();
+        var repository = new KlassenRepository(datenbank.Verbindungszeichenfolge);
+        var pflege = new KlassenvorgabePflegen(repository, new GestellteUhr(Jetzt), Logger.None);
+        for (var nummer = 0; nummer < 50; nummer++)
+        {
+            var angelegt = await pflege.AnlegenAsync(Superadmin, $"klasse{nummer}", $"Klasse {nummer}", "amber");
+            Assert.That(angelegt.Fehlercode, Is.Null, $"klasse{nummer}");
+        }
+
+        var einundfuenfzigste = await pflege.AnlegenAsync(Superadmin, "klasse50", "Klasse 50", "amber");
+
+        Assert.That(einundfuenfzigste.Fehlercode, Is.EqualTo("klasse.zu-viele"));
+        Assert.That(await repository.LiesAsync(), Has.Count.EqualTo(50));
+    }
+
     private sealed class Protokollprobe : ILogEventSink
     {
         public List<LogEvent> Zeilen { get; } = [];

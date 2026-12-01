@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Treiber;
 using static KanbanE.AcceptanceTests.Testsprache.Klassenvorgabe.Klassenpflege;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Klassenvorgabe;
@@ -48,11 +49,32 @@ public sealed class KlassenpflegeApiTests
     [TestCase("#12345")]
     [TestCase("#ff0000;x")]
     [TestCase("lila")]
+    [TestCase("red;background:url(x)")]
+    [TestCase("blue;color:red")]
+    [TestCase("red ")]
     public async Task Ungueltige_Farbe_wird_nicht_gespeichert(string farbe)
     {
         await using var pflege = await GegebenEingerichteteInstanzAsync();
         ErwarteAbweisung(await pflege.LegeAnAsync(Bug with { Farbe = farbe }), 400, "klasse.farbe-ungueltig");
         Assert.That(await pflege.LiesAsync(), Is.Empty);
+    }
+
+    [Test]
+    public async Task Die_51_Klasse_wird_abgewiesen_und_beide_Boards_zeigen_weiter_50()
+    {
+        await using var pflege = await GegebenEingerichteteInstanzAsync();
+        await pflege.LegeBoardsAnAsync();
+        var klassen = new List<Klassenzeile>();
+        for (var nummer = 0; nummer < 50; nummer++)
+        {
+            var klasse = new Klassenzeile($"klasse{nummer}", $"Klasse {nummer}", "amber");
+            Assert.That((await pflege.LegeAnAsync(klasse)).Status, Is.EqualTo(201), klasse.Schluessel);
+            klassen.Add(klasse);
+        }
+
+        ErwarteAbweisung(await pflege.LegeAnAsync(Feature), 409, "klasse.zu-viele");
+
+        await pflege.PruefeVorgabeAufBeidenBoardsAsync(klassen.ToArray());
     }
 
     [Test]
