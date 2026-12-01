@@ -37,6 +37,24 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
           FROM dbo.Person p
         """ + "\n" + Filter + ";";
 
+    // Kürzel bestehen nur aus Kleinbuchstaben und Ziffern: der Anfang wird binär mit dem invariant kleingeschriebenen Suchtext verglichen.
+    private const string SucheKuerzelOderName = """
+        SELECT TOP (@Hoechstens)
+               p.Kuerzel, p.Name, p.Art
+          FROM dbo.Person p
+         WHERE CHARINDEX(@Kuerzelanfang, p.Kuerzel COLLATE Latin1_General_100_BIN2) = 1
+            OR CHARINDEX(@Suchtext,      p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
+         ORDER BY CASE
+                      WHEN p.Kuerzel = @Kuerzelanfang COLLATE Latin1_General_100_BIN2
+                      THEN 0
+                      WHEN CHARINDEX(@Kuerzelanfang, p.Kuerzel COLLATE Latin1_General_100_BIN2) = 1
+                      THEN 1
+                      ELSE 2
+                  END,
+                  p.Name    COLLATE Latin1_General_100_CI_AS_SC,
+                  p.Kuerzel COLLATE Latin1_General_100_BIN2;
+        """;
+
     private readonly SqlZugriff _sql = new();
 
     public Task<Personenseite> LiesSeiteAsync(Personenlistenform form, CancellationToken ct)
@@ -47,6 +65,15 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
             new("@ProSeite", form.ProSeite)
         ];
         return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => LiesSeiteMitGesamtzahlAsync(sql, parameter, ct), ct);
+    }
+
+    public Task<Personensuchzeilen> SucheAsync(string suchtext, int hoechstensZeilen, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@Suchtext", suchtext), new("@Kuerzelanfang", suchtext.ToLowerInvariant()), new("@Hoechstens", hoechstensZeilen)
+        ];
+        return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => SucheGezaehltAsync(sql, parameter, ct), ct);
     }
 
     private static byte ArtAlsZahl(Personenart? art)
@@ -68,6 +95,17 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
         return new Personenseite(zeilen, gesamt.Single(), lesezaehlung);
     }
 
+    private static async Task<Personensuchzeilen> SucheGezaehltAsync(SqlVerbindung sql, Abfrageparameter[] parameter, CancellationToken ct)
+    {
+        sql.ZaehleGelieferteZeilen();
+        var treffer = await sql.LiesAsync(SucheKuerzelOderName, parameter, LiesPersonentreffer, ct);
+        var lesezaehlung = new Lesezaehlung(sql.GelieferteAbfragen(), sql.GelieferteZeilen());
+        return new Personensuchzeilen(treffer, lesezaehlung);
+    }
+
     private static Personenzeile LiesPersonenzeile(SqlDataReader leser) =>
         new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2), leser.GetBoolean(3));
+
+    private static Personentreffer LiesPersonentreffer(SqlDataReader leser) =>
+        new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2));
 }

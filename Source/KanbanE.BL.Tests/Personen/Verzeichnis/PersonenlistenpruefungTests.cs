@@ -18,8 +18,10 @@ public sealed class PersonenlistenpruefungTests
     [TestCase("bauer", "bauer")]
     [TestCase("", "")]
     [TestCase("   ", "")]
-    [TestCase(" bau　", "bau")]
-    [TestCase(" bau", "bau")]
+    [TestCase(" bau\u3000", "bau")]
+    [TestCase("\u00a0bau", "bau")]
+    [TestCase("\t", "")]
+    [TestCase("\tbau\t", "bau")]
     [TestCase("50%_[x]", "50%_[x]")]
     public void Wenn_der_suchtext_randleerraum_hat_dann_wird_er_getrimmt_und_platzhalter_bleiben_woertlich(string roh, string suchtext)
     {
@@ -48,6 +50,11 @@ public sealed class PersonenlistenpruefungTests
     [TestCase("a\nb")]
     [TestCase("a\rb")]
     [TestCase("a\u0085b")]
+    [TestCase("a\tb")]
+    [TestCase("\n")]
+    [TestCase("\r")]
+    [TestCase("a\u0085")]
+    [TestCase("\u0000")]
     public void Wenn_der_suchtext_ein_steuerzeichen_enthaelt_dann_ist_er_ungueltig(string roh)
     {
         Assert.That(Pruefe(roh, null, null, null).Grund, Is.EqualTo(Personenlistenformgrund.Suche));
@@ -67,7 +74,7 @@ public sealed class PersonenlistenpruefungTests
     [TestCase("")]
     [TestCase("agent,human")]
     [TestCase("agent\u0000")]
-    [TestCase("аgent")]
+    [TestCase("\u0430gent")]
     [TestCase("all")]
     [TestCase("'")]
     [TestCase("1")]
@@ -86,7 +93,7 @@ public sealed class PersonenlistenpruefungTests
     [TestCase(" 1")]
     [TestCase("+1")]
     [TestCase("1,2")]
-    [TestCase("２")]
+    [TestCase("\uff12")]
     [TestCase("99999999999999999999")]
     [TestCase("2147483647")]
     [TestCase("2147483648")]
