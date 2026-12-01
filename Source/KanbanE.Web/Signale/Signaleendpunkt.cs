@@ -52,7 +52,7 @@ internal sealed class Signaleendpunkt(SignalAuskunft auskunft, SignalePflegen pf
         var signale = await auskunft.LiesAsync(kontext.RequestAborted);
         kontext.Response.Headers.CacheControl = "no-cache";
         kontext.Response.Headers.Vary = "Cookie";
-        return Results.Ok(new Signallistenantwort(signale));
+        return Results.Ok(new Signallistenantwort([.. signale]));
     }
 
     private Task<IResult> LegeAnAsync(HttpContext kontext) =>
@@ -88,6 +88,11 @@ internal sealed class Signaleendpunkt(SignalAuskunft auskunft, SignalePflegen pf
         }
 
         var ergebnis = await pflegen(benutzer, angaben.Schluessel, angaben.Bezeichnung, angaben.Farbe, kontext.RequestAborted);
+        return BeantwortePflege(kontext, ergebnis, erfolgsstatus);
+    }
+
+    private static IResult BeantwortePflege(HttpContext kontext, SignalPflegeergebnis ergebnis, int erfolgsstatus)
+    {
         if (ergebnis.Fehlercode is { } fehler)
         {
             return Abweisen(kontext, fehler, StatusFuer(fehler));
@@ -116,26 +121,37 @@ internal sealed class Signaleendpunkt(SignalAuskunft auskunft, SignalePflegen pf
             return null;
         }
 
-        var erwartet = 3;
-        if (pfadschluessel is not null)
-        {
-            erwartet = 2;
-        }
-
-        if (dokument.RootElement.EnumerateObject().Count() != erwartet)
+        if (!HatErwarteteFeldzahl(dokument.RootElement, pfadschluessel is not null))
         {
             return null;
         }
 
-        var schluessel = pfadschluessel ?? Jsonanfrage.Textfeld(dokument, "schluessel");
         var bezeichnung = Jsonanfrage.Textfeld(dokument, "bezeichnung");
         var farbe = Jsonanfrage.Textfeld(dokument, "farbe");
-        if (schluessel is null || bezeichnung is null || farbe is null)
+        var schluessel = pfadschluessel;
+        if (schluessel is null)
+        {
+            schluessel = Jsonanfrage.Textfeld(dokument, "schluessel");
+        }
+
+        var fehlenPflichtfelder = schluessel is null || bezeichnung is null || farbe is null;
+        if (fehlenPflichtfelder)
         {
             return null;
         }
 
-        return new Signalanlage(schluessel, bezeichnung, farbe);
+        return new Signalanlage(schluessel!, bezeichnung!, farbe!);
+    }
+
+    private static bool HatErwarteteFeldzahl(System.Text.Json.JsonElement objekt, bool istAenderung)
+    {
+        var anzahl = objekt.EnumerateObject().Count();
+        if (istAenderung)
+        {
+            return anzahl == 2;
+        }
+
+        return anzahl == 3;
     }
 
     private static int StatusFuer(string fehler) => fehler switch

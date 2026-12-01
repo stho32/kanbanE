@@ -124,5 +124,3 @@ public sealed class SignalePflegen(SignalRepository repository, TimeProvider uhr
         return new(null, fehler);
     }
 }
-
-public sealed record SignalPflegeergebnis(Signal? Signal, string? Fehlercode);

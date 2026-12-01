@@ -9,7 +9,7 @@ namespace KanbanE.BL.IntegrationTests.Signale;
 [TestFixture]
 public sealed class SignalRepositoryTests
 {
-    private static readonly DateTimeOffset Jetzt = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+    internal static readonly DateTimeOffset Jetzt = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
     internal static readonly Signal Fragen = new("fragen", "Ich habe Fragen", "violet");
     internal static readonly Signal Wartet = new("wartet", "Wartet", "grey");
 
@@ -57,32 +57,33 @@ public sealed class SignalRepositoryTests
     public async Task Zwischen_Zaehlen_und_Einfuegen_haelt_die_Sperre_den_zweiten_Schreiber_auf(bool anDerObergrenze)
     {
         await using var datenbank = await EingerichteteDatenbankAsync();
-        var halt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var hakenErreicht = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var repository = new SignalRepository(datenbank.Verbindungszeichenfolge);
+        var zweitesSignal = Fragen;
+        var erwarteterAusgang = SignalAusgang.SchluesselVergeben;
+        var erwarteteAnzahl = 1;
         if (anDerObergrenze)
         {
-            for (var nummer = 0; nummer < 49; nummer++)
-            {
-                var signal = new Signal($"signal{nummer}", $"Signal {nummer}", "amber");
-                Assert.That(await repository.AnlegenAsync(signal, 1, Jetzt), Is.EqualTo(SignalAusgang.Erfolg));
-            }
+            await Lege49SignaleAnAsync(repository);
+            zweitesSignal = Wartet;
+            erwarteterAusgang = SignalAusgang.ZuViele;
+            erwarteteAnzahl = 50;
         }
 
+        var halt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var hakenErreicht = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var langsamer = new SignalRepository(datenbank.Verbindungszeichenfolge, _ =>
         {
             hakenErreicht.SetResult();
             return halt.Task;
         });
         var erster = langsamer.AnlegenAsync(Fragen, 1, Jetzt);
-        var zweiteEingabe = anDerObergrenze ? Wartet : Fragen;
         Task<SignalAusgang> zweiter;
         try
         {
             var naechster = await Task.WhenAny(erster, hakenErreicht.Task).WaitAsync(TimeSpan.FromSeconds(10));
             Assert.That(naechster, Is.SameAs(hakenErreicht.Task), "Transaktion steht nach dem Zählen am Haken.");
             await PruefeSperreAsync(datenbank.Verbindungszeichenfolge);
-            zweiter = repository.AnlegenAsync(zweiteEingabe, 1, Jetzt);
+            zweiter = repository.AnlegenAsync(zweitesSignal, 1, Jetzt);
         }
         finally
         {
@@ -91,9 +92,17 @@ public sealed class SignalRepositoryTests
         }
 
         Assert.That(await erster, Is.EqualTo(SignalAusgang.Erfolg));
-        var erwartet = anDerObergrenze ? SignalAusgang.ZuViele : SignalAusgang.SchluesselVergeben;
-        Assert.That(await zweiter, Is.EqualTo(erwartet));
-        Assert.That(await repository.LiesAsync(), Has.Count.EqualTo(anDerObergrenze ? 50 : 1));
+        Assert.That(await zweiter, Is.EqualTo(erwarteterAusgang));
+        Assert.That(await repository.LiesAsync(), Has.Count.EqualTo(erwarteteAnzahl));
+    }
+
+    private static async Task Lege49SignaleAnAsync(SignalRepository repository)
+    {
+        for (var nummer = 0; nummer < 49; nummer++)
+        {
+            var signal = new Signal($"signal{nummer}", $"Signal {nummer}", "amber");
+            Assert.That(await repository.AnlegenAsync(signal, 1, Jetzt), Is.EqualTo(SignalAusgang.Erfolg));
+        }
     }
 
     private static async Task PruefeSperreAsync(string verbindung)

@@ -14,12 +14,14 @@ public sealed class SignalAuskunftTests
         var auskunft = new SignalAuskunft(repository);
         var faellig = new Signal("due", "Fällig", "amber", Eingebaut: true);
 
-        Assert.That(await auskunft.LiesAsync(), Is.EqualTo(new[] { faellig }));
-        Assert.That(await repository.AnlegenAsync(Fragen, 1, DateTimeOffset.UtcNow), Is.EqualTo(SignalAusgang.Erfolg));
-        Assert.That(await repository.AnlegenAsync(Wartet, 1, DateTimeOffset.UtcNow), Is.EqualTo(SignalAusgang.Erfolg));
-        Assert.That(await auskunft.LiesAsync(), Is.EqualTo(new[] { Fragen, Wartet, faellig }));
+        Assert.That(await LiesZeilenAsync(auskunft), Is.EqualTo(new[] { faellig }));
+        Assert.That(await repository.AnlegenAsync(Fragen, 1, Jetzt), Is.EqualTo(SignalAusgang.Erfolg));
+        Assert.That(await repository.AnlegenAsync(Wartet, 1, Jetzt), Is.EqualTo(SignalAusgang.Erfolg));
+        Assert.That(await LiesZeilenAsync(auskunft), Is.EqualTo(new[] { Fragen, Wartet, faellig }));
 
         Assert.That(await repository.EntfernenAsync(Fragen.Schluessel), Is.EqualTo(SignalAusgang.Erfolg));
-        Assert.That(await auskunft.LiesAsync(), Is.EqualTo(new[] { Wartet, faellig }));
+        Assert.That(await LiesZeilenAsync(auskunft), Is.EqualTo(new[] { Wartet, faellig }));
     }
+
+    private static async Task<Signal[]> LiesZeilenAsync(SignalAuskunft auskunft) => [.. await auskunft.LiesAsync()];
 }

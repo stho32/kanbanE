@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.IntegrationTests.Benutzer;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Signale;
@@ -49,10 +50,14 @@ public sealed class SignalePflegenTests
     public async Task Mi_und_eingebaute_oder_fehlende_Signale_werden_ohne_Zustandsaenderung_abgewiesen()
     {
         await using var datenbank = await EingerichteteDatenbankAsync();
+        var uhr = new GestellteUhr(Jetzt);
+        var anlegen = new BenutzerAnlegen(new BenutzerRepository(datenbank.Verbindungszeichenfolge), new Passwort(new Zufall()), uhr);
+        var angelegt = await anlegen.AnlegenAsync(Superadmin, new("mi", "mi", "Mi", "eigenes-testpasswort"));
+        Assert.That(angelegt.Ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
         var repository = new SignalRepository(datenbank.Verbindungszeichenfolge);
         var protokoll = new Protokollprobe();
         using var logger = new LoggerConfiguration().WriteTo.Sink(protokoll).CreateLogger();
-        var pflege = new SignalePflegen(repository, new GestellteUhr(Jetzt), logger);
+        var pflege = new SignalePflegen(repository, uhr, logger);
         Assert.That((await pflege.AnlegenAsync(Superadmin, "fragen", Fragen.Bezeichnung, Fragen.Farbe)).Signal, Is.EqualTo(Fragen));
 
         Assert.That((await pflege.AnlegenAsync(Mi, "wartet", Wartet.Bezeichnung, Wartet.Farbe)).Fehlercode, Is.EqualTo("recht.fehlt"));
