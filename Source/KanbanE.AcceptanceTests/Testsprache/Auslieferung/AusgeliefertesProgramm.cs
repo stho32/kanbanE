@@ -39,7 +39,7 @@ internal static class AusgeliefertesProgramm
         foreach (var datei in dateien)
         {
             var name = Path.GetRelativePath(quellordner, datei);
-            if (name is "index.html" or "LIZENZEN.md")
+            if (name is "index.html")
             {
                 continue;
             }

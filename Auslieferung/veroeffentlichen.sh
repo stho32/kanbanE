@@ -49,7 +49,8 @@ dotnet publish "$repo/Source/KanbanE.Web" -c Release -r "$rid" --self-contained 
 
 mkdir -- "$arbeit/$paket"
 mv -- "$arbeit/publish/KanbanE.Web$endung" "$arbeit/$paket/kanbanE$endung"
-cp -- "$repo/Auslieferung/kanbanE.beispiel.json" "$repo/Auslieferung/LIESMICH.md" "$repo/LICENSE" "$arbeit/$paket/"
+cp -- "$repo/Auslieferung/kanbanE.beispiel.json" "$repo/Auslieferung/LIESMICH.md" "$repo/LICENSE" \
+    "$repo/Source/KanbanE.Web/wwwroot/LIZENZEN.md" "$arbeit/$paket/"
 if [[ $rid == linux-x64 ]]; then
     chmod +x "$arbeit/$paket/kanbanE"
     tar -czf "$arbeit/$paket.tar.gz" -C "$arbeit" "$paket"
