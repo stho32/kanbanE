@@ -12,13 +12,18 @@ Log.Logger = Protokollaufbau.BaueStartlogger();
 IReadOnlyList<string> geheimnisse = [];
 try
 {
-    var stammzertifikatziel = Sonderlauf.ErmittleStammzertifikatziel(args);
-    if (stammzertifikatziel is not null)
+    var sonderlauf = Sonderlauf.Ermittle(args);
+    if (sonderlauf.Stammzertifikatziel is { } stammzertifikatziel)
     {
-        var ausgabe = StammzertifikatAusgebenInteractor.GibAus(args, stammzertifikatziel);
+        var ausgabe = StammzertifikatAusgebenInteractor.GibAus(sonderlauf.Startargumente, stammzertifikatziel);
         await Console.Out.WriteLineAsync(FormattableString.Invariant(
             $"Stammzertifikat: {ausgabe.Pfad} · SHA-256: {ausgabe.Fingerabdruck} · Ablauf: {ausgabe.Ablauf:yyyy-MM-ddTHH:mm:ssZ}"));
         return (int)Startcode.Erfolg;
+    }
+
+    if (sonderlauf.IstSuperadminNotweg)
+    {
+        throw new StartVerweigertException(Startcode.Konfiguration, "Der Notweg ist noch nicht verfügbar.");
     }
 
     var startkonfiguration = Startkonfiguration.Lies(args);
