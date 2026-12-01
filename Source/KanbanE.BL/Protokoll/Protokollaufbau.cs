@@ -9,6 +9,8 @@ namespace KanbanE.BL.Protokoll;
 public static class Protokollaufbau
 {
     private const long DateigrenzeInByte = 50_000_000;
+    // Die Senke vergleicht strikt „älter als“; der 30. Kalendertag soll schon ab Mitternacht zählen.
+    private static readonly TimeSpan Aufbewahrung = TimeSpan.FromDays(30) - TimeSpan.FromTicks(1);
 
     public static Logger BaueStartlogger()
     {
@@ -38,7 +40,7 @@ public static class Protokollaufbau
                 fileSizeLimitBytes: dateigrenzeInByte,
                 rollOnFileSizeLimit: true,
                 retainedFileCountLimit: null,
-                retainedFileTimeLimit: TimeSpan.FromDays(30))
+                retainedFileTimeLimit: Aufbewahrung)
             .CreateLogger();
     }
 

@@ -29,9 +29,11 @@ internal sealed class Rotationsprotokoll : IDisposable
 
     internal void SchreibeEineZeile()
     {
-        using var logger = Protokollaufbau.Baue(Einstellungen);
+        using var logger = OeffneLogger();
         SchreibeZeile(logger, 1);
     }
+
+    internal Logger OeffneLogger() => Protokollaufbau.Baue(Einstellungen);
 
     internal void Schreibe(int[] eintraege)
     {

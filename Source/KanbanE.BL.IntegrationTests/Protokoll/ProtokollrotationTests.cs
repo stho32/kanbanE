@@ -4,6 +4,31 @@ namespace KanbanE.BL.IntegrationTests.Protokoll;
 [NonParallelizable]
 public sealed class ProtokollrotationTests
 {
+    [TestCase(0)]
+    [TestCase(1)]
+    public void Wenn_der_Tag_wechselt_dann_beginnt_eine_neue_Datei_und_die_30_Tage_alte_verschwindet(int sekundenNachMitternacht)
+    {
+        var ersterTag = new DateTime(2026, 12, 1, 23, 59, 0);
+        var zweiterTag = ersterTag.Date.AddDays(1).AddSeconds(sekundenNachMitternacht);
+        using var uhr = Senkenuhr.Stelle(ersterTag);
+        using var protokoll = new Rotationsprotokoll();
+        const string heuteNochJung = "kanbanE-20261102.json";
+        const string fremd = "fremd.json";
+        protokoll.LegeDateienAn(heuteNochJung, "kanbanE-20261031.json", fremd);
+        using var logger = protokoll.OeffneLogger();
+
+        logger.Information("rotation.probe {Nummer}", 1);
+
+        Assert.That(protokoll.Dateinamen(), Is.EquivalentTo(new[] { heuteNochJung, fremd, "kanbanE-20261201.json" }));
+
+        uhr.SetzeZeitpunkt(zweiterTag);
+        logger.Information("rotation.probe {Nummer}", 2);
+
+        Assert.That(protokoll.Dateinamen(), Is.EquivalentTo(new[] { fremd, "kanbanE-20261201.json", "kanbanE-20261202.json" }));
+        Assert.That(protokoll.LiesEintrag("kanbanE-20261201.json"), Is.EqualTo(1));
+        Assert.That(protokoll.LiesEintrag("kanbanE-20261202.json"), Is.EqualTo(2));
+    }
+
     [Test]
     public void Wenn_87_junge_Dateien_vorliegen_dann_bleiben_sie_alle()
     {
