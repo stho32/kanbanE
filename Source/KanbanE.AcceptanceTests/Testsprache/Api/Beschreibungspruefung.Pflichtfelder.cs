@@ -89,6 +89,10 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("POST", BeschreibungApi.Bewegungsroute), Bewegung);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""));
             yield return new(("PUT", SignalApi.Einzelpfad), () => (SignalApi.Einzelweg("probe"), """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""));
+            yield return new(("POST", KlassenApi.Pfad),
+                () => (KlassenApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""));
+            yield return new(("PUT", KlassenApi.Einzelroute),
+                () => (KlassenApi.Pfad + "/probe", """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""));
             yield return new(("PUT", BeschreibungApi.Passwortweg),
                 () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""));
         }

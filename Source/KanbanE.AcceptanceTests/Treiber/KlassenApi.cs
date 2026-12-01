@@ -5,7 +5,8 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class KlassenApi(Testinstanz instanz)
 {
-    private const string Pfad = "/api/klassen";
+    public const string Pfad = "/api/klassen";
+    public const string Einzelroute = Pfad + "/{schluessel}";
 
     public Task<Apiantwort> ListeAsync(string? cookie) =>
         instanz.SendeAsync(new(HttpMethod.Get, Pfad, Cookie: cookie));
