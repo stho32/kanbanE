@@ -59,6 +59,43 @@ public sealed class BoardInfoTests
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.BoardInfo;"), Is.EqualTo(1));
     }
 
+    [Test]
+    public async Task Wenn_nur_Gross_Klein_Leerzeichen_oder_Zeilenende_abweichen_dann_gilt_es_als_neuer_Text()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        await welt.MiLegtAnAsync("Entwicklung");
+        var meldungen = new GeleseneWeckrufe(() => Task.FromResult<Infostand?>(null));
+        var uhr = new Infouhr();
+        var setzen = new BoardInfoSetzen(welt.Verbindung, uhr, meldungen);
+        var lesen = new BoardInfoLesen(welt.Verbindung);
+
+        Assert.That(await setzen.SetzeAsync(welt.Mi, "entwicklung", "Stand", null, default), Is.TypeOf<Infosetzergebnis.Gesetzt>());
+        foreach (var (text, version) in new[] { ("stand", 2), ("stand ", 3), ("stand\n", 4) })
+        {
+            uhr.Vorruecken();
+            Assert.That(await setzen.SetzeAsync(welt.Mi, "entwicklung", text, null, default), Is.TypeOf<Infosetzergebnis.Gesetzt>(), text);
+            Assert.That(await lesen.LiesAsync(welt.Mi, "entwicklung", default), Has.Property("Version").EqualTo(version).And.Property("Text").EqualTo(text));
+        }
+
+        uhr.Vorruecken();
+        Assert.That(await setzen.SetzeAsync(welt.Mi, "entwicklung", "stand\n", null, default), Is.TypeOf<Infosetzergebnis.Unveraendert>());
+        Assert.That((await lesen.LiesAsync(welt.Mi, "entwicklung", default))?.Version, Is.EqualTo(4));
+        Assert.That(meldungen.Beobachtet, Has.Count.EqualTo(4), "nur echte Änderungen melden");
+    }
+
+    [Test]
+    public async Task Wenn_ein_leeres_Board_mit_einer_Version_ungleich_null_gesetzt_wird_dann_ist_der_Text_veraltet_und_nichts_gespeichert()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        await welt.MiLegtAnAsync("Entwicklung");
+        var setzen = new BoardInfoSetzen(welt.Verbindung, new Infouhr(), new GeleseneWeckrufe(() => Task.FromResult<Infostand?>(null)));
+
+        var ergebnis = await setzen.SetzeAsync(welt.Mi, "entwicklung", "Text", Version(5), default);
+
+        Assert.That(ergebnis, Is.TypeOf<Infosetzergebnis.Veraltet>());
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.BoardInfo;"), Is.Zero);
+    }
+
     private static JsonElement Version(int version) => JsonSerializer.SerializeToElement(version);
 
     private static async Task<(int Boardereignisse, int Aufgabenereignisse, int Spaltenwechsel, object? GeaendertAm)> HistorieAsync(Boardwelt welt)
