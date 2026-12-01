@@ -73,12 +73,13 @@ soll = 1907.75
 name = "#11"
 pfaddatei = "diff-I0011.txt"
 muss = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests", "NurHttpsTests", "MigrationenEinspielenTests"]
-erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests"]
+erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests", "ServerpaarAustauschTests", "ZertifikatserneuerungTests"]
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 zusatz = ["vertrag.sh", "actionlint"]
-# Die breite Auswahl umfasst die Testdatenbank-, die Info- und (I0184) die Lese-/Läufer-Integrationsprüfungen;
-# der explizite Messtest ist nicht in den Laufzeiten der Prüfklassen enthalten.
-soll = 1206.53
+# Die breite Auswahl umfasst nun auch die Integrationsprüfungen für den Zertifikatswechsel (I0004).
+# Für neue Klassen ohne Laufzeit in der Vorlage gilt das 90. Perzentil des jeweiligen Projekts.
+# Der explizite Messtest ist weiterhin nicht in den Laufzeiten der Prüfklassen enthalten.
+soll = 1323.40
 
 [[fall]]
 name = "#177 – KarteBewegenTests mit verschachtelten Hilfstypen"
