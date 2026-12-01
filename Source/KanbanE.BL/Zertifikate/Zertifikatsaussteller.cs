@@ -34,8 +34,28 @@ public sealed class Zertifikatsaussteller
         anfrage.CertificateExtensions.Add(sanListe.AlsErweiterung());
         anfrage.CertificateExtensions.Add(X509AuthorityKeyIdentifierExtension.CreateFromCertificate(ausstellerzertifikat, true, false));
 
-        using var zertifikat = anfrage.Create(ausstellerzertifikat, jetzt - Uhrenabweichung, jetzt.AddYears(LaufzeitServerzertifikatInJahren), NeueSeriennummer());
+        var (beginn, ablauf) = Gueltigkeitsfenster(ausstellerzertifikat, jetzt);
+        using var zertifikat = anfrage.Create(ausstellerzertifikat, beginn, ablauf, NeueSeriennummer());
         return new Serverzertifikat(zertifikat.ExportCertificatePem(), schluessel.ExportPkcs8PrivateKeyPem());
+    }
+
+    private static (DateTimeOffset Beginn, DateTimeOffset Ablauf) Gueltigkeitsfenster(X509Certificate2 ca, DateTimeOffset jetzt)
+    {
+        var beginn = jetzt - Uhrenabweichung;
+        var fruehesterBeginn = ca.NotBefore.ToUniversalTime();
+        if (beginn < fruehesterBeginn)
+        {
+            beginn = fruehesterBeginn;
+        }
+
+        var ablauf = jetzt.AddYears(LaufzeitServerzertifikatInJahren);
+        var spaetesterAblauf = ca.NotAfter.ToUniversalTime();
+        if (ablauf > spaetesterAblauf)
+        {
+            ablauf = spaetesterAblauf;
+        }
+
+        return (beginn, ablauf);
     }
 
     private static byte[] NeueSeriennummer()
