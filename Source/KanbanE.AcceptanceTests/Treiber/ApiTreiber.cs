@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -430,7 +431,7 @@ internal sealed class GestueckelterInhalt(byte[] bytes) : HttpContent
 
 internal sealed record Rohantwort(int Status, string[] Kopfzeilen, byte[] Koerper)
 {
-    private static readonly string[] UnvergleichbareKoepfe = ["date:", "connection:", "transfer-encoding:", "content-length:"];
+    private static readonly ImmutableArray<string> UnvergleichbareKoepfe = ["date:", "connection:", "transfer-encoding:", "content-length:"];
 
     public IEnumerable<string> VergleichbareKopfzeilen =>
         Kopfzeilen.Where(zeile => !UnvergleichbareKoepfe.Any(kopf => zeile.StartsWith(kopf, StringComparison.Ordinal)));
