@@ -46,7 +46,9 @@ internal sealed partial class Beschreibungspruefung
             (BeschreibungApi.Infoweg, BeschreibungApi.Infoweg.Replace("{slug}", slug, StringComparison.Ordinal)),
             ("/api/wer", "/api/wer"),
             ("/api/instanz", "/api/instanz"),
-            ("/api/endpunkte", "/api/endpunkte")
+            ("/api/endpunkte", "/api/endpunkte"),
+            ("/api/benutzer", "/api/benutzer"),
+            ("/api/benutzer-suche", "/api/benutzer-suche?q=s")
         };
         foreach (var (route, abruf) in lesewege)
         {

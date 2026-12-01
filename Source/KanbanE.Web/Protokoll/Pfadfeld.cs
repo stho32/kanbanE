@@ -5,6 +5,7 @@ namespace KanbanE.Web.Protokoll;
 internal static partial class Pfadfeld
 {
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
+    public const string Benutzerunterweg = "/api/benutzer/{kuerzel}";
     private const int Hoechstlaenge = 200;
 
     public static string Standard(HttpRequest anfrage)
@@ -22,6 +23,13 @@ internal static partial class Pfadfeld
         if (istInfo)
         {
             return Boards.BoardInfoEndpunkt.Route;
+        }
+
+        var liegtUnterEinemBenutzer = anfrage.Path.StartsWithSegments("/api/benutzer", StringComparison.OrdinalIgnoreCase, out var benutzerrest)
+            && benutzerrest.Value?.Trim('/').Length > 0;
+        if (liegtUnterEinemBenutzer)
+        {
+            return Benutzerunterweg;
         }
 
         return Kappe(pfad);

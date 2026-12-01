@@ -49,6 +49,10 @@ internal sealed partial class Beschreibungspruefung
         yield return new("GET", BeschreibungApi.Stromweg, BeschreibungApi.Stromweg, null, _sitzung);
         yield return new("GET", BeschreibungApi.Stromweg, BeschreibungApi.Stromweg + "?board=unbekannt", null, _sitzung);
         yield return new("POST", board + "/benutzt", $"{boards}/unbekannt/benutzt", null, _sitzung);
+        yield return new("GET", "/api/benutzer", "/api/benutzer?seite=0", null, _sitzung);
+        yield return new("GET", "/api/benutzer", "/api/benutzer?proSeite=0", null, _sitzung);
+        yield return new("GET", "/api/benutzer", "/api/benutzer?q=a&q=b", null, _sitzung);
+        yield return new("GET", "/api/benutzer-suche", "/api/benutzer-suche", null, _sitzung);
     }
 
     private static IEnumerable<Abweisung> OhneAnmeldung(Dictionary<(string Methode, string Pfad), System.Text.Json.JsonElement> operationen)
