@@ -38,12 +38,14 @@ internal sealed class Rotationsprotokoll : IDisposable
     internal void Schreibe(int[] eintraege)
     {
         const long dateigrenzeInByte = 2_000;
-        using var logger = Protokollaufbau.Baue(Einstellungen, dateigrenzeInByte);
+        using var logger = OeffneLoggerMitDateigrenze(dateigrenzeInByte);
         foreach (var eintrag in eintraege)
         {
             SchreibeZeile(logger, eintrag);
         }
     }
+
+    internal Logger OeffneLoggerMitDateigrenze(long dateigrenzeInByte) => Protokollaufbau.Baue(Einstellungen, dateigrenzeInByte);
 
     internal string[] Dateinamen() => _ordner.GetFiles().Select(datei => datei.Name).ToArray();
 

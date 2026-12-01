@@ -70,8 +70,9 @@ public sealed class ProtokollrotationTests
     [Test]
     public void Wenn_87_junge_Dateien_vorliegen_dann_bleiben_sie_alle()
     {
+        var heute = new DateTime(2026, 12, 1);
+        using var uhr = Senkenuhr.Stelle(heute.AddDays(1).AddTicks(-1));
         using var protokoll = new Rotationsprotokoll();
-        var heute = DateTime.Today;
         var jungeDateien = new List<string>();
         for (var alterInTagen = 1; alterInTagen <= 29; alterInTagen++)
         {
@@ -88,8 +89,9 @@ public sealed class ProtokollrotationTests
     [Test]
     public void Wenn_eine_Datei_geoeffnet_wird_dann_zaehlt_nur_das_Namensdatum_eigener_Dateien()
     {
+        var heute = new DateTime(2026, 12, 1, 12, 0, 0);
+        using var uhr = Senkenuhr.Stelle(heute);
         using var protokoll = new Rotationsprotokoll();
-        var heute = DateTime.Today;
         var abgelaufen = heute.AddDays(-30);
         protokoll.LegeDateienAn(Tagesdatei(heute.AddDays(-31)), Tagesdatei(abgelaufen), Tagesdatei(abgelaufen, "_001"));
         var verbleibend = protokoll.LegeDateienAn(Tagesdatei(heute.AddDays(-29)), Tagesdatei(heute.AddDays(-5)),
@@ -105,8 +107,9 @@ public sealed class ProtokollrotationTests
     public void Wenn_die_Tagesdatei_die_50_MB_Grenze_erreicht_dann_wechselt_die_naechste_Zeile(
         long dateilaengeInByte, string erwarteterTeil, long startpositionInByte)
     {
+        var heute = new DateTime(2026, 12, 1, 12, 0, 0);
+        using var uhr = Senkenuhr.Stelle(heute);
         using var protokoll = new Rotationsprotokoll();
-        var heute = DateTime.Today;
         var tagesdatei = Tagesdatei(heute);
         protokoll.BelegeDateiVor(tagesdatei, dateilaengeInByte);
 
@@ -126,8 +129,9 @@ public sealed class ProtokollrotationTests
     [Test]
     public void Wenn_mehrere_Dateien_voll_werden_dann_bleiben_alle_JSON_Zeilen_in_Schreibreihenfolge()
     {
+        var heute = new DateTime(2026, 12, 1, 12, 0, 0);
+        using var uhr = Senkenuhr.Stelle(heute);
         using var protokoll = new Rotationsprotokoll();
-        var heute = DateTime.Today;
         var eintraege = Enumerable.Range(1, 40).ToArray();
 
         protokoll.Schreibe(eintraege);
@@ -136,6 +140,23 @@ public sealed class ProtokollrotationTests
         Assert.That(dateien, Has.Length.GreaterThanOrEqualTo(3));
         Assert.That(dateien.Take(3), Is.EqualTo(new[] { Tagesdatei(heute), Tagesdatei(heute, "_001"), Tagesdatei(heute, "_002") }));
         Assert.That(dateien.SelectMany(protokoll.LiesEintraege), Is.EqualTo(eintraege));
+    }
+
+    [Test]
+    public void Wenn_am_selben_Tag_ein_neuer_Teil_beginnt_dann_raeumt_die_Senke_erneut_auf()
+    {
+        using var uhr = Senkenuhr.Stelle(new DateTime(2026, 12, 1, 12, 0, 0));
+        using var protokoll = new Rotationsprotokoll();
+        using var logger = protokoll.OeffneLoggerMitDateigrenze(1);
+        logger.Information("rotation.probe {Nummer}", 1);
+        var altDatei = "kanbanE-20261101_001.json";
+        protokoll.LegeDateienAn(altDatei);
+        Assert.That(protokoll.Dateinamen(), Is.EquivalentTo(new[] { altDatei, "kanbanE-20261201.json" }));
+
+        logger.Information("rotation.probe {Nummer}", 2);
+
+        Assert.That(protokoll.Dateinamen(), Is.EquivalentTo(new[] { "kanbanE-20261201.json", "kanbanE-20261201_001.json" }));
+        Assert.That(protokoll.LiesEintrag("kanbanE-20261201_001.json"), Is.EqualTo(2));
     }
 
     private static string Tagesdatei(DateTime tag, string teil = "")
