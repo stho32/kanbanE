@@ -1,5 +1,5 @@
-using System.Collections.Frozen;
 using System.Text.RegularExpressions;
+using KanbanE.BL.Farben;
 
 namespace KanbanE.BL.Signale;
 
@@ -59,11 +59,5 @@ internal static class Signalbezeichnung
 
 internal static class Signalfarbe
 {
-    internal static readonly FrozenSet<string> Palette = new[]
-    {
-        "yellow", "amber", "orange", "red", "rose", "pink", "magenta", "violet",
-        "indigo", "blue", "sky", "cyan", "teal", "green", "lime", "grey"
-    }.ToFrozenSet(StringComparer.Ordinal);
-
-    public static bool IstGueltig(string farbe) => Palette.Contains(farbe);
+    public static bool IstGueltig(string farbe) => Farbpalette.Enthaelt(farbe);
 }

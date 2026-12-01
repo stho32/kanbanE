@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using KanbanE.BL.Farben;
 using KanbanE.BL.Signale;
 
 namespace KanbanE.BL.Tests.Signale;
@@ -47,7 +48,7 @@ public sealed class SignalwertTests
         var css = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "kd-tokens.css"));
         var namen = Regex.Matches(css, @"--kd-c-([a-z]+):").Select(treffer => treffer.Groups[1].Value).Distinct().ToArray();
         Assert.That(namen, Has.Length.EqualTo(16));
-        Assert.That(Signalfarbe.Palette, Is.EquivalentTo(namen));
+        Assert.That(Farbpalette.Namen, Is.EquivalentTo(namen));
         Assert.That(namen.All(Signalfarbe.IstGueltig), Is.True);
     }
 
