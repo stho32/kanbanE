@@ -1,11 +1,10 @@
 using KanbanE.BL.Start;
+using KanbanE.BL.Dateisystem;
 
 namespace KanbanE.BL.Zertifikate;
 
 internal sealed class Ausgabeziel
 {
-    private const int MaximaleVerweise = 40;
-
     private Ausgabeziel(string pfad, string ordner)
     {
         Pfad = pfad;
@@ -28,7 +27,7 @@ internal sealed class Ausgabeziel
             var ziel = Path.GetFullPath(datei);
             var quellordner = Path.TrimEndingDirectorySeparator(Path.GetFullPath(zertifikatsordner));
             PruefeAbstand(ziel, quellordner);
-            PruefeAbstand(LoeseVerweiseAuf(ziel), LoeseVerweiseAuf(quellordner));
+            PruefeAbstand(Verweispfad.LoeseAuf(ziel), Verweispfad.LoeseAuf(quellordner));
             var zielordner = ErmittleZielordner(ziel);
             return new Ausgabeziel(ziel, zielordner);
         }
@@ -47,58 +46,6 @@ internal sealed class Ausgabeziel
         {
             throw Fehler(ziel, $"Ausgabeziel liegt im Zertifikatsordner {zertifikatsordner}.");
         }
-    }
-
-    private static string LoeseVerweiseAuf(string pfad, int verbleibendeVerweise = MaximaleVerweise)
-    {
-        var uebergeordnet = Path.GetDirectoryName(pfad);
-        if (uebergeordnet is null)
-        {
-            return pfad;
-        }
-
-        var ordner = LoeseVerweiseAuf(uebergeordnet, verbleibendeVerweise);
-        var eintrag = BildeEintrag(ordner, Path.GetFileName(pfad));
-        return FolgeVerweis(eintrag, ordner, verbleibendeVerweise);
-    }
-
-    private static string BildeEintrag(string ordner, string name)
-    {
-        switch (name)
-        {
-            case ".":
-                return ordner;
-            case "..":
-                var elternordner = Path.GetDirectoryName(ordner);
-                if (elternordner is null)
-                {
-                    return ordner;
-                }
-                return elternordner;
-            default:
-                return Path.Combine(ordner, name);
-        }
-    }
-
-    private static string FolgeVerweis(string eintrag, string ordner, int verbleibendeVerweise)
-    {
-        FileSystemInfo info = new FileInfo(eintrag);
-        if (Directory.Exists(eintrag))
-        {
-            info = new DirectoryInfo(eintrag);
-        }
-        var verweis = info.LinkTarget;
-        if (verweis is null)
-        {
-            return eintrag;
-        }
-        var zuVieleVerweise = verbleibendeVerweise == 0;
-        if (zuVieleVerweise)
-        {
-            throw new IOException("Zu viele Verweise im Ausgabeziel.");
-        }
-
-        return LoeseVerweiseAuf(Path.Combine(ordner, verweis), verbleibendeVerweise - 1);
     }
 
     private static string ErmittleZielordner(string ziel)
