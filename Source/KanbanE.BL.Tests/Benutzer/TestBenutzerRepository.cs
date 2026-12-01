@@ -60,4 +60,7 @@ internal sealed class TestBenutzerRepository : IBenutzerRepository
     {
         throw new NotSupportedException("Die Einrichtung ersetzt keinen Hash.");
     }
+
+    public Task<int?> ErsetzeSuperadminPasswortAsync(Passworthash hash, string osBenutzer, DateTimeOffset jetzt, CancellationToken ct) =>
+        throw new NotSupportedException("Die Einrichtung ersetzt kein Superadmin-Passwort.");
 }

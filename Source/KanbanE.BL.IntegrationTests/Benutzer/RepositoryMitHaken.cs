@@ -9,12 +9,15 @@ internal sealed class RepositoryMitHaken : IBenutzerRepository
     private readonly IBenutzerRepository _echtes;
     private readonly Func<Task> _vorDemAnlegen;
     private readonly Func<Task>? _vorDemTausch;
+    private readonly Func<Task>? _vorDemNeuHash;
 
-    public RepositoryMitHaken(IBenutzerRepository echtes, Func<Task> vorDemAnlegen, Func<Task>? vorDemTausch = null)
+    public RepositoryMitHaken(IBenutzerRepository echtes, Func<Task> vorDemAnlegen, Func<Task>? vorDemTausch = null,
+        Func<Task>? vorDemNeuHash = null)
     {
         _echtes = echtes;
         _vorDemAnlegen = vorDemAnlegen;
         _vorDemTausch = vorDemTausch;
+        _vorDemNeuHash = vorDemNeuHash;
     }
 
     public Task<bool> IstSuperadminVorhandenAsync(CancellationToken ct)
@@ -63,8 +66,16 @@ internal sealed class RepositoryMitHaken : IBenutzerRepository
         return _echtes.LoescheSitzungAsync(idHash, ct);
     }
 
-    public Task<bool> ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
+    public async Task<bool> ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct)
     {
-        return _echtes.ErsetzePasswortHashAsync(benutzerId, alt, neu, ct);
+        if (_vorDemNeuHash is not null)
+        {
+            await _vorDemNeuHash();
+        }
+
+        return await _echtes.ErsetzePasswortHashAsync(benutzerId, alt, neu, ct);
     }
+
+    public Task<int?> ErsetzeSuperadminPasswortAsync(Passworthash hash, string osBenutzer, DateTimeOffset jetzt, CancellationToken ct) =>
+        _echtes.ErsetzeSuperadminPasswortAsync(hash, osBenutzer, jetzt, ct);
 }

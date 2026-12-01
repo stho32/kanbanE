@@ -22,4 +22,6 @@ public interface IBenutzerRepository
     Task<bool> LoescheSitzungAsync(string idHash, CancellationToken ct);
 
     Task<bool> ErsetzePasswortHashAsync(int benutzerId, Passworthash alt, Passworthash neu, CancellationToken ct);
+
+    Task<int?> ErsetzeSuperadminPasswortAsync(Passworthash hash, string osBenutzer, DateTimeOffset jetzt, CancellationToken ct);
 }
