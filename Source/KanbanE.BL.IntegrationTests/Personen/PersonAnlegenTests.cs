@@ -20,12 +20,12 @@ public sealed class PersonAnlegenTests
         var interactor = InteractorFuer(datenbank);
         var vorher = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, ZaehlePersonen);
 
-        var ungueltig = await interactor.AnlegenAsync(mi, new("ENTW", "Entwickler", "agent"), CancellationToken.None);
+        var ungueltig = await interactor.AnlegenAsync(mi.Id, new("ENTW", "Entwickler", "agent"), CancellationToken.None);
         Assert.That(ungueltig, Is.EqualTo(new Personenanlage.Ungueltig("kuerzel.ungueltig")));
         Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, ZaehlePersonen), Is.EqualTo(vorher));
 
-        var angelegt = await interactor.AnlegenAsync(mi, new("entw", " Entwickler ", "agent"), CancellationToken.None);
-        Assert.That(angelegt, Is.EqualTo(new Personenanlage.Angelegt(new("entw", "Entwickler", Personenart.Agent))));
+        var angelegt = await interactor.AnlegenAsync(mi.Id, new("entw", " Entwickler ", "agent"), CancellationToken.None);
+        Assert.That(angelegt, Is.EqualTo(new Personenanlage.PersonAngelegt(new("entw", "Entwickler", Personenart.Agent))));
         Assert.That(await Anlegebestand.AnzahlPersonenOhneBenutzerAsync(datenbank), Is.EqualTo(1));
         var zeile = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, """
             SELECT CONCAT(Kuerzel, '|', AngelegtVonBenutzerId, '|', FORMAT(AngelegtAm, 'yyyy-MM-ddTHH:mm:sszzz'))
@@ -43,9 +43,9 @@ public sealed class PersonAnlegenTests
         var interactor = InteractorFuer(datenbank);
         Assert.That(await Anlegebestand.AnzahlPersonenAsync(datenbank, "c1"), Is.Zero);
 
-        var ergebnisse = await StarteZwanzigAsync(_ => interactor.AnlegenAsync(mi, new("c1", "Probe", "agent"), CancellationToken.None));
+        var ergebnisse = await StarteZwanzigAsync(_ => interactor.AnlegenAsync(mi.Id, new("c1", "Probe", "agent"), CancellationToken.None));
 
-        Assert.That(ergebnisse.OfType<Personenanlage.Angelegt>().Count(), Is.EqualTo(1));
+        Assert.That(ergebnisse.OfType<Personenanlage.PersonAngelegt>().Count(), Is.EqualTo(1));
         Assert.That(ergebnisse.OfType<Personenanlage.KuerzelVergeben>().Count(), Is.EqualTo(19));
         Assert.That(await Anlegebestand.AnzahlPersonenAsync(datenbank, "c1"), Is.EqualTo(1));
         var konflikt = await benutzer.AnlegenAsync(sa, new("neu", "c1", "Testbenutzer", "test-passwort-0815"));
@@ -68,9 +68,9 @@ public sealed class PersonAnlegenTests
         Assert.That(vorher, Is.EqualTo(3 + fuellpersonen));
 
         var interactor = InteractorFuer(datenbank);
-        var ergebnisse = await StarteZwanzigAsync(i => interactor.AnlegenAsync(mi, new($"neu{i}", "Probe", "human"), CancellationToken.None));
+        var ergebnisse = await StarteZwanzigAsync(i => interactor.AnlegenAsync(mi.Id, new($"neu{i}", "Probe", "human"), CancellationToken.None));
 
-        Assert.That(ergebnisse.OfType<Personenanlage.Angelegt>().Count(), Is.EqualTo(erlaubteAnlagen));
+        Assert.That(ergebnisse.OfType<Personenanlage.PersonAngelegt>().Count(), Is.EqualTo(erlaubteAnlagen));
         Assert.That(ergebnisse.OfType<Personenanlage.ZuViele>().Count(), Is.EqualTo(20 - erlaubteAnlagen));
         var nachPersonen = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, ZaehlePersonen);
         Assert.That(nachPersonen, Is.EqualTo(vorher + erlaubteAnlagen));

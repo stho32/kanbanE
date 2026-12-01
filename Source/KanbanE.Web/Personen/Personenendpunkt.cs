@@ -44,7 +44,7 @@ internal static class Personenendpunkt
             return WeiseAb(kontext, StatusCodes.Status400BadRequest, "anfrage.ungueltig", "ungueltig");
         }
 
-        var anlage = await personAnlegen.AnlegenAsync(aufrufer, roh, kontext.RequestAborted);
+        var anlage = await personAnlegen.AnlegenAsync(aufrufer.Id, roh, kontext.RequestAborted);
         return Beantworte(kontext, anlage);
     }
 
@@ -74,7 +74,7 @@ internal static class Personenendpunkt
 
     private static IResult Beantworte(HttpContext kontext, Personenanlage anlage) => anlage switch
     {
-        Personenanlage.Angelegt angelegt => BestaetigeAnlage(angelegt.Angaben),
+        Personenanlage.PersonAngelegt angelegt => BestaetigeAnlage(angelegt.Angaben),
         Personenanlage.Ungueltig ungueltig => WeiseAb(kontext, StatusCodes.Status400BadRequest, ungueltig.Fehlercode, "ungueltig"),
         Personenanlage.KuerzelVergeben => WeiseAb(kontext, StatusCodes.Status409Conflict, "person.kuerzel-vergeben", "kuerzel-vergeben"),
         Personenanlage.ZuViele => WeiseAb(kontext, StatusCodes.Status409Conflict, "person.zu-viele", "zu-viele"),

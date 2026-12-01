@@ -1,4 +1,3 @@
-using KanbanE.BL.Benutzer;
 using KanbanE.BL.Datenzugriff;
 
 namespace KanbanE.BL.Personen;
@@ -8,7 +7,7 @@ public sealed class PersonAnlegen(string verbindungszeichenfolge, TimeProvider u
     private readonly PersonenRepository _repository = new();
     private readonly SqlZugriff _sql = new();
 
-    public async Task<Personenanlage> AnlegenAsync(AngemeldeterBenutzer aufrufer, Personenrohangaben roh, CancellationToken ct)
+    public async Task<Personenanlage> AnlegenAsync(int aufrufenderBenutzerId, Personenrohangaben roh, CancellationToken ct)
     {
         var (angaben, fehlercode) = Personenangabenregel.Pruefe(roh);
         if (angaben is null)
@@ -16,7 +15,7 @@ public sealed class PersonAnlegen(string verbindungszeichenfolge, TimeProvider u
             return new Personenanlage.Ungueltig(fehlercode!);
         }
 
-        var person = new NeuePerson(angaben.Kuerzel, angaben.Name, angaben.Art, uhr.GetUtcNow(), aufrufer.Id);
+        var person = new NeuePerson(angaben.Kuerzel, angaben.Name, angaben.Art, uhr.GetUtcNow(), aufrufenderBenutzerId);
         var (ausgang, _) = await SpeichereAsync(person, ct);
         return ErgebnisAus(ausgang, angaben);
     }
@@ -27,7 +26,7 @@ public sealed class PersonAnlegen(string verbindungszeichenfolge, TimeProvider u
 
     private static Personenanlage ErgebnisAus(Personenspeicherung ausgang, Personenangaben angaben) => ausgang switch
     {
-        Personenspeicherung.Angelegt => new Personenanlage.Angelegt(angaben),
+        Personenspeicherung.Angelegt => new Personenanlage.PersonAngelegt(angaben),
         Personenspeicherung.KuerzelVergeben => new Personenanlage.KuerzelVergeben(),
         Personenspeicherung.ZuViele => new Personenanlage.ZuViele(),
         _ => throw new ArgumentOutOfRangeException(nameof(ausgang), ausgang, "Unbekannter Ausgang der Personenspeicherung.")
