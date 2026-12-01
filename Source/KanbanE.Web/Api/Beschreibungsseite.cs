@@ -85,7 +85,7 @@ internal static class Beschreibungsseite
         foreach (var eintrag in parameter.EnumerateArray())
         {
             var name = Kodiere(Text(eintrag, "name"));
-            var ort = Kodiere(Text(eintrag, "in"));
+            var ort = Kodiere(Ortsangabe(Text(eintrag, "in")));
             var beschreibung = Kodiere(Text(eintrag, "description"));
             seite.Append($"<dt><code>{name}</code> ({ort})</dt><dd>{beschreibung}");
             if (eintrag.TryGetProperty("schema", out var schema))
@@ -139,6 +139,15 @@ internal static class Beschreibungsseite
             seite.Append($"""<h3 id="schema-{name}">{name}</h3><pre>{Kodiere(schema.Value.GetRawText())}</pre>""");
         }
     }
+
+    private static string Ortsangabe(string ort) => ort switch
+    {
+        "path" => "Pfad",
+        "query" => "Abfrage",
+        "header" => "Kopfzeile",
+        "cookie" => "Cookie",
+        _ => ort
+    };
 
     private static string Text(JsonElement json, string feld)
     {

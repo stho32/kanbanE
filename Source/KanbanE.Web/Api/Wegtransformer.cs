@@ -33,6 +33,7 @@ internal static class Wegtransformer
 
         ErgaenzeAbweisungen(operation, dokument, kontext.Description.HttpMethod ?? "", "/" + kontext.Description.RelativePath,
             anonymitaet, metadaten.OfType<Fehlerangabe>());
+        Statustexte.ErsetzeStandardtexte(operation.Responses ?? []);
     }
 
     private static void ErgaenzeZugang(OpenApiOperation operation, OpenApiDocument dokument, Anonymitaet anonymitaet)
@@ -104,7 +105,7 @@ internal static class Wegtransformer
         antworten.TryGetValue(status, out var bisher);
         var beschreibung = bisher?.Description;
         var codes = fehler.Codes;
-        if (!string.IsNullOrEmpty(beschreibung))
+        if (!string.IsNullOrEmpty(beschreibung) && !Statustexte.IstStandardtext(fehler.Status, beschreibung))
         {
             codes = $"{beschreibung} | {codes}";
         }

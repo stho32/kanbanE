@@ -53,6 +53,13 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Mensch_die_Beschreibung_liest_dann_sind_Statustexte_und_Ortsangaben_deutsch()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeDeutscheTexteAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_die_kurze_Liste_liest_dann_ist_sie_knapp_und_ordinal_geordnet()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();

@@ -145,4 +145,35 @@ internal sealed partial class Beschreibungspruefung
             }
         }
     }
+
+    private static readonly string[] EnglischeStatustexte =
+    [
+        "OK", "Created", "Accepted", "No Content", "Bad Request", "Unauthorized", "Forbidden", "Not Found", "Conflict",
+        "Request Entity Too Large", "Content Too Large", "Payload Too Large", "Unsupported Media Type", "Too Many Requests"
+    ];
+
+    public async Task PruefeDeutscheTexteAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var englisch = new List<string>();
+        foreach (var ((methode, pfad), operation) in OperationenAus(dokument))
+        {
+            foreach (var antwort in operation.GetProperty("responses").EnumerateObject())
+            {
+                var erstes = Text(antwort.Value, "description").Split(" | ")[0];
+                if (EnglischeStatustexte.Contains(erstes, StringComparer.Ordinal))
+                {
+                    englisch.Add($"{methode} {pfad} {antwort.Name}: {Text(antwort.Value, "description")}");
+                }
+            }
+        }
+
+        Assert.That(englisch, Is.Empty, "Antwortbeschreibungen stehen im Dokument auf Deutsch.");
+        var seite = (await _api.SichtAsync(2)).Inhalt;
+        Assert.That(seite, Does.Not.Contain("(path)").And.Not.Contain("(query)"), "Ortsangaben der Parameter stehen auf Deutsch.");
+        Assert.That(seite, Does.Contain("(Pfad)").And.Contain("(Abfrage)"));
+        var anlage = OperationenAus(dokument)[("POST", BeschreibungApi.Boardanlageweg)].GetProperty("responses");
+        Assert.That(Text(anlage.GetProperty("409"), "description").Split(" | "),
+            Is.EqualTo(new[] { "board.adresse-vergeben", "einrichtung.offen" }), "409 nennt nur die Fehlercodes.");
+    }
 }
