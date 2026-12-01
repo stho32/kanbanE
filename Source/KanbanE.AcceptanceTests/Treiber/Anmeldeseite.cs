@@ -59,6 +59,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     internal Signalansicht Signale => new(_seite);
 
+    internal Klassenansicht Klassen => new(_seite);
+
     public async Task WarteAufMerkanfragenAsync(int anzahl)
     {
         var ende = DateTime.UtcNow.AddSeconds(10);

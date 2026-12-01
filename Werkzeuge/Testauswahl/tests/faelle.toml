@@ -88,7 +88,8 @@ zusatz = ["vertrag.sh", "actionlint"]
 # Der Download des Stammzertifikats (I0018) ergänzt die Datei-Integration und die Browserfläche.
 ausgang = 10
 # I0133 ergänzt eine weitere Integrationsklasse für den Personen-Interactor.
-soll = 1799.66
+# I0023: ebenso drei SQL-Integrationsklassen für die Klassen-Vorgabe.
+soll = 0
 
 [[fall]]
 name = "I0133 – Person anlegen"
@@ -99,6 +100,16 @@ pfade = ["Source/KanbanE.BL/Personen/PersonAnlegen.cs",
 ohne_kappung = true
 muss = ["KanbanE.BL.IntegrationTests.Personen.PersonAnlegenTests",
         "KanbanE.AcceptanceTests.Testfaelle.Personen.PersonAnlegenTests"]
+
+[[fall]]
+name = "I0023 – Klassen-Vorgabe"
+pfade = ["Source/KanbanE.BL/Klassenvorgabe/KlassenAuskunft.cs",
+         "Source/KanbanE.Web/wwwroot/klassen.js",
+         "Source/KanbanE.AcceptanceTests/Testfaelle/Klassenvorgabe/KlassenpflegeApiTests.cs",
+         "Source/KanbanE.AcceptanceTests/Testfaelle/Klassenvorgabe/KlassenpflegeBrowserTests.cs"]
+ohne_kappung = true
+muss = ["KlassenpflegeApiTests", "KlassenpflegeBrowserTests"]
+erwartet = ["KlassenRepositoryTests", "KlassenAuskunftTests", "KlassenvorgabePflegenTests"]
 
 [[fall]]
 name = "I0013 – Ablageordner"

@@ -76,8 +76,20 @@ zieht = ["Benutzer"]
 [themen.Datenzugriff]
 [themen.Migrationen]
 [themen.Signale]
+[themen.Klassenvorgabe]
+[themen.Farben]
+zieht = ["Signale", "Klassenvorgabe"]
 
 # Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/klassen.*"
+wirkung = "thema"
+thema = "Klassenvorgabe"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Klassen*"
+wirkung = "thema"
+thema = "Klassenvorgabe"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/signale.*"
 wirkung = "thema"
