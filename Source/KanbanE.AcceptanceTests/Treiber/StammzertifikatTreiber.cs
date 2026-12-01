@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using KanbanE.AcceptanceTests.Testumgebung;
@@ -39,7 +40,7 @@ internal sealed class StammzertifikatTreiber(Testkonfiguration konfiguration)
     {
         var client = ApiTreiber.MitStammzertifikat(Ziel);
         var antwort = await client.RufeAsync(adresse, "/api/instanz");
-        Assert.That(antwort.Status, Is.EqualTo(200));
+        Assert.That(antwort.Status, Is.EqualTo((int)HttpStatusCode.OK));
     }
 
     public async Task PruefeFehlendenBestandAsync()

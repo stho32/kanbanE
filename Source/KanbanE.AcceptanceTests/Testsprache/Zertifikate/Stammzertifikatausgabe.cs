@@ -70,8 +70,14 @@ internal sealed class Stammzertifikatausgabe : IAsyncDisposable
 
     public Task WennDerBetreiberDasStammzertifikatHolt() => _treiber.PruefeAusgabeAsync();
 
-    public Task DannVertrautEinClientDerInstanzMitDerDatei() =>
-        _treiber.PruefeVertrauenAsync(_instanz?.Adresse ?? throw new InvalidOperationException("Keine laufende Instanz."));
+    public Task DannVertrautEinClientDerInstanzMitDerDatei()
+    {
+        if (_instanz is null)
+        {
+            throw new InvalidOperationException("Keine laufende Instanz.");
+        }
+        return _treiber.PruefeVertrauenAsync(_instanz.Adresse);
+    }
 
     public Task DannMussDieInstanzZuerstStarten() => _treiber.PruefeFehlendenBestandAsync();
 

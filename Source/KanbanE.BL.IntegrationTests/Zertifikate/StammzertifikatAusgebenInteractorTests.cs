@@ -94,6 +94,12 @@ public sealed class StammzertifikatAusgebenInteractorTests
         Assert.That(File.ReadAllBytes(bestand.CaPem), Is.EqualTo(vorherZertifikat));
         Assert.That(bestand.DateienImZertifikatsordner(), Is.EqualTo(vorherDateien));
         Assert.That(Directory.GetFileSystemEntries(bestand.Ordner), Is.EquivalentTo(vorherZieldateien));
-        Assert.That(new FileInfo(ziel).LinkTarget, Is.EqualTo(ziel == bestand.Ziel ? bestand.CaSchluessel : null));
+        string? erwarteterVerweis = null;
+        var zielIstVerweis = ziel == bestand.Ziel;
+        if (zielIstVerweis)
+        {
+            erwarteterVerweis = bestand.CaSchluessel;
+        }
+        Assert.That(new FileInfo(ziel).LinkTarget, Is.EqualTo(erwarteterVerweis));
     }
 }

@@ -19,7 +19,11 @@ public static class Sonderlauf
             throw new StartVerweigertException(Startcode.Konfiguration, $"{Stammzertifikatschalter} darf nur einmal angegeben werden.");
         }
 
-        var zielposition = schalter + 1;
+        return LiesZieldatei(argumente, schalter + 1);
+    }
+
+    private static string LiesZieldatei(string[] argumente, int zielposition)
+    {
         var zielFehlt = zielposition == argumente.Length || string.IsNullOrWhiteSpace(argumente[zielposition]) ||
             argumente[zielposition].StartsWith("--", StringComparison.Ordinal);
         if (zielFehlt)

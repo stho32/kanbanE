@@ -10,8 +10,7 @@ internal static class Stammzertifikatdatei
 
     internal static void Schreibe(Ausgabeziel ziel, Stammzertifikat zertifikat)
     {
-        var zielordner = Path.GetDirectoryName(ziel.Pfad)!;
-        var zwischendatei = Path.Combine(zielordner, $".stammzertifikat-{Guid.NewGuid():N}.neu");
+        var zwischendatei = Path.Combine(ziel.Ordner, $".stammzertifikat-{Guid.NewGuid():N}.neu");
         try
         {
             SchreibeUndErsetze(zwischendatei, ziel.Pfad, zertifikat.Pem);
@@ -19,7 +18,7 @@ internal static class Stammzertifikatdatei
         catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException)
         {
             throw new StartVerweigertException(Startcode.Konfiguration,
-                $"Stammzertifikat: {zielordner}: Zieldatei kann nicht geschrieben werden.", fehler);
+                $"Stammzertifikat: {ziel.Ordner}: Zieldatei kann nicht geschrieben werden.", fehler);
         }
     }
 

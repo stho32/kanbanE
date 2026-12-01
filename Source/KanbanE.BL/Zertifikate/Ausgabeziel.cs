@@ -4,9 +4,16 @@ namespace KanbanE.BL.Zertifikate;
 
 internal sealed class Ausgabeziel
 {
-    private Ausgabeziel(string pfad) => Pfad = pfad;
+    private const int MaximaleVerweise = 40;
+
+    private Ausgabeziel(string pfad, string ordner)
+    {
+        Pfad = pfad;
+        Ordner = ordner;
+    }
 
     internal string Pfad { get; }
+    internal string Ordner { get; }
 
     internal static Ausgabeziel Pruefe(string datei, string zertifikatsordner)
     {
@@ -22,8 +29,8 @@ internal sealed class Ausgabeziel
             var quellordner = Path.TrimEndingDirectorySeparator(Path.GetFullPath(zertifikatsordner));
             PruefeAbstand(ziel, quellordner);
             PruefeAbstand(LoeseVerweiseAuf(ziel), LoeseVerweiseAuf(quellordner));
-            PruefeZielordner(ziel);
-            return new Ausgabeziel(ziel);
+            var zielordner = ErmittleZielordner(ziel);
+            return new Ausgabeziel(ziel, zielordner);
         }
         catch (Exception fehler) when (fehler is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -42,7 +49,7 @@ internal sealed class Ausgabeziel
         }
     }
 
-    private static string LoeseVerweiseAuf(string pfad, int verbleibendeVerweise = 40)
+    private static string LoeseVerweiseAuf(string pfad, int verbleibendeVerweise = MaximaleVerweise)
     {
         var uebergeordnet = Path.GetDirectoryName(pfad);
         if (uebergeordnet is null)
@@ -71,7 +78,7 @@ internal sealed class Ausgabeziel
         return LoeseVerweiseAuf(Path.GetFullPath(verweis, ordner), verbleibendeVerweise - 1);
     }
 
-    private static void PruefeZielordner(string ziel)
+    private static string ErmittleZielordner(string ziel)
     {
         var zielIstOrdner = Path.EndsInDirectorySeparator(ziel) || Directory.Exists(ziel);
         if (zielIstOrdner)
@@ -80,11 +87,17 @@ internal sealed class Ausgabeziel
         }
 
         var ordner = Path.GetDirectoryName(ziel);
+        if (ordner is null)
+        {
+            throw Fehler(ziel, "Ausgabeziel ist kein Dateipfad.");
+        }
         var zielordnerFehlt = !Directory.Exists(ordner);
         if (zielordnerFehlt)
         {
             throw Fehler(ziel, "Zielordner fehlt oder ist nicht zugänglich.");
         }
+
+        return ordner;
     }
 
     private static StartVerweigertException Fehler(string ort, string grund, Exception? ursache = null) =>
