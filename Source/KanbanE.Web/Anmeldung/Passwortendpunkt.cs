@@ -1,7 +1,9 @@
+using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Bremse;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -12,7 +14,12 @@ internal static class Passwortendpunkt
     public static void Bilde(IEndpointRouteBuilder app, Passwortaenderung aenderung)
     {
         Func<HttpContext, Task<IResult>> route = kontext => AendereAsync(kontext, aenderung);
-        app.MapPut("/api/wer/passwort", route);
+        app.MapPut("/api/wer/passwort", route)
+            .Beschreibe("Ändert das eigene Passwort und beendet andere Sitzungen des Benutzers.")
+            .BeschreibeKoerper<Passworteingabe>().Produces(204)
+            .Fehler(400, "anfrage.ungueltig | passwort.zu-kurz | passwort.zu-lang | passwort.bisheriges-falsch")
+            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json")
+            .Fehler(429, "passwort.warten").Fehler(503, "passwort.ueberlastet");
     }
 
     private static async Task<IResult> AendereAsync(HttpContext kontext, Passwortaenderung aenderung)
@@ -117,9 +124,5 @@ internal static class Passwortendpunkt
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
-    private sealed class Passworteingabe(string bisheriges, string neues)
-    {
-        public string Bisheriges { get; } = bisheriges;
-        public string Neues { get; } = neues;
-    }
+    private sealed record Passworteingabe([property: JsonRequired] string Bisheriges, [property: JsonRequired] string Neues);
 }

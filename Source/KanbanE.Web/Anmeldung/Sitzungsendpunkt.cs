@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Bremse;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -12,7 +14,7 @@ internal static class Sitzungsendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, BL.Benutzer.Anmelden.Anmeldung anmeldung, Sitzung sitzung)
     {
-        app.MapPost(Pfad, async (HttpContext kontext) =>
+        Func<HttpContext, Task<IResult>> anmelden = async kontext =>
         {
             var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
             if (!istJson)
@@ -38,7 +40,13 @@ internal static class Sitzungsendpunkt
             var alterWert = Sitzungscookie.Lies(kontext.Request);
             var ergebnis = await anmeldung.AnmeldenAsync(zugangsdaten.Anmeldename, zugangsdaten.Passwort, alterWert, kontext.RequestAborted);
             return Beantworte(kontext.Response, ergebnis);
-        }).Anonym();
+        };
+        app.MapPost(Pfad, anmelden).Anonym()
+            .Beschreibe("Meldet den Benutzer mit Passwort an und setzt sein Sitzungscookie.")
+            .BeschreibeKoerper<Zugangsdaten>().Produces<Anmeldeantwort>()
+            .Fehler(400, "anfrage.ungueltig").Fehler(401, "anmeldung.fehlgeschlagen")
+            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json")
+            .Fehler(429, "anmeldung.warten").Fehler(503, "anmeldung.ueberlastet");
 
         app.MapDelete(Pfad, async (HttpContext kontext) =>
         {
@@ -46,7 +54,7 @@ internal static class Sitzungsendpunkt
             Sitzungscookie.LasseAblaufen(kontext.Response);
             Log.Information("anmeldung.abgemeldet sitzung={Sitzung}", BeschreibeAbmeldung(warBeendet));
             return Results.NoContent();
-        }).Anonym();
+        }).Anonym().Beschreibe("Beendet die Sitzung und lässt das Sitzungscookie ablaufen.").Produces(204);
     }
 
     private static string BeschreibeAbmeldung(bool warBeendet)
@@ -119,5 +127,5 @@ internal static class Sitzungsendpunkt
         return Bremsantwort.Ueberlastet(antwort, "anmeldung.ueberlastet");
     }
 
-    private sealed record Zugangsdaten(string Anmeldename, string Passwort);
+    private sealed record Zugangsdaten([property: JsonRequired] string Anmeldename, [property: JsonRequired] string Passwort);
 }

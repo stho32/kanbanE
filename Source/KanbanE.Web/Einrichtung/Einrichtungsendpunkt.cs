@@ -1,5 +1,7 @@
+using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzer;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -11,7 +13,7 @@ internal static class Einrichtungsendpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, BL.Benutzer.Einrichtung einrichtung)
     {
-        app.MapPost(Pfad, async (HttpContext kontext) =>
+        Func<HttpContext, Task<IResult>> handler = async kontext =>
         {
             var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
             if (!istJson)
@@ -42,7 +44,13 @@ internal static class Einrichtungsendpunkt
 
             var ergebnis = await einrichtung.SuperadminFestlegenAsync(passwort, kontext.RequestAborted);
             return Beantworte(kontext.Response, ergebnis);
-        }).AnonymWaehrendDerEinrichtung();
+        };
+        app.MapPost(Pfad, handler).AnonymWaehrendDerEinrichtung()
+            .Beschreibe("Legt bei offener Einrichtung den Superadmin fest und setzt sein Sitzungscookie.")
+            .BeschreibeKoerper<Einrichtungseingabe>().Produces<Anmeldeantwort>()
+            .Fehler(400, "anfrage.ungueltig | passwort.zu-kurz | passwort.zu-lang")
+            .Fehler(409, "einrichtung.abgeschlossen")
+            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private static string? LiesPasswort(byte[] inhalt)
@@ -55,6 +63,8 @@ internal static class Einrichtungsendpunkt
 
         return Jsonanfrage.Textfeld(dokument, "passwort");
     }
+
+    private sealed record Einrichtungseingabe([property: JsonRequired] string Passwort);
 
     private static IResult Beantworte(HttpResponse antwort, Einrichtungsergebnis ergebnis)
     {

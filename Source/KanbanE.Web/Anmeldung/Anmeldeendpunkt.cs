@@ -1,3 +1,5 @@
+using KanbanE.Web.Api;
+
 namespace KanbanE.Web.Anmeldung;
 
 internal static class Anmeldeendpunkt
@@ -8,6 +10,6 @@ internal static class Anmeldeendpunkt
         {
             var benutzer = Anmeldepflicht.BenutzerAus(kontext);
             return Results.Ok(new Werantwort(benutzer.Anmeldename, benutzer.Kuerzel));
-        });
+        }).Beschreibe("Nennt Anmeldename und Kürzel des angemeldeten Benutzers.").Produces<Werantwort>();
     }
 }
