@@ -114,6 +114,7 @@ internal static class Webanwendung
         Einrichtungsendpunkt.Bilde(app, einrichtung);
         Ablageendpunkt.Bilde(app, ablage);
         Anmeldeendpunkt.Bilde(app);
+        Keyendpunkt.Bilde(app, new ApiKeyAnlegen(keys, zufall, TimeProvider.System, Log.Logger));
         Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
