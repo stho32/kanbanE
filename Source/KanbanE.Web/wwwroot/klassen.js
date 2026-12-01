@@ -41,9 +41,6 @@
   function init() {
     element("klasse-neu").addEventListener("click", ereignis => oeffneFormular(ereignis.currentTarget));
     element("klassen-erneut").addEventListener("click", () => ladeListe());
-    element("signale-bereich").addEventListener("change", ereignis => {
-      window.location.hash = ereignis.currentTarget.value;
-    });
     for (const dialogDomElement of [formularDialogDomElement, entfernenDialogDomElement]) {
       dialogDomElement.querySelector("form").addEventListener("submit", sende);
       dialogDomElement.querySelector("[data-klasse-abbrechen]").addEventListener("click", brichAb);

@@ -37,6 +37,7 @@
   let offeneAktion = null;
 
   function init() {
+    element("signale-bereich").addEventListener("change", wechsleBereich);
     element("signale-erneut").addEventListener("click", () => ladeListe());
     element("signal-neu").addEventListener("click", ereignis => oeffneFormular("anlegen", ereignis.currentTarget));
     for (const dialog of [formulardialog, entferndialog]) {
@@ -46,6 +47,19 @@
     }
 
     baueFarbwahl();
+  }
+
+  function wechsleBereich(ereignis) {
+    switch (ereignis.currentTarget.value) {
+      case "#/instanz/klassen":
+        element("instanz-klassen-link").click();
+        return;
+      case route:
+        element("instanz-signale-link").click();
+        return;
+      default:
+        return;
+    }
   }
 
   function istRoute() {
