@@ -22,6 +22,7 @@ verwandt:
   - A00086
   - A00087
   - A00088
+  - A00089
 domaene: []
 ---
 
@@ -41,6 +42,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 - ausgehend (I0013): `Instanzrecht.DarfAblageFestlegen(benutzer)` (rein, `IstSuperadmin`) für [A00086 Ablageordner](A00086-ablageordner.md); `Einrichtung.Zustand()` bleibt der Zustand des Superadmin-Schritts
 - ausgehend (I0022): `Instanzrecht.DarfSignalePflegen(benutzer)` (rein, `IstSuperadmin`) für [A00087 Signale](A00087-signale.md)
 - ausgehend (I0023): `Instanzrecht.DarfKlassenvorgabePflegen(benutzer)` (rein, `IstSuperadmin`) für [A00088 Klassen-Vorgabe](A00088-klassen-vorgabe.md)
+- ausgehend (I0024): `Instanzrecht.DarfAnwendungsregisterPflegen(benutzer)` (rein, `IstSuperadmin`) für [A00089 Anwendungsregister](A00089-anwendungsregister.md)
 - ausgehend: der aufgelöste Benutzer an [A00015 Rechte](A00015-rechte.md)
 - ausgehend: `GET /api/wer` liefert mit I0094 zusätzlich `kuerzel` (nur neue Felder); eine Frage „gibt es dieses Kürzel?“ für `Aufgaben` ([ADR-0016](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md), Punkt 2); `AngemeldeterBenutzer` trägt `Id` (I0049) und `Kuerzel`
 - ausgehend: je Anmeldeversuch `Fehlversuchsbremse.Buche` ([A00046](A00046-fehlversuchsbremse.md)) mit dem Schlüssel aus `Anmeldeschluessel.Aus` vor dem Hash und `Pruefplatz.BelegeAsync` ([A00047](A00047-pruefplatz.md)) um den Hash; Ergebnisse „gesperrt“ (Wartezeit) und „überlastet“ ([ADR-0019](../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md))
