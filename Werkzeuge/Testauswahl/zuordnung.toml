@@ -53,6 +53,8 @@ leit = ["StartVerweigernTests"]
 leit = ["NurHttpsTests"]
 [themen.Auslieferung]
 leit = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests"]
+[themen.Lizenzen]
+leit = ["LizenzinhaltTests", "LizenzzugangTests"]
 [themen.Oberflaeche]
 leit = ["TastenregisterTests"]
 [themen.Ereignisse]
@@ -151,9 +153,11 @@ wirkung = "stichprobe"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/index.html"
 wirkung = "stichprobe"
+direkt = ["LizenzverweisTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/fonts/**"
 wirkung = "stichprobe"
+direkt = ["LizenzinhaltTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/LIZENZEN.md"
 wirkung = "stichprobe"
@@ -172,6 +176,7 @@ wirkung = "breit"
 [[regeln]]
 muster = "Source/**/*.csproj"
 wirkung = "breit"
+direkt = ["LizenzinhaltTests"]
 [[regeln]]
 muster = "Source/**/*.sln"
 wirkung = "breit"

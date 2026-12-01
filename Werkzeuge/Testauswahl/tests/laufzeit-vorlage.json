@@ -11,6 +11,8 @@
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenVorbelegungImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 42.097279, "tests": 4},
     "KanbanE.AcceptanceTests.Testfaelle.Auslieferung.AuslieferungStartTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 3.549536, "tests": 2},
     "KanbanE.AcceptanceTests.Testfaelle.Auslieferung.AuslieferungTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 5.555805, "tests": 2},
+    "KanbanE.AcceptanceTests.Testfaelle.Lizenzen.LizenzinhaltTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 3, "tests": 1},
+    "KanbanE.AcceptanceTests.Testfaelle.Lizenzen.LizenzzugangTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 6, "tests": 2},
     "KanbanE.AcceptanceTests.Testfaelle.Auslieferung.ProgrammquelleTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 0.006246, "tests": 1},
     "KanbanE.AcceptanceTests.Testfaelle.Benutzer.AnmeldenUndAbmeldenImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 162.6862168, "tests": 19},
     "KanbanE.AcceptanceTests.Testfaelle.Benutzer.AnmeldenUndAbmeldenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 145.3857979, "tests": 22},
