@@ -28,7 +28,8 @@ internal static class Lizenzhinweise
             .Where(eintrag => eintrag.Value.GetProperty("type").GetString() == "package").ToArray();
         var repo = Repository();
         var fonts = Path.Combine(repo, "Source/KanbanE.Web/wwwroot/fonts");
-        var schriften = Directory.GetFiles(fonts, "*.woff2");
+        var schriften = Directory.GetFiles(fonts, "*", SearchOption.AllDirectories)
+            .Where(datei => Path.GetExtension(datei).ToLowerInvariant() is ".woff2" or ".woff" or ".otf" or ".ttf").ToArray();
 
         Assert.That(pakete, Is.Not.Empty);
         Assert.That(schriften, Is.Not.Empty);
@@ -36,12 +37,17 @@ internal static class Lizenzhinweise
         foreach (var paket in pakete)
         {
             var nameUndVersion = paket.Name.Replace('/', ' ');
-            var eintrag = Regex.Match(text, $@"(?m)^### {Regex.Escape(nameUndVersion)}\nLizenz: (?<lizenz>[^\n]+)$");
+            var eintrag = Regex.Match(text, $@"(?m)^### {Regex.Escape(nameUndVersion)}\nLizenz: [^\n]+\n[^\n]*(?:\n(?!\n|### |## )[^\n]+)*");
             Assert.That(eintrag.Success, Is.True, $"NuGet-Paket fehlt oder hat keine Lizenz: {nameUndVersion}");
             if (eintrag.Success)
             {
-                var lizenz = eintrag.Groups["lizenz"].Value;
-                Assert.That(text, Does.Contain($"\n### {lizenz}\n\n"), nameUndVersion);
+                var volltext = Regex.Match(eintrag.Value, @"(?m)^Volltext: (?<titel>[^\n]+)$");
+                Assert.That(volltext.Success, Is.True, $"Volltextverweis fehlt: {nameUndVersion}");
+                if (volltext.Success)
+                {
+                    var titel = Regex.Escape(volltext.Groups["titel"].Value);
+                    Assert.That(text, Does.Match($@"(?m)^### {titel}\n\n(?!#)\s*\S"), $"Volltext fehlt: {nameUndVersion}");
+                }
             }
         }
 
@@ -50,15 +56,32 @@ internal static class Lizenzhinweise
             var dateiname = Path.GetFileName(schrift);
             var teile = Path.GetFileNameWithoutExtension(schrift).Split('-');
             var familie = string.Join(' ', teile.SkipLast(3));
-            Assert.That(text, Does.Contain($"- {familie} (").IgnoreCase, $"Schrift fehlt: {dateiname}");
+            var urheberUndLizenz = @" \([^\n)]+\), SIL Open Font License 1\.1$";
+            var zeile = Regex.IsMatch(text, $@"(?im)^- {Regex.Escape(familie)}{urheberUndLizenz}");
+            Assert.That(zeile, Is.True, $"Schrift ohne Urheber oder Lizenz: {dateiname}");
         }
 
         Assert.That(text, Does.Contain(Normalisiere(File.ReadAllText(Path.Combine(repo, "LICENSE")))));
         Assert.That(text, Does.Contain(Normalisiere(File.ReadAllText(Path.Combine(fonts, "LICENSE-OFL.txt")))));
+        var standardtexte = Path.Combine(repo, "Source/KanbanE.Tools/Lizenztexte");
+        foreach (var datei in new[] { "MIT.txt", "Apache-2.0.txt" })
+        {
+            var volltext = Normalisiere(File.ReadAllText(Path.Combine(standardtexte, datei)));
+            Assert.That(text.Split(volltext), Has.Length.EqualTo(2), $"Genau ein vollständiger Text: {datei}");
+        }
+
         Assert.That(text, Does.Contain("MICROSOFT SOFTWARE LICENSE TERMS")
             .And.Contain("Dieses NuGet-Paket steht nicht unter der MIT-Lizenz, sondern unter den folgenden Bedingungen; Ziffer 3 regelt die Weitergabe."));
         Assert.That(text, Does.Contain("### Azure.Core 1.38.0\nLizenz: MIT\nUrheber: © Microsoft Corporation. All rights reserved."));
         Assert.That(text, Does.Contain("### Serilog 4.4.0\nLizenz: Apache-2.0"));
+        foreach (var plattform in new[] { "win-x64", "linux-x64" })
+        {
+            foreach (var runtime in new[] { "Microsoft.NETCore.App", "Microsoft.AspNetCore.App" })
+            {
+                var name = Regex.Escape($"{runtime}.Runtime.{plattform}");
+                Assert.That(text, Does.Match($@"(?m)^### (?<paket>{name} [^\n]+)\n(?:- [^\n]*\n)*- \k<paket>/THIRD-PARTY-NOTICES\.TXT"), $"{runtime}: {plattform}");
+            }
+        }
     }
 
     private static string Normalisiere(string text) => text.ReplaceLineEndings("\n");
