@@ -85,7 +85,13 @@ internal sealed class ApiTreiber
         var inhalt = await antwort.Content.ReadAsStringAsync();
         var gesetzteCookies = LiesGesetzteCookies(antwort);
         var kopfzeilen = LiesKopfzeilen(antwort);
-        return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies, kopfzeilen);
+        ReadOnlyMemory<byte> koerperbytes = default;
+        if (anfrage.KoerperbytesLesen)
+        {
+            koerperbytes = await antwort.Content.ReadAsByteArrayAsync();
+        }
+
+        return new Apiantwort((int)antwort.StatusCode, inhalt, gesetzteCookies, kopfzeilen, koerperbytes);
     }
 
     public async Task<string?> SendeOffenenChunkAsync(Uri adresse, string pfad, string cookie, string anfang)
@@ -291,9 +297,11 @@ internal sealed class ApiTreiber
 
 internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null,
     string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false,
-    string? Autorisierung = null, int? AbbruchNachMillisekunden = null, string? Host = null, string? Accept = null);
+    string? Autorisierung = null, int? AbbruchNachMillisekunden = null, string? Host = null, string? Accept = null,
+    bool KoerperbytesLesen = false);
 
-internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen);
+internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen,
+    ReadOnlyMemory<byte> Koerperbytes = default);
 
 internal sealed class GestueckelterInhalt(byte[] bytes) : HttpContent
 {

@@ -1,7 +1,5 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
@@ -56,9 +54,15 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
     public async Task PruefePflichtangabenAsync()
     {
         var dokument = await _api.DokumentAsync();
+        var info = dokument.GetProperty("info");
+        var instanzauskunft = await instanz.RufeInstanzAsync();
+        Assert.That(Text(info, "title"), Is.EqualTo("kanbanE API"));
+        Assert.That(Text(info, "version"), Is.EqualTo(instanzauskunft.Version));
         var anonymitaet = ProtokollierteWege();
-        var schemas = dokument.GetProperty("components").GetProperty("securitySchemes");
-        var sitzung = schemas.GetProperty("Sitzung");
+        var komponenten = dokument.GetProperty("components");
+        var warteschema = komponenten.GetProperty("schemas").GetProperty("Wartezeitantwort");
+        Assert.That(warteschema.GetProperty("properties").TryGetProperty("wartezeitSekunden", out _), Is.True);
+        var sitzung = komponenten.GetProperty("securitySchemes").GetProperty("Sitzung");
         Assert.That(Text(sitzung, "type"), Is.EqualTo("apiKey"), "OpenAPI bezeichnet auch Cookies mit dem Typ apiKey.");
         Assert.That(Text(sitzung, "in"), Is.EqualTo("cookie"));
         Assert.That(Text(sitzung, "name"), Is.EqualTo("__Host-kanbanE-sitzung"));
@@ -164,7 +168,8 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var dokument = BeschreibungApi.LiesJson(zuerst);
         Assert.That(dokument.TryGetProperty("servers", out _), Is.False);
         Assert.That(zuerst.Inhalt, Does.Not.Contain(BeschreibungApi.FremderHost));
-        Assert.That(Encoding.UTF8.GetByteCount(zuerst.Inhalt), Is.LessThanOrEqualTo(262_144));
+        Assert.That(zuerst.Koerperbytes.Length, Is.InRange(1, 262_144));
+        var listenlaenge = 0;
         for (var index = 1; index < 200; index++)
         {
             var sicht = index % 3;
@@ -172,18 +177,20 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
             Assert.That(danach.Inhalt, Does.Not.Contain(BeschreibungApi.FremderHost));
             if (sicht == 0)
             {
-                Assert.That(Encoding.UTF8.GetBytes(danach.Inhalt), Is.EqualTo(Encoding.UTF8.GetBytes(zuerst.Inhalt)));
+                Assert.That(danach.Koerperbytes.Span.SequenceEqual(zuerst.Koerperbytes.Span), Is.True,
+                    "OpenAPI muss mit anderem Host byte-gleich sein.");
             }
             if (sicht == 1)
             {
-                Assert.That(Encoding.UTF8.GetByteCount(danach.Inhalt), Is.LessThanOrEqualTo(32_768));
+                listenlaenge = danach.Koerperbytes.Length;
+                Assert.That(listenlaenge, Is.InRange(1, 32_768));
             }
         }
 
         var bauzeilen = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.beschreibung-gebaut").ToArray();
         Assert.That(bauzeilen, Has.Length.EqualTo(1));
         Assert.That(bauzeilen.Single().Zahl("anzahl"), Is.EqualTo(ProtokollierteWege().Count));
-        TestContext.Out.WriteLine($"200 Abrufe, ein Bau, OpenAPI: {Encoding.UTF8.GetByteCount(zuerst.Inhalt)} Byte.");
+        TestContext.Out.WriteLine($"200 Abrufe, ein Bau, OpenAPI: {zuerst.Koerperbytes.Length} Byte, Wegliste: {listenlaenge} Byte.");
     }
 
     private async Task PruefeFreieSichtenAsync(bool einrichtungOffen)

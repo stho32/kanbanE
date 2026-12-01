@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Testsprache;
@@ -18,12 +19,12 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Passwortweg = "/api/wer/passwort";
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
     public const string Seitenweg = "/api/boards/{slug}/spalten/{id}/karten";
-    private static readonly string[] Sichten = ["/api/openapi.json", "/api/endpunkte", "/api"];
+    private static readonly ImmutableArray<string> Sichten = ["/api/openapi.json", "/api/endpunkte", "/api"];
 
     public async Task<Apiantwort> SichtAsync(int index, string? host = null)
     {
         var pfad = Sichten[index];
-        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, pfad, Host: host, Accept: Json));
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, pfad, Host: host, Accept: Json, KoerperbytesLesen: true));
         Assert.That(antwort.Status, Is.EqualTo(200), $"GET {pfad}: {antwort.Inhalt}");
         Assert.That(antwort.Kopfzeilen, Does.Contain("cache-control: no-store"), pfad);
         return antwort;
