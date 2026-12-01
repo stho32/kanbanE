@@ -20,6 +20,7 @@ using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Signale;
 using KanbanE.BL.Personen;
+using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.BL.Start;
 using KanbanE.BL.Zertifikate;
 using KanbanE.Web.Anmeldung;
@@ -133,7 +134,9 @@ internal static class Webanwendung
         new Benutzerverwaltungsendpunkt(new BenutzerAuflisten(verzeichnis), new Benutzersuche(verzeichnis)).Bilde(app);
         var signale = new SignalRepository(konfiguration.Datenbank);
         new Signaleendpunkt(new SignalAuskunft(signale), new SignalePflegen(signale, TimeProvider.System, Log.Logger)).Bilde(app);
-        Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System));
+        var personenverzeichnis = new PersonenverzeichnisRepository(konfiguration.Datenbank);
+        Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System), new PersonenLesen(personenverzeichnis),
+            new Personensuche(personenverzeichnis));
         var klassen = new KlassenRepository(konfiguration.Datenbank);
         var klassenauskunft = new KlassenAuskunft(klassen);
         new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);

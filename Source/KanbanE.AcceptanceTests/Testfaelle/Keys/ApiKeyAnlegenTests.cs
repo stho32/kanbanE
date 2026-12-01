@@ -44,10 +44,10 @@ public sealed class ApiKeyAnlegenTests
     }
 
     [Test]
-    public async Task Wenn_alle_registrierten_Api_Wege_abgetastet_werden_dann_erlauben_nur_der_Wer_Weg_und_die_Benutzersuche_einen_Key()
+    public async Task Wenn_alle_registrierten_Api_Wege_abgetastet_werden_dann_erlauben_nur_der_Wer_Weg_und_die_Lesewege_fuer_Personen_und_Benutzer_einen_Key()
     {
         await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
-        await keys.DannSindGenauWerUndBenutzersucheFuerKeysGeoeffnetAsync();
+        await keys.DannSindGenauWerUndDieLesewegeFuerKeysGeoeffnetAsync();
     }
 
     [Test]

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using KanbanE.Web.Protokoll;
 using Microsoft.Extensions.FileProviders;
 
 namespace KanbanE.Web;
@@ -51,10 +52,31 @@ internal sealed partial class Startseite
             return;
         }
 
+        // „//api/personen“ liegt für die Anmeldepflicht nicht unter /api: ein solcher Pfad bekommt nie die Startseite mit 200.
+        var siehtAusWieEinApiWeg = IstApiPfadMitLeerenSegmenten(kontext.Request.Path.Value);
+        if (siehtAusWieEinApiWeg)
+        {
+            kontext.Response.StatusCode = StatusCodes.Status404NotFound;
+            await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, "weg.unbekannt"), kontext.RequestAborted);
+            return;
+        }
+
         kontext.Response.ContentType = "text/html; charset=utf-8";
         kontext.Response.Headers.CacheControl = "no-cache";
         kontext.Response.ContentLength = _inhalt.Length;
         await kontext.Response.Body.WriteAsync(_inhalt, kontext.RequestAborted);
+    }
+
+    private static bool IstApiPfadMitLeerenSegmenten(string? pfad)
+    {
+        if (pfad is null)
+        {
+            return false;
+        }
+
+        var ohneFuehrendeSchraegstriche = pfad.TrimStart('/');
+        var istApiWurzel = string.Equals(ohneFuehrendeSchraegstriche, "api", StringComparison.OrdinalIgnoreCase);
+        return istApiWurzel || ohneFuehrendeSchraegstriche.StartsWith("api/", StringComparison.OrdinalIgnoreCase);
     }
 
     [GeneratedRegex("(?<art>src|href)=\"(?<pfad>/[A-Za-z0-9_.-]+\\.(?:js|css))\"")]

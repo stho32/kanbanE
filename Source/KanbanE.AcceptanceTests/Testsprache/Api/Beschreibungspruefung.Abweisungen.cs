@@ -33,6 +33,11 @@ internal sealed partial class Beschreibungspruefung
     {
         const string boards = BeschreibungApi.Boardanlageweg;
         const string board = boards + "/{slug}";
+        yield return new("GET", PersonenApi.Listenweg, PersonenApi.Listenweg + "?q=a&q=b", null, _sitzung);
+        yield return new("GET", PersonenApi.Listenweg, PersonenApi.Listenweg + "?art=Human", null, _sitzung);
+        yield return new("GET", PersonenApi.Listenweg, PersonenApi.Listenweg + "?seite=0", null, _sitzung);
+        yield return new("GET", PersonenApi.Listenweg, PersonenApi.Listenweg + "?proSeite=0", null, _sitzung);
+        yield return new("GET", PersonenApi.Suchweg, PersonenApi.Suchweg, null, _sitzung);
         yield return new("GET", boards, $"{boards}?sortierung=x", null, _sitzung);
         yield return new("GET", boards, $"{boards}?seite=0", null, _sitzung);
         yield return new("GET", boards, $"{boards}?proSeite=0", null, _sitzung);

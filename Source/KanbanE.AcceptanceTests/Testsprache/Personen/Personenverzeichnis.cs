@@ -1,0 +1,193 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Personen;
+
+internal sealed class Personenverzeichnis : IAsyncDisposable
+{
+    public const string Mi = "mi";
+    public const string PasswortVonMi = "mi-passwort-0815";
+
+    private readonly Testdatenbank _datenbank;
+    private readonly Testkonfiguration _konfiguration;
+    private readonly Testinstanz _instanz;
+    private readonly List<Apianfrage> _anfragen = [];
+
+    private Personenverzeichnis(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz)
+    {
+        _datenbank = datenbank;
+        _konfiguration = konfiguration;
+        _instanz = instanz;
+    }
+
+    public string CookieDesSuperadmins { get; private set; } = "";
+
+    public string CookieVonMi { get; private set; } = "";
+
+    public IReadOnlyList<Apianfrage> GesendeteAnfragen => _anfragen.ToArray();
+
+    public Testinstanz Instanz => _instanz;
+
+    public static async Task<Personenverzeichnis> GegebenEineEingerichteteInstanzMitMiAsync()
+    {
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
+        Personenverzeichnis? verzeichnis = null;
+        try
+        {
+            var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            TestContext.Out.WriteLine($"Personenverzeichnis-Testinstanz PID={instanz.ProzessId} Port={instanz.Port} DB={datenbank.Name}");
+            verzeichnis = new Personenverzeichnis(datenbank, konfiguration, instanz);
+            var (cookie, _) = await EingerichteteInstanz.RichteEinAsync(instanz);
+            verzeichnis.CookieDesSuperadmins = cookie;
+            await Benutzeranlage.LegeAnAsync(datenbank.Verbindungszeichenfolge, Mi, PasswortVonMi);
+            await Personenverzeichnisbestand.BenenneAsync(datenbank.Verbindungszeichenfolge, Mi, "Mira Imhof");
+            verzeichnis.CookieVonMi = await EingerichteteInstanz.MeldeAnAsync(instanz, Mi, PasswortVonMi);
+            return verzeichnis;
+        }
+        catch
+        {
+            if (verzeichnis is not null)
+            {
+                await verzeichnis.DisposeAsync();
+            }
+            else
+            {
+                await konfiguration.DisposeAsync();
+                await datenbank.DisposeAsync();
+            }
+
+            throw;
+        }
+    }
+
+    public Task GegebenDiePersonenAsync(params Verzeichnisperson[] personen) =>
+        Personenverzeichnisbestand.LegeAnAsync(_datenbank.Verbindungszeichenfolge, personen);
+
+    public Task GegebenNummeriertePersonenAsync(string namenspraefix, string kuerzelpraefix, int anzahl, string art) =>
+        Personenverzeichnisbestand.LegeAnAsync(_datenbank.Verbindungszeichenfolge,
+            Personenverzeichnisbestand.Nummeriert(namenspraefix, kuerzelpraefix, anzahl, art));
+
+    public async Task Gegeben45PersonenAsync()
+    {
+        await GegebenDiePersonenAsync(new("arch", "Architekt", "agent"), new("entw", "Entwickler", "agent"), new("plan", "Planer", "agent"));
+        await GegebenNummeriertePersonenAsync("Person", "p", 40, "human");
+    }
+
+    public async Task GegebenDieKollegenAsync()
+    {
+        await GegebenDiePersonenAsync(new("jb", "Jonas Bauer", "human", "jonas.bauer"), new("jk", "Julia Kern", "human"),
+            new("ma", "Maja Roth", "human"), new("am", "Amara Hoff", "human"));
+    }
+
+    public Task<Apiantwort> WennMiDieListeLiestAsync(string abfrage = "") => SendeAsync(PersonenApi.Liste(abfrage, CookieVonMi));
+
+    public Task<Apiantwort> WennDerSuperadminDieListeLiestAsync(string abfrage = "") =>
+        SendeAsync(PersonenApi.Liste(abfrage, CookieDesSuperadmins));
+
+    public Task<Apiantwort> WennMitCookieDieListeGelesenWirdAsync(string? cookie, string abfrage = "") =>
+        SendeAsync(PersonenApi.Liste(abfrage, cookie));
+
+    public Task<Apiantwort> WennMiSuchtAsync(string abfrage) => SendeAsync(PersonenApi.Suche(abfrage, CookieVonMi));
+
+    public Task<Apiantwort> WennDerSuperadminSuchtAsync(string abfrage) => SendeAsync(PersonenApi.Suche(abfrage, CookieDesSuperadmins));
+
+    public Task<Apiantwort> WennMitCookieGesuchtWirdAsync(string? cookie, string abfrage) => SendeAsync(PersonenApi.Suche(abfrage, cookie));
+
+    public Task<Apiantwort> WennMitKeyDieListeGelesenWirdAsync(string autorisierung, string abfrage = "", string? cookie = null) =>
+        SendeAsync(PersonenApi.Liste(abfrage, cookie, autorisierung));
+
+    public Task<Apiantwort> WennMitKeyGesuchtWirdAsync(string autorisierung, string abfrage, string? cookie = null) =>
+        SendeAsync(PersonenApi.Suche(abfrage, cookie, autorisierung));
+
+    public async Task<Apiantwort> WennMitKeyAngelegtWirdAsync(string autorisierung, string? cookie)
+    {
+        var inhalt = JsonSerializer.Serialize(new { kuerzel = "keyperson", name = "Per Key", art = "agent" });
+        return await SendeAsync(new Apianfrage(HttpMethod.Post, PersonenApi.Listenweg, inhalt, "application/json", cookie, Autorisierung: autorisierung));
+    }
+
+    public async Task<(string Mi, string Superadmin)> GegebenKeysVonMiUndDemSuperadminAsync()
+    {
+        var api = new ApiKeyApi(_instanz);
+        var keyVonMi = await LegeKeyAnAsync(api, "key-von-mi", CookieVonMi);
+        var keyDesSuperadmins = await LegeKeyAnAsync(api, "key-des-superadmins", CookieDesSuperadmins);
+        return ($"Bearer {keyVonMi}", $"Bearer {keyDesSuperadmins}");
+    }
+
+    public static string ErfundenerKey(string autorisierung)
+    {
+        var anderesZeichen = 'A';
+        if (autorisierung[11] == 'A')
+        {
+            anderesZeichen = 'B';
+        }
+
+        return autorisierung[..11] + anderesZeichen + autorisierung[12..];
+    }
+
+    public async Task<Apiantwort> SendeAsync(Apianfrage anfrage)
+    {
+        lock (_anfragen)
+        {
+            _anfragen.Add(anfrage);
+        }
+
+        return await _instanz.SendeAsync(anfrage);
+    }
+
+    public async Task<string> MeldeMiAbUndHoleAltesCookieAsync()
+    {
+        var cookie = await EingerichteteInstanz.MeldeAnAsync(_instanz, Mi, PasswortVonMi);
+        await _instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, "/api/sitzung", Cookie: cookie));
+        return cookie;
+    }
+
+    public Task<Rohantwort> SendeRohAsync(string pfad, params string[] kopfzeilen) => _instanz.SendeRohAsync(pfad, kopfzeilen);
+
+    public async Task<(int Personen, int Benutzer, int Sitzungen)> ZaehleBestandAsync()
+    {
+        var verbindung = _datenbank.Verbindungszeichenfolge;
+        return (await Personenverzeichnisbestand.AnzahlAsync(verbindung, "Person"), await Personenverzeichnisbestand.AnzahlAsync(verbindung, "Benutzer"),
+            await Personenverzeichnisbestand.AnzahlAsync(verbindung, "Sitzung"));
+    }
+
+    public async Task<IReadOnlyList<Protokollzeile>> ProtokollNachAsync(string ereignis, int erwarteteAnzahl)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < ende)
+        {
+            var zeilen = _instanz.Konsolenprotokoll();
+            var anzahl = zeilen.Count(zeile => zeile.Ereignis == ereignis);
+            if (anzahl >= erwarteteAnzahl)
+            {
+                return zeilen;
+            }
+
+            await Task.Delay(50);
+        }
+
+        return _instanz.Konsolenprotokoll();
+    }
+
+    public async Task<IReadOnlyList<string>> RoheProtokollzeilenNachDemBeendenAsync()
+    {
+        await _instanz.BeendeGeordnetAsync();
+        return _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToArray();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _instanz.DisposeAsync();
+        await _konfiguration.DisposeAsync();
+        await _datenbank.DisposeAsync();
+    }
+
+    private static async Task<string> LegeKeyAnAsync(ApiKeyApi api, string name, string cookie)
+    {
+        var angelegt = await api.LegeAnAsync(name, cookie);
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        return BenutzerAnlegen.TextfeldAus(angelegt, "schluessel");
+    }
+}

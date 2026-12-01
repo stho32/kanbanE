@@ -208,14 +208,14 @@ internal sealed partial class EigeneKeys(
         await _api.PruefeSitzungswegeMitSitzungAsync(mi, superadmin);
     }
 
-    public async Task DannSindGenauWerUndBenutzersucheFuerKeysGeoeffnetAsync()
+    public async Task DannSindGenauWerUndDieLesewegeFuerKeysGeoeffnetAsync()
     {
         var wege = instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "api.endpunkt").ToArray();
         Assert.That(wege, Has.Length.GreaterThanOrEqualTo(20));
         Assert.That(wege.All(weg => weg.Text("zugangsgrenze") is "anonym" or "sitzung" or "auch-key"), Is.True);
         var keyWege = wege.Where(weg => weg.Text("zugangsgrenze") == "auch-key")
             .Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}");
-        Assert.That(keyWege, Is.EquivalentTo(new[] { "GET /api/wer", "GET /api/benutzer-suche" }));
+        Assert.That(keyWege, Is.EquivalentTo(new[] { "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche" }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);
         Assert.That(adminKey.Status, Is.EqualTo(201));

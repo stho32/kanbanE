@@ -7,10 +7,18 @@ internal static partial class Pfadfeld
     public const string Bewegungsroute = "/api/boards/{slug}/bewegen";
     public const string Benutzerunterweg = "/api/benutzer/{kuerzel}";
     private const int Hoechstlaenge = 200;
+    private const string Personenunterweg = "/api/personen/{kuerzel}";
 
     public static string Standard(HttpRequest anfrage)
     {
         var pfad = anfrage.Path.Value;
+        var liegtUnterEinerPerson = anfrage.Path.StartsWithSegments("/api/personen", StringComparison.OrdinalIgnoreCase, out var personenrest)
+            && personenrest.Value?.Trim('/').Length > 0;
+        if (liegtUnterEinerPerson)
+        {
+            return Personenunterweg;
+        }
+
         var istKartenzug = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var rest)
             && rest.Value?.TrimEnd('/').EndsWith("/bewegen", StringComparison.OrdinalIgnoreCase) == true;
         if (istKartenzug)

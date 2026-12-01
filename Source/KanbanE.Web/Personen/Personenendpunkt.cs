@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using KanbanE.BL.Personen;
+using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -10,17 +11,111 @@ namespace KanbanE.Web.Personen;
 internal static class Personenendpunkt
 {
     private const int AnzahlPflichtfelder = 3;
+    private const string Pfad = "/api/personen";
+    private const string Suchpfad = "/api/personen-suche";
+    private const string Suchtextfehler = "lesen.suche-ungueltig";
+    private const string OhneArtfilter = "-";
 
-    public static void Bilde(IEndpointRouteBuilder app, PersonAnlegen personAnlegen)
+    public static void Bilde(IEndpointRouteBuilder app, PersonAnlegen personAnlegen, PersonenLesen personenLesen, Personensuche personensuche)
     {
+        Func<HttpContext, Task<IResult>> liesListe = kontext => LiesListeAsync(kontext, personenLesen);
+        Func<HttpContext, Task<IResult>> suchePersonen = kontext => SucheAsync(kontext, personensuche);
+        app.MapGet(Pfad, liesListe).AuchMitKey()
+            .Beschreibe("Liest als angemeldeter Benutzer eine Seite der Personen der Instanz, nach Name und Kürzel geordnet.")
+            .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name und Kürzel.")
+            .Abfrage("art", "Optional „human“ oder „agent“; ohne Angabe beide Arten.")
+            .Abfragezahl("seite", "Seitennummer 1 bis 1000 (Vorgabe 1).")
+            .Abfragezahl("proSeite", "1 bis 100 Personen je Seite (Vorgabe 40).")
+            .Produces<Personenlistenantwort>()
+            .Fehler(StatusCodes.Status400BadRequest, "lesen.suche-ungueltig | lesen.art-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig");
+        app.MapGet(Suchpfad, suchePersonen).AuchMitKey()
+            .Beschreibe("Sucht Personen nach dem Anfang des Kürzels oder einem Teil des Namens; höchstens 20 Treffer.")
+            .Abfrage("q", "Pflicht: Suchtext mit 1 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen.")
+            .Produces<Personensuchantwort>()
+            .Fehler(StatusCodes.Status400BadRequest, Suchtextfehler);
         Func<HttpContext, Task<IResult>> handler = kontext => LegePersonAnAsync(kontext, personAnlegen);
-        app.MapPost("/api/personen", handler)
+        app.MapPost(Pfad, handler)
             .Beschreibe("Legt als angemeldeter Benutzer einen Agenten oder einen Menschen ohne Benutzerkonto an.")
             .BeschreibeKoerper<Personenkoerper>().Produces<Personenkoerper>(StatusCodes.Status201Created)
             .Fehler(StatusCodes.Status400BadRequest, "anfrage.ungueltig | kuerzel.ungueltig | name.ungueltig | art.ungueltig")
             .Fehler(StatusCodes.Status409Conflict, "person.kuerzel-vergeben | person.zu-viele")
             .Fehler(StatusCodes.Status413PayloadTooLarge, "anfrage.zu-gross")
             .Fehler(StatusCodes.Status415UnsupportedMediaType, "anfrage.kein-json");
+    }
+
+    private static async Task<IResult> LiesListeAsync(HttpContext kontext, PersonenLesen personenLesen)
+    {
+        var abfrage = kontext.Request.Query;
+        var ergebnis = await personenLesen.AusfuehrenAsync(Lesewert.Aus(abfrage["q"]), Lesewert.Aus(abfrage["art"]), Lesewert.Aus(abfrage["seite"]),
+            Lesewert.Aus(abfrage["proSeite"]), kontext.RequestAborted);
+        return ergebnis switch
+        {
+            Personenleseergebnis.Gelesen gelesen => AntworteMitListe(gelesen, ZugangAus(kontext)),
+            Personenleseergebnis.Abgewiesen abgewiesen => Results.BadRequest(Abweisung.Merke(kontext, FehlercodeAus(abgewiesen.Grund))),
+            _ => throw new InvalidOperationException("Der Ausgang des Lesens der Personen ist unbekannt.")
+        };
+    }
+
+    private static string ZugangAus(HttpContext kontext) => Anmeldepflicht.Zugangstext(Anmeldepflicht.BenutzerAus(kontext).Zugang);
+
+    private static IResult AntworteMitListe(Personenleseergebnis.Gelesen gelesen, string zugang)
+    {
+        var form = gelesen.Form;
+        var seite = gelesen.Seite;
+        Log.Information("personen.gelesen seite={Seite} proSeite={ProSeite} art={Art} eintraege={Eintraege} abfragen={Abfragen} zeilen={Zeilen} zugang={Zugang}",
+            form.Seite, form.ProSeite, ArtfilterAlsText(form.Art), seite.Zeilenanzahl, seite.Lesezaehlung.Abfragen, seite.Lesezaehlung.GelieferteZeilen,
+            zugang);
+        var eintraege = new List<Personenlistenantwort.Eintrag>(seite.Zeilenanzahl);
+        foreach (var zeile in seite)
+        {
+            eintraege.Add(new Personenlistenantwort.Eintrag(zeile.Kuerzel, zeile.Name, Personenangabenregel.ArtAlsText(zeile.Art), zeile.MitBenutzer));
+        }
+
+        return Results.Ok(new Personenlistenantwort(eintraege.AsReadOnly(), form.Seite, form.ProSeite, seite.Gesamt));
+    }
+
+    private static string ArtfilterAlsText(Personenart? art)
+    {
+        if (art is Personenart gewaehlt)
+        {
+            return Personenangabenregel.ArtAlsText(gewaehlt);
+        }
+
+        return OhneArtfilter;
+    }
+
+    private static string FehlercodeAus(Personenlistenformgrund grund) => grund switch
+    {
+        Personenlistenformgrund.Suche => Suchtextfehler,
+        Personenlistenformgrund.Art => "lesen.art-ungueltig",
+        Personenlistenformgrund.Seite => "lesen.seite-ungueltig",
+        Personenlistenformgrund.ProSeite => "lesen.pro-seite-ungueltig",
+        _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund einer ungültigen Personenliste.")
+    };
+
+    private static async Task<IResult> SucheAsync(HttpContext kontext, Personensuche personensuche)
+    {
+        var ergebnis = await personensuche.SucheAsync(Lesewert.Aus(kontext.Request.Query["q"]), kontext.RequestAborted);
+        return ergebnis switch
+        {
+            Personensuchergebnis.Gesucht gesucht => AntworteMitTreffern(gesucht, ZugangAus(kontext)),
+            Personensuchergebnis.Abgewiesen => Results.BadRequest(Abweisung.Merke(kontext, Suchtextfehler)),
+            _ => throw new InvalidOperationException("Der Ausgang der Personensuche ist unbekannt.")
+        };
+    }
+
+    private static IResult AntworteMitTreffern(Personensuchergebnis.Gesucht gesucht, string zugang)
+    {
+        var gefunden = gesucht.Treffer;
+        Log.Information("personen.gesucht treffer={Treffer} mehr={Mehr} zeilen={Zeilen} zugang={Zugang}",
+            gefunden.Trefferanzahl, gesucht.Mehr, gefunden.Lesezaehlung.GelieferteZeilen, zugang);
+        var treffer = new List<Personensuchantwort.Suchtreffer>(gefunden.Trefferanzahl);
+        foreach (var zeile in gefunden)
+        {
+            treffer.Add(new Personensuchantwort.Suchtreffer(zeile.Kuerzel, zeile.Name, Personenangabenregel.ArtAlsText(zeile.Art)));
+        }
+
+        return Results.Ok(new Personensuchantwort(treffer.AsReadOnly(), gesucht.Mehr));
     }
 
     private static async Task<IResult> LegePersonAnAsync(HttpContext kontext, PersonAnlegen personAnlegen)

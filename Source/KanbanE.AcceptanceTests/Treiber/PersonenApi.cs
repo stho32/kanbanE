@@ -6,7 +6,9 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class PersonenApi(Testinstanz instanz, string superadmin)
 {
-    private const string Pfad = "/api/personen";
+    public const string Listenweg = "/api/personen";
+    public const string Suchweg = "/api/personen-suche";
+    private const string Pfad = Listenweg;
     private const string Json = "application/json";
     private const string Erstpasswort = BenutzerAnlegen.PasswortVonJb;
 
@@ -73,5 +75,51 @@ internal sealed class PersonenApi(Testinstanz instanz, string superadmin)
     {
         Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
         Assert.That(BenutzerAnlegen.FehlercodeAus(antwort), Is.EqualTo(code));
+    }
+
+    public static Apianfrage Liste(string abfrage, string? cookie, string? autorisierung = null) =>
+        new(HttpMethod.Get, Listenweg + abfrage, Cookie: cookie, Accept: Json, Autorisierung: autorisierung);
+
+    public static Apianfrage Suche(string abfrage, string? cookie, string? autorisierung = null) =>
+        new(HttpMethod.Get, Suchweg + abfrage, Cookie: cookie, Accept: Json, Autorisierung: autorisierung);
+
+    public static string Fehlercode(Apiantwort antwort)
+    {
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        return dokument.RootElement.GetProperty("fehler").GetString() ?? "";
+    }
+
+    public static IReadOnlyList<string> Feldnamen(Apiantwort antwort)
+    {
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        return dokument.RootElement.EnumerateObject().Select(feld => feld.Name).ToList();
+    }
+
+    public static int Zahl(Apiantwort antwort, string feld)
+    {
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        return dokument.RootElement.GetProperty(feld).GetInt32();
+    }
+
+    public static JsonValueKind ArtDesFelds(Apiantwort antwort, string feld)
+    {
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        return dokument.RootElement.GetProperty(feld).ValueKind;
+    }
+
+    public static IReadOnlyList<IReadOnlyDictionary<string, JsonElement>> Eintraege(Apiantwort antwort) => Liste(antwort, "eintraege");
+
+    public static IReadOnlyList<IReadOnlyDictionary<string, JsonElement>> Treffer(Apiantwort antwort) => Liste(antwort, "treffer");
+
+    private static IReadOnlyList<IReadOnlyDictionary<string, JsonElement>> Liste(Apiantwort antwort, string feld)
+    {
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var zeilen = new List<IReadOnlyDictionary<string, JsonElement>>();
+        foreach (var element in dokument.RootElement.GetProperty(feld).EnumerateArray())
+        {
+            zeilen.Add(element.EnumerateObject().ToDictionary(eigenschaft => eigenschaft.Name, eigenschaft => eigenschaft.Value.Clone()));
+        }
+
+        return zeilen;
     }
 }

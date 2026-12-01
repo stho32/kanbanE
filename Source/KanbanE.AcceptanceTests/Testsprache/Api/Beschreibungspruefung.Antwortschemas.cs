@@ -40,6 +40,8 @@ internal sealed partial class Beschreibungspruefung
         antworten.Add(("PUT", BeschreibungApi.Infoweg), info);
         var lesewege = new[]
         {
+            (PersonenApi.Listenweg, PersonenApi.Listenweg),
+            (PersonenApi.Suchweg, PersonenApi.Suchweg + "?q=s"),
             (BeschreibungApi.Boardanlageweg, $"{BeschreibungApi.Boardanlageweg}?q=vertrag"),
             ("/api/boards/{slug}", $"/api/boards/{slug}"),
             (BeschreibungApi.Seitenweg, $"/api/boards/{slug}/spalten/{spalte}/karten"),
