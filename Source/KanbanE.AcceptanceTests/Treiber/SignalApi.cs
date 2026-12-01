@@ -37,6 +37,23 @@ internal sealed class SignalApi(Testinstanz instanz)
             zeile.GetProperty("schluessel").GetString()!, zeile.GetProperty("bezeichnung").GetString()!,
             zeile.GetProperty("farbe").GetString()!, zeile.GetProperty("eingebaut").GetBoolean())).ToArray();
     }
+
+    public async Task PruefeVertragAsync(string cookie)
+    {
+        var lesen = await ListeAsync(cookie);
+        Assert.That(lesen.Status, Is.EqualTo(200), lesen.Inhalt);
+        Assert.That(lesen.Kopfzeilen, Has.Some.EqualTo("cache-control: no-cache").IgnoreCase);
+        var wege = await instanz.RufeAsync("/api/endpunkte");
+        Assert.That(wege.Status, Is.EqualTo(200), wege.Inhalt);
+        using var dokument = JsonDocument.Parse(wege.Inhalt);
+        var signalwege = dokument.RootElement.GetProperty("endpunkte").EnumerateArray()
+            .Select(weg => (Methode: weg.GetProperty("methode").GetString(), Pfad: weg.GetProperty("pfad").GetString()))
+            .Where(weg => weg.Pfad!.StartsWith(Pfad, StringComparison.Ordinal));
+        Assert.That(signalwege, Is.EquivalentTo(new[]
+        {
+            ("GET", Pfad), ("POST", Pfad), ("PUT", $"{Pfad}/{{schluessel}}"), ("DELETE", $"{Pfad}/{{schluessel}}")
+        }));
+    }
 }
 
 internal sealed record Signalzeile(string Schluessel, string Bezeichnung, string Farbe, bool Eingebaut = false);

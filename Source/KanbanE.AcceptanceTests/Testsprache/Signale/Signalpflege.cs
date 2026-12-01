@@ -57,7 +57,7 @@ internal sealed class Signalpflege(BenutzerAnlegen instanz) : IAsyncDisposable
         }
     }
 
-    public Task<Apiantwort> LiesEndpunkteAsync() => instanz.Instanz.RufeAsync("/api/endpunkte");
+    public Task PruefeVertragAsync() => _api.PruefeVertragAsync(instanz.CookieDesSuperadmins);
 
     public Task<bool> WarteAufProtokollAsync(string ereignis, string feld, string wert) =>
         instanz.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == ereignis && zeile.Text(feld) == wert, 10);

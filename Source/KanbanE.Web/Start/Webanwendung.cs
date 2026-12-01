@@ -13,6 +13,7 @@ using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
+using KanbanE.BL.Signale;
 using KanbanE.BL.Start;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
@@ -21,6 +22,7 @@ using KanbanE.Web.Boards;
 using KanbanE.Web.Benutzer;
 using KanbanE.Web.Einrichtung;
 using KanbanE.Web.Protokoll;
+using KanbanE.Web.Signale;
 using KanbanE.Web.Strom;
 using KanbanE.Web.Zertifikate;
 using Microsoft.AspNetCore.Connections;
@@ -113,6 +115,8 @@ internal static class Webanwendung
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
+        var signale = new SignalRepository(konfiguration.Datenbank);
+        new Signaleendpunkt(new SignalAuskunft(signale), new SignalePflegen(signale, TimeProvider.System, Log.Logger)).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System));
         app.MapFallback("/api/{**rest}", (HttpContext kontext) =>

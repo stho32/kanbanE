@@ -3,7 +3,7 @@ using static KanbanE.AcceptanceTests.Testsprache.Signale.Signalpflege;
 namespace KanbanE.AcceptanceTests.Testfaelle.Signale;
 
 [TestFixture]
-[Category("Akzeptanz"), Category("ErwartetRot")]
+[Category("Akzeptanz")]
 public sealed class SignalePflegenApiTests
 {
     [Test]
@@ -102,5 +102,12 @@ public sealed class SignalePflegenApiTests
         ErwarteAbweisung(await pflege.SendeKoerperAsync(aendern, "{}", "text/plain"), 415, "anfrage.kein-json");
         ErwarteAbweisung(await pflege.SendeKoerperAsync(aendern, """{"fremd":true}"""), 400, "anfrage.ungueltig");
         Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[] { Fragen, Faellig }));
+    }
+
+    [Test]
+    public async Task Die_Auskunft_ist_nicht_ungeprueft_wiederverwendbar_und_alle_Pflegewege_sind_beschrieben()
+    {
+        await using var pflege = await GegebenEingerichteteInstanzAsync();
+        await pflege.PruefeVertragAsync();
     }
 }
