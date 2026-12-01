@@ -124,9 +124,24 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
 
     public async Task MeldeSuperadminAnAsync(string passwort)
     {
-        await _seite.Locator("#anmeldename-anmeldung").FillAsync("superadmin");
+        await MeldeAnAsync("superadmin", passwort);
+    }
+
+    public async Task MeldeAnAsync(string anmeldename, string passwort)
+    {
+        await _seite.Locator("#anmeldename-anmeldung").FillAsync(anmeldename);
         await _seite.Locator("#passwort-anmeldung").FillAsync(passwort);
         await _seite.Locator("#anmelden-knopf").ClickAsync();
+    }
+
+    public async Task OeffneKontoAsync()
+    {
+        await _seite.Locator("#kontoknopf").ClickAsync();
+    }
+
+    public async Task MeldeAbAsync()
+    {
+        await _seite.Locator("#abmelden").PressAsync("Enter");
     }
 
     public async Task SendeAblageordnerAsync(string ordner)

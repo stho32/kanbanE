@@ -154,12 +154,12 @@ public class SuperadminFestlegenImBrowserTests
 
         var formular = await seite.FormularAsync();
         Assert.That(anderer.Status, Is.EqualTo(200));
-        Assert.That(await seite.MeldungAsync(), Does.Contain("Der Superadmin ist bereits festgelegt."));
+        Assert.That(await seite.MeldungAsync(), Does.Contain("Das eingegebene Passwort wurde nicht übernommen. Ist der Ablageordner noch offen, geht es mit Schritt 2 weiter."));
         Assert.That(formular.PasswortIstAktiv, Is.False);
         Assert.That(formular.WiederholungIstAktiv, Is.False);
         Assert.That((await seite.AnlegeknopfAsync()).IstAktiv, Is.False);
         Assert.That(await seite.FokussiertesElementAsync(), Is.EqualTo("Seite neu laden"));
-        Assert.That(await seite.ChipDesSchritts2Async(), Is.EqualTo("folgt"));
+        Assert.That(await seite.ChipDesSchritts2Async(), Is.EqualTo("offen"));
         Assert.That(await seite.SitzungscookieAsync(), Is.Null);
         await PruefeOhneWaagrechtesScrollenAsync(seite);
 

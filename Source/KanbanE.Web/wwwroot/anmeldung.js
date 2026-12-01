@@ -189,6 +189,7 @@
     document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + anmeldename);
     document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + anmeldename);
     seite.setzeSichtbar("konto", true);
+    seite.setzeSichtbar("passwort-aendern-link", !nurEinrichtung);
     if (nurEinrichtung) {
       kanbanE.boardAnlegen.verberge();
     } else {
@@ -218,7 +219,7 @@
   function oeffneKontomenue() {
     document.getElementById("kontoknopf").setAttribute("aria-expanded", "true");
     seite.setzeSichtbar("kontomenue", true);
-    document.getElementById("passwort-aendern-link").focus();
+    bedienbareKontoeintraege()[0]?.focus();
   }
 
   function schliesseKontomenue() {
@@ -242,21 +243,21 @@
     const istPfeil = ereignis.key === "ArrowDown" || ereignis.key === "ArrowUp";
     if (istPfeil) {
       ereignis.preventDefault();
-      const abmelden = document.getElementById("abmelden");
-      const passwort = document.getElementById("passwort-aendern-link");
-      if (document.activeElement === passwort && !abmelden.disabled) {
-        abmelden.focus();
-        return;
-      }
-
-      passwort.focus();
+      const eintraege = bedienbareKontoeintraege();
+      const position = eintraege.indexOf(document.activeElement);
+      eintraege[(position + 1) % eintraege.length]?.focus();
     }
+  }
+
+  function bedienbareKontoeintraege() {
+    return Array.from(document.querySelectorAll("#kontomenue [role=menuitem]"))
+      .filter(eintrag => !eintrag.hidden && !eintrag.disabled);
   }
 
   // Tab hinter dem letzten oder Umschalt+Tab vor dem ersten bedienbaren Eintrag verlässt das Menü; hinter dem letzten Eintrag
   // gibt es kein Ziel im Dokument, daher meldet focusout hier kein relatedTarget.
   function verlaesstDenMenueRand(ereignis) {
-    const eintraege = Array.from(document.querySelectorAll("#kontomenue [role=menuitem]")).filter(eintrag => !eintrag.disabled);
+    const eintraege = bedienbareKontoeintraege();
     const randeintrag = ereignis.shiftKey ? eintraege[0] : eintraege[eintraege.length - 1];
     return document.activeElement === randeintrag;
   }

@@ -172,7 +172,7 @@
   }
 
   function zeigeBereitsFestgelegt() {
-    zeigeFestlegemeldung("Der Superadmin ist bereits festgelegt.", "Diese Einrichtung ist abgeschlossen. Das eingegebene Passwort wurde nicht übernommen.");
+    zeigeFestlegemeldung("Der Superadmin ist bereits festgelegt.", "Das eingegebene Passwort wurde nicht übernommen. Ist der Ablageordner noch offen, geht es mit Schritt 2 weiter.");
     zeigeSchritte("bereits-festgelegt");
     sperreFormular();
     seite.setzeZustand("bereits-festgelegt");
@@ -182,7 +182,7 @@
   function zeigeSchritte(zustand) {
     const schritte = {
       "leer": { lead: "Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.", schritt1: "in Arbeit", schritt1Fertig: false, schritt2: "wartet", chip: "wartet auf Schritt 1" },
-      "bereits-festgelegt": { lead: "Ein zweites Festlegen des Superadmins ist nicht möglich.", schritt1: "abgeschlossen", schritt1Fertig: true, schritt2: "folgt", chip: "folgt" }
+      "bereits-festgelegt": { lead: "Der Superadmin ist bereits festgelegt. Ein zweites Festlegen ist nicht möglich.", schritt1: "abgeschlossen", schritt1Fertig: true, schritt2: "offen", chip: "offen" }
     }[zustand];
 
     document.getElementById("lead").textContent = schritte.lead;
