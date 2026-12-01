@@ -54,7 +54,9 @@ internal static class Sitzungsendpunkt
             Sitzungscookie.LasseAblaufen(kontext.Response);
             Log.Information("anmeldung.abgemeldet sitzung={Sitzung}", BeschreibeAbmeldung(warBeendet));
             return Results.NoContent();
-        }).Anonym().Beschreibe("Beendet die Sitzung und lässt das Sitzungscookie ablaufen.").Produces(204);
+        }).Anonym().WithMetadata(new PruefeAutorisierungAuchAnonym())
+            .Beschreibe("Beendet die Sitzung und lässt das Sitzungscookie ablaufen.").Produces(204)
+            .Fehler(401, "anmeldung.erforderlich").Fehler(403, "anmeldung.sitzung-erforderlich");
     }
 
     private static string BeschreibeAbmeldung(bool warBeendet)

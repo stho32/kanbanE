@@ -9,7 +9,8 @@ public static class Instanzrecht
         return benutzer.IstSuperadmin;
     }
 
-    public static bool DarfSignalePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
+    public static bool DarfSignalePflegen(AngemeldeterBenutzer benutzer) =>
+        benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 
     public static bool DarfKlassenvorgabePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
 }

@@ -20,11 +20,32 @@ internal static class ApiWege
             }
 
             var anonymitaet = Anonymitaet.Des(endpunkt);
+            var zugangsgrenze = Zugangsgrenze(endpunkt, anonymitaet);
             foreach (var methode in MethodenDes(endpunkt))
             {
-                Log.Information("api.endpunkt methode={Methode} pfad={Pfad} anonym={Anonym}", methode, pfad, anonymitaet.Art);
+                Log.Information("api.endpunkt methode={Methode} pfad={Pfad} anonym={Anonym} zugangsgrenze={Zugangsgrenze}",
+                    methode, pfad, anonymitaet.Art, zugangsgrenze);
             }
         }
+    }
+
+    private static string Zugangsgrenze(RouteEndpoint endpunkt, Anonymitaet anonymitaet)
+    {
+        var istAnonym = anonymitaet != Anonymitaet.Keine;
+        var erlaubtKey = Keyfreigabe.GiltFuer(endpunkt);
+        if (istAnonym && erlaubtKey)
+        {
+            throw new InvalidOperationException($"Widersprüchliche Zugangsgrenze: {endpunkt.DisplayName}");
+        }
+        if (istAnonym)
+        {
+            return "anonym";
+        }
+        if (erlaubtKey)
+        {
+            return "auch-key";
+        }
+        return "sitzung";
     }
 
     private static IReadOnlyList<string> MethodenDes(RouteEndpoint endpunkt)

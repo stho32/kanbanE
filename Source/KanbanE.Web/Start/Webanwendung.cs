@@ -11,6 +11,7 @@ using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Aendern;
+using KanbanE.BL.Benutzer.Keys;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Klassenvorgabe;
 using KanbanE.BL.Konfiguration;
@@ -101,7 +102,8 @@ internal static class Webanwendung
         };
         app.UseStaticFiles(statischeDateien);
         app.UseRouting();
-        Anmeldepflicht.Setze(app, einrichtung, sitzung);
+        var keys = new ApiKeyRepository(konfiguration.Datenbank);
+        Anmeldepflicht.Setze(app, einrichtung, sitzung, new Schluesselaufloesung(keys));
 
         var version = Programmversion.Lies();
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
