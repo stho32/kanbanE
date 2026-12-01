@@ -13,6 +13,7 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public const string Html = "text/html; charset=utf-8";
     public const string SuperadminPasswort = "korrekt-pferd-42";
     public const string Einrichtungsweg = "/api/einrichtung/superadmin";
+    public const string Ablageweg = "/api/einrichtung/ablage";
     public const string Boardanlageweg = "/api/boards";
     public const string Sitzungsweg = "/api/sitzung";
     public const string Benutzerweg = "/api/benutzer";
@@ -43,6 +44,8 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
         var (cookie, _) = await EingerichteteInstanz.RichteEinAsync(instanz);
         return cookie;
     }
+
+    public string NeuerAblageordner() => instanz.NeuerAblageordner();
 
     public async Task PruefeAnmeldegrenzeAsync(bool einrichtungOffen)
     {

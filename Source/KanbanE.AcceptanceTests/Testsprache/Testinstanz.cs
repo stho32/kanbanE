@@ -193,6 +193,8 @@ internal sealed class Testinstanz : IAsyncDisposable
 
     public string Logordner => _konfiguration.Logordner;
 
+    public string Zertifikatsordner => _konfiguration.Zertifikatsordner;
+
     public string NeuerAblageordner()
     {
         return Directory.CreateDirectory(Path.Combine(_konfiguration.Ordner, $"ablage-{Guid.NewGuid():N}")).FullName;

@@ -18,8 +18,8 @@ internal static class Ablageendpunkt
             .Beschreibe("Legt einmalig den geprüften Ablageordner fest. Nur der Superadmin mit Sitzung darf ihn wählen.")
             .BeschreibeKoerper<Ablageeingabe>().Produces<Ablageantwort>()
             .Fehler(400, "anfrage.ungueltig | ablage.pfad-ungueltig | ablage.nicht-erlaubt | ablage.nicht-vorhanden | ablage.kein-ordner | ablage.nicht-schreibbar")
-            .Fehler(403, "recht.fehlt | herkunft.unzulaessig")
-            .Fehler(409, "einrichtung.offen | ablage.bereits-festgelegt")
+            .Fehler(403, "recht.fehlt")
+            .Fehler(409, "ablage.bereits-festgelegt")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 

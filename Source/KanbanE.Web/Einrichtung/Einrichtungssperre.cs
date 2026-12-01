@@ -35,8 +35,8 @@ internal static class Einrichtungssperre
             }
 
             var zustand = await einrichtung.LiesAsync(kontext.RequestAborted);
-            if (zustand == Einrichtungsschritt.Abgeschlossen
-                || (zustand == Einrichtungsschritt.Ablage && Passt(FreigabenFuerAblage, kontext.Request.Method, kontext.Request.Path)))
+            if (zustand == Einrichtungsschritt.Abgeschlossen ||
+                (zustand == Einrichtungsschritt.Ablage && InAblageschrittFreigegeben(kontext.Request.Method, kontext.Request.Path)))
             {
                 await weiter(kontext);
                 return;
@@ -49,6 +49,9 @@ internal static class Einrichtungssperre
     }
 
     public static bool IstFreigegeben(string methode, PathString pfad) => Passt(FreigegebeneWege, methode, pfad);
+
+    internal static bool InAblageschrittFreigegeben(string methode, PathString pfad) =>
+        IstFreigegeben(methode, pfad) || Passt(FreigabenFuerAblage, methode, pfad);
 
     private static bool Passt(IEnumerable<(string Methode, string Pfad)> wege, string methode, PathString pfad)
     {

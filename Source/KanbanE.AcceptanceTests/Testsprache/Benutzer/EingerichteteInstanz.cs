@@ -27,12 +27,17 @@ internal static class EingerichteteInstanz
 
     internal static async Task<string> VervollstaendigeBestandAsync(Testinstanz instanz)
     {
-        var inhalt = JsonSerializer.Serialize(new { anmeldename = "superadmin", passwort = SuperadminFestlegen.Beispielpasswort });
-        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", inhalt, "application/json"));
-        var cookie = SuperadminFestlegen.SitzungscookieAus(antwort)
-            ?? throw new InvalidOperationException($"Die Anmeldung im Bestand antwortete {antwort.Status}: {antwort.Inhalt}");
+        var cookie = await MeldeAnAsync(instanz, "superadmin", SuperadminFestlegen.Beispielpasswort);
         await LegeAblageFestAsync(instanz, cookie);
         return cookie;
+    }
+
+    internal static async Task<string> MeldeAnAsync(Testinstanz instanz, string anmeldename, string passwort)
+    {
+        var inhalt = JsonSerializer.Serialize(new { anmeldename, passwort });
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", inhalt, "application/json"));
+        return SuperadminFestlegen.SitzungscookieAus(antwort)
+            ?? throw new InvalidOperationException($"Die Anmeldung im Bestand antwortete {antwort.Status}: {antwort.Inhalt}");
     }
 
     internal static async Task<string> LegeAblageFestAsync(Testinstanz instanz, string cookie)
@@ -46,9 +51,14 @@ internal static class EingerichteteInstanz
         return ordner;
     }
 
-    internal static Task<Apiantwort> SendeAblageAsync(Testinstanz instanz, string pfad, string? cookie)
+    internal static Task<Apiantwort> SendeAblageAsync(Testinstanz instanz, string pfad, string? cookie,
+        string? herkunft = null, string? abrufStelle = null, string typ = "application/json")
     {
         var inhalt = JsonSerializer.Serialize(new { pfad });
-        return instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/einrichtung/ablage", inhalt, "application/json", cookie));
+        return SendeAblagekoerperAsync(instanz, inhalt, cookie, herkunft, abrufStelle, typ);
     }
+
+    internal static Task<Apiantwort> SendeAblagekoerperAsync(Testinstanz instanz, string inhalt, string? cookie,
+        string? herkunft = null, string? abrufStelle = null, string typ = "application/json") =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/einrichtung/ablage", inhalt, typ, cookie, herkunft, abrufStelle));
 }

@@ -91,6 +91,11 @@ internal static class Wegtransformer
             SetzeFehler(antworten, dokument, new(409, "einrichtung.offen"), mitAllgemeinerFehlerform: true);
         }
 
+        if (!Einrichtungssperre.InAblageschrittFreigegeben(methode, pfad))
+        {
+            SetzeFehler(antworten, dokument, new(409, "einrichtung.ablage-fehlt"), mitAllgemeinerFehlerform: true);
+        }
+
         var istLesend = HttpMethods.IsGet(methode) || HttpMethods.IsHead(methode) || HttpMethods.IsOptions(methode);
         if (!istLesend)
         {

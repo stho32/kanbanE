@@ -177,6 +177,7 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
         var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logOrdner, logStufe);
+        Testinstanz? instanz = null;
         try
         {
             if (vorhandeneZeile is not null)
@@ -185,7 +186,7 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
                 await File.WriteAllTextAsync(konfiguration.Tagesdatei, vorhandeneZeile + "\n");
             }
 
-            var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
             var lauf = new ProtokollSchreiben(datenbank, konfiguration, instanz, port);
             if (einrichten)
             {
@@ -196,6 +197,10 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
         }
         catch
         {
+            if (instanz is not null)
+            {
+                await instanz.DisposeAsync();
+            }
             await konfiguration.DisposeAsync();
             await datenbank.DisposeAsync();
             throw;

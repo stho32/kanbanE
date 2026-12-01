@@ -12,7 +12,7 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
 
     private readonly Testdatenbank _datenbank;
     private readonly Testkonfiguration _konfiguration;
-    private readonly Testinstanz _instanz;
+    private Testinstanz _instanz;
     private readonly List<Apiantwort> _antworten = [];
     private readonly List<string> _gesendeteInhalte = [];
 
@@ -62,6 +62,18 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
     public async Task<string> WennDieInstanzNachDerEinrichtungGefragtWirdAsync()
     {
         return await _instanz.RufeEinrichtungszustandAsync();
+    }
+
+    internal async Task StarteNeuAsync()
+    {
+        var port = _instanz.Port;
+        await _instanz.DisposeAsync();
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, port, null, null);
+    }
+
+    internal Task LegeBestandsbenutzerAnAsync()
+    {
+        return Benutzeranlage.LegeAnAsync(_datenbank.Verbindungszeichenfolge, "mi", "mi", AnmeldenUndAbmelden.PasswortVonMi);
     }
 
     public async Task<Apiantwort> WennEinClientRuftAsync(string methode, string pfad, string? cookie = null)

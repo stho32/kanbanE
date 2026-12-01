@@ -50,15 +50,20 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
         var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logStufe: logStufe);
+        Testinstanz? instanz = null;
         try
         {
-            var instanz = await Testinstanz.StarteAsync(konfiguration, port, umgebung, null);
+            instanz = await Testinstanz.StarteAsync(konfiguration, port, umgebung, null);
             var (cookie, _) = await EingerichteteInstanz.RichteEinAsync(instanz, superadminPasswort);
             await Benutzeranlage.LegeAnAsync(datenbank.Verbindungszeichenfolge, anmeldename, kuerzel, PasswortVonMi);
             return new AnmeldenUndAbmelden(datenbank, konfiguration, instanz, cookie);
         }
         catch
         {
+            if (instanz is not null)
+            {
+                await instanz.DisposeAsync();
+            }
             await konfiguration.DisposeAsync();
             await datenbank.DisposeAsync();
             throw;
@@ -69,16 +74,21 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
         var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
+        Testinstanz? instanz = null;
         try
         {
             await Altbestand.RichteMiMitEntwicklungUndPrivatImStandVorBoardAnsehenEinAsync(datenbank.Verbindungszeichenfolge,
                 SuperadminFestlegen.Beispielpasswort, PasswortVonMi, anmeldenameJb, passwortJb);
-            var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
             var cookie = await EingerichteteInstanz.VervollstaendigeBestandAsync(instanz);
             return new AnmeldenUndAbmelden(datenbank, konfiguration, instanz, cookie);
         }
         catch
         {
+            if (instanz is not null)
+            {
+                await instanz.DisposeAsync();
+            }
             await konfiguration.DisposeAsync();
             await datenbank.DisposeAsync();
             throw;
