@@ -232,7 +232,7 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
         await Boardsuchbestand.LegeAnAsync(anmeldung.TestdatenbankVerbindung, mi, jb);
     }
 
-    public Task<Boardsperre> HalteDieBoardtabelleGesperrtAsync() => Boardsperre.HalteAsync(anmeldung.TestdatenbankVerbindung);
+    public Task<Boardsperre> HalteDieBoardtabelleGesperrtAsync() => Boardsperre.HalteSchemaAsync(anmeldung.TestdatenbankVerbindung);
 
     public Task<int> NutzungenAsync(string anmeldename) => Datenbankleser.AnzahlNutzungenAsync(anmeldung.TestdatenbankVerbindung, anmeldename);
 
