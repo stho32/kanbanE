@@ -53,6 +53,9 @@ public sealed class KlassenwertTests
     [TestCase("#b04a8c\n")]
     [TestCase(" #b04a8c")]
     [TestCase("RED")]
+    [TestCase("red;background:url(x)")]
+    [TestCase("blue;color:red")]
+    [TestCase("red ")]
     public void Ungueltige_Farben_haben_keinen_Wert(string farbe)
     {
         var ergebnis = Klassenfarbe.Pruefe(farbe, Klassenthemen.Instanz);

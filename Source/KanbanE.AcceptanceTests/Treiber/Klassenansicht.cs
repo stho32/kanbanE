@@ -109,7 +109,10 @@ internal sealed class Klassenansicht(IPage seite)
                 klassen = new[]
                 {
                     new { schluessel = "gueltig", bezeichnung = "Gültig", farbe = "#b04a8c" },
-                    new { schluessel = "ungueltig", bezeichnung = "Ungültig", farbe = "#12345" }
+                    new { schluessel = "ungueltig", bezeichnung = "Ungültig", farbe = "#12345" },
+                    new { schluessel = "name-mit-css", bezeichnung = "Ungültig Name CSS", farbe = "red;background:url(x)" },
+                    new { schluessel = "name-mit-farbe", bezeichnung = "Ungültig Name Farbe", farbe = "blue;color:red" },
+                    new { schluessel = "name-mit-leerzeichen", bezeichnung = "Ungültig Name Leerzeichen", farbe = "red " }
                 }
             }
         }));
@@ -118,6 +121,11 @@ internal sealed class Klassenansicht(IPage seite)
         await Expect(Zeile("Gültig").Locator("[style]")).ToHaveCountAsync(3);
         await Expect(Zeile("Ungültig").Locator(".klasse-vorschau")).ToHaveCountAsync(2);
         await Expect(Zeile("Ungültig").Locator("[style]")).ToHaveCountAsync(0);
+        foreach (var bezeichnung in new[] { "Ungültig Name CSS", "Ungültig Name Farbe", "Ungültig Name Leerzeichen" })
+        {
+            await Expect(Zeile(bezeichnung).Locator(".klasse-vorschau")).ToHaveCountAsync(2);
+            await Expect(Zeile(bezeichnung).Locator("[style]")).ToHaveCountAsync(0);
+        }
     }
 
     public async Task PruefeVerzoegertenRechtsverlustAsync()
