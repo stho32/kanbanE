@@ -108,6 +108,19 @@ public class PersonenverzeichnisRepositoryTests
         Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Person"), Is.EqualTo(vorher));
     }
 
+    [Test]
+    public async Task Wenn_der_suchtext_nur_ein_zeichen_ohne_kollationsgewicht_ist_dann_gilt_er_nicht_als_leer_und_trifft_nichts()
+    {
+        await using var datenbank = await Personenbestand.Mit45PersonenAsync();
+        var repository = new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        var wortverbinder = await repository.LiesSeiteAsync(Form(suchtext: "\u2060", proSeite: 100), CancellationToken.None);
+        var leer = await repository.LiesSeiteAsync(Form(suchtext: "", proSeite: 100), CancellationToken.None);
+
+        Assert.That((wortverbinder.Zeilenanzahl, wortverbinder.Gesamt), Is.EqualTo((0, 0)));
+        Assert.That(leer.Gesamt, Is.EqualTo(45), "Positivkontrolle: ein wirklich leerer Suchtext liest alle");
+    }
+
     [TestCase("\uff05")]
     [TestCase("\uff3f")]
     [TestCase("\uff3b")]

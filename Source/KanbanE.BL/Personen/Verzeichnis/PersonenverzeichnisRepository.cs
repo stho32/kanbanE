@@ -7,11 +7,12 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
 {
     private const byte BeideArten = 0;
 
-    // Suchtext als Parameter in CHARINDEX statt LIKE: %, _ und [ bleiben gewöhnliche Zeichen.
+    // Suchtext als Parameter in CHARINDEX statt LIKE: %, _ und [ bleiben gewöhnliche Zeichen. Ob gesucht wird, entscheidet
+    // @MitSuchtext, nicht ein Vergleich mit N'': ein Zeichen ohne Kollationsgewicht (U+2060) wäre dort gleich leer.
     private const string Filter = """
          WHERE (@Art = 0
             OR p.Art = @Art)
-           AND (@Suchtext = N''
+           AND (@MitSuchtext = 0
             OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
             OR CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) > 0)
         """;
@@ -61,8 +62,8 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
     {
         Abfrageparameter[] parameter =
         [
-            new("@Suchtext", form.Suchtext), new("@Art", ArtAlsZahl(form.Art)), new("@Ueberspringen", form.Ueberspringen),
-            new("@ProSeite", form.ProSeite)
+            new("@Suchtext", form.Suchtext), new("@MitSuchtext", form.Suchtext.Length > 0), new("@Art", ArtAlsZahl(form.Art)),
+            new("@Ueberspringen", form.Ueberspringen), new("@ProSeite", form.ProSeite)
         ];
         return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => LiesSeiteMitGesamtzahlAsync(sql, parameter, ct), ct);
     }

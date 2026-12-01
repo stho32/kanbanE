@@ -46,7 +46,10 @@ public class PersonensucheIntegrationTests
         var gerda = await SucheAsync(suche, "gerda");
         var agent = await SucheAsync(suche, "jona");
 
+        var wortverbinder = await SucheAsync(suche, "\u2060");
+
         Assert.That(mitte.Treffer.Trefferanzahl, Is.Zero);
+        Assert.That(wortverbinder.Treffer.Trefferanzahl, Is.Zero, "ein Zeichen ohne Kollationsgewicht ist kein „alle“");
         Assert.That(anmeldename.Treffer.Trefferanzahl, Is.Zero);
         Assert.That(Kuerzel(gerda), Is.EqualTo(new[] { "gh" }), "Positivkontrolle: Benutzer mit eigener Person ist über den Namen auffindbar");
         Assert.That(Kuerzel(agent), Is.EqualTo(new[] { "bot" }), "eine Person ohne Benutzer ist auffindbar");
