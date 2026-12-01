@@ -15,6 +15,7 @@ verwandt:
   - A00026
   - A00090
   - A00092
+  - A00094
 domaene:
   - D00018
 ---
@@ -28,6 +29,7 @@ Das Topic Personen besitzt `dbo.Person` (Kürzel, Name, Art) für die ganze Inst
 ## Schnittstellen
 
 - eingehend: `Personen.Anlegen(tx, kuerzel, name, art, vonBenutzerId)` → `Id`, innerhalb der Transaktion des Aufrufers (heute `Einrichtung` für `sa`, `BenutzerAnlegen` für Menschen mit Zugang; die Anlage von Agenten und abgebildeten Menschen ohne Benutzer geht über [A00090 Person anlegen](A00090-person-anlegen.md), I0133)
+- eingehend (geplant, ADR-0044): Lesefragen seitenweise und für die Suche für [A00094 Personen lesen](A00094-personen-lesen.md) (`GET /api/personen`, `GET /api/personen-suche`; Merkmal `mitBenutzer` per `LEFT JOIN dbo.Benutzer`, nur lesend)
 - eingehend: Lesefragen nach Kürzel, Name und Art für `Sitzung.Aufloesen`, Zuständige (I0094), Wer-Kopf (I0032)
 - eingehend (I0134, I0021): `Personen.Stilllegen(tx, personId)` für [A00092 Benutzerverwaltung](A00092-benutzerverwaltung.md) beim Löschen eines Benutzers; Zeiten, Zuständigkeiten und Verweise bleiben lesbar, die Person fehlt in der Auswahl
 - ausgehend: Tabelle `dbo.Person` über [A00005 Datenzugriff](A00005-datenzugriff.md); kein Aufruf in `Benutzer` (die Spalte `AngelegtVonBenutzerId` ist nur eine Zahl mit Fremdschlüssel)
@@ -40,6 +42,8 @@ Das Topic Personen besitzt `dbo.Person` (Kürzel, Name, Art) für die ganze Inst
 
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0041: Person anlegen — eigener Weg, für jeden Angemeldeten, Person ohne Benutzer, Obergrenze 1000](../ADRs/0041-person-anlegen-eigener-weg-post-api-personen-fuer-jeden-angemeldeten-person-ohne-benutzer-fuer-agenten-und-abgebildete-menschen-kuerzel-eindeutig-ueber-die-person-obergrenze-1000.md) — Akzeptiert, 2026-12-01
+
+- [ADR-0044: Personen im Browser — Liste und Suche für jeden Angemeldeten, Maske „+ Person“](../ADRs/0044-personen-im-browser-liste-und-suche-fuer-jeden-angemeldeten-als-zwei-wege-im-topic-personen-maske-plus-person-auf-der-seite-personen.md) — Akzeptiert, 2026-12-01
 
 ## Offene Fragen
 
