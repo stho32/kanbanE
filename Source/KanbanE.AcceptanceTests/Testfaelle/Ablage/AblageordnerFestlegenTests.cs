@@ -24,7 +24,7 @@ public sealed class AblageordnerFestlegenTests
         Directory.Delete(ordner);
         await einrichtung.StarteNeuAsync();
         Assert.That(await einrichtung.WennDieInstanzNachDerEinrichtungGefragtWirdAsync(), Is.EqualTo("abgeschlossen"));
-        var boards = await einrichtung.WennEinClientRuftAsync("GET", "/api/boards", cookie);
+        var boards = await einrichtung.WennEinClientRuftAsync("GET", "/api/boards?q=Erstes%20Board", cookie);
         Assert.That(boards.Status, Is.EqualTo(200));
         Assert.That(boards.Inhalt, Does.Contain("Erstes Board"));
     }
@@ -41,8 +41,12 @@ public sealed class AblageordnerFestlegenTests
         Assert.That(SuperadminFestlegen.FehlercodeAus(boards), Is.EqualTo("einrichtung.ablage-fehlt"));
         Assert.That((await einrichtung.WerBinIchAsync(cookie)).Status, Is.EqualTo(200));
         await PruefeGesperrteWegeAsync(einrichtung, cookie);
+        await einrichtung.LegeBestandsbenutzerAnAsync();
+        var mi = await EingerichteteInstanz.MeldeAnAsync(einrichtung.Instanz, "mi", AnmeldenUndAbmelden.PasswortVonMi);
+        await PruefeGesperrteWegeAsync(einrichtung, mi);
         await einrichtung.StarteNeuAsync();
         await PruefeGesperrteWegeAsync(einrichtung, cookie);
+        await PruefeGesperrteWegeAsync(einrichtung, mi);
     }
 
     [Test]
@@ -80,8 +84,13 @@ public sealed class AblageordnerFestlegenTests
         await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
         var instanz = einrichtung.Instanz;
         var ordner = instanz.NeuerAblageordner();
-        var offen = await EingerichteteInstanz.SendeAblageAsync(instanz, ordner, null);
-        PruefeFehler(offen, 409, "einrichtung.offen");
+        var datei = Path.Combine(ordner, "bestand");
+        await File.WriteAllTextAsync(datei, "bleibt");
+        string[] varianten = [ordner, Path.Combine(ordner, "fehlt"), datei, instanz.Logordner, "relativ"];
+        foreach (var variante in varianten)
+        {
+            PruefeFehler(await EingerichteteInstanz.SendeAblageAsync(instanz, variante, null), 409, "einrichtung.offen");
+        }
         var cookie = await EingerichteteInstanz.LegeNurSuperadminFestAsync(instanz);
         await einrichtung.LegeBestandsbenutzerAnAsync();
         var mi = await EingerichteteInstanz.MeldeAnAsync(instanz, "mi", AnmeldenUndAbmelden.PasswortVonMi);
@@ -101,12 +110,10 @@ public sealed class AblageordnerFestlegenTests
         PruefeFehler(await EingerichteteInstanz.SendeAblageAsync(instanz, ordner, cookie, typ: "text/plain"),
             415, "anfrage.kein-json");
         Assert.That(await einrichtung.WennDieInstanzNachDerEinrichtungGefragtWirdAsync(), Is.EqualTo("ablage"));
-        Assert.That(Directory.GetFileSystemEntries(ordner), Is.Empty);
+        Assert.That(Directory.GetFileSystemEntries(ordner), Is.EqualTo(new[] { datei }));
 
         var erster = await EingerichteteInstanz.LegeAblageFestAsync(instanz, cookie);
-        var datei = Path.Combine(ordner, "bestand");
-        await File.WriteAllTextAsync(datei, "bleibt");
-        foreach (var variante in new[] { ordner, Path.Combine(ordner, "fehlt"), datei, instanz.Logordner, "relativ" })
+        foreach (var variante in varianten)
         {
             PruefeFehler(await EingerichteteInstanz.SendeAblageAsync(instanz, variante, cookie), 409, "ablage.bereits-festgelegt");
             PruefeFehler(await EingerichteteInstanz.SendeAblageAsync(instanz, variante, mi), 403, "recht.fehlt");
@@ -144,6 +151,26 @@ public sealed class AblageordnerFestlegenTests
         Assert.That((await EingerichteteInstanz.SendeAblageAsync(einrichtung.Instanz, erlaubterPfad, cookie)).Status, Is.EqualTo(200));
         await einrichtung.StarteNeuAsync();
         Assert.That(einrichtung.Instanz.RoheDateizeilen(), Has.Some.Contains(marke));
+    }
+
+    [Test]
+    [Platform(Exclude = "Win")]
+    public async Task EinDateisystemfehlerGibtDenBetroffenenPfadNichtPreis()
+    {
+        await using var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+        var instanz = einrichtung.Instanz;
+        var cookie = await EingerichteteInstanz.LegeNurSuperadminFestAsync(instanz);
+        var ordner = instanz.NeuerAblageordner();
+        const string marke = "Marke-Ablage-Dateisystem";
+        var unlesbaresSegment = new string('a', 260) + marke;
+
+        var antwort = await EingerichteteInstanz.SendeAblageAsync(instanz, Path.Combine(ordner, unlesbaresSegment), cookie);
+
+        PruefeFehler(antwort, 400, "ablage.nicht-schreibbar");
+        Assert.That(await einrichtung.WennDieInstanzNachDerEinrichtungGefragtWirdAsync(), Is.EqualTo("ablage"));
+        Assert.That(Directory.GetFileSystemEntries(ordner), Is.Empty);
+        await einrichtung.StarteNeuAsync();
+        Assert.That(einrichtung.Instanz.RoheDateizeilen(), Has.None.Contains(marke));
     }
 
     [Test]
