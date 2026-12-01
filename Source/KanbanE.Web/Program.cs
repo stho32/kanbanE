@@ -17,10 +17,11 @@ try
     geheimnisse = Verbindungsgeheimnisse.Aus(konfiguration.Datenbank);
     await WechsleZumVollenLoggerAsync(konfiguration.Protokoll);
     var zertifikatsablage = Zertifikatsablage.NebenDerKonfiguration(startkonfiguration.Pfad);
+    var jetzt = DateTimeOffset.UtcNow;
     var zertifikate = new ZertifikateSicherstellen(zertifikatsablage, new Netzwerkschnittstellen())
-        .Sicherstellen(Environment.MachineName, konfiguration.Adresse, DateTimeOffset.UtcNow);
+        .Sicherstellen(Environment.MachineName, konfiguration.Adresse, jetzt);
     using var serverzertifikat = HttpsEndpunkt.Lade(zertifikate.Server, zertifikatsablage.Ordner);
-    Log.Information("zertifikate.bereit ordner={Ordner} ausgestellt={Ausgestellt}", zertifikatsablage.Ordner, zertifikate.Ausgestellt);
+    Zertifikatsstartprotokoll.Schreibe(zertifikatsablage.Ordner, zertifikate.Ausgestellt, Zertifikatsprotokoll.Aus(zertifikate, jetzt));
 
     new Startvoraussetzungen(new Portprobe()).Pruefe(konfiguration.Adresse, konfiguration.Port);
     var einspielbericht = await new MigrationenEinspielen().EinspielenAsync(konfiguration.Datenbank, DateTimeOffset.Now);
