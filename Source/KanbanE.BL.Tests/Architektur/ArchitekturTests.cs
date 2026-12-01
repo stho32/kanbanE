@@ -114,6 +114,23 @@ public class ArchitekturTests
     }
 
     [Test]
+    public void R4_der_Superadmin_Notweg_ist_nur_am_Programmeinstieg_verdrahtet()
+    {
+        var host = _quelle.QuelldateienMit("KanbanE.Web", text =>
+            Regex.IsMatch(text, @"\b(SuperadminNotweg|ErsetzeSuperadminPasswortAsync|SuperadminNotwegStart)\b"));
+        var bl = _quelle.QuelldateienMit("KanbanE.BL", text =>
+            Regex.IsMatch(text, @"\bErsetzeSuperadminPasswortAsync\b"));
+
+        Assert.That(host, Is.EquivalentTo(new[] { "Program.cs", Path.Combine("Start", "SuperadminNotwegStart.cs") }));
+        Assert.That(bl, Is.EquivalentTo(new[]
+        {
+            Path.Combine("Benutzer", "IBenutzerRepository.cs"),
+            Path.Combine("Benutzer", "NotwegBenutzerRepository.cs"),
+            Path.Combine("Benutzer", "Notweg", "SuperadminNotweg.cs")
+        }));
+    }
+
+    [Test]
     public void R4_keine_Migration_setzt_die_Folge_der_obersten_Plaetze_zurueck()
     {
         var ordner = Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Migrationen");

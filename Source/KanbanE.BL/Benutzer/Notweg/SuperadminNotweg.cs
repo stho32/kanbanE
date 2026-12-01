@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer.Anmelden;
+using KanbanE.BL.Start;
 
 namespace KanbanE.BL.Benutzer.Notweg;
 
@@ -13,8 +14,7 @@ public sealed class SuperadminNotweg(IBenutzerRepository repository, IPasswortve
             var status = Pruefe(paar);
             if (status == Notwegstatus.Gesetzt && paar.Passwort is { } gueltig)
             {
-                var hash = passwort.Hashe(gueltig);
-                return await SpeichereAsync(hash, osBenutzer, ct);
+                return await HasheUndSpeichereAsync(gueltig, osBenutzer, ct);
             }
 
             var keinWeitererVersuch = versuch == eingabe.MaximaleVersuche ||
@@ -28,6 +28,25 @@ public sealed class SuperadminNotweg(IBenutzerRepository repository, IPasswortve
         }
 
         throw new InvalidOperationException("Die Passworteingabe braucht mindestens einen Versuch.");
+    }
+
+    private async Task<Notwegausgang> HasheUndSpeichereAsync(string eingabe, string osBenutzer, CancellationToken ct)
+    {
+        Passworthash? hash = null;
+        try
+        {
+            hash = passwort.Hashe(eingabe);
+            return await SpeichereAsync(hash, osBenutzer, ct);
+        }
+        catch (Exception fehler) when (fehler is not OperationCanceledException)
+        {
+            if (hash is not null)
+            {
+                throw Startausgang.SchuetzeDiagnose(fehler, [eingabe, hash.Wert]);
+            }
+
+            throw Startausgang.SchuetzeDiagnose(fehler, [eingabe]);
+        }
     }
 
     private static Notwegstatus Pruefe(Passwortpaar paar)

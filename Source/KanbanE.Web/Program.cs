@@ -21,14 +21,14 @@ try
         return (int)Startcode.Erfolg;
     }
 
-    if (sonderlauf.IstSuperadminNotweg)
-    {
-        throw new StartVerweigertException(Startcode.Konfiguration, "Der Notweg ist noch nicht verfügbar.");
-    }
-
-    var startkonfiguration = Startkonfiguration.Lies(args);
+    var startkonfiguration = Startkonfiguration.Lies(sonderlauf.Startargumente);
     var konfiguration = startkonfiguration.Werte;
     geheimnisse = Verbindungsgeheimnisse.Aus(konfiguration.Datenbank);
+    if (sonderlauf.IstSuperadminNotweg)
+    {
+        return await SuperadminNotwegStart.FahreAsync(konfiguration.Datenbank);
+    }
+
     await WechsleZumVollenLoggerAsync(konfiguration.Protokoll);
     var zertifikatsablage = Zertifikatsablage.NebenDerKonfiguration(startkonfiguration.Pfad);
     var jetzt = DateTimeOffset.UtcNow;

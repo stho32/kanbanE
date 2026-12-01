@@ -2,6 +2,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Notweg;
 using KanbanE.BL.IntegrationTests.Testhilfen;
+using KanbanE.BL.Start;
 
 namespace KanbanE.BL.IntegrationTests.Benutzer.Notweg;
 
@@ -61,6 +62,34 @@ public sealed class SuperadminNotwegTests
         Assert.That(await Datenbank.ZaehleAsync(db.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Sitzung;"), Is.EqualTo(2));
     }
 
+    [Test]
+    public async Task Wenn_nach_dem_Ersetzen_der_Schreibweg_scheitert_dann_bleiben_Geheimnisse_aus_der_Startdiagnose()
+    {
+        await using var db = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var fall = await NotwegRepositoryTests.LegeSuperadminAnAsync(db);
+        const string marke = "Marke-Notweg-4711";
+        const string testhash = "Testhash-fuer-die-Geheimhaltungsprobe";
+        await Datenbank.FuehreAusAsync(db.Verbindungszeichenfolge, $"""
+            CREATE TRIGGER dbo.ProbeNotweg ON dbo.Sitzung AFTER DELETE AS
+            BEGIN
+                THROW 51000, N'Abbruch der Probe: {marke} {testhash}', 1;
+            END;
+            """);
+        var notweg = new SuperadminNotweg(fall.Repository, new ZaehlendesVerfahren(new Passworthash(testhash)), new GestellteUhr(Jetzt));
+        var eingabe = new GestelltePassworteingabe(new Passwortpaar(marke, marke));
+
+        var fehler = Assert.CatchAsync<Exception>(async () => await notweg.SetzeNeuAsync(eingabe, "betrieb"));
+        var startausgang = Startausgang.Abbilden(fehler!);
+
+        Assert.That(startausgang.Code, Is.EqualTo(Startcode.Unerwartet));
+        Assert.That(startausgang.Ursache, Does.Contain("SqlException: Abbruch der Probe")
+            .And.Not.Contain(marke).And.Not.Contain(testhash));
+        Assert.That(startausgang.Zeile, Does.Not.Contain(marke).And.Not.Contain(testhash));
+        Assert.That(await fall.Repository.LiesPasswortHashAsync(fall.Id, default), Is.EqualTo(fall.AlterHash));
+        Assert.That(await Datenbank.ZaehleAsync(db.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.BenutzerEreignis;"), Is.Zero);
+        Assert.That(await Datenbank.ZaehleAsync(db.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.Sitzung;"), Is.EqualTo(2));
+    }
+
     private sealed class GestelltePassworteingabe(Passwortpaar eingabe) : IPassworteingabe
     {
         public int MaximaleVersuche => 1;
@@ -69,7 +98,7 @@ public sealed class SuperadminNotwegTests
             throw new InvalidOperationException("Umgeleitete Eingabe hat keinen weiteren Versuch.");
     }
 
-    private sealed class ZaehlendesVerfahren : IPasswortverfahren
+    private sealed class ZaehlendesVerfahren(Passworthash? festerHash = null) : IPasswortverfahren
     {
         private readonly Passwort _passwort = new(new Zufall());
 
@@ -78,6 +107,11 @@ public sealed class SuperadminNotwegTests
         public Passworthash Hashe(string passwort)
         {
             AnzahlHashes++;
+            if (festerHash is not null)
+            {
+                return festerHash;
+            }
+
             return _passwort.Hashe(passwort);
         }
 

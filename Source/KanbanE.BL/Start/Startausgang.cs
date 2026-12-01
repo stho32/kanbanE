@@ -14,7 +14,24 @@ public sealed record Startausgang(Startcode Code, string Zeile, string Ursache)
         }
 
         var ursache = ErsteZeileOderKeine(Verberge(fehler.Message, geheimnisse ?? []));
-        return Bilde(Startcode.Unerwartet, "Unerwarteter Fehler beim Start.", $"{fehler.GetType().Name}: {ursache}");
+        var typ = fehler.GetType().Name;
+        if (fehler is GeschuetzteStartdiagnose diagnose)
+        {
+            typ = diagnose.Ursachentyp;
+        }
+
+        return Bilde(Startcode.Unerwartet, "Unerwarteter Fehler beim Start.", $"{typ}: {ursache}");
+    }
+
+    internal static Exception SchuetzeDiagnose(Exception fehler, IReadOnlyCollection<string> geheimnisse)
+    {
+        var sichereZeile = ErsteZeileOderKeine(Verberge(fehler.Message, geheimnisse));
+        if (fehler is StartVerweigertException verweigert)
+        {
+            return new StartVerweigertException(verweigert.Code, sichereZeile);
+        }
+
+        return new GeschuetzteStartdiagnose(fehler.GetType().Name, sichereZeile);
     }
 
     internal static string ErsteZeile(string text)
@@ -55,5 +72,10 @@ public sealed record Startausgang(Startcode Code, string Zeile, string Ursache)
     {
         var zeile = FormattableString.Invariant($"kanbanE: Start verweigert ({(int)code}): {grundFuerStderr}");
         return new Startausgang(code, zeile, ursache);
+    }
+
+    private sealed class GeschuetzteStartdiagnose(string ursachentyp, string sichereZeile) : Exception(sichereZeile)
+    {
+        public string Ursachentyp { get; } = ursachentyp;
     }
 }
