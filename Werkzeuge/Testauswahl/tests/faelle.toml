@@ -81,7 +81,7 @@ zusatz = ["vertrag.sh", "actionlint"]
 # Dazu die vier Datei-Integrationsklassen von I0005 (Zusammenführung in der Merge-Wache).
 # Mit den Integrations- und Leitklassen der Ablage muss ein einzelner Worker kappen.
 ausgang = 10
-soll = 1791.04
+soll = 1718.70
 
 [[fall]]
 name = "I0013 – Ablageordner"
