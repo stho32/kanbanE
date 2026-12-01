@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -146,7 +147,7 @@ internal sealed partial class Beschreibungspruefung
         }
     }
 
-    private static readonly string[] EnglischeStatustexte =
+    private static readonly ImmutableArray<string> EnglischeStatustexte =
     [
         "OK", "Created", "Accepted", "No Content", "Bad Request", "Unauthorized", "Forbidden", "Not Found", "Conflict",
         "Request Entity Too Large", "Content Too Large", "Payload Too Large", "Unsupported Media Type", "Too Many Requests"
