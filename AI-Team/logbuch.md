@@ -546,3 +546,9 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-01 | #188 | Detailplanung | security-reviewer | bestanden | 6 min | Angriffsmatrix-I0019-I0021: 50 Muss/16 Sollte für #188, H/I vorgemerkt (7cfbf15) · claude · sonnet · Lauf 188-security-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-01 | #28 | Kennzahlen | — | — | 2 h 58 min | Läufe 10 (befund 3, bestanden 7) · Rollenzeit 2 h 20 min · Wartezeit 14 min · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 2 h 58 min |
 | 2026-12-01 | #24 | Entwicklertest | entwicklertester | bestanden | 6 min | US-1–US-5 bestanden · opencode · openai/gpt-6.2-sol · Lauf 24-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-01 | #24 | Kennzahlen | — | — | 4 h 54 min | Läufe 11 (befund 1, bestanden 10) · Rollenzeit 2 h 5 min · Wartezeit 9 min · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 4 h 54 min |
+| 2026-12-01 | #189 | Detailplanung | gestalter | bestanden | 29 min | Artboard D0015 Personen · opencode · openai/gpt-6.2-sol · Lauf 189-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-01 | #189 | Detailplanung | product-owner | bestanden | 4 min | D0015 freigegeben, unverändert (a5e1f8b) · claude · sonnet · Lauf 189-product-owner-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-01 | #189 | Detailplanung | security-reviewer | bestanden | 5 min | Angriffsmatrix-I0190: 85 Zeilen, ~57 Muss (1533f2b); E1 Key, E2 Cache-Control offen · claude · sonnet · Lauf 189-security-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-01 | #189 | Detailplanung | architekt | bestanden | 1 min | ADR-0044/R00038 berichtigt (0deb77f) · claude · sonnet · Lauf 189-architekt-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-01 | #191 | Detailplanung | planer | bestanden | 3 min | 259 Bubbles grün, 30 Interactions grün, I0028 gelb (B0391 = Seite → #187) · claude · sonnet · Lauf 191-planer-1 · 0,00 $ · Karte gesamt 0,00 $ |
