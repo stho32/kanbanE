@@ -1,9 +1,8 @@
 using System.Threading.Channels;
-using KanbanE.BL.Ereignisse;
 
-namespace KanbanE.Web.Strom;
+namespace KanbanE.BL.Ereignisse;
 
-internal sealed class Ereignisverteiler : IEreignisverteiler
+public sealed class Ereignisverteiler : IEreignisverteiler
 {
     private const int MeldungenJeAbo = 32;
     private readonly Dictionary<int, HashSet<Abo>> _abosJeBoard = [];
@@ -70,9 +69,9 @@ internal sealed class Ereignisverteiler : IEreignisverteiler
         }
     }
 
-    internal sealed class Abo(Ereignisverteiler verteiler, int boardId) : IDisposable
+    public sealed class Abo(Ereignisverteiler verteiler, int boardId) : IDisposable
     {
-        internal int BoardId { get; } = boardId;
+        public int BoardId { get; } = boardId;
         internal CancellationTokenSource Ueberlauf { get; } = new();
         internal Channel<GeschriebenesEreignis> Kanal { get; } = Channel.CreateBounded<GeschriebenesEreignis>(
             new BoundedChannelOptions(MeldungenJeAbo) { SingleReader = true, SingleWriter = true });

@@ -1,6 +1,6 @@
-namespace KanbanE.Web.Strom;
+namespace KanbanE.BL.Ereignisse;
 
-internal sealed class Stromplaetze
+public sealed class Stromplaetze
 {
     private const int AnzahlJeBenutzer = 10;
     private readonly Dictionary<int, int> _belegt = [];
