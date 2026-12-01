@@ -13,7 +13,7 @@ internal sealed class Repositorysocket : IDisposable
 
     public async Task PruefeNurDieKontrollverbindungAsync()
     {
-        using var klient = new TcpClient();
+        using var klient = new TcpClient(AddressFamily.InterNetwork);
         using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         await klient.ConnectAsync(IPAddress.Loopback, Port, frist.Token);
         using var angenommen = await _listener.AcceptTcpClientAsync(frist.Token);
