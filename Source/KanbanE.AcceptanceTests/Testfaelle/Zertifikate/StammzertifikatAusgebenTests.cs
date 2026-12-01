@@ -4,7 +4,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Zertifikate;
 
 [TestFixture]
 [Category("Akzeptanz")]
-[Category("ErwartetRot")]
 public sealed class StammzertifikatAusgebenTests
 {
     [Test]
@@ -28,5 +27,13 @@ public sealed class StammzertifikatAusgebenTests
     {
         await using var ausgabe = await Stammzertifikatausgabe.GegebenEinBestandOhneStartkonfiguration();
         await ausgabe.WennDerBetreiberDasStammzertifikatHolt();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_Befehl_unvollstaendig_oder_doppelt_ist_dann_entsteht_keine_Datei(bool doppelt)
+    {
+        await using var ausgabe = await Stammzertifikatausgabe.GegebenEinBestandOhneStartkonfiguration();
+        await ausgabe.DannWirdDerUngueltigeBefehlVerweigert(doppelt);
     }
 }

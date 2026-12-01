@@ -53,11 +53,19 @@ internal sealed class Stammzertifikatausgabe : IAsyncDisposable
     {
         await using var bestand = await GegebenEineGestarteteInstanz();
         var ausgabe = GegebenEinLeererZertifikatsordner();
-        foreach (var datei in Directory.EnumerateFiles(bestand._konfiguration.Zertifikatsordner))
+        try
         {
-            File.Copy(datei, Path.Combine(ausgabe._konfiguration.Zertifikatsordner, Path.GetFileName(datei)));
+            foreach (var datei in Directory.EnumerateFiles(bestand._konfiguration.Zertifikatsordner))
+            {
+                File.Copy(datei, Path.Combine(ausgabe._konfiguration.Zertifikatsordner, Path.GetFileName(datei)));
+            }
+            return ausgabe;
         }
-        return ausgabe;
+        catch
+        {
+            await ausgabe.DisposeAsync();
+            throw;
+        }
     }
 
     public Task WennDerBetreiberDasStammzertifikatHolt() => _treiber.PruefeAusgabeAsync();
@@ -66,6 +74,8 @@ internal sealed class Stammzertifikatausgabe : IAsyncDisposable
         _treiber.PruefeVertrauenAsync(_instanz?.Adresse ?? throw new InvalidOperationException("Keine laufende Instanz."));
 
     public Task DannMussDieInstanzZuerstStarten() => _treiber.PruefeFehlendenBestandAsync();
+
+    public Task DannWirdDerUngueltigeBefehlVerweigert(bool doppelt) => _treiber.PruefeUngueltigenBefehlAsync(doppelt);
 
     public async ValueTask DisposeAsync()
     {

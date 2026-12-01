@@ -6,6 +6,8 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class StammzertifikatTreiber(Testkonfiguration konfiguration)
 {
+    private const string Schalter = "--stammzertifikat";
+
     private string Ziel => Path.Combine(konfiguration.Ordner, "kanbanE-ca.pem");
 
     public async Task PruefeAusgabeAsync()
@@ -27,7 +29,8 @@ internal sealed class StammzertifikatTreiber(Testkonfiguration konfiguration)
         Assert.That(befehl.Fehlerausgabe(), Is.Empty);
         if (OperatingSystem.IsLinux())
         {
-            Assert.That((int)File.GetUnixFileMode(Ziel), Is.EqualTo(420)); // 0644
+            var rechte = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead;
+            Assert.That(File.GetUnixFileMode(Ziel), Is.EqualTo(rechte));
         }
         PruefeKeineZertifikatsdaten(befehl);
     }
@@ -52,19 +55,45 @@ internal sealed class StammzertifikatTreiber(Testkonfiguration konfiguration)
         PruefeKeineZertifikatsdaten(befehl);
     }
 
-    private Programmprozess StarteBefehl() => Programmprozess.Starte(konfiguration, null, ["--stammzertifikat", Ziel]);
+    public async Task PruefeUngueltigenBefehlAsync(bool doppelt)
+    {
+        string[] argumente = [Schalter];
+        if (doppelt)
+        {
+            argumente = [Schalter, Ziel, Schalter, "zweites-ziel.pem"];
+        }
+        var dateienVorher = Directory.GetFileSystemEntries(konfiguration.Ordner, "*", SearchOption.AllDirectories);
+        await using var befehl = Programmprozess.Starte(konfiguration, null, argumente);
+        var exitCode = await befehl.WarteAufEndeAsync();
 
-    private void PruefeKeineZertifikatsdaten(Programmprozess befehl)
+        Assert.That(exitCode, Is.EqualTo(2));
+        Assert.That(befehl.Fehlerausgabe(), Has.Count.EqualTo(1));
+        Assert.That(befehl.Fehlerausgabe()[0], Does.StartWith("kanbanE: Start verweigert (2):").And.Contain(Schalter));
+        Assert.That(Directory.GetFileSystemEntries(konfiguration.Ordner, "*", SearchOption.AllDirectories), Is.EquivalentTo(dateienVorher));
+        PruefeKeineZertifikatsdaten(befehl, schluesselErwartet: true);
+    }
+
+    private Programmprozess StarteBefehl() => Programmprozess.Starte(konfiguration, null, [Schalter, Ziel]);
+
+    private void PruefeKeineZertifikatsdaten(Programmprozess befehl, bool schluesselErwartet = false)
     {
         var text = string.Join('\n', befehl.Ausgabe().Concat(befehl.Fehlerausgabe()));
         Assert.That(text, Does.Not.Contain("BEGIN").And.Not.Contain("migration.eingespielt").And.Not.Contain("start.bereit"));
         var caSchluessel = Path.Combine(konfiguration.Zertifikatsordner, "ca.key");
         var schluesselBesteht = File.Exists(caSchluessel);
+        if (schluesselErwartet)
+        {
+            Assert.That(schluesselBesteht, Is.True);
+        }
         if (schluesselBesteht)
         {
-            var zeile = File.ReadLines(caSchluessel).ElementAt(1);
-            Assert.That(zeile, Is.Not.Empty);
-            Assert.That(text.Contains(zeile, StringComparison.Ordinal), Is.False, "Eine Schlüsselzeile wurde ausgegeben.");
+            var schluesselzeilen = File.ReadAllLines(caSchluessel);
+            Assert.That(schluesselzeilen.Length, Is.GreaterThan(2));
+            Assert.That(schluesselzeilen[0], Does.Contain("BEGIN PRIVATE KEY"));
+            foreach (var zeile in schluesselzeilen.Where(zeile => zeile.Length > 0))
+            {
+                Assert.That(text.Contains(zeile, StringComparison.Ordinal), Is.False, "Eine Schlüsselzeile wurde ausgegeben.");
+            }
         }
     }
 }
