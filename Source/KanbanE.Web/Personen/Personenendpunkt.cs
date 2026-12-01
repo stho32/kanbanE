@@ -9,15 +9,18 @@ namespace KanbanE.Web.Personen;
 
 internal static class Personenendpunkt
 {
+    private const int AnzahlPflichtfelder = 3;
+
     public static void Bilde(IEndpointRouteBuilder app, PersonAnlegen personAnlegen)
     {
         Func<HttpContext, Task<IResult>> handler = kontext => LegePersonAnAsync(kontext, personAnlegen);
         app.MapPost("/api/personen", handler)
             .Beschreibe("Legt als angemeldeter Benutzer einen Agenten oder einen Menschen ohne Benutzerkonto an.")
-            .BeschreibeKoerper<Personenkoerper>().Produces<Personenkoerper>(201)
-            .Fehler(400, "anfrage.ungueltig | kuerzel.ungueltig | name.ungueltig | art.ungueltig")
-            .Fehler(409, "person.kuerzel-vergeben | person.zu-viele")
-            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+            .BeschreibeKoerper<Personenkoerper>().Produces<Personenkoerper>(StatusCodes.Status201Created)
+            .Fehler(StatusCodes.Status400BadRequest, "anfrage.ungueltig | kuerzel.ungueltig | name.ungueltig | art.ungueltig")
+            .Fehler(StatusCodes.Status409Conflict, "person.kuerzel-vergeben | person.zu-viele")
+            .Fehler(StatusCodes.Status413PayloadTooLarge, "anfrage.zu-gross")
+            .Fehler(StatusCodes.Status415UnsupportedMediaType, "anfrage.kein-json");
     }
 
     private static async Task<IResult> LegePersonAnAsync(HttpContext kontext, PersonAnlegen personAnlegen)
@@ -48,22 +51,25 @@ internal static class Personenendpunkt
     private static Personenrohangaben? LiesRohangaben(byte[] inhalt)
     {
         using var dokument = Jsonanfrage.LiesObjekt(inhalt);
-        var hatGenauDreiFelder = dokument is not null && dokument.RootElement.EnumerateObject().Take(4).Count() == 3;
-        if (!hatGenauDreiFelder)
+        if (dokument is null)
         {
             return null;
         }
 
-        var kuerzel = Jsonanfrage.Textfeld(dokument!, "kuerzel");
-        var name = Jsonanfrage.Textfeld(dokument!, "name");
-        var art = Jsonanfrage.Textfeld(dokument!, "art");
-        var fehlenTextfelder = kuerzel is null || name is null || art is null;
-        if (fehlenTextfelder)
+        var hatGenauDieAnzahlPflichtfelder = dokument.RootElement.EnumerateObject().Count() == AnzahlPflichtfelder;
+        if (!hatGenauDieAnzahlPflichtfelder)
         {
             return null;
         }
 
-        return new Personenrohangaben(kuerzel!, name!, art!);
+        var kuerzel = Jsonanfrage.Textfeld(dokument, "kuerzel");
+        var name = Jsonanfrage.Textfeld(dokument, "name");
+        var art = Jsonanfrage.Textfeld(dokument, "art");
+        return (kuerzel, name, art) switch
+        {
+            (string kuerzeltext, string namentext, string arttext) => new Personenrohangaben(kuerzeltext, namentext, arttext),
+            _ => null
+        };
     }
 
     private static IResult Beantworte(HttpContext kontext, Personenanlage anlage) => anlage switch

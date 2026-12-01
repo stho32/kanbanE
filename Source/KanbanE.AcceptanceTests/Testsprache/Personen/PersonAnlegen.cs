@@ -55,16 +55,31 @@ internal sealed class PersonAnlegen : IAsyncDisposable
     }
 
     // Ein Key darf später wie eine Sitzung anlegen (I0031).
-    public Task<Apiantwort> WennMiAnlegtAsync(string kuerzel, string name, string art) =>
-        WennMiRohangabenSendetAsync(Angaben(kuerzel, name, art));
-
-    public Task<Apiantwort> WennJbAnlegtAsync(string kuerzel, string name, string art) =>
-        _api.SendeAsync(Angaben(kuerzel, name, art), _jb);
-
-    public Task<Apiantwort> WennMiRohangabenSendetAsync(string inhalt)
+    public async Task MiLegtPersonAnAsync(string kuerzel, string name, string art)
     {
-        _gesendetePersonenangaben.Add(inhalt);
-        return _api.SendeAsync(inhalt, _mi);
+        var antwort = await SendeAlsMiAsync(Angaben(kuerzel, name, art));
+        PersonenApi.PruefeAngelegt(antwort, kuerzel, name, art);
+    }
+
+    public async Task JbLegtMenschenAnAsync(string kuerzel, string name, string anzeigename)
+    {
+        var antwort = await _api.SendeAsync(Angaben(kuerzel, name, "human"), _jb);
+        PersonenApi.PruefeAngelegt(antwort, kuerzel, anzeigename, "human");
+    }
+
+    public async Task MiWirdWegenDerAngabenAbgewiesenAsync(string inhalt, string fehler)
+    {
+        var antwort = await SendeAlsMiAsync(inhalt);
+        PersonenApi.PruefeFormfehler(antwort, fehler);
+    }
+
+    public async Task MiWirdWegenDerAngabenAbgewiesenAsync(string kuerzel, string name, string art, string fehler) =>
+        await MiWirdWegenDerAngabenAbgewiesenAsync(Angaben(kuerzel, name, art), fehler);
+
+    public async Task MiKannPersonWegenKonfliktNichtAnlegenAsync(string kuerzel, string name, string art, string fehler)
+    {
+        var antwort = await SendeAlsMiAsync(Angaben(kuerzel, name, art));
+        PersonenApi.PruefeKonflikt(antwort, fehler);
     }
 
     public async Task Gegeben999PersonenAsync()
@@ -85,30 +100,33 @@ internal sealed class PersonAnlegen : IAsyncDisposable
     {
         var angaben = Angaben("grenze", "Probe", "agent");
         var zuGross = angaben.PadRight(16385);
-        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, null, "text/plain"), 401, "anmeldung.erforderlich");
-        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, _mi, "text/plain"), 415, "anfrage.kein-json");
+        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, null, "text/plain"), PersonenApi.PruefeSitzungFehlt);
+        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, _mi, "text/plain"), PersonenApi.PruefeKeinJson);
         await _api.PruefeAbweisungVorDemLesenAsync(_mi);
         Assert.That(await ZaehleAsync(), Is.EqualTo((3, 3)));
-        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, _mi), 413, "anfrage.zu-gross");
-        await PruefeOhneAnlageAsync(_api.SendeAsync(angaben.PadRight(1024 * 1024), _mi, gestueckelt: true), 413, "anfrage.zu-gross");
+        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, _mi), PersonenApi.PruefeZuGross);
+        await PruefeOhneAnlageAsync(_api.SendeAsync(angaben.PadRight(1024 * 1024), _mi, gestueckelt: true), PersonenApi.PruefeZuGross);
         var erlaubt = await _api.SendeAsync(angaben.PadRight(16384), _mi);
         PersonenApi.PruefeAngelegt(erlaubt, "grenze", "Probe", "agent");
     }
 
-    public Task<Apiantwort> WennSuperadminBenutzerAnlegtAsync(string anmeldename, string kuerzel) =>
-        _api.LegeBenutzerAnAsync(anmeldename, kuerzel);
-
-    public async Task DannKannEinAbgebildeterMenschSichNichtAnmeldenAsync()
+    public async Task SuperadminLegtBenutzerAnAsync(string anmeldename, string kuerzel)
     {
-        var anmeldung = await _api.MeldeAnAsync("pk");
-        Assert.That(anmeldung.Status, Is.EqualTo(401), anmeldung.Inhalt);
-        Assert.That(anmeldung.GesetzteCookies, Is.Empty);
+        var antwort = await _api.LegeBenutzerAnAsync(anmeldename, kuerzel);
+        PersonenApi.PruefeBenutzerAngelegt(antwort);
     }
+
+    public async Task SuperadminKannBenutzerMitVergebenemKuerzelNichtAnlegenAsync(string anmeldename, string kuerzel)
+    {
+        var antwort = await _api.LegeBenutzerAnAsync(anmeldename, kuerzel);
+        PersonenApi.PruefeKonflikt(antwort, "benutzer.kuerzel-vergeben");
+    }
+
+    public Task DannKannEinAbgebildeterMenschSichNichtAnmeldenAsync() => _api.PruefeAnmeldungAbgewiesenAsync("pk");
 
     public async Task DannBleibtDieArtUnveraendertAsync()
     {
-        var aenderungsversuch = await _api.VersucheArtAendernAsync(_mi);
-        Assert.That(aenderungsversuch.Status, Is.EqualTo(404));
+        await _api.PruefeArtIstNichtAenderbarAsync(_mi);
         var personen = await PersonenMitKuerzelAsync("entw");
         Assert.That(personen.Select(person => person.Art), Is.EqualTo(new byte[] { 2 }));
     }
@@ -153,9 +171,15 @@ internal sealed class PersonAnlegen : IAsyncDisposable
 
     private static string Angaben(string kuerzel, string name, string art) => JsonSerializer.Serialize(new { kuerzel, name, art });
 
-    private async Task PruefeOhneAnlageAsync(Task<Apiantwort> anfrage, int status, string code)
+    private Task<Apiantwort> SendeAlsMiAsync(string inhalt)
     {
-        PersonenApi.PruefeAbgewiesen(await anfrage, status, code);
+        _gesendetePersonenangaben.Add(inhalt);
+        return _api.SendeAsync(inhalt, _mi);
+    }
+
+    private async Task PruefeOhneAnlageAsync(Task<Apiantwort> anfrage, Action<Apiantwort> pruefeAbweisung)
+    {
+        pruefeAbweisung(await anfrage);
         Assert.That(await ZaehleAsync(), Is.EqualTo((3, 3)));
     }
 }

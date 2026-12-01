@@ -2,9 +2,12 @@ namespace KanbanE.BL.Datenzugriff;
 
 internal static class SqlEindeutigkeitsverletzung
 {
+    private const int EindeutigerIndexVerletzt = 2601;
+    private const int EindeutigerSchluesselVerletzt = 2627;
+
     internal static bool NenntSchluessel(int fehlernummer, string meldung, string schluessel)
     {
-        var istEindeutigkeitVerletzt = fehlernummer is 2601 or 2627;
+        var istEindeutigkeitVerletzt = fehlernummer is EindeutigerIndexVerletzt or EindeutigerSchluesselVerletzt;
         if (!istEindeutigkeitVerletzt)
         {
             return false;

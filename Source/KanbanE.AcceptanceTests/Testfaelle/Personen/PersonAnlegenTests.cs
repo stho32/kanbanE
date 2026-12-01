@@ -1,5 +1,4 @@
 using KanbanE.AcceptanceTests.Testsprache.Personen;
-using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 
@@ -13,11 +12,9 @@ public sealed class PersonAnlegenTests
         await using var anlegen = await PersonAnlegen.GegebenEingerichtetMitMiUndJbAsync();
         Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((3, 3)));
 
-        var agent = await anlegen.WennMiAnlegtAsync("entw", "Entwickler", "agent");
-        var mensch = await anlegen.WennJbAnlegtAsync("pk", "  Petra Klein  ", "human");
+        await anlegen.MiLegtPersonAnAsync("entw", "Entwickler", "agent");
+        await anlegen.JbLegtMenschenAnAsync("pk", "  Petra Klein  ", "Petra Klein");
 
-        PersonenApi.PruefeAngelegt(agent, "entw", "Entwickler", "agent");
-        PersonenApi.PruefeAngelegt(mensch, "pk", "Petra Klein", "human");
         Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((5, 3)));
         Assert.That((await anlegen.PersonenMitKuerzelAsync("entw")).Select(p => (p.Art, p.AngelegtVon)),
             Is.EqualTo(new[] { ((byte)2, "mi") }));
@@ -31,21 +28,17 @@ public sealed class PersonAnlegenTests
     public async Task Wenn_ein_Kuerzel_vergeben_ist_dann_entsteht_keine_zweite_Person_oder_ein_Benutzer()
     {
         await using var anlegen = await PersonAnlegen.GegebenEingerichtetMitMiUndJbAsync();
-        var angelegt = await anlegen.WennMiAnlegtAsync("entw", "Entwickler", "agent");
-        PersonenApi.PruefeAngelegt(angelegt, "entw", "Entwickler", "agent");
+        await anlegen.MiLegtPersonAnAsync("entw", "Entwickler", "agent");
 
         foreach (var kuerzel in new[] { "entw", "sa", "jb" })
         {
-            var doppelt = await anlegen.WennMiAnlegtAsync(kuerzel, "Andere Person", "human");
-            PersonenApi.PruefeAbgewiesen(doppelt, 409, "person.kuerzel-vergeben");
+            await anlegen.MiKannPersonWegenKonfliktNichtAnlegenAsync(kuerzel, "Andere Person", "human", "person.kuerzel-vergeben");
             Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((4, 3)));
         }
 
-        var benutzer = await anlegen.WennSuperadminBenutzerAnlegtAsync("neuer", "entw");
-        PersonenApi.PruefeAbgewiesen(benutzer, 409, "benutzer.kuerzel-vergeben");
+        await anlegen.SuperadminKannBenutzerMitVergebenemKuerzelNichtAnlegenAsync("neuer", "entw");
         Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((4, 3)));
-        var frei = await anlegen.WennSuperadminBenutzerAnlegtAsync("neuer", "frei");
-        Assert.That(frei.Status, Is.EqualTo(201), frei.Inhalt);
+        await anlegen.SuperadminLegtBenutzerAnAsync("neuer", "frei");
     }
 
     [Test]
@@ -61,17 +54,17 @@ public sealed class PersonAnlegenTests
             ("""{"kuerzel":"probe","name":"Probe","art":"agent","aktiv":true}""", "anfrage.ungueltig"),
             ("""{"kuerzel":"probe","name":"Probe"}""", "anfrage.ungueltig"),
             ("""{"kuerzel":"probe","name":"Probe","art":2}""", "anfrage.ungueltig"),
-            ("""{"kuerzel":"probe","name":"Probe","art":"agent","art":"human"}""", "anfrage.ungueltig")
+            ("""{"kuerzel":"probe","name":"Probe","art":"agent","art":"human"}""", "anfrage.ungueltig"),
+            ("[]", "anfrage.ungueltig"),
+            ("{", "anfrage.ungueltig")
         };
         foreach (var (angaben, fehler) in faelle)
         {
-            var antwort = await anlegen.WennMiRohangabenSendetAsync(angaben);
-            PersonenApi.PruefeAbgewiesen(antwort, 400, fehler);
+            await anlegen.MiWirdWegenDerAngabenAbgewiesenAsync(angaben, fehler);
             Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((3, 3)));
         }
         var name = new string('a', 198) + "𝄞";
-        var grenzwert = await anlegen.WennMiAnlegtAsync("a1b2c3d4", name, "human");
-        PersonenApi.PruefeAngelegt(grenzwert, "a1b2c3d4", name, "human");
+        await anlegen.MiLegtPersonAnAsync("a1b2c3d4", name, "human");
     }
 
     [Test]
@@ -87,13 +80,10 @@ public sealed class PersonAnlegenTests
         await using var anlegen = await PersonAnlegen.GegebenEingerichtetMitMiUndJbAsync();
         await anlegen.Gegeben999PersonenAsync();
 
-        var letzte = await anlegen.WennMiAnlegtAsync("letzte", "Letzte Person", "human");
-        PersonenApi.PruefeAngelegt(letzte, "letzte", "Letzte Person", "human");
-        var zuViel = await anlegen.WennMiAnlegtAsync("weitere", "Weitere Person", "agent");
-        PersonenApi.PruefeAbgewiesen(zuViel, 409, "person.zu-viele");
+        await anlegen.MiLegtPersonAnAsync("letzte", "Letzte Person", "human");
+        await anlegen.MiKannPersonWegenKonfliktNichtAnlegenAsync("weitere", "Weitere Person", "agent", "person.zu-viele");
         Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((1000, 3)));
-        var benutzer = await anlegen.WennSuperadminBenutzerAnlegtAsync("tk", "tk");
-        Assert.That(benutzer.Status, Is.EqualTo(201), benutzer.Inhalt);
+        await anlegen.SuperadminLegtBenutzerAnAsync("tk", "tk");
         Assert.That(await anlegen.ZaehleAsync(), Is.EqualTo((1001, 4)));
     }
 
@@ -103,9 +93,9 @@ public sealed class PersonAnlegenTests
         await using var anlegen = await PersonAnlegen.GegebenEingerichtetMitMiUndJbAsync();
         const string marke = "Marke7Q";
 
-        PersonenApi.PruefeAngelegt(await anlegen.WennMiAnlegtAsync("entw", marke, "agent"), "entw", marke, "agent");
-        PersonenApi.PruefeAbgewiesen(await anlegen.WennMiAnlegtAsync("entw", marke, "agent"), 409, "person.kuerzel-vergeben");
-        PersonenApi.PruefeAbgewiesen(await anlegen.WennMiAnlegtAsync("ENTW", marke, "agent"), 400, "kuerzel.ungueltig");
+        await anlegen.MiLegtPersonAnAsync("entw", marke, "agent");
+        await anlegen.MiKannPersonWegenKonfliktNichtAnlegenAsync("entw", marke, "agent", "person.kuerzel-vergeben");
+        await anlegen.MiWirdWegenDerAngabenAbgewiesenAsync("ENTW", marke, "agent", "kuerzel.ungueltig");
         await anlegen.DannStehenNurKennungenImProtokollAsync(marke);
     }
 
@@ -114,8 +104,7 @@ public sealed class PersonAnlegenTests
     {
         await using var anlegen = await PersonAnlegen.GegebenEingerichtetMitMiUndJbAsync();
         const string name = "<b>Beschriftung</b>";
-        var mensch = await anlegen.WennJbAnlegtAsync("text", name, "human");
-        PersonenApi.PruefeAngelegt(mensch, "text", name, "human");
+        await anlegen.JbLegtMenschenAnAsync("text", name, name);
         Assert.That((await anlegen.PersonenMitKuerzelAsync("text")).Select(p => p.Name), Is.EqualTo(new[] { name }));
     }
 }

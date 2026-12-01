@@ -13,7 +13,7 @@ internal sealed class PersonenApi(Testinstanz instanz, string superadmin)
     public async Task<string> RichteBenutzerEinAsync(string kuerzel)
     {
         var antwort = await LegeBenutzerAnAsync(kuerzel, kuerzel);
-        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        PruefeBenutzerAngelegt(antwort);
         return await EingerichteteInstanz.MeldeAnAsync(instanz, kuerzel, Erstpasswort);
     }
 
@@ -32,13 +32,18 @@ internal sealed class PersonenApi(Testinstanz instanz, string superadmin)
         Assert.That(statuszeile, Does.StartWith("HTTP/1.1 413 "));
     }
 
-    public Task<Apiantwort> VersucheArtAendernAsync(string cookie) =>
-        instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, Pfad + "/entw", """{"art":"human"}""", Json, cookie));
+    public async Task PruefeArtIstNichtAenderbarAsync(string cookie)
+    {
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, Pfad + "/entw", """{"art":"human"}""", Json, cookie));
+        Assert.That(antwort.Status, Is.EqualTo(404), antwort.Inhalt);
+    }
 
-    public Task<Apiantwort> MeldeAnAsync(string kuerzel)
+    public async Task PruefeAnmeldungAbgewiesenAsync(string kuerzel)
     {
         var inhalt = JsonSerializer.Serialize(new { anmeldename = kuerzel, passwort = Erstpasswort });
-        return instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", inhalt, Json));
+        var antwort = await instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", inhalt, Json));
+        Assert.That(antwort.Status, Is.EqualTo(401), antwort.Inhalt);
+        Assert.That(antwort.GesetzteCookies, Is.Empty);
     }
 
     public static void PruefeAngelegt(Apiantwort antwort, string kuerzel, string name, string art)
@@ -52,7 +57,19 @@ internal sealed class PersonenApi(Testinstanz instanz, string superadmin)
         Assert.That(antwort.Kopfzeilen, Has.None.StartWith("location:"));
     }
 
-    public static void PruefeAbgewiesen(Apiantwort antwort, int status, string code)
+    public static void PruefeBenutzerAngelegt(Apiantwort antwort) => Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+
+    public static void PruefeFormfehler(Apiantwort antwort, string code) => PruefeAbgewiesen(antwort, 400, code);
+
+    public static void PruefeKonflikt(Apiantwort antwort, string code) => PruefeAbgewiesen(antwort, 409, code);
+
+    public static void PruefeSitzungFehlt(Apiantwort antwort) => PruefeAbgewiesen(antwort, 401, "anmeldung.erforderlich");
+
+    public static void PruefeKeinJson(Apiantwort antwort) => PruefeAbgewiesen(antwort, 415, "anfrage.kein-json");
+
+    public static void PruefeZuGross(Apiantwort antwort) => PruefeAbgewiesen(antwort, 413, "anfrage.zu-gross");
+
+    private static void PruefeAbgewiesen(Apiantwort antwort, int status, string code)
     {
         Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
         Assert.That(BenutzerAnlegen.FehlercodeAus(antwort), Is.EqualTo(code));
