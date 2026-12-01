@@ -16,6 +16,7 @@ verwandt:
   - A00041
   - A00046
   - A00062
+  - A00092
 domaene:
   - D00019
   - D00018
@@ -33,6 +34,8 @@ Die Komponente stellt API-Keys aus, speichert nur ihren Hash und löst einen Sch
 - eingehend: `Schluesselaufloesung.AufloesenAsync(wert, ct)` → `AngemeldeterBenutzer` (Art `Key`, `KeyId`) oder nichts, aus `Anmeldepflicht` ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); Formprüfung (47 Zeichen, Präfix `kbe_`) vor jeder Abfrage
 - ausgehend: Tabelle `dbo.ApiKey` und der Lesezugriff auf `dbo.Benutzer` im Topic über [A00005 Datenzugriff](A00005-datenzugriff.md); Zufall über `IZufall`, Zeit über `TimeProvider`; kein Aufruf in andere Topics
 - später: Widerruf (I0029), `ZuletztBenutztAm` gedrosselt (I0030), Löschen mit dem Benutzer (I0021, gleiche Transaktion)
+
+- eingehend (I0021, ADR-0043): `WiderrufeAlle(tx, benutzerId, zeit)` setzt `WiderrufenAm` an allen aktiven Keys eines gelöschten Benutzers (Zeilen bleiben, Liste „0 gültig“); die Auflösung prüft zusätzlich `Benutzer.GeloeschtAm IS NULL`, ein Key eines Gelöschten ist 401 auch ohne Widerruf; `ZaehleGueltigeJeBenutzer(ids)` für die Spalte der Benutzerliste
 
 ## Abhaengigkeiten
 

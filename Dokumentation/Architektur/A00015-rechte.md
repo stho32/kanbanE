@@ -9,7 +9,8 @@ status: Geplant
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Boards/Rechte/
-verwandt: []
+verwandt:
+  - A00092
 domaene: []
 ---
 
@@ -29,6 +30,8 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 - eingehend: `Gewaehren(tx, board, benutzer, stufe)` und `Darf(benutzer, board, recht)` mit der Stufe aus `dbo.BoardRecht (BoardId, BenutzerId, Stufe)`; der Superadmin hat keine Zeilen ([ADR-0013](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md)); `Boards` ruft `Gewaehren` in seiner Transaktion, schreibt nie selbst in die Tabelle
 
 - Instanzweite Rechte (Benutzer verwalten, später Register, Ablageordner, boardübergreifende Nummernkreise) entscheidet `Instanzrecht` im Topic `Benutzer` ([A00051](A00051-benutzer-anlegen.md)), nicht diese Komponente: `Rechte` liegt in `Boards` und hängt vom Benutzertyp ab, ein Aufruf von `Benutzer` in `Boards` wäre ein Zyklus; der Superadmin ist an beiden Orten dieselbe Tatsache (`IstSuperadmin`)
+
+- eingehend (I0021, ADR-0043): `EntziehenAlle(tx, benutzerId)` löscht alle `BoardRecht`-Zeilen eines Benutzers, hängt je Board ein Ereignis `recht.entzogen` an und liefert die betroffenen Boards (verwaist = ohne Stufe Administrator); `Gewaehren` (I0087) sperrt zuerst die Benutzerzeile, dann die Board-Zeile (Reihenfolge Benutzer → Board → BoardRecht) und weist Gelöschte mit 404 `benutzer.unbekannt` ab; die Suche für das Einladen liegt in [A00092](A00092-benutzerverwaltung.md) (`GET /api/benutzer-suche`), nicht hier
 
 ## Abhaengigkeiten
 

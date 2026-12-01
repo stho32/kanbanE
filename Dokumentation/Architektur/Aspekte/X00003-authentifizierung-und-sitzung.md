@@ -17,6 +17,7 @@ betrifft:
   - A00047
   - A00085
   - A00091
+  - A00092
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/
@@ -42,6 +43,7 @@ Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-si
 - Nach abgeschlossener Einrichtung ist `POST /api/einrichtung/superadmin` nicht mehr anonym (401 ohne Sitzung, 409 mit Sitzung); `DELETE /api/sitzung` ist anonym und idempotent (ohne Sitzung 204).
 - Benutzer anlegen ([ADR-0020](../../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md)): ein vom Superadmin vergebenes Passwort setzt `MussPasswortAendern` (Durchsetzung I0017); Anmeldename nur ASCII-Buchstaben, Ziffern, `.`, `_`, `-` (die Kollation setzt `ß` = `ss`); ein Hash je Anlegen, nie vor dem Recht.
 - Notweg auf dem Server ([ADR-0035](../../ADRs/0035-superadmin-passwort-per-befehl-neu-setzen-eingabe-ohne-echo-alle-sitzungen-enden-benutzerereignis-notweg.md)): `kanbanE --superadmin-passwort` fragt das Passwort zweimal ohne Echo (Terminal) oder liest zwei Zeilen von der Standardeingabe, nie als Argument oder Umgebungswert; Regel 12–128 wie überall; bedingungsloser Hash-Austausch, alle Sitzungen des Superadmins enden, Zeile `benutzer.passwort-notweg` in `BenutzerEreignis`, alles in einer Transaktion; kein HTTP-Weg, keine Protokolldatei, läuft neben der Instanz; die Zugriffsgrenze ist der Zugang zu Konfiguration und Datenbank.
+- Zugangsentzug ([ADR-0043](../../ADRs/0043-benutzerverwaltung-im-browser-liste-und-suche-getrennt-passwort-neu-setzen-loeschen-als-stilllegen-eigenes-topic-benutzerverwaltung.md), I0020, I0021): Passwort neu setzen durch den Superadmin beendet **alle** Sitzungen des Benutzers und setzt `MussPasswortAendern` (Keys bleiben); Löschen ist Stilllegen (`GeloeschtAm`), beendet Sitzungen, widerruft Keys, entzieht Rechte, legt die Person still — alles in einer Transaktion; ein Gelöschter ist für Auflösung, Anmeldung (Scheinhash, gleiche Antwort) und Sitzungsanlage „unbekannt"; der Superadmin ist weder löschbar noch über die Verwaltung setzbar (409), sein Weg bleibt Notweg oder eigenes Ändern; offene Ströme enden am nächsten Herzschlag.
 - Eine Instanz ohne Superadmin sperrt alles außer Instanz, API-Beschreibung, Einrichtung und Oberflächendateien (409 `einrichtung.offen`).
 
 ## Abweichungen

@@ -14,6 +14,7 @@ verwandt:
   - A00051
   - A00026
   - A00090
+  - A00092
 domaene:
   - D00018
 ---
@@ -28,6 +29,7 @@ Das Topic Personen besitzt `dbo.Person` (Kürzel, Name, Art) für die ganze Inst
 
 - eingehend: `Personen.Anlegen(tx, kuerzel, name, art, vonBenutzerId)` → `Id`, innerhalb der Transaktion des Aufrufers (heute `Einrichtung` für `sa`, `BenutzerAnlegen` für Menschen mit Zugang; die Anlage von Agenten und abgebildeten Menschen ohne Benutzer geht über [A00090 Person anlegen](A00090-person-anlegen.md), I0133)
 - eingehend: Lesefragen nach Kürzel, Name und Art für `Sitzung.Aufloesen`, Zuständige (I0094), Wer-Kopf (I0032)
+- eingehend (I0134, I0021): `Personen.Stilllegen(tx, personId)` für [A00092 Benutzerverwaltung](A00092-benutzerverwaltung.md) beim Löschen eines Benutzers; Zeiten, Zuständigkeiten und Verweise bleiben lesbar, die Person fehlt in der Auswahl
 - ausgehend: Tabelle `dbo.Person` über [A00005 Datenzugriff](A00005-datenzugriff.md); kein Aufruf in `Benutzer` (die Spalte `AngelegtVonBenutzerId` ist nur eine Zahl mit Fremdschlüssel)
 
 ## Abhaengigkeiten

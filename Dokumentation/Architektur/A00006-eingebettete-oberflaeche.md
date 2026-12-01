@@ -25,6 +25,7 @@ Die Oberfläche ist die aus kanbanD übernommene JavaScript-Anwendung, die im Br
 
 - eingehend: `GET /` und Dateipfade der Oberfläche aus dem Manifest-Dateianbieter ([ADR-0003](../ADRs/0003-oberflaeche-eingebettet.md))
 - ausgehend: `fetch` gegen `/api/…` mit Sitzung oder Key; `EventSource` gegen `/api/ereignisse`
+- ausgehend (geplant, ADR-0043): Benutzer-Maske [A00093](A00093-benutzer-maske-der-oberflaeche.md) unter `#/instanz/benutzer`
 - ausgehend (geplant, ADR-0030): Markdown-Renderer [A00083](A00083-markdown-renderer.md), Info-Bereich [A00082](A00082-info-bereich-der-oberflaeche.md), Strom-Anschluss [A00084](A00084-strom-anschluss-der-oberflaeche.md)
 - ausgehend: nichts anderes — keine direkte Datenbank, keine Server-Renderteile (Leitplanke 3)
 

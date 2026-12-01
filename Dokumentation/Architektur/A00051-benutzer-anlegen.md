@@ -15,6 +15,8 @@ verwandt:
   - A00052
   - A00015
   - A00003
+  - A00092
+  - A00093
 domaene:
   - D00008
   - D00014
@@ -42,10 +44,11 @@ Die Integration `BenutzerAnlegen` legt auf Wunsch des Superadmins einen Benutzer
 ## Entscheidungen
 
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
+- [ADR-0043: Benutzerverwaltung im Browser — Liste und Suche getrennt, Passwort neu setzen, Löschen als Stilllegen, eigenes Topic](../ADRs/0043-benutzerverwaltung-im-browser-liste-und-suche-getrennt-passwort-neu-setzen-loeschen-als-stilllegen-eigenes-topic-benutzerverwaltung.md) — Akzeptiert, 2026-12-01
 
 ## Offene Fragen
 
-- Maske „Benutzer“ (Dialog D0004): Artboard fehlt; Empfehlung: I0019 ohne Maske abnehmen, Maske als eigene Bubble nach dem Artboard (Frage an product-owner).
+- Maske „Benutzer“ (Dialog D0004): entschieden in ADR-0043 — Karte #188 (Artboard, Liste, Anlegen) mit [A00093](A00093-benutzer-maske-der-oberflaeche.md); `BenutzerAnlegen` schreibt zusätzlich das Ereignis `benutzer.angelegt` (ersetzt „kein Ereignis“ aus ADR-0020 Punkt 9).
 - Kürzel vor dem Absenden mit dem Hinweis „nicht änderbar“ anzeigen — Empfehlung ja.
 
 ## Notizen / Quellen
