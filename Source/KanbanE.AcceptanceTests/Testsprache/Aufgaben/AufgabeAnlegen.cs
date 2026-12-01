@@ -146,8 +146,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
     public Task<Apiantwort> WennStromMitAbfrageAngefordertWirdAsync(string abfrage, string cookie) =>
         Boards.VersucheStromMitAbfrageAsync(abfrage, cookie);
 
-    public Task<Apiantwort> WennStromVerweigertWirdAsync(string? cookie, string slug = Board, string? abrufstelle = null) =>
-        Boards.VersucheStromAsync(slug, cookie, abrufstelle);
+    public Task<Apiantwort> WennStromVerweigertWirdAsync(string? cookie, string slug = Board, string? abrufstelle = null, string? herkunft = null) =>
+        Boards.VersucheStromAsync(slug, cookie, abrufstelle, herkunft);
 
     public Task WennDerServerGeordnetBeendetWirdAsync() => _anmeldung.Instanz.BeendeGeordnetAsync();
 

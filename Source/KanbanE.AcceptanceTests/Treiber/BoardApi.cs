@@ -44,8 +44,8 @@ internal sealed class BoardApi(Testinstanz instanz)
     public Task<string?> SetzeInfoMitNieGeliefertemRumpfAsync(string slug, string cookie, int fristInSekunden) =>
         instanz.SendeAngekuendigtenRumpfNieAsync($"/api/boards/{Uri.EscapeDataString(slug)}/info", cookie, fristInSekunden);
 
-    public Task<Apiantwort> VersucheStromAsync(string slug, string? cookie, string? abrufstelle) =>
-        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Strompfad(slug), Cookie: cookie, AbrufStelle: abrufstelle));
+    public Task<Apiantwort> VersucheStromAsync(string slug, string? cookie, string? abrufstelle, string? herkunft = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Strompfad(slug), Cookie: cookie, Herkunft: herkunft, AbrufStelle: abrufstelle));
 
     public Task LiesStromAsync(string slug, string cookie, Func<Func<Task<string>>, Task> pruefe, int fristInSekunden) =>
         instanz.LiesStromAsync(Strompfad(slug), cookie, pruefe, fristInSekunden);

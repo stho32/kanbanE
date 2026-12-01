@@ -20,10 +20,7 @@ internal static class Herkunftspruefung
             }
 
             var abrufstelle = anfrage.Headers["Sec-Fetch-Site"].ToString();
-            var istFremderStrom = istStrom && anfrage.Headers["Sec-Fetch-Site"].Any(
-                wert => string.Equals(wert, "same-site", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(wert, "cross-site", StringComparison.OrdinalIgnoreCase));
-            var istZulaessig = !istFremderStrom && Herkunftsregel.IstZulaessig(methodeFuerHerkunft, anfrage.Scheme,
+            var istZulaessig = Herkunftsregel.IstZulaessig(methodeFuerHerkunft, anfrage.Scheme,
                 anfrage.Host.ToString(), anfrage.Headers.Origin.ToString(), abrufstelle);
             if (!istZulaessig)
             {

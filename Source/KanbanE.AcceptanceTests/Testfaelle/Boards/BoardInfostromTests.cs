@@ -50,6 +50,13 @@ public sealed class BoardInfostromTests
             AufgabeAnlegen.DannWurdeAbgewiesen(fremd, 403, "herkunft.unzulaessig");
             Assert.That(fremd.Kopfzeilen.Any(kopf => kopf.StartsWith("access-control-allow-origin:", StringComparison.OrdinalIgnoreCase)), Is.False);
         }
+
+        // Ohne Sec-Fetch-Site entscheidet allein der Origin-Kopf; der Strom gilt dabei wie ein Schreibzug.
+        foreach (var herkunft in new[] { "https://fremd.example", "null", "http://127.0.0.1", "https://127.0.0.1:12345" })
+        {
+            var fremd = await board.WennStromVerweigertWirdAsync(jb, herkunft: herkunft);
+            AufgabeAnlegen.DannWurdeAbgewiesen(fremd, 403, "herkunft.unzulaessig");
+        }
     }
 
     [Test]
