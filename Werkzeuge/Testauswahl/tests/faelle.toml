@@ -91,6 +91,21 @@ erwartet = ["AusgabezielTests", "StammzertifikatAusgebenInteractorTests",
             "StammzertifikatdateiTests", "StammzertifikatsablageTests", "NurHttpsTests"]
 
 [[fall]]
+name = "I0010 – Superadmin-Notweg"
+pfade = ["Source/KanbanE.BL/Migrationen/0008_benutzer_ereignis.sql",
+         "Source/KanbanE.BL/Start/Sonderlauf.cs",
+         "Source/KanbanE.AcceptanceTests/Testfaelle/Benutzer/SuperadminNotwegProgrammTests.cs",
+         "Source/KanbanE.BL.IntegrationTests/Benutzer/Notweg/NotwegRepositoryTests.cs",
+         "Source/KanbanE.BL.IntegrationTests/Benutzer/Notweg/NotwegWettlaufTests.cs",
+         "Source/KanbanE.BL.IntegrationTests/Benutzer/Notweg/SuperadminNotwegTests.cs",
+         "Source/KanbanE.BL.IntegrationTests/Migrationen/BenutzerEreignisMigrationTests.cs",
+         "Source/KanbanE.BL.IntegrationTests/Ereignisse/BenutzerEreignisTests.cs"]
+ohne_kappung = true
+muss = ["SonderlaufTests", "PassworteingabeTests", "ArchitekturTests", "SuperadminNotwegProgrammTests",
+        "NotwegRepositoryTests", "NotwegWettlaufTests", "SuperadminNotwegTests",
+        "BenutzerEreignisMigrationTests", "BenutzerEreignisTests"]
+
+[[fall]]
 name = "#177 – KarteBewegenTests mit verschachtelten Hilfstypen"
 pfade = ["Source/KanbanE.BL.IntegrationTests/Boards/KarteBewegenTests.cs"]
 muss = ["KanbanE.BL.IntegrationTests.Boards.KarteBewegenTests"]
