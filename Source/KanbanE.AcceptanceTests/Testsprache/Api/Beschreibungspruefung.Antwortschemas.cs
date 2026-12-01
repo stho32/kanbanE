@@ -1,0 +1,148 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Api;
+
+internal sealed partial class Beschreibungspruefung
+{
+    public async Task PruefeAntwortschemasAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var echt = await SammleEchteAntwortenAsync();
+        var abweichungen = new List<string>();
+        foreach (var (weg, antwort) in echt)
+        {
+            var operation = OperationenAus(dokument)[weg];
+            var antworten = operation.GetProperty("responses");
+            var erfolg = antworten.EnumerateObject().Single(eintrag => eintrag.Name == antwort.Status.ToString());
+            var schema = SchemaVon(erfolg.Value);
+            using var json = JsonDocument.Parse(antwort.Inhalt);
+            VergleicheMitSchema(dokument, schema, json.RootElement, $"{weg.Methode} {weg.Pfad} {antwort.Status}", abweichungen);
+        }
+
+        Assert.That(abweichungen, Is.Empty, "Das Schema der Antwort stimmt nicht mit der echten Antwort überein.");
+        TestContext.Out.WriteLine($"{echt.Count} Antworten gegen ihr Schema gehalten.");
+    }
+
+    private async Task<Dictionary<(string Methode, string Pfad), Apiantwort>> SammleEchteAntwortenAsync()
+    {
+        var antworten = new Dictionary<(string Methode, string Pfad), Apiantwort>();
+        var anlage = await _api.SendeJsonAsync("POST", BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}""", _sitzung);
+        antworten.Add(("POST", BeschreibungApi.Boardanlageweg), anlage);
+        var board = BeschreibungApi.LiesJson(anlage);
+        var slug = Text(board, "slug");
+        var spalte = board.GetProperty("spalten")[0].GetProperty("id").GetInt32();
+        var aufgabe = await _api.SendeJsonAsync("POST", BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{slug}}"}""", _sitzung);
+        antworten.Add(("POST", BeschreibungApi.Aufgabenweg), aufgabe);
+        var lesewege = new[]
+        {
+            (BeschreibungApi.Boardanlageweg, $"{BeschreibungApi.Boardanlageweg}?q=vertrag"),
+            ("/api/boards/{slug}", $"/api/boards/{slug}"),
+            (BeschreibungApi.Seitenweg, $"/api/boards/{slug}/spalten/{spalte}/karten"),
+            ("/api/wer", "/api/wer"),
+            ("/api/instanz", "/api/instanz"),
+            ("/api/endpunkte", "/api/endpunkte")
+        };
+        foreach (var (route, abruf) in lesewege)
+        {
+            antworten.Add(("GET", route), await instanz.SendeAsync(new Apianfrage(HttpMethod.Get, abruf, Cookie: _sitzung, Accept: BeschreibungApi.Json)));
+        }
+
+        return antworten;
+    }
+
+    private static void VergleicheMitSchema(JsonElement dokument, JsonElement schema, JsonElement wert, string ort, List<string> abweichungen)
+    {
+        var alternativen = Alternativen(dokument, schema).ToArray();
+        if (alternativen.Length == 1)
+        {
+            VergleicheMitAlternative(dokument, alternativen[0], wert, ort, abweichungen);
+            return;
+        }
+
+        var jeAlternative = alternativen.Select(alternative =>
+        {
+            var befunde = new List<string>();
+            VergleicheMitAlternative(dokument, alternative, wert, ort, befunde);
+            return befunde;
+        }).ToArray();
+        if (jeAlternative.All(befunde => befunde.Count != 0))
+        {
+            abweichungen.AddRange(jeAlternative.SelectMany(befunde => befunde));
+        }
+    }
+
+    private static IEnumerable<JsonElement> Alternativen(JsonElement dokument, JsonElement schema)
+    {
+        if (schema.TryGetProperty("$ref", out var verweis))
+        {
+            var name = (verweis.GetString() ?? "").Split('/').Last();
+            var ziel = dokument.GetProperty("components").GetProperty("schemas").GetProperty(name);
+            return Alternativen(dokument, ziel);
+        }
+
+        foreach (var schluessel in new[] { "oneOf", "anyOf" })
+        {
+            if (schema.TryGetProperty(schluessel, out var liste))
+            {
+                return liste.EnumerateArray().SelectMany(alternative => Alternativen(dokument, alternative)).ToArray();
+            }
+        }
+
+        return [schema];
+    }
+
+    private static void VergleicheMitAlternative(JsonElement dokument, JsonElement schema, JsonElement wert, string ort, List<string> abweichungen)
+    {
+        if (wert.ValueKind == JsonValueKind.Array)
+        {
+            if (!schema.TryGetProperty("items", out var elementschema))
+            {
+                abweichungen.Add($"{ort}: Schema ohne items für eine Liste.");
+                return;
+            }
+
+            var index = 0;
+            foreach (var element in wert.EnumerateArray())
+            {
+                VergleicheMitSchema(dokument, elementschema, element, $"{ort}[{index++}]", abweichungen);
+            }
+
+            return;
+        }
+
+        if (wert.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        if (!schema.TryGetProperty("properties", out var felder))
+        {
+            abweichungen.Add($"{ort}: Schema ohne properties für ein Objekt.");
+            return;
+        }
+
+        var echteNamen = wert.EnumerateObject().Select(feld => feld.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var feld in wert.EnumerateObject())
+        {
+            if (!felder.TryGetProperty(feld.Name, out var feldschema))
+            {
+                abweichungen.Add($"{ort}: Feld '{feld.Name}' fehlt im Schema.");
+                continue;
+            }
+
+            VergleicheMitSchema(dokument, feldschema, feld.Value, $"{ort}.{feld.Name}", abweichungen);
+        }
+
+        if (schema.TryGetProperty("required", out var pflicht))
+        {
+            foreach (var name in pflicht.EnumerateArray().Select(eintrag => eintrag.GetString() ?? ""))
+            {
+                if (!echteNamen.Contains(name))
+                {
+                    abweichungen.Add($"{ort}: Pflichtfeld '{name}' fehlt in der echten Antwort.");
+                }
+            }
+        }
+    }
+}

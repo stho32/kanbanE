@@ -27,6 +27,7 @@ internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
             optionen.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
             optionen.ShouldInclude = beschreibung => beschreibung.RelativePath is { } pfad
                 && (pfad == "api" || pfad.StartsWith("api/", StringComparison.Ordinal));
+            optionen.CreateSchemaReferenceId = Schemanamen.Vergebe;
             optionen.AddOperationTransformer(Wegtransformer.Ergaenze);
             optionen.AddDocumentTransformer(Dokumenttransformer.Ergaenze);
         });

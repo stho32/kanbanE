@@ -45,6 +45,14 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_eine_Antwort_nach_der_Beschreibung_liest_dann_passt_ihr_Schema_zur_echten_Antwort()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.RichteEinAsync();
+        await instanz.PruefeAntwortschemasAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_die_kurze_Liste_liest_dann_ist_sie_knapp_und_ordinal_geordnet()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();
