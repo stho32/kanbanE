@@ -50,6 +50,11 @@ public sealed class Zertifikatsablage : IZertifikatsablage
         var pfad = Path.Combine(Ordner, CaZertifikat);
         try
         {
+            var dateiIstVerweis = File.GetAttributes(pfad).HasFlag(FileAttributes.ReparsePoint);
+            if (dateiIstVerweis)
+            {
+                throw new ZertifikateNichtVerfuegbarException(Ordner, "ca.pem darf kein Verweis sein.");
+            }
             return File.ReadAllText(pfad, Encoding.ASCII);
         }
         catch (Exception fehler) when (fehler is FileNotFoundException or DirectoryNotFoundException)
