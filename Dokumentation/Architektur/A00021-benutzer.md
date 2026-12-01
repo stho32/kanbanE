@@ -23,6 +23,7 @@ verwandt:
   - A00087
   - A00088
   - A00089
+  - A00091
 domaene: []
 ---
 
@@ -36,6 +37,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 - eingehend: `Einrichtung.Zustand()` und `Einrichtung.SuperadminFestlegen(passwort)` aus dem Host ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); `Sitzung.Aufloesen(wert)` je Anfrage; `Anmeldung.Anmelden(anmeldename, passwort)` und `Sitzung.Beenden(wert)` (I0014, [ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
 - eingehend: `SuperadminNotweg` ([A00085](A00085-superadmin-notweg.md), I0010, [ADR-0035](../ADRs/0035-superadmin-passwort-per-befehl-neu-setzen-eingabe-ohne-echo-alle-sitzungen-enden-benutzerereignis-notweg.md)) setzt auf dem Server das Passwort des Superadmins neu, beendet seine Sitzungen und vermerkt den Notweg in `BenutzerEreignis`
+- eingehend (I0028): `ApiKeyAnlegen` und `Schluesselaufloesung` ([A00091](A00091-api-keys.md), [ADR-0042](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md)): Keys ausstellen und aus `Authorization: Bearer` zum Benutzer auflösen; Pflege der Keys und alle Instanzwege nur mit Sitzung
 - eingehend: `Passwortaenderung` ([A00041](A00041-passwort-aendern.md), I0016, [ADR-0018](../ADRs/0018-eigenes-passwort-aendern.md))
 - ausgehend: Tabellen `dbo.Benutzer` und `dbo.Sitzung` über [A00005 Datenzugriff](A00005-datenzugriff.md); Zeit und Zufall über Provider
 - eingehend: `BenutzerAnlegen` ([A00051](A00051-benutzer-anlegen.md)) schreibt `dbo.Benutzer` in der Transaktion mit der Person ([A00052](A00052-personen.md))
@@ -58,6 +60,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 ## Entscheidungen
 
+- [ADR-0042: API-Key anlegen — Bearer-Schlüssel `kbe_`, nur SHA-256, einmalige Anzeige, Keys nur an gekennzeichneten Wegen](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md) — Akzeptiert, 2026-12-01
 - [ADR-0035: Superadmin-Passwort per Befehl neu setzen](../ADRs/0035-superadmin-passwort-per-befehl-neu-setzen-eingabe-ohne-echo-alle-sitzungen-enden-benutzerereignis-notweg.md) — Akzeptiert, 2026-12-01
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0018: Eigenes Passwort ändern — Weg, andere Sitzungen enden, nur Cookie-Sitzung](../ADRs/0018-eigenes-passwort-aendern.md) — Akzeptiert, 2026-11-28

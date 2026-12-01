@@ -1,0 +1,56 @@
+---
+id: A00091
+name: API-Keys
+code: KanbanE.BL/Benutzer/Keys
+ebene: Komponente
+eltern: A00021
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.BL/Benutzer/Keys/
+  - Source/KanbanE.Web/Benutzer/
+  - Source/KanbanE.Web/Anmeldung/Anmeldepflicht.cs
+verwandt:
+  - A00022
+  - A00041
+  - A00046
+  - A00062
+domaene:
+  - D00019
+  - D00018
+---
+
+# API-Keys
+
+## Verantwortung
+
+Die Komponente stellt API-Keys aus, speichert nur ihren Hash und löst einen Schlüssel aus dem Kopf einer Anfrage zum angemeldeten Benutzer auf; kein anderer Baustein sieht Klartext oder Hash.
+
+## Schnittstellen
+
+- eingehend: `ApiKeyAnlegen.AnlegenAsync(aufrufer, rohangaben, ct)` → `Angelegt(schluessel, …) | Ungueltig(code) | NameVergeben | ZuViele`; `POST /api/wer/keys` und `GET /api/wer/keys` aus dem Host (A00003), nur mit Sitzung ([ADR-0042](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md))
+- eingehend: `Schluesselaufloesung.AufloesenAsync(wert, ct)` → `AngemeldeterBenutzer` (Art `Key`, `KeyId`) oder nichts, aus `Anmeldepflicht` ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); Formprüfung (47 Zeichen, Präfix `kbe_`) vor jeder Abfrage
+- ausgehend: Tabelle `dbo.ApiKey` und der Lesezugriff auf `dbo.Benutzer` im Topic über [A00005 Datenzugriff](A00005-datenzugriff.md); Zufall über `IZufall`, Zeit über `TimeProvider`; kein Aufruf in andere Topics
+- später: Widerruf (I0029), `ZuletztBenutztAm` gedrosselt (I0030), Löschen mit dem Benutzer (I0021, gleiche Transaktion)
+
+## Abhaengigkeiten
+
+- [A00021 Benutzer](A00021-benutzer.md) (Eltern; gleiche Datenhoheit wie Sitzung)
+- [A00005 Datenzugriff](A00005-datenzugriff.md)
+
+## Entscheidungen
+
+- [ADR-0042: API-Key anlegen](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md) — Akzeptiert, 2026-12-01
+
+## Offene Fragen
+
+- Ein Key des Superadmin trägt nie die Instanzwege — Empfehlung ja (ADR-0042, Frage 1).
+- Obergrenze 20 aktive Keys je Benutzer — Empfehlung ja (Frage 2).
+- Keine Keys mit eingeschränktem Umfang — Empfehlung ja (Frage 3).
+- Notweg widerruft die Keys des Superadmin — Empfehlung ja, eigene Anforderung nach I0029 (Frage 4).
+- Seite nach Artboard D0005, API zuerst — Empfehlung ja (Frage 5).
+
+## Notizen / Quellen
+
+Datenhoheit: `dbo.ApiKey` gehört allein dieser Komponente im Topic Benutzer. Schlüssel `kbe_` + 43 Zeichen Base64Url (256 Bit), nur SHA-256 hex in `SchluesselHash`, Klartext nie gespeichert und nur in der Antwort des Anlegens. Alle Fehlschläge der Auflösung sind nach außen **ein** 401; der Grund steht nur im Protokoll. Betriebsfragen: kein neuer Start- oder Gesundheitsschritt; Konfiguration keine (Obergrenze und Längen sind Konstanten); Fehlerpfad Datenbank nicht erreichbar ⇒ 503 wie bei der Sitzung. Erster Test: `Schluesselwert` (rein: Länge, Präfix, Zeichen, gleicher Zufall ⇒ gleicher Hash), dann `ApiKeyAnlegen` gegen SQL Server (Obergrenze und Name im Wettlauf), dann Akzeptanz über den API-Treiber. Planung: WBS I0028–I0032.

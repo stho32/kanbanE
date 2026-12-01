@@ -47,7 +47,7 @@ Die API-Beschreibung gibt jedem Aufrufer ohne Anmeldung eine einzige, aus der Ro
 ## Offene Fragen
 
 - Eigenes Wireframe für die Seite? Empfehlung: nein, schlichte Tabelle mit den Tokens (ADR-0024, offene Frage 1).
-- Schema des API-Keys im Dokument kommt mit I0028/I0031 (ADR-0024, offene Frage 2).
+- Schema des API-Keys im Dokument kommt mit I0031 (ADR-0024, offene Frage 2); [ADR-0042](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md) legt fest, woran die Beschreibung es erkennt: `.AuchMitKey()` am Weg ⇒ `security` nennt Sitzung und Key, sonst nur die Sitzung.
 
 ## Notizen / Quellen
 
