@@ -123,10 +123,16 @@ public sealed class ApiKeyRepositoryTests
         }
     }
 
-    private static async Task<(ApiKeyRepository Repository, int BenutzerId)> RepositoryMitBenutzerAsync(Testdatenbank datenbank)
+    private static async Task<(ApiKeyRepository Repository, int BenutzerId)> RepositoryMitBenutzerAsync(
+        Testdatenbank datenbank, string sprache = "")
     {
         var id = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer");
-        return (new ApiKeyRepository(datenbank.Verbindungszeichenfolge), id);
+        var verbindung = new SqlConnectionStringBuilder(datenbank.Verbindungszeichenfolge);
+        if (sprache.Length > 0)
+        {
+            verbindung.CurrentLanguage = sprache;
+        }
+        return (new ApiKeyRepository(verbindung.ConnectionString), id);
     }
 
     private static Task<Keyanlegeausgang> LegeAnAsync(ApiKeyRepository repository, int id, string name)
