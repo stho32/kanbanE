@@ -23,6 +23,7 @@ using KanbanE.Web.Protokoll;
 using KanbanE.Web.Strom;
 using KanbanE.Web.Zertifikate;
 using Microsoft.AspNetCore.Connections;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Serilog;
 
@@ -77,9 +78,13 @@ internal static class Webanwendung
 
         var dateien = new ManifestEmbeddedFileProvider(typeof(Program).Assembly, "wwwroot");
         var startseite = Startseite.Lade(dateien);
+        var dateitypen = new FileExtensionContentTypeProvider();
+        dateitypen.Mappings[".md"] = "text/plain; charset=utf-8";
+        dateitypen.Mappings[".txt"] = "text/plain; charset=utf-8";
         var statischeDateien = new StaticFileOptions
         {
             FileProvider = new DateienOhneStartseite(dateien),
+            ContentTypeProvider = dateitypen,
             OnPrepareResponse = antwort => antwort.Context.Response.Headers.CacheControl = "public, max-age=3600"
         };
         app.UseStaticFiles(statischeDateien);
