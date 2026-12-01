@@ -45,7 +45,7 @@ Das Topic Signale besitzt die in der Instanz eingerichteten Signale (Schlüssel,
 ## Offene Fragen
 
 - Bleiben Karten mit entferntem Signal als Text ohne Farbe stehen? Empfehlung: ja (ADR-0038, Fragen an den PO).
-- Nur Palettenfarben für Signale, freie Farbe erst mit I0023? Empfehlung: ja (ADR-0038).
+- Nur Palettenfarben für Signale, freie Farbe erst mit I0023? Empfehlung: ja (ADR-0038). Mit I0023 ([ADR-0039](../ADRs/0039-klassen-vorgabe-der-instanz-pflegen-eigene-tabelle-freie-farbe-als-hex-mit-kontrastprobe-gegen-die-abgeleitete-kartenflaeche-vorgabe-gilt-live-fuer-boards-ohne-eigene-klassen-und-entfernen-laesst-karten-unberuehrt.md)) ist die Kontrastprobe geklärt (Text auf abgeleiteter Kartenfläche); die freie Farbe gilt dort nur für Klassen, Signale bleiben bei der Palette, die Palette (`Farbpalette`) wird mit I0023 gemeinsam genutzt.
 
 ## Notizen / Quellen
 

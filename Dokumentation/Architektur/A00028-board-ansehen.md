@@ -13,6 +13,7 @@ verwandt:
   - A00024
   - A00015
   - A00029
+  - A00088
 domaene: []
 ---
 
@@ -28,6 +29,7 @@ Die Komponente liest ein Board mit Spalten, Kartenzahl und Kartenseiten in Board
 - eingehend: `KartenSeiteLesen.Ausfuehren(benutzer, slug, spalteId, nach, limit)` → `Gefunden(seite) | NichtGefunden | Ungueltig` aus `GET /api/boards/{slug}/spalten/{id}/karten`
 - eingehend: `SichtbareBoardsLesen.Ausfuehren(benutzer, sortierung, seite, proSeite)` aus `GET /api/boards` (I0051 ergänzt `q`)
 - ausgehend: Lese-Repository im Topic `Boards` über [A00005 Datenzugriff](A00005-datenzugriff.md): `Board`, `Spalte`, `Platz`, `BoardNutzung`; ab I0094 zusätzlich lesender Join auf `Aufgabe`
+- ausgehend (I0023, [ADR-0039](../ADRs/0039-klassen-vorgabe-der-instanz-pflegen-eigene-tabelle-freie-farbe-als-hex-mit-kontrastprobe-gegen-die-abgeleitete-kartenflaeche-vorgabe-gilt-live-fuer-boards-ohne-eigene-klassen-und-entfernen-laesst-karten-unberuehrt.md)): `KlassenAuskunft.WirksamFuerBoardAsync(boardId)` aus [A00088 Klassen-Vorgabe](A00088-klassen-vorgabe.md) für das Feld `klassen` der Antwort von `GET /api/boards/{slug}` (heute die Vorgabe der Instanz; I0077 setzt eigene Klassen des Boards davor); die Auswahl liegt in der Lesestelle, nicht im Endpunkt
 - ausgehend: Sichtbarkeitsfilter und `Darf` aus [A00015 Rechte](A00015-rechte.md)
 
 ## Abhaengigkeiten
