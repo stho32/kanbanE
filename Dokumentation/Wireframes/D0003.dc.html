@@ -62,6 +62,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 .fall-titel{font:600 11px/16px var(--kd-font);letter-spacing:.05em;text-transform:uppercase;color:var(--kd-muted);margin:0 0 6px}
 .bild{background:var(--kd-bg);color:var(--kd-text);font:13px/1.4 var(--kd-font);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow);overflow:hidden;position:relative}
 .bild.s360{width:360px}
+.bild.s320{width:320px}
 .tasten{max-width:480px;border:1px solid var(--kd-line);background:var(--kd-surface);padding:10px 12px;font-size:11.5px;color:var(--kd-muted);line-height:1.6}
 .tasten b{color:var(--kd-text);font-size:12px;font-weight:600}
 .tasten ol{margin:6px 0 0;padding-left:18px}
@@ -142,11 +143,11 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .kz .z1{padding:0 12px}
 .startseite{padding:16px 12px}
 }
-.s360 .haupt{padding:20px 12px 28px;gap:16px}
-.s360 .karte,.s360 .lade{max-width:none}
-.s360 .karte-kopf,.s360 .karte-inhalt{padding-inline:16px}
-.s360 .kz .z1{padding:0 12px}
-.s360 .startseite{padding:16px 12px}
+.s360 .haupt,.s320 .haupt{padding:20px 12px 28px;gap:16px}
+.s360 .karte,.s320 .karte,.s360 .lade,.s320 .lade{max-width:none}
+.s360 .karte-kopf,.s320 .karte-kopf,.s360 .karte-inhalt,.s320 .karte-inhalt{padding-inline:16px}
+.s360 .kz .z1,.s320 .kz .z1{padding:0 12px}
+.s360 .startseite,.s320 .startseite{padding:16px 12px}
 
 /* ── Fußzeile „Lizenzen“ (I0165, R00017) — eine Zeile am Seitenende, in jedem Zustand ── */
 .fuss{flex:none;display:flex;align-items:center;min-height:var(--kd-row);padding:0 var(--kd-s6);
@@ -157,8 +158,16 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 /* Die Zeichnung zeigt die Seite als Spalte in Bildschirmhöhe: der Inhalt wächst, die Fußzeile steht unten. */
 .fussbild{display:flex;flex-direction:column;min-height:720px}
 .fussbild .haupt{flex:1;min-height:0}
-.s360.fussbild{min-height:640px}
-.s360 .fuss{padding:0 var(--kd-s4)}
+.s360.fussbild,.s320.fussbild{min-height:640px}
+.s360 .fuss,.s320 .fuss{padding:0 var(--kd-s4)}
+
+/* ── Stammzertifikat-Link unter der Anmeldekarte (I0018, R00029) ── */
+.zertifikat{width:100%;max-width:380px;display:flex;flex-direction:column;gap:var(--kd-s2)}
+.zertifikat-link{display:inline-flex;align-items:center;align-self:flex-start;min-block-size:var(--kd-ziel);
+  font-size:13px;font-weight:500;color:var(--kd-accent-ink);text-decoration:underline;text-underline-offset:2px}
+.zertifikat-link:hover{color:var(--kd-link-hover)}
+.zertifikat-link:focus-visible,.zertifikat-link.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:2px}
+.zertifikat-hilfe{margin:0;font-size:12px;line-height:16px;color:var(--kd-muted)}
 
 /* ── Notiz am Ende des Artboards ── */
 .noten{max-width:1000px;margin-top:36px;border-top:2px solid var(--kd-line-strong);padding-top:12px;font-size:12px}
@@ -174,7 +183,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <div class="blatt">
 <header class="kopf">
   <h1 class="art">D0003 · Anmelden, abmelden und Passwort ändern</h1>
-  <p class="unter">R00005 · I0014 · B0078 · Artboard des Dialogs D0003; Vorlage
+  <p class="unter">R00005 · I0014 · B0078 · R00029 · I0018 · Artboard des Dialogs D0003; Vorlage
     <code>Dokumentation/Auftrag/Wireframes/Anmelden.html</code>, Abschnitt „Anmelden“. Maße, Verhalten und offene Punkte stehen in der jeweiligen Notiz.</p>
   <ol class="verz">
     <li><a href="#zustand-laedt">lädt</a></li>
@@ -200,6 +209,15 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#passwort-nicht-geklappt">nicht geklappt</a></li>
     <li><a href="#passwort-geaendert">geändert</a></li>
     <li><a href="#notiz-passwort">Notiz für den Bau</a></li>
+  </ol>
+  <ol class="verz" aria-label="Stammzertifikat-Link">
+    <li><a href="#zertifikat-leer">leer</a></li>
+    <li><a href="#zertifikat-sendet">sendet</a></li>
+    <li><a href="#zertifikat-fehlgeschlagen">fehlgeschlagen</a></li>
+    <li><a href="#zertifikat-nicht-geklappt">nicht geklappt</a></li>
+    <li><a href="#zertifikat-wartezeit">Wartezeit</a></li>
+    <li><a href="#zertifikat-fokus">Fokus</a></li>
+    <li><a href="#zertifikat-notiz">Notiz für den Bau</a></li>
   </ol>
 </header>
 
@@ -2152,6 +2170,670 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
 </section>
 
+<section class="bst" id="zertifikat-leer">
+  <div class="bst-kopf">
+    <h2>Stammzertifikat-Link · Zustand „leer“ <span class="id">#zertifikat-leer</span></h2>
+    <p>Unter der Anmeldekarte steht in jedem Formularzustand der Link „Stammzertifikat herunterladen“ (Ziel <code>/api/zertifikat</code>, Dateiname <code>kanbanE-ca.pem</code>, kein Skript) mit der Zeile „Zertifikat der Instanz (PEM), zum Import in Browser oder System“. Gezeichnet im Zustand „leer“: Felder leer, Fokus im Anmeldenamen. Bei 360 und 320 px rückt der Block mit der Karte auf volle Breite; der Link bleibt einzeilig, die Hilfezeile bricht um — kein waagrechtes Scrollen (gemessen, siehe Notiz).</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="zertifikat-leer-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-leer-hell-h">
+        <div class="karte-kopf"><h2 id="zertifikat-leer-hell-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+        <div class="feld">
+          <label for="zertifikat-leer-hell-an">Anmeldename</label>
+          <input class="inp zeigt-fokus" id="zertifikat-leer-hell-an" type="text" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-leer-hell-pw">Passwort</label>
+          <input class="inp" id="zertifikat-leer-hell-pw" type="password" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-leer-hell-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="zertifikat-leer-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-leer-dunkel-h">
+        <div class="karte-kopf"><h2 id="zertifikat-leer-dunkel-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+        <div class="feld">
+          <label for="zertifikat-leer-dunkel-an">Anmeldename</label>
+          <input class="inp zeigt-fokus" id="zertifikat-leer-dunkel-an" type="text" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-leer-dunkel-pw">Passwort</label>
+          <input class="inp" id="zertifikat-leer-dunkel-pw" type="password" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-leer-dunkel-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-leer-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-leer-360-h">
+        <div class="karte-kopf"><h2 id="zertifikat-leer-360-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+        <div class="feld">
+          <label for="zertifikat-leer-360-an">Anmeldename</label>
+          <input class="inp zeigt-fokus" id="zertifikat-leer-360-an" type="text" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-leer-360-pw">Passwort</label>
+          <input class="inp" id="zertifikat-leer-360-pw" type="password" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-leer-360-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 320 px</p>
+      <div class="bild s320" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-leer-320">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-leer-320-h">
+        <div class="karte-kopf"><h2 id="zertifikat-leer-320-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+        <div class="feld">
+          <label for="zertifikat-leer-320-an">Anmeldename</label>
+          <input class="inp zeigt-fokus" id="zertifikat-leer-320-an" type="text" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-leer-320-pw">Passwort</label>
+          <input class="inp" id="zertifikat-leer-320-pw" type="password" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-leer-320-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zertifikat-sendet">
+  <div class="bst-kopf">
+    <h2>Stammzertifikat-Link · Zustand „sendet“ <span class="id">#zertifikat-sendet</span></h2>
+    <p>Zustand „sendet“: Formular beschäftigt, Knopf deaktiviert. Der Link steht außerhalb des Formulars und bleibt bedienbar — ein Download sendet nichts ab, der Zustand der Seite ändert sich nicht.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="zertifikat-sendet-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-sendet-hell-h">
+        <div class="karte-kopf"><h2 id="zertifikat-sendet-hell-h">Anmelden</h2></div>
+        <form class="karte-inhalt" aria-busy="true">
+          <p class="nur-screen" role="status">Anmeldung läuft …</p>
+        <div class="feld">
+          <label for="zertifikat-sendet-hell-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-sendet-hell-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-sendet-hell-pw">Passwort</label>
+          <input class="inp" id="zertifikat-sendet-hell-pw" type="password" value="mi-passwort-0815" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-sendet-hell-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird angemeldet …</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="zertifikat-sendet-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-sendet-dunkel-h">
+        <div class="karte-kopf"><h2 id="zertifikat-sendet-dunkel-h">Anmelden</h2></div>
+        <form class="karte-inhalt" aria-busy="true">
+          <p class="nur-screen" role="status">Anmeldung läuft …</p>
+        <div class="feld">
+          <label for="zertifikat-sendet-dunkel-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-sendet-dunkel-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-sendet-dunkel-pw">Passwort</label>
+          <input class="inp" id="zertifikat-sendet-dunkel-pw" type="password" value="mi-passwort-0815" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-sendet-dunkel-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird angemeldet …</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-sendet-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-sendet-360-h">
+        <div class="karte-kopf"><h2 id="zertifikat-sendet-360-h">Anmelden</h2></div>
+        <form class="karte-inhalt" aria-busy="true">
+          <p class="nur-screen" role="status">Anmeldung läuft …</p>
+        <div class="feld">
+          <label for="zertifikat-sendet-360-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-sendet-360-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-sendet-360-pw">Passwort</label>
+          <input class="inp" id="zertifikat-sendet-360-pw" type="password" value="mi-passwort-0815" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-sendet-360-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird angemeldet …</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 320 px</p>
+      <div class="bild s320" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-sendet-320">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-sendet-320-h">
+        <div class="karte-kopf"><h2 id="zertifikat-sendet-320-h">Anmelden</h2></div>
+        <form class="karte-inhalt" aria-busy="true">
+          <p class="nur-screen" role="status">Anmeldung läuft …</p>
+        <div class="feld">
+          <label for="zertifikat-sendet-320-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-sendet-320-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-sendet-320-pw">Passwort</label>
+          <input class="inp" id="zertifikat-sendet-320-pw" type="password" value="mi-passwort-0815" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-sendet-320-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit" disabled>Wird angemeldet …</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zertifikat-fehlgeschlagen">
+  <div class="bst-kopf">
+    <h2>Stammzertifikat-Link · Zustand „fehlgeschlagen“ <span class="id">#zertifikat-fehlgeschlagen</span></h2>
+    <p>Zustand „fehlgeschlagen“: Meldung im Formular, Fokus im Passwortfeld. Der Link darunter bleibt unverändert; er ist weder Teil der Meldung noch des Formulars.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="zertifikat-fehlgeschlagen-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-fehlgeschlagen-hell-h">
+        <div class="karte-kopf"><h2 id="zertifikat-fehlgeschlagen-hell-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" id="zertifikat-fehlgeschlagen-hell-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
+        <div class="feld">
+          <label for="zertifikat-fehlgeschlagen-hell-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-fehlgeschlagen-hell-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-fehlgeschlagen-hell-pw">Passwort</label>
+          <input class="inp zeigt-fokus" id="zertifikat-fehlgeschlagen-hell-pw" type="password" autocomplete="current-password" aria-describedby="zertifikat-fehlgeschlagen-hell-meldung">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-fehlgeschlagen-hell-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="zertifikat-fehlgeschlagen-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-fehlgeschlagen-dunkel-h">
+        <div class="karte-kopf"><h2 id="zertifikat-fehlgeschlagen-dunkel-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" id="zertifikat-fehlgeschlagen-dunkel-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
+        <div class="feld">
+          <label for="zertifikat-fehlgeschlagen-dunkel-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-fehlgeschlagen-dunkel-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-fehlgeschlagen-dunkel-pw">Passwort</label>
+          <input class="inp zeigt-fokus" id="zertifikat-fehlgeschlagen-dunkel-pw" type="password" autocomplete="current-password" aria-describedby="zertifikat-fehlgeschlagen-dunkel-meldung">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-fehlgeschlagen-dunkel-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-fehlgeschlagen-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-fehlgeschlagen-360-h">
+        <div class="karte-kopf"><h2 id="zertifikat-fehlgeschlagen-360-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" id="zertifikat-fehlgeschlagen-360-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
+        <div class="feld">
+          <label for="zertifikat-fehlgeschlagen-360-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-fehlgeschlagen-360-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-fehlgeschlagen-360-pw">Passwort</label>
+          <input class="inp zeigt-fokus" id="zertifikat-fehlgeschlagen-360-pw" type="password" autocomplete="current-password" aria-describedby="zertifikat-fehlgeschlagen-360-meldung">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-fehlgeschlagen-360-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 320 px</p>
+      <div class="bild s320" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-fehlgeschlagen-320">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-fehlgeschlagen-320-h">
+        <div class="karte-kopf"><h2 id="zertifikat-fehlgeschlagen-320-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" id="zertifikat-fehlgeschlagen-320-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b></div>
+        <div class="feld">
+          <label for="zertifikat-fehlgeschlagen-320-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-fehlgeschlagen-320-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-fehlgeschlagen-320-pw">Passwort</label>
+          <input class="inp zeigt-fokus" id="zertifikat-fehlgeschlagen-320-pw" type="password" autocomplete="current-password" aria-describedby="zertifikat-fehlgeschlagen-320-meldung">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-fehlgeschlagen-320-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zertifikat-nicht-geklappt">
+  <div class="bst-kopf">
+    <h2>Stammzertifikat-Link · Zustand „nicht geklappt“ <span class="id">#zertifikat-nicht-geklappt</span></h2>
+    <p>Zustand „nicht geklappt“: Meldung im Formular, Eingaben bleiben stehen. Der Link darunter bleibt unverändert und erreichbar.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="zertifikat-nicht-geklappt-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-nicht-geklappt-hell-h">
+        <div class="karte-kopf"><h2 id="zertifikat-nicht-geklappt-hell-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" role="alert"><b>Die Anmeldung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+        <div class="feld">
+          <label for="zertifikat-nicht-geklappt-hell-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-nicht-geklappt-hell-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-nicht-geklappt-hell-pw">Passwort</label>
+          <input class="inp" id="zertifikat-nicht-geklappt-hell-pw" type="password" value="mi-passwort-0815" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-nicht-geklappt-hell-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="zertifikat-nicht-geklappt-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-nicht-geklappt-dunkel-h">
+        <div class="karte-kopf"><h2 id="zertifikat-nicht-geklappt-dunkel-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" role="alert"><b>Die Anmeldung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+        <div class="feld">
+          <label for="zertifikat-nicht-geklappt-dunkel-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-nicht-geklappt-dunkel-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-nicht-geklappt-dunkel-pw">Passwort</label>
+          <input class="inp" id="zertifikat-nicht-geklappt-dunkel-pw" type="password" value="mi-passwort-0815" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-nicht-geklappt-dunkel-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-nicht-geklappt-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-nicht-geklappt-360-h">
+        <div class="karte-kopf"><h2 id="zertifikat-nicht-geklappt-360-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" role="alert"><b>Die Anmeldung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+        <div class="feld">
+          <label for="zertifikat-nicht-geklappt-360-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-nicht-geklappt-360-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-nicht-geklappt-360-pw">Passwort</label>
+          <input class="inp" id="zertifikat-nicht-geklappt-360-pw" type="password" value="mi-passwort-0815" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-nicht-geklappt-360-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 320 px</p>
+      <div class="bild s320" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-nicht-geklappt-320">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-nicht-geklappt-320-h">
+        <div class="karte-kopf"><h2 id="zertifikat-nicht-geklappt-320-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" role="alert"><b>Die Anmeldung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+        <div class="feld">
+          <label for="zertifikat-nicht-geklappt-320-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-nicht-geklappt-320-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-nicht-geklappt-320-pw">Passwort</label>
+          <input class="inp" id="zertifikat-nicht-geklappt-320-pw" type="password" value="mi-passwort-0815" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-nicht-geklappt-320-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zertifikat-wartezeit">
+  <div class="bst-kopf">
+    <h2>Stammzertifikat-Link · Zustand „Wartezeit“ <span class="id">#zertifikat-wartezeit</span></h2>
+    <p>Zustand „Wartezeit“: Meldung mit der Zahl aus <code>wartezeitSekunden</code>, Fokus im Passwortfeld. Der Link darunter bleibt unverändert und erreichbar.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild" data-theme="light" style="width:1120px" data-zustand="zertifikat-wartezeit-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-wartezeit-hell-h">
+        <div class="karte-kopf"><h2 id="zertifikat-wartezeit-hell-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" id="zertifikat-wartezeit-hell-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b> <span>Nächster Versuch in 30 s.</span></div>
+        <div class="feld">
+          <label for="zertifikat-wartezeit-hell-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-wartezeit-hell-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-wartezeit-hell-pw">Passwort</label>
+          <input class="inp zeigt-fokus" id="zertifikat-wartezeit-hell-pw" type="password" autocomplete="current-password" aria-describedby="zertifikat-wartezeit-hell-meldung">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-wartezeit-hell-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="zertifikat-wartezeit-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-wartezeit-dunkel-h">
+        <div class="karte-kopf"><h2 id="zertifikat-wartezeit-dunkel-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" id="zertifikat-wartezeit-dunkel-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b> <span>Nächster Versuch in 30 s.</span></div>
+        <div class="feld">
+          <label for="zertifikat-wartezeit-dunkel-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-wartezeit-dunkel-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-wartezeit-dunkel-pw">Passwort</label>
+          <input class="inp zeigt-fokus" id="zertifikat-wartezeit-dunkel-pw" type="password" autocomplete="current-password" aria-describedby="zertifikat-wartezeit-dunkel-meldung">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-wartezeit-dunkel-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-wartezeit-360">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-wartezeit-360-h">
+        <div class="karte-kopf"><h2 id="zertifikat-wartezeit-360-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" id="zertifikat-wartezeit-360-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b> <span>Nächster Versuch in 30 s.</span></div>
+        <div class="feld">
+          <label for="zertifikat-wartezeit-360-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-wartezeit-360-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-wartezeit-360-pw">Passwort</label>
+          <input class="inp zeigt-fokus" id="zertifikat-wartezeit-360-pw" type="password" autocomplete="current-password" aria-describedby="zertifikat-wartezeit-360-meldung">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-wartezeit-360-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 320 px</p>
+      <div class="bild s320" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-wartezeit-320">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-wartezeit-320-h">
+        <div class="karte-kopf"><h2 id="zertifikat-wartezeit-320-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+          <div class="meldung" id="zertifikat-wartezeit-320-meldung" role="alert"><b>Anmeldung fehlgeschlagen.</b> <span>Nächster Versuch in 30 s.</span></div>
+        <div class="feld">
+          <label for="zertifikat-wartezeit-320-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-wartezeit-320-an" type="text" value="mi" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-wartezeit-320-pw">Passwort</label>
+          <input class="inp zeigt-fokus" id="zertifikat-wartezeit-320-pw" type="password" autocomplete="current-password" aria-describedby="zertifikat-wartezeit-320-meldung">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-wartezeit-320-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst" id="zertifikat-fokus">
+  <div class="bst-kopf">
+    <h2>Stammzertifikat-Link · Fokuszustand <span class="id">#zertifikat-fokus</span></h2>
+    <p>Tastaturfokus auf dem Link: 2 px <code>--kd-accent</code> außen mit <code>outline-offset:2px</code>, in Hell und Dunkel sichtbar; im 320er-Bild wird der Ring nicht abgeschnitten. Der Link ist mit <kbd>Tab</kbd> erreichbar und mit <kbd>Enter</kbd> auslösbar; der Download wechselt die Seite nicht, die Anmeldung bleibt stehen (R00029 US-4).</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 360 px · Fokus auf dem Link</p>
+      <div class="bild s360" data-theme="light" style="--kd-ziel:48px" data-zustand="zertifikat-fokus-360-hell">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-fokus-360-hell-h">
+        <div class="karte-kopf"><h2 id="zertifikat-fokus-360-hell-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+        <div class="feld">
+          <label for="zertifikat-fokus-360-hell-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-fokus-360-hell-an" type="text" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-fokus-360-hell-pw">Passwort</label>
+          <input class="inp" id="zertifikat-fokus-360-hell-pw" type="password" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-fokus-360-hell-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link zeigt-fokus" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 320 px · Fokus auf dem Link</p>
+      <div class="bild s320" data-theme="dark" style="--kd-ziel:48px" data-zustand="zertifikat-fokus-320-dunkel">
+      <header class="kz"><div class="z1">kanbanE <span class="mono">nuc5:51234</span></div></header>
+      <main class="haupt">
+      <section class="karte" aria-labelledby="zertifikat-fokus-320-dunkel-h">
+        <div class="karte-kopf"><h2 id="zertifikat-fokus-320-dunkel-h">Anmelden</h2></div>
+        <form class="karte-inhalt">
+        <div class="feld">
+          <label for="zertifikat-fokus-320-dunkel-an">Anmeldename</label>
+          <input class="inp" id="zertifikat-fokus-320-dunkel-an" type="text" autocomplete="username">
+        </div>
+        <div class="feld">
+          <label for="zertifikat-fokus-320-dunkel-pw">Passwort</label>
+          <input class="inp" id="zertifikat-fokus-320-dunkel-pw" type="password" autocomplete="current-password">
+          <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="zertifikat-fokus-320-dunkel-pw">Passwort anzeigen</button>
+        </div>
+          <div class="zeile"><button class="btn btn-haupt" type="submit">Anmelden</button></div>
+          <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+        </form>
+      </section>
+      <div class="zertifikat">
+      <a class="zertifikat-link zeigt-fokus" href="/api/zertifikat" download="kanbanE-ca.pem">Stammzertifikat herunterladen</a>
+      <p class="zertifikat-hilfe">Zertifikat der Instanz (PEM), zum Import in Browser oder System</p>
+      </div>
+      </main>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="noten" id="notiz-passwort">
   <h2>Notiz für den Bau — Passwort ändern</h2>
   <ul>
@@ -2277,6 +2959,17 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><b>Layout</b>: <code>body{display:flex;flex-direction:column;min-height:100dvh}</code>, <code>main{flex:1}</code>, <code>footer{flex:none}</code>. Bei kurzem Inhalt steht die Zeile unten im Bild, bei langem am Ende des Dokuments — dann ist sie per Scrollen erreichbar. Kein <code>position:fixed</code> oder <code>sticky</code>: das überlagerte den Inhalt. Auf dem Board wird die Board-Fläche um die Zeilenhöhe kürzer (D0007, Notiz „Fußzeile“).</li>
     <li><b>Nicht</b>: keine zweite Zeile, kein Logo, kein Icon, keine Sprach- oder Themenwahl — nur der eine Verweis; der Rest der Zeile bleibt leer. Am Handy wächst die Zeile auf 48 px, weil der Verweis die Zielgröße braucht.</li>
   </ul>
+  <h3 id="zertifikat-notiz">Stammzertifikat-Link (I0018, R00029)</h3>
+  <ul>
+    <li><b>Stelle</b>: <code>&lt;div class="zertifikat"&gt;</code> als letztes Kind von <code>&lt;main class="haupt"&gt;</code> hinter der Karte — in den Zuständen „leer“, „sendet“, „fehlgeschlagen“, „nicht geklappt“, „Wartezeit“ und „abgemeldet“; nicht im Ladezustand und beim Ladefehler, dort gibt es kein Formular. Der Block steht außerhalb des <code>&lt;form&gt;</code> und bleibt auch während „sendet“ bedienbar.</li>
+    <li><b>Markup</b>: <code>&lt;a href="/api/zertifikat" download="kanbanE-ca.pem"&gt;Stammzertifikat herunterladen&lt;/a&gt;</code>, kein Skript, kein eigener Zustand. Eine 404-Antwort (<code>zertifikat.nicht-verfuegbar</code>) zeigt der Browser; Anmeldeseite und Eingaben bleiben stehen (R00029 US-4). Kein Fingerabdruck, kein Vertrauenshinweis (ADR-0037).</li>
+    <li><b>Zeile</b>: wörtlich „Zertifikat der Instanz (PEM), zum Import in Browser oder System“, 12 px/16 px IBM Plex Sans in <code>--kd-muted</code>, unter dem Link mit 4 px Abstand (<code>--kd-s2</code>).</li>
+    <li><b>Link</b>: 13 px, Gewicht 500, in <code>--kd-accent-ink</code>, dauerhaft unterstrichen (<code>text-underline-offset:2px</code>) — die Farbe ist nicht der einzige Träger; beim Zeigen <code>--kd-link-hover</code>. Zielgröße <code>--kd-ziel</code> (24 px, bei <code>pointer:coarse</code> 48 px). Der Block ist höchstens 380 px breit wie die Karte; den Abstand zur Karte gibt der Abstand der <code>.haupt</code>-Spalte (20 px), keine eigene Zahl.</li>
+    <li><b>Fokus</b>: 2 px <code>--kd-accent</code> mit <code>outline-offset:2px</code> außen, wie an Knopf und Feld; die Regel aus <code>kd-base.css</code> deckt den Link, keine seitenlokale Ausnahme. Gezeichnet in <a href="#zertifikat-fokus">#zertifikat-fokus</a> (hell 360 px, dunkel 320 px).</li>
+    <li><b>Kontrast</b> (eigene Rechnung, oklch → sRGB, wie in der Fußzeilen-Notiz): Link <code>--kd-accent-ink</code> auf <code>--kd-bg</code> 9,14:1 hell / 11,11:1 dunkel; Hilfe <code>--kd-muted</code> 5,90:1 / 7,86:1; Fokusring <code>--kd-accent</code> 5,46:1 / 3,87:1 (nicht-Text, ≥ 3:1, WCAG 1.4.11).</li>
+    <li><b>Breiten</b>: bei 360 px nimmt der Block die Kartenbreite (gemessen 334 px), bei 320 px 294 px; der Link bleibt einzeilig, die Hilfezeile bricht um. Kein waagrechtes Scrollen — gemessen an allen 22 neuen Rahmen (Messausgabe beim Lauf der Karte).</li>
+    <li><b>Nicht</b>: kein Fingerabdruck, kein Vertrauenshinweis, kein eigener Download-Fehlerzustand, keine Formatwahl (DER) — ADR-0037.</li>
+  </ul>
   <h3>Breiten (gemessen, Kopfzeile der Probe)</h3>
   <ul>
     <li>Viewport-Meta bleibt <code>width=device-width, initial-scale=1</code>; die Anmeldeseite ist eine Spalte
@@ -2291,8 +2984,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </ul>
   <h3>Offen</h3>
   <ul>
-    <li>„Neues Passwort festlegen“ nach vergebenem Passwort (I0017) und „Stammzertifikat
-      herunterladen“ (I0018) fehlen; die Vorlage zeigt beides — hier bewusst nicht gezeichnet.</li>
+    <li>„Neues Passwort festlegen“ nach vergebenem Passwort (I0017) fehlt; die Vorlage zeigt es — hier bewusst nicht gezeichnet.</li>
     <li>Der Rahmen der Oberfläche (D0018: Navigation, Themen, Hilfe) ist nicht Teil dieses Artboards; die
       Kopfzeile hier ist der Ausschnitt, den I0014 braucht.</li>
   </ul>

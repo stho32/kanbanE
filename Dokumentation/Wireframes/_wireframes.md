@@ -6,7 +6,7 @@ canvas:
 seed: .claude/wireframes/kanbanE.html
 art: mockup
 richtung: Blaugrau, eckig, dicht — IBM Plex Sans/Mono, dunkle Kopfzeile, Zeile 28 px (kd-tokens.css aus dem Host)
-stand: 2026-11-30
+stand: 2026-12-01
 zurueckgeholt:
 ---
 
@@ -71,6 +71,8 @@ Vorlage `Dokumentation/Auftrag/Wireframes/ErsterStart.html` die Vorgabe, für da
 
 | 2026-11-30 | D0007 – I0176 Info-Bereich (ADR-0030) | acht Abschnitte [Knopf](D0007.dc.html#info-knopf), [Lage](D0007.dc.html#info-lage), [leer](D0007.dc.html#info-leer), [gesetzt](D0007.dc.html#info-gesetzt), [bearbeiten](D0007.dc.html#info-bearbeiten), [ohne Schreibrecht](D0007.dc.html#info-ohne-recht), [409](D0007.dc.html#info-veraltet) und [503](D0007.dc.html#info-zu-schnell), je hell, dunkel und 360 px; die vier Lagen im hellen Bild, rechts zusätzlich dunkel und 360 (Blatt von unten) | Zeichenauftrag des planer (Karte #176); ADR-0030 (Lage und Größe je Betrachter, Vorgabe ausgeblendet/rechts/320 px, Markdown-Renderer, 10 000 Codepunkte, 409/503, Rechte). Die vorhandenen Zustände bleiben unverändert; Wortlaute von 409/503 und der geteilten Fehlerflächen sind Vorschläge zur Freigabe durch den product-owner. |
 | 2026-11-30 | D0007 – I0176 Nachzeichnung nach der PO-Freigabe | zwei neue Abschnitte [409 mit Kopie](D0007.dc.html#info-veraltet-kopie) und [Live-Hinweis](D0007.dc.html#info-live-hinweis), je hell, dunkel und 360 px; der 409-Satz steht jetzt in allen Breiten wörtlich gleich | PO #176 (freigegeben mit Änderung): Der Entwurf bleibt nach „Neuen Text laden“ schreibgeschützt als „Dein Entwurf (Kopie)“ sichtbar und ist über „Kopie verwerfen“ verwerfbar; während des Bearbeitens sagt eine gedämpfte Zeile in `role="status"` die fremde Änderung an, ohne Entwurf und Fokus zu berühren. Notiz „Bearbeiten“ ergänzt um „Speichert …“ und den Leertext ohne „Bearbeiten“-Satz für `eingeladen`; „Offen“ geschlossen. |
+
+| 2026-12-01 | D0003 – I0018 Stammzertifikat-Link (R00029) | fünf Abschnitte [leer](D0003.dc.html#zertifikat-leer), [sendet](D0003.dc.html#zertifikat-sendet), [fehlgeschlagen](D0003.dc.html#zertifikat-fehlgeschlagen), [nicht geklappt](D0003.dc.html#zertifikat-nicht-geklappt) und [Wartezeit](D0003.dc.html#zertifikat-wartezeit), je hell und dunkel bei 1120 px sowie hell bei 360 und 320 px; dazu [Fokuszustand](D0003.dc.html#zertifikat-fokus) (hell 360, dunkel 320); Link, Zeile und Kontraste in der [Notiz](D0003.dc.html#zertifikat-notiz) | Zeichenauftrag des planer (Karte #18); R00029, ADR-0037. Der Link steht unter der Karte in jedem Zustand, der das Formular zeigt; kein Fingerabdruck, kein Vertrauenshinweis, kein eigener Fehlerzustand (404 zeigt der Browser). Wortlaut der Zeile „Zertifikat der Instanz (PEM), zum Import in Browser oder System“ aus dem Zeichenauftrag wörtlich übernommen; Freigabe durch den product-owner; die vorhandenen Zustände bleiben unverändert. |
 
 ## Offene Fragen
 
