@@ -1,0 +1,132 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Personen;
+
+internal sealed class PersonAnlegen : IAsyncDisposable
+{
+    private readonly Testdatenbank _datenbank;
+    private readonly Testkonfiguration _konfiguration;
+    private readonly Testinstanz _instanz;
+    private readonly PersonenApi _api;
+    private readonly string _mi;
+    private readonly string _jb;
+
+    private PersonAnlegen(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz,
+        PersonenApi api, string mi, string jb)
+    {
+        _datenbank = datenbank;
+        _konfiguration = konfiguration;
+        _instanz = instanz;
+        _api = api;
+        _mi = mi;
+        _jb = jb;
+    }
+
+    public static async Task<PersonAnlegen> GegebenEingerichtetMitMiUndJbAsync()
+    {
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
+        Testinstanz? instanz = null;
+        try
+        {
+            instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            TestContext.Out.WriteLine($"Personen-Testinstanz PID={instanz.ProzessId} Port={instanz.Port} DB={datenbank.Name}");
+            var (superadmin, _) = await EingerichteteInstanz.RichteEinAsync(instanz);
+            var api = new PersonenApi(instanz, superadmin);
+            var mi = await api.RichteBenutzerEinAsync("mi");
+            var jb = await api.RichteBenutzerEinAsync("jb");
+            return new PersonAnlegen(datenbank, konfiguration, instanz, api, mi, jb);
+        }
+        catch
+        {
+            if (instanz is not null)
+            {
+                await instanz.DisposeAsync();
+            }
+            await konfiguration.DisposeAsync();
+            await datenbank.DisposeAsync();
+            throw;
+        }
+    }
+
+    // Ein Key darf später wie eine Sitzung anlegen (I0031).
+    public Task<Apiantwort> WennMiAnlegtAsync(string kuerzel, string name, string art) =>
+        _api.SendeAsync(Angaben(kuerzel, name, art), _mi);
+
+    public Task<Apiantwort> WennJbAnlegtAsync(string kuerzel, string name, string art) =>
+        _api.SendeAsync(Angaben(kuerzel, name, art), _jb);
+
+    public Task<Apiantwort> WennMiRohangabenSendetAsync(string inhalt) => _api.SendeAsync(inhalt, _mi);
+
+    public async Task DannIstDieZugangsgrenzeWirksamAsync()
+    {
+        var angaben = Angaben("grenze", "Probe", "agent");
+        var zuGross = angaben.PadRight(16385);
+        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, null, "text/plain"), 401, "anmeldung.erforderlich");
+        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, _mi, "text/plain"), 415, "anfrage.kein-json");
+        await PruefeOhneAnlageAsync(_api.SendeAsync(zuGross, _mi), 413, "anfrage.zu-gross");
+        await PruefeOhneAnlageAsync(_api.SendeAsync(angaben.PadRight(1024 * 1024), _mi, gestueckelt: true), 413, "anfrage.zu-gross");
+        var erlaubt = await _api.SendeAsync(angaben.PadRight(16384), _mi);
+        PersonenApi.PruefeAngelegt(erlaubt, "grenze", "Probe", "agent");
+    }
+
+    public Task<Apiantwort> WennSuperadminBenutzerAnlegtAsync(string anmeldename, string kuerzel) =>
+        _api.LegeBenutzerAnAsync(anmeldename, kuerzel);
+
+    public async Task DannKannEinAbgebildeterMenschSichNichtAnmeldenAsync()
+    {
+        var anmeldung = await _api.MeldeAnAsync("pk");
+        Assert.That(anmeldung.Status, Is.EqualTo(401), anmeldung.Inhalt);
+        Assert.That(anmeldung.GesetzteCookies, Is.Empty);
+    }
+
+    public async Task DannBleibtDieArtUnveraendertAsync()
+    {
+        var aenderungsversuch = await _api.VersucheArtAendernAsync(_mi);
+        Assert.That(aenderungsversuch.Status, Is.EqualTo(404));
+        var personen = await PersonenMitKuerzelAsync("entw");
+        Assert.That(personen.Select(person => person.Art), Is.EqualTo(new byte[] { 2 }));
+    }
+
+    public Task<IReadOnlyList<Personenzeile>> PersonenMitKuerzelAsync(string kuerzel) =>
+        Benutzerbestand.PersonenMitKuerzelAsync(_datenbank.Verbindungszeichenfolge, kuerzel);
+
+    public async Task<(int Personen, int Benutzer)> ZaehleAsync() =>
+        (await Benutzerbestand.AnzahlPersonenAsync(_datenbank.Verbindungszeichenfolge),
+            await Benutzerbestand.AnzahlBenutzerAsync(_datenbank.Verbindungszeichenfolge));
+
+    public async Task DannStehenNurKennungenImProtokollAsync(string marke)
+    {
+        // Geordnetes Beenden leert die Protokollsenken vor dem Zählen.
+        await _instanz.BeendeGeordnetAsync();
+        var protokoll = _instanz.Konsolenprotokoll();
+        var angelegt = protokoll.Where(zeile => zeile.Ereignis == "person.angelegt").ToArray();
+        Assert.That(angelegt.Select(zeile => (zeile.Text("kuerzel"), zeile.Text("art"))),
+            Is.EqualTo(new[] { ("entw", "agent") }));
+        var abgewiesen = protokoll.Where(zeile => zeile.Ereignis == "person.anlegen-abgewiesen");
+        Assert.That(abgewiesen.Select(zeile => zeile.Text("grund")), Is.EqualTo(new[] { "kuerzel-vergeben", "ungueltig" }));
+        bool EnthaeltMarke(string zeile) => zeile.Contains(marke, StringComparison.Ordinal);
+        var roheZeilen = _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToArray();
+        Assert.That(roheZeilen.Count(EnthaeltMarke), Is.Zero);
+        Assert.That(roheZeilen.Append($"{{\"name\":\"{marke}\"}}").Count(EnthaeltMarke), Is.EqualTo(1));
+        Assert.That(EnthaeltMarke(Angaben("entw", marke, "agent")), Is.True);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _instanz.DisposeAsync();
+        await _konfiguration.DisposeAsync();
+        await _datenbank.DisposeAsync();
+    }
+
+    private static string Angaben(string kuerzel, string name, string art) => JsonSerializer.Serialize(new { kuerzel, name, art });
+
+    private async Task PruefeOhneAnlageAsync(Task<Apiantwort> anfrage, int status, string code)
+    {
+        PersonenApi.PruefeAbgewiesen(await anfrage, status, code);
+        Assert.That(await ZaehleAsync(), Is.EqualTo((3, 3)));
+    }
+}
