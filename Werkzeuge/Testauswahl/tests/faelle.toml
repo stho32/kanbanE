@@ -89,6 +89,7 @@ zusatz = ["vertrag.sh", "actionlint"]
 # Der Download des Stammzertifikats (I0018) ergänzt die Datei-Integration und die Browserfläche.
 ausgang = 10
 # I0133 ergänzt eine weitere Integrationsklasse für den Personen-Interactor.
+# I0190/I0191 bringen zwei SQL-Integrationsklassen des Personenverzeichnisses; bei einem Worker kappt die Auswahl damit ServerpaarAustauschTests.
 # I0023: ebenso drei SQL-Integrationsklassen für die Klassen-Vorgabe. Damit füllt die Auswahl das Budget
 # (1799 von 1800 s) und stellt ZertifikatserneuerungTests (47 s, Rang unter den Leitklassen) zurück;
 # der Fall verlangt sie daher nicht mehr, die Kappung bleibt eingeschaltet (Ausgang 10 bleibt).

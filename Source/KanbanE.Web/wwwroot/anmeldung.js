@@ -15,6 +15,7 @@
     kanbanE.ablage.verwirf();
     kanbanE.boardsicht.verberge();
     kanbanE.passwortAendern.verwirf();
+    kanbanE.personen.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
@@ -54,6 +55,10 @@
       return "passwort";
     }
 
+    if (kanbanE.personen.istRoute()) {
+      return "personen";
+    }
+
     if (kanbanE.signale.istRoute()) {
       return "signale";
     }
@@ -87,6 +92,13 @@
     }
 
     kanbanE.passwortAendern.verwirf();
+    if (ziel === "personen") {
+      kanbanE.signale.verwirf();
+      kanbanE.boardsicht.verberge();
+      kanbanE.personen.zeige();
+      return;
+    }
+
     if (ziel === "anwendungen") {
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
@@ -263,6 +275,7 @@
     document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + anmeldename);
     seite.setzeSichtbar("konto", true);
     seite.setzeSichtbar("passwort-aendern-link", !nurEinrichtung);
+    seite.setzeSichtbar("personen-link", !nurEinrichtung);
     kanbanE.signale.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
@@ -435,6 +448,13 @@
     if (kanbanE.passwortAendern.istRoute()) {
       ereignis.preventDefault();
       kanbanE.passwortAendern.fokussiereTitel();
+    }
+  });
+  document.getElementById("personen-link").addEventListener("click", function (ereignis) {
+    schliesseKontomenue();
+    if (kanbanE.personen.istRoute()) {
+      ereignis.preventDefault();
+      kanbanE.personen.fokussiereTitel();
     }
   });
   document.getElementById("signale-kontoeintrag").addEventListener("click", function (ereignis) {

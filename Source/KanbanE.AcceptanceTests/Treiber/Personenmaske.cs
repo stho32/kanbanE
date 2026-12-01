@@ -1,0 +1,213 @@
+using System.Text.RegularExpressions;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace KanbanE.AcceptanceTests.Treiber;
+
+internal sealed class Personenmaske(IPage seite)
+{
+    public const string Route = "#/personen";
+
+    public ILocator Seite => seite.Locator("#personen");
+    public ILocator Zeilen => seite.Locator("#personen-zeilen [role=row]");
+    public ILocator Namen => seite.Locator("#personen-zeilen .personen-name");
+    public ILocator KuerzelDerZeilen => seite.Locator("#personen-zeilen .personen-kuerzel bdi");
+    public ILocator Chips => seite.Locator("#personen-zeilen .personen-chip");
+    public ILocator Dialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Person anlegen" });
+    public ILocator NeuKnopf => seite.GetByRole(AriaRole.Button, new() { Name = "+ Person", Exact = true });
+    public ILocator Suchfeld => seite.GetByLabel("Personen suchen", new() { Exact = true });
+    public ILocator Liste => seite.Locator("#personen-liste");
+    public ILocator Anmeldeseite => seite.Locator("#anmelden");
+    public ILocator Laedt => seite.Locator("#personen-laedt");
+    public ILocator Leer => seite.Locator("#personen-leer");
+    public ILocator Ladefehler => seite.Locator("#personen-ladefehler");
+    public ILocator Status => seite.Locator("#personen-status");
+    public ILocator Dialogmeldung => seite.Locator("#personen-dialogmeldung");
+    public ILocator Sendestatus => seite.Locator("#personen-sendestatus");
+    public ILocator Seitenangabe => seite.Locator("#personen-seiten .hin");
+    public ILocator Kontoeintraege => seite.Locator("#kontomenue [role=menuitem]");
+    public ILocator Artauswahl => Dialog.GetByLabel("Art", new() { Exact = true });
+
+    public string Adresse => seite.Url;
+
+    public ILocator Filter(string text) =>
+        seite.GetByRole(AriaRole.Group, new() { Name = "Art" }).GetByRole(AriaRole.Button, new() { Name = text, Exact = true });
+
+    public ILocator ZeileMitName(string name) =>
+        Zeilen.Filter(new() { Has = seite.Locator(".personen-name", new() { HasTextRegex = new Regex("^" + Regex.Escape(name) + "$") }) });
+
+    public ILocator Feldfehler(string feld) => seite.Locator($"#personen-{feld}-fehler");
+
+    public ILocator Feld(string feld) => seite.Locator($"#personen-{feld}");
+
+    public async Task OeffneUeberKontomenueAsync()
+    {
+        await seite.Locator("#kontoknopf").ClickAsync();
+        var eintrag = seite.GetByRole(AriaRole.Menuitem, new() { Name = "Personen", Exact = true });
+        await Expect(eintrag).ToHaveAttributeAsync("href", Route);
+        await eintrag.ClickAsync();
+        await Expect(Liste).ToBeVisibleAsync();
+    }
+
+    public Task OeffneKontomenueAsync() => seite.Locator("#kontoknopf").ClickAsync();
+
+    public Task OeffneAdresseAsync(string hash) => seite.EvaluateAsync("hash => location.hash = hash", hash);
+
+    public Task StellBreiteEinAsync(int breite) => seite.SetViewportSizeAsync(breite, 800);
+
+    public Task BlaettereWeiterAsync() =>
+        seite.Locator("#personen-seiten").GetByRole(AriaRole.Button, new() { Name = "Weiter", Exact = true }).ClickAsync();
+
+    public Task SucheAsync(string text) => Suchfeld.FillAsync(text);
+
+    public async Task OeffneAnlegenAsync()
+    {
+        await NeuKnopf.ClickAsync();
+        await Expect(Dialog).ToBeVisibleAsync();
+    }
+
+    public async Task FuelleAusAsync(string kuerzel, string name, string art)
+    {
+        await Dialog.GetByLabel("Kürzel", new() { Exact = true }).FillAsync(kuerzel);
+        await Dialog.GetByLabel("Name", new() { Exact = true }).FillAsync(name);
+        await Artauswahl.SelectOptionAsync(art);
+    }
+
+    public Task KlickeAnlegenAsync() => AnlegenKnopf.ClickAsync();
+
+    public ILocator AnlegenKnopf => Dialog.GetByRole(AriaRole.Button, new() { Name = "Anlegen", Exact = true });
+
+    public Task DrueckeAsync(string taste) => seite.Keyboard.PressAsync(taste);
+
+    public Task<string> FokusIdAsync() => seite.EvaluateAsync<string>("() => document.activeElement ? document.activeElement.id : ''");
+
+    public Task<bool> FokusLiegtImDialogAsync() =>
+        seite.EvaluateAsync<bool>("() => document.getElementById('personen-anlegen-dialog').contains(document.activeElement)");
+
+    public Task<int> ElementeAusServertextAsync() => seite.EvaluateAsync<int>(
+        "() => document.querySelectorAll('#personen img, #personen svg, #personen script, #personen b, #personen-anlegen-dialog img').length");
+
+    public Task<string> AttributeMitMarkeAsync(string marke) => seite.EvaluateAsync<string>("""
+        marke => Array.from(document.querySelectorAll('#personen *, #personen-anlegen-dialog *'))
+          .flatMap(element => Array.from(element.attributes).filter(attribut => attribut.value.includes(marke) && attribut.name !== 'value')
+          .map(attribut => element.tagName + '@' + attribut.name)).join(',')
+        """, marke);
+
+    public Task<bool> MarkeGesetztAsync() => seite.EvaluateAsync<bool>("() => window.__x !== undefined");
+
+    public Task<bool> ScrolltWaagerechtAsync() =>
+        seite.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > document.documentElement.clientWidth");
+
+    public Task<string> SpeicherUndVerlaufAsync() => seite.EvaluateAsync<string>("""
+        () => JSON.stringify({ local: Object.entries(localStorage), session: Object.entries(sessionStorage), zustand: history.state,
+          cookie: document.cookie, adresse: location.href })
+        """);
+
+    public Task<int> VerlaufslaengeAsync() => seite.EvaluateAsync<int>("() => history.length");
+
+    public async Task<int> ZaehleAnfragenAsync(string pfadteil, Func<Task> handlung)
+    {
+        var anzahl = 0;
+        void Zaehle(object? _, IRequest anfrage)
+        {
+            if (anfrage.Url.Contains(pfadteil, StringComparison.Ordinal))
+            {
+                Interlocked.Increment(ref anzahl);
+            }
+        }
+
+        seite.Request += Zaehle;
+        try
+        {
+            await handlung();
+            await seite.WaitForTimeoutAsync(300);
+        }
+        finally
+        {
+            seite.Request -= Zaehle;
+        }
+
+        return anzahl;
+    }
+
+    public async Task<List<string>> SammleListenabrufeAsync(Func<Task> handlung)
+    {
+        var abrufe = new List<string>();
+        void Merke(object? _, IRequest anfrage)
+        {
+            if (anfrage.Method == "GET" && anfrage.Url.Contains("/api/personen?", StringComparison.Ordinal))
+            {
+                lock (abrufe)
+                {
+                    abrufe.Add(anfrage.Url);
+                }
+            }
+        }
+
+        seite.Request += Merke;
+        try
+        {
+            await handlung();
+        }
+        finally
+        {
+            seite.Request -= Merke;
+        }
+
+        return abrufe;
+    }
+
+    public async Task<List<string>> SammleGesendeteKoerperAsync(Func<Task> handlung)
+    {
+        var koerper = new List<string>();
+        void Merke(object? _, IRequest anfrage)
+        {
+            if (anfrage.Method == "POST" && anfrage.Url.EndsWith("/api/personen", StringComparison.Ordinal))
+            {
+                lock (koerper)
+                {
+                    koerper.Add(anfrage.PostData ?? "");
+                }
+            }
+        }
+
+        seite.Request += Merke;
+        try
+        {
+            await handlung();
+        }
+        finally
+        {
+            seite.Request -= Merke;
+        }
+
+        return koerper;
+    }
+
+    public Task VerzoegereListeAsync(int millisekunden) =>
+        seite.RouteAsync(new Regex("/api/personen\\?"), async route =>
+        {
+            await Task.Delay(millisekunden);
+            await route.ContinueAsync();
+        });
+
+    public Task BeantworteListeAsync(int status, string inhalt) =>
+        seite.RouteAsync(new Regex("/api/personen\\?"), route =>
+            route.FulfillAsync(new RouteFulfillOptions { Status = status, ContentType = "application/json", Body = inhalt }));
+
+    public Task BeantworteAnlegenAsync(int status, string inhalt, string inhaltstyp = "application/json") =>
+        seite.RouteAsync(new Regex("/api/personen$"), route =>
+            route.FulfillAsync(new RouteFulfillOptions { Status = status, ContentType = inhaltstyp, Body = inhalt }));
+
+    public Task VerzoegereAnlegenAsync(int millisekunden) =>
+        seite.RouteAsync(new Regex("/api/personen$"), async route =>
+        {
+            await Task.Delay(millisekunden);
+            await route.ContinueAsync();
+        });
+
+    public Task BrichAnlegenAbAsync() =>
+        seite.RouteAsync(new Regex("/api/personen$"), route => route.AbortAsync("connectionreset"));
+
+    public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync();
+}

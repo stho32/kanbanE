@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/board-sicht.css">
 <link rel="stylesheet" href="/aufgabe-neu.css">
 <link rel="stylesheet" href="/info-bereich.css">
+<link rel="stylesheet" href="/personen.css">
 <link rel="stylesheet" href="/signale.css">
 <link rel="stylesheet" href="/klassen.css">
 <link rel="stylesheet" href="/anwendungen.css">
@@ -61,6 +62,7 @@
 <button class="kontoknopf" id="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kontomenue"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span id="kontoname"></span></button>
 <div class="kontomenue" id="kontomenue" role="menu" hidden>
 <a class="konto-eintrag" id="passwort-aendern-link" href="#/konto/passwort" role="menuitem">Passwort ändern</a>
+<a class="konto-eintrag" id="personen-link" href="#/personen" role="menuitem">Personen</a>
 <a class="konto-eintrag" id="signale-kontoeintrag" href="#/instanz/signale" role="menuitem" hidden>Einstellungen der Instanz</a>
 <button class="konto-eintrag" id="abmelden" type="button" role="menuitem">Abmelden</button>
 </div>
@@ -217,6 +219,38 @@
 <div class="karte-inhalt" id="passwort-erfolg" hidden>
 <div class="meldung ok" role="status"><b>Passwort geändert.</b> <span>Andere Geräte wurden abgemeldet.</span></div>
 <div class="zeile"><a class="btn" href="#/">Zur Startseite</a></div>
+</div>
+</section>
+<section id="personen" class="personen-seite" aria-labelledby="personen-titel" hidden>
+<div class="personen-kopf">
+<h1 id="personen-titel" tabindex="-1">Personen</h1>
+<button id="personen-neu" class="btn btn-haupt" type="button">+ Person</button>
+</div>
+<div class="personen-werkzeuge">
+<div class="feld">
+<span class="personen-filtertitel" id="personen-filtertitel">Art</span>
+<div class="personen-seg" id="personen-artfilter" role="group" aria-labelledby="personen-filtertitel">
+<button class="btn" type="button" data-art="" aria-pressed="true">Alle</button><button class="btn" type="button" data-art="human" aria-pressed="false">Menschen</button><button class="btn" type="button" data-art="agent" aria-pressed="false">Agenten</button>
+</div>
+</div>
+<div class="feld personen-suche" role="search" aria-label="Personen filtern">
+<label for="personen-suchfeld">Personen suchen</label>
+<input id="personen-suchfeld" class="inp" type="search" maxlength="64" placeholder="Name oder Kürzel" autocomplete="off" spellcheck="false">
+</div>
+</div>
+<p id="personen-status" class="personen-erfolg" role="status"></p>
+<p id="personen-laedt" class="personen-hinweis" role="status" aria-busy="true" hidden>Personen werden geladen …</p>
+<p id="personen-leer" class="personen-hinweis" role="status" hidden>Keine Personen gefunden. Ändere den Filter oder den Suchtext.</p>
+<div id="personen-ladefehler" class="meldung personen-ladefehler" role="alert" hidden>
+<p>Die Personen konnten nicht geladen werden.</p>
+<div><button id="personen-erneut" class="btn" type="button">Erneut laden</button></div>
+</div>
+<div id="personen-liste" hidden>
+<div class="personen-tabelle" role="table" aria-label="Personen der Instanz">
+<div role="rowgroup"><div role="row" class="personen-zeile personen-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span></div></div>
+<div role="rowgroup" id="personen-zeilen"></div>
+</div>
+<nav id="personen-seiten" class="personen-seiten" aria-label="Seiten der Personenliste"></nav>
 </div>
 </section>
 <section id="instanz-signale" class="signale-rahmen" aria-label="Einstellungen der Instanz" hidden>
@@ -407,6 +441,37 @@
 <button class="textknopf" id="aufgabe-abbrechen" type="button">Abbrechen</button>
 <button class="btn" id="aufgabe-naechste" type="button" aria-keyshortcuts="Control+Shift+Enter">Anlegen und nächste</button>
 <button class="btn btn-haupt" id="aufgabe-anlegen" type="submit" aria-keyshortcuts="Control+Enter">Anlegen</button>
+</div>
+</form>
+</dialog>
+<dialog id="personen-anlegen-dialog" class="signal-dialog" aria-labelledby="personen-anlegen-titel">
+<h2 id="personen-anlegen-titel">Person anlegen</h2>
+<p class="personen-sendestatus" role="status" id="personen-sendestatus"></p>
+<form class="signal-steuerung" novalidate>
+<p id="personen-dialogmeldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<div class="feld">
+<label for="personen-kuerzel">Kürzel</label>
+<input id="personen-kuerzel" name="kuerzel" class="inp mono" type="text" autocomplete="off" spellcheck="false" aria-describedby="personen-kuerzel-hilfe personen-kuerzel-fehler">
+<p id="personen-kuerzel-hilfe" class="hin">Kürzel nicht änderbar und nie wieder frei</p>
+<p id="personen-kuerzel-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="feld">
+<label for="personen-name">Name</label>
+<input id="personen-name" name="name" class="inp" type="text" autocomplete="off" aria-describedby="personen-name-fehler">
+<p id="personen-name-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="feld">
+<label for="personen-art">Art</label>
+<select id="personen-art" name="art" class="inp" aria-describedby="personen-art-fehler">
+<option id="personen-art-platzhalter" value="" hidden>Bitte wählen</option>
+<option value="human" selected>Mensch (ohne Anmeldung)</option>
+<option value="agent">Agent</option>
+</select>
+<p id="personen-art-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="personen-abbrechen">Abbrechen</button>
+<button class="btn btn-haupt" type="submit" id="personen-anlegen">Anlegen</button>
 </div>
 </form>
 </dialog>
@@ -610,6 +675,8 @@
 <script src="/strom.js"></script>
 <script src="/info-bereich.js"></script>
 <script src="/board-sicht.js"></script>
+<script src="/maske-bausteine.js"></script>
+<script src="/personen.js"></script>
 <script src="/passwort-aendern.js"></script>
 <script src="/aufgabe-neu.js"></script>
 <footer class="fuss"><a href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>

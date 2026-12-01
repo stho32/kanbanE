@@ -72,6 +72,7 @@ zieht = ["Boards", "Aufgaben"]
 [themen.Nummernkreise]
 zieht = ["Boards", "Aufgaben"]
 [themen.Personen]
+leit = ["PersonenSuchenApiTests"]
 zieht = ["Benutzer"]
 [themen.Instanz]
 [themen.Konfiguration]
@@ -141,6 +142,25 @@ thema = "Keys"
 muster = "Source/KanbanE.AcceptanceTests/Treiber/ApiKeyApi.cs"
 wirkung = "thema"
 thema = "Keys"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/personen.*"
+wirkung = "thema"
+thema = "Personen"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/maske-bausteine.js"
+wirkung = "thema"
+thema = "Personen"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Personen*"
+wirkung = "thema"
+thema = "Personen"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Personen.cs"
+wirkung = "thema"
+thema = "Personen"
+flaeche = "browser"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/signale.*"
 wirkung = "thema"

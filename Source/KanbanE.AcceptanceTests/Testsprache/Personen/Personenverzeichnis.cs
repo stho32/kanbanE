@@ -177,6 +177,75 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
         return _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToArray();
     }
 
+    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(bool alsSuperadmin = false, bool dunkel = false, int breite = 1120)
+    {
+        var seite = await _instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        try
+        {
+            await seite.Personen.StellBreiteEinAsync(breite);
+            await seite.OeffneAsync("/");
+            if (alsSuperadmin)
+            {
+                await seite.MeldeAnAsync("superadmin", SuperadminFestlegen.Beispielpasswort);
+            }
+            else
+            {
+                await seite.MeldeAnAsync(Mi, PasswortVonMi);
+            }
+
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task<Anmeldeseite> OeffneBrowserOhneAnmeldungAsync(string pfad)
+    {
+        var seite = await _instanz.StarteAnmeldeseiteAsync(Darstellung.Desktop);
+        try
+        {
+            await seite.OeffneAsync(pfad);
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
+    public async Task<IReadOnlyList<(int Status, string Code)>> FehlercodesDesAnlegensAsync()
+    {
+        var antwort = await _instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/openapi.json", Cookie: CookieVonMi, Accept: "application/json"));
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var antworten = dokument.RootElement.GetProperty("paths").GetProperty(PersonenApi.Listenweg).GetProperty("post").GetProperty("responses");
+        var codes = new List<(int Status, string Code)>();
+        foreach (var eintrag in antworten.EnumerateObject())
+        {
+            var status = int.Parse(eintrag.Name, System.Globalization.CultureInfo.InvariantCulture);
+            var istAbweisung = status >= 400;
+            if (!istAbweisung)
+            {
+                continue;
+            }
+
+            foreach (var code in (eintrag.Value.GetProperty("description").GetString() ?? "").Split(" | "))
+            {
+                codes.Add((status, code));
+            }
+        }
+
+        return codes;
+    }
+
+    public Task<IReadOnlyList<Personenzeile>> PersonenMitKuerzelAsync(string kuerzel) =>
+        Benutzerbestand.PersonenMitKuerzelAsync(_datenbank.Verbindungszeichenfolge, kuerzel);
+
+    public IReadOnlyList<string> RoheProtokollzeilen() => _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToArray();
+
     public async ValueTask DisposeAsync()
     {
         await _instanz.DisposeAsync();

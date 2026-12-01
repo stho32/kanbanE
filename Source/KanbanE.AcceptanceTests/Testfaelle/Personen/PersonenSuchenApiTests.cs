@@ -97,7 +97,9 @@ public class PersonenSuchenApiTests
             erfolge.Add(await verzeichnis.WennMiSuchtAsync(abfrage));
         }
 
+        var unterweg = await verzeichnis.SendeAsync(new Apianfrage(HttpMethod.Get, PersonenApi.Listenweg + "/" + marke, Cookie: verzeichnis.CookieVonMi));
         var protokoll = await verzeichnis.ProtokollNachAsync("personen.gesucht", gueltig.Length);
+        Assert.That(unterweg.Status, Is.EqualTo(404));
         Assert.That(abweisungen.Select(antwort => (antwort.Status, antwort.Inhalt)).Distinct(),
             Is.EqualTo(new[] { (400, "{\"fehler\":\"lesen.suche-ungueltig\"}") }));
         Assert.That(erfolge.Select(antwort => antwort.Status), Is.All.EqualTo(200));
@@ -106,11 +108,11 @@ public class PersonenSuchenApiTests
         Assert.That(gesucht, Has.Count.EqualTo(gueltig.Length), "jede Abweisung liest nichts");
         Assert.That(gesucht.Select(zeile => zeile.Text("treffer")).First(), Is.EqualTo("3"));
         Assert.That(protokoll.Where(zeile => zeile.Ereignis == "anfrage.abgewiesen").Select(zeile => zeile.Text("grund")),
-            Is.EqualTo(Enumerable.Repeat("lesen.suche-ungueltig", ungueltig.Length)));
+            Is.EqualTo(Enumerable.Repeat("lesen.suche-ungueltig", ungueltig.Length).Append("weg.unbekannt")));
         var roh = await verzeichnis.RoheProtokollzeilenNachDemBeendenAsync();
         Assert.That(roh.Where(zeile => zeile.Contains("Marke-", StringComparison.Ordinal)), Is.Empty);
-        Assert.That(verzeichnis.GesendeteAnfragen.Count(anfrage => anfrage.Pfad.Contains(marke, StringComparison.Ordinal)), Is.EqualTo(2),
-            "Positivkontrolle: die Marke stand in den gesendeten Anfragen");
+        Assert.That(verzeichnis.GesendeteAnfragen.Count(anfrage => anfrage.Pfad.Contains(marke, StringComparison.Ordinal)), Is.EqualTo(3),
+            "Positivkontrolle: die Marke stand in den gesendeten Anfragen, auch im Pfad");
     }
 
     [Test]
