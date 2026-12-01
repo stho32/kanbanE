@@ -2,6 +2,7 @@
   "aufschlag": 180,
   "faktoren": {"KanbanE.AcceptanceTests": 1.0, "KanbanE.BL.IntegrationTests": 1.0, "KanbanE.BL.Tests": 1.0},
   "klassen": {
+    "KanbanE.AcceptanceTests.Testfaelle.Api.BeschreibungspruefungTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 29.75, "tests": 8},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenFokusUndDarstellungImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 125.7973159, "tests": 15},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 596.4923217, "tests": 70},
     "KanbanE.AcceptanceTests.Testfaelle.Aufgaben.AufgabeAnlegenNachlesenImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 50.5250499, "tests": 6},

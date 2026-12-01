@@ -2,6 +2,7 @@
 name = "nur Dokumente"
 pfade = ["Dokumentation/Eintrag.md", "Anforderungen/Eintrag.md"]
 kern = true
+muss = ["BeschreibungspruefungTests"]
 
 [[fall]]
 name = "Board-Wechsel"
@@ -51,7 +52,7 @@ name = "#51"
 pfaddatei = "diff-I0051.txt"
 muss = ["AufgabeAnlegenImBrowserTests", "BoardAnsehenImBrowserTests", "BoardWechselnApiTests", "BoardWechselnImBrowserTests", "BoardsucheTests"]
 ausgang = 11
-soll = 1878
+soll = 1907.75
 
 [[fall]]
 name = "#11"

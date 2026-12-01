@@ -74,7 +74,7 @@ class FallbuchTests(unittest.TestCase):
                 if fall.get("kern"):
                     self.assertEqual({k["name"] for k in plan["gewaehlt"]}, {
                         k.name for k in klassen if k.ebene == "unit"
-                        or k.klasse == "GeruestProgrammStartenTests"
+                        or k.klasse in {"GeruestProgrammStartenTests", "BeschreibungspruefungTests"}
                     })
                     self.assertTrue(all(k["grund"].startswith("Kern")
                                         for k in plan["gewaehlt"]))
