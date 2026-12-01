@@ -13,11 +13,13 @@ public sealed class ApiKeyRepositoryTests
     private static readonly DateTimeOffset Jetzt = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
     private static readonly CancellationToken Ct = CancellationToken.None;
 
-    [Test]
-    public async Task Wenn_ein_Key_gespeichert_wird_dann_ist_er_nach_Hash_und_nur_in_der_eigenen_Liste_auffindbar()
+    [TestCase("")]
+    [TestCase("Deutsch")]
+    [TestCase("us_english")]
+    public async Task Wenn_ein_Key_gespeichert_wird_dann_ist_er_nach_Hash_und_nur_in_der_eigenen_Liste_auffindbar(string sprache)
     {
         await using var datenbank = await MitSuperadminAsync();
-        var (repository, benutzerId) = await RepositoryMitBenutzerAsync(datenbank);
+        var (repository, benutzerId) = await RepositoryMitBenutzerAsync(datenbank, sprache);
         var key = Key("factory");
 
         var ausgang = await repository.LegeAnAsync(benutzerId, key.Eintrag, key.Hash, Ct);
@@ -86,6 +88,21 @@ public sealed class ApiKeyRepositoryTests
         Assert.That(andererBesitzer, Is.EqualTo(Keyanlegeausgang.Angelegt));
         Assert.That((await repository.LiesEigeneAsync(miId, Ct)).Anzahl, Is.EqualTo(1));
         Assert.That((await repository.LiesEigeneAsync(adminId, Ct)).Anzahl, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_ein_Key_widerrufen_ist_dann_loest_er_keinen_Benutzer_mehr_auf()
+    {
+        await using var datenbank = await MitSuperadminAsync();
+        var (repository, benutzerId) = await RepositoryMitBenutzerAsync(datenbank);
+        var key = Key("factory");
+        await repository.LegeAnAsync(benutzerId, key.Eintrag, key.Hash, Ct);
+        Assert.That((await repository.FindeAktivenBenutzerAsync(key.Hash, Ct))?.Id, Is.EqualTo(benutzerId), "Kontrolle: vor dem Widerruf löst der Key auf.");
+
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge,
+            $"UPDATE dbo.ApiKey SET WiderrufenAm = SYSDATETIMEOFFSET() WHERE KeyId = '{key.Eintrag.Id}'");
+
+        Assert.That(await repository.FindeAktivenBenutzerAsync(key.Hash, Ct), Is.Null);
     }
 
     private static async Task<Testdatenbank> MitSuperadminAsync()

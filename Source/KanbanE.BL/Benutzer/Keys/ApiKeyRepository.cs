@@ -6,7 +6,6 @@ namespace KanbanE.BL.Benutzer.Keys;
 public sealed class ApiKeyRepository
 {
     private const int Obergrenze = 20;
-    private const string IndexAktiverName = "UX_ApiKey_AktiverName";
 
     private const string SperreBenutzer = """
         SELECT Id
@@ -64,7 +63,7 @@ public sealed class ApiKeyRepository
             return await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
                 verbindung.InTransaktionAsync(transaktion => LegeUnterObergrenzeAnAsync(transaktion, benutzerId, eintrag, hash, ct), ct), ct);
         }
-        catch (SqlException fehler) when (fehler.Errors.Cast<SqlError>().Any(IstNameVergeben))
+        catch (SqlException fehler) when (fehler.Errors.Cast<SqlError>().Any(einzel => Keynamenverletzung.LiegtVor(einzel.Number, einzel.Message)))
         {
             return Keyanlegeausgang.NameVergeben;
         }
@@ -117,12 +116,6 @@ public sealed class ApiKeyRepository
         ];
         await transaktion.FuehreAusAsync(FuegeEin, parameter, ct);
         return Keyanlegeausgang.Angelegt;
-    }
-
-    private static bool IstNameVergeben(SqlError fehler)
-    {
-        var istEindeutigkeitVerletzt = fehler.Number is 2601 or 2627;
-        return istEindeutigkeitVerletzt && fehler.Message.Contains($"'{IndexAktiverName}'", StringComparison.Ordinal);
     }
 
     private static Keyeintrag AlsKeyeintrag(SqlDataReader leser)

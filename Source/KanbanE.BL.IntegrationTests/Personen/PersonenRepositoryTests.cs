@@ -45,6 +45,22 @@ public class PersonenRepositoryTests
         Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, ZaehlePersonen), Is.EqualTo(2));
     }
 
+    [TestCase("Deutsch")]
+    [TestCase("us_english")]
+    public async Task Wenn_das_Kuerzel_vergeben_ist_dann_meldet_es_der_Server_in_jeder_Sprache_als_KuerzelVergeben(string sprache)
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        await LegeSuperadminAnAsync(datenbank);
+        var verbindung = new SqlConnectionStringBuilder(datenbank.Verbindungszeichenfolge) { CurrentLanguage = sprache }.ConnectionString;
+        var person = new NeuePerson("sa", "Doppelt", Personenart.Agent, Jetzt, null);
+
+        var ausgang = await new SqlZugriff().MitVerbindungAsync(verbindung, offen =>
+            offen.InTransaktionAsync(tx => new PersonenRepository().LegeUnterObergrenzeAnAsync(tx, person, CancellationToken.None), CancellationToken.None));
+
+        Assert.That(ausgang.Ausgang, Is.EqualTo(Personenspeicherung.KuerzelVergeben));
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, ZaehlePersonen), Is.EqualTo(1));
+    }
+
     [Test]
     public async Task Wenn_bei_999_Personen_zwischen_Zaehlen_und_Einfuegen_gehalten_wird_dann_kann_der_Zweite_nicht_zaehlen()
     {
