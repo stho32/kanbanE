@@ -1,4 +1,4 @@
-.info-rahmen{display:flex;min-width:0}
+.info-rahmen{display:flex;flex:1;min-width:0;min-height:0}
 .info-rahmen>.haupt{flex:1;min-width:0}
 .info-rahmen[data-lage=links]{flex-direction:row-reverse}
 .info-rahmen[data-lage=oben]{flex-direction:column-reverse}
