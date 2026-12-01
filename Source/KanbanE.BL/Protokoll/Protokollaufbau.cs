@@ -8,6 +8,8 @@ namespace KanbanE.BL.Protokoll;
 
 public static class Protokollaufbau
 {
+    private const long DateigrenzeInByte = 50_000_000;
+
     public static Logger BaueStartlogger()
     {
         return new LoggerConfiguration()
@@ -18,6 +20,11 @@ public static class Protokollaufbau
 
     public static Logger Baue(Protokolleinstellungen einstellungen)
     {
+        return Baue(einstellungen, DateigrenzeInByte);
+    }
+
+    internal static Logger Baue(Protokolleinstellungen einstellungen, long dateigrenzeInByte)
+    {
         Protokollordner.Sicherstellen(einstellungen.Ordner);
         SelfLog.Enable(Console.Error);
         var format = new Protokollzeilenformat();
@@ -26,7 +33,12 @@ public static class Protokollaufbau
             .MinimumLevel.Is(Mindeststufe(einstellungen.Stufe))
             .Enrich.FromLogContext()
             .WriteTo.Console(format)
-            .WriteTo.File(format, dateiname, rollingInterval: RollingInterval.Day)
+            .WriteTo.File(format, dateiname,
+                rollingInterval: RollingInterval.Day,
+                fileSizeLimitBytes: dateigrenzeInByte,
+                rollOnFileSizeLimit: true,
+                retainedFileCountLimit: null,
+                retainedFileTimeLimit: TimeSpan.FromDays(30))
             .CreateLogger();
     }
 
