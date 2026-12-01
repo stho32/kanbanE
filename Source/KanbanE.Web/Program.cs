@@ -46,7 +46,7 @@ try
 
     Log.Information("migration.eingespielt anzahl={Anzahl}", einspielbericht.AnzahlEingespielt);
 
-    await Webanwendung.StarteUndWarteAsync(konfiguration, serverzertifikat);
+    await Webanwendung.StarteUndWarteAsync(startkonfiguration, zertifikatsablage.Ordner, serverzertifikat);
     return (int)Startcode.Erfolg;
 }
 catch (Exception fehler)

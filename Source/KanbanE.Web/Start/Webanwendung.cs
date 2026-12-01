@@ -1,4 +1,5 @@
 using System.Security.Cryptography.X509Certificates;
+using KanbanE.BL.Ablage;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Bremse;
@@ -31,32 +32,35 @@ namespace KanbanE.Web.Start;
 
 internal static class Webanwendung
 {
-    public static async Task StarteUndWarteAsync(Konfiguration konfiguration, X509Certificate2 zertifikat)
+    public static async Task StarteUndWarteAsync(Startkonfiguration startkonfiguration, string zertifikatsordner, X509Certificate2 zertifikat)
     {
-        await using var app = Baue(konfiguration, zertifikat);
-        await StarteAsync(app, konfiguration);
+        await using var app = Baue(startkonfiguration, zertifikatsordner, zertifikat);
+        await StarteAsync(app, startkonfiguration.Werte);
         await app.WaitForShutdownAsync();
     }
 
-    private static WebApplication Baue(Konfiguration konfiguration, X509Certificate2 zertifikat)
+    private static WebApplication Baue(Startkonfiguration startkonfiguration, string zertifikatsordner, X509Certificate2 zertifikat)
     {
+        var konfiguration = startkonfiguration.Werte;
         var builder = WebApplication.CreateBuilder([]);
         builder.Logging.ClearProviders();
         builder.WebHost.PreferHostingUrls(false);
         builder.WebHost.ConfigureKestrel(kestrel => HttpsEndpunkt.Richte(kestrel, konfiguration.Adresse, konfiguration.Port, zertifikat));
         ApiBeschreibung.Registriere(builder.Services);
         var app = builder.Build();
-        BindeEndpunkteAn(app, konfiguration);
+        var ablage = new Ablageordner(konfiguration.Datenbank, startkonfiguration.Pfad, zertifikatsordner, konfiguration.Protokoll.Ordner);
+        BindeEndpunkteAn(app, konfiguration, ablage);
         Wegmetadaten.PruefeEindeutigeFehlerstatus(app);
         return app;
     }
 
-    private static void BindeEndpunkteAn(WebApplication app, Konfiguration konfiguration)
+    private static void BindeEndpunkteAn(WebApplication app, Konfiguration konfiguration, Ablageordner ablage)
     {
         var benutzerRepository = new BenutzerRepository(konfiguration.Datenbank);
         var zufall = new Zufall();
         var passwort = new Passwort(zufall);
         var einrichtung = new BL.Benutzer.Einrichtung(benutzerRepository, zufall, TimeProvider.System);
+        var einrichtungsstand = new Einrichtungsstand(einrichtung, ablage);
         var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
         var bremse = new Fehlversuchsbremse(TimeProvider.System);
         var pruefplatz = new BL.Benutzer.Pruefplatz.Pruefplatz(Environment.ProcessorCount, TimeProvider.System);
@@ -73,7 +77,8 @@ internal static class Webanwendung
         });
         var benutzerAnlegen = new BenutzerAnlegen(benutzerRepository, passwort, TimeProvider.System);
         Fehlerprotokoll.Setze(app);
-        Einrichtungssperre.Setze(app, einrichtung);
+        Ablageendpunkt.ProtokolliereAbweisung(app);
+        Einrichtungssperre.Setze(app, einrichtungsstand);
         Herkunftspruefung.Setze(app);
 
         var dateien = new ManifestEmbeddedFileProvider(typeof(Program).Assembly, "wwwroot");
@@ -93,10 +98,11 @@ internal static class Webanwendung
 
         var version = Programmversion.Lies();
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
-        app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtung.ZustandAsync(ct)))).Anonym()
+        app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtungsstand.LiesAsync(ct)))).Anonym()
             .Beschreibe("Nennt Adresse, Programmversion und Einrichtungszustand der Instanz.").Produces<Instanzauskunft>();
         ApiBeschreibung.Bilde(app);
         Einrichtungsendpunkt.Bilde(app, einrichtung);
+        Ablageendpunkt.Bilde(app, ablage);
         Anmeldeendpunkt.Bilde(app);
         Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);

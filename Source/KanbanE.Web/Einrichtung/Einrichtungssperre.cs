@@ -1,4 +1,4 @@
-using KanbanE.BL.Benutzer;
+using KanbanE.BL.Instanz;
 using KanbanE.Web.Protokoll;
 
 namespace KanbanE.Web.Einrichtung;
@@ -14,7 +14,15 @@ internal static class Einrichtungssperre
         ("POST", Einrichtungsendpunkt.Pfad)
     ];
 
-    public static void Setze(IApplicationBuilder app, BL.Benutzer.Einrichtung einrichtung)
+    private static readonly (string Methode, string Pfad)[] FreigabenFuerAblage =
+    [
+        ("POST", "/api/sitzung"),
+        ("DELETE", "/api/sitzung"),
+        ("GET", "/api/wer"),
+        ("POST", Ablageendpunkt.Pfad)
+    ];
+
+    public static void Setze(IApplicationBuilder app, Einrichtungsstand einrichtung)
     {
         app.Use(async (kontext, weiter) =>
         {
@@ -26,21 +34,25 @@ internal static class Einrichtungssperre
                 return;
             }
 
-            var zustand = await einrichtung.ZustandAsync(kontext.RequestAborted);
-            if (zustand == Einrichtungszustand.Abgeschlossen)
+            var zustand = await einrichtung.LiesAsync(kontext.RequestAborted);
+            if (zustand == Einrichtungsschritt.Abgeschlossen
+                || (zustand == Einrichtungsschritt.Ablage && Passt(FreigabenFuerAblage, kontext.Request.Method, kontext.Request.Path)))
             {
                 await weiter(kontext);
                 return;
             }
 
             kontext.Response.StatusCode = StatusCodes.Status409Conflict;
-            await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, "einrichtung.offen"), kontext.RequestAborted);
+            var grund = zustand == Einrichtungsschritt.Offen ? "einrichtung.offen" : "einrichtung.ablage-fehlt";
+            await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, grund), kontext.RequestAborted);
         });
     }
 
-    public static bool IstFreigegeben(string methode, PathString pfad)
+    public static bool IstFreigegeben(string methode, PathString pfad) => Passt(FreigegebeneWege, methode, pfad);
+
+    private static bool Passt(IEnumerable<(string Methode, string Pfad)> wege, string methode, PathString pfad)
     {
-        return FreigegebeneWege.Any(weg =>
+        return wege.Any(weg =>
             string.Equals(weg.Methode, methode, StringComparison.Ordinal)
             && pfad.Equals(new PathString(weg.Pfad), StringComparison.OrdinalIgnoreCase));
     }
