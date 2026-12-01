@@ -78,6 +78,7 @@ public class ArchitekturTests
     [TestCase("BoardRecht", "Boards/Rechte/RechteRepository.cs")]
     [TestCase("Nummernkreis", "Nummernkreise/NummernkreisRepository.cs")]
     [TestCase("BoardEreignis", "Ereignisse/EreignisRepository.cs")]
+    [TestCase("BenutzerEreignis", "Ereignisse/BenutzerEreignisRepository.cs")]
     [TestCase("BoardNutzung", "Boards/Nutzung/BoardnutzungRepository.cs")]
     [TestCase("BoardInfo", "Boards/Info/BoardInfoRepository.cs")]
     [TestCase("Platz", "Boards/Platzierung/PlatzRepository.cs")]
