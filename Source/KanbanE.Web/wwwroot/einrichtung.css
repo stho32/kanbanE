@@ -45,6 +45,7 @@ h1.seite{font-size:18px;font-weight:600;margin:0 0 var(--kd-s2)}
 .inp:disabled{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
 .inp[aria-invalid="true"]{border-color:var(--kd-status-error)}
 .hilfe{margin:0;font-size:11px;color:var(--kd-muted)}
+#ablage-status-text,#ablage-vermerk{overflow-wrap:anywhere;min-width:0}
 .fehlertext{margin:0;font-size:12px;color:var(--kd-warn)}
 .meldung{display:flex;flex-direction:column;gap:var(--kd-s2);padding:10px var(--kd-s4);border:1px solid var(--kd-status-error-ink);background:var(--kd-status-error-bg);color:var(--kd-status-error-ink);font-size:12px}
 .meldung b{font-weight:600}

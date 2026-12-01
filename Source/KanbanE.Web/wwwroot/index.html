@@ -67,6 +67,7 @@
 <main id="main" class="haupt">
 <div class="nur-screen" id="ansage" role="status"></div>
 <p class="statuszeile" id="angemeldet" role="status" hidden><b id="angemeldet-text"></b></p>
+<p class="statuszeile" id="ablage-status" role="status" hidden><b id="ablage-status-text"></b></p>
 <div class="kopf2" id="kopf-einrichtung" hidden>
 <h1 class="seite">Erster Start</h1>
 <p class="lead" id="lead" hidden></p>
@@ -78,7 +79,7 @@
 </div>
 <ol class="schritte" id="schritte" aria-label="Schritte der Einrichtung" hidden>
 <li id="schritt1-stand"><span class="nr">1</span>Superadmin<span class="z" id="schritt1-zusatz"></span></li>
-<li><span class="nr">2</span>Ablageordner<span class="z" id="schritt2-zusatz"></span></li>
+<li id="schritt2-stand"><span class="nr">2</span>Ablageordner<span class="z" id="schritt2-zusatz"></span></li>
 </ol>
 <div class="weg" id="weg" hidden>
 <section class="schritt" aria-labelledby="schritt1-titel">
@@ -112,16 +113,26 @@
 <div class="fertig" id="fertig" hidden>
 <p class="z" id="fertig-titel" tabindex="-1">Passwort festgelegt</p>
 <p class="mono">Anmeldename superadmin</p>
-<p class="hin">Das Passwort gilt ab sofort. Ein zweites Festlegen über diese Seite gibt es nicht.</p>
 </div>
 </section>
 <section class="schritt wartet" id="schritt2" aria-disabled="true" aria-labelledby="schritt2-titel">
-<div class="schritt-kopf"><h2 id="schritt2-titel">Ablageordner</h2><span class="lbl" id="schritt2-chip"></span><span class="nr">Schritt 2</span></div>
-<form class="schritt-inhalt">
-<p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Welcher Ordner gilt, wird in Schritt 2 festgelegt.</p>
-<div class="feld"><label for="ablagepfad">Pfad auf dem Server</label><input class="inp" id="ablagepfad" disabled placeholder="wird in Schritt 2 festgelegt"></div>
-<div class="zeile"><button class="btn" type="button" disabled>Speichern und loslegen</button></div>
+<div class="schritt-kopf"><h2 id="schritt2-titel">Ablageordner</h2><span class="lbl" id="schritt2-chip"></span><span class="nr" id="schritt2-nr">Schritt 2</span></div>
+<form class="schritt-inhalt" id="ablage-formular" novalidate>
+<div class="meldung" id="ablage-meldung" role="alert" tabindex="-1" hidden></div>
+<p class="hin">Hier legt kanbanE Anhänge und Transkripte ab. Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+<div class="feld">
+<label for="ablagepfad">Ablageordner</label>
+<input class="inp" id="ablagepfad" type="text" autocomplete="off" spellcheck="false" disabled aria-describedby="ablage-hilfe">
+<p class="hilfe" id="ablage-hilfe">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+<p class="fehlertext" id="ablage-fehler" role="alert" hidden></p>
+</div>
+<div class="zeile"><button class="btn btn-haupt" id="ablage-speichern" type="submit" disabled>Speichern und loslegen</button></div>
 </form>
+<div class="fertig" id="ablage-fertig" hidden>
+<p class="z">Ablageordner vermerkt</p>
+<p class="mono" id="ablage-vermerk"></p>
+<p class="hin">Der Ordner ist in der Datenbank vermerkt und in dieser Fassung nicht änderbar.</p>
+</div>
 </section>
 </div>
 <section class="startseite" id="startseite" aria-labelledby="startseite-titel" hidden>
@@ -278,6 +289,7 @@
 </dialog>
 <script src="/seite.js"></script>
 <script src="/einrichtung.js"></script>
+<script src="/ablage.js"></script>
 <script src="/anmeldung.js"></script>
 <script src="/tasten.js"></script>
 <script src="/board-wechsel.js"></script>

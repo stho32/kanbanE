@@ -122,6 +122,26 @@ internal sealed class Einrichtungsseite : IAsyncDisposable
         await Wiederholungsfeld().FillAsync(wiederholung);
     }
 
+    public async Task MeldeSuperadminAnAsync(string passwort)
+    {
+        await _seite.Locator("#anmeldename-anmeldung").FillAsync("superadmin");
+        await _seite.Locator("#passwort-anmeldung").FillAsync(passwort);
+        await _seite.Locator("#anmelden-knopf").ClickAsync();
+    }
+
+    public async Task SendeAblageordnerAsync(string ordner)
+    {
+        await _seite.Locator("#ablagepfad").FillAsync(ordner);
+        await _seite.GetByRole(AriaRole.Button, new() { Name = "Speichern und loslegen" }).ClickAsync();
+    }
+
+    public async Task WarteAufAblagemeldungAsync(string meldung)
+    {
+        await _seite.GetByText(meldung, new() { Exact = true }).WaitForAsync();
+    }
+
+    public Task<string> AblageeingabeAsync() => _seite.Locator("#ablagepfad").InputValueAsync();
+
     public async Task KlickeSuperadminAnlegenAsync()
     {
         await Anlegeknopf().ClickAsync();

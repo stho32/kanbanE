@@ -112,7 +112,9 @@
   function wendeAusgangAn(ausgang, passwort) {
     switch (ausgang.art) {
       case "festgelegt":
-        zeigeErledigt();
+        document.getElementById("passwort").value = "";
+        document.getElementById("wiederholung").value = "";
+        kanbanE.ablage.zeige("superadmin");
         return;
       case "abgeschlossen":
         zeigeBereitsFestgelegt();
@@ -177,28 +179,10 @@
     document.getElementById("neu-laden-nach-abschluss").focus();
   }
 
-  function zeigeErledigt() {
-    zeigeAngemeldet("superadmin");
-    kanbanE.anmeldung.zeigeKonto("superadmin");
-    zeigeSchritte("erledigt");
-    seite.setzeSichtbar("einrichtung", false);
-    seite.setzeSichtbar("fertig", true);
-    document.getElementById("schritt1-nr").textContent = "Schritt 1 · erledigt";
-    seite.setzeSichtbar("startseite", true);
-    seite.setzeZustand("erledigt");
-    document.getElementById("fertig-titel").focus();
-  }
-
-  function zeigeAngemeldet(anmeldename) {
-    document.getElementById("angemeldet-text").textContent = "Angemeldet als " + anmeldename;
-    seite.setzeSichtbar("angemeldet", true);
-  }
-
   function zeigeSchritte(zustand) {
     const schritte = {
       "leer": { lead: "Bevor kanbanE sonst etwas zulässt, braucht es den einen Superadmin.", schritt1: "in Arbeit", schritt1Fertig: false, schritt2: "wartet", chip: "wartet auf Schritt 1" },
-      "bereits-festgelegt": { lead: "Diese Einrichtung ist bereits abgeschlossen. Ein zweites Festlegen ist nicht möglich.", schritt1: "abgeschlossen", schritt1Fertig: true, schritt2: "folgt", chip: "folgt" },
-      "erledigt": { lead: "Die Einrichtung ist abgeschlossen.", schritt1: "erledigt", schritt1Fertig: true, schritt2: "als nächstes", chip: "als nächstes" }
+      "bereits-festgelegt": { lead: "Ein zweites Festlegen des Superadmins ist nicht möglich.", schritt1: "abgeschlossen", schritt1Fertig: true, schritt2: "folgt", chip: "folgt" }
     }[zustand];
 
     document.getElementById("lead").textContent = schritte.lead;

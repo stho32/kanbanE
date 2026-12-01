@@ -79,17 +79,15 @@ public class SuperadminFestlegenImBrowserTests
         var knopfWaehrendDerAnfrage = await seite.AnlegeknopfAsync();
         await seite.KlickeDoppeltUndDrueckeEnterAsync();
         seite.GibFestlegenFrei();
-        await seite.WarteAufZustandAsync("erledigt");
+        await seite.WarteAufZustandAsync("ablage");
 
         Assert.That(knopfWaehrendDerAnfrage, Is.EqualTo(new Knopfzustand("Wird festgelegt …", false, true)));
         Assert.That(seite.Einrichtungsanfragen, Is.EqualTo(1));
-        Assert.That(await seite.StatuszeileAsync(), Is.EqualTo("Angemeldet als superadmin"));
         var sichtbarerText = await seite.SichtbarerTextAsync();
-        Assert.That(sichtbarerText, Does.Contain("Passwort festgelegt").And.Contain("als nächstes"));
+        Assert.That(sichtbarerText, Does.Contain("Passwort festgelegt").And.Contain("Speichern und loslegen"));
         Assert.That(sichtbarerText, Does.Not.Match("I\\d{4}"), "keine Kennung im sichtbaren Text");
         Assert.That(sichtbarerText, Does.Not.Contain("folgt mit"));
-        Assert.That(await seite.ChipDesSchritts2Async(), Is.EqualTo("als nächstes"));
-        Assert.That(await seite.FokussiertesElementAsync(), Is.EqualTo("Passwort festgelegt"));
+        Assert.That(await seite.FokussiertesElementAsync(), Is.EqualTo("Ablageordner"));
         var cookie = await seite.SitzungscookieAsync();
         Assert.That(cookie, Is.Not.Null);
         Assert.That(cookie!.HttpOnly, Is.True);
@@ -100,9 +98,9 @@ public class SuperadminFestlegenImBrowserTests
 
         await seite.NeuLadenAsync();
 
-        Assert.That(await seite.ZustandAsync(), Is.EqualTo("angemeldet"));
+        Assert.That(await seite.ZustandAsync(), Is.EqualTo("ablage"));
         Assert.That(await seite.AnmeldenameInDerKopfzeileAsync(), Is.EqualTo("superadmin"));
-        Assert.That(await seite.AnzahlSichtbarerEingabefelderAsync(), Is.EqualTo(0));
+        Assert.That(await seite.AnzahlSichtbarerEingabefelderAsync(), Is.EqualTo(1));
         Assert.That(await seite.SichtbarerTextAsync(), Does.Not.Contain("Superadmin anlegen").And.Not.Contain("Passwort wiederholen"));
         Assert.That(await seite.WerBinIchAnmeldenameAsync(), Is.EqualTo("superadmin"));
         Assert.That(await einrichtung.AnzahlSuperadminsAsync(), Is.EqualTo(1));
@@ -222,9 +220,9 @@ public class SuperadminFestlegenImBrowserTests
 
         await seite.HebeAbfangenAufAsync();
         await seite.KlickeSuperadminAnlegenAsync();
-        await seite.WarteAufZustandAsync("erledigt");
+        await seite.WarteAufZustandAsync("ablage");
 
-        Assert.That(await seite.StatuszeileAsync(), Is.EqualTo("Angemeldet als superadmin"));
+        Assert.That(await seite.FokussiertesElementAsync(), Is.EqualTo("Ablageordner"));
         Assert.That(seite.Einrichtungsanfragen, Is.EqualTo(2));
     }
 

@@ -3,7 +3,7 @@
 
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const TITEL_DER_ANWENDUNG = "kanbanE";
-  const INHALTE_DER_SEITE = ["angemeldet", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern"];
+  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern"];
 
   function init() {
     bindeSeiteNeuLaden();
@@ -24,6 +24,7 @@
       return;
     }
 
+    kanbanE.ablage.merkeOffen(instanz.status === 200 && instanz.inhalt.einrichtung === "ablage");
     zeigeAdresseDerInstanz(instanz);
     const wer = await frage("/api/wer");
     entscheideNachWer(wer);

@@ -12,6 +12,7 @@
   let warPasswortroute = false;
 
   function zeigeAnmeldeseite() {
+    kanbanE.ablage.verwirf();
     kanbanE.boardsicht.verberge();
     kanbanE.passwortAendern.verwirf();
     seite.zeigeNur(["anmelden"]);
@@ -31,6 +32,16 @@
 
   // Der Zustand „angemeldet“ steht erst, wenn die Board-Fläche zur Adresse entschieden hat, was sie zeigt.
   async function zeigeAngemeldet(anmeldename) {
+    if (kanbanE.ablage.istOffen()) {
+      const instanz = await seite.frage("/api/instanz");
+      if (instanz.status !== 200 || instanz.inhalt.einrichtung === "ablage") {
+        kanbanE.ablage.zeige(anmeldename);
+        return;
+      }
+
+      kanbanE.ablage.merkeOffen(false);
+    }
+
     zeigeKonto(anmeldename);
     await zeigeKontoroute();
   }
@@ -173,12 +184,16 @@
     seite.setzeSichtbar("anmeldemeldung", true);
   }
 
-  function zeigeKonto(anmeldename) {
+  function zeigeKonto(anmeldename, nurEinrichtung = false) {
     document.getElementById("kontoname").textContent = anmeldename;
     document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + anmeldename);
     document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + anmeldename);
     seite.setzeSichtbar("konto", true);
-    kanbanE.boardAnlegen.zeige();
+    if (nurEinrichtung) {
+      kanbanE.boardAnlegen.verberge();
+    } else {
+      kanbanE.boardAnlegen.zeige();
+    }
   }
 
   function verbirgKonto() {
@@ -338,9 +353,13 @@
   // Nur der Wechsel von oder zur Passwortseite ist eine Route des Kontos; ein Board-Wechsel (#/board/…)
   // lässt Fokus und offenes Kontomenü in Ruhe.
   window.addEventListener("hashchange", function () {
+    if (kanbanE.ablage.istOffen()) {
+      return;
+    }
     const istAngemeldet = !document.getElementById("konto").hidden;
     const wechseltDieKontoroute = kanbanE.passwortAendern.istRoute() !== warPasswortroute;
-    if (istAngemeldet && wechseltDieKontoroute) {
+    const verlaesstDieEinrichtung = document.body.dataset.zustand === "ablage-erledigt";
+    if (istAngemeldet && (wechseltDieKontoroute || verlaesstDieEinrichtung)) {
       schliesseKontomenue();
       zeigeKontoroute();
     }
