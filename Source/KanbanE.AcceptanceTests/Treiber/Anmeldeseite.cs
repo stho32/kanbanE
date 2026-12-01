@@ -57,6 +57,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public Aufgabendialog Aufgabendialog => _aufgabendialog;
 
+    internal Signalansicht Signale => new(_seite);
+
     public async Task WarteAufMerkanfragenAsync(int anzahl)
     {
         var ende = DateTime.UtcNow.AddSeconds(10);

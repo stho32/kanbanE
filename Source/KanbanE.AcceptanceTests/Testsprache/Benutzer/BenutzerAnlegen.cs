@@ -31,6 +31,8 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
 
     public string CookieDesSuperadmins { get; private set; } = "";
 
+    internal Testinstanz Instanz => _instanz;
+
     public IReadOnlyList<Apiantwort> AlleAntworten => _antworten.ToArray();
 
     public IReadOnlyList<string> AlleGesendetenInhalte => _gesendeteInhalte.ToArray();

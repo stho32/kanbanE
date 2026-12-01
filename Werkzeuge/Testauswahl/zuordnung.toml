@@ -75,8 +75,18 @@ zieht = ["Benutzer"]
 [themen.Architektur]
 [themen.Datenzugriff]
 [themen.Migrationen]
+[themen.Signale]
 
 # Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/signale.*"
+wirkung = "thema"
+thema = "Signale"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Signal*"
+wirkung = "thema"
+thema = "Signale"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/info-*"
 wirkung = "thema"
