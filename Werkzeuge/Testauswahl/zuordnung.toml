@@ -48,6 +48,9 @@ leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests"]
 leit = ["BenutzerAnlegenTests", "EigenesPasswortBrowserTests"]
 [themen.Keys]
 zieht = ["Benutzer"]
+[themen.Benutzerverwaltung]
+leit = ["BenutzerAuflistenApiTests", "BenutzerverwaltungBrowserTests"]
+zieht = ["Benutzer"]
 [themen.Boards]
 leit = ["BoardWechselnApiTests"]
 zieht = ["Aufgaben"]
@@ -102,6 +105,20 @@ flaeche = "browser"
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Repositorysocket.cs"
 wirkung = "thema"
 thema = "Anwendungsregister"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/benutzer.*"
+wirkung = "thema"
+thema = "Benutzerverwaltung"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/maske-bausteine.js"
+wirkung = "thema"
+thema = "Benutzerverwaltung"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Benutzer*"
+wirkung = "thema"
+thema = "Benutzerverwaltung"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/klassen.*"
 wirkung = "thema"
