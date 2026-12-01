@@ -11,6 +11,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Benutzer;
 public sealed class SuperadminNotwegProgrammTests
 {
     private const string Marke = "Marke-Notweg-4711";
+    private const string Hashformat = "pbkdf2-sha512$";
     private const string Superadmin = "superadmin";
     private const string Alt = NotwegSzenario.AltesPasswort;
 
@@ -46,7 +47,7 @@ public sealed class SuperadminNotwegProgrammTests
         Assert.That(historie, Has.Count.EqualTo(1));
         Assert.That(historie.Single(), Does.Contain("benutzer.passwort-notweg").And.Contain("\"beendeteSitzungen\":2")
             .And.Not.Contain(Marke).And.Not.Contain(Alt).And.Not.Contain(nachher.Hash).And.Not.Contain(vorher.Hash));
-        PruefeGeheimhaltung(lauf.Konfiguration, ausgang, Marke);
+        PruefeGeheimhaltung(lauf.Konfiguration, ausgang, Marke, Alt, nachher.Hash, vorher.Hash);
     }
 
     [TestCase("ungleich", "stimmen nicht überein")]
@@ -161,19 +162,19 @@ public sealed class SuperadminNotwegProgrammTests
 
         Assert.That(ausgang.Exitcode, Is.EqualTo(5));
         Assert.That(ausgang.Fehlerausgabe, Has.Some.Contains("Datenbank nicht erreichbar"));
-        Assert.That(ausgang.Ausgabe.Concat(ausgang.Fehlerausgabe), Has.None.Contains(Marke));
+        PruefeAusgaben(ausgang, [Marke, Hashformat]);
         Assert.That(FreierPort.IstErreichbar(webPort), Is.False);
         Assert.That(Directory.Exists(konfiguration.Zertifikatsordner), Is.False);
         Assert.That(Directory.Exists(konfiguration.Logordner), Is.False);
     }
 
-    [TestCase("")]
-    [TestCase("\uFEFF")]
-    public async Task Wenn_die_Umgebung_ein_Passwort_vorgibt_dann_gilt_nur_UTF8_aus_der_Standardeingabe(string bom)
+    [TestCase("", "neues-passwort-2026")]
+    [TestCase("", "Grüße-Straße-2026 ")]
+    [TestCase("\uFEFF", "Grüße-Straße-2026 ")]
+    public async Task Wenn_die_Umgebung_ein_Passwort_vorgibt_dann_gilt_nur_UTF8_aus_der_Standardeingabe(string bom, string stdin)
     {
         await using var lauf = await NotwegSzenario.GegebenEingerichtetAsync();
         await lauf.WennSichEinClientAbmeldetAsync(lauf.CookieDesSuperadmins);
-        const string stdin = "Grüße-Straße-2026 ";
         var umgebung = new Dictionary<string, string>
         {
             ["KANBANE_SUPERADMIN_PASSWORT"] = Marke,
@@ -187,7 +188,7 @@ public sealed class SuperadminNotwegProgrammTests
         Assert.That(ausgang.Ausgabe, Does.Contain("Superadmin-Passwort neu gesetzt · beendete Sitzungen: 0"));
         Assert.That((await lauf.WennSichEinClientAnmeldetAsync(Superadmin, stdin)).Status, Is.EqualTo(200));
         Assert.That((await lauf.WennSichEinClientAnmeldetAsync(Superadmin, Marke)).Status, Is.EqualTo(401));
-        PruefeGeheimhaltung(lauf.Konfiguration, ausgang, Marke);
+        PruefeGeheimhaltung(lauf.Konfiguration, ausgang, Marke, stdin);
     }
 
     private static async Task PruefeFehlendeVoraussetzungAsync(Testdatenbank db, Testkonfiguration konfiguration, string grund)
@@ -197,19 +198,38 @@ public sealed class SuperadminNotwegProgrammTests
 
         Assert.That(ausgang.Exitcode, Is.EqualTo(2));
         Assert.That(ausgang.Fehlerausgabe, Has.Some.Contains(grund));
-        Assert.That(ausgang.Ausgabe.Concat(ausgang.Fehlerausgabe), Has.None.Contains(Marke));
+        PruefeAusgaben(ausgang, [Marke, Hashformat]);
         Assert.That(await StartfehlerDatenbank.ZaehleTabellenAsync(db.Verbindungszeichenfolge), Is.EqualTo(tabellen));
     }
 
-    private static void PruefeGeheimhaltung(Testkonfiguration konfiguration, NotwegTreiber.Befehlsausgang ausgang, string marke)
+    private static void PruefeAusgaben(NotwegTreiber.Befehlsausgang ausgang, string[] geheimnisse)
     {
-        static bool Enthaelt(string text, string gesucht) => text.Contains(gesucht, StringComparison.Ordinal);
+        foreach (var geheimnis in geheimnisse)
+        {
+            Assert.That(ausgang.Ausgabe.Concat(ausgang.Fehlerausgabe).Any(zeile => zeile.Contains(geheimnis, StringComparison.Ordinal)),
+                Is.False, "Keine Passworteingabe und kein Hash auf der Konsole.");
+        }
+    }
+
+    private static void PruefeGeheimhaltung(Testkonfiguration konfiguration, NotwegTreiber.Befehlsausgang ausgang,
+        string marke, params string[] weitere)
+    {
+        string[] geheimnisse = [marke, Hashformat, .. weitere];
+        PruefeAusgaben(ausgang, geheimnisse);
+
         var dateien = Directory.GetFiles(konfiguration.Logordner, "*", SearchOption.AllDirectories);
-        Assert.That(ausgang.Ausgabe.Concat(ausgang.Fehlerausgabe).Any(zeile => Enthaelt(zeile, marke)), Is.False);
-        Assert.That(dateien.Any(datei => Enthaelt(File.ReadAllText(datei), marke)), Is.False);
+        var dateitexte = dateien.Select(File.ReadAllText).ToArray();
+        foreach (var geheimnis in geheimnisse)
+        {
+            Assert.That(Enthalten(dateitexte, geheimnis), Is.False, "Keine Passworteingabe und kein Hash in den Protokolldateien.");
+        }
+
         var kontrollpfad = Path.Combine(konfiguration.Logordner, "positivkontrolle.txt");
         File.WriteAllText(kontrollpfad, marke);
-        Assert.That(Directory.EnumerateFiles(konfiguration.Logordner, "*", SearchOption.AllDirectories)
-            .Any(datei => Enthaelt(File.ReadAllText(datei), marke)), Is.True);
+        var mitKontrolle = Directory.EnumerateFiles(konfiguration.Logordner, "*", SearchOption.AllDirectories).Select(File.ReadAllText);
+        Assert.That(Enthalten(mitKontrolle, marke), Is.True);
     }
+
+    private static bool Enthalten(IEnumerable<string> texte, string gesucht) =>
+        texte.Any(text => text.Contains(gesucht, StringComparison.Ordinal));
 }
