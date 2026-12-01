@@ -6,6 +6,8 @@ namespace KanbanE.BL.Boards.Platzierung;
 
 // Einziger Schreiber von dbo.Platz. Werte der Folge PlatzOben sind 0 oder kleiner und fallen; eine Neuordnung
 // einer Spalte (Bewegen-Slices) vergibt nur Werte über 0 — so steht eine neu angelegte Karte vor allen anderen.
+// Die drei Lesungen des Bewegens (Bisheriger Platz, Nachbarn, Höchste Position) sperren wie vor READ_COMMITTED_SNAPSHOT (READCOMMITTEDLOCK, ADR-0031):
+// Wer die Mitte zweier Nachbarn bildet, muss ein offenes Anlegen in der Lücke sehen oder auf sein Ende warten, sonst trifft er dessen Wert (2627).
 internal sealed class PlatzRepository
 {
     private static readonly Meter Messungen = new("KanbanE.Platzierung");
@@ -28,7 +30,7 @@ internal sealed class PlatzRepository
 
     private const string LiesBisherigenPlatz = """
         SELECT s.Id, s.Name, p.Position
-          FROM dbo.Platz p
+          FROM dbo.Platz p WITH (READCOMMITTEDLOCK)
           JOIN dbo.Spalte s ON s.Id = p.SpalteId
          WHERE p.BoardId = @BoardId
            AND p.AufgabeId = @AufgabeId;
@@ -36,7 +38,7 @@ internal sealed class PlatzRepository
 
     private const string LiesNachbarn = """
         SELECT Position
-          FROM dbo.Platz
+          FROM dbo.Platz WITH (READCOMMITTEDLOCK)
          WHERE BoardId = @BoardId
            AND SpalteId = @SpalteId
            AND AufgabeId <> @AufgabeId
@@ -46,7 +48,7 @@ internal sealed class PlatzRepository
 
     private const string LiesHoechstePosition = """
         SELECT MAX(Position)
-          FROM dbo.Platz
+          FROM dbo.Platz WITH (READCOMMITTEDLOCK)
          WHERE BoardId = @BoardId
            AND SpalteId = @SpalteId
            AND AufgabeId <> @AufgabeId;

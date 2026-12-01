@@ -304,6 +304,52 @@ public sealed class KarteBewegenTests
         }
     }
 
+    // I0184 / R00023 US-3: Ein offenes Anlegen hält den Platz −2048 zwischen zwei bestätigten Karten. Der Zug auf Platz 2 liest die Nachbarn
+    // unter Sperre (READCOMMITTEDLOCK, ADR-0031), wartet auf das Anlegen und sieht danach drei Nachbarn; ohne den Hinweis las er unter
+    // Zeilenversionen nur −3072 und −1024, bildete die Mitte −2048 und verletzte PK_Platz (2627).
+    [Test]
+    public async Task Wenn_ein_Anlegen_die_Luecke_zwischen_zwei_Karten_haelt_dann_wartet_der_Zug_auf_Platz_2_und_endet_ohne_2627()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var board = await welt.MiLegtAnAsync("Entwicklung");
+        var von = Boardwelt.Spalte(board, "Zu erledigen").Id;
+        var nach = Boardwelt.Spalte(board, "In Arbeit").Id;
+        var bewegte = await LegeAnAsync(welt, von);
+        var erste = Guid.NewGuid();
+        var zweite = Guid.NewGuid();
+        var dritte = Guid.NewGuid();
+        await welt.PlatziereAsync(board, "In Arbeit", -3072, erste);
+        await welt.PlatziereAsync(board, "In Arbeit", -1024, zweite);
+        await welt.PlatziereAsync(board, "In Arbeit", 1024, dritte);
+        await Datenbank.FuehreAusAsync(welt.Verbindung, "ALTER SEQUENCE dbo.PlatzOben RESTART WITH -2048;");
+        var anleger = Guid.NewGuid();
+        await OffenesAnlegen.InstalliereAsync(welt.Verbindung);
+        await OffenesAnlegen.MerkeVorAsync(welt.Verbindung, anleger);
+        var offen = new AufgabeAnlegen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler(), () => anleger)
+            .AusfuehrenAsync(welt.Mi, new Aufgabenanfrage("Offen", "entwicklung", [], nach));
+        Task<bool>? zug = null;
+        try
+        {
+            await OffenesAnlegen.WarteBisAmHakenAsync(welt.Verbindung, anleger, offen);
+            Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, $"SELECT Position FROM dbo.Platz WITH (NOLOCK) WHERE AufgabeId = '{anleger}'"),
+                Is.EqualTo(-2048L), "das offene Anlegen hält die Lücke");
+
+            zug = ZugAsync(welt, new KarteBewegen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler()), bewegte, nach, 1);
+            var wartetAufDasAnlegen = await Task.WhenAny(zug, Task.Delay(TimeSpan.FromSeconds(1))) != zug;
+            Assert.That(wartetAufDasAnlegen, Is.True, "der Zug wartet auf das offene Anlegen (Lesen unter Sperre) und rät die Lücke nicht");
+        }
+        finally
+        {
+            await OffenesAnlegen.GibFreiAsync(welt.Verbindung);
+        }
+
+        Assert.That(await offen, Is.TypeOf<Aufgabenanlageergebnis.AufgabeAngelegt>());
+        Assert.That(await zug!, Is.True, "der Zug endet nach dem Abschluss des Anlegens ohne Fehler");
+        Assert.That(await ReihenfolgeAsync(welt, nach), Is.EqualTo(new[] { erste, bewegte, anleger, zweite, dritte }));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, $"SELECT COUNT(DISTINCT Position) FROM dbo.Platz WHERE SpalteId = {nach}"), Is.EqualTo(5),
+            "fünf Karten auf fünf verschiedenen Plätzen");
+    }
+
     private static async Task<Guid> LegeAnAsync(Boardwelt welt, int spalte)
     {
         var anlegen = new AufgabeAnlegen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler(), Guid.NewGuid);
