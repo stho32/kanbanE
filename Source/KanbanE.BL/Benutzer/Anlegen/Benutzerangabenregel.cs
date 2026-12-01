@@ -5,7 +5,6 @@ namespace KanbanE.BL.Benutzer.Anlegen;
 
 public static partial class Benutzerangabenregel
 {
-    private const int HoechstlaengeNameInUtf16Einheiten = 200;
     private const string AnmeldenameUngueltig = "anmeldename.ungueltig";
     private const string KuerzelUngueltig = "kuerzel.ungueltig";
     private const string NameUngueltig = "name.ungueltig";
@@ -26,9 +25,8 @@ public static partial class Benutzerangabenregel
             return Ungueltig(KuerzelUngueltig);
         }
 
-        var name = roh.Name.Trim();
-        var nameIstGueltig = IstGueltigerName(name);
-        if (!nameIstGueltig)
+        var name = Personenname.GueltigerAnzeigename(roh.Name);
+        if (name is null)
         {
             return Ungueltig(NameUngueltig);
         }
@@ -40,13 +38,6 @@ public static partial class Benutzerangabenregel
         }
 
         return new Angabenpruefung(new Benutzerangaben(roh.Anmeldename, roh.Kuerzel, name), null);
-    }
-
-    private static bool IstGueltigerName(string name)
-    {
-        var hatErlaubteLaenge = name.Length is > 0 and <= HoechstlaengeNameInUtf16Einheiten;
-        var hatSteuerzeichen = name.Any(char.IsControl);
-        return hatErlaubteLaenge && !hatSteuerzeichen;
     }
 
     private static string? FehlercodeDesPassworts(string passwort)
