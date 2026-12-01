@@ -12,6 +12,7 @@ quellen:
 verwandt:
   - A00024
   - A00015
+  - A00085
 domaene: []
 ---
 
@@ -28,6 +29,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - ausgehend (geplant, ADR-0030): die Umsetzung des Verteilers im Host ([A00080](A00080-ereignisverteiler.md)) und `info.geaendert` ([A00079](A00079-board-info.md)): eine Meldung ohne Historienzeile und ohne Inhalt, `Nr` aus `EreignisNr`
 - ausgehend: `IEreignisverteiler.Melden(ereignis)` — von der Integration **nach** dem Commit gerufen; die Schnittstelle gehört hierher, die Umsetzung kommt mit I0070 in den Host ([A00003](A00003-host-und-api.md)), bis dahin ein Verteiler, der nichts tut
 - eingehend (I0062): `WechselAnhaengen(tx, aufgabe, board, von, nach, benutzer, person)` schreibt genau eine Zeile in `Spaltenwechsel`; `GeschriebenesEreignis` trägt zusätzlich `VonSpalteId`; ein Umsortieren schreibt **keine** Historienzeile und meldet nur (`aufgabe.umgeordnet`, `Nr` aus `EreignisNr` ohne Zeile)
+- eingehend (I0010, ADR-0035): `BenutzerEreignisAnhaengen(tx, …)` schreibt in `dbo.BenutzerEreignis` (Gegenstand Benutzer; `Art benutzer.passwort-notweg`, `BetroffenerBenutzerId`, Handelnder `NULL` = der Server; `NeuerWert` ohne Passwort und Hash); `INSTEAD OF`-Trigger wie die anderen Historientabellen; keine Meldung an den Verteiler
 - Lesen für Verlauf und Berichte: `Verlauf` und `Wechsel` (I0043, I0113) mit dem Sichtbarkeitsfilter von [A00015 Rechte](A00015-rechte.md)
 
 ## Abhaengigkeiten
@@ -37,6 +39,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 
 ## Entscheidungen
 
+- [ADR-0035: Superadmin-Passwort per Befehl neu setzen](../ADRs/0035-superadmin-passwort-per-befehl-neu-setzen-eingabe-ohne-echo-alle-sitzungen-enden-benutzerereignis-notweg.md) — Akzeptiert, 2026-12-01 (Tabelle `BenutzerEreignis`)
 - [ADR-0022: Karte bewegen — Platz zwischen zwei Karten, Sperre je Board, Historie nur für den Spaltenwechsel, API mit Index, Ziehen per Zeiger](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md) — Akzeptiert, 2026-11-29
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28

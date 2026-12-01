@@ -18,6 +18,7 @@ verwandt:
   - A00041
   - A00046
   - A00047
+  - A00085
 domaene: []
 ---
 
@@ -30,6 +31,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 ## Schnittstellen
 
 - eingehend: `Einrichtung.Zustand()` und `Einrichtung.SuperadminFestlegen(passwort)` aus dem Host ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); `Sitzung.Aufloesen(wert)` je Anfrage; `Anmeldung.Anmelden(anmeldename, passwort)` und `Sitzung.Beenden(wert)` (I0014, [ADR-0012](../ADRs/0012-anmelden-und-abmelden.md))
+- eingehend: `SuperadminNotweg` ([A00085](A00085-superadmin-notweg.md), I0010, [ADR-0035](../ADRs/0035-superadmin-passwort-per-befehl-neu-setzen-eingabe-ohne-echo-alle-sitzungen-enden-benutzerereignis-notweg.md)) setzt auf dem Server das Passwort des Superadmins neu, beendet seine Sitzungen und vermerkt den Notweg in `BenutzerEreignis`
 - eingehend: `Passwortaenderung` ([A00041](A00041-passwort-aendern.md), I0016, [ADR-0018](../ADRs/0018-eigenes-passwort-aendern.md))
 - ausgehend: Tabellen `dbo.Benutzer` und `dbo.Sitzung` über [A00005 Datenzugriff](A00005-datenzugriff.md); Zeit und Zufall über Provider
 - eingehend: `BenutzerAnlegen` ([A00051](A00051-benutzer-anlegen.md)) schreibt `dbo.Benutzer` in der Transaktion mit der Person ([A00052](A00052-personen.md))
@@ -41,12 +43,14 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md) (geplant)
 - [A00052 Personen](A00052-personen.md) (Kürzel und Name leben dort, `Benutzer.PersonId`)
+- [A00085 Superadmin-Notweg](A00085-superadmin-notweg.md) (Kind, geplant)
 - [A00046 Fehlversuchsbremse](A00046-fehlversuchsbremse.md) (Kind)
 - [A00047 Prüfplatz](A00047-pruefplatz.md) (Kind)
 - [A00017 Konfiguration](A00017-konfiguration.md) (geplant)
 
 ## Entscheidungen
 
+- [ADR-0035: Superadmin-Passwort per Befehl neu setzen](../ADRs/0035-superadmin-passwort-per-befehl-neu-setzen-eingabe-ohne-echo-alle-sitzungen-enden-benutzerereignis-notweg.md) — Akzeptiert, 2026-12-01
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0018: Eigenes Passwort ändern — Weg, andere Sitzungen enden, nur Cookie-Sitzung](../ADRs/0018-eigenes-passwort-aendern.md) — Akzeptiert, 2026-11-28
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28

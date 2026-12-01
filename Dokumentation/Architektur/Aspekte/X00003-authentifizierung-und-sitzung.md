@@ -15,6 +15,7 @@ betrifft:
   - A00041
   - A00046
   - A00047
+  - A00085
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Benutzer/
@@ -38,6 +39,7 @@ Entschieden in [ADR-0010](../../ADRs/0010-superadmin-einrichtung-passwort-und-si
 - Fehlversuche bremst I0015 ([ADR-0019](../../ADRs/0019-fehlversuche-bremsen-zaehler-je-benutzer-im-speicher-und-obergrenze-der-hashpruefungen.md)): ab dem 5. Fehlversuch je Benutzer (Schlüssel: Id, bei unbekanntem Namen der normalisierte Name) Sperre 30 s, verdoppelt bis 15 min, 429 `anmeldung.warten` ohne Hash; der Versuch wird vor dem Hash gebucht; Obergrenze gleichzeitiger Prüfungen halbe Kernzahl, sonst 503 mit `Retry-After`; Zähler im Prozessspeicher, auch für die Passwortänderung (I0016); API-Keys (I0028) sind eine eigene Form, erben die Rechte ihres Benutzers; `X-KanbanE-Wer` nennt die handelnde Person.
 - Nach abgeschlossener Einrichtung ist `POST /api/einrichtung/superadmin` nicht mehr anonym (401 ohne Sitzung, 409 mit Sitzung); `DELETE /api/sitzung` ist anonym und idempotent (ohne Sitzung 204).
 - Benutzer anlegen ([ADR-0020](../../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md)): ein vom Superadmin vergebenes Passwort setzt `MussPasswortAendern` (Durchsetzung I0017); Anmeldename nur ASCII-Buchstaben, Ziffern, `.`, `_`, `-` (die Kollation setzt `ß` = `ss`); ein Hash je Anlegen, nie vor dem Recht.
+- Notweg auf dem Server ([ADR-0035](../../ADRs/0035-superadmin-passwort-per-befehl-neu-setzen-eingabe-ohne-echo-alle-sitzungen-enden-benutzerereignis-notweg.md)): `kanbanE --superadmin-passwort` fragt das Passwort zweimal ohne Echo (Terminal) oder liest zwei Zeilen von der Standardeingabe, nie als Argument oder Umgebungswert; Regel 12–128 wie überall; bedingungsloser Hash-Austausch, alle Sitzungen des Superadmins enden, Zeile `benutzer.passwort-notweg` in `BenutzerEreignis`, alles in einer Transaktion; kein HTTP-Weg, keine Protokolldatei, läuft neben der Instanz; die Zugriffsgrenze ist der Zugang zu Konfiguration und Datenbank.
 - Eine Instanz ohne Superadmin sperrt alles außer Instanz, API-Beschreibung, Einrichtung und Oberflächendateien (409 `einrichtung.offen`).
 
 ## Abweichungen
