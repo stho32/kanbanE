@@ -17,9 +17,10 @@ internal sealed class Programmprozess : IAsyncDisposable
 
     public bool IstBeendet => _prozess.HasExited;
 
-    public static Programmprozess Starte(Testkonfiguration konfiguration, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente, string? konfigurationspfad = null)
+    public static Programmprozess Starte(Testkonfiguration konfiguration, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente, string? konfigurationspfad = null, bool mitStandardeingabe = false)
     {
         var start = BereiteProgrammstartVor(konfiguration, umgebung, zusatzargumente, konfigurationspfad);
+        start.RedirectStandardInput = mitStandardeingabe;
         var prozess = new Process { StartInfo = start };
         var lauf = new Programmprozess(prozess);
         prozess.OutputDataReceived += (_, ereignis) => Merke(lauf._ausgabe, ereignis.Data);
@@ -28,6 +29,20 @@ internal sealed class Programmprozess : IAsyncDisposable
         prozess.BeginOutputReadLine();
         prozess.BeginErrorReadLine();
         return lauf;
+    }
+
+    public async Task SchreibeStandardeingabeAsync(byte[] eingabe)
+    {
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        await using var strom = _prozess.StandardInput.BaseStream;
+        try
+        {
+            await strom.WriteAsync(eingabe, frist.Token);
+        }
+        catch (IOException)
+        {
+            // Ein ablehnender Sonderlauf darf die Pipe schließen, ohne die restliche Eingabe zu lesen.
+        }
     }
 
     private static ProcessStartInfo BereiteProgrammstartVor(Testkonfiguration konfiguration, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? zusatzargumente, string? konfigurationspfad)

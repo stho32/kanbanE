@@ -34,6 +34,8 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     internal Testinstanz Instanz => _instanz;
 
+    internal Testkonfiguration Konfiguration => _konfiguration;
+
     internal string TestdatenbankVerbindung => _datenbank.Verbindungszeichenfolge;
 
     public IReadOnlyList<Apiantwort> AlleAntworten => LiesUnterSperre(_antworten);
