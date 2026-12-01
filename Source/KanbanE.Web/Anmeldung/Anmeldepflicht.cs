@@ -120,7 +120,7 @@ internal static class Anmeldepflicht
     {
         var zugang = Zugangstext(Zugangsart.Key);
         Anfragekontext.MerkeZugang(kontext, zugang, null);
-        var wert = LiesBearer(autorisierung);
+        var wert = Bearerkopf.SchluesselAus(autorisierung);
         if (wert is null)
         {
             Log.Information("key.abgewiesen grund={Grund} zugang={Zugang}", Schluesselaufloesung.FalscheForm, zugang);
@@ -138,17 +138,6 @@ internal static class Anmeldepflicht
         Anfragekontext.MerkeZugang(kontext, zugang, benutzer.KeyId);
         Log.Information("key.ausgewiesen zugang={Zugang} keyId={KeyId}", zugang, benutzer.KeyId);
         return benutzer;
-    }
-
-    private static string? LiesBearer(StringValues werte)
-    {
-        const string schema = "Bearer ";
-        var hatEinzelnenBearerwert = werte.Count == 1 && werte[0]?.StartsWith(schema, StringComparison.OrdinalIgnoreCase) == true;
-        if (!hatEinzelnenBearerwert)
-        {
-            return null;
-        }
-        return werte[0]![schema.Length..];
     }
 
     private static Task WeiseAbAsync(HttpContext kontext, int status, string fehler)

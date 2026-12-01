@@ -193,6 +193,21 @@ internal sealed class ApiTreiber
         return await antwort.ReadLineAsync(ende.Token);
     }
 
+    // Schickt jede Kopfzeile unverändert und einzeln über eine rohe TLS-Verbindung: HttpClient würde zwei
+    // gleichnamige Zeilen zu einem Wert zusammenfassen und so die Mehrfachzeile vor dem Server verstecken.
+    public async Task<Rohantwort> SendeRohAsync(Uri adresse, string pfad, IReadOnlyList<string> kopfzeilen)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        using var tcp = new TcpClient();
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
+        var anfrage = $"GET {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\n{string.Concat(kopfzeilen.Select(zeile => zeile + "\r\n"))}Connection: close\r\n\r\n";
+        await tls.WriteAsync(Encoding.ASCII.GetBytes(anfrage), ende.Token);
+        await tls.FlushAsync(ende.Token);
+        using var puffer = new MemoryStream();
+        await tls.CopyToAsync(puffer, ende.Token);
+        return Rohantwort.Lies(puffer.ToArray());
+    }
+
     private async Task<SslStream> VerbindeTlsAsync(TcpClient tcp, Uri adresse, CancellationToken ct)
     {
         var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");
@@ -410,5 +425,45 @@ internal sealed class GestueckelterInhalt(byte[] bytes) : HttpContent
     {
         length = 0;
         return false;
+    }
+}
+
+internal sealed record Rohantwort(int Status, string[] Kopfzeilen, byte[] Koerper)
+{
+    private static readonly string[] UnvergleichbareKoepfe = ["date:", "connection:", "transfer-encoding:", "content-length:"];
+
+    public IEnumerable<string> VergleichbareKopfzeilen =>
+        Kopfzeilen.Where(zeile => !UnvergleichbareKoepfe.Any(kopf => zeile.StartsWith(kopf, StringComparison.Ordinal)));
+
+    public bool SetztCookie => Kopfzeilen.Any(zeile => zeile.StartsWith("set-cookie:", StringComparison.Ordinal));
+
+    public static Rohantwort Lies(byte[] bytes)
+    {
+        var trenner = "\r\n\r\n"u8;
+        var kopfende = bytes.AsSpan().IndexOf(trenner);
+        var kopf = Encoding.ASCII.GetString(bytes, 0, kopfende).Split("\r\n");
+        var status = int.Parse(kopf[0].Split(' ')[1], System.Globalization.CultureInfo.InvariantCulture);
+        var zeilen = kopf.Skip(1).Select(zeile => zeile.ToLowerInvariant()).Order(StringComparer.Ordinal).ToArray();
+        var koerper = bytes.AsSpan(kopfende + trenner.Length).ToArray();
+        var istGestueckelt = zeilen.Contains("transfer-encoding: chunked");
+        return new Rohantwort(status, zeilen, istGestueckelt ? Entstueckele(koerper) : koerper);
+    }
+
+    private static byte[] Entstueckele(byte[] roh)
+    {
+        var ergebnis = new List<byte>();
+        var position = 0;
+        while (position < roh.Length)
+        {
+            var zeilenende = roh.AsSpan(position).IndexOf("\r\n"u8) + position;
+            var laenge = Convert.ToInt32(Encoding.ASCII.GetString(roh, position, zeilenende - position), 16);
+            if (laenge == 0)
+            {
+                break;
+            }
+            ergebnis.AddRange(roh.AsSpan(zeilenende + 2, laenge).ToArray());
+            position = zeilenende + 2 + laenge + 2;
+        }
+        return ergebnis.ToArray();
     }
 }

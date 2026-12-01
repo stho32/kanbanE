@@ -164,14 +164,19 @@ internal sealed partial class EigeneKeys(
         {
             PruefeGleicheAbweisung(await _api.FrageWerAsync(kopf, mi), ohneAusweis);
         }
-        foreach (var werte in new[] { (Bearer, Bearer), (Bearer, Erfunden()), (Erfunden(), Bearer) })
-        {
-            PruefeGleicheAbweisung(await _api.FrageWerMitKopfwertenAsync(werte.Item1, werte.Item2, mi), ohneAusweis);
-        }
         var jbKey = await _api.LegeAnAsync("Jb-Probe", jb);
         Assert.That(jbKey.Status, Is.EqualTo(201));
         var jbBearer = $"Bearer {Textfeld(jbKey, "schluessel")}";
-        PruefeGleicheAbweisung(await _api.FrageWerMitKopfwertenAsync(jbBearer, Bearer, mi), ohneAusweis);
+        var rohOhneAusweis = await _api.FrageWerRohOhneAusweisAsync();
+        Assert.That(rohOhneAusweis.Status, Is.EqualTo(401));
+        foreach (var werte in new[] { (Bearer, Erfunden()), (Erfunden(), Bearer), (jbBearer, Bearer), (Bearer, Bearer) })
+        {
+            foreach (var cookie in new[] { null, mi })
+            {
+                var roh = await _api.FrageWerMitZweiAuthorizationZeilenAsync(werte.Item1, werte.Item2, cookie);
+                PruefeGleicheRohabweisung(roh, rohOhneAusweis);
+            }
+        }
         foreach (var aufruf in _api.FrageWerAndersAsync(_schluessel))
         {
             PruefeGleicheAbweisung(await aufruf, ohneAusweis);
@@ -315,6 +320,15 @@ internal sealed partial class EigeneKeys(
         Assert.That(antwort.Koerperbytes.ToArray(), Is.EqualTo(ohneAusweis.Koerperbytes.ToArray()));
         static bool IstNichtDate(string kopf) => !kopf.StartsWith("date:", StringComparison.OrdinalIgnoreCase);
         Assert.That(antwort.Kopfzeilen.Where(IstNichtDate), Is.EqualTo(ohneAusweis.Kopfzeilen.Where(IstNichtDate)));
+    }
+
+    private static void PruefeGleicheRohabweisung(Rohantwort roh, Rohantwort ohneAusweis)
+    {
+        Assert.That(roh.Status, Is.EqualTo(401));
+        Assert.That(Encoding.UTF8.GetString(roh.Koerper), Is.EqualTo("{\"fehler\":\"anmeldung.erforderlich\"}"));
+        Assert.That(roh.Koerper, Is.EqualTo(ohneAusweis.Koerper));
+        Assert.That(roh.SetztCookie, Is.False);
+        Assert.That(roh.VergleichbareKopfzeilen, Is.EqualTo(ohneAusweis.VergleichbareKopfzeilen));
     }
 
     private static string Textfeld(Apiantwort antwort, string feld) => BenutzerAnlegen.TextfeldAus(antwort, feld);

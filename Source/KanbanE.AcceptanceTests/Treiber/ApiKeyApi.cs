@@ -37,9 +37,18 @@ internal sealed class ApiKeyApi(Testinstanz instanz)
     public Task<Apiantwort> FrageWerVonFremderHerkunftAsync(string autorisierung, string herkunft) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Wer, Herkunft: herkunft, Autorisierung: autorisierung));
 
-    public Task<Apiantwort> FrageWerMitKopfwertenAsync(string erster, string zweiter, string cookie) =>
-        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Wer, Cookie: cookie, KoerperbytesLesen: true,
-            Zusatzkoepfe: [new("Authorization", erster), new("Authorization", zweiter)]));
+    // Zwei getrennte Authorization-Zeilen auf der Leitung, optional mit Sitzungscookie.
+    public Task<Rohantwort> FrageWerMitZweiAuthorizationZeilenAsync(string erster, string zweiter, string? cookie)
+    {
+        var kopfzeilen = new List<string> { $"Authorization: {erster}", $"Authorization: {zweiter}" };
+        if (cookie is not null)
+        {
+            kopfzeilen.Add($"Cookie: {cookie}");
+        }
+        return instanz.SendeRohAsync(Wer, kopfzeilen.ToArray());
+    }
+
+    public Task<Rohantwort> FrageWerRohOhneAusweisAsync() => instanz.SendeRohAsync(Wer);
 
     public IEnumerable<Task<Apiantwort>> RufePfadUndMethodenvariantenAsync(string autorisierung)
     {
