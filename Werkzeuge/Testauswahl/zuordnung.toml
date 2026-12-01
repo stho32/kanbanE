@@ -36,6 +36,11 @@ akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]
+[themen.Ablage]
+leit = ["AblageordnerFestlegenTests", "AblageordnerImBrowserTests"]
+zieht = ["Benutzer", "Instanz"]
+[themen.Dateisystem]
+zieht = ["Ablage", "Zertifikate"]
 
 [themen.Aufgaben]
 leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests"]
@@ -133,6 +138,11 @@ flaeche = "browser"
 muster = "Source/KanbanE.Web/wwwroot/einrichtung.*"
 wirkung = "thema"
 thema = "Benutzer"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/ablage.js"
+wirkung = "thema"
+thema = "Ablage"
 flaeche = "browser"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/passwort-*"

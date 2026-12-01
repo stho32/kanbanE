@@ -79,8 +79,19 @@ zusatz = ["vertrag.sh", "actionlint"]
 # Die breite Auswahl umfasst nun auch die Integrationsprüfungen für den Zertifikatswechsel (I0004).
 # Für neue Klassen ohne Laufzeit in der Vorlage gilt das 90. Perzentil des jeweiligen Projekts.
 # Dazu die vier Datei-Integrationsklassen von I0005 (Zusammenführung in der Merge-Wache).
-# Der explizite Messtest ist weiterhin nicht in den Laufzeiten der Prüfklassen enthalten.
-soll = 1600.30
+# Mit den Integrations- und Leitklassen der Ablage muss ein einzelner Worker kappen.
+ausgang = 10
+soll = 1791.04
+
+[[fall]]
+name = "I0013 – Ablageordner"
+pfade = ["Source/KanbanE.BL/Ablage/Ablageordner.cs",
+         "Source/KanbanE.Web/wwwroot/ablage.js",
+         "Source/KanbanE.AcceptanceTests/Testfaelle/Ablage/AblageordnerFestlegenTests.cs",
+         "Source/KanbanE.AcceptanceTests/Testfaelle/Ablage/AblageordnerImBrowserTests.cs"]
+ohne_kappung = true
+muss = ["AblageordnerFestlegenTests", "AblageordnerImBrowserTests"]
+erwartet = ["AblagedateisystemTests", "AblageRepositoryTests", "AblagepruefungTests"]
 
 [[fall]]
 name = "I0005 – Stammzertifikat ausgeben"
