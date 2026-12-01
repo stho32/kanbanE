@@ -8,4 +8,6 @@ public static class Instanzrecht
     {
         return benutzer.IstSuperadmin;
     }
+
+    public static bool DarfSignalePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
 }
