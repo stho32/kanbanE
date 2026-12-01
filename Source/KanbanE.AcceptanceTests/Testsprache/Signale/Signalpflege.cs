@@ -14,19 +14,19 @@ internal sealed class Signalpflege(BenutzerAnlegen instanz) : IAsyncDisposable
         new(await BenutzerAnlegen.GegebenDerAngemeldeteSuperadminUndMiAsync());
 
     public Task<Apiantwort> LegeAnAsync(Signalzeile signal, string? pflegender = null) =>
-        _api.AnlegenAsync(pflegender ?? instanz.CookieDesSuperadmins, signal.Schluessel, signal.Bezeichnung, signal.Farbe);
+        _api.AnlegenAsync(SitzungOderSuperadmin(pflegender), signal.Schluessel, signal.Bezeichnung, signal.Farbe);
 
     public Task<Apiantwort> AendereAsync(Signalzeile signal, string? pflegender = null) =>
-        _api.AendernAsync(pflegender ?? instanz.CookieDesSuperadmins, signal.Schluessel, signal.Bezeichnung, signal.Farbe);
+        _api.AendernAsync(SitzungOderSuperadmin(pflegender), signal.Schluessel, signal.Bezeichnung, signal.Farbe);
 
     public Task<Apiantwort> EntferneAsync(string schluessel, string? pflegender = null) =>
-        _api.EntfernenAsync(pflegender ?? instanz.CookieDesSuperadmins, schluessel);
+        _api.EntfernenAsync(SitzungOderSuperadmin(pflegender), schluessel);
 
     public Task<Apiantwort> SendeKoerperAsync(bool aendern, string inhalt, string typ = "application/json", bool gestueckelt = false) =>
         _api.SendeAsync(aendern, instanz.CookieDesSuperadmins, Fragen.Schluessel, inhalt, typ, gestueckelt);
 
     public async Task<Signalzeile[]> LiesAsync(string? lesender = null) =>
-        SignalApi.LiesZeilen(await _api.ListeAsync(lesender ?? instanz.CookieDesSuperadmins));
+        SignalApi.LiesZeilen(await _api.ListeAsync(SitzungOderSuperadmin(lesender)));
 
     public Task<Apiantwort> LiesOhneSitzungAsync() => _api.ListeAsync(null);
 
@@ -70,5 +70,25 @@ internal sealed class Signalpflege(BenutzerAnlegen instanz) : IAsyncDisposable
         Assert.That(BenutzerAnlegen.FehlercodeAus(antwort), Is.EqualTo(code));
     }
 
-    public ValueTask DisposeAsync() => instanz.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await instanz.Instanz.BeendeGeordnetAsync();
+        }
+        finally
+        {
+            await instanz.DisposeAsync();
+        }
+    }
+
+    private string SitzungOderSuperadmin(string? sitzung)
+    {
+        if (sitzung is null)
+        {
+            return instanz.CookieDesSuperadmins;
+        }
+
+        return sitzung;
+    }
 }
