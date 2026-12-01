@@ -16,7 +16,7 @@ internal sealed class Plattformbau : IDisposable
 
     public static Plattformbau Beginne(string web)
     {
-        var bauziel = Environment.GetEnvironmentVariable("CARGO_TARGET_DIR");
+        var bauziel = Environment.GetEnvironmentVariable("KANBANE_BUILD_ZIEL");
         if (string.IsNullOrWhiteSpace(bauziel))
         {
             bauziel = Path.GetTempPath();
