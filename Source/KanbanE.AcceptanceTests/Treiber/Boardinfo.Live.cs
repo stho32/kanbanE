@@ -55,6 +55,14 @@ internal sealed partial class Boardinfo
         }
     }
 
+    // Hält die nächste Lesung des Info-Stands an und beantwortet sie mit einem veralteten Stand; alle weiteren Lesungen gehen zum Server.
+    public async Task<AngehalteneLesung> HalteDieNaechsteLesungAnAsync()
+    {
+        var lesung = new AngehalteneLesung(seite);
+        await lesung.StarteAsync();
+        return lesung;
+    }
+
     // Wortlaut des Artboards D0007 (#info-leer); wer nicht bearbeiten darf, liest nur den ersten Satz.
     private const string LeerzustandMitBearbeiten = "Noch kein Text. „Bearbeiten“ füllt den Bereich — oder ein Skript setzt ihn über die API.";
     private const string LeerzustandNurLesen = "Noch kein Text.";
@@ -219,5 +227,40 @@ internal sealed class InfoSeitenbeobachtung : IDisposable
         {
             Interlocked.Increment(ref _neuladungen);
         }
+    }
+}
+
+internal sealed class AngehalteneLesung(IPage seite) : IAsyncDisposable
+{
+    private const string Pfad = "**/api/boards/*/info";
+    private const string VeralteterStand = """{"text":"Alter Stand","version":1,"geaendertAm":"2026-12-01T00:00:00+00:00","geaendertVon":{"kuerzel":"mi","name":"mi"}}""";
+    private readonly TaskCompletionSource _angehalten = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _freigabe = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private int _lesungen;
+
+    public Task Angehalten => _angehalten.Task;
+
+    public Task StarteAsync() => seite.RouteAsync(Pfad, FangeAsync);
+
+    public void GibFrei() => _freigabe.TrySetResult();
+
+    public async ValueTask DisposeAsync()
+    {
+        _freigabe.TrySetResult();
+        await seite.UnrouteAsync(Pfad, FangeAsync);
+    }
+
+    private async Task FangeAsync(IRoute anfrage)
+    {
+        var istErsteLesung = anfrage.Request.Method == "GET" && Interlocked.Increment(ref _lesungen) == 1;
+        if (!istErsteLesung)
+        {
+            await anfrage.ContinueAsync();
+            return;
+        }
+
+        _angehalten.TrySetResult();
+        await _freigabe.Task;
+        await anfrage.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = VeralteterStand });
     }
 }

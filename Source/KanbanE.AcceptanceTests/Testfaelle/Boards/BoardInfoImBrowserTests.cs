@@ -39,6 +39,28 @@ public sealed class BoardInfoImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_ein_Weckruf_waehrend_einer_laufenden_Lesung_eintrifft_dann_folgt_eine_zweite_Lesung()
+    {
+        await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var mi = await board.GegebenMiImBrowserAufEntwicklungAsync();
+        await mi.Boardinfo.BlendeEinAsync();
+        var client = await board.MiAsync();
+        await using var lesung = await mi.Boardinfo.HalteDieNaechsteLesungAnAsync();
+        Assert.That((await board.WennInfoGesetztWirdAsync(client, """{"text":"Zwischenstand"}""")).Status, Is.EqualTo(200));
+        await lesung.Angehalten.WaitAsync(TimeSpan.FromSeconds(5));
+        await board.WennInfoereignisseGelesenWerdenAsync(client, async lies =>
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(1100));
+            Assert.That((await board.WennInfoGesetztWirdAsync(client, """{"text":"Neuer Stand"}""")).Status, Is.EqualTo(200));
+            await lies();
+            await Task.Delay(TimeSpan.FromMilliseconds(300));
+        });
+
+        lesung.GibFrei();
+        await mi.Boardinfo.ZeigtTextAsync("Neuer Stand");
+    }
+
+    [Test]
     public async Task Wenn_Info_waehrend_eines_Abrisses_gesetzt_wird_dann_liest_sie_die_Sicht_nach_dem_Wiederverbinden()
     {
         await using var board = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();

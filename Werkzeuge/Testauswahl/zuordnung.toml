@@ -75,7 +75,7 @@ muster = "Source/KanbanE.Web/wwwroot/info-*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
 [[regeln]]
 muster = "Werkzeuge/Tests/info-lage.test.cjs"

@@ -213,6 +213,12 @@
 <button type="button" role="menuitemradio" value="links">Links</button>
 <button type="button" role="menuitemradio" value="rechts">Rechts</button>
 </div>
+<button class="btn btn-sym" id="info-kleiner" type="button" aria-label="Info-Bereich kleiner">
+<svg viewBox="0 0 14 14" class="i" aria-hidden="true"><path d="M2 7h10"/></svg>
+</button>
+<button class="btn btn-sym" id="info-groesser" type="button" aria-label="Info-Bereich größer">
+<svg viewBox="0 0 14 14" class="i" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>
+</button>
 <button class="btn btn-sym" id="info-schliessen" type="button" aria-label="Info-Bereich ausblenden">
 <svg viewBox="0 0 14 14" class="i" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg>
 </button>
@@ -225,14 +231,17 @@
 <div id="info-inhalt" class="info-inhalt md-text" tabindex="0" aria-label="Info-Text"></div>
 <p id="info-fuss" class="info-fuss" hidden></p>
 <div id="info-editor" class="info-editor" hidden>
-<div id="info-schreibmeldung" class="info-meldung" role="alert" hidden><b id="info-schreibmeldung-titel"></b><span id="info-schreibmeldung-text"></span></div>
+<div id="info-schreibmeldung" class="info-meldung" role="alert" tabindex="-1" hidden><b id="info-schreibmeldung-titel"></b><span id="info-schreibmeldung-text"></span></div>
 <p id="info-live-hinweis" class="info-gedaempft" role="status" hidden></p>
 <label for="info-feld" class="nur-screen">Info-Text als Markdown</label>
 <textarea class="info-feld" id="info-feld" spellcheck="false" aria-describedby="info-zaehler info-hilfe"></textarea>
-<div id="info-kopie" class="info-kopie" role="group" aria-labelledby="info-kopie-titel" hidden>
-<div class="info-kopie-kopf"><b id="info-kopie-titel">Dein Entwurf (Kopie)</b><button class="btn" id="info-kopie-verwerfen" type="button">Kopie verwerfen</button></div>
-<div id="info-kopie-text" class="info-kopie-text" tabindex="0" aria-label="Kopie des Entwurfs"></div>
+<div id="info-kopien" class="info-kopien"></div>
+<template id="info-kopie-vorlage">
+<div class="info-kopie" role="group">
+<div class="info-kopie-kopf"><b class="info-kopie-titel"></b><button class="btn info-kopie-verwerfen" type="button">Kopie verwerfen</button></div>
+<div class="info-kopie-text" tabindex="0" aria-label="Kopie des Entwurfs"></div>
 </div>
+</template>
 <p id="info-hilfe" class="info-hilfe">Unveränderter Text behält seinen bisherigen Stand.</p>
 <div class="info-editor-fuss">
 <button class="btn" id="info-abbrechen" type="button">Abbrechen</button>

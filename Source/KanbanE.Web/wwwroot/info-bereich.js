@@ -21,6 +21,7 @@
   });
   const zahlformat = new Intl.NumberFormat("de-DE");
   const kompakt = window.matchMedia("(max-width: 599px)");
+  const GROESSENSCHRITT = 20;
   let sicht = null;
 
   function oeffne(slug, darfBearbeiten) {
@@ -251,9 +252,9 @@
 
   function beginneEntwurf() {
     if (!sicht || !sicht.stand) return;
-    sicht.entwurf = { version: sicht.stand.version, speichert: false, konflikt: false };
+    sicht.entwurf = { version: sicht.stand.version, speichert: false, konflikt: false, kopien: 0 };
     feld.value = sicht.stand.text;
-    element("kopie").hidden = true;
+    element("kopien").replaceChildren();
     versteckeSchreibmeldung();
     zeichneLesestand(sicht);
     zeichneEditor(sicht.entwurf);
@@ -265,7 +266,7 @@
     if (!sicht || !sicht.entwurf || sicht.entwurf.speichert) return;
     sicht.entwurf = null;
     feld.value = "";
-    element("kopie-text").textContent = "";
+    element("kopien").replaceChildren();
     kanbanE.tasten.schliesseFenster("info-editor");
     zeichneLesestand(sicht);
     if (sicht.lage.sichtbar) bearbeiten.focus();
@@ -304,14 +305,29 @@
     uebernimmLesung(kontext, antwort);
     kontext.entwurf.version = kontext.stand.version;
     if (alsKopie) {
-      element("kopie-text").textContent = feld.value;
-      element("kopie").hidden = false;
+      legeKopieAn(kontext.entwurf, feld.value);
       feld.value = kontext.stand.text;
       kontext.entwurf.konflikt = false;
       versteckeSchreibmeldung();
       zeichneLivehinweis(kontext);
     }
     return true;
+  }
+
+  // Jede Kopie bleibt bis zum ausdrücklichen Verwerfen (oder bis der Entwurf endet) stehen: ein zweiter Konflikt ersetzt die erste nicht.
+  function legeKopieAn(entwurf, text) {
+    const kopie = element("kopie-vorlage").content.firstElementChild.cloneNode(true);
+    entwurf.kopien += 1;
+    const titel = kopie.querySelector(".info-kopie-titel");
+    titel.id = "info-kopie-titel-" + entwurf.kopien;
+    titel.textContent = entwurf.kopien === 1 ? "Dein Entwurf (Kopie)" : "Dein Entwurf (Kopie " + entwurf.kopien + ")";
+    kopie.setAttribute("aria-labelledby", titel.id);
+    kopie.querySelector(".info-kopie-text").textContent = text;
+    kopie.querySelector(".info-kopie-verwerfen").addEventListener("click", function () {
+      kopie.remove();
+      feld.focus();
+    });
+    element("kopien").append(kopie);
   }
 
   async function ladeNeuenText() {
@@ -362,6 +378,8 @@
     meldung.classList.toggle("info-gedaempft", istGedaempft);
     element("schreibmeldung-titel").textContent = titel;
     element("schreibmeldung-text").textContent = text;
+    // Fokus bewusst auf die Meldung: sie scrollt in den Blick, und die nächste Taste trifft keine Aktion, die fremden Text ersetzt.
+    if (sicht && sicht.lage.sichtbar) meldung.focus();
   }
 
   function versteckeSchreibmeldung() {
@@ -400,7 +418,12 @@
     if (taste === "Home") return stelleGroesseEin(160);
     if (taste === "End") return stelleGroesseEin(maximaleGroesse(seite));
     const positiv = ({ links: "ArrowRight", rechts: "ArrowLeft", oben: "ArrowDown", unten: "ArrowUp" })[seite];
-    stelleGroesseEin(aktuell + (taste === positiv ? 16 : -16));
+    stelleGroesseEin(aktuell + (taste === positiv ? GROESSENSCHRITT : -GROESSENSCHRITT));
+  }
+
+  function aendereGroesseUm(schritt) {
+    if (!sicht) return;
+    stelleGroesseEin(Number(griff.getAttribute("aria-valuenow")) + schritt);
   }
 
   function bindeTasten() {
@@ -458,11 +481,8 @@
   bearbeiten.addEventListener("click", beginneEntwurf);
   feld.addEventListener("input", zaehleEntwurf);
   element("abbrechen").addEventListener("click", beendeEntwurf);
-  element("kopie-verwerfen").addEventListener("click", function () {
-    element("kopie").hidden = true;
-    element("kopie-text").textContent = "";
-    feld.focus();
-  });
+  element("kleiner").addEventListener("click", () => aendereGroesseUm(-GROESSENSCHRITT));
+  element("groesser").addEventListener("click", () => aendereGroesseUm(GROESSENSCHRITT));
   neuenText.addEventListener("click", ladeNeuenText);
   speichern.addEventListener("click", () => speichereEntwurf(false));
   meineFassung.addEventListener("click", () => speichereEntwurf(true));
