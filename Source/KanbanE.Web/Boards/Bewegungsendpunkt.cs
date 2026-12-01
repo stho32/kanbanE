@@ -1,6 +1,8 @@
+using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Bewegen;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -11,7 +13,11 @@ internal static class Bewegungsendpunkt
     public static void Bilde(IEndpointRouteBuilder app, KarteBewegen bewegen)
     {
         Func<HttpContext, string, Task<IResult>> handler = (kontext, slug) => BewegeAsync(kontext, slug, bewegen);
-        app.MapPost(Pfadfeld.Bewegungsroute, handler);
+        app.MapPost(Pfadfeld.Bewegungsroute, handler).Beschreibe("Bewegt eine Karte innerhalb eines bearbeitbaren Boards an ihren Zielplatz.")
+            .BeschreibeKoerper<Bewegungseingabe>().Produces<Bewegungsantwort>()
+            .Fehler(400, "anfrage.ungueltig | aufgabe.ungueltig | spalte.ungueltig | index.ungueltig")
+            .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden | aufgabe.nicht-gefunden")
+            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private static async Task<IResult> BewegeAsync(HttpContext kontext, string slug, KarteBewegen bewegen)
@@ -54,7 +60,7 @@ internal static class Bewegungsendpunkt
     {
         Log.Information("aufgabe.bewegen boardId={BoardId} aufgabeId={AufgabeId} vonSpalteId={VonSpalteId} nachSpalteId={NachSpalteId} bewegt={Bewegt}",
             ergebnis.BoardId, ergebnis.Aufgabe, ergebnis.Von.Id, ergebnis.Nach.Id, ergebnis.HatSichBewegt);
-        return Results.Ok(new { bewegt = ergebnis.HatSichBewegt, ergebnis.Aufgabe, ergebnis.Von, ergebnis.Nach });
+        return Results.Ok(new Bewegungsantwort(ergebnis.HatSichBewegt, ergebnis.Aufgabe, ergebnis.Von, ergebnis.Nach));
     }
 
     // Noch vor der Logik: Das Board wird nur für die Zeile des Protokolls gelesen, damit auch diese Abweisung ihr Board nennt (nie die Adresse).
@@ -76,4 +82,8 @@ internal static class Bewegungsendpunkt
 
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
+
+    private sealed record Bewegungseingabe([property: JsonRequired] Guid Aufgabe, [property: JsonRequired] int Spalte, int? Index = null);
+
+    private sealed record Bewegungsantwort(bool Bewegt, Guid Aufgabe, Bewegungsergebnis.Spalte Von, Bewegungsergebnis.Spalte Nach);
 }

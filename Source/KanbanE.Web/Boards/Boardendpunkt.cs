@@ -1,5 +1,7 @@
+using System.Text.Json.Serialization;
 using KanbanE.BL.Boards;
 using KanbanE.Web.Anmeldung;
+using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -12,7 +14,10 @@ internal static class Boardendpunkt
     public static void Bilde(IEndpointRouteBuilder app, BoardAnlegen boardAnlegen)
     {
         Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, boardAnlegen);
-        app.MapPost(Pfad, handler);
+        app.MapPost(Pfad, handler).Beschreibe("Legt ein Board mit eigenen Spalten und eigenem Nummernkreis an.")
+            .BeschreibeKoerper<Boardeingabe>().Produces<Boardantwort>(201).Produces<Adresskonflikt>(409)
+            .Fehler(400, "anfrage.ungueltig | board.titel-leer | board.titel-zu-lang | board.titel-ohne-adresse")
+            .Fehler(409, "board.adresse-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private static async Task<IResult> LegeAnAsync(HttpContext kontext, BoardAnlegen boardAnlegen)
@@ -64,7 +69,7 @@ internal static class Boardendpunkt
     private static IResult AntworteMitVergebenerAdresse(HttpContext kontext, Boardanlageergebnis.SlugVergeben vergeben)
     {
         var grund = Abweisung.Merke(kontext, "board.adresse-vergeben").Fehler;
-        return Results.Conflict(new { fehler = grund, slug = vergeben.Slug });
+        return Results.Conflict(new Adresskonflikt(grund, vergeben.Slug));
     }
 
     private static IResult AntworteMitBoard(Board board)
@@ -80,4 +85,8 @@ internal static class Boardendpunkt
         Titelgrund.OhneAdresse => "board.titel-ohne-adresse",
         _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund für einen ungültigen Board-Titel.")
     };
+
+    private sealed record Boardeingabe([property: JsonRequired] string Titel);
+
+    private sealed record Adresskonflikt([property: JsonRequired] string Fehler, [property: JsonRequired] string Slug);
 }
