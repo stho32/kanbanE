@@ -15,6 +15,7 @@ using KanbanE.BL.Instanz;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Signale;
 using KanbanE.BL.Start;
+using KanbanE.BL.Zertifikate;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Aufgaben;
@@ -51,12 +52,12 @@ internal static class Webanwendung
         ApiBeschreibung.Registriere(builder.Services);
         var app = builder.Build();
         var ablage = new Ablageordner(konfiguration.Datenbank, startkonfiguration.Pfad, zertifikatsordner, konfiguration.Protokoll.Ordner);
-        BindeEndpunkteAn(app, konfiguration, ablage);
+        BindeEndpunkteAn(app, konfiguration, ablage, new Zertifikatsablage(zertifikatsordner));
         Wegmetadaten.PruefeEindeutigeFehlerstatus(app);
         return app;
     }
 
-    private static void BindeEndpunkteAn(WebApplication app, Konfiguration konfiguration, Ablageordner ablage)
+    private static void BindeEndpunkteAn(WebApplication app, Konfiguration konfiguration, Ablageordner ablage, Zertifikatsablage zertifikatsablage)
     {
         var benutzerRepository = new BenutzerRepository(konfiguration.Datenbank);
         var zufall = new Zufall();
@@ -102,6 +103,7 @@ internal static class Webanwendung
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
         app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtungsstand.LiesAsync(ct)))).Anonym()
             .Beschreibe("Nennt Adresse, Programmversion und Einrichtungszustand der Instanz.").Produces<Instanzauskunft>();
+        Stammzertifikatendpunkt.Bilde(app, zertifikatsablage);
         ApiBeschreibung.Bilde(app);
         Einrichtungsendpunkt.Bilde(app, einrichtung);
         Ablageendpunkt.Bilde(app, ablage);
