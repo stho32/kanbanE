@@ -94,6 +94,8 @@ internal sealed partial class Beschreibungspruefung
                 () => (KlassenApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""));
             yield return new(("PUT", KlassenApi.Einzelroute),
                 () => (KlassenApi.Pfad + "/probe", """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""));
+            yield return new(("POST", "/api/anwendungen"), () => ("/api/anwendungen", """{"kuerzel":"probe","name":"Probe"}"""));
+            yield return new(("PUT", "/api/anwendungen/{kuerzel}"), () => ("/api/anwendungen/probe", """{"name":"Geänderte Probe"}"""));
             yield return new(("PUT", BeschreibungApi.Passwortweg),
                 () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""));
         }

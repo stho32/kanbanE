@@ -163,6 +163,6 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
 
     private sealed record AnwendungslisteAntwort(IReadOnlyList<Anwendung> Anwendungen);
     private sealed record AnwendungAnlegenKoerper([property: JsonRequired] string Kuerzel,
-        [property: JsonRequired] string Name, string? Repository);
-    private sealed record AnwendungAendernKoerper([property: JsonRequired] string Name, string? Repository);
+        [property: JsonRequired] string Name, string? Repository = null);
+    private sealed record AnwendungAendernKoerper([property: JsonRequired] string Name, string? Repository = null);
 }
