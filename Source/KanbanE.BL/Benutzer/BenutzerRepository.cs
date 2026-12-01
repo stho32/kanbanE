@@ -1,7 +1,9 @@
+using System.Text.Json;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Personen;
 using Microsoft.Data.SqlClient;
 
@@ -31,9 +33,17 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         """;
 
     private const string LegeBenutzerAn = """
+        DECLARE @Angelegt TABLE (Id INT NOT NULL);
+
         INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm, AngelegtVonBenutzerId)
-             VALUES (@PersonId, @Anmeldename, @PasswortHash, 0, 1, @AngelegtAm, @AngelegtVonBenutzerId)
+             OUTPUT INSERTED.Id INTO @Angelegt
+             VALUES (@PersonId, @Anmeldename, @PasswortHash, 0, 1, @AngelegtAm, @AngelegtVonBenutzerId);
+
+        SELECT Id
+          FROM @Angelegt;
         """;
+
+    private const string EreignisartAngelegt = "benutzer.angelegt";
 
     private const string LegeSitzungDesSuperadminsAn = """
         INSERT INTO dbo.Sitzung (IdHash, BenutzerId, Beginn, ZuletztGesehen, Ablauf)
@@ -222,7 +232,10 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
             new("@AngelegtAm", neu.AngelegtAm),
             new("@AngelegtVonBenutzerId", neu.AngelegtVonBenutzerId)
         };
-        await transaktion.FuehreAusAsync(LegeBenutzerAn, benutzer, ct);
+        var benutzerIds = await transaktion.LiesAsync(LegeBenutzerAn, benutzer, leser => leser.GetInt32(0), ct);
+        var neuerWert = JsonSerializer.Serialize(new { kuerzel = neu.Angaben.Kuerzel });
+        await new BenutzerEreignisRepository().AnhaengenAsync(transaktion, EreignisartAngelegt, benutzerIds.Single(), neu.AngelegtVonBenutzerId,
+            neuerWert, neu.AngelegtAm, ct);
         return Anlegeausgang.BenutzerAngelegt;
     }
 
