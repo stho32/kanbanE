@@ -246,7 +246,7 @@ Je Team-Spalte: was ausgelöst wird, wenn eine Karte sie betritt, und wie danach
   - Muss der Vorprüfung → bei sichtbarer Gestaltung zeichnet der gestalter, der product-owner gibt frei (Betreiber 2026-11-13, #138); dann arbeitet der planer die Befunde samt Freigabe ein, danach prüft nur der ux-reviewer nach; höchstens 2×
 
 ### Entwicklung
-- **Betritt die Karte die Spalte**: entwickler baut im Worktree der Karte (Zweig `karte/<nr>`), Akzeptanztest zuerst, und fährt dort das Worktree-Gate nach „Umgebung“.
+- **Betritt die Karte die Spalte**: Vor dem ersten Entwicklerlauf bringt der Director den Kartenzweig auf den aktuellen `main`; ist eine Angriffsmatrix vorgeschrieben, startet der Lauf erst, wenn sie abgenommen ist und der Auftrag sie mit Pfad und Commit nennt — fehlt eine Voraussetzung, bereitet der Director sie vor, statt dafür einen Entwicklerlauf zu starten (factory-optimizer kanbanE #176). Dann baut der entwickler im Worktree der Karte (Zweig `karte/<nr>`), Akzeptanztest zuerst, und fährt dort das Worktree-Gate nach „Umgebung“.
 - **Entscheidung**
   - bestanden (Gate im Worktree grün, Zahlen im Bericht) → Auto-Reviews
   - Bau nicht bestanden oder Gate im Worktree rot → Nacharbeit; höchstens 2× („Gate bleibt rot nach zwei Nacharbeiten“)
