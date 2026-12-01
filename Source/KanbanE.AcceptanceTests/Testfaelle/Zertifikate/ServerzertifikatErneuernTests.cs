@@ -2,7 +2,6 @@ using KanbanE.AcceptanceTests.Testsprache.Zertifikate;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Zertifikate;
 
-// Erwartet rot, bis R00024 gebaut ist.
 [TestFixture]
 [Category("Akzeptanz")]
 public class ServerzertifikatErneuernTests
@@ -18,10 +17,13 @@ public class ServerzertifikatErneuernTests
         Assert.That(start.NeuerAblauf, Is.InRange(start.FruehesterErwarteterAblauf, start.SpaetesterErwarteterAblauf));
         Assert.That(start.CaUnveraendert, Is.True);
         Assert.That(start.ServerschluesselGewechselt, Is.True);
-        Assert.That(start.Erneuerungszeilen, Has.Count.EqualTo(1));
-        Assert.That(start.Erneuerungszeilen[0].Text("grund"), Does.Match("läuft in 2[45] Tagen ab"));
-        Assert.That(start.Erneuerungszeilen[0].Text("alter_ablauf"), Is.EqualTo(start.AlterAblauf.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")));
-        Assert.That(start.Erneuerungszeilen[0].Text("neuer_ablauf"), Is.EqualTo(start.NeuerAblauf.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")));
+        Assert.That(start.Erneuerungszeile.Text("grund"), Does.Match("läuft in 2[45] Tagen ab"));
+        Assert.That(start.Erneuerungszeile.Text("alter_ablauf"), Is.EqualTo(start.AlterAblauf.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")));
+        Assert.That(start.Erneuerungszeile.Text("neuer_ablauf"), Is.EqualTo(start.NeuerAblauf.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")));
+        Assert.That(start.Erneuerungszeile.Zahl("san_anzahl"), Is.EqualTo(start.SanAnzahl));
+        Assert.That(start.Bereitzeile.Text("server_ablauf"), Is.EqualTo(start.Erneuerungszeile.Text("neuer_ablauf")));
+        Assert.That(start.Bereitzeile.Zahl("restlaufzeit_tage"), Is.InRange(364, 366));
+        Assert.That(start.Bereitzeile.Text("ca_ablauf"), Is.EqualTo(start.CaAblauf.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")));
         Assert.That(start.EnthaeltSchluesselmaterial, Is.False);
     }
 
