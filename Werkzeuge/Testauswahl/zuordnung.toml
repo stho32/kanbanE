@@ -46,6 +46,8 @@ zieht = ["Ablage", "Zertifikate"]
 leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests"]
 [themen.Benutzer]
 leit = ["BenutzerAnlegenTests", "EigenesPasswortBrowserTests"]
+[themen.Keys]
+zieht = ["Benutzer"]
 [themen.Boards]
 leit = ["BoardWechselnApiTests"]
 zieht = ["Aufgaben"]
@@ -90,6 +92,19 @@ flaeche = "browser"
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Klassen*"
 wirkung = "thema"
 thema = "Klassenvorgabe"
+[[regeln]]
+muster = "Source/KanbanE.BL/Benutzer/Keys/**"
+wirkung = "thema"
+thema = "Keys"
+direkt = ["ApiKeyMigrationTests", "ApiKeyRepositoryTests", "ApiKeyInteractorTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/Benutzer/Keyendpunkt.cs"
+wirkung = "thema"
+thema = "Keys"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/ApiKeyApi.cs"
+wirkung = "thema"
+thema = "Keys"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/signale.*"
 wirkung = "thema"
