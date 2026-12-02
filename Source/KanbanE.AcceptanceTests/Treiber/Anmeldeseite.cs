@@ -9,7 +9,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     private const string Sitzungspfad = "/api/sitzung";
     private const string Formular = "form#anmeldung";
     private const string Netzmeldung = "Failed to load resource";
-    private static string[] EndzustaendeDerAnmeldung => ["angemeldet", "passwort-eingabe", "anmelden-fehlgeschlagen", "anmelden-wartezeit", "anmelden-nicht-geklappt"];
+    private static string[] EndzustaendeDerAnmeldung => ["angemeldet", "passwort-eingabe", "anmelden-fehlgeschlagen", "anmelden-wartezeit", "anmelden-nicht-geklappt",
+        "passwortpflicht-eingabe"];
     private static string[] EndzustaendeDesAbmeldens => ["abgemeldet", "abmelden-fehlgeschlagen"];
 
     private readonly IPlaywright _playwright;
@@ -439,6 +440,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
         };
         _seite.PageError += (_, ausnahme) => _konsolenfehler.Erfasse(ausnahme);
         _seite.Request += (_, anfrage) => ZaehleSitzungsanfrage(anfrage);
+        _seite.Request += (_, anfrage) => MerkeApiAnfrage(anfrage);
     }
 
     private void ZaehleSitzungsanfrage(IRequest anfrage)

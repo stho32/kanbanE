@@ -118,12 +118,17 @@
     element.focus();
   }
 
+  // Erfolgszustand der Seite ohne eigene Anfrage, auch nach dem Wechsel unter der Passwortpflicht (R00039).
+  function zeigeErfolg() {
+    verwirf();
+    seite.setzeSichtbar(formular.id, false);
+    seite.setzeSichtbar("passwort-erfolg", true);
+    seite.setzeZustand("passwort-geaendert");
+  }
+
   function zeigeAusgang(antwort) {
     if (antwort.status === 204) {
-      verwirf();
-      seite.setzeSichtbar(formular.id, false);
-      seite.setzeSichtbar("passwort-erfolg", true);
-      seite.setzeZustand("passwort-geaendert");
+      zeigeErfolg();
       const warImKopf = fokusLiegtImKopf();
       setzeAusgangsfokus(document.getElementById("passwort-aendern-titel"), erfolgstext());
       if (!warImKopf) {
@@ -197,5 +202,5 @@
 
   formular.addEventListener("submit", beimAbsenden);
   window.addEventListener("pagehide", verwirf);
-  kanbanE.passwortAendern = { istRoute, zeige, verwirf, fokussiereTitel };
+  kanbanE.passwortAendern = { istRoute, zeige, verwirf, fokussiereTitel, zeigeErfolg };
 }());

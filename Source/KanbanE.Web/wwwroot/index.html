@@ -70,6 +70,9 @@
 </div>
 <button id="info-knopf" class="info-knopf" type="button" aria-expanded="false" aria-controls="info-bereich" hidden>Info<span id="info-punkt" class="info-punkt" aria-hidden="true" hidden></span></button>
 </div>
+<div class="rechts" id="pflichtkopf" hidden>
+<span class="mono pflicht-name" id="pflichtname"></span><button class="kontoknopf" id="pflicht-abmelden" type="button">Abmelden</button>
+</div>
 </header>
 <div class="nur-screen" id="board-ansage" role="status" aria-label="Board-Ansagen"></div>
 <div class="meldung streifen" id="abmeldefehler" role="alert" hidden>
@@ -190,6 +193,34 @@
 </div>
 <div class="zeile"><button class="btn btn-haupt" id="anmelden-knopf" type="submit">Anmelden</button></div>
 <p class="hilfe">Passwort vergessen? Der Superadmin setzt dir ein neues.</p>
+</form>
+</section>
+<section class="karte passwortkarte" id="passwortpflicht" aria-labelledby="passwortpflicht-titel" hidden>
+<div class="karte-kopf"><h1 id="passwortpflicht-titel" tabindex="-1">Neues Passwort festlegen</h1></div>
+<p class="nur-screen" id="pflicht-sendeansage" role="status"></p>
+<form class="karte-inhalt" id="passwortpflicht-formular" novalidate>
+<p class="hinweis" id="pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+<div class="meldung" id="pflicht-ausfall" role="alert" tabindex="-1" hidden><b>Die Passwortänderung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+<div class="feld">
+<label for="pflicht-bisheriges">Bisheriges Passwort</label>
+<input class="inp" id="pflicht-bisheriges" type="password" autocomplete="current-password">
+<p class="fehlertext" id="pflicht-bisheriges-fehler" hidden></p>
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="pflicht-bisheriges">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+</div>
+<div class="feld">
+<label for="pflicht-neues">Neues Passwort</label>
+<input class="inp" id="pflicht-neues" type="password" autocomplete="new-password" aria-describedby="pflicht-neues-hilfe">
+<p class="hilfe" id="pflicht-neues-hilfe">12 bis 128 Zeichen</p>
+<p class="fehlertext" id="pflicht-neues-fehler" hidden></p>
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="pflicht-neues">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+</div>
+<div class="feld">
+<label for="pflicht-wiederholung">Neues Passwort wiederholen</label>
+<input class="inp" id="pflicht-wiederholung" type="password" autocomplete="new-password">
+<p class="fehlertext" id="pflicht-wiederholung-fehler" hidden></p>
+<button class="btn-sicht" type="button" aria-pressed="false" aria-controls="pflicht-wiederholung">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+</div>
+<div class="zeile"><button class="btn btn-haupt" id="pflicht-knopf" type="submit">Passwort ändern</button></div>
 </form>
 </section>
 <section class="karte passwortkarte" id="passwort-aendern" aria-labelledby="passwort-aendern-titel" hidden>
@@ -740,6 +771,7 @@
 <script src="/board-sicht.js"></script>
 <script src="/personen.js"></script>
 <script src="/passwort-aendern.js"></script>
+<script src="/passwortpflicht.js"></script>
 <script src="/aufgabe-neu.js"></script>
 <footer class="fuss"><a href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>
 </body>

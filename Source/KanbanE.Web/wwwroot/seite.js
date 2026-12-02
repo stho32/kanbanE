@@ -3,7 +3,8 @@
 
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const TITEL_DER_ANWENDUNG = "kanbanE";
-  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern", "instanz-signale", "benutzer-ohne-recht", "keys"];
+  const PFLICHTCODE = "passwort.wechsel-erforderlich";
+  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern", "instanz-signale", "benutzer-ohne-recht", "keys", "passwortpflicht"];
 
   function init() {
     bindeSeiteNeuLaden();
@@ -31,6 +32,12 @@
   }
 
   function entscheideNachWer(wer) {
+    const mussPasswortWechseln = wer.status === 200 && wer.inhalt.mussPasswortAendern === true;
+    if (mussPasswortWechseln) {
+      kanbanE.passwortpflicht.zeige(wer.inhalt.anmeldename);
+      return;
+    }
+
     if (wer.status === 200) {
       kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true);
       return;
@@ -73,15 +80,26 @@
       abbruch.abort();
     }, fristInMillisekunden);
     const anfrage = Object.assign({ headers: { Accept: "application/json" } }, optionen, { signal: abbruch.signal });
+    let antwort;
+    let inhalt;
     try {
-      const antwort = await fetch(pfad, anfrage);
-      const inhalt = await liesInhalt(antwort);
-      return { status: antwort.status, inhalt: inhalt };
+      antwort = await fetch(pfad, anfrage);
+      inhalt = await liesInhalt(antwort);
     } catch (fehler) {
       return { status: 0, inhalt: {} };
     } finally {
       window.clearTimeout(frist);
     }
+
+    // Zentraler Haken (ADR-0045): sperrt der Server wegen der Passwortpflicht, erscheint die Pflichtseite. Der Aufrufer
+    // bekommt keine Antwort, damit kein Fehlerbild des gesperrten Weges die Pflichtseite überdeckt.
+    const sperrtDiePasswortpflicht = antwort.status === 403 && inhalt.fehler === PFLICHTCODE;
+    if (sperrtDiePasswortpflicht) {
+      kanbanE.passwortpflicht.zeige(document.getElementById("kontoname").textContent);
+      return new Promise(function () {});
+    }
+
+    return { status: antwort.status, inhalt: inhalt };
   }
 
   async function liesInhalt(antwort) {

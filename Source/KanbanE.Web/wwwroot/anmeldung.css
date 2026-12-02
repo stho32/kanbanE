@@ -24,6 +24,9 @@
 .passwortkarte{max-width:480px}
 .passwortkarte .fehlertext{color:var(--kd-status-error-ink)}
 .passwortkarte .meldung:focus{outline:2px solid var(--kd-accent);outline-offset:2px}
+#pflichtkopf{display:flex;align-items:center;gap:12px}
+#pflichtkopf[hidden]{display:none}
+.passwortkarte .hinweis{margin:0 0 12px}
 
 #anmelden[hidden] ~ .zertifikat{display:none}
 .zertifikat{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:flex-start;gap:var(--kd-s2)}

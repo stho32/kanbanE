@@ -12,6 +12,7 @@
   let letzteKontoroute = "board";
 
   function zeigeAnmeldeseite() {
+    kanbanE.passwortpflicht.verwirf();
     kanbanE.ablage.verwirf();
     kanbanE.boardsicht.verberge();
     kanbanE.passwortAendern.verwirf();
@@ -199,6 +200,12 @@
       }
 
       zeigeAnmeldungLaeuft(false);
+      const mussPasswortWechseln = wer.status === 200 && wer.inhalt.mussPasswortAendern === true;
+      if (mussPasswortWechseln) {
+        kanbanE.passwortpflicht.zeige(wer.inhalt.anmeldename);
+        return;
+      }
+
       const darfSignalePflegen = wer.status === 200 && wer.inhalt.darfSignalePflegen === true;
       zeigeAngemeldet(antwort.inhalt.anmeldename, darfSignalePflegen);
       if (aktuelleKontoroute() === "board") {
@@ -300,6 +307,19 @@
     } else {
       kanbanE.boardAnlegen.zeige();
     }
+  }
+
+  // Unter der Passwortpflicht zeigt der Kopf nur Marke, Anmeldename und „Abmelden“ (ADR-0045).
+  function verbirgKontoFuerPflicht() {
+    kanbanE.ablage.verwirf();
+    kanbanE.boardsicht.verberge();
+    kanbanE.passwortAendern.verwirf();
+    kanbanE.personen.verwirf();
+    kanbanE.signale.verwirf();
+    kanbanE.klassen.verwirf();
+    kanbanE.anwendungen.verwirf();
+    kanbanE.benutzer.verwirf();
+    verbirgKonto();
   }
 
   function verbirgKonto() {
@@ -404,7 +424,9 @@
     }
 
     zeigeAbmeldenLaeuft(true);
-    await kanbanE.boardsicht.warteAufDasMerken();
+    if (!kanbanE.passwortpflicht.istAktiv()) {
+      await kanbanE.boardsicht.warteAufDasMerken();
+    }
     const antwort = await seite.frage(SITZUNGSPFAD, { method: "DELETE" });
     zeigeAbmeldenLaeuft(false);
     if (antwort.status === 204) {
@@ -421,6 +443,7 @@
     eintrag.disabled = laeuft;
     eintrag.setAttribute("aria-disabled", String(laeuft));
     document.getElementById("abmelden-erneut").disabled = laeuft;
+    document.getElementById("pflicht-abmelden").disabled = laeuft;
     if (laeuft) {
       schliesseKontomenue();
       seite.setzeZustand("abmelden-laeuft");
@@ -500,5 +523,6 @@
     }
   });
   document.addEventListener("click", beimKlickAusserhalbDesKontos);
-  kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto };
+  kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto,
+    verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb };
 }());

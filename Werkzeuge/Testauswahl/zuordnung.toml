@@ -248,7 +248,7 @@ wirkung = "thema"
 thema = "Ablage"
 flaeche = "browser"
 [[regeln]]
-muster = "Source/KanbanE.Web/wwwroot/passwort-*"
+muster = "Source/KanbanE.Web/wwwroot/passwort*"
 wirkung = "thema"
 thema = "Benutzer"
 flaeche = "browser"
