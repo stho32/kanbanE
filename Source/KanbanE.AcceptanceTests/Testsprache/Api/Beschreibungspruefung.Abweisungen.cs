@@ -64,6 +64,8 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", "/api/benutzer/{kuerzel}/passwort", "/api/benutzer/sa/passwort", """{"neues":"neu-gesetztes-passwort-42"}""", _sitzung);
         yield return new("PUT", "/api/benutzer/{kuerzel}/passwort", "/api/benutzer/sa/passwort", """{"neues":"kurz"}""", _sitzung);
         yield return new("PUT", "/api/benutzer/{kuerzel}/passwort", "/api/benutzer/sa/passwort", """{"neues":7}""", _sitzung);
+        yield return new("DELETE", BenutzerverwaltungApi.Einzelroute, "/api/benutzer/zz", null, _sitzung);
+        yield return new("DELETE", BenutzerverwaltungApi.Einzelroute, "/api/benutzer/sa", null, _sitzung);
     }
 
     private static IEnumerable<Abweisung> OhneAnmeldung(Dictionary<(string Methode, string Pfad), System.Text.Json.JsonElement> operationen)

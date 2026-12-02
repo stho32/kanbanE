@@ -24,6 +24,12 @@ internal static class BenutzerverwaltungApi
 
     public static Apianfrage Verlauf(string kuerzelImPfad, string abfrage, string? cookie, string? autorisierung = null) =>
         new(HttpMethod.Get, Verlaufsweg(kuerzelImPfad) + abfrage, Cookie: cookie, Accept: "application/json", Autorisierung: autorisierung);
+    public const string Einzelroute = "/api/benutzer/{kuerzel}";
+
+    public static Apianfrage Loeschen(string kuerzelImPfad, string? cookie, string? autorisierung = null, string? herkunft = null) =>
+        new(HttpMethod.Delete, $"{Listenweg}/{kuerzelImPfad}", Cookie: cookie, Accept: "application/json", Autorisierung: autorisierung, Herkunft: herkunft);
+
+    public static IReadOnlyList<IReadOnlyDictionary<string, string>> VerwaisteBoards(Apiantwort antwort) => Liste(antwort, "verwaisteBoards");
 
     public static string Fehlercode(Apiantwort antwort)
     {

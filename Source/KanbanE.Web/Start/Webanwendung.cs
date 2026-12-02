@@ -7,6 +7,7 @@ using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Benutzerverwaltung;
 using KanbanE.BL.Benutzerverwaltung.Passwortsetzen;
 using KanbanE.BL.Benutzerverwaltung.Verlauf;
+using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Ansicht;
@@ -142,7 +143,8 @@ internal static class Webanwendung
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         var verzeichnis = new BenutzerverzeichnisRepository(konfiguration.Datenbank);
-        new Benutzerverwaltungsendpunkt(new BenutzerAuflisten(verzeichnis), new Benutzersuche(verzeichnis)).Bilde(app);
+        new Benutzerverwaltungsendpunkt(new BenutzerAuflisten(verzeichnis, new VerwaisteBoardsRepository(konfiguration.Datenbank)), new Benutzersuche(verzeichnis),
+            new BenutzerLoeschen(konfiguration.Datenbank, TimeProvider.System, verteiler, bremse)).Bilde(app);
         new Benutzerpasswortendpunkt(new PasswortSetzen(benutzerRepository, passwort, bremse, TimeProvider.System)).Bilde(app);
         new Benutzerverlaufendpunkt(new BenutzerVerlaufLesen(new BenutzerverlaufRepository(konfiguration.Datenbank))).Bilde(app);
         var signale = new SignalRepository(konfiguration.Datenbank);

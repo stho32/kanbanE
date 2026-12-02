@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
 using KanbanE.BL.Benutzerverwaltung;
+using KanbanE.BL.Benutzerverwaltung.Loeschen;
+using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -6,10 +9,12 @@ using Serilog;
 
 namespace KanbanE.Web.Benutzerverwaltung;
 
-internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, Benutzersuche suche)
+internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, Benutzersuche suche, BenutzerLoeschen loeschen)
 {
     private const string Listenpfad = "/api/benutzer";
     private const string Suchpfad = "/api/benutzer-suche";
+    private const string Einzelpfad = "/api/benutzer/{kuerzel}";
+    private const string KeinRecht = "recht.fehlt";
     private const string Abgewiesen = "benutzer.verwaltung-abgewiesen grund={Grund}";
     private const string Suchtextfehler = "lesen.suche-ungueltig";
 
@@ -17,6 +22,7 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
     {
         Func<HttpContext, Task<IResult>> liesListe = LiesListeAsync;
         Func<HttpContext, Task<IResult>> sucheBenutzer = SucheAsync;
+        Func<HttpContext, string, Task<IResult>> loescheBenutzer = LoescheAsync;
         app.MapGet(Listenpfad, liesListe).Beschreibe("Liest als Superadmin eine Seite der Benutzer der Instanz, nach Name und Kürzel geordnet.")
             .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name, Kürzel und Anmeldename.")
             .Abfragezahl("seite", "Seitennummer ab 1 (Vorgabe 1).")
@@ -28,6 +34,40 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
             .Produces<Benutzersuchantwort>()
             .Fehler(400, Suchtextfehler)
             .AuchMitKey();
+        app.MapDelete(Einzelpfad, loescheBenutzer)
+            .Beschreibe("Löscht als Superadmin einen Benutzer durch Stilllegen: Sitzungen enden, API-Keys werden widerrufen, Boardrechte entzogen, "
+                + "die Person stillgelegt; die Zeile bleibt, Anmeldename und Kürzel bleiben vergeben. Nennt die Boards, die dadurch keinen Administrator mehr haben.")
+            .Produces<Loeschantwort>()
+            .Fehler(403, KeinRecht).Fehler(404, "benutzer.unbekannt").Fehler(409, "benutzer.superadmin-nicht-loeschbar | benutzer.geloescht");
+    }
+
+    // Der Körper wird nie gelesen; das Kürzel kommt nur aus dem Pfad.
+    private async Task<IResult> LoescheAsync(HttpContext kontext, string kuerzel)
+    {
+        var aufrufer = Anmeldepflicht.BenutzerAus(kontext);
+        var ergebnis = await loeschen.LoescheAsync(aufrufer, kuerzel, kontext.RequestAborted);
+        return ergebnis switch
+        {
+            Loeschergebnis.Geloescht geloescht => AntworteGeloescht(geloescht),
+            Loeschergebnis.OhneVerwaltungsrecht => LehneOhneRechtAb(kontext),
+            Loeschergebnis.Unbekannt => LehneLoeschenAb(kontext, 404, "benutzer.unbekannt", "unbekannt"),
+            Loeschergebnis.SuperadminNichtLoeschbar => LehneLoeschenAb(kontext, 409, "benutzer.superadmin-nicht-loeschbar", "superadmin"),
+            Loeschergebnis.BereitsGeloescht => LehneLoeschenAb(kontext, 409, "benutzer.geloescht", "bereits-geloescht"),
+            _ => throw new InvalidOperationException("Der Ausgang des Löschens eines Benutzers ist unbekannt.")
+        };
+    }
+
+    // Nur das Kürzel steht im Protokoll, nie Anmeldename, Name oder Hash (Matrix I13).
+    private static IResult AntworteGeloescht(Loeschergebnis.Geloescht geloescht)
+    {
+        Log.Information("benutzer.geloescht kuerzel={Kuerzel} verwaisteBoards={Verwaiste}", geloescht.Kuerzel, geloescht.VerwaisteBoards.Anzahl);
+        return Results.Ok(new Loeschantwort(geloescht.Kuerzel, AlsAntwort(geloescht.VerwaisteBoards)));
+    }
+
+    private static IResult LehneLoeschenAb(HttpContext kontext, int status, string code, string grund)
+    {
+        Log.Information("benutzer.loeschen-abgewiesen grund={Grund}", grund);
+        return Results.Json(Abweisung.Merke(kontext, code), statusCode: status);
     }
 
     private async Task<IResult> LiesListeAsync(HttpContext kontext)
@@ -53,10 +93,32 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
         var eintraege = new List<Benutzerlistenantwort.Eintrag>(liste.Eintragsanzahl);
         foreach (var eintrag in liste)
         {
-            eintraege.Add(new Benutzerlistenantwort.Eintrag(eintrag.Kuerzel, eintrag.Name, eintrag.Anmeldename, eintrag.Zustand, eintrag.AngelegtAm));
+            eintraege.Add(new Benutzerlistenantwort.Eintrag(eintrag.Kuerzel, eintrag.Name, eintrag.Anmeldename, eintrag.Zustand, eintrag.AngelegtAm,
+                eintrag.GeloeschtAm, VerwaisteOderNichts(eintrag.VerwaisteBoards)));
         }
 
         return Results.Ok(new Benutzerlistenantwort(eintraege.AsReadOnly(), aufgelistet.Form.Seite, aufgelistet.Form.ProSeite, liste.Gesamt));
+    }
+
+    private static ReadOnlyCollection<Loeschantwort.VerwaistesBoard>? VerwaisteOderNichts(VerwaisteBoards? verwaiste)
+    {
+        if (verwaiste is null)
+        {
+            return null;
+        }
+
+        return AlsAntwort(verwaiste);
+    }
+
+    private static ReadOnlyCollection<Loeschantwort.VerwaistesBoard> AlsAntwort(VerwaisteBoards verwaiste)
+    {
+        var boards = new List<Loeschantwort.VerwaistesBoard>(verwaiste.Anzahl);
+        foreach (var board in verwaiste)
+        {
+            boards.Add(new Loeschantwort.VerwaistesBoard(board.Slug, board.Titel));
+        }
+
+        return boards.AsReadOnly();
     }
 
     private async Task<IResult> SucheAsync(HttpContext kontext)
@@ -87,7 +149,7 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
     private static IResult LehneOhneRechtAb(HttpContext kontext)
     {
         Log.Information(Abgewiesen, "kein-recht");
-        return Results.Json(Abweisung.Merke(kontext, "recht.fehlt"), statusCode: StatusCodes.Status403Forbidden);
+        return Results.Json(Abweisung.Merke(kontext, KeinRecht), statusCode: StatusCodes.Status403Forbidden);
     }
 
     private static IResult LehneFormAb(HttpContext kontext, string fehlercode)
