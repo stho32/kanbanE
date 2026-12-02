@@ -143,6 +143,41 @@ public sealed class RechtSetzenTests
     }
 
     [Test]
+    public async Task Wenn_der_Koerper_eines_Aufrufs_haengt_dann_sind_Vergabe_und_Entzug_anderer_Aufrufe_trotzdem_fertig()
+    {
+        await using var welt = await Rechtewelt.AnlegenAsync();
+        var board = await welt.LegeBoardAnAsync(welt.Mi, "Entwicklung");
+        await welt.GibAsync(board, welt.Tk, Boardstufe.Bearbeiten);
+        var setzen = new RechtSetzen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler());
+        var entziehen = new RechtEntziehen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler());
+        var freigabe = new TaskCompletionSource<Rohkoerper>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var haengt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var erster = setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "jb", _ =>
+        {
+            haengt.SetResult();
+            return freigabe.Task;
+        }, default);
+        try
+        {
+            await haengt.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+            var vergabe = await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "tk", Koerper("eingeladen"), default).WaitAsync(TimeSpan.FromSeconds(5));
+            var entzug = await entziehen.AusfuehrenAsync(welt.Mi, "entwicklung", "tk", default).WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.That(vergabe, Is.TypeOf<Rechtergebnis.RechtGesetzt>(), "die Board-Sperre ist frei, solange der erste Körper noch nicht da ist");
+            Assert.That(entzug, Is.TypeOf<Entzugsergebnis.Entzogen>());
+            Assert.That(erster.IsCompleted, Is.False, "Gegenprobe: der erste Aufruf hängt wirklich noch am Körper");
+        }
+        finally
+        {
+            freigabe.SetResult(new Rohkoerper.KoerperGelesen(System.Text.Encoding.UTF8.GetBytes("""{"stufe":"eingeladen"}""")));
+        }
+
+        Assert.That(await erster.WaitAsync(TimeSpan.FromSeconds(10)), Is.TypeOf<Rechtergebnis.RechtGesetzt>());
+        Assert.That(await welt.RechteAsync(board), Is.EqualTo("jb=1,mi=3"));
+    }
+
+    [Test]
     public async Task Wenn_das_Schreiben_des_Ereignisses_scheitert_dann_bleiben_weder_Zeile_noch_Ereignis_noch_Meldung()
     {
         await using var welt = await Rechtewelt.AnlegenAsync();
