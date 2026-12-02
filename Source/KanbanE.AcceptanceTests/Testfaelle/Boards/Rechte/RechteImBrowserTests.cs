@@ -352,6 +352,8 @@ public sealed class RechteImBrowserTests
         await Expect(rechte.Kontoname).ToHaveTextAsync("zq");
         await Expect(rechte.Kontoknopf).ToHaveAttributeAsync("aria-label", "Konto von zq");
         Assert.That(await rechte.VorkommenInKopfUndSeiteAsync("anmeldung-zq"), Is.Zero, "der Anmeldename steht weder in der Kopfzeile noch auf der Seite");
+        Assert.That(await rechte.VorkommenImDokumentAsync("anmeldung-zq"), Is.Zero, "der Anmeldename steht nirgends im DOM, auch nicht als value des verborgenen Anmeldefelds");
+        Assert.That(await rechte.VorkommenImDokumentAsync(Rechtevergabe.Passwort), Is.Zero, "das Passwort steht nirgends im DOM");
         await rechte.OeffneAdresseAsync("#/board/entwicklung");
         await Expect(rechte.Boardtitel).ToHaveTextAsync("Entwicklung");
         await Expect(rechte.Kontoname).ToHaveTextAsync("anmeldung-zq");

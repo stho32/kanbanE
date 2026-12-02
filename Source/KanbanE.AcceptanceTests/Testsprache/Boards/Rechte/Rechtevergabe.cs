@@ -10,7 +10,7 @@ internal sealed class Rechtevergabe : IAsyncDisposable
 {
     public const string Board = "entwicklung";
     public const string MarkeAnmeldename = "marke-login-87";
-    private const string Passwort = "rechte-passwort-87";
+    public const string Passwort = "rechte-passwort-87";
 
     private static readonly (string Kuerzel, string Name, string Anmeldename)[] Leute =
     [

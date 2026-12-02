@@ -210,6 +210,7 @@
 
   async function wendeAnmeldeantwortAn(antwort, kennung) {
     if (antwort.status === 200) {
+      document.getElementById("anmeldename-anmeldung").value = "";
       document.getElementById("passwort-anmeldung").value = "";
       const wer = await seite.frage("/api/wer");
       if (kennung !== laufendeKennung) {
