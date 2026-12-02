@@ -12,7 +12,7 @@ internal sealed partial class FehlversucheBremsen : IAsyncDisposable
     public const string FalschesPasswort = "mi-passwort-0816";
 
     private const int ErsteWartezeitInSekunden = 30;
-    private static readonly TimeSpan Uhrenabgleich = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan Uhrenabgleich = TimeSpan.FromMilliseconds(10);
 
     private readonly AnmeldenUndAbmelden _anmelden;
     private readonly Stopwatch _uhrDesTestfalls = Stopwatch.StartNew();
@@ -98,12 +98,19 @@ internal sealed partial class FehlversucheBremsen : IAsyncDisposable
     }
 
     // Die Regel (R00011): gesperrt bis 30 s nach dem fünften Fehlversuch, gemeldet in ganzen Sekunden, aufgerundet, mindestens 1.
-    // Gebucht und abgefragt wird je irgendwann innerhalb der Fenster; die Spanne gilt für jeden Namen, wie lange die Schritte unter Last auch dauern.
+    // Gebucht und abgefragt wird je irgendwann innerhalb der Fenster, die Abfrage nie vor dem Sperrbeginn; die Spanne gilt für jeden Namen,
+    // wie lange die Schritte unter Last auch dauern. Der Uhrenabgleich deckt die getrennten Uhren von Test und Server.
     public static IResolveConstraint WartezeitNachDerErstenSperre(Anfragefenster sperrbeginn, Anfragefenster abfrage)
     {
         var erste = TimeSpan.FromSeconds(ErsteWartezeitInSekunden);
         var laengsterAbstand = abfrage.Beantwortet - sperrbeginn.Gesendet + Uhrenabgleich;
-        var kuerzesterAbstand = abfrage.Gesendet - sperrbeginn.Beantwortet - Uhrenabgleich;
+        var kuerzesterAbstand = TimeSpan.Zero;
+        var abfrageLagSpuerbarNachDemSperrbeginn = abfrage.Gesendet - sperrbeginn.Beantwortet > Uhrenabgleich;
+        if (abfrageLagSpuerbarNachDemSperrbeginn)
+        {
+            kuerzesterAbstand = abfrage.Gesendet - sperrbeginn.Beantwortet - Uhrenabgleich;
+        }
+
         return Is.InRange(GanzeSekunden(erste - laengsterAbstand), GanzeSekunden(erste - kuerzesterAbstand));
     }
 
