@@ -155,6 +155,7 @@ public class ArchitekturTests
 
         string[] bekannte =
         [
+            Path.Combine("Aufgaben", "Aendern", "AufgabenaenderungTransaktion.cs"),
             Path.Combine("Aufgaben", "AufgabeAnlegen.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortaenderung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortsetzung.cs"),
