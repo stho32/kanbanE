@@ -223,6 +223,13 @@ thema = "Boards"
 flaeche = "browser"
 direkt = ["BoardWechseln*"]
 [[regeln]]
+# board-rechte.js trägt ein zweites Feld „Benutzer suchen“ (Lehre #87/#21): die Benutzermaske läuft mit.
+muster = "Source/KanbanE.Web/wwwroot/board-rechte.*"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BenutzerverwaltungBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-*"
 wirkung = "thema"
 thema = "Boards"
@@ -244,6 +251,7 @@ muster = "Source/KanbanE.Web/wwwroot/anmeldung.*"
 wirkung = "thema"
 thema = "Benutzer"
 flaeche = "browser"
+direkt = ["BenutzerverwaltungBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/einrichtung.*"
 wirkung = "thema"
