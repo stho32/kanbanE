@@ -231,7 +231,8 @@ public sealed class RueckwegImBrowserTests
 
         await jb.Boardsicht.ZeigtHinweisAsync("kein-board", "Noch kein Board", "Über den Board-Umschalter oben legst du ein Board an.", false);
         await jb.Boardsicht.KeineSichtbareMeldungAsync();
-        await jb.Rueckweg.BoardflaecheIstFokussiertAsync();
+        await jb.Rueckweg.FokusLiegtImBoardAsync();
+        Assert.That(await jb.Rueckweg.SichtbarkeitDesFokusImBoardAsync(), Is.EqualTo("ok"));
     }
 
     [Test]

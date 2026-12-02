@@ -108,8 +108,8 @@ internal sealed class Rueckweg(AnmeldenUndAbmelden anmeldung) : IAsyncDisposable
     public static async Task DannZeigtDasBoardMitFokusAsync(Anmeldeseite seite, string slug, string titel)
     {
         await BoardAnsehen.PruefeImBrowserAsync(seite, slug, titel);
-        await seite.Rueckweg.BoardflaecheIstFokussiertAsync();
-        Assert.That(await seite.Rueckweg.FokusAufDerBoardflaecheAsync(), Is.EqualTo("ok"), "Fokus sichtbar auf dem Board");
+        await seite.Rueckweg.FokusLiegtImBoardAsync();
+        Assert.That(await seite.Rueckweg.SichtbarkeitDesFokusImBoardAsync(), Is.EqualTo("ok"), "Fokus sichtbar auf dem Board");
     }
 
     public static async Task DannTraegtDieSeiteKeinenRueckwegAsync(Anmeldeseite seite, string welche)

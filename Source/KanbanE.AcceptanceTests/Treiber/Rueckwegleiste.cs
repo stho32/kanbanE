@@ -107,22 +107,24 @@ internal sealed class Rueckwegleiste(IPage seite)
         return new Rueckweglage(werte[0], werte[1], werte[2], werte[3], werte[4], werte[5], werte[6] > 0);
     }
 
-    public Task BoardflaecheIstFokussiertAsync() => Expect(seite.Locator("#board-bereich")).ToBeFocusedAsync();
+    public Task FokusLiegtImBoardAsync() => Expect(seite.Locator("#board-bereich:focus-within")).ToHaveCountAsync(1);
 
-    // Fokus sichtbar auf dem Board: die Board-Fläche hat den Fokus, ist sichtbar und an ihrem Mittelpunkt im Sichtbereich nicht verdeckt.
-    public async Task<string> FokusAufDerBoardflaecheAsync()
+    // Fokus sichtbar auf dem Board: das fokussierte Element liegt in der sichtbaren Board-Fläche, im Sichtbereich und unverdeckt.
+    public async Task<string> SichtbarkeitDesFokusImBoardAsync()
     {
         return await seite.EvaluateAsync<string>("""
             () => {
               const flaeche = document.getElementById("board-bereich");
               const aktiv = document.activeElement;
-              if (aktiv !== flaeche) { return "Fokus auf " + (aktiv.id || aktiv.tagName); }
-              if (flaeche.hidden) { return "Board-Fläche verborgen"; }
-              const rect = flaeche.getBoundingClientRect();
+              const name = aktiv.id || aktiv.tagName;
+              if (flaeche.hidden || !flaeche.contains(aktiv)) { return "Fokus auf " + name; }
+              const rect = aktiv.getBoundingClientRect();
               const mitteX = (Math.max(rect.left, 0) + Math.min(rect.right, window.innerWidth)) / 2;
               const mitteY = (Math.max(rect.top, 0) + Math.min(rect.bottom, window.innerHeight)) / 2;
+              const imSichtbereich = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+              if (!imSichtbereich) { return name + " außerhalb des Sichtbereichs"; }
               const getroffen = document.elementFromPoint(mitteX, mitteY);
-              if (getroffen === null || !flaeche.contains(getroffen)) { return "Mitte verdeckt von " + (getroffen && (getroffen.id || getroffen.tagName)); }
+              if (getroffen === null || !(aktiv === getroffen || aktiv.contains(getroffen))) { return name + " verdeckt von " + (getroffen && (getroffen.id || getroffen.tagName)); }
               return "ok";
             }
             """);

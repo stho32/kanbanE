@@ -201,10 +201,9 @@
       seite.setzeZustand("angemeldet");
     }
 
-    // Wer das Board-Popover oder das Kontomenü bedient (Fokus im Kopf), behält seinen Fokus; wessen Fokus mit der Passwortseite verschwand, landet auf der Board-Fläche.
+    // Wer das Board-Popover oder das Kontomenü bedient (Fokus im Kopf), behält seinen Fokus; wessen Fokus mit der verlassenen Seite oder dem Rückweg verschwand, landet auf der Board-Fläche.
     const fokusIstVerloren = document.activeElement === document.body ||
-      document.getElementById("passwort-aendern").contains(document.activeElement) ||
-      document.getElementById("instanz-signale").contains(document.activeElement);
+      ["rueckweg", "passwort-aendern", "personen", "keys", "instanz-signale"].some(id => document.getElementById(id).contains(document.activeElement));
     if (fokusIstVerloren) {
       document.getElementById("board-bereich").focus();
     }
