@@ -13,6 +13,6 @@ internal static class EinePasswortaenderung
     public static Passwortaenderung Neu(IPasswortaenderungsRepository repository, IPasswortverfahren passwort)
     {
         var uhr = new GestellteUhr(Beginn);
-        return new Passwortaenderung(repository, passwort, new Fehlversuchsbremse(uhr), new BL.Benutzer.Pruefplatz.Pruefplatz(Environment.ProcessorCount, uhr));
+        return new Passwortaenderung(repository, passwort, new Fehlversuchsbremse(uhr), new BL.Benutzer.Pruefplatz.Pruefplatz(Environment.ProcessorCount, uhr), uhr);
     }
 }

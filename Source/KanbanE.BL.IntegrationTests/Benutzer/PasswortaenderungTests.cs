@@ -24,7 +24,7 @@ public class PasswortaenderungTests
         var hasher = new ZaehlendesPasswortverfahren();
         var aenderung = EinePasswortaenderung.Neu(fall.Repository, hasher);
 
-        var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, new string('x', bisherigeLaenge), new string('n', neueLaenge));
+        var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, false, new string('x', bisherigeLaenge), new string('n', neueLaenge));
 
         Assert.That(ergebnis.Ausgang, Is.EqualTo(ausgang switch
         {
@@ -45,7 +45,7 @@ public class PasswortaenderungTests
         var hasher = new ZaehlendesPasswortverfahren();
         var aenderung = EinePasswortaenderung.Neu(fall.Repository, hasher);
 
-        var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, Alt, Neu);
+        var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, false, Alt, Neu);
 
         Assert.That(ergebnis, Is.EqualTo(new Passwortaenderungsergebnis(Passwortaenderungsausgang.Geaendert, 1)));
         Assert.That(hasher.GepruefteHashes, Is.EqualTo(new[] { fall.Hash }));
@@ -71,7 +71,7 @@ public class PasswortaenderungTests
             () => fall.Repository.ErsetzePasswortHashAsync(fall.Id, fall.Hash, andererHash, default));
         var aenderung = EinePasswortaenderung.Neu(repository, new Passwort(new Zufall()));
 
-        var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, Alt, Neu);
+        var ergebnis = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, false, Alt, Neu);
 
         Assert.That(ergebnis.Ausgang, Is.EqualTo(Passwortaenderungsausgang.BisherigesFalsch));
         await PruefeUnveraendertAsync(datenbank, fall, andererHash.Wert);
@@ -105,7 +105,7 @@ public class PasswortaenderungTests
             """);
         var aenderung = EinePasswortaenderung.Neu(fall.Repository, new Passwort(new Zufall()));
 
-        var fehler = Assert.ThrowsAsync<SqlException>(() => aenderung.AendernAsync(fall.Id, fall.W1.IdHash, Alt, Neu));
+        var fehler = Assert.ThrowsAsync<SqlException>(() => aenderung.AendernAsync(fall.Id, fall.W1.IdHash, false, Alt, Neu));
 
         Assert.That(fehler?.Number, Is.EqualTo(51017));
         await PruefeUnveraendertAsync(datenbank, fall, fall.Hash.Wert);
@@ -136,10 +136,10 @@ public class PasswortaenderungTests
     {
         public Task<Passworthash?> LiesPasswortHashAsync(int benutzerId, CancellationToken ct) => repository.LiesPasswortHashAsync(benutzerId, ct);
 
-        public async Task<int?> AendereHashUndBeendeAndereSitzungenAsync(int benutzerId, Passworthash alt, Passworthash neu, string aktuellerIdHash, CancellationToken ct)
+        public async Task<int?> AendereHashUndBeendeAndereSitzungenAsync(int benutzerId, Passworthash alt, Passworthash neu, string aktuellerIdHash, Pflichtwechsel pflichtwechsel, CancellationToken ct)
         {
             await vorher();
-            return await repository.AendereHashUndBeendeAndereSitzungenAsync(benutzerId, alt, neu, aktuellerIdHash, ct);
+            return await repository.AendereHashUndBeendeAndereSitzungenAsync(benutzerId, alt, neu, aktuellerIdHash, pflichtwechsel, ct);
         }
     }
 }

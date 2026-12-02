@@ -132,7 +132,7 @@ public class PasswortaenderungMitBremseTests
         var haltend = new HaltendesPasswortverfahren();
         var aufbau = await Aufbau.NeuAsync(datenbank, 20, haltend);
 
-        var versuche = Enumerable.Range(1, 10).Select(_ => Task.Run(() => aufbau.Aenderung.AendernAsync(aufbau.Id, aufbau.IdHash, Falsch, Neu))).ToArray();
+        var versuche = Enumerable.Range(1, 10).Select(_ => Task.Run(() => aufbau.Aenderung.AendernAsync(aufbau.Id, aufbau.IdHash, false, Falsch, Neu))).ToArray();
         await haltend.WarteBisAngehaltenAsync(5);
         await WarteBisAbgeschlossenAsync(versuche, 5);
         var pruefungenVorDerFreigabe = haltend.AnzahlPruefungen;
@@ -151,10 +151,10 @@ public class PasswortaenderungMitBremseTests
         await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
         var haltend = new HaltendesPasswortverfahren();
         var aufbau = await Aufbau.NeuAsync(datenbank, 2, haltend);
-        var halter = Task.Run(() => aufbau.Aenderung.AendernAsync(aufbau.Id, aufbau.IdHash, Falsch, Neu));
+        var halter = Task.Run(() => aufbau.Aenderung.AendernAsync(aufbau.Id, aufbau.IdHash, false, Falsch, Neu));
         await haltend.WarteBisAngehaltenAsync(1);
 
-        var wartender = Task.Run(() => aufbau.Aenderung.AendernAsync(aufbau.Id, aufbau.IdHash, Alt, Neu));
+        var wartender = Task.Run(() => aufbau.Aenderung.AendernAsync(aufbau.Id, aufbau.IdHash, false, Alt, Neu));
         await WarteBisZeitgeberAsync(aufbau.Uhr, 1);
         var vorDerFrist = wartender.IsCompleted;
         aufbau.Uhr.Jetzt = Zehn.AddSeconds(1);
@@ -224,7 +224,7 @@ public class PasswortaenderungMitBremseTests
     {
         public async Task<Passwortaenderungsergebnis> AendernAsync(string bisheriges, string neues)
         {
-            return await Aenderung.AendernAsync(Id, IdHash, bisheriges, neues).WaitAsync(TimeSpan.FromSeconds(30));
+            return await Aenderung.AendernAsync(Id, IdHash, false, bisheriges, neues).WaitAsync(TimeSpan.FromSeconds(30));
         }
 
         public async Task<Passwortaenderungsergebnis> FehlversucheAusAenderungAsync(int anzahl)
@@ -253,7 +253,7 @@ public class PasswortaenderungMitBremseTests
             var bremse = new Fehlversuchsbremse(uhr);
             var platz = new BL.Benutzer.Pruefplatz.Pruefplatz(kerne, uhr);
             var anmeldung = new Anmeldung(repository, zaehlend, new Passwort(zufall).ErzeugeScheinhash(), zufall, uhr, bremse, platz);
-            var aenderung = new Passwortaenderung(repository, zaehlend, bremse, platz);
+            var aenderung = new Passwortaenderung(repository, zaehlend, bremse, platz, uhr);
             return new Aufbau(anmeldung, aenderung, uhr, zaehlend, id, sitzung.IdHash, hash);
         }
     }
