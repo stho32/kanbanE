@@ -1,5 +1,5 @@
 using System.Text.Json;
-using KanbanE.BL.Benutzerverwaltung.Passwortsetzen;
+using KanbanE.BL.Benutzer.Neusetzen;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
 

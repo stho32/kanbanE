@@ -123,8 +123,8 @@ public class BenutzerVerlaufLesenTests
 
     private static Verlaufseintraege Gelesen(Verlaufsergebnis ergebnis)
     {
-        Assert.That(ergebnis, Is.TypeOf<Verlaufsergebnis.Gelesen>());
-        return ((Verlaufsergebnis.Gelesen)ergebnis).Eintraege;
+        Assert.That(ergebnis, Is.TypeOf<Verlaufsergebnis.VerlaufGeliefert>());
+        return ((Verlaufsergebnis.VerlaufGeliefert)ergebnis).Eintraege;
     }
 
     private static List<string> Beschreibe(Verlaufseintraege eintraege)

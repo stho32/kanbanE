@@ -1,5 +1,3 @@
-using KanbanE.BL.Benutzer.Verzeichnis;
-using KanbanE.BL.Benutzerverwaltung.Verlauf;
 using KanbanE.BL.Datenzugriff;
 using Microsoft.Data.SqlClient;
 
@@ -29,12 +27,12 @@ public sealed class BenutzerverlaufRepository(string verbindungszeichenfolge)
     private readonly SqlZugriff _sql = new();
 
     // Liefert null, wenn es keinen Benutzer mit diesem Kürzel gibt.
-    public Task<Verlaufseintraege?> LiesAsync(string kuerzel, int hoechstens, CancellationToken ct)
+    public Task<Benutzerverlaufszeilen?> LiesAsync(string kuerzel, int hoechstens, CancellationToken ct)
     {
         return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => LiesGezaehltAsync(sql, kuerzel, hoechstens, ct), ct);
     }
 
-    private static async Task<Verlaufseintraege?> LiesGezaehltAsync(SqlVerbindung sql, string kuerzel, int hoechstens, CancellationToken ct)
+    private static async Task<Benutzerverlaufszeilen?> LiesGezaehltAsync(SqlVerbindung sql, string kuerzel, int hoechstens, CancellationToken ct)
     {
         var betroffene = await sql.LiesAsync(LiesBetroffenenNachKuerzel, [new Abfrageparameter("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct);
         if (betroffene.Count == 0)
@@ -44,25 +42,23 @@ public sealed class BenutzerverlaufRepository(string verbindungszeichenfolge)
 
         sql.ZaehleGelieferteZeilen();
         Abfrageparameter[] parameter = [new("@Id", betroffene[0]), new("@Hoechstens", hoechstens)];
-        var eintraege = await sql.LiesAsync(LiesNeuesteEreignisse, parameter, LiesEintrag, ct);
-        return new Verlaufseintraege(eintraege, new Lesemass(sql.GelieferteAbfragen(), sql.GelieferteZeilen()));
+        var zeilen = await sql.LiesAsync(LiesNeuesteEreignisse, parameter, LiesZeile, ct);
+        return new Benutzerverlaufszeilen(zeilen, sql.GelieferteZeilen(), sql.GelieferteAbfragen());
     }
 
-    private static Verlaufseintrag LiesEintrag(SqlDataReader leser)
+    private static Benutzerverlaufszeile LiesZeile(SqlDataReader leser)
     {
-        Handelnder? durch = null;
-        var hatHandelnden = !leser.IsDBNull(2);
-        if (hatHandelnden)
+        return new Benutzerverlaufszeile(leser.GetDateTimeOffset(0), leser.GetString(1), OptionalerText(leser, 2), OptionalerText(leser, 3),
+            OptionalerText(leser, 4));
+    }
+
+    private static string? OptionalerText(SqlDataReader leser, int spalte)
+    {
+        if (leser.IsDBNull(spalte))
         {
-            durch = new Handelnder(leser.GetString(2), leser.GetString(3));
+            return null;
         }
 
-        string? neuerWert = null;
-        if (!leser.IsDBNull(4))
-        {
-            neuerWert = leser.GetString(4);
-        }
-
-        return new Verlaufseintrag(leser.GetDateTimeOffset(0), leser.GetString(1), durch, Verlaufszusatz.NurZahlenAus(neuerWert));
+        return leser.GetString(spalte);
     }
 }

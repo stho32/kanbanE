@@ -1,6 +1,7 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Bremse;
+using KanbanE.BL.Benutzer.Neusetzen;
 
 namespace KanbanE.BL.Benutzerverwaltung.Passwortsetzen;
 

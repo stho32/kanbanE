@@ -1,4 +1,4 @@
-namespace KanbanE.BL.Benutzerverwaltung.Passwortsetzen;
+namespace KanbanE.BL.Benutzer.Neusetzen;
 
 public interface IPasswortsetzRepository
 {

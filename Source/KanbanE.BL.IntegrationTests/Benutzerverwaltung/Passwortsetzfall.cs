@@ -1,6 +1,7 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Bremse;
+using KanbanE.BL.Benutzer.Neusetzen;
 using KanbanE.BL.Benutzerverwaltung.Passwortsetzen;
 using KanbanE.BL.IntegrationTests.Benutzer;
 using KanbanE.BL.IntegrationTests.Testhilfen;

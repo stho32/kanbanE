@@ -28,7 +28,7 @@ internal sealed class Benutzerverlaufendpunkt(BenutzerVerlaufLesen verlaufLesen)
         var ergebnis = await verlaufLesen.LiesAsync(aufrufer, kuerzel, limit, kontext.RequestAborted);
         return ergebnis switch
         {
-            Verlaufsergebnis.Gelesen gelesen => AntworteMitVerlauf(gelesen.Eintraege),
+            Verlaufsergebnis.VerlaufGeliefert gelesen => AntworteMitVerlauf(gelesen.Eintraege),
             Verlaufsergebnis.OhneVerwaltungsrecht => Abweisen(kontext, StatusCodes.Status403Forbidden, "recht.fehlt", "kein-recht"),
             Verlaufsergebnis.LimitUngueltig => Abweisen(kontext, StatusCodes.Status400BadRequest, "lesen.limit-ungueltig", "ungueltig"),
             Verlaufsergebnis.Unbekannt => Abweisen(kontext, StatusCodes.Status404NotFound, "benutzer.unbekannt", "unbekannt"),

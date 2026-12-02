@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Ereignisse;
 
 namespace KanbanE.BL.Benutzerverwaltung.Verlauf;
@@ -25,12 +26,33 @@ public sealed class BenutzerVerlaufLesen(BenutzerverlaufRepository verlauf)
             return new Verlaufsergebnis.Unbekannt();
         }
 
-        var eintraege = await verlauf.LiesAsync(kuerzel, hoechstens.Value, ct);
-        if (eintraege is null)
+        var zeilen = await verlauf.LiesAsync(kuerzel, hoechstens.Value, ct);
+        if (zeilen is null)
         {
             return new Verlaufsergebnis.Unbekannt();
         }
 
-        return new Verlaufsergebnis.Gelesen(eintraege);
+        return new Verlaufsergebnis.VerlaufGeliefert(BildeEintraege(zeilen));
+    }
+
+    private static Verlaufseintraege BildeEintraege(Benutzerverlaufszeilen zeilen)
+    {
+        var eintraege = new List<Verlaufseintrag>(zeilen.Zeilenanzahl);
+        foreach (var zeile in zeilen)
+        {
+            eintraege.Add(new Verlaufseintrag(zeile.Zeitpunkt, zeile.Art, HandelnderAus(zeile), Verlaufszusatz.NurZahlenAus(zeile.NeuerWert)));
+        }
+
+        return new Verlaufseintraege(eintraege, new Lesemass(zeilen.Abfragen, zeilen.GelieferteZeilen));
+    }
+
+    private static Verlaufshandelnder? HandelnderAus(Benutzerverlaufszeile zeile)
+    {
+        if (zeile.HandelnderKuerzel is null || zeile.HandelnderName is null)
+        {
+            return null;
+        }
+
+        return new Verlaufshandelnder(zeile.HandelnderKuerzel, zeile.HandelnderName);
     }
 }
