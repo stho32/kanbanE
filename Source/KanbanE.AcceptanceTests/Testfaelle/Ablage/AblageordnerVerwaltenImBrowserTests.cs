@@ -94,14 +94,15 @@ public sealed class AblageordnerVerwaltenImBrowserTests
         await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
         await using var browser = await instanz.MeldeSuperadminImBrowserAnAsync(false, 1024);
         var ablage = browser.Ablage;
-        await ablage.VerzoegereErstesLesenAsync(TimeSpan.FromSeconds(2));
+        var alteAntwortIstDa = await ablage.VerzoegereErstesLesenAsync(TimeSpan.FromSeconds(3));
         await ablage.OeffneUeberKontoAsync();
         await ablage.VerlasseAsync();
         await ablage.OeffneDirektAsync();
 
         await ablage.PruefeAnzeigeAsync(instanz.OrdnerA, "erreichbar / beschreibbar", []);
-        await Task.Delay(2500);
-        await ablage.PruefeAnzeigeAsync(instanz.OrdnerA, "erreichbar / beschreibbar", []);
+        await alteAntwortIstDa.WaitAsync(TimeSpan.FromSeconds(10));
+        await Task.Delay(500);
+        Assert.That(await ablage.AngezeigterPfadAsync(), Is.EqualTo(instanz.OrdnerA));
     }
 
     [Test]

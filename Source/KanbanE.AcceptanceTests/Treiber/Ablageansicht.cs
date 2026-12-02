@@ -127,28 +127,39 @@ internal sealed class Ablageansicht(IPage seite)
         return () => Volatile.Read(ref anzahl);
     }
 
-    public async Task VerzoegereErstesLesenAsync(TimeSpan verzoegerung)
+    public async Task<Task> VerzoegereErstesLesenAsync(TimeSpan verzoegerung)
     {
         var erstes = 1;
+        var erfuellt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await seite.RouteAsync("**/api/ablage", async route =>
         {
             var istErstesLesen = route.Request.Method == "GET" && Interlocked.Exchange(ref erstes, 0) == 1;
             if (istErstesLesen)
             {
-                var antwort = await route.FetchAsync();
-                _ = ErfuelleSpaeterAsync(route, antwort, verzoegerung);
+                _ = ErfuelleSpaeterAsync(route, verzoegerung, erfuellt);
                 return;
             }
             await route.ContinueAsync();
         });
+        return erfuellt.Task;
     }
 
     // Der Routen-Haken darf nicht selbst warten, sonst stellt Playwright die nächste Anfrage hinter die verzögerte.
-    private static async Task ErfuelleSpaeterAsync(IRoute route, IAPIResponse antwort, TimeSpan verzoegerung)
+    private static async Task ErfuelleSpaeterAsync(IRoute route, TimeSpan verzoegerung, TaskCompletionSource erfuellt)
     {
         await Task.Delay(verzoegerung);
-        await route.FulfillAsync(new() { Response = antwort, Body = "{\"id\":99,\"pfad\":\"/veraltet\",\"erreichbar\":true,\"schreibbar\":true,\"geprueftAm\":null,\"festgelegtAm\":\"2026-01-01T00:00:00Z\",\"festgelegtVon\":{\"id\":1,\"kuerzel\":\"sa\"},\"frueher\":[]}" });
+        try
+        {
+            await route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = "{\"id\":99,\"pfad\":\"/veraltet\",\"erreichbar\":true,\"schreibbar\":true,\"geprueftAm\":null,\"festgelegtAm\":\"2026-01-01T00:00:00Z\",\"festgelegtVon\":{\"id\":1,\"kuerzel\":\"sa\"},\"frueher\":[]}" });
+            erfuellt.TrySetResult();
+        }
+        catch (Exception fehler)
+        {
+            erfuellt.TrySetException(fehler);
+        }
     }
+
+    public async Task<string> AngezeigterPfadAsync() => await seite.Locator("#ablageordner-pfad").TextContentAsync() ?? "";
 
     public Task OeffneDirektAsync() => seite.EvaluateAsync("() => { location.hash = '#/instanz/ablage'; }");
 
