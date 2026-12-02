@@ -23,7 +23,6 @@ public class GeloeschtFilterSqlTests
         ["BenutzerRepository.Passwortsetzung.cs/LiesZielNachKuerzel"] = "Neusetzen liest Gelöschte, um 409 benutzer.geloescht statt 404 zu melden (ADR-0043); das UPDATE filtert",
         ["BenutzerverlaufRepository.cs/LiesBetroffenenNachKuerzel"] = "Verlauf eines Gelöschten bleibt lesbar, er endet mit benutzer.geloescht (R00036)",
         ["BenutzerverlaufRepository.cs/LiesNeuesteEreignisse"] = "Namensauflösung der Spur: auch gelöschte Handelnde bleiben lesbar",
-        ["ApiKeyRepository.cs/SperreBenutzer"] = "sperrt den angemeldeten Aufrufer beim Anlegen eines Keys; seine Auflösung schließt Gelöschte schon aus"
     };
 
     [Test]
@@ -52,8 +51,92 @@ public class GeloeschtFilterSqlTests
         Assert.That((SchliesstGeloeschteAus(ohne), SchliesstGeloeschteAus(nurImCase), SchliesstGeloeschteAus(mit)), Is.EqualTo((false, false, true)));
     }
 
-    private static bool SchliesstGeloeschteAus(string sql) =>
-        Regex.IsMatch(sql, @"\b(WHERE|AND)\s+(\w+\.)?GeloeschtAm\s+IS\s+NULL\b", RegexOptions.IgnoreCase);
+    // Härtung Security-Review #21 (I7): Kommentare zählen nicht, der Filter gehört zum Alias von dbo.Benutzer, ein OR auf oberster
+    // Ebene hebt ihn auf. Je Zeile: Text → erwartetes Urteil.
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b WHERE b.Id = @Id --AND b.GeloeschtAm IS NULL\n;", false)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b WHERE b.Id = @Id /* AND b.GeloeschtAm IS NULL */;", false)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b WHERE b.Id = @Id /* mehrzeilig\n AND b.GeloeschtAm IS NULL\n */;", false)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b JOIN dbo.Board x ON x.Id = @B WHERE b.Id = @Id AND x.GeloeschtAm IS NULL;", false)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer AS b JOIN dbo.Board x ON x.Id = @B WHERE b.Id = @Id AND x.GeloeschtAm IS NULL;", false)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b WHERE b.Id = @Id OR b.Anmeldename = @A AND b.GeloeschtAm IS NULL;", false)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b WHERE b.GeloeschtAm IS NULL\n OR b.Id = @Id;", false)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b WHERE b.GeloeschtAm IS NULL AND (b.Id = @Id OR b.Anmeldename = @A);", true)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b JOIN dbo.Board x ON x.Id = @B AND x.GeloeschtAm IS NULL WHERE b.Id = @Id AND b.GeloeschtAm IS NULL;", true)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b WITH (UPDLOCK, ROWLOCK) WHERE b.Id = @Id AND b.GeloeschtAm IS NULL;", true)]
+    [TestCase("SELECT Id FROM dbo.Benutzer WITH (UPDLOCK, HOLDLOCK) WHERE Id = @Id AND GeloeschtAm IS NULL;", true)]
+    [TestCase("UPDATE dbo.Benutzer SET MussPasswortAendern = 1 WHERE Id = @Id AND GeloeschtAm IS NULL;", true)]
+    [TestCase("SELECT p.Name FROM dbo.Person p JOIN dbo.Benutzer b ON b.PersonId = p.Id AND b.GeloeschtAm IS NULL WHERE p.Id = @Id;", true)]
+    [TestCase("SELECT b.Id FROM dbo.Benutzer b WHERE b.Kommentar = '-- AND b.GeloeschtAm IS NULL';", false)]
+    public void Wenn_der_Filter_auskommentiert_fremd_gebunden_oder_durch_OR_aufgehoben_ist_dann_zaehlt_er_nicht(string sql, bool erwartet)
+    {
+        Assert.That(SchliesstGeloeschteAus(sql), Is.EqualTo(erwartet));
+    }
+
+    private static readonly HashSet<string> KeinAlias = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "WHERE", "SET", "JOIN", "INNER", "LEFT", "RIGHT", "CROSS", "ON", "WITH", "OUTPUT", "VALUES", "ORDER", "GROUP", "UNION", "SELECT"
+    };
+
+    // Ein Filter zählt nur außerhalb von Kommentaren und Zeichenketten, nur wenn er an dbo.Benutzer gebunden ist (Alias, Tabellenname
+    // oder unqualifiziert — SQL Server weist eine mehrdeutige Spalte ab) und wenn kein OR auf oberster Ebene ihn aufhebt.
+    private static bool SchliesstGeloeschteAus(string sql)
+    {
+        var code = OhneKommentareUndZeichenketten(sql);
+        var hatOderAufObersterEbene = OderAufObersterEbene(code);
+        if (hatOderAufObersterEbene)
+        {
+            return false;
+        }
+
+        var gebunden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "", "Benutzer", "dbo.Benutzer" };
+        foreach (Match treffer in Regex.Matches(code, @"dbo\.Benutzer\b(?:\s+WITH\s*\([^)]*\))?\s+(?:AS\s+)?(\w+)", RegexOptions.IgnoreCase))
+        {
+            var alias = treffer.Groups[1].Value;
+            if (!KeinAlias.Contains(alias))
+            {
+                gebunden.Add(alias);
+            }
+        }
+
+        return Regex.Matches(code, @"\b(WHERE|AND)\s+((?:\w+\.)*)GeloeschtAm\s+IS\s+NULL\b", RegexOptions.IgnoreCase)
+            .Any(filter => gebunden.Contains(filter.Groups[2].Value.TrimEnd('.')));
+    }
+
+    private static string OhneKommentareUndZeichenketten(string sql)
+    {
+        var ohneBlock = Regex.Replace(sql, @"/\*.*?\*/", " ", RegexOptions.Singleline);
+        var ohneZeichenketten = Regex.Replace(ohneBlock, "N?'(?:[^']|'')*'", "''");
+        return Regex.Replace(ohneZeichenketten, "--[^\n]*", " ");
+    }
+
+    private static bool OderAufObersterEbene(string code)
+    {
+        var tiefe = 0;
+        var flach = new System.Text.StringBuilder();
+        foreach (var zeichen in code)
+        {
+            if (zeichen == '(')
+            {
+                tiefe++;
+            }
+
+            if (tiefe == 0)
+            {
+                flach.Append(zeichen);
+            }
+            else
+            {
+                flach.Append(' ');
+            }
+
+            if (zeichen == ')')
+            {
+                tiefe--;
+            }
+        }
+
+        return Regex.IsMatch(flach.ToString(), @"\bOR\b", RegexOptions.IgnoreCase);
+    }
 
     private static IEnumerable<(string Schluessel, string Sql)> SqlTexteUeberBenutzer()
     {
