@@ -26,11 +26,13 @@
   let gezeigteAdresse = "";
   let sendet = false;
   let suchzeitgeber = 0;
+  let letzteSeite = 1;
 
   function init() {
     element("personen-erneut").addEventListener("click", () => ladeListe(true));
     element("personen-suchfeld").addEventListener("input", beiSuchEingabe);
     element("personen-neu").addEventListener("click", oeffneAnlegen);
+    element("personen-zur-letzten").addEventListener("click", wechsleZurLetztenSeite);
     element("personen-abbrechen").addEventListener("click", brichAb);
     for (const knopfDomElement of document.querySelectorAll("#personen-artfilter button")) {
       knopfDomElement.addEventListener("click", beiArtfilter);
@@ -83,6 +85,8 @@
 
     const istNeueAdresseDerListe = window.location.hash !== gezeigteAdresse && gezeigteAdresse !== "";
     if (istNeueAdresseDerListe) {
+      // Eine ausstehende Suche gehörte zum Stand davor und würde den wiederhergestellten Stand überschreiben.
+      window.clearTimeout(suchzeitgeber);
       ladeListe(true);
     }
   }
@@ -256,6 +260,11 @@
   }
 
   function zeigeEintraege(liste, stand) {
+    if (liste.eintraege.length === 0 && liste.gesamt > 0) {
+      zeigeHinterDerLetztenSeite(liste, stand);
+      return;
+    }
+
     if (liste.gesamt === 0) {
       zeigeListenbereich("personen-leer");
       return;
@@ -268,8 +277,24 @@
     zeigeListenbereich("personen-liste");
   }
 
+  function zeigeHinterDerLetztenSeite(liste, stand) {
+    letzteSeite = Math.max(1, Math.ceil(liste.gesamt / proSeite));
+    let seitenwort = "Seiten";
+    if (letzteSeite === 1) {
+      seitenwort = "Seite";
+    }
+
+    element("personen-ausserhalb-text").textContent = `Seite ${stand.seitennummer} gibt es nicht. Es gibt ${letzteSeite} ${seitenwort}.`;
+    zeigeListenbereich("personen-ausserhalb");
+  }
+
+  function wechsleZurLetztenSeite() {
+    const stand = liesAdresse();
+    wechsleAdresse({ suchtext: stand.suchtext, art: stand.art, seitennummer: letzteSeite }, false, false);
+  }
+
   function zeigeListenbereich(sichtbar) {
-    for (const id of ["personen-laedt", "personen-leer", "personen-ladefehler", "personen-liste"]) {
+    for (const id of ["personen-laedt", "personen-leer", "personen-ausserhalb", "personen-ladefehler", "personen-liste"]) {
       element(id).hidden = id !== sichtbar;
     }
 

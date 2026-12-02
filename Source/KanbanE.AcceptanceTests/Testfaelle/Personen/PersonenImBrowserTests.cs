@@ -82,6 +82,92 @@ public class PersonenImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_waehrend_der_eingabepause_im_suchfeld_zurueck_gedrueckt_wird_dann_bleiben_adresse_feld_und_liste_auf_dem_wiederhergestellten_stand()
+    {
+        await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verzeichnis.GegebenNummeriertePersonenAsync("Person", "p", 45, "human");
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneAdresseAsync("#/personen?art=human&q=Person");
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
+        await maske.BlaettereWeiterAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(5);
+        Assert.That(maske.Adresse, Does.EndWith("#/personen?art=human&q=Person&seite=2"));
+
+        var abrufe = await maske.SammleListenabrufeAsync(async () =>
+        {
+            await maske.Suchfeld.PressAsync("End");
+            await maske.Suchfeld.PressSequentiallyAsync("warte");
+            await maske.ZurueckImVerlaufAsync();
+            await Expect(maske.Zeilen).ToHaveCountAsync(40);
+            await maske.WarteAsync(700);
+        });
+
+        Assert.That(maske.Adresse, Does.EndWith("#/personen?art=human&q=Person"), "die ausstehende Suche überschreibt den Stand nicht");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("Person");
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
+        await Expect(maske.Seitenangabe).ToHaveTextAsync("Seite 1 von 2 · 1–40 von 45 Personen");
+        Assert.That(abrufe.Where(abruf => abruf.Contains("warte", StringComparison.Ordinal)), Is.Empty, "nach dem Zurück läuft keine Suche nach „Personwarte“");
+        Assert.That(abrufe, Is.Not.Empty, "Positivkontrolle: das Zurück lud die Liste neu");
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_eine_aeltere_suche_langsamer_antwortet_als_die_neuere_dann_bleibt_die_liste_der_neueren_suche()
+    {
+        await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verzeichnis.Gegeben45PersonenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneAdresseAsync(Personenmaske.Route);
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
+
+        var abrufe = await maske.SammleListenabrufeAsync(async () =>
+        {
+            await maske.VerzoegereListeMitSuchtextAsync("p", 1500);
+            await maske.SucheAsync("p");
+            await Expect(maske.Laedt).ToBeVisibleAsync();
+            await maske.SucheAsync("imhof");
+            await Expect(maske.Zeilen).ToHaveCountAsync(1);
+            await Expect(maske.Namen).ToHaveTextAsync("Mira Imhof");
+            await maske.WarteAsync(1800);
+        });
+
+        Assert.That(abrufe.Count(abruf => abruf.EndsWith("&q=p", StringComparison.Ordinal)), Is.EqualTo(1), "Positivkontrolle: die verzögerte Anfrage lief");
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.Namen).ToHaveTextAsync("Mira Imhof");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("imhof");
+        Assert.That(maske.Adresse, Does.EndWith("#/personen?q=imhof"));
+    }
+
+    [Test]
+    public async Task Wenn_die_adresse_eine_seite_hinter_der_letzten_nennt_dann_steht_ein_hinweis_mit_weg_zur_letzten_seite()
+    {
+        await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verzeichnis.Gegeben45PersonenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+
+        await maske.OeffneAdresseAsync("#/personen?seite=9");
+        await Expect(maske.Ausserhalb).ToHaveTextAsync("Seite 9 gibt es nicht. Es gibt 2 Seiten.");
+        await Expect(maske.Liste).ToBeHiddenAsync();
+        await Expect(maske.Leer).ToBeHiddenAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(0);
+        await maske.ZurLetztenSeite.ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(5);
+        await Expect(maske.Seitenangabe).ToHaveTextAsync("Seite 2 von 2 · 41–45 von 45 Personen");
+        Assert.That(maske.Adresse, Does.EndWith("#/personen?seite=2"));
+
+        await maske.OeffneAdresseAsync("#/personen?art=agent&seite=3");
+        await Expect(maske.Ausserhalb).ToHaveTextAsync("Seite 3 gibt es nicht. Es gibt 1 Seite.");
+        await maske.ZurLetztenSeite.ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(3);
+        await Expect(maske.Ausserhalb).ToBeHiddenAsync();
+        Assert.That(maske.Adresse, Does.EndWith("#/personen?art=agent"), "der Filter bleibt, Seite 1 steht nicht in der Adresse");
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
     public async Task Wenn_namen_markup_bidi_oder_sehr_lang_sind_dann_stehen_sie_ueberall_als_isolierter_text_ohne_waagerechtes_scrollen()
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();

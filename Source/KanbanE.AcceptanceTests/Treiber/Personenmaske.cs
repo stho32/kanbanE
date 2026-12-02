@@ -20,6 +20,8 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator Anmeldeseite => seite.Locator("#anmelden");
     public ILocator Laedt => seite.Locator("#personen-laedt");
     public ILocator Leer => seite.Locator("#personen-leer");
+    public ILocator Ausserhalb => seite.Locator("#personen-ausserhalb-text");
+    public ILocator ZurLetztenSeite => seite.GetByRole(AriaRole.Button, new() { Name = "Zur letzten Seite", Exact = true });
     public ILocator Ladefehler => seite.Locator("#personen-ladefehler");
     public ILocator Status => seite.Locator("#personen-status");
     public ILocator Dialogmeldung => seite.Locator("#personen-dialogmeldung");
@@ -57,6 +59,10 @@ internal sealed class Personenmaske(IPage seite)
 
     public Task BlaettereWeiterAsync() =>
         seite.Locator("#personen-seiten").GetByRole(AriaRole.Button, new() { Name = "Weiter", Exact = true }).ClickAsync();
+
+    public Task ZurueckImVerlaufAsync() => seite.GoBackAsync();
+
+    public Task WarteAsync(int millisekunden) => seite.WaitForTimeoutAsync(millisekunden);
 
     public Task SucheAsync(string text) => Suchfeld.FillAsync(text);
 
@@ -188,6 +194,19 @@ internal sealed class Personenmaske(IPage seite)
         seite.RouteAsync(new Regex("/api/personen\\?"), async route =>
         {
             await Task.Delay(millisekunden);
+            await route.ContinueAsync();
+        });
+
+    // Verzögert nur die Listenabrufe mit genau diesem Suchtext; alle anderen Abrufe laufen sofort.
+    public Task VerzoegereListeMitSuchtextAsync(string suchtext, int millisekunden) =>
+        seite.RouteAsync(new Regex("/api/personen\\?"), async route =>
+        {
+            var gesucht = System.Web.HttpUtility.ParseQueryString(new Uri(route.Request.Url).Query)["q"];
+            if (gesucht == suchtext)
+            {
+                await Task.Delay(millisekunden);
+            }
+
             await route.ContinueAsync();
         });
 
