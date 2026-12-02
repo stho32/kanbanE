@@ -24,6 +24,16 @@ internal sealed partial class Anmeldeseite
 
     public void VergissApiAnfragen() => _apiAnfragen.Clear();
 
+    // Baustein „meldet sich an und ersetzt das vergebene Passwort“ (B0439) für Browser-Fälle mit neu angelegten Benutzern.
+    public async Task MeldeAnUndErsetzeDasVergebenePasswortAsync(string anmeldename, string vergebenes, string eigenes)
+    {
+        await MeldeAnAsync(anmeldename, vergebenes);
+        await PruefePflichtseiteAsync(anmeldename);
+        await TippePflichtAsync(vergebenes, eigenes, eigenes);
+        await SendePflichtAsync();
+        await WarteAufEinenDerZustaendeAsync(["angemeldet", "passwort-geaendert"]);
+    }
+
     public async Task PruefePflichtseiteAsync(string anmeldename)
     {
         await WarteAufEinenDerZustaendeAsync(["passwortpflicht-eingabe"]);

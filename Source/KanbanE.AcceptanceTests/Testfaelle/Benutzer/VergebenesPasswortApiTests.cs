@@ -120,4 +120,14 @@ public sealed class VergebenesPasswortApiTests
 
         await welt.DannGiltDiePflichtAuchFuerDenSuperadminAsync();
     }
+
+    [Test]
+    public async Task Wenn_jb_mit_einem_Markenpasswort_alle_Ausgaenge_des_Wechsels_durchlaeuft_dann_steht_kein_Passwort_im_Protokoll()
+    {
+        await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
+        await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
+        var w1 = await welt.JbMeldetSichMitDemVergebenenPasswortAnAsync();
+
+        await welt.DannStehtKeinPasswortImProtokollAsync(w1);
+    }
 }

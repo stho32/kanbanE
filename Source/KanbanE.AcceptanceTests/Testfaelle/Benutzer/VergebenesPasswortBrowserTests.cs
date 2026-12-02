@@ -72,11 +72,9 @@ public sealed class VergebenesPasswortBrowserTests
         await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
         await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
         await using var seite = await welt.OeffneDieOberflaecheAsync();
-        await VergebenesPasswort.JbMeldetSichImBrowserAnAsync(seite, "#/konto/passwort");
-        await seite.PruefePflichtseiteAsync(VergebenesPasswort.Jb);
+        await seite.OeffneAsync("/#/konto/passwort");
 
-        await seite.TippePflichtAsync(VergebenesPasswort.Vergebenes, VergebenesPasswort.EigenesVonJb, VergebenesPasswort.EigenesVonJb);
-        await seite.SendePflichtAsync();
+        await seite.MeldeAnUndErsetzeDasVergebenePasswortAsync(VergebenesPasswort.Jb, VergebenesPasswort.Vergebenes, VergebenesPasswort.EigenesVonJb);
         await seite.PruefeErfolgDerPasswortseiteAsync();
     }
 
