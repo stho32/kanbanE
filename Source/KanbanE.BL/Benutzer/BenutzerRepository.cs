@@ -1,4 +1,3 @@
-using System.Text.Json;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Aendern;
@@ -237,9 +236,8 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
             new("@AngelegtVonBenutzerId", neu.AngelegtVonBenutzerId)
         };
         var benutzerIds = await transaktion.LiesAsync(LegeBenutzerAn, benutzer, leser => leser.GetInt32(0), ct);
-        var neuerWert = JsonSerializer.Serialize(new { kuerzel = neu.Angaben.Kuerzel });
         await new BenutzerEreignisRepository().AnhaengenAsync(transaktion, EreignisartAngelegt, benutzerIds.Single(), neu.AngelegtVonBenutzerId,
-            neuerWert, neu.AngelegtAm, ct);
+            "{}", neu.AngelegtAm, ct);
         return Anlegeausgang.BenutzerAngelegt;
     }
 

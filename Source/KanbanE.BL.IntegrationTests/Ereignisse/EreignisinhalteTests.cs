@@ -1,0 +1,161 @@
+using System.Text.Json;
+using KanbanE.BL.Aufgaben;
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Aendern;
+using KanbanE.BL.Benutzer.Anlegen;
+using KanbanE.BL.Benutzer.Neusetzen;
+using KanbanE.BL.Boards.Rechte.Verwaltung;
+using KanbanE.BL.IntegrationTests.Benutzer.Anlegen;
+using KanbanE.BL.IntegrationTests.Boards.Rechte;
+using KanbanE.BL.IntegrationTests.Testhilfen;
+using static KanbanE.BL.IntegrationTests.Boards.Rechte.Rechteproben;
+
+namespace KanbanE.BL.IntegrationTests.Ereignisse;
+
+// B0508: neue Ereigniswerte nennen Personen und Boards über ihre Id (R00044 US-4, Angriffsmatrix I0196 C4).
+// Abgetastet werden alle Schreibstellen eines Ereigniswerts; welche das sind, hält ArchitekturTests
+// (R4_Ereigniswerte_entstehen_nur_an_den_bekannten_Schreibstellen) fest — eine neue Schreibstelle muss hier mitlaufen.
+[TestFixture]
+public sealed class EreignisinhalteTests
+{
+    private static readonly string[] FachlicheSchluessel = ["kuerzel", "slug", "zustaendige"];
+
+    [Test]
+    public async Task Wenn_jede_Schreibstelle_ein_Ereignis_schreibt_dann_enthaelt_kein_Wert_einen_Kuerzel_Slug_oder_Zustaendige_Schluessel()
+    {
+        await using var welt = await Rechtewelt.AnlegenAsync();
+        var verbindung = welt.Verbindung;
+        await Datenbank.FuehreAusAsync(verbindung,
+            "INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm) VALUES (N'kd', N'kanbanD-Agent', 2, SYSDATETIMEOFFSET());");
+        var kd = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'kd';"))!;
+        var verteiler = new AufzeichnenderVerteiler(verbindung);
+        var repository = new BenutzerRepository(verbindung);
+        await welt.LegeBoardAnAsync(welt.Sa, "Planung");
+        await welt.LegeBoardAnAsync(welt.Mi, "Entwicklung");
+
+        var anlage = await new AufgabeAnlegen(verbindung, welt.Uhr, verteiler, Guid.NewGuid)
+            .AusfuehrenAsync(welt.Mi, new Aufgabenanfrage("Login reparieren", "entwicklung", ["mi", "kd"], null));
+        var ab = await new BenutzerAnlegen(repository, new GestelltesPasswortverfahren(), welt.Uhr)
+            .AnlegenAsync(welt.Sa, new Benutzerrohangaben("anmeldung-ab2", "ab2", "Anna Berg", "Marke-7f3a-Passwort"));
+        var setzen = new RechtSetzen(verbindung, welt.Uhr, verteiler);
+        var gewaehrt = await setzen.AusfuehrenAsync(welt.Sa, "planung", "ab2", Koerper("eingeladen"), default);
+        var geaendert = await setzen.AusfuehrenAsync(welt.Sa, "planung", "ab2", Koerper("bearbeiten"), default);
+        var entzogen = await new RechtEntziehen(verbindung, welt.Uhr, verteiler).AusfuehrenAsync(welt.Sa, "planung", "ab2", default);
+        await repository.SetzePasswortUndBeendeSitzungenAsync(new Passwortsetzung(welt.Jb.Id, new Passworthash("neu-gesetzt"), welt.Sa.Id, Rechtewelt.Zehn), default);
+        await repository.AendereHashUndBeendeAndereSitzungenAsync(welt.Jb.Id, new Passworthash("neu-gesetzt"), new Passworthash("selbst-ersetzt"),
+            "idhash-jb", new Pflichtwechsel(true, Rechtewelt.Zehn), default);
+        await repository.ErsetzeSuperadminPasswortAsync(new Passworthash("notweg"), "probe", Rechtewelt.Zehn, default);
+
+        Assert.That(anlage, Is.TypeOf<Aufgabenanlageergebnis.AufgabeAngelegt>());
+        Assert.That(ab.Ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
+        Assert.That(gewaehrt, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
+        Assert.That(geaendert, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
+        Assert.That(entzogen, Is.TypeOf<Entzugsergebnis.Entzogen>());
+        var werte = await AlleEreigniswerteAsync(verbindung);
+        Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
+        {
+            "aufgabe.angelegt", "benutzer.angelegt", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt"
+        }), "jede Schreibstelle hat geschrieben");
+        foreach (var wert in werte)
+        {
+            Assert.That(FachlicheSchluesselIn(wert.Json), Is.Empty, $"{wert.Art}: {wert.Json}");
+        }
+
+        var zustaendigeIds = werte.Single(wert => wert.Art == "aufgabe.angelegt").Json;
+        Assert.That(zustaendigeIds, Does.Contain($"\"zustaendigeIds\":[{welt.Mi.PersonId},{kd}]"));
+        Assert.That(werte.Where(wert => wert.Art == "board.angelegt").Select(wert => wert.Json),
+            Is.EqualTo(new[] { """{"titel":"Planung"}""", """{"titel":"Entwicklung"}""" }));
+        Assert.That(werte.Single(wert => wert.Art == "benutzer.angelegt").Json, Is.EqualTo("{}"));
+    }
+
+    [TestCase("""{"Kuerzel":"jb"}""", "Kuerzel")]
+    [TestCase("""{"a":{"slug":"x"}}""", "slug")]
+    [TestCase("""{"a":[{"ZUSTAENDIGE":[1]}]}""", "ZUSTAENDIGE")]
+    [TestCase("""{"zustaendigeIds":[1],"titel":"kuerzel slug"}""", null)]
+    public void Wenn_ein_Wert_geprueft_wird_dann_findet_die_Abtastung_fachliche_Schluessel_rekursiv_und_ohne_Gross_Klein(string json, string? erwartet)
+    {
+        var gefunden = FachlicheSchluesselIn(json);
+
+        if (erwartet is null)
+        {
+            Assert.That(gefunden, Is.Empty);
+            return;
+        }
+
+        Assert.That(gefunden, Is.EqualTo(new[] { erwartet }));
+    }
+
+    private static async Task<List<Ereigniswert>> AlleEreigniswerteAsync(string verbindung)
+    {
+        var zeilen = (string?)await Datenbank.LiesWertAsync(verbindung, """
+            SELECT
+                   (
+                       SELECT q.Art, q.Wert
+                         FROM
+                              (
+                                  SELECT Nr, Art, AlterWert AS Wert FROM dbo.AufgabeEreignis WHERE AlterWert IS NOT NULL
+                                   UNION ALL
+                                  SELECT Nr, Art, NeuerWert FROM dbo.AufgabeEreignis WHERE NeuerWert IS NOT NULL
+                                   UNION ALL
+                                  SELECT Nr, Art, AlterWert FROM dbo.BoardEreignis WHERE AlterWert IS NOT NULL
+                                   UNION ALL
+                                  SELECT Nr, Art, NeuerWert FROM dbo.BoardEreignis WHERE NeuerWert IS NOT NULL
+                                   UNION ALL
+                                  SELECT Nr, Art, AlterWert FROM dbo.BenutzerEreignis WHERE AlterWert IS NOT NULL
+                                   UNION ALL
+                                  SELECT Nr, Art, NeuerWert FROM dbo.BenutzerEreignis WHERE NeuerWert IS NOT NULL
+                              ) q
+                        ORDER BY q.Nr
+                          FOR JSON PATH
+                   );
+            """);
+        var werte = new List<Ereigniswert>();
+        using var liste = JsonDocument.Parse(zeilen ?? "[]");
+        foreach (var zeile in liste.RootElement.EnumerateArray())
+        {
+            werte.Add(new Ereigniswert(zeile.GetProperty("Art").GetString()!, zeile.GetProperty("Wert").GetString()!));
+        }
+
+        return werte;
+    }
+
+    private static List<string> FachlicheSchluesselIn(string json)
+    {
+        using var dokument = JsonDocument.Parse(json);
+        var gefunden = new List<string>();
+        SammleFachlicheSchluessel(dokument.RootElement, gefunden);
+        return gefunden;
+    }
+
+    private static void SammleFachlicheSchluessel(JsonElement element, List<string> gefunden)
+    {
+        if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var eintrag in element.EnumerateArray())
+            {
+                SammleFachlicheSchluessel(eintrag, gefunden);
+            }
+
+            return;
+        }
+
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        foreach (var feld in element.EnumerateObject())
+        {
+            var istFachlicherSchluessel = FachlicheSchluessel.Contains(feld.Name, StringComparer.OrdinalIgnoreCase);
+            if (istFachlicherSchluessel)
+            {
+                gefunden.Add(feld.Name);
+            }
+
+            SammleFachlicheSchluessel(feld.Value, gefunden);
+        }
+    }
+
+    private sealed record Ereigniswert(string Art, string Json);
+}

@@ -141,6 +141,72 @@ public class ArchitekturTests
         Assert.That(migrationen.Where(datei => aendertFolge.IsMatch(File.ReadAllText(datei))), Is.Empty);
     }
 
+    // Jede Schreibstelle eines Ereigniswerts läuft in der Abtastung von EreignisinhalteTests (Integration) mit:
+    // eine neue Schreibstelle macht diesen Test rot, bis sie dort ergänzt ist (ADR-0049 Festlegung 5).
+    [Test]
+    public void R4_Ereigniswerte_entstehen_nur_an_den_bekannten_Schreibstellen()
+    {
+        var schreibaufruf = new Regex(
+            @"\b(?:AufgabeAngelegtAnhaengenAsync|BoardAngelegtAnhaengenAsync|RechtsaenderungAnhaengenAsync)\(|BenutzerEreignisRepository\(\)\s*\.\s*AnhaengenAsync\(",
+            RegexOptions.CultureInvariant);
+
+        var schreibstellen = _quelle.QuelldateienMit("KanbanE.BL", schreibaufruf.IsMatch)
+            .Where(pfad => !pfad.StartsWith("Ereignisse" + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+
+        string[] bekannte =
+        [
+            Path.Combine("Aufgaben", "AufgabeAnlegen.cs"),
+            Path.Combine("Benutzer", "BenutzerRepository.Passwortaenderung.cs"),
+            Path.Combine("Benutzer", "BenutzerRepository.Passwortsetzung.cs"),
+            Path.Combine("Benutzer", "BenutzerRepository.cs"),
+            Path.Combine("Benutzer", "NotwegBenutzerRepository.cs"),
+            Path.Combine("Boards", "BoardAnlegen.cs"),
+            Path.Combine("Boards", "Rechte", "Verwaltung", "RechtEntziehen.cs"),
+            Path.Combine("Boards", "Rechte", "Verwaltung", "RechtSetzen.cs")
+        ];
+        Assert.That(schreibstellen, Is.EquivalentTo(bekannte));
+    }
+
+    // Die Historie wird nur ergänzt (ADR-0014): keine Migration umgeht die Auslöser einer Historientabelle (Angriffsmatrix I0196 C3).
+    [TestCase("TRUNCATE TABLE dbo.AufgabeEreignis;")]
+    [TestCase("DISABLE TRIGGER dbo.TR_BoardEreignis_Unveraenderlich ON dbo.BoardEreignis;")]
+    [TestCase("ALTER TABLE dbo.BenutzerEreignis DISABLE TRIGGER ALL;")]
+    [TestCase("DROP TRIGGER dbo.TR_Spaltenwechsel_Unveraenderlich;")]
+    [TestCase("ALTER TRIGGER dbo.TR_AufgabeEreignis_Unveraenderlich ON dbo.AufgabeEreignis INSTEAD OF UPDATE AS BEGIN RETURN; END;")]
+    [TestCase("ALTER TABLE dbo.AufgabeEreignis SWITCH TO dbo.Leer;")]
+    [TestCase("EXEC sp_rename N'dbo.BoardEreignis', N'Alt';")]
+    [TestCase("DROP TABLE dbo.Spaltenwechsel;")]
+    [TestCase("SELECT * INTO dbo.Kopie FROM dbo.BenutzerEreignis;")]
+    public void R4_die_Pruefung_auf_Umgehung_der_Historie_erkennt(string umgehung)
+    {
+        Assert.That(UmgehungDerHistorie().IsMatch(umgehung), Is.True);
+    }
+
+    [TestCase("INSERT INTO dbo.AufgabeEreignis (Art) VALUES ('x');")]
+    [TestCase("CREATE TRIGGER dbo.TR_AufgabeEreignis_Unveraenderlich ON dbo.AufgabeEreignis INSTEAD OF UPDATE, DELETE AS THROW 50001, N'x', 1;")]
+    public void R4_die_Pruefung_auf_Umgehung_der_Historie_laesst_Ergaenzen_und_Schuetzen_zu(string erlaubt)
+    {
+        Assert.That(UmgehungDerHistorie().IsMatch(erlaubt), Is.False);
+    }
+
+    [Test]
+    public void R4_keine_Migration_umgeht_die_Unveraenderlichkeit_der_Historie()
+    {
+        var ordner = Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Migrationen");
+        var migrationen = Directory.GetFiles(ordner, "*.sql");
+
+        Assert.That(migrationen, Is.Not.Empty);
+        Assert.That(migrationen.Where(datei => UmgehungDerHistorie().IsMatch(File.ReadAllText(datei))).Select(Path.GetFileName), Is.Empty);
+    }
+
+    private static Regex UmgehungDerHistorie()
+    {
+        const string historie = @"(?:AufgabeEreignis|Spaltenwechsel|BoardEreignis|BenutzerEreignis)(?:_Unveraenderlich)?\b";
+        const string umgehung = @"\b(?:TRUNCATE\s+TABLE|DISABLE\s+TRIGGER|DROP\s+TRIGGER|ALTER\s+TRIGGER|SWITCH|sp_rename|DROP\s+TABLE|(?<!\bINSERT\s+)INTO)\b";
+        return new Regex($@"{umgehung}[^;]*?{historie}|{historie}[^;]*?\b(?:DISABLE\s+TRIGGER|SWITCH)\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    }
+
     [TestCase("KanbanE.BL.Tests")]
     [TestCase("KanbanE.BL.IntegrationTests")]
     public void R5_jeder_oberste_testordner_spiegelt_einen_topic_der_bl(string testprojekt)

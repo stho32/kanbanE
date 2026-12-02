@@ -168,10 +168,10 @@ internal sealed class EreignisRepository
     }
 
     public async Task<GeschriebenesEreignis> BoardAngelegtAnhaengenAsync(SqlTransaktion transaktion,
-        int boardId, int benutzerId, int? personId, string slug, string titel, DateTimeOffset jetzt, CancellationToken ct)
+        int boardId, int benutzerId, int? personId, string titel, DateTimeOffset jetzt, CancellationToken ct)
     {
         const string art = "board.angelegt";
-        var wert = JsonSerializer.Serialize(new { slug, titel });
+        var wert = JsonSerializer.Serialize(new { titel });
         Abfrageparameter[] parameter =
         [
             new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId),

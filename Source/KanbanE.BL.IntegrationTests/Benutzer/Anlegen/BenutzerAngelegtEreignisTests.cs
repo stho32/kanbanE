@@ -10,7 +10,7 @@ public class BenutzerAngelegtEreignisTests
     private const string Marke = "Marke-7f3a-Passwort";
 
     [Test]
-    public async Task Wenn_der_superadmin_jb_anlegt_dann_genau_eine_zeile_benutzer_angelegt_mit_ihm_als_handelndem_und_dem_kuerzel_ohne_geheimnis()
+    public async Task Wenn_der_superadmin_jb_anlegt_dann_genau_eine_zeile_benutzer_angelegt_mit_ihm_als_handelndem_ohne_kuerzel_und_ohne_geheimnis()
     {
         await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
         var superadmin = await Anlegebestand.RichteSuperadminEinAsync(datenbank);
@@ -22,7 +22,7 @@ public class BenutzerAngelegtEreignisTests
         Assert.That(ergebnis.Ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
         var zeilen = await EreigniszeilenAsync(datenbank);
         var jbId = (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'jb'"))!;
-        Assert.That(zeilen, Is.EqualTo(new[] { $"benutzer.angelegt|{jbId}|{superadmin.Id}|{{\"kuerzel\":\"jb\"}}|{Anlegebestand.Jetzt:O}" }));
+        Assert.That(zeilen, Is.EqualTo(new[] { $"benutzer.angelegt|{jbId}|{superadmin.Id}|{{}}|{Anlegebestand.Jetzt:O}" }));
         var mitGeheimnis = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, $"""
             SELECT COUNT(*)
               FROM dbo.BenutzerEreignis

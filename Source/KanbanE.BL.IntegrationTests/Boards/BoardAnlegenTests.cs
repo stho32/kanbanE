@@ -48,8 +48,7 @@ public sealed class BoardAnlegenTests
         Assert.That(await Datenbank.LiesWertAsync(verbindung, "SELECT Zeitpunkt FROM dbo.BoardEreignis"), Is.EqualTo(Jetzt));
         var wert = await Datenbank.LiesWertAsync(verbindung, "SELECT NeuerWert FROM dbo.BoardEreignis");
         using var json = JsonDocument.Parse((string)wert!);
-        Assert.That(json.RootElement.GetProperty("slug").GetString(), Is.EqualTo("entwicklung"));
-        Assert.That(json.RootElement.GetProperty("titel").GetString(), Is.EqualTo(Titel));
+        Assert.That((string)wert!, Is.EqualTo(JsonSerializer.Serialize(new { titel = Titel })), "das Board nennt die Spalte BoardId, nie der Slug (ADR-0049)");
         await PruefeBoardstrukturAsync(verbindung, mi.Id);
     }
 
