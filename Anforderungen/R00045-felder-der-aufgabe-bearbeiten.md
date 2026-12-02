@@ -125,7 +125,7 @@ Als Mitarbeiterin `mi` möchte ich, dass eine Änderung eines anderen an einem a
 - Datenmodell: jeder neue Verweis zeigt auf einen Primärschlüssel (Betreiber-Regel 2026-12-02, ADR-0049); nach I0101 trägt `Klassenvorgabe` keinen Primärschlüssel auf dem Schlüssel mehr.
 - Arbeit begrenzt: das Lesen kostet weiter eine feste Zahl von Abfragen bei 1, 10 und 30 Labels und Boards; Meldungen werden am Meldeort gezählt. Antwortzeiten (p95 unter 300 ms, Leitplanke 12) in der Lastmessung, nicht im Gate.
 - Protokoll: je Änderung Aufgabe, Namen der geänderten Felder, Stand und Längen, nie Titel oder Labels (Leitplanke 11).
-- Darstellung: per Tastatur vollständig bedienbar, Fokus bleibt im Fenster, hell, dunkel, 360 und 320 px ohne waagerechtes Scrollen; Meldungen je Feld zugeordnet und als Ansage; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Senden, Fokus, Fehlermeldungen, veraltete Antworten); Wortlaute und Gestalt aus dem freigegebenen Artboard-Abschnitt „Felder“ in D0011 (PO #101, Protokollzeile „Artboard D0011 Abschnitt Felder“ bindend; Material 3 nur als Lesart).
+- Darstellung: per Tastatur vollständig bedienbar, Fokus bleibt im Fenster (nie auf `BODY`; beim Senden am gedrückten Knopf; per Tastatur sichtbar markiert, nach Mausklick oder Tippen ohne erzwungenen Ring, PO #101 und #198), hell, dunkel, 360 und 320 px ohne waagerechtes Scrollen; Meldungen je Feld zugeordnet und als Ansage; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Senden, Fokus, Fehlermeldungen, veraltete Antworten); Wortlaute und Gestalt aus dem freigegebenen Artboard-Abschnitt „Felder“ in D0011 (PO #101, Protokollzeile „Artboard D0011 Abschnitt Felder“ bindend; Material 3 nur als Lesart).
 
 ## Akzeptanzkriterien
 
