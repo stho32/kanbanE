@@ -2,8 +2,8 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testumgebung;
 
-// Stand nach „Passwort neu setzen“ (I0020), bis dieser Weg besteht: Pflicht gesetzt und alle Sitzungen des Benutzers
-// gelöscht, in einer Transaktion (Invariante aus ADR-0045). Nur Testumgebung, nie Produktionscode.
+// Pflicht am Superadmin, den „Passwort neu setzen“ (I0020) ausnimmt: Pflicht gesetzt und alle Sitzungen des Benutzers
+// gelöscht, in einer Transaktion (Invariante aus ADR-0045). Für gewöhnliche Benutzer gilt der echte Weg. Nur Testumgebung.
 internal static class Passwortpflichtsetzer
 {
     private const string SetzePflichtUndLoescheSitzungen = """

@@ -96,6 +96,19 @@ internal sealed partial class Benutzermaske
             await route.ContinueAsync();
         });
 
+    public Task VerzoegereVerlaufVonAsync(string kuerzel, int millisekunden) =>
+        seite.RouteAsync(new Regex($"/api/benutzer/{kuerzel}/verlauf"), async route =>
+        {
+            await Task.Delay(millisekunden);
+            await route.ContinueAsync();
+        });
+
+    // Ein zweites Absenden am Formular vorbei an Knopf und Feld (requestSubmit): prüft die Sendesperre selbst, nicht nur den gesperrten Knopf.
+    public Task SendeFormularErneutAsync() =>
+        seite.EvaluateAsync("() => document.querySelector('#benutzer-neusetzen-dialog form').requestSubmit()");
+
+    public ILocator Verlaufstabelle => seite.Locator("#benutzer-verlauf-tabelle");
+
     public Task BeantworteVerlaufAsync(int status, string inhalt) =>
         seite.RouteAsync(Verlaufsweg, route =>
             route.FulfillAsync(new RouteFulfillOptions { Status = status, ContentType = "application/json", Body = inhalt }));

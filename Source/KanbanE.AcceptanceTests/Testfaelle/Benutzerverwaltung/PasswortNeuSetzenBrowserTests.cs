@@ -188,6 +188,7 @@ public class PasswortNeuSetzenBrowserTests
             await maske.NeuesPasswortfeld.PressAsync("Enter");
             await maske.NeuesPasswortfeld.PressAsync("Enter");
             await maske.DruckeTrotzSperreAsync(maske.NeusetzenSendenKnopf);
+            await maske.SendeFormularErneutAsync();
             await Expect(maske.NeusetzenSendenKnopf).ToBeDisabledAsync();
             await Expect(maske.Neusetzdialog.GetByRole(AriaRole.Button, new() { Name = "Vorschlag erzeugen", Exact = true })).ToBeDisabledAsync();
             await Expect(maske.Neusetzdialog).ToBeHiddenAsync(new() { Timeout = 8000 });

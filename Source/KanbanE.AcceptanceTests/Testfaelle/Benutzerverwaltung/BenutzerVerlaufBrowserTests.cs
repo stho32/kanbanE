@@ -86,15 +86,15 @@ public class BenutzerVerlaufBrowserTests
         var maske = browser.Benutzer;
         await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
 
-        await maske.VerzoegereVerlaufAsync(2500);
+        await maske.VerzoegereVerlaufVonAsync("jb", 2500);
         await maske.OeffneVerlaufAsync("jb");
         await maske.DrueckeAsync("Escape");
-        await maske.HebeAbfangenAufAsync();
         await maske.OeffneVerlaufAsync("sa");
         await Expect(maske.Verlaufszeilen).ToHaveCountAsync(1);
-        await maske.WarteAsync(3000);
+        await maske.WarteAsync(3500);
 
         await Expect(maske.Verlaufstitel).ToHaveTextAsync("Verlauf · Superadmin (sa)");
+        await Expect(maske.Verlaufstabelle).ToBeVisibleAsync();
         await Expect(maske.Verlaufszeilen).ToHaveCountAsync(1);
         await Expect(maske.Verlaufszeilen.First).ToContainTextAsync("Notweg am Server");
     }

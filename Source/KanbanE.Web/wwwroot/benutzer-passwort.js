@@ -32,8 +32,6 @@
     dialogDomElement.addEventListener("cancel", brichAb);
     formularDomElement.addEventListener("submit", sende);
     bausteine.halteFokusImDialog(dialogDomElement);
-    // Ein Passwort im Klartext darf nicht aus dem Rückwärts-Cache zurückkehren: vor dem Einfrieren der Seite ist es weg.
-    window.addEventListener("pagehide", verwirf);
   }
 
   // auftrag: { kuerzel, name, ausloeserDomElement, nachErfolg(name), nachUnbekannt(), nachAbgelaufenerSitzung() }

@@ -51,7 +51,8 @@
     formularDomElement.addEventListener("submit", sende);
     bausteine.halteFokusImDialog(dialogDomElement);
     window.addEventListener("hashchange", folgeDerAdresse);
-    // Ein Passwort im Klartext (Vorschlag) darf nicht aus dem Rückwärts-Cache zurückkehren: vor dem Einfrieren der Seite ist es weg.
+    // Ein Passwort im Klartext (Vorschlag) darf nicht aus dem Rückwärts-Cache zurückkehren: vor dem Einfrieren der Seite ist es weg,
+    // in beiden Dialogen (verwirf schließt auch „Passwort neu setzen“).
     window.addEventListener("pagehide", verwirf);
   }
 
