@@ -38,7 +38,8 @@ public sealed class ApiKeyRepository
           JOIN dbo.Benutzer b ON b.Id = k.BenutzerId
           JOIN dbo.Person p ON p.Id = b.PersonId
          WHERE k.SchluesselHash = CAST(@Hash AS CHAR(64))
-           AND k.WiderrufenAm IS NULL;
+           AND k.WiderrufenAm IS NULL
+           AND b.GeloeschtAm IS NULL;
         """;
 
     private readonly string _verbindungszeichenfolge;

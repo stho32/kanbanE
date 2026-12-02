@@ -13,14 +13,16 @@ internal sealed class BenutzeranzeigeRepository(string verbindung)
         SELECT b.Id, p.Kuerzel, p.Name, b.IstSuperadmin
           FROM dbo.Person   p
           JOIN dbo.Benutzer b WITH (UPDLOCK, ROWLOCK) ON b.PersonId = p.Id
-         WHERE p.Kuerzel = @Kuerzel;
+         WHERE p.Kuerzel = @Kuerzel
+           AND b.GeloeschtAm IS NULL;
         """;
 
     private const string LiesNachKuerzel = """
         SELECT b.Id, p.Kuerzel, p.Name, b.IstSuperadmin
           FROM dbo.Person   p
           JOIN dbo.Benutzer b ON b.PersonId = p.Id
-         WHERE p.Kuerzel = @Kuerzel;
+         WHERE p.Kuerzel = @Kuerzel
+           AND b.GeloeschtAm IS NULL;
         """;
 
     private const string LiesAnzeigenNachIds = """
@@ -44,7 +46,6 @@ internal sealed class BenutzeranzeigeRepository(string verbindung)
         return _sql.MitVerbindungAsync(verbindung, sql => LiesAnzeigenGezaehltAsync(sql, parameter, ct), ct);
     }
 
-    // „Aktiv“ heißt bis I0021 „besteht“; dort kommt die Bedingung GeloeschtAm IS NULL dazu.
     private static async Task<Zielbenutzer?> LiesZielAsync(SqlTransaktion transaktion, string abfrage, string kuerzel, CancellationToken ct)
     {
         var hatKuerzelform = Kuerzelregel.IstGueltig(kuerzel);

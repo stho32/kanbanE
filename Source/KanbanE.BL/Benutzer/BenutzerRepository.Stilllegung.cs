@@ -1,7 +1,6 @@
 using KanbanE.BL.Benutzer.Stilllegung;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Personen;
-using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Benutzer;
 
@@ -35,7 +34,9 @@ public sealed partial class BenutzerRepository
             return null;
         }
 
-        var ziele = await transaktion.LiesAsync(SperreZielNachKuerzel, [new Abfrageparameter("@Kuerzel", kuerzel)], LiesLoeschziel, ct);
+        var ziele = await transaktion.LiesAsync(SperreZielNachKuerzel, [new Abfrageparameter("@Kuerzel", kuerzel)],
+            leser => new Loeschziel(leser.GetInt32(0), leser.GetInt32(1), leser.GetString(2), leser.GetString(3), leser.GetBoolean(4), leser.GetBoolean(5)),
+            ct);
         return ziele.SingleOrDefault();
     }
 
@@ -45,7 +46,4 @@ public sealed partial class BenutzerRepository
         var markiert = await transaktion.FuehreAusAsync(MarkiereNochNichtGeloeschten, parameter, ct);
         return markiert == 1;
     }
-
-    private static Loeschziel LiesLoeschziel(SqlDataReader leser) =>
-        new(leser.GetInt32(0), leser.GetInt32(1), leser.GetString(2), leser.GetString(3), leser.GetBoolean(4), leser.GetBoolean(5));
 }

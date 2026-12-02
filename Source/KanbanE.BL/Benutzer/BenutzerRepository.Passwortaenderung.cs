@@ -9,7 +9,8 @@ public sealed partial class BenutzerRepository
     private const string LiesPasswortHashNachBenutzerId = """
         SELECT PasswortHash
           FROM dbo.Benutzer
-         WHERE Id = @Id
+         WHERE Id          = @Id
+           AND GeloeschtAm IS NULL
         """;
 
     private const string ErsetzeVergebenesWennUnveraendert = """
@@ -17,6 +18,7 @@ public sealed partial class BenutzerRepository
            SET PasswortHash        = @Neu,
                MussPasswortAendern = 0
          WHERE Id = @Id
+           AND GeloeschtAm IS NULL
            AND CONVERT(VARBINARY(200), PasswortHash) = CONVERT(VARBINARY(200), CAST(@Alt AS VARCHAR(200)))
         """;
 

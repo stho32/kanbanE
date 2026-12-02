@@ -32,8 +32,9 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
                p.Kuerzel, p.Name
           FROM dbo.Benutzer b
           JOIN dbo.Person   p ON p.Id = b.PersonId
-         WHERE CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) = 1
-            OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
+         WHERE b.GeloeschtAm IS NULL
+           AND (CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) = 1
+            OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0)
          ORDER BY CASE
                       WHEN p.Kuerzel = @Suchtext COLLATE Latin1_General_100_CI_AS_SC THEN 0
                       ELSE 1

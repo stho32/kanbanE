@@ -58,6 +58,7 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
           JOIN dbo.Benutzer b ON b.Id = s.BenutzerId
           JOIN dbo.Person p ON p.Id = b.PersonId
          WHERE s.IdHash = CAST(@IdHash AS CHAR(64))
+           AND b.GeloeschtAm IS NULL
         """;
 
     private const string VermerkeZuletztGesehen = """
@@ -70,6 +71,7 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         SELECT Id, Anmeldename, PasswortHash
           FROM dbo.Benutzer
          WHERE Anmeldename = @Anmeldename
+           AND GeloeschtAm IS NULL
         """;
 
     private const string LoescheSitzungNachIdHash = """
@@ -92,6 +94,7 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         UPDATE dbo.Benutzer
            SET PasswortHash = @Neu
          WHERE Id = @Id
+           AND GeloeschtAm IS NULL
            AND CONVERT(VARBINARY(200), PasswortHash) = CONVERT(VARBINARY(200), CAST(@Alt AS VARCHAR(200)))
         """;
 
@@ -99,6 +102,7 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         SELECT Id
           FROM dbo.Benutzer WITH (UPDLOCK)
          WHERE Id = @Id
+           AND GeloeschtAm IS NULL
            AND CONVERT(VARBINARY(200), PasswortHash) = CONVERT(VARBINARY(200), CAST(@Erwartet AS VARCHAR(200)))
         """;
 
