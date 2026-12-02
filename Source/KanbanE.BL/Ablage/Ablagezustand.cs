@@ -14,7 +14,7 @@ internal sealed class Ablagezustand(GeschuetzteOrte orte, IAblagedateisystem sys
 
     internal async Task<Ablagezustandsbild> LiesAsync(Ablagezeile zeile, CancellationToken ct)
     {
-        var ort = Untersuche(zeile.Pfad);
+        var ort = await UntersucheInnerhalbDerFristAsync(zeile.Pfad, ct);
         ProtokolliereWechsel(zeile, ort.IstErreichbar);
         if (!ort.IstErreichbar)
         {
@@ -28,6 +28,18 @@ internal sealed class Ablagezustand(GeschuetzteOrte orte, IAblagedateisystem sys
         var probe = HoleOderStarteProbe(zeile.Id, ort.AufgeloesterPfad!);
         var schreibbar = await ErgebnisInnerhalbDerFristAsync(probe, ct);
         return new(true, schreibbar, probe.GestartetAm);
+    }
+
+    private async Task<Ortsbefund> UntersucheInnerhalbDerFristAsync(string pfad, CancellationToken ct)
+    {
+        try
+        {
+            return await Task.Run(() => Untersuche(pfad), CancellationToken.None).WaitAsync(Frist, uhr, ct);
+        }
+        catch (TimeoutException)
+        {
+            return new(false, false, null);
+        }
     }
 
     private Ortsbefund Untersuche(string pfad)
@@ -67,11 +79,11 @@ internal sealed class Ablagezustand(GeschuetzteOrte orte, IAblagedateisystem sys
         var istWiedergekommen = !warErreichbar && istErreichbar;
         if (istWeggefallen)
         {
-            protokoll.Warning("ablage.nicht-erreichbar ordner={Ordner}", zeile.Pfad);
+            protokoll.Warning("ablage.nicht-erreichbar ablage={Ablage}", zeile.Id);
         }
         if (istWiedergekommen)
         {
-            protokoll.Information("ablage.wieder-erreichbar ordner={Ordner}", zeile.Pfad);
+            protokoll.Information("ablage.wieder-erreichbar ablage={Ablage}", zeile.Id);
         }
     }
 

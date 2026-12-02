@@ -88,6 +88,32 @@ public sealed class AblagezustandTests
     }
 
     [Test]
+    public async Task Wenn_die_verweisaufloesung_haengt_dann_antwortet_die_ansicht_nach_10_sekunden_mit_nicht_erreichbar()
+    {
+        var uhr = new GestellteUhr(Anfang);
+        using var freigabe = new ManualResetEventSlim();
+        var system = new ZaehlendesSystem { BeiAufloesung = () => freigabe.Wait(TimeSpan.FromSeconds(20)) };
+        var zustand = new Ablagezustand(KeineSonderorte(), system, uhr, Log.Logger);
+        try
+        {
+            var lesen = zustand.LiesAsync(Zeile(1, Testpfad("a")), default);
+            await WarteBisAsync(() => uhr.AnzahlOffenerZeitgeber == 1);
+            uhr.Jetzt = Anfang.AddSeconds(9);
+            Assert.That(lesen.IsCompleted, Is.False);
+            uhr.Jetzt = Anfang.AddSeconds(10);
+
+            var bild = await lesen.WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.That(bild, Is.EqualTo(new Ablagezustandsbild(false, false, null)));
+            Assert.That(system.Proben, Is.Zero);
+        }
+        finally
+        {
+            freigabe.Set();
+        }
+    }
+
+    [Test]
     public async Task Wenn_der_aufgeloeste_ordner_ein_geschuetzter_ort_ist_dann_ist_er_nicht_schreibbar_und_es_gibt_keine_probe()
     {
         var uhr = new GestellteUhr(Anfang);
@@ -123,11 +149,12 @@ public sealed class AblagezustandTests
         await zustand.LiesAsync(zeile, default);
 
         Assert.That(weg.Select(bild => (bild.Erreichbar, bild.Schreibbar)), Is.All.EqualTo((false, false)));
-        Assert.That(protokoll.Zeilen.Select(zeile => $"{zeile.Level}|{zeile.MessageTemplate.Text}|{zeile.Properties["Ordner"]}"), Is.EqualTo(new[]
+        Assert.That(protokoll.Zeilen.Select(zeile => $"{zeile.Level}|{zeile.MessageTemplate.Text}|{zeile.Properties["Ablage"]}"), Is.EqualTo(new[]
         {
-            $"Warning|ablage.nicht-erreichbar ordner={{Ordner}}|\"{Testpfad("Marke-Ablage-4711")}\"",
-            $"Information|ablage.wieder-erreichbar ordner={{Ordner}}|\"{Testpfad("Marke-Ablage-4711")}\""
+            "Warning|ablage.nicht-erreichbar ablage={Ablage}|1",
+            "Information|ablage.wieder-erreichbar ablage={Ablage}|1"
         }));
+        Assert.That(protokoll.Zeilen.Select(zeile => zeile.RenderMessage()), Has.None.Contain("Marke-Ablage-4711"), "Das Protokoll nennt die AblageId, nie den Pfad.");
     }
 
     private static Ablagezeile Zeile(int id, string pfad) => new(id, pfad, Anfang, new Ablagefestleger(1, "sa"), null);
@@ -155,9 +182,11 @@ public sealed class AblagezustandTests
         public string? Verweisziel { get; init; }
         public string? SchreibbarAusser { get; init; }
         public Action? BeiProbe { get; init; }
+        public Action? BeiAufloesung { get; init; }
 
         public string LoeseVerweiseAuf(string pfad)
         {
+            BeiAufloesung?.Invoke();
             if (Verweisziel is null)
             {
                 return pfad;
