@@ -32,7 +32,7 @@
 
   function entscheideNachWer(wer) {
     if (wer.status === 200) {
-      kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true);
+      kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true, wer.inhalt.kuerzel);
       return;
     }
 

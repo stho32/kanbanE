@@ -1,5 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Boards.Rechte;
 using KanbanE.AcceptanceTests.Treiber;
+using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards.Rechte;
@@ -232,5 +233,229 @@ public sealed class RechteImBrowserTests
 
         await browserTk.NeuLadenAsync();
         await Expect(tk.Hinweistitel).ToHaveTextAsync("Board nicht gefunden");
+    }
+
+    [Test]
+    public async Task Wenn_Erneut_versuchen_nach_einem_Ladefehler_zehnmal_gedrueckt_wird_dann_bleibt_genau_ein_Strom_offen()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("mi");
+        var rechte = browser.Rechte;
+        await rechte.MerkeDieStroemeAsync();
+        var faellt = true;
+        await rechte.FaelscheSolangeAsync("GET", () => faellt, 500, "{}");
+
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+        await Expect(rechte.Ladefehler).ToBeVisibleAsync();
+        for (var versuch = 0; versuch < 10; versuch++)
+        {
+            await rechte.WarteAufListenlesungNachAsync(() => rechte.LadefehlerErneut.ClickAsync());
+            await Expect(rechte.Ladefehler).ToBeVisibleAsync();
+        }
+
+        Assert.That(await rechte.OffeneStroemeAsync(), Is.EqualTo(1), "genau ein Strom der Seite ist offen");
+        Assert.That(vergabe.Instanz.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "strom.abgewiesen"), Is.Zero, "kein 503 wegen zu vieler Ströme");
+
+        faellt = false;
+        await rechte.LadefehlerErneut.ClickAsync();
+        await Expect(rechte.Zeile("mi")).ToBeVisibleAsync();
+        Assert.That(await rechte.OffeneStroemeAsync(), Is.EqualTo(1), "Positivkontrolle: nach dem gelungenen Laden bleibt es bei einem Strom");
+    }
+
+    [Test]
+    public async Task Wenn_die_Liste_nicht_ladbar_ist_dann_zeigt_die_Seite_den_Ladefehler_und_Erneut_versuchen_fuehrt_zur_Liste()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await vergabe.GegebenHatAsync("tk", "bearbeiten");
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("mi");
+        var rechte = browser.Rechte;
+        var faellt = true;
+        await rechte.FaelscheSolangeAsync("GET", () => faellt, 500, "{}");
+
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+
+        await Expect(rechte.Ladefehler).ToBeVisibleAsync();
+        await Expect(rechte.Zeilen).ToHaveCountAsync(0);
+        await Expect(rechte.LadefehlerErneut).ToBeFocusedAsync();
+        faellt = false;
+        await rechte.LadefehlerErneut.ClickAsync();
+        await Expect(rechte.Zeile("tk")).ToBeVisibleAsync();
+        await Expect(rechte.Ladefehler).ToBeHiddenAsync();
+    }
+
+    [TestCase(500, "{}", "Die Änderung konnte nicht bestätigt werden. Die zuletzt bestätigte Stufe bleibt sichtbar.", true)]
+    [TestCase(0, "", "Die Änderung konnte nicht bestätigt werden. Die zuletzt bestätigte Stufe bleibt sichtbar.", true)]
+    [TestCase(409, """{"fehler":"recht.letzter-administrator"}""", "Das Board braucht mindestens einen Administrator. Gib zuerst einer weiteren Person die Stufe Administrator.", true)]
+    [TestCase(404, """{"fehler":"benutzer.unbekannt"}""", "Dieser Benutzer ist nicht mehr verfügbar. Wähle einen anderen Treffer.", false)]
+    [TestCase(418, """{"fehler":"etwas.unbekanntes"}""", "Die Aktion konnte nicht ausgeführt werden. Lade die Seite neu und versuche es erneut.", false)]
+    public async Task Wenn_der_Entzug_mit_einem_Fehler_endet_dann_steht_er_in_Worten_an_der_Zeile_und_die_Zeile_bleibt(
+        int status, string koerper, string text, bool mitErneut)
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await vergabe.GegebenHatAsync("tk", "bearbeiten");
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("mi");
+        var rechte = browser.Rechte;
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+        await Expect(rechte.Zeile("tk")).ToBeVisibleAsync();
+        await rechte.FaelscheAsync("DELETE", status, koerper, netzabbruch: status == 0);
+
+        await rechte.Entziehen("tk").ClickAsync();
+
+        await Expect(rechte.Zeilenfehler("tk")).ToContainTextAsync(text);
+        await Expect(rechte.Zeilenfehler("tk").GetByRole(AriaRole.Button, new() { Name = "Erneut versuchen" }))
+            .ToHaveCountAsync(mitErneut ? 1 : 0);
+        await Expect(rechte.Zeile("tk")).ToBeVisibleAsync();
+        Assert.That((await vergabe.WennLiestAsync("mi")).Inhalt, Does.Contain("\"tk\""), "der Server hat nichts entzogen");
+    }
+
+    [Test]
+    public async Task Wenn_ein_zweiter_Administrator_gleichzeitig_geht_dann_bleibt_beim_409_der_Hinweis_mit_Erneut_versuchen_ueber_das_Nachladen_hinweg()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await vergabe.GegebenHatAsync("ab", "administrator");
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("mi");
+        var rechte = browser.Rechte;
+        var stehtStill = true;
+        await rechte.FriereDieListeEinAsync(() => stehtStill);
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+        await Expect(rechte.Stufenoption("mi", "bearbeiten")).ToBeEnabledAsync();
+        Assert.That((await vergabe.WennGibtAsync("ab", "ab", "bearbeiten")).Status, Is.EqualTo(200), "ab geht gleichzeitig");
+        var lesung = await rechte.LesungAsync();
+
+        await rechte.Stufenoption("mi", "bearbeiten").ClickAsync();
+
+        await Expect(rechte.Zeilenfehler("mi")).ToContainTextAsync("Das Board braucht mindestens einen Administrator.");
+        await Expect(rechte.Liste).Not.ToHaveAttributeAsync("data-lesung", lesung!);
+        await Expect(rechte.Zeilenfehler("mi")).ToContainTextAsync("Das Board braucht mindestens einen Administrator.");
+        var erneut = rechte.Zeilenfehler("mi").GetByRole(AriaRole.Button, new() { Name = "Erneut versuchen" });
+        await Expect(erneut).ToBeVisibleAsync();
+        stehtStill = false;
+        await erneut.ClickAsync();
+        await Expect(rechte.Stufenoption("mi", "bearbeiten")).ToBeDisabledAsync();
+        await Expect(rechte.Zeile("mi")).ToContainTextAsync("Letzter Administrator, du kannst dir das Recht nicht nehmen oder deine Stufe senken.");
+        Assert.That(RechteApi.Rechte(await vergabe.WennLiestAsync("mi")).Single(recht => recht["kuerzel"] == "mi")["stufe"], Is.EqualTo("administrator"),
+            "der Knopf liest nur nach und ändert nichts");
+    }
+
+    [Test]
+    public async Task Wenn_die_Rechte_Seite_offen_ist_dann_zeigt_die_Kopfzeile_das_Kuerzel_und_nirgends_den_Anmeldenamen()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await vergabe.GegebenBenutzerAsync("zq", "Zoe Quast");
+        await vergabe.GegebenHatAsync("zq", "administrator");
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("zq");
+        var rechte = browser.Rechte;
+
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+
+        await Expect(rechte.Bereich).ToBeVisibleAsync();
+        await Expect(rechte.Kontoname).ToHaveTextAsync("zq");
+        await Expect(rechte.Kontoknopf).ToHaveAttributeAsync("aria-label", "Konto von zq");
+        Assert.That(await rechte.VorkommenInKopfUndSeiteAsync("anmeldung-zq"), Is.Zero, "der Anmeldename steht weder in der Kopfzeile noch auf der Seite");
+        await rechte.OeffneAdresseAsync("#/board/entwicklung");
+        await Expect(rechte.Boardtitel).ToHaveTextAsync("Entwicklung");
+        await Expect(rechte.Kontoname).ToHaveTextAsync("anmeldung-zq");
+    }
+
+    [TestCase("zugriff-verloren-boardsicht")]
+    [TestCase("zugriff-verloren-rechte-seite")]
+    [TestCase("board-nicht-gefunden-rechte-seite")]
+    public async Task Wenn_der_Hinweis_Zur_Boardauswahl_anbietet_dann_oeffnet_er_die_Boardauswahl_und_fokussiert_die_Suche(string zustand)
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await vergabe.GegebenHatAsync("tk", "administrator");
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("tk");
+        var rechte = browser.Rechte;
+        ILocator knopf;
+        if (zustand == "zugriff-verloren-boardsicht")
+        {
+            await rechte.OeffneAdresseAsync("#/board/entwicklung");
+            await Expect(rechte.Bahnen.First).ToBeVisibleAsync();
+            await vergabe.WarteAufOffeneStroemeAsync(1);
+            Assert.That((await vergabe.WennEntziehtAsync("mi", "tk")).Status, Is.EqualTo(204));
+            await Expect(rechte.Hinweistext).ToHaveTextAsync(ZugriffVerloren);
+            knopf = rechte.ZurBoardauswahl;
+        }
+        else if (zustand == "zugriff-verloren-rechte-seite")
+        {
+            await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+            await Expect(rechte.Bereich).ToBeVisibleAsync();
+            await vergabe.WarteAufOffeneStroemeAsync(1);
+            Assert.That((await vergabe.WennEntziehtAsync("mi", "tk")).Status, Is.EqualTo(204));
+            await Expect(rechte.Sperretext).ToHaveTextAsync(ZugriffVerloren);
+            knopf = rechte.SperreZurBoardauswahl;
+        }
+        else
+        {
+            await rechte.OeffneAdresseAsync("#/board/gibt-es-nicht/rechte");
+            await Expect(rechte.Sperretitel).ToHaveTextAsync("Board nicht gefunden");
+            knopf = rechte.SperreZurBoardauswahl;
+        }
+
+        await Expect(knopf).ToBeVisibleAsync();
+        await knopf.ClickAsync();
+
+        await Expect(rechte.Boardauswahl).ToBeVisibleAsync();
+        await Expect(rechte.Boardsuche).ToBeFocusedAsync();
+        await Task.Delay(300);
+        await Expect(rechte.Boardauswahl).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_Sitzung_endet_dann_fuehrt_die_Rechte_Seite_zur_Anmeldung_statt_Zugriff_verloren_zu_melden()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("mi");
+        var rechte = browser.Rechte;
+        await rechte.BeendeDenErstenStromAsync();
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+        await Expect(rechte.Bereich).ToBeVisibleAsync();
+
+        await rechte.BeendeDieSitzungAsync();
+
+        await Expect(rechte.Sitzungsmeldung).ToHaveTextAsync("Deine Sitzung ist abgelaufen.", new() { Timeout = 15000 });
+        await Expect(rechte.Sperretext).Not.ToHaveTextAsync(ZugriffVerloren);
+    }
+
+    [Test]
+    public async Task Wenn_ein_Fremder_das_Recht_entzieht_dann_faellt_der_Fokus_nicht_auf_den_Body()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await vergabe.GegebenHatAsync("ab", "bearbeiten");
+        await vergabe.GegebenHatAsync("tk", "bearbeiten");
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("mi");
+        var rechte = browser.Rechte;
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+        await Expect(rechte.Zeile("tk")).ToBeVisibleAsync();
+        await vergabe.WarteAufOffeneStroemeAsync(1);
+        await rechte.Stufenoption("tk", "bearbeiten").FocusAsync();
+        var lesung = await rechte.LesungAsync();
+
+        Assert.That((await vergabe.WennEntziehtAsync("mi", "tk")).Status, Is.EqualTo(204), "ein anderer Weg entzieht tk");
+
+        await Expect(rechte.Zeile("tk")).ToHaveCountAsync(0);
+        await Expect(rechte.Liste).Not.ToHaveAttributeAsync("data-lesung", lesung!);
+        Assert.That(await rechte.FokusAufBodyAsync(), Is.False, "der Fokus bleibt in der Seite");
+    }
+
+    [Test]
+    public async Task Wenn_die_Vergabe_nicht_bestaetigt_wurde_und_Erneut_versuchen_gedrueckt_wird_dann_faellt_der_Fokus_nicht_auf_den_Body()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("mi");
+        var rechte = browser.Rechte;
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+        await Expect(rechte.Bereich).ToBeVisibleAsync();
+        await rechte.FaelscheAsync("PUT", 500, "{}");
+        await rechte.Suchfeld.FillAsync("jonas");
+        await rechte.Treffer.First.ClickAsync();
+        await rechte.RechtGeben.ClickAsync();
+        await Expect(rechte.VergabeErneut).ToBeVisibleAsync();
+
+        await rechte.VergabeErneut.ClickAsync();
+
+        await Expect(rechte.VergabeErneut).ToBeHiddenAsync();
+        await Expect(rechte.Auswahl).ToContainTextAsync("Jonas Bauer");
+        Assert.That(await rechte.FokusAufBodyAsync(), Is.False, "der Fokus bleibt in der Seite");
     }
 }

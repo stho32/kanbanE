@@ -20,6 +20,7 @@
   let anfrageLaeuft = false;
   let laufendeKennung = 0;
   let genannterSlug = null;
+  let oeffnenderKlick = null;
   const wechsel = kanbanE.bindeBoardwechsel(ort, waehleBoard);
 
   function zeige() {
@@ -52,6 +53,18 @@
     } else {
       titelDomElement.focus();
     }
+  }
+
+  // Für Hinweise („Zur Boardauswahl“): derselbe Weg wie der Umschalter der Kopfzeile. Der Klick, der öffnet, liegt außerhalb des
+  // Umschalters und würde sonst am Dokument sofort wieder schließen.
+  function oeffneAuswahl(klick) {
+    oeffnenderKlick = klick;
+    if (popoverDomElement.hidden) {
+      beimUmschalten();
+      return;
+    }
+
+    document.getElementById("board-suche").focus({ preventScroll: true });
   }
 
   function schliessePopover(mitFokus) {
@@ -309,6 +322,11 @@
   }
 
   function beimKlickAusserhalb(ereignis) {
+    if (ereignis === oeffnenderKlick) {
+      oeffnenderKlick = null;
+      return;
+    }
+
     if (!popoverDomElement.hidden && !wahlDomElement.contains(ereignis.target)) {
       schliessePopover(false);
     }
@@ -327,6 +345,7 @@
   kanbanE.boardAnlegen = {
     zeige: zeige,
     verberge: verberge,
+    oeffneAuswahl: oeffneAuswahl,
     nenneBoard: nenneBoard,
     nenneKeinBoard: nenneKeinBoard,
     genannterSlug: function () {

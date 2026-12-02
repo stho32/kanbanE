@@ -3,7 +3,7 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testumgebung;
 
-internal sealed // Ziel und Stufen sind aus dem gespeicherten Wert aufgelöst: der Wert selbst trägt nur die Benutzer-Id des Ziels.
+// Ziel und Stufen sind aus dem gespeicherten Wert aufgelöst: der Wert selbst trägt nur die Benutzer-Id des Ziels.
 internal sealed record Rechtereignis(string Art, string? AlteStufe, string? NeueStufe, string Ziel, string Handelnder);
 
 // Bestände und Nachweise, die keine Anwendungsabfrage hergibt: Benutzer mit Namen, Zustand der Rechte, Ereignisse (bis I0043).

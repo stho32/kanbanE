@@ -10,6 +10,8 @@
   let anmeldungLaeuft = false;
   let abmeldenLaeuft = false;
   let letzteKontoroute = "board";
+  let kontoname = "";
+  let kontokuerzel = null;
 
   function zeigeAnmeldeseite() {
     kanbanE.ablage.verwirf();
@@ -37,7 +39,7 @@
     zeigeAnmeldemeldung("Deine Sitzung ist abgelaufen.", "Bitte melde dich erneut an.");
   }
 
-  async function zeigeAngemeldet(anmeldename, darfSignalePflegen) {
+  async function zeigeAngemeldet(anmeldename, darfSignalePflegen, kuerzel = null) {
     if (kanbanE.ablage.istOffen()) {
       const instanz = await seite.frage("/api/instanz");
       if (instanz.status !== 200 || instanz.inhalt.einrichtung === "ablage") {
@@ -48,7 +50,7 @@
       kanbanE.ablage.merkeOffen(false);
     }
 
-    zeigeKonto(anmeldename, false, darfSignalePflegen);
+    zeigeKonto(anmeldename, false, darfSignalePflegen, kuerzel);
     await zeigeKontoroute();
   }
 
@@ -91,6 +93,7 @@
   async function zeigeKontoroute() {
     const ziel = aktuelleKontoroute();
     letzteKontoroute = ziel;
+    beschrifteKonto();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
     kanbanE.benutzer.verwirf();
@@ -215,7 +218,8 @@
 
       zeigeAnmeldungLaeuft(false);
       const darfSignalePflegen = wer.status === 200 && wer.inhalt.darfSignalePflegen === true;
-      zeigeAngemeldet(antwort.inhalt.anmeldename, darfSignalePflegen);
+      const kuerzel = wer.status === 200 && typeof wer.inhalt.kuerzel === "string" ? wer.inhalt.kuerzel : null;
+      zeigeAngemeldet(antwort.inhalt.anmeldename, darfSignalePflegen, kuerzel);
       if (aktuelleKontoroute() === "board") {
         document.getElementById("board-bereich").focus();
       }
@@ -298,10 +302,10 @@
     seite.setzeSichtbar("anmeldemeldung", true);
   }
 
-  function zeigeKonto(anmeldename, nurEinrichtung = false, darfSignalePflegen = false) {
-    document.getElementById("kontoname").textContent = anmeldename;
-    document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + anmeldename);
-    document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + anmeldename);
+  function zeigeKonto(anmeldename, nurEinrichtung = false, darfSignalePflegen = false, kuerzel = null) {
+    kontoname = anmeldename;
+    kontokuerzel = typeof kuerzel === "string" ? kuerzel : null;
+    beschrifteKonto();
     seite.setzeSichtbar("konto", true);
     seite.setzeSichtbar("passwort-aendern-link", !nurEinrichtung);
     seite.setzeSichtbar("personen-link", !nurEinrichtung);
@@ -315,6 +319,15 @@
     } else {
       kanbanE.boardAnlegen.zeige();
     }
+  }
+
+  // Die Rechte-Seite zeigt Personen nur über ihr Kürzel; der Anmeldename steht dort nirgends, auch nicht im zugänglichen Namen.
+  function beschrifteKonto() {
+    const zeigtKuerzel = aktuelleKontoroute() === "rechte" && kontokuerzel !== null;
+    const name = zeigtKuerzel ? kontokuerzel : kontoname;
+    document.getElementById("kontoname").textContent = name;
+    document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + name);
+    document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + name);
   }
 
   function verbirgKonto() {

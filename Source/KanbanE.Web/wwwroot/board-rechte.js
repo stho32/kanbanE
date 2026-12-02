@@ -49,7 +49,7 @@
     gebenDomElement.addEventListener("click", gibRecht);
     element("rechte-vergabe-erneut").addEventListener("click", pruefeStandNachFehler);
     element("rechte-erneut").addEventListener("click", () => ladeSeite(ansicht));
-    element("rechte-sperre-auswahl").addEventListener("click", oeffneBoardauswahl);
+    element("rechte-sperre-auswahl").addEventListener("click", ereignis => kanbanE.boardAnlegen.oeffneAuswahl(ereignis));
     element("rechte-selbst-abbrechen").addEventListener("click", brichSelbstentzugAb);
     element("rechte-selbst-entziehen").addEventListener("click", bestaetigeSelbstentzug);
     dialogDomElement.addEventListener("cancel", function (ereignis) {
@@ -76,7 +76,7 @@
     verwirf();
     ansicht = {
       slug: slugAusDerAdresse(), liste: [], leseKennung: 0, suchKennung: 0, treffer: [], aktiverTreffer: -1,
-      auswahl: null, vergabeSendet: false, zeilenSendend: new Set(), schliesseStrom: () => {}, selbstAusloeser: null
+      auswahl: null, vergabeSendet: false, zeilenSendend: new Set(), zeilenfehler: new Map(), schliesseStrom: () => {}, selbstAusloeser: null
     };
     seite.zeigeNur(["rechte"]);
     element("rechte").hidden = false;
@@ -129,9 +129,11 @@
       return;
     }
 
+    // „Erneut versuchen“ ruft ladeSeite noch einmal: der Strom des ersten Versuchs wird zuerst geschlossen, es bleibt einer offen.
+    kontext.schliesseStrom();
     kontext.schliesseStrom = kanbanE.strom.oeffne(kontext.slug, () => {}, () => {}, {
       beiRechten: () => ladeListe(kontext, true),
-      beiZugriffsende: () => zeigeZugriffVerloren(kontext)
+      beiZugriffsende: istSchlussrahmen => beendeZugriff(kontext, istSchlussrahmen)
     });
     await ladeListe(kontext, false);
   }
@@ -191,6 +193,34 @@
     element("rechte-erneut").focus();
   }
 
+  // Der Schlussrahmen „zugriff.beendet“ heißt: das Recht ist weg. Ein sonst endgültig geschlossener Strom kann auch das Ende der
+  // Sitzung bedeuten; erst die Antwort des Boards entscheidet (404 Zugriff verloren, 401 Sitzung abgelaufen).
+  async function beendeZugriff(kontext, istSchlussrahmen) {
+    if (!istAktuell(kontext)) {
+      return;
+    }
+
+    if (istSchlussrahmen) {
+      zeigeZugriffVerloren(kontext);
+      return;
+    }
+
+    const board = await seite.frage("/api/boards/" + encodeURIComponent(kontext.slug) + "?kartenProSpalte=1");
+    if (!istAktuell(kontext)) {
+      return;
+    }
+
+    if (board.status === 401) {
+      kontext.schliesseStrom();
+      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+      return;
+    }
+
+    if (board.status === 404) {
+      zeigeZugriffVerloren(kontext);
+    }
+  }
+
   function zeigeZugriffVerloren(kontext) {
     if (!istAktuell(kontext)) {
       return;
@@ -224,10 +254,6 @@
     }
   }
 
-  function oeffneBoardauswahl() {
-    element("board-umschalter").click();
-  }
-
   function zeichneListe(kontext) {
     const fokus = merkeFokusInDerListe();
     const administratoren = kontext.liste.filter(eintrag => eintrag.stufe === "administrator").length;
@@ -243,7 +269,20 @@
 
     const zeilen = kontext.liste.map(eintrag => baueZeile(kontext, eintrag, eintrag.stufe === "administrator" && administratoren <= 1));
     listeDomElement.replaceChildren(kopfDomElement, ...zeilen);
+    bringeZeilenfehlerWiederAn(kontext);
     stelleFokusWiederHer(fokus);
+  }
+
+  // Ein Hinweis an einer Zeile gehört zum Stand, in dem er entstand: das Nachlesen baut die Zeilen neu, der Hinweis bleibt,
+  // bis die Person die Zeile wieder bedient oder die Zeile aus der Liste verschwindet.
+  function bringeZeilenfehlerWiederAn(kontext) {
+    for (const [kuerzel, fehler] of Array.from(kontext.zeilenfehler)) {
+      if (zeileVon(kuerzel)) {
+        zeichneZeilenfehler(kuerzel, fehler.text, fehler.mitErneut);
+      } else {
+        kontext.zeilenfehler.delete(kuerzel);
+      }
+    }
   }
 
   function baueZeile(kontext, eintrag, istLetzterAdministrator) {
@@ -376,7 +415,8 @@
       return null;
     }
 
-    return { kuerzel: zeileDomElement.dataset.kuerzel, istEntziehen: fokusDomElement.classList.contains("rechte-entziehen") };
+    const position = Array.from(listeDomElement.querySelectorAll(".rechte-zeile:not(.rechte-spalten)")).indexOf(zeileDomElement);
+    return { kuerzel: zeileDomElement.dataset.kuerzel, istEntziehen: fokusDomElement.classList.contains("rechte-entziehen"), position: position };
   }
 
   function stelleFokusWiederHer(fokus) {
@@ -386,6 +426,7 @@
 
     const zeileDomElement = zeileVon(fokus.kuerzel);
     if (!zeileDomElement) {
+      fokussiereNachbarzeile(fokus.position);
       return;
     }
 
@@ -395,6 +436,17 @@
     }
 
     zielDomElement.focus({ preventScroll: true });
+  }
+
+  // Eine Zeile, die ein anderer Weg entfernt hat, nimmt den Fokus nicht mit in den Body: er geht an die Zeile, die nachgerückt ist.
+  function fokussiereNachbarzeile(position) {
+    const zeilen = Array.from(listeDomElement.querySelectorAll(".rechte-zeile:not(.rechte-spalten)"));
+    if (zeilen.length === 0) {
+      element("rechte-titel").focus({ preventScroll: true });
+      return;
+    }
+
+    zeilen[Math.min(position, zeilen.length - 1)].querySelector("input:checked").focus({ preventScroll: true });
   }
 
   function zeileVon(kuerzel) {
@@ -525,11 +577,23 @@
 
     zeigeZeilenfehler(kuerzel, fehler.text, fehler.erneut);
     if (fehler.nachlesen) {
-      ladeListe(kontext, false).then(() => zeigeZeilenfehler(kuerzel, fehler.text, fehler.erneut));
+      ladeListe(kontext, false);
     }
   }
 
   function zeigeZeilenfehler(kuerzel, text, mitErneut) {
+    if (ansicht) {
+      if (text === "") {
+        ansicht.zeilenfehler.delete(kuerzel);
+      } else {
+        ansicht.zeilenfehler.set(kuerzel, { text: text, mitErneut: mitErneut });
+      }
+    }
+
+    zeichneZeilenfehler(kuerzel, text, mitErneut);
+  }
+
+  function zeichneZeilenfehler(kuerzel, text, mitErneut) {
     const zeileDomElement = zeileVon(kuerzel);
     if (!zeileDomElement) {
       return;
@@ -543,7 +607,10 @@
       erneutDomElement.type = "button";
       erneutDomElement.className = "btn";
       erneutDomElement.textContent = "Erneut versuchen";
-      erneutDomElement.addEventListener("click", () => ladeListe(ansicht, false));
+      erneutDomElement.addEventListener("click", () => {
+        ansicht.zeilenfehler.delete(kuerzel);
+        ladeListe(ansicht, false);
+      });
       meldungDomElement.append(" ", erneutDomElement);
     }
   }
@@ -574,7 +641,7 @@
 
     const bekannt = fehlertexte.get(code);
     if (bekannt) {
-      return { text: bekannt, erneut: false, nachlesen: true };
+      return { text: bekannt, erneut: code === "recht.letzter-administrator", nachlesen: true };
     }
 
     return { text: texte.allgemein, erneut: false, nachlesen: false };
@@ -806,6 +873,11 @@
     if (istSchonVergeben) {
       leereSuche();
       kontext.auswahl = null;
+    }
+
+    // Der Knopf „Erneut versuchen“ ist mit dem Hinweis verschwunden; der Fokus geht dorthin, wo die Person weitermacht.
+    if (!element("rechte-bereich").hidden && istAktuell(kontext)) {
+      (istSchonVergeben ? sucheDomElement : gebenDomElement).focus({ preventScroll: true });
     }
   }
 

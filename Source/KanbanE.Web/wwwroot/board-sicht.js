@@ -790,8 +790,8 @@
   neueAufgabeDomElement.addEventListener("click", function () {
     kanbanE.aufgabeNeu.oeffne(null);
   });
-  document.getElementById("hinweis-boardauswahl-knopf").addEventListener("click", function () {
-    document.getElementById("board-umschalter").click();
+  document.getElementById("hinweis-boardauswahl-knopf").addEventListener("click", function (ereignis) {
+    kanbanE.boardAnlegen.oeffneAuswahl(ereignis);
   });
   kanbanE.boardsicht = {
     zeige: zeige,
