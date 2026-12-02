@@ -135,6 +135,17 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
         return boards.ToArray();
     }
 
+    public static string[] Boardtitel(Aufgabenbild bild)
+    {
+        var titel = new List<string>();
+        foreach (var platz in bild.Boards)
+        {
+            titel.Add(platz.Boardtitel);
+        }
+
+        return titel.ToArray();
+    }
+
     public static string[] Zustaendige(Aufgabenbild bild)
     {
         var zustaendige = new List<string>();

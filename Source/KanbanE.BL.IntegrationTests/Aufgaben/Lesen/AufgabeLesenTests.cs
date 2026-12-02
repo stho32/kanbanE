@@ -1,5 +1,6 @@
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.IntegrationTests.Boards;
+using KanbanE.BL.IntegrationTests.Testhilfen;
 
 namespace KanbanE.BL.IntegrationTests.Aufgaben.Lesen;
 
@@ -122,6 +123,29 @@ public sealed class AufgabeLesenTests
         Assert.That(bild.Boards.Platzanzahl, Is.EqualTo(sichtbare));
         Assert.That(Aufgabenlesewelt.Boards(bild), Is.Ordered, "nach Titel");
         Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(3));
+    }
+
+    [Test]
+    public async Task Wenn_die_Titel_anders_geordnet_sind_als_die_Adressen_dann_kommen_die_Boards_nach_Titel()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var aufgabe = await welt.LegeAnAsync(welt.Entwicklung, "Quer", "In Arbeit");
+        var zebra = await Aufgabenlesewelt.LegeBoardAnAsync(welt.Welt, "Zebra");
+        var mitte = await Aufgabenlesewelt.LegeBoardAnAsync(welt.Welt, "Mitte");
+        await Datenbank.FuehreAusAsync(welt.Welt.Verbindung, $"""
+            UPDATE dbo.Board SET Slug = N'alpha' WHERE Id = {zebra.Id};
+            UPDATE dbo.Board SET Slug = N'beta' WHERE Id = {mitte.Id};
+            """);
+        foreach (var board in new[] { zebra, mitte })
+        {
+            await welt.LegeAuchAufAsync(board, "Zu erledigen", aufgabe);
+            await welt.Welt.GewaehreAsync(board, welt.Welt.Mi, 1);
+        }
+
+        var bild = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString()));
+
+        Assert.That(Aufgabenlesewelt.Boardtitel(bild), Is.EqualTo(new[] { "Entwicklung", "Mitte", "Zebra" }),
+            "Zebra liegt unter dem Slug alpha, Mitte unter beta: nach Titel, nicht nach Slug");
     }
 
     [Test]
