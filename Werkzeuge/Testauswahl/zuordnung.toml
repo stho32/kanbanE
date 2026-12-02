@@ -227,11 +227,13 @@ muster = "Source/KanbanE.Web/wwwroot/board-*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/karte-*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/aufgabe-*"
 wirkung = "thema"

@@ -165,3 +165,10 @@ name = "#177 – KarteBewegenTests mit verschachtelten Hilfstypen"
 pfade = ["Source/KanbanE.BL.IntegrationTests/Boards/KarteBewegenTests.cs"]
 muss = ["KanbanE.BL.IntegrationTests.Boards.KarteBewegenTests"]
 ausgang = 10
+
+[[fall]]
+name = "I0099 – board-sicht.js trägt Adresse, Verlauf und Kartenlink des Aufgabenfensters"
+pfade = ["Source/KanbanE.Web/wwwroot/board-sicht.js"]
+erwartet = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests"]
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests"]
+ausgang = 10
