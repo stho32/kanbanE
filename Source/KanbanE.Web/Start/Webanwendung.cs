@@ -27,6 +27,7 @@ using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.BL.Start;
 using KanbanE.BL.Zertifikate;
+using KanbanE.Web.Ablage;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Aufgaben;
@@ -96,6 +97,7 @@ internal static class Webanwendung
         var benutzerAnlegen = new BenutzerAnlegen(benutzerRepository, passwort, TimeProvider.System);
         Fehlerprotokoll.Setze(app);
         Ablageendpunkt.ProtokolliereAbweisung(app);
+        Ablageverwaltungsendpunkt.ProtokolliereAbweisung(app);
         Einrichtungssperre.Setze(app, einrichtungsstand);
         Herkunftspruefung.Setze(app);
 
@@ -123,6 +125,7 @@ internal static class Webanwendung
         ApiBeschreibung.Bilde(app);
         Einrichtungsendpunkt.Bilde(app, einrichtung);
         Ablageendpunkt.Bilde(app, ablage);
+        Ablageverwaltungsendpunkt.Bilde(app, ablage);
         Anmeldeendpunkt.Bilde(app);
         Keyendpunkt.Bilde(app, new ApiKeyAnlegen(keys, zufall, TimeProvider.System, Log.Logger));
         Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz, TimeProvider.System));
