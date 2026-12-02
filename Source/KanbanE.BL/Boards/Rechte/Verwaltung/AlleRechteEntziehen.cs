@@ -24,7 +24,9 @@ internal sealed class AlleRechteEntziehen
         var aenderungen = entzogen.Select(recht => new Rechtsaenderung("recht.entzogen", recht.BoardId, benutzerId, Stufenregel.Wort(recht.Stufe),
             null, handelnder.Id, handelnder.PersonId, jetzt)).ToList();
         var meldungen = await _ereignisse.RechtsaenderungenAnhaengenAsync(tx, aenderungen, ct);
-        var verwaiste = await RechteRepository.LiesOhneAdministratorAsync(tx, entzogen.Select(recht => recht.BoardId).ToList(), ct);
+        // Verwaist „durch dieses Entziehen“ kann nur ein Board werden, auf dem er Administrator war (R00037, Kriterium „Liste“).
+        var warAdministrator = entzogen.Where(recht => recht.Stufe == Boardstufe.Administrator).Select(recht => recht.BoardId).ToList();
+        var verwaiste = await RechteRepository.LiesOhneAdministratorAsync(tx, warAdministrator, ct);
         return new Rechteentzug(entzogen.Count, verwaiste, meldungen);
     }
 }
