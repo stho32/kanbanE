@@ -16,9 +16,9 @@ internal sealed class EreignisRepository
         DECLARE @Geschrieben TABLE (Nr BIGINT NOT NULL);
 
         INSERT INTO dbo.AufgabeEreignis (Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId,
-                                        Art, AufgabeId, BoardId, NeuerWert)
+                                        Art, AufgabeId, BoardId, AlterWert, NeuerWert)
              OUTPUT INSERTED.Nr INTO @Geschrieben
-             VALUES (@Jetzt, @Jetzt, 0, @BenutzerId, @PersonId, @Art, @AufgabeId, @BoardId, @NeuerWert);
+             VALUES (@Jetzt, @Jetzt, 0, @BenutzerId, @PersonId, @Art, @AufgabeId, @BoardId, @AlterWert, @NeuerWert);
 
         SELECT Nr
           FROM @Geschrieben;
@@ -89,7 +89,7 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@Jetzt", anlage.Zeitpunkt), new("@BenutzerId", anlage.BenutzerId), new("@Art", art),
-            new("@AufgabeId", anlage.AufgabeId), new("@BoardId", anlage.BoardId), new("@NeuerWert", wert),
+            new("@AufgabeId", anlage.AufgabeId), new("@BoardId", anlage.BoardId), new("@AlterWert", DBNull.Value), new("@NeuerWert", wert),
             new("@PersonId", OptionaleId(anlage.PersonId))
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
@@ -103,7 +103,30 @@ internal sealed class EreignisRepository
         Abfrageparameter[] parameter =
         [
             new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", "aufgabe.beschreibung"), new("@AufgabeId", aufgabeId),
-            new("@BoardId", DBNull.Value), new("@NeuerWert", text), new("@PersonId", OptionaleId(benutzer.PersonId))
+            new("@BoardId", DBNull.Value), new("@AlterWert", DBNull.Value), new("@NeuerWert", text), new("@PersonId", OptionaleId(benutzer.PersonId))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
+        return nummern.Single();
+    }
+
+    // Gesetzt steht die Herkunft im neuen Wert, entfernt im alten — je per Id der Anwendung, nie per Kürzel (ADR-0049 Festlegung 5);
+    // der Verweis wird serialisiert, nie verkettet (Angriffsmatrix I0108 H1, H2).
+    public async Task<long> AufgabeHerkunftAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        int anwendungId, string verweis, bool gesetzt, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        var wert = JsonSerializer.Serialize(new { anwendungId, verweis });
+        object alterWert = wert;
+        object neuerWert = DBNull.Value;
+        if (gesetzt)
+        {
+            alterWert = DBNull.Value;
+            neuerWert = wert;
+        }
+
+        Abfrageparameter[] parameter =
+        [
+            new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", "aufgabe.herkunft"), new("@AufgabeId", aufgabeId),
+            new("@BoardId", DBNull.Value), new("@AlterWert", alterWert), new("@NeuerWert", neuerWert), new("@PersonId", OptionaleId(benutzer.PersonId))
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return nummern.Single();

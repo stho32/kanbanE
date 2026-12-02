@@ -38,6 +38,19 @@ public sealed class AnwendungRepository
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
         """;
 
+    // Kuerzel ist BIN2: die Frage „welche Id hat dieses Kürzel“ vergleicht binär, ohne Präfix (Angriffsmatrix I0108 E8).
+    private const string LiesIdFuerKuerzel = """
+        SELECT Id
+          FROM dbo.Anwendung
+         WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
+        """;
+    // Wer eine Herkunft setzt, hält die Zeile der Anwendung bis zum Commit; das Entfernen der Anwendung wartet darauf (E6, R3, R4).
+    private const string SperreAnwendung = """
+        SELECT COUNT(*)
+          FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK)
+         WHERE Id = @Id;
+        """;
+
     private readonly string _verbindungszeichenfolge;
     private readonly Func<CancellationToken, Task>? _nachDemZaehlen;
     private readonly SqlZugriff _zugriff = new();
@@ -53,6 +66,24 @@ public sealed class AnwendungRepository
     internal async Task<IReadOnlyList<Anwendung>> LiesAsync(CancellationToken ct = default) =>
         await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(LiesAnwendungen, [], LiesAnwendung, ct), ct);
+
+    internal async Task<int?> IdFuerKuerzelAsync(string kuerzel, CancellationToken ct = default)
+    {
+        var ids = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(LiesIdFuerKuerzel, [new("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct), ct);
+        if (ids.Count == 0)
+        {
+            return null;
+        }
+
+        return ids[0];
+    }
+
+    internal static async Task<bool> SperreAsync(SqlTransaktion transaktion, int id, CancellationToken ct)
+    {
+        var anzahl = await transaktion.LiesAsync(SperreAnwendung, [new("@Id", id)], leser => leser.GetInt32(0), ct);
+        return anzahl.Single() == 1;
+    }
 
     internal async Task<Anwendungsausgang> AnlegenAsync(Anwendung anwendung, int benutzerId, DateTimeOffset jetzt,
         CancellationToken ct = default)

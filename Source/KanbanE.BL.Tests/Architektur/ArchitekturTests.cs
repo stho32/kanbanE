@@ -87,6 +87,7 @@ public class ArchitekturTests
     [TestCase("AufgabeBeschreibung", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("AufgabeLabel", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("Klasse", "Klassenvorgabe/KlassenRepository.cs")]
+    [TestCase("AufgabeHerkunft", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("AufgabeEreignis", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Spaltenwechsel", "Ereignisse/EreignisRepository.cs")]
     public void R4_jede_Boardtabelle_hat_genau_ein_schreibendes_Repository(string tabelle, string repository)
@@ -159,6 +160,7 @@ public class ArchitekturTests
         [
             Path.Combine("Aufgaben", "Aendern", "AufgabenaenderungTransaktion.cs"),
             Path.Combine("Aufgaben", "AufgabeAnlegen.cs"),
+            Path.Combine("Aufgaben", "Aufgabenherkunft", "AufgabenherkunftTransaktion.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortaenderung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortsetzung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.cs"),

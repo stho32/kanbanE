@@ -4,7 +4,7 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Aufgaben;
 
-// Einziger Schreiber von dbo.Aufgabe, dbo.AufgabeZustaendige, dbo.AufgabeBeschreibung und dbo.AufgabeLabel.
+// Einziger Schreiber von dbo.Aufgabe, dbo.AufgabeZustaendige, dbo.AufgabeBeschreibung, dbo.AufgabeLabel und dbo.AufgabeHerkunft.
 internal sealed class AufgabenRepository
 {
     private const string FuegeAufgabeEin = """
@@ -86,6 +86,28 @@ internal sealed class AufgabenRepository
         IF @@ROWCOUNT = 0
             INSERT INTO dbo.AufgabeBeschreibung (AufgabeId, Text)
                  VALUES (@AufgabeId, @Text);
+        """;
+
+    // Unter der Sperre der Aufgabe: alle Schreiber ihrer Herkunft warten aufeinander, Zählen und Einfügen sind eins (S2, S4).
+    private const string ZaehleHerkunft = """
+        SELECT COUNT(*),
+               ISNULL(SUM(CASE WHEN AnwendungId = @AnwendungId AND Verweis = @Verweis THEN 1 ELSE 0 END), 0)
+          FROM dbo.AufgabeHerkunft
+         WHERE AufgabeId = @AufgabeId;
+        """;
+
+    private const string FuegeHerkunftEin = """
+        INSERT INTO dbo.AufgabeHerkunft (AufgabeId, AnwendungId, Verweis)
+             VALUES (@AufgabeId, @AnwendungId, @Verweis);
+        """;
+
+    // Verweis ist BIN2: entfernt wird genau das Element; „unverändert“ entscheidet die Zahl der gelöschten Zeilen (E7).
+    private const string EntferneHerkunft = """
+        DELETE
+          FROM dbo.AufgabeHerkunft
+         WHERE AufgabeId = @AufgabeId
+           AND AnwendungId = @AnwendungId
+           AND Verweis = @Verweis;
         """;
 
     private const string TrageNummerEin = """
@@ -230,6 +252,40 @@ internal sealed class AufgabenRepository
 
         return DBNull.Value;
     }
+
+    public async Task ErhoeheStandAsync(SqlTransaktion transaktion, Guid id, int gelesenerStand, int benutzerId, DateTimeOffset jetzt,
+        CancellationToken ct)
+    {
+        Abfrageparameter[] stand = [new("@AufgabeId", id), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId), new("@Version", gelesenerStand)];
+        var geschrieben = await transaktion.FuehreAusAsync(SchreibeStandAnfang + SchreibeStandEnde, stand, ct);
+        if (geschrieben != 1)
+        {
+            throw new InvalidOperationException("Der gesperrte Stand der Aufgabe hat sich unter der Sperre verändert.");
+        }
+    }
+
+    public async Task<Herkunftsbestand> ZaehleHerkunftAsync(SqlTransaktion transaktion, Guid id, int anwendungId, string verweis, CancellationToken ct)
+    {
+        var bestaende = await transaktion.LiesAsync(ZaehleHerkunft, HerkunftParameter(id, anwendungId, verweis),
+            leser => new Herkunftsbestand(leser.GetInt32(0), leser.GetInt32(1) > 0), ct);
+        return bestaende.Single();
+    }
+
+    public async Task FuegeHerkunftEinAsync(SqlTransaktion transaktion, Guid id, int anwendungId, string verweis, CancellationToken ct)
+    {
+        await transaktion.FuehreAusAsync(FuegeHerkunftEin, HerkunftParameter(id, anwendungId, verweis), ct);
+    }
+
+    public async Task<bool> EntferneHerkunftAsync(SqlTransaktion transaktion, Guid id, int anwendungId, string verweis, CancellationToken ct)
+    {
+        var entfernt = await transaktion.FuehreAusAsync(EntferneHerkunft, HerkunftParameter(id, anwendungId, verweis), ct);
+        return entfernt > 0;
+    }
+
+    private static Abfrageparameter[] HerkunftParameter(Guid id, int anwendungId, string verweis) =>
+        [new("@AufgabeId", id), new("@AnwendungId", anwendungId), new("@Verweis", verweis)];
 }
 
 internal sealed record GesperrterAufgabenstand(int Version, string Text, string Titel, int? KlasseId, string? Klassenschluessel, DateOnly? Faellig);
+
+internal sealed record Herkunftsbestand(int Anzahl, bool IstVorhanden);

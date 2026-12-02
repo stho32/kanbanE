@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Aufgaben.Aendern;
+using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Aendern;
@@ -53,6 +54,13 @@ public sealed class EreignisinhalteTests
         var bug = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Klasse WHERE Schluessel = 'bug';"))!;
         var felder = await new AufgabeAendern(verbindung, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe),
             new Aenderungsanfrage(null, 2, "Login absichern", new Feldwert("bug"), ["ui", "Team Web"], new Feldwert("2026-12-24")));
+        await Datenbank.FuehreAusAsync(verbindung, $"""
+            INSERT INTO dbo.Anwendung (Kuerzel, Name, GeaendertAm, GeaendertVonBenutzerId)
+                 VALUES ('kd', N'kanbanD', SYSDATETIMEOFFSET(), {welt.Sa.Id});
+            """);
+        var herkunft = new AufgabenherkunftAendern(verbindung, welt.Uhr, verteiler);
+        var herkunftGesetzt = await herkunft.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "kd:I0007", Aufgabenherkunftsrichtung.Setzen);
+        var herkunftEntfernt = await herkunft.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "kd:I0007", Aufgabenherkunftsrichtung.Entfernen);
         var ab = await new BenutzerAnlegen(repository, new GestelltesPasswortverfahren(), welt.Uhr)
             .AnlegenAsync(welt.Sa, new Benutzerrohangaben("anmeldung-ab2", "ab2", "Anna Berg", "Marke-7f3a-Passwort"));
         var setzen = new RechtSetzen(verbindung, welt.Uhr, verteiler);
@@ -74,10 +82,12 @@ public sealed class EreignisinhalteTests
         Assert.That(geloescht, Is.TypeOf<Loeschergebnis.Geloescht>());
         Assert.That(beschrieben, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
         Assert.That(felder, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
+        Assert.That(herkunftGesetzt, Is.TypeOf<Aufgabenherkunftsergebnis.HerkunftGeaendert>());
+        Assert.That(herkunftEntfernt, Is.TypeOf<Aufgabenherkunftsergebnis.HerkunftGeaendert>());
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.klasse", "aufgabe.labels", "aufgabe.titel", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.titel", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
             "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
@@ -94,6 +104,10 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Where(wert => wert.Art == "board.angelegt").Select(wert => wert.Json),
             Is.EqualTo(new[] { """{"titel":"Planung"}""", """{"titel":"Entwicklung"}""" }));
         Assert.That(werte.Single(wert => wert.Art == "benutzer.angelegt").Json, Is.EqualTo("{}"));
+        var kdId = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Anwendung WHERE Kuerzel = 'kd';"))!;
+        Assert.That(werte.Where(wert => wert.Art == "aufgabe.herkunft").Select(wert => wert.Json),
+            Is.EqualTo(new[] { $"{{\"anwendungId\":{kdId},\"verweis\":\"I0007\"}}", $"{{\"anwendungId\":{kdId},\"verweis\":\"I0007\"}}" }),
+            "gesetzt (neuer Wert) und entfernt (alter Wert) per Id der Anwendung");
     }
 
     [TestCase("""{"Kuerzel":"jb"}""", "Kuerzel")]
