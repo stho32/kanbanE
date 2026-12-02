@@ -53,16 +53,19 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
             return;
         }
 
+        string grund;
         try
         {
             Log.Information("strom.geoeffnet boardId={BoardId} benutzerId={BenutzerId} offen={Offen}", id, benutzer.Id, offen);
-            var grund = await SchreibeBisZumEndeAsync(kontext, abo, benutzer, slug, id);
-            Log.Information("strom.beendet boardId={BoardId} grund={Grund}", id, grund);
+            grund = await SchreibeBisZumEndeAsync(kontext, abo, benutzer, slug, id);
         }
         finally
         {
             _plaetze.Gib(benutzer.Id);
         }
+
+        // Erst nach dem Freigeben: wer die Zeile liest, findet den Platz frei.
+        Log.Information("strom.beendet boardId={BoardId} grund={Grund}", id, grund);
     }
 
     private async Task<string> SchreibeBisZumEndeAsync(HttpContext kontext, Ereignisverteiler.Abo abo, AngemeldeterBenutzer benutzer,
