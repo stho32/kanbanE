@@ -47,6 +47,17 @@ internal sealed partial class FehlversucheBremsen : IAsyncDisposable
         return fenster;
     }
 
+    // Erst wenn die Sperre spürbar läuft, unterscheidet sich die richtige Restzeit von den vollen 30 s.
+    public async Task GegebenSeitDemSperrbeginnVergangenAsync(Anfragefenster sperrbeginn, TimeSpan dauer)
+    {
+        var rest = sperrbeginn.Beantwortet + dauer - _uhrDesTestfalls.Elapsed;
+        var mussNochWarten = rest > TimeSpan.Zero;
+        if (mussNochWarten)
+        {
+            await Task.Delay(rest);
+        }
+    }
+
     public async Task<Apiantwort> WennSichEinClientAnmeldetAsync(string anmeldename, string passwort)
     {
         return await _anmelden.WennSichEinClientAnmeldetAsync(anmeldename, passwort);

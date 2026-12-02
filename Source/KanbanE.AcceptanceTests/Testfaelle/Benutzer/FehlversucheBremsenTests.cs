@@ -49,8 +49,9 @@ public class FehlversucheBremsenTests
     public async Task Wenn_mi_und_der_unbekannte_name_xy_je_fuenf_fehlversuche_haben_dann_gleicht_die_antwort_fuer_xy_der_fuer_mi()
     {
         await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
-        var sperrbeginnMi = await bremsen.GegebenFehlversucheMitFensterDesLetztenAsync(Mi, 5);
         var sperrbeginnXy = await bremsen.GegebenFehlversucheMitFensterDesLetztenAsync("xy", 5);
+        var sperrbeginnMi = await bremsen.GegebenFehlversucheMitFensterDesLetztenAsync(Mi, 5);
+        await bremsen.GegebenSeitDemSperrbeginnVergangenAsync(sperrbeginnXy, TimeSpan.FromSeconds(2));
 
         var (fuerMi, abfrageMi) = await bremsen.WennSichEinClientMitFensterAnmeldetAsync(Mi, PasswortVonMi);
         var (fuerXy, abfrageXy) = await bremsen.WennSichEinClientMitFensterAnmeldetAsync("xy", PasswortVonMi);
