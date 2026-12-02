@@ -24,10 +24,15 @@ public sealed class AnwendungsregisterPflegen(AnwendungRepository repository, Ti
             return new(null, fehler);
         }
 
-        var ausgang = await repository.EntfernenAsync(kuerzel, ct);
-        if (ausgang != Anwendungsausgang.Erfolg)
+        var entfernt = await repository.EntfernenAsync(kuerzel, ct);
+        if (entfernt.Ausgang == Anwendungsausgang.Verwendet)
         {
-            return Abgewiesen(ausgang);
+            return new(null, "anwendung.verwendet", entfernt.Aufgaben);
+        }
+
+        if (entfernt.Ausgang != Anwendungsausgang.Erfolg)
+        {
+            return Abgewiesen(entfernt.Ausgang);
         }
 
         protokoll.Information("anwendung.entfernt kuerzel={Kuerzel} benutzerId={BenutzerId}", kuerzel, benutzer.Id);

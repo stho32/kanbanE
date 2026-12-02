@@ -8,10 +8,16 @@ internal static partial class Pfadfeld
     public const string Benutzerunterweg = "/api/benutzer/{kuerzel}";
     private const int Hoechstlaenge = 200;
     private const string Personenunterweg = "/api/personen/{kuerzel}";
+    private const string Herkunftsweg = "/api/aufgaben/{guid}/herkunft/{element}";
 
     public static string Standard(HttpRequest anfrage)
     {
         var pfad = anfrage.Path.Value;
+        if (LiegtUnterEinerHerkunft(pfad))
+        {
+            return Herkunftsweg;
+        }
+
         var liegtUnterEinerPerson = anfrage.Path.StartsWithSegments("/api/personen", StringComparison.OrdinalIgnoreCase, out var personenrest)
             && personenrest.Value?.Trim('/').Length > 0;
         if (liegtUnterEinerPerson)
@@ -47,6 +53,22 @@ internal static partial class Pfadfeld
         }
 
         return Kappe(pfad);
+    }
+
+    // Der Verweis einer Herkunft steht im Pfad (Leitplanke 11, Angriffsmatrix I0108 H4): alles unter /api/aufgaben/*/herkunft wird
+    // zur Vorlage, ohne Groß/Klein, mit leeren Abschnitten (//api/…) und ohne Rücksicht darauf, ob eine Route passt.
+    private static bool LiegtUnterEinerHerkunft(string? pfad)
+    {
+        if (pfad is null)
+        {
+            return false;
+        }
+
+        var segmente = pfad.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return segmente.Length >= 4
+            && string.Equals(segmente[0], "api", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(segmente[1], "aufgaben", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(segmente[3], "herkunft", StringComparison.OrdinalIgnoreCase);
     }
 
     // Vor den Endungsprüfungen: ein Kürzel „info“ oder „bewegen“ unter …/rechte/ ist kein Info- oder Bewegungsweg.

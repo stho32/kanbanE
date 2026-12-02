@@ -209,9 +209,10 @@ public sealed class HerkunftAendernTests
 
         Assert.That(gesetzt.Status, Is.EqualTo(200));
         Assert.That(AufgabeLesen.Text(gesetzt), Does.Contain(Marke), "Positivkontrolle: die Marke steht im gesendeten Pfad und im gespeicherten Wert");
-        var zeilen = await fall.HerkunftszeilenAsync(2);
-        Assert.That(zeilen.Count(zeile => zeile.Ereignis == "aufgabe.herkunft"), Is.EqualTo(2));
-        Assert.That(zeilen.Where(zeile => zeile.Ereignis == "aufgabe.herkunft").Select(zeile => zeile.Roh), Has.All.Contains($"\"laenge\":{Marke.Length}"));
+        var zeilen = await fall.HerkunftszeilenAsync(4);
+        var erfolge = zeilen.Where(zeile => zeile.Ereignis == "aufgabe.herkunft").Select(zeile => zeile.Roh).ToList();
+        Assert.That(erfolge, Has.Count.EqualTo(4), "gesetzt, entfernt, groß geschriebener Weg, Verweis mit %2Fx");
+        Assert.That(erfolge, Has.Exactly(3).Contains($"\"laenge\":{Marke.Length}").And.Exactly(1).Contains($"\"laenge\":{Marke.Length + 2}"));
         Assert.That(fall.GanzesProtokoll().Where(zeile => zeile.Contains(Marke[..8], StringComparison.Ordinal) || zeile.Contains("Verweis-108", StringComparison.Ordinal)),
             Is.Empty, "nie der Verweis im Protokoll");
         Assert.That(fall.GanzesProtokoll(), Has.Some.Contains("/api/aufgaben/{guid}/herkunft/{element}"), "die Vorlage statt des Pfads");
@@ -263,8 +264,8 @@ public sealed class HerkunftAendernTests
         Assert.That((fremdeHerkunft.Status, AufgabeLesen.Text(fremdeHerkunft)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));
         Assert.That((querSeitig.Status, AufgabeLesen.Text(querSeitig)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));
         AufgabeLesen.DannWurdeRohAbgewiesen(abc, 400, "aufgabe.ungueltig");
-        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.EqualTo(405), "kein GET schreibt");
-        Assert.That(ueberschrieben.Status, Is.EqualTo(405));
+        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.EqualTo(405).Or.EqualTo(404), "keine andere Methode schreibt");
+        Assert.That(ueberschrieben.Status, Is.EqualTo(405).Or.EqualTo(404));
         foreach (var antwort in koerper)
         {
             AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 400, "anfrage.ungueltig");

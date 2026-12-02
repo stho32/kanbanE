@@ -32,10 +32,22 @@ public sealed class AnwendungRepository
                GeaendertVonBenutzerId = @BenutzerId
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
         """;
+    // Sperrreihenfolge wie beim Setzen einer Herkunft (Angriffsmatrix I0108 E6): erst die Zeile der Anwendung, dann der Indexbereich ihrer
+    // Herkünfte; gezählt werden Aufgaben, nicht Herkünfte (R1, R3).
+    private const string SperreFuerEntfernen = """
+        SELECT Id
+          FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
+         WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
+        """;
+    private const string ZaehleAufgabenMitHerkunft = """
+        SELECT COUNT(DISTINCT AufgabeId)
+          FROM dbo.AufgabeHerkunft WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
+         WHERE AnwendungId = @Id;
+        """;
     private const string Entferne = """
         DELETE
           FROM dbo.Anwendung
-         WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
+         WHERE Id = @Id;
         """;
 
     // Kuerzel ist BIN2: die Frage „welche Id hat dieses Kürzel“ vergleicht binär, ohne Präfix (Angriffsmatrix I0108 E8).
@@ -45,9 +57,10 @@ public sealed class AnwendungRepository
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
         """;
     // Wer eine Herkunft setzt, hält die Zeile der Anwendung bis zum Commit; das Entfernen der Anwendung wartet darauf (E6, R3, R4).
+    // FORCESEEK: ein Durchsuchen des schmalen Kürzel-Index hielte Bereichssperren über fremde Zeilen und verklemmte sich mit dem Entfernen.
     private const string SperreAnwendung = """
         SELECT COUNT(*)
-          FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK)
+          FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
          WHERE Id = @Id;
         """;
 
@@ -120,11 +133,35 @@ public sealed class AnwendungRepository
         }
     }
 
-    internal async Task<Anwendungsausgang> EntfernenAsync(string kuerzel, CancellationToken ct = default)
+    internal Task<Entfernausgang> EntfernenAsync(string kuerzel, CancellationToken ct = default) =>
+        _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.InTransaktionAsync(transaktion => EntferneUnterSperreAsync(transaktion, kuerzel, ct), ct), ct);
+
+    private async Task<Entfernausgang> EntferneUnterSperreAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
     {
-        var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
-            verbindung.FuehreAusAsync(Entferne, [new("@Kuerzel", kuerzel)], ct), ct);
-        return AusgangDerAenderung(zeilen);
+        var ids = await transaktion.LiesAsync(SperreFuerEntfernen, [new("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct);
+        if (ids.Count == 0)
+        {
+            return new Entfernausgang(Anwendungsausgang.Unbekannt, 0);
+        }
+
+        // Die Suche über das Kürzel sperrt nur den Kürzel-Index; dieselbe Zeilensperre wie beim Setzen einer Herkunft ordnet beide.
+        await SperreAsync(transaktion, ids[0], ct);
+        Abfrageparameter[] id = [new("@Id", ids[0])];
+        var aufgaben = await transaktion.LiesAsync(ZaehleAufgabenMitHerkunft, id, leser => leser.GetInt32(0), ct);
+        var istInGebrauch = aufgaben.Single() > 0;
+        if (istInGebrauch)
+        {
+            return new Entfernausgang(Anwendungsausgang.Verwendet, aufgaben.Single());
+        }
+
+        if (_nachDemZaehlen is not null)
+        {
+            await _nachDemZaehlen(ct);
+        }
+
+        await transaktion.FuehreAusAsync(Entferne, id, ct);
+        return new Entfernausgang(Anwendungsausgang.Erfolg, 0);
     }
 
     private async Task<Anwendungsausgang> LegeUnterSperreAnAsync(SqlTransaktion transaktion,
@@ -187,4 +224,6 @@ public sealed class AnwendungRepository
     }
 }
 
-internal enum Anwendungsausgang { Erfolg, Unbekannt, KuerzelVergeben, NameVergeben, ZuViele }
+internal enum Anwendungsausgang { Erfolg, Unbekannt, KuerzelVergeben, NameVergeben, ZuViele, Verwendet }
+
+internal sealed record Entfernausgang(Anwendungsausgang Ausgang, int Aufgaben);

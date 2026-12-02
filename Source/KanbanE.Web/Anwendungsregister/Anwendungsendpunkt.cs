@@ -16,6 +16,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     private const string Unbekannt = "anwendung.unbekannt";
     private const string KeinRecht = "recht.fehlt";
     private const string Kuerzelfehler = "anwendung.kuerzel-ungueltig";
+    private const string Verwendet = "anwendung.verwendet";
     private const string Eingabefehler =
         "anfrage.ungueltig | " + Kuerzelfehler + " | anwendung.name-ungueltig | anwendung.repository-ungueltig";
 
@@ -33,7 +34,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
             .Fehler(404, Unbekannt).Fehler(409, "anwendung.name-vergeben");
         app.MapDelete(Einzelpfad, EntferneAsync)
             .Beschreibe("Entfernt als Superadmin eine Anwendung aus dem Register.")
-            .Produces(204).Fehler(400, Kuerzelfehler).Fehler(403, KeinRecht).Fehler(404, Unbekannt);
+            .Produces(204).Fehler(400, Kuerzelfehler).Fehler(403, KeinRecht).Fehler(404, Unbekannt).Fehler(409, Verwendet);
     }
 
     private static RouteHandlerBuilder BeschreibeSchreibkoerper(RouteHandlerBuilder route) =>
@@ -98,7 +99,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
         var ergebnis = await pflege.EntfernenAsync(benutzer, kuerzel, kontext.RequestAborted);
         if (ergebnis.Fehlercode is { } fehler)
         {
-            return Abweisen(kontext, fehler, StatusFuer(fehler));
+            return Abweisen(kontext, fehler, StatusFuer(fehler), ergebnis.Aufgaben);
         }
 
         return Results.NoContent();
@@ -150,17 +151,25 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     {
         KeinRecht => StatusCodes.Status403Forbidden,
         Unbekannt => StatusCodes.Status404NotFound,
-        "anwendung.kuerzel-vergeben" or "anwendung.name-vergeben" or "anwendung.zu-viele" => StatusCodes.Status409Conflict,
+        "anwendung.kuerzel-vergeben" or "anwendung.name-vergeben" or "anwendung.zu-viele" or Verwendet => StatusCodes.Status409Conflict,
         Kuerzelfehler or "anwendung.name-ungueltig" or "anwendung.repository-ungueltig" => StatusCodes.Status400BadRequest,
         _ => throw new ArgumentOutOfRangeException(nameof(fehler), fehler, "Kein HTTP-Status für diese Abweisung.")
     };
 
-    private static IResult Abweisen(HttpContext kontext, string fehler, int status)
+    // Bei anwendung.verwendet nennt der Rumpf die Zahl der Aufgaben, die die Anwendung als Herkunft haben (PO #108).
+    private static IResult Abweisen(HttpContext kontext, string fehler, int status, int? aufgaben = null)
     {
         Log.Information("anwendung.abgewiesen grund={Grund}", fehler);
-        return Results.Json(Abweisung.Merke(kontext, fehler), statusCode: status);
+        var antwort = Abweisung.Merke(kontext, fehler);
+        if (aufgaben is int zahl)
+        {
+            return Results.Json(new Verwendungsantwort(antwort.Fehler, zahl), statusCode: status);
+        }
+
+        return Results.Json(antwort, statusCode: status);
     }
 
+    private sealed record Verwendungsantwort(string Fehler, int Aufgaben);
     private sealed record AnwendungslisteAntwort(IReadOnlyList<Anwendung> Anwendungen);
     private sealed record AnwendungAnlegenKoerper([property: JsonRequired] string Kuerzel,
         [property: JsonRequired] string Name, string? Repository = null);

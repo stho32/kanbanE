@@ -34,8 +34,8 @@ public sealed class AnwendungRepositoryTests
         var geaendert = kd with { Repository = null, Name = "kanbanD Server" };
         Assert.That(await repository.AendernAsync(geaendert, 1, Jetzt), Is.EqualTo(Anwendungsausgang.Erfolg));
         Assert.That(await repository.LiesAsync(), Is.EqualTo(new[] { gw, geaendert }));
-        Assert.That(await repository.EntfernenAsync(kd.Kuerzel), Is.EqualTo(Anwendungsausgang.Erfolg));
-        Assert.That(await repository.EntfernenAsync(kd.Kuerzel), Is.EqualTo(Anwendungsausgang.Unbekannt));
+        Assert.That((await repository.EntfernenAsync(kd.Kuerzel)).Ausgang, Is.EqualTo(Anwendungsausgang.Erfolg));
+        Assert.That((await repository.EntfernenAsync(kd.Kuerzel)).Ausgang, Is.EqualTo(Anwendungsausgang.Unbekannt));
         Assert.That(await repository.AendernAsync(geaendert, 1, Jetzt), Is.EqualTo(Anwendungsausgang.Unbekannt));
         Assert.That(await repository.LiesAsync(), Is.EqualTo(new[] { gw }));
     }
