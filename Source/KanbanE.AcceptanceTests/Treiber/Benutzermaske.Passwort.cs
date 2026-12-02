@@ -107,6 +107,20 @@ internal sealed partial class Benutzermaske
     public Task SendeFormularErneutAsync() =>
         seite.EvaluateAsync("() => document.querySelector('#benutzer-neusetzen-dialog form').requestSubmit()");
 
+    // Namen der Spaltenüberschriften im Zugänglichkeitsbaum der Verlaufstabelle (nicht die sichtbaren Texte).
+    public async Task<IReadOnlyList<string>> VerlaufsueberschriftenImBaumAsync()
+    {
+        var ueberschriften = Verlaufstabelle.GetByRole(AriaRole.Columnheader);
+        var anzahl = await ueberschriften.CountAsync();
+        var namen = new List<string>();
+        for (var nummer = 0; nummer < anzahl; nummer++)
+        {
+            namen.Add(await ueberschriften.Nth(nummer).EvaluateAsync<string>("element => element.textContent.trim()"));
+        }
+
+        return namen;
+    }
+
     public ILocator Verlaufstabelle => seite.Locator("#benutzer-verlauf-tabelle");
 
     public Task BeantworteVerlaufAsync(int status, string inhalt) =>

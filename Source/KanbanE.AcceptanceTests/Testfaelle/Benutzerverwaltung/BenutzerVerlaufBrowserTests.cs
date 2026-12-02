@@ -48,6 +48,57 @@ public class BenutzerVerlaufBrowserTests
         Assert.That(browser.Konsolenfehler, Is.Empty);
     }
 
+    // WCAG 1.3.1 (UX-Befund #20): Der Zugänglichkeitsbaum nennt Zeit, Art und Durch auf jeder Breite als Spaltenüberschriften,
+    // auch dort, wo die sichtbare Überschriftenzeile der Kartenansicht gegen Feldnamen in den Zellen getauscht ist.
+    [TestCase(360, false)]
+    [TestCase(360, true)]
+    [TestCase(599, false)]
+    [TestCase(600, false)]
+    [TestCase(1280, false)]
+    public async Task Wenn_der_verlauf_gefuellt_ist_dann_nennt_der_zugaenglichkeitsbaum_zeit_art_und_durch_als_spaltenueberschriften(int breite, bool dunkel)
+    {
+        await using var welt = await Welt.GegebenEineEingerichteteInstanzMitMiAsync();
+        await welt.GegebenJbMitEigenemPasswortZweiSitzungenUndKeyAsync();
+        Assert.That((await welt.WennDerSuperadminEinPasswortSetztAsync(Welt.Jb, Welt.NeuesVonJb)).Status, Is.EqualTo(204));
+        await using var browser = await welt.MeldeImBrowserAnAsync(true, dunkel, breite);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+
+        await maske.OeffneVerlaufAsync("jb");
+        await Expect(maske.Verlaufszeilen).ToHaveCountAsync(3);
+
+        Assert.That(await maske.VerlaufsueberschriftenImBaumAsync(), Is.EqualTo(new[] { "Zeit", "Art", "Durch" }));
+        var tabelle = maske.Verlaufstabelle;
+        await Expect(tabelle.GetByRole(Microsoft.Playwright.AriaRole.Row)).ToHaveCountAsync(4);
+        await Expect(tabelle.GetByRole(Microsoft.Playwright.AriaRole.Cell)).ToHaveCountAsync(9);
+        await Expect(tabelle).ToMatchAriaSnapshotAsync("""
+            - table "Verlauf":
+              - rowgroup:
+                - row "Zeit Art Durch":
+                  - columnheader "Zeit"
+                  - columnheader "Art"
+                  - columnheader "Durch"
+            """);
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_eine_unbekannte_art_im_verlauf_steht_dann_erscheint_sie_als_text()
+    {
+        await using var welt = await Welt.GegebenEineEingerichteteInstanzMitMiAsync();
+        await welt.GegebenEinNotwegFuerDenSuperadminAsync();
+        await using var browser = await welt.MeldeImBrowserAnAsync(true);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+
+        await maske.BeantworteVerlaufAsync(200, """{"eintraege":[{"zeitpunkt":"2026-12-01T10:27:00Z","art":"benutzer.zukunft","durch":null,"zusatz":{}}]}""");
+        await maske.OeffneVerlaufAsync("sa");
+
+        await Expect(maske.Verlaufszeilen).ToHaveCountAsync(1);
+        var zeilen = await maske.VerlaufszeilentexteAsync();
+        Assert.That(zeilen.Single(), Does.Contain(" | benutzer.zukunft | Notweg am Server"));
+    }
+
     [Test]
     public async Task Wenn_der_server_langsam_ist_dann_laedt_der_verlauf_und_bei_500_hilft_erneut_laden()
     {
