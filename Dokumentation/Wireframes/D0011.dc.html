@@ -289,6 +289,29 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 }
 /* Nur für die statische Endaufnahme: Startposition rechts, Reiterfolge bleibt links nach rechts. */
 .ansichten-band--am-ende{direction:rtl}
+
+/* I0105 · Kommentare in „Inhalt“; nutzt das Feld und die Rückfrage der Beschreibung. */
+.bild.fensterbild.kommentar-bild{height:auto;min-height:0}
+.kommentar-bild .schleier{position:relative}
+.kommentar-bild .aufgabe-dialog{height:auto}
+.kommentar-fall{width:100%}
+[id^="kommentare-"] .bst-kopf h3{margin:0 0 var(--kd-s2);font-size:16px;font-weight:600}
+[id^="kommentare-"] .bst-kopf .id{color:var(--kd-muted);font:12px var(--kd-mono);overflow-wrap:anywhere}
+.kommentar-liste{list-style:none;margin:0;padding:0;min-width:0}
+.kommentar-eintrag{display:grid;min-width:0;gap:var(--kd-s2);padding:var(--kd-s3) 0}
+.kommentar-eintrag + .kommentar-eintrag{border-top:1px solid var(--kd-line)}
+.kommentar-metadaten{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--kd-s2) var(--kd-s4)}
+.kommentar-metadaten bdi{min-width:0;overflow-wrap:anywhere}
+.kommentar-metadaten time{color:var(--kd-muted);font-size:12px}
+.kommentar-abschnitt .beschr-edit{border-top:1px solid var(--kd-line);padding-top:var(--kd-s4)}
+.kommentar-abschnitt .beschr-lesetext p{white-space:pre-line}
+.kommentar-frueher{justify-self:start;max-width:100%;text-align:start;color:var(--kd-accent-ink);text-decoration:underline}
+.kommentar-frueher:hover,.kommentar-abschnitt .beschr-lesetext a:hover{color:var(--kd-link-hover)}
+@media(max-width:600px){
+  .kommentar-buehne{margin-inline:-12px}
+  .kommentar-fall .fall-titel{margin-inline:12px}
+  .bild.fensterbild.kommentar-bild{border:0;--kd-ziel:48px}
+}
 </style>
 </helmet>
 </head>
@@ -341,6 +364,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#herkunft-fremde-aenderung">Fremde Änderung</a></li>
     <li><a href="#herkunft-lang">Langer Verweis</a></li>
     <li><a href="#herkunft-notiz">Notiz für den Bau</a></li>
+    <li><a href="#kommentare-uebersicht">Kommentare lesen und schreiben</a></li>
   </ol>
 </header>
 
@@ -18747,6 +18771,1941 @@ Sehr langes Label Sehr langes Label Sehr langes Label </textarea>
     <li><b>Gestaltung:</b> Typografie, eckige Flächen, Kopf und Meldungsfarben wie „Beschreibung“ und „Felder“;
       Projekt-Tokens unverändert. <a href="https://m3.material.io/components/tabs/overview">Material 3 Tabs</a>
       als Lesart für gleichrangige Ansichten mit Auswahllinie, nicht als neues Design-System.</li>
+  </ul>
+</section>
+<section class="bst" id="kommentare-uebersicht">
+  <div class="bst-kopf">
+    <h2>Kommentare · I0105</h2>
+    <p>Zeichenstand für R00049 · Zustände in „Inhalt“. Jeweils hell und dunkel, bis 1120 px, unter 600 px im Vollbild (auch bei 360 und 320 px).</p>
+  </div>
+  <ol class="verz">
+    <li><a href="#kommentare-liste">Neueste Kommentare</a></li>
+    <li><a href="#kommentare-frueher">Frühere Kommentare geladen</a></li>
+    <li><a href="#kommentare-leer">Noch keine Kommentare</a></li>
+    <li><a href="#kommentare-leer-abgewiesen">Eingabe nur aus Leerraum</a></li>
+    <li><a href="#kommentare-zu-lang">Zeichengrenze überschritten</a></li>
+    <li><a href="#kommentare-sendet">Kommentar wird gesendet</a></li>
+    <li><a href="#kommentare-fehler">Senden nicht bestätigt</a></li>
+    <li><a href="#kommentare-fremder-kommentar">Fremder Kommentar während des Entwurfs</a></li>
+    <li><a href="#kommentare-verwerfen">Schließen mit Entwurf</a></li>
+    <li><a href="#kommentare-ohne-recht">Nur lesen</a></li>
+    <li><a href="#kommentare-gesendet">Kommentar gesendet</a></li>
+    <li><a href="#kommentare-notiz">Notiz für den Bau</a></li>
+  </ol>
+</section>
+
+<section class="bst" id="kommentare-liste">
+  <div class="bst-kopf">
+    <h3>Neueste Kommentare <span class="id">#kommentare-liste</span></h3>
+    <p>Liste, gerenderter Markdown-Bericht und Zugang zur früheren Seite.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-liste-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-liste-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-liste-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-liste-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-liste-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-liste-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-liste-hell-kopf">Kommentare</h4></div>
+                    <button type="button" class="aufgabe-knopf kommentar-frueher">Frühere Kommentare zeigen</button>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">vw</bdi> <bdi>Victoria Alexandra Winterstein-Waldemarshausen</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p><strong>Prüfbericht:</strong> Die Anmeldung funktioniert nach der Änderung auch bei einer bereits geöffneten Sitzung. Die Rückkehr zur vorherigen Ansicht steht noch aus.</p>
+                          <ul><li>Anmeldung und Rückmeldung geprüft.</li><li>Rückkehr zur Kartenansicht bitte noch prüfen.</li></ul>
+                          <pre tabindex="0" role="region" aria-label="Prüfprotokoll"><code>pruefung = AnmeldungMitBereitsGeoeffneterSitzungUndRueckkehrZurKartenansicht</code></pre>
+                          <p><a href="https://example.org/" target="_blank" rel="noopener">Prüfanleitung<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-liste-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-liste-hell-feld" class="beschr-feld"
+                        aria-describedby="kommentare-liste-hell-zaehler kommentare-liste-hell-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="kommentare-liste-hell-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-liste-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-liste-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-liste-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-liste-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-liste-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-liste-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-liste-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-liste-dunkel-kopf">Kommentare</h4></div>
+                    <button type="button" class="aufgabe-knopf kommentar-frueher">Frühere Kommentare zeigen</button>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">vw</bdi> <bdi>Victoria Alexandra Winterstein-Waldemarshausen</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p><strong>Prüfbericht:</strong> Die Anmeldung funktioniert nach der Änderung auch bei einer bereits geöffneten Sitzung. Die Rückkehr zur vorherigen Ansicht steht noch aus.</p>
+                          <ul><li>Anmeldung und Rückmeldung geprüft.</li><li>Rückkehr zur Kartenansicht bitte noch prüfen.</li></ul>
+                          <pre tabindex="0" role="region" aria-label="Prüfprotokoll"><code>pruefung = AnmeldungMitBereitsGeoeffneterSitzungUndRueckkehrZurKartenansicht</code></pre>
+                          <p><a href="https://example.org/" target="_blank" rel="noopener">Prüfanleitung<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-liste-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-liste-dunkel-feld" class="beschr-feld"
+                        aria-describedby="kommentare-liste-dunkel-zaehler kommentare-liste-dunkel-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="kommentare-liste-dunkel-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-liste-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-frueher">
+  <div class="bst-kopf">
+    <h3>Frühere Kommentare geladen <span class="id">#kommentare-frueher</span></h3>
+    <p>Die frühere Seite steht oberhalb der bisherigen. Der Fokus liegt auf dem ersten neu geladenen Kommentar.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-frueher-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-frueher-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-frueher-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-frueher-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-frueher-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-frueher-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-frueher-hell-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag fokus" tabindex="-1">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">jb</bdi> <bdi>Jonas Bauer</bdi></strong>
+                          <time datetime="2026-12-02T09:42:00+01:00">02.12.2026, 09:42 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Fehler beim Anmelden bestätigt.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">vw</bdi> <bdi>Victoria Alexandra Winterstein-Waldemarshausen</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p><strong>Prüfbericht:</strong> Die Anmeldung funktioniert nach der Änderung auch bei einer bereits geöffneten Sitzung. Die Rückkehr zur vorherigen Ansicht steht noch aus.</p>
+                          <ul><li>Anmeldung und Rückmeldung geprüft.</li><li>Rückkehr zur Kartenansicht bitte noch prüfen.</li></ul>
+                          <pre tabindex="0" role="region" aria-label="Prüfprotokoll"><code>pruefung = AnmeldungMitBereitsGeoeffneterSitzungUndRueckkehrZurKartenansicht</code></pre>
+                          <p><a href="https://example.org/" target="_blank" rel="noopener">Prüfanleitung<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-frueher-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-frueher-hell-feld" class="beschr-feld"
+                        aria-describedby="kommentare-frueher-hell-zaehler kommentare-frueher-hell-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="kommentare-frueher-hell-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-frueher-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-frueher-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-frueher-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-frueher-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-frueher-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-frueher-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-frueher-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-frueher-dunkel-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag fokus" tabindex="-1">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">jb</bdi> <bdi>Jonas Bauer</bdi></strong>
+                          <time datetime="2026-12-02T09:42:00+01:00">02.12.2026, 09:42 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Fehler beim Anmelden bestätigt.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">vw</bdi> <bdi>Victoria Alexandra Winterstein-Waldemarshausen</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p><strong>Prüfbericht:</strong> Die Anmeldung funktioniert nach der Änderung auch bei einer bereits geöffneten Sitzung. Die Rückkehr zur vorherigen Ansicht steht noch aus.</p>
+                          <ul><li>Anmeldung und Rückmeldung geprüft.</li><li>Rückkehr zur Kartenansicht bitte noch prüfen.</li></ul>
+                          <pre tabindex="0" role="region" aria-label="Prüfprotokoll"><code>pruefung = AnmeldungMitBereitsGeoeffneterSitzungUndRueckkehrZurKartenansicht</code></pre>
+                          <p><a href="https://example.org/" target="_blank" rel="noopener">Prüfanleitung<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-frueher-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-frueher-dunkel-feld" class="beschr-feld"
+                        aria-describedby="kommentare-frueher-dunkel-zaehler kommentare-frueher-dunkel-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="kommentare-frueher-dunkel-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-frueher-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-leer">
+  <div class="bst-kopf">
+    <h3>Noch keine Kommentare <span class="id">#kommentare-leer</span></h3>
+    <p>Der Abschnitt ist leer. Das Schreibfeld ist verfügbar; vor dem ersten Sendeversuch erscheint kein Fehler.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-leer-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-leer-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-leer-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-leer-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-leer-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-leer-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-leer-hell-kopf">Kommentare</h4></div>
+                    <p class="beschr-neben">Noch keine Kommentare.</p>
+                    <div class="beschr-edit">
+                      <label for="kommentare-leer-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-leer-hell-feld" class="beschr-feld"
+                        aria-describedby="kommentare-leer-hell-zaehler kommentare-leer-hell-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="kommentare-leer-hell-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-leer-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-leer-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-leer-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-leer-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-leer-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-leer-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-leer-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-leer-dunkel-kopf">Kommentare</h4></div>
+                    <p class="beschr-neben">Noch keine Kommentare.</p>
+                    <div class="beschr-edit">
+                      <label for="kommentare-leer-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-leer-dunkel-feld" class="beschr-feld"
+                        aria-describedby="kommentare-leer-dunkel-zaehler kommentare-leer-dunkel-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="kommentare-leer-dunkel-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-leer-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-leer-abgewiesen">
+  <div class="bst-kopf">
+    <h3>Eingabe nur aus Leerraum <span class="id">#kommentare-leer-abgewiesen</span></h3>
+    <p>Der Sendeversuch bleibt im Feld. Die Eingabe wird nicht gesendet.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-leer-abgewiesen-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-leer-abgewiesen-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-leer-abgewiesen-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-leer-abgewiesen-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-leer-abgewiesen-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-leer-abgewiesen-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-leer-abgewiesen-hell-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-leer-abgewiesen-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-leer-abgewiesen-hell-feld" class="beschr-feld fokus" aria-invalid="true"
+                        aria-describedby="kommentare-leer-abgewiesen-hell-zaehler kommentare-leer-abgewiesen-hell-hilfe kommentare-leer-abgewiesen-hell-meldung">   </textarea>
+                      <p class="beschr-neben mono" id="kommentare-leer-abgewiesen-hell-zaehler">3 von 20 000 Zeichen</p>
+                      <p class="beschr-meldung aufgabe-fehler" id="kommentare-leer-abgewiesen-hell-meldung" role="alert">Gib einen Kommentar ein.</p>
+                      <p class="beschr-neben" id="kommentare-leer-abgewiesen-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-leer-abgewiesen-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-leer-abgewiesen-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-leer-abgewiesen-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-leer-abgewiesen-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-leer-abgewiesen-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-leer-abgewiesen-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-leer-abgewiesen-dunkel-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-leer-abgewiesen-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-leer-abgewiesen-dunkel-feld" class="beschr-feld fokus" aria-invalid="true"
+                        aria-describedby="kommentare-leer-abgewiesen-dunkel-zaehler kommentare-leer-abgewiesen-dunkel-hilfe kommentare-leer-abgewiesen-dunkel-meldung">   </textarea>
+                      <p class="beschr-neben mono" id="kommentare-leer-abgewiesen-dunkel-zaehler">3 von 20 000 Zeichen</p>
+                      <p class="beschr-meldung aufgabe-fehler" id="kommentare-leer-abgewiesen-dunkel-meldung" role="alert">Gib einen Kommentar ein.</p>
+                      <p class="beschr-neben" id="kommentare-leer-abgewiesen-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-zu-lang">
+  <div class="bst-kopf">
+    <h3>Zeichengrenze überschritten <span class="id">#kommentare-zu-lang</span></h3>
+    <p>„Kommentieren“ ist gesperrt; der Entwurf bleibt vollständig erhalten (hier als Ausschnitt gezeichnet).</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-zu-lang-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-zu-lang-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-zu-lang-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-zu-lang-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-zu-lang-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-zu-lang-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-zu-lang-hell-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-zu-lang-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-zu-lang-hell-feld" class="beschr-feld fokus" aria-invalid="true"
+                        aria-describedby="kommentare-zu-lang-hell-zaehler kommentare-zu-lang-hell-hilfe kommentare-zu-lang-hell-meldung">Prüfbericht: Die Rückkehr zur Kartenansicht funktioniert.
+
+Weitere Prüfschritte folgen. …</textarea>
+                      <p class="beschr-neben mono" id="kommentare-zu-lang-hell-zaehler">20 001 von 20 000 Zeichen</p>
+                      <p class="beschr-meldung aufgabe-fehler" id="kommentare-zu-lang-hell-meldung" role="alert">Der Kommentar darf höchstens 20 000 Zeichen haben.</p>
+                      <p class="beschr-neben" id="kommentare-zu-lang-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button" disabled>Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-zu-lang-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-zu-lang-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-zu-lang-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-zu-lang-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-zu-lang-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-zu-lang-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-zu-lang-dunkel-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-zu-lang-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-zu-lang-dunkel-feld" class="beschr-feld fokus" aria-invalid="true"
+                        aria-describedby="kommentare-zu-lang-dunkel-zaehler kommentare-zu-lang-dunkel-hilfe kommentare-zu-lang-dunkel-meldung">Prüfbericht: Die Rückkehr zur Kartenansicht funktioniert.
+
+Weitere Prüfschritte folgen. …</textarea>
+                      <p class="beschr-neben mono" id="kommentare-zu-lang-dunkel-zaehler">20 001 von 20 000 Zeichen</p>
+                      <p class="beschr-meldung aufgabe-fehler" id="kommentare-zu-lang-dunkel-meldung" role="alert">Der Kommentar darf höchstens 20 000 Zeichen haben.</p>
+                      <p class="beschr-neben" id="kommentare-zu-lang-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button" disabled>Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-sendet">
+  <div class="bst-kopf">
+    <h3>Kommentar wird gesendet <span class="id">#kommentare-sendet</span></h3>
+    <p>Feld und Sendeknopf sind gesperrt. Der Fokus bleibt im Fenster; Schließen ist möglich.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-sendet-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-sendet-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-sendet-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x fokus" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-sendet-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-sendet-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-sendet-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-sendet-hell-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-sendet-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-sendet-hell-feld" class="beschr-feld" disabled
+                        aria-describedby="kommentare-sendet-hell-zaehler kommentare-sendet-hell-hilfe kommentare-sendet-hell-meldung">Erledigt,
+**siehe** Verlauf</textarea>
+                      <p class="beschr-neben mono" id="kommentare-sendet-hell-zaehler">27 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-sendet-hell-meldung" role="status">Kommentar wird gesendet …</p>
+                      <p class="beschr-neben" id="kommentare-sendet-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button" disabled>Sendet …</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-sendet-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-sendet-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-sendet-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x fokus" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-sendet-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-sendet-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-sendet-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-sendet-dunkel-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-sendet-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-sendet-dunkel-feld" class="beschr-feld" disabled
+                        aria-describedby="kommentare-sendet-dunkel-zaehler kommentare-sendet-dunkel-hilfe kommentare-sendet-dunkel-meldung">Erledigt,
+**siehe** Verlauf</textarea>
+                      <p class="beschr-neben mono" id="kommentare-sendet-dunkel-zaehler">27 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-sendet-dunkel-meldung" role="status">Kommentar wird gesendet …</p>
+                      <p class="beschr-neben" id="kommentare-sendet-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button" disabled>Sendet …</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-fehler">
+  <div class="bst-kopf">
+    <h3>Senden nicht bestätigt <span class="id">#kommentare-fehler</span></h3>
+    <p>Der Entwurf bleibt im Feld und kann erneut gesendet werden.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-fehler-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-fehler-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-fehler-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-fehler-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-fehler-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-fehler-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-fehler-hell-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-fehler-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-fehler-hell-feld" class="beschr-feld fokus"
+                        aria-describedby="kommentare-fehler-hell-zaehler kommentare-fehler-hell-hilfe kommentare-fehler-hell-meldung">Erledigt,
+**siehe** Verlauf</textarea>
+                      <p class="beschr-neben mono" id="kommentare-fehler-hell-zaehler">27 von 20 000 Zeichen</p>
+                      <p class="beschr-meldung aufgabe-fehler" id="kommentare-fehler-hell-meldung" role="alert">Das Senden konnte nicht bestätigt werden. Dein Entwurf bleibt erhalten.</p>
+                      <p class="beschr-neben" id="kommentare-fehler-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-fehler-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-fehler-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-fehler-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-fehler-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-fehler-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-fehler-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-fehler-dunkel-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-fehler-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-fehler-dunkel-feld" class="beschr-feld fokus"
+                        aria-describedby="kommentare-fehler-dunkel-zaehler kommentare-fehler-dunkel-hilfe kommentare-fehler-dunkel-meldung">Erledigt,
+**siehe** Verlauf</textarea>
+                      <p class="beschr-neben mono" id="kommentare-fehler-dunkel-zaehler">27 von 20 000 Zeichen</p>
+                      <p class="beschr-meldung aufgabe-fehler" id="kommentare-fehler-dunkel-meldung" role="alert">Das Senden konnte nicht bestätigt werden. Dein Entwurf bleibt erhalten.</p>
+                      <p class="beschr-neben" id="kommentare-fehler-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-fremder-kommentar">
+  <div class="bst-kopf">
+    <h3>Fremder Kommentar während des Entwurfs <span class="id">#kommentare-fremder-kommentar</span></h3>
+    <p>Ein neuer Kommentar steht unten. Feld, Cursor und Fokus bleiben am Entwurf.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-fremder-kommentar-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-fremder-kommentar-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-fremder-kommentar-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-fremder-kommentar-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-fremder-kommentar-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-fremder-kommentar-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-fremder-kommentar-hell-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:02:00+01:00">02.12.2026, 10:02 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Bitte prüfen</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <p class="beschr-meldung beschr-hinweis" role="status">Neuer Kommentar hinzugefügt.</p>
+                    <div class="beschr-edit">
+                      <label for="kommentare-fremder-kommentar-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-fremder-kommentar-hell-feld" class="beschr-feld fokus"
+                        aria-describedby="kommentare-fremder-kommentar-hell-zaehler kommentare-fremder-kommentar-hell-hilfe">Ich prüfe noch den zweiten Schritt.</textarea>
+                      <p class="beschr-neben mono" id="kommentare-fremder-kommentar-hell-zaehler">35 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-fremder-kommentar-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-fremder-kommentar-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-fremder-kommentar-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-fremder-kommentar-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-fremder-kommentar-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-fremder-kommentar-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-fremder-kommentar-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-fremder-kommentar-dunkel-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:02:00+01:00">02.12.2026, 10:02 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Bitte prüfen</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <p class="beschr-meldung beschr-hinweis" role="status">Neuer Kommentar hinzugefügt.</p>
+                    <div class="beschr-edit">
+                      <label for="kommentare-fremder-kommentar-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-fremder-kommentar-dunkel-feld" class="beschr-feld fokus"
+                        aria-describedby="kommentare-fremder-kommentar-dunkel-zaehler kommentare-fremder-kommentar-dunkel-hilfe">Ich prüfe noch den zweiten Schritt.</textarea>
+                      <p class="beschr-neben mono" id="kommentare-fremder-kommentar-dunkel-zaehler">35 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-fremder-kommentar-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-verwerfen">
+  <div class="bst-kopf">
+    <h3>Schließen mit Entwurf <span class="id">#kommentare-verwerfen</span></h3>
+    <p>Inline-Rückfrage unter dem Entwurf; der Startfokus liegt auf „Weiter bearbeiten“.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-verwerfen-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-verwerfen-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-verwerfen-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-verwerfen-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-verwerfen-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-verwerfen-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-verwerfen-hell-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-verwerfen-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-verwerfen-hell-feld" class="beschr-feld" readonly tabindex="-1"
+                        aria-describedby="kommentare-verwerfen-hell-zaehler kommentare-verwerfen-hell-hilfe">Ich prüfe noch den zweiten Schritt.</textarea>
+                      <p class="beschr-neben mono" id="kommentare-verwerfen-hell-zaehler">35 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-verwerfen-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                    </div>
+                    <div class="beschr-entscheidung" role="group" aria-labelledby="kommentare-verwerfen-hell-frage">
+                      <h5 id="kommentare-verwerfen-hell-frage">Entwurf verwerfen?</h5>
+                      <p>Deine Änderungen sind noch nicht gespeichert.</p>
+                      <div class="beschr-aktionen">
+                        <button class="aufgabe-knopf fokus beschr-haupt" type="button">Weiter bearbeiten</button>
+                        <button class="aufgabe-knopf" type="button">Entwurf verwerfen</button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-verwerfen-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-verwerfen-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-verwerfen-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-verwerfen-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-verwerfen-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-verwerfen-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-verwerfen-dunkel-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-verwerfen-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-verwerfen-dunkel-feld" class="beschr-feld" readonly tabindex="-1"
+                        aria-describedby="kommentare-verwerfen-dunkel-zaehler kommentare-verwerfen-dunkel-hilfe">Ich prüfe noch den zweiten Schritt.</textarea>
+                      <p class="beschr-neben mono" id="kommentare-verwerfen-dunkel-zaehler">35 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" id="kommentare-verwerfen-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                    </div>
+                    <div class="beschr-entscheidung" role="group" aria-labelledby="kommentare-verwerfen-dunkel-frage">
+                      <h5 id="kommentare-verwerfen-dunkel-frage">Entwurf verwerfen?</h5>
+                      <p>Deine Änderungen sind noch nicht gespeichert.</p>
+                      <div class="beschr-aktionen">
+                        <button class="aufgabe-knopf fokus beschr-haupt" type="button">Weiter bearbeiten</button>
+                        <button class="aufgabe-knopf" type="button">Entwurf verwerfen</button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-ohne-recht">
+  <div class="bst-kopf">
+    <h3>Nur lesen <span class="id">#kommentare-ohne-recht</span></h3>
+    <p>Dieselbe Seite wie oben, ohne Eingabefeld und ohne Sendeknopf. Frühere Kommentare bleiben zugänglich.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-ohne-recht-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>jb</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-ohne-recht-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-ohne-recht-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-ohne-recht-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-ohne-recht-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-ohne-recht-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-ohne-recht-hell-kopf">Kommentare</h4></div>
+                    <button type="button" class="aufgabe-knopf kommentar-frueher">Frühere Kommentare zeigen</button>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">vw</bdi> <bdi>Victoria Alexandra Winterstein-Waldemarshausen</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p><strong>Prüfbericht:</strong> Die Anmeldung funktioniert nach der Änderung auch bei einer bereits geöffneten Sitzung. Die Rückkehr zur vorherigen Ansicht steht noch aus.</p>
+                          <ul><li>Anmeldung und Rückmeldung geprüft.</li><li>Rückkehr zur Kartenansicht bitte noch prüfen.</li></ul>
+                          <pre tabindex="0" role="region" aria-label="Prüfprotokoll"><code>pruefung = AnmeldungMitBereitsGeoeffneterSitzungUndRueckkehrZurKartenansicht</code></pre>
+                          <p><a href="https://example.org/" target="_blank" rel="noopener">Prüfanleitung<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+                        </div>
+                      </li>
+                    </ol>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-ohne-recht-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>jb</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-ohne-recht-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-ohne-recht-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-ohne-recht-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-ohne-recht-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-ohne-recht-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-ohne-recht-dunkel-kopf">Kommentare</h4></div>
+                    <button type="button" class="aufgabe-knopf kommentar-frueher">Frühere Kommentare zeigen</button>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">vw</bdi> <bdi>Victoria Alexandra Winterstein-Waldemarshausen</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p><strong>Prüfbericht:</strong> Die Anmeldung funktioniert nach der Änderung auch bei einer bereits geöffneten Sitzung. Die Rückkehr zur vorherigen Ansicht steht noch aus.</p>
+                          <ul><li>Anmeldung und Rückmeldung geprüft.</li><li>Rückkehr zur Kartenansicht bitte noch prüfen.</li></ul>
+                          <pre tabindex="0" role="region" aria-label="Prüfprotokoll"><code>pruefung = AnmeldungMitBereitsGeoeffneterSitzungUndRueckkehrZurKartenansicht</code></pre>
+                          <p><a href="https://example.org/" target="_blank" rel="noopener">Prüfanleitung<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></p>
+                        </div>
+                      </li>
+                    </ol>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="kommentare-gesendet">
+  <div class="bst-kopf">
+    <h3>Kommentar gesendet <span class="id">#kommentare-gesendet</span></h3>
+    <p>Der neue Kommentar steht einmal unten. Das leere Feld hat wieder sichtbar den Fokus.</p>
+  </div>
+  <div class="buehne kommentar-buehne">
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Hell · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="light" data-zustand="kommentare-gesendet-hell">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-gesendet-hell-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-gesendet-hell-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-gesendet-hell-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-gesendet-hell-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-gesendet-hell-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-gesendet-hell-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:03:00+01:00">02.12.2026, 10:03 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Erledigt,
+                          <strong>siehe</strong> Verlauf</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-gesendet-hell-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-gesendet-hell-feld" class="beschr-feld fokus"
+                        aria-describedby="kommentare-gesendet-hell-zaehler kommentare-gesendet-hell-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="kommentare-gesendet-hell-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" role="status">Kommentar gesendet.</p>
+                      <p class="beschr-neben" id="kommentare-gesendet-hell-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall kommentar-fall">
+      <figcaption class="fall-titel">Dunkel · bis 1120 px</figcaption>
+      <div class="bild fensterbild kommentar-bild" data-theme="dark" data-zustand="kommentare-gesendet-dunkel">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="kommentare-gesendet-dunkel-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="kommentare-gesendet-dunkel-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="aufgabe-rolle">
+              <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><bdi class="person-kuerzel mono">mi</bdi> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="kommentare-gesendet-dunkel-beschreibung">
+                    <div class="beschr-kopf"><h4 id="kommentare-gesendet-dunkel-beschreibung">Beschreibung</h4></div>
+                    <p class="beschr-neben">Noch keine Beschreibung.</p>
+                  </section>
+                  <section class="beschr kommentar-abschnitt" aria-labelledby="kommentare-gesendet-dunkel-kopf">
+                    <div class="beschr-kopf"><h4 id="kommentare-gesendet-dunkel-kopf">Kommentare</h4></div>
+                    <ol class="kommentar-liste" role="list">
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:00:00+01:00">02.12.2026, 10:00 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Ich stelle den Fehler nach.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">sa</bdi> <bdi>Superadmin</bdi></strong>
+                          <time datetime="2026-12-02T10:01:00+01:00">02.12.2026, 10:01 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Die neue Fassung ist bereit.</p>
+                        </div>
+                      </li>
+                      <li class="kommentar-eintrag">
+                        <div class="kommentar-metadaten">
+                          <strong><bdi class="person-kuerzel mono">mi</bdi> <bdi>Mira Imhof</bdi></strong>
+                          <time datetime="2026-12-02T10:03:00+01:00">02.12.2026, 10:03 Uhr</time>
+                        </div>
+                        <div class="beschr-lesetext">
+                          <p>Erledigt,
+                          <strong>siehe</strong> Verlauf</p>
+                        </div>
+                      </li>
+                    </ol>
+                    <div class="beschr-edit">
+                      <label for="kommentare-gesendet-dunkel-feld">Kommentar (Markdown)</label>
+                      <textarea id="kommentare-gesendet-dunkel-feld" class="beschr-feld fokus"
+                        aria-describedby="kommentare-gesendet-dunkel-zaehler kommentare-gesendet-dunkel-hilfe"></textarea>
+                      <p class="beschr-neben mono" id="kommentare-gesendet-dunkel-zaehler">0 von 20 000 Zeichen</p>
+                      <p class="beschr-neben" role="status">Kommentar gesendet.</p>
+                      <p class="beschr-neben" id="kommentare-gesendet-dunkel-hilfe"><kbd>Strg</kbd> + <kbd>Enter</kbd> sendet · <kbd>Enter</kbd> beginnt eine neue Zeile · <kbd>Esc</kbd> verwirft.</p>
+                      <div class="beschr-aktionen"><button class="aufgabe-knopf beschr-haupt" type="button">Kommentieren</button></div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst notiz" id="kommentare-notiz">
+  <div class="bst-kopf"><h2>Kommentare · Notiz für den Bau</h2></div>
+  <ul>
+    <li><b>Liste:</b> Neueste Seite zuerst abrufen, innerhalb der Liste in Eingangsreihenfolge anzeigen,
+      auch bei gleichem Zeitpunkt. Zeitpunkt in deutscher Ortszeit; Kürzel und Name stehen als Text,
+      ohne Abschneiden. Kommentare sind unveränderlich; es gibt keine Aktionen zum Ändern oder Löschen.
+      Wer nur lesen darf, hat dieselbe Liste bzw. denselben Leerzustand, aber kein Eingabefeld und keinen Sendeknopf.
+      „über Key von …“ gehört erst zu I0032.</li>
+    <li><b>Frühere Kommentare:</b> „Frühere Kommentare zeigen“ steht oberhalb der Liste, solange eine frühere
+      Seite existiert. Sie wird oberhalb eingefügt; Fokus auf den ersten neu geladenen Kommentar
+      (kein zusätzlicher Tabstopp). Bei einem Ladefehler bleiben vorhandene Kommentare und Entwurf stehen;
+      „Frühere Kommentare konnten nicht geladen werden.“ wird am Knopf angesagt, der erneut bedienbar bleibt.</li>
+    <li><b>Darstellung:</b> Markdown über dieselbe Senke wie „Beschreibung“; Personen und Rohtext sind Text.
+      Wie bei der Beschreibung: sichtbarer Link mit Unterstreichung und Hinweis „(öffnet in einem neuen Tab)“
+      für Hilfstechnik, kein eingebettetes Bild; fremdes Markup bleibt Text. Nur überbreite Tabellen und Codeblöcke
+      scrollen in einer eigenen, beschrifteten und per Tab erreichbaren Hülle. Absatz, Personenname und Aktionen
+      brechen um; das Fenster selbst scrollt nicht waagerecht.</li>
+    <li><b>Feld:</b> „Kommentar (Markdown)“ ist eine sichtbare Beschriftung. Enter beginnt eine neue Zeile,
+      Strg + Enter sendet wie „Kommentieren“. Den unberührten Leerzustand ohne Fehlermeldung zeigen;
+      beim Sendeversuch mit Leerraum oder leerem Feld bleibt die Eingabe mit Meldung im Feld, ohne Anfrage.
+      Zähler nach Unicode-Codepunkten, kein Abschneiden. Über der Grenze sind weder Knopf noch Tastenkürzel
+      wirksam. Die einzelnen Fehlermeldungen gehören ans Feld und werden angesagt, der Zähler nicht
+      bei jeder Taste. Bei ungültigem Zeichen: „Der Text enthält ein ungültiges Zeichen. Prüfe deine Eingabe.“</li>
+    <li><b>Senden und Fehler:</b> Feld und Senden während der Anfrage sperren; Ansage am Feld, Fokus im Fenster
+      halten. Erfolg hängt genau einmal an, leert das Feld und fokussiert es sichtbar. Abweisung bzw.
+      unbestätigtes Senden lässt den Entwurf stehen, Ansage und Fokus zurück zum Feld; nie automatisch erneut
+      senden. Der Wortlaut bleibt bei ausbleibender Bestätigung offen, ob gespeichert wurde. Späte Antworten
+      nach dem Schließen oder Aufgabenwechsel zeigen nichts mehr.</li>
+    <li><b>Fremder Kommentar:</b> Eintrag unten anhängen, knappe Statusansage neben der Liste; Feld,
+      Fokus, Auswahl und Scrollposition nicht versetzen, Entwurf Zeichen für Zeichen erhalten.
+      Kein Konflikt mit der Beschreibung.</li>
+    <li><b>Verlassen:</b> Esc verwirft den Entwurf ohne Anfrage und lässt das Fenster offen; erst das nächste
+      Esc schließt es. Das offene Kopfmenü hat Vorrang. Bei ✕, Zurück und Aufgabenwechsel mit Entwurf erscheint
+      die Rückfrage inline wie bei „Beschreibung“, ohne weitere Modalebene. „Weiter bearbeiten“ ist der
+      Startfokus; die Aktion stellt Feldfokus und Cursor wieder her. „Entwurf verwerfen“ setzt den bisherigen
+      Schließ- oder Wechselwunsch fort.</li>
+    <li><b>Gestaltung:</b> <code>kd-tokens.css</code> und die freigegebene „Beschreibung“ sind die Vorlage.
+      Material 3 ist nur Lesart: Liste, Textfeld und Inline-Zustände; eckige Form, sichtbarer Fokus und
+      dichtes Raster bleiben beim Projekt. Die Wortlaute für Kommentare sind Vorschläge zur PO-Freigabe.</li>
   </ul>
 </section>
 </main>
