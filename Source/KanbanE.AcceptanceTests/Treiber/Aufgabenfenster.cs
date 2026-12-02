@@ -88,15 +88,25 @@ internal sealed class Aufgabenfenster(IPage seite, IBrowserContext kontext)
         await Assertions.Expect(Fenster.Locator("#aufgabe-fenster-titeltext")).ToHaveTextAsync(titel);
     }
 
+    // Seit R00045 stehen die Platzierungen im Abschnitt „Felder“: das Board der Adresse als „Spalte · <Board>“, die übrigen als Text.
     public async Task ZeigtPlatzierungenAsync(params string[] boardUndSpalte)
     {
-        var zeilen = Fenster.Locator("table tbody tr");
-        await Assertions.Expect(zeilen).ToHaveTextAsync(boardUndSpalte);
+        await Assertions.Expect(Fenster.Locator(".felder-gruppe[data-feld='spalte']")).ToBeVisibleAsync();
+        var felder = new Felderabschnitt(seite);
+        var bis = DateTime.UtcNow.AddSeconds(5);
+        var zeilen = await felder.PlatzierungenAsync();
+        while (!zeilen.SequenceEqual(boardUndSpalte) && DateTime.UtcNow < bis)
+        {
+            await seite.WaitForTimeoutAsync(50);
+            zeilen = await felder.PlatzierungenAsync();
+        }
+
+        Assert.That(zeilen, Is.EqualTo(boardUndSpalte));
     }
 
     public async Task ZeigtZustaendigeAsync(params string[] personen)
     {
-        await Assertions.Expect(Fenster.Locator(".aufgabe-daten ul li")).ToHaveTextAsync(personen);
+        await Assertions.Expect(Fenster.Locator(".aufgabe-daten ul.aufgabe-zustaendige li")).ToHaveTextAsync(personen);
     }
 
     public async Task ZeigtNiemandZustaendigAsync()

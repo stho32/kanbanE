@@ -3,10 +3,13 @@ namespace KanbanE.AcceptanceTests.Treiber;
 internal sealed partial class Anmeldeseite
 {
     private Beschreibungsabschnitt? _beschreibung;
+    private Felderabschnitt? _felder;
 
     public Aufgabenfenster Aufgabenfenster => new(_seite, _kontext);
 
     public Beschreibungsabschnitt Beschreibung => _beschreibung ??= new Beschreibungsabschnitt(_seite);
+
+    public Felderabschnitt Felder => _felder ??= new Felderabschnitt(_seite);
 
     // Wechselt nur das Fragment der Adresse, ohne die Seite neu zu laden (wie ein Link innerhalb der Anwendung).
     public async Task OeffneHashAsync(string hash) => await _seite.EvaluateAsync("hash => { window.location.hash = hash; }", hash);

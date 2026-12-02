@@ -131,6 +131,7 @@ muster = "Source/KanbanE.Web/wwwroot/klassen.*"
 wirkung = "thema"
 thema = "Klassenvorgabe"
 flaeche = "browser"
+direkt = ["FelderImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Klassen*"
 wirkung = "thema"

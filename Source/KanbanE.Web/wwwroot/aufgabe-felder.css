@@ -1,0 +1,38 @@
+/* Abschnitt „Felder“ im Aufgabenfenster (Artboard D0011 #felder-*, R00045); Material 3 nur als Lesart (PO #101). */
+.aufgabe-kopftitel{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.aufgabe-kopftitel .aufgabe-titel{min-width:0}
+.aufgabe-kopfplatz{display:contents}
+.felder-titeleditor{flex-basis:100%}
+.felder{min-width:0;display:grid;align-content:start;gap:12px;overflow-wrap:anywhere}
+.felder h3{margin:0;font-size:13px;font-weight:600}
+.felder-gruppe,.felder-editor{min-width:0;display:grid;gap:4px}
+.felder-gruppe{padding-block-end:8px;border-block-end:1px solid var(--kd-line)}
+.felder-gruppe label,.felder-name{font-weight:600;font-size:12px}
+.felder-hilfe{margin:0;font-size:12px;color:var(--kd-muted);font-weight:400}
+.felder-leer,.felder-wert{margin:0}
+.felder-hilfe[hidden],.felder-meldung[hidden]{display:none}
+.felder-editor :is(input,textarea){width:100%;box-sizing:border-box;font:inherit;color:var(--kd-text);background:var(--kd-surface);
+  border:1px solid var(--kd-line-strong);padding:4px 8px;min-height:max(var(--kd-ziel),var(--kd-row));margin-block:2px}
+.felder-editor textarea{resize:vertical;min-height:84px}
+.felder-editor [aria-invalid=true]{border-color:var(--kd-status-error)}
+.felder-wahl{justify-content:space-between;text-align:start;overflow-wrap:anywhere;border:1px solid var(--kd-line-strong);width:100%}
+.felder-wahl[aria-disabled=true]{color:var(--kd-muted);cursor:default}
+.felder-meldung{padding:8px;margin:0;font-size:13px;font-weight:400}
+.felder-aktionen{justify-content:flex-start;gap:4px}
+.felder-liste,.felder-andere{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.felder-andere{display:grid;gap:2px;font-size:12px}
+.felder-chip,.felder-klasse{display:inline-block;max-width:100%;width:fit-content;padding:1px 6px;overflow-wrap:anywhere;unicode-bidi:isolate}
+.felder-chip{background:var(--kd-sunken);border:1px solid var(--kd-line)}
+.felder-klasse{color:var(--kd-text);background:var(--klasse-grund,var(--kd-sunken));border:1px solid var(--kd-line);
+  border-inline-start:3px solid var(--klasse-linie,var(--kd-line))}
+.felder-klasse-alt{background:var(--kd-sunken);border-inline-start-color:var(--kd-line)}
+.felder-optionen{display:grid;padding:4px;border:1px solid var(--kd-line-strong);background:var(--kd-surface);box-shadow:var(--kd-shadow)}
+.felder-optionen button{justify-content:flex-start;text-align:start;overflow-wrap:anywhere}
+.felder-optionen button[aria-selected=true]{font-weight:600}
+.felder-abgewiesen{border-inline-start:2px solid var(--kd-status-error);padding-inline-start:8px}
+.felder-kalender{display:grid;gap:4px;border:1px solid var(--kd-line);padding:4px}
+.felder-kalenderkopf{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.felder-tage{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.felder-tage button{padding:0;min-width:0}
+.felder-platz bdi{unicode-bidi:isolate}
+.felder-stift{width:max(var(--kd-ziel),var(--kd-row));padding:0}

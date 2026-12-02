@@ -10,6 +10,7 @@
   const fensterDomElement = document.getElementById("aufgabe-fenster");
   const nummerDomElement = document.getElementById("aufgabe-fenster-nr");
   const titeltextDomElement = document.getElementById("aufgabe-fenster-titeltext");
+  const kopfplatzDomElement = document.getElementById("aufgabe-fenster-kopfplatz");
   const aktionenDomElement = document.getElementById("aufgabe-fenster-aktionen");
   const menueDomElement = document.getElementById("aufgabe-fenster-menue");
   const linkKopierenDomElement = document.getElementById("aufgabe-fenster-link-kopieren");
@@ -122,6 +123,7 @@
     aktionenDomElement.hidden = true;
     nummerDomElement.textContent = "";
     titeltextDomElement.textContent = ERSATZTITEL;
+    kopfplatzDomElement.replaceChildren();
     zustandDomElement.textContent = "";
     zustandDomElement.hidden = true;
     lesefehlerDomElement.hidden = true;
@@ -167,12 +169,12 @@
     rasterDomElement.className = "aufgabe-raster";
     const datenDomElement = document.createElement("section");
     datenDomElement.className = "aufgabe-daten";
-    datenDomElement.setAttribute("aria-label", "Platzierungen und Zuständige");
-    datenDomElement.append(baueUeberschrift("Boards und Spalten"), bauePlatzierungen(aufgabe.boards), baueUeberschrift("Zuständige"),
-      baueZustaendige(aufgabe.zustaendige));
+    datenDomElement.setAttribute("aria-label", "Felder und Zuständige");
+    zeigeAbschnitte(datenDomElement, aufgabe, "daten");
+    datenDomElement.append(baueUeberschrift("Zuständige"), baueZustaendige(aufgabe.zustaendige));
     const freiDomElement = document.createElement("div");
     freiDomElement.className = "aufgabe-frei";
-    zeigeAbschnitte(freiDomElement, aufgabe);
+    zeigeAbschnitte(freiDomElement, aufgabe, "frei");
     rasterDomElement.append(datenDomElement, freiDomElement);
     return rasterDomElement;
   }
@@ -183,38 +185,6 @@
     return ueberschriftDomElement;
   }
 
-  function bauePlatzierungen(boards) {
-    const tabelleDomElement = document.createElement("table");
-    tabelleDomElement.setAttribute("aria-label", "Sichtbare Platzierungen");
-    const kopfDomElement = document.createElement("thead");
-    kopfDomElement.append(baueZeile("th", "Board", "Spalte"));
-    const rumpfDomElement = document.createElement("tbody");
-    boards.forEach(function (board) {
-      rumpfDomElement.append(baueZeile("td", board.titel, board.spalte.name));
-    });
-    tabelleDomElement.append(kopfDomElement, rumpfDomElement);
-    return tabelleDomElement;
-  }
-
-  function baueZeile(zellenart, board, spalte) {
-    const zeileDomElement = document.createElement("tr");
-    const boardDomElement = document.createElement("th");
-    boardDomElement.scope = "row";
-    if (zellenart === "th") {
-      boardDomElement.scope = "col";
-    }
-
-    boardDomElement.textContent = board;
-    const spalteDomElement = document.createElement(zellenart);
-    spalteDomElement.textContent = spalte;
-    if (zellenart === "th") {
-      spalteDomElement.scope = "col";
-    }
-
-    zeileDomElement.append(boardDomElement, spalteDomElement);
-    return zeileDomElement;
-  }
-
   function baueZustaendige(zustaendige) {
     if (zustaendige.length === 0) {
       const leerDomElement = document.createElement("p");
@@ -223,6 +193,7 @@
     }
 
     const listeDomElement = document.createElement("ul");
+    listeDomElement.className = "aufgabe-zustaendige";
     zustaendige.forEach(function (person) {
       const eintragDomElement = document.createElement("li");
       const kuerzelDomElement = document.createElement("span");
@@ -236,13 +207,17 @@
     return listeDomElement;
   }
 
-  // Abschnitte späterer Karten (Beschreibung, Teilaufgaben, Kommentare) melden sich an und zeichnen sich selbst in ihren Platz;
-  // scheitert einer, steht nur in seinem Platz eine Meldung, das übrige Fenster bleibt.
-  function zeigeAbschnitte(freiDomElement, aufgabe) {
+  // Abschnitte späterer Karten (Beschreibung, Felder, Teilaufgaben, Kommentare) melden sich an und zeichnen sich selbst in ihren Platz
+  // in der Hauptfläche („frei“) oder rechts („daten“); scheitert einer, steht nur in seinem Platz eine Meldung, das übrige Fenster bleibt.
+  function zeigeAbschnitte(flaecheDomElement, aufgabe, ort) {
     abschnitte.forEach(function (abschnitt) {
+      if (abschnitt.ort !== ort) {
+        return;
+      }
+
       const platzDomElement = document.createElement("section");
       platzDomElement.dataset.abschnitt = abschnitt.name;
-      freiDomElement.append(platzDomElement);
+      flaecheDomElement.append(platzDomElement);
       try {
         abschnitt.zeige(platzDomElement, aufgabe);
       } catch (fehler) {
@@ -306,7 +281,12 @@
   }
 
   function abschnitt(eintrag) {
-    abschnitte.push({ name: eintrag.name, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige, vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc,
+    let ort = "frei";
+    if (eintrag.ort === "daten") {
+      ort = "daten";
+    }
+
+    abschnitte.push({ name: eintrag.name, ort: ort, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige, vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc,
       haeltAuf: eintrag.haeltAuf, beiNeuemStand: eintrag.beiNeuemStand });
     abschnitte.sort(function (links, rechts) {
       return links.reihenfolge - rechts.reihenfolge;
@@ -396,13 +376,13 @@
   function bindeFenster() {
     fensterDomElement.addEventListener("cancel", function (ereignis) {
       ereignis.preventDefault();
-      const nahmEinAbschnittEsc = gibEscAnDieAbschnitte();
-      if (nahmEinAbschnittEsc) {
+      if (!menueDomElement.hidden) {
+        schliesseMenue();
         return;
       }
 
-      if (!menueDomElement.hidden) {
-        schliesseMenue();
+      const nahmEinAbschnittEsc = gibEscAnDieAbschnitte();
+      if (nahmEinAbschnittEsc) {
         return;
       }
 
@@ -435,6 +415,15 @@
   }
 
   bindeFenster();
+  // Der Platz neben dem Titel im Kopf gehört dem Abschnitt „Felder“ (Stift und Editor, Artboard #felder-titel).
+  function kopfplatz() {
+    return kopfplatzDomElement;
+  }
+
+  function setzeTitel(titel) {
+    titeltextDomElement.textContent = titel;
+  }
+
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung };
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, kopfplatz: kopfplatz, setzeTitel: setzeTitel };
 }());
