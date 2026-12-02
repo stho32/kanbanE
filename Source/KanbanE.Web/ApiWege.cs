@@ -21,10 +21,11 @@ internal static class ApiWege
 
             var anonymitaet = Anonymitaet.Des(endpunkt);
             var zugangsgrenze = Zugangsgrenze(endpunkt, anonymitaet);
+            var passwortpflicht = PasswortpflichtDes(endpunkt, anonymitaet);
             foreach (var methode in MethodenDes(endpunkt))
             {
-                Log.Information("api.endpunkt methode={Methode} pfad={Pfad} anonym={Anonym} zugangsgrenze={Zugangsgrenze}",
-                    methode, pfad, anonymitaet.Art, zugangsgrenze);
+                Log.Information("api.endpunkt methode={Methode} pfad={Pfad} anonym={Anonym} zugangsgrenze={Zugangsgrenze} passwortpflicht={Passwortpflicht}",
+                    methode, pfad, anonymitaet.Art, zugangsgrenze, passwortpflicht);
             }
         }
     }
@@ -46,6 +47,26 @@ internal static class ApiWege
             return "auch-key";
         }
         return "sitzung";
+    }
+
+    // Ein anonymer Weg kennt keinen Ausweis und damit keine Pflicht; frei unter der Pflicht ist nur, was gekennzeichnet ist.
+    private static string PasswortpflichtDes(RouteEndpoint endpunkt, Anonymitaet anonymitaet)
+    {
+        var istImmerAnonym = anonymitaet == Anonymitaet.Immer;
+        var istFrei = Passwortpflicht.GiltFuer(endpunkt);
+        if (istImmerAnonym && istFrei)
+        {
+            throw new InvalidOperationException($"Widersprüchliche Freigabe unter der Passwortpflicht: {endpunkt.DisplayName}");
+        }
+        if (istImmerAnonym)
+        {
+            return "anonym";
+        }
+        if (istFrei)
+        {
+            return "frei";
+        }
+        return "gesperrt";
     }
 
     private static IReadOnlyList<string> MethodenDes(RouteEndpoint endpunkt)

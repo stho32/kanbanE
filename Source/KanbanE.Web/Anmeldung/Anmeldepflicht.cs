@@ -48,6 +48,13 @@ internal static class Anmeldepflicht
                 return;
             }
 
+            var mussZuerstDasPasswortWechseln = benutzer.MussPasswortAendern && !Passwortpflicht.GiltFuer(endpunkt);
+            if (mussZuerstDasPasswortWechseln)
+            {
+                await WeiseAbAsync(kontext, StatusCodes.Status403Forbidden, Passwortpflicht.Fehlercode);
+                return;
+            }
+
             kontext.Items[Schluessel] = benutzer;
             await weiter(kontext);
         });

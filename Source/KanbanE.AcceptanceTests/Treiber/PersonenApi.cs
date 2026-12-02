@@ -12,16 +12,26 @@ internal sealed class PersonenApi(Testinstanz instanz, string superadmin)
     private const string Json = "application/json";
     private const string Erstpasswort = BenutzerAnlegen.PasswortVonJb;
 
+    public const string EigenesPasswort = "eigenes-passwort-4711";
+
+    // Ein über die Anwendung angelegter Benutzer steht unter der Passwortpflicht (R00039): er meldet sich an und
+    // ersetzt das vergebene Passwort, bevor er einen anderen Weg ruft; die Sitzung bleibt gültig.
     public async Task<string> RichteBenutzerEinAsync(string kuerzel)
     {
         var antwort = await LegeBenutzerAnAsync(kuerzel, kuerzel);
         PruefeBenutzerAngelegt(antwort);
-        return await EingerichteteInstanz.MeldeAnAsync(instanz, kuerzel, Erstpasswort);
+        return await new PasswortpflichtApi(instanz).MeldeAnUndErsetzeDasVergebenePasswortAsync(kuerzel, Erstpasswort, EigenesPasswort);
     }
 
-    public Task<Apiantwort> LegeBenutzerAnAsync(string anmeldename, string kuerzel)
+    public Task<Apiantwort> LegeBenutzerAnAsync(string anmeldename, string kuerzel) =>
+        LegeBenutzerAnAsync(anmeldename, kuerzel, Erstpasswort);
+
+    public Task<Apiantwort> LegeBenutzerMitPasswortAnAsync(string kuerzel, string passwort) =>
+        LegeBenutzerAnAsync(kuerzel, kuerzel, passwort);
+
+    private Task<Apiantwort> LegeBenutzerAnAsync(string anmeldename, string kuerzel, string passwort)
     {
-        var inhalt = BenutzerAnlegen.AngabenAlsJson(anmeldename, kuerzel, "Testbenutzer", Erstpasswort);
+        var inhalt = BenutzerAnlegen.AngabenAlsJson(anmeldename, kuerzel, "Testbenutzer", passwort);
         return instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/benutzer", inhalt, Json, superadmin));
     }
 
