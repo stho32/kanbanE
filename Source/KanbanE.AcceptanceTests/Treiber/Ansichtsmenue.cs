@@ -1,14 +1,11 @@
-using System.Text.Json;
 using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
 // Browser-Treiber des Ansichtsmenüs im Aufgabenfenster (R00048, Artboard D0011 #ansichten-*): kennt als einziger Rollen, Selektoren
-// und den Leseweg der Aufgabe für die Ansichten.
+// und den Weg, auf dem die Leseantwort weitere Ansichten nennt.
 internal sealed class Ansichtsmenue(IPage seite)
 {
-    private const string Leseweg = "**/api/aufgaben/*";
-
     private ILocator Fenster => seite.Locator("#aufgabe-fenster");
     private ILocator Menue => Fenster.GetByRole(AriaRole.Tablist, new() { Name = "Ansichten", Exact = true });
     private ILocator Reiter(string titel) => Menue.GetByRole(AriaRole.Tab, new() { Name = titel, Exact = true });
@@ -139,15 +136,22 @@ internal sealed class Ansichtsmenue(IPage seite)
         """, new[] { name, titel });
 
     // Die Leseantwort nennt zusätzlich diese Ansichten (in dieser Reihenfolge vor „verlauf“); alles andere bleibt die echte Antwort.
-    public async Task ErgaenzeDieAnsichtenDerAntwortAsync(params string[] namen) => await seite.RouteAsync(Leseweg, async route =>
-    {
-        var antwort = await route.FetchAsync();
-        var json = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(await antwort.TextAsync())!;
-        var ansichten = json["ansichten"].EnumerateArray().Select(name => name.GetString()!).ToList();
-        ansichten.InsertRange(ansichten.IndexOf("verlauf"), namen);
-        json["ansichten"] = JsonSerializer.SerializeToElement(ansichten);
-        await route.FulfillAsync(new() { Response = antwort, Body = JsonSerializer.Serialize(json) });
-    });
+    // Im Browser statt über route.FetchAsync: der Abruf des Treibers kennt die lokale Zertifizierungsstelle der Testinstanz nicht.
+    public async Task ErgaenzeDieAnsichtenDerAntwortAsync(params string[] namen) => await seite.EvaluateAsync("""
+        namen => {
+          const abrufen = window.fetch;
+          window.fetch = async (...teile) => {
+            const antwort = await abrufen(...teile);
+            const pfad = new URL(typeof teile[0] === "string" ? teile[0] : teile[0].url, location.href).pathname;
+            if (!/^\/api\/aufgaben\/[0-9a-f-]{36}$/.test(pfad) || antwort.status !== 200) {
+              return antwort;
+            }
+            const inhalt = await antwort.json();
+            inhalt.ansichten.splice(inhalt.ansichten.indexOf("verlauf"), 0, ...namen);
+            return new Response(JSON.stringify(inhalt), { status: 200, headers: antwort.headers });
+          };
+        }
+        """, namen);
 
     public async Task<string> AngeboteneAnsichtenAsync(string ansichtenAlsJson, params string[] angemeldet) => await seite.EvaluateAsync<string>("""
         ([ansichtenAlsJson, angemeldet]) => {

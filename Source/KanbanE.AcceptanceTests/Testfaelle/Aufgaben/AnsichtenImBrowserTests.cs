@@ -350,6 +350,7 @@ public sealed class AnsichtenImBrowserTests
         await fenster.SetzeBreiteAsync(320);
         await fenster.KlickeKarteAsync("Login reparieren");
 
+        await fenster.ZeigtKopfAsync("#1", "Login reparieren");
         Assert.That(await ansichten.ReiterAsync(), Is.EqualTo(new[] { "Inhalt", "Zeiten", "Details", "Kosten", "Commits", "Läufe", "Verlauf" }));
         await ansichten.FokussiereAsync("Inhalt");
         await ansichten.DrueckeAsync("End");

@@ -385,6 +385,12 @@ wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
 [[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Ansichtsmenue.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["AnsichtenImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Beschreibungsabschnitt.cs"
 wirkung = "thema"
 thema = "Aufgaben"
