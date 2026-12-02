@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/anwendungen.css">
 <link rel="stylesheet" href="/benutzer.css">
 <link rel="stylesheet" href="/api-keys.css">
+<link rel="stylesheet" href="/board-rechte.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -60,6 +61,7 @@
 </nav>
 <div class="rechts" id="konto" hidden>
 <span class="signale-rollenhinweis" id="signale-superadmin" hidden>Superadmin</span>
+<a class="rechte-eintrag" id="rechte-link" href="#/" hidden>Rechte</a>
 <button class="kontoknopf" id="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kontomenue"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span id="kontoname"></span></button>
 <div class="kontomenue" id="kontomenue" role="menu" hidden>
 <a class="konto-eintrag" id="passwort-aendern-link" href="#/konto/passwort" role="menuitem">Passwort ändern</a>
@@ -168,6 +170,7 @@
 <h1 class="bordtitel" id="hinweis-titel" tabindex="-1"></h1>
 <p id="hinweis-text"></p>
 <p id="hinweis-link"><a class="textlink" href="#/">Zur Startseite</a></p>
+<p id="hinweis-boardauswahl" hidden><button class="btn" id="hinweis-boardauswahl-knopf" type="button">Zur Boardauswahl</button></p>
 </div>
 <div class="meldung" id="board-ladefehler" role="alert" hidden>
 <b>Das Board konnte nicht geladen werden.</b>
@@ -280,6 +283,56 @@
 <thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th></tr></thead>
 <tbody id="keys-zeilen"></tbody>
 </table>
+</section>
+<section id="rechte" class="rechte-seite" aria-labelledby="rechte-titel" hidden>
+<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span><span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><span aria-current="page">Rechte</span></nav>
+<div class="rechte-inhalt">
+<h1 id="rechte-titel" tabindex="-1">Rechte</h1>
+<p id="rechte-laedt" class="rechte-hinweis" role="status" aria-busy="true" hidden>Rechte werden geladen …</p>
+<div id="rechte-ladefehler" class="meldung" hidden>
+<p role="alert">Die Rechte konnten nicht geladen werden.</p>
+<div><button id="rechte-erneut" class="btn" type="button">Erneut versuchen</button></div>
+</div>
+<div id="rechte-sperre" class="rechte-sperre" hidden>
+<h2 id="rechte-sperre-titel" tabindex="-1"></h2>
+<p id="rechte-sperre-text" role="status"></p>
+<p><a id="rechte-sperre-board" class="textlink" href="#/" hidden>Zum Board</a><button id="rechte-sperre-auswahl" class="btn" type="button" hidden>Zur Boardauswahl</button></p>
+</div>
+<div id="rechte-bereich" hidden>
+<div class="rechte-stufenhilfe" aria-label="Bedeutung der Stufen">
+<p><b>Eingeladen</b> Kann das Board sehen.</p>
+<p><b>Bearbeiten</b> Kann auf dem Board arbeiten.</p>
+<p><b>Administrator</b> Kann das Board zusätzlich einrichten und Rechte verwalten.</p>
+</div>
+<section class="rechte-vergabe" aria-labelledby="rechte-vergabe-titel">
+<h2 id="rechte-vergabe-titel">Recht vergeben</h2>
+<div class="rechte-werkzeuge">
+<div class="feld rechte-suchfeld">
+<label for="rechte-suche">Benutzer suchen</label>
+<input id="rechte-suche" class="inp" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rechte-treffer"
+  placeholder="Name oder Kürzel" autocomplete="off" spellcheck="false" maxlength="100">
+<p id="rechte-suchstatus" class="hin" role="status"></p>
+<p id="rechte-suchfehler" class="meldung" hidden><span id="rechte-suchfehler-text"></span> <button id="rechte-suche-erneut" class="btn" type="button">Erneut versuchen</button></p>
+<ul id="rechte-treffer" class="rechte-treffer" role="listbox" aria-label="Suchtreffer" hidden></ul>
+<p id="rechte-auswahl" class="rechte-auswahl" hidden></p>
+</div>
+<div class="feld">
+<label for="rechte-stufe">Stufe</label>
+<select id="rechte-stufe" class="inp"><option value="eingeladen" selected>eingeladen</option><option value="bearbeiten">bearbeiten</option><option value="administrator">Administrator</option></select>
+</div>
+<button id="rechte-geben" class="btn btn-haupt" type="button" aria-disabled="true">Recht geben</button>
+</div>
+<p id="rechte-vergabestatus" class="hin" role="status"></p>
+<div id="rechte-vergabefehler" class="meldung" role="alert" hidden><span id="rechte-vergabefehler-text"></span> <button id="rechte-vergabe-erneut" class="btn" type="button" hidden>Erneut versuchen</button></div>
+</section>
+<section class="rechte-berechtigte" aria-labelledby="rechte-berechtigte-titel">
+<h2 id="rechte-berechtigte-titel">Berechtigte</h2>
+<p id="rechte-aktualisiert" class="hin" role="status"></p>
+<div id="rechte-liste" class="rechte-liste" role="table" aria-label="Berechtigte · Seit dieser Stufe"></div>
+<p class="hin">Der Superadmin hat auf allen Boards Zugriff. Er steht nicht in dieser Liste.</p>
+</section>
+</div>
+</div>
 </section>
 <section id="instanz-signale" class="signale-rahmen" aria-label="Einstellungen der Instanz" hidden>
 <nav class="signale-navigation" aria-label="Instanz">
@@ -685,6 +738,14 @@
 </div>
 </form>
 </dialog>
+<dialog id="rechte-selbst-dialog" class="signal-dialog rechte-dialog" role="alertdialog" aria-labelledby="rechte-selbst-titel" aria-describedby="rechte-selbst-folge">
+<h2 id="rechte-selbst-titel">Eigenes Recht entziehen?</h2>
+<p id="rechte-selbst-folge">Du verlierst den Zugriff auf dieses Board.</p>
+<div class="signal-dialogaktionen">
+<button id="rechte-selbst-abbrechen" class="btn" type="button">Abbrechen</button>
+<button id="rechte-selbst-entziehen" class="btn signal-gefahr" type="button">Entziehen</button>
+</div>
+</dialog>
 <dialog id="keys-dialog" class="signal-dialog keys-dialog" aria-labelledby="keys-dialogtitel">
 <h2 id="keys-dialogtitel" tabindex="-1">Key anlegen</h2>
 <form id="keys-formular" class="signal-steuerung" novalidate>
@@ -726,6 +787,7 @@
 <script src="/maske-bausteine.js"></script>
 <script src="/benutzer.js"></script>
 <script src="/api-keys.js"></script>
+<script src="/board-rechte.js"></script>
 <script src="/einrichtung.js"></script>
 <script src="/ablage.js"></script>
 <script src="/anmeldung.js"></script>

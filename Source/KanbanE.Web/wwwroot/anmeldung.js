@@ -17,6 +17,7 @@
     kanbanE.passwortAendern.verwirf();
     kanbanE.personen.verwirf();
     kanbanE.keys.verwirf();
+    kanbanE.boardRechte.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
@@ -64,6 +65,10 @@
       return "keys";
     }
 
+    if (kanbanE.boardRechte.istRoute()) {
+      return "rechte";
+    }
+
     if (kanbanE.signale.istRoute()) {
       return "signale";
     }
@@ -89,6 +94,16 @@
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
     kanbanE.benutzer.verwirf();
+    if (ziel === "rechte") {
+      kanbanE.signale.verwirf();
+      kanbanE.boardsicht.verberge();
+      kanbanE.passwortAendern.verwirf();
+      kanbanE.keys.verwirf();
+      kanbanE.boardRechte.zeige();
+      return;
+    }
+
+    kanbanE.boardRechte.verwirf();
     if (ziel === "keys") {
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();

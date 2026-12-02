@@ -28,6 +28,8 @@
   const bewegungsfehlerDomElement = document.getElementById("board-bewegungsfehler");
   const zugketten = new Map();
   let gewollteBewegungsmeldung = null;
+  let zugriffVerlorenFuerDieStartseite = false;
+  const rechteLinkDomElement = document.getElementById("rechte-link");
 
   async function zeige() {
     istAngemeldet = true;
@@ -75,6 +77,12 @@
     // Die Region gehört dem jüngsten Laden: Die „Board wird geladen …“-Ansage eines früheren endet mit der neuen Adresse.
     leereLadeansage();
     const ziel = bestimmeZiel(window.location.hash);
+    if (ziel.art === "start" && zugriffVerlorenFuerDieStartseite) {
+      zugriffVerlorenFuerDieStartseite = false;
+      zeigeZugriffVerloren();
+      return;
+    }
+
     if (ziel.art === "start") {
       await oeffneZuletztBenutztes(kennung);
       return;
@@ -218,7 +226,8 @@
     }));
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
     kanbanE.tasten.setzeOrt("board");
-    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen);
+    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, istSchlussrahmen => beiZugriffsende(board.slug, istSchlussrahmen));
+    zeigeRechteeintrag(board);
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
       titelDomElement.focus();
@@ -508,6 +517,8 @@
 
   // Die Startansicht „Noch kein Board“ heißt wie die Anwendung (Titel leer); Fehlerseiten nennen sich im Seitentitel.
   function zeigeHinweis(zustand, ueberschrift, satz, mitStartseitenlink, seitentitel) {
+    document.getElementById("hinweis-boardauswahl").hidden = true;
+    document.getElementById("hinweis-text").removeAttribute("role");
     document.getElementById("hinweis-titel").textContent = ueberschrift;
     document.getElementById("hinweis-text").textContent = satz;
     document.getElementById("hinweis-link").hidden = !mitStartseitenlink;
@@ -516,6 +527,51 @@
     if (sollFokussieren(false)) {
       document.getElementById("hinweis-titel").focus();
     }
+  }
+
+  // Der Eintrag „Rechte“ steht nur für Administratoren des Boards; der Superadmin liest „administrator“ ohne eigene Zeile.
+  function zeigeRechteeintrag(board) {
+    const verwaltetDasBoard = board.recht === "administrator";
+    rechteLinkDomElement.href = "#/board/" + encodeURIComponent(board.slug) + "/rechte";
+    rechteLinkDomElement.hidden = !verwaltetDasBoard;
+  }
+
+  // Schlussrahmen „zugriff.beendet“ sofort; ein sonst endgültig geschlossener Strom erst nach bestätigter 404 des Boards.
+  async function beiZugriffsende(slug, istSchlussrahmen) {
+    const gehoertZumGezeigtenBoard = gezeigtesBoard !== null && gezeigtesBoard.slug === slug;
+    if (!gehoertZumGezeigtenBoard) {
+      return;
+    }
+
+    if (istSchlussrahmen) {
+      zeigeZugriffVerloren();
+      return;
+    }
+
+    const kennung = laufendeKennung;
+    const antwort = await seite.frage("/api/boards/" + encodeURIComponent(slug) + "?kartenProSpalte=1", undefined, FRIST_IN_MILLISEKUNDEN);
+    const istNochDasselbe = kennung === laufendeKennung && gezeigtesBoard !== null && gezeigtesBoard.slug === slug;
+    if (istNochDasselbe && antwort.status === 404) {
+      zeigeZugriffVerloren();
+    }
+  }
+
+  function zeigeZugriffVerloren() {
+    kanbanE.infoBereich.schliesse();
+    ziehen.brichAb();
+    setzeBewegungsfehler(null);
+    laufendeKennung += 1;
+    bahnenDomElement.replaceChildren();
+    titelDomElement.textContent = "";
+    kanbanE.boardAnlegen.nenneKeinBoard();
+    fokusGehoertDerSicht = true;
+    zeigeHinweis("zugriff-verloren", "Zugriff verloren", "Du hast keinen Zugriff mehr auf dieses Board.", false, "Zugriff verloren");
+    document.getElementById("hinweis-text").setAttribute("role", "status");
+    document.getElementById("hinweis-boardauswahl").hidden = false;
+  }
+
+  function merkeZugriffVerloren() {
+    zugriffVerlorenFuerDieStartseite = true;
   }
 
   function zeigeLadefehler() {
@@ -534,6 +590,7 @@
     verbergeSpaltenfehler();
     if (zustand !== "board") {
       gezeigtesBoard = null;
+      rechteLinkDomElement.hidden = true;
       kanbanE.tasten.setzeOrt("");
     }
 
@@ -733,6 +790,9 @@
   neueAufgabeDomElement.addEventListener("click", function () {
     kanbanE.aufgabeNeu.oeffne(null);
   });
+  document.getElementById("hinweis-boardauswahl-knopf").addEventListener("click", function () {
+    document.getElementById("board-umschalter").click();
+  });
   kanbanE.boardsicht = {
     zeige: zeige,
     verberge: verberge,
@@ -741,6 +801,7 @@
     aktuellesBoard: aktuellesBoard,
     aktualisiereSpalte: aktualisiereSpalte,
     fokussierePlus: fokussierePlus,
-    nummerAlsText: nummerAlsText
+    nummerAlsText: nummerAlsText,
+    merkeZugriffVerloren: merkeZugriffVerloren
   };
 }());

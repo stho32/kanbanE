@@ -24,7 +24,7 @@
   const GROESSENSCHRITT = 20;
   let sicht = null;
 
-  function oeffne(slug, darfBearbeiten) {
+  function oeffne(slug, darfBearbeiten, beiZugriffsende) {
     schliesse();
     const kontext = {
       slug, darfBearbeiten, lage: kanbanE.infolage.lade(slug), stand: null,
@@ -35,7 +35,7 @@
     zeichneLage();
     zeichneLesestand(kontext);
     const lies = () => liesStandAsync(kontext);
-    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies);
+    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, { beiZugriffsende });
   }
 
   function schliesse() {
