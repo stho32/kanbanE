@@ -10,9 +10,7 @@ internal static class Schemaregel
     private static readonly IReadOnlyList<string> Ausnahmen =
     [
         // #110 I0110 Signale setzen und zurücknehmen
-        "pk-fachlich:Signal.Schluessel",
-        // #101 I0101 Felder der Aufgabe bearbeiten
-        "pk-fachlich:Klassenvorgabe.Schluessel"
+        "pk-fachlich:Signal.Schluessel"
     ];
 
     private const string LiesBefunde = """

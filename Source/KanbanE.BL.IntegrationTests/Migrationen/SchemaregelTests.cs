@@ -16,11 +16,11 @@ public sealed class SchemaregelTests
         var verstoesse = await Schemaregel.VerstoesseAsync(datenbank.Verbindungszeichenfolge);
 
         Assert.That(verstoesse, Is.Empty);
-        Assert.That(befunde, Is.EqualTo(new[] { "pk-fachlich:Klassenvorgabe.Schluessel", "pk-fachlich:Signal.Schluessel" }));
+        Assert.That(befunde, Is.EqualTo(new[] { "pk-fachlich:Signal.Schluessel" }));
     }
 
     [Test]
-    public async Task Wenn_die_Datenbank_vor_der_Verweismigration_steht_dann_meldet_die_Regel_genau_vier_Befunde_ausserhalb_der_Ausnahmen()
+    public async Task Wenn_die_Datenbank_vor_der_Verweismigration_steht_dann_meldet_die_Regel_genau_fuenf_Befunde_ausserhalb_der_Ausnahmen()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
         await Verweismigration.SpieleEinBisVorAsync(datenbank.Verbindungszeichenfolge);
@@ -32,7 +32,8 @@ public sealed class SchemaregelTests
             "fk-nicht-auf-pk:FK_AufgabeZustaendige_Person",
             "fk-spalte-fachlich:AufgabeZustaendige.Kuerzel",
             "pk-fachlich:Anwendung.Kuerzel",
-            "pk-fachlich:AufgabeZustaendige.Kuerzel"
+            "pk-fachlich:AufgabeZustaendige.Kuerzel",
+            "pk-fachlich:Klassenvorgabe.Schluessel"
         }));
     }
 
@@ -76,9 +77,6 @@ public sealed class SchemaregelTests
     [TestCase("""
         EXEC sp_rename N'dbo.Signal.Schluessel', N'Code', N'COLUMN';
         """, "ausnahme-ohne-befund:pk-fachlich:Signal.Schluessel")]
-    [TestCase("""
-        ALTER TABLE dbo.Klassenvorgabe DROP CONSTRAINT PK_Klassenvorgabe;
-        """, "ausnahme-ohne-befund:pk-fachlich:Klassenvorgabe.Schluessel")]
     public async Task Wenn_ein_Verweis_auf_einen_fachlichen_Schluessel_entsteht_oder_eine_Ausnahme_wegfaellt_dann_wird_die_Regel_rot(
         string aenderung, string erwarteterVerstoss)
     {

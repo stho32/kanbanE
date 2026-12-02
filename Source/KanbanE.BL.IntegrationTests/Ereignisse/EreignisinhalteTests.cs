@@ -12,6 +12,8 @@ using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.IntegrationTests.Benutzer.Anlegen;
 using KanbanE.BL.IntegrationTests.Boards.Rechte;
 using KanbanE.BL.IntegrationTests.Testhilfen;
+using KanbanE.BL.Klassenvorgabe;
+using Serilog.Core;
 using static KanbanE.BL.IntegrationTests.Boards.Rechte.Rechteproben;
 
 namespace KanbanE.BL.IntegrationTests.Ereignisse;
@@ -19,13 +21,14 @@ namespace KanbanE.BL.IntegrationTests.Ereignisse;
 // B0508: neue Ereigniswerte nennen Personen und Boards über ihre Id (R00044 US-4, Angriffsmatrix I0196 C4).
 // Abgetastet werden alle Schreibstellen eines Ereigniswerts; welche das sind, hält ArchitekturTests
 // (R4_Ereigniswerte_entstehen_nur_an_den_bekannten_Schreibstellen) fest — eine neue Schreibstelle muss hier mitlaufen.
-// Ausnahme der Abtastung: `aufgabe.beschreibung` trägt den Freitext der Beschreibung (ADR-0048 Entscheidung 7), keinen
-// strukturierten Wert; Benutzer und Person stehen per Primärschlüssel in den Spalten der Zeile (R00043 B0496).
+// Ausnahmen der Abtastung: `aufgabe.beschreibung` und `aufgabe.titel` tragen Freitext (ADR-0048 Entscheidung 7), `aufgabe.faellig`
+// ein Datum JJJJ-MM-TT — keine strukturierten Werte; Benutzer und Person stehen per Primärschlüssel in den Spalten der Zeile
+// (R00043 B0496). Die Klasse steht per Primärschlüssel als {"klasseId": n} (R00045 K1, ADR-0049).
 [TestFixture]
 public sealed class EreignisinhalteTests
 {
     private static readonly IReadOnlyList<string> FachlicheSchluessel = ["kuerzel", "slug", "zustaendige"];
-    private const string Freitextart = "aufgabe.beschreibung";
+    private static readonly IReadOnlyList<string> Textarten = ["aufgabe.beschreibung", "aufgabe.titel", "aufgabe.faellig"];
     private const string Beschreibung = "## Plan\nmi prüft";
 
     [Test]
@@ -46,6 +49,10 @@ public sealed class EreignisinhalteTests
         var aufgabe = ((Aufgabenanlageergebnis.AufgabeAngelegt)anlage).Aufgabe.Id;
         var beschrieben = await new AufgabeAendern(verbindung, welt.Uhr, verteiler)
             .AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Aenderungsanfrage(Beschreibung, 1));
+        await new KlassenvorgabePflegen(new KlassenRepository(verbindung), welt.Uhr, Logger.None).AnlegenAsync(welt.Sa, "bug", "Fehler", "red");
+        var bug = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Klasse WHERE Schluessel = 'bug';"))!;
+        var felder = await new AufgabeAendern(verbindung, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe),
+            new Aenderungsanfrage(null, 2, "Login absichern", new Feldwert("bug"), ["ui", "Team Web"], new Feldwert("2026-12-24")));
         var ab = await new BenutzerAnlegen(repository, new GestelltesPasswortverfahren(), welt.Uhr)
             .AnlegenAsync(welt.Sa, new Benutzerrohangaben("anmeldung-ab2", "ab2", "Anna Berg", "Marke-7f3a-Passwort"));
         var setzen = new RechtSetzen(verbindung, welt.Uhr, verteiler);
@@ -65,16 +72,19 @@ public sealed class EreignisinhalteTests
         Assert.That(geaendert, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(entzogen, Is.TypeOf<Entzugsergebnis.Entzogen>());
         Assert.That(geloescht, Is.TypeOf<Loeschergebnis.Geloescht>());
-        Assert.That(beschrieben, Is.TypeOf<Aenderungsergebnis.BeschreibungGeaendert>());
+        Assert.That(beschrieben, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
+        Assert.That(felder, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "aufgabe.angelegt", "aufgabe.beschreibung", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.klasse", "aufgabe.labels", "aufgabe.titel", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
             "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt"
         }), "jede Schreibstelle hat geschrieben");
-        Assert.That(werte.Where(wert => wert.Art == Freitextart).Select(wert => wert.Json), Is.EqualTo(new[] { Beschreibung }),
-            "Freitext unverändert, ohne alten Wert");
-        foreach (var wert in werte.Where(wert => wert.Art != Freitextart))
+        Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
+            Is.EquivalentTo(new[] { Beschreibung, "Login reparieren", "Login absichern", "2026-12-24" }), "Text unverändert, Beschreibung ohne alten Wert");
+        Assert.That(werte.Where(wert => wert.Art == "aufgabe.klasse").Select(wert => wert.Json), Is.EqualTo(new[] { $"{{\"klasseId\":{bug}}}" }),
+            "Klasse per Primärschlüssel, ohne Klasse kein Wert");
+        foreach (var wert in werte.Where(wert => !Textarten.Contains(wert.Art)))
         {
             Assert.That(FachlicheSchluesselIn(wert.Json), Is.Empty, $"{wert.Art}: {wert.Json}");
         }

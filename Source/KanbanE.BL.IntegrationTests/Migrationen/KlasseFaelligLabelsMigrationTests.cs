@@ -93,7 +93,7 @@ public sealed class KlasseFaelligLabelsMigrationTests
              WHERE i.is_primary_key = 1
                AND OBJECT_NAME(i.object_id) IN (N'Klasse', N'Klassenvorgabe', N'AufgabeLabel');
             """);
-        Assert.That(primaerschluessel, Is.EqualTo("AufgabeLabel(AufgabeId);AufgabeLabel(Faltschluessel);Klasse(Id);Klassenvorgabe(KlasseId)"));
+        Assert.That(primaerschluessel, Is.EqualTo("AufgabeLabel(AufgabeId);AufgabeLabel(Position);Klasse(Id);Klassenvorgabe(KlasseId)"));
         Assert.That(await Datenbank.LiesWertAsync(verbindung, """
             SELECT CONCAT(TYPE_NAME(c.system_type_id), '|', c.is_nullable)
               FROM sys.columns c
@@ -144,6 +144,7 @@ public sealed class KlasseFaelligLabelsMigrationTests
         var loeschen = Assert.ThrowsAsync<SqlException>(() => Datenbank.FuehreAusAsync(verbindung, "DELETE FROM dbo.Klasse;"));
 
         Assert.That(doppelt!.Number, Is.EqualTo(2627));
+        Assert.That(doppelt.Message, Does.Contain("UX_AufgabeLabel_Faltschluessel"), "eindeutig je Aufgabe, nicht Primärschlüssel");
         Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.AufgabeLabel;"), Is.EqualTo(3),
             "die Datenbank vergleicht den Faltschlüssel nur nach Bytes: Straße und STRASSE sind zwei Labels");
         Assert.That(loeschen!.Message, Does.Contain("FK_Aufgabe_Klasse"), "eine Identität, auf die eine Aufgabe zeigt, verschwindet nie (KL5)");

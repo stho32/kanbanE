@@ -55,14 +55,15 @@ ALTER TABLE dbo.Aufgabe
       Faellig  DATE NULL;
 
 -- 50 Codepunkte außerhalb der Grundebene brauchen 100 UTF-16-Einheiten; die Großschreibung des Faltschlüssels ändert die Länge nicht.
+-- Primärschlüssel ist die Position, nicht der Faltschlüssel (ADR-0049 Festlegung 4): der Faltschlüssel ist nur eindeutig je Aufgabe.
 CREATE TABLE dbo.AufgabeLabel
 (
     AufgabeId      UNIQUEIDENTIFIER                               NOT NULL,
     Position       TINYINT                                        NOT NULL,
     Label          NVARCHAR(100)                                  NOT NULL,
     Faltschluessel NVARCHAR(100)    COLLATE Latin1_General_100_BIN2 NOT NULL,
-    CONSTRAINT PK_AufgabeLabel PRIMARY KEY CLUSTERED (AufgabeId, Faltschluessel),
-    CONSTRAINT UX_AufgabeLabel_Position UNIQUE (AufgabeId, Position),
+    CONSTRAINT PK_AufgabeLabel PRIMARY KEY CLUSTERED (AufgabeId, Position),
+    CONSTRAINT UX_AufgabeLabel_Faltschluessel UNIQUE (AufgabeId, Faltschluessel),
     CONSTRAINT FK_AufgabeLabel_Aufgabe FOREIGN KEY (AufgabeId) REFERENCES dbo.Aufgabe (Id)
 );
 
