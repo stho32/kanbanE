@@ -5,4 +5,4 @@
 .ablageordner-knoepfe{display:flex;gap:var(--kd-s3);flex-wrap:wrap}
 .ablageordner-knoepfe .btn,#ablageordner-aendern-oeffnen{min-block-size:48px}
 .ablageordner-frueher{margin:0;padding-inline-start:var(--kd-s5)}
-.ablageordner-zustand-warnung{color:var(--kd-danger, #b3261e);font-weight:600}
+.ablageordner-zustand-warnung{color:var(--kd-status-error-ink);font-weight:600}

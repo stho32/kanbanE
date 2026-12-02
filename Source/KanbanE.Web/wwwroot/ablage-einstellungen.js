@@ -6,6 +6,7 @@
   const route = "#/instanz/ablage";
   const pfad = "/api/ablage";
   const fristInMillisekunden = 15000;
+  const hoechstlaenge = 1000;
   const meldungen = new Map([
     ["ablage.pfad-ungueltig", ["feld", "Ungültiger Pfad: Nenne einen absoluten Ordnerpfad auf dem Server, zum Beispiel /srv/kanbane/ablage."]],
     ["ablage.nicht-vorhanden", ["feld", "Nicht vorhanden: Diesen Ordner gibt es auf dem Server nicht. Lege ihn vorher an."]],
@@ -190,16 +191,26 @@
     zeigeSendend(false);
   }
 
+  function wartetAufNeuLaden() {
+    return !element("ablageordner-neu-laden").hidden;
+  }
+
   async function sende(ereignis) {
     ereignis.preventDefault();
-    if (sendet || angezeigteId === null) {
+    if (sendet || angezeigteId === null || wartetAufNeuLaden()) {
       return;
     }
 
     leereMeldungen();
+    const eingabe = element("ablageordner-neuer-pfad").value;
+    if (eingabe.length > hoechstlaenge) {
+      zeigeFeldfehler("Pfad zu lang: Ein Ablagepfad darf höchstens " + hoechstlaenge + " Zeichen haben. Deine Eingabe hat " + eingabe.length + " Zeichen.");
+      return;
+    }
+
     zeigeSendend(true);
     const kennung = ++leseKennung;
-    const koerper = JSON.stringify({ bisher: angezeigteId, pfad: element("ablageordner-neuer-pfad").value });
+    const koerper = JSON.stringify({ bisher: angezeigteId, pfad: eingabe });
     const antwort = await seite.frage(pfad, {
       method: "PUT",
       headers: { Accept: "application/json", "Content-Type": "application/json" },
@@ -287,6 +298,7 @@
     }
     knopf.textContent = beschriftung;
     element("ablageordner-neuer-pfad").readOnly = laeuft;
+    element("ablageordner-abbrechen").disabled = laeuft;
     element("ablageordner-sendet").hidden = !laeuft;
   }
 

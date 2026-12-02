@@ -117,4 +117,116 @@ public sealed class AblageordnerVerwaltenImBrowserTests
         await browser.Ablage.PruefeOhneRechtAsync();
         Assert.That(await browser.SeitentextAsync(), Does.Not.Contain("Marke-Ablage-4711"));
     }
+
+    [Test]
+    public async Task Wenn_nach_einem_konflikt_ein_anderer_tab_zurueckwechselt_dann_sendet_enter_nichts_bis_neu_geladen_wurde_und_der_entwurf_bleibt()
+    {
+        await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
+        await using var browser = await instanz.MeldeSuperadminImBrowserAnAsync(false, 1024);
+        var ablage = browser.Ablage;
+        await ablage.OeffneUeberKontoAsync();
+        await ablage.PruefeAnzeigeAsync(instanz.OrdnerA, "erreichbar / beschreibbar", []);
+        var aenderungen = await ablage.ZaehleAenderungenAsync();
+        await ablage.OeffneAenderungAsync();
+        var ordnerB = instanz.Ordner("b");
+        var ordnerC = instanz.Ordner("c");
+        Assert.That((await instanz.WennDerSuperadminAendertAsync(1, ordnerB)).Status, Is.EqualTo(200));
+        await ablage.SendeAsync(ordnerC);
+        await ablage.PruefeFormularmeldungAsync("Inzwischen geändert — neu laden", ordnerC);
+        Assert.That((await instanz.WennDerSuperadminAendertAsync(2, instanz.OrdnerA)).Status, Is.EqualTo(200), "Der andere Tab wechselt zurück: bisher 1 stimmt wieder.");
+
+        await ablage.DruckeEnterImPfadfeldAsync();
+        await Task.Delay(1000);
+
+        Assert.That(aenderungen(), Is.EqualTo(1), "Nur der Versuch vor dem Konflikt sendet; Enter nach dem Konflikt nicht.");
+        var ansicht = Ablageverwaltung.AnsichtAus(await instanz.WennDerSuperadminDenAblageordnerAnsiehtAsync());
+        Assert.That((ansicht.Id, ansicht.Pfad), Is.EqualTo((1, instanz.OrdnerA)));
+        await ablage.PruefeEntwurfAsync(ordnerC);
+        await ablage.PruefeMeldungSichtbarAsync("Inzwischen geändert — neu laden");
+        await ablage.LadeNeuUndBehalteEntwurfAsync(ordnerC);
+        await ablage.DruckeEnterImPfadfeldAsync();
+        await ablage.PruefeErfolgAsync();
+        Assert.That(aenderungen(), Is.EqualTo(2));
+    }
+
+    [TestCase(999)]
+    [TestCase(1000)]
+    [TestCase(1001)]
+    public async Task Wenn_ein_langer_pfad_eingefuegt_wird_dann_wird_nie_ein_anderer_pfad_gespeichert_und_1001_zeichen_werden_verstaendlich_abgewiesen(int laenge)
+    {
+        await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
+        var eintausend = LangerOrdner(instanz, 1000);
+        Directory.CreateDirectory(eintausend + "x");
+        var ziel = laenge switch { 999 => LangerOrdner(instanz, 999), 1000 => eintausend, _ => eintausend + "x" };
+        Assert.That(ziel, Has.Length.EqualTo(laenge));
+        await using var browser = await instanz.MeldeSuperadminImBrowserAnAsync(false, 1024);
+        var ablage = browser.Ablage;
+        await ablage.OeffneUeberKontoAsync();
+        await ablage.PruefeAnzeigeAsync(instanz.OrdnerA, "erreichbar / beschreibbar", []);
+        var aenderungen = await ablage.ZaehleAenderungenAsync();
+        await ablage.OeffneAenderungAsync();
+
+        await ablage.FuegeEinAsync(ziel);
+        await ablage.PruefeEntwurfAsync(ziel);
+        await ablage.DruckeEnterImPfadfeldAsync();
+
+        if (laenge <= 1000)
+        {
+            await ablage.PruefeErfolgAsync();
+            var gespeichert = Ablageverwaltung.AnsichtAus(await instanz.WennDerSuperadminDenAblageordnerAnsiehtAsync());
+            Assert.That(gespeichert.Pfad, Is.EqualTo(ziel));
+            return;
+        }
+
+        await ablage.PruefeFeldfehlerAsync("Pfad zu lang: Ein Ablagepfad darf höchstens 1000 Zeichen haben. Deine Eingabe hat 1001 Zeichen.", ziel);
+        Assert.That(aenderungen(), Is.Zero, "Eine zu lange Eingabe wird nicht gesendet.");
+        Assert.That(Ablageverwaltung.AnsichtAus(await instanz.WennDerSuperadminDenAblageordnerAnsiehtAsync()).Pfad, Is.EqualTo(instanz.OrdnerA));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_ordner_nicht_erreichbar_ist_dann_erreicht_der_warntext_in_beiden_themen_4_5_zu_1(bool dunkel)
+    {
+        await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
+        Directory.Delete(instanz.OrdnerA);
+        await using var browser = await instanz.MeldeSuperadminImBrowserAnAsync(dunkel, 360);
+        await browser.Ablage.OeffneUeberKontoAsync();
+        await browser.Ablage.PruefeAnzeigeAsync(instanz.OrdnerA, "nicht erreichbar / nicht beschreibbar", []);
+
+        var kontrast = await browser.Ablage.LiesDenKontrastDerZustandszeileAsync();
+
+        Assert.That(kontrast, Is.GreaterThanOrEqualTo(4.5), "Warntext „nicht erreichbar / nicht beschreibbar“");
+    }
+
+    [Test]
+    public async Task Wenn_gesendet_wird_dann_ist_abbrechen_gesperrt_und_das_ergebnis_eindeutig()
+    {
+        await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
+        await using var browser = await instanz.MeldeSuperadminImBrowserAnAsync(false, 1024);
+        var ablage = browser.Ablage;
+        await ablage.OeffneUeberKontoAsync();
+        await ablage.PruefeAnzeigeAsync(instanz.OrdnerA, "erreichbar / beschreibbar", []);
+        await ablage.ZaehleAenderungenAsync();
+        await ablage.OeffneAenderungAsync();
+        var ordnerB = instanz.Ordner("b");
+
+        await ablage.SendeAsync(ordnerB);
+
+        await ablage.PruefeSendenGesperrtAsync();
+        await ablage.PruefeErfolgAsync();
+    }
+
+    // Ein vorhandener Ordner mit genau dieser Pfadlänge, aus Teilen unter dem Namenslimit der Dateisysteme.
+    private static string LangerOrdner(Ablageverwaltung instanz, int laenge)
+    {
+        var pfad = instanz.Wegwerfordner;
+        while (laenge - pfad.Length > 200)
+        {
+            pfad = Path.Combine(pfad, new string('l', 200));
+        }
+        var rest = laenge - pfad.Length - 1;
+        pfad = Path.Combine(pfad, new string('m', rest));
+        Directory.CreateDirectory(pfad);
+        return pfad;
+    }
 }

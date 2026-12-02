@@ -55,6 +55,49 @@ internal sealed class Ablageansicht(IPage seite)
         await Pfadfeld.PressAsync("Enter");
     }
 
+    public async Task DruckeEnterImPfadfeldAsync() => await Pfadfeld.PressAsync("Enter");
+
+    public async Task FuegeEinAsync(string text)
+    {
+        await Pfadfeld.ClickAsync();
+        await seite.Keyboard.PressAsync("ControlOrMeta+a");
+        await seite.Keyboard.PressAsync("Delete");
+        await seite.Keyboard.InsertTextAsync(text);
+    }
+
+    public async Task PruefeEntwurfAsync(string entwurf) => await Expect(Pfadfeld).ToHaveValueAsync(entwurf);
+
+    public async Task PruefeSendenGesperrtAsync() => await Expect(Knopf("Abbrechen")).ToBeDisabledAsync();
+
+    public async Task PruefeMeldungSichtbarAsync(string text) =>
+        await Expect(seite.Locator("#ablageordner-formular-meldung")).ToHaveTextAsync(text, new() { Timeout = 15000 });
+
+    public async Task<double> LiesDenKontrastDerZustandszeileAsync() => await seite.EvaluateAsync<double>("""
+        () => {
+          const lies = farbe => {
+            const flaeche = document.createElement('canvas');
+            flaeche.width = flaeche.height = 1;
+            const stift = flaeche.getContext('2d');
+            stift.fillStyle = '#000';
+            stift.fillStyle = farbe;
+            stift.fillRect(0, 0, 1, 1);
+            return Array.from(stift.getImageData(0, 0, 1, 1).data);
+          };
+          const leuchtdichte = ([rot, gruen, blau]) => {
+            const linear = wert => { const v = wert / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            return 0.2126 * linear(rot) + 0.7152 * linear(gruen) + 0.0722 * linear(blau);
+          };
+          const zeile = document.getElementById('ablageordner-zustand');
+          let flaeche = zeile;
+          while (flaeche && lies(getComputedStyle(flaeche).backgroundColor)[3] === 0) {
+            flaeche = flaeche.parentElement;
+          }
+          const grund = leuchtdichte(lies(getComputedStyle(flaeche ?? document.body).backgroundColor));
+          const vorn = leuchtdichte(lies(getComputedStyle(zeile).color));
+          return (Math.max(vorn, grund) + 0.05) / (Math.min(vorn, grund) + 0.05);
+        }
+        """);
+
     public async Task DoppelklickeSendenAsync(string pfad)
     {
         await Pfadfeld.FillAsync(pfad);
