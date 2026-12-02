@@ -217,6 +217,15 @@ a { color: var(--kd-accent-ink); }
   .dlg-fuss .btn { flex: 1 1 auto; }
 }
 @media (max-width: 400px) { .blatt { padding-inline: 0; } }
+/* I0197: 360-px-Vorschau zeigt Touch-Ziele auch mit Maus. */
+.blatt:has(#breite-360:checked) #rueckweg .bild-innen{--kd-ziel:48px}
+#rueckweg:not(:has(#rueckweg-instanz:checked)) .rueckweg-instanz{display:none}
+.rueckweg-leiste{display:flex;flex-wrap:wrap;column-gap:var(--kd-s3,8px);padding-inline:var(--kd-s3,8px);
+  background:var(--kd-surface);border-bottom:1px solid var(--kd-line)}
+.rueckweg-leiste a{display:inline-flex;align-items:center;gap:var(--kd-s2,4px);min-width:var(--kd-ziel);
+  min-height:var(--kd-ziel);padding-inline:var(--kd-s2,4px);color:var(--kd-accent-ink);text-decoration:underline}
+.rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
+.rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
 </style>
 </helmet>
 </head>
@@ -237,6 +246,7 @@ a { color: var(--kd-accent-ink); }
   </div>
   <nav aria-label="Zustände"><ul class="verzeichnis">
     <li><a href="#keys-kontomenue">Einstieg im Kontomenü</a></li>
+    <li><a href="#rueckweg">Rückweg</a></li>
     <li><a href="#keys-laedt">Liste lädt</a></li>
     <li><a href="#keys-leer">Liste leer</a></li>
     <li><a href="#keys-ladefehler">Ladefehler</a></li>
@@ -313,6 +323,35 @@ a { color: var(--kd-accent-ink); }
 
 </div></div>
 </section>
+<section class="zustand" id="rueckweg">
+  <header class="zustand-kopf">
+    <h2>Rückweg <code>#rueckweg</code></h2>
+    <p>I0197 · R00046. Die Leiste steht direkt unter der Kopfzeile und vor dem Seiteninhalt.
+      Hell/Dunkel und 1120/360 px oben umschalten; 360 px zeigt die Touch-Ziele.</p>
+    <p><label><input id="rueckweg-instanz" type="checkbox" checked> Mit Instanzrecht</label></p>
+  </header>
+  <div class="bild">
+    <div class="bild-innen">
+      <header class="kz">
+        <div class="marke">kanbanE <span class="mono">nuc5:51234</span></div>
+        <div class="rechts">
+          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false">Konto</button>
+        </div>
+      </header>
+      <nav class="rueckweg-leiste" aria-label="Rückweg">
+        <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+        <a class="rueckweg-instanz" href="#/instanz/signale">Einstellungen der Instanz</a>
+      </nav>
+      <div class="inhalt" role="region" aria-label="Eigene API-Keys">
+        <div class="seitenkopf"><h3>Eigene API-Keys</h3><button type="button" class="btn btn-haupt">Key anlegen</button></div>
+        <p class="leise">API-Keys verbinden Automatisierungen mit kanbanE.</p>
+        <p class="kasten">Du hast noch keine API-Keys.</p>
+      </div>
+      <footer class="fuss"><span>Lizenzen</span></footer>
+    </div>
+  </div>
+</section>
+
 <section class="zustand" id="keys-leer">
 <header class="zustand-kopf">
   <h2>Liste leer <code>#keys-leer</code></h2>

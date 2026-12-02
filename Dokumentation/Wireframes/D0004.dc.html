@@ -42,7 +42,7 @@
 --kd-c-lime:oklch(0.96 0.05 125);--kd-c-lime-line:oklch(0.7 0.16 125);
 --kd-c-grey:oklch(0.935 0.006 250);--kd-c-grey-line:oklch(0.58 0.012 250);
 }
-[data-theme="dark"]{color-scheme:dark;
+[data-theme="dark"],#rueckweg:has(#rueckweg-dunkel:checked) .bild{color-scheme:dark;
 --kd-bg:oklch(0.2 0.012 255);--kd-surface:oklch(0.25 0.014 255);--kd-sunken:oklch(0.17 0.01 255);
 --kd-line:oklch(0.33 0.016 255);--kd-line-strong:oklch(0.42 0.018 255);
 --kd-text:oklch(0.92 0.008 250);--kd-muted:oklch(0.74 0.014 250);
@@ -381,6 +381,26 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .abl-bild :is(.btn,.inp):focus-visible,.abl-bild :is(.btn,.inp).zeigt-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
 .s360.abl-bild{width:var(--abl-breite,360px);--kd-ziel:48px}
 .s360.abl-bild .rahmen{min-height:0}
+/* I0197: eigener Rahmen zur Freigabe, ohne Änderung an den früheren Zuständen. */
+#rueckweg .bild{width:1120px;max-width:100%;margin-top:12px;container-type:inline-size}
+#rueckweg:has(#rueckweg-360:checked) .bild{width:360px;--kd-ziel:48px}
+#rueckweg .rueckweg-auswahl{display:none}
+#rueckweg .rahmen{min-height:0}
+#rueckweg .kz-nav span{display:flex;align-items:center;padding:0 16px;color:var(--kd-head-muted)}
+#rueckweg .kz-nav .an{color:var(--kd-head-text);border-bottom:2px solid var(--kd-accent-weak)}
+@container (width < 600px){
+  #rueckweg .kz-nav,#rueckweg .seite{display:none}
+  #rueckweg .rahmen{display:block}
+  #rueckweg .rueckweg-auswahl{display:flex;align-items:center;gap:var(--kd-s3);
+    padding:0 var(--kd-s4);border-bottom:1px solid var(--kd-line)}
+  #rueckweg .rueckweg-auswahl select{min-height:var(--kd-ziel)}
+}
+.rueckweg-leiste{display:flex;flex-wrap:wrap;column-gap:var(--kd-s3,8px);padding-inline:var(--kd-s3,8px);
+  background:var(--kd-surface);border-bottom:1px solid var(--kd-line)}
+.rueckweg-leiste a{display:inline-flex;align-items:center;gap:var(--kd-s2,4px);min-width:var(--kd-ziel);
+  min-height:var(--kd-ziel);padding-inline:var(--kd-s2,4px);color:var(--kd-accent-ink);text-decoration:underline}
+.rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
+.rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
 </style>
 </helmet>
 </head>
@@ -394,6 +414,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     Maße, Wortlaute und offene Punkte stehen in der <a href="#signale-notiz">Notiz für den Bau</a>.</p>
   <ol class="verz">
     <li><a href="#signale-rahmen">Rahmen</a></li>
+    <li><a href="#rueckweg">Rückweg</a></li>
     <li><a href="#signale-laedt">lädt</a></li>
     <li><a href="#signale-ladefehler">Ladefehler</a></li>
     <li><a href="#signale-liste">Liste</a></li>
@@ -502,6 +523,57 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </header>
 
 <!-- ═════════════════════════════ Rahmen ═════════════════════════════ -->
+<section class="bst" id="rueckweg">
+  <div class="bst-kopf">
+    <h2>Rückweg <span class="id">#rueckweg</span></h2>
+    <p>I0197 · R00046. Gilt in allen fünf Bereichen der Instanz. Die Leiste steht direkt unter der Kopfzeile,
+      vor der Bereichsnavigation. Kein Link zu den Einstellungen: Der Superadmin ist bereits dort.</p>
+    <p><label><input id="rueckweg-dunkel" type="checkbox"> Dunkel</label> ·
+      <label><input id="rueckweg-360" type="checkbox"> 360 px (Touch), sonst 1120 px</label></p>
+  </div>
+  <div class="bild">
+    <header class="kz">
+      <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+      <nav class="kz-nav" aria-label="Hauptnavigation">
+        <a href="#/">Board</a><span>Berichte</span><span>Portfolio</span><span class="an">Mehr</span>
+      </nav>
+      <div class="rechts">
+        <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin">superadmin</button>
+      </div>
+    </header>
+    <nav class="rueckweg-leiste" aria-label="Rückweg">
+      <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+    </nav>
+    <div class="rahmen">
+      <nav class="seite" aria-label="Instanz">
+        <div class="seite-titel">INSTANZ</div>
+        <a href="#benutzer-liste">Benutzer</a>
+        <a href="#ablage-anzeige">Ablageordner</a>
+        <a href="#klassen-liste">Klassen-Vorgabe</a>
+        <a class="an" href="#signale-liste" aria-current="page">Signale</a>
+        <a href="#anwendungen-liste">Anwendungen</a>
+      </nav>
+      <div class="rueckweg-auswahl">
+        <label for="rueckweg-bereich">Instanz</label>
+        <select id="rueckweg-bereich"><option>Benutzer</option><option>Ablageordner</option>
+          <option>Klassen-Vorgabe</option><option selected>Signale</option><option>Anwendungen</option></select>
+      </div>
+      <main class="inhalt">
+        <div class="ab-kopf">
+          <h2>Signale</h2>
+          <p class="ab-hilfe">Jede Aufgabe bietet genau diese Signale an. „Fällig“ ist eingebaut.</p>
+          <div class="ab-aktion"><button class="btn btn-haupt" type="button">+ Signal</button></div>
+        </div>
+        <div class="sig">
+          <span class="sig-punkt" style="--c:var(--kd-c-amber);--cl:var(--kd-c-amber-line)" aria-hidden="true"></span>
+          <div class="sig-name"><b>Fällig</b> <span class="mono">due</span> <span class="lbl">eingebaut</span></div>
+        </div>
+      </main>
+    </div>
+    <footer class="fuss"><a href="#signale-notiz">Lizenzen</a></footer>
+  </div>
+</section>
+
 <section class="bst" id="signale-rahmen">
   <div class="bst-kopf">
     <h2>Rahmen — Einstellungen der Instanz <span class="id">#signale-rahmen</span></h2>

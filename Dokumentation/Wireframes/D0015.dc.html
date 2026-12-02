@@ -189,6 +189,15 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   .dlg-fuss .btn{flex:1 1 auto}
 }
 @media(max-width:400px){body{padding-inline:0}}
+/* I0197: 360-px-Vorschau zeigt Touch-Ziele auch mit Maus. */
+.blatt:has(#breite-360:checked) #rueckweg .bild-inner{--kd-ziel:48px}
+#rueckweg:not(:has(#rueckweg-instanz:checked)) .rueckweg-instanz{display:none}
+.rueckweg-leiste{display:flex;flex-wrap:wrap;column-gap:var(--kd-s3,8px);padding-inline:var(--kd-s3,8px);
+  background:var(--kd-surface);border-bottom:1px solid var(--kd-line)}
+.rueckweg-leiste a{display:inline-flex;align-items:center;gap:var(--kd-s2,4px);min-width:var(--kd-ziel);
+  min-height:var(--kd-ziel);padding-inline:var(--kd-s2,4px);color:var(--kd-accent-ink);text-decoration:underline}
+.rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
+.rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
 </style>
 </helmet>
 </head>
@@ -211,6 +220,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   </div>
   <nav aria-label="Zustände des Artboards"><ul class="verz">
 <li><a href="#personen-kontomenue">Einstieg im Kontomenü</a></li>
+<li><a href="#rueckweg">Rückweg</a></li>
 <li><a href="#personen-laedt">Personen werden geladen</a></li>
 <li><a href="#personen-liste">Liste mit Suchfeld und Seiten</a></li>
 <li><a href="#personen-leer">Keine Treffer</a></li>
@@ -319,6 +329,43 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 </div>
 </div>
 </section>
+<section class="bst" id="rueckweg">
+  <header class="bst-kopf">
+    <h2>Rückweg <code class="id">#rueckweg</code></h2>
+    <p>I0197 · R00046. Die Leiste steht direkt unter der Kopfzeile und vor dem Seiteninhalt.
+      Hell/Dunkel und 1120/360 px oben umschalten; 360 px zeigt die Touch-Ziele.</p>
+    <p><label><input id="rueckweg-instanz" type="checkbox" checked> Mit Instanzrecht</label></p>
+  </header>
+  <div class="buehne">
+    <div class="bild">
+      <div class="bild-inner">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+          <div class="rechts">
+            <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false">Konto</button>
+          </div>
+        </header>
+        <nav class="rueckweg-leiste" aria-label="Rückweg">
+          <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          <a class="rueckweg-instanz" href="#/instanz/signale">Einstellungen der Instanz</a>
+        </nav>
+        <div class="inhalt" role="region" aria-label="Personen">
+          <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+          <div class="liste" role="table" aria-label="Personen der Instanz">
+            <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span></div>
+            <div role="row" class="zeile">
+              <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+              <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+              <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+            </div>
+          </div>
+        </div>
+        <footer class="fuss"><span>Lizenzen</span></footer>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="bst" id="personen-liste">
 <header class="bst-kopf"><h2>Liste mit Suchfeld und Seiten <code class="id">#personen-liste</code></h2><p>Ausschnitt aus Seite 1. Der lange Name (200 Einheiten) bricht um; der Name in spitzen Klammern ist Text.</p></header>
 <div class="buehne">
