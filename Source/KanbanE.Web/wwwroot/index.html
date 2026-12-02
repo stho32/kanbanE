@@ -840,6 +840,24 @@
 </div>
 </form>
 </dialog>
+<dialog id="benutzer-loeschen-dialog" class="signal-dialog" role="alertdialog" aria-labelledby="benutzer-loeschen-titel" aria-describedby="benutzer-loeschen-wirkung benutzer-loeschen-folgen">
+<h2 id="benutzer-loeschen-titel"></h2>
+<p class="benutzer-sendestatus" role="status" id="benutzer-loeschen-sendestatus"></p>
+<form class="signal-steuerung" novalidate>
+<p id="benutzer-loeschen-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<p id="benutzer-loeschen-wirkung">Der Zugang wird dauerhaft gesperrt. Das hat folgende Auswirkungen:</p>
+<ul id="benutzer-loeschen-folgen" class="benutzer-loeschen-folgen">
+<li>Alle Sitzungen enden.</li>
+<li>Alle API-Keys werden widerrufen.</li>
+<li>Alle Boardrechte werden entzogen.</li>
+<li>Die Person wird stillgelegt. Erfasste Zeiten und Zuständigkeiten bleiben lesbar.</li>
+</ul>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="benutzer-loeschen-abbrechen">Abbrechen</button>
+<button class="btn signal-gefahr" type="submit" id="benutzer-loeschen-senden">Löschen</button>
+</div>
+</form>
+</dialog>
 <dialog id="rechte-selbst-dialog" class="signal-dialog rechte-dialog" role="alertdialog" aria-labelledby="rechte-selbst-titel" aria-describedby="rechte-selbst-folge">
 <h2 id="rechte-selbst-titel">Eigenes Recht entziehen?</h2>
 <p id="rechte-selbst-folge">Du verlierst den Zugriff auf dieses Board.</p>
@@ -931,6 +949,7 @@
 <script src="/maske-bausteine.js"></script>
 <script src="/benutzer-passwort.js"></script>
 <script src="/benutzer-verlauf.js"></script>
+<script src="/benutzer-loeschen.js"></script>
 <script src="/benutzer.js"></script>
 <script src="/api-keys.js"></script>
 <script src="/board-rechte.js"></script>

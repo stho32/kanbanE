@@ -203,6 +203,50 @@ internal sealed partial class Benutzermaske(IPage seite)
     public Task BrichAnlegenAbAsync() =>
         seite.RouteAsync(new Regex("/api/benutzer$"), route => route.AbortAsync("connectionreset"));
 
+    public ILocator Loeschdialog => seite.Locator("#benutzer-loeschen-dialog");
+    public ILocator Loeschtitel => seite.Locator("#benutzer-loeschen-titel");
+    public ILocator Loeschfolgen => seite.Locator("#benutzer-loeschen-folgen li");
+    public ILocator Loeschmeldung => seite.Locator("#benutzer-loeschen-meldung");
+    public ILocator LoeschenBestaetigen => seite.Locator("#benutzer-loeschen-senden");
+    public ILocator LoeschenAbbrechen => seite.Locator("#benutzer-loeschen-abbrechen");
+
+    public ILocator Zeile(string kuerzel) => seite.Locator($"#benutzer-zeilen [role=row][data-kuerzel='{kuerzel}']");
+
+    public ILocator LoeschenKnopf(string kuerzel) => Zeile(kuerzel).Locator("button[data-aktion=loeschen]");
+
+    public Task<string> KuerzelDerFokussiertenZeileAsync() =>
+        seite.EvaluateAsync<string>("() => document.activeElement.dataset.kuerzel || ''");
+
+    public Task<string> AktionDesFokussiertenKnopfsAsync() =>
+        seite.EvaluateAsync<string>("() => document.activeElement.dataset.aktion || ''");
+
+    public Task<int> ElementeAusServertextImLoeschdialogAsync() =>
+        seite.EvaluateAsync<int>("() => document.querySelectorAll('#benutzer-loeschen-dialog img, #benutzer-loeschen-dialog script').length");
+
+    public Task VerzoegereLoeschenAsync(int millisekunden) =>
+        seite.RouteAsync(new Regex("/api/benutzer/[^/?]+$"), async route =>
+        {
+            await Task.Delay(millisekunden);
+            await route.ContinueAsync();
+        });
+
+    public Task BeantworteLoeschenAsync(int status, string inhalt) =>
+        seite.RouteAsync(new Regex("/api/benutzer/[^/?]+$"), route =>
+            route.FulfillAsync(new RouteFulfillOptions { Status = status, ContentType = "application/json", Body = inhalt }));
+
+    public Task<IResponse> ErwarteLoeschantwortAsync() =>
+        seite.WaitForResponseAsync(new Regex("/api/benutzer/[^/?]+$"), new() { Timeout = 10000 });
+
+    // Nach der Antwort laufen Auswertung und Zeichnen als Folgeaufgaben; zwei Runden der Ereignisschleife später sind sie fertig.
+    public async Task WarteBisDieAntwortVerarbeitetIstAsync(Task<IResponse> antwort)
+    {
+        await antwort;
+        await seite.EvaluateAsync("() => new Promise(fertig => setTimeout(() => setTimeout(fertig, 0), 0))");
+    }
+
+    public Task BrichLoeschenAbAsync() =>
+        seite.RouteAsync(new Regex("/api/benutzer/[^/?]+$"), route => route.AbortAsync("connectionreset"));
+
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync();
 
     public Task SetzeZufallAsync(string skript) => seite.EvaluateAsync(skript);

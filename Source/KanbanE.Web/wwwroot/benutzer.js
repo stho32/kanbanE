@@ -20,7 +20,7 @@
     ["benutzer.anmeldename-vergeben", ["anmeldename", `Der Anmeldename ist schon vergeben; ${vergebenHinweis}`]],
     ["recht.fehlt", ["", "Nur der Superadmin darf Benutzer verwalten."]]
   ]);
-  const zustandstexte = new Map([["aktiv", "aktiv"], ["muss-passwort-aendern", "muss Passwort ändern"]]);
+  const zustandstexte = new Map([["aktiv", "aktiv"], ["muss-passwort-aendern", "muss Passwort ändern"], ["geloescht", "gelöscht, Person stillgelegt"]]);
   const felder = ["anmeldename", "kuerzel", "name", "passwort"];
   const element = id => document.getElementById(id);
   const dialogDomElement = element("benutzer-anlegen-dialog");
@@ -94,6 +94,7 @@
     bausteine.schliesseDialog(dialogDomElement, null);
     kanbanE.passwortNeuSetzen.verwirf();
     kanbanE.benutzerverlauf.verwirf();
+    kanbanE.benutzerLoeschen.verwirf();
     seite.setzeSichtbar("benutzer-ohne-recht", false);
   }
 
@@ -255,27 +256,53 @@
   function baueZeile(eintrag) {
     const zeileDomElement = neuesElement("div", "benutzer-zeile");
     zeileDomElement.setAttribute("role", "row");
+    zeileDomElement.tabIndex = -1;
     zeileDomElement.dataset.kuerzel = eintrag.kuerzel;
+    const istGeloescht = eintrag.zustand === "geloescht";
+    if (istGeloescht) {
+      zeileDomElement.classList.add("benutzer-zeile-geloescht");
+    }
+
     zeileDomElement.append(
       zelle("benutzer-name", "", eintrag.name, ""),
       zelle("", "Kürzel", eintrag.kuerzel, "mono"),
       zelle("", "Anmeldename", eintrag.anmeldename, "mono"),
-      zelle("", "Zustand", zustandstext(eintrag.zustand), ""),
+      zustandszelle(eintrag),
       zelle("", "Angelegt am", datumstext(eintrag.angelegtAm), ""),
-      aktionszelle(eintrag));
+      aktionszelle(eintrag, istGeloescht));
     return zeileDomElement;
   }
 
+  // Der Hinweis steht nur, solange das Board noch keinen Administrator hat; die Liste liefert nur solche Boards.
+  function zustandszelle(eintrag) {
+    const zelleDomElement = zelle("", "Zustand", zustandstext(eintrag.zustand), "");
+    let verwaiste = [];
+    if (Array.isArray(eintrag.verwaisteBoards)) {
+      verwaiste = eintrag.verwaisteBoards;
+    }
+
+    for (const board of verwaiste) {
+      zelleDomElement.append(neuesElement("span", "benutzer-hinweis", `Board „${board.titel}“ verwaltest du, bis ein Admin benannt ist.`));
+    }
+
+    return zelleDomElement;
+  }
+
   // Das Passwort des Superadmin setzt nur er selbst oder der Notweg am Server; den Verlauf gibt es bei jedem Benutzer.
-  function aktionszelle(eintrag) {
+  // Den Superadmin und bereits Gelöschte kann niemand löschen, und ein Gelöschter bekommt kein neues Passwort.
+  function aktionszelle(eintrag, istGeloescht) {
     const zelleDomElement = neuesElement("span", "benutzer-aktionen");
     zelleDomElement.setAttribute("role", "cell");
     const istSuperadmin = eintrag.kuerzel === superadminKuerzel;
-    if (!istSuperadmin) {
+    if (!istSuperadmin && !istGeloescht) {
       zelleDomElement.append(aktionsknopf("passwort", "Passwort setzen", eintrag, oeffnePasswortSetzen));
     }
 
     zelleDomElement.append(aktionsknopf("verlauf", "Verlauf", eintrag, oeffneVerlauf));
+    if (!istSuperadmin && !istGeloescht) {
+      zelleDomElement.append(aktionsknopf("loeschen", "Löschen", eintrag, oeffneLoeschen));
+    }
+
     return zelleDomElement;
   }
 
@@ -312,6 +339,25 @@
     });
   }
 
+  function oeffneLoeschen(eintrag, knopfDomElement) {
+    kanbanE.benutzerLoeschen.oeffne({
+      kuerzel: eintrag.kuerzel,
+      name: eintrag.name,
+      ausloeserDomElement: knopfDomElement,
+      nachErfolg: name => {
+        element("benutzer-erfolg").textContent = `${name} wurde gelöscht.`;
+        fokusNachDemLaden = { kuerzel: eintrag.kuerzel, aktion: null };
+        ladeListe();
+      },
+      nachBereitsGeloescht: () => {
+        fokusNachDemLaden = { kuerzel: eintrag.kuerzel, aktion: null };
+        ladeListe();
+      },
+      nachUnbekannt: () => ladeListe(),
+      nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
+    });
+  }
+
   // Der Fokus folgt dem Benutzer über sein Kürzel, nicht über die Position: die neu geladene Liste kann anders geordnet sein.
   function fokussiereNachDemLaden() {
     const gemerkt = fokusNachDemLaden;
@@ -324,6 +370,12 @@
     const zeileDomElement = zeilen.find(kandidatDomElement => kandidatDomElement.dataset.kuerzel === gemerkt.kuerzel);
     if (zeileDomElement === undefined) {
       element("benutzer-titel").focus();
+      return;
+    }
+
+    // Nach einer Aktion mit Knopf zurück auf diesen Knopf; nach dem Löschen gibt es keinen Knopf mehr, dann auf die Zeile.
+    if (gemerkt.aktion === null) {
+      zeileDomElement.focus({ preventScroll: false });
       return;
     }
 
