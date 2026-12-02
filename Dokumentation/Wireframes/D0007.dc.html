@@ -387,6 +387,20 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .aufgabe-board[data-theme="light"]{--kd-c-red:oklch(0.95 0.04 25);--kd-c-red-line:oklch(0.58 0.19 27);}
 .aufgabe-board[data-theme="dark"]{--kd-c-red:oklch(0.31 0.045 27);--kd-c-red-line:oklch(0.72 0.14 27);}
 
+
+/* I0110 · Palettenwerte unverändert aus kd-tokens.css; Kontrastmischung nur mit --kd-text. */
+.signale-bild,.signal-board{--kd-c-violet-line:oklch(0.54 0.15 300);--kd-c-grey-line:oklch(0.58 0.012 250)}
+:is(.signale-bild,.signal-board)[data-theme="dark"]{--kd-c-violet-line:oklch(0.72 0.14 300);--kd-c-grey-line:oklch(0.66 0.012 250)}
+.signal-violett{color:color-mix(in oklab,var(--kd-c-violet-line) 45%,var(--kd-text))}
+.signal-grau{color:color-mix(in oklab,var(--kd-c-grey-line) 45%,var(--kd-text))}
+#signale-karte .fall{min-width:0;max-width:100%}
+.signal-board.bild{width:100%}
+.signal-board.aufgabe-board .bahnen{height:360px}
+.signal-board.aufgabe-board.touch .bahnen{height:410px}
+.signal-board .aufgabe-link .titel{min-width:0}
+.signal-zeichen{display:flex;align-items:flex-start;gap:4px;margin:0;font:inherit;overflow-wrap:anywhere}
+.signal-zeichen svg{flex:none}
+.signal-zeichen bdi{color:var(--kd-text)}
 </style>
 </helmet>
 </head>
@@ -444,6 +458,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#rechte-kopfzeile">Einstieg „Rechte“ für Administratoren</a></li>
     <li><a href="#rechte-kopfzeile-ohne">Kopfzeile ohne den Eintrag „Rechte“</a></li>
     <li><a href="#rechte-zugriff-verloren">Zugriff verloren</a></li>
+    <li><a href="#signale-karte">Signalzeichen auf der Karte (I0110)</a></li>
   </ol>
 </header>
 
@@ -5800,6 +5815,293 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li>Eine bekannte Klasse (<code>bug</code>) trägt den Klassenfarbton des Boards.
       Ein Klassenschlüssel, den das Board nicht führt (<code>feature</code>), bleibt als ungefärbter Text lesbar.
       Labels und Herkunft sind Text, keine zusätzlichen Links; die Fälligkeit steht im deutschen Datumsformat.</li>
+  </ul>
+</section>
+
+<section class="bst" id="signale-karte">
+  <div class="bst-kopf"><h2>Ruhendes Signalzeichen auf der Karte</h2><p>I0110 · R00050 · Vorschlag zur PO-Freigabe. Ein Zeichen, daneben alle Signalnamen als Text.</p></div>
+  <div class="buehne">
+    <figure class="fall" style="width:1120px">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild aufgabe-board signal-board" data-theme="light" data-zustand="signale-karte-light-1120">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">4</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-1120-1-signal"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-light-1120-1-signal" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-1120-2-signal"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-light-1120-2-signal" role="img" aria-label="Signale: Ich habe Fragen, Wartet auf Systemressourcen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen, Wartet auf Systemressourcen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-1120-3-signal"><span class="nr">#3</span><span class="titel">Login prüfen</span></a>
+                  <p class="signal-zeichen " id="signale-karte-light-1120-3-signal" role="img" aria-label="Signal: alt">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>alt</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a>
+                </li>
+              </ol>
+            </section>
+            <section class="bahn"><h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4></section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:1120px">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild aufgabe-board signal-board" data-theme="dark" data-zustand="signale-karte-dark-1120">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">4</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-1120-1-signal"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-dark-1120-1-signal" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-1120-2-signal"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-dark-1120-2-signal" role="img" aria-label="Signale: Ich habe Fragen, Wartet auf Systemressourcen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen, Wartet auf Systemressourcen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-1120-3-signal"><span class="nr">#3</span><span class="titel">Login prüfen</span></a>
+                  <p class="signal-zeichen " id="signale-karte-dark-1120-3-signal" role="img" aria-label="Signal: alt">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>alt</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a>
+                </li>
+              </ol>
+            </section>
+            <section class="bahn"><h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4></section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:360px">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild aufgabe-board signal-board s360 touch" data-theme="light" data-zustand="signale-karte-light-360">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">4</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-360-1-signal"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-light-360-1-signal" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-360-2-signal"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-light-360-2-signal" role="img" aria-label="Signale: Ich habe Fragen, Wartet auf Systemressourcen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen, Wartet auf Systemressourcen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-360-3-signal"><span class="nr">#3</span><span class="titel">Login prüfen</span></a>
+                  <p class="signal-zeichen " id="signale-karte-light-360-3-signal" role="img" aria-label="Signal: alt">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>alt</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:360px">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild aufgabe-board signal-board s360 touch" data-theme="dark" data-zustand="signale-karte-dark-360">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">4</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-360-1-signal"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-dark-360-1-signal" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-360-2-signal"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-dark-360-2-signal" role="img" aria-label="Signale: Ich habe Fragen, Wartet auf Systemressourcen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen, Wartet auf Systemressourcen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-360-3-signal"><span class="nr">#3</span><span class="titel">Login prüfen</span></a>
+                  <p class="signal-zeichen " id="signale-karte-dark-360-3-signal" role="img" aria-label="Signal: alt">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>alt</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:320px">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild aufgabe-board signal-board s320 touch s360" data-theme="light" data-zustand="signale-karte-light-320">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">4</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-320-1-signal"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-light-320-1-signal" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-320-2-signal"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-light-320-2-signal" role="img" aria-label="Signale: Ich habe Fragen, Wartet auf Systemressourcen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen, Wartet auf Systemressourcen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-light-320-3-signal"><span class="nr">#3</span><span class="titel">Login prüfen</span></a>
+                  <p class="signal-zeichen " id="signale-karte-light-320-3-signal" role="img" aria-label="Signal: alt">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>alt</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:320px">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild aufgabe-board signal-board s320 touch s360" data-theme="dark" data-zustand="signale-karte-dark-320">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">4</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-320-1-signal"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-dark-320-1-signal" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-320-2-signal"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <p class="signal-zeichen signal-violett" id="signale-karte-dark-320-2-signal" role="img" aria-label="Signale: Ich habe Fragen, Wartet auf Systemressourcen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen, Wartet auf Systemressourcen</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste" aria-describedby="signale-karte-dark-320-3-signal"><span class="nr">#3</span><span class="titel">Login prüfen</span></a>
+                  <p class="signal-zeichen " id="signale-karte-dark-320-3-signal" role="img" aria-label="Signal: alt">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>alt</bdi>
+                  </p>
+                </li>
+                <li class="ka">
+                  <a class="aufgabe-link" href="D0011.dc.html#signale-liste"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <ul>
+    <li>Die Fackel aus der <a href="../Auftrag/Wireframes/Board.html">Board-Vorlage</a> steht still, mit der Farbe des ersten
+      Signals. Ein entferntes Signal hat keine Palettenfarbe; sein Schlüssel bleibt lesbar. Ohne Signale fehlt die ganze Zeile.
+      Keine Kartenfärbung, kein Pulsieren, keine Signalzahl im Spaltenkopf (I0069); die Zahl 4 zählt Karten.</li>
+    <li>Signalzeile unter dem Link; sie hat keinen eigenen Tabstopp. Der Link behält Nummer und Titel als Namen und
+      verweist per <code>aria-describedby</code> auf die Signalzeile. Deren zugänglicher Name ist „Signal: …“ bzw. „Signale: …“.
+      Lange Namen brechen um. Die eigene Board-Sicht übernimmt Änderungen ohne Neuladen.</li>
+    <li><a href="D0011.dc.html#signale-uebersicht">D0011 · Signale im Aufgabenfenster</a></li>
   </ul>
 </section>
 </div>
