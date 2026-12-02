@@ -428,21 +428,16 @@
       return false;
     }
 
-    // Die Rückfrage steht im Inhalt: vorher Inhalt zeigen, damit sie nicht unsichtbar in einem versteckten Bereich steht.
-    const vorher = gewaehlteAnsicht;
-    const zeigtAndereAnsicht = vorher !== INHALT && menue.length > 0;
+    // Die Rückfrage steht im Inhalt: vorher Inhalt zeigen, damit sie nicht unsichtbar in einem versteckten Bereich steht. Hält kein
+    // Abschnitt auf, schließt das Fenster oder zeigt eine andere Aufgabe — die Wahl muss dann nicht zurück.
+    const zeigtAndereAnsicht = gewaehlteAnsicht !== INHALT && menue.length > 0;
     if (zeigtAndereAnsicht) {
       waehleAnsicht(INHALT, false);
     }
 
-    const wirdAufgehalten = abschnitte.some(function (abschnitt) {
+    return abschnitte.some(function (abschnitt) {
       return Boolean(abschnitt.haeltAuf) && abschnitt.haeltAuf(weiter);
     });
-    if (zeigtAndereAnsicht && !wirdAufgehalten) {
-      waehleAnsicht(vorher, false);
-    }
-
-    return wirdAufgehalten;
   }
 
   // Esc geht an den Abschnitt, in dem der Fokus liegt, auch wenn ein anderer einen Entwurf hat (Code-Review #108 B1); nimmt er es nicht,
