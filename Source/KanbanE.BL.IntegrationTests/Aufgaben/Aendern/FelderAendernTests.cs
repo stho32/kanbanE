@@ -12,8 +12,6 @@ namespace KanbanE.BL.IntegrationTests.Aufgaben.Aendern;
 [TestFixture]
 public sealed class FelderAendernTests
 {
-    private static readonly string[] Feldarten = ["aufgabe.titel", "aufgabe.klasse", "aufgabe.labels", "aufgabe.faellig"];
-
     [Test]
     public async Task K1_Wenn_mi_vier_Felder_mit_Stand_1_setzt_dann_Stand_2_vier_Historienzeilen_und_je_Board_eine_Meldung_nach_dem_Commit()
     {
@@ -258,7 +256,7 @@ public sealed class FelderAendernTests
         var werte = await Datenbank.LiesWertAsync(welt.Verbindung, $"""
             SELECT STRING_AGG(CAST(CONCAT(ISNULL(AlterWert, N''), N'|', ISNULL(NeuerWert, N'')) AS NVARCHAR(MAX)), N'~')
               FROM dbo.AufgabeEreignis
-             WHERE Art IN ('{string.Join("', '", Feldarten)}');
+             WHERE Art IN ('aufgabe.titel', 'aufgabe.klasse', 'aufgabe.labels', 'aufgabe.faellig');
             """);
 
         Assert.That(bild.Felder.Faellig, Is.EqualTo(new DateOnly(2026, 12, 24)));

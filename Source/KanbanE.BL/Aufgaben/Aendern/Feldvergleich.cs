@@ -8,7 +8,7 @@ internal static class Feldvergleich
         new(Titelwechsel(gespeichert, aenderung.Titel), Klassenwechsel(gespeichert, klasse), Labelwechsel(gespeicherteLabels, aenderung.Labels),
             Faelligkeitswechsel(gespeichert, aenderung.Faellig), Beschreibungswechsel(gespeichert, aenderung.Beschreibung));
 
-    private static Wechsel<string>? Titelwechsel(GesperrterAufgabenstand gespeichert, string? titel)
+    private static Feldwechsel<string>? Titelwechsel(GesperrterAufgabenstand gespeichert, string? titel)
     {
         var titelWechselt = titel is not null && !string.Equals(titel, gespeichert.Titel, StringComparison.Ordinal);
         if (!titelWechselt)
@@ -16,10 +16,10 @@ internal static class Feldvergleich
             return null;
         }
 
-        return new Wechsel<string>(gespeichert.Titel, titel!);
+        return new Feldwechsel<string>(gespeichert.Titel, titel!);
     }
 
-    private static Wechsel<int?>? Klassenwechsel(GesperrterAufgabenstand gespeichert, Klassenziel? klasse)
+    private static Feldwechsel<int?>? Klassenwechsel(GesperrterAufgabenstand gespeichert, Klassenziel? klasse)
     {
         var klasseWechselt = klasse is not null && klasse.KlasseId != gespeichert.KlasseId;
         if (!klasseWechselt)
@@ -27,10 +27,10 @@ internal static class Feldvergleich
             return null;
         }
 
-        return new Wechsel<int?>(gespeichert.KlasseId, klasse!.KlasseId);
+        return new Feldwechsel<int?>(gespeichert.KlasseId, klasse!.KlasseId);
     }
 
-    private static Wechsel<Labelliste>? Labelwechsel(Labelliste gespeichert, Labelliste? labels)
+    private static Feldwechsel<Labelliste>? Labelwechsel(Labelliste gespeichert, Labelliste? labels)
     {
         var labelsWechseln = labels is not null && !SindGleich(gespeichert, labels);
         if (!labelsWechseln)
@@ -38,10 +38,10 @@ internal static class Feldvergleich
             return null;
         }
 
-        return new Wechsel<Labelliste>(gespeichert, labels!);
+        return new Feldwechsel<Labelliste>(gespeichert, labels!);
     }
 
-    private static Wechsel<DateOnly?>? Faelligkeitswechsel(GesperrterAufgabenstand gespeichert, Faelligkeitsangabe? faellig)
+    private static Feldwechsel<DateOnly?>? Faelligkeitswechsel(GesperrterAufgabenstand gespeichert, Faelligkeitsangabe? faellig)
     {
         var faelligWechselt = faellig is not null && faellig.Tag != gespeichert.Faellig;
         if (!faelligWechselt)
@@ -49,7 +49,7 @@ internal static class Feldvergleich
             return null;
         }
 
-        return new Wechsel<DateOnly?>(gespeichert.Faellig, faellig!.Tag);
+        return new Feldwechsel<DateOnly?>(gespeichert.Faellig, faellig!.Tag);
     }
 
     private static Aufgabenbeschreibung? Beschreibungswechsel(GesperrterAufgabenstand gespeichert, Aufgabenbeschreibung? beschreibung)

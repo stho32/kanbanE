@@ -27,12 +27,12 @@ public sealed class AufgabeAendern
         CancellationToken ct = default)
     {
         var form = Formpruefung.Pruefe(anfrage);
-        if (form is Formergebnis.Abgewiesen abgewiesen)
+        if (form is Formergebnis.Formfehler abgewiesen)
         {
             return abgewiesen.Ergebnis;
         }
 
-        var aenderung = ((Formergebnis.Geprueft)form).Aenderung;
+        var aenderung = ((Formergebnis.FormGeprueft)form).Aenderung;
         var schreibung = await _aenderungen.SchreibeAsync(benutzer, kennung, aenderung, anfrage.Version, _uhr.GetUtcNow(), ct);
         await MeldeAsync(schreibung);
         return await BeantworteAsync(benutzer, kennung, schreibung, ct);

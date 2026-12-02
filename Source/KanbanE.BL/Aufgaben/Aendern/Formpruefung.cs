@@ -11,7 +11,7 @@ internal static class Formpruefung
             var pruefung = Aufgabenbeschreibungspruefung.Pruefe(rohtext);
             if (pruefung is Beschreibungsergebnis.BeschreibungUngueltig ungueltig)
             {
-                return new Formergebnis.Abgewiesen(new Aenderungsergebnis.AenderungUngueltig(ungueltig.Grund));
+                return new Formergebnis.Formfehler(new Aenderungsergebnis.AenderungUngueltig(ungueltig.Grund));
             }
 
             beschreibung = ((Beschreibungsergebnis.BeschreibungGueltig)pruefung).Beschreibung;
@@ -43,7 +43,7 @@ internal static class Formpruefung
             return Abgewiesen(Feldgrund.FaelligUngueltig);
         }
 
-        return new Formergebnis.Geprueft(new GepruefteAenderung(beschreibung, titel, anfrage.Klasse, labels, FaelligkeitAus(anfrage.Faellig)));
+        return new Formergebnis.FormGeprueft(new GepruefteAenderung(beschreibung, titel, anfrage.Klasse, labels, FaelligkeitAus(anfrage.Faellig)));
     }
 
     private static Faelligkeitsangabe? FaelligkeitAus(Feldwert? faellig)
@@ -61,13 +61,13 @@ internal static class Formpruefung
         return new Faelligkeitsangabe(Faelligkeitsregel.Pruefe(roh));
     }
 
-    private static Formergebnis.Abgewiesen Abgewiesen(Feldgrund grund) => new(new Aenderungsergebnis.FeldUngueltig(grund));
+    private static Formergebnis.Formfehler Abgewiesen(Feldgrund grund) => new(new Aenderungsergebnis.FeldUngueltig(grund));
 }
 
 internal abstract record Formergebnis
 {
     private Formergebnis() { }
 
-    public sealed record Geprueft(GepruefteAenderung Aenderung) : Formergebnis;
-    public sealed record Abgewiesen(Aenderungsergebnis Ergebnis) : Formergebnis;
+    public sealed record FormGeprueft(GepruefteAenderung Aenderung) : Formergebnis;
+    public sealed record Formfehler(Aenderungsergebnis Ergebnis) : Formergebnis;
 }

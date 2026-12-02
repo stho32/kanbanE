@@ -88,7 +88,7 @@ public sealed class AufgabeMigrationTests
             "Spaltenwechsel:IX_Spaltenwechsel_Board_Zeitpunkt:0:BoardId,Zeitpunkt,AufgabeId INCLUDE,NachSpalteId INCLUDE,VonSpalteId INCLUDE:|" +
             "Spaltenwechsel:PK_Spaltenwechsel:1:Nr:"));
         Assert.That(fremdschluessel, Is.EqualTo(
-            "Aufgabe->Benutzer|Aufgabe->Benutzer|Aufgabe->Nummernkreis|AufgabeZustaendige->Aufgabe|AufgabeZustaendige->Person|" +
+            "Aufgabe->Benutzer|Aufgabe->Benutzer|Aufgabe->Klasse|Aufgabe->Nummernkreis|AufgabeZustaendige->Aufgabe|AufgabeZustaendige->Person|" +
             "Platz->Aufgabe|Platz->Board|Platz->Spalte"));
         Assert.That(folge, Is.EqualTo("0|-1024|1|bigint"));
     }

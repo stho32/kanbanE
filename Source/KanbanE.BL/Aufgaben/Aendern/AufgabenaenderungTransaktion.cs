@@ -37,7 +37,7 @@ internal sealed class AufgabenaenderungTransaktion(string verbindung, Aenderungs
         }
 
         var klasse = await BestimmeKlassenzielAsync(tx, gespeichert!, plaetze, aenderung.Klasse, ct);
-        if (klasse is { Unbekannt: true })
+        if (klasse is { IstUnbekannt: true })
         {
             return Aufgabenschreibung.Ohne(Schreibausgang.KlasseUnbekannt);
         }
@@ -138,5 +138,5 @@ internal sealed class AufgabenaenderungTransaktion(string verbindung, Aenderungs
         return nummer;
     }
 
-    private sealed record Klassenpruefung(Klassenziel Ziel, bool Unbekannt);
+    private sealed record Klassenpruefung(Klassenziel Ziel, bool IstUnbekannt);
 }
