@@ -391,6 +391,12 @@ thema = "Aufgaben"
 flaeche = "browser"
 direkt = ["BeschreibungImBrowserTests"]
 [[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Herkunftsabschnitt.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["HerkunftImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/**"
 wirkung = "stichprobe"
 [[regeln]]

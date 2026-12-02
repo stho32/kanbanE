@@ -118,6 +118,23 @@ internal sealed class Anwendungsansicht(IPage seite)
         await PruefeFehltAsync(anwendung);
     }
 
+    // 409 anwendung.verwendet (PO #108, D0004 #anwendungen-in-gebrauch): der Eintrag bleibt, die Meldung steht als Text in seiner Zeile.
+    public async Task EntferneInGebrauchAsync(Anwendungszeile anwendung, string satz)
+    {
+        var entferne = Zeile(anwendung).GetByRole(AriaRole.Button, new() { NameRegex = new Regex(" entfernen$") });
+        await entferne.ClickAsync();
+        await seite.GetByRole(AriaRole.Alertdialog).GetByRole(AriaRole.Button, new() { Name = "Entfernen", Exact = true }).ClickAsync();
+        var meldung = Zeile(anwendung).GetByRole(AriaRole.Alert);
+        await Expect(meldung).ToHaveTextAsync("Anwendung in Gebrauch " + satz);
+        await Expect(meldung.Locator("b")).ToHaveTextAsync("Anwendung in Gebrauch");
+        await Expect(meldung.Locator("*")).ToHaveCountAsync(2);
+        await Expect(entferne).ToBeFocusedAsync();
+        await Expect(entferne).ToHaveAttributeAsync("aria-describedby", await meldung.GetAttributeAsync("id") ?? "");
+        await Expect(seite.GetByRole(AriaRole.Alertdialog)).ToBeHiddenAsync();
+    }
+
+    public async Task<bool> SkriptLiefAsync() => await seite.EvaluateAsync<bool>("() => window.__x !== undefined");
+
     public async Task PruefeFehltAsync(Anwendungszeile anwendung)
     {
         await Expect(Liste).ToBeVisibleAsync();

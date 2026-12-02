@@ -305,6 +305,12 @@
       return;
     }
 
+    if (antwort.status === 409 && antwort.inhalt.fehler === "anwendung.verwendet" && Number.isInteger(antwort.inhalt.aufgaben)) {
+      schliesseAktion(false);
+      zeigeInGebrauch(aktion.anwendung, antwort.inhalt.aufgaben);
+      return;
+    }
+
     if (antwort.status === 404 && antwort.inhalt.fehler === "anwendung.unbekannt") {
       schliesseAktion(false);
       zeigeMeldung("anwendungen-meldung", "Die Anwendung gibt es nicht mehr.").focus();
@@ -325,6 +331,34 @@
     const getan = vorgaenge[aktion.art].getan;
     zeigeMeldung("anwendungen-erfolg", `Anwendung „${gespeichert.name}“ ${getan}.`);
     ladeListe(gespeichert.kuerzel);
+  }
+
+  // 409 anwendung.verwendet (PO #108, D0004 #anwendungen-in-gebrauch): der Eintrag bleibt, in seiner Zeile steht die Meldung mit der Zahl
+  // aus der Antwort und dem Namen als Text; der Fokus kehrt auf sein „Entfernen“ zurück.
+  function zeigeInGebrauch(anwendung, aufgaben) {
+    const zeile = Array.from(element("anwendung-zeilen").children).find(kandidat => kandidat.dataset.kuerzel === anwendung.kuerzel);
+    if (!zeile) {
+      return;
+    }
+
+    const alte = zeile.querySelector(".anwendung-in-gebrauch");
+    if (alte) {
+      alte.remove();
+    }
+
+    let satz = `${aufgaben} Aufgaben verwenden ${anwendung.name} als Herkunft. Entferne zuerst diese Herkunftsverweise.`;
+    if (aufgaben === 1) {
+      satz = `1 Aufgabe verwendet ${anwendung.name} als Herkunft. Entferne zuerst diese Herkunftsverweise.`;
+    }
+
+    const meldung = neuesElement("div", "meldung anwendung-in-gebrauch");
+    meldung.id = `anwendung-in-gebrauch-${anwendung.kuerzel}`;
+    meldung.setAttribute("role", "alert");
+    meldung.append(neuesElement("b", "", "Anwendung in Gebrauch"), " ", neuesElement("span", "", satz));
+    zeile.append(meldung);
+    const entfernen = zeile.querySelector(".signal-zeile-aktionen button:last-child");
+    entfernen.setAttribute("aria-describedby", meldung.id);
+    entfernen.focus();
   }
 
   function zeigeAbweisung(aktion, code) {

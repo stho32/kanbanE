@@ -14,6 +14,11 @@
   overflow-wrap: anywhere;
 }
 
+.anwendung-in-gebrauch {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
 .anwendung-repository {
   color: var(--kd-muted);
 }

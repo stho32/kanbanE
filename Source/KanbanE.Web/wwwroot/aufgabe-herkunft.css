@@ -1,0 +1,32 @@
+/* Abschnitt „Herkunft“ im Aufgabenfenster (Artboard D0011 #herkunft-*, PO #108): rechts bei den Daten vor „Zuständige“, Werte als
+   auswählbarer Text in fester Schrift, lange Verweise brechen auch ohne Trennzeichen; Hinweis „Rückgängig“ im Fluss, ohne zu überdecken. */
+.herkunft-modul{display:grid;min-width:0;gap:8px;margin-block:16px 0;overflow-wrap:anywhere}
+.aufgabe-daten .herkunft-modul h3{margin:0;padding-block-end:6px;border-bottom:1px solid var(--kd-line)}
+.herkunft-modul p{margin:0}
+.herkunft-modul [hidden]{display:none}
+.herkunft-leise{font-size:12px;color:var(--kd-muted)}
+.herkunft-liste{list-style:none;padding:0;margin:0}
+.herkunft-liste li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  padding:4px 0;border-bottom:1px solid var(--kd-line);min-height:var(--kd-row)}
+.herkunft-wert{min-width:0;align-self:center;overflow-wrap:anywhere;user-select:text;unicode-bidi:isolate}
+.herkunft-liste button{flex:none}
+.herkunft-aktion{justify-self:start;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.herkunft-modul button[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.herkunft-form{display:grid;gap:8px;max-width:480px;min-width:0}
+.herkunft-eingaben{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.herkunft-feld{display:grid;align-content:start;gap:4px;min-width:0}
+.herkunft-feld label{font-weight:600}
+.herkunft-feld :is(input,select){width:100%;min-width:0;min-height:max(var(--kd-ziel),var(--kd-row));
+  border:1px solid var(--kd-line-strong);background:var(--kd-surface);color:var(--kd-text);font-size:inherit;padding:4px 8px}
+.herkunft-feld input{font-family:var(--kd-mono)}
+.herkunft-feld :is(input[readonly],select:disabled,select[aria-disabled=true]){background:var(--kd-sunken);color:var(--kd-muted);opacity:1}
+.herkunft-feld [aria-invalid=true]{border-color:var(--kd-status-error)}
+.herkunft-feld :focus-visible{outline-offset:2px}
+.herkunft-meldung{padding:8px;overflow-wrap:anywhere}
+.herkunft-hinweis{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 8px;
+  background:var(--kd-accent-weak);color:var(--kd-accent-ink);overflow-wrap:anywhere}
+.herkunft-hinweis p{flex:1 1 152px;min-width:0}
+.herkunft-hinweis .aufgabe-knopf{color:inherit}
+.herkunft-hinweis-aktionen{display:flex;margin-inline-start:auto;gap:4px;align-items:center}
+.herkunft-entscheidung{display:grid;gap:8px;padding:8px;border:1px solid var(--kd-line-strong)}
+.herkunft-entscheidung h4{margin:0}

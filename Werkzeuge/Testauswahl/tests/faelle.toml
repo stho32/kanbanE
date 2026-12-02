@@ -186,6 +186,12 @@ direkt = ["BeschreibungImBrowserTests"]
 ausgang = 10
 
 [[fall]]
+name = "Treiber des Abschnitts Herkunft"
+pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Herkunftsabschnitt.cs"]
+direkt = ["HerkunftImBrowserTests"]
+ausgang = 10
+
+[[fall]]
 name = "Treiber des Abschnitts Beschreibung"
 pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Beschreibungsabschnitt.cs"]
 direkt = ["BeschreibungImBrowserTests"]

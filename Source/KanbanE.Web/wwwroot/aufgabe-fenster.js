@@ -276,6 +276,21 @@
     });
   }
 
+  // Die Antwort einer eigenen Änderung trägt den neuen Stand: alle Abschnitte übernehmen ihn, damit die nächste Änderung ohne Konflikt
+  // speichert (R00047 K6, „Antworten aus eigenen Änderungen aktualisieren den Stand für die übrigen Module“).
+  function uebernimmStand(aufgabe) {
+    const istOffen = offen !== null && istAufgabe(aufgabe) && pruefeKennung(aufgabe.id) === offen.kennung;
+    if (!istOffen) {
+      return;
+    }
+
+    abschnitte.forEach(function (abschnitt) {
+      if (abschnitt.beiNeuemStand) {
+        abschnitt.beiNeuemStand(aufgabe);
+      }
+    });
+  }
+
   function ansicht(eintrag) {
     ansichten.push({ name: eintrag.name, zeige: eintrag.zeige });
   }
@@ -425,5 +440,5 @@
   }
 
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung, kopfplatz: kopfplatz, setzeTitel: setzeTitel };
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand };
 }());
