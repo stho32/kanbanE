@@ -5,9 +5,9 @@ namespace KanbanE.AcceptanceTests.Testsprache.Benutzer;
 // Sperre unter der Passwortpflicht: Abtastung der Routentabelle (Angriffsmatrix I0017, A1, A5, A7, K3, K4, D6).
 internal sealed partial class VergebenesPasswort
 {
-    private static readonly string[] FreieWege = ["GET /api/wer", "PUT /api/wer/passwort"];
+    private static string[] FreieWege => ["GET /api/wer", "PUT /api/wer/passwort"];
 
-    private static readonly string[] Gruppen =
+    private static string[] Gruppen =>
     [
         "/api/boards", "/aufgaben", "/api/benutzer", "/api/wer/keys", "/api/signale", "/api/einrichtung/ablage", "/api/klassen",
         "/api/anwendungen", "/api/ereignisse", "/api/personen"

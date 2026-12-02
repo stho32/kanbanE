@@ -348,7 +348,10 @@ public class PersonenImBrowserTests
         };
         var beschrieben = await verzeichnis.FehlercodesDesAnlegensAsync();
         Assert.That(beschrieben.Select(eintrag => eintrag.Code), Is.SupersetOf(erwartet.Keys), "Positivkontrolle: die Beschreibung nennt die Codes");
-        var faelle = beschrieben.Where(eintrag => eintrag.Status != 401)
+        // 403 passwort.wechsel-erforderlich führt über den zentralen Haken auf die Pflichtseite statt in den Dialog
+        // (ADR-0045, R00039); diesen Weg prüft VergebenesPasswortBrowserTests.
+        Assert.That(beschrieben.Select(eintrag => eintrag.Code), Does.Contain("passwort.wechsel-erforderlich"), "Positivkontrolle: der Code ist beschrieben");
+        var faelle = beschrieben.Where(eintrag => eintrag.Status != 401 && eintrag.Code != "passwort.wechsel-erforderlich")
             .Append((418, "<b>person.unbekannt</b>")).Append((500, "")).ToList();
 
         foreach (var (status, code) in faelle)

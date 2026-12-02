@@ -8,7 +8,7 @@ namespace KanbanE.AcceptanceTests.Treiber;
 internal sealed partial class Anmeldeseite
 {
     private const string Pflichtformular = "#passwortpflicht-formular";
-    private static readonly string[] EndzustaendeDerPflicht =
+    private static string[] EndzustaendeDerPflicht =>
     [
         "passwortpflicht-eingabe", "passwortpflicht-passwort-bisheriges-falsch", "passwortpflicht-passwort-zu-kurz",
         "passwortpflicht-passwort-zu-lang", "passwortpflicht-passwort-ungleich", "passwortpflicht-passwort-unveraendert",

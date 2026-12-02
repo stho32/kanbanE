@@ -79,7 +79,8 @@ soll = 1907.75
 name = "#11"
 pfaddatei = "diff-I0011.txt"
 muss = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests", "NurHttpsTests", "MigrationenEinspielenTests"]
-erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests", "SignalRepositoryTests", "SignalAuskunftTests"]
+erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests"]
+# I0017 (Passwortpflicht): sechs neue Klassen ohne Laufzeit (90. Perzentil) — bei einem Worker stellt die Kappung auch SignalRepositoryTests und SignalAuskunftTests zurück; der Fall verlangt sie daher nicht mehr.
 # I0190 bis I0192 mit der Benutzerverwaltung: bei einem Worker stellt die Kappung auch SignalePflegenTests zurück; der Fall verlangt sie daher nicht mehr.
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 zusatz = ["vertrag.sh", "actionlint"]

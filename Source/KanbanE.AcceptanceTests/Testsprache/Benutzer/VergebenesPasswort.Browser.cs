@@ -5,7 +5,7 @@ namespace KanbanE.AcceptanceTests.Testsprache.Benutzer;
 // Pflichtseite im Browser (Kriterien „Pflichtseite“ und „Eintritt und Austritt“, Angriffsmatrix I0017 K5–K10).
 internal sealed partial class VergebenesPasswort
 {
-    private static readonly string[] ErlaubteAnfragenUnterDerPflicht =
+    private static string[] ErlaubteAnfragenUnterDerPflicht =>
         ["GET /api/instanz", "GET /api/wer", "POST /api/sitzung", "PUT /api/wer/passwort", "DELETE /api/sitzung"];
 
     public Task<Anmeldeseite> OeffneDieOberflaecheAsync(Darstellung? darstellung = null) => instanz.StarteAnmeldeseiteAsync(darstellung);
