@@ -114,7 +114,9 @@ Als Mitarbeiterin `mi` möchte ich, dass eine Änderung eines anderen an einem a
 - Je geändertem Feld genau eine Zeile in der Historie (`aufgabe.titel`, `aufgabe.klasse`, `aufgabe.labels`, `aufgabe.faellig`) mit altem und neuem Wert, die Klasse per Primärschlüssel, Benutzer und Person per Primärschlüssel; nach dem Speichern genau eine Meldung `aufgabe.geaendert` je Board der Aufgabe.
 - `GET /api/aufgaben/{guid}` nennt zusätzlich `klasse`, `labels`, `faellig` und die wählbaren Klassen.
 - Die Spalte wechselt im Fenster über `POST /api/boards/{slug}/bewegen` des Boards der Adresse, nur mit `bearbeiten` auf diesem Board; die Spalte anderer Boards steht als Text; der Stand der Aufgabe ändert sich dabei nicht.
-- Im Fenster: Titel und Labels haben einen Entwurf (Enter oder „Speichern“ sendet nur dieses Feld, Esc verwirft ohne das Fenster zu schließen); Klasse, Fälligkeit und Spalte senden mit der Wahl (Empfehlung, Offene Fragen); eine Abweisung lässt die Eingabe mit Meldung am Feld stehen; ohne Recht keine Bedienelemente.
+- Im Fenster: Titel und Labels haben einen Entwurf (Enter oder „Speichern“ sendet nur dieses Feld, Esc verwirft ohne das Fenster zu schließen); ein getippter, noch nicht bestätigter Datumstext zählt beim Schließen wie ein Entwurf; Klasse, Fälligkeit und Spalte senden mit der bestätigten Wahl (Klick oder Enter auf einen Eintrag, beim Datum Enter oder Auswahl im Kalender; Pfeile, Fokus, Esc und Verlassen des Felds senden nie); eine Abweisung lässt die Eingabe mit Meldung am Feld stehen; ohne Recht keine Bedienelemente.
+- Nachlesen (PO #101, wie bei der Spalte, PO #63): nach unbestätigtem Speichern von Klasse oder Fälligkeit (5xx, Netz, Frist) liest das Fenster die Aufgabe nach; stimmt der gelesene Wert mit der Wahl überein, gilt sie als gespeichert (Erfolgsansage statt Meldung), sonst zeigt das Fenster den gelesenen Wert, „Gewählt: <Wert>“ und die Meldung. Titel und Labels lesen nicht nach: der Entwurf bleibt, Enter sendet erneut.
+- Wortlaute, Gestalt und Zustände des Abschnitts „Felder“ stehen im Artboard D0011 und sind mit der Protokollzeile „Artboard D0011 Abschnitt Felder“ (`AI-Team/po-entscheidungen.md`, PO #101) bindend; der Knopf unter der Fälligkeit heißt „Datum wählen“, solange keine Fälligkeit gesetzt ist, und „Datum ändern“, sobald eine gesetzt ist (so auch gebaut, auch wenn die Zeichnung „Datum wählen“ bei gesetztem Datum zeigt).
 - Eine Meldung zur eigenen Aufgabe überschreibt nie einen offenen Entwurf; bei 409 sendet das Fenster ohne Rückfrage erneut, wenn sein Feld seit Beginn des Entwurfs unverändert ist, sonst bleibt der Entwurf mit „Meine Fassung speichern“ und „Neu laden“; das gilt ebenso für den Beschreibungs-Entwurf aus R00043.
 
 ## Nicht-funktionale Anforderungen
@@ -123,7 +125,7 @@ Als Mitarbeiterin `mi` möchte ich, dass eine Änderung eines anderen an einem a
 - Datenmodell: jeder neue Verweis zeigt auf einen Primärschlüssel (Betreiber-Regel 2026-12-02, ADR-0049); nach I0101 trägt `Klassenvorgabe` keinen Primärschlüssel auf dem Schlüssel mehr.
 - Arbeit begrenzt: das Lesen kostet weiter eine feste Zahl von Abfragen bei 1, 10 und 30 Labels und Boards; Meldungen werden am Meldeort gezählt. Antwortzeiten (p95 unter 300 ms, Leitplanke 12) in der Lastmessung, nicht im Gate.
 - Protokoll: je Änderung Aufgabe, Namen der geänderten Felder, Stand und Längen, nie Titel oder Labels (Leitplanke 11).
-- Darstellung: per Tastatur vollständig bedienbar, Fokus bleibt im Fenster, hell, dunkel, 360 und 320 px ohne waagerechtes Scrollen; Meldungen je Feld zugeordnet und als Ansage; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Senden, Fokus, Fehlermeldungen, veraltete Antworten); Wortlaute und Gestalt aus dem freizugebenden Artboard-Abschnitt „Felder“ in D0011.
+- Darstellung: per Tastatur vollständig bedienbar, Fokus bleibt im Fenster, hell, dunkel, 360 und 320 px ohne waagerechtes Scrollen; Meldungen je Feld zugeordnet und als Ansage; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Senden, Fokus, Fehlermeldungen, veraltete Antworten); Wortlaute und Gestalt aus dem freigegebenen Artboard-Abschnitt „Felder“ in D0011 (PO #101, Protokollzeile „Artboard D0011 Abschnitt Felder“ bindend; Material 3 nur als Lesart).
 
 ## Akzeptanzkriterien
 
@@ -151,14 +153,14 @@ Schnitt nach ADR-0048, A00098, A00099, A00100 und A00088:
 - Host: `Source/KanbanE.Web/Aufgaben/` (Anfrage um vier Felder, Leseantwort).
 - Oberfläche: neues Modul `Source/KanbanE.Web/wwwroot/aufgabe-felder.js` (+ `.css`) am Rahmen, Board-Sicht liest die Karte nach eigenem 200, Eintrag in `index.html`.
 - Tests: `Source/KanbanE.BL.Tests/Aufgaben/`, `Source/KanbanE.BL.IntegrationTests/Aufgaben/` und `…/Klassenvorgabe/`, `Source/KanbanE.AcceptanceTests/Testfaelle/Aufgaben/` und `Testfaelle/Oberflaeche/` samt Testsprache und Treibern.
-- Wireframe: [D0011](../Dokumentation/Wireframes/D0011.dc.html), Abschnitt „Felder“ — fehlt heute (die Fläche „Felder · Herkunft · Signale“ ist Platzhalter); der gestalter zeichnet ihn, Freigabe durch den product-owner vor dem Bau von F0006.
+- Wireframe: [D0011](../Dokumentation/Wireframes/D0011.dc.html), Abschnitt „Felder“ — gezeichnet (Commit 917c293, 20 Zustände) und frei mit Änderung (Knopf „Datum wählen“/„Datum ändern“) durch den product-owner (PO #101); bindend ist die Protokollzeile „Artboard D0011 Abschnitt Felder“ in `AI-Team/po-entscheidungen.md`; die Fläche „Felder · Herkunft · Signale“ ist für die Felder dieses Slice ersetzt.
 - Sicherheit: `Dokumentation/Sicherheit/Angriffsmatrix-I0102.md` je Feld erweitert (vor dem Bau).
 
 ## Technische Überlegungen
 
 ### Ablauf
 
-Vorplanung aus der WBS (F0005: B0511–B0519, F0006: B0520–B0525); welche Bubbles es beim Bauen werden, entscheidet der entwickler. F0005 ist ohne Artboard baubar, F0006 erst nach der Freigabe des Abschnitts „Felder“.
+Vorplanung aus der WBS (F0005: B0511–B0519, F0006: B0520–B0525); welche Bubbles es beim Bauen werden, entscheidet der entwickler. F0005 ist ohne Artboard baubar; die Freigabe des Abschnitts „Felder“ für F0006 liegt vor (PO #101).
 
 1. **Felder über die API ändern** (F0005)
    - 1.1 Migration Klassen-Identität, Klasse, Fälligkeit, Labels (B0511); Klassen-Vorgabe auf die Identität umstellen (B0512)
@@ -202,8 +204,8 @@ Nach Skill `test-pyramide`: Unit für die Prüfregeln (Titel, Labels, Fälligkei
 ## Offene Fragen
 
 - **architekt**: Prüfung `klasse.unbekannt` und wählbare Klassen über die für den Aufrufer sichtbaren Boards der Aufgabe oder über alle? Empfehlung: sichtbare (Superadmin: alle), Feld `klassen` in der Leseantwort; bis I0077 sind beide gleich. Bis zur Antwort gilt die Empfehlung.
-- **gestalter, product-owner**: Speichern Klasse, Fälligkeit und Spalte mit der Wahl (Empfehlung) oder über einen Entwurf mit Enter wie Titel und Labels? Bis zur Antwort gilt die Empfehlung.
-- **gestalter, product-owner**: Wortlaute des Abschnitts „Felder“ (Meldungen je Code, Leerzustände, Konflikt) — kommen mit der Freigabe des Artboards in diese Anforderung.
+- **gestalter, product-owner**: Speichern Klasse, Fälligkeit und Spalte mit der Wahl (Empfehlung) oder über einen Entwurf mit Enter wie Titel und Labels? — entschieden (PO #101, `AI-Team/po-entscheidungen.md`, „Speichern von Klasse, Fälligkeit und Spalte“ und „Artboard D0011 Abschnitt Felder“): Option A, Speichern mit der bestätigten Wahl.
+- **gestalter, product-owner**: Wortlaute des Abschnitts „Felder“ (Meldungen je Code, Leerzustände, Konflikt) — entschieden (PO #101, `AI-Team/po-entscheidungen.md`, „Speichern von Klasse, Fälligkeit und Spalte“ und „Artboard D0011 Abschnitt Felder“): die Protokollzeile ist bindend.
 - **fachspezialist**: Glossareinträge Klasse (Vorgabe, Board, Identität), Label, Fälligkeit.
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
