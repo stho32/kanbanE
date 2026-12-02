@@ -322,7 +322,7 @@
     feldDomElement.addEventListener("keydown", function (ereignis) {
       if (ereignis.key === "Enter") {
         ereignis.preventDefault();
-        speichereTitel();
+        speichereOhneKonflikt(zustand.titel, speichereTitel);
       }
     });
     const hilfeDomElement = baueMeldung("", WORTLAUT.titelHilfe, "felder-hilfe", "aufgabe-felder-titelhilfe");
@@ -331,6 +331,15 @@
       baueMeldung("status", "", "felder-meldung beschr-hinweis", "aufgabe-felder-titelsendet"),
       baueAktionen("titel", verwirfTitel, speichereTitel));
     return editorDomElement;
+  }
+
+  // Enter im Feld speichert nur ohne Konflikt; das Ersetzen eines neueren Werts bleibt an „Meine Fassung speichern“ gebunden (UX M2).
+  function speichereOhneKonflikt(entwurf, speichere) {
+    if (entwurf.konflikt) {
+      return;
+    }
+
+    speichere();
   }
 
   function baueAktionen(feld, beiVerwerfen, beiSpeichern) {
@@ -385,11 +394,16 @@
       speichernDomElement.textContent = WORTLAUT.speichert;
     }
 
-    verwerfenDomElement.disabled = entwurf.sendet;
-    speichernDomElement.disabled = entwurf.sendet;
+    // aria-disabled statt disabled (Muster #21/#102): ein gesperrter Knopf behält den Fokus, sonst fiele er auf BODY (UX M3, WCAG 2.4.3).
+    verwerfenDomElement.setAttribute("aria-disabled", String(entwurf.sendet));
+    speichernDomElement.setAttribute("aria-disabled", String(entwurf.sendet));
   }
 
   function verwirfTitel() {
+    if (zustand.titel.sendet) {
+      return;
+    }
+
     const warKonflikt = zustand.titel.konflikt || zustand.titel.geaendert;
     zustand.titel = null;
     zustand.rueckfrage = null;
@@ -801,6 +815,7 @@
       optionDomElement.className = "aufgabe-knopf felder-option";
       optionDomElement.setAttribute("role", "option");
       optionDomElement.setAttribute("aria-selected", String(option.istAktuell));
+      optionDomElement.dataset.wert = JSON.stringify(option.wert);
       optionDomElement.textContent = option.text;
       optionDomElement.addEventListener("click", function () {
         waehle(feld, option);
@@ -876,8 +891,8 @@
       return;
     }
 
-    sendeWahl({ feld: "klasse", wert: option.wert, anzeige: option.anzeige, basis: klassenschluessel(zustand.aufgabe), sendetText: WORTLAUT.klasseSendet,
-      erfolg: WORTLAUT.klasseGespeichert, sendet: true, meldung: "", konflikt: false, stillWiederholt: false });
+    sendeWahl({ feld: "klasse", wert: option.wert, anzeige: option.anzeige, basis: klassenschluessel(zustand.aufgabe), version: zustand.aufgabe.version,
+      sendetText: WORTLAUT.klasseSendet, erfolg: WORTLAUT.klasseGespeichert, sendet: true, meldung: "", konflikt: false, stillWiederholt: false });
   }
 
   // ---------- gemeinsamer Sendeweg der Wahlen (Klasse, Fälligkeit) ----------
@@ -889,7 +904,7 @@
     fokussiere(wahlZiel(wahl.feld));
     const felder = {};
     felder[wahl.feld] = wahl.wert;
-    felder.version = zustand.aufgabe.version;
+    felder.version = wahl.version;
     const auftrag = { zustand: zustand, lauf: zustand.lauf };
     const antwort = await sendeFelder(felder);
     const istNochDieselbeWahl = zustand === auftrag.zustand && zustand.lauf === auftrag.lauf && zustand.wahl === wahl;
@@ -951,9 +966,29 @@
 
   function weiseWahlAb(wahl, meldung) {
     wahl.sendet = false;
+    const istGetippterDatumstext = typeof wahl.datumstext === "string" && !wahl.konflikt;
+    if (istGetippterDatumstext) {
+      oeffneDatumstextWieder(wahl, meldung);
+      return;
+    }
+
     wahl.meldung = meldung;
     zeichneAbschnitt();
     fokussiere(wahlZiel(wahl.feld));
+  }
+
+  // Härtung (UX-Review #101): endet das Speichern eines getippten Datums ohne Konflikt erfolglos, steht der Text wieder im Feld.
+  function oeffneDatumstextWieder(wahl, meldung) {
+    zustand.wahl = null;
+    let text = meldung;
+    if (meldung === WORTLAUT.unbestaetigtWahl) {
+      text = WORTLAUT.unbestaetigtEntwurf;
+    }
+
+    zustand.datum = { text: wahl.datumstext, meldung: text, ungueltig: meldung === WORTLAUT.datumUngueltig, kalender: false, monat: wahl.monat,
+      basis: wahl.basis, basisVersion: wahl.version, geaendert: false };
+    zeichneAbschnitt();
+    fokussiere("aufgabe-felder-faelligfeld");
   }
 
   // Nach unbestätigtem Speichern liest das Fenster nach: steht die Wahl schon, gilt sie als gespeichert (PO #101 „Nachlesen“).
@@ -988,6 +1023,7 @@
     const darfStillWiederholen = istFeldUnveraendert && !wahl.stillWiederholt;
     if (darfStillWiederholen) {
       wahl.stillWiederholt = true;
+      wahl.version = neu.version;
       await sendeWahl(wahl);
       return;
     }
@@ -1027,6 +1063,7 @@
     wahl.meldung = "";
     wahl.konflikt = false;
     wahl.basis = istUnveraendertBasis(wahl.feld);
+    wahl.version = zustand.aufgabe.version;
     sendeWahl(wahl);
   }
 
@@ -1206,7 +1243,7 @@
       const istEnterOhneUmschalt = ereignis.key === "Enter" && !ereignis.shiftKey;
       if (istEnterOhneUmschalt) {
         ereignis.preventDefault();
-        speichereLabels();
+        speichereOhneKonflikt(zustand.labels, speichereLabels);
       }
     });
     const hilfeDomElement = baueMeldung("", WORTLAUT.labelsHilfe, "felder-hilfe", "aufgabe-felder-labelshilfe");
@@ -1242,6 +1279,10 @@
   }
 
   function verwirfLabels() {
+    if (zustand.labels.sendet) {
+      return;
+    }
+
     const warKonflikt = zustand.labels.konflikt || zustand.labels.geaendert;
     zustand.labels = null;
     zustand.rueckfrage = null;
@@ -1257,18 +1298,7 @@
   function baueFaelligkeit() {
     const aufgabe = zustand.aufgabe;
     const gruppeDomElement = baueGruppe("faellig", WORTLAUT.faelligkeit);
-    if (aufgabe.faellig === null) {
-      gruppeDomElement.append(baueMeldung("", WORTLAUT.keineFaelligkeit, "felder-leer", ""));
-    } else {
-      const zeitDomElement = document.createElement("time");
-      zeitDomElement.dateTime = aufgabe.faellig;
-      zeitDomElement.textContent = anzeigeDerFaelligkeit(aufgabe.faellig);
-      const absatzDomElement = document.createElement("p");
-      absatzDomElement.className = "felder-wert";
-      absatzDomElement.append(zeitDomElement);
-      gruppeDomElement.append(absatzDomElement);
-    }
-
+    gruppeDomElement.append(baueFaelligkeitswert(aufgabe));
     if (aufgabe.darfBearbeiten !== true) {
       return gruppeDomElement;
     }
@@ -1283,11 +1313,48 @@
 
       const knopfDomElement = baueKnopf("aufgabe-felder-faelligwahl", text, beginneDatum);
       knopfDomElement.classList.add("beschr-haupt");
+      if (sendetEineWahl()) {
+        knopfDomElement.setAttribute("aria-disabled", "true");
+      }
+
       gruppeDomElement.append(knopfDomElement);
     }
 
     wahlmeldungen("faellig", gruppeDomElement);
     return gruppeDomElement;
+  }
+
+  function baueFaelligkeitswert(aufgabe) {
+    if (aufgabe.faellig === null) {
+      return baueMeldung("", WORTLAUT.keineFaelligkeit, "felder-leer", "aufgabe-felder-faelligwert");
+    }
+
+    const zeitDomElement = document.createElement("time");
+    zeitDomElement.dateTime = aufgabe.faellig;
+    zeitDomElement.textContent = anzeigeDerFaelligkeit(aufgabe.faellig);
+    const absatzDomElement = document.createElement("p");
+    absatzDomElement.className = "felder-wert";
+    absatzDomElement.id = "aufgabe-felder-faelligwert";
+    absatzDomElement.append(zeitDomElement);
+    return absatzDomElement;
+  }
+
+  // Eine fremde Änderung bei offenem Datumsentwurf: der gespeicherte Wert und der Hinweis werden ersetzt, das Feld behält Text und Fokus.
+  function zeichneDatumsstand() {
+    const wertDomElement = document.getElementById("aufgabe-felder-faelligwert");
+    if (wertDomElement !== null) {
+      wertDomElement.replaceWith(baueFaelligkeitswert(zustand.aufgabe));
+    }
+
+    const hinweisDomElement = document.getElementById("aufgabe-felder-faelliggeaendert");
+    if (hinweisDomElement !== null) {
+      hinweisDomElement.textContent = WORTLAUT.geaendert;
+      hinweisDomElement.hidden = false;
+    }
+  }
+
+  function sendetEineWahl() {
+    return zustand.wahl !== null && zustand.wahl.sendet;
   }
 
   function gespeicherterDatumstext() {
@@ -1298,7 +1365,12 @@
     return deutschAusTag(tagAusIso(zustand.aufgabe.faellig));
   }
 
+  // Solange eine Wahl gespeichert wird, öffnet kein Datumsentwurf (UX M4): er ersetzte die laufende Wahl.
   function beginneDatum() {
+    if (sendetEineWahl()) {
+      return;
+    }
+
     zustand.status = { feld: "", text: "" };
     zustand.wahl = null;
     const heute = new Date();
@@ -1308,7 +1380,8 @@
       monat = { jahr: tag.jahr, monat: tag.monat };
     }
 
-    zustand.datum = { text: gespeicherterDatumstext(), meldung: "", kalender: false, monat: monat };
+    zustand.datum = { text: gespeicherterDatumstext(), meldung: "", ungueltig: false, kalender: false, monat: monat, basis: zustand.aufgabe.faellig,
+      basisVersion: zustand.aufgabe.version, geaendert: false };
     ersetzeGruppe("faellig", baueFaelligkeit());
     fokussiere("aufgabe-felder-faelligfeld");
   }
@@ -1326,7 +1399,7 @@
     feldDomElement.inputMode = "numeric";
     feldDomElement.value = datum.text;
     feldDomElement.setAttribute("aria-describedby", "aufgabe-felder-faelligfehler aufgabe-felder-faellighilfe");
-    feldDomElement.setAttribute("aria-invalid", String(datum.meldung !== ""));
+    feldDomElement.setAttribute("aria-invalid", String(datum.ungueltig));
     feldDomElement.addEventListener("input", function () {
       datum.text = feldDomElement.value;
     });
@@ -1340,13 +1413,21 @@
     aktionenDomElement.className = "beschr-aktionen felder-aktionen";
     const kalenderDomElement = baueKnopf("aufgabe-felder-kalender-oeffnen", WORTLAUT.kalenderOeffnen, schalteKalender);
     kalenderDomElement.setAttribute("aria-expanded", String(datum.kalender));
-    aktionenDomElement.append(kalenderDomElement);
+    const speichernDomElement = baueKnopf("aufgabe-felder-faellig-speichern", WORTLAUT.speichern, bestaetigeDatumstext);
+    speichernDomElement.classList.add("beschr-haupt");
+    aktionenDomElement.append(kalenderDomElement, speichernDomElement);
     if (zustand.aufgabe.faellig !== null) {
       aktionenDomElement.append(baueKnopf("aufgabe-felder-faellig-entfernen", WORTLAUT.faelligkeitEntfernen, entferneFaelligkeit));
     }
 
+    let hinweis = "";
+    if (datum.geaendert) {
+      hinweis = WORTLAUT.geaendert;
+    }
+
     editorDomElement.append(labelDomElement, feldDomElement, baueMeldung("", WORTLAUT.datumHilfe, "felder-hilfe", "aufgabe-felder-faellighilfe"),
-      baueMeldung("alert", datum.meldung, "felder-meldung aufgabe-fehler", "aufgabe-felder-faelligfehler"), aktionenDomElement);
+      baueMeldung("alert", datum.meldung, "felder-meldung aufgabe-fehler", "aufgabe-felder-faelligfehler"),
+      baueMeldung("status", hinweis, "felder-meldung beschr-hinweis", "aufgabe-felder-faelliggeaendert"), aktionenDomElement);
     if (datum.kalender) {
       editorDomElement.append(baueKalender(datum.monat));
     }
@@ -1358,15 +1439,16 @@
     const tag = tagAusDeutsch(zustand.datum.text);
     if (tag === null) {
       zustand.datum.meldung = WORTLAUT.datumUngueltig;
+      zustand.datum.ungueltig = true;
       ersetzeGruppe("faellig", baueFaelligkeit());
       fokussiere("aufgabe-felder-faelligfeld");
       return;
     }
 
-    waehleTag(tag);
+    waehleTag(tag, zustand.datum.text);
   }
 
-  function waehleTag(tag) {
+  function waehleTag(tag, datumstext) {
     const iso = isoAusTag(tag);
     if (iso === zustand.aufgabe.faellig) {
       zustand.datum = null;
@@ -1375,15 +1457,19 @@
       return;
     }
 
-    zustand.datum = null;
-    sendeWahl({ feld: "faellig", wert: iso, anzeige: anzeigeDerFaelligkeit(iso), basis: zustand.aufgabe.faellig, sendetText: WORTLAUT.faelligkeitSendet,
-      erfolg: WORTLAUT.faelligkeitGespeichert, sendet: true, meldung: "", konflikt: false, stillWiederholt: false });
+    sendeDatum(iso, anzeigeDerFaelligkeit(iso), datumstext);
   }
 
   function entferneFaelligkeit() {
+    sendeDatum(null, WORTLAUT.keineFaelligkeit, null);
+  }
+
+  // Der Datumsentwurf sendet Ausgangswert und Stand seines Beginns (UX M1): eine inzwischen fremde Fälligkeit führt über 409 zur Konfliktwahl.
+  function sendeDatum(wert, anzeige, datumstext) {
+    const datum = zustand.datum;
     zustand.datum = null;
-    sendeWahl({ feld: "faellig", wert: null, anzeige: WORTLAUT.keineFaelligkeit, basis: zustand.aufgabe.faellig, sendetText: WORTLAUT.faelligkeitSendet,
-      erfolg: WORTLAUT.faelligkeitGespeichert, sendet: true, meldung: "", konflikt: false, stillWiederholt: false });
+    sendeWahl({ feld: "faellig", wert: wert, anzeige: anzeige, basis: datum.basis, version: datum.basisVersion, datumstext: datumstext, monat: datum.monat,
+      sendetText: WORTLAUT.faelligkeitSendet, erfolg: WORTLAUT.faelligkeitGespeichert, sendet: true, meldung: "", konflikt: false, stillWiederholt: false });
   }
 
   function schalteKalender() {
@@ -1414,7 +1500,7 @@
     for (let nummer = 1; nummer <= tageImMonat(monat.jahr, monat.monat); nummer++) {
       const tag = { jahr: monat.jahr, monat: monat.monat, tag: nummer };
       const tagDomElement = baueKnopf("", String(nummer), function () {
-        waehleTag(tag);
+        waehleTag(tag, null);
       });
       tagDomElement.setAttribute("aria-label", wochentag(tag) + " " + deutschAusTag(tag));
       tageDomElement.append(tagDomElement);
@@ -1589,15 +1675,15 @@
     }
 
     const hatEntwurf = zustand.titel !== null || zustand.labels !== null || zustand.datum !== null;
+    const fokus = fokusschluessel();
     uebernimmStandOhneEntwurf(aufgabe);
     if (!hatEntwurf) {
-      const fokusId = aktiverFokus();
       zeichneAlles();
-      fokussiereFallsDa(fokusId);
+      stelleFokusHer(fokus);
       return;
     }
 
-    [zustand.titel, zustand.labels].forEach(function (entwurf) {
+    [zustand.titel, zustand.labels, zustand.datum].forEach(function (entwurf) {
       if (entwurf !== null) {
         entwurf.geaendert = true;
       }
@@ -1618,22 +1704,56 @@
 
     if (zustand.datum === null) {
       ersetzeGruppe("faellig", baueFaelligkeit());
+    } else {
+      zeichneDatumsstand();
     }
+
+    stelleFokusHer(fokus);
   }
 
-  function aktiverFokus() {
+  // Fokus beim Neuzeichnen über einen Inhaltsschlüssel, nie über die Position (Muster #102, UX M5): Id, sonst Liste und Wert der Option.
+  function fokusschluessel() {
     const aktiv = document.activeElement;
-    if (aktiv === null || !aktiv.id) {
-      return "";
+    if (aktiv === null) {
+      return null;
     }
 
-    return aktiv.id;
+    const istOption = aktiv.classList.contains("felder-option") && aktiv.parentElement !== null;
+    if (istOption) {
+      return { element: aktiv, id: "", liste: aktiv.parentElement.id, wert: aktiv.dataset.wert };
+    }
+
+    return { element: aktiv, id: aktiv.id, liste: "", wert: "" };
   }
 
-  function fokussiereFallsDa(id) {
-    if (id !== "") {
-      fokussiere(id);
+  function stelleFokusHer(fokus) {
+    const istNochDa = fokus === null || fokus.element.isConnected;
+    if (istNochDa) {
+      return;
     }
+
+    if (fokus.liste === "") {
+      if (fokus.id !== "") {
+        fokussiere(fokus.id);
+      }
+
+      return;
+    }
+
+    const listeDomElement = document.getElementById(fokus.liste);
+    if (listeDomElement === null) {
+      return;
+    }
+
+    const optionen = Array.from(listeDomElement.querySelectorAll(".felder-option"));
+    let ziel = optionen.find(function (option) {
+      return option.dataset.wert === fokus.wert;
+    });
+    if (ziel === undefined) {
+      ziel = listeDomElement.querySelector('.felder-option[aria-selected="true"]') || optionen[0];
+    }
+
+    ziel.focus();
   }
 
   function uebernimmStandOhneEntwurf(aufgabe) {
