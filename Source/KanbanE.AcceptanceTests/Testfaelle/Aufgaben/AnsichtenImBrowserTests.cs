@@ -240,9 +240,13 @@ public sealed class AnsichtenImBrowserTests
         var fenster = seite.Aufgabenfenster;
         var ansichten = seite.Ansichten;
         var adresse = $"#/board/entwicklung/aufgabe/{fall.Login}";
+        await ansichten.MeldeStandAnsichtAnAsync("zeiten", "Zeiten");
+        await ansichten.MeldeStandAnsichtAnAsync("details", "Details");
         await fenster.KlickeKarteAsync("Login reparieren");
         await seite.Beschreibung.ZeigtStandAsync(1);
         await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await ansichten.WaehleAsync("Zeiten");
+        await ansichten.BereichZeigtAsync("Zeiten", "Stand: ");
         await ansichten.WaehleAsync("Verlauf");
         await ansichten.FokusLiegtAufAsync("Verlauf");
 
@@ -258,6 +262,10 @@ public sealed class AnsichtenImBrowserTests
         await seite.Beschreibung.ZeigtStandAsync(2);
         await ansichten.IstGewaehltAsync("Verlauf");
         await ansichten.FokusLiegtAufAsync("Verlauf");
+        await ansichten.WaehleAsync("Zeiten");
+        await ansichten.BereichZeigtAsync("Zeiten", "Stand: Neu von sa");
+        await ansichten.WaehleAsync("Details");
+        await ansichten.BereichZeigtAsync("Details", "Stand: Neu von sa");
         await ansichten.WaehleAsync("Inhalt");
         Assert.That(await seite.Beschreibung.LesetextAsync(), Is.EqualTo("Neu von sa"));
         await seite.Boardsicht.AdresseEndetAufAsync(adresse);

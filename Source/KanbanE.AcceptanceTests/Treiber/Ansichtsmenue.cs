@@ -131,6 +131,20 @@ internal sealed class Ansichtsmenue(IPage seite)
 
     public async Task<int> ZeichnungenAsync() => await seite.EvaluateAsync<int>("() => window.__zeichnungen");
 
+    // Test-Ansicht, die den Stand zeigt, mit dem sie gezeichnet bzw. zuletzt benachrichtigt wurde: „Stand: <Beschreibung>“.
+    public async Task MeldeStandAnsichtAnAsync(string name, string titel) => await seite.EvaluateAsync("""
+        ([name, titel]) => {
+          let text = null;
+          kanbanE.aufgabenfenster.ansicht({ name: name, titel: titel,
+            zeige: (bereich, aufgabe) => {
+              text = document.createElement("p");
+              text.textContent = "Stand: " + (aufgabe.beschreibung || "");
+              bereich.append(text);
+            },
+            beiNeuemStand: aufgabe => { text.textContent = "Stand: " + (aufgabe.beschreibung || ""); } });
+        }
+        """, new[] { name, titel });
+
     public async Task MeldeLeereAnsichtAnAsync(string name, string titel) => await seite.EvaluateAsync("""
         ([name, titel]) => kanbanE.aufgabenfenster.ansicht({ name: name, titel: titel, zeige: bereich => { bereich.textContent = titel; } })
         """, new[] { name, titel });
