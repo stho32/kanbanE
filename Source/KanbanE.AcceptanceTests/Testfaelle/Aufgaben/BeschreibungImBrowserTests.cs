@@ -164,6 +164,45 @@ public sealed class BeschreibungImBrowserTests
     }
 
     [Test]
+    public async Task K4_UX1_Wenn_mi_bei_320_Pixeln_mit_Tab_durch_breite_Tabelle_und_Codeblock_geht_dann_erreicht_Tab_beide_Huellen_sichtbar_und_Pfeiltasten_scrollen_sie()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var spalten = string.Join("|", Enumerable.Range(1, 20).Select(spalte => "S" + spalte));
+        var trenner = string.Join("|", Enumerable.Repeat("---", 21));
+        var werte = string.Join("|", Enumerable.Repeat("w", 20));
+        var breit = $"|{spalten}|Link|\n|{trenner}|\n|{werte}|[Doku](https://example.org)|\n\n```\n{new string('y', 300)}\n```";
+        await fall.GegebenDieBeschreibungAsync(fall.Login, breit);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var beschreibung = seite.Beschreibung;
+        await seite.Aufgabenfenster.SetzeBreiteAsync(320);
+        await beschreibung.ZeigtStandAsync(2);
+
+        await beschreibung.FokussiereDenStiftAsync();
+        var folge = new List<string>();
+        for (var schritt = 0; schritt < 3; schritt++)
+        {
+            await beschreibung.DrueckeAsync("Tab");
+            folge.Add(await beschreibung.FokusAsync());
+        }
+
+        await beschreibung.DrueckeAsync("ArrowRight");
+        await beschreibung.DrueckeAsync("ArrowRight");
+        var codeGescrollt = await beschreibung.WaagerechtGescrolltAsync();
+        await beschreibung.DrueckeAsync("Shift+Tab");
+        await beschreibung.DrueckeAsync("Shift+Tab");
+        var zurueck = await beschreibung.FokusAsync();
+        await beschreibung.DrueckeAsync("ArrowRight");
+        await beschreibung.DrueckeAsync("ArrowRight");
+        var tabelleGescrollt = await beschreibung.WaagerechtGescrolltAsync();
+
+        Assert.That(folge, Is.EqualTo(new[] { "region:Tabelle", "a:Doku (öffnet in einem neuen Tab)", "region:Codeblock" }));
+        Assert.That(codeGescrollt, Is.GreaterThan(0), "Pfeiltaste scrollt den Codeblock");
+        Assert.That(zurueck, Is.EqualTo("region:Tabelle"));
+        Assert.That(tabelleGescrollt, Is.GreaterThan(0), "Pfeiltaste scrollt die Tabelle");
+        Assert.That(await beschreibung.ScrolltDasFensterWaagerechtAsync(), Is.False, "nur die Hüllen scrollen");
+    }
+
+    [Test]
     public async Task K5_Wenn_mi_mit_dem_Stift_anhaengt_und_Strg_Enter_drueckt_dann_ein_PATCH_mit_Stand_fett_Fokus_am_Stift_und_Esc_verwirft_ohne_zu_senden()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
@@ -232,6 +271,39 @@ public sealed class BeschreibungImBrowserTests
         await beschreibung.ZeigtStandAsync(2);
         Assert.That(seite.ApiAnfragen.Where(Beschreibungsabschnitt.IstPatch).ToArray(), Has.Length.EqualTo(1));
         Assert.That(await fall.BestandVonAsync(fall.Login), Does.StartWith("2|😀"));
+    }
+
+    [Test]
+    public async Task K6_UX2_Wenn_mi_Speichern_per_Tab_und_Enter_ausloest_dann_bleibt_der_Fokus_waehrend_des_Sendens_sichtbar_im_Dialog_und_danach_am_Stift()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var beschreibung = seite.Beschreibung;
+        await beschreibung.ZeigtStandAsync(1);
+        await beschreibung.VerzoegereDasSpeichernAsync(2000);
+
+        await beschreibung.WaehleDenStiftAsync();
+        await beschreibung.FuegeEinAsync("Per Tastatur");
+        await beschreibung.DrueckeAsync("Tab");
+        await beschreibung.DrueckeAsync("Tab");
+        await beschreibung.FokusLiegtAufAsync("Speichern");
+        seite.VergissApiAnfragen();
+        await beschreibung.DrueckeAsync("Enter");
+        await beschreibung.ZeigtStatusAsync("Beschreibung wird gespeichert …");
+        var waehrendDesSendens = await beschreibung.FokusAsync();
+        await beschreibung.SpeichernIstGesperrtAsync(true);
+        await beschreibung.VerwerfenIstGesperrtAsync(true);
+        await beschreibung.DrueckeAsync("Enter");
+        await beschreibung.DrueckeAsync("Escape");
+        var nachEnterUndEsc = await beschreibung.FokusAsync();
+
+        await beschreibung.ZeigtStandAsync(2);
+        await beschreibung.FokusLiegtAufDemStiftAsync();
+        Assert.That(waehrendDesSendens, Is.EqualTo("button:Speichert …"), "sichtbarer Fokus im Dialog, nicht BODY");
+        Assert.That(nachEnterUndEsc, Is.EqualTo("button:Speichert …"));
+        Assert.That(await beschreibung.FokusAsync(), Is.EqualTo("button:Beschreibung bearbeiten"), "danach sichtbar am Stift");
+        Assert.That(seite.ApiAnfragen.Where(Beschreibungsabschnitt.IstPatch).ToArray(), Has.Length.EqualTo(1), "der gesperrte Knopf sendet nicht noch einmal");
+        Assert.That(await beschreibung.LesetextAsync(), Is.EqualTo("Per Tastatur"));
     }
 
     [TestCase(400, """{"fehler":"beschreibung.ungueltig"}""", "Der Text enthält ein ungültiges Zeichen. Prüfe deine Eingabe.")]
@@ -329,6 +401,101 @@ public sealed class BeschreibungImBrowserTests
         Assert.That(await beschreibung.LesetextAsync(), Is.EqualTo("Ohne Entwurf von sa"));
     }
 
+    public enum Linkaenderung
+    {
+        AbsatzDavor,
+        NeuerLinkDavor,
+        LinkEntfernt
+    }
+
+    [TestCaseSource(nameof(Linkaenderungen))]
+    public async Task K7_UX3_Wenn_mi_den_Link_fokussiert_hat_und_sa_die_Beschreibung_aendert_dann_bleibt_der_Fokus_sichtbar_am_unveraenderten_Link_sonst_am_Stift(
+        Linkaenderung aenderung)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDieBeschreibungAsync(fall.Login, "Erster Absatz\n\n[Doku](https://example.org)");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var beschreibung = seite.Beschreibung;
+        await beschreibung.ZeigtStandAsync(2);
+        await beschreibung.WarteBisDerStromOffenIstAsync();
+        await beschreibung.FokussiereDenStiftAsync();
+        await beschreibung.DrueckeAsync("Tab");
+        Assert.That(await beschreibung.FokusAsync(), Is.EqualTo("a:Doku (öffnet in einem neuen Tab)"), "Positivkontrolle vor der Änderung");
+
+        var neu = aenderung switch
+        {
+            Linkaenderung.AbsatzDavor => "Geänderter Absatz\n\n[Doku](https://example.org)",
+            Linkaenderung.NeuerLinkDavor => "[Vorher](https://example.org/vorher)\n\n[Doku](https://example.org)",
+            _ => "Erster Absatz ohne Link"
+        };
+        await fall.WennDerSuperadminSpeichertAsync(fall.Login, neu);
+        await beschreibung.ZeigtStandAsync(3);
+
+        if (aenderung == Linkaenderung.LinkEntfernt)
+        {
+            Assert.That(await beschreibung.FokusAsync(), Is.EqualTo("button:Beschreibung bearbeiten"), "der Link ist weg: Fokus am Stift");
+            return;
+        }
+
+        Assert.That(await beschreibung.FokusAsync(), Is.EqualTo("a:Doku (öffnet in einem neuen Tab)"));
+        Assert.That(await beschreibung.EnterOeffnetAsync(), Is.EqualTo("https://example.org/"), "Enter bedient den Link");
+    }
+
+    private static IEnumerable<Linkaenderung> Linkaenderungen() => Enum.GetValues<Linkaenderung>();
+
+    [Test]
+    public async Task K7_Wenn_sa_zwischendurch_aendert_und_den_Ausgangstext_wiederherstellt_dann_speichert_mi_nach_dem_409_still_erneut()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDieBeschreibungAsync(fall.Login, "## Plan");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var beschreibung = seite.Beschreibung;
+        await beschreibung.ZeigtStandAsync(2);
+        await beschreibung.WarteBisDerStromOffenIstAsync();
+
+        await beschreibung.WaehleDenStiftAsync();
+        await beschreibung.FuegeEinAsync("Fassung von mi");
+        await fall.WennDerSuperadminSpeichertAsync(fall.Login, "X");
+        await fall.WennDerSuperadminSpeichertAsync(fall.Login, "## Plan");
+        await beschreibung.ZeigtStatusAsync("Die Beschreibung wurde inzwischen geändert. Dein Entwurf bleibt erhalten.");
+        seite.VergissApiAnfragen();
+        await beschreibung.DrueckeAsync("Control+Enter");
+
+        await beschreibung.ZeigtStandAsync(5);
+        Assert.That(await beschreibung.LesetextAsync(), Is.EqualTo("Fassung von mi"));
+        Assert.That(seite.ApiAnfragen.Where(Beschreibungsabschnitt.IstPatch).ToArray(), Has.Length.EqualTo(2), "409, dann still mit Stand 4");
+        Assert.That(await fall.BestandVonAsync(fall.Login), Does.StartWith("5|Fassung von mi|"));
+        await beschreibung.FokusLiegtAufDemStiftAsync();
+    }
+
+    [TestCase(500)]
+    [TestCase(404)]
+    [TestCase(0)]
+    public async Task K7_Wenn_das_Nachlesen_nach_409_scheitert_dann_bleibt_der_Entwurf_mit_Meldung_bedienbar_und_Speichern_gelingt_danach(int status)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var beschreibung = seite.Beschreibung;
+        await beschreibung.ZeigtStandAsync(1);
+        await beschreibung.BeantworteDasSpeichernMitAsync(409, """{"fehler":"version.veraltet"}""");
+        await beschreibung.BeantworteDasNachlesenMitAsync(status);
+
+        await beschreibung.WaehleDenStiftAsync();
+        await beschreibung.FuegeEinAsync("Entwurf bleibt");
+        await beschreibung.DrueckeAsync("Control+Enter");
+
+        await beschreibung.ZeigtMeldungAsync("Das Speichern konnte nicht bestätigt werden. Dein Entwurf bleibt erhalten.");
+        await beschreibung.KnoepfeHeissenAsync("Verwerfen", "Speichern");
+        await beschreibung.SpeichernIstGesperrtAsync(false);
+        await beschreibung.FeldIstOffenAsync();
+        await beschreibung.FokusLiegtImFeldAsync();
+        Assert.That(await beschreibung.FeldwertAsync(), Is.EqualTo("Entwurf bleibt"));
+        await beschreibung.HebeUmleitungenAufAsync();
+        await beschreibung.KlickeAsync("Speichern");
+        await beschreibung.ZeigtStandAsync(2);
+        Assert.That(await beschreibung.LesetextAsync(), Is.EqualTo("Entwurf bleibt"));
+    }
+
     public enum Schliessweg
     {
         Kreuz,
@@ -357,9 +524,17 @@ public sealed class BeschreibungImBrowserTests
         await beschreibung.ZeigtRueckfrageAsync();
         await beschreibung.FokusLiegtAufAsync("Weiter bearbeiten");
         await seite.Boardsicht.AdresseEndetAufAsync(adresse);
+        await beschreibung.FeldIstGesperrtAsync();
+        await beschreibung.SpeichernIstGesperrtAsync(true);
+        await beschreibung.VerwerfenIstGesperrtAsync(true);
+        await beschreibung.KlickeSpeichernTrotzSperreAsync();
+        await beschreibung.ZeigtRueckfrageAsync();
         await beschreibung.DrueckeAsync("Escape");
         await beschreibung.KeineRueckfrageAsync();
         await beschreibung.FokusLiegtImFeldAsync();
+        await beschreibung.FeldIstOffenAsync();
+        await beschreibung.SpeichernIstGesperrtAsync(false);
+        await beschreibung.VerwerfenIstGesperrtAsync(false);
         Assert.That(await beschreibung.FeldwertAsync(), Is.EqualTo("Ungespeichert"));
 
         await GeheWegAsync(seite, fall, weg);

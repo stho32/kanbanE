@@ -52,8 +52,13 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
                 const attribute = element.getAttributeNames().sort().join(",");
                 const istLink = element.tagName === "A";
                 const istHuelle = element.tagName === "DIV" && element.className === "md-tab";
+                const istCodehuelle = element.tagName === "PRE";
                 const istZusatz = element.tagName === "SPAN" && element.className === "nur-ansage" && element.parentElement.tagName === "A";
-                const erwartet = istLink ? "href,rel,target" : (istHuelle || istZusatz) ? "class" : "";
+                const huelle = element.getAttribute("role") === "region" && element.getAttribute("tabindex") === "0"
+                    && element.getAttribute("aria-label") === (istHuelle ? "Tabelle" : "Codeblock");
+                const erwartet = istLink ? "href,rel,target" : istHuelle ? "aria-label,class,role,tabindex" : istCodehuelle ? "aria-label,role,tabindex"
+                    : istZusatz ? "class" : "";
+                if ((istHuelle || istCodehuelle) && !huelle) fehler.push(element.tagName + ":Hülle");
                 if (attribute !== erwartet) fehler.push(element.tagName + ":" + attribute);
                 if (!istLink) continue;
                 const adresse = new URL(element.getAttribute("href"));
@@ -110,6 +115,33 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
 
     public async Task<string> FeldwertAsync() => await Feld.InputValueAsync();
 
+    public Task FokussiereDenStiftAsync() => Stift.FocusAsync();
+
+    // Rolle bzw. Element und Name des fokussierten Elements; „(unsichtbar)“, wenn kein Fokusrahmen gezeichnet ist, „(außerhalb)“ außerhalb des Fensters.
+    public async Task<string> FokusAsync() => await seite.EvaluateAsync<string>("""
+        () => {
+            const element = document.activeElement;
+            const art = element.getAttribute("role") || element.tagName.toLowerCase();
+            const name = (element.getAttribute("aria-label") || element.textContent || "").trim().slice(0, 60);
+            const istSichtbar = element.matches(":focus-visible") && getComputedStyle(element).outlineStyle !== "none";
+            const istImFenster = document.getElementById("aufgabe-fenster").contains(element);
+            return art + ":" + name + (istSichtbar ? "" : " (unsichtbar)") + (istImFenster ? "" : " (außerhalb)");
+        }
+        """);
+
+    public async Task<int> WaagerechtGescrolltAsync() => await seite.EvaluateAsync<int>("() => Math.round(document.activeElement.scrollLeft)");
+
+    // Der Link öffnet einen neuen Tab; das Ziel beantwortet die Seite selbst, damit kein Netz nötig ist.
+    public async Task<string> EnterOeffnetAsync()
+    {
+        await seite.Context.RouteAsync("https://example.org/**", route => route.FulfillAsync(new() { Body = "ok", ContentType = "text/plain" }));
+        var neuerTab = await seite.Context.RunAndWaitForPageAsync(() => seite.Keyboard.PressAsync("Enter"));
+        await neuerTab.WaitForLoadStateAsync();
+        var adresse = neuerTab.Url;
+        await neuerTab.CloseAsync();
+        return adresse;
+    }
+
     public async Task HaengeAnAsync(string text)
     {
         await Feld.FocusAsync();
@@ -144,6 +176,21 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
     }
 
     public async Task FeldIstGesperrtAsync() => await Assertions.Expect(Feld).ToHaveAttributeAsync("readonly", "");
+
+    public async Task FeldIstOffenAsync() => await Assertions.Expect(Feld).Not.ToHaveAttributeAsync("readonly", "");
+
+    public async Task VerwerfenIstGesperrtAsync(bool gesperrt)
+    {
+        if (gesperrt)
+        {
+            await Assertions.Expect(Verwerfen).ToBeDisabledAsync();
+            return;
+        }
+
+        await Assertions.Expect(Verwerfen).ToBeEnabledAsync();
+    }
+
+    public Task KlickeSpeichernTrotzSperreAsync() => Speichern.ClickAsync(new() { Force = true });
 
     public async Task KnoepfeHeissenAsync(string links, string rechts)
     {
@@ -185,6 +232,24 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
         }
 
         await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = koerper });
+    });
+
+    // Das Lesen der Aufgabe (Nachlesen nach 409) mit einem Status beantworten oder abbrechen (0); Speichern bleibt unberührt.
+    public async Task BeantworteDasNachlesenMitAsync(int status) => await seite.RouteAsync(Aenderungsweg, async route =>
+    {
+        if (route.Request.Method != "GET")
+        {
+            await route.FallbackAsync();
+            return;
+        }
+
+        if (status == 0)
+        {
+            await route.AbortAsync();
+            return;
+        }
+
+        await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = "{}" });
     });
 
     public Task HebeUmleitungenAufAsync() => seite.UnrouteAllAsync();
