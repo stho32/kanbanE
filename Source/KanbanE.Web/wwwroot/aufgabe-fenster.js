@@ -22,9 +22,13 @@
   const lesefehlerDomElement = document.getElementById("aufgabe-fenster-lesefehler");
   const erneutDomElement = document.getElementById("aufgabe-fenster-erneut");
   const inhaltDomElement = document.getElementById("aufgabe-fenster-inhalt");
-  const ansichten = [];
+  const INHALT = "inhalt";
+  const angemeldeteAnsichten = new Map();
   const abschnitte = [];
   let offen = null;
+  let gezeigteAufgabe = null;
+  let menue = [];
+  let gewaehlteAnsicht = INHALT;
   let laufnummer = 0;
   let beimSchliesswunsch = null;
 
@@ -132,6 +136,7 @@
     kopierfehlerDomElement.hidden = true;
     inhaltDomElement.replaceChildren();
     inhaltDomElement.hidden = true;
+    vergissDieAnsichten();
     abschnitte.forEach(function (abschnitt) {
       if (abschnitt.vergiss) {
         abschnitt.vergiss();
@@ -142,7 +147,10 @@
   function zeigeAufgabe(aufgabe, slug) {
     leere();
     zeigeKopf(aufgabe, slug);
-    inhaltDomElement.append(baueReiter(), baueRaster(aufgabe));
+    gezeigteAufgabe = aufgabe;
+    const angeboteneAnsichten = bestimmeAngeboteneAnsichten(aufgabe.ansichten, angemeldeteAnsichten);
+    inhaltDomElement.append(baueAnsichtsmenue(angeboteneAnsichten));
+    waehleAnsicht(INHALT, false);
     inhaltDomElement.hidden = false;
     aktionenDomElement.hidden = false;
   }
@@ -156,13 +164,191 @@
     titeltextDomElement.textContent = aufgabe.titel;
   }
 
-  function baueReiter() {
-    const reiterDomElement = document.createElement("div");
-    reiterDomElement.className = "aufgabe-reiter";
-    const inhaltsreiterDomElement = document.createElement("strong");
-    inhaltsreiterDomElement.textContent = "Inhalt";
-    reiterDomElement.append(inhaltsreiterDomElement);
+  // Der Server nennt die Ansichten der Aufgabe; gezeigt wird nur, wofür ein Modul angemeldet ist, Inhalt immer zuerst.
+  // Namen aus der Antwort sind nur Schlüssel in die Map der Anmeldungen, nie Text, Attribut oder Selektor.
+  function bestimmeAngeboteneAnsichten(namenDerAntwort, anmeldungen) {
+    const angeboteneAnsichten = [];
+    if (anmeldungen.has(INHALT)) {
+      angeboteneAnsichten.push(anmeldungen.get(INHALT));
+    }
+
+    if (!Array.isArray(namenDerAntwort)) {
+      return angeboteneAnsichten;
+    }
+
+    namenDerAntwort.forEach(function (name) {
+      const istAngemeldet = typeof name === "string" && anmeldungen.has(name);
+      if (!istAngemeldet) {
+        return;
+      }
+
+      const ansicht = anmeldungen.get(name);
+      if (!angeboteneAnsichten.includes(ansicht)) {
+        angeboteneAnsichten.push(ansicht);
+      }
+    });
+    return angeboteneAnsichten;
+  }
+
+  // Reiterband (tablist „Ansichten“) und je Ansicht ein leerer Bereich; Kennungen aus festem Präfix und dem Namen des Moduls.
+  function baueAnsichtsmenue(angeboteneAnsichten) {
+    const fragment = document.createDocumentFragment();
+    const bandDomElement = document.createElement("div");
+    bandDomElement.className = "ansichten-band";
+    const reiterlisteDomElement = document.createElement("div");
+    reiterlisteDomElement.className = "ansichten-reiterliste";
+    reiterlisteDomElement.setAttribute("role", "tablist");
+    reiterlisteDomElement.setAttribute("aria-label", "Ansichten");
+    reiterlisteDomElement.addEventListener("keydown", beiTasteImMenue);
+    bandDomElement.append(reiterlisteDomElement);
+    fragment.append(bandDomElement);
+    menue = angeboteneAnsichten.map(function (ansicht) {
+      const eintrag = { ansicht: ansicht, reiterDomElement: baueAnsichtsreiter(ansicht), bereichDomElement: baueAnsichtsbereich(ansicht), gezeichnet: false };
+      eintrag.reiterDomElement.addEventListener("click", function () {
+        waehleAnsicht(ansicht.name, true);
+      });
+      reiterlisteDomElement.append(eintrag.reiterDomElement);
+      fragment.append(eintrag.bereichDomElement);
+      return eintrag;
+    });
+    return fragment;
+  }
+
+  function baueAnsichtsreiter(ansicht) {
+    const reiterDomElement = document.createElement("button");
+    reiterDomElement.type = "button";
+    reiterDomElement.className = "ansichten-reiter";
+    reiterDomElement.id = "aufgabe-ansicht-reiter-" + ansicht.name;
+    reiterDomElement.setAttribute("role", "tab");
+    reiterDomElement.setAttribute("aria-controls", "aufgabe-ansicht-bereich-" + ansicht.name);
+    reiterDomElement.setAttribute("aria-selected", "false");
+    reiterDomElement.tabIndex = -1;
+    reiterDomElement.textContent = ansicht.titel;
     return reiterDomElement;
+  }
+
+  function baueAnsichtsbereich(ansicht) {
+    const bereichDomElement = document.createElement("div");
+    bereichDomElement.className = "ansichten-bereich";
+    bereichDomElement.id = "aufgabe-ansicht-bereich-" + ansicht.name;
+    bereichDomElement.setAttribute("role", "tabpanel");
+    bereichDomElement.setAttribute("aria-labelledby", "aufgabe-ansicht-reiter-" + ansicht.name);
+    bereichDomElement.hidden = true;
+    return bereichDomElement;
+  }
+
+  // Wählen zeigt nur: ein Bereich wird beim ersten Wählen gezeichnet und danach nie neu gebaut, damit Entwürfe darin bleiben.
+  function waehleAnsicht(name, mitFokus) {
+    const gewaehlt = menue.find(function (eintrag) {
+      return eintrag.ansicht.name === name;
+    });
+    gewaehlteAnsicht = name;
+    menue.forEach(function (eintrag) {
+      const istGewaehlt = eintrag === gewaehlt;
+      eintrag.reiterDomElement.setAttribute("aria-selected", String(istGewaehlt));
+      eintrag.reiterDomElement.tabIndex = -1;
+      if (istGewaehlt) {
+        eintrag.reiterDomElement.tabIndex = 0;
+      }
+
+      eintrag.bereichDomElement.hidden = !istGewaehlt;
+    });
+    if (!gewaehlt.gezeichnet) {
+      zeichneAnsicht(gewaehlt);
+    }
+
+    if (mitFokus) {
+      gewaehlt.reiterDomElement.focus({ preventScroll: true });
+    }
+
+    holeDenReiterInsBand(gewaehlt.reiterDomElement);
+  }
+
+  // Scheitert das Zeichnen, bleibt die Ansicht ungezeichnet: erneutes Wählen versucht es noch einmal (PO #100).
+  function zeichneAnsicht(eintrag) {
+    const bereichDomElement = eintrag.bereichDomElement;
+    bereichDomElement.replaceChildren();
+    try {
+      eintrag.ansicht.zeige(bereichDomElement, gezeigteAufgabe);
+      eintrag.gezeichnet = true;
+    } catch (fehler) {
+      zeigeAnsichtsfehler(bereichDomElement);
+    }
+
+    const hatBedienelement = bereichDomElement.querySelector("button, a[href], textarea, input, select, [tabindex]:not([tabindex='-1'])") !== null;
+    if (hatBedienelement) {
+      bereichDomElement.removeAttribute("tabindex");
+      return;
+    }
+
+    bereichDomElement.tabIndex = 0;
+  }
+
+  function zeigeAnsichtsfehler(bereichDomElement) {
+    const meldungDomElement = document.createElement("p");
+    meldungDomElement.className = "aufgabe-fehler ansichten-fehler";
+    meldungDomElement.setAttribute("role", "alert");
+    meldungDomElement.textContent = "Diese Ansicht konnte nicht angezeigt werden.";
+    bereichDomElement.replaceChildren(meldungDomElement);
+  }
+
+  // Nur das Band scrollt: der Reiter wird über scrollLeft des Bands geholt, nie über scrollIntoView (das verschöbe Fenster und Inhalt).
+  function holeDenReiterInsBand(reiterDomElement) {
+    const bandDomElement = reiterDomElement.closest(".ansichten-band");
+    const bandRect = bandDomElement.getBoundingClientRect();
+    const reiterRect = reiterDomElement.getBoundingClientRect();
+    if (reiterRect.left < bandRect.left) {
+      bandDomElement.scrollLeft -= bandRect.left - reiterRect.left;
+      return;
+    }
+
+    if (reiterRect.right > bandRect.right) {
+      bandDomElement.scrollLeft += reiterRect.right - bandRect.right;
+    }
+  }
+
+  function beiTasteImMenue(ereignis) {
+    const platz = menue.findIndex(function (eintrag) {
+      return eintrag.ansicht.name === gewaehlteAnsicht;
+    });
+    const zielplatz = bestimmeZielplatz(ereignis.key, platz, menue.length);
+    if (zielplatz === -1) {
+      return;
+    }
+
+    ereignis.preventDefault();
+    waehleAnsicht(menue[zielplatz].ansicht.name, true);
+  }
+
+  // Pfeile umlaufend, Pos1 und Ende an die Ränder; jede andere Taste wählt nichts (-1).
+  function bestimmeZielplatz(taste, platz, anzahl) {
+    switch (taste) {
+      case "ArrowRight":
+        return (platz + 1) % anzahl;
+      case "ArrowLeft":
+        return (platz - 1 + anzahl) % anzahl;
+      case "Home":
+        return 0;
+      case "End":
+        return anzahl - 1;
+      default:
+        return -1;
+    }
+  }
+
+  function vergissDieAnsichten() {
+    menue.forEach(function (eintrag) {
+      if (eintrag.gezeichnet && eintrag.ansicht.vergiss) {
+        eintrag.ansicht.vergiss();
+      }
+    });
+    menue = [];
+    gewaehlteAnsicht = INHALT;
+    gezeigteAufgabe = null;
+  }
+
+  function zeigeInhalt(bereichDomElement, aufgabe) {
+    bereichDomElement.append(baueRaster(aufgabe));
   }
 
   function baueRaster(aufgabe) {
@@ -242,9 +428,21 @@
       return false;
     }
 
-    return abschnitte.some(function (abschnitt) {
+    // Die Rückfrage steht im Inhalt: vorher Inhalt zeigen, damit sie nicht unsichtbar in einem versteckten Bereich steht.
+    const vorher = gewaehlteAnsicht;
+    const zeigtAndereAnsicht = vorher !== INHALT && menue.length > 0;
+    if (zeigtAndereAnsicht) {
+      waehleAnsicht(INHALT, false);
+    }
+
+    const wirdAufgehalten = abschnitte.some(function (abschnitt) {
       return Boolean(abschnitt.haeltAuf) && abschnitt.haeltAuf(weiter);
     });
+    if (zeigtAndereAnsicht && !wirdAufgehalten) {
+      waehleAnsicht(vorher, false);
+    }
+
+    return wirdAufgehalten;
   }
 
   // Esc geht an den Abschnitt, in dem der Fokus liegt, auch wenn ein anderer einen Entwurf hat (Code-Review #108 B1); nimmt er es nicht,
@@ -293,9 +491,15 @@
       return;
     }
 
+    gezeigteAufgabe = antwort.inhalt;
     abschnitte.forEach(function (abschnitt) {
       if (abschnitt.beiNeuemStand) {
         abschnitt.beiNeuemStand(antwort.inhalt);
+      }
+    });
+    menue.forEach(function (eintrag) {
+      if (eintrag.gezeichnet && eintrag.ansicht.beiNeuemStand) {
+        eintrag.ansicht.beiNeuemStand(antwort.inhalt);
       }
     });
   }
@@ -342,8 +546,10 @@
     });
   }
 
+  // Ansichten späterer Karten (Zeiten, Details, Kosten, Commits, Läufe, Verlauf) melden sich unter dem Namen aus `ansichten` an.
   function ansicht(eintrag) {
-    ansichten.push({ name: eintrag.name, zeige: eintrag.zeige });
+    angemeldeteAnsichten.set(eintrag.name, { name: eintrag.name, titel: eintrag.titel, zeige: eintrag.zeige, beiNeuemStand: eintrag.beiNeuemStand,
+      vergiss: eintrag.vergiss });
   }
 
   function abschnitt(eintrag) {
@@ -439,21 +645,39 @@
     schliesswunsch();
   }
 
+  // Esc: Kopfmenü, dann die Abschnitte (nur bei gewähltem Inhalt), dann der Schließwunsch.
+  function beiSchliessanfrage() {
+    if (!menueDomElement.hidden) {
+      schliesseMenue();
+      return;
+    }
+
+    const nahmEinAbschnittEsc = gewaehlteAnsicht === INHALT && gibEscAnDieAbschnitte();
+    if (nahmEinAbschnittEsc) {
+      return;
+    }
+
+    wuenscheSchliessen();
+  }
+
+  // Esc wird schon beim keydown abgefangen: Chromium lässt ein zweites `cancel` ohne Nutzeraktivierung dazwischen nicht mehr abbrechen
+  // und schlösse den Dialog samt Entwurf (zweimal Esc: Rückfrage, dann „Weiter bearbeiten“).
+  function beiEscImFenster(ereignis) {
+    const istEsc = ereignis.key === "Escape" && !ereignis.isComposing && !ereignis.defaultPrevented;
+    if (!istEsc) {
+      return;
+    }
+
+    ereignis.preventDefault();
+    beiSchliessanfrage();
+  }
+
   function bindeFenster() {
     fensterDomElement.addEventListener("cancel", function (ereignis) {
       ereignis.preventDefault();
-      if (!menueDomElement.hidden) {
-        schliesseMenue();
-        return;
-      }
-
-      const nahmEinAbschnittEsc = gibEscAnDieAbschnitte();
-      if (nahmEinAbschnittEsc) {
-        return;
-      }
-
-      wuenscheSchliessen();
+      beiSchliessanfrage();
     });
+    fensterDomElement.addEventListener("keydown", beiEscImFenster);
     fensterDomElement.addEventListener("keydown", halteDenFokusImFenster);
     schliessenDomElement.addEventListener("click", wuenscheSchliessen);
     aktionenDomElement.addEventListener("click", function () {
@@ -490,7 +714,8 @@
     titeltextDomElement.textContent = titel;
   }
 
+  ansicht({ name: INHALT, titel: "Inhalt", zeige: zeigeInhalt });
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
     haeltAuf: haeltAuf, beiAenderung: beiAenderung, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand,
-    liesNachNichtGefunden: liesNachNichtGefunden };
+    liesNachNichtGefunden: liesNachNichtGefunden, bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
 }());
