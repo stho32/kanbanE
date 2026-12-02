@@ -44,6 +44,7 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [A00052 Personen](A00052-personen.md) (geplant), [A00090 Person anlegen](A00090-person-anlegen.md) (geplant), [A00094 Personen lesen](A00094-personen-lesen.md) (geplant)
 - [A00041 Passwort ändern](A00041-passwort-aendern.md)
 - [A00092 Benutzerverwaltung](A00092-benutzerverwaltung.md) (geplant)
+- [A00096 Rechte verwalten](A00096-rechte-verwalten.md) (geplant)
 - [A00055 Karte bewegen](A00055-karte-bewegen.md) (mit [A00056 Platzvergabe](A00056-platzvergabe.md), Kind von [A00032 Platzierung](A00032-platzierung.md))
 
 ## Entscheidungen

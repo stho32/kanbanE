@@ -26,6 +26,7 @@ Der Endpunkt hält je Anfrage einen Server-Sent-Events-Strom zu einem Board offe
 
 - eingehend: `GET /api/ereignisse?board=<slug>` → `200 text/event-stream` (`Cache-Control: no-store`, `retry: 2000`); je Ereignis `id`, `event` (Art) und `data` `{id, art, board, zeit}` **ohne Inhalt**; Herzschlag als Kommentarzeile alle 20 s; 401 ohne Anmeldung, 404 `board.nicht-gefunden` für nicht sichtbare oder unbekannte Boards (derselbe Rumpf), 400 ohne `board`, 503 mit `Retry-After` ab dem elften offenen Strom desselben Benutzers
 - ausgehend: `Anmelden` und `Abmelden` am [A00080 Ereignisverteiler](A00080-ereignisverteiler.md); `FindeSichtbaresAsync` an [A00015 Rechte](A00015-rechte.md) beim Verbinden und bei jedem Herzschlag
+- eingehend (I0087, ADR-0046): trifft ein Weckruf `recht.gewaehrt|geaendert|entzogen` ein, läuft die Sichtbarkeitsprüfung des Herzschlags **sofort**; ist das Board nicht mehr sichtbar, schreibt der Strom einen Schlussrahmen `event: zugriff.beendet` (ohne Inhalt) statt des Weckrufs und endet mit Grund `recht` — in unter 1 s, nicht erst beim nächsten Herzschlag; sonst geht der Weckruf durch
 - ausgehend: der Strom endet bei `RequestAborted`, `ApplicationStopping`, Überlauf des Abos oder entfallenem Recht; Protokollzeilen `strom.geoeffnet` und `strom.beendet` (Grund) über [X00001](Aspekte/X00001-logging-und-diagnose.md)
 
 ## Abhaengigkeiten

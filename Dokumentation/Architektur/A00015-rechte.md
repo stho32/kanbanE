@@ -11,6 +11,7 @@ quellen:
   - Source/KanbanE.BL/Boards/Rechte/
 verwandt:
   - A00092
+  - A00096
 domaene: []
 ---
 
@@ -33,6 +34,8 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 
 - eingehend (I0021, ADR-0043): `EntziehenAlle(tx, benutzerId)` löscht alle `BoardRecht`-Zeilen eines Benutzers, hängt je Board ein Ereignis `recht.entzogen` an und liefert die betroffenen Boards (verwaist = ohne Stufe Administrator); `Gewaehren` (I0087) sperrt zuerst die Benutzerzeile, dann die Board-Zeile (Reihenfolge Benutzer → Board → BoardRecht) und weist Gelöschte mit 404 `benutzer.unbekannt` ab; die Suche für das Einladen liegt in [A00092](A00092-benutzerverwaltung.md) (`GET /api/benutzer-suche`), nicht hier
 
+- eingehend (I0087, [ADR-0046](../ADRs/0046-rechte-vergeben-und-entziehen-ein-weg-je-berechtigtem-nur-mit-sitzung-letzter-administrator-unter-der-boardsperre-ereignisse-recht-und-strom-endet-sofort-eigenes-artboard-d0009.md)): `Setzen(tx, board, benutzerId, stufe, zeit)` (neue Zeile oder Stufenwechsel, setzt `StufeSeit`), `Entziehen(tx, board, benutzerId)` und `ZaehleAdministratoren(tx, board)` für die Integrationen von [A00096](A00096-rechte-verwalten.md); „mindestens ein Administrator“ wird dort unter `UPDLOCK` auf der Board-Zeile mit dem Zähler geprüft (409 `recht.letzter-administrator`, für jeden Aufrufer, nicht für `EntziehenAlle`); Spalte `StufeSeit` in `dbo.BoardRecht`
+
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
@@ -47,6 +50,7 @@ Die Komponente Rechte entscheidet an genau einer Stelle, ob ein Benutzer oder Ag
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
 - [ADR-0021: Board wechseln — Suche über sichtbare Boards, Sichtbarkeit als Quelle der Abfrage, Combobox im Popover](../ADRs/0021-board-wechseln-suche-ueber-sichtbare-boards-quelle-der-sichtbarkeit-und-combobox.md) — Akzeptiert, 2026-11-29 (Sichtbarkeit als Quelle der Suche)
 - [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Info-Text: Lesen ab `eingeladen`, Setzen ab `bearbeiten`, keine Board-Einstellung, auch für Agenten)
+- [ADR-0046: Rechte vergeben und entziehen — ein Weg je Berechtigtem, nur mit Sitzung, letzter Administrator unter der Boardsperre, Ereignisse `recht.*`, Strom endet sofort, eigenes Artboard D0009](../ADRs/0046-rechte-vergeben-und-entziehen-ein-weg-je-berechtigtem-nur-mit-sitzung-letzter-administrator-unter-der-boardsperre-ereignisse-recht-und-strom-endet-sofort-eigenes-artboard-d0009.md) — Akzeptiert, 2026-12-02
 
 ## Offene Fragen
 

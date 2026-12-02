@@ -30,6 +30,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - ausgehend: `IEreignisverteiler.Melden(ereignis)` — von der Integration **nach** dem Commit gerufen; die Schnittstelle gehört hierher, die Umsetzung kommt mit I0070 in den Host ([A00003](A00003-host-und-api.md)), bis dahin ein Verteiler, der nichts tut
 - eingehend (I0062): `WechselAnhaengen(tx, aufgabe, board, von, nach, benutzer, person)` schreibt genau eine Zeile in `Spaltenwechsel`; `GeschriebenesEreignis` trägt zusätzlich `VonSpalteId`; ein Umsortieren schreibt **keine** Historienzeile und meldet nur (`aufgabe.umgeordnet`, `Nr` aus `EreignisNr` ohne Zeile)
 - eingehend (I0010, ADR-0035): `BenutzerEreignisAnhaengen(tx, …)` schreibt in `dbo.BenutzerEreignis` (Gegenstand Benutzer; `Art benutzer.passwort-notweg`, `BetroffenerBenutzerId`, Handelnder `NULL` = der Server; `NeuerWert` ohne Passwort und Hash); `INSTEAD OF`-Trigger wie die anderen Historientabellen; keine Meldung an den Verteiler
+- eingehend (I0087, ADR-0046): Arten `recht.gewaehrt`, `recht.geaendert`, `recht.entzogen` in `BoardEreignis` (Ziel als Kürzel und Stufe in `AlterWert`/`NeuerWert`, nie ein Anmeldename); der Verteiler reicht sie als Weckruf ohne Inhalt weiter, die Strom-Endpunkte prüfen darauf die Sichtbarkeit sofort ([A00081](A00081-ereignisstrom-endpunkt.md))
 - Lesen für Verlauf und Berichte: `Verlauf` und `Wechsel` (I0043, I0113) mit dem Sichtbarkeitsfilter von [A00015 Rechte](A00015-rechte.md)
 
 ## Abhaengigkeiten
