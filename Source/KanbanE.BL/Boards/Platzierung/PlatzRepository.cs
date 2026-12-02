@@ -105,7 +105,7 @@ internal sealed class PlatzRepository
 
     // Die eine Antwort auf „sieht der Benutzer die Aufgabe“: nur Plätze auf nicht gelöschten Boards, die er sieht.
     private const string LiesSichtbarePlaetzeDerAufgabe = $$"""
-        SELECT b.Slug, b.Titel, s.Id, s.Name,
+        SELECT b.Id, b.Slug, b.Titel, s.Id, s.Name,
                CAST(
                    CASE
                        WHEN EXISTS
@@ -180,7 +180,7 @@ internal sealed class PlatzRepository
         [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId), new("@Bearbeiten", (byte)Boardstufe.Bearbeiten)];
 
     private static SichtbarerPlatz LiesSichtbarenPlatz(SqlDataReader leser) =>
-        new(leser.GetString(0), leser.GetString(1), leser.GetInt32(2), leser.GetString(3), leser.GetBoolean(4));
+        new(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), leser.GetInt32(3), leser.GetString(4), leser.GetBoolean(5));
 
     internal async Task<bool> SperreBoardAsync(SqlTransaktion tx, int board, CancellationToken ct)
     {

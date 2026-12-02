@@ -98,11 +98,12 @@ public sealed class AufgabeLesenTests
     [TestCase(1)]
     [TestCase(10)]
     [TestCase(30)]
-    public async Task Wenn_die_Aufgabe_viele_Zustaendige_und_Boards_hat_dann_kostet_das_Lesen_immer_drei_Abfragen(int anzahl)
+    public async Task Wenn_die_Aufgabe_viele_Zustaendige_Labels_und_Boards_hat_dann_kostet_das_Lesen_immer_vier_Abfragen(int anzahl)
     {
         await using var welt = await Aufgabenlesewelt.AnlegenAsync();
         var aufgabe = await welt.LegeAnAsync(welt.Entwicklung, "Viele", "In Arbeit");
         await welt.GibZustaendigeAsync(aufgabe, anzahl);
+        await welt.GibLabelsAsync(aufgabe, Math.Min(anzahl, 20));
         var sichtbare = 1;
         for (var nummer = 2; nummer <= anzahl; nummer++)
         {
@@ -122,7 +123,8 @@ public sealed class AufgabeLesenTests
         Assert.That(bild.Zustaendige.Zustaendigenanzahl, Is.EqualTo(anzahl));
         Assert.That(bild.Boards.Platzanzahl, Is.EqualTo(sichtbare));
         Assert.That(Aufgabenlesewelt.Boards(bild), Is.Ordered, "nach Titel");
-        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(3));
+        Assert.That(bild.Felder.Labels.Labelanzahl, Is.EqualTo(Math.Min(anzahl, 20)));
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(4), "Sichtbarkeit, Kopf, Zuständige, Felder (R00045)");
     }
 
     [Test]

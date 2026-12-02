@@ -1,10 +1,14 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text.Json.Serialization;
 using KanbanE.BL.Aufgaben.Lesen;
+using KanbanE.BL.Klassenvorgabe;
 
 namespace KanbanE.Web.Aufgaben;
 
 internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<Aufgabenleseantwort.Zustaendigenangabe> Zustaendige,
-    ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten)
+    ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten,
+    Aufgabenleseantwort.Klassenangabe? Klasse, ReadOnlyCollection<string> Labels, string? Faellig, ReadOnlyCollection<Aufgabenleseantwort.Klassenangabe> Klassen)
 {
     public static Aufgabenleseantwort Aus(Aufgabenbild bild)
     {
@@ -16,7 +20,50 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         }
 
         return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), BoardsAus(bild), AnsichtenAus(bild.Ansichten),
-            kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten);
+            kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten, KlasseAus(bild.Felder.Klasse), LabelsAus(bild.Felder.Labels), FaelligkeitAus(bild.Felder.Faellig),
+            KlassenAus(bild.Felder.Waehlbar));
+    }
+
+    private static Klassenangabe? KlasseAus(Aufgabenklasse? klasse)
+    {
+        if (klasse is null)
+        {
+            return null;
+        }
+
+        return new Klassenangabe(klasse.Schluessel, klasse.Bezeichnung, klasse.Farbe);
+    }
+
+    private static ReadOnlyCollection<string> LabelsAus(Labeltexte labels)
+    {
+        var texte = new List<string>(labels.Labelanzahl);
+        foreach (var label in labels)
+        {
+            texte.Add(label);
+        }
+
+        return texte.AsReadOnly();
+    }
+
+    private static string? FaelligkeitAus(DateOnly? faellig)
+    {
+        if (faellig is not DateOnly tag)
+        {
+            return null;
+        }
+
+        return tag.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    }
+
+    private static ReadOnlyCollection<Klassenangabe> KlassenAus(Klassenliste waehlbar)
+    {
+        var klassen = new List<Klassenangabe>();
+        foreach (var klasse in waehlbar)
+        {
+            klassen.Add(new Klassenangabe(klasse.Schluessel, klasse.Bezeichnung, klasse.Farbe));
+        }
+
+        return klassen.AsReadOnly();
     }
 
     private static ReadOnlyCollection<Zustaendigenangabe> ZustaendigeAus(Zustaendigenliste liste)
@@ -57,4 +104,9 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
     public sealed record Boardangabe(string Slug, string Titel, Spaltenangabe Spalte);
 
     public sealed record Spaltenangabe(int Id, string Name);
+
+    // Bezeichnung und Farbe fehlen, wenn kein Board der Aufgabe die Klasse mehr führt (R00045 K3).
+    public sealed record Klassenangabe(string Schluessel,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Bezeichnung,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Farbe);
 }

@@ -6,5 +6,6 @@ internal enum Schreibausgang
     Unveraendert,
     NichtGefunden,
     OhneBearbeitungsrecht,
-    Veraltet
+    Veraltet,
+    KlasseUnbekannt
 }

@@ -23,6 +23,30 @@ internal sealed class AufgabenleseRepository
          ORDER BY p.Kuerzel;
         """;
 
+    // Eine Abfrage für Klasse, Fälligkeit, Labels und wählbare Klassen, gleich teuer bei 1, 10 und 30 Labels und Boards (R00045).
+    // Wählbar ist heute die Vorgabe der Instanz für jedes sichtbare Board; ab I0077 die Klassen dieser Boards (Angriffsmatrix I0101 KL4).
+    private const string LiesFelder = """
+        SELECT k.Schluessel, v.Bezeichnung, v.Farbe, a.Faellig,
+               (
+                   SELECT l.Label AS label
+                     FROM dbo.AufgabeLabel l
+                    WHERE l.AufgabeId = a.Id
+                    ORDER BY l.Position
+                      FOR JSON PATH
+               ),
+               (
+                   SELECT wk.Schluessel AS schluessel, w.Bezeichnung AS bezeichnung, w.Farbe AS farbe
+                     FROM dbo.Klassenvorgabe w
+                     JOIN dbo.Klasse         wk ON wk.Id = w.KlasseId
+                    ORDER BY w.Position
+                      FOR JSON PATH
+               )
+          FROM dbo.Aufgabe             a
+          LEFT JOIN dbo.Klasse         k ON k.Id = a.KlasseId
+          LEFT JOIN dbo.Klassenvorgabe v ON v.KlasseId = a.KlasseId
+         WHERE a.Id = @AufgabeId;
+        """;
+
     public async Task<Aufgabenkopf?> LiesKopfAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
@@ -35,6 +59,44 @@ internal sealed class AufgabenleseRepository
         Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
         var zustaendige = await sql.LiesAsync(LiesZustaendigeMitNamen, parameter, leser => new Zustaendiger(leser.GetString(0), leser.GetString(1)), ct);
         return new Zustaendigenliste(zustaendige);
+    }
+
+    public async Task<Aufgabenfelder> LiesFelderAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
+        var felder = await sql.LiesAsync(LiesFelder, parameter, LiesFelderzeile, ct);
+        return felder.Single();
+    }
+
+    private static Aufgabenfelder LiesFelderzeile(SqlDataReader leser)
+    {
+        Aufgabenklasse? klasse = null;
+        var hatKlasse = !leser.IsDBNull(0);
+        if (hatKlasse)
+        {
+            klasse = new Aufgabenklasse(leser.GetString(0), OptionalerText(leser, 1), OptionalerText(leser, 2));
+        }
+
+        DateOnly? faellig = null;
+        var hatFaelligkeit = !leser.IsDBNull(3);
+        if (hatFaelligkeit)
+        {
+            faellig = leser.GetFieldValue<DateOnly>(3);
+        }
+
+        var labels = Feldjson.Labels(OptionalerText(leser, 4));
+        var waehlbar = Feldjson.Klassen(OptionalerText(leser, 5));
+        return new Aufgabenfelder(klasse, labels, faellig, waehlbar);
+    }
+
+    private static string? OptionalerText(SqlDataReader leser, int spalte)
+    {
+        if (leser.IsDBNull(spalte))
+        {
+            return null;
+        }
+
+        return leser.GetString(spalte);
     }
 
     private static Aufgabenkopf LiesKopfzeile(SqlDataReader leser, Aufgabenkennung kennung)

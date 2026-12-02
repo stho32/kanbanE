@@ -3,12 +3,11 @@ using KanbanE.BL.Boards.Platzierung;
 
 namespace KanbanE.BL.Aufgaben.Aendern;
 
-// Reihenfolge nach E1 der Angriffsmatrix I0102: Sichtbarkeit vor Recht vor Stand vor Gleichheit — keine Antwort verrät an einer
-// unsichtbaren Aufgabe Stand oder Inhalt.
+// Reihenfolge nach F1 der Angriffsmatrix I0101 (erweitert E1 aus I0102): Sichtbarkeit vor Recht vor Stand; Klasse und Gleichheit danach —
+// keine Antwort verrät an einer unsichtbaren Aufgabe Stand, Klasse oder Inhalt. null heißt: weiter zur Klasse.
 internal static class Aenderungsentscheidung
 {
-    public static Schreibausgang Entscheide(AngemeldeterBenutzer benutzer, GesperrterAufgabenstand? gespeichert, SichtbarePlaetze plaetze,
-        Aufgabenbeschreibung? beschreibung, int? version)
+    public static Schreibausgang? Entscheide(AngemeldeterBenutzer benutzer, GesperrterAufgabenstand? gespeichert, SichtbarePlaetze plaetze, int? version)
     {
         var siehtKeinBoardDerAufgabe = plaetze.Platzanzahl == 0 && !benutzer.IstSuperadmin;
         if (gespeichert is null || siehtKeinBoardDerAufgabe)
@@ -28,12 +27,6 @@ internal static class Aenderungsentscheidung
             return Schreibausgang.Veraltet;
         }
 
-        var bleibtGleich = beschreibung is null || string.Equals(beschreibung.Text, gespeichert.Text, StringComparison.Ordinal);
-        if (bleibtGleich)
-        {
-            return Schreibausgang.Unveraendert;
-        }
-
-        return Schreibausgang.Geschrieben;
+        return null;
     }
 }

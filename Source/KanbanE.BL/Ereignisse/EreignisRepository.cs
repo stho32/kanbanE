@@ -24,6 +24,18 @@ internal sealed class EreignisRepository
           FROM @Geschrieben;
         """;
 
+    private const string FuegeAufgabenwechselAn = """
+        DECLARE @Geschrieben TABLE (Nr BIGINT NOT NULL);
+
+        INSERT INTO dbo.AufgabeEreignis (Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId,
+                                        Art, AufgabeId, BoardId, AlterWert, NeuerWert)
+             OUTPUT INSERTED.Nr INTO @Geschrieben
+             VALUES (@Jetzt, @Jetzt, 0, @BenutzerId, @PersonId, @Art, @AufgabeId, NULL, @AlterWert, @NeuerWert);
+
+        SELECT Nr
+          FROM @Geschrieben;
+        """;
+
     private const string FuegeRechtsaenderungAn = """
         DECLARE @Geschrieben TABLE (Nr BIGINT NOT NULL);
 
@@ -97,6 +109,19 @@ internal sealed class EreignisRepository
         return nummern.Single();
     }
 
+    // Ein Feld der Aufgabe mit altem und neuem Wert (null = leer); Benutzer und Person per Primärschlüssel (R00045, ADR-0049 Festlegung 5).
+    public async Task<long> AufgabeFeldAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        string art, string? alterWert, string? neuerWert, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", art), new("@AufgabeId", aufgabeId),
+            new("@AlterWert", OptionalerText(alterWert)), new("@NeuerWert", OptionalerText(neuerWert)), new("@PersonId", OptionaleId(benutzer.PersonId))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeAufgabenwechselAn, parameter, leser => leser.GetInt64(0), ct);
+        return nummern.Single();
+    }
+
     // Ein Zugang ist ein Spaltenwechsel ohne Herkunftsspalte: die Aufgabe kommt auf das Board.
     public Task<long> ZugangAnhaengenAsync(SqlTransaktion transaktion, Aufgabenanlage anlage, CancellationToken ct) =>
         FuegeWechselAnAsync(transaktion, new Wechsel(anlage.AufgabeId, anlage.BoardId, null, anlage.SpalteId,
@@ -129,6 +154,16 @@ internal sealed class EreignisRepository
     private static object OptionaleId(int? id)
     {
         if (id is int wert)
+        {
+            return wert;
+        }
+
+        return DBNull.Value;
+    }
+
+    private static object OptionalerText(string? text)
+    {
+        if (text is string wert)
         {
             return wert;
         }

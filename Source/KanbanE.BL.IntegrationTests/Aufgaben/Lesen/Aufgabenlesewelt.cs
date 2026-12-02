@@ -127,6 +127,20 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
             """);
     }
 
+    public async Task GibLabelsAsync(Guid aufgabe, int anzahl)
+    {
+        await Datenbank.FuehreAusAsync(_welt.Verbindung, $"""
+            WITH zahlen AS
+                 (
+                     SELECT TOP ({anzahl}) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS Zahl
+                       FROM sys.all_objects
+                 )
+            INSERT INTO dbo.AufgabeLabel (AufgabeId, Position, Label, Faltschluessel)
+                 SELECT '{aufgabe}', Zahl, CONCAT(N'l', Zahl), CONCAT(N'L', Zahl)
+                   FROM zahlen;
+            """);
+    }
+
     public Task<Aufgabenleseergebnis> LiestAsync(KanbanE.BL.Benutzer.AngemeldeterBenutzer benutzer, string kennung) =>
         new AufgabeLesen(_welt.Verbindung).AusfuehrenAsync(benutzer, kennung);
 

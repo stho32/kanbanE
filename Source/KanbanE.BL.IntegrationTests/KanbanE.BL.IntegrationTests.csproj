@@ -14,6 +14,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../KanbanE.BL.Tests/Aufgaben/Aendern/Labelpaare.cs" Link="Aufgaben/Aendern/Labelpaare.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../KanbanE.BL/KanbanE.BL.csproj" />
   </ItemGroup>
 

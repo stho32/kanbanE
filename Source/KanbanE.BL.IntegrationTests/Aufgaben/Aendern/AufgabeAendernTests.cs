@@ -282,8 +282,8 @@ public sealed class AufgabeAendernTests
 
         public static Aufgabenbild Geaendert(Aenderungsergebnis ergebnis)
         {
-            Assert.That(ergebnis, Is.TypeOf<Aenderungsergebnis.BeschreibungGeaendert>());
-            return ((Aenderungsergebnis.BeschreibungGeaendert)ergebnis).Aufgabe;
+            Assert.That(ergebnis, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
+            return ((Aenderungsergebnis.AufgabeGeaendert)ergebnis).Aufgabe;
         }
 
         public static Aufgabenbild Unveraendert(Aenderungsergebnis ergebnis)

@@ -104,7 +104,7 @@ public sealed class BeschreibungAendernTests
         [
             ("[]", "anfrage.ungueltig"), ("\"x\"", "anfrage.ungueltig"), ("null", "anfrage.ungueltig"), ("", "anfrage.ungueltig"),
             (new string('[', 300), "anfrage.ungueltig"), ("""{"beschreibung":"a" /* k */}""", "anfrage.ungueltig"), ("""{"beschreibung":"a",}""", "anfrage.ungueltig"),
-            ("""{"nummer":1}""", "anfrage.ungueltig"), ("""{"id":"x","beschreibung":"a"}""", "anfrage.ungueltig"), ("""{"titel":"t"}""", "anfrage.ungueltig"),
+            ("""{"nummer":1}""", "anfrage.ungueltig"), ("""{"id":"x","beschreibung":"a"}""", "anfrage.ungueltig"), ("""{"spalte":1}""", "anfrage.ungueltig"),
             ("""{"darfBearbeiten":true}""", "anfrage.ungueltig"), ("""{"Beschreibung":"a"}""", "anfrage.ungueltig"),
             ("""{"beschreibung\u0000":"a"}""", "anfrage.ungueltig"),
             ("""{"\ud83d":"a"}""", "anfrage.ungueltig"), ("""{"beschreibung":"a","\ude00":1}""", "anfrage.ungueltig"),

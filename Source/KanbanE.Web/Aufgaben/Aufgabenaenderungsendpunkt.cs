@@ -17,15 +17,18 @@ internal static class Aufgabenaenderungsendpunkt
 {
     private const string Pfad = "/api/aufgaben/{guid}";
     private const int HoechstgroesseInByte = 256 * 1024;
-    private const string Geaendert = "aufgabe.geaendert aufgabeId={AufgabeId} feld={Feld} version={Version} laenge={Laenge} benutzerId={BenutzerId}";
+    private const string Geaendert = "aufgabe.geaendert aufgabeId={AufgabeId} feld={Feld} version={Version} laenge={Laenge} titel_laenge={TitelLaenge} "
+        + "labels_anzahl={LabelsAnzahl} labels_laenge={LabelsLaenge} klasseId={KlasseId} benutzerId={BenutzerId}";
 
     public static void Bilde(IEndpointRouteBuilder app, AufgabeAendern aendern)
     {
         Func<HttpContext, string, Task<IResult>> aendereAufgabe = (kontext, guid) => AendereAsync(kontext, guid, aendern);
         app.MapPatch(Pfad, aendereAufgabe)
-            .Beschreibe("Ändert die Beschreibung einer Aufgabe; mit version nur, solange der Stand gilt. Ein fehlendes Feld bleibt.")
+            .Beschreibe("Ändert Beschreibung, Titel, Klasse (Schlüssel), Labels und Fälligkeit (JJJJ-MM-TT) einer Aufgabe in einem Zug; mit version "
+                + "nur, solange der Stand gilt. Ein fehlendes Feld bleibt, null entfernt Klasse, Labels und Fälligkeit.")
             .BeschreibeKoerper<Aenderungseingabe>().Produces<Aufgabenleseantwort>()
-            .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | beschreibung.ungueltig | beschreibung.zu-lang | version.ungueltig")
+            .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | beschreibung.ungueltig | beschreibung.zu-lang | version.ungueltig | titel.ungueltig "
+                + "| klasse.unbekannt | labels.ungueltig | faellig.ungueltig")
             .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden").Fehler(408, "anfrage.zu-langsam")
             .Fehler(409, "aufgabe.veraltet").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
@@ -83,9 +86,11 @@ internal static class Aufgabenaenderungsendpunkt
 
     private static IResult Beantworte(HttpContext kontext, AngemeldeterBenutzer benutzer, Aenderungsergebnis ergebnis) => ergebnis switch
     {
-        Aenderungsergebnis.BeschreibungGeaendert geaendert => AntworteGeaendert(benutzer, geaendert),
+        Aenderungsergebnis.AufgabeGeaendert geaendert => AntworteGeaendert(benutzer, geaendert),
         Aenderungsergebnis.AufgabeUnveraendert unveraendert => Results.Ok(Aufgabenleseantwort.Aus(unveraendert.Aufgabe)),
         Aenderungsergebnis.AenderungUngueltig ungueltig => WeiseAb(kontext, 400, Grundtext(ungueltig.Grund)),
+        Aenderungsergebnis.FeldUngueltig ungueltig => WeiseAb(kontext, 400, Feldgrundtext(ungueltig.Grund)),
+        Aenderungsergebnis.KlasseUnbekannt unbekannt => WeiseAb(kontext, 400, "klasse.unbekannt", unbekannt.Kennung),
         Aenderungsergebnis.AenderungOhneSichtbareAufgabe => WeiseAb(kontext, 404, "aufgabe.nicht-gefunden"),
         Aenderungsergebnis.OhneBearbeitungsrecht verboten => WeiseAb(kontext, 403, "recht.fehlt", verboten.Kennung),
         Aenderungsergebnis.StandVeraltet veraltet => WeiseAb(kontext, 409, "aufgabe.veraltet", veraltet.Kennung),
@@ -99,10 +104,20 @@ internal static class Aufgabenaenderungsendpunkt
         _ => throw new InvalidOperationException("Unbekannter Grund einer ungültigen Beschreibung.")
     };
 
-    private static IResult AntworteGeaendert(AngemeldeterBenutzer benutzer, Aenderungsergebnis.BeschreibungGeaendert geaendert)
+    private static string Feldgrundtext(Feldgrund grund) => grund switch
+    {
+        Feldgrund.TitelUngueltig => "titel.ungueltig",
+        Feldgrund.LabelsUngueltig => "labels.ungueltig",
+        Feldgrund.FaelligUngueltig => "faellig.ungueltig",
+        _ => throw new InvalidOperationException("Unbekannter Grund eines ungültigen Felds.")
+    };
+
+    private static IResult AntworteGeaendert(AngemeldeterBenutzer benutzer, Aenderungsergebnis.AufgabeGeaendert geaendert)
     {
         var kopf = geaendert.Aufgabe.Kopf;
-        Log.Information(Geaendert, kopf.Kennung.Text, "beschreibung", kopf.Version, geaendert.Laenge, benutzer.Id);
+        var mass = geaendert.Mass;
+        Log.Information(Geaendert, kopf.Kennung.Text, mass.Felder, kopf.Version, mass.Beschreibungslaenge, mass.Titellaenge, mass.Labelanzahl,
+            mass.Labelcodepunkte, mass.KlasseId, benutzer.Id);
         return Results.Ok(Aufgabenleseantwort.Aus(geaendert.Aufgabe));
     }
 
@@ -127,5 +142,6 @@ internal static class Aufgabenaenderungsendpunkt
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
-    private sealed record Aenderungseingabe(string? Beschreibung = null, int? Version = null);
+    private sealed record Aenderungseingabe(string? Beschreibung = null, int? Version = null, string? Titel = null, string? Klasse = null,
+        string[]? Labels = null, string? Faellig = null);
 }

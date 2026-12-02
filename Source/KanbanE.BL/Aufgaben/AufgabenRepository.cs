@@ -1,8 +1,10 @@
+using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Datenzugriff;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Aufgaben;
 
-// Einziger Schreiber von dbo.Aufgabe, dbo.AufgabeZustaendige und dbo.AufgabeBeschreibung.
+// Einziger Schreiber von dbo.Aufgabe, dbo.AufgabeZustaendige, dbo.AufgabeBeschreibung und dbo.AufgabeLabel.
 internal sealed class AufgabenRepository
 {
     private const string FuegeAufgabeEin = """
@@ -19,19 +21,55 @@ internal sealed class AufgabenRepository
 
     // Die Zeile der Aufgabe bleibt bis zum Ende der Transaktion gesperrt (Prüfen-dann-Handeln unter Sperre, A00099).
     private const string SperreStand = """
-        SELECT a.Version, ISNULL(b.Text, N'')
+        SELECT a.Version, ISNULL(b.Text, N''), a.Titel, a.KlasseId, k.Schluessel, a.Faellig
           FROM dbo.Aufgabe                  a WITH (UPDLOCK, HOLDLOCK)
           LEFT JOIN dbo.AufgabeBeschreibung b ON b.AufgabeId = a.Id
+          LEFT JOIN dbo.Klasse              k ON k.Id = a.KlasseId
          WHERE a.Id = @AufgabeId;
         """;
 
-    private const string SchreibeStand = """
+    private const string LiesLabels = """
+        SELECT Label, Faltschluessel
+          FROM dbo.AufgabeLabel
+         WHERE AufgabeId = @AufgabeId
+         ORDER BY Position;
+        """;
+
+    // Nur die geänderten Spalten stehen im SET (Angriffsmatrix I0101 P1); die Teile sind Konstanten, die Werte Parameter.
+    private const string SchreibeStandAnfang = """
         UPDATE dbo.Aufgabe
            SET Version = Version + 1,
                GeaendertAm = @Jetzt,
                GeaendertVonBenutzerId = @BenutzerId
+        """;
+    private const string SetzeTitel = """
+        ,
+               Titel = @Titel
+        """;
+    private const string SetzeKlasse = """
+        ,
+               KlasseId = @KlasseId
+        """;
+    private const string SetzeFaelligkeit = """
+        ,
+               Faellig = @Faellig
+        """;
+    private const string SchreibeStandEnde = """
+
          WHERE Id = @AufgabeId
            AND Version = @Version;
+        """;
+
+    // Erst alle Labels der Aufgabe löschen, dann die neue Liste einfügen: ein Wechsel nur der Schreibung trifft so nie auf den
+    // noch stehenden alten Faltschlüssel (Angriffsmatrix I0101 LA5).
+    private const string EntferneLabels = """
+        DELETE
+          FROM dbo.AufgabeLabel
+         WHERE AufgabeId = @AufgabeId;
+        """;
+    private const string FuegeLabelEin = """
+        INSERT INTO dbo.AufgabeLabel (AufgabeId, Position, Label, Faltschluessel)
+             VALUES (@AufgabeId, @Position, @Label, @Faltschluessel);
         """;
 
     private const string EntferneBeschreibung = """
@@ -77,22 +115,81 @@ internal sealed class AufgabenRepository
 
     public async Task<GesperrterAufgabenstand?> SperreStandAsync(SqlTransaktion transaktion, Guid id, CancellationToken ct)
     {
-        var staende = await transaktion.LiesAsync(SperreStand, [new("@AufgabeId", id)],
-            leser => new GesperrterAufgabenstand(leser.GetInt32(0), leser.GetString(1)), ct);
+        var staende = await transaktion.LiesAsync(SperreStand, [new("@AufgabeId", id)], LiesStand, ct);
         return staende.SingleOrDefault();
     }
 
-    // Ein leerer Text entfernt die Zeile der Beschreibung; der Stand steigt um 1.
-    public async Task SchreibeBeschreibungAsync(SqlTransaktion transaktion, Guid id, string text, int gelesenerStand, int benutzerId,
+    public async Task<Labelliste> LiesLabelsAsync(SqlTransaktion transaktion, Guid id, CancellationToken ct)
+    {
+        var labels = await transaktion.LiesAsync(LiesLabels, [new("@AufgabeId", id)], leser => new Aufgabenlabel(leser.GetString(0), leser.GetString(1)), ct);
+        return new Labelliste(labels);
+    }
+
+    // Ein Stand mehr für alle Felder zusammen; eine leere Beschreibung entfernt ihre Zeile.
+    public async Task SchreibeFelderAsync(SqlTransaktion transaktion, Guid id, Feldaenderungen aenderungen, int gelesenerStand, int benutzerId,
         DateTimeOffset jetzt, CancellationToken ct)
     {
-        Abfrageparameter[] stand = [new("@AufgabeId", id), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId), new("@Version", gelesenerStand)];
-        var geschrieben = await transaktion.FuehreAusAsync(SchreibeStand, stand, ct);
+        await SchreibeStandUndSpaltenAsync(transaktion, id, aenderungen, gelesenerStand, benutzerId, jetzt, ct);
+        if (aenderungen.Labels is { } labels)
+        {
+            await ErsetzeLabelsAsync(transaktion, id, labels.Neu, ct);
+        }
+
+        if (aenderungen.Beschreibung is { } beschreibung)
+        {
+            await SchreibeBeschreibungAsync(transaktion, id, beschreibung.Text, ct);
+        }
+    }
+
+    private static async Task SchreibeStandUndSpaltenAsync(SqlTransaktion transaktion, Guid id, Feldaenderungen aenderungen, int gelesenerStand,
+        int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        var sql = SchreibeStandAnfang;
+        var parameter = new List<Abfrageparameter>
+        {
+            new("@AufgabeId", id), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId), new("@Version", gelesenerStand)
+        };
+        if (aenderungen.Titel is { } titel)
+        {
+            sql += SetzeTitel;
+            parameter.Add(new("@Titel", titel.Neu));
+        }
+
+        if (aenderungen.Klasse is { } klasse)
+        {
+            sql += SetzeKlasse;
+            parameter.Add(new("@KlasseId", OderDbNull(klasse.Neu)));
+        }
+
+        if (aenderungen.Faellig is { } faellig)
+        {
+            sql += SetzeFaelligkeit;
+            parameter.Add(new("@Faellig", OderDbNull(faellig.Neu)));
+        }
+
+        var geschrieben = await transaktion.FuehreAusAsync(sql + SchreibeStandEnde, parameter, ct);
         if (geschrieben != 1)
         {
             throw new InvalidOperationException("Der gesperrte Stand der Aufgabe hat sich unter der Sperre verändert.");
         }
+    }
 
+    private static async Task ErsetzeLabelsAsync(SqlTransaktion transaktion, Guid id, Labelliste labels, CancellationToken ct)
+    {
+        await transaktion.FuehreAusAsync(EntferneLabels, [new("@AufgabeId", id)], ct);
+        for (var position = 0; position < labels.Labelanzahl; position++)
+        {
+            var label = labels[position];
+            Abfrageparameter[] zeile =
+            [
+                new("@AufgabeId", id), new("@Position", (byte)(position + 1)), new("@Label", label.Text), new("@Faltschluessel", label.Faltschluessel)
+            ];
+            await transaktion.FuehreAusAsync(FuegeLabelEin, zeile, ct);
+        }
+    }
+
+    private static async Task SchreibeBeschreibungAsync(SqlTransaktion transaktion, Guid id, string text, CancellationToken ct)
+    {
         var istLeer = text.Length == 0;
         if (istLeer)
         {
@@ -102,6 +199,37 @@ internal sealed class AufgabenRepository
 
         await transaktion.FuehreAusAsync(ErsetzeBeschreibung, [new("@AufgabeId", id), new("@Text", text)], ct);
     }
+
+    private static GesperrterAufgabenstand LiesStand(SqlDataReader leser)
+    {
+        int? klasseId = null;
+        string? klassenschluessel = null;
+        var hatKlasse = !leser.IsDBNull(3);
+        if (hatKlasse)
+        {
+            klasseId = leser.GetInt32(3);
+            klassenschluessel = leser.GetString(4);
+        }
+
+        DateOnly? faellig = null;
+        var hatFaelligkeit = !leser.IsDBNull(5);
+        if (hatFaelligkeit)
+        {
+            faellig = leser.GetFieldValue<DateOnly>(5);
+        }
+
+        return new GesperrterAufgabenstand(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), klasseId, klassenschluessel, faellig);
+    }
+
+    private static object OderDbNull<T>(T? wert) where T : struct
+    {
+        if (wert is T vorhanden)
+        {
+            return vorhanden;
+        }
+
+        return DBNull.Value;
+    }
 }
 
-internal sealed record GesperrterAufgabenstand(int Version, string Text);
+internal sealed record GesperrterAufgabenstand(int Version, string Text, string Titel, int? KlasseId, string? Klassenschluessel, DateOnly? Faellig);
