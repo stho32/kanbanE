@@ -147,6 +147,21 @@ public class BenutzerverzeichnisRepositoryTests
     }
 
     [TestCase("^")]
+    [TestCase("\u2060")]
+    [TestCase("\u200b")]
+    [TestCase("\u00ad")]
+    public async Task Wenn_der_suchtext_nur_aus_einem_unsichtbaren_zeichen_besteht_dann_ist_er_nicht_leer_und_trifft_nichts(string suchtext)
+    {
+        await using var datenbank = await Verzeichnisbestand.MitSuperadminAsync();
+        await Verzeichnisbestand.LegeAnAsync(datenbank, Verzeichnisbestand.Nummeriert("Nutzer", "n", 30));
+        var repository = new BenutzerverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        var liste = await repository.LiesSeiteAsync(suchtext, 0, 100, CancellationToken.None);
+
+        Assert.That(liste.Gesamt, Is.EqualTo(0), "nur der leere Suchtext listet alle");
+        Assert.That((await repository.LiesSeiteAsync("", 0, 100, CancellationToken.None)).Gesamt, Is.EqualTo(31), "Positivkontrolle: leer listet alle");
+    }
+
     [TestCase("[a-z]")]
     [TestCase("[^x]")]
     [TestCase("'")]

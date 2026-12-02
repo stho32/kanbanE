@@ -8,7 +8,7 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
     private const string Listenfilter = """
           FROM dbo.Benutzer b
           JOIN dbo.Person   p ON p.Id = b.PersonId
-         WHERE @Suchtext = N''
+         WHERE @MitSuchtext = 0
             OR CHARINDEX(@Suchtext, p.Name        COLLATE Latin1_General_100_CI_AS_SC) > 0
             OR CHARINDEX(@Suchtext, p.Kuerzel     COLLATE Latin1_General_100_CI_AS_SC) > 0
             OR CHARINDEX(@Suchtext, b.Anmeldename COLLATE Latin1_General_100_CI_AS_SC) > 0
@@ -46,7 +46,9 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
 
     public Task<Benutzerverzeichnisseite> LiesSeiteAsync(string suchtext, long ueberspringen, int proSeite, CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [new("@Suchtext", suchtext), new("@Ueberspringen", ueberspringen), new("@ProSeite", proSeite)];
+        // Ob gesucht wird, entscheidet C#: der Vergleich mit N'' hängt in SQL an der Kollation und hielte unsichtbare Zeichen (U+2060) für leer.
+        var mitSuchtext = suchtext.Length > 0;
+        Abfrageparameter[] parameter = [new("@Suchtext", suchtext), new("@MitSuchtext", mitSuchtext), new("@Ueberspringen", ueberspringen), new("@ProSeite", proSeite)];
         return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => LiesSeiteMitGesamtzahlAsync(sql, parameter, ct), ct);
     }
 
