@@ -105,7 +105,20 @@ internal sealed class PlatzRepository
 
     // Die eine Antwort auf „sieht der Benutzer die Aufgabe“: nur Plätze auf nicht gelöschten Boards, die er sieht.
     private const string LiesSichtbarePlaetzeDerAufgabe = $$"""
-        SELECT b.Slug, b.Titel, s.Id, s.Name
+        SELECT b.Slug, b.Titel, s.Id, s.Name,
+               CAST(
+                   CASE
+                       WHEN EXISTS
+                            (
+                                SELECT 1
+                                  FROM dbo.BoardRecht bearbeitbar
+                                 WHERE bearbeitbar.BoardId = b.Id
+                                   AND bearbeitbar.BenutzerId = @BenutzerId
+                                   AND bearbeitbar.Stufe >= @Bearbeiten
+                            )
+                       THEN 1
+                       ELSE 0
+                   END AS BIT)
           FROM dbo.Platz  p
           JOIN dbo.Board  b ON b.Id = p.BoardId
           JOIN dbo.Spalte s ON s.Id = p.SpalteId
@@ -139,13 +152,13 @@ internal sealed class PlatzRepository
     internal async Task<SichtbarePlaetze> LiesSichtbareDerAufgabeAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Guid aufgabeId,
         CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId)];
+        Abfrageparameter[] parameter = [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId), new("@Bearbeiten", (byte)Boardstufe.Bearbeiten)];
         var plaetze = await sql.LiesAsync(LiesSichtbarePlaetzeDerAufgabe, parameter, LiesSichtbarenPlatz, ct);
         return new SichtbarePlaetze(plaetze);
     }
 
     private static SichtbarerPlatz LiesSichtbarenPlatz(SqlDataReader leser) =>
-        new(leser.GetString(0), leser.GetString(1), leser.GetInt32(2), leser.GetString(3));
+        new(leser.GetString(0), leser.GetString(1), leser.GetInt32(2), leser.GetString(3), leser.GetBoolean(4));
 
     internal async Task<bool> SperreBoardAsync(SqlTransaktion tx, int board, CancellationToken ct)
     {

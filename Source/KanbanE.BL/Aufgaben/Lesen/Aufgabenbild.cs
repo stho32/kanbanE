@@ -2,4 +2,5 @@ using KanbanE.BL.Boards.Platzierung;
 
 namespace KanbanE.BL.Aufgaben.Lesen;
 
-public sealed record Aufgabenbild(Aufgabenkopf Kopf, Zustaendigenliste Zustaendige, SichtbarePlaetze Boards, Ansichtenliste Ansichten);
+public sealed record Aufgabenbild(Aufgabenkopf Kopf, Zustaendigenliste Zustaendige, SichtbarePlaetze Boards, Ansichtenliste Ansichten,
+    bool DarfBearbeiten);

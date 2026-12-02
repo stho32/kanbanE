@@ -197,6 +197,37 @@ public sealed class AufgabeLesenTests
         Assert.That(Aufgabenlesewelt.Boards(bild), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
     }
 
+    [Test]
+    public async Task Wenn_das_Bearbeitungsrecht_je_Stufe_und_Board_gelesen_wird_dann_genuegt_Bearbeiten_auf_einem_Board_der_Aufgabe()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var rechnung = await welt.LegeAnAsync(welt.Entwicklung, "Rechnung prüfen", "In Arbeit");
+        await welt.LegeAuchAufAsync(welt.Personal, "In Arbeit", rechnung);
+        var ohnePlatz = await welt.LegeOhnePlatzAnAsync("Ohne Platz");
+        await welt.Welt.EntziehAsync(welt.Entwicklung, welt.Welt.Mi);
+        await welt.Welt.GewaehreAsync(welt.Entwicklung, welt.Welt.Mi, 2);
+        await welt.Welt.GewaehreAsync(welt.Entwicklung, welt.Welt.Jb, 1);
+
+        var miBearbeiten = await DarfBearbeitenAsync(welt, welt.Welt.Mi, rechnung);
+        var jbEingeladen = await DarfBearbeitenAsync(welt, welt.Welt.Jb, rechnung);
+        var superadmin = await DarfBearbeitenAsync(welt, welt.Welt.Superadmin, rechnung);
+        var superadminOhnePlatz = await DarfBearbeitenAsync(welt, welt.Welt.Superadmin, ohnePlatz);
+        await welt.Welt.GewaehreAsync(welt.Personal, welt.Welt.Jb, 3);
+        var jbAdministratorAufPersonal = await DarfBearbeitenAsync(welt, welt.Welt.Jb, rechnung);
+        await welt.Welt.EntziehAsync(welt.Entwicklung, welt.Welt.Mi);
+        await welt.Welt.GewaehreAsync(welt.Entwicklung, welt.Welt.Mi, 1);
+        var miEingeladen = await DarfBearbeitenAsync(welt, welt.Welt.Mi, rechnung);
+
+        Assert.That(new[] { miBearbeiten, jbEingeladen, superadmin, superadminOhnePlatz, jbAdministratorAufPersonal, miEingeladen },
+            Is.EqualTo(new[] { true, false, true, true, true, false }));
+    }
+
+    private static async Task<bool> DarfBearbeitenAsync(Aufgabenlesewelt welt, KanbanE.BL.Benutzer.AngemeldeterBenutzer benutzer, Guid aufgabe)
+    {
+        var bild = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(benutzer, aufgabe.ToString()));
+        return bild.DarfBearbeiten;
+    }
+
     private static string[] Namen(Ansichtenliste ansichten)
     {
         var namen = new List<string>();

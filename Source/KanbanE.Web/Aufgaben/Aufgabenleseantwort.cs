@@ -4,7 +4,7 @@ using KanbanE.BL.Aufgaben.Lesen;
 namespace KanbanE.Web.Aufgaben;
 
 internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<Aufgabenleseantwort.Zustaendigenangabe> Zustaendige,
-    ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten)
+    ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten)
 {
     public static Aufgabenleseantwort Aus(Aufgabenbild bild)
     {
@@ -15,7 +15,8 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
             nummer = Nummernantwort.Aus(kreis, zahl);
         }
 
-        return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), BoardsAus(bild), AnsichtenAus(bild.Ansichten));
+        return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), BoardsAus(bild), AnsichtenAus(bild.Ansichten),
+            kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten);
     }
 
     private static ReadOnlyCollection<Zustaendigenangabe> ZustaendigeAus(Zustaendigenliste liste)
