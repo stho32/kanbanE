@@ -1,3 +1,4 @@
+using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Datenzugriff;
 using Microsoft.Data.SqlClient;
 
@@ -45,6 +46,15 @@ internal sealed class AufgabenleseRepository
           LEFT JOIN dbo.Klasse         k ON k.Id = a.KlasseId
           LEFT JOIN dbo.Klassenvorgabe v ON v.KlasseId = a.KlasseId
          WHERE a.Id = @AufgabeId;
+        """;
+
+    // Kürzel und Verweis sind BIN2: die Reihenfolge ist binär, gleich für jede Sicht (Angriffsmatrix I0108 E9).
+    private const string LiesHerkunftMitKuerzel = """
+        SELECT an.Kuerzel, h.Verweis
+          FROM dbo.AufgabeHerkunft h
+          JOIN dbo.Anwendung       an ON an.Id = h.AnwendungId
+         WHERE h.AufgabeId = @AufgabeId
+         ORDER BY an.Kuerzel, h.Verweis;
         """;
 
     public async Task<Aufgabenkopf?> LiesKopfAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
@@ -97,6 +107,13 @@ internal sealed class AufgabenleseRepository
         }
 
         return leser.GetString(spalte);
+    }
+
+    public async Task<Herkunftsliste> LiesHerkunftAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
+        var angaben = await sql.LiesAsync(LiesHerkunftMitKuerzel, parameter, leser => new Aufgabenherkunftsangabe(leser.GetString(0), leser.GetString(1)), ct);
+        return new Herkunftsliste(angaben);
     }
 
     private static Aufgabenkopf LiesKopfzeile(SqlDataReader leser, Aufgabenkennung kennung)

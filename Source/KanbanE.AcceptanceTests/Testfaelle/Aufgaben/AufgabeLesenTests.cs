@@ -22,8 +22,9 @@ public sealed class AufgabeLesenTests
         var zwei = AufgabeLesen.DannIstGelesen(zweiAntwort);
         var zweiAlsSuperadmin = AufgabeLesen.DannIstGelesen(await fall.WennGelesenWirdAsync(fall.Superadmin, fall.Rechnung.ToString()));
 
-        Assert.That(AufgabeLesen.Felder(eins), Is.EqualTo(new[] { "ansichten", "beschreibung", "boards", "darfBearbeiten", "faellig", "id", "klasse", "klassen", "labels", "nummer", "titel", "version",
-            "zustaendige" }), "B8, R00043 K3, R00045 (klasse, labels, faellig, klassen)");
+        Assert.That(AufgabeLesen.Felder(eins), Is.EqualTo(new[] { "ansichten", "beschreibung", "boards", "darfBearbeiten", "faellig", "herkunft", "id", "klasse", "klassen", "labels", "nummer",
+            "titel", "version", "zustaendige" }), "B8, R00043 K3, R00045 (klasse, labels, faellig, klassen), R00047 B0538");
+        Assert.That(eins.GetProperty("herkunft").GetRawText(), Is.EqualTo("[]"), "ohne Herkunft eine leere Liste");
         Assert.That(eins.GetProperty("id").GetString(), Is.EqualTo(fall.Login.ToString()));
         Assert.That(eins.GetProperty("nummer").GetRawText(), Is.EqualTo("{\"kreis\":\"entwicklung\",\"nummer\":1,\"anzeige\":\"entwicklung#1\"}"));
         Assert.That(eins.GetProperty("titel").GetString(), Is.EqualTo("Login reparieren"));

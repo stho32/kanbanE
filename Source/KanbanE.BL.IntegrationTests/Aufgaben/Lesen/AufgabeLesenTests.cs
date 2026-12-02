@@ -98,7 +98,7 @@ public sealed class AufgabeLesenTests
     [TestCase(1)]
     [TestCase(10)]
     [TestCase(30)]
-    public async Task Wenn_die_Aufgabe_viele_Zustaendige_Labels_und_Boards_hat_dann_kostet_das_Lesen_immer_vier_Abfragen(int anzahl)
+    public async Task Wenn_die_Aufgabe_viele_Zustaendige_Labels_und_Boards_hat_dann_kostet_das_Lesen_immer_fuenf_Abfragen(int anzahl)
     {
         await using var welt = await Aufgabenlesewelt.AnlegenAsync();
         var aufgabe = await welt.LegeAnAsync(welt.Entwicklung, "Viele", "In Arbeit");
@@ -124,7 +124,43 @@ public sealed class AufgabeLesenTests
         Assert.That(bild.Boards.Platzanzahl, Is.EqualTo(sichtbare));
         Assert.That(Aufgabenlesewelt.Boards(bild), Is.Ordered, "nach Titel");
         Assert.That(bild.Felder.Labels.Labelanzahl, Is.EqualTo(Math.Min(anzahl, 20)));
-        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(4), "Sichtbarkeit, Kopf, Zuständige, Felder (R00045)");
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(5), "Sichtbarkeit, Kopf, Zuständige, Felder (R00045), Herkunft (B0538)");
+    }
+
+    // B0538 (R00047, Angriffsmatrix I0108 E8, E9): Herkunft per Id mit dem heutigen Kürzel, binär nach Kürzel, dann Verweis.
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(20)]
+    public async Task Wenn_die_Aufgabe_0_1_oder_20_Herkuenfte_hat_dann_kostet_das_Lesen_fuenf_Abfragen(int anzahl)
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var aufgabe = await welt.LegeAnAsync(welt.Entwicklung, "Herkunft", "In Arbeit");
+        var kd = await welt.RegistriereAsync("kd", "kanbanD");
+        await welt.GibHerkunftAsync(aufgabe, kd, Enumerable.Range(1, anzahl).Select(nummer => $"h{nummer:00}").ToArray());
+
+        var ergebnis = await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString());
+
+        Assert.That(Aufgabenlesewelt.Herkunft(Aufgabenlesewelt.Gelesen(ergebnis)), Has.Length.EqualTo(anzahl));
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(5));
+    }
+
+    [Test]
+    public async Task Wenn_Herkuenfte_gelesen_werden_dann_binaer_nach_Kuerzel_dann_Verweis_und_mit_dem_heutigen_Kuerzel()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var aufgabe = await welt.LegeAnAsync(welt.Entwicklung, "Herkunft", "In Arbeit");
+        var kd = await welt.RegistriereAsync("kd", "kanbanD");
+        var gw = await welt.RegistriereAsync("gw", "gitreviewA");
+        await welt.GibHerkunftAsync(aufgabe, kd, "i0007", "R00014", "I0007", "Straße", "STRASSE");
+        await welt.GibHerkunftAsync(aufgabe, gw, "9");
+
+        var vorher = Aufgabenlesewelt.Herkunft(Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString())));
+        await Datenbank.FuehreAusAsync(welt.Welt.Verbindung, "UPDATE dbo.Anwendung SET Kuerzel = 'kdx' WHERE Kuerzel = 'kd';");
+        var nachher = Aufgabenlesewelt.Herkunft(Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString())));
+
+        Assert.That(vorher, Is.EqualTo(new[] { "gw:9", "kd:I0007", "kd:R00014", "kd:STRASSE", "kd:Straße", "kd:i0007" }));
+        Assert.That(nachher, Is.EqualTo(new[] { "gw:9", "kdx:I0007", "kdx:R00014", "kdx:STRASSE", "kdx:Straße", "kdx:i0007" }),
+            "Verweis per Id: das Kürzel ist das heutige, die Aufgabe blieb unverändert");
     }
 
     [Test]

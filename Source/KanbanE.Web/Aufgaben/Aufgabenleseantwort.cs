@@ -7,6 +7,7 @@ using KanbanE.BL.Klassenvorgabe;
 namespace KanbanE.Web.Aufgaben;
 
 internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<Aufgabenleseantwort.Zustaendigenangabe> Zustaendige,
+    ReadOnlyCollection<Aufgabenleseantwort.Herkunftsangabe> Herkunft,
     ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten,
     Aufgabenleseantwort.Klassenangabe? Klasse, ReadOnlyCollection<string> Labels, string? Faellig, ReadOnlyCollection<Aufgabenleseantwort.Klassenangabe> Klassen)
 {
@@ -19,7 +20,8 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
             nummer = Nummernantwort.Aus(kreis, zahl);
         }
 
-        return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), BoardsAus(bild), AnsichtenAus(bild.Ansichten),
+        return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), HerkunftAus(bild.Herkunft),
+            BoardsAus(bild), AnsichtenAus(bild.Ansichten),
             kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten, KlasseAus(bild.Felder.Klasse), LabelsAus(bild.Felder.Labels), FaelligkeitAus(bild.Felder.Faellig),
             KlassenAus(bild.Felder.Waehlbar));
     }
@@ -77,6 +79,17 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         return zustaendige.AsReadOnly();
     }
 
+    private static ReadOnlyCollection<Herkunftsangabe> HerkunftAus(Herkunftsliste liste)
+    {
+        var herkunft = new List<Herkunftsangabe>(liste.Herkunftsanzahl);
+        foreach (var angabe in liste)
+        {
+            herkunft.Add(new Herkunftsangabe(angabe.Kuerzel, angabe.Verweis));
+        }
+
+        return herkunft.AsReadOnly();
+    }
+
     private static ReadOnlyCollection<Boardangabe> BoardsAus(Aufgabenbild bild)
     {
         var boards = new List<Boardangabe>(bild.Boards.Platzanzahl);
@@ -100,6 +113,8 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
     }
 
     public sealed record Zustaendigenangabe(string Kuerzel, string Name);
+
+    public sealed record Herkunftsangabe(string Anwendung, string Verweis);
 
     public sealed record Boardangabe(string Slug, string Titel, Spaltenangabe Spalte);
 

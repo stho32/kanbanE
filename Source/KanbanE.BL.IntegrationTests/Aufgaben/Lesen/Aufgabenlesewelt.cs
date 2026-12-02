@@ -101,6 +101,46 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
         await befehl.ExecuteNonQueryAsync();
     }
 
+    // Registriert eine Anwendung über die Testumgebung (das Register selbst prüft I0024) und gibt ihre Id zurück.
+    public async Task<int> RegistriereAsync(string kuerzel, string name)
+    {
+        return (int)(await Datenbank.LiesWertAsync(_welt.Verbindung, $"""
+            INSERT INTO dbo.Anwendung (Kuerzel, Name, GeaendertAm, GeaendertVonBenutzerId)
+                 OUTPUT INSERTED.Id
+                 VALUES ('{kuerzel}', N'{name}', SYSDATETIMEOFFSET(), {_welt.Superadmin.Id});
+            """))!;
+    }
+
+    // Herkunft über die Testumgebung, damit das Lesen ohne den Schreibweg geprüft wird (B0538).
+    public async Task GibHerkunftAsync(Guid aufgabe, int anwendungId, params string[] verweise)
+    {
+        await using var sql = new Microsoft.Data.SqlClient.SqlConnection(_welt.Verbindung);
+        await sql.OpenAsync();
+        foreach (var verweis in verweise)
+        {
+            await using var befehl = sql.CreateCommand();
+            befehl.CommandText = """
+                INSERT INTO dbo.AufgabeHerkunft (AufgabeId, AnwendungId, Verweis)
+                     VALUES (@AufgabeId, @AnwendungId, @Verweis);
+                """;
+            befehl.Parameters.AddWithValue("@AufgabeId", aufgabe);
+            befehl.Parameters.AddWithValue("@AnwendungId", anwendungId);
+            befehl.Parameters.AddWithValue("@Verweis", verweis);
+            await befehl.ExecuteNonQueryAsync();
+        }
+    }
+
+    public static string[] Herkunft(Aufgabenbild bild)
+    {
+        var herkunft = new List<string>();
+        foreach (var angabe in bild.Herkunft)
+        {
+            herkunft.Add($"{angabe.Kuerzel}:{angabe.Verweis}");
+        }
+
+        return herkunft.ToArray();
+    }
+
     public async Task GibZustaendigeAsync(Guid aufgabe, int anzahl)
     {
         await Datenbank.FuehreAusAsync(_welt.Verbindung, $"""
