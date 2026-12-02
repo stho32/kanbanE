@@ -456,6 +456,6 @@ public sealed class RechteImBrowserTests
 
         await Expect(rechte.VergabeErneut).ToBeHiddenAsync();
         await Expect(rechte.Auswahl).ToContainTextAsync("Jonas Bauer");
-        Assert.That(await rechte.FokusAufBodyAsync(), Is.False, "der Fokus bleibt in der Seite");
+        await Expect(rechte.RechtGeben).ToBeFocusedAsync();
     }
 }
