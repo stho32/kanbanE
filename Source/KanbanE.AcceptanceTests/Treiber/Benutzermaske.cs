@@ -209,10 +209,27 @@ internal sealed partial class Benutzermaske(IPage seite)
     public ILocator Loeschmeldung => seite.Locator("#benutzer-loeschen-meldung");
     public ILocator LoeschenBestaetigen => seite.Locator("#benutzer-loeschen-senden");
     public ILocator LoeschenAbbrechen => seite.Locator("#benutzer-loeschen-abbrechen");
+    public ILocator LoeschenSendestatus => seite.Locator("#benutzer-loeschen-sendestatus");
 
     public ILocator Zeile(string kuerzel) => seite.Locator($"#benutzer-zeilen [role=row][data-kuerzel='{kuerzel}']");
 
     public ILocator LoeschenKnopf(string kuerzel) => Zeile(kuerzel).Locator("button[data-aktion=loeschen]");
+
+    public Task SetzeBreiteAsync(int breite) => seite.SetViewportSizeAsync(breite, 800);
+
+    // Ganz lesbar: das Element ragt nicht über den Sichtbereich hinaus und schneidet nichts ab (WCAG 1.4.10).
+    public Task<bool> IstOhneWaagerechtenUeberlaufAsync(ILocator element) => element.EvaluateAsync<bool>("""
+        e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= document.documentElement.clientWidth + 0.5 && e.scrollWidth <= e.clientWidth + 1; }
+        """);
+
+    // Fokus sichtbar: das fokussierte Element liegt im offenen Dialog, ist nicht der Seitenkörper und zeigt :focus-visible.
+    public Task<string> SichtbarerFokusImDialogAsync() => seite.EvaluateAsync<string>("""
+        () => { const f = document.activeElement; const d = document.querySelector('dialog[open]');
+                if (!f || f === document.body || !d || !d.contains(f) || !f.matches(':focus-visible')) { return f ? f.tagName : ''; }
+                return f.id; }
+        """);
+
+    public Task<bool> ZeileHatSichtbarenFokusAsync(string kuerzel) => Zeile(kuerzel).EvaluateAsync<bool>("e => document.activeElement === e && e.matches(':focus-visible')");
 
     public Task<string> KuerzelDerFokussiertenZeileAsync() =>
         seite.EvaluateAsync<string>("() => document.activeElement.dataset.kuerzel || ''");

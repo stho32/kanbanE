@@ -66,6 +66,107 @@ public class BenutzerLoeschenBrowserTests
         Assert.That(browser.Konsolenfehler, Is.Empty);
     }
 
+    // UX-Befund 1 (#21, WCAG 1.4.10): ein langer Name (80 × „W“ ohne Umbruchstelle) bleibt in Titel, Aktionen und Erfolgsmeldung lesbar.
+    [TestCase(false, 320)]
+    [TestCase(true, 320)]
+    [TestCase(false, 360)]
+    [TestCase(true, 360)]
+    public async Task Wenn_der_Name_sehr_lang_ist_dann_passen_Dialog_und_Erfolgsmeldung_ohne_waagerechtes_Scrollen(bool dunkel, int breite)
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        var langerName = new string('W', 80);
+        var angelegt = await verwaltung.SendeAsync(new Apianfrage(HttpMethod.Post, BenutzerverwaltungApi.Listenweg,
+            BenutzerAnlegen.AngabenAlsJson("lang-login", "lw", langerName, "Startpasswort-2026"), "application/json", verwaltung.CookieDesSuperadmins));
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true, dunkel, breite);
+        var maske = browser.Benutzer;
+        await maske.SetzeBreiteAsync(breite);
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+        await Expect(maske.Zeilen).ToHaveCountAsync(3);
+
+        await maske.LoeschenKnopf("lw").ClickAsync();
+
+        await Expect(maske.Loeschtitel).ToHaveTextAsync($"{langerName} (lw) löschen?");
+        Assert.That(await maske.IstOhneWaagerechtenUeberlaufAsync(maske.Loeschdialog), Is.True, "Dialog");
+        Assert.That(await maske.IstOhneWaagerechtenUeberlaufAsync(maske.Loeschtitel), Is.True, "Titel vollständig");
+        Assert.That(await maske.IstOhneWaagerechtenUeberlaufAsync(maske.LoeschenAbbrechen), Is.True, "Abbrechen");
+        Assert.That(await maske.IstOhneWaagerechtenUeberlaufAsync(maske.LoeschenBestaetigen), Is.True, "Löschen");
+        Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
+
+        await maske.LoeschenBestaetigen.ClickAsync();
+
+        await Expect(maske.Erfolg).ToHaveTextAsync($"{langerName} wurde gelöscht.");
+        Assert.That(await maske.IstOhneWaagerechtenUeberlaufAsync(maske.Erfolg), Is.True, "Erfolgsmeldung");
+        Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
+    }
+
+    // Dieselbe Klasse in den Nachbardialogen derselben Zeile: Passwort setzen, Verlauf und die Erfolgsmeldung des Neusetzens.
+    [Test]
+    public async Task Wenn_der_Name_sehr_lang_ist_dann_passen_auch_Passwort_und_Verlaufsdialog_auf_320_Pixel()
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        var langerName = new string('W', 80);
+        var angelegt = await verwaltung.SendeAsync(new Apianfrage(HttpMethod.Post, BenutzerverwaltungApi.Listenweg,
+            BenutzerAnlegen.AngabenAlsJson("lang-login", "lw", langerName, "Startpasswort-2026"), "application/json", verwaltung.CookieDesSuperadmins));
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true, false, 320);
+        var maske = browser.Benutzer;
+        await maske.SetzeBreiteAsync(320);
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+        await Expect(maske.Zeilen).ToHaveCountAsync(3);
+
+        await maske.VerlaufKnopf("lw").ClickAsync();
+        await Expect(maske.Verlaufstitel).ToContainTextAsync(langerName);
+        Assert.That(await maske.IstOhneWaagerechtenUeberlaufAsync(maske.Verlaufstitel), Is.True, "Verlaufstitel");
+        Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
+        await maske.DrueckeAsync("Escape");
+
+        await maske.OeffnePasswortSetzenAsync("lw");
+        await Expect(maske.Neusetztitel).ToContainTextAsync(langerName);
+        Assert.That(await maske.IstOhneWaagerechtenUeberlaufAsync(maske.Neusetztitel), Is.True, "Titel Passwort setzen");
+        await maske.NeuesPasswortfeld.FillAsync("Neues-Passwort-2026");
+        await maske.SetzePasswortAsync();
+        await Expect(maske.Erfolg).ToHaveTextAsync($"Das Passwort von {langerName} wurde neu gesetzt.");
+        Assert.That(await maske.IstOhneWaagerechtenUeberlaufAsync(maske.Erfolg), Is.True, "Erfolgsmeldung");
+        Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
+    }
+
+    // UX-Befund 2 (#21, WCAG 2.4.3/2.4.7): beim Senden bleibt der Fokus sichtbar im Dialog, Tab und Umschalt+Tab bleiben darin,
+    // es geht genau ein DELETE hinaus, und nach dem Erfolg trägt die Zeile sichtbar den Fokus.
+    [Test]
+    public async Task Wenn_mit_Enter_bestaetigt_und_die_Antwort_zurueckgehalten_wird_dann_bleibt_der_Fokus_sichtbar_im_Dialog()
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verwaltung.WennDerSuperadminJbAnlegtAsync();
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+        await Expect(maske.Zeilen).ToHaveCountAsync(3);
+        await maske.LoeschenKnopf("jb").FocusAsync();
+        await maske.DrueckeAsync("Enter");
+        await Expect(maske.Loeschdialog).ToBeVisibleAsync();
+        await maske.DrueckeAsync("Tab");
+        Assert.That(await maske.SichtbarerFokusImDialogAsync(), Is.EqualTo("benutzer-loeschen-senden"), "Positivkontrolle: Fokus auf „Löschen“");
+        await maske.VerzoegereLoeschenAsync(2500);
+
+        var anfragen = await maske.ZaehleAnfragenAsync("/api/benutzer/jb", async () =>
+        {
+            await maske.DrueckeAsync("Enter");
+            await Expect(maske.LoeschenSendestatus).ToHaveTextAsync("Benutzer wird gelöscht …");
+            Assert.That(await maske.SichtbarerFokusImDialogAsync(), Is.EqualTo("benutzer-loeschen-senden"), "sofort nach dem Senden");
+            await maske.DrueckeAsync("Tab");
+            Assert.That(await maske.SichtbarerFokusImDialogAsync(), Is.Not.Empty.And.Not.EqualTo("BODY"), "nach Tab");
+            await maske.DrueckeAsync("Shift+Tab");
+            Assert.That(await maske.SichtbarerFokusImDialogAsync(), Is.EqualTo("benutzer-loeschen-senden"), "nach Umschalt+Tab");
+            await maske.DrueckeAsync("Enter");
+            await Expect(maske.Loeschdialog).ToBeHiddenAsync(new() { Timeout = 8000 });
+        });
+
+        Assert.That(anfragen, Is.EqualTo(1), "genau ein DELETE");
+        await Expect(maske.Erfolg).ToHaveTextAsync("Jonas Bauer wurde gelöscht.");
+        Assert.That(await maske.ZeileHatSichtbarenFokusAsync("jb"), Is.True, "die gelöschte Zeile trägt sichtbar den Fokus");
+    }
+
     [Test]
     public async Task Wenn_das_Loeschen_scheitert_dann_steht_die_Meldung_im_Dialog_die_Zeile_bleibt_und_ein_neuer_Versuch_gelingt()
     {
