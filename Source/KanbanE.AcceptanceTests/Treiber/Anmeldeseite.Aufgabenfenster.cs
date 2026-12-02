@@ -11,6 +11,8 @@ internal sealed partial class Anmeldeseite
 
     public Felderabschnitt Felder => _felder ??= new Felderabschnitt(_seite);
 
+    public Ansichtsmenue Ansichten => new(_seite);
+
     // Wechselt nur das Fragment der Adresse, ohne die Seite neu zu laden (wie ein Link innerhalb der Anwendung).
     public async Task OeffneHashAsync(string hash) => await _seite.EvaluateAsync("hash => { window.location.hash = hash; }", hash);
 
