@@ -471,7 +471,15 @@
   // Nach 409 liest das Fenster nach; ist die Beschreibung seit Beginn des Entwurfs unverändert, sendet es still erneut.
   async function loeseKonflikt(entwurf) {
     const neu = await liesAufgabe();
-    if (neu === null || zustand === null || zustand.entwurf !== entwurf) {
+    const istNochDerselbeEntwurf = zustand !== null && zustand.entwurf === entwurf;
+    if (!istNochDerselbeEntwurf) {
+      return;
+    }
+
+    if (neu === null) {
+      entwurf.meldung = WORTLAUT.unbestaetigt;
+      zeichneEntwurfszustand();
+      feld().focus();
       return;
     }
 
