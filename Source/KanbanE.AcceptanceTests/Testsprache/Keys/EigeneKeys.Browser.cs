@@ -18,7 +18,7 @@ internal sealed partial class EigeneKeys
             }
 
             await seite.OeffneAsync("/");
-            await seite.MeldeAnAsync("mi", BenutzerAnlegen.PasswortVonJb);
+            await seite.MeldeAnAsync("mi", PersonenApi.EigenesPasswort);
             return seite;
         }
         catch

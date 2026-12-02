@@ -127,16 +127,36 @@ internal sealed partial class VergebenesPasswort
         await seite.PruefePflichtseiteAsync(Jb);
     }
 
-    public async Task DannZeigtDerZentraleHakenDiePflichtseiteAsync(Anmeldeseite seite)
+    public async Task DannZeigtDerZentraleHakenDiePflichtseiteAsync(Anmeldeseite seite, string adresse, string gesperrteAnfrage)
     {
         await seite.LasseWerOhnePflichtAntwortenAsync(Jb);
-        await seite.OeffneAdresseOhneLadenAsync("#/board/entwicklung");
+        await seite.OeffneAdresseOhneLadenAsync(adresse);
         seite.VergissApiAnfragen();
         await seite.NeuLadenAsync();
         await seite.PruefePflichtseiteAsync(Jb);
-        Assert.That(seite.ApiAnfragen, Does.Contain("GET /api/boards/entwicklung"),
+        Assert.That(seite.ApiAnfragen, Does.Contain(gesperrteAnfrage),
             "Positivkontrolle: die Oberfläche glaubte sich frei und rief einen gesperrten Weg.");
         Assert.That(await seite.ZustandAsync(), Is.EqualTo("passwortpflicht-eingabe"));
+    }
+
+    // Pflicht greift, während jb die Seite „Eigene API-Keys“ offen hat: das Anlegen läuft in die Sperre des Servers.
+    public async Task DannFuehrtDasAnlegenEinesKeysUnterDerPflichtAufDiePflichtseiteAsync(Anmeldeseite seite)
+    {
+        await seite.OeffneAdresseOhneLadenAsync(Keymaske.Route);
+        var keys = seite.Keys;
+        await Microsoft.Playwright.Assertions.Expect(keys.Seite).ToBeVisibleAsync();
+        await Microsoft.Playwright.Assertions.Expect(keys.NeuKnopf).ToBeVisibleAsync();
+        await DieTestumgebungSetztDiePflichtOhneSitzungenZuLoeschenAsync(Jb);
+        seite.VergissApiAnfragen();
+
+        await keys.NeuKnopf.ClickAsync();
+        await keys.Namensfeld.FillAsync("Pflichtprobe");
+        await keys.AnlegenKnopf.ClickAsync();
+
+        await seite.PruefePflichtseiteAsync(Jb);
+        Assert.That(seite.ApiAnfragen, Does.Contain("POST /api/wer/keys"), "Positivkontrolle: die Oberfläche sendete das Anlegen.");
+        await Microsoft.Playwright.Assertions.Expect(keys.Dialog).ToBeHiddenAsync();
+        await Microsoft.Playwright.Assertions.Expect(keys.Seite).ToBeHiddenAsync();
     }
 
     public Task DieTestumgebungSetztDiePflichtOhneSitzungenZuLoeschenAsync(string anmeldename) =>

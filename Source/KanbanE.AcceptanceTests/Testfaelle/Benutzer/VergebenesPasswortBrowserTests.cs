@@ -28,6 +28,52 @@ public sealed class VergebenesPasswortBrowserTests
         Assert.That(seite.Konsolenfehler, Is.Empty);
     }
 
+    [TestCase("Enter", false)]
+    [TestCase("Klick", false)]
+    [TestCase("Klick", true)]
+    public async Task Wenn_jb_das_Passwort_ersetzt_dann_liegt_der_Fokus_auf_der_Hauptflaeche_des_Ziels(string absendenPer, bool istTouch)
+    {
+        await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
+        await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
+        await welt.GegebenJbHatAufEntwicklungDieStufeAsync(1);
+        await using var seite = await welt.OeffneDieOberflaecheAsync(new Darstellung(istTouch, false));
+        await seite.EmuliereBrowserDerDenFokusEinesAusgeblendetenElementsBehaeltAsync();
+        await VergebenesPasswort.JbMeldetSichImBrowserAnAsync(seite, "#/board/entwicklung");
+        await seite.PruefePflichtseiteAsync(VergebenesPasswort.Jb);
+
+        if (absendenPer == "Enter")
+        {
+            await seite.SendePflichtPerEnterAsync(VergebenesPasswort.Vergebenes, VergebenesPasswort.EigenesVonJb, VergebenesPasswort.EigenesVonJb);
+        }
+        else
+        {
+            await seite.TippePflichtAsync(VergebenesPasswort.Vergebenes, VergebenesPasswort.EigenesVonJb, VergebenesPasswort.EigenesVonJb);
+            await seite.SendePflichtAsync();
+        }
+
+        await seite.PruefeFokusSofortAufBoardflaecheAsync();
+        await seite.PruefeNachDemWechselAsync("#/board/entwicklung");
+        await seite.PruefeFokusAufBoardflaecheAsync();
+    }
+
+    [TestCaseSource(nameof(Darstellungen))]
+    public async Task Wenn_die_Pflichtseite_erscheint_dann_zeigt_der_Kopf_in_jeder_Breite_nur_Marke_Name_und_Abmelden(Darstellung darstellung)
+    {
+        await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
+        await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
+        await using var seite = await welt.OeffneDieOberflaecheAsync(darstellung);
+        await seite.OeffneAsync("/#/");
+        await seite.PruefeInstanzadresseImKopfAsync();
+        await seite.MeldeAnAsync(VergebenesPasswort.Jb, VergebenesPasswort.Vergebenes);
+
+        await seite.PruefePflichtseiteAsync(VergebenesPasswort.Jb);
+        await seite.PruefePflichtkopfAsync(VergebenesPasswort.Jb, 360, 768, 1280);
+        await seite.TippePflichtAsync(VergebenesPasswort.Vergebenes, VergebenesPasswort.EigenesVonJb, VergebenesPasswort.EigenesVonJb);
+        await seite.SendePflichtAsync();
+        await seite.WarteAufPflichtendeAsync();
+        await seite.PruefeInstanzadresseImKopfAsync();
+    }
+
     [Test]
     public async Task Wenn_jb_sich_auf_der_Pflichtseite_vertippt_dann_bleiben_Seite_und_Eingaben_bis_zur_Korrektur()
     {
@@ -54,8 +100,9 @@ public sealed class VergebenesPasswortBrowserTests
         await welt.DannFuehrtAbmeldenAufDerPflichtseiteZurAnmeldungAsync(seite);
     }
 
-    [Test]
-    public async Task Wenn_die_Oberflaeche_die_Pflicht_nicht_kennt_dann_zeigt_der_zentrale_Haken_die_Pflichtseite()
+    [TestCase("#/board/entwicklung", "GET /api/boards/entwicklung")]
+    [TestCase("#/konto/keys", "GET /api/wer/keys")]
+    public async Task Wenn_die_Oberflaeche_die_Pflicht_nicht_kennt_dann_zeigt_der_zentrale_Haken_die_Pflichtseite(string adresse, string gesperrteAnfrage)
     {
         await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
         await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
@@ -63,7 +110,19 @@ public sealed class VergebenesPasswortBrowserTests
         await VergebenesPasswort.JbMeldetSichImBrowserAnAsync(seite, "#/");
         await seite.PruefePflichtseiteAsync(VergebenesPasswort.Jb);
 
-        await welt.DannZeigtDerZentraleHakenDiePflichtseiteAsync(seite);
+        await welt.DannZeigtDerZentraleHakenDiePflichtseiteAsync(seite, adresse, gesperrteAnfrage);
+    }
+
+    [Test]
+    public async Task Wenn_die_Pflicht_bei_offener_Keyseite_greift_dann_fuehrt_das_Anlegen_eines_Keys_auf_die_Pflichtseite()
+    {
+        await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
+        await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
+        await using var seite = await welt.OeffneDieOberflaecheAsync();
+        await seite.OeffneAsync("/#/");
+        await seite.MeldeAnUndErsetzeDasVergebenePasswortAsync(VergebenesPasswort.Jb, VergebenesPasswort.Vergebenes, VergebenesPasswort.EigenesVonJb);
+
+        await welt.DannFuehrtDasAnlegenEinesKeysUnterDerPflichtAufDiePflichtseiteAsync(seite);
     }
 
     [Test]

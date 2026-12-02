@@ -17,6 +17,7 @@
   };
   const ERFOLGSANSAGE = "Passwort geändert.";
   let aktiv = false;
+  let zusatzWarSichtbar = false;
   let sendet = false;
   let ansichtskennung = 0;
 
@@ -32,6 +33,7 @@
     aktiv = true;
     verwirfEingaben();
     kanbanE.anmeldung.verbirgKontoFuerPflicht();
+    verbirgInstanzadresse();
     seite.setzeSichtbar("board-wahl", false);
     seite.setzeSichtbar("signale-hauptnavigation", false);
     seite.setzeSichtbar("info-knopf", false);
@@ -43,7 +45,22 @@
     fokussiereBisherigesAusserBeiTouch();
   }
 
+  // Der Pflichtkopf trägt nur Marke, Anmeldename und „Abmelden“; die Instanzadresse kommt mit dem Ende der Pflicht zurück.
+  function verbirgInstanzadresse() {
+    zusatzWarSichtbar = !document.getElementById("kopfzusatz").hidden;
+    seite.setzeSichtbar("kopfzusatz", false);
+  }
+
+  function zeigeInstanzadresseWieder() {
+    seite.setzeSichtbar("kopfzusatz", zusatzWarSichtbar);
+    zusatzWarSichtbar = false;
+  }
+
   function verwirf() {
+    if (aktiv) {
+      zeigeInstanzadresseWieder();
+    }
+
     aktiv = false;
     verwirfEingaben();
     seite.setzeSichtbar("pflichtkopf", false);
@@ -150,11 +167,20 @@
       return;
     }
 
+    loeseDenFokusAusDerPflicht();
     verwirf();
     seite.sage(ERFOLGSANSAGE);
     await kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true);
     if (kanbanE.passwortAendern.istRoute()) {
       kanbanE.passwortAendern.zeigeErfolg();
+    }
+  }
+
+  // Firefox und Safari behalten ein ausgeblendetes Feld als aktives Element; erst der gelöste Fokus lässt die Übergabe
+  // an die Hauptfläche des Ziels greifen (zeigeAngemeldet setzt sie, wenn der Fokus auf dem Körper liegt).
+  function loeseDenFokusAusDerPflicht() {
+    if (formular.contains(document.activeElement)) {
+      document.activeElement.blur();
     }
   }
 

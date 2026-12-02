@@ -315,6 +315,7 @@
     kanbanE.boardsicht.verberge();
     kanbanE.passwortAendern.verwirf();
     kanbanE.personen.verwirf();
+    kanbanE.keys.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();

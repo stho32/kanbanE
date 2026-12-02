@@ -62,6 +62,22 @@ internal sealed partial class Anmeldeseite
         await WarteAufEinenDerZustaendeAsync(EndzustaendeDerPflicht);
     }
 
+    // Absenden per Tastatur: die Felder werden getippt, der Fokus wandert per Tab, Enter in der Passwortwiederholung sendet.
+    public async Task SendePflichtPerEnterAsync(string bisheriges, string neues, string wiederholung)
+    {
+        await _seite.Locator("#pflicht-bisheriges").FocusAsync();
+        await _seite.Keyboard.TypeAsync(bisheriges);
+        await _seite.Keyboard.PressAsync("Tab");
+        await _seite.Keyboard.PressAsync("Tab");
+        await _seite.Keyboard.TypeAsync(neues);
+        await _seite.Keyboard.PressAsync("Tab");
+        await _seite.Keyboard.PressAsync("Tab");
+        await _seite.Keyboard.TypeAsync(wiederholung);
+        await Assertions.Expect(_seite.Locator("#pflicht-wiederholung")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Enter");
+        await WarteAufEinenDerZustaendeAsync(EndzustaendeDerPflicht);
+    }
+
     public async Task SendePflichtDoppeltAsync()
     {
         await _seite.Locator($"{Pflichtformular} button[type=submit]").DblClickAsync();
@@ -87,7 +103,26 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(eingabe).ToBeFocusedAsync();
         await Assertions.Expect(eingabe).ToHaveAttributeAsync("aria-invalid", "true");
         await Assertions.Expect(eingabe).ToHaveAccessibleDescriptionAsync(new Regex(Regex.Escape(meldung)));
+        // Die Feldmeldung steht zusätzlich im Zugänglichkeitsbaum als alert; genau eine, keine Doppelansage.
+        var meldungen = _seite.GetByRole(AriaRole.Alert);
+        await Assertions.Expect(meldungen).ToHaveCountAsync(1);
+        await Assertions.Expect(meldungen).ToContainTextAsync(meldung);
     }
+
+    // Pflichtkopf in den drei Breiten: nur Marke, Anmeldename und „Abmelden“, nie die Instanzadresse.
+    public async Task PruefePflichtkopfAsync(string anmeldename, params int[] breiten)
+    {
+        foreach (var breite in breiten)
+        {
+            await _seite.SetViewportSizeAsync(breite, 800);
+            await Assertions.Expect(_seite.Locator("#kopfzusatz")).ToBeHiddenAsync();
+            await Assertions.Expect(_seite.Locator("header.kz")).ToHaveTextAsync($"kanbanE {anmeldename} Abmelden", new() { UseInnerText = true });
+        }
+
+        await _seite.SetViewportSizeAsync(Seitenbreite.Breit.Breite, Seitenbreite.Breit.Hoehe);
+    }
+
+    public Task PruefeInstanzadresseImKopfAsync() => Assertions.Expect(_seite.Locator("#kopfzusatz")).ToBeVisibleAsync();
 
     public async Task PruefePflichtausfallAsync()
     {
@@ -132,6 +167,28 @@ internal sealed partial class Anmeldeseite
             await route.ContinueAsync();
         });
 
+    // Firefox und Safari räumen den Fokus eines ausgeblendeten Elements nicht von selbst: `document.activeElement` bleibt das
+    // unsichtbare Feld, bis etwas anderes den Fokus nimmt oder `blur()` ihn löst. Chromium räumt ihn beim nächsten Stilneuaufbau.
+    // Diese Browserart ist hier nicht installiert; der Init-Skript bildet ihr Verhalten nach, vor jeder Navigation der Seite.
+    public Task EmuliereBrowserDerDenFokusEinesAusgeblendetenElementsBehaeltAsync() =>
+        _seite.AddInitScriptAsync("""
+            (() => {
+              const echt = Object.getOwnPropertyDescriptor(Document.prototype, "activeElement").get;
+              const blurEcht = HTMLElement.prototype.blur;
+              let letzter = null;
+              document.addEventListener("focusin", ereignis => { letzter = ereignis.target; }, true);
+              HTMLElement.prototype.blur = function () { if (letzter === this) { letzter = null; } return blurEcht.call(this); };
+              Object.defineProperty(Document.prototype, "activeElement", {
+                configurable: true,
+                get() {
+                  const aktiv = echt.call(this);
+                  const istAmEnde = aktiv === this.body && letzter !== null && letzter.closest("#passwortpflicht") !== null;
+                  return istAmEnde ? letzter : aktiv;
+                }
+              });
+            })();
+            """);
+
     // Veralteter Zustand der Oberfläche: sie glaubt, es gebe keine Pflicht, der Server sperrt weiter.
     public Task LasseWerOhnePflichtAntwortenAsync(string anmeldename) =>
         _seite.RouteAsync("**/api/wer", route => route.FulfillAsync(new()
@@ -159,6 +216,13 @@ internal sealed partial class Anmeldeseite
         await Assertions.Expect(_seite.Locator("#pflichtkopf")).ToBeHiddenAsync();
         await Assertions.Expect(_seite.Locator("#passwort-aendern-link")).ToHaveCountAsync(1);
         await Assertions.Expect(_seite.Locator("#pflicht-bisheriges")).ToHaveValueAsync("");
+    }
+
+    // Ohne Wiederholung und Wartezeit: der Fokus gehört beim Eintreffen des Zielzustands schon der Hauptfläche.
+    public async Task PruefeFokusSofortAufBoardflaecheAsync()
+    {
+        var aktiv = await _seite.EvaluateAsync<string>("() => document.activeElement.id || document.activeElement.tagName");
+        Assert.That(aktiv, Is.EqualTo("board-bereich"), "Der Fokus liegt gleich nach dem Wechsel auf der Hauptfläche, nicht auf BODY.");
     }
 
     public Task PruefeFokusAufBoardflaecheAsync() => Assertions.Expect(_seite.Locator("#board-bereich")).ToBeFocusedAsync();
@@ -191,7 +255,7 @@ internal sealed partial class Anmeldeseite
     private void MerkeApiAnfrage(IRequest anfrage)
     {
         var pfad = new Uri(anfrage.Url).AbsolutePath;
-        if (pfad.StartsWith("/api", StringComparison.Ordinal))
+        if (pfad == "/api" || pfad.StartsWith("/api/", StringComparison.Ordinal))
         {
             _apiAnfragen.Enqueue($"{anfrage.Method} {pfad}");
         }

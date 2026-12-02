@@ -27,6 +27,7 @@ internal sealed partial class VergebenesPasswort
         var frei = new List<string>();
         var ruempfe = new HashSet<string>();
         var abgetastet = 0;
+        var gesperrteAufrufe = new List<string>();
         foreach (var weg in geschuetzt)
         {
             foreach (var methode in MethodenFuer(weg))
@@ -40,6 +41,7 @@ internal sealed partial class VergebenesPasswort
                 }
 
                 PasswortpflichtApi.PruefeGesperrt(antwort, $"{methode} {weg.Pfad}");
+                gesperrteAufrufe.Add($"{methode} {weg.Pfad}");
                 ruempfe.Add(antwort.Inhalt);
             }
         }
@@ -47,6 +49,8 @@ internal sealed partial class VergebenesPasswort
         Assert.That(frei, Is.EquivalentTo(FreieWege), "Unter der Pflicht frei sind genau Wer und Passwortwechsel.");
         Assert.That(ruempfe, Has.Count.EqualTo(1), "Die gesperrte Antwort ist an jedem Weg byte-gleich.");
         Assert.That(abgetastet, Is.GreaterThanOrEqualTo(20));
+        Assert.That(gesperrteAufrufe, Does.Contain("GET /api/wer/keys").And.Contain("POST /api/wer/keys"),
+            "Die Eigenen API-Keys (I0028) sind ein gesperrter Weg: beide Methoden liegen in der Abtastung.");
         Assert.That(await LiesSchutzbestandAsync(), Is.EqualTo(vorher), "Unter der Pflicht entsteht und ändert sich nichts.");
         TestContext.Out.WriteLine($"Pflichtabtastung: {abgetastet} Aufrufe über {geschuetzt.Length} Wege, frei: {string.Join(", ", frei)}");
     }

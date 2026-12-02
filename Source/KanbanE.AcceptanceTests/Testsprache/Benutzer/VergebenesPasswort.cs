@@ -66,6 +66,9 @@ internal sealed partial class VergebenesPasswort(
         PersonenApi.PruefeBenutzerAngelegt(await _personen.LegeBenutzerMitPasswortAnAsync(Jb, Vergebenes));
     }
 
+    // Stufe 1 (Lesen) auf „Entwicklung“: so lädt das Board nach dem Wechsel wirklich, statt „nicht gefunden“ zu zeigen.
+    public Task GegebenJbHatAufEntwicklungDieStufeAsync(byte stufe) => Aufgabenbestand.GewaehreAsync(datenbank.Verbindungszeichenfolge, Boardslug, Jb, stufe);
+
     public Task<string> JbMeldetSichMitDemVergebenenPasswortAnAsync() => _api.MeldeAnAsync(Jb, Vergebenes);
 
     public Task DieTestumgebungSetztDiePflichtAsync(string anmeldename) =>
