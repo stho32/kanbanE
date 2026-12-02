@@ -68,7 +68,7 @@ public sealed class BeschreibungImBrowserTests
         await jb.Beschreibung.ZeigtLeerzustandAsync(mitStift: false);
     }
 
-    private static readonly string[] Belegliste =
+    private static string[] Belegliste() =>
     [
         "[x](javascript:alert(1))", "[x](JaVaScRiPt:alert(1))", "[x](jav&#x61;script:alert(1))", "[x](data:text/html,x)", "[x](//evil.example)",
         "[x](mailto:a@b.example)", "![b](https://x.example/y.png)", "<img src=x onerror=\"window.__x=1\">", "<!-- k -->",
@@ -95,7 +95,7 @@ public sealed class BeschreibungImBrowserTests
 
         var befunde = new List<string>();
         var links = 0;
-        foreach (var (text, nummer) in Belegliste.Select((text, nummer) => (text, nummer)))
+        foreach (var (text, nummer) in Belegliste().Select((text, nummer) => (text, nummer)))
         {
             var version = await fall.GegebenDieBeschreibungAsync(fall.Login, text);
             await beschreibung.ZeigtStandAsync(version);
