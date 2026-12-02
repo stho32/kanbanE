@@ -1,6 +1,7 @@
 using System.Security.Cryptography.X509Certificates;
 using KanbanE.BL.Ablage;
 using KanbanE.BL.Aufgaben;
+using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Benutzerverwaltung;
@@ -137,6 +138,7 @@ internal static class Webanwendung
             new RechtEntziehen(konfiguration.Datenbank, TimeProvider.System, verteiler)).Bilde(app);
         new EreignisstromEndpunkt(info, sitzung, new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping, TimeSpan.FromSeconds(20)).Bilde(app);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
+        Aufgabenleseendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank));
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         var verzeichnis = new BenutzerverzeichnisRepository(konfiguration.Datenbank);

@@ -35,6 +35,7 @@ internal sealed partial class Beschreibungspruefung
         var spalte = board.GetProperty("spalten")[0].GetProperty("id").GetInt32();
         var aufgabe = await _api.SendeJsonAsync("POST", BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{slug}}"}""", _sitzung);
         antworten.Add(("POST", BeschreibungApi.Aufgabenweg), aufgabe);
+        var aufgabenkennung = Text(BeschreibungApi.LiesJson(aufgabe), "id");
         var info = await _api.SendeJsonAsync("PUT", BeschreibungApi.Infoweg.Replace("{slug}", slug, StringComparison.Ordinal),
             """{"text":"# Probe"}""", _sitzung);
         antworten.Add(("PUT", BeschreibungApi.Infoweg), info);
@@ -44,6 +45,7 @@ internal sealed partial class Beschreibungspruefung
             (PersonenApi.Suchweg, PersonenApi.Suchweg + "?q=s"),
             (BeschreibungApi.Boardanlageweg, $"{BeschreibungApi.Boardanlageweg}?q=vertrag"),
             ("/api/boards/{slug}", $"/api/boards/{slug}"),
+            ("/api/aufgaben/{guid}", $"/api/aufgaben/{aufgabenkennung}"),
             (BeschreibungApi.Seitenweg, $"/api/boards/{slug}/spalten/{spalte}/karten"),
             (BeschreibungApi.Infoweg, BeschreibungApi.Infoweg.Replace("{slug}", slug, StringComparison.Ordinal)),
             ("/api/wer", "/api/wer"),

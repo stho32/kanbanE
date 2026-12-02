@@ -28,6 +28,17 @@ internal sealed class AufgabeApi(Testinstanz instanz)
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Pfad, inhalt, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
             AbbruchNachMillisekunden: abbruchNachMillisekunden));
 
+    public Task<Apiantwort> LiesAsync(string? cookie, string kennung, string? autorisierung = null, string? herkunft = null,
+        string? accept = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"{Pfad}/{kennung}", Cookie: cookie, Herkunft: herkunft, Autorisierung: autorisierung,
+            Accept: accept, KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe));
+
+    public Task<Apiantwort> RufeKennungMitMethodeAsync(HttpMethod methode, string? cookie, string kennung, string? inhalt = null) =>
+        instanz.SendeAsync(new Apianfrage(methode, $"{Pfad}/{kennung}", inhalt, "application/json", cookie,
+            KoerperbytesLesen: true));
+
+    public Task<Rohantwort> LiesRohAsync(string pfad, params string[] kopfzeilen) => instanz.SendeRohAsync(pfad, kopfzeilen);
+
     public async Task<bool> WeistOffenenRumpfAbAsync(string cookie)
     {
         var anfang = new string(' ', 16 * 1024 + 1);

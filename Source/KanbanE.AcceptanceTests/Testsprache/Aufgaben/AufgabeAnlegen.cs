@@ -30,6 +30,12 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     private string Verbindung => _anmeldung.TestdatenbankVerbindung;
 
+    internal Testinstanz Instanz => _anmeldung.Instanz;
+
+    internal string Testdatenbank => _anmeldung.TestdatenbankVerbindung;
+
+    internal AnmeldenUndAbmelden Anmeldung => _anmeldung;
+
     public static Task<AufgabeAnlegen> GegebenMiAufEntwicklungAsync(string? logStufe = null) =>
         GegebenAufEntwicklungAsync(AnmeldenUndAbmelden.Mi, logStufe);
 
