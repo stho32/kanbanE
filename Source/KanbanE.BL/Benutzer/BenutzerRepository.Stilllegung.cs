@@ -4,7 +4,7 @@ using KanbanE.BL.Personen;
 
 namespace KanbanE.BL.Benutzer;
 
-// Bausteine des Stilllegens mit der Transaktion des Aufrufers (ADR-0043): Ziel sperren, Zeile markieren.
+// Bausteine des Stilllegens mit der Transaktion des Aufrufers (ADR-0043): Ziel sperren, Sitzungen beenden, Zeile markieren.
 public sealed partial class BenutzerRepository
 {
     private const string SperreZielNachKuerzel = """
@@ -26,6 +26,11 @@ public sealed partial class BenutzerRepository
            AND GeloeschtAm IS NULL;
         """;
 
+    private const string BeendeSitzungenDesBenutzers = """
+        DELETE FROM dbo.Sitzung
+              WHERE BenutzerId = @Id;
+        """;
+
     internal async Task<Loeschziel?> SperreNachKuerzelAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
     {
         var hatKuerzelform = Kuerzelregel.IstGueltig(kuerzel);
@@ -39,6 +44,9 @@ public sealed partial class BenutzerRepository
             ct);
         return ziele.SingleOrDefault();
     }
+
+    internal Task<int> BeendeAlleSitzungenAsync(SqlTransaktion transaktion, int benutzerId, CancellationToken ct) =>
+        transaktion.FuehreAusAsync(BeendeSitzungenDesBenutzers, [new Abfrageparameter("@Id", benutzerId)], ct);
 
     internal async Task<bool> MarkiereGeloeschtAsync(SqlTransaktion transaktion, int benutzerId, DateTimeOffset zeitpunkt, CancellationToken ct)
     {

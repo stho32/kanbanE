@@ -42,6 +42,13 @@ public sealed class ApiKeyRepository
            AND b.GeloeschtAm IS NULL;
         """;
 
+    private const string WiderrufeAktiveDesBenutzers = """
+        UPDATE dbo.ApiKey
+           SET WiderrufenAm = @WiderrufenAm
+         WHERE BenutzerId   = @BenutzerId
+           AND WiderrufenAm IS NULL;
+        """;
+
     private readonly string _verbindungszeichenfolge;
     private readonly SqlZugriff _zugriff = new();
     private readonly Func<CancellationToken, Task>? _nachDemZaehlen;
@@ -84,6 +91,13 @@ public sealed class ApiKeyRepository
         var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(LiesIdentitaet, parameter, AlsKeybenutzer, ct), ct);
         return zeilen.SingleOrDefault();
+    }
+
+    // Die Zeilen bleiben: die Liste zeigt widerrufene Keys weiter, nur die Auflösung kennt sie nicht mehr (ADR-0043).
+    internal Task<int> WiderrufeAlleAsync(SqlTransaktion transaktion, int benutzerId, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BenutzerId", benutzerId), new("@WiderrufenAm", zeitpunkt)];
+        return transaktion.FuehreAusAsync(WiderrufeAktiveDesBenutzers, parameter, ct);
     }
 
     private async Task<Keyanlegeausgang> LegeUnterObergrenzeAnAsync(
