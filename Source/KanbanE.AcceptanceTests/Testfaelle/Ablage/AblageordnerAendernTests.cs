@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Ablage;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Ablage;
@@ -155,6 +157,63 @@ public sealed class AblageordnerAendernTests
         Assert.That(instanz.Protokoll().Count(zeile => zeile.Ereignis == "ablage.abgewiesen"), Is.EqualTo(faelle.Length));
         Assert.That(Directory.GetFileSystemEntries(ordnerB), Is.Empty);
         Assert.That(grenze.Status, Is.EqualTo(200), "16384 Byte werden gelesen.");
+    }
+
+    [Test]
+    public async Task Wenn_ein_abgeloester_ordner_zum_verweis_auf_einen_geschuetzten_ort_wurde_dann_wird_der_rueckwechsel_neu_geprueft_und_ein_erlaubtes_ziel_ist_eine_neue_zeile()
+    {
+        await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
+        var zertifikate = instanz.Einrichtung.Instanz.Zertifikatsordner;
+        var c2 = instanz.Ordner("c2");
+        var c3 = instanz.Ordner("c3");
+        Assert.That((await instanz.WennDerSuperadminAendertAsync(1, c2)).Status, Is.EqualTo(200));
+        Assert.That((await instanz.WennDerSuperadminAendertAsync(2, instanz.OrdnerA)).Status, Is.EqualTo(200));
+        var vorher = Ablageverwaltung.AnsichtAus(await instanz.WennDerSuperadminDenAblageordnerAnsiehtAsync());
+        Assert.That((vorher.Id, vorher.Frueher), Is.EqualTo((1, new List<(int, string)> { (2, c2) })), "Ausgang: a aktuell, c2 abgelöst");
+        var dateienVorher = Directory.GetFileSystemEntries(zertifikate);
+        Directory.Delete(c2);
+        File.CreateSymbolicLink(c2, zertifikate);
+        var linkAufC2 = Path.Combine(instanz.Wegwerfordner, "link-c2");
+        File.CreateSymbolicLink(linkAufC2, c2);
+
+        var abweisungen = new List<Apiantwort>();
+        foreach (var pfad in new[] { c2, linkAufC2 })
+        {
+            abweisungen.Add(await instanz.WennDerSuperadminAendertAsync(1, pfad));
+        }
+        var nachAbweisung = Ablageverwaltung.AnsichtAus(await instanz.WennDerSuperadminDenAblageordnerAnsiehtAsync());
+        File.Delete(c2);
+        File.CreateSymbolicLink(c2, c3);
+        var erlaubt = await instanz.WennDerSuperadminAendertAsync(1, c2);
+
+        Assert.That(abweisungen.Select(antwort => (antwort.Status, antwort.Status == 400 ? AblageApi.Fehlercode(antwort) : antwort.Inhalt)), Is.All.EqualTo((400, "ablage.nicht-erlaubt")));
+        Assert.That((nachAbweisung.Id, nachAbweisung.Pfad, nachAbweisung.Frueher), Is.EqualTo((1, instanz.OrdnerA, vorher.Frueher)));
+        Assert.That(Directory.GetFileSystemEntries(zertifikate), Is.EquivalentTo(dateienVorher), "Im Zertifikatsordner entsteht keine Datei.");
+        var neu = Ablageverwaltung.AnsichtAus(erlaubt);
+        Assert.That((neu.Id, neu.Pfad), Is.EqualTo((3, c3)), "c2 wird nicht reaktiviert, der aufgelöste Ordner c3 ist eine neue Zeile.");
+        Assert.That(neu.Frueher.Select(zeile => zeile.Id), Is.EquivalentTo(new[] { 1, 2 }));
+    }
+
+    [Test]
+    public async Task Wenn_unter_der_passwortpflicht_geaendert_wird_dann_403_ohne_pfad_mit_key_403_und_nach_dem_wechsel_200()
+    {
+        await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
+        var keyVonSa = await instanz.KeyVonAsync(instanz.Sa);
+        var ordnerB = instanz.Ordner("Marke-Ablage-4712");
+        await Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(instanz.Einrichtung.Verbindungszeichenfolge, "superadmin");
+
+        var mitSitzung = await instanz.WennDerSuperadminAendertAsync(1, ordnerB);
+        var mitKey = await instanz.Api.AendereAsync(1, ordnerB, null, autorisierung: keyVonSa);
+        var wechsel = await instanz.Einrichtung.Instanz.SendeAsync(
+            PasswortaenderungApi.Aenderung(instanz.Sa, SuperadminFestlegen.Beispielpasswort, "neues-passwort-197", null, null));
+        var danach = await instanz.WennDerSuperadminAendertAsync(1, ordnerB);
+
+        Assert.That((mitSitzung.Status, AblageApi.Fehlercode(mitSitzung)), Is.EqualTo((403, "passwort.wechsel-erforderlich")));
+        Assert.That(mitSitzung.Inhalt, Does.Not.Contain("Marke-Ablage-4712"));
+        Assert.That((mitKey.Status, AblageApi.Fehlercode(mitKey)), Is.EqualTo((403, "anmeldung.sitzung-erforderlich")));
+        Assert.That(wechsel.Status, Is.EqualTo(204), wechsel.Inhalt);
+        var ansicht = Ablageverwaltung.AnsichtAus(danach);
+        Assert.That((ansicht.Id, ansicht.Pfad), Is.EqualTo((2, ordnerB)), "Der Ordner blieb bis zum Wechsel a (bisher 1 wurde angenommen), danach gilt 200.");
     }
 
     private static bool Gleich(Ablageverwaltung.Ansicht links, Ablageverwaltung.Ansicht rechts) =>
