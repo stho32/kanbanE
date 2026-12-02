@@ -149,6 +149,67 @@ public sealed class AblageordnerVerwaltenImBrowserTests
         Assert.That(aenderungen(), Is.EqualTo(2));
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_nach_einem_konflikt_das_formular_geschlossen_und_wieder_geoeffnet_wird_dann_sendet_enter_weiter_nichts_bis_neu_geladen_wurde(bool schliesseUndOeffneWieder)
+    {
+        await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
+        await using var browser = await instanz.MeldeSuperadminImBrowserAnAsync(false, 1024);
+        var ablage = browser.Ablage;
+        await ablage.OeffneUeberKontoAsync();
+        await ablage.PruefeAnzeigeAsync(instanz.OrdnerA, "erreichbar / beschreibbar", []);
+        var aenderungen = await ablage.ZaehleAenderungenAsync();
+        await ablage.OeffneAenderungAsync();
+        var ordnerB = instanz.Ordner("b");
+        var ordnerC = instanz.Ordner("c");
+        Assert.That((await instanz.WennDerSuperadminAendertAsync(1, ordnerB)).Status, Is.EqualTo(200));
+        await ablage.SendeAsync(ordnerC);
+        await ablage.PruefeFormularmeldungAsync("Inzwischen geändert — neu laden", ordnerC);
+        Assert.That((await instanz.WennDerSuperadminAendertAsync(2, instanz.OrdnerA)).Status, Is.EqualTo(200), "Der andere Tab wechselt zurück: bisher 1 stimmt wieder.");
+        if (schliesseUndOeffneWieder)
+        {
+            await ablage.BrichAbUndOeffneWiederAsync();
+            await ablage.PruefeNeuLadenSichtbarAsync();
+        }
+
+        await ablage.DruckeEnterImPfadfeldAsync();
+        await Task.Delay(1000);
+
+        Assert.That(aenderungen(), Is.EqualTo(1), "Enter vor erfolgreichem Neu laden sendet nichts, auch nach Abbrechen und Wiederöffnen.");
+        var ansicht = Ablageverwaltung.AnsichtAus(await instanz.WennDerSuperadminDenAblageordnerAnsiehtAsync());
+        Assert.That((ansicht.Id, ansicht.Pfad), Is.EqualTo((1, instanz.OrdnerA)));
+        await ablage.PruefeEntwurfAsync(ordnerC);
+        await ablage.LadeNeuUndBehalteEntwurfAsync(ordnerC);
+        await ablage.DruckeEnterImPfadfeldAsync();
+        await ablage.PruefeErfolgAsync();
+        Assert.That(aenderungen(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public async Task Wenn_nach_einem_konflikt_der_abschnitt_verlassen_und_wieder_betreten_wird_dann_gilt_der_frisch_geladene_stand_und_die_sperre_ist_aufgehoben()
+    {
+        await using var instanz = await Ablageverwaltung.GegebenEineEingerichteteInstanzAsync();
+        await using var browser = await instanz.MeldeSuperadminImBrowserAnAsync(false, 1024);
+        var ablage = browser.Ablage;
+        await ablage.OeffneUeberKontoAsync();
+        await ablage.PruefeAnzeigeAsync(instanz.OrdnerA, "erreichbar / beschreibbar", []);
+        var aenderungen = await ablage.ZaehleAenderungenAsync();
+        await ablage.OeffneAenderungAsync();
+        var ordnerB = instanz.Ordner("b");
+        var ordnerC = instanz.Ordner("c");
+        Assert.That((await instanz.WennDerSuperadminAendertAsync(1, ordnerB)).Status, Is.EqualTo(200));
+        await ablage.SendeAsync(ordnerC);
+        await ablage.PruefeFormularmeldungAsync("Inzwischen geändert — neu laden", ordnerC);
+
+        await ablage.VerlasseUndKehreZurueckAsync();
+
+        await ablage.PruefeAnzeigeAsync(ordnerB, "erreichbar / beschreibbar", [instanz.OrdnerA]);
+        await ablage.OeffneAenderungAsync();
+        await ablage.SendeAsync(ordnerC);
+        await ablage.PruefeErfolgAsync();
+        Assert.That(aenderungen(), Is.EqualTo(2));
+    }
+
     [TestCase(999)]
     [TestCase(1000)]
     [TestCase(1001)]

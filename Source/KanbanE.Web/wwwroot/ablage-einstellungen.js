@@ -24,6 +24,7 @@
   let leseKennung = 0;
   let angezeigteId = null;
   let sendet = false;
+  let veraltet = false;
 
   function init() {
     element("ablageordner-erneut").addEventListener("click", () => ladeAnsicht());
@@ -64,6 +65,7 @@
   function verwirf() {
     leseKennung += 1;
     sendet = false;
+    veraltet = false;
     angezeigteId = null;
     element("ablageordner-neuer-pfad").value = "";
     schliesseFormularOhneFokus();
@@ -101,6 +103,8 @@
 
   function zeigeAnsicht(ansicht) {
     angezeigteId = ansicht.id;
+    veraltet = false;
+    zeigeSendenStattNeuLaden(true);
     element("ablageordner-pfad").textContent = ansicht.pfad;
     const zustand = element("ablageordner-zustand");
     zustand.textContent = "Zustand: " + zustandstext(ansicht);
@@ -174,7 +178,12 @@
     element("ablageordner-erfolg").hidden = true;
     leereMeldungen();
     element("ablageordner-formular").hidden = false;
-    zeigeSendenStattNeuLaden(true);
+    zeigeSendenStattNeuLaden(!veraltet);
+    if (veraltet) {
+      const meldung = element("ablageordner-formular-meldung");
+      meldung.textContent = meldungen.get("ablage.inzwischen-geaendert")[1];
+      meldung.hidden = false;
+    }
     element("ablageordner-neuer-pfad").focus();
     element("ablageordner-aendern-oeffnen").hidden = true;
   }
@@ -191,13 +200,9 @@
     zeigeSendend(false);
   }
 
-  function wartetAufNeuLaden() {
-    return !element("ablageordner-neu-laden").hidden;
-  }
-
   async function sende(ereignis) {
     ereignis.preventDefault();
-    if (sendet || angezeigteId === null || wartetAufNeuLaden()) {
+    if (sendet || angezeigteId === null || veraltet) {
       return;
     }
 
@@ -245,6 +250,7 @@
 
     const [ort, text] = bekannt;
     if (antwort.inhalt.fehler === "ablage.inzwischen-geaendert") {
+      veraltet = true;
       zeigeSendenStattNeuLaden(false);
     }
     if (ort === "feld") {
@@ -279,7 +285,6 @@
 
     zeigeAnsicht(ansicht.inhalt);
     leereMeldungen();
-    zeigeSendenStattNeuLaden(true);
     element("ablageordner-neuer-pfad").focus();
   }
 

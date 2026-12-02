@@ -49,6 +49,24 @@ internal sealed class Ablageansicht(IPage seite)
         await Expect(seite.GetByText("Neue Dateien kommen in den neuen Ordner, vorhandene bleiben im alten und bleiben abrufbar.", new() { Exact = true })).ToBeVisibleAsync();
     }
 
+    public async Task BrichAbUndOeffneWiederAsync()
+    {
+        await Knopf("Abbrechen").ClickAsync();
+        await Expect(seite.Locator("#ablageordner-formular")).ToBeHiddenAsync();
+        await Knopf("Ordner ändern …").ClickAsync();
+        await Expect(Pfadfeld).ToBeFocusedAsync();
+    }
+
+    public async Task PruefeNeuLadenSichtbarAsync() => await Expect(Knopf("Neu laden")).ToBeVisibleAsync();
+
+    public async Task VerlasseUndKehreZurueckAsync()
+    {
+        await VerlasseAsync();
+        await Expect(seite.GetByRole(AriaRole.Heading, new() { Name = "Signale", Exact = true })).ToBeVisibleAsync();
+        await OeffneDirektAsync();
+        await Expect(seite.GetByRole(AriaRole.Heading, new() { Name = "Ablageordner", Exact = true })).ToBeVisibleAsync();
+    }
+
     public async Task SendeAsync(string pfad)
     {
         await Pfadfeld.FillAsync(pfad);
