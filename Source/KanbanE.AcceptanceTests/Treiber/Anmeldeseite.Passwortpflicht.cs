@@ -122,13 +122,14 @@ internal sealed partial class Anmeldeseite
             await route.ContinueAsync();
         });
 
-    public Task LasseWerOhnePflichtAntwortenAsync() =>
-        _seite.RouteAsync("**/api/wer", async route =>
+    // Veralteter Zustand der Oberfläche: sie glaubt, es gebe keine Pflicht, der Server sperrt weiter.
+    public Task LasseWerOhnePflichtAntwortenAsync(string anmeldename) =>
+        _seite.RouteAsync("**/api/wer", route => route.FulfillAsync(new()
         {
-            var antwort = await route.FetchAsync();
-            var text = (await antwort.TextAsync()).Replace("\"mussPasswortAendern\":true", "\"mussPasswortAendern\":false", StringComparison.Ordinal);
-            await route.FulfillAsync(new() { Response = antwort, Body = text });
-        });
+            Status = 200,
+            ContentType = "application/json",
+            Body = $$"""{"anmeldename":"{{anmeldename}}","kuerzel":"{{anmeldename}}","darfSignalePflegen":false,"zugang":"sitzung","mussPasswortAendern":false}"""
+        }));
 
     public Task HebeAbfangenDesWechselsAufAsync() => _seite.UnrouteAsync($"**{PasswortaenderungApi.Pfad}");
 

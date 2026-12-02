@@ -129,9 +129,13 @@ internal sealed partial class VergebenesPasswort
 
     public async Task DannZeigtDerZentraleHakenDiePflichtseiteAsync(Anmeldeseite seite)
     {
-        await seite.LasseWerOhnePflichtAntwortenAsync();
-        await seite.OeffneAsync("/#/board/entwicklung");
+        await seite.LasseWerOhnePflichtAntwortenAsync(Jb);
+        await seite.OeffneAdresseOhneLadenAsync("#/board/entwicklung");
+        seite.VergissApiAnfragen();
+        await seite.NeuLadenAsync();
         await seite.PruefePflichtseiteAsync(Jb);
+        Assert.That(seite.ApiAnfragen, Does.Contain("GET /api/boards/entwicklung"),
+            "Positivkontrolle: die Oberfläche glaubte sich frei und rief einen gesperrten Weg.");
         Assert.That(await seite.ZustandAsync(), Is.EqualTo("passwortpflicht-eingabe"));
     }
 
