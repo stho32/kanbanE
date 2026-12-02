@@ -5,6 +5,8 @@ namespace KanbanE.BL.Ablage;
 
 public sealed class Ablageordner
 {
+    private const int HoechstzahlOrdner = 50;
+
     private readonly AblageRepository _repository;
     private readonly Ablagepruefung _pruefung;
     private readonly Ablagezustand _zustand;
@@ -60,6 +62,60 @@ public sealed class Ablageordner
         {
             _anfragen.Release();
         }
+    }
+
+    public async Task<Ablagefestlegung> AendernAsync(AngemeldeterBenutzer benutzer, int bisher, string pfad, CancellationToken ct = default)
+    {
+        if (!Instanzrecht.DarfAblageFestlegen(benutzer))
+        {
+            return new(Ablageausgang.RechtFehlt);
+        }
+
+        await _anfragen.WaitAsync(ct);
+        try
+        {
+            return await PruefeUndWechsleAsync(benutzer.Id, bisher, pfad, ct);
+        }
+        finally
+        {
+            _anfragen.Release();
+        }
+    }
+
+    private async Task<Ablagefestlegung> PruefeUndWechsleAsync(int benutzerId, int bisher, string pfad, CancellationToken ct)
+    {
+        var zeilen = await _repository.LiesZeilenAsync(ct);
+        var istBisherAktuell = zeilen.Aktuelle?.Id == bisher;
+        if (!istBisherAktuell)
+        {
+            return new(Ablageausgang.InzwischenGeaendert);
+        }
+
+        Ablageziel? ziel = null;
+        var geprueft = await _pruefung.PruefeAsync(pfad, ct, aufgeloest =>
+        {
+            ziel = Ablagezielwahl.Bestimme(aufgeloest, zeilen, OperatingSystem.IsWindows());
+            return ziel.Abweisung;
+        });
+        if (geprueft.Pfad is not { } aufgeloesterPfad)
+        {
+            return geprueft;
+        }
+
+        var fruehereZeile = ziel!.FruehereZeile;
+        var istNeuerOrdnerUeberDerGrenze = fruehereZeile is null && zeilen.Anzahl >= HoechstzahlOrdner;
+        if (istNeuerOrdnerUeberDerGrenze)
+        {
+            return new(Ablageausgang.ZuViele);
+        }
+
+        var neueId = await _repository.WechsleAsync(bisher, fruehereZeile, aufgeloesterPfad, benutzerId, _uhr.GetUtcNow(), ct);
+        if (neueId is null)
+        {
+            return new(Ablageausgang.InzwischenGeaendert);
+        }
+
+        return new(Ablageausgang.Festgelegt, aufgeloesterPfad, neueId);
     }
 
     private async Task<Ablagefestlegung> PruefeUndVermerkeAsync(int benutzerId, string pfad, CancellationToken ct)

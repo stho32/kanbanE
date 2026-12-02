@@ -8,7 +8,7 @@ internal sealed class Ablagepruefung(GeschuetzteOrte orte, IAblagedateisystem sy
     private static readonly TimeSpan Frist = TimeSpan.FromSeconds(10);
     private readonly SemaphoreSlim _dateisystem = new(1, 1);
 
-    internal async Task<Ablagefestlegung> PruefeAsync(string pfad, CancellationToken ct)
+    internal async Task<Ablagefestlegung> PruefeAsync(string pfad, CancellationToken ct, Func<string, Ablageausgang?>? vorDerProbe = null)
     {
         var normalisiert = Ablagepfad.Normalisiere(pfad, OperatingSystem.IsWindows());
         if (normalisiert is null)
@@ -26,7 +26,7 @@ internal sealed class Ablagepruefung(GeschuetzteOrte orte, IAblagedateisystem sy
 
         using var abbrechen = new CancellationTokenSource();
         var frist = abbrechen.Token;
-        var arbeit = Task.Run(() => Untersuche(pfad, frist), CancellationToken.None);
+        var arbeit = Task.Run(() => Untersuche(pfad, vorDerProbe, frist), CancellationToken.None);
         try
         {
             return await arbeit.WaitAsync(Frist, uhr, ct);
@@ -41,11 +41,11 @@ internal sealed class Ablagepruefung(GeschuetzteOrte orte, IAblagedateisystem sy
         }
     }
 
-    private Ablagefestlegung Untersuche(string pfad, CancellationToken frist)
+    private Ablagefestlegung Untersuche(string pfad, Func<string, Ablageausgang?>? vorDerProbe, CancellationToken frist)
     {
         try
         {
-            return UntersucheDateisystem(pfad, frist);
+            return UntersucheDateisystem(pfad, vorDerProbe, frist);
         }
         catch (UngueltigeVerweiskette)
         {
@@ -66,7 +66,7 @@ internal sealed class Ablagepruefung(GeschuetzteOrte orte, IAblagedateisystem sy
         }
     }
 
-    private Ablagefestlegung UntersucheDateisystem(string pfad, CancellationToken frist)
+    private Ablagefestlegung UntersucheDateisystem(string pfad, Func<string, Ablageausgang?>? vorDerProbe, CancellationToken frist)
     {
         frist.ThrowIfCancellationRequested();
         var aufgeloest = Ablagepfad.Normalisiere(system.LoeseVerweiseAuf(pfad), OperatingSystem.IsWindows());
@@ -85,9 +85,26 @@ internal sealed class Ablagepruefung(GeschuetzteOrte orte, IAblagedateisystem sy
         {
             Ablageort.Fehlt => new(Ablageausgang.NichtVorhanden),
             Ablageort.Datei => new(Ablageausgang.KeinOrdner),
-            Ablageort.Ordner when system.Schreibprobe(aufgeloest, frist) => new(Ablageausgang.Festgelegt, aufgeloest),
-            Ablageort.Ordner => new(Ablageausgang.NichtSchreibbar),
+            Ablageort.Ordner => PruefeOrdner(aufgeloest, vorDerProbe, frist),
             _ => throw new ArgumentOutOfRangeException(nameof(art), art, null)
         };
+    }
+
+    private Ablagefestlegung PruefeOrdner(string aufgeloest, Func<string, Ablageausgang?>? vorDerProbe, CancellationToken frist)
+    {
+        var abweisung = vorDerProbe?.Invoke(aufgeloest);
+        if (abweisung is { } ausgang)
+        {
+            return new(ausgang);
+        }
+
+        frist.ThrowIfCancellationRequested();
+        var istSchreibbar = system.Schreibprobe(aufgeloest, frist);
+        if (!istSchreibbar)
+        {
+            return new(Ablageausgang.NichtSchreibbar);
+        }
+
+        return new(Ablageausgang.Festgelegt, aufgeloest);
     }
 }

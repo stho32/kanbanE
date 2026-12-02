@@ -1,6 +1,6 @@
 namespace KanbanE.BL.Ablage;
 
-public sealed record Ablagefestlegung(Ablageausgang Ausgang, string? Pfad = null);
+public sealed record Ablagefestlegung(Ablageausgang Ausgang, string? Pfad = null, int? AblageId = null);
 
 public enum Ablageausgang
 {
@@ -11,5 +11,9 @@ public enum Ablageausgang
     NichtErlaubt,
     NichtVorhanden,
     KeinOrdner,
-    NichtSchreibbar
+    NichtSchreibbar,
+    Unveraendert,
+    Ineinander,
+    InzwischenGeaendert,
+    ZuViele
 }
