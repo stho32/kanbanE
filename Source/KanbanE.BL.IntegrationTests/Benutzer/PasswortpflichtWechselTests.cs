@@ -108,6 +108,40 @@ public class PasswortpflichtWechselTests
         Assert.That(ergebnis.Ausgang, Is.EqualTo(erwartet));
     }
 
+    // Angriffsmatrix I0017 G7: die Bremse gilt unter der Pflicht (R00039) — ein Dieb des Cookies rät das vergebene Passwort nicht ohne Wartezeit.
+    [Test]
+    public async Task Wenn_jb_unter_der_pflicht_fuenfmal_das_bisherige_falsch_nennt_dann_ist_der_sechste_versuch_gesperrt_ohne_hash_und_ohne_aenderung()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var fall = await LegeJbMitPflichtUndZweiSitzungenAnAsync(datenbank);
+        var nachbar = await LegeNachbarnAnAsync(datenbank);
+        var hasher = new ZaehlendesPasswortverfahren();
+        var uhr = new GestellteUhr(Beginn);
+        var aenderung = new Passwortaenderung(fall.Repository, hasher, new Fehlversuchsbremse(uhr), new BL.Benutzer.Pruefplatz.Pruefplatz(2, uhr), uhr);
+
+        for (var versuch = 1; versuch <= 5; versuch++)
+        {
+            var fehl = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, true, "Falsch-" + versuch + "-123456", Eigenes);
+            Assert.That(fehl.Ausgang, Is.EqualTo(Passwortaenderungsausgang.BisherigesFalsch), $"Fehlversuch {versuch}");
+        }
+
+        var geprueftVorSperre = hasher.AnzahlPruefungen;
+        var gesperrt = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, true, Vergebenes, Eigenes);
+
+        Assert.That(geprueftVorSperre, Is.EqualTo(5), "Positivkontrolle: die fünf Fehlversuche prüften je ein Passwort");
+        Assert.That(gesperrt.Ausgang, Is.EqualTo(Passwortaenderungsausgang.Gesperrt), "auch das richtige bisherige Passwort gilt in der Sperre nicht");
+        Assert.That(Wartezeit.GanzeSekunden(gesperrt.Wartezeit!.Value), Is.EqualTo(30));
+        Assert.That(hasher.AnzahlPruefungen, Is.EqualTo(geprueftVorSperre), "der gesperrte Versuch prüfte kein Passwort");
+        Assert.That(hasher.AnzahlGebildeterHashes, Is.Zero);
+        await PruefeUnveraendertAsync(datenbank, fall, fall.Hash.Wert);
+        Assert.That(await HashVonAsync(datenbank, nachbar), Is.EqualTo(NachbarHash), "ein anderer Benutzer bleibt unberührt");
+        var nachbarVersuch = await aenderung.AendernAsync(nachbar, "ohne-sitzung", false, "Falsch-nachbar-1234", Eigenes);
+        Assert.That(nachbarVersuch.Ausgang, Is.EqualTo(Passwortaenderungsausgang.BisherigesFalsch), "die Sperre gilt nur für jb");
+        uhr.Jetzt = Beginn.AddSeconds(30);
+        var amEnde = await aenderung.AendernAsync(fall.Id, fall.W1.IdHash, true, Vergebenes, Eigenes);
+        Assert.That(amEnde.Ausgang, Is.EqualTo(Passwortaenderungsausgang.Geaendert), "Positivkontrolle: nach der Wartezeit gelingt der Wechsel");
+    }
+
     [Test]
     public async Task Wenn_ohne_pflicht_auf_dasselbe_geaendert_wird_dann_gelingt_es_ohne_ereignis_und_die_spalte_bleibt_unberuehrt()
     {
@@ -209,6 +243,23 @@ public class PasswortpflichtWechselTests
             DELETE FROM dbo.Sitzung WHERE BenutzerId = {id};
             COMMIT TRANSACTION;
             """);
+
+    private const string NachbarHash = "nachbar-hash-bleibt";
+
+    private static async Task<int> LegeNachbarnAnAsync(Testdatenbank datenbank)
+    {
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"""
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 VALUES (N'ni', N'Nachbarin', 1, SYSDATETIMEOFFSET());
+
+            INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                 VALUES (SCOPE_IDENTITY(), N'ni', '{NachbarHash}', 0, 0, SYSDATETIMEOFFSET());
+            """);
+        return (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'ni'"))!;
+    }
+
+    private static async Task<string> HashVonAsync(Testdatenbank datenbank, int id) =>
+        (string)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, $"SELECT PasswortHash FROM dbo.Benutzer WHERE Id = {id}"))!;
 
     private static Task<int> PflichtAsync(Testdatenbank datenbank, int id) =>
         Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, $"SELECT CAST(MussPasswortAendern AS INT) FROM dbo.Benutzer WHERE Id = {id}");
