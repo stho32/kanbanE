@@ -234,6 +234,10 @@ internal sealed partial class Benutzermaske(IPage seite)
         seite.RouteAsync(new Regex("/api/benutzer/[^/?]+$"), route =>
             route.FulfillAsync(new RouteFulfillOptions { Status = status, ContentType = "application/json", Body = inhalt }));
 
+    // Zwei Absendungen in derselben Aufgabe, wie ein doppeltes Enter vor dem ersten Zeichnen: die Sperre des Knopfs greift hier nicht.
+    public Task SendeDieBestaetigungZweimalSofortAsync() =>
+        seite.EvaluateAsync("() => { const formular = document.querySelector('#benutzer-loeschen-dialog form'); formular.requestSubmit(); formular.requestSubmit(); }");
+
     public Task<IResponse> ErwarteLoeschantwortAsync() =>
         seite.WaitForResponseAsync(new Regex("/api/benutzer/[^/?]+$"), new() { Timeout = 10000 });
 

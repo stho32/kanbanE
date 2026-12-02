@@ -48,7 +48,8 @@ public class BenutzerLoeschenBrowserTests
         await maske.LoeschenKnopf("tk").ClickAsync();
         var anfragen = await maske.ZaehleAnfragenAsync(Loeschpfad, async () =>
         {
-            await maske.LoeschenBestaetigen.DblClickAsync();
+            await maske.SendeDieBestaetigungZweimalSofortAsync();
+            await maske.LoeschenBestaetigen.DblClickAsync(new() { Force = true });
             await maske.DrueckeAsync("Enter");
             await Expect(maske.Loeschdialog).ToBeHiddenAsync(new() { Timeout = 8000 });
         });
