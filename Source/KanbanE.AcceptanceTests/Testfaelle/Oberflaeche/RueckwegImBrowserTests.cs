@@ -265,8 +265,10 @@ public sealed class RueckwegImBrowserTests
         await Expect(sa.Rueckweg.Seitentitel).ToContainTextAsync("Rechte");
         await Rueckweg.DannTraegtDieSeiteKeinenRueckwegAsync(sa, "die Rechte von Entwicklung");
 
+        await sa.Rueckweg.OeffneUeberKontomenueAsync(Rueckweg.Keys);
+        await Expect(sa.Rueckweg.ZumBoard).ToHaveCountAsync(1);
         await sa.MeldeAbAsync();
-        await Rueckweg.DannTraegtDieSeiteKeinenRueckwegAsync(sa, "die Anmeldung");
+        await Rueckweg.DannTraegtDieSeiteKeinenRueckwegAsync(sa, "die Anmeldung nach dem Abmelden von Eigene API-Keys");
 
         await fall.GegebenJbMussSeinPasswortAendernAsync();
         await sa.MeldeAnAsync(Rueckweg.Jb, Rueckweg.PasswortVonJb);
