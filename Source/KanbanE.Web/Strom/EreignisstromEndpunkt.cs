@@ -143,6 +143,13 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
             return "sitzung";
         }
 
+        // Tiefenverteidigung (ADR-0045): die Pflicht wird nur zusammen mit dem Löschen aller Sitzungen gesetzt;
+        // liest der Herzschlag sie trotzdem, endet der Strom ohne weitere Abfrage.
+        if (frisch.MussPasswortAendern)
+        {
+            return "passwortpflicht";
+        }
+
         var sichtbar = await info.SichtbareBoardIdAsync(frisch, slug, ct);
         if (sichtbar != boardId)
         {
