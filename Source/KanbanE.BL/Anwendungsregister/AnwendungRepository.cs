@@ -15,6 +15,13 @@ public sealed class AnwendungRepository
         SELECT COUNT(*)
           FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Anwendung));
         """;
+    // Seit die Anwendung eine eigene Id hat (ADR-0049), prüft SQL Server die eindeutigen Schlüssel für Kürzel und Name
+    // in keiner zugesicherten Reihenfolge; unter der Sperre der Anlage entscheidet darum diese Abfrage über „Kürzel vergeben“.
+    private const string ZaehleGleichesKuerzel = """
+        SELECT COUNT(*)
+          FROM dbo.Anwendung
+         WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
+        """;
     private const string FuegeEin = """
         INSERT INTO dbo.Anwendung (Kuerzel, Name, Repository, GeaendertAm, GeaendertVonBenutzerId)
              VALUES (@Kuerzel, @Name, @Repository, @GeaendertAm, @BenutzerId);
@@ -102,6 +109,13 @@ public sealed class AnwendungRepository
         if (_nachDemZaehlen is not null)
         {
             await _nachDemZaehlen(ct);
+        }
+
+        var gleicheKuerzel = await transaktion.LiesAsync(ZaehleGleichesKuerzel, parameter, leser => leser.GetInt32(0), ct);
+        var istKuerzelVergeben = gleicheKuerzel.Single() > 0;
+        if (istKuerzelVergeben)
+        {
+            return Anwendungsausgang.KuerzelVergeben;
         }
 
         await transaktion.FuehreAusAsync(FuegeEin, parameter, ct);
