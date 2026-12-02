@@ -263,6 +263,32 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .felder-bild .aufgabe-daten{border-block-start:1px solid var(--kd-line)}
   .felder-titelzeile{grid-column:1 / -1;grid-row:2}
 }
+
+/* I0100 · Ansichten im bestehenden Aufgabenfenster. */
+.bild.fensterbild.ansichten-bild{height:365px}
+.bild.fensterbild.ansichten-bild:is(.s320,.s360){height:420px;border:0}
+.bild.fensterbild.ansichten-bild.s320{width:320px}
+.ansichten-bild .schleier{grid-template-rows:minmax(0,1fr)}
+.ansichten-bild .aufgabe-dialog{grid-template: auto auto minmax(0,1fr) / minmax(0,1fr)}
+.ansichten-band{min-width:0;overflow-x:auto;border-block-end:1px solid var(--kd-line);
+  scrollbar-width:thin;scrollbar-color:var(--kd-muted) var(--kd-sunken)}
+.ansichten-reiterliste{display:flex;width:max-content;padding-inline:var(--kd-s3)}
+.ansichten-reiter{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--kd-s2);
+  min-width:88px;min-height:48px;padding:0 var(--kd-s4);border:0;background:none;
+  color:var(--kd-muted);font:inherit;white-space:nowrap;cursor:pointer}
+.ansichten-reiter[aria-selected="true"]{color:var(--kd-accent-ink);font-weight:600}
+.ansichten-reiter[aria-selected="true"]::after{content:"";position:absolute;inset:auto 0 0;
+  height:2px;background:currentColor}
+.ansichten-bild .ansichten-reiter:is(.fokus,:focus-visible){outline-offset:-6px}
+.ansichten-zahl{padding:0 var(--kd-s2);background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.ansichten-bild .aufgabe-meldung{color:var(--kd-muted)}
+[id^="ansichten-"] .bst-kopf h3{margin:0 0 4px;font-size:16px;font-weight:600}
+@container (width < 600px){
+  .ansichten-reiterliste{padding-inline:0}
+  .ansichten-reiter{min-width:96px}
+}
+/* Nur für die statische Endaufnahme: Startposition rechts, Reiterfolge bleibt links nach rechts. */
+.ansichten-band--am-ende{direction:rtl}
 </style>
 </helmet>
 </head>
@@ -288,6 +314,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#aufgabe-notiz">Notiz für den Bau</a></li>
     <li><a href="#beschreibung">Beschreibung lesen und bearbeiten</a></li>
     <li><a href="#felder">Felder der Aufgabe bearbeiten</a></li>
+    <li><a href="#ansichten-uebersicht">Ansichten des Fensters</a></li>
   </ol>
   <p class="unter" style="margin-top:12px">Herkunft · I0108 · R00047</p>
   <ol class="verz" aria-label="Herkunft">
@@ -17422,6 +17449,1304 @@ Sehr langes Label Sehr langes Label Sehr langes Label </textarea>
       Esc wirkt ebenso. „Entwurf verwerfen“ führt die ursprünglich gewählte Navigation aus. Ohne geänderten
       Entwurf oder während des Sendens keine Rückfrage. Beim Neuladen oder Tab-Schließen gilt der native Browserhinweis.
     </li>
+  </ul>
+</section>
+
+<!-- I0100 · Ansichten des Fensters (R00048) -->
+<section class="bst" id="ansichten-uebersicht">
+  <div class="bst-kopf">
+    <h2>Ansichten des Fensters <span class="id">I0100 · R00048</span></h2>
+    <p>Gleicher Kopf, gleiche Adresse; das Ansichtsmenü liegt direkt unter dem Kopf.
+      Statische Zustände. Wortlaute und Gestaltung sind Vorschläge zur Freigabe durch den Product Owner.</p>
+  </div>
+  <ol class="verz">
+    <li><a href="#ansichten-inhalt">Inhalt · beim Öffnen</a></li>
+    <li><a href="#ansichten-zeiten">Zeiten · leer und fokussiert</a></li>
+    <li><a href="#ansichten-details">Details · leer</a></li>
+    <li><a href="#ansichten-verlauf">Verlauf · Platzhalter</a></li>
+    <li><a href="#ansichten-fehler">Fehler bleibt in der Ansicht</a></li>
+    <li><a href="#ansichten-schmal">320 und 360 px · nur das Reiterband scrollt</a></li>
+    <li><a href="#ansichten-ausblick">Ausblick · sieben Reiter</a></li>
+    <li><a href="#ansichten-notiz">Notiz für den Bau</a></li>
+  </ol>
+</section>
+
+<section class="bst" id="ansichten-inhalt">
+  <div class="bst-kopf"><h3>Inhalt · beim Öffnen</h3><p>Inhalt ist gewählt (Linie und Fettschrift); die Wahl ist auch ohne Fokusring sichtbar.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="light" data-zustand="ansichten-inhalt-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-inhalt-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-inhalt-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-inhalt-hell-1120-reiter-1"
+                  aria-controls="ansichten-inhalt-hell-1120-bereich-1" aria-selected="true" tabindex="0">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-inhalt-hell-1120-reiter-2"
+                  aria-controls="ansichten-inhalt-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-inhalt-hell-1120-reiter-3"
+                  aria-controls="ansichten-inhalt-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-inhalt-hell-1120-reiter-4"
+                  aria-controls="ansichten-inhalt-hell-1120-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-inhalt-hell-1120-bereich-1" aria-labelledby="ansichten-inhalt-hell-1120-reiter-1">
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="ansichten-inhalt-hell-1120-beschreibung">
+                    <div class="beschr-kopf">
+                      <h4 id="ansichten-inhalt-hell-1120-beschreibung">Beschreibung</h4>
+                      <button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-inhalt-hell-1120-bereich-2" aria-labelledby="ansichten-inhalt-hell-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-inhalt-hell-1120-bereich-3" aria-labelledby="ansichten-inhalt-hell-1120-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-inhalt-hell-1120-bereich-4" aria-labelledby="ansichten-inhalt-hell-1120-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="dark" data-zustand="ansichten-inhalt-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-inhalt-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-inhalt-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-inhalt-dunkel-1120-reiter-1"
+                  aria-controls="ansichten-inhalt-dunkel-1120-bereich-1" aria-selected="true" tabindex="0">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-inhalt-dunkel-1120-reiter-2"
+                  aria-controls="ansichten-inhalt-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-inhalt-dunkel-1120-reiter-3"
+                  aria-controls="ansichten-inhalt-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-inhalt-dunkel-1120-reiter-4"
+                  aria-controls="ansichten-inhalt-dunkel-1120-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-inhalt-dunkel-1120-bereich-1" aria-labelledby="ansichten-inhalt-dunkel-1120-reiter-1">
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="ansichten-inhalt-dunkel-1120-beschreibung">
+                    <div class="beschr-kopf">
+                      <h4 id="ansichten-inhalt-dunkel-1120-beschreibung">Beschreibung</h4>
+                      <button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-inhalt-dunkel-1120-bereich-2" aria-labelledby="ansichten-inhalt-dunkel-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-inhalt-dunkel-1120-bereich-3" aria-labelledby="ansichten-inhalt-dunkel-1120-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-inhalt-dunkel-1120-bereich-4" aria-labelledby="ansichten-inhalt-dunkel-1120-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="ansichten-zeiten">
+  <div class="bst-kopf"><h3>Zeiten · leer und fokussiert</h3><p>Der Ring kennzeichnet den Tastaturfokus zusätzlich zur Auswahllinie.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="light" data-zustand="ansichten-zeiten-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-zeiten-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-zeiten-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-zeiten-hell-1120-reiter-1"
+                  aria-controls="ansichten-zeiten-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-zeiten-hell-1120-reiter-2"
+                  aria-controls="ansichten-zeiten-hell-1120-bereich-2" aria-selected="true" tabindex="0">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-zeiten-hell-1120-reiter-3"
+                  aria-controls="ansichten-zeiten-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-zeiten-hell-1120-reiter-4"
+                  aria-controls="ansichten-zeiten-hell-1120-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-zeiten-hell-1120-bereich-1" aria-labelledby="ansichten-zeiten-hell-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-zeiten-hell-1120-bereich-2" aria-labelledby="ansichten-zeiten-hell-1120-reiter-2" tabindex="0">
+              <p>Noch keine Zeiten erfasst.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-zeiten-hell-1120-bereich-3" aria-labelledby="ansichten-zeiten-hell-1120-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-zeiten-hell-1120-bereich-4" aria-labelledby="ansichten-zeiten-hell-1120-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="dark" data-zustand="ansichten-zeiten-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-zeiten-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-zeiten-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-zeiten-dunkel-1120-reiter-1"
+                  aria-controls="ansichten-zeiten-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-zeiten-dunkel-1120-reiter-2"
+                  aria-controls="ansichten-zeiten-dunkel-1120-bereich-2" aria-selected="true" tabindex="0">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-zeiten-dunkel-1120-reiter-3"
+                  aria-controls="ansichten-zeiten-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-zeiten-dunkel-1120-reiter-4"
+                  aria-controls="ansichten-zeiten-dunkel-1120-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-zeiten-dunkel-1120-bereich-1" aria-labelledby="ansichten-zeiten-dunkel-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-zeiten-dunkel-1120-bereich-2" aria-labelledby="ansichten-zeiten-dunkel-1120-reiter-2" tabindex="0">
+              <p>Noch keine Zeiten erfasst.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-zeiten-dunkel-1120-bereich-3" aria-labelledby="ansichten-zeiten-dunkel-1120-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-zeiten-dunkel-1120-bereich-4" aria-labelledby="ansichten-zeiten-dunkel-1120-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="ansichten-details">
+  <div class="bst-kopf"><h3>Details · leer</h3><p>Es gibt noch keine Durchläufe.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="light" data-zustand="ansichten-details-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-details-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-details-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-details-hell-1120-reiter-1"
+                  aria-controls="ansichten-details-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-details-hell-1120-reiter-2"
+                  aria-controls="ansichten-details-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-details-hell-1120-reiter-3"
+                  aria-controls="ansichten-details-hell-1120-bereich-3" aria-selected="true" tabindex="0">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-details-hell-1120-reiter-4"
+                  aria-controls="ansichten-details-hell-1120-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-details-hell-1120-bereich-1" aria-labelledby="ansichten-details-hell-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-details-hell-1120-bereich-2" aria-labelledby="ansichten-details-hell-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-details-hell-1120-bereich-3" aria-labelledby="ansichten-details-hell-1120-reiter-3" tabindex="0">
+              <p>Noch keine Durchläufe erfasst.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-details-hell-1120-bereich-4" aria-labelledby="ansichten-details-hell-1120-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="dark" data-zustand="ansichten-details-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-details-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-details-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-details-dunkel-1120-reiter-1"
+                  aria-controls="ansichten-details-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-details-dunkel-1120-reiter-2"
+                  aria-controls="ansichten-details-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-details-dunkel-1120-reiter-3"
+                  aria-controls="ansichten-details-dunkel-1120-bereich-3" aria-selected="true" tabindex="0">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-details-dunkel-1120-reiter-4"
+                  aria-controls="ansichten-details-dunkel-1120-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-details-dunkel-1120-bereich-1" aria-labelledby="ansichten-details-dunkel-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-details-dunkel-1120-bereich-2" aria-labelledby="ansichten-details-dunkel-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-details-dunkel-1120-bereich-3" aria-labelledby="ansichten-details-dunkel-1120-reiter-3" tabindex="0">
+              <p>Noch keine Durchläufe erfasst.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-details-dunkel-1120-bereich-4" aria-labelledby="ansichten-details-dunkel-1120-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="ansichten-verlauf">
+  <div class="bst-kopf"><h3>Verlauf · Platzhalter</h3><p>Es kann bereits Ereignisse geben. Der Verlauf wird erst mit I0113 angezeigt.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="light" data-zustand="ansichten-verlauf-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-verlauf-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-verlauf-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-verlauf-hell-1120-reiter-1"
+                  aria-controls="ansichten-verlauf-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-verlauf-hell-1120-reiter-2"
+                  aria-controls="ansichten-verlauf-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-verlauf-hell-1120-reiter-3"
+                  aria-controls="ansichten-verlauf-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-verlauf-hell-1120-reiter-4"
+                  aria-controls="ansichten-verlauf-hell-1120-bereich-4" aria-selected="true" tabindex="0">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-verlauf-hell-1120-bereich-1" aria-labelledby="ansichten-verlauf-hell-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-verlauf-hell-1120-bereich-2" aria-labelledby="ansichten-verlauf-hell-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-verlauf-hell-1120-bereich-3" aria-labelledby="ansichten-verlauf-hell-1120-reiter-3" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-verlauf-hell-1120-bereich-4" aria-labelledby="ansichten-verlauf-hell-1120-reiter-4" tabindex="0">
+              <p>Der Verlauf wird noch nicht angezeigt.</p>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="dark" data-zustand="ansichten-verlauf-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-verlauf-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-verlauf-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-verlauf-dunkel-1120-reiter-1"
+                  aria-controls="ansichten-verlauf-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-verlauf-dunkel-1120-reiter-2"
+                  aria-controls="ansichten-verlauf-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-verlauf-dunkel-1120-reiter-3"
+                  aria-controls="ansichten-verlauf-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-verlauf-dunkel-1120-reiter-4"
+                  aria-controls="ansichten-verlauf-dunkel-1120-bereich-4" aria-selected="true" tabindex="0">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-verlauf-dunkel-1120-bereich-1" aria-labelledby="ansichten-verlauf-dunkel-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-verlauf-dunkel-1120-bereich-2" aria-labelledby="ansichten-verlauf-dunkel-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-verlauf-dunkel-1120-bereich-3" aria-labelledby="ansichten-verlauf-dunkel-1120-reiter-3" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-verlauf-dunkel-1120-bereich-4" aria-labelledby="ansichten-verlauf-dunkel-1120-reiter-4" tabindex="0">
+              <p>Der Verlauf wird noch nicht angezeigt.</p>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="ansichten-fehler">
+  <div class="bst-kopf"><h3>Fehler bleibt in der Ansicht</h3><p>Beispiel: Details konnte nicht gezeichnet werden. Kopf, Reiter und andere Ansichten bleiben bedienbar.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="light" data-zustand="ansichten-fehler-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-fehler-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-fehler-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-fehler-hell-1120-reiter-1"
+                  aria-controls="ansichten-fehler-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-fehler-hell-1120-reiter-2"
+                  aria-controls="ansichten-fehler-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-fehler-hell-1120-reiter-3"
+                  aria-controls="ansichten-fehler-hell-1120-bereich-3" aria-selected="true" tabindex="0">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-fehler-hell-1120-reiter-4"
+                  aria-controls="ansichten-fehler-hell-1120-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-fehler-hell-1120-bereich-1" aria-labelledby="ansichten-fehler-hell-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-fehler-hell-1120-bereich-2" aria-labelledby="ansichten-fehler-hell-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-fehler-hell-1120-bereich-3" aria-labelledby="ansichten-fehler-hell-1120-reiter-3" tabindex="0">
+              <p class="aufgabe-fehler" role="alert">Diese Ansicht konnte nicht angezeigt werden.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-fehler-hell-1120-bereich-4" aria-labelledby="ansichten-fehler-hell-1120-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="dark" data-zustand="ansichten-fehler-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-fehler-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-fehler-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-fehler-dunkel-1120-reiter-1"
+                  aria-controls="ansichten-fehler-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-fehler-dunkel-1120-reiter-2"
+                  aria-controls="ansichten-fehler-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-fehler-dunkel-1120-reiter-3"
+                  aria-controls="ansichten-fehler-dunkel-1120-bereich-3" aria-selected="true" tabindex="0">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-fehler-dunkel-1120-reiter-4"
+                  aria-controls="ansichten-fehler-dunkel-1120-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-fehler-dunkel-1120-bereich-1" aria-labelledby="ansichten-fehler-dunkel-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-fehler-dunkel-1120-bereich-2" aria-labelledby="ansichten-fehler-dunkel-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-fehler-dunkel-1120-bereich-3" aria-labelledby="ansichten-fehler-dunkel-1120-reiter-3" tabindex="0">
+              <p class="aufgabe-fehler" role="alert">Diese Ansicht konnte nicht angezeigt werden.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-fehler-dunkel-1120-bereich-4" aria-labelledby="ansichten-fehler-dunkel-1120-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="ansichten-schmal">
+  <div class="bst-kopf"><h3>320 und 360 px · nur das Reiterband scrollt</h3><p>Anfang und Ende nach der Tastaturwahl. Der gewählte Reiter samt Fokusring ist ganz sichtbar; das Fenster bleibt am Platz.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Anfang</figcaption>
+      <div class="bild fensterbild ansichten-bild s320 touch" data-theme="light" data-zustand="ansichten-schmal-anfang-hell-320">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-schmal-anfang-hell-320-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-schmal-anfang-hell-320-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-schmal-anfang-hell-320-reiter-1"
+                  aria-controls="ansichten-schmal-anfang-hell-320-bereich-1" aria-selected="true" tabindex="0">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-hell-320-reiter-2"
+                  aria-controls="ansichten-schmal-anfang-hell-320-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-hell-320-reiter-3"
+                  aria-controls="ansichten-schmal-anfang-hell-320-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-hell-320-reiter-4"
+                  aria-controls="ansichten-schmal-anfang-hell-320-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-hell-320-bereich-1" aria-labelledby="ansichten-schmal-anfang-hell-320-reiter-1">
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="ansichten-schmal-anfang-hell-320-beschreibung">
+                    <div class="beschr-kopf">
+                      <h4 id="ansichten-schmal-anfang-hell-320-beschreibung">Beschreibung</h4>
+                      <button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-hell-320-bereich-2" aria-labelledby="ansichten-schmal-anfang-hell-320-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-hell-320-bereich-3" aria-labelledby="ansichten-schmal-anfang-hell-320-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-hell-320-bereich-4" aria-labelledby="ansichten-schmal-anfang-hell-320-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Anfang</figcaption>
+      <div class="bild fensterbild ansichten-bild s320 touch" data-theme="dark" data-zustand="ansichten-schmal-anfang-dunkel-320">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-schmal-anfang-dunkel-320-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-schmal-anfang-dunkel-320-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-schmal-anfang-dunkel-320-reiter-1"
+                  aria-controls="ansichten-schmal-anfang-dunkel-320-bereich-1" aria-selected="true" tabindex="0">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-dunkel-320-reiter-2"
+                  aria-controls="ansichten-schmal-anfang-dunkel-320-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-dunkel-320-reiter-3"
+                  aria-controls="ansichten-schmal-anfang-dunkel-320-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-dunkel-320-reiter-4"
+                  aria-controls="ansichten-schmal-anfang-dunkel-320-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-dunkel-320-bereich-1" aria-labelledby="ansichten-schmal-anfang-dunkel-320-reiter-1">
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="ansichten-schmal-anfang-dunkel-320-beschreibung">
+                    <div class="beschr-kopf">
+                      <h4 id="ansichten-schmal-anfang-dunkel-320-beschreibung">Beschreibung</h4>
+                      <button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-dunkel-320-bereich-2" aria-labelledby="ansichten-schmal-anfang-dunkel-320-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-dunkel-320-bereich-3" aria-labelledby="ansichten-schmal-anfang-dunkel-320-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-dunkel-320-bereich-4" aria-labelledby="ansichten-schmal-anfang-dunkel-320-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Ende</figcaption>
+      <div class="bild fensterbild ansichten-bild s320 touch" data-theme="light" data-zustand="ansichten-schmal-ende-hell-320">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-schmal-ende-hell-320-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-schmal-ende-hell-320-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band ansichten-band--am-ende">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-hell-320-reiter-1"
+                  aria-controls="ansichten-schmal-ende-hell-320-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-hell-320-reiter-2"
+                  aria-controls="ansichten-schmal-ende-hell-320-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-hell-320-reiter-3"
+                  aria-controls="ansichten-schmal-ende-hell-320-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-schmal-ende-hell-320-reiter-4"
+                  aria-controls="ansichten-schmal-ende-hell-320-bereich-4" aria-selected="true" tabindex="0">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-hell-320-bereich-1" aria-labelledby="ansichten-schmal-ende-hell-320-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-hell-320-bereich-2" aria-labelledby="ansichten-schmal-ende-hell-320-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-hell-320-bereich-3" aria-labelledby="ansichten-schmal-ende-hell-320-reiter-3" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-schmal-ende-hell-320-bereich-4" aria-labelledby="ansichten-schmal-ende-hell-320-reiter-4" tabindex="0">
+              <p>Der Verlauf wird noch nicht angezeigt.</p>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Ende</figcaption>
+      <div class="bild fensterbild ansichten-bild s320 touch" data-theme="dark" data-zustand="ansichten-schmal-ende-dunkel-320">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-schmal-ende-dunkel-320-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-schmal-ende-dunkel-320-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band ansichten-band--am-ende">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-dunkel-320-reiter-1"
+                  aria-controls="ansichten-schmal-ende-dunkel-320-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-dunkel-320-reiter-2"
+                  aria-controls="ansichten-schmal-ende-dunkel-320-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-dunkel-320-reiter-3"
+                  aria-controls="ansichten-schmal-ende-dunkel-320-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-schmal-ende-dunkel-320-reiter-4"
+                  aria-controls="ansichten-schmal-ende-dunkel-320-bereich-4" aria-selected="true" tabindex="0">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-dunkel-320-bereich-1" aria-labelledby="ansichten-schmal-ende-dunkel-320-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-dunkel-320-bereich-2" aria-labelledby="ansichten-schmal-ende-dunkel-320-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-dunkel-320-bereich-3" aria-labelledby="ansichten-schmal-ende-dunkel-320-reiter-3" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-schmal-ende-dunkel-320-bereich-4" aria-labelledby="ansichten-schmal-ende-dunkel-320-reiter-4" tabindex="0">
+              <p>Der Verlauf wird noch nicht angezeigt.</p>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Anfang</figcaption>
+      <div class="bild fensterbild ansichten-bild s360 touch" data-theme="light" data-zustand="ansichten-schmal-anfang-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-schmal-anfang-hell-360-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-schmal-anfang-hell-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-schmal-anfang-hell-360-reiter-1"
+                  aria-controls="ansichten-schmal-anfang-hell-360-bereich-1" aria-selected="true" tabindex="0">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-hell-360-reiter-2"
+                  aria-controls="ansichten-schmal-anfang-hell-360-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-hell-360-reiter-3"
+                  aria-controls="ansichten-schmal-anfang-hell-360-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-hell-360-reiter-4"
+                  aria-controls="ansichten-schmal-anfang-hell-360-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-hell-360-bereich-1" aria-labelledby="ansichten-schmal-anfang-hell-360-reiter-1">
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="ansichten-schmal-anfang-hell-360-beschreibung">
+                    <div class="beschr-kopf">
+                      <h4 id="ansichten-schmal-anfang-hell-360-beschreibung">Beschreibung</h4>
+                      <button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-hell-360-bereich-2" aria-labelledby="ansichten-schmal-anfang-hell-360-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-hell-360-bereich-3" aria-labelledby="ansichten-schmal-anfang-hell-360-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-hell-360-bereich-4" aria-labelledby="ansichten-schmal-anfang-hell-360-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Anfang</figcaption>
+      <div class="bild fensterbild ansichten-bild s360 touch" data-theme="dark" data-zustand="ansichten-schmal-anfang-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-schmal-anfang-dunkel-360-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-schmal-anfang-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-schmal-anfang-dunkel-360-reiter-1"
+                  aria-controls="ansichten-schmal-anfang-dunkel-360-bereich-1" aria-selected="true" tabindex="0">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-dunkel-360-reiter-2"
+                  aria-controls="ansichten-schmal-anfang-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-dunkel-360-reiter-3"
+                  aria-controls="ansichten-schmal-anfang-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-anfang-dunkel-360-reiter-4"
+                  aria-controls="ansichten-schmal-anfang-dunkel-360-bereich-4" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-dunkel-360-bereich-1" aria-labelledby="ansichten-schmal-anfang-dunkel-360-reiter-1">
+              <div class="aufgabe-raster">
+                <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                  <h4>Boards und Spalten</h4>
+                  <table aria-label="Sichtbare Platzierungen">
+                    <thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                    <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody>
+                  </table>
+                  <h4>Zuständige</h4>
+                  <ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+                </section>
+                <div class="aufgabe-frei">
+                  <section class="beschr" aria-labelledby="ansichten-schmal-anfang-dunkel-360-beschreibung">
+                    <div class="beschr-kopf">
+                      <h4 id="ansichten-schmal-anfang-dunkel-360-beschreibung">Beschreibung</h4>
+                      <button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/>
+                        </svg>
+                      </button>
+                    </div>
+                    <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-dunkel-360-bereich-2" aria-labelledby="ansichten-schmal-anfang-dunkel-360-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-dunkel-360-bereich-3" aria-labelledby="ansichten-schmal-anfang-dunkel-360-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-anfang-dunkel-360-bereich-4" aria-labelledby="ansichten-schmal-anfang-dunkel-360-reiter-4" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Ende</figcaption>
+      <div class="bild fensterbild ansichten-bild s360 touch" data-theme="light" data-zustand="ansichten-schmal-ende-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-schmal-ende-hell-360-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-schmal-ende-hell-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band ansichten-band--am-ende">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-hell-360-reiter-1"
+                  aria-controls="ansichten-schmal-ende-hell-360-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-hell-360-reiter-2"
+                  aria-controls="ansichten-schmal-ende-hell-360-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-hell-360-reiter-3"
+                  aria-controls="ansichten-schmal-ende-hell-360-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-schmal-ende-hell-360-reiter-4"
+                  aria-controls="ansichten-schmal-ende-hell-360-bereich-4" aria-selected="true" tabindex="0">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-hell-360-bereich-1" aria-labelledby="ansichten-schmal-ende-hell-360-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-hell-360-bereich-2" aria-labelledby="ansichten-schmal-ende-hell-360-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-hell-360-bereich-3" aria-labelledby="ansichten-schmal-ende-hell-360-reiter-3" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-schmal-ende-hell-360-bereich-4" aria-labelledby="ansichten-schmal-ende-hell-360-reiter-4" tabindex="0">
+              <p>Der Verlauf wird noch nicht angezeigt.</p>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Ende</figcaption>
+      <div class="bild fensterbild ansichten-bild s360 touch" data-theme="dark" data-zustand="ansichten-schmal-ende-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-schmal-ende-dunkel-360-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-schmal-ende-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band ansichten-band--am-ende">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-dunkel-360-reiter-1"
+                  aria-controls="ansichten-schmal-ende-dunkel-360-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-dunkel-360-reiter-2"
+                  aria-controls="ansichten-schmal-ende-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-schmal-ende-dunkel-360-reiter-3"
+                  aria-controls="ansichten-schmal-ende-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-schmal-ende-dunkel-360-reiter-4"
+                  aria-controls="ansichten-schmal-ende-dunkel-360-bereich-4" aria-selected="true" tabindex="0">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-dunkel-360-bereich-1" aria-labelledby="ansichten-schmal-ende-dunkel-360-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-dunkel-360-bereich-2" aria-labelledby="ansichten-schmal-ende-dunkel-360-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-schmal-ende-dunkel-360-bereich-3" aria-labelledby="ansichten-schmal-ende-dunkel-360-reiter-3" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-schmal-ende-dunkel-360-bereich-4" aria-labelledby="ansichten-schmal-ende-dunkel-360-reiter-4" tabindex="0">
+              <p>Der Verlauf wird noch nicht angezeigt.</p>
+            </div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst" id="ansichten-ausblick">
+  <div class="bst-kopf"><h3>Ausblick · sieben Reiter</h3><p>Nur eine Skizze für Folgekarten: Kosten, Commits und Läufe kommen mit ihren Daten und Modulen. „Commits 3“ zeigt eine mögliche Zahl am Reiter; heute erscheint keine Zahl. Verlauf bleibt zuletzt.</p></div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="light" data-zustand="ansichten-ausblick-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-ausblick-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-ausblick-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-1120-reiter-1"
+                  aria-controls="ansichten-ausblick-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-1120-reiter-2"
+                  aria-controls="ansichten-ausblick-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-1120-reiter-3"
+                  aria-controls="ansichten-ausblick-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-1120-reiter-4"
+                  aria-controls="ansichten-ausblick-hell-1120-bereich-4" aria-selected="false" tabindex="-1">Kosten</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-ausblick-hell-1120-reiter-5"
+                  aria-controls="ansichten-ausblick-hell-1120-bereich-5" aria-selected="true" tabindex="0">Commits <span class="ansichten-zahl mono">3</span></button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-1120-reiter-6"
+                  aria-controls="ansichten-ausblick-hell-1120-bereich-6" aria-selected="false" tabindex="-1">Läufe</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-1120-reiter-7"
+                  aria-controls="ansichten-ausblick-hell-1120-bereich-7" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-1120-bereich-1" aria-labelledby="ansichten-ausblick-hell-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-1120-bereich-2" aria-labelledby="ansichten-ausblick-hell-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-1120-bereich-3" aria-labelledby="ansichten-ausblick-hell-1120-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-1120-bereich-4" aria-labelledby="ansichten-ausblick-hell-1120-reiter-4" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-ausblick-hell-1120-bereich-5" aria-labelledby="ansichten-ausblick-hell-1120-reiter-5" tabindex="0">
+              <p>Hier stehen später die Commit-Verweise dieser Aufgabe.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-1120-bereich-6" aria-labelledby="ansichten-ausblick-hell-1120-reiter-6" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-1120-bereich-7" aria-labelledby="ansichten-ausblick-hell-1120-reiter-7" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild ansichten-bild" data-theme="dark" data-zustand="ansichten-ausblick-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-ausblick-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-ausblick-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-1120-reiter-1"
+                  aria-controls="ansichten-ausblick-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-1120-reiter-2"
+                  aria-controls="ansichten-ausblick-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-1120-reiter-3"
+                  aria-controls="ansichten-ausblick-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-1120-reiter-4"
+                  aria-controls="ansichten-ausblick-dunkel-1120-bereich-4" aria-selected="false" tabindex="-1">Kosten</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-ausblick-dunkel-1120-reiter-5"
+                  aria-controls="ansichten-ausblick-dunkel-1120-bereich-5" aria-selected="true" tabindex="0">Commits <span class="ansichten-zahl mono">3</span></button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-1120-reiter-6"
+                  aria-controls="ansichten-ausblick-dunkel-1120-bereich-6" aria-selected="false" tabindex="-1">Läufe</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-1120-reiter-7"
+                  aria-controls="ansichten-ausblick-dunkel-1120-bereich-7" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-1120-bereich-1" aria-labelledby="ansichten-ausblick-dunkel-1120-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-1120-bereich-2" aria-labelledby="ansichten-ausblick-dunkel-1120-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-1120-bereich-3" aria-labelledby="ansichten-ausblick-dunkel-1120-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-1120-bereich-4" aria-labelledby="ansichten-ausblick-dunkel-1120-reiter-4" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-ausblick-dunkel-1120-bereich-5" aria-labelledby="ansichten-ausblick-dunkel-1120-reiter-5" tabindex="0">
+              <p>Hier stehen später die Commit-Verweise dieser Aufgabe.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-1120-bereich-6" aria-labelledby="ansichten-ausblick-dunkel-1120-reiter-6" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-1120-bereich-7" aria-labelledby="ansichten-ausblick-dunkel-1120-reiter-7" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px</figcaption>
+      <div class="bild fensterbild ansichten-bild s320 touch" data-theme="light" data-zustand="ansichten-ausblick-hell-320">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-ausblick-hell-320-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-ausblick-hell-320-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band ansichten-band--am-ende">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-320-reiter-1"
+                  aria-controls="ansichten-ausblick-hell-320-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-320-reiter-2"
+                  aria-controls="ansichten-ausblick-hell-320-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-320-reiter-3"
+                  aria-controls="ansichten-ausblick-hell-320-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-320-reiter-4"
+                  aria-controls="ansichten-ausblick-hell-320-bereich-4" aria-selected="false" tabindex="-1">Kosten</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-ausblick-hell-320-reiter-5"
+                  aria-controls="ansichten-ausblick-hell-320-bereich-5" aria-selected="true" tabindex="0">Commits <span class="ansichten-zahl mono">3</span></button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-320-reiter-6"
+                  aria-controls="ansichten-ausblick-hell-320-bereich-6" aria-selected="false" tabindex="-1">Läufe</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-hell-320-reiter-7"
+                  aria-controls="ansichten-ausblick-hell-320-bereich-7" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-320-bereich-1" aria-labelledby="ansichten-ausblick-hell-320-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-320-bereich-2" aria-labelledby="ansichten-ausblick-hell-320-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-320-bereich-3" aria-labelledby="ansichten-ausblick-hell-320-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-320-bereich-4" aria-labelledby="ansichten-ausblick-hell-320-reiter-4" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-ausblick-hell-320-bereich-5" aria-labelledby="ansichten-ausblick-hell-320-reiter-5" tabindex="0">
+              <p>Hier stehen später die Commit-Verweise dieser Aufgabe.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-320-bereich-6" aria-labelledby="ansichten-ausblick-hell-320-reiter-6" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-hell-320-bereich-7" aria-labelledby="ansichten-ausblick-hell-320-reiter-7" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px</figcaption>
+      <div class="bild fensterbild ansichten-bild s320 touch" data-theme="dark" data-zustand="ansichten-ausblick-dunkel-320">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#2 Rechnung prüfen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+              <div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="ansichten-ausblick-dunkel-320-titel">
+            <header class="aufgabe-kopf">
+              <h3 class="aufgabe-titel" id="ansichten-ausblick-dunkel-320-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+              <div class="aufgabe-knopfleiste">
+                <div class="aufgabe-aktionen">
+                  <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                </div>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+            </header>
+            <div class="ansichten-band ansichten-band--am-ende">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten" dir="ltr">
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-320-reiter-1"
+                  aria-controls="ansichten-ausblick-dunkel-320-bereich-1" aria-selected="false" tabindex="-1">Inhalt</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-320-reiter-2"
+                  aria-controls="ansichten-ausblick-dunkel-320-bereich-2" aria-selected="false" tabindex="-1">Zeiten</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-320-reiter-3"
+                  aria-controls="ansichten-ausblick-dunkel-320-bereich-3" aria-selected="false" tabindex="-1">Details</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-320-reiter-4"
+                  aria-controls="ansichten-ausblick-dunkel-320-bereich-4" aria-selected="false" tabindex="-1">Kosten</button>
+                <button type="button" class="ansichten-reiter fokus" role="tab" id="ansichten-ausblick-dunkel-320-reiter-5"
+                  aria-controls="ansichten-ausblick-dunkel-320-bereich-5" aria-selected="true" tabindex="0">Commits <span class="ansichten-zahl mono">3</span></button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-320-reiter-6"
+                  aria-controls="ansichten-ausblick-dunkel-320-bereich-6" aria-selected="false" tabindex="-1">Läufe</button>
+                <button type="button" class="ansichten-reiter" role="tab" id="ansichten-ausblick-dunkel-320-reiter-7"
+                  aria-controls="ansichten-ausblick-dunkel-320-bereich-7" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-320-bereich-1" aria-labelledby="ansichten-ausblick-dunkel-320-reiter-1" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-320-bereich-2" aria-labelledby="ansichten-ausblick-dunkel-320-reiter-2" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-320-bereich-3" aria-labelledby="ansichten-ausblick-dunkel-320-reiter-3" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-320-bereich-4" aria-labelledby="ansichten-ausblick-dunkel-320-reiter-4" hidden></div>
+            <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="ansichten-ausblick-dunkel-320-bereich-5" aria-labelledby="ansichten-ausblick-dunkel-320-reiter-5" tabindex="0">
+              <p>Hier stehen später die Commit-Verweise dieser Aufgabe.</p>
+            </div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-320-bereich-6" aria-labelledby="ansichten-ausblick-dunkel-320-reiter-6" hidden></div>
+            <div class="aufgabe-rolle" role="tabpanel" id="ansichten-ausblick-dunkel-320-bereich-7" aria-labelledby="ansichten-ausblick-dunkel-320-reiter-7" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="bst notiz" id="ansichten-notiz">
+  <div class="bst-kopf"><h3>Ansichten · Notiz für den Bau</h3></div>
+  <ul>
+    <li><b>Wahl und Fokus:</b> „Ansichten“ ist der Name der <code>tablist</code>. Linie und Fettschrift zeigen die Wahl,
+      der separate Innenring den Tastaturfokus. Genau der gewählte Reiter ist ein Tab-Halt; Tab führt in die
+      gezeigte Ansicht (bei reinem Text in den Bereich selbst). Links/rechts wählen und fokussieren umlaufend,
+      Pos1/Ende wählen und fokussieren den ersten/letzten Reiter. Hoch und runter ändern die Wahl nicht.</li>
+    <li><b>Schmale Breite:</b> 48 px Reiterhöhe, kein Umbruch; nur das Band scrollt waagerecht. Bei Wahl oder Fokus
+      den Reiter vollständig in das Band holen, ohne Fenster oder Inhalt seitlich zu verschieben. Die Endaufnahmen
+      zeigen die Zielposition, keine Simulation der Tastatursteuerung.</li>
+    <li><b>Anzeige:</b> Inhalt beginnt gewählt; die gegebene Reihenfolge bleibt. Empfehlung an die Architektur:
+      Servernamen ohne angemeldetes Modul nicht als Reiter zeigen. Ein Fehler bleibt im betroffenen Bereich und
+      lässt den Wechsel zu den anderen Ansichten zu.</li>
+    <li><b>Entwurf und Nachlesen:</b> Wechsel sendet nichts und verwirft keinen Entwurf. Nachlesen hält die Wahl
+      und den Fokus. Mit geändertem Entwurf und Esc, ✕ oder Zurück aus einer anderen Ansicht erst Inhalt zeigen,
+      dann <a href="#beschreibung-verwerfen">„Entwurf verwerfen?“</a> mit Fokus auf „Weiter bearbeiten“.
+      Ohne Entwurf schließt Esc das Fenster wie bisher.</li>
+    <li><b>Gestaltung:</b> Typografie, eckige Flächen, Kopf und Meldungsfarben wie „Beschreibung“ und „Felder“;
+      Projekt-Tokens unverändert. <a href="https://m3.material.io/components/tabs/overview">Material 3 Tabs</a>
+      als Lesart für gleichrangige Ansichten mit Auswahllinie, nicht als neues Design-System.</li>
   </ul>
 </section>
 </main>
