@@ -149,6 +149,12 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     public Task<Apiantwort> WennDieSitzungAbgemeldetWirdAsync(string cookie) => _anmeldung.WennSichEinClientAbmeldetAsync(cookie);
 
+    // Der Server erfährt vom Schließen erst über das Netz; die Zeile strom.beendet steht, sobald er den Platz freigegeben hat.
+    public Task<bool> HatDerServerStroemeBeendetAsync(int anzahl) =>
+        _anmeldung.ProtokollEnthaeltBinnenSekundenAsync(_ => BeendeteStroeme() >= anzahl, 10);
+
+    private int BeendeteStroeme() => _anmeldung.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "strom.beendet");
+
     public Task<Apiantwort> WennStromMitAbfrageAngefordertWirdAsync(string abfrage, string cookie) =>
         Boards.VersucheStromMitAbfrageAsync(abfrage, cookie);
 

@@ -143,8 +143,12 @@ public sealed class BoardInfostromTests
                 await board.WennInfoereignisseGelesenWerdenAsync(jb, _ => Task.CompletedTask);
             });
         });
+        Assert.That(await board.HatDerServerStroemeBeendetAsync(11), Is.True, "zehn Ströme von mi und einer von jb");
         await board.WennInfoereignisseGelesenWerdenAsync(mi, _ => Task.CompletedTask);
+        Assert.That(await board.HatDerServerStroemeBeendetAsync(12), Is.True, "das Protokoll ist bis zum Ende des wiedergeöffneten Stroms gelesen");
         var boardId = await board.BoardIdAsync(AufgabeAnlegen.Board);
+        var wiedergeoeffnet = board.Konsolenprotokoll().Last(zeile => zeile.Ereignis == "strom.geoeffnet");
+        Assert.That(wiedergeoeffnet.Zahl("offen"), Is.EqualTo(1), "alle zehn Plätze von mi sind wieder frei");
         var abweisung = board.Konsolenprotokoll().Single(zeile => zeile.Ereignis == "strom.abgewiesen");
         Assert.That(abweisung.Text("grund"), Is.EqualTo("strom.zu-viele"));
         Assert.That(abweisung.Zahl("boardid"), Is.EqualTo(boardId));
