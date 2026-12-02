@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
+using NUnit.Framework.Constraints;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -9,7 +11,11 @@ internal sealed partial class FehlversucheBremsen : IAsyncDisposable
     public const string Superadmin = "superadmin";
     public const string FalschesPasswort = "mi-passwort-0816";
 
+    private const int ErsteWartezeitInSekunden = 30;
+    private static readonly TimeSpan Uhrenabgleich = TimeSpan.FromMilliseconds(100);
+
     private readonly AnmeldenUndAbmelden _anmelden;
+    private readonly Stopwatch _uhrDesTestfalls = Stopwatch.StartNew();
 
     private FehlversucheBremsen(AnmeldenUndAbmelden anmelden)
     {
@@ -28,16 +34,30 @@ internal sealed partial class FehlversucheBremsen : IAsyncDisposable
         for (var versuch = 1; versuch <= anzahl; versuch++)
         {
             var antwort = await WennSichEinClientAnmeldetAsync(anmeldename, FalschesPasswort);
-            if (antwort.Status != 401)
-            {
-                throw new InvalidOperationException($"Fehlversuch {versuch} von {anmeldename} antwortete {antwort.Status}: {antwort.Inhalt}");
-            }
+            StelleFehlversuchSicher(antwort, anmeldename, versuch);
         }
+    }
+
+    // Der letzte Fehlversuch beginnt die Sperre; sein Fenster begrenzt, wann der Server sie gebucht hat.
+    public async Task<Anfragefenster> GegebenFehlversucheMitFensterDesLetztenAsync(string anmeldename, int anzahl)
+    {
+        await GegebenFehlversucheAsync(anmeldename, anzahl - 1);
+        var (antwort, fenster) = await WennSichEinClientMitFensterAnmeldetAsync(anmeldename, FalschesPasswort);
+        StelleFehlversuchSicher(antwort, anmeldename, anzahl);
+        return fenster;
     }
 
     public async Task<Apiantwort> WennSichEinClientAnmeldetAsync(string anmeldename, string passwort)
     {
         return await _anmelden.WennSichEinClientAnmeldetAsync(anmeldename, passwort);
+    }
+
+    public async Task<(Apiantwort Antwort, Anfragefenster Fenster)> WennSichEinClientMitFensterAnmeldetAsync(string anmeldename, string passwort)
+    {
+        var gesendet = _uhrDesTestfalls.Elapsed;
+        var antwort = await WennSichEinClientAnmeldetAsync(anmeldename, passwort);
+        var beantwortet = _uhrDesTestfalls.Elapsed;
+        return (antwort, new Anfragefenster(gesendet, beantwortet));
     }
 
     public async Task<IReadOnlyList<(string Anmeldename, Apiantwort Antwort)>> WennGleichzeitigAnmeldungenMitFalschemPasswortKommenAsync(IReadOnlyList<string> anmeldenamen)
@@ -77,11 +97,35 @@ internal sealed partial class FehlversucheBremsen : IAsyncDisposable
         return int.Parse(treffer.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    // Die Regel (R00011): gesperrt bis 30 s nach dem fünften Fehlversuch, gemeldet in ganzen Sekunden, aufgerundet, mindestens 1.
+    // Gebucht und abgefragt wird je irgendwann innerhalb der Fenster; die Spanne gilt für jeden Namen, wie lange die Schritte unter Last auch dauern.
+    public static IResolveConstraint WartezeitNachDerErstenSperre(Anfragefenster sperrbeginn, Anfragefenster abfrage)
+    {
+        var erste = TimeSpan.FromSeconds(ErsteWartezeitInSekunden);
+        var laengsterAbstand = abfrage.Beantwortet - sperrbeginn.Gesendet + Uhrenabgleich;
+        var kuerzesterAbstand = abfrage.Gesendet - sperrbeginn.Beantwortet - Uhrenabgleich;
+        return Is.InRange(GanzeSekunden(erste - laengsterAbstand), GanzeSekunden(erste - kuerzesterAbstand));
+    }
+
     public static string OhneDatumUndZahl(Apiantwort antwort)
     {
         var koepfe = antwort.Kopfzeilen.Where(zeile => !zeile.StartsWith("date: ", StringComparison.Ordinal));
         var text = $"{antwort.Status}|{antwort.Inhalt}|{string.Join(";", koepfe)}";
         return Zahlen().Replace(text, "N");
+    }
+
+    private static void StelleFehlversuchSicher(Apiantwort antwort, string anmeldename, int versuch)
+    {
+        if (antwort.Status != 401)
+        {
+            throw new InvalidOperationException($"Fehlversuch {versuch} von {anmeldename} antwortete {antwort.Status}: {antwort.Inhalt}");
+        }
+    }
+
+    private static int GanzeSekunden(TimeSpan rest)
+    {
+        var aufgerundet = (int)Math.Ceiling(rest.TotalSeconds);
+        return Math.Max(1, aufgerundet);
     }
 
     public async ValueTask DisposeAsync()

@@ -49,17 +49,19 @@ public class FehlversucheBremsenTests
     public async Task Wenn_mi_und_der_unbekannte_name_xy_je_fuenf_fehlversuche_haben_dann_gleicht_die_antwort_fuer_xy_der_fuer_mi()
     {
         await using var bremsen = await FehlversucheBremsen.GegebenMiMitPasswortAsync();
-        await bremsen.GegebenFehlversucheAsync(Mi, 5);
-        await bremsen.GegebenFehlversucheAsync("xy", 5);
+        var sperrbeginnMi = await bremsen.GegebenFehlversucheMitFensterDesLetztenAsync(Mi, 5);
+        var sperrbeginnXy = await bremsen.GegebenFehlversucheMitFensterDesLetztenAsync("xy", 5);
 
-        var fuerMi = await bremsen.WennSichEinClientAnmeldetAsync(Mi, PasswortVonMi);
-        var fuerXy = await bremsen.WennSichEinClientAnmeldetAsync("xy", PasswortVonMi);
+        var (fuerMi, abfrageMi) = await bremsen.WennSichEinClientMitFensterAnmeldetAsync(Mi, PasswortVonMi);
+        var (fuerXy, abfrageXy) = await bremsen.WennSichEinClientMitFensterAnmeldetAsync("xy", PasswortVonMi);
 
         Assert.That(fuerMi.Status, Is.EqualTo(429), fuerMi.Inhalt);
         Assert.That(fuerXy.Status, Is.EqualTo(429), fuerXy.Inhalt);
         Assert.That(FehlversucheBremsen.OhneDatumUndZahl(fuerXy), Is.EqualTo(FehlversucheBremsen.OhneDatumUndZahl(fuerMi)));
         Assert.That(FehlversucheBremsen.OhneDatumUndZahl(fuerMi), Does.Contain("retry-after: N"), "Positivkontrolle: die Köpfe wurden gelesen");
-        Assert.That(FehlversucheBremsen.WartezeitAus(fuerXy), Is.InRange(FehlversucheBremsen.WartezeitAus(fuerMi) - 1, FehlversucheBremsen.WartezeitAus(fuerMi) + 1));
+        Assert.That(FehlversucheBremsen.WartezeitAus(fuerMi), FehlversucheBremsen.WartezeitNachDerErstenSperre(sperrbeginnMi, abfrageMi));
+        Assert.That(FehlversucheBremsen.WartezeitAus(fuerXy), FehlversucheBremsen.WartezeitNachDerErstenSperre(sperrbeginnXy, abfrageXy),
+            "der unbekannte Name folgt derselben Regel ab seinem eigenen fünften Fehlversuch");
     }
 
     [Test]
