@@ -128,7 +128,7 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
 
     public Task KlickeAsync(string knopf) => Abschnitt.GetByRole(AriaRole.Button, new() { Name = knopf, Exact = true }).ClickAsync();
 
-    public Task DoppelklickeSpeichernAsync() => Speichern.DblClickAsync();
+    public Task DoppelklickeSpeichernAsync(bool force = false) => Speichern.DblClickAsync(new() { Force = force });
 
     public async Task ZaehlerZeigtAsync(string text) => await Assertions.Expect(Abschnitt.Locator("#aufgabe-beschreibung-zaehler")).ToHaveTextAsync(text);
 

@@ -224,9 +224,10 @@ public sealed class BeschreibungImBrowserTests
         seite.VergissApiAnfragen();
         await beschreibung.VerzoegereDasSpeichernAsync(2000);
 
-        await beschreibung.DoppelklickeSpeichernAsync();
+        await beschreibung.DrueckeAsync("Control+Enter");
         await beschreibung.DrueckeAsync("Control+Enter");
         await beschreibung.FeldIstGesperrtAsync();
+        await beschreibung.DoppelklickeSpeichernAsync(force: true);
         await beschreibung.ZeigtStatusAsync("Beschreibung wird gespeichert …");
         await beschreibung.ZeigtStandAsync(2);
         Assert.That(seite.ApiAnfragen.Where(Beschreibungsabschnitt.IstPatch).ToArray(), Has.Length.EqualTo(1));
