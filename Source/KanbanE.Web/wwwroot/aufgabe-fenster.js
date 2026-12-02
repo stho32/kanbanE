@@ -129,6 +129,11 @@
     kopierfehlerDomElement.hidden = true;
     inhaltDomElement.replaceChildren();
     inhaltDomElement.hidden = true;
+    abschnitte.forEach(function (abschnitt) {
+      if (abschnitt.vergiss) {
+        abschnitt.vergiss();
+      }
+    });
   }
 
   function zeigeAufgabe(aufgabe, slug) {
@@ -231,13 +236,68 @@
     return listeDomElement;
   }
 
-  // Abschnitte späterer Karten (Beschreibung, Teilaufgaben, Kommentare) melden sich an und zeichnen sich selbst in ihren Platz.
+  // Abschnitte späterer Karten (Beschreibung, Teilaufgaben, Kommentare) melden sich an und zeichnen sich selbst in ihren Platz;
+  // scheitert einer, steht nur in seinem Platz eine Meldung, das übrige Fenster bleibt.
   function zeigeAbschnitte(freiDomElement, aufgabe) {
     abschnitte.forEach(function (abschnitt) {
       const platzDomElement = document.createElement("section");
       platzDomElement.dataset.abschnitt = abschnitt.name;
       freiDomElement.append(platzDomElement);
-      abschnitt.zeige(platzDomElement, aufgabe);
+      try {
+        abschnitt.zeige(platzDomElement, aufgabe);
+      } catch (fehler) {
+        zeigeAbschnittsfehler(platzDomElement);
+      }
+    });
+  }
+
+  function zeigeAbschnittsfehler(platzDomElement) {
+    const meldungDomElement = document.createElement("p");
+    meldungDomElement.className = "aufgabe-abschnittsfehler aufgabe-fehler";
+    meldungDomElement.setAttribute("role", "alert");
+    meldungDomElement.textContent = "Dieser Abschnitt konnte nicht angezeigt werden.";
+    platzDomElement.replaceChildren(meldungDomElement);
+  }
+
+  // Ein Abschnitt mit geändertem Entwurf hält Schließen und Adresswechsel mit einer Rückfrage auf; weiter() führt den Wunsch aus.
+  function haeltAuf(weiter) {
+    const istOffen = fensterDomElement.open && offen !== null;
+    if (!istOffen) {
+      return false;
+    }
+
+    return abschnitte.some(function (abschnitt) {
+      return Boolean(abschnitt.haeltAuf) && abschnitt.haeltAuf(weiter);
+    });
+  }
+
+  function gibEscAnDieAbschnitte() {
+    return abschnitte.some(function (abschnitt) {
+      return Boolean(abschnitt.beiEsc) && abschnitt.beiEsc();
+    });
+  }
+
+  // Eine Meldung „aufgabe.geaendert“ zur offenen Aufgabe: das Fenster liest nach und gibt den Stand an die Abschnitte.
+  async function beiAenderung(kennung) {
+    const auftrag = offen;
+    const betrifftDieOffeneAufgabe = auftrag !== null && auftrag.kennung === pruefeKennung(kennung);
+    if (!betrifftDieOffeneAufgabe || auftrag.liestNach) {
+      return;
+    }
+
+    auftrag.liestNach = true;
+    const lauf = auftrag.lauf;
+    const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+    auftrag.liestNach = false;
+    const istNochDieselbeAnsicht = offen === auftrag && auftrag.lauf === lauf;
+    if (!istNochDieselbeAnsicht || antwort.status !== 200 || !istAufgabe(antwort.inhalt)) {
+      return;
+    }
+
+    abschnitte.forEach(function (abschnitt) {
+      if (abschnitt.beiNeuemStand) {
+        abschnitt.beiNeuemStand(antwort.inhalt);
+      }
     });
   }
 
@@ -246,7 +306,8 @@
   }
 
   function abschnitt(eintrag) {
-    abschnitte.push({ name: eintrag.name, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige });
+    abschnitte.push({ name: eintrag.name, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige, vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc,
+      haeltAuf: eintrag.haeltAuf, beiNeuemStand: eintrag.beiNeuemStand });
     abschnitte.sort(function (links, rechts) {
       return links.reihenfolge - rechts.reihenfolge;
     });
@@ -294,7 +355,7 @@
       return;
     }
 
-    const ziele = Array.from(fensterDomElement.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")).filter(function (zielDomElement) {
+    const ziele = Array.from(fensterDomElement.querySelectorAll("button, a[href], textarea, input, select, [tabindex]:not([tabindex='-1'])")).filter(function (zielDomElement) {
       return zielDomElement.getClientRects().length > 0 && !zielDomElement.disabled;
     });
     if (ziele.length === 0) {
@@ -318,6 +379,11 @@
   }
 
   function wuenscheSchliessen() {
+    const wirdAufgehalten = haeltAuf(wuenscheSchliessen);
+    if (wirdAufgehalten) {
+      return;
+    }
+
     const schliesswunsch = beimSchliesswunsch;
     if (schliesswunsch === null) {
       schliesse();
@@ -330,6 +396,11 @@
   function bindeFenster() {
     fensterDomElement.addEventListener("cancel", function (ereignis) {
       ereignis.preventDefault();
+      const nahmEinAbschnittEsc = gibEscAnDieAbschnitte();
+      if (nahmEinAbschnittEsc) {
+        return;
+      }
+
       if (!menueDomElement.hidden) {
         schliesseMenue();
         return;
@@ -364,5 +435,6 @@
   }
 
   bindeFenster();
-  kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt };
+  kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung };
 }());

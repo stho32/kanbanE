@@ -35,7 +35,7 @@
     zeichneLage();
     zeichneLesestand(kontext);
     const lies = () => liesStandAsync(kontext);
-    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, { beiZugriffsende });
+    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, { beiZugriffsende, beiAufgabe: kennung => kanbanE.aufgabenfenster.beiAenderung(kennung) });
   }
 
   function schliesse() {
@@ -112,11 +112,7 @@
     const stand = kontext.stand;
     const fuss = element("fuss");
     if (hatText) {
-      try {
-        ausgabe.innerHTML = window.markdownHtml(stand.text);
-      } catch (fehler) {
-        ausgabe.textContent = stand.text;
-      }
+      kanbanE.markdownSenke.zeige(ausgabe, stand.text);
     } else {
       ausgabe.textContent = leerzustand(kontext);
     }

@@ -26,6 +26,22 @@
       }
     });
     strom.addEventListener("info.geaendert", beiInfo);
+    strom.addEventListener("aufgabe.geaendert", function (ereignis) {
+      if (!weitere.beiAufgabe) {
+        return;
+      }
+
+      let daten = {};
+      try {
+        daten = JSON.parse(ereignis.data);
+      } catch (fehler) {
+        return;
+      }
+
+      if (typeof daten.aufgabe === "string") {
+        weitere.beiAufgabe(daten.aufgabe);
+      }
+    });
     strom.addEventListener("zugriff.beendet", function () {
       strom.close();
       if (weitere.beiZugriffsende) {

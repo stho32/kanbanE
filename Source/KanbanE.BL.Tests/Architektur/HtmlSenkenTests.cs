@@ -6,7 +6,7 @@ namespace KanbanE.BL.Tests.Architektur;
 public sealed partial class HtmlSenkenTests
 {
     [Test]
-    public void R9_nur_der_Info_Renderer_und_das_feste_SVG_setzen_HTML()
+    public void R9_nur_die_eine_Markdown_Senke_und_das_feste_SVG_setzen_HTML()
     {
         var wurzel = Quelltext.Finde().Wurzel.FullName;
         var wwwroot = Path.Combine(wurzel, "KanbanE.Web", "wwwroot");
@@ -25,7 +25,8 @@ public sealed partial class HtmlSenkenTests
             ("board-rechte.js", """boardDomElement.href = "#/board/" + encodeURIComponent(kontext.slug);"""),
             ("board-rechte.js", """window.location.hash = "#/";"""),
             ("board-anlegen.js", "window.location.hash = ziel;"),
-            ("info-bereich.js", """ausgabe.innerHTML = window.markdownHtml(stand.text);""")
+            ("board-sicht.js", "window.location.hash = gewuenscht;"),
+            ("markdown-senke.js", "zielDomElement.innerHTML = window.markdownHtml(text, ueberschriftstufe);")
         }));
     }
 

@@ -1,0 +1,33 @@
+/* Abschnitt „Beschreibung“ im Aufgabenfenster (Artboard D0011 #beschreibung-*, R00043). */
+.beschr{min-width:0;display:grid;gap:8px;overflow-wrap:anywhere;unicode-bidi:isolate}
+.beschr-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--kd-line);min-height:var(--kd-row)}
+.beschr-kopf h3{margin:0;font-size:13px;font-weight:600}
+.beschr-stift{width:max(var(--kd-ziel),var(--kd-row));padding:0}
+.beschr-leer{margin:0;color:var(--kd-muted)}
+.beschr-lesetext{user-select:text;display:grid;gap:8px;min-width:0}
+.beschr-lesetext :is(p,ul,ol,pre,blockquote,h4,h5,h6){margin:0}
+.beschr-lesetext :is(h4,h5,h6){font-size:13px;font-weight:600}
+.beschr-lesetext a{color:var(--kd-accent-ink);text-decoration:underline}
+.beschr-lesetext :is(ul,ol){padding-inline-start:20px}
+.beschr-lesetext pre,.beschr-lesetext .md-tab{overflow:auto;max-width:100%;min-width:0}
+.beschr-lesetext pre{padding:8px;background:var(--kd-sunken);white-space:pre}
+.beschr-lesetext .md-tab table{border-collapse:collapse}
+.beschr-lesetext .md-tab :is(th,td){padding:4px 8px;border:1px solid var(--kd-line);text-align:start}
+.beschr-roh{white-space:pre-wrap;overflow-wrap:anywhere}
+.beschr-edit{display:grid;gap:8px;min-width:0}
+.beschr-feld{width:100%;box-sizing:border-box;min-height:160px;resize:vertical;font:inherit;font-family:var(--kd-mono,monospace);
+  color:var(--kd-text);background:var(--kd-surface);border:1px solid var(--kd-line-strong);padding:8px}
+.beschr-feld[aria-invalid=true]{border-color:var(--kd-status-error)}
+.beschr-neben{margin:0;color:var(--kd-muted);font-size:12px}
+.beschr-meldung{padding:8px;margin:0}
+.beschr-meldung[hidden]{display:none}
+.beschr-hinweis{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.beschr-aktionen{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.beschr-aktionen .aufgabe-knopf{max-width:100%;white-space:normal;text-align:center;padding:4px 8px}
+.beschr-aktionen button:disabled{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.beschr-haupt{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.beschr-entscheidung{border:1px solid var(--kd-line);background:var(--kd-sunken);padding:8px}
+.beschr-entscheidung h4{margin:0 0 4px;font-size:13px;font-weight:600}
+.beschr-entscheidung p{margin:0 0 8px}
+.aufgabe-abschnittsfehler{margin:0;padding:8px}
+.nur-ansage{position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

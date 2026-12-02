@@ -149,6 +149,11 @@
 
   // Wechselt nur die Aufgabe der Adresse, bleiben Board, Strom und Info-Bereich stehen; das Fenster folgt der Adresse.
   function folgeDemFenster(ziel) {
+    const wechseltWeg = offeneAufgabe !== "" && ziel.aufgabe !== offeneAufgabe;
+    if (wechseltWeg && haeltDasFensterDieAdresse()) {
+      return;
+    }
+
     const istVonUns = klickOeffnetFenster;
     klickOeffnetFenster = false;
     if (ziel.aufgabe === "") {
@@ -163,6 +168,24 @@
 
     offeneAufgabe = ziel.aufgabe;
     fenster.oeffne(ziel.slug, ziel.aufgabe, wuenscheSchliessen);
+  }
+
+  // Die Adresse bleibt die der Aufgabe, solange die Rückfrage steht; „Entwurf verwerfen“ folgt danach der gewünschten Adresse.
+  function haeltDasFensterDieAdresse() {
+    const gewuenscht = window.location.hash;
+    const fensterAdresse = "#/board/" + encodeURIComponent(slugDesGezeigtenBoards) + "/aufgabe/" + offeneAufgabe;
+    const wirdAufgehalten = fenster.haeltAuf(function () {
+      gefolgteAdresse = null;
+      window.location.hash = gewuenscht;
+    });
+    if (!wirdAufgehalten) {
+      return false;
+    }
+
+    klickOeffnetFenster = false;
+    gefolgteAdresse = fensterAdresse;
+    window.history.pushState(window.history.state, "", fensterAdresse);
+    return true;
   }
 
   // Öffnete ein Klick das Fenster, gehört der Verlaufseintrag uns und „Zurück“ entfernt ihn; sonst ersetzt die Board-Adresse ihn.
