@@ -254,6 +254,29 @@ internal sealed class ApiTreiber
         return Rohantwort.Lies(puffer.ToArray());
     }
 
+    // Wie SendeRohAsync, aber mit Methode und Rumpf: das Request-Target geht Byte für Byte so hinaus, wie es dasteht — HttpClient und Uri
+    // lösen Punktsegmente auf und dekodieren %2E, die Probe mäße sonst den Client (Angriffsmatrix I0108, Linie „L2 roh“).
+    public async Task<Rohantwort> SendeRohMitMethodeAsync(Uri adresse, string methode, string ziel, IReadOnlyList<string> kopfzeilen, string? rumpf)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        using var tcp = new TcpClient();
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
+        var rumpfbytes = Encoding.UTF8.GetBytes(rumpf ?? "");
+        var laenge = "";
+        if (rumpf is not null)
+        {
+            laenge = $"Content-Length: {rumpfbytes.Length}\r\n";
+        }
+
+        var kopf = $"{methode} {ziel} HTTP/1.1\r\nHost: {adresse.Authority}\r\n{string.Concat(kopfzeilen.Select(zeile => zeile + "\r\n"))}{laenge}Connection: close\r\n\r\n";
+        await tls.WriteAsync(Encoding.ASCII.GetBytes(kopf), ende.Token);
+        await tls.WriteAsync(rumpfbytes, ende.Token);
+        await tls.FlushAsync(ende.Token);
+        using var puffer = new MemoryStream();
+        await tls.CopyToAsync(puffer, ende.Token);
+        return Rohantwort.Lies(puffer.ToArray());
+    }
+
     private async Task<SslStream> VerbindeTlsAsync(TcpClient tcp, Uri adresse, CancellationToken ct)
     {
         var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");
