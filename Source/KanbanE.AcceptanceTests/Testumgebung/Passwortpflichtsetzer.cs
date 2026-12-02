@@ -22,12 +22,26 @@ internal static class Passwortpflichtsetzer
         COMMIT TRANSACTION;
         """;
 
-    public static async Task SetzeAsync(string verbindungszeichenfolge, string anmeldename)
+    // Bewusst verletzte Invariante: Pflicht gesetzt, Sitzungen bleiben. So erreicht die Tiefenverteidigung des Stroms
+    // (Herzschlag liest die Pflicht) ihren Zweig, der im Betrieb nie vorkommt.
+    private const string SetzePflichtOhneSitzungenZuLoeschen = """
+        UPDATE dbo.Benutzer
+           SET MussPasswortAendern = 1
+         WHERE Anmeldename = @Anmeldename;
+        """;
+
+    public static Task SetzeBeiBestehenderSitzungAsync(string verbindungszeichenfolge, string anmeldename) =>
+        FuehreAusAsync(verbindungszeichenfolge, anmeldename, SetzePflichtOhneSitzungenZuLoeschen);
+
+    public static Task SetzeAsync(string verbindungszeichenfolge, string anmeldename) =>
+        FuehreAusAsync(verbindungszeichenfolge, anmeldename, SetzePflichtUndLoescheSitzungen);
+
+    private static async Task FuehreAusAsync(string verbindungszeichenfolge, string anmeldename, string sql)
     {
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
-        befehl.CommandText = SetzePflichtUndLoescheSitzungen;
+        befehl.CommandText = sql;
         befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
         await befehl.ExecuteNonQueryAsync();
     }

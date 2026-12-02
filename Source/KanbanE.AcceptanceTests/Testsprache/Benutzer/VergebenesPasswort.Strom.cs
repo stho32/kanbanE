@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Benutzer;
@@ -40,4 +41,28 @@ internal sealed partial class VergebenesPasswort
         Assert.That(board.Status, Is.EqualTo(201), board.Inhalt);
         await instanz.LiesStromAsync($"/api/ereignisse?board={Textfeld(board, "slug")}", cookie, _ => Task.CompletedTask, 20);
     }
+
+    // Tiefenverteidigung (Angriffsmatrix I0017 E4): greift die Pflicht bei offenem Strom, obwohl die Sitzung bleibt,
+    // endet der Strom am Herzschlag mit Grund „passwortpflicht“. Nur über eine verletzte Invariante der Testumgebung erreichbar.
+    public async Task DannEndetEinOffenerStromAmHerzschlagWennDiePflichtGreiftAsync(string cookie)
+    {
+        var board = await _api.SendeKoerperAsync("POST", "/api/boards", """{"titel":"Jonas Herzschlag"}""", cookie);
+        Assert.That(board.Status, Is.EqualTo(201), board.Inhalt);
+        await instanz.LiesStromAsync($"/api/ereignisse?board={Textfeld(board, "slug")}", cookie, async lies =>
+        {
+            await Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(datenbank.Verbindungszeichenfolge, Jb);
+            await DannNenntWerDiePflichtAsync(cookie, true);
+            Assert.ThrowsAsync<EndOfStreamException>(async () => await lies());
+        }, 40);
+
+        var ende = DateTime.UtcNow.AddSeconds(10);
+        while (!instanz.Konsolenprotokoll().Any(IstStromEndeDurchPflicht) && DateTime.UtcNow < ende)
+        {
+            await Task.Delay(50);
+        }
+
+        Assert.That(instanz.Konsolenprotokoll().Any(IstStromEndeDurchPflicht), Is.True, "das Protokoll nennt strom.beendet grund=passwortpflicht");
+    }
+
+    private static bool IstStromEndeDurchPflicht(Protokollzeile zeile) => zeile.Ereignis == "strom.beendet" && zeile.Text("grund") == "passwortpflicht";
 }

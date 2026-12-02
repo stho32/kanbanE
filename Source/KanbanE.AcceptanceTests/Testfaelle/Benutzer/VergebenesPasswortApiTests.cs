@@ -48,6 +48,18 @@ public sealed class VergebenesPasswortApiTests
     }
 
     [Test]
+    public async Task Wenn_die_Pflicht_bei_offenem_Strom_greift_dann_endet_der_Strom_am_Herzschlag()
+    {
+        await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
+        await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
+        var w2 = await welt.JbMeldetSichMitDemVergebenenPasswortAnAsync();
+        var w1 = await welt.JbMeldetSichMitDemVergebenenPasswortAnAsync();
+        await welt.DannGelingtDerWechselUndNurDasNeueGiltAsync(w1, w2);
+
+        await welt.DannEndetEinOffenerStromAmHerzschlagWennDiePflichtGreiftAsync(w1);
+    }
+
+    [Test]
     public async Task Wenn_jb_das_vergebene_Passwort_noch_einmal_sendet_dann_ist_es_unveraendert_und_die_Pflicht_bleibt()
     {
         await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
