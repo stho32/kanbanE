@@ -1,0 +1,59 @@
+/* Aufgabenfenster (Artboard D0011, M3: Dialog und Full-screen dialog): ab 600 px über dem Board, darunter Vollbild. */
+.aufgabe-dialog{width:min(980px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 48px));max-height:none;margin:24px auto auto;padding:0;
+  background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod);overflow:hidden}
+.aufgabe-dialog[open]{display:flex;flex-direction:column}
+.aufgabe-dialog::backdrop{background:var(--kd-scrim)}
+.aufgabe-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;
+  padding:8px 12px 8px 16px;background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
+.aufgabe-titel{margin:0;align-self:center;font-size:15px;line-height:1.35;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.aufgabe-titel bdi{unicode-bidi:isolate}
+.aufgabe-nr{color:var(--kd-muted);margin-right:8px;white-space:nowrap}
+.aufgabe-nr:empty{display:none}
+.aufgabe-knopfleiste{display:flex;gap:4px}
+.aufgabe-knopf{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid transparent;background:none;color:var(--kd-text);font:inherit;font-weight:500;
+  min-width:var(--kd-ziel);min-height:max(var(--kd-ziel),var(--kd-row));padding:0 8px;cursor:pointer}
+.aufgabe-knopf[hidden]{display:none}
+.aufgabe-knopf:hover,.aufgabe-knopf[aria-expanded=true]{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.aufgabe-x{min-width:max(var(--kd-ziel),var(--kd-row));padding:0;font-size:16px}
+.aufgabe-aktionen{position:relative}
+.aufgabe-menue{position:absolute;z-index:1;right:0;top:calc(100% + 4px);width:176px;padding:4px;
+  border:1px solid var(--kd-line-strong);background:var(--kd-surface);box-shadow:var(--kd-shadow)}
+.aufgabe-menue[hidden]{display:none}
+.aufgabe-menue button{width:100%;justify-content:flex-start}
+.aufgabe-dialog :focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+.aufgabe-rolle{flex:1 1 auto;min-width:0;min-height:0;overflow:auto}
+.aufgabe-reiter{display:flex;align-items:center;gap:12px;min-height:var(--kd-row);padding:0 16px;border-bottom:1px solid var(--kd-line)}
+.aufgabe-reiter strong{align-self:stretch;display:grid;align-items:center;border-bottom:2px solid var(--kd-accent-ink)}
+.aufgabe-raster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);grid-template-areas:"frei daten"}
+.aufgabe-daten{grid-area:daten;min-width:0;padding:16px;background:var(--kd-bg);border-inline-start:1px solid var(--kd-line);overflow-wrap:anywhere}
+.aufgabe-daten h3{margin:0 0 6px;font-size:12px;font-weight:600}
+.aufgabe-daten h3:not(:first-child){margin-top:16px}
+.aufgabe-daten table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:12px}
+.aufgabe-daten :is(th,td){padding:4px 4px 4px 0;border-bottom:1px solid var(--kd-line);overflow-wrap:anywhere}
+.aufgabe-daten thead{color:var(--kd-muted)}
+.aufgabe-daten thead th{font-weight:400}
+.aufgabe-daten p,.aufgabe-daten ul{margin:0}
+.aufgabe-daten ul{padding:0;list-style:none}
+.person-kuerzel{display:inline-block;padding:1px 5px;margin-right:6px;background:var(--kd-sunken);border:1px solid var(--kd-line)}
+.aufgabe-frei{grid-area:frei;min-width:0;padding:16px 24px;display:grid;align-content:start;gap:8px}
+.aufgabe-meldung{margin:0;padding:16px}
+.aufgabe-meldung[hidden]{display:none}
+.aufgabe-meldung p{margin:0}
+.aufgabe-meldung .aufgabe-knopf{margin-top:8px;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.aufgabe-feedback{margin:0;padding:8px 16px;border-bottom:1px solid var(--kd-line);font-weight:500}
+.aufgabe-feedback[hidden]{display:none}
+.aufgabe-ok{background:var(--kd-c-green);color:var(--kd-status-ok-ink)}
+.aufgabe-fehler{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink)}
+.aufgabe-meldung .aufgabe-fehler{padding:8px 12px}
+@media (max-width:599px){
+  .aufgabe-dialog{width:100vw;height:100dvh;margin:0;border:0;box-shadow:none}
+  .aufgabe-kopf{position:relative;padding:4px 8px 10px 12px}
+  .aufgabe-titel{grid-column:1 / -1;grid-row:2}
+  .aufgabe-knopfleiste{grid-column:2;grid-row:1}
+  .aufgabe-aktionen{position:static}
+  .aufgabe-menue{right:calc(max(var(--kd-ziel),var(--kd-row)) + 12px)}
+  .aufgabe-raster{grid-template-columns:minmax(0,1fr);grid-template-areas:"daten" "frei"}
+  .aufgabe-daten{border-inline-start:0;border-bottom:1px solid var(--kd-line)}
+  .aufgabe-frei{padding:12px 16px}
+}

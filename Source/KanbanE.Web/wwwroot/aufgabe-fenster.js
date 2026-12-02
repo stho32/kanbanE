@@ -1,0 +1,366 @@
+(function () {
+  "use strict";
+
+  const kanbanE = window.kanbanE;
+  const seite = kanbanE.seite;
+  const tasten = kanbanE.tasten;
+  const ORT = "aufgabenfenster";
+  const fensterDomElement = document.getElementById("aufgabe-fenster");
+  const nummerDomElement = document.getElementById("aufgabe-fenster-nr");
+  const titeltextDomElement = document.getElementById("aufgabe-fenster-titeltext");
+  const aktionenDomElement = document.getElementById("aufgabe-fenster-aktionen");
+  const menueDomElement = document.getElementById("aufgabe-fenster-menue");
+  const linkKopierenDomElement = document.getElementById("aufgabe-fenster-link-kopieren");
+  const schliessenDomElement = document.getElementById("aufgabe-fenster-schliessen");
+  const kopiertDomElement = document.getElementById("aufgabe-fenster-kopiert");
+  const kopierfehlerDomElement = document.getElementById("aufgabe-fenster-kopierfehler");
+  const zustandDomElement = document.getElementById("aufgabe-fenster-zustand");
+  const lesefehlerDomElement = document.getElementById("aufgabe-fenster-lesefehler");
+  const erneutDomElement = document.getElementById("aufgabe-fenster-erneut");
+  const inhaltDomElement = document.getElementById("aufgabe-fenster-inhalt");
+  const ansichten = [];
+  const abschnitte = [];
+  let offen = null;
+  let laufnummer = 0;
+  let beimSchliesswunsch = null;
+
+  // Dieselbe Form wie am Leseweg: nur ASCII-Hex 8-4-4-4-12, ohne m-Flag; die Kennung geht klein weiter.
+  function pruefeKennung(roh) {
+    const kennungsform = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+    const istKennung = typeof roh === "string" && kennungsform.test(roh);
+    if (!istKennung) {
+      return "";
+    }
+
+    return roh.toLowerCase();
+  }
+
+  function oeffne(slug, roheKennung, schliesswunsch) {
+    const kennung = pruefeKennung(roheKennung);
+    if (kennung === "") {
+      return;
+    }
+
+    beimSchliesswunsch = schliesswunsch;
+    const istDieseAufgabeSchonOffen = fensterDomElement.open && offen !== null && offen.kennung === kennung;
+    if (istDieseAufgabeSchonOffen) {
+      return;
+    }
+
+    laufnummer += 1;
+    offen = { slug: slug, kennung: kennung, lauf: laufnummer };
+    leere();
+    zeigeZustand("Aufgabe lädt …");
+    if (!fensterDomElement.open) {
+      fensterDomElement.showModal();
+      tasten.oeffneFenster(ORT);
+    }
+
+    schliessenDomElement.focus();
+    lies(offen);
+  }
+
+  function schliesse() {
+    laufnummer += 1;
+    offen = null;
+    beimSchliesswunsch = null;
+    leere();
+    if (fensterDomElement.open) {
+      fensterDomElement.close();
+    }
+
+    tasten.schliesseFenster(ORT);
+  }
+
+  async function lies(auftrag) {
+    const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+    if (auftrag.lauf !== laufnummer) {
+      return;
+    }
+
+    if (antwort.status === 200 && istAufgabe(antwort.inhalt)) {
+      zeigeAufgabe(antwort.inhalt, auftrag.slug);
+      return;
+    }
+
+    if (antwort.status === 401) {
+      schliesse();
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    if (antwort.status === 404) {
+      leere();
+      zeigeZustand("Aufgabe nicht gefunden");
+      return;
+    }
+
+    zeigeLesefehler();
+  }
+
+  function istAufgabe(aufgabe) {
+    return typeof aufgabe.titel === "string" && Array.isArray(aufgabe.boards) && Array.isArray(aufgabe.zustaendige);
+  }
+
+  function zeigeLesefehler() {
+    leere();
+    lesefehlerDomElement.hidden = false;
+    erneutDomElement.focus();
+  }
+
+  function zeigeZustand(text) {
+    zustandDomElement.textContent = text;
+    zustandDomElement.hidden = false;
+  }
+
+  // Leert alles, was eine Aufgabe zeigte: nach einem Schließen, einem 404 oder einem Wechsel steht nichts mehr von ihr im Fenster.
+  function leere() {
+    menueDomElement.hidden = true;
+    aktionenDomElement.setAttribute("aria-expanded", "false");
+    aktionenDomElement.hidden = true;
+    nummerDomElement.textContent = "";
+    titeltextDomElement.textContent = "";
+    zustandDomElement.textContent = "";
+    zustandDomElement.hidden = true;
+    lesefehlerDomElement.hidden = true;
+    kopiertDomElement.hidden = true;
+    kopierfehlerDomElement.hidden = true;
+    inhaltDomElement.replaceChildren();
+    inhaltDomElement.hidden = true;
+  }
+
+  function zeigeAufgabe(aufgabe, slug) {
+    leere();
+    zeigeKopf(aufgabe, slug);
+    inhaltDomElement.append(baueReiter(), baueRaster(aufgabe));
+    inhaltDomElement.hidden = false;
+    aktionenDomElement.hidden = false;
+  }
+
+  function zeigeKopf(aufgabe, slug) {
+    const hatNummer = aufgabe.nummer !== null && typeof aufgabe.nummer === "object";
+    if (hatNummer) {
+      nummerDomElement.textContent = kanbanE.boardsicht.nummerAlsText(aufgabe.nummer, slug);
+    }
+
+    titeltextDomElement.textContent = aufgabe.titel;
+  }
+
+  function baueReiter() {
+    const reiterDomElement = document.createElement("div");
+    reiterDomElement.className = "aufgabe-reiter";
+    const inhaltsreiterDomElement = document.createElement("strong");
+    inhaltsreiterDomElement.textContent = "Inhalt";
+    reiterDomElement.append(inhaltsreiterDomElement);
+    return reiterDomElement;
+  }
+
+  function baueRaster(aufgabe) {
+    const rasterDomElement = document.createElement("div");
+    rasterDomElement.className = "aufgabe-raster";
+    const datenDomElement = document.createElement("section");
+    datenDomElement.className = "aufgabe-daten";
+    datenDomElement.setAttribute("aria-label", "Platzierungen und Zuständige");
+    datenDomElement.append(baueUeberschrift("Boards und Spalten"), bauePlatzierungen(aufgabe.boards), baueUeberschrift("Zuständige"),
+      baueZustaendige(aufgabe.zustaendige));
+    const freiDomElement = document.createElement("div");
+    freiDomElement.className = "aufgabe-frei";
+    zeigeAbschnitte(freiDomElement, aufgabe);
+    rasterDomElement.append(datenDomElement, freiDomElement);
+    return rasterDomElement;
+  }
+
+  function baueUeberschrift(text) {
+    const ueberschriftDomElement = document.createElement("h3");
+    ueberschriftDomElement.textContent = text;
+    return ueberschriftDomElement;
+  }
+
+  function bauePlatzierungen(boards) {
+    const tabelleDomElement = document.createElement("table");
+    tabelleDomElement.setAttribute("aria-label", "Sichtbare Platzierungen");
+    const kopfDomElement = document.createElement("thead");
+    kopfDomElement.append(baueZeile("th", "Board", "Spalte"));
+    const rumpfDomElement = document.createElement("tbody");
+    boards.forEach(function (board) {
+      rumpfDomElement.append(baueZeile("td", board.titel, board.spalte.name));
+    });
+    tabelleDomElement.append(kopfDomElement, rumpfDomElement);
+    return tabelleDomElement;
+  }
+
+  function baueZeile(zellenart, board, spalte) {
+    const zeileDomElement = document.createElement("tr");
+    const boardDomElement = document.createElement("th");
+    boardDomElement.scope = "row";
+    if (zellenart === "th") {
+      boardDomElement.scope = "col";
+    }
+
+    boardDomElement.textContent = board;
+    const spalteDomElement = document.createElement(zellenart);
+    spalteDomElement.textContent = spalte;
+    if (zellenart === "th") {
+      spalteDomElement.scope = "col";
+    }
+
+    zeileDomElement.append(boardDomElement, spalteDomElement);
+    return zeileDomElement;
+  }
+
+  function baueZustaendige(zustaendige) {
+    if (zustaendige.length === 0) {
+      const leerDomElement = document.createElement("p");
+      leerDomElement.textContent = "Niemand zuständig.";
+      return leerDomElement;
+    }
+
+    const listeDomElement = document.createElement("ul");
+    zustaendige.forEach(function (person) {
+      const eintragDomElement = document.createElement("li");
+      const kuerzelDomElement = document.createElement("span");
+      kuerzelDomElement.className = "person-kuerzel mono";
+      kuerzelDomElement.textContent = person.kuerzel;
+      const nameDomElement = document.createElement("bdi");
+      nameDomElement.textContent = person.name;
+      eintragDomElement.append(kuerzelDomElement, " ", nameDomElement);
+      listeDomElement.append(eintragDomElement);
+    });
+    return listeDomElement;
+  }
+
+  // Abschnitte späterer Karten (Beschreibung, Teilaufgaben, Kommentare) melden sich an und zeichnen sich selbst in ihren Platz.
+  function zeigeAbschnitte(freiDomElement, aufgabe) {
+    abschnitte.forEach(function (abschnitt) {
+      const platzDomElement = document.createElement("section");
+      platzDomElement.dataset.abschnitt = abschnitt.name;
+      freiDomElement.append(platzDomElement);
+      abschnitt.zeige(platzDomElement, aufgabe);
+    });
+  }
+
+  function ansicht(eintrag) {
+    ansichten.push({ name: eintrag.name, zeige: eintrag.zeige });
+  }
+
+  function abschnitt(eintrag) {
+    abschnitte.push({ name: eintrag.name, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige });
+    abschnitte.sort(function (links, rechts) {
+      return links.reihenfolge - rechts.reihenfolge;
+    });
+  }
+
+  function oeffneMenue() {
+    menueDomElement.hidden = false;
+    aktionenDomElement.setAttribute("aria-expanded", "true");
+    linkKopierenDomElement.focus();
+  }
+
+  function schliesseMenue() {
+    menueDomElement.hidden = true;
+    aktionenDomElement.setAttribute("aria-expanded", "false");
+    aktionenDomElement.focus();
+  }
+
+  // Der kopierte Wert entsteht nur aus geprüften Teilen: Ursprung, Adresse des gezeigten Boards und die kleine Kennung — nie location.href.
+  async function kopiereLink() {
+    const auftrag = offen;
+    schliesseMenue();
+    kopiertDomElement.hidden = true;
+    kopierfehlerDomElement.hidden = true;
+    const link = window.location.origin + "/#/board/" + encodeURIComponent(auftrag.slug) + "/aufgabe/" + auftrag.kennung;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch (fehler) {
+      zeigeKopierausgang(auftrag, kopierfehlerDomElement);
+      return;
+    }
+
+    zeigeKopierausgang(auftrag, kopiertDomElement);
+  }
+
+  function zeigeKopierausgang(auftrag, ausgangDomElement) {
+    const istNochOffen = offen !== null && offen.lauf === auftrag.lauf;
+    if (istNochOffen) {
+      ausgangDomElement.hidden = false;
+    }
+  }
+
+  // Der Fokus bleibt im Fenster: Tab am letzten Ziel springt zum ersten, Umschalt+Tab am ersten zum letzten (statt in die Browserleiste).
+  function halteDenFokusImFenster(ereignis) {
+    if (ereignis.key !== "Tab") {
+      return;
+    }
+
+    const ziele = Array.from(fensterDomElement.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")).filter(function (zielDomElement) {
+      return zielDomElement.getClientRects().length > 0 && !zielDomElement.disabled;
+    });
+    if (ziele.length === 0) {
+      return;
+    }
+
+    const erstesZiel = ziele[0];
+    const letztesZiel = ziele[ziele.length - 1];
+    const verlaesstAmEnde = !ereignis.shiftKey && document.activeElement === letztesZiel;
+    const verlaesstAmAnfang = ereignis.shiftKey && document.activeElement === erstesZiel;
+    if (verlaesstAmEnde) {
+      ereignis.preventDefault();
+      erstesZiel.focus();
+      return;
+    }
+
+    if (verlaesstAmAnfang) {
+      ereignis.preventDefault();
+      letztesZiel.focus();
+    }
+  }
+
+  function wuenscheSchliessen() {
+    const schliesswunsch = beimSchliesswunsch;
+    if (schliesswunsch === null) {
+      schliesse();
+      return;
+    }
+
+    schliesswunsch();
+  }
+
+  function bindeFenster() {
+    fensterDomElement.addEventListener("cancel", function (ereignis) {
+      ereignis.preventDefault();
+      if (!menueDomElement.hidden) {
+        schliesseMenue();
+        return;
+      }
+
+      wuenscheSchliessen();
+    });
+    fensterDomElement.addEventListener("keydown", halteDenFokusImFenster);
+    schliessenDomElement.addEventListener("click", wuenscheSchliessen);
+    aktionenDomElement.addEventListener("click", function () {
+      if (menueDomElement.hidden) {
+        oeffneMenue();
+        return;
+      }
+
+      schliesseMenue();
+    });
+    linkKopierenDomElement.addEventListener("click", kopiereLink);
+    erneutDomElement.addEventListener("click", function () {
+      const auftrag = offen;
+      if (auftrag === null) {
+        return;
+      }
+
+      leere();
+      zeigeZustand("Aufgabe lädt …");
+      schliessenDomElement.focus();
+      laufnummer += 1;
+      auftrag.lauf = laufnummer;
+      lies(auftrag);
+    });
+  }
+
+  bindeFenster();
+  kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt };
+}());

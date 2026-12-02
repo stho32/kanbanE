@@ -30,6 +30,11 @@
   let gewollteBewegungsmeldung = null;
   let zugriffVerlorenFuerDieStartseite = false;
   const rechteLinkDomElement = document.getElementById("rechte-link");
+  const fenster = kanbanE.aufgabenfenster;
+  let slugDesGezeigtenBoards = "";
+  let offeneAufgabe = "";
+  let fensterEintragIstVonUns = false;
+  let klickOeffnetFenster = false;
 
   async function zeige() {
     istAngemeldet = true;
@@ -38,6 +43,8 @@
   }
 
   function verberge() {
+    vergissDasFenster();
+    slugDesGezeigtenBoards = "";
     kanbanE.infoBereich.schliesse();
     ziehen.brichAb();
     setzeBewegungsfehler(null);
@@ -67,6 +74,16 @@
   }
 
   async function folgeDerAdresse(fokusAufBoard) {
+    const ziel = bestimmeZiel(window.location.hash);
+    const wechseltNurDasFenster = ziel.art === "board" && ziel.slug === slugDesGezeigtenBoards;
+    if (wechseltNurDasFenster) {
+      gefolgteAdresse = window.location.hash;
+      folgeDemFenster(ziel);
+      return;
+    }
+
+    vergissDasFenster();
+    slugDesGezeigtenBoards = "";
     kanbanE.infoBereich.schliesse();
     ziehen.brichAb();
     setzeBewegungsfehler(null);
@@ -76,7 +93,6 @@
     const kennung = laufendeKennung;
     // Die Region gehört dem jüngsten Laden: Die „Board wird geladen …“-Ansage eines früheren endet mit der neuen Adresse.
     leereLadeansage();
-    const ziel = bestimmeZiel(window.location.hash);
     if (ziel.art === "start" && zugriffVerlorenFuerDieStartseite) {
       zugriffVerlorenFuerDieStartseite = false;
       zeigeZugriffVerloren();
@@ -103,16 +119,86 @@
       return { art: "start" };
     }
 
-    const boardadresse = /^#\/board\/([^/]+)$/.exec(hash);
+    const boardadresse = /^#\/board\/([^/]+)(?:\/aufgabe\/([^/]*))?$/.exec(hash);
     if (boardadresse === null) {
       return { art: "unbekannt" };
     }
 
+    let slug = "";
     try {
-      return { art: "board", slug: decodeURIComponent(boardadresse[1]) };
+      slug = decodeURIComponent(boardadresse[1]);
     } catch (fehler) {
       return { art: "unbekannt" };
     }
+
+    const nenntKeineAufgabe = boardadresse[2] === undefined;
+    if (nenntKeineAufgabe) {
+      return { art: "board", slug: slug, aufgabe: "" };
+    }
+
+    const aufgabe = fenster.pruefeKennung(boardadresse[2]);
+    if (aufgabe === "") {
+      return { art: "unbekannt" };
+    }
+
+    return { art: "board", slug: slug, aufgabe: aufgabe };
+  }
+
+  // Wechselt nur die Aufgabe der Adresse, bleiben Board, Strom und Info-Bereich stehen; das Fenster folgt der Adresse.
+  function folgeDemFenster(ziel) {
+    const istVonUns = klickOeffnetFenster;
+    klickOeffnetFenster = false;
+    if (ziel.aufgabe === "") {
+      schliesseDasFenster();
+      return;
+    }
+
+    const wechseltDieAufgabe = offeneAufgabe !== ziel.aufgabe;
+    if (wechseltDieAufgabe) {
+      fensterEintragIstVonUns = istVonUns;
+    }
+
+    offeneAufgabe = ziel.aufgabe;
+    fenster.oeffne(ziel.slug, ziel.aufgabe, wuenscheSchliessen);
+  }
+
+  // Öffnete ein Klick das Fenster, gehört der Verlaufseintrag uns und „Zurück“ entfernt ihn; sonst ersetzt die Board-Adresse ihn.
+  function wuenscheSchliessen() {
+    if (fensterEintragIstVonUns) {
+      window.history.back();
+      return;
+    }
+
+    window.location.replace("#/board/" + encodeURIComponent(slugDesGezeigtenBoards));
+  }
+
+  function schliesseDasFenster() {
+    const geschlosseneAufgabe = offeneAufgabe;
+    vergissDasFenster();
+    if (geschlosseneAufgabe !== "") {
+      fokussiereKarteDerAufgabe(geschlosseneAufgabe);
+    }
+  }
+
+  function vergissDasFenster() {
+    offeneAufgabe = "";
+    fensterEintragIstVonUns = false;
+    klickOeffnetFenster = false;
+    fenster.schliesse();
+  }
+
+  // Der Fokus kehrt zum Kartenlink der Aufgabe zurück; der Vergleich läuft über die geprüfte Kennung, nie über einen Selektor aus der Adresse.
+  function fokussiereKarteDerAufgabe(aufgabe) {
+    const kartenlinks = Array.from(bahnenDomElement.querySelectorAll("a.karte-link"));
+    const kartenlinkDomElement = kartenlinks.find(function (linkDomElement) {
+      return linkDomElement.dataset.aufgabeLink === aufgabe;
+    });
+    if (kartenlinkDomElement === undefined) {
+      titelDomElement.focus();
+      return;
+    }
+
+    kartenlinkDomElement.focus();
   }
 
   async function oeffneZuletztBenutztes(kennung) {
@@ -221,6 +307,7 @@
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
     gezeigtesBoard = { ...board, offeneZuege: [] };
+    slugDesGezeigtenBoards = board.slug;
     bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
       return baueBahn(spalte, board.slug, darfAnlegen);
     }));
@@ -232,6 +319,8 @@
     if (sollFokussieren(fokusAufBoard)) {
       titelDomElement.focus();
     }
+
+    folgeDemFenster(bestimmeZiel(window.location.hash));
   }
 
   function baueBahn(spalte, slug, darfAnlegen) {
@@ -314,8 +403,7 @@
     if (typeof karte.aufgabe === "string" && gezeigtesBoard?.recht !== "eingeladen") {
       karteDomElement.dataset.aufgabe = karte.aufgabe;
     }
-    const kopfzeileDomElement = document.createElement("span");
-    kopfzeileDomElement.className = "r0";
+    const kopfzeileDomElement = baueKopfzeile(fenster.pruefeKennung(karte.aufgabe), slug);
     if (karte.nummer !== null && typeof karte.nummer === "object") {
       const nummerDomElement = document.createElement("span");
       nummerDomElement.className = "nr";
@@ -334,6 +422,30 @@
     }
 
     return karteDomElement;
+  }
+
+  // Nummer und Titel bilden den Link zum Aufgabenfenster, wenn die Karte eine gültige Kennung trägt; sonst bleiben sie Text.
+  function baueKopfzeile(aufgabe, slug) {
+    if (aufgabe === "") {
+      const textzeileDomElement = document.createElement("span");
+      textzeileDomElement.className = "r0";
+      return textzeileDomElement;
+    }
+
+    const linkDomElement = document.createElement("a");
+    linkDomElement.className = "r0 karte-link";
+    linkDomElement.href = "#/board/" + encodeURIComponent(slug) + "/aufgabe/" + aufgabe;
+    linkDomElement.draggable = false;
+    linkDomElement.dataset.aufgabeLink = aufgabe;
+    linkDomElement.addEventListener("click", merkeKlickAufDieKarte);
+    return linkDomElement;
+  }
+
+  function merkeKlickAufDieKarte(ereignis) {
+    const oeffnetEinenNeuenTab = ereignis.ctrlKey || ereignis.metaKey || ereignis.shiftKey || ereignis.button !== 0;
+    if (!ereignis.defaultPrevented && !oeffnetEinenNeuenTab) {
+      klickOeffnetFenster = true;
+    }
   }
 
   function baueZustaendige(zustaendige) {
@@ -802,6 +914,7 @@
     aktualisiereSpalte: aktualisiereSpalte,
     fokussierePlus: fokussierePlus,
     nummerAlsText: nummerAlsText,
+    bestimmeZiel: bestimmeZiel,
     merkeZugriffVerloren: merkeZugriffVerloren
   };
 }());

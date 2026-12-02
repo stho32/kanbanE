@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/board-wechsel.css">
 <link rel="stylesheet" href="/board-sicht.css">
 <link rel="stylesheet" href="/aufgabe-neu.css">
+<link rel="stylesheet" href="/aufgabe-fenster.css">
 <link rel="stylesheet" href="/info-bereich.css">
 <link rel="stylesheet" href="/personen.css">
 <link rel="stylesheet" href="/signale.css">
@@ -584,6 +585,25 @@
 </div>
 </aside>
 </div>
+<dialog class="aufgabe-dialog" id="aufgabe-fenster" aria-labelledby="aufgabe-fenster-titel">
+<header class="aufgabe-kopf">
+<h2 class="aufgabe-titel" id="aufgabe-fenster-titel"><span class="aufgabe-nr mono" id="aufgabe-fenster-nr"></span><bdi id="aufgabe-fenster-titeltext"></bdi></h2>
+<div class="aufgabe-knopfleiste">
+<div class="aufgabe-aktionen">
+<button type="button" class="aufgabe-knopf" id="aufgabe-fenster-aktionen" aria-haspopup="menu" aria-expanded="false" aria-controls="aufgabe-fenster-menue" hidden>Aktionen <span aria-hidden="true">▾</span></button>
+<div class="aufgabe-menue" id="aufgabe-fenster-menue" role="menu" aria-label="Aktionen" hidden><button class="aufgabe-knopf" id="aufgabe-fenster-link-kopieren" type="button" role="menuitem">Link kopieren</button></div>
+</div>
+<button type="button" class="aufgabe-knopf aufgabe-x" id="aufgabe-fenster-schliessen" aria-label="Aufgabenfenster schließen" aria-keyshortcuts="Escape" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+</div>
+</header>
+<p class="aufgabe-feedback aufgabe-ok" id="aufgabe-fenster-kopiert" role="status" hidden>Link kopiert</p>
+<p class="aufgabe-feedback aufgabe-fehler" id="aufgabe-fenster-kopierfehler" role="alert" hidden>Kopieren nicht möglich. Kopiere den Link aus der Adressleiste.</p>
+<p class="aufgabe-meldung" id="aufgabe-fenster-zustand" role="status" hidden></p>
+<div class="aufgabe-rolle">
+<div class="aufgabe-meldung" id="aufgabe-fenster-lesefehler" hidden><p role="alert" class="aufgabe-fehler">Die Aufgabe konnte nicht geladen werden.</p><button class="aufgabe-knopf" id="aufgabe-fenster-erneut" type="button">Erneut versuchen</button></div>
+<div id="aufgabe-fenster-inhalt" hidden></div>
+</div>
+</dialog>
 <dialog class="dlg" id="aufgabe-neu" aria-labelledby="aufgabe-neu-titel" aria-describedby="aufgabe-neu-ort">
 <form id="aufgabe-neu-formular" novalidate aria-busy="false">
 <div class="dlg-kopf"><h2 id="aufgabe-neu-titel">Neue Aufgabe</h2><p class="ort" id="aufgabe-neu-ort"></p></div>
@@ -925,6 +945,7 @@
 <script src="/info-lage.js"></script>
 <script src="/strom.js"></script>
 <script src="/info-bereich.js"></script>
+<script src="/aufgabe-fenster.js"></script>
 <script src="/board-sicht.js"></script>
 <script src="/personen.js"></script>
 <script src="/passwort-aendern.js"></script>

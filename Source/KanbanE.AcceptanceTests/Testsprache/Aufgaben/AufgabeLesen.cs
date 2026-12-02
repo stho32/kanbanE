@@ -8,7 +8,7 @@ namespace KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 
 // Testwelt aus R00042: mi (Mira Imhof) bearbeitet „Entwicklung“, jb ist dort eingeladen, „Personal“ gehört dem Superadmin.
 // #1 „Login reparieren“ liegt in „In Arbeit“ bei mi, #2 „Rechnung prüfen“ zusätzlich auf „Personal“, „Gehalt prüfen“ nur auf „Personal“.
-internal sealed class AufgabeLesen : IAsyncDisposable
+internal sealed partial class AufgabeLesen : IAsyncDisposable
 {
     public const string NichtGefunden = "{\"fehler\":\"aufgabe.nicht-gefunden\"}";
     public const string Ungueltig = "{\"fehler\":\"aufgabe.ungueltig\"}";
