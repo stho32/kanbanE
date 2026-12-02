@@ -47,6 +47,27 @@ public class BenutzerVerlaufLesenTests
         Assert.That(Beschreibe(Gelesen(ergebnis)), Is.EqualTo(new[] { "2026-12-01T10:14:00.0000000+00:00 benutzer.passwort-notweg null {}" }));
     }
 
+    [Test]
+    public async Task Wenn_drei_ereignisse_denselben_zeitpunkt_haben_dann_steht_das_zuletzt_geschriebene_zuerst()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var fall = await Passwortsetzfall.GegebenAsync(datenbank);
+        for (var sitzungen = 1; sitzungen <= 3; sitzungen++)
+        {
+            await SchreibeEreignisAsync(fall, fall.Jb, fall.Sa.ToString(), "benutzer.passwort-gesetzt", "2026-12-01T10:14:00+00:00",
+                $$"""{"beendeteSitzungen":{{sitzungen}}}""");
+        }
+
+        var ergebnis = await Lesen(datenbank).LiesAsync(fall.AlsSuperadmin, "jb", new Abfragewert(null, false));
+
+        Assert.That(Beschreibe(Gelesen(ergebnis)), Is.EqualTo(new[]
+        {
+            "2026-12-01T10:14:00.0000000+00:00 benutzer.passwort-gesetzt sa/Superadmin {beendeteSitzungen=3}",
+            "2026-12-01T10:14:00.0000000+00:00 benutzer.passwort-gesetzt sa/Superadmin {beendeteSitzungen=2}",
+            "2026-12-01T10:14:00.0000000+00:00 benutzer.passwort-gesetzt sa/Superadmin {beendeteSitzungen=1}"
+        }));
+    }
+
     [TestCase(null, 20)]
     [TestCase("100", 25)]
     [TestCase("5", 5)]
