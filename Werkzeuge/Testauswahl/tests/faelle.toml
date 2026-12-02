@@ -53,6 +53,8 @@ ausgang = 10
 name = "Neue eingebettete Schrift"
 pfade = ["Source/KanbanE.Web/wwwroot/fonts/andere-schrift-latin-400-normal.woff2"]
 direkt = ["LizenzinhaltTests"]
+# Die Personen-Klassen (I0190 bis I0192) füllen zusammen mit der Benutzerverwaltung das Budget bei einem Worker; die Auswahl stellt PersonenSuchenApiTests zurück.
+ausgang = 10
 
 [[fall]]
 name = "Geänderte Lizenzhinweise"
@@ -77,7 +79,8 @@ soll = 1907.75
 name = "#11"
 pfaddatei = "diff-I0011.txt"
 muss = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests", "NurHttpsTests", "MigrationenEinspielenTests"]
-erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests", "SignalRepositoryTests", "SignalAuskunftTests", "SignalePflegenTests"]
+erwartet = ["DatenbankpoolTests", "DatenbankaufraeumerTests", "DatenbankkatalogTests", "DatenbankresteTests", "TestdatenbankLebenszyklusTests", "TestdatenbankLoeschwacheTests", "SignalRepositoryTests", "SignalAuskunftTests"]
+# I0190 bis I0192 mit der Benutzerverwaltung: bei einem Worker stellt die Kappung auch SignalePflegenTests zurück; der Fall verlangt sie daher nicht mehr.
 fehlt = ["EigenesPasswortImBehaelterBrowserTests"]
 zusatz = ["vertrag.sh", "actionlint"]
 # Die breite Auswahl umfasst nun auch die Integrationsprüfungen für den Zertifikatswechsel (I0004).
