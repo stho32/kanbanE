@@ -367,6 +367,26 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .rechte-bild .wahl .txt{min-width:0}
 .rechte-bild .bahnen{width:100%}
 .rechte-bild .ka{min-height:30px}
+
+/* ── I0099: Karte öffnen; Metadaten als Vorgriff auf I0052 ── */
+#aufgabe-karte .fall,#aufgabe-kartenmetadaten .fall{min-width:0;max-width:100%}
+.aufgabe-board.bild{width:100%}
+.aufgabe-board .bahnen{height:232px}
+.aufgabe-board.touch .bahnen{height:264px}
+.aufgabe-board .ka{position:relative}
+.aufgabe-board .aufgabe-link{display:flex;position:relative;align-items:baseline;gap:6px;
+  min-height:var(--kd-ziel);min-width:0;color:var(--kd-accent-ink);padding-block:3px}
+.aufgabe-board .aufgabe-link .titel{text-decoration:underline;text-underline-offset:2px}
+.aufgabe-board.touch .aufgabe-link{align-items:center}
+.aufgabe-board .aufgabe-link:focus-visible,.aufgabe-board .aufgabe-link.zeigt-fokus{
+  outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.aufgabe-board .aufgabe-meta{font-size:11px;color:var(--kd-muted);overflow-wrap:anywhere}
+.aufgabe-board .aufgabe-chip{padding:0 5px;border:1px solid var(--kd-line);background:var(--kd-sunken)}
+.aufgabe-board .aufgabe-klasse-farbig{color:var(--kd-text);background:var(--kd-c-red);border-color:var(--kd-c-red-line)}
+.aufgabe-board .aufgabe-klasse-text{color:var(--kd-text);font-family:var(--kd-mono)}
+.aufgabe-board[data-theme="light"]{--kd-c-red:oklch(0.95 0.04 25);--kd-c-red-line:oklch(0.58 0.19 27);}
+.aufgabe-board[data-theme="dark"]{--kd-c-red:oklch(0.31 0.045 27);--kd-c-red-line:oklch(0.72 0.14 27);}
+
 </style>
 </helmet>
 </head>
@@ -397,6 +417,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#zustand-board-ladefehler">Ladefehler</a></li>
     <li><a href="#zustand-board-kein-board">kein Board beim Start</a></li>
     <li><a href="#zustand-board-aufgaben">Karten mit Aufgaben (I0094)</a></li>
+    <li><a href="#aufgabe-karte">Karte als Link (I0099)</a></li>
+    <li><a href="#aufgabe-kartenmetadaten">Kartenmetadaten (Vorschau I0052)</a></li>
     <li><a href="#ziehen-gegriffen">Ziehen: gegriffen</a></li>
     <li><a href="#ziehen-einfuegemarke">Ziehen: Einfügemarke</a></li>
     <li><a href="#ziehen-leere-spalte">Ziehen: leere Spalte</a></li>
@@ -5441,6 +5463,344 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
 </div>
   </div>
+</section>
+
+<section class="bst" id="aufgabe-karte">
+  <div class="bst-kopf">
+    <h2>Karte öffnet das Aufgabenfenster <span class="id">#aufgabe-karte</span></h2>
+    <p>I0099: Nummer und Titel bilden den Kartenlink. „Login reparieren“ zeigt den Tastaturfokus auch nach dem
+      Schließen; das Ziel ist <a href="D0011.dc.html#aufgabe-inhalt">D0011 · Aufgabenfenster</a>.</p>
+  </div>
+  <div class="buehne">
+
+    <figure class="fall" style="width:1120px">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild aufgabe-board" data-theme="light" data-zustand="aufgabe-karte-hell">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                <div class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></div>
+              </li>
+                <li class="ka">
+                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+              </li>
+              </ol>
+            </section>
+            <section class="bahn">
+              <h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4>
+              <ol class="karten" aria-label="Zu erledigen"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:1120px">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild aufgabe-board" data-theme="dark" data-zustand="aufgabe-karte-dunkel">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                <div class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></div>
+              </li>
+                <li class="ka">
+                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+              </li>
+              </ol>
+            </section>
+            <section class="bahn">
+              <h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4>
+              <ol class="karten" aria-label="Zu erledigen"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:360px">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild aufgabe-board s360 touch" data-theme="light" data-zustand="aufgabe-karte-hell-360">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                <div class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></div>
+              </li>
+                <li class="ka">
+                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+              </li>
+              </ol>
+            </section>
+            <section class="bahn">
+              <h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4>
+              <ol class="karten" aria-label="Zu erledigen"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:360px">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild aufgabe-board s360 touch" data-theme="dark" data-zustand="aufgabe-karte-dunkel-360">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                <div class="r1"><span class="nur-screen">Zuständig: </span><span class="zust">mi</span></div>
+              </li>
+                <li class="ka">
+                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+              </li>
+              </ol>
+            </section>
+            <section class="bahn">
+              <h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4>
+              <ol class="karten" aria-label="Zu erledigen"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <ul>
+    <li><b>I0099:</b> Genau ein natürlicher Tab-Stopp je Karte. Der Link bleibt auch für eingeladene Personen
+      ohne Ziehgriff verfügbar. Klick auf freie Kartenfläche unter der Zugschwelle öffnet dasselbe Ziel;
+      Ziehen und der nachfolgende Klick öffnen nicht. Mittelklick und Kontextmenü am Titel bleiben nativ.</li>
+  </ul>
+</section>
+<section class="bst" id="aufgabe-kartenmetadaten">
+  <div class="bst-kopf">
+    <h2>Kartenmetadaten · Vorschau auf I0052 <span class="id">#aufgabe-kartenmetadaten</span></h2>
+    <p>Klasse, Labels, Fälligkeit und Herkunft sind nicht Teil der Umsetzung von I0099.</p>
+  </div>
+  <div class="buehne">
+
+    <figure class="fall" style="width:1120px">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild aufgabe-board" data-theme="light" data-zustand="aufgabe-kartenmetadaten-hell">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                <div class="r1 aufgabe-meta">
+                  <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                  <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
+                </div>
+                <div class="r1 aufgabe-meta">
+                  <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
+                </div>
+              </li>
+                <li class="ka">
+                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                <div class="r1 aufgabe-meta">
+                  <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
+                </div>
+              </li>
+              </ol>
+            </section>
+            <section class="bahn">
+              <h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4>
+              <ol class="karten" aria-label="Zu erledigen"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:1120px">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild aufgabe-board" data-theme="dark" data-zustand="aufgabe-kartenmetadaten-dunkel">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                <div class="r1 aufgabe-meta">
+                  <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                  <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
+                </div>
+                <div class="r1 aufgabe-meta">
+                  <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
+                </div>
+              </li>
+                <li class="ka">
+                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                <div class="r1 aufgabe-meta">
+                  <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
+                </div>
+              </li>
+              </ol>
+            </section>
+            <section class="bahn">
+              <h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4>
+              <ol class="karten" aria-label="Zu erledigen"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:360px">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild aufgabe-board s360 touch" data-theme="light" data-zustand="aufgabe-kartenmetadaten-hell-360">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                <div class="r1 aufgabe-meta">
+                  <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                  <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
+                </div>
+                <div class="r1 aufgabe-meta">
+                  <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
+                </div>
+              </li>
+                <li class="ka">
+                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                <div class="r1 aufgabe-meta">
+                  <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
+                </div>
+              </li>
+              </ol>
+            </section>
+            <section class="bahn">
+              <h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4>
+              <ol class="karten" aria-label="Zu erledigen"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:360px">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild aufgabe-board s360 touch" data-theme="dark" data-zustand="aufgabe-kartenmetadaten-dunkel-360">
+        <header class="kz">
+          <div class="z1">kanbanE <span class="mono adr">nuc5:51234</span></div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                <div class="r1 aufgabe-meta">
+                  <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                  <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
+                </div>
+                <div class="r1 aufgabe-meta">
+                  <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
+                </div>
+              </li>
+                <li class="ka">
+                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                <div class="r1 aufgabe-meta">
+                  <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
+                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
+                </div>
+              </li>
+              </ol>
+            </section>
+            <section class="bahn">
+              <h4 class="bahn-kopf">Zu erledigen <span class="n">0</span></h4>
+              <ol class="karten" aria-label="Zu erledigen"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <ul>
+    <li>Eine bekannte Klasse (<code>bug</code>) trägt den Klassenfarbton des Boards.
+      Ein Klassenschlüssel, den das Board nicht führt (<code>feature</code>), bleibt als ungefärbter Text lesbar.
+      Labels und Herkunft sind Text, keine zusätzlichen Links; die Fälligkeit steht im deutschen Datumsformat.</li>
+  </ul>
 </section>
 </div>
 </body>
