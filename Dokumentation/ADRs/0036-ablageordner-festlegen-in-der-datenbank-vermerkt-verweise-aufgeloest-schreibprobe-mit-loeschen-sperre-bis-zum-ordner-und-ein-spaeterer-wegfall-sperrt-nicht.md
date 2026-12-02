@@ -5,6 +5,7 @@
 **Entscheider**: Claude (autonom, architekt, Auftrag Betreiber, Karte #13)
 **Kontext-Anforderung**: — (WBS I0013; Auftrag „Ablageordner“ und „Einrichten → Erster Start“; Vision Leitplanken 2, 11; Fragen an den PO unten mit Empfehlung)
 **Erprobt durch**: — (jede Festlegung ist am Bau prüfbar; Verweis- und Rechteproben laufen als Integrationstests auf Wegwerf-Ordnern)
+**Ergänzt durch**: [ADR-0047](0047-ablageordner-aendern-neue-ablage-im-neuen-ordner-jede-datei-verweist-ueber-den-schluessel-auf-ihren-ordner-kein-umzug-durch-kanbane-nur-superadmin-mit-sitzung.md) (2026-12-02: Ändern, mehrere Zeilen in `dbo.Ablage`; „einmalig“ gilt nur noch für das Festlegen im Einrichtungsschritt)
 **Ergänzt**: ADR-0004 (Schlüssel `ablage` entfällt, Startprüfung wird Meldung), ADR-0010 (Einrichtungszustand), ADR-0017 (Protokollzeilen), ADR-0033 (Pfadvergleich gegen den Zertifikatsordner)
 
 ## Kontext

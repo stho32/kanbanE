@@ -37,6 +37,7 @@ Das Topic Instanz liefert Auskunft über die laufende Instanz: Adresse samt Vers
 - [ADR-0001: Solution-Schnitt und Test-Framework](../ADRs/0001-solution-schnitt-und-test-framework.md) — teilweise ersetzt durch ADR-0009, 2026-11-28
 - [ADR-0005: HTTPS mit eigener Zertifizierungsstelle](../ADRs/0005-https-mit-eigener-ca.md) — Akzeptiert, 2026-11-28 (die Auskunft nennt `https://`)
 - [ADR-0009: Solution nach Hausvorlage, Fachlogik nach Topics](../ADRs/0009-solution-nach-hausvorlage-bl-nach-topics.md) — Akzeptiert, 2026-11-28
+- [ADR-0047: Ablageordner ändern](../ADRs/0047-ablageordner-aendern-neue-ablage-im-neuen-ordner-jede-datei-verweist-ueber-den-schluessel-auf-ihren-ordner-kein-umzug-durch-kanbane-nur-superadmin-mit-sitzung.md) — Akzeptiert, 2026-12-02 (die Zustandsoperation für I0009 entsteht in A00086; `GET /api/instanz` nennt nie den Pfad)
 - [ADR-0036: Ablageordner festlegen](../ADRs/0036-ablageordner-festlegen-in-der-datenbank-vermerkt-verweise-aufgeloest-schreibprobe-mit-loeschen-sperre-bis-zum-ordner-und-ein-spaeterer-wegfall-sperrt-nicht.md) — Akzeptiert, 2026-12-01 (Einrichtungsstand mit drei Schritten)
 - [ADR-0023: Release ausliefern](../ADRs/0023-release-ausliefern-tag-workflow-selbststaendiges-programm-version-aus-dem-tag-und-pruefung.md) — Akzeptiert, 2026-11-30 (die Version kommt im Release nur aus dem Tag; `Programmversion` bleibt unverändert)
 
