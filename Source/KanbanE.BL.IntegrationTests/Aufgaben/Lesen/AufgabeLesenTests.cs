@@ -1,0 +1,186 @@
+using KanbanE.BL.Aufgaben.Lesen;
+using KanbanE.BL.IntegrationTests.Boards;
+
+namespace KanbanE.BL.IntegrationTests.Aufgaben.Lesen;
+
+[TestFixture]
+public sealed class AufgabeLesenTests
+{
+    [Test]
+    public async Task Wenn_mi_eine_Aufgabe_auf_Entwicklung_und_Personal_liest_dann_nennt_das_Bild_nur_Entwicklung_und_der_Superadmin_beide()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var login = await welt.LegeAnAsync(welt.Entwicklung, "Login reparieren", "In Arbeit", "mi");
+        var rechnung = await welt.LegeAnAsync(welt.Entwicklung, "Rechnung prüfen", "Zu erledigen");
+        await welt.LegeAuchAufAsync(welt.Personal, "In Arbeit", rechnung);
+
+        var eins = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, login.ToString()));
+        var zwei = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, rechnung.ToString()));
+        var zweiAlsSuperadmin = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, rechnung.ToString()));
+
+        Assert.That(eins.Kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(login), "entwicklung", 1, "Login reparieren")));
+        Assert.That(Aufgabenlesewelt.Zustaendige(eins), Is.EqualTo(new[] { "mi|Mira Imhof" }));
+        Assert.That(Aufgabenlesewelt.Boards(eins), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
+        Assert.That(Namen(eins.Ansichten), Is.EqualTo(new[] { "inhalt", "zeiten", "details", "verlauf" }));
+        Assert.That(Aufgabenlesewelt.Boards(zwei), Is.EqualTo(new[] { "entwicklung|Entwicklung|Zu erledigen" }));
+        Assert.That(Aufgabenlesewelt.Zustaendige(zwei), Is.Empty);
+        Assert.That(Aufgabenlesewelt.Boards(zweiAlsSuperadmin),
+            Is.EqualTo(new[] { "entwicklung|Entwicklung|Zu erledigen", "personal|Personal|In Arbeit" }));
+    }
+
+    [Test]
+    public async Task Wenn_eine_Aufgabe_unbekannt_fremd_auf_geloeschtem_Board_oder_ohne_Platz_ist_dann_ist_sie_fuer_mi_und_jb_gleich_nicht_gefunden()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var gehalt = await welt.LegeAnAsync(welt.Personal, "Gehalt prüfen", "Zu erledigen");
+        var archiv = await Aufgabenlesewelt.LegeBoardAnAsync(welt.Welt, "Archiv");
+        await welt.Welt.GewaehreAsync(archiv, welt.Welt.Mi, 2);
+        await welt.Welt.GewaehreAsync(archiv, welt.Welt.Jb, 1);
+        var imArchiv = await welt.LegeAnAsync(archiv, "Archiviert", "Zu erledigen");
+        await welt.Welt.LoescheBoardAsync(archiv);
+        var ohnePlatz = await welt.LegeOhnePlatzAnAsync("Ohne Platz");
+        await welt.Welt.GewaehreAsync(welt.Entwicklung, welt.Welt.Jb, 1);
+        string[] kennungen =
+        [
+            gehalt.ToString(), Guid.NewGuid().ToString(), imArchiv.ToString(), ohnePlatz.ToString(),
+            gehalt.ToString().ToUpperInvariant(), Guid.NewGuid().ToString().ToUpperInvariant()
+        ];
+
+        foreach (var leser in new[] { welt.Welt.Mi, welt.Welt.Jb })
+        {
+            foreach (var kennung in kennungen)
+            {
+                var ergebnis = await welt.LiestAsync(leser, kennung);
+
+                Assert.That(ergebnis, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>(), $"{leser.Kuerzel} {kennung}");
+                Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(1), $"eine Abfrage, die Sichtbarkeit: {leser.Kuerzel} {kennung}");
+            }
+        }
+    }
+
+    [Test]
+    public async Task Wenn_der_Superadmin_eine_Aufgabe_ohne_sichtbares_Board_liest_dann_bekommt_er_sie_mit_leerer_Boardliste_und_unbekannt_bleibt_nicht_gefunden()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var archiv = await Aufgabenlesewelt.LegeBoardAnAsync(welt.Welt, "Archiv");
+        var imArchiv = await welt.LegeAnAsync(archiv, "Archiviert", "Zu erledigen");
+        await welt.Welt.LoescheBoardAsync(archiv);
+        var ohnePlatz = await welt.LegeOhnePlatzAnAsync("Ohne Platz");
+
+        var archiviert = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, imArchiv.ToString()));
+        var ohne = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, ohnePlatz.ToString()));
+        var unbekannt = await welt.LiestAsync(welt.Welt.Superadmin, Guid.NewGuid().ToString());
+
+        Assert.That(Aufgabenlesewelt.Boards(archiviert), Is.Empty);
+        Assert.That(archiviert.Kopf.Titel, Is.EqualTo("Archiviert"));
+        Assert.That(Aufgabenlesewelt.Boards(ohne), Is.Empty);
+        Assert.That(unbekannt, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>());
+    }
+
+    [Test]
+    public async Task Wenn_die_Kennung_in_Grossbuchstaben_kommt_dann_ist_das_Bild_dasselbe_und_eine_andere_Form_liest_nichts()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var login = await welt.LegeAnAsync(welt.Entwicklung, "Login reparieren", "In Arbeit", "mi");
+
+        var klein = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, login.ToString()));
+        var gross = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, login.ToString().ToUpperInvariant()));
+        var ohneBindestriche = await welt.LiestAsync(welt.Welt.Mi, login.ToString("N"));
+        var mitKlammern = await welt.LiestAsync(welt.Welt.Mi, login.ToString("B"));
+
+        Assert.That(gross.Kopf, Is.EqualTo(klein.Kopf));
+        Assert.That(gross.Kopf.Kennung.Text, Is.EqualTo(login.ToString()));
+        Assert.That(ohneBindestriche, Is.TypeOf<Aufgabenleseergebnis.KennungUngueltig>());
+        Assert.That(mitKlammern, Is.TypeOf<Aufgabenleseergebnis.KennungUngueltig>());
+    }
+
+    [TestCase(1)]
+    [TestCase(10)]
+    [TestCase(30)]
+    public async Task Wenn_die_Aufgabe_viele_Zustaendige_und_Boards_hat_dann_kostet_das_Lesen_immer_drei_Abfragen(int anzahl)
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var aufgabe = await welt.LegeAnAsync(welt.Entwicklung, "Viele", "In Arbeit");
+        await welt.GibZustaendigeAsync(aufgabe, anzahl);
+        var sichtbare = 1;
+        for (var nummer = 2; nummer <= anzahl; nummer++)
+        {
+            var board = await Aufgabenlesewelt.LegeBoardAnAsync(welt.Welt, $"Board {nummer:00}");
+            await welt.LegeAuchAufAsync(board, "Zu erledigen", aufgabe);
+            var istSichtbar = nummer % 2 == 0;
+            if (istSichtbar)
+            {
+                await welt.Welt.GewaehreAsync(board, welt.Welt.Mi, 1);
+                sichtbare++;
+            }
+        }
+
+        var ergebnis = await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString());
+
+        var bild = Aufgabenlesewelt.Gelesen(ergebnis);
+        Assert.That(bild.Zustaendige.Zustaendigenanzahl, Is.EqualTo(anzahl));
+        Assert.That(bild.Boards.Platzanzahl, Is.EqualTo(sichtbare));
+        Assert.That(Aufgabenlesewelt.Boards(bild), Is.Ordered, "nach Titel");
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(3));
+    }
+
+    [Test]
+    public async Task Wenn_mi_das_Recht_verliert_oder_jb_es_bekommt_dann_gilt_das_beim_naechsten_Lesen_sofort()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var rechnung = await welt.LegeAnAsync(welt.Entwicklung, "Rechnung prüfen", "In Arbeit");
+        await welt.LegeAuchAufAsync(welt.Personal, "In Arbeit", rechnung);
+        var gehalt = await welt.LegeAnAsync(welt.Personal, "Gehalt prüfen", "Zu erledigen");
+
+        var vorher = await welt.LiestAsync(welt.Welt.Mi, rechnung.ToString());
+        await welt.Welt.EntziehAsync(welt.Entwicklung, welt.Welt.Mi);
+        var nachEntzug = await welt.LiestAsync(welt.Welt.Mi, rechnung.ToString());
+        var jbVorher = await welt.LiestAsync(welt.Welt.Jb, gehalt.ToString());
+        await welt.Welt.GewaehreAsync(welt.Personal, welt.Welt.Jb, 1);
+        var jbEingeladen = await welt.LiestAsync(welt.Welt.Jb, gehalt.ToString());
+
+        Assert.That(vorher, Is.TypeOf<Aufgabenleseergebnis.Gelesen>());
+        Assert.That(nachEntzug, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>());
+        Assert.That(jbVorher, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>());
+        Assert.That(Aufgabenlesewelt.Boards(Aufgabenlesewelt.Gelesen(jbEingeladen)), Is.EqualTo(new[] { "personal|Personal|Zu erledigen" }));
+    }
+
+    [Test]
+    public async Task Wenn_die_einzige_sichtbare_Platzierung_auf_einem_geloeschten_Board_liegt_dann_ist_die_Aufgabe_nicht_gefunden()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var rechnung = await welt.LegeAnAsync(welt.Entwicklung, "Rechnung prüfen", "In Arbeit");
+        await welt.LegeAuchAufAsync(welt.Personal, "In Arbeit", rechnung);
+
+        await welt.Welt.LoescheBoardAsync(welt.Entwicklung);
+        var mi = await welt.LiestAsync(welt.Welt.Mi, rechnung.ToString());
+        var superadmin = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, rechnung.ToString()));
+
+        Assert.That(mi, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>());
+        Assert.That(Aufgabenlesewelt.Boards(superadmin), Is.EqualTo(new[] { "personal|Personal|In Arbeit" }));
+    }
+
+    [Test]
+    public async Task Wenn_mi_eine_Aufgabe_aus_dem_Kreis_personal_auf_Entwicklung_liest_dann_nennt_nur_der_Kreis_das_fremde_Board()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var fremd = await welt.LegeAnAsync(welt.Personal, "Fremder Kreis", "Zu erledigen");
+        await welt.LegeAuchAufAsync(welt.Entwicklung, "In Arbeit", fremd);
+
+        var bild = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, fremd.ToString()));
+
+        Assert.That(bild.Kopf.Kreis, Is.EqualTo("personal"));
+        Assert.That(Aufgabenlesewelt.Boards(bild), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
+    }
+
+    private static string[] Namen(Ansichtenliste ansichten)
+    {
+        var namen = new List<string>();
+        foreach (var name in ansichten)
+        {
+            namen.Add(name);
+        }
+
+        return namen.ToArray();
+    }
+}

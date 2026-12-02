@@ -1,0 +1,50 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Verzeichnis;
+using KanbanE.BL.Boards.Platzierung;
+using KanbanE.BL.Datenzugriff;
+
+namespace KanbanE.BL.Aufgaben.Lesen;
+
+// Interactor der Interaction I0099: Die Sichtbarkeit wird als erste Abfrage entschieden, für eine unbekannte und eine nicht sichtbare
+// Aufgabe gleich; Kopf und Zuständige liest erst, wer sie sehen darf. Die Antwort nennt nur die Boards dieser einen sichtbaren Menge.
+public sealed class AufgabeLesen(string verbindung)
+{
+    private readonly SqlZugriff _sql = new();
+    private readonly PlatzRepository _plaetze = new();
+    private readonly AufgabenleseRepository _aufgaben = new();
+
+    public async Task<Aufgabenleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string? kennungAusDerAdresse, CancellationToken ct = default)
+    {
+        var kennung = Aufgabenkennung.Aus(kennungAusDerAdresse);
+        if (kennung is null)
+        {
+            return new Aufgabenleseergebnis.KennungUngueltig();
+        }
+
+        return await _sql.MitVerbindungAsync(verbindung, sql => LiesGezaehltAsync(sql, benutzer, kennung, ct), ct);
+    }
+
+    private async Task<Aufgabenleseergebnis> LiesGezaehltAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung,
+        CancellationToken ct)
+    {
+        sql.ZaehleGelieferteZeilen();
+        var boards = await _plaetze.LiesSichtbareDerAufgabeAsync(sql, benutzer, kennung.Wert, ct);
+        var siehtKeinBoardDerAufgabe = boards.Platzanzahl == 0 && !benutzer.IstSuperadmin;
+        if (siehtKeinBoardDerAufgabe)
+        {
+            return new Aufgabenleseergebnis.NichtGefunden(kennung, Lesemass(sql));
+        }
+
+        var kopf = await _aufgaben.LiesKopfAsync(sql, kennung, ct);
+        if (kopf is null)
+        {
+            return new Aufgabenleseergebnis.NichtGefunden(kennung, Lesemass(sql));
+        }
+
+        var zustaendige = await _aufgaben.LiesZustaendigeAsync(sql, kennung, ct);
+        var bild = new Aufgabenbild(kopf, zustaendige, boards, Ansichtenliste.Rechne());
+        return new Aufgabenleseergebnis.Gelesen(bild, Lesemass(sql));
+    }
+
+    private static Lesemass Lesemass(SqlVerbindung sql) => new(sql.GelieferteAbfragen(), sql.GelieferteZeilen());
+}

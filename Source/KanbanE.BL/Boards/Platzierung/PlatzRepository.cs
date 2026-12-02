@@ -1,3 +1,5 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using Microsoft.Data.SqlClient;
 using System.Diagnostics.Metrics;
@@ -101,6 +103,18 @@ internal sealed class PlatzRepository
              VALUES (@BoardId, @SpalteId, NEXT VALUE FOR dbo.PlatzOben, @AufgabeId);
         """;
 
+    // Die eine Antwort auf „sieht der Benutzer die Aufgabe“: nur Plätze auf nicht gelöschten Boards, die er sieht.
+    private const string LiesSichtbarePlaetzeDerAufgabe = $$"""
+        SELECT b.Slug, b.Titel, s.Id, s.Name
+          FROM dbo.Platz  p
+          JOIN dbo.Board  b ON b.Id = p.BoardId
+          JOIN dbo.Spalte s ON s.Id = p.SpalteId
+         WHERE p.AufgabeId = @AufgabeId
+           AND b.GeloeschtAm IS NULL
+           AND {{Sichtbarkeitsfilter.BoardBIstSichtbar}}
+         ORDER BY b.Titel, b.Slug;
+        """;
+
     // Die Spalte bleibt bis zum Ende der Transaktion unter Lesesperre: ein gleichzeitiges Entfernen wartet.
     public async Task<Anlageort?> LiesAnlageortAsync(SqlTransaktion transaktion, int boardId, int? spalteId, CancellationToken ct)
     {
@@ -121,6 +135,17 @@ internal sealed class PlatzRepository
         Abfrageparameter[] parameter = [new("@BoardId", ort.BoardId), new("@SpalteId", ort.SpalteId), new("@AufgabeId", aufgabeId)];
         await transaktion.FuehreAusAsync(PlatziereOben, parameter, ct);
     }
+
+    internal async Task<SichtbarePlaetze> LiesSichtbareDerAufgabeAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Guid aufgabeId,
+        CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId)];
+        var plaetze = await sql.LiesAsync(LiesSichtbarePlaetzeDerAufgabe, parameter, LiesSichtbarenPlatz, ct);
+        return new SichtbarePlaetze(plaetze);
+    }
+
+    private static SichtbarerPlatz LiesSichtbarenPlatz(SqlDataReader leser) =>
+        new(leser.GetString(0), leser.GetString(1), leser.GetInt32(2), leser.GetString(3));
 
     internal async Task<bool> SperreBoardAsync(SqlTransaktion tx, int board, CancellationToken ct)
     {
