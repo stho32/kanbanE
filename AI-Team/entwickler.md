@@ -10,6 +10,17 @@ Ergänzt die Rolle `entwickler` der Factory für dieses Projekt. Gilt für Proje
 - Jeder Test legt seine eigene Test-Datenbank in `mssql-lokal` an und löscht sie wieder; den Zugang aus `~/.config/mssql-lokal/sa.env` lesen, nie in Code, Test oder Log schreiben.
 - Die Oberfläche aus `~/Projekte/kanbanD/web/` übernehmen und umbauen (Q04), die Lizenzhinweise mitnehmen.
 
+## Prüfliste Oberfläche
+
+Aus den UX- und Security-Reviews der Masken #24, #187, #188, #189, #17 (2026-12-01/02): Jede neue Seite oder Maske baut diese Punkte als Browser-Test zuerst mit, je mit Mutant, der rot wird:
+- **Adresse und Verlauf**: Seite, Filter, Suchtext in der Adresse; Browser-Zurück auch bei fokussiertem Suchfeld und während der Eingabepause stellt Feld, Adresse und Liste her (ausstehenden Such-Timer beim Adresswechsel von außen verwerfen); Seite hinter dem Ende zeigt Hinweis mit Weg zur letzten Seite.
+- **Veraltete Antworten**: Kennungs-Wache; Test mit verzögerter älterer und sofortiger neuerer Anfrage.
+- **Fokus**: nach Speichern, Schließen und Erfolg sichtbar auf dem Ziel (auch in einer langen Liste im Sichtbereich, auch nach Enter aus einem Feld); Fokus bleibt im Dialog.
+- **Senden**: Doppelklick/Enter senden einmal; während des Sendens sind Vorschlag, Kopieren und Ändern gesperrt; späte Antworten nach dem Weggehen zeigen nichts mehr.
+- **Einmalwerte** (Schlüssel, Passwort-Vorschlag): beim `pagehide` verwerfen (Rückwärts-Cache), nie in Adresse, Storage, `history.state`, Protokoll; „Kopiert.“ nur, wenn derselbe Wert noch offen ist.
+- **Fehlermeldungen**: je Feld mit Zuordnung und als `alert`; Fremdtext nur über `textContent`.
+- **Kopf und Navigation**: nur die Einträge des Artboards, keine zusätzlichen (z. B. Instanzadresse); Tab-Folge im Kontomenü per Treiber geprüft.
+
 ## Spezialisierungen
 
 - csharp — Server, Migrationen, Tests
