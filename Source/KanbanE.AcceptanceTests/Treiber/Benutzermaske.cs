@@ -4,7 +4,7 @@ using static Microsoft.Playwright.Assertions;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
-internal sealed class Benutzermaske(IPage seite)
+internal sealed partial class Benutzermaske(IPage seite)
 {
     public const string Listenroute = "#/instanz/benutzer";
 
@@ -96,7 +96,7 @@ internal sealed class Benutzermaske(IPage seite)
     public Task<string> FokusIdAsync() => seite.EvaluateAsync<string>("() => document.activeElement ? document.activeElement.id : ''");
 
     public Task<bool> FokusLiegtImDialogAsync() =>
-        seite.EvaluateAsync<bool>("() => document.getElementById('benutzer-anlegen-dialog').contains(document.activeElement)");
+        seite.EvaluateAsync<bool>("() => { const offen = document.querySelector('dialog[open]'); return !!offen && offen.contains(document.activeElement); }");
 
     public Task<int> ElementeAusServertextAsync() =>
         seite.EvaluateAsync<int>("() => document.querySelectorAll('#benutzer-zeilen img, #benutzer-zeilen svg, #benutzer-zeilen script, #benutzer-inhalt img').length");

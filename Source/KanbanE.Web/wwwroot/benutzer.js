@@ -7,6 +7,7 @@
   const route = "#/instanz/benutzer";
   const pfad = "/api/benutzer";
   const proSeite = 40;
+  const superadminKuerzel = "sa";
   const hoechsteSuchlaenge = 64;
   const vergebenHinweis = "auch gelöschte Namen bleiben vergeben.";
   const meldungen = new Map([
@@ -38,6 +39,7 @@
   let sendet = false;
   let suchzeitgeber = 0;
   let letzteSeite = 1;
+  let fokusNachDemLaden = null;
 
   function init() {
     element("benutzer-erneut").addEventListener("click", () => ladeListe());
@@ -49,6 +51,8 @@
     formularDomElement.addEventListener("submit", sende);
     bausteine.halteFokusImDialog(dialogDomElement);
     window.addEventListener("hashchange", folgeDerAdresse);
+    // Ein Passwort im Klartext (Vorschlag) darf nicht aus dem Rückwärts-Cache zurückkehren: vor dem Einfrieren der Seite ist es weg.
+    window.addEventListener("pagehide", verwirf);
   }
 
   function istRoute() {
@@ -84,8 +88,11 @@
     leseKennung += 1;
     gezeigteAdresse = "";
     window.clearTimeout(suchzeitgeber);
+    fokusNachDemLaden = null;
     leereDialog();
     bausteine.schliesseDialog(dialogDomElement, null);
+    kanbanE.passwortNeuSetzen.verwirf();
+    kanbanE.benutzerverlauf.verwirf();
     seite.setzeSichtbar("benutzer-ohne-recht", false);
   }
 
@@ -218,6 +225,7 @@
     bausteine.baueSeitenwaehler(element("benutzer-seiten"), seitenstand,
       neueSeite => wechsleAdresse({ suchtext: stand.suchtext, seitennummer: neueSeite }, true));
     zeigeListenbereich("benutzer-liste");
+    fokussiereNachDemLaden();
   }
 
   function zeigeHinterDerLetztenSeite(liste, stand) {
@@ -252,8 +260,74 @@
       zelle("", "Kürzel", eintrag.kuerzel, "mono"),
       zelle("", "Anmeldename", eintrag.anmeldename, "mono"),
       zelle("", "Zustand", zustandstext(eintrag.zustand), ""),
-      zelle("", "Angelegt am", datumstext(eintrag.angelegtAm), ""));
+      zelle("", "Angelegt am", datumstext(eintrag.angelegtAm), ""),
+      aktionszelle(eintrag));
     return zeileDomElement;
+  }
+
+  // Das Passwort des Superadmin setzt nur er selbst oder der Notweg am Server; den Verlauf gibt es bei jedem Benutzer.
+  function aktionszelle(eintrag) {
+    const zelleDomElement = neuesElement("span", "benutzer-aktionen");
+    zelleDomElement.setAttribute("role", "cell");
+    const istSuperadmin = eintrag.kuerzel === superadminKuerzel;
+    if (!istSuperadmin) {
+      zelleDomElement.append(aktionsknopf("passwort", "Passwort setzen", eintrag, oeffnePasswortSetzen));
+    }
+
+    zelleDomElement.append(aktionsknopf("verlauf", "Verlauf", eintrag, oeffneVerlauf));
+    return zelleDomElement;
+  }
+
+  function aktionsknopf(aktion, text, eintrag, beimKlick) {
+    const knopfDomElement = neuesElement("button", "btn", text);
+    knopfDomElement.type = "button";
+    knopfDomElement.dataset.aktion = aktion;
+    knopfDomElement.setAttribute("aria-label", `${text}: ${eintrag.name} (${eintrag.kuerzel})`);
+    knopfDomElement.addEventListener("click", ereignis => beimKlick(eintrag, ereignis.currentTarget));
+    return knopfDomElement;
+  }
+
+  function oeffnePasswortSetzen(eintrag, knopfDomElement) {
+    kanbanE.passwortNeuSetzen.oeffne({
+      kuerzel: eintrag.kuerzel,
+      name: eintrag.name,
+      ausloeserDomElement: knopfDomElement,
+      nachErfolg: name => {
+        element("benutzer-erfolg").textContent = `Das Passwort von ${name} wurde neu gesetzt.`;
+        fokusNachDemLaden = { kuerzel: eintrag.kuerzel, aktion: "passwort" };
+        ladeListe();
+      },
+      nachUnbekannt: () => ladeListe(),
+      nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
+    });
+  }
+
+  function oeffneVerlauf(eintrag, knopfDomElement) {
+    kanbanE.benutzerverlauf.oeffne({
+      kuerzel: eintrag.kuerzel,
+      name: eintrag.name,
+      ausloeserDomElement: knopfDomElement,
+      nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
+    });
+  }
+
+  // Der Fokus folgt dem Benutzer über sein Kürzel, nicht über die Position: die neu geladene Liste kann anders geordnet sein.
+  function fokussiereNachDemLaden() {
+    const gemerkt = fokusNachDemLaden;
+    fokusNachDemLaden = null;
+    if (gemerkt === null) {
+      return;
+    }
+
+    const zeilen = Array.from(element("benutzer-zeilen").children);
+    const zeileDomElement = zeilen.find(kandidatDomElement => kandidatDomElement.dataset.kuerzel === gemerkt.kuerzel);
+    if (zeileDomElement === undefined) {
+      element("benutzer-titel").focus();
+      return;
+    }
+
+    const knopfDomElement = zeileDomElement.querySelector(`button[data-aktion="${gemerkt.aktion}"]`);
+    knopfDomElement.focus({ preventScroll: false });
   }
 
   function zelle(klasse, feldname, wert, wertklasse) {

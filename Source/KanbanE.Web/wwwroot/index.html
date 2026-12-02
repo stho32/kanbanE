@@ -463,7 +463,7 @@
 </div>
 <div id="benutzer-liste" hidden>
 <div class="benutzer-tabelle" role="table" aria-label="Benutzer der Instanz">
-<div role="rowgroup"><div role="row" class="benutzer-zeile benutzer-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span></div></div>
+<div role="rowgroup"><div role="row" class="benutzer-zeile benutzer-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div></div>
 <div role="rowgroup" id="benutzer-zeilen"></div>
 </div>
 <nav id="benutzer-seiten" class="benutzer-seiten" aria-label="Seiten der Benutzerliste"></nav>
@@ -777,6 +777,47 @@
 <button id="rechte-selbst-entziehen" class="btn signal-gefahr" type="button">Entziehen</button>
 </div>
 </dialog>
+<dialog id="benutzer-neusetzen-dialog" class="signal-dialog" aria-labelledby="benutzer-neusetzen-titel" aria-describedby="benutzer-neusetzen-hinweis">
+<h2 id="benutzer-neusetzen-titel"></h2>
+<p class="benutzer-sendestatus" role="status" id="benutzer-neusetzen-sendestatus"></p>
+<form class="signal-steuerung" novalidate>
+<p id="benutzer-neusetzen-hinweis" class="hin"></p>
+<p id="benutzer-neusetzen-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<div class="feld">
+<label for="benutzer-neues-passwort">Passwort</label>
+<input id="benutzer-neues-passwort" name="neues" class="inp" type="password" autocomplete="new-password" spellcheck="false" aria-describedby="benutzer-neues-passwort-hilfe benutzer-neues-passwort-fehler">
+<p id="benutzer-neues-passwort-hilfe" class="hin">12 bis 128 Zeichen.</p>
+<p id="benutzer-neues-passwort-fehler" class="signal-feldfehler" role="alert" hidden></p>
+<div class="benutzer-vorschlag">
+<button id="benutzer-neusetzen-vorschlag-erzeugen" class="btn" type="button">Vorschlag erzeugen</button>
+<button id="benutzer-neusetzen-vorschlag-kopieren" class="btn" type="button" hidden>Kopieren</button>
+<p id="benutzer-neusetzen-vorschlag-status" class="hin" role="status"></p>
+</div>
+</div>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="benutzer-neusetzen-abbrechen">Abbrechen</button>
+<button class="btn btn-haupt" type="submit" id="benutzer-neusetzen-senden">Passwort setzen</button>
+</div>
+</form>
+</dialog>
+<dialog id="benutzer-verlauf-dialog" class="signal-dialog benutzer-verlauf-dialog" aria-labelledby="benutzer-verlauf-titel">
+<h2 id="benutzer-verlauf-titel"></h2>
+<div class="benutzer-verlauf-inhalt">
+<p id="benutzer-verlauf-laedt" class="lade" role="status" aria-busy="true" hidden>Verlauf lädt …</p>
+<p id="benutzer-verlauf-leer" class="lade" role="status" hidden>Noch keine Einträge.</p>
+<div id="benutzer-verlauf-ladefehler" hidden>
+<p class="meldung" role="alert">Der Verlauf konnte nicht geladen werden.</p>
+<div><button id="benutzer-verlauf-erneut" class="btn" type="button">Erneut laden</button></div>
+</div>
+<div id="benutzer-verlauf-tabelle" class="benutzer-tabelle" role="table" aria-label="Verlauf" hidden>
+<div role="rowgroup"><div role="row" class="benutzer-verlauf-zeile benutzer-spalten"><span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Durch</span></div></div>
+<div role="rowgroup" id="benutzer-verlauf-zeilen"></div>
+</div>
+</div>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="benutzer-verlauf-schliessen">Schließen</button>
+</div>
+</dialog>
 <dialog id="keys-dialog" class="signal-dialog keys-dialog" aria-labelledby="keys-dialogtitel">
 <h2 id="keys-dialogtitel" tabindex="-1">Key anlegen</h2>
 <form id="keys-formular" class="signal-steuerung" novalidate>
@@ -816,6 +857,8 @@
 <script src="/klassen.js"></script>
 <script src="/anwendungen.js"></script>
 <script src="/maske-bausteine.js"></script>
+<script src="/benutzer-passwort.js"></script>
+<script src="/benutzer-verlauf.js"></script>
 <script src="/benutzer.js"></script>
 <script src="/api-keys.js"></script>
 <script src="/board-rechte.js"></script>

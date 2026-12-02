@@ -1,10 +1,17 @@
 .benutzer-tabelle{background:var(--kd-surface);border:1px solid var(--kd-line)}
-.benutzer-zeile{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr);
+.benutzer-zeile{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,2fr);
   align-items:center;gap:var(--kd-s3);min-block-size:max(var(--kd-row),var(--kd-ziel));padding:var(--kd-s2) var(--kd-s4)}
 .benutzer-zeile + .benutzer-zeile,#benutzer-zeilen .benutzer-zeile{border-block-start:1px solid var(--kd-line)}
 .benutzer-zeile > span{min-inline-size:0;overflow-wrap:anywhere}
 .benutzer-spalten{color:var(--kd-muted);font-size:12px;font-weight:600}
 .benutzer-name{font-weight:600}
+.benutzer-aktionen{display:flex;flex-wrap:wrap;gap:var(--kd-s2)}
+.benutzer-verlauf-dialog{inline-size:min(720px,calc(100% - 2 * var(--kd-s5)))}
+.benutzer-verlauf-inhalt{padding:var(--kd-s4) var(--kd-s5);overflow:auto}
+.benutzer-verlauf-zeile{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1.6fr);align-items:center;gap:var(--kd-s3);
+  min-block-size:max(var(--kd-row),var(--kd-ziel));padding:var(--kd-s2) var(--kd-s4)}
+#benutzer-verlauf-zeilen .benutzer-verlauf-zeile{border-block-start:1px solid var(--kd-line)}
+.benutzer-verlauf-zeile > span{min-inline-size:0;overflow-wrap:anywhere}
 .benutzer-feldname{display:none}
 .benutzer-seiten{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--kd-s3);margin-block-start:var(--kd-s3)}
 .maske-seitenknoepfe{display:flex;gap:var(--kd-s2)}
@@ -17,6 +24,8 @@
 
 @media (width < 600px){
   .benutzer-spalten{display:none}
-  .benutzer-zeile{grid-template-columns:minmax(0,1fr);gap:var(--kd-s1);padding:var(--kd-s3) var(--kd-s4)}
+  .benutzer-zeile,.benutzer-verlauf-zeile{grid-template-columns:minmax(0,1fr);gap:var(--kd-s1);padding:var(--kd-s3) var(--kd-s4)}
+  .benutzer-verlauf-dialog{inline-size:100%;max-inline-size:100%}
+  .benutzer-aktionen .btn{min-block-size:48px}
   .benutzer-feldname{display:inline;color:var(--kd-muted);font-size:11px;margin-inline-end:var(--kd-s2)}
 }

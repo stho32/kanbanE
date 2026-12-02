@@ -154,12 +154,17 @@ internal sealed partial class Benutzerverwaltung : IAsyncDisposable
         return _instanz.Konsolenprotokoll();
     }
 
-    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(bool alsSuperadmin, bool dunkel = false, int breite = 1120)
+    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(bool alsSuperadmin, bool dunkel = false, int breite = 1120, bool mitRueckwaertsCache = false)
     {
-        var seite = await _instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        var seite = await _instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel, mitRueckwaertsCache));
         try
         {
             await seite.Signale.StellBreiteEinAsync(breite);
+            if (mitRueckwaertsCache)
+            {
+                await seite.Benutzer.BeobachteWiederherstellungAusDemCacheAsync();
+            }
+
             await seite.OeffneAsync("/");
             if (alsSuperadmin)
             {

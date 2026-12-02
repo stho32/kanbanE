@@ -151,6 +151,47 @@ internal sealed partial class Benutzerverwaltung
             SELECT @@ROWCOUNT;
             """);
 
+    public Task<int> GesetztzeilenAsync() =>
+        ZaehleAsync("SELECT COUNT(*) FROM dbo.BenutzerEreignis WHERE Art = 'benutzer.passwort-gesetzt'");
+
+    public Task EntferneBenutzerAusDerDatenbankAsync(string anmeldename) =>
+        ZaehleAsync($"""
+            DECLARE @PersonId INT = (SELECT PersonId FROM dbo.Benutzer WHERE Anmeldename = N'{anmeldename}');
+            DELETE FROM dbo.Benutzer WHERE Anmeldename = N'{anmeldename}';
+            DELETE FROM dbo.Person WHERE Id = @PersonId;
+            SELECT @@ROWCOUNT;
+            """);
+
+    public Task GegebenEinVerlaufseintragDurchAsync(string betroffen, string handelnd) =>
+        ZaehleAsync($$"""
+            INSERT INTO dbo.BenutzerEreignis (BetroffenerBenutzerId, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, Art, NeuerWert)
+                 SELECT b.Id, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET(), 0, h.Id, 'benutzer.passwort-gesetzt', N'{"beendeteSitzungen":0}'
+                   FROM dbo.Benutzer b, dbo.Benutzer h
+                  WHERE b.Anmeldename = N'{{betroffen}}'
+                    AND h.Anmeldename = N'{{handelnd}}';
+            SELECT @@ROWCOUNT;
+            """);
+
+    // Codes, die der Browser vom Weg bekommen kann: ohne die der vorgeschalteten Grenzen (Anmeldung, Herkunft, Einrichtung, Pflicht),
+    // die die Oberfläche zentral behandelt, und ohne Körperform, Größe und Inhaltstyp, die sie selbst richtig sendet.
+    public async Task<IReadOnlyList<string>> FehlercodesDesPasswortwegsFuerDenBrowserAsync()
+    {
+        string[] zentralOderNichtErreichbar = ["anmeldung.erforderlich", "anmeldung.sitzung-erforderlich", "herkunft.unzulaessig",
+            "einrichtung.offen", "einrichtung.ablage-fehlt", "passwort.wechsel-erforderlich", "anfrage.zu-gross", "anfrage.kein-json"];
+        var dokument = await new BeschreibungApi(_instanz).DokumentAsync();
+        var antworten = dokument.GetProperty("paths").GetProperty("/api/benutzer/{kuerzel}/passwort").GetProperty("put").GetProperty("responses");
+        var codes = new List<string>();
+        foreach (var antwort in antworten.EnumerateObject().Where(antwort => antwort.Name.StartsWith('4')))
+        {
+            codes.AddRange(antwort.Value.GetProperty("description").GetString()!.Split(" | "));
+        }
+
+        Assert.That(codes, Does.Contain("benutzer.unbekannt"), "Positivkontrolle: die Beschreibung des Wegs wurde gelesen");
+        return codes.Except(zentralOderNichtErreichbar).ToArray();
+    }
+
+    public long AnonymerProzessspeicherInByte() => Prozessspeicher.AnonymResidentInByte(_instanz.ProzessId);
+
     public IReadOnlyList<string> RohesProtokoll() => _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToArray();
 
     public IReadOnlyList<Testumgebung.Protokollzeile> Protokoll() => _instanz.Konsolenprotokoll();
