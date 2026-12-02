@@ -274,7 +274,7 @@ internal sealed class Boardumschalter(IPage seite)
     public async Task ZeigtAusgangUndOffenesKontomenueAsync(bool mitAusgang)
     {
         await Assertions.Expect(seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
-        foreach (var eintrag in new[] { "#passwort-aendern-link", "#abmelden" })
+        foreach (var eintrag in new[] { "#passwort-aendern-link", "#keys-link", "#abmelden" })
         {
             await Assertions.Expect(seite.Locator(eintrag)).ToBeVisibleAsync();
             Assert.That(await TrifftMittelpunktAsync(eintrag), Is.True, $"{eintrag} ist verdeckt");

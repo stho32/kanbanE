@@ -16,6 +16,7 @@
     kanbanE.boardsicht.verberge();
     kanbanE.passwortAendern.verwirf();
     kanbanE.personen.verwirf();
+    kanbanE.keys.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
@@ -59,6 +60,10 @@
       return "personen";
     }
 
+    if (kanbanE.keys.istRoute()) {
+      return "keys";
+    }
+
     if (kanbanE.signale.istRoute()) {
       return "signale";
     }
@@ -84,6 +89,15 @@
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
     kanbanE.benutzer.verwirf();
+    if (ziel === "keys") {
+      kanbanE.signale.verwirf();
+      kanbanE.boardsicht.verberge();
+      kanbanE.passwortAendern.verwirf();
+      kanbanE.keys.zeige();
+      return;
+    }
+
+    kanbanE.keys.verwirf();
     if (ziel === "passwort") {
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
@@ -276,6 +290,7 @@
     seite.setzeSichtbar("konto", true);
     seite.setzeSichtbar("passwort-aendern-link", !nurEinrichtung);
     seite.setzeSichtbar("personen-link", !nurEinrichtung);
+    seite.setzeSichtbar("keys-link", !nurEinrichtung);
     kanbanE.signale.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
@@ -455,6 +470,13 @@
     if (kanbanE.personen.istRoute()) {
       ereignis.preventDefault();
       kanbanE.personen.fokussiereTitel();
+    }
+  });
+  document.getElementById("keys-link").addEventListener("click", function (ereignis) {
+    schliesseKontomenue();
+    if (kanbanE.keys.istRoute()) {
+      ereignis.preventDefault();
+      kanbanE.keys.fokussiereTitel();
     }
   });
   document.getElementById("signale-kontoeintrag").addEventListener("click", function (ereignis) {

@@ -3,7 +3,7 @@
 
   const kanbanE = window.kanbanE = window.kanbanE || {};
   const TITEL_DER_ANWENDUNG = "kanbanE";
-  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern", "instanz-signale", "benutzer-ohne-recht"];
+  const INHALTE_DER_SEITE = ["angemeldet", "ablage-status", "kopf-einrichtung", "laden", "ladefehler", "schritte", "weg", "startseite", "board-bereich", "anmelden", "passwort-aendern", "instanz-signale", "benutzer-ohne-recht", "keys"];
 
   function init() {
     bindeSeiteNeuLaden();

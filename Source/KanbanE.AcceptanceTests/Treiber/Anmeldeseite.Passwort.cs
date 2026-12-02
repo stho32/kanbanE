@@ -202,6 +202,8 @@ internal sealed partial class Anmeldeseite
         await _seite.Keyboard.PressAsync("Tab");
         await Assertions.Expect(_seite.Locator("#personen-link")).ToBeFocusedAsync();
         await _seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(_seite.Locator("#keys-link")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
         await Assertions.Expect(_seite.Locator("#abmelden")).ToBeFocusedAsync();
         await _seite.Keyboard.PressAsync("Tab");
     }
@@ -255,7 +257,7 @@ internal sealed partial class Anmeldeseite
     {
         await OeffneKontomenueAsync();
         await Assertions.Expect(_seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
-        foreach (var auswahl in new[] { "#passwort-aendern-link", "#abmelden" })
+        foreach (var auswahl in new[] { "#passwort-aendern-link", "#keys-link", "#abmelden" })
         {
             await Assertions.Expect(_seite.Locator(auswahl)).ToBeVisibleAsync();
             Assert.That(await TrifftMittelpunktAsync(auswahl), Is.True, $"{auswahl} ist verdeckt");
