@@ -80,9 +80,10 @@ Als Mitarbeiterin `mi` am Handy möchte ich alle Ansichten erreichen, ohne dass 
 - Pfeil rechts und links wählen die nächste bzw. vorige Ansicht umlaufend, Pos1 und Ende die erste bzw. letzte; im Menü gibt es genau einen Tab-Halt, den gewählten Reiter.
 - Nach einer Meldung `aufgabe.geaendert` bleibt die gewählte Ansicht gewählt; jede gezeichnete Ansicht bekommt den neuen Stand.
 - Esc, ✕ und Zurück-Taste mit geändertem Entwurf in einer anderen Ansicht als Inhalt wählen erst Inhalt und zeigen dort die Rückfrage aus R00043 K11; ohne Entwurf schließt Esc das Fenster wie bisher.
-- Scheitert das Zeichnen einer Ansicht, steht in ihrem Bereich eine Meldung; Menü und übrige Ansichten bleiben bedienbar.
+- Scheitert das Zeichnen einer Ansicht, steht in ihrem Bereich eine Meldung (`role="alert"`, nur im Bereich der Ansicht, ohne Knopf); Menü und übrige Ansichten bleiben bedienbar; eine Ansicht, deren Zeichnen scheiterte, wird beim erneuten Wählen noch einmal gezeichnet, eine erfolgreich gezeichnete nie neu.
+- Die Leerzustände von Zeiten, Details und Verlauf sind schlichter Text im Bereich der Ansicht (`tabpanel`, ein Tab-Halt in den Bereich), ohne Ladezustand und ohne Knopf, wie gezeichnet.
 
-### Wortlaute (Empfehlung, Freigabe durch den product-owner mit dem Artboard)
+### Wortlaute (freigegeben, product-owner 2026-12-02, Karte #100)
 
 | Ort | Wortlaut |
 |---|---|
@@ -124,7 +125,7 @@ Die Ebene je Kriterium steht in Klammern. Alle sind heute rot: das Fenster zeigt
 - Oberfläche: Rahmen `Source/KanbanE.Web/wwwroot/aufgabe-fenster.js` (+ `aufgabe-fenster.css`) — Ansichtsmenü, Wahl, Tastatur, Bereiche, Esc-Weg; neue Datei `Source/KanbanE.Web/wwwroot/aufgabe-ansichten.js` mit den Modulen Zeiten, Details und Verlauf (Leerzustände), eingebunden in `index.html` nach `aufgabe-fenster.js`.
 - Tests: `Source/KanbanE.AcceptanceTests/Testfaelle/Oberflaeche/` samt Testsprache, Treiber `Treiber/Aufgabenfenster.cs` erweitert; die pure Auswahl der angebotenen Ansichten als Modul-Test ohne Server (wie `bestimmeZiel`, B0477).
 - Server: keine Änderung (`ansichten` rechnet B0473, A00098).
-- Wireframe: [D0011](../Dokumentation/Wireframes/D0011.dc.html) — Abschnitt „Ansichten“ fehlt heute (die Notiz `#aufgabe-notiz` sagt „die Reiter kommen mit I0100“); der gestalter zeichnet ihn, der product-owner gibt ihn vor dem Bau von B0548 bis B0552 frei.
+- Wireframe: [D0011](../Dokumentation/Wireframes/D0011.dc.html) — `#ansichten-*` freigegeben (product-owner 2026-12-02); `#ansichten-ausblick` nicht Umfang von I0100 und wird nicht gebaut; `#ansichten-notiz` ist die Bauanleitung.
 
 ## Technische Überlegungen
 
@@ -169,25 +170,25 @@ Nach `test-pyramide`: Es gibt keinen neuen Interactor; die Regel `ansichten` ist
 - `bestimmeAngeboteneAnsichten` — Reihenfolge aus dem Server, Name ohne Modul, Modul ohne Namen, unbekannte Namen (`__proto__`, `constructor`, Markup), doppelte Namen, fehlende oder falsche Liste, Inhalt immer zuerst.
 
 **Integration:** entfällt (keine Ressource neu).
-**E2E:** K1 bis K6 durch die Oberfläche; zwei Browser-Kontexte für K5; Breiten 320 und 360 px hell und dunkel für K6; die Fehlerpfade „Ansicht wirft“ und „sieben Ansichten bei 320 px“ über Test-Module im Browser-Test der Bubbles (B0548, B0552), nicht als Kriterium, weil über die Anwendung nicht herstellbar.
+**E2E:** K1 bis K6 durch die Oberfläche; zwei Browser-Kontexte für K5; Breiten 320 und 360 px hell und dunkel für K6; die Fehlerpfade „Ansicht wirft“ und „sieben Ansichten bei 320 px“ über Test-Module im Browser-Test der Bubbles (B0548, B0552), nicht als Kriterium, weil über die Anwendung nicht herstellbar; der B0548-Browsertest deckt auch die Wiederholung: Test-Ansicht wirft, wird erneut gewählt, ihr Erfolg ersetzt die Meldung, und eine gelungene Ansicht wird beim Wechsel nicht neu gezeichnet (kein neues Kriterium).
 
 ## Abhängigkeiten
 
-- Abhängig von: I0099 Aufgabe über ihre Adresse öffnen (R00042, auf `main`), I0103 Beschreibung bearbeiten (R00043, auf `main` — K4 braucht den Entwurf); Abschnitt „Ansichten“ im Artboard D0011 (gestalter, product-owner).
+- Abhängig von: I0099 Aufgabe über ihre Adresse öffnen (R00042, auf `main`), I0103 Beschreibung bearbeiten (R00043, auf `main` — K4 braucht den Entwurf); Abschnitt „Ansichten“ im Artboard D0011 (erfüllt: gezeichnet vom gestalter, freigegeben vom product-owner 2026-12-02).
 - Blockiert: nicht hart — I0113 Verlauf der Karte, I0114/I0117 Zeiten, I0121 Durchläufe, I0151 Zählen in Berichten, I0120 Kosteneinträge, I0124 Ansicht Commits und I0126 Ansicht Läufe zeigen ihre Daten in einer Ansicht dieses Menüs; ohne I0100 müssten sie den festen Reiter selbst ersetzen.
 
 **Umfang (Zählung aus der WBS, Richtwerte, ungemessen):** I0100: 7 Bubbles · 5 klar (10 h) · 2 unklar (Bandbreite 4–8 h) · zusammen 14–18 h. Nicht enthalten: Abschnitt „Ansichten“ im Artboard D0011 (gestalter).
 
 ## Offene Fragen
 
-Bis zur Antwort gilt jeweils die Empfehlung; beide stehen auch in der WBS unter „Offene Fragen“.
+Bis zur Antwort gilt die Empfehlung; sie steht auch in der WBS unter „Offene Fragen“.
 
-- **Leerzustand der Ansicht „Verlauf“** (product-owner): Bis I0113 gibt es keinen Leser für den Verlauf, jede Aufgabe hat aber schon Ereignisse — „Noch keine Einträge“ wäre falsch. Empfehlung: „Der Verlauf wird noch nicht angezeigt.“ bis I0113; Zeiten und Details mit ihren echten Leerzuständen (dort kann es heute tatsächlich nichts geben).
+- Entschieden: „Der Verlauf wird noch nicht angezeigt.“ bis I0113 (po-entscheidungen 2026-12-02).
 - **Ansicht ohne Modul** (architekt): ADR-0048 Festlegung 2 sagt „das Menü zeigt genau diese Liste“. Empfehlung: ein Name aus `ansichten` ohne angemeldetes Modul erscheint nicht — so dürfen I0122 und I0125 ihren Namen vor I0124 bzw. I0126 liefern, ohne einen leeren Reiter zu erzeugen.
 
 ## Manuelle Vorbereitungstätigkeiten
 
-- Abschnitt „Ansichten“ im Artboard D0011 durch den gestalter, Freigabe samt Wortlauten durch den product-owner, vor dem Bau von B0548 bis B0552.
+1. Erledigt: Abschnitt „Ansichten“ im Artboard D0011 durch den gestalter, Freigabe samt Wortlauten durch den product-owner (2026-12-02).
 
 ## Manuelle Nachbereitungstätigkeiten
 
