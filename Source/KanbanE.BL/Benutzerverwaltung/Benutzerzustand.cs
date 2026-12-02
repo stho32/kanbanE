@@ -6,7 +6,7 @@ public static class Benutzerzustand
     public const string MussPasswortAendern = "muss-passwort-aendern";
     public const string Geloescht = "geloescht";
 
-    public static string Aus(bool mussPasswortAendern, bool istGeloescht = false)
+    public static string Aus(bool mussPasswortAendern, bool istGeloescht)
     {
         if (istGeloescht)
         {

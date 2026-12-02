@@ -13,8 +13,8 @@ public sealed class BenutzerAuflistenTests
     [Test]
     public async Task Wenn_der_superadmin_seite_2_mit_suchtext_liest_dann_gelesen_mit_zustand_als_name()
     {
-        var verzeichnis = new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("jb", "Jonas Bauer", "jb", true, Angelegt),
-            new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt));
+        var verzeichnis = new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("jb", "Jonas Bauer", "jb", true, Angelegt, 2, null),
+            new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1, null));
         var auflisten = new BenutzerAuflisten(verzeichnis, new ZaehlenderVerwaisteBoardsLeser());
 
         var ergebnis = await auflisten.AuflistenAsync(Superadmin(), Wert(" bau "), Wert("2"), Wert("20"), CancellationToken.None);
@@ -35,7 +35,7 @@ public sealed class BenutzerAuflistenTests
         var geloeschtAm = Angelegt.AddDays(1);
         var zeilen = Enumerable.Range(1, geloeschte)
             .Select(nummer => new Verzeichniszeile($"g{nummer}", $"Gelöscht {nummer:00}", $"g.login{nummer}", false, Angelegt, 100 + nummer, geloeschtAm))
-            .Prepend(new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1))
+            .Prepend(new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1, null))
             .ToArray();
         var altsystem = new VerwaistesBoard(7, "altsystem", "Altsystem");
         var leser = new ZaehlenderVerwaisteBoardsLeser((101, altsystem));
@@ -61,7 +61,7 @@ public sealed class BenutzerAuflistenTests
     public async Task Wenn_niemand_auf_der_seite_geloescht_ist_dann_werden_keine_verwaisten_boards_gelesen()
     {
         var leser = new ZaehlenderVerwaisteBoardsLeser();
-        var auflisten = new BenutzerAuflisten(new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1)),
+        var auflisten = new BenutzerAuflisten(new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1, null)),
             leser);
 
         await auflisten.AuflistenAsync(Superadmin(), Wert(null), Wert(null), Wert(null), CancellationToken.None);

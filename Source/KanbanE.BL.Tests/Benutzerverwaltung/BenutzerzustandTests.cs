@@ -9,7 +9,7 @@ public sealed class BenutzerzustandTests
     [TestCase(true, "muss-passwort-aendern")]
     public void Wenn_das_kennzeichen_muss_passwort_aendern_gelesen_wird_dann_ist_der_zustand_sein_name(bool mussPasswortAendern, string zustand)
     {
-        Assert.That(Benutzerzustand.Aus(mussPasswortAendern), Is.EqualTo(zustand));
+        Assert.That(Benutzerzustand.Aus(mussPasswortAendern, istGeloescht: false), Is.EqualTo(zustand));
     }
 
     [TestCase(false)]
