@@ -18,7 +18,7 @@ public sealed class AufgabeLesen(string verbindung)
         var kennung = Aufgabenkennung.Aus(kennungAusDerAdresse);
         if (kennung is null)
         {
-            return new Aufgabenleseergebnis.KennungUngueltig();
+            return new Aufgabenleseergebnis.UngueltigeAufgabenkennung();
         }
 
         return await _sql.MitVerbindungAsync(verbindung, sql => LiesGezaehltAsync(sql, benutzer, kennung, ct), ct);
@@ -32,18 +32,18 @@ public sealed class AufgabeLesen(string verbindung)
         var siehtKeinBoardDerAufgabe = boards.Platzanzahl == 0 && !benutzer.IstSuperadmin;
         if (siehtKeinBoardDerAufgabe)
         {
-            return new Aufgabenleseergebnis.NichtGefunden(kennung, Lesemass(sql));
+            return new Aufgabenleseergebnis.KeineSichtbareAufgabe(kennung, Lesemass(sql));
         }
 
         var kopf = await _aufgaben.LiesKopfAsync(sql, kennung, ct);
         if (kopf is null)
         {
-            return new Aufgabenleseergebnis.NichtGefunden(kennung, Lesemass(sql));
+            return new Aufgabenleseergebnis.KeineSichtbareAufgabe(kennung, Lesemass(sql));
         }
 
         var zustaendige = await _aufgaben.LiesZustaendigeAsync(sql, kennung, ct);
         var bild = new Aufgabenbild(kopf, zustaendige, boards, Ansichtenliste.Rechne());
-        return new Aufgabenleseergebnis.Gelesen(bild, Lesemass(sql));
+        return new Aufgabenleseergebnis.AufgabeGelesen(bild, Lesemass(sql));
     }
 
     private static Lesemass Lesemass(SqlVerbindung sql) => new(sql.GelieferteAbfragen(), sql.GelieferteZeilen());

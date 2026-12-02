@@ -4,7 +4,7 @@ namespace KanbanE.BL.Aufgaben.Lesen;
 
 public abstract record Aufgabenleseergebnis
 {
-    public sealed record Gelesen(Aufgabenbild Aufgabe, Lesemass Lesemass) : Aufgabenleseergebnis;
-    public sealed record NichtGefunden(Aufgabenkennung Kennung, Lesemass Lesemass) : Aufgabenleseergebnis;
-    public sealed record KennungUngueltig : Aufgabenleseergebnis;
+    public sealed record AufgabeGelesen(Aufgabenbild Aufgabe, Lesemass Lesemass) : Aufgabenleseergebnis;
+    public sealed record KeineSichtbareAufgabe(Aufgabenkennung Kennung, Lesemass Lesemass) : Aufgabenleseergebnis;
+    public sealed record UngueltigeAufgabenkennung : Aufgabenleseergebnis;
 }

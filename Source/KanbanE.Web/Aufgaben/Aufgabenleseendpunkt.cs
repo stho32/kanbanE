@@ -30,21 +30,21 @@ internal static class Aufgabenleseendpunkt
         var ergebnis = await lesen.AusfuehrenAsync(benutzer, guid, kontext.RequestAborted);
         return ergebnis switch
         {
-            Aufgabenleseergebnis.Gelesen gelesen => AntworteMitAufgabe(benutzer, gelesen),
-            Aufgabenleseergebnis.NichtGefunden nichtGefunden => AntworteNichtGefunden(kontext, benutzer, nichtGefunden),
-            Aufgabenleseergebnis.KennungUngueltig => Results.BadRequest(Abweisung.Merke(kontext, GrundUngueltig)),
+            Aufgabenleseergebnis.AufgabeGelesen gelesen => AntworteMitAufgabe(benutzer, gelesen),
+            Aufgabenleseergebnis.KeineSichtbareAufgabe nichtGefunden => AntworteNichtGefunden(kontext, benutzer, nichtGefunden),
+            Aufgabenleseergebnis.UngueltigeAufgabenkennung => Results.BadRequest(Abweisung.Merke(kontext, GrundUngueltig)),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens einer Aufgabe ist unbekannt.")
         };
     }
 
-    private static IResult AntworteMitAufgabe(AngemeldeterBenutzer benutzer, Aufgabenleseergebnis.Gelesen gelesen)
+    private static IResult AntworteMitAufgabe(AngemeldeterBenutzer benutzer, Aufgabenleseergebnis.AufgabeGelesen gelesen)
     {
         Log.Information(Gelesen, benutzer.Id, gelesen.Aufgabe.Kopf.Kennung.Text, "gelesen", Anmeldepflicht.Zugangstext(benutzer.Zugang),
             gelesen.Lesemass.Abfragen);
         return Results.Ok(Aufgabenleseantwort.Aus(gelesen.Aufgabe));
     }
 
-    private static IResult AntworteNichtGefunden(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenleseergebnis.NichtGefunden nichtGefunden)
+    private static IResult AntworteNichtGefunden(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenleseergebnis.KeineSichtbareAufgabe nichtGefunden)
     {
         Log.Information(Gelesen, benutzer.Id, nichtGefunden.Kennung.Text, "nicht-gefunden", Anmeldepflicht.Zugangstext(benutzer.Zugang),
             nichtGefunden.Lesemass.Abfragen);

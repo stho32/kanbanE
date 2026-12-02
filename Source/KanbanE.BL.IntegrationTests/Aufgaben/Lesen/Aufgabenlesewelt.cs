@@ -113,14 +113,14 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
 
     public static Aufgabenbild Gelesen(Aufgabenleseergebnis ergebnis)
     {
-        Assert.That(ergebnis, Is.TypeOf<Aufgabenleseergebnis.Gelesen>());
-        return ((Aufgabenleseergebnis.Gelesen)ergebnis).Aufgabe;
+        Assert.That(ergebnis, Is.TypeOf<Aufgabenleseergebnis.AufgabeGelesen>());
+        return ((Aufgabenleseergebnis.AufgabeGelesen)ergebnis).Aufgabe;
     }
 
     public static Lesemass Mass(Aufgabenleseergebnis ergebnis) => ergebnis switch
     {
-        Aufgabenleseergebnis.Gelesen gelesen => gelesen.Lesemass,
-        Aufgabenleseergebnis.NichtGefunden nicht => nicht.Lesemass,
+        Aufgabenleseergebnis.AufgabeGelesen gelesen => gelesen.Lesemass,
+        Aufgabenleseergebnis.KeineSichtbareAufgabe nicht => nicht.Lesemass,
         _ => throw new InvalidOperationException("Ein ungültiger Aufruf liest nichts und hat kein Maß.")
     };
 

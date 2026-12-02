@@ -52,7 +52,7 @@ public sealed class AufgabeLesenTests
             {
                 var ergebnis = await welt.LiestAsync(leser, kennung);
 
-                Assert.That(ergebnis, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>(), $"{leser.Kuerzel} {kennung}");
+                Assert.That(ergebnis, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>(), $"{leser.Kuerzel} {kennung}");
                 Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(1), $"eine Abfrage, die Sichtbarkeit: {leser.Kuerzel} {kennung}");
             }
         }
@@ -74,7 +74,7 @@ public sealed class AufgabeLesenTests
         Assert.That(Aufgabenlesewelt.Boards(archiviert), Is.Empty);
         Assert.That(archiviert.Kopf.Titel, Is.EqualTo("Archiviert"));
         Assert.That(Aufgabenlesewelt.Boards(ohne), Is.Empty);
-        Assert.That(unbekannt, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>());
+        Assert.That(unbekannt, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());
     }
 
     [Test]
@@ -90,8 +90,8 @@ public sealed class AufgabeLesenTests
 
         Assert.That(gross.Kopf, Is.EqualTo(klein.Kopf));
         Assert.That(gross.Kopf.Kennung.Text, Is.EqualTo(login.ToString()));
-        Assert.That(ohneBindestriche, Is.TypeOf<Aufgabenleseergebnis.KennungUngueltig>());
-        Assert.That(mitKlammern, Is.TypeOf<Aufgabenleseergebnis.KennungUngueltig>());
+        Assert.That(ohneBindestriche, Is.TypeOf<Aufgabenleseergebnis.UngueltigeAufgabenkennung>());
+        Assert.That(mitKlammern, Is.TypeOf<Aufgabenleseergebnis.UngueltigeAufgabenkennung>());
     }
 
     [TestCase(1)]
@@ -139,9 +139,9 @@ public sealed class AufgabeLesenTests
         await welt.Welt.GewaehreAsync(welt.Personal, welt.Welt.Jb, 1);
         var jbEingeladen = await welt.LiestAsync(welt.Welt.Jb, gehalt.ToString());
 
-        Assert.That(vorher, Is.TypeOf<Aufgabenleseergebnis.Gelesen>());
-        Assert.That(nachEntzug, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>());
-        Assert.That(jbVorher, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>());
+        Assert.That(vorher, Is.TypeOf<Aufgabenleseergebnis.AufgabeGelesen>());
+        Assert.That(nachEntzug, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());
+        Assert.That(jbVorher, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());
         Assert.That(Aufgabenlesewelt.Boards(Aufgabenlesewelt.Gelesen(jbEingeladen)), Is.EqualTo(new[] { "personal|Personal|Zu erledigen" }));
     }
 
@@ -156,7 +156,7 @@ public sealed class AufgabeLesenTests
         var mi = await welt.LiestAsync(welt.Welt.Mi, rechnung.ToString());
         var superadmin = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, rechnung.ToString()));
 
-        Assert.That(mi, Is.TypeOf<Aufgabenleseergebnis.NichtGefunden>());
+        Assert.That(mi, Is.TypeOf<Aufgabenleseergebnis.KeineSichtbareAufgabe>());
         Assert.That(Aufgabenlesewelt.Boards(superadmin), Is.EqualTo(new[] { "personal|Personal|In Arbeit" }));
     }
 
