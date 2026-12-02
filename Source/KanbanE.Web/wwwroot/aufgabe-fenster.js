@@ -5,6 +5,8 @@
   const seite = kanbanE.seite;
   const tasten = kanbanE.tasten;
   const ORT = "aufgabenfenster";
+  // Ersatztitel des Artboards: Der Dialog trägt vom Öffnen an einen Namen, bis der Aufgabentitel vorliegt (WCAG 4.1.2).
+  const ERSATZTITEL = "Aufgabe";
   const fensterDomElement = document.getElementById("aufgabe-fenster");
   const nummerDomElement = document.getElementById("aufgabe-fenster-nr");
   const titeltextDomElement = document.getElementById("aufgabe-fenster-titeltext");
@@ -119,7 +121,7 @@
     aktionenDomElement.setAttribute("aria-expanded", "false");
     aktionenDomElement.hidden = true;
     nummerDomElement.textContent = "";
-    titeltextDomElement.textContent = "";
+    titeltextDomElement.textContent = ERSATZTITEL;
     zustandDomElement.textContent = "";
     zustandDomElement.hidden = true;
     lesefehlerDomElement.hidden = true;

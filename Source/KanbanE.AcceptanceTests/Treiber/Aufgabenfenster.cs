@@ -43,6 +43,39 @@ internal sealed class Aufgabenfenster(IPage seite, IBrowserContext kontext)
         await seite.Mouse.UpAsync();
     }
 
+    // Eine Mausgeste auf dem Kartenlink: drücken, um `pixel` waagerecht bewegen, `haltenInMillisekunden` gedrückt halten, loslassen.
+    public async Task DrueckeAufDieKarteAsync(string titel, int pixel, int haltenInMillisekunden)
+    {
+        var rahmen = await Kartenlink(titel).BoundingBoxAsync() ?? throw new InvalidOperationException("Die Karte ist nicht sichtbar.");
+        var x = rahmen.X + rahmen.Width / 2;
+        var y = rahmen.Y + rahmen.Height / 2;
+        await seite.Mouse.MoveAsync(x, y);
+        await seite.Mouse.DownAsync();
+        if (pixel > 0)
+        {
+            await seite.Mouse.MoveAsync(x + pixel, y, new() { Steps = 4 });
+        }
+
+        if (haltenInMillisekunden > 0)
+        {
+            await Task.Delay(haltenInMillisekunden);
+        }
+
+        await seite.Mouse.UpAsync();
+    }
+
+    public async Task GenauEinSichtbarerDialogHeisstAsync(string name)
+    {
+        await Assertions.Expect(seite.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(1);
+        await Assertions.Expect(seite.GetByRole(AriaRole.Dialog, new() { Name = name, Exact = true })).ToBeVisibleAsync();
+    }
+
+    public async Task<string> AdresseNachZurueckAsync()
+    {
+        await seite.GoBackAsync();
+        return seite.Url;
+    }
+
     public async Task IstOffenAsync() => await Assertions.Expect(Fenster).ToHaveAttributeAsync("open", "");
 
     public async Task IstZuAsync() => await Assertions.Expect(Fenster).Not.ToHaveAttributeAsync("open", new Regex(".*"));

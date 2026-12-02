@@ -79,6 +79,129 @@ public sealed class AufgabenfensterImBrowserTests
         Assert.That(seite.Leseanfragen, Is.EqualTo(2), "Positivkontrolle: der Wechsel auf ein anderes Board liest neu");
     }
 
+    public enum Geste
+    {
+        Tippen,
+        Wackeln4Pixel,
+        Ziehen5Pixel,
+        Ziehen20Pixel,
+        Halten500Millisekunden
+    }
+
+    public enum Nutzer
+    {
+        Mi,
+        Jb
+    }
+
+    public static IEnumerable<TestCaseData> Gesten()
+    {
+        foreach (var nutzer in Enum.GetValues<Nutzer>())
+        {
+            foreach (var geste in Enum.GetValues<Geste>())
+            {
+                yield return new TestCaseData(nutzer, geste).SetName($"K3_UX1_{nutzer}_{geste}");
+            }
+        }
+    }
+
+    [TestCaseSource(nameof(Gesten))]
+    public async Task K3_UX1_Nur_ein_kurzer_Tipp_ohne_Ziehen_oeffnet_das_Fenster_fuer_Mitglied_und_Eingeladenen(Nutzer nutzer, Geste geste)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = nutzer == Nutzer.Mi ? await fall.GegebenMiImBrowserAsync() : await fall.GegebenJbImBrowserAsync();
+        var fenster = seite.Aufgabenfenster;
+        seite.VergissApiAnfragen();
+
+        var (pixel, halten) = geste switch
+        {
+            Geste.Tippen => (0, 0),
+            Geste.Wackeln4Pixel => (4, 0),
+            Geste.Ziehen5Pixel => (5, 0),
+            Geste.Ziehen20Pixel => (20, 0),
+            Geste.Halten500Millisekunden => (0, 500),
+            _ => throw new ArgumentOutOfRangeException(nameof(geste), geste, "Unbekannte Geste.")
+        };
+        await fenster.DrueckeAufDieKarteAsync("Login reparieren", pixel, halten);
+
+        var gelesen = new[] { $"GET /api/aufgaben/{fall.Login}" };
+        if (geste is Geste.Tippen or Geste.Wackeln4Pixel)
+        {
+            await fenster.IstOffenAsync();
+            await seite.Boardsicht.AdresseEndetAufAsync($"#/board/entwicklung/aufgabe/{fall.Login}");
+            await fenster.ZeigtKopfAsync("#1", "Login reparieren");
+            Assert.That(seite.ApiAnfragen.Where(anfrage => anfrage.StartsWith("GET /api/aufgaben/", StringComparison.Ordinal)), Is.EqualTo(gelesen));
+            return;
+        }
+
+        await seite.WarteEinenZeichenschrittAsync();
+        await fenster.IstZuAsync();
+        await seite.Boardsicht.AdresseEndetAufAsync("#/board/entwicklung");
+        Assert.That(seite.ApiAnfragen.Where(anfrage => anfrage.StartsWith("GET /api/aufgaben/", StringComparison.Ordinal)), Is.Empty);
+    }
+
+    [Test]
+    public async Task K3_UX2_Der_Dialog_heisst_beim_Laden_bei_404_und_Lesefehler_Aufgabe_und_nach_dem_Lesen_Nummer_und_Titel_getrennt()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        var fenster = seite.Aufgabenfenster;
+
+        await fenster.VerzoegereDasLesenAsync(fall.Login.ToString(), 3000);
+        await fenster.KlickeKarteAsync("Login reparieren");
+        await fenster.ZeigtZustandAsync("Aufgabe lädt …");
+        await fenster.GenauEinSichtbarerDialogHeisstAsync("Aufgabe");
+        await seite.HebeAlleUmleitungenAufAsync();
+
+        await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Gehalt}");
+        await fenster.ZeigtZustandAsync("Aufgabe nicht gefunden");
+        await fenster.GenauEinSichtbarerDialogHeisstAsync("Aufgabe");
+
+        await fenster.LasseDasLesenScheiternAsync(Leseausfall.Serverfehler);
+        await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Rechnung}");
+        await fenster.ZeigtLesefehlerAsync();
+        await fenster.GenauEinSichtbarerDialogHeisstAsync("Aufgabe");
+
+        await fenster.HebeDieUmleitungAufAsync();
+        await fenster.KlickeErneutVersuchenAsync();
+        await fenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
+        await fenster.GenauEinSichtbarerDialogHeisstAsync("#2 Rechnung prüfen");
+    }
+
+    [Test]
+    public async Task K3_S2_Nach_Klick_und_Schliessen_fuehrt_Zurueck_aus_dem_Board_heraus_und_nicht_in_einen_Zwischenstand()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        var fenster = seite.Aufgabenfenster;
+
+        await fenster.KlickeKarteAsync("Login reparieren");
+        await fenster.IstOffenAsync();
+        await fenster.KlickeSchliessenAsync();
+        await fenster.IstZuAsync();
+        await fenster.KlickeKarteAsync("Rechnung prüfen");
+        await fenster.IstOffenAsync();
+        await fenster.DrueckeEscapeAsync();
+        await fenster.IstZuAsync();
+
+        Assert.That(await fenster.AdresseNachZurueckAsync(), Does.Not.Contain("#/board/entwicklung"), "ein Öffnen und Schließen hinterlässt keinen Verlaufseintrag");
+    }
+
+    [Test]
+    public async Task K4_D10_Der_kopierte_Link_entsteht_aus_Ursprung_Board_und_kleiner_Kennung_auch_bei_Zusatz_und_Grossschreibung_der_Adresse()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync($"/?x=1#/board/entwicklung/aufgabe/{fall.Login.ToString().ToUpperInvariant()}");
+        var fenster = seite.Aufgabenfenster;
+        await fenster.IstOffenAsync();
+        await fenster.ErlaubeDieZwischenablageAsync(fall.Ursprung);
+
+        await fenster.KopiereDenLinkAsync();
+        await fenster.ZeigtKopierausgangAsync("Link kopiert");
+
+        Assert.That(await fenster.ZwischenablageAsync(fall.Ursprung), Is.EqualTo($"{fall.Ursprung}/#/board/entwicklung/aufgabe/{fall.Login}"));
+    }
+
     [Test]
     public async Task K3_K4_D10_D12_Wenn_mi_den_Link_kopiert_dann_oeffnet_jb_als_Eingeladener_dasselbe_Fenster_und_den_fremden_Link_als_nicht_gefunden()
     {

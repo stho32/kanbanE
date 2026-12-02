@@ -13,6 +13,8 @@
   const spaltenfehlerTextDomElement = document.getElementById("board-spalte-fehler-text");
   const spaltenNeuDomElement = document.getElementById("board-spalte-neu");
   const FRIST_IN_MILLISEKUNDEN = 15000;
+  const TIPP_ABSTAND_IN_PIXELN = 5;
+  const TIPP_DAUER_IN_MILLISEKUNDEN = 400;
   const zahlformat = new Intl.NumberFormat("de-DE");
   let istAngemeldet = false;
   let gefolgteAdresse = null;
@@ -35,6 +37,7 @@
   let offeneAufgabe = "";
   let fensterEintragIstVonUns = false;
   let klickOeffnetFenster = false;
+  let druck = null;
 
   async function zeige() {
     istAngemeldet = true;
@@ -437,11 +440,62 @@
     linkDomElement.href = "#/board/" + encodeURIComponent(slug) + "/aufgabe/" + aufgabe;
     linkDomElement.draggable = false;
     linkDomElement.dataset.aufgabeLink = aufgabe;
+    linkDomElement.addEventListener("pointerdown", merkeDenDruck);
     linkDomElement.addEventListener("click", merkeKlickAufDieKarte);
     return linkDomElement;
   }
 
+  // Nur ein Tipp öffnet das Fenster: Wer die Karte zieht (auch ohne Ziehrecht) oder länger hält, hat sie nicht angetippt.
+  function merkeDenDruck(ereignis) {
+    if (!ereignis.isPrimary || ereignis.button !== 0) {
+      druck = null;
+      return;
+    }
+
+    druck = { x: ereignis.clientX, y: ereignis.clientY, beginn: ereignis.timeStamp, dauer: 0, wanderte: false };
+    window.addEventListener("pointermove", verfolgeDenDruck);
+    window.addEventListener("pointerup", beendeDenDruck);
+    window.addEventListener("pointercancel", beendeDenDruck);
+  }
+
+  function verfolgeDenDruck(ereignis) {
+    if (druck === null) {
+      return;
+    }
+
+    const abstandInPixeln = Math.hypot(ereignis.clientX - druck.x, ereignis.clientY - druck.y);
+    if (abstandInPixeln >= TIPP_ABSTAND_IN_PIXELN) {
+      druck.wanderte = true;
+    }
+  }
+
+  function beendeDenDruck(ereignis) {
+    window.removeEventListener("pointermove", verfolgeDenDruck);
+    window.removeEventListener("pointerup", beendeDenDruck);
+    window.removeEventListener("pointercancel", beendeDenDruck);
+    if (druck !== null) {
+      druck.dauer = ereignis.timeStamp - druck.beginn;
+    }
+  }
+
+  // Ein Klick ohne Zeigerdruck (Enter, Skript) ist immer ein Tipp.
+  function istEinTipp(ereignis) {
+    const gesetzterDruck = druck;
+    druck = null;
+    const kamVonDerTastatur = ereignis.detail === 0;
+    if (kamVonDerTastatur || gesetzterDruck === null) {
+      return true;
+    }
+
+    return !gesetzterDruck.wanderte && gesetzterDruck.dauer < TIPP_DAUER_IN_MILLISEKUNDEN;
+  }
+
   function merkeKlickAufDieKarte(ereignis) {
+    if (!istEinTipp(ereignis)) {
+      ereignis.preventDefault();
+      return;
+    }
+
     const oeffnetEinenNeuenTab = ereignis.ctrlKey || ereignis.metaKey || ereignis.shiftKey || ereignis.button !== 0;
     if (!ereignis.defaultPrevented && !oeffnetEinenNeuenTab) {
       klickOeffnetFenster = true;

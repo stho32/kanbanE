@@ -7,7 +7,7 @@
   padding:8px 12px 8px 16px;background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
 .aufgabe-titel{margin:0;align-self:center;font-size:15px;line-height:1.35;font-weight:600;overflow-wrap:anywhere;min-width:0}
 .aufgabe-titel bdi{unicode-bidi:isolate}
-.aufgabe-nr{color:var(--kd-muted);margin-right:8px;white-space:nowrap}
+.aufgabe-nr{color:var(--kd-muted);margin-right:4px;white-space:nowrap}
 .aufgabe-nr:empty{display:none}
 .aufgabe-knopfleiste{display:flex;gap:4px}
 .aufgabe-knopf{display:inline-flex;align-items:center;justify-content:center;gap:6px;
