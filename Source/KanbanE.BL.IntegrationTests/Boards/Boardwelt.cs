@@ -167,7 +167,7 @@ internal sealed class Boardwelt : IAsyncDisposable
 
     public async Task GewaehreAsync(Board board, AngemeldeterBenutzer benutzer, byte stufe)
     {
-        await Datenbank.FuehreAusAsync(Verbindung, $"INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe) VALUES ({board.Id}, {benutzer.Id}, {stufe});");
+        await Datenbank.FuehreAusAsync(Verbindung, $"INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe, StufeSeit) VALUES ({board.Id}, {benutzer.Id}, {stufe}, SYSDATETIMEOFFSET());");
     }
 
     public async Task EntziehAsync(Board board, AngemeldeterBenutzer benutzer)

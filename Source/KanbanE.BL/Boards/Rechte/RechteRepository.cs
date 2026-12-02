@@ -8,8 +8,8 @@ namespace KanbanE.BL.Boards.Rechte;
 public sealed partial class RechteRepository(string verbindung)
 {
     private const string GewaehreRecht = """
-        INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe)
-             VALUES (@BoardId, @BenutzerId, @Stufe);
+        INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe, StufeSeit)
+             VALUES (@BoardId, @BenutzerId, @Stufe, @StufeSeit);
         """;
 
     private const string LiesAusreichendeRechte = """
@@ -78,14 +78,14 @@ public sealed partial class RechteRepository(string verbindung)
         benutzer.IstSuperadmin || board.Recht >= stufe;
 
     internal async Task GewaehrenAsync(SqlTransaktion transaktion, int boardId, AngemeldeterBenutzer benutzer,
-        Boardstufe stufe, CancellationToken ct)
+        Boardstufe stufe, DateTimeOffset jetzt, CancellationToken ct)
     {
         if (benutzer.IstSuperadmin)
         {
             return;
         }
 
-        var parameter = Parameter(boardId, benutzer.Id, stufe);
+        Abfrageparameter[] parameter = [.. Parameter(boardId, benutzer.Id, stufe), new("@StufeSeit", jetzt)];
         await transaktion.FuehreAusAsync(GewaehreRecht, parameter, ct);
     }
 

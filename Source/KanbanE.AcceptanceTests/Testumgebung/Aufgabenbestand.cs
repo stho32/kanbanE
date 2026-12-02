@@ -23,8 +23,8 @@ internal static class Aufgabenbestand
     }
 
     private const string GewaehreRecht = """
-        INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe)
-             SELECT b.Id, u.Id, @Stufe
+        INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe, StufeSeit)
+             SELECT b.Id, u.Id, @Stufe, SYSDATETIMEOFFSET()
                FROM dbo.Board b
               CROSS JOIN dbo.Benutzer u
               WHERE b.Slug = @Slug

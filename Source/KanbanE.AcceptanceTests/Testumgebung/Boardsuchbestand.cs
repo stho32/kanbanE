@@ -62,15 +62,15 @@ internal static class Boardsuchbestand
                   CROSS JOIN (VALUES (N'Zu erledigen', 1), (N'In Arbeit', 2), (N'Erledigt', 3)) s(Name, Position)
                   WHERE b.StandardNummernkreisId = @Kreis;
 
-            INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe)
-                 SELECT b.Id, @Mi, nummer.Zahl % 3 + 1
+            INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe, StufeSeit)
+                 SELECT b.Id, @Mi, nummer.Zahl % 3 + 1, @Zeit
                    FROM dbo.Board b
                   CROSS APPLY (VALUES (CONVERT(INT, RIGHT(b.Slug, 4)))) nummer(Zahl)
                   WHERE b.StandardNummernkreisId = @Kreis
                     AND nummer.Zahl <= @SichtbareBoards;
 
-            INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe)
-                 SELECT b.Id, @Jb, 1
+            INSERT INTO dbo.BoardRecht (BoardId, BenutzerId, Stufe, StufeSeit)
+                 SELECT b.Id, @Jb, 1, @Zeit
                    FROM dbo.Board b
                   WHERE b.Slug = 'suchbestand-0041';
 

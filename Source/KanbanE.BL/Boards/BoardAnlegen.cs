@@ -45,7 +45,7 @@ public sealed class BoardAnlegen(string verbindung, TimeProvider uhr, IEreignisv
         var kreis = await _nummernkreise.EigenenAnlegenAsync(tx, titel.Slug, ct);
         var boardId = await _boards.BoardEinfuegenAsync(tx, titel, kreis.Id, benutzer.Id, jetzt, ct);
         var spalten = await _boards.StandardspaltenEinfuegenAsync(tx, boardId, benutzer.Id, jetzt, ct);
-        await _rechte.GewaehrenAsync(tx, boardId, benutzer, Boardstufe.Administrator, ct);
+        await _rechte.GewaehrenAsync(tx, boardId, benutzer, Boardstufe.Administrator, jetzt, ct);
         var ereignis = await _ereignisse.BoardAngelegtAnhaengenAsync(tx, boardId, benutzer.Id, benutzer.PersonId, titel.Slug, titel.Titel, jetzt, ct);
         return (new Board(boardId, titel.Slug, titel.Titel, spalten, kreis), ereignis);
     }
