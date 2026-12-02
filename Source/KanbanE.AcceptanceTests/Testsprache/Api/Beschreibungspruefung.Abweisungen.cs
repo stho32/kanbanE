@@ -58,6 +58,12 @@ internal sealed partial class Beschreibungspruefung
         yield return new("GET", "/api/benutzer", "/api/benutzer?proSeite=0", null, _sitzung);
         yield return new("GET", "/api/benutzer", "/api/benutzer?q=a&q=b", null, _sitzung);
         yield return new("GET", "/api/benutzer-suche", "/api/benutzer-suche", null, _sitzung);
+        yield return new("GET", "/api/benutzer/{kuerzel}/verlauf", "/api/benutzer/sa/verlauf?limit=0", null, _sitzung);
+        yield return new("GET", "/api/benutzer/{kuerzel}/verlauf", "/api/benutzer/zz/verlauf", null, _sitzung);
+        yield return new("PUT", "/api/benutzer/{kuerzel}/passwort", "/api/benutzer/zz/passwort", """{"neues":"neu-gesetztes-passwort-42"}""", _sitzung);
+        yield return new("PUT", "/api/benutzer/{kuerzel}/passwort", "/api/benutzer/sa/passwort", """{"neues":"neu-gesetztes-passwort-42"}""", _sitzung);
+        yield return new("PUT", "/api/benutzer/{kuerzel}/passwort", "/api/benutzer/sa/passwort", """{"neues":"kurz"}""", _sitzung);
+        yield return new("PUT", "/api/benutzer/{kuerzel}/passwort", "/api/benutzer/sa/passwort", """{"neues":7}""", _sitzung);
     }
 
     private static IEnumerable<Abweisung> OhneAnmeldung(Dictionary<(string Methode, string Pfad), System.Text.Json.JsonElement> operationen)

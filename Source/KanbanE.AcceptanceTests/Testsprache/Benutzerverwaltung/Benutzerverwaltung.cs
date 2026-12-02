@@ -4,7 +4,7 @@ using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Benutzerverwaltung;
 
-internal sealed class Benutzerverwaltung : IAsyncDisposable
+internal sealed partial class Benutzerverwaltung : IAsyncDisposable
 {
     public const string Mi = "mi";
     public const string PasswortVonMi = "mi-passwort-0815";

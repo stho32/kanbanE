@@ -13,6 +13,18 @@ internal static class BenutzerverwaltungApi
     public static Apianfrage Suche(string abfrage, string? cookie, IReadOnlyList<KeyValuePair<string, string>>? koepfe = null) =>
         new(HttpMethod.Get, Suchweg + abfrage, Cookie: cookie, Accept: "application/json", Zusatzkoepfe: koepfe);
 
+    public static string Passwortweg(string kuerzelImPfad) => $"{Listenweg}/{kuerzelImPfad}/passwort";
+
+    public static string Verlaufsweg(string kuerzelImPfad) => $"{Listenweg}/{kuerzelImPfad}/verlauf";
+
+    public static Apianfrage SetzePasswort(string kuerzelImPfad, string koerper, string? cookie, string inhaltstyp = "application/json",
+        bool gestueckelt = false, string? herkunft = null, string? autorisierung = null) =>
+        new(HttpMethod.Put, Passwortweg(kuerzelImPfad), koerper, inhaltstyp, cookie, Herkunft: herkunft, Gestueckelt: gestueckelt,
+            Autorisierung: autorisierung, Accept: "application/json");
+
+    public static Apianfrage Verlauf(string kuerzelImPfad, string abfrage, string? cookie, string? autorisierung = null) =>
+        new(HttpMethod.Get, Verlaufsweg(kuerzelImPfad) + abfrage, Cookie: cookie, Accept: "application/json", Autorisierung: autorisierung);
+
     public static string Fehlercode(Apiantwort antwort)
     {
         using var dokument = JsonDocument.Parse(antwort.Inhalt);

@@ -50,7 +50,8 @@ internal sealed partial class Beschreibungspruefung
             ("/api/instanz", "/api/instanz"),
             ("/api/endpunkte", "/api/endpunkte"),
             ("/api/benutzer", "/api/benutzer"),
-            ("/api/benutzer-suche", "/api/benutzer-suche?q=s")
+            ("/api/benutzer-suche", "/api/benutzer-suche?q=s"),
+            ("/api/benutzer/{kuerzel}/verlauf", "/api/benutzer/sa/verlauf")
         };
         foreach (var (route, abruf) in lesewege)
         {
