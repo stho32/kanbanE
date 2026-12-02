@@ -53,7 +53,7 @@ Als Superadmin möchte ich vor dem Ändern sehen, was der Wechsel kaputt macht, 
 **Szenario: Keine Erwähnungen**
 - **Gegeben** der Agent `entw` ohne Zuständigkeit und ohne Erwähnung
 - **Wenn** der Superadmin `entw2` als neues Kürzel wählt und die Folgen prüft
-- **Dann** nennt die Warnung „Keine Zuständigkeiten“ und „Keine Erwähnungen von @entw gefunden.“, die festen Sätze und die Sperre stehen trotzdem da
+- **Dann** nennt die Warnung „Keine Zuständigkeiten.“ und „Keine Erwähnungen von @entw gefunden.“, die festen Sätze und die Sperre stehen trotzdem da
 
 **Szenario: Abbrechen**
 - **Gegeben** die Warnung zu `pk` → `pko`
@@ -105,13 +105,13 @@ Als Superadmin, der Benutzer verwaltet, möchte ich das Kürzel eines Benutzers 
 ## Funktionale Anforderungen
 - Nur der Superadmin mit Sitzung ändert ein Kürzel oder fragt die Folgen ab, für jede Person; ein Key bekommt 403 wie bei den übrigen Wegen der Instanz.
 - Der Wechsel geschieht nur mit ausdrücklicher Bestätigung; ein Aufruf ohne Bestätigung wird mit 400 `kuerzel.unbestaetigt` abgewiesen.
-- Die Folgenwarnung zählt, was nicht per Id hängt und in der Datenbank steht: Erwähnungen in Titeln, Beschreibungen und Info-Bereichen. Dazu zählt sie die Zuständigkeiten, die ohne Zutun folgen. Was kanbanE nicht speichert, nennt sie in festen Sätzen: Wer-Kopf von Agenten, Adressen, Lesezeichen, Schnelleingaben, Filter und Wege mit Kürzel. Titel, Board-Namen oder Texte zeigt sie nicht, nur Zahlen.
+- Die Folgenwarnung zählt, was nicht per Id hängt und in der Datenbank steht: Erwähnungen in Titeln, Beschreibungen und Info-Bereichen. Dazu zählt sie die Zuständigkeiten, die ohne Zutun folgen. Was kanbanE nicht speichert, nennt sie in festen Sätzen: Wer-Kopf von Agenten, Adressen, Lesezeichen, Schnelleingaben, Filter und Wege mit Kürzel. Titel, Board-Namen oder Texte zeigt sie nicht, nur Zahlen. Bei Menschen mit Benutzer nennt sie zusätzlich: Anmeldename und Passwort bleiben unverändert; bei Agenten steht „Läuft ins Leere“ zuerst.
 - Eine Erwähnung ist `@` gefolgt vom Kürzel, ohne Unterscheidung von Groß- und Kleinschreibung. Danach folgt kein Kleinbuchstabe und keine Ziffer, oder der Text endet. Eine Aufgabe zählt einmal, auch bei mehreren Treffern in Titel und Beschreibung.
 - Das alte Kürzel wird nie wieder vergeben: nicht beim Anlegen einer Person, nicht beim Anlegen eines Benutzers, nicht bei einem weiteren Wechsel, auch nicht an dieselbe Person.
 - Ein abgelöstes Kürzel löst an keinem Eingang eine Person auf (Pfade, Zuständige); es wird abgewiesen und nie umgeleitet.
 - Für einen Benutzer entsteht ein Ereignis per Id; der Verlauf zeigt es als „Kürzel geändert: alt → neu“. Für jede Person bleiben altes Kürzel, Zeitpunkt und Handelnder in der Tabelle der abgelösten Kürzel.
 - Die Benutzerliste nennt je Eintrag, ob er der Superadmin ist; die Oberfläche erkennt den Superadmin daran, nie am Kürzel.
-- Die Hinweise „Kürzel nicht änderbar“ in den Dialogen „Person anlegen“ und „Benutzer anlegen“ werden ersetzt. Vorschlag: „Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.“
+- Die Hinweise „Kürzel nicht änderbar“ in den Dialogen „Person anlegen“ und „Benutzer anlegen“ werden durch „Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.“ ersetzt; die Kollisionsmeldung am Anlegen nennt zusätzlich frühere Kürzel.
 
 ## Nicht-funktionale Anforderungen
 - Sicherheit: Folgen und Wechsel nur für den Superadmin. Für alle anderen wäre die Zählung ein Orakel über Boards, die sie nicht sehen. Kürzel werden überall binär verglichen, ohne Auffüllen; das betrifft auch die Lesestellen, die der security-reviewer zu #201 benannt hat. Zwei gleichzeitige Vergaben desselben Kürzels enden mit genau einem Erfolg. Eine Angriffsmatrix legt der security-reviewer vor dem Bau an.
@@ -213,13 +213,15 @@ Die Bubbles der WBS als Datenfluss. Es ist Vorplanung; welche es am Ende werden,
   - erledigt (Statuszeile)
   - Fremdtext im Namen
 - Jeder Zustand hell, dunkel und 360 px.
-- Wortlaut-Vorschlag der Warnung:
+- Wortlaut der Warnung (bindend, Zeichen genau; bei Agenten steht „Läuft ins Leere“ zuerst, bei Menschen mit Benutzer „Folgt ohne Zutun“ zuerst), Überschrift „Folgen der Änderung“:
   - „Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf.“
   - „Bleibt als Text stehen: Erwähnungen von @pk in 2 Aufgaben und 1 Info-Bereich.“
   - „Läuft ins Leere: Agenten und Skripte mit „X-KanbanE-Wer: pk“, Adressen und Lesezeichen mit „pk“, Schnelleingaben und Filter mit „@pk“.“
   - „„pk“ wird nie wieder frei, auch nicht für „Prüfagent“.“
+  - Leerfall: „Keine Zuständigkeiten.“ und „Keine Erwähnungen von @entw gefunden.“
+  - nur bei Menschen mit Benutzer: „Anmeldename und Passwort bleiben unverändert.“
   - Ankreuzfeld: „Ich habe die Folgen gelesen und will das Kürzel ändern.“
-  - Die Wortlaute gibt der product-owner frei.
+  - Freigegeben (PO #202, Zeile 146).
 - Hinweis im Dialog „Person anlegen“ neu (`#personen-bereit` und folgende).
 - **D0004 Benutzer**: Zeilenaktion „Kürzel ändern“ neben „Passwort neu setzen“, „Verlauf“ und „Löschen“, auch in der Zeile des Superadmin. Dazu derselbe Dialog wie in D0015, ohne eigene Gestaltung. Der Verlauf bekommt die Zeile „Kürzel geändert: jb → jbx“ (`#benutzer-verlauf`). Die Zeile des Superadmin zeigt das Beispiel `root`. Der Hinweis „Kürzel nicht änderbar.“ in allen Anlegen-Zuständen wird ersetzt.
 
@@ -255,10 +257,10 @@ Nach der Test-Pyramide; jedes Szenario wird mindestens ein Test, jeder Test war 
   - I0032 Als Agent handeln (Kriterium „abgelöstes Kürzel im Wer-Kopf wird abgewiesen“, Notiz dort)
 
 ## Offene Fragen
-Bis zur Antwort gilt jeweils die Empfehlung (WBS „Offene Fragen“).
-- **Recht** (product-owner): nur der Superadmin, auch für Agenten und abgebildete Menschen? Empfehlung: ja. Begründung: die Zählung reicht über alle Boards, und ein Wechsel trifft Agenten und Texte anderer.
-- **Eigenes früheres Kürzel zurück** (product-owner): Empfehlung: nein, „nie wieder frei“ ohne Ausnahme; die Warnung sagt es vor der Bestätigung.
-- **Wortlaute** der Warnung, der Meldungen und des neuen Hinweises (product-owner, rechtschreib-reviewer): Vorschläge oben.
+Alle bisherigen Fragen sind entschieden (WBS „Offene Fragen“).
+- **Recht**: entschieden (PO #202, `AI-Team/po-entscheidungen.md`, Zeile 144): ja, nur der Superadmin, auch für Agenten und abgebildete Menschen.
+- **Eigenes früheres Kürzel zurück**: entschieden (PO #202, Zeile 145): nein, „nie wieder frei“ ohne Ausnahme.
+- **Wortlaute** der Warnung, der Meldungen und des neuen Hinweises: entschieden (PO #202, Zeile 146).
 
 ## Manuelle Vorbereitungstätigkeiten
 - Artboards D0015 und D0004 ergänzen (gestalter), Freigabe durch den product-owner vor B0621 und B0625.
@@ -266,7 +268,7 @@ Bis zur Antwort gilt jeweils die Empfehlung (WBS „Offene Fragen“).
 
 ## Manuelle Nachbereitungstätigkeiten
 - Glossar D00041 „Kürzel“ fortschreiben: änderbar mit Folgenwarnung, nie wieder frei. Dazu die Begriffe „Folgenwarnung“, „abgelöstes Kürzel“ und „Erwähnung“ (fachspezialist).
-- PO-Entscheidung #94 „Kürzel unveränderlich“ als überholt markieren (product-owner).
+- ~~PO-Entscheidung #94 „Kürzel unveränderlich“ als überholt markieren~~ (erledigt: Zeile 42 Status `überholt`, Zeile 143).
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
 
