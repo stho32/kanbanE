@@ -80,6 +80,8 @@ Ein Richtungsvergleich entfällt.
 
 | 2026-12-02 | D0011 – I0099 Aufgabenfenster (R00042) | [Rahmen mit Kopfmenü](D0011.dc.html#aufgabe-rahmen), Lade-, Fehler- und Kopierzustände und [lesender Inhalt](D0011.dc.html#aufgabe-inhalt), je hell/dunkel bei 1120 und 360 px; D0007: [Kartenlink](D0007.dc.html#aufgabe-karte) und [Metadaten-Vorschau](D0007.dc.html#aufgabe-kartenmetadaten) | ADR-0048 und Auftrags-Wireframe: modaler Dialog über dem Board, unter 600 px Vollbild, künftig mehrere Ansichten und Module. Nur Nummer, Titel, sichtbare Platzierungen und Zuständige sind für I0099 ausgearbeitet; Kartenmetadaten gehören I0052. Freigabe durch den product-owner. |
 
+| 2026-12-02 | D0011 – I0102 Beschreibung als Markdown lesen und I0103 Beschreibung bearbeiten (R00043) | [Lesen und Bearbeiten](D0011.dc.html#beschreibung) mit Leerzuständen, Grenz-, Sende-, Fehler- und Konfliktzuständen; [Notiz für den Bau](D0011.dc.html#beschreibung-notiz) | Freigegebener Rahmen unverändert; Projekt-Tokens und Vorlage des Info-Bereichs. Wortlaute und Schließen mit geändertem Entwurf zur PO-Freigabe. |
+
 ## Offene Fragen
 
 - Die Board-Ansicht (I0050) ist in eigenen Zuständen gezeichnet; in den Zuständen des Anlegens steht unter
