@@ -95,7 +95,8 @@
     // bekommt keine Antwort, damit kein Fehlerbild des gesperrten Weges die Pflichtseite überdeckt.
     const sperrtDiePasswortpflicht = antwort.status === 403 && inhalt.fehler === PFLICHTCODE;
     if (sperrtDiePasswortpflicht) {
-      kanbanE.passwortpflicht.zeige(document.getElementById("kontoname").textContent);
+      // Der Kopf nennt auf der Rechte-Seite das Kürzel; die Pflichtseite braucht den Anmeldenamen.
+      kanbanE.passwortpflicht.zeige(kanbanE.anmeldung.anmeldename());
       return new Promise(function () {});
     }
 

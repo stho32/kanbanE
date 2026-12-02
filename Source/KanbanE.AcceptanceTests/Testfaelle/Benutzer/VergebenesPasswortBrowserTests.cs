@@ -102,6 +102,7 @@ public sealed class VergebenesPasswortBrowserTests
 
     [TestCase("#/board/entwicklung", "GET /api/boards/entwicklung")]
     [TestCase("#/konto/keys", "GET /api/wer/keys")]
+    [TestCase("#/board/entwicklung/rechte", "GET /api/boards/entwicklung")]
     public async Task Wenn_die_Oberflaeche_die_Pflicht_nicht_kennt_dann_zeigt_der_zentrale_Haken_die_Pflichtseite(string adresse, string gesperrteAnfrage)
     {
         await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();

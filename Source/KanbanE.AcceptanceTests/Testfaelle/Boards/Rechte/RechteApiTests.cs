@@ -270,6 +270,39 @@ public sealed class RechteApiTests
         Assert.That(methoden.Select(antwort => antwort.Status), Is.All.AnyOf(404, 405));
     }
 
+    // Angriffsmatrix I0087 Zeile A9: die Rechte-Wege tragen keine Freigabe für die Passwortpflicht (ADR-0045).
+    [Test]
+    public async Task Wenn_ein_Administrator_unter_der_Passwortpflicht_die_Rechte_Wege_ruft_dann_sperrt_jeder_mit_Sitzung_und_Key_und_nichts_aendert_sich()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await vergabe.GegebenHatAsync("tk", "bearbeiten");
+        var keyVonMi = await vergabe.KeyVonAsync("mi");
+        var pflicht = new PasswortpflichtApi(vergabe.Instanz);
+        Assert.That((await vergabe.WennLiestAsync("mi")).Status, Is.EqualTo(200), "Positivkontrolle: ohne Pflicht liest mi die Liste");
+        await Testumgebung.Passwortpflichtsetzer.SetzeAsync(vergabe.Verbindung, "mira");
+        Assert.That((await vergabe.SendeAsync(RechteApi.Liste(Board, vergabe.Cookie("mi")))).Status, Is.EqualTo(401),
+            "Positivkontrolle: das Setzen der Pflicht löscht die Sitzungen von mi");
+        var sitzung = await pflicht.MeldeAnAsync("mira", Rechtevergabe.Passwort);
+        var vorher = await vergabe.ZustandAsync();
+
+        foreach (var (name, anfrage) in Je_Weg(Board, "tk", sitzung))
+        {
+            var antwort = await vergabe.SendeAsync(anfrage with { Inhaltstyp = "text/plain", Inhalt = anfrage.Inhalt is null ? null : "{" });
+            PasswortpflichtApi.PruefeGesperrt(antwort, "Sitzung " + name);
+        }
+
+        foreach (var (name, anfrage) in Je_Weg(Board, "tk", null))
+        {
+            var antwort = await vergabe.SendeAsync(anfrage with { Autorisierung = keyVonMi });
+            Rechtevergabe.DannAbgewiesen(antwort, 403, "anmeldung.sitzung-erforderlich", "Key " + name);
+        }
+
+        Assert.That(await vergabe.ZustandAsync(), Is.EqualTo(vorher));
+        var wechsel = await pflicht.WechselAsync(sitzung, Rechtevergabe.Passwort, "mira-neues-passwort-87");
+        Assert.That(wechsel.Status, Is.EqualTo(204), wechsel.Inhalt);
+        Assert.That((await vergabe.SendeAsync(RechteApi.Liste(Board, sitzung))).Status, Is.EqualTo(200), "Kontrolle: nach dem Wechsel dieselbe Sitzung");
+    }
+
     private static IEnumerable<(string Name, Apianfrage Anfrage)> Je_Weg(string board, string ziel, string? cookie)
     {
         yield return ("GET", RechteApi.Liste(board, cookie));

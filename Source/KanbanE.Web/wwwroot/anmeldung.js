@@ -555,5 +555,5 @@
   });
   document.addEventListener("click", beimKlickAusserhalbDesKontos);
   kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto,
-    verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb };
+    verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb, anmeldename: function () { return kontoname; } };
 }());

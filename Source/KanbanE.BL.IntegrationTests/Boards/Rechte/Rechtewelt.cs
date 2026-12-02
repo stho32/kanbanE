@@ -226,7 +226,7 @@ internal sealed class Rechtewelt : IAsyncDisposable
         befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
         befehl.Parameters.AddWithValue("@IstSuperadmin", istSuperadmin);
         var ids = ((string)(await befehl.ExecuteScalarAsync())!).Split('|');
-        return new AngemeldeterBenutzer(int.Parse(ids[0]), anmeldename, kuerzel, istSuperadmin, Sitzungswert.IdHashVon("sitzung-" + kuerzel),
+        return new AngemeldeterBenutzer(int.Parse(ids[0]), anmeldename, kuerzel, istSuperadmin, Sitzungswert.IdHashVon("sitzung-" + kuerzel), false,
             int.Parse(ids[1]));
     }
 }

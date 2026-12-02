@@ -235,6 +235,28 @@ public sealed class RechteImBrowserTests
         await Expect(tk.Hinweistitel).ToHaveTextAsync("Board nicht gefunden");
     }
 
+    // Angriffsmatrix I0087 Zeile A9 in der Oberfläche: greift die Pflicht bei offener Rechte-Seite, führt der zentrale Haken
+    // auf die Pflichtseite, und die Rechte-Seite gibt ihren Strom frei (ein Rest der Seite bliebe unter der Pflicht sichtbar).
+    [Test]
+    public async Task Wenn_die_Pflicht_bei_offener_Rechte_Seite_greift_dann_zeigt_die_Oberflaeche_nur_die_Pflichtseite_und_schliesst_den_Strom()
+    {
+        await using var vergabe = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
+        await using var browser = await vergabe.MeldeImBrowserAnAsync("mi");
+        var rechte = browser.Rechte;
+        await rechte.MerkeDieStroemeAsync();
+        await rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+        await Expect(rechte.Zeile("mi")).ToBeVisibleAsync();
+        Assert.That(await rechte.OffeneStroemeAsync(), Is.EqualTo(1), "Positivkontrolle: die Seite hat einen Strom offen");
+
+        await Testumgebung.Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(vergabe.Verbindung, "mira");
+        await rechte.Suchfeld.FillAsync("ja");
+
+        await browser.PruefePflichtseiteAsync("mira");
+        await Expect(rechte.Bereich).ToBeHiddenAsync();
+        Assert.That(await rechte.OffeneStroemeAsync(), Is.Zero, "die Rechte-Seite hat ihren Strom geschlossen");
+        Assert.That(await rechte.Kontoname.TextContentAsync(), Is.Empty, "der Kopf nennt unter der Pflicht kein Konto der Rechte-Seite");
+    }
+
     [Test]
     public async Task Wenn_Erneut_versuchen_nach_einem_Ladefehler_zehnmal_gedrueckt_wird_dann_bleibt_genau_ein_Strom_offen()
     {
