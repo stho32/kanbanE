@@ -578,3 +578,16 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-02 | #189 | Entwicklertest | entwicklertester | bestanden | 7 min | US-1–4, US-6 bestanden; US-5 (ausführbares Markup) vom Director durch Security-Review belegt · opencode · openai/gpt-6.2-sol · Lauf 189-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-02 | #17 | Detailplanung | planer | bestanden | 8 min | R00039, B0433–B0439 (9cd1e98) · claude · sonnet · Lauf 17-planer-1 · 0,00 $ · Karte gesamt 0,00 $ |
 | 2026-12-02 | #17 | Detailplanung | gestalter | bestanden | 5 min | D0003 Passwortpflicht (67ad1d7) · opencode · openai/gpt-6.2-sol · Lauf 17-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #189 | Kennzahlen | — | — | 5 h 2 min | Läufe 14 (befund 1, bestanden 13) · Rollenzeit 3 h 56 min · Wartezeit 20 s · Nacharbeiten 1 · Kosten 0,00 $ · Durchlauf 5 h 2 min |
+| 2026-12-02 | #17 | Detailplanung | product-owner | bestanden | 1 min | D0003 Passwortpflicht freigegeben unverändert (16e3567) · claude · sonnet · Lauf 17-product-owner-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #17 | Detailplanung | security-reviewer | bestanden | 5 min | Angriffsmatrix-I0017: 78 Zeilen, E1–E8 (8b0fa1a) · claude · sonnet · Lauf 17-security-reviewer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #187 | Nacharbeit | entwickler | bestanden | 41 min | bfcache-Muss (pagehide), S1, S2 mit Rot-Belegen; enthält main df1e821 (d60f688) · claude · sonnet · Lauf 187-entwickler-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #187 | Auto-Reviews | ux-reviewer | bestanden | 6 min | bfcache-Muss behoben, Zusätze und Kontomenü bestanden · opencode · openai/gpt-6.2-sol · Lauf 187-ux-reviewer-2 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #20 | Detailplanung | planer | bestanden | 9 min | R00036, B0402–B0406 + B0440 (60e184e) · claude · sonnet · Lauf 20-planer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #187 | Entwicklertest | entwicklertester | bestanden | 3 min | US-5 und Kriterium 6 bestanden · opencode · openai/gpt-6.2-sol · Lauf 187-entwicklertester-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #20 | Detailplanung | gestalter | bestanden | 3 min | D0004: Keys pausieren, Verlauf Passwort ersetzt · opencode · openai/gpt-6.2-sol · Lauf 20-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #87 | Architektur | architekt | bestanden | 7 min | ADR-0046, A00096/A00097, Artboard D0009 neu (9f04d00) · claude · sonnet · Lauf 87-architekt-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #87 | Architektur | product-owner | bestanden | 0 min | 3 Fragen nach Empfehlung (99c1590) · claude · sonnet · Lauf 87-product-owner-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #87 | Detailplanung | planer | bestanden | 6 min | R00040, B0441–B0452, deckt I0088 (e19fade) · claude · sonnet · Lauf 87-planer-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #87 | Detailplanung | gestalter | bestanden | 10 min | D0009 Rechte, D0007 Zugriff verloren (580e9d6) · opencode · openai/gpt-6.2-sol · Lauf 87-gestalter-1 · 0,00 $ · Karte gesamt 0,00 $ |
+| 2026-12-02 | #87 | Detailplanung | product-owner | bestanden | 3 min | D0009/D0007 freigegeben unverändert (2358e4c) · claude · sonnet · Lauf 87-product-owner-2 · 0,00 $ · Karte gesamt 0,00 $ |
