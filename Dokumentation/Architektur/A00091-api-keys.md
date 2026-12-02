@@ -33,6 +33,7 @@ Die Komponente stellt API-Keys aus, speichert nur ihren Hash und löst einen Sch
 - eingehend: `ApiKeyAnlegen.AnlegenAsync(aufrufer, rohangaben, ct)` → `Angelegt(schluessel, …) | Ungueltig(code) | NameVergeben | ZuViele`; `POST /api/wer/keys` und `GET /api/wer/keys` aus dem Host (A00003), nur mit Sitzung ([ADR-0042](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md))
 - eingehend: `Schluesselaufloesung.AufloesenAsync(wert, ct)` → `AngemeldeterBenutzer` (Art `Key`, `KeyId`) oder nichts, aus `Anmeldepflicht` ([A00022](A00022-einrichtungssperre-und-sitzung-im-host.md)); Formprüfung (47 Zeichen, Präfix `kbe_`) vor jeder Abfrage
 - ausgehend: Tabelle `dbo.ApiKey` und der Lesezugriff auf `dbo.Benutzer` im Topic über [A00005 Datenzugriff](A00005-datenzugriff.md); Zufall über `IZufall`, Zeit über `TimeProvider`; kein Aufruf in andere Topics
+- Soll (I0017, ADR-0045): ein Key, dessen Benutzer `MussPasswortAendern` trägt, löst auf (das Merkmal steht in `Keybenutzer`), wird aber von der Sperre in `Anmeldepflicht` an jedem Weg außer `GET /api/wer` mit 403 `passwort.wechsel-erforderlich` abgewiesen; ein Key entsteht nie unter der Pflicht (Anlegen ist nur mit Sitzung und gesperrt); nach dem Wechsel gelten dieselben Keys wieder
 - später: Widerruf (I0029), `ZuletztBenutztAm` gedrosselt (I0030), Löschen mit dem Benutzer (I0021, gleiche Transaktion)
 
 - eingehend (I0021, ADR-0043): `WiderrufeAlle(tx, benutzerId, zeit)` setzt `WiderrufenAm` an allen aktiven Keys eines gelöschten Benutzers (Zeilen bleiben, Liste „0 gültig“); die Auflösung prüft zusätzlich `Benutzer.GeloeschtAm IS NULL`, ein Key eines Gelöschten ist 401 auch ohne Widerruf; `ZaehleGueltigeJeBenutzer(ids)` für die Spalte der Benutzerliste
@@ -44,6 +45,7 @@ Die Komponente stellt API-Keys aus, speichert nur ihren Hash und löst einen Sch
 
 ## Entscheidungen
 
+- [ADR-0045: Vergebenes Passwort ersetzen — Sperre für jeden Weg in der Anmeldepflicht, 403 `passwort.wechsel-erforderlich`, Pflichtseite, Keys gesperrt](../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md) — Akzeptiert, 2026-12-02
 - [ADR-0042: API-Key anlegen](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md) — Akzeptiert, 2026-12-01
 
 ## Offene Fragen

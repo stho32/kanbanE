@@ -48,6 +48,7 @@ Das Topic `Benutzerverwaltung` führt die Instanzfunktionen des Superadmin über
 
 ## Entscheidungen
 
+- [ADR-0045: Vergebenes Passwort ersetzen — Sperre für jeden Weg in der Anmeldepflicht, 403 `passwort.wechsel-erforderlich`, Pflichtseite, Keys gesperrt](../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md) — Akzeptiert, 2026-12-02
 - [ADR-0043: Benutzerverwaltung im Browser — Liste und Suche getrennt, Passwort neu setzen beendet alle Sitzungen, Löschen als Stilllegen in einer Transaktion, eigenes Topic](../ADRs/0043-benutzerverwaltung-im-browser-liste-und-suche-getrennt-passwort-neu-setzen-loeschen-als-stilllegen-eigenes-topic-benutzerverwaltung.md) — Akzeptiert, 2026-12-01
 
 ## Offene Fragen
