@@ -263,7 +263,7 @@ muster = "Source/KanbanE.Web/wwwroot/anmeldung.*"
 wirkung = "thema"
 thema = "Benutzer"
 flaeche = "browser"
-direkt = ["BenutzerverwaltungBrowserTests"]
+direkt = ["BenutzerverwaltungBrowserTests", "RueckwegImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/einrichtung.*"
 wirkung = "thema"
@@ -290,6 +290,24 @@ wirkung = "thema"
 thema = "Oberflaeche"
 flaeche = "browser"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/rueckweg.*"
+wirkung = "thema"
+thema = "Oberflaeche"
+flaeche = "browser"
+direkt = ["RueckwegImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Rueckweg*"
+wirkung = "thema"
+thema = "Oberflaeche"
+flaeche = "browser"
+direkt = ["RueckwegImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Rueckweg.cs"
+wirkung = "thema"
+thema = "Oberflaeche"
+flaeche = "browser"
+direkt = ["RueckwegImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/seite.js"
 wirkung = "stichprobe"
 [[regeln]]
@@ -298,7 +316,7 @@ wirkung = "stichprobe"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/index.html"
 wirkung = "stichprobe"
-direkt = ["LizenzverweisTests"]
+direkt = ["LizenzverweisTests", "RueckwegImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/fonts/**"
 wirkung = "stichprobe"
