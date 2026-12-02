@@ -37,7 +37,7 @@ akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]
 [themen.Ablage]
-leit = ["AblageordnerFestlegenTests", "AblageordnerImBrowserTests"]
+leit = ["AblageordnerFestlegenTests", "AblageordnerImBrowserTests", "AblageordnerSehenTests", "AblageordnerAendernTests"]
 zieht = ["Benutzer", "Instanz"]
 [themen.Dateisystem]
 zieht = ["Ablage", "Zertifikate"]
@@ -249,6 +249,11 @@ thema = "Benutzer"
 flaeche = "browser"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/ablage.js"
+wirkung = "thema"
+thema = "Ablage"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/ablage-einstellungen.*"
 wirkung = "thema"
 thema = "Ablage"
 flaeche = "browser"

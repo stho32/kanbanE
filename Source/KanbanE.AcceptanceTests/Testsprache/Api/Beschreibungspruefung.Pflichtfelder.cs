@@ -78,6 +78,8 @@ internal sealed partial class Beschreibungspruefung
                 () => (BeschreibungApi.Sitzungsweg, $$"""{"anmeldename":"superadmin","passwort":"{{passwort}}"}"""), Anonym: true);
             yield return new(("POST", BeschreibungApi.Ablageweg),
                 () => (BeschreibungApi.Ablageweg, JsonSerializer.Serialize(new { pfad = api.NeuerAblageordner() })));
+            yield return new(("PUT", AblageApi.Pfad),
+                () => (AblageApi.Pfad, JsonSerializer.Serialize(new { bisher = 1, pfad = api.NeuerAblageordner() })));
             yield return new(("POST", ApiKeyApi.Keys), () => (ApiKeyApi.Keys, """{"name":"Vertragsprobe"}"""));
             yield return new(("POST", BeschreibungApi.Boardanlageweg), () => (BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}"""));
             yield return new(("PUT", BeschreibungApi.Infoweg),
