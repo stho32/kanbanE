@@ -83,12 +83,12 @@ internal static class Aufgabenaenderungsendpunkt
 
     private static IResult Beantworte(HttpContext kontext, AngemeldeterBenutzer benutzer, Aenderungsergebnis ergebnis) => ergebnis switch
     {
-        Aenderungsergebnis.Geaendert geaendert => AntworteGeaendert(benutzer, geaendert),
-        Aenderungsergebnis.Unveraendert unveraendert => Results.Ok(Aufgabenleseantwort.Aus(unveraendert.Aufgabe)),
-        Aenderungsergebnis.Ungueltig ungueltig => WeiseAb(kontext, 400, Grundtext(ungueltig.Grund)),
-        Aenderungsergebnis.NichtGefunden => WeiseAb(kontext, 404, "aufgabe.nicht-gefunden"),
+        Aenderungsergebnis.BeschreibungGeaendert geaendert => AntworteGeaendert(benutzer, geaendert),
+        Aenderungsergebnis.AufgabeUnveraendert unveraendert => Results.Ok(Aufgabenleseantwort.Aus(unveraendert.Aufgabe)),
+        Aenderungsergebnis.AenderungUngueltig ungueltig => WeiseAb(kontext, 400, Grundtext(ungueltig.Grund)),
+        Aenderungsergebnis.AenderungOhneSichtbareAufgabe => WeiseAb(kontext, 404, "aufgabe.nicht-gefunden"),
         Aenderungsergebnis.OhneBearbeitungsrecht verboten => WeiseAb(kontext, 403, "recht.fehlt", verboten.Kennung),
-        Aenderungsergebnis.Veraltet veraltet => WeiseAb(kontext, 409, "aufgabe.veraltet", veraltet.Kennung),
+        Aenderungsergebnis.StandVeraltet veraltet => WeiseAb(kontext, 409, "aufgabe.veraltet", veraltet.Kennung),
         _ => throw new InvalidOperationException("Unbekannter Ausgang beim Ändern einer Aufgabe.")
     };
 
@@ -99,7 +99,7 @@ internal static class Aufgabenaenderungsendpunkt
         _ => throw new InvalidOperationException("Unbekannter Grund einer ungültigen Beschreibung.")
     };
 
-    private static IResult AntworteGeaendert(AngemeldeterBenutzer benutzer, Aenderungsergebnis.Geaendert geaendert)
+    private static IResult AntworteGeaendert(AngemeldeterBenutzer benutzer, Aenderungsergebnis.BeschreibungGeaendert geaendert)
     {
         var kopf = geaendert.Aufgabe.Kopf;
         Log.Information(Geaendert, kopf.Kennung.Text, "beschreibung", kopf.Version, geaendert.Laenge, benutzer.Id);

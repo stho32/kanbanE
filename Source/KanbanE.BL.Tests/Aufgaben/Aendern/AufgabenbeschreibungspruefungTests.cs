@@ -15,7 +15,7 @@ public sealed class AufgabenbeschreibungspruefungTests
 
         var ergebnis = Aufgabenbeschreibungspruefung.Pruefe(text);
 
-        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.Gueltig(new Beschreibung(text, erwarteteLaenge))));
+        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.BeschreibungGueltig(new Aufgabenbeschreibung(text, erwarteteLaenge))));
     }
 
     [TestCase("a")]
@@ -26,7 +26,7 @@ public sealed class AufgabenbeschreibungspruefungTests
 
         var ergebnis = Aufgabenbeschreibungspruefung.Pruefe(text);
 
-        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.Ungueltig(Beschreibungsgrund.ZuLang)));
+        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.BeschreibungUngueltig(Beschreibungsgrund.ZuLang)));
     }
 
     // Einzelne Ersatzzeichen überleben weder Attribut noch Testnamen, deshalb benannt und im Test gebaut.
@@ -41,7 +41,7 @@ public sealed class AufgabenbeschreibungspruefungTests
 
         var ergebnis = Aufgabenbeschreibungspruefung.Pruefe(text);
 
-        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.Ungueltig(Beschreibungsgrund.UngueltigesZeichen)));
+        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.BeschreibungUngueltig(Beschreibungsgrund.UngueltigesZeichen)));
     }
 
     [TestCase("a\r\nb", "a\nb", 3)]
@@ -51,7 +51,7 @@ public sealed class AufgabenbeschreibungspruefungTests
     {
         var ergebnis = Aufgabenbeschreibungspruefung.Pruefe(roh);
 
-        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.Gueltig(new Beschreibung(erwartet, laenge))));
+        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.BeschreibungGueltig(new Aufgabenbeschreibung(erwartet, laenge))));
     }
 
     [Test]
@@ -61,8 +61,8 @@ public sealed class AufgabenbeschreibungspruefungTests
 
         var ergebnis = Aufgabenbeschreibungspruefung.Pruefe(roh);
 
-        Assert.That(ergebnis, Is.TypeOf<Beschreibungsergebnis.Gueltig>());
-        Assert.That(((Beschreibungsergebnis.Gueltig)ergebnis).Beschreibung.Laenge, Is.EqualTo(20_000));
+        Assert.That(ergebnis, Is.TypeOf<Beschreibungsergebnis.BeschreibungGueltig>());
+        Assert.That(((Beschreibungsergebnis.BeschreibungGueltig)ergebnis).Beschreibung.Laenge, Is.EqualTo(20_000));
     }
 
     [TestCase("", 0)]
@@ -72,6 +72,6 @@ public sealed class AufgabenbeschreibungspruefungTests
     {
         var ergebnis = Aufgabenbeschreibungspruefung.Pruefe(text);
 
-        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.Gueltig(new Beschreibung(text, laenge))));
+        Assert.That(ergebnis, Is.EqualTo(new Beschreibungsergebnis.BeschreibungGueltig(new Aufgabenbeschreibung(text, laenge))));
     }
 }

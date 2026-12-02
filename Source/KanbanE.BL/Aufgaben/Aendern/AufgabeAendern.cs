@@ -8,22 +8,22 @@ namespace KanbanE.BL.Aufgaben.Aendern;
 // Schreiben; gemeldet wird erst nach dem Commit, je nicht gelöschtem Board der Aufgabe einmal und nur mit ihrer Kennung.
 public sealed class AufgabeAendern(string verbindung, TimeProvider uhr, IEreignisverteiler verteiler)
 {
-    private readonly AufgabenaenderungRepository _aenderungen = new(verbindung);
+    private readonly AufgabenaenderungTransaktion _aenderungen = new(verbindung);
     private readonly AufgabeLesen _lesen = new(verbindung);
 
     public async Task<Aenderungsergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, Aenderungsanfrage anfrage,
         CancellationToken ct = default)
     {
-        Beschreibung? beschreibung = null;
+        Aufgabenbeschreibung? beschreibung = null;
         if (anfrage.Beschreibung is string rohtext)
         {
             var pruefung = Aufgabenbeschreibungspruefung.Pruefe(rohtext);
-            if (pruefung is Beschreibungsergebnis.Ungueltig ungueltig)
+            if (pruefung is Beschreibungsergebnis.BeschreibungUngueltig ungueltig)
             {
-                return new Aenderungsergebnis.Ungueltig(ungueltig.Grund);
+                return new Aenderungsergebnis.AenderungUngueltig(ungueltig.Grund);
             }
 
-            beschreibung = ((Beschreibungsergebnis.Gueltig)pruefung).Beschreibung;
+            beschreibung = ((Beschreibungsergebnis.BeschreibungGueltig)pruefung).Beschreibung;
         }
 
         var schreibung = await _aenderungen.SchreibeAsync(benutzer, kennung, beschreibung, anfrage.Version, uhr.GetUtcNow(), ct);
@@ -40,16 +40,16 @@ public sealed class AufgabeAendern(string verbindung, TimeProvider uhr, IEreigni
     }
 
     private async Task<Aenderungsergebnis> BeantworteAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, Aufgabenschreibung schreibung,
-        Beschreibung? beschreibung, CancellationToken ct)
+        Aufgabenbeschreibung? beschreibung, CancellationToken ct)
     {
         switch (schreibung.Ausgang)
         {
             case Schreibausgang.NichtGefunden:
-                return new Aenderungsergebnis.NichtGefunden(kennung);
+                return new Aenderungsergebnis.AenderungOhneSichtbareAufgabe(kennung);
             case Schreibausgang.OhneBearbeitungsrecht:
                 return new Aenderungsergebnis.OhneBearbeitungsrecht(kennung);
             case Schreibausgang.Veraltet:
-                return new Aenderungsergebnis.Veraltet(kennung);
+                return new Aenderungsergebnis.StandVeraltet(kennung);
             case Schreibausgang.Unveraendert:
             case Schreibausgang.Geschrieben:
                 break;
@@ -60,14 +60,14 @@ public sealed class AufgabeAendern(string verbindung, TimeProvider uhr, IEreigni
         var gelesen = await _lesen.AusfuehrenAsync(benutzer, kennung.Text, ct);
         if (gelesen is not Aufgabenleseergebnis.AufgabeGelesen bild)
         {
-            return new Aenderungsergebnis.NichtGefunden(kennung);
+            return new Aenderungsergebnis.AenderungOhneSichtbareAufgabe(kennung);
         }
 
         if (schreibung.Ausgang == Schreibausgang.Unveraendert)
         {
-            return new Aenderungsergebnis.Unveraendert(bild.Aufgabe);
+            return new Aenderungsergebnis.AufgabeUnveraendert(bild.Aufgabe);
         }
 
-        return new Aenderungsergebnis.Geaendert(bild.Aufgabe, beschreibung!.Laenge);
+        return new Aenderungsergebnis.BeschreibungGeaendert(bild.Aufgabe, beschreibung!.Laenge);
     }
 }

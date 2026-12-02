@@ -84,6 +84,7 @@ public class ArchitekturTests
     [TestCase("Platz", "Boards/Platzierung/PlatzRepository.cs")]
     [TestCase("Aufgabe", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("AufgabeZustaendige", "Aufgaben/AufgabenRepository.cs")]
+    [TestCase("AufgabeBeschreibung", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("AufgabeEreignis", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Spaltenwechsel", "Ereignisse/EreignisRepository.cs")]
     public void R4_jede_Boardtabelle_hat_genau_ein_schreibendes_Repository(string tabelle, string repository)

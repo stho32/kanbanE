@@ -163,6 +163,19 @@ internal sealed class PlatzRepository
         return new SichtbarePlaetze(plaetze);
     }
 
+    // Meldungen gehen an jedes nicht gelöschte Board der Aufgabe, unabhängig davon, wer schreibt.
+    internal async Task<List<int>> LiesBoardsDerAufgabeAsync(SqlTransaktion tx, Guid aufgabeId, CancellationToken ct) =>
+        await tx.LiesAsync(LiesBoardsDerAufgabe, [new("@AufgabeId", aufgabeId)], leser => leser.GetInt32(0), ct);
+
+    private const string LiesBoardsDerAufgabe = """
+        SELECT p.BoardId
+          FROM dbo.Platz p
+          JOIN dbo.Board b ON b.Id = p.BoardId
+         WHERE p.AufgabeId = @AufgabeId
+           AND b.GeloeschtAm IS NULL
+         ORDER BY p.BoardId;
+        """;
+
     private static Abfrageparameter[] ParameterDerSichtbarenPlaetze(AngemeldeterBenutzer benutzer, Guid aufgabeId) =>
         [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId), new("@Bearbeiten", (byte)Boardstufe.Bearbeiten)];
 

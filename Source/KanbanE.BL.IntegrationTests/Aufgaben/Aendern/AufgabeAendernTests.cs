@@ -41,9 +41,9 @@ public sealed class AufgabeAendernTests
         var ohneStand = Aenderungswelt.Geaendert(await welt.AendertAsync(welt.Superadmin, welt.Rechnung, "Neu von sa", null));
         var leer = Aenderungswelt.Geaendert(await welt.AendertAsync(welt.Mi, welt.Rechnung, "", null));
 
-        Assert.That(nochmalMitStand1, Is.TypeOf<Aenderungsergebnis.Veraltet>());
-        Assert.That(stand99, Is.TypeOf<Aenderungsergebnis.Veraltet>());
-        Assert.That(nurVeralteterStand, Is.TypeOf<Aenderungsergebnis.Veraltet>());
+        Assert.That(nochmalMitStand1, Is.TypeOf<Aenderungsergebnis.StandVeraltet>());
+        Assert.That(stand99, Is.TypeOf<Aenderungsergebnis.StandVeraltet>());
+        Assert.That(nurVeralteterStand, Is.TypeOf<Aenderungsergebnis.StandVeraltet>());
         Assert.That(Aenderungswelt.Unveraendert(gleicherTextMitStand2).Kopf.Version, Is.EqualTo(2));
         Assert.That(Aenderungswelt.Unveraendert(nurStand).Kopf.Version, Is.EqualTo(2));
         Assert.That((ohneStand.Kopf.Beschreibung, ohneStand.Kopf.Version), Is.EqualTo(("Neu von sa", 3)));
@@ -80,7 +80,7 @@ public sealed class AufgabeAendernTests
         }
 
         Assert.That(jb, Is.All.TypeOf<Aenderungsergebnis.OhneBearbeitungsrecht>(), "Recht vor Stand vor Gleichheit");
-        Assert.That(unsichtbar, Is.All.TypeOf<Aenderungsergebnis.NichtGefunden>());
+        Assert.That(unsichtbar, Is.All.TypeOf<Aenderungsergebnis.AenderungOhneSichtbareAufgabe>());
         Assert.That(welt.Meldungen(), Is.Empty);
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeEreignis WHERE Art = 'aufgabe.beschreibung';"), Is.Zero);
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Aufgabe WHERE Version <> 1;"), Is.Zero);
@@ -117,7 +117,7 @@ public sealed class AufgabeAendernTests
         var ohne = await welt.AendertAsync(welt.Mi, welt.Rechnung, "b", null);
 
         Assert.That(eingeladen, Is.TypeOf<Aenderungsergebnis.OhneBearbeitungsrecht>());
-        Assert.That(ohne, Is.TypeOf<Aenderungsergebnis.NichtGefunden>());
+        Assert.That(ohne, Is.TypeOf<Aenderungsergebnis.AenderungOhneSichtbareAufgabe>());
     }
 
     [Test]
@@ -129,8 +129,8 @@ public sealed class AufgabeAendernTests
         var nul = await welt.AendertAsync(welt.Mi, welt.Rechnung, "a\0", 1);
         var unsichtbarZuLang = await welt.AendertAsync(welt.Mi, Guid.NewGuid(), new string('a', 20_001), 1);
 
-        Assert.That(zuLang, Is.EqualTo(new Aenderungsergebnis.Ungueltig(Beschreibungsgrund.ZuLang)));
-        Assert.That(nul, Is.EqualTo(new Aenderungsergebnis.Ungueltig(Beschreibungsgrund.UngueltigesZeichen)));
+        Assert.That(zuLang, Is.EqualTo(new Aenderungsergebnis.AenderungUngueltig(Beschreibungsgrund.ZuLang)));
+        Assert.That(nul, Is.EqualTo(new Aenderungsergebnis.AenderungUngueltig(Beschreibungsgrund.UngueltigesZeichen)));
         Assert.That(unsichtbarZuLang, Is.EqualTo(zuLang), "Formfehler hängen nicht von der Aufgabe ab (E1)");
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Aufgabe WHERE Version <> 1;"), Is.Zero);
     }
@@ -173,7 +173,7 @@ public sealed class AufgabeAendernTests
         await tx.CommitAsync();
         var ergebnis = await erster;
 
-        Assert.That(ergebnis, Is.TypeOf<Aenderungsergebnis.Veraltet>());
+        Assert.That(ergebnis, Is.TypeOf<Aenderungsergebnis.StandVeraltet>());
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeBeschreibung;"), Is.Zero, "nie der Text des Verlierers");
         Assert.That(await welt.HistorieAsync(welt.Rechnung), Is.Empty);
         Assert.That(welt.Meldungen(), Is.Empty);
@@ -282,14 +282,14 @@ public sealed class AufgabeAendernTests
 
         public static Aufgabenbild Geaendert(Aenderungsergebnis ergebnis)
         {
-            Assert.That(ergebnis, Is.TypeOf<Aenderungsergebnis.Geaendert>());
-            return ((Aenderungsergebnis.Geaendert)ergebnis).Aufgabe;
+            Assert.That(ergebnis, Is.TypeOf<Aenderungsergebnis.BeschreibungGeaendert>());
+            return ((Aenderungsergebnis.BeschreibungGeaendert)ergebnis).Aufgabe;
         }
 
         public static Aufgabenbild Unveraendert(Aenderungsergebnis ergebnis)
         {
-            Assert.That(ergebnis, Is.TypeOf<Aenderungsergebnis.Unveraendert>());
-            return ((Aenderungsergebnis.Unveraendert)ergebnis).Aufgabe;
+            Assert.That(ergebnis, Is.TypeOf<Aenderungsergebnis.AufgabeUnveraendert>());
+            return ((Aenderungsergebnis.AufgabeUnveraendert)ergebnis).Aufgabe;
         }
 
         public ValueTask DisposeAsync() => Lese.DisposeAsync();

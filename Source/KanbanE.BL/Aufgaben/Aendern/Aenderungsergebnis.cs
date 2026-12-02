@@ -6,10 +6,10 @@ public abstract record Aenderungsergebnis
 {
     private Aenderungsergebnis() { }
 
-    public sealed record Geaendert(Aufgabenbild Aufgabe, int Laenge) : Aenderungsergebnis;
-    public sealed record Unveraendert(Aufgabenbild Aufgabe) : Aenderungsergebnis;
-    public sealed record Ungueltig(Beschreibungsgrund Grund) : Aenderungsergebnis;
-    public sealed record NichtGefunden(Aufgabenkennung Kennung) : Aenderungsergebnis;
+    public sealed record BeschreibungGeaendert(Aufgabenbild Aufgabe, int Laenge) : Aenderungsergebnis;
+    public sealed record AufgabeUnveraendert(Aufgabenbild Aufgabe) : Aenderungsergebnis;
+    public sealed record AenderungUngueltig(Beschreibungsgrund Grund) : Aenderungsergebnis;
+    public sealed record AenderungOhneSichtbareAufgabe(Aufgabenkennung Kennung) : Aenderungsergebnis;
     public sealed record OhneBearbeitungsrecht(Aufgabenkennung Kennung) : Aenderungsergebnis;
-    public sealed record Veraltet(Aufgabenkennung Kennung) : Aenderungsergebnis;
+    public sealed record StandVeraltet(Aufgabenkennung Kennung) : Aenderungsergebnis;
 }

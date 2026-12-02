@@ -14,16 +14,16 @@ internal static class Aufgabenbeschreibungspruefung
         var laenge = ZaehleCodepunkte(text);
         if (laenge is null)
         {
-            return new Beschreibungsergebnis.Ungueltig(Beschreibungsgrund.UngueltigesZeichen);
+            return new Beschreibungsergebnis.BeschreibungUngueltig(Beschreibungsgrund.UngueltigesZeichen);
         }
 
         var istZuLang = laenge > HoechstensCodepunkte;
         if (istZuLang)
         {
-            return new Beschreibungsergebnis.Ungueltig(Beschreibungsgrund.ZuLang);
+            return new Beschreibungsergebnis.BeschreibungUngueltig(Beschreibungsgrund.ZuLang);
         }
 
-        return new Beschreibungsergebnis.Gueltig(new Beschreibung(text, laenge.Value));
+        return new Beschreibungsergebnis.BeschreibungGueltig(new Aufgabenbeschreibung(text, laenge.Value));
     }
 
     private static string VereinheitlicheZeilenenden(string text) =>
