@@ -120,13 +120,14 @@ public sealed class RueckwegImBrowserTests
 
     private static List<string> BefundeZurLage(string adresse, Rueckweglage lage, Rueckweglage ersteLage, int breite)
     {
-        var befunde = new List<string>();
-        var mindesthoehe = 24;
-        if (breite < 600)
-        {
-            mindesthoehe = 48;
-        }
+        var befunde = BefundeZurStelle(adresse, lage, ersteLage);
+        befunde.AddRange(BefundeZurGroesse(adresse, lage, breite));
+        return befunde;
+    }
 
+    private static List<string> BefundeZurStelle(string adresse, Rueckweglage lage, Rueckweglage ersteLage)
+    {
+        var befunde = new List<string>();
         var stehtAnDerselbenStelle = Math.Abs(lage.Links - ersteLage.Links) < 0.5 && Math.Abs(lage.Oben - ersteLage.Oben) < 0.5;
         if (!stehtAnDerselbenStelle)
         {
@@ -137,6 +138,18 @@ public sealed class RueckwegImBrowserTests
         if (!stehtDirektUnterDerKopfzeile)
         {
             befunde.Add($"{adresse}: Leiste bei {lage.Oben}, Kopfzeile endet bei {lage.KopfUnten}");
+        }
+
+        return befunde;
+    }
+
+    private static List<string> BefundeZurGroesse(string adresse, Rueckweglage lage, int breite)
+    {
+        var befunde = new List<string>();
+        var mindesthoehe = 24;
+        if (breite < 600)
+        {
+            mindesthoehe = 48;
         }
 
         if (lage.Hoehe < mindesthoehe)
