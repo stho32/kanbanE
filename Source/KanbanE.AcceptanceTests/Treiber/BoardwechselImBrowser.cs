@@ -164,7 +164,7 @@ internal sealed class BoardwechselImBrowser(IPage seite)
                 }
                 await TasteAsync("Tab");
                 await TasteAsync("Tab");
-                await Assertions.Expect(seite.Locator("#kontoknopf")).ToBeFocusedAsync();
+                await Assertions.Expect(NaechstesKopfelement()).ToBeFocusedAsync();
                 break;
             case Suchschliessweg.KlickDaneben:
                 await seite.Mouse.ClickAsync(900, 600);
@@ -344,6 +344,9 @@ internal sealed class BoardwechselImBrowser(IPage seite)
         await antwort;
         await WarteAufBrowserNachNetzantwortAsync();
     }
+
+    // Hinter dem Board-Umschalter folgt im Kopf der Eintrag „Rechte“ (nur für Administratoren des Boards), sonst der Kontoknopf.
+    private ILocator NaechstesKopfelement() => seite.Locator("#rechte-link:visible, #kontoknopf").First;
 }
 
 public sealed record Ansicht(int Breite, int Hoehe, bool IstTouch)

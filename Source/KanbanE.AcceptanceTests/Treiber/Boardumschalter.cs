@@ -98,7 +98,7 @@ internal sealed class Boardumschalter(IPage seite)
         await seite.Keyboard.PressAsync("Tab");
         await Assertions.Expect(seite.GetByRole(AriaRole.Button, new() { Name = "Abbrechen" })).ToBeFocusedAsync();
         await seite.Keyboard.PressAsync("Tab");
-        await Assertions.Expect(seite.Locator("#kontoknopf")).ToBeFocusedAsync();
+        await Assertions.Expect(NaechstesKopfelement()).ToBeFocusedAsync();
         await Assertions.Expect(Titel).ToBeHiddenAsync();
     }
 
@@ -243,7 +243,7 @@ internal sealed class Boardumschalter(IPage seite)
         else if (weg == Verlassen.Tab)
         {
             await seite.Keyboard.PressAsync("Tab");
-            await Assertions.Expect(seite.Locator("#kontoknopf")).ToBeFocusedAsync();
+            await Assertions.Expect(NaechstesKopfelement()).ToBeFocusedAsync();
         }
         else
         {
@@ -310,4 +310,7 @@ internal sealed class Boardumschalter(IPage seite)
     }
 
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });
+
+    // Hinter dem Board-Umschalter folgt im Kopf der Eintrag „Rechte“ (nur für Administratoren des Boards), sonst der Kontoknopf.
+    private ILocator NaechstesKopfelement() => seite.Locator("#rechte-link:visible, #kontoknopf").First;
 }
