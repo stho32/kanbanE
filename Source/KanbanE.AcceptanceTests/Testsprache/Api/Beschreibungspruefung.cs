@@ -101,7 +101,16 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
 
             if (operation.TryGetProperty("requestBody", out var koerper))
             {
-                Assert.That(Pflichtfelder(dokument, koerper), Is.Not.Empty, weg);
+                // Ein PATCH ändert nur, was er nennt: er hat keine Pflichtfelder (R00043, „fehlend heißt bleibt“).
+                var istTeilaenderung = methode == "PATCH";
+                if (istTeilaenderung)
+                {
+                    Assert.That(Pflichtfelder(dokument, koerper), Is.Empty, weg);
+                }
+                else
+                {
+                    Assert.That(Pflichtfelder(dokument, koerper), Is.Not.Empty, weg);
+                }
                 foreach (var status in new[] { "400", "413", "415" })
                 {
                     AntwortZu(antworten, status, weg);
@@ -326,8 +335,16 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         Assert.That(beschrieben, Is.SupersetOf(codes), status);
     }
 
-    private static string[] Pflichtfelder(JsonElement dokument, JsonElement koerper) =>
-        SchemaZu(dokument, SchemaVon(koerper)).GetProperty("required").EnumerateArray().Select(feld => feld.GetString() ?? "").ToArray();
+    private static string[] Pflichtfelder(JsonElement dokument, JsonElement koerper)
+    {
+        var hatPflichtfelder = SchemaZu(dokument, SchemaVon(koerper)).TryGetProperty("required", out var pflicht);
+        if (!hatPflichtfelder)
+        {
+            return [];
+        }
+
+        return pflicht.EnumerateArray().Select(feld => feld.GetString() ?? "").ToArray();
+    }
 
     private static JsonElement SchemaVon(JsonElement nachricht) =>
         nachricht.GetProperty("content").GetProperty(BeschreibungApi.Json).GetProperty("schema");

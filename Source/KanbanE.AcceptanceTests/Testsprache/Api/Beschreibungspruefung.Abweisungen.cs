@@ -51,6 +51,14 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"version":1}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"text":"x","version":-1}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", "[", _sitzung);
+        const string aufgabe = "/api/aufgaben/{guid}";
+        var unbekannteAufgabe = "/api/aufgaben/" + Guid.Empty.ToString("D");
+        yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"beschreibung":"x"}""", _sitzung);
+        yield return new("PATCH", aufgabe, "/api/aufgaben/abc", """{"beschreibung":"x"}""", _sitzung);
+        yield return new("PATCH", aufgabe, unbekannteAufgabe, "[", _sitzung);
+        yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"beschreibung":5}""", _sitzung);
+        yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"version":0}""", _sitzung);
+        yield return new("PATCH", aufgabe, unbekannteAufgabe, $$"""{"beschreibung":"{{new string('a', 20_001)}}"}""", _sitzung);
         yield return new("GET", BeschreibungApi.Stromweg, BeschreibungApi.Stromweg, null, _sitzung);
         yield return new("GET", BeschreibungApi.Stromweg, BeschreibungApi.Stromweg + "?board=unbekannt", null, _sitzung);
         yield return new("POST", board + "/benutzt", $"{boards}/unbekannt/benutzt", null, _sitzung);

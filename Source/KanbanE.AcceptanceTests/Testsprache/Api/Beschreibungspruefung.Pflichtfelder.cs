@@ -47,6 +47,14 @@ internal sealed partial class Beschreibungspruefung
 
         private async Task PruefeBeispielAsync(string methode, string pfad, string vollstaendig, string[] pflichtfelder, bool anonym)
         {
+            if (methode == "PATCH")
+            {
+                Assert.That(pflichtfelder, Is.Empty, $"{methode} {pfad}: eine Teiländerung hat keine Pflichtfelder");
+                var leer = await SendeAsync(methode, pfad, "{}", anonym);
+                Assert.That(leer.Status, Is.EqualTo(200), $"{methode} {pfad} mit {{}}: nichts genannt, nichts geändert");
+                return;
+            }
+
             Assert.That(pflichtfelder, Is.Not.Empty, $"{methode} {pfad}");
             var beispiel = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
             Assert.That(pflichtfelder, Is.EquivalentTo(beispiel.Select(feld => feld.Key)), $"{methode} {pfad}: Pflichtfelder des Minimalbeispiels");
@@ -92,6 +100,8 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("POST", BeschreibungApi.Personenweg),
                 () => (BeschreibungApi.Personenweg, """{"kuerzel":"entw","name":"Entwickler","art":"agent"}"""));
             yield return new(("POST", BeschreibungApi.Aufgabenweg), () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{Boardslug()}}"}"""));
+            yield return new(("PATCH", "/api/aufgaben/{guid}"),
+                () => ("/api/aufgaben/" + Text(_antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""));
             yield return new(("POST", BeschreibungApi.Bewegungsroute), Bewegung);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""));
             yield return new(("PUT", SignalApi.Einzelpfad), () => (SignalApi.Einzelweg("probe"), """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""));

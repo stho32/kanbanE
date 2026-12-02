@@ -84,14 +84,14 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task LiesStromrahmenAsync(string pfad, string cookie, Func<Func<Task<Stromrahmen?>>, Task> pruefe, int fristInSekunden) =>
         _apiTreiber.LiesStromrahmenAsync(Adresse, pfad, cookie, pruefe, fristInSekunden);
 
-    public Task<string?> SendeOffenenChunkAsync(string pfad, string cookie, string anfang) =>
-        _apiTreiber.SendeOffenenChunkAsync(new Uri(Adresse), pfad, cookie, anfang);
+    public Task<string?> SendeOffenenChunkAsync(string pfad, string cookie, string anfang, string methode = "POST") =>
+        _apiTreiber.SendeOffenenChunkAsync(new Uri(Adresse), pfad, cookie, anfang, methode);
 
     public Task<string?> SendeAngekuendigtenRumpfNieAsync(string pfad, string cookie, int fristInSekunden) =>
         _apiTreiber.SendeAngekuendigtenRumpfNieAsync(new Uri(Adresse), pfad, cookie, fristInSekunden);
 
-    public Task<string?> SendeNurKopfAsync(string pfad, string cookie, int inhaltslaenge) =>
-        _apiTreiber.SendeNurKopfAsync(new Uri(Adresse), pfad, cookie, inhaltslaenge);
+    public Task<string?> SendeNurKopfAsync(string pfad, string cookie, int inhaltslaenge, string methode = "POST") =>
+        _apiTreiber.SendeNurKopfAsync(new Uri(Adresse), pfad, cookie, inhaltslaenge, methode);
 
     public Task<string?> SendeErwartungVorRumpfAsync(string pfad, string? autorisierung, string? cookie) =>
         _apiTreiber.SendeErwartungVorRumpfAsync(new Uri(Adresse), pfad, autorisierung, cookie);

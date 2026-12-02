@@ -168,7 +168,10 @@ public sealed class AufgabeLesenTests
         var bestand = await fall.BestandAsync();
         var anlage = JsonSerializer.Serialize(new { titel = "Per Pfad", board = "entwicklung" });
 
-        foreach (var methode in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete })
+        // PATCH ist seit R00043 der Änderungsweg: ein Körper mit fremden Feldern ist dort 400, nie eine Änderung.
+        var patch = await fall.WennMitMethodeGerufenWirdAsync(HttpMethod.Patch, mi, fall.Login.ToString(), anlage);
+        AufgabeLesen.DannWurdeAbgewiesen(patch, 400, "anfrage.ungueltig");
+        foreach (var methode in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete })
         {
             var antwort = await fall.WennMitMethodeGerufenWirdAsync(methode, mi, fall.Login.ToString(), anlage);
             Assert.That(antwort.Status, Is.EqualTo(404), $"{methode}: fremde Methoden enden im unbekannten Weg (Bestand), nie 2xx");

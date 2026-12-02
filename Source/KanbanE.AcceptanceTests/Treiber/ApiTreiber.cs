@@ -174,14 +174,14 @@ internal sealed class ApiTreiber
         throw new EndOfStreamException("Der Ereignisstrom endete vor dem erwarteten Weckruf.");
     }
 
-    public async Task<string?> SendeOffenenChunkAsync(Uri adresse, string pfad, string cookie, string anfang)
+    public async Task<string?> SendeOffenenChunkAsync(Uri adresse, string pfad, string cookie, string anfang, string methode = "POST")
     {
         using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(8));
         using var tcp = new TcpClient();
         await using var tls = await VerbindeTlsAsync(tcp, adresse, frist.Token);
         var inhalt = Encoding.UTF8.GetBytes(anfang);
         const int angekuendigteChunkGroesse = 1024 * 1024;
-        var kopf = $"POST {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nCookie: {cookie}\r\nContent-Type: application/json\r\n" +
+        var kopf = $"{methode} {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nCookie: {cookie}\r\nContent-Type: application/json\r\n" +
             $"Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n{angekuendigteChunkGroesse:X}\r\n";
         await tls.WriteAsync(Encoding.ASCII.GetBytes(kopf), frist.Token);
         await tls.WriteAsync(inhalt, frist.Token);
@@ -205,12 +205,12 @@ internal sealed class ApiTreiber
         return await antwort.ReadLineAsync(ende.Token);
     }
 
-    public async Task<string?> SendeNurKopfAsync(Uri adresse, string pfad, string cookie, int inhaltslaenge)
+    public async Task<string?> SendeNurKopfAsync(Uri adresse, string pfad, string cookie, int inhaltslaenge, string methode = "POST")
     {
         using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         using var tcp = new TcpClient();
         await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
-        var kopf = $"POST {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nCookie: {cookie}\r\n" +
+        var kopf = $"{methode} {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nCookie: {cookie}\r\n" +
             $"Content-Type: application/json\r\nContent-Length: {inhaltslaenge}\r\nConnection: close\r\n\r\n";
         await tls.WriteAsync(Encoding.ASCII.GetBytes(kopf), ende.Token);
         await tls.FlushAsync(ende.Token);

@@ -36,6 +36,8 @@ internal sealed partial class Beschreibungspruefung
         var aufgabe = await _api.SendeJsonAsync("POST", BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{slug}}"}""", _sitzung);
         antworten.Add(("POST", BeschreibungApi.Aufgabenweg), aufgabe);
         var aufgabenkennung = Text(BeschreibungApi.LiesJson(aufgabe), "id");
+        var aenderung = await _api.SendeJsonAsync("PATCH", $"/api/aufgaben/{aufgabenkennung}", """{"beschreibung":"# Probe","version":1}""", _sitzung);
+        antworten.Add(("PATCH", "/api/aufgaben/{guid}"), aenderung);
         var info = await _api.SendeJsonAsync("PUT", BeschreibungApi.Infoweg.Replace("{slug}", slug, StringComparison.Ordinal),
             """{"text":"# Probe"}""", _sitzung);
         antworten.Add(("PUT", BeschreibungApi.Infoweg), info);
