@@ -58,8 +58,8 @@ public sealed class RechteLesenTests
         await welt.GibAsync(board, welt.Jb, Boardstufe.Eingeladen);
         var lesen = new RechteLesen(welt.Verbindung);
 
-        Assert.That(await lesen.AusfuehrenAsync(welt.Tk, "entwicklung", default), Is.EqualTo(new Leseergebnis.KeinRecht(board.Id)));
-        Assert.That(await lesen.AusfuehrenAsync(welt.Jb, "entwicklung", default), Is.EqualTo(new Leseergebnis.KeinRecht(board.Id)));
+        Assert.That(await lesen.AusfuehrenAsync(welt.Tk, "entwicklung", default), Is.EqualTo(new Leseergebnis.NichtVerwaltet(board.Id)));
+        Assert.That(await lesen.AusfuehrenAsync(welt.Jb, "entwicklung", default), Is.EqualTo(new Leseergebnis.NichtVerwaltet(board.Id)));
         Assert.That(await lesen.AusfuehrenAsync(welt.Fr, "entwicklung", default), Is.EqualTo(new Leseergebnis.BoardUnbekannt()));
         Assert.That(await lesen.AusfuehrenAsync(welt.Xa, "entwicklung", default), Is.EqualTo(new Leseergebnis.BoardUnbekannt()));
         Assert.That(await lesen.AusfuehrenAsync(welt.Mi, "board-gibt-es-nicht", default), Is.EqualTo(new Leseergebnis.BoardUnbekannt()));

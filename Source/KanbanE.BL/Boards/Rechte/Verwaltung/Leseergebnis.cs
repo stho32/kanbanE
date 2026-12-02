@@ -6,5 +6,5 @@ public abstract record Leseergebnis
 
     public sealed record Liste(int BoardId, string Slug, Rechteliste Rechte) : Leseergebnis;
     public sealed record BoardUnbekannt : Leseergebnis;
-    public sealed record KeinRecht(int BoardId) : Leseergebnis;
+    public sealed record NichtVerwaltet(int BoardId) : Leseergebnis;
 }

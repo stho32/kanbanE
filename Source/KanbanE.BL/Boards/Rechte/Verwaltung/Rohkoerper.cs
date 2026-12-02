@@ -5,6 +5,6 @@ public abstract record Rohkoerper
 {
     private Rohkoerper() { }
 
-    public sealed record Gelesen(byte[] Bytes) : Rohkoerper;
-    public sealed record Abgewiesen(string Code) : Rohkoerper;
+    public sealed record KoerperGelesen(byte[] Bytes) : Rohkoerper;
+    public sealed record KoerperAbgewiesen(string Code) : Rohkoerper;
 }

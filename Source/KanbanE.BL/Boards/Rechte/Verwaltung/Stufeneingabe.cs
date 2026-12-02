@@ -17,7 +17,7 @@ public static class Stufeneingabe
         var istUtf8 = Utf8.IsValid(koerper);
         if (!istUtf8)
         {
-            return new Stufenlesung.Abgewiesen(AnfrageUngueltig);
+            return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
         }
 
         try
@@ -26,12 +26,12 @@ public static class Stufeneingabe
         }
         catch (JsonException)
         {
-            return new Stufenlesung.Abgewiesen(AnfrageUngueltig);
+            return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
         }
         catch (InvalidOperationException)
         {
             // Ein einzelnes Surrogat ("\ud800") ist kein gültiger Text.
-            return new Stufenlesung.Abgewiesen(AnfrageUngueltig);
+            return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
         }
     }
 
@@ -41,7 +41,7 @@ public static class Stufeneingabe
         var beginntMitObjekt = leser.Read() && leser.TokenType == JsonTokenType.StartObject;
         if (!beginntMitObjekt)
         {
-            return new Stufenlesung.Abgewiesen(AnfrageUngueltig);
+            return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
         }
 
         Stufenlesung? stufe = null;
@@ -50,7 +50,7 @@ public static class Stufeneingabe
             var istDasErsteFeldStufe = leser.ValueTextEquals(Feldname) && stufe is null;
             if (!istDasErsteFeldStufe)
             {
-                return new Stufenlesung.Abgewiesen(AnfrageUngueltig);
+                return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
             }
 
             leser.Read();
@@ -60,7 +60,7 @@ public static class Stufeneingabe
         var folgtNochEtwas = leser.Read();
         if (folgtNochEtwas || stufe is null)
         {
-            return new Stufenlesung.Abgewiesen(AnfrageUngueltig);
+            return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
         }
 
         return stufe;
@@ -72,15 +72,15 @@ public static class Stufeneingabe
         if (!istZeichenkette)
         {
             leser.Skip();
-            return new Stufenlesung.Abgewiesen(StufeUngueltig);
+            return new Stufenlesung.StufeAbgewiesen(StufeUngueltig);
         }
 
         var stufe = Stufenregel.Lies(leser.GetString());
         if (stufe is not Boardstufe gelesen)
         {
-            return new Stufenlesung.Abgewiesen(StufeUngueltig);
+            return new Stufenlesung.StufeAbgewiesen(StufeUngueltig);
         }
 
-        return new Stufenlesung.Gelesen(gelesen);
+        return new Stufenlesung.StufeGelesen(gelesen);
     }
 }

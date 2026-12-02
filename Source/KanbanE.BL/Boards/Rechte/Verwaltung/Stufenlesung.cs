@@ -4,6 +4,6 @@ public abstract record Stufenlesung
 {
     private Stufenlesung() { }
 
-    public sealed record Gelesen(Boardstufe Stufe) : Stufenlesung;
-    public sealed record Abgewiesen(string Code) : Stufenlesung;
+    public sealed record StufeGelesen(Boardstufe Stufe) : Stufenlesung;
+    public sealed record StufeAbgewiesen(string Code) : Stufenlesung;
 }

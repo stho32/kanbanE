@@ -45,13 +45,13 @@ public sealed class RechtSetzen
         var verwaltetDasBoard = RechteRepository.Darf(aufrufer, board, Boardstufe.Administrator);
         if (!verwaltetDasBoard)
         {
-            return new Rechtergebnis.KeinRecht(board.Id);
+            return new Rechtergebnis.NichtVerwaltet(board.Id);
         }
 
         var stufe = LiesStufe(await liesKoerper(ct));
-        if (stufe is Stufenlesung.Abgewiesen abgewiesen)
+        if (stufe is Stufenlesung.StufeAbgewiesen abgewiesen)
         {
-            return new Rechtergebnis.Ungueltig(board.Id, abgewiesen.Code);
+            return new Rechtergebnis.KoerperUngueltig(board.Id, abgewiesen.Code);
         }
 
         var hatKuerzelform = Kuerzelregel.IstGueltig(kuerzel);
@@ -61,7 +61,7 @@ public sealed class RechtSetzen
         }
 
         await _haken.NachDerVorpruefung();
-        var gewuenscht = ((Stufenlesung.Gelesen)stufe).Stufe;
+        var gewuenscht = ((Stufenlesung.StufeGelesen)stufe).Stufe;
         var ausgang = await _sql.MitVerbindungAsync(_verbindung,
             sql => sql.InTransaktionAsync(tx => SetzeUnterSperreAsync(tx, aufrufer, board.Id, kuerzel, gewuenscht, ct), ct), ct);
         if (ausgang.Meldung is not null)
@@ -74,8 +74,8 @@ public sealed class RechtSetzen
 
     private static Stufenlesung LiesStufe(Rohkoerper koerper) => koerper switch
     {
-        Rohkoerper.Gelesen gelesen => Stufeneingabe.Lies(gelesen.Bytes),
-        Rohkoerper.Abgewiesen abgewiesen => new Stufenlesung.Abgewiesen(abgewiesen.Code),
+        Rohkoerper.KoerperGelesen gelesen => Stufeneingabe.Lies(gelesen.Bytes),
+        Rohkoerper.KoerperAbgewiesen abgewiesen => new Stufenlesung.StufeAbgewiesen(abgewiesen.Code),
         _ => throw new InvalidOperationException("Unbekannte Form des Körpers.")
     };
 
@@ -87,11 +87,11 @@ public sealed class RechtSetzen
         return entscheidung switch
         {
             Rechteentscheidung.BoardUnbekannt => OhneMeldung(new Rechtergebnis.BoardUnbekannt()),
-            Rechteentscheidung.KeinRecht => OhneMeldung(new Rechtergebnis.KeinRecht(boardId)),
+            Rechteentscheidung.KeinRecht => OhneMeldung(new Rechtergebnis.NichtVerwaltet(boardId)),
             Rechteentscheidung.ZielUnbekannt => OhneMeldung(new Rechtergebnis.ZielUnbekannt(boardId)),
-            Rechteentscheidung.Superadmin => OhneMeldung(new Rechtergebnis.Superadmin(boardId)),
+            Rechteentscheidung.Superadmin => OhneMeldung(new Rechtergebnis.ZielSuperadmin(boardId)),
             Rechteentscheidung.LetzterAdministrator => OhneMeldung(new Rechtergebnis.LetzterAdministrator(boardId)),
-            Rechteentscheidung.Unveraendert => OhneMeldung(Unveraendert(aufrufer, boardId, lage)),
+            Rechteentscheidung.Unveraendert => OhneMeldung(BleibtUnveraendert(aufrufer, boardId, lage)),
             Rechteentscheidung.Vergeben or Rechteentscheidung.Aendern => await SchreibeAsync(tx, aufrufer, boardId, lage, gewuenscht, ct),
             _ => throw new InvalidOperationException($"Unerwartete Entscheidung beim Setzen: {entscheidung}.")
         };
@@ -99,11 +99,11 @@ public sealed class RechtSetzen
 
     private static Setzausgang OhneMeldung(Rechtergebnis ergebnis) => new(ergebnis, null);
 
-    private static Rechtergebnis.Gesetzt Unveraendert(AngemeldeterBenutzer aufrufer, int boardId, Rechtelage lage)
+    private static Rechtergebnis.RechtGesetzt BleibtUnveraendert(AngemeldeterBenutzer aufrufer, int boardId, Rechtelage lage)
     {
         var zeile = lage.ZeileDesZiels!;
         var eintrag = Eintrag(aufrufer, lage.Ziel!, zeile.Stufe, zeile.Seit);
-        return new Rechtergebnis.Gesetzt(boardId, eintrag, zeile.Stufe, WurdeGeaendert: false);
+        return new Rechtergebnis.RechtGesetzt(boardId, eintrag, zeile.Stufe, WurdeGeaendert: false);
     }
 
     private async Task<Setzausgang> SchreibeAsync(SqlTransaktion tx, AngemeldeterBenutzer aufrufer, int boardId, Rechtelage lage,
@@ -127,7 +127,7 @@ public sealed class RechtSetzen
         var aenderung = new Rechtsaenderung(art, boardId, ziel.Kuerzel, WortOderNichts(vorher), Stufenregel.Wort(gewuenscht), aufrufer.Id,
             aufrufer.PersonId, jetzt);
         var meldung = await _ereignisse.RechtsaenderungAnhaengenAsync(tx, aenderung, ct);
-        var ergebnis = new Rechtergebnis.Gesetzt(boardId, Eintrag(aufrufer, ziel, gewuenscht, jetzt), vorher, WurdeGeaendert: true);
+        var ergebnis = new Rechtergebnis.RechtGesetzt(boardId, Eintrag(aufrufer, ziel, gewuenscht, jetzt), vorher, WurdeGeaendert: true);
         return new Setzausgang(ergebnis, meldung);
     }
 

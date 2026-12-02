@@ -6,10 +6,10 @@ namespace KanbanE.BL.IntegrationTests.Boards.Rechte;
 internal static class Rechteproben
 {
     public static Func<CancellationToken, Task<Rohkoerper>> Koerper(string stufe) =>
-        _ => Task.FromResult<Rohkoerper>(new Rohkoerper.Gelesen(Encoding.UTF8.GetBytes($$"""{"stufe":"{{stufe}}"}""")));
+        _ => Task.FromResult<Rohkoerper>(new Rohkoerper.KoerperGelesen(Encoding.UTF8.GetBytes($$"""{"stufe":"{{stufe}}"}""")));
 
     public static Func<CancellationToken, Task<Rohkoerper>> RoherKoerper(string inhalt) =>
-        _ => Task.FromResult<Rohkoerper>(new Rohkoerper.Gelesen(Encoding.UTF8.GetBytes(inhalt)));
+        _ => Task.FromResult<Rohkoerper>(new Rohkoerper.KoerperGelesen(Encoding.UTF8.GetBytes(inhalt)));
 
     // Zählt, ob der Körper gelesen wurde: wer das Board nicht verwaltet, darf ihn nie auslösen.
     public sealed class GezaehlterKoerper(string stufe)

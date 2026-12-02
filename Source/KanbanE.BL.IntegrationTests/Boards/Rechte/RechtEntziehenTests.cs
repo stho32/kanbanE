@@ -28,7 +28,7 @@ public sealed class RechtEntziehenTests
         Assert.That(entzogen, Is.EqualTo(new Entzugsergebnis.Entzogen(board.Id, welt.Tk.Id, Boardstufe.Bearbeiten)));
         Assert.That(await sicht.SichtbareBoardIdAsync(welt.Tk, "entwicklung", default), Is.Null, "die nächste Anfrage liest frisch");
         Assert.That(await sicht.SichtbareBoardIdAsync(welt.Jb, "entwicklung", default), Is.EqualTo(board.Id));
-        Assert.That(await setzen.AusfuehrenAsync(welt.Ab, "entwicklung", "fr", Koerper("eingeladen"), default), Is.TypeOf<Rechtergebnis.Gesetzt>());
+        Assert.That(await setzen.AusfuehrenAsync(welt.Ab, "entwicklung", "fr", Koerper("eingeladen"), default), Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(await entziehen.AusfuehrenAsync(welt.Ab, "entwicklung", "fr", default), Is.TypeOf<Entzugsergebnis.Entzogen>());
         var ereignisse = await welt.RechtereignisseAsync(board);
         Assert.That(ereignisse.Take(4).Select(e => (e.Art, e.AlterWert, e.NeuerWert)), Is.EqualTo(new[]
@@ -55,8 +55,8 @@ public sealed class RechtEntziehenTests
         Assert.That(await entziehen.AusfuehrenAsync(welt.Mi, "entwicklung", "fr", default), Is.EqualTo(new Entzugsergebnis.NichtVorhanden(board.Id)));
         Assert.That(await entziehen.AusfuehrenAsync(welt.Mi, "entwicklung", "zz87zz", default), Is.EqualTo(new Entzugsergebnis.ZielUnbekannt(board.Id)));
         Assert.That(await entziehen.AusfuehrenAsync(welt.Mi, "entwicklung", "JB", default), Is.EqualTo(new Entzugsergebnis.ZielUnbekannt(board.Id)));
-        Assert.That(await entziehen.AusfuehrenAsync(welt.Mi, "entwicklung", "sa", default), Is.EqualTo(new Entzugsergebnis.Superadmin(board.Id)));
-        Assert.That(await entziehen.AusfuehrenAsync(welt.Sa, "entwicklung", "sa", default), Is.EqualTo(new Entzugsergebnis.Superadmin(board.Id)));
+        Assert.That(await entziehen.AusfuehrenAsync(welt.Mi, "entwicklung", "sa", default), Is.EqualTo(new Entzugsergebnis.ZielSuperadmin(board.Id)));
+        Assert.That(await entziehen.AusfuehrenAsync(welt.Sa, "entwicklung", "sa", default), Is.EqualTo(new Entzugsergebnis.ZielSuperadmin(board.Id)));
 
         Assert.That(await welt.ZustandAsync(), Is.EqualTo(vorher));
         Assert.That(verteiler.Meldungen, Is.Empty);
@@ -73,8 +73,8 @@ public sealed class RechtEntziehenTests
         var entziehen = new RechtEntziehen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler());
         var vorher = await welt.ZustandAsync();
 
-        Assert.That(await entziehen.AusfuehrenAsync(welt.Tk, "entwicklung", "jb", default), Is.EqualTo(new Entzugsergebnis.KeinRecht(board.Id)));
-        Assert.That(await entziehen.AusfuehrenAsync(welt.Jb, "entwicklung", "JB", default), Is.EqualTo(new Entzugsergebnis.KeinRecht(board.Id)));
+        Assert.That(await entziehen.AusfuehrenAsync(welt.Tk, "entwicklung", "jb", default), Is.EqualTo(new Entzugsergebnis.NichtVerwaltet(board.Id)));
+        Assert.That(await entziehen.AusfuehrenAsync(welt.Jb, "entwicklung", "JB", default), Is.EqualTo(new Entzugsergebnis.NichtVerwaltet(board.Id)));
         Assert.That(await entziehen.AusfuehrenAsync(welt.Fr, "entwicklung", "jb", default), Is.EqualTo(new Entzugsergebnis.BoardUnbekannt()));
         Assert.That(await entziehen.AusfuehrenAsync(welt.Xa, "entwicklung", "jb", default), Is.EqualTo(new Entzugsergebnis.BoardUnbekannt()));
 

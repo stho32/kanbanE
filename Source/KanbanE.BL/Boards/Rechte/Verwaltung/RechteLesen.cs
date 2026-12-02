@@ -20,7 +20,7 @@ public sealed class RechteLesen(string verbindung)
         var verwaltetDasBoard = RechteRepository.Darf(aufrufer, board, Boardstufe.Administrator);
         if (!verwaltetDasBoard)
         {
-            return new Leseergebnis.KeinRecht(board.Id);
+            return new Leseergebnis.NichtVerwaltet(board.Id);
         }
 
         var zeilen = await _rechte.LiesZeilenAsync(board.Id, ct);

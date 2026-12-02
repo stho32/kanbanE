@@ -22,10 +22,10 @@ public sealed class RechtSetzenTests
         var ab = await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "ab", Koerper("administrator"), default);
 
         var seit = Rechtewelt.Zehn.AddMinutes(5);
-        Assert.That(jb, Is.EqualTo(new Rechtergebnis.Gesetzt(board.Id, new Rechteintrag(welt.Jb.Id, "jb", "Jonas Bauer", Boardstufe.Eingeladen, seit, false),
+        Assert.That(jb, Is.EqualTo(new Rechtergebnis.RechtGesetzt(board.Id, new Rechteintrag(welt.Jb.Id, "jb", "Jonas Bauer", Boardstufe.Eingeladen, seit, false),
             null, true)));
-        Assert.That(tk, Is.TypeOf<Rechtergebnis.Gesetzt>());
-        Assert.That(ab, Is.TypeOf<Rechtergebnis.Gesetzt>());
+        Assert.That(tk, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
+        Assert.That(ab, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(await welt.RechteAsync(board), Is.EqualTo("ab=3,jb=1,mi=3,tk=2"));
         Assert.That(await welt.SeitAsync(board, welt.Tk), Is.EqualTo(seit));
         var ereignisse = await welt.RechtereignisseAsync(board);
@@ -54,7 +54,7 @@ public sealed class RechtSetzenTests
 
         var gleich = await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "jb", Koerper("eingeladen"), default);
 
-        Assert.That(gleich, Is.EqualTo(new Rechtergebnis.Gesetzt(board.Id,
+        Assert.That(gleich, Is.EqualTo(new Rechtergebnis.RechtGesetzt(board.Id,
             new Rechteintrag(welt.Jb.Id, "jb", "Jonas Bauer", Boardstufe.Eingeladen, Rechtewelt.Zehn, false), Boardstufe.Eingeladen, false)));
         Assert.That(await welt.ZustandAsync(), Is.EqualTo(vorher));
         Assert.That(verteiler.Meldungen, Has.Count.EqualTo(1));
@@ -73,9 +73,9 @@ public sealed class RechtSetzenTests
         welt.Uhr.Jetzt = Rechtewelt.Zehn.AddHours(2);
         var hinauf = await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "tk", Koerper("administrator"), default);
 
-        Assert.That(((Rechtergebnis.Gesetzt)herab).Vorher, Is.EqualTo(Boardstufe.Bearbeiten));
-        Assert.That(((Rechtergebnis.Gesetzt)herab).Eintrag.Seit, Is.EqualTo(Rechtewelt.Zehn.AddHours(1)));
-        Assert.That(((Rechtergebnis.Gesetzt)hinauf).Vorher, Is.EqualTo(Boardstufe.Eingeladen));
+        Assert.That(((Rechtergebnis.RechtGesetzt)herab).Vorher, Is.EqualTo(Boardstufe.Bearbeiten));
+        Assert.That(((Rechtergebnis.RechtGesetzt)herab).Eintrag.Seit, Is.EqualTo(Rechtewelt.Zehn.AddHours(1)));
+        Assert.That(((Rechtergebnis.RechtGesetzt)hinauf).Vorher, Is.EqualTo(Boardstufe.Eingeladen));
         Assert.That(await welt.SeitAsync(board, welt.Tk), Is.EqualTo(Rechtewelt.Zehn.AddHours(2)));
         var ereignisse = await welt.RechtereignisseAsync(board);
         Assert.That(ereignisse.Select(e => (e.Art, e.AlterWert, e.NeuerWert)), Is.EqualTo(new[]
@@ -95,9 +95,9 @@ public sealed class RechtSetzenTests
         var vorher = await welt.ZustandAsync();
 
         Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "sa", Koerper("eingeladen"), default),
-            Is.EqualTo(new Rechtergebnis.Superadmin(board.Id)));
+            Is.EqualTo(new Rechtergebnis.ZielSuperadmin(board.Id)));
         Assert.That(await setzen.AusfuehrenAsync(welt.Sa, "entwicklung", "sa", Koerper("administrator"), default),
-            Is.EqualTo(new Rechtergebnis.Superadmin(board.Id)));
+            Is.EqualTo(new Rechtergebnis.ZielSuperadmin(board.Id)));
         foreach (var kuerzel in new[] { "zz87zz", "JB", "../", "%2e%2e", "abcdefghi", "jb\n", "marke-kuerzel-87" })
         {
             Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", kuerzel, Koerper("eingeladen"), default),
@@ -105,11 +105,11 @@ public sealed class RechtSetzenTests
         }
 
         Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "JB", RoherKoerper("""{"stufe":3}"""), default),
-            Is.EqualTo(new Rechtergebnis.Ungueltig(board.Id, "stufe.ungueltig")), "400 vor dem Ziel");
+            Is.EqualTo(new Rechtergebnis.KoerperUngueltig(board.Id, "stufe.ungueltig")), "400 vor dem Ziel");
         Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "jb", RoherKoerper("""{"stufe":"eingeladen","kuerzel":"tk"}"""), default),
-            Is.EqualTo(new Rechtergebnis.Ungueltig(board.Id, "anfrage.ungueltig")));
-        Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "jb", _ => Task.FromResult<Rohkoerper>(new Rohkoerper.Abgewiesen("anfrage.zu-gross")), default),
-            Is.EqualTo(new Rechtergebnis.Ungueltig(board.Id, "anfrage.zu-gross")));
+            Is.EqualTo(new Rechtergebnis.KoerperUngueltig(board.Id, "anfrage.ungueltig")));
+        Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "jb", _ => Task.FromResult<Rohkoerper>(new Rohkoerper.KoerperAbgewiesen("anfrage.zu-gross")), default),
+            Is.EqualTo(new Rechtergebnis.KoerperUngueltig(board.Id, "anfrage.zu-gross")));
         Assert.That(await welt.ZustandAsync(), Is.EqualTo(vorher));
         Assert.That(verteiler.Meldungen, Is.Empty);
     }
@@ -126,8 +126,8 @@ public sealed class RechtSetzenTests
         var vorher = await welt.ZustandAsync();
         var koerper = new GezaehlterKoerper("administrator");
 
-        Assert.That(await setzen.AusfuehrenAsync(welt.Tk, "entwicklung", "tk", koerper.LiesAsync, default), Is.EqualTo(new Rechtergebnis.KeinRecht(board.Id)));
-        Assert.That(await setzen.AusfuehrenAsync(welt.Jb, "entwicklung", "fr", koerper.LiesAsync, default), Is.EqualTo(new Rechtergebnis.KeinRecht(board.Id)));
+        Assert.That(await setzen.AusfuehrenAsync(welt.Tk, "entwicklung", "tk", koerper.LiesAsync, default), Is.EqualTo(new Rechtergebnis.NichtVerwaltet(board.Id)));
+        Assert.That(await setzen.AusfuehrenAsync(welt.Jb, "entwicklung", "fr", koerper.LiesAsync, default), Is.EqualTo(new Rechtergebnis.NichtVerwaltet(board.Id)));
         Assert.That(await setzen.AusfuehrenAsync(welt.Fr, "entwicklung", "fr", koerper.LiesAsync, default), Is.EqualTo(new Rechtergebnis.BoardUnbekannt()));
         Assert.That(await setzen.AusfuehrenAsync(welt.Xa, "entwicklung", "fr", koerper.LiesAsync, default), Is.EqualTo(new Rechtergebnis.BoardUnbekannt()));
         Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "board-gibt-es-nicht", "fr", koerper.LiesAsync, default), Is.EqualTo(new Rechtergebnis.BoardUnbekannt()));
@@ -135,7 +135,7 @@ public sealed class RechtSetzenTests
 
         Assert.That(koerper.Lesungen, Is.Zero);
         Assert.That(await welt.ZustandAsync(), Is.EqualTo(vorher));
-        Assert.That(await setzen.AusfuehrenAsync(welt.Xa, "marketing", "fr", koerper.LiesAsync, default), Is.TypeOf<Rechtergebnis.Gesetzt>(),
+        Assert.That(await setzen.AusfuehrenAsync(welt.Xa, "marketing", "fr", koerper.LiesAsync, default), Is.TypeOf<Rechtergebnis.RechtGesetzt>(),
             "Positivkontrolle: xa verwaltet Marketing");
         Assert.That(koerper.Lesungen, Is.EqualTo(1));
         Assert.That(await welt.RechteAsync(board), Is.EqualTo("jb=1,mi=3,tk=2"), "Entwicklung bleibt unberührt");
@@ -158,7 +158,7 @@ public sealed class RechtSetzenTests
         Assert.That(await welt.ZustandAsync(), Is.EqualTo(vorher));
         Assert.That(verteiler.Meldungen, Is.Empty);
         var ohneHaken = new RechtSetzen(welt.Verbindung, welt.Uhr, verteiler);
-        Assert.That(await ohneHaken.AusfuehrenAsync(welt.Mi, "entwicklung", "jb", Koerper("eingeladen"), default), Is.TypeOf<Rechtergebnis.Gesetzt>());
+        Assert.That(await ohneHaken.AusfuehrenAsync(welt.Mi, "entwicklung", "jb", Koerper("eingeladen"), default), Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(verteiler.Meldungen, Has.Count.EqualTo(1), "Positivkontrolle: ohne Haken entstehen Zeile, Ereignis und Meldung");
         Assert.That(await welt.RechtereignisseAsync(board), Has.Count.EqualTo(1));
     }
@@ -175,11 +175,11 @@ public sealed class RechtSetzenTests
 
         var ergebnis = await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "fr", Koerper("administrator"), default);
 
-        Assert.That(ergebnis, Is.EqualTo(new Rechtergebnis.KeinRecht(board.Id)));
+        Assert.That(ergebnis, Is.EqualTo(new Rechtergebnis.NichtVerwaltet(board.Id)));
         Assert.That(await welt.RechteAsync(board), Is.EqualTo("ab=3,mi=2"));
         Assert.That((await welt.RechtereignisseAsync(board)).Select(e => e.Art), Is.EqualTo(new[] { "recht.geaendert" }));
         Assert.That(await abStuftMiHerab.AusfuehrenAsync(welt.Ab, "entwicklung", "fr", Koerper("administrator"), default),
-            Is.TypeOf<Rechtergebnis.Gesetzt>(), "Positivkontrolle: ohne Haken gelingt dieselbe Vergabe");
+            Is.TypeOf<Rechtergebnis.RechtGesetzt>(), "Positivkontrolle: ohne Haken gelingt dieselbe Vergabe");
     }
 
     [Test]
@@ -198,8 +198,8 @@ public sealed class RechtSetzenTests
         }
 
         Assert.That(await welt.ZustandAsync(), Is.EqualTo(vorher));
-        Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "tk", Koerper("administrator"), default), Is.TypeOf<Rechtergebnis.Gesetzt>());
-        Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "mi", Koerper("bearbeiten"), default), Is.TypeOf<Rechtergebnis.Gesetzt>(),
+        Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "tk", Koerper("administrator"), default), Is.TypeOf<Rechtergebnis.RechtGesetzt>());
+        Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "mi", Koerper("bearbeiten"), default), Is.TypeOf<Rechtergebnis.RechtGesetzt>(),
             "mit zweitem Administrator gelingt dasselbe");
         Assert.That(await welt.RechteAsync(board), Is.EqualTo("mi=2,tk=3"));
     }
@@ -212,7 +212,7 @@ public sealed class RechtSetzenTests
         var setzen = new RechtSetzen(welt.Verbindung, welt.Uhr, new AufzeichnenderVerteiler(welt.Verbindung));
         Assert.That(await welt.RechteAsync(board), Is.Empty);
 
-        Assert.That(await setzen.AusfuehrenAsync(welt.Sa, "verwaltung", "mi", Koerper("administrator"), default), Is.TypeOf<Rechtergebnis.Gesetzt>());
+        Assert.That(await setzen.AusfuehrenAsync(welt.Sa, "verwaltung", "mi", Koerper("administrator"), default), Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(await setzen.AusfuehrenAsync(welt.Sa, "verwaltung", "mi", Koerper("bearbeiten"), default),
             Is.EqualTo(new Rechtergebnis.LetzterAdministrator(board.Id)));
 
@@ -236,7 +236,7 @@ public sealed class RechtSetzenTests
                 setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "mi", Koerper("bearbeiten"), default),
                 setzen.AusfuehrenAsync(welt.Ab, "entwicklung", "ab", Koerper("bearbeiten"), default));
 
-            Assert.That(ergebnisse.Count(e => e is Rechtergebnis.Gesetzt), Is.EqualTo(1), $"Lauf {lauf}");
+            Assert.That(ergebnisse.Count(e => e is Rechtergebnis.RechtGesetzt), Is.EqualTo(1), $"Lauf {lauf}");
             Assert.That(ergebnisse.Count(e => e is Rechtergebnis.LetzterAdministrator), Is.EqualTo(1), $"Lauf {lauf}");
             Assert.That(await welt.AdministratorenAsync(board), Is.EqualTo(1), $"Lauf {lauf}");
         }
@@ -250,7 +250,7 @@ public sealed class RechtSetzenTests
         await welt.GibAsync(board, welt.Ab, Boardstufe.Administrator);
         var setzen = new RechtSetzen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler());
 
-        Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "mi", Koerper("bearbeiten"), default), Is.TypeOf<Rechtergebnis.Gesetzt>());
+        Assert.That(await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "mi", Koerper("bearbeiten"), default), Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(await setzen.AusfuehrenAsync(welt.Ab, "entwicklung", "ab", Koerper("bearbeiten"), default),
             Is.EqualTo(new Rechtergebnis.LetzterAdministrator(board.Id)));
         Assert.That(await welt.AdministratorenAsync(board), Is.EqualTo(1));
@@ -266,8 +266,8 @@ public sealed class RechtSetzenTests
         var ergebnisse = await Task.WhenAll(Enumerable.Range(0, 20)
             .Select(_ => setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "jb", Koerper("bearbeiten"), default)));
 
-        Assert.That(ergebnisse, Is.All.TypeOf<Rechtergebnis.Gesetzt>());
-        Assert.That(ergebnisse.Count(e => ((Rechtergebnis.Gesetzt)e).WurdeGeaendert), Is.EqualTo(1));
+        Assert.That(ergebnisse, Is.All.TypeOf<Rechtergebnis.RechtGesetzt>());
+        Assert.That(ergebnisse.Count(e => ((Rechtergebnis.RechtGesetzt)e).WurdeGeaendert), Is.EqualTo(1));
         Assert.That(await welt.RechteAsync(board), Is.EqualTo("jb=2,mi=3"));
         Assert.That(await welt.RechtereignisseAsync(board), Has.Count.EqualTo(1));
     }
@@ -287,7 +287,7 @@ public sealed class RechtSetzenTests
             aufrufer[nummer % 4], "entwicklung", ziele[nummer % 2], Koerper(stufen[nummer / 2 % 2]), default));
         var ergebnisse = await Task.WhenAll(aufrufe);
 
-        Assert.That(ergebnisse, Is.All.TypeOf<Rechtergebnis.Gesetzt>());
+        Assert.That(ergebnisse, Is.All.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(await welt.AdministratorenAsync(board), Is.EqualTo(2));
     }
 }

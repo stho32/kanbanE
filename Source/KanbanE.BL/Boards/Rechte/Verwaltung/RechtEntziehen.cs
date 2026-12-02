@@ -43,7 +43,7 @@ public sealed class RechtEntziehen
         var verwaltetDasBoard = RechteRepository.Darf(aufrufer, board, Boardstufe.Administrator);
         if (!verwaltetDasBoard)
         {
-            return new Entzugsergebnis.KeinRecht(board.Id);
+            return new Entzugsergebnis.NichtVerwaltet(board.Id);
         }
 
         var hatKuerzelform = Kuerzelregel.IstGueltig(kuerzel);
@@ -71,9 +71,9 @@ public sealed class RechtEntziehen
         return entscheidung switch
         {
             Rechteentscheidung.BoardUnbekannt => OhneMeldung(new Entzugsergebnis.BoardUnbekannt()),
-            Rechteentscheidung.KeinRecht => OhneMeldung(new Entzugsergebnis.KeinRecht(boardId)),
+            Rechteentscheidung.KeinRecht => OhneMeldung(new Entzugsergebnis.NichtVerwaltet(boardId)),
             Rechteentscheidung.ZielUnbekannt => OhneMeldung(new Entzugsergebnis.ZielUnbekannt(boardId)),
-            Rechteentscheidung.Superadmin => OhneMeldung(new Entzugsergebnis.Superadmin(boardId)),
+            Rechteentscheidung.Superadmin => OhneMeldung(new Entzugsergebnis.ZielSuperadmin(boardId)),
             Rechteentscheidung.LetzterAdministrator => OhneMeldung(new Entzugsergebnis.LetzterAdministrator(boardId)),
             Rechteentscheidung.Unveraendert => OhneMeldung(new Entzugsergebnis.NichtVorhanden(boardId)),
             Rechteentscheidung.Entziehen => await LoescheAsync(tx, aufrufer, boardId, lage.Ziel!, lage.ZeileDesZiels!, ct),

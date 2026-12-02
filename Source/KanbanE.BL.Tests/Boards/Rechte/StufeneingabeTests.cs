@@ -17,7 +17,7 @@ public sealed class StufeneingabeTests
     {
         var gelesen = Stufeneingabe.Lies(Encoding.UTF8.GetBytes(koerper));
 
-        Assert.That(gelesen, Is.EqualTo(new Stufenlesung.Gelesen(erwartet)));
+        Assert.That(gelesen, Is.EqualTo(new Stufenlesung.StufeGelesen(erwartet)));
     }
 
     [TestCase("0")]
@@ -52,7 +52,7 @@ public sealed class StufeneingabeTests
     {
         var gelesen = Stufeneingabe.Lies(Encoding.UTF8.GetBytes("{\"stufe\":" + wert + "}"));
 
-        Assert.That(gelesen, Is.EqualTo(new Stufenlesung.Abgewiesen("stufe.ungueltig")));
+        Assert.That(gelesen, Is.EqualTo(new Stufenlesung.StufeAbgewiesen("stufe.ungueltig")));
     }
 
     [TestCase("")]
@@ -98,7 +98,7 @@ public sealed class StufeneingabeTests
     {
         var gelesen = Stufeneingabe.Lies(Encoding.UTF8.GetBytes(koerper));
 
-        Assert.That(gelesen, Is.EqualTo(new Stufenlesung.Abgewiesen("anfrage.ungueltig")));
+        Assert.That(gelesen, Is.EqualTo(new Stufenlesung.StufeAbgewiesen("anfrage.ungueltig")));
     }
 
     [Test]
@@ -109,10 +109,10 @@ public sealed class StufeneingabeTests
         var zuTief = Encoding.UTF8.GetBytes("{\"stufe\":" + new string('[', 1000) + new string(']', 1000) + "}");
         var ungueltigInDerZeichenkette = Encoding.UTF8.GetBytes("{\"stufe\":\"ein").Concat(new byte[] { 0xFF }).Concat(Encoding.UTF8.GetBytes("\"}")).ToArray();
 
-        Assert.That(Stufeneingabe.Lies(mitBom), Is.EqualTo(new Stufenlesung.Abgewiesen("anfrage.ungueltig")), "BOM");
-        Assert.That(Stufeneingabe.Lies(ungueltigesUtf8), Is.EqualTo(new Stufenlesung.Abgewiesen("anfrage.ungueltig")), "UTF-8 hinten");
-        Assert.That(Stufeneingabe.Lies(zuTief), Is.EqualTo(new Stufenlesung.Abgewiesen("anfrage.ungueltig")), "Tiefe 1000");
-        Assert.That(Stufeneingabe.Lies(ungueltigInDerZeichenkette), Is.EqualTo(new Stufenlesung.Abgewiesen("anfrage.ungueltig")), "UTF-8 in der Stufe");
+        Assert.That(Stufeneingabe.Lies(mitBom), Is.EqualTo(new Stufenlesung.StufeAbgewiesen("anfrage.ungueltig")), "BOM");
+        Assert.That(Stufeneingabe.Lies(ungueltigesUtf8), Is.EqualTo(new Stufenlesung.StufeAbgewiesen("anfrage.ungueltig")), "UTF-8 hinten");
+        Assert.That(Stufeneingabe.Lies(zuTief), Is.EqualTo(new Stufenlesung.StufeAbgewiesen("anfrage.ungueltig")), "Tiefe 1000");
+        Assert.That(Stufeneingabe.Lies(ungueltigInDerZeichenkette), Is.EqualTo(new Stufenlesung.StufeAbgewiesen("anfrage.ungueltig")), "UTF-8 in der Stufe");
     }
 
     [Test]
@@ -122,6 +122,6 @@ public sealed class StufeneingabeTests
         var gepolstert = kern[..^1] + new string(' ', 1024 - kern.Length) + "}";
 
         Assert.That(Encoding.UTF8.GetByteCount(gepolstert), Is.EqualTo(1024));
-        Assert.That(Stufeneingabe.Lies(Encoding.UTF8.GetBytes(gepolstert)), Is.EqualTo(new Stufenlesung.Gelesen(Boardstufe.Eingeladen)));
+        Assert.That(Stufeneingabe.Lies(Encoding.UTF8.GetBytes(gepolstert)), Is.EqualTo(new Stufenlesung.StufeGelesen(Boardstufe.Eingeladen)));
     }
 }
