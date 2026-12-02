@@ -25,6 +25,7 @@
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
     kanbanE.benutzer.verwirf();
+    kanbanE.ablageordner.verwirf();
     seite.zeigeNur(["anmelden"]);
     verbirgKonto();
     seite.setzeSichtbar("abgemeldet", false);
@@ -88,6 +89,10 @@
       return "benutzer";
     }
 
+    if (kanbanE.ablageordner.istRoute()) {
+      return "ablageordner";
+    }
+
     return "board";
   }
 
@@ -99,6 +104,7 @@
     kanbanE.anwendungen.verwirf();
     kanbanE.benutzer.verwirf();
     if (ziel === "rechte") {
+      kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
       kanbanE.passwortAendern.verwirf();
@@ -108,6 +114,7 @@
     }
 
     kanbanE.boardRechte.verwirf();
+    kanbanE.ablageordner.verwirf();
     if (ziel === "keys") {
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
@@ -143,6 +150,13 @@
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
       kanbanE.benutzer.zeige();
+      return;
+    }
+
+    if (ziel === "ablageordner") {
+      kanbanE.signale.verwirf();
+      kanbanE.boardsicht.verberge();
+      kanbanE.ablageordner.zeige();
       return;
     }
 
@@ -322,6 +336,7 @@
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.benutzer.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
+    kanbanE.ablageordner.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     if (nurEinrichtung) {
       kanbanE.boardAnlegen.verberge();
     } else {
@@ -350,6 +365,7 @@
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
     kanbanE.benutzer.verwirf();
+    kanbanE.ablageordner.verwirf();
     verbirgKonto();
   }
 
@@ -359,6 +375,7 @@
     kanbanE.klassen.setzePflegerecht(false);
     kanbanE.anwendungen.setzePflegerecht(false);
     kanbanE.benutzer.setzeVerwaltungsrecht(false);
+    kanbanE.ablageordner.setzeVerwaltungsrecht(false);
     schliesseKontomenue();
     seite.setzeSichtbar("konto", false);
     seite.setzeSichtbar("abmeldefehler", false);

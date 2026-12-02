@@ -1,0 +1,8 @@
+.ablageordner-pfad{font-family:"IBM Plex Mono",monospace;overflow-wrap:anywhere;word-break:break-all}
+.ablageordner-aktuell,.ablageordner-formular{display:flex;flex-direction:column;gap:var(--kd-s3);margin-block-end:var(--kd-s5)}
+.ablageordner-aktuell h2,.ablageordner-formular h2,#ablageordner-frueher-titel{margin:0;font-size:16px}
+.ablageordner-aktuell p,.ablageordner-formular p{margin:0}
+.ablageordner-knoepfe{display:flex;gap:var(--kd-s3);flex-wrap:wrap}
+.ablageordner-knoepfe .btn,#ablageordner-aendern-oeffnen{min-block-size:48px}
+.ablageordner-frueher{margin:0;padding-inline-start:var(--kd-s5)}
+.ablageordner-zustand-warnung{color:var(--kd-danger, #b3261e);font-weight:600}

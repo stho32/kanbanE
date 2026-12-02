@@ -60,6 +60,9 @@
       case "#/instanz/benutzer":
         element("instanz-benutzer-link").click();
         return;
+      case "#/instanz/ablage":
+        element("instanz-ablageordner-link").click();
+        return;
       case route:
         element("instanz-signale-link").click();
         return;
@@ -99,7 +102,7 @@
     seite.setzeZustand("angemeldet");
     element("signale-hauptnavigation").hidden = false;
     element("signale-superadmin").hidden = !darfPflegen;
-    for (const abschnitt of ["signale", "klassen", "anwendungen", "benutzer"]) {
+    for (const abschnitt of ["signale", "klassen", "anwendungen", "benutzer", "ablageordner"]) {
       element(`${abschnitt}-inhalt`).hidden = abschnitt !== bereich;
       element(`instanz-${abschnitt}-link`).removeAttribute("aria-current");
     }

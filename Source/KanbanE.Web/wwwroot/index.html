@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/signale.css">
 <link rel="stylesheet" href="/klassen.css">
 <link rel="stylesheet" href="/anwendungen.css">
+<link rel="stylesheet" href="/ablage-einstellungen.css">
 <link rel="stylesheet" href="/benutzer.css">
 <link rel="stylesheet" href="/api-keys.css">
 <link rel="stylesheet" href="/board-rechte.css">
@@ -369,7 +370,7 @@
 <nav class="signale-navigation" aria-label="Instanz">
 <b>Instanz</b>
 <ul>
-<li><a id="instanz-benutzer-link" href="#/instanz/benutzer">Benutzer</a></li><li>Ablageordner</li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
+<li><a id="instanz-benutzer-link" href="#/instanz/benutzer">Benutzer</a></li><li><a id="instanz-ablageordner-link" href="#/instanz/ablage">Ablageordner</a></li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
 <li><a id="instanz-signale-link" href="#/instanz/signale" aria-current="page">Signale</a></li>
 <li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li>Transkripte erfassen</li><li>Nummernkreise</li>
 </ul>
@@ -377,7 +378,7 @@
 <div class="signale-bereichsauswahl">
 <label for="signale-bereich">Instanz</label>
 <select id="signale-bereich" class="inp">
-<option value="#/instanz/benutzer">Benutzer</option><option disabled>Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
+<option value="#/instanz/benutzer">Benutzer</option><option value="#/instanz/ablage">Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
 <option value="#/instanz/signale" selected>Signale</option><option value="#/instanz/anwendungen">Anwendungen</option><option disabled>Transkripte erfassen</option>
 <option disabled>Nummernkreise</option>
 </select>
@@ -440,6 +441,51 @@
     <p id="anwendung-anzahl" class="hin"></p>
   </div>
 </div>
+<div class="signale-inhalt" id="ablageordner-inhalt" hidden>
+<div class="signale-kopf">
+<h1 id="ablageordner-titel" tabindex="-1">Ablageordner</h1>
+<p>Hier liegen Anhänge und Transkripte der Instanz.</p>
+</div>
+<p id="ablageordner-erfolg" class="signale-erfolg" role="status" hidden></p>
+<p id="ablageordner-laedt" class="lade" role="status" aria-busy="true" hidden>Ablageordner wird geladen. Die Prüfung kann bis zu 10 Sekunden dauern.</p>
+<div id="ablageordner-ladefehler" hidden>
+<p class="meldung" role="alert">Der Ablageordner konnte nicht geladen werden.</p>
+<div><button id="ablageordner-erneut" class="btn" type="button">Erneut laden</button></div>
+</div>
+<div id="ablageordner-anzeige" hidden>
+<section class="ablageordner-aktuell" aria-labelledby="ablageordner-aktuell-titel">
+<h2 id="ablageordner-aktuell-titel">Aktueller Ordner</h2>
+<p id="ablageordner-pfad" class="ablageordner-pfad"></p>
+<p id="ablageordner-zustand"></p>
+<p><span id="ablageordner-pruefzeit-text">Geprüft am</span> <span id="ablageordner-pruefzeit"></span></p>
+<p>Festgelegt am <span id="ablageordner-festgelegt-am"></span> von <span id="ablageordner-festgelegt-von"></span></p>
+<div><button id="ablageordner-aendern-oeffnen" class="btn" type="button">Ordner ändern …</button></div>
+</section>
+<form id="ablageordner-formular" class="ablageordner-formular" novalidate hidden>
+<h2 id="ablageordner-formular-titel">Ablageordner ändern</h2>
+<p>Neue Dateien kommen in den neuen Ordner, vorhandene bleiben im alten und bleiben abrufbar.</p>
+<p class="hin">Der Ordner muss auf dem Server vorhanden und für kanbanE beschreibbar sein. kanbanE legt ihn nicht an.</p>
+<p id="ablageordner-formular-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<div class="feld">
+<label for="ablageordner-neuer-pfad">Pfad auf dem Server</label>
+<input id="ablageordner-neuer-pfad" class="inp ablageordner-pfad" type="text" maxlength="1000" autocomplete="off" spellcheck="false" aria-describedby="ablageordner-neuer-pfad-hilfe">
+<p id="ablageordner-neuer-pfad-hilfe" class="hin">Absoluter Pfad auf dem Server, zum Beispiel /srv/kanbane/ablage.</p>
+<p id="ablageordner-neuer-pfad-fehler" class="meldung" role="alert" hidden></p>
+</div>
+<p id="ablageordner-sendet" class="hin" role="status" hidden>Der neue Ordner wird geprüft …</p>
+<div class="ablageordner-knoepfe">
+<button id="ablageordner-abbrechen" class="btn" type="button">Abbrechen</button>
+<button id="ablageordner-neu-laden" class="btn btn-haupt" type="button" hidden>Neu laden</button>
+<button id="ablageordner-senden" class="btn btn-haupt" type="submit">Ordner ändern</button>
+</div>
+</form>
+<section aria-labelledby="ablageordner-frueher-titel">
+<h2 id="ablageordner-frueher-titel">Frühere Ordner</h2>
+<p id="ablageordner-frueher-keine">keine</p>
+<ul id="ablageordner-frueher" class="ablageordner-frueher" hidden></ul>
+</section>
+</div>
+</div>
 <div class="signale-inhalt" id="benutzer-inhalt" hidden>
 <div class="signale-kopf">
 <h1 id="benutzer-titel" tabindex="-1">Benutzer</h1>
@@ -469,6 +515,11 @@
 <nav id="benutzer-seiten" class="benutzer-seiten" aria-label="Seiten der Benutzerliste"></nav>
 </div>
 </div>
+</section>
+<section id="ablageordner-ohne-recht" class="benutzer-ohne-recht" aria-labelledby="ablageordner-ohne-recht-titel" hidden>
+<h1 id="ablageordner-ohne-recht-titel" tabindex="-1">Ablageordner</h1>
+<p class="meldung" role="alert">Nur der Superadmin darf den Ablageordner verwalten.</p>
+<p><a href="#/">Zur Startseite</a></p>
 </section>
 <section id="benutzer-ohne-recht" class="benutzer-ohne-recht" aria-labelledby="benutzer-ohne-recht-titel" hidden>
 <h1 id="benutzer-ohne-recht-titel" tabindex="-1">Benutzer</h1>
@@ -856,6 +907,7 @@
 <script src="/signale.js"></script>
 <script src="/klassen.js"></script>
 <script src="/anwendungen.js"></script>
+<script src="/ablage-einstellungen.js"></script>
 <script src="/maske-bausteine.js"></script>
 <script src="/benutzer-passwort.js"></script>
 <script src="/benutzer-verlauf.js"></script>

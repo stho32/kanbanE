@@ -73,6 +73,26 @@ internal sealed class Ablageverwaltung : IAsyncDisposable
         Sa = await EingerichteteInstanz.MeldeAnAsync(_einrichtung.Instanz, "superadmin", SuperadminFestlegen.Beispielpasswort);
     }
 
+    public Task<Anmeldeseite> MeldeSuperadminImBrowserAnAsync(bool dunkel, int breite) =>
+        MeldeImBrowserAnAsync("superadmin", SuperadminFestlegen.Beispielpasswort, dunkel, breite);
+
+    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(string anmeldename, string passwort, bool dunkel, int breite)
+    {
+        var seite = await _einrichtung.Instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        try
+        {
+            await seite.Klassen.StellBreiteEinAsync(breite);
+            await seite.OeffneAsync("/");
+            await seite.MeldeAnAsync(anmeldename, passwort);
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
     public Task<Apiantwort> WennDerSuperadminDenAblageordnerAnsiehtAsync() => _api.LiesAsync(Sa);
 
     public Task<Apiantwort> WennDerSuperadminAendertAsync(int bisher, string pfad) => _api.AendereAsync(bisher, pfad, Sa);
