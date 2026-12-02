@@ -136,12 +136,18 @@ internal sealed class Ablageansicht(IPage seite)
             if (istErstesLesen)
             {
                 var antwort = await route.FetchAsync();
-                await Task.Delay(verzoegerung);
-                await route.FulfillAsync(new() { Response = antwort, Body = "{\"id\":99,\"pfad\":\"/veraltet\",\"erreichbar\":true,\"schreibbar\":true,\"geprueftAm\":null,\"festgelegtAm\":\"2026-01-01T00:00:00Z\",\"festgelegtVon\":{\"id\":1,\"kuerzel\":\"sa\"},\"frueher\":[]}" });
+                _ = ErfuelleSpaeterAsync(route, antwort, verzoegerung);
                 return;
             }
             await route.ContinueAsync();
         });
+    }
+
+    // Der Routen-Haken darf nicht selbst warten, sonst stellt Playwright die nächste Anfrage hinter die verzögerte.
+    private static async Task ErfuelleSpaeterAsync(IRoute route, IAPIResponse antwort, TimeSpan verzoegerung)
+    {
+        await Task.Delay(verzoegerung);
+        await route.FulfillAsync(new() { Response = antwort, Body = "{\"id\":99,\"pfad\":\"/veraltet\",\"erreichbar\":true,\"schreibbar\":true,\"geprueftAm\":null,\"festgelegtAm\":\"2026-01-01T00:00:00Z\",\"festgelegtVon\":{\"id\":1,\"kuerzel\":\"sa\"},\"frueher\":[]}" });
     }
 
     public Task OeffneDirektAsync() => seite.EvaluateAsync("() => { location.hash = '#/instanz/ablage'; }");
