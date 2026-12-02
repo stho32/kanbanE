@@ -204,6 +204,9 @@ internal sealed class Herkunftsabschnitt
 
     public Task HebeUmleitungenAufAsync() => _seite.UnrouteAllAsync();
 
+    // Ohne Ereignisstrom kommt keine Meldung „aufgabe.geaendert“: der Stand der übrigen Abschnitte stammt dann nur aus der eigenen Antwort.
+    public Task SperreDenStromAsync() => _seite.RouteAsync("**/api/ereignisse*", route => route.AbortAsync());
+
     public async Task WarteAufAntwortAsync(string methode)
     {
         var antwort = await _seite.WaitForResponseAsync(antwort => antwort.Request.Method == methode && antwort.Url.Contains("/herkunft/", StringComparison.Ordinal),

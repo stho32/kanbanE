@@ -12,7 +12,7 @@ public sealed class HerkunftAendernTests
     private const string Marke = "Marke-Verweis-108";
 
     [Test]
-    public async Task K1_H1_H3_Wenn_mi_setzt_wiederholt_ein_zweites_setzt_entfernt_und_wiederholt_dann_drei_Zeilen_und_je_Board_drei_Meldungen()
+    public async Task K1_H1_H3_B4_S6_Wenn_mi_setzt_wiederholt_ein_zweites_setzt_entfernt_und_wiederholt_dann_drei_Zeilen_und_je_Board_drei_Meldungen()
     {
         await using var fall = await GegebenDieTestweltMitRegisterAsync();
         var mi = await fall.MiAsync();
@@ -42,6 +42,10 @@ public sealed class HerkunftAendernTests
         AufgabeLesen.DannNenntDieAufgabeDieHerkunft(antworten[2], 3, "kd:I0007", "kd:R00014");
         AufgabeLesen.DannNenntDieAufgabeDieHerkunft(antworten[3], 4, "kd:R00014");
         AufgabeLesen.DannNenntDieAufgabeDieHerkunft(antworten[4], 4, "kd:R00014");
+        var gelesen = await fall.WennGelesenWirdAsync(mi, fall.Rechnung.ToString());
+        Assert.That(AufgabeLesen.Text(antworten[4]), Is.EqualTo(gelesen.Inhalt), "die Antwort ist die Leseantwort aus der Sicht von mi, ohne „Personal“ (B4)");
+        Assert.That(gelesen.Inhalt, Does.Not.Contain("ersonal"));
+        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennBeschreibungGespeichertWirdAsync(mi, fall.Rechnung, "x", 3), 409, "aufgabe.veraltet");
         var kd = await fall.AnwendungIdAsync("kd");
         var miId = await fall.BenutzerIdAsync("mi");
         Assert.That(await fall.HerkunftshistorieVonAsync(fall.Rechnung), Does.Match(
@@ -124,7 +128,7 @@ public sealed class HerkunftAendernTests
     }
 
     [Test]
-    public async Task K3_B1_B2_R1_Wenn_jb_ohne_Recht_mi_an_fremder_oder_unbekannter_Aufgabe_und_der_Superadmin_die_Anwendung_entfernen_will_dann_403_404_409()
+    public async Task K3_B1_B2_B6_R1_Wenn_jb_ohne_Recht_mi_an_fremder_oder_unbekannter_Aufgabe_und_der_Superadmin_die_Anwendung_entfernen_will_dann_403_404_409()
     {
         await using var fall = await GegebenDieTestweltMitRegisterAsync();
         var mi = await fall.MiAsync();
@@ -147,6 +151,8 @@ public sealed class HerkunftAendernTests
             }
         }
 
+        unsichtbar.Add(await fall.WennHerkunftGesetztWirdAsync(mi, fall.Gehalt, "kd:I0007?board=personal&superadmin=true", "X-KanbanE-Wer: sa",
+            "X-Forwarded-User: sa"));
         var unsichtbarUnbekannt = await fall.WennHerkunftGesetztWirdAsync(mi, fall.Gehalt, "xx:I0007");
         var unbekanntUnbekannt = await fall.WennHerkunftGesetztWirdAsync(mi, Guid.NewGuid(), "xx:I0007");
         var inGebrauch = await fall.WennDieAnwendungEntferntWirdAsync(fall.Superadmin, "kd");

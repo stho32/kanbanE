@@ -60,7 +60,7 @@ public sealed class HerkunftImBrowserTests
     }
 
     [Test]
-    public async Task K5_S8_Wenn_mi_per_Tastatur_entfernt_und_Rueckgaengig_waehlt_dann_Hinweis_ohne_Ablaufzeit_Fokus_auf_dem_naechsten_und_zurueck()
+    public async Task K5_S8_S9_Wenn_mi_per_Tastatur_entfernt_und_Rueckgaengig_waehlt_dann_Hinweis_ohne_Ablaufzeit_Fokus_auf_dem_naechsten_und_zurueck()
     {
         await using var fall = await GegebenDieTestweltMitRegisterAsync();
         await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0007");
@@ -79,6 +79,9 @@ public sealed class HerkunftImBrowserTests
         await herkunft.LasseDieZeitVergehenAsync(60_000);
         await herkunft.HinweisAsync("Herkunft kd:I0007 entfernt.");
         await fall.GegebenDieHerkunftAsync(fall.Login, "gw:9");
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0007");
+        await herkunft.ZeigtAsync("gw:9", "kd:I0007", "kd:R00014");
+        await herkunft.HinweisAsync("Herkunft kd:I0007 entfernt.");
         Assert.That(await herkunft.ErreicheRueckgaengigMitTabAsync(), Is.True, "per Tab im Fenster erreichbar");
         await herkunft.DrueckeAsync("Enter");
 
@@ -89,7 +92,7 @@ public sealed class HerkunftImBrowserTests
         Assert.That(herkunft.SchreibendeAnfragen(), Is.EqualTo(new[]
         {
             $"DELETE /api/aufgaben/{fall.Login}/herkunft/kd%3AI0007", $"PUT /api/aufgaben/{fall.Login}/herkunft/kd%3AI0007"
-        }), "Rückgängig setzt nur das eine Element, nie die Liste von vorher (S8)");
+        }), "Rückgängig setzt nur das eine Element, nie die Liste von vorher (S8); inzwischen wieder gesetzt: ohne Dublette (S9)");
 
         await herkunft.EntferneMitTastaturAsync("kd:I0007");
         await herkunft.HinweisAsync("Herkunft kd:I0007 entfernt.");
@@ -201,6 +204,32 @@ public sealed class HerkunftImBrowserTests
         await seite.Beschreibung.FokusLiegtAufDemStiftAsync();
         Assert.That(herkunft.SchreibendeAnfragen(), Is.EqualTo(new[] { $"PATCH /api/aufgaben/{fall.Login}" }), "gespeichert ohne 409 und ohne Wiederholung");
         Assert.That(await fall.BestandVonAsync(fall.Login), Does.StartWith("4|Nach der Herkunft|"));
+    }
+
+    [Test]
+    public async Task K6_Wenn_kein_Ereignisstrom_meldet_dann_traegt_die_eigene_Antwort_den_Stand_und_die_Beschreibung_speichert_mit_einem_PATCH()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.SperreDenStromAsync();
+        await seite.LadeNeuAsync();
+        await herkunft.ZeigtLeerzustandAsync();
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await herkunft.TippeUndDrueckeEnterAsync("I0007");
+        await herkunft.ZeigtAsync("kd:I0007");
+        await herkunft.DrueckeAsync("Escape");
+        herkunft.VergissAnfragen();
+
+        await seite.Beschreibung.WaehleDenStiftAsync();
+        await seite.Beschreibung.FuegeEinAsync("Nach der Herkunft");
+        await seite.Beschreibung.DrueckeAsync("Control+Enter");
+        await seite.Beschreibung.WarteAufDieAntwortDesSpeichernsAsync();
+        await seite.Beschreibung.FokusLiegtAufDemStiftAsync();
+
+        Assert.That(herkunft.SchreibendeAnfragen(), Is.EqualTo(new[] { $"PATCH /api/aufgaben/{fall.Login}" }), "Stand 2 aus der Antwort des PUT, kein 409");
+        Assert.That(await fall.BestandVonAsync(fall.Login), Does.StartWith("3|Nach der Herkunft|"));
     }
 
     [Test]
