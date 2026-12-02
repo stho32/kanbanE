@@ -84,6 +84,19 @@ internal sealed class EreignisRepository
         return new GeschriebenesEreignis(nummern.Single(), anlage.BoardId, art, anlage.Zeitpunkt, anlage.AufgabeId, anlage.SpalteId);
     }
 
+    // Der neue Text steht vollständig in der Zeile, ohne alten Wert; Benutzer und Person per Primärschlüssel (ADR-0048 Entscheidung 7).
+    public async Task<long> AufgabeBeschreibungAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        string text, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", "aufgabe.beschreibung"), new("@AufgabeId", aufgabeId),
+            new("@BoardId", DBNull.Value), new("@NeuerWert", text), new("@PersonId", OptionaleId(benutzer.PersonId))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
+        return nummern.Single();
+    }
+
     // Ein Zugang ist ein Spaltenwechsel ohne Herkunftsspalte: die Aufgabe kommt auf das Board.
     public Task<long> ZugangAnhaengenAsync(SqlTransaktion transaktion, Aufgabenanlage anlage, CancellationToken ct) =>
         FuegeWechselAnAsync(transaktion, new Wechsel(anlage.AufgabeId, anlage.BoardId, null, anlage.SpalteId,

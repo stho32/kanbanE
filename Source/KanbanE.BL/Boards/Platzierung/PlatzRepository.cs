@@ -152,10 +152,19 @@ internal sealed class PlatzRepository
     internal async Task<SichtbarePlaetze> LiesSichtbareDerAufgabeAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Guid aufgabeId,
         CancellationToken ct)
     {
-        Abfrageparameter[] parameter = [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId), new("@Bearbeiten", (byte)Boardstufe.Bearbeiten)];
-        var plaetze = await sql.LiesAsync(LiesSichtbarePlaetzeDerAufgabe, parameter, LiesSichtbarenPlatz, ct);
+        var plaetze = await sql.LiesAsync(LiesSichtbarePlaetzeDerAufgabe, ParameterDerSichtbarenPlaetze(benutzer, aufgabeId), LiesSichtbarenPlatz, ct);
         return new SichtbarePlaetze(plaetze);
     }
+
+    internal async Task<SichtbarePlaetze> LiesSichtbareDerAufgabeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, Guid aufgabeId,
+        CancellationToken ct)
+    {
+        var plaetze = await tx.LiesAsync(LiesSichtbarePlaetzeDerAufgabe, ParameterDerSichtbarenPlaetze(benutzer, aufgabeId), LiesSichtbarenPlatz, ct);
+        return new SichtbarePlaetze(plaetze);
+    }
+
+    private static Abfrageparameter[] ParameterDerSichtbarenPlaetze(AngemeldeterBenutzer benutzer, Guid aufgabeId) =>
+        [.. Sichtbarkeitsfilter.Parameter(benutzer), new("@AufgabeId", aufgabeId), new("@Bearbeiten", (byte)Boardstufe.Bearbeiten)];
 
     private static SichtbarerPlatz LiesSichtbarenPlatz(SqlDataReader leser) =>
         new(leser.GetString(0), leser.GetString(1), leser.GetInt32(2), leser.GetString(3), leser.GetBoolean(4));
