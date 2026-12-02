@@ -298,6 +298,8 @@ public sealed class BeschreibungImBrowserTests
         await beschreibung.DrueckeAsync("Enter");
         await beschreibung.DrueckeAsync("Escape");
         var nachEnterUndEsc = await beschreibung.FokusAsync();
+        await beschreibung.KlickeVerwerfenTrotzSperreAsync();
+        await beschreibung.ZeigtStatusAsync("Beschreibung wird gespeichert …");
 
         await beschreibung.ZeigtStandAsync(2);
         await beschreibung.FokusLiegtAufDemStiftAsync();
@@ -530,7 +532,9 @@ public sealed class BeschreibungImBrowserTests
         await beschreibung.SpeichernIstGesperrtAsync(true);
         await beschreibung.VerwerfenIstGesperrtAsync(true);
         await beschreibung.KlickeSpeichernTrotzSperreAsync();
+        await beschreibung.KlickeVerwerfenTrotzSperreAsync();
         await beschreibung.ZeigtRueckfrageAsync();
+        Assert.That(await beschreibung.FeldwertAsync(), Is.EqualTo("Ungespeichert"), "der gesperrte Verwerfen-Knopf verwirft nicht");
         await beschreibung.DrueckeAsync("Escape");
         await beschreibung.KeineRueckfrageAsync();
         await beschreibung.FokusLiegtImFeldAsync();

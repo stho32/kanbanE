@@ -204,6 +204,8 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
 
     public Task KlickeSpeichernTrotzSperreAsync() => Speichern.ClickAsync(new() { Force = true });
 
+    public Task KlickeVerwerfenTrotzSperreAsync() => Verwerfen.ClickAsync(new() { Force = true });
+
     public async Task KnoepfeHeissenAsync(string links, string rechts)
     {
         await Assertions.Expect(Verwerfen).ToHaveTextAsync(links);
