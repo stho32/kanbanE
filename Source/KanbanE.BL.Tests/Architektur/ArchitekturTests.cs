@@ -143,12 +143,11 @@ public class ArchitekturTests
 
     // Jede Schreibstelle eines Ereigniswerts läuft in der Abtastung von EreignisinhalteTests (Integration) mit:
     // eine neue Schreibstelle macht diesen Test rot, bis sie dort ergänzt ist (ADR-0049 Festlegung 5).
+    // KarteBewegen schreibt nur Spaltenwechsel, die keinen Wert tragen.
     [Test]
     public void R4_Ereigniswerte_entstehen_nur_an_den_bekannten_Schreibstellen()
     {
-        var schreibaufruf = new Regex(
-            @"\b(?:AufgabeAngelegtAnhaengenAsync|BoardAngelegtAnhaengenAsync|RechtsaenderungAnhaengenAsync)\(|BenutzerEreignisRepository\(\)\s*\.\s*AnhaengenAsync\(",
-            RegexOptions.CultureInvariant);
+        var schreibaufruf = new Regex(@"\.\s*\w*Anhaengen\w*Async\s*\(", RegexOptions.CultureInvariant);
 
         var schreibstellen = _quelle.QuelldateienMit("KanbanE.BL", schreibaufruf.IsMatch)
             .Where(pfad => !pfad.StartsWith("Ereignisse" + Path.DirectorySeparatorChar, StringComparison.Ordinal));
@@ -160,7 +159,10 @@ public class ArchitekturTests
             Path.Combine("Benutzer", "BenutzerRepository.Passwortsetzung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.cs"),
             Path.Combine("Benutzer", "NotwegBenutzerRepository.cs"),
+            Path.Combine("Benutzerverwaltung", "Loeschen", "BenutzerLoeschen.cs"),
+            Path.Combine("Boards", "Bewegen", "KarteBewegen.cs"),
             Path.Combine("Boards", "BoardAnlegen.cs"),
+            Path.Combine("Boards", "Rechte", "Verwaltung", "AlleRechteEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtSetzen.cs")
         ];

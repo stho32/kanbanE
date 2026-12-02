@@ -100,8 +100,8 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
                              WHERE p.Kuerzel = CONCAT(N'z', FORMAT(Zahl, '000'))
                         );
 
-            INSERT INTO dbo.AufgabeZustaendige (AufgabeId, Kuerzel)
-                 SELECT TOP ({anzahl}) '{aufgabe}', Kuerzel
+            INSERT INTO dbo.AufgabeZustaendige (AufgabeId, PersonId)
+                 SELECT TOP ({anzahl}) '{aufgabe}', Id
                    FROM dbo.Person
                   WHERE Kuerzel LIKE N'z[0-9][0-9][0-9]'
                   ORDER BY Kuerzel;

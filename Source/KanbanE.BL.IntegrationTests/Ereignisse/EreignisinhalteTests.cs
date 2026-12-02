@@ -3,7 +3,9 @@ using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Benutzer.Anlegen;
+using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Benutzer.Neusetzen;
+using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.IntegrationTests.Benutzer.Anlegen;
 using KanbanE.BL.IntegrationTests.Boards.Rechte;
@@ -45,16 +47,19 @@ public sealed class EreignisinhalteTests
         await repository.AendereHashUndBeendeAndereSitzungenAsync(welt.Jb.Id, new Passworthash("neu-gesetzt"), new Passworthash("selbst-ersetzt"),
             "idhash-jb", new Pflichtwechsel(true, Rechtewelt.Zehn), default);
         await repository.ErsetzeSuperadminPasswortAsync(new Passworthash("notweg"), "probe", Rechtewelt.Zehn, default);
+        await setzen.AusfuehrenAsync(welt.Sa, "planung", "tk", Koerper("bearbeiten"), default);
+        var geloescht = await new BenutzerLoeschen(verbindung, welt.Uhr, verteiler, new Fehlversuchsbremse(welt.Uhr)).LoescheAsync(welt.Sa, "tk", default);
 
         Assert.That(anlage, Is.TypeOf<Aufgabenanlageergebnis.AufgabeAngelegt>());
         Assert.That(ab.Ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
         Assert.That(gewaehrt, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(geaendert, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(entzogen, Is.TypeOf<Entzugsergebnis.Entzogen>());
+        Assert.That(geloescht, Is.TypeOf<Loeschergebnis.Geloescht>());
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "aufgabe.angelegt", "benutzer.angelegt", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "aufgabe.angelegt", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
             "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt"
         }), "jede Schreibstelle hat geschrieben");
         foreach (var wert in werte)
