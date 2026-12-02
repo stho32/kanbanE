@@ -82,6 +82,25 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
         return id;
     }
 
+    public async Task GibBeschreibungAsync(Guid aufgabe, string text, int version)
+    {
+        await using var sql = new Microsoft.Data.SqlClient.SqlConnection(_welt.Verbindung);
+        await sql.OpenAsync();
+        await using var befehl = sql.CreateCommand();
+        befehl.CommandText = """
+            INSERT INTO dbo.AufgabeBeschreibung (AufgabeId, Text)
+                 VALUES (@AufgabeId, @Text);
+
+            UPDATE dbo.Aufgabe
+               SET Version = @Version
+             WHERE Id = @AufgabeId;
+            """;
+        befehl.Parameters.AddWithValue("@AufgabeId", aufgabe);
+        befehl.Parameters.AddWithValue("@Text", text);
+        befehl.Parameters.AddWithValue("@Version", version);
+        await befehl.ExecuteNonQueryAsync();
+    }
+
     public async Task GibZustaendigeAsync(Guid aufgabe, int anzahl)
     {
         await Datenbank.FuehreAusAsync(_welt.Verbindung, $"""

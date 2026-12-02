@@ -19,7 +19,7 @@ public sealed class AufgabeLesenTests
         var zwei = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, rechnung.ToString()));
         var zweiAlsSuperadmin = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, rechnung.ToString()));
 
-        Assert.That(eins.Kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(login), "entwicklung", 1, "Login reparieren")));
+        Assert.That(eins.Kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(login), "entwicklung", 1, "Login reparieren", "", 1)));
         Assert.That(Aufgabenlesewelt.Zustaendige(eins), Is.EqualTo(new[] { "mi|Mira Imhof" }));
         Assert.That(Aufgabenlesewelt.Boards(eins), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
         Assert.That(Namen(eins.Ansichten), Is.EqualTo(new[] { "inhalt", "zeiten", "details", "verlauf" }));

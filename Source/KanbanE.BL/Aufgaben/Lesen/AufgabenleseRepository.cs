@@ -8,9 +8,10 @@ namespace KanbanE.BL.Aufgaben.Lesen;
 internal sealed class AufgabenleseRepository
 {
     private const string LiesKopf = """
-        SELECT a.Titel, n.Kennung, a.Nummer
-          FROM dbo.Aufgabe           a
-          LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
+        SELECT a.Titel, n.Kennung, a.Nummer, ISNULL(b.Text, N''), a.Version
+          FROM dbo.Aufgabe                  a
+          LEFT JOIN dbo.Nummernkreis        n ON n.Id = a.NummernkreisId
+          LEFT JOIN dbo.AufgabeBeschreibung b ON b.AufgabeId = a.Id
          WHERE a.Id = @AufgabeId;
         """;
 
@@ -47,6 +48,6 @@ internal sealed class AufgabenleseRepository
             nummer = leser.GetInt64(2);
         }
 
-        return new Aufgabenkopf(kennung, kreis, nummer, leser.GetString(0));
+        return new Aufgabenkopf(kennung, kreis, nummer, leser.GetString(0), leser.GetString(3), leser.GetInt32(4));
     }
 }

@@ -16,7 +16,7 @@ public sealed class AufgabenleseRepositoryTests
 
         var (kopf, zustaendige, abfragen) = await LiesAsync(welt, kennung);
 
-        Assert.That(kopf, Is.EqualTo(new Aufgabenkopf(kennung, "entwicklung", 1, "Login reparieren")));
+        Assert.That(kopf, Is.EqualTo(new Aufgabenkopf(kennung, "entwicklung", 1, "Login reparieren", "", 1)));
         Assert.That(Namen(zustaendige), Is.EqualTo(new[] { "jb|Jonas Bauer", "mi|Mira Imhof" }));
         Assert.That(abfragen, Is.EqualTo(2));
     }
@@ -29,7 +29,7 @@ public sealed class AufgabenleseRepositoryTests
 
         var (kopf, zustaendige, _) = await LiesAsync(welt, new Aufgabenkennung(id));
 
-        Assert.That(kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(id), null, null, "Ohne Nummer")));
+        Assert.That(kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(id), null, null, "Ohne Nummer", "", 1)));
         Assert.That(zustaendige.Zustaendigenanzahl, Is.Zero);
     }
 
@@ -82,6 +82,20 @@ public sealed class AufgabenleseRepositoryTests
         Assert.That(jbOhneRecht.Boards, Is.Empty);
         Assert.That(jbEingeladen.Boards, Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
         Assert.That(new[] { mi.Abfragen, superadmin.Abfragen, jbOhneRecht.Abfragen, jbEingeladen.Abfragen }, Is.All.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_die_Aufgabe_eine_Beschreibung_und_Stand_3_hat_dann_liest_der_Kopf_beide_unveraendert_ohne_weitere_Abfrage()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var id = await welt.LegeAnAsync(welt.Entwicklung, "Login reparieren", "In Arbeit");
+        await welt.GibBeschreibungAsync(id, "## Plan\n😀\r\n<b>x</b>", 3);
+
+        var (kopf, _, abfragen) = await LiesAsync(welt, new Aufgabenkennung(id));
+
+        Assert.That(kopf!.Beschreibung, Is.EqualTo("## Plan\n😀\r\n<b>x</b>"));
+        Assert.That(kopf.Version, Is.EqualTo(3));
+        Assert.That(abfragen, Is.EqualTo(2));
     }
 
     private static async Task<(Aufgabenkopf? Kopf, Zustaendigenliste Zustaendige, long Abfragen)> LiesAsync(Aufgabenlesewelt welt, Aufgabenkennung kennung)
