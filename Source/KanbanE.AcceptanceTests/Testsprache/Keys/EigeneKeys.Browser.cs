@@ -6,12 +6,17 @@ namespace KanbanE.AcceptanceTests.Testsprache.Keys;
 
 internal sealed partial class EigeneKeys
 {
-    public async Task<Anmeldeseite> MeldeMiImBrowserAnAsync(bool dunkel = false, int breite = 1120)
+    public async Task<Anmeldeseite> MeldeMiImBrowserAnAsync(bool dunkel = false, int breite = 1120, bool mitRueckwaertsCache = false)
     {
-        var seite = await instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        var seite = await instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel, mitRueckwaertsCache));
         try
         {
             await seite.Keys.StellBreiteEinAsync(breite);
+            if (mitRueckwaertsCache)
+            {
+                await seite.Keys.BeobachteWiederherstellungAusDemCacheAsync();
+            }
+
             await seite.OeffneAsync("/");
             await seite.MeldeAnAsync("mi", BenutzerAnlegen.PasswortVonJb);
             return seite;

@@ -138,6 +138,75 @@ public sealed class EigeneApiKeysImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_die_seite_mit_offenem_klartext_verlassen_und_aus_dem_rueckwaertscache_geholt_wird_dann_ist_schon_beim_wiederherstellen_kein_schluessel_mehr_da()
+    {
+        await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
+        await using var browser = await keys.MeldeMiImBrowserAnAsync(mitRueckwaertsCache: true);
+        var maske = browser.Keys;
+        await maske.OeffneUeberKontomenueAsync();
+        await maske.LegeAnAsync("factory");
+        await Expect(maske.Klartext).ToBeVisibleAsync();
+        Assert.That(await maske.SchluesselImDokumentAsync(), Is.EqualTo(1));
+
+        await maske.VerlasseZuFremdemDokumentAsync();
+        await browser.ZurueckAsync();
+
+        var beimWiederherstellen = await maske.WarteAufWiederherstellungAusDemCacheAsync();
+        Assert.That(beimWiederherstellen.SchluesselImDokument, Is.False, "der Schlüssel steht beim Wiederherstellen nicht im Dokument");
+        Assert.That(beimWiederherstellen.DialogOffen, Is.False, "der Dialog ist beim Wiederherstellen geschlossen");
+        Assert.That(beimWiederherstellen.KeysSichtbar, Is.False, "die Seite zeigt beim Wiederherstellen nichts von den Keys");
+        await Expect(maske.Namen).ToHaveTextAsync("factory");
+        Assert.That(await maske.SchluesselImDokumentAsync(), Is.Zero);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_das_kopieren_noch_laeuft_und_der_dialog_gewechselt_hat_dann_meldet_es_nichts_zum_neuen_schluessel(bool scheitern)
+    {
+        await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
+        await using var browser = await keys.MeldeMiImBrowserAnAsync();
+        var maske = browser.Keys;
+        await maske.OeffneUeberKontomenueAsync();
+        await maske.LegeAnAsync("factory");
+        await Expect(maske.Klartext).ToBeVisibleAsync();
+        await maske.BeobachteLangsameZwischenablageAsync(1500, scheitern);
+
+        await maske.KopierenKnopf.ClickAsync();
+        await maske.SchliessenKnopf.ClickAsync();
+        await Expect(maske.Dialog).ToBeHiddenAsync();
+        await maske.LegeAnAsync("sensor");
+        await Expect(maske.Klartext).ToBeVisibleAsync();
+        await Expect(maske.SchluesselName).ToHaveTextAsync("sensor");
+
+        await maske.WarteAsync(2200);
+        await Expect(maske.Kopierstatus).ToBeEmptyAsync();
+        await Expect(maske.SchluesselName).ToHaveTextAsync("sensor");
+    }
+
+    [Test]
+    public async Task Wenn_die_seite_waehrend_des_sendens_verlassen_wird_dann_zeigt_die_spaete_antwort_keinen_schluessel()
+    {
+        await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
+        await using var browser = await keys.MeldeMiImBrowserAnAsync();
+        var maske = browser.Keys;
+        await maske.OeffneUeberKontomenueAsync();
+        await maske.VerzoegereAnlegenAsync(1500);
+        await maske.OeffneDialogAsync();
+        await maske.Namensfeld.FillAsync("factory");
+        await maske.AnlegenKnopf.ClickAsync();
+        await Expect(maske.Sendestatus).ToHaveTextAsync("API-Key wird angelegt …");
+
+        await maske.OeffneAdresseAsync("#/");
+        await Expect(maske.Seite).ToBeHiddenAsync();
+        await maske.WarteAsync(2500);
+
+        Assert.That(await keys.NamenDerKeysVonMiAsync(), Is.EqualTo(new[] { "factory" }), "die Anlage lief durch, nur die Anzeige fehlt");
+        Assert.That(await maske.SchluesselImDokumentAsync(), Is.Zero, "die späte Antwort zeigt keinen Schlüssel");
+        await Expect(maske.Dialog).ToBeHiddenAsync();
+        await Expect(maske.Klartext).ToBeHiddenAsync();
+    }
+
+    [Test]
     public async Task Wenn_das_kopieren_scheitert_dann_bleibt_der_schluessel_markierbar_und_es_steht_kein_kopiert_da()
     {
         await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();

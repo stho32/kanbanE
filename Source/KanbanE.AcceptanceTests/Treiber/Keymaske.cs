@@ -7,6 +7,8 @@ namespace KanbanE.AcceptanceTests.Treiber;
 /// <summary>
 /// Die Seite „Eigene API-Keys“ im Browser. Als einziger Ort kennt dieser Treiber Selektoren, Adressen und Pfade der Seite.
 /// </summary>
+internal sealed record Wiederherstellung(bool DialogOffen, bool SchluesselImDokument, bool KeysSichtbar);
+
 internal sealed class Keymaske(IPage seite)
 {
     public const string Route = "#/konto/keys";
@@ -101,6 +103,64 @@ internal sealed class Keymaske(IPage seite)
           cookie: document.cookie, adresse: location.href, titel: document.title })
         """);
 
+    // Wie oft irgendein Schlüssel der Form kbe_ + 43 Zeichen im Dokument steht (nicht der Beispiel-Header „kbe_…“).
+    public Task<int> SchluesselImDokumentAsync() => seite.EvaluateAsync<int>("""
+        () => {
+          const form = /kbe_[A-Za-z0-9_-]{43}/g;
+          const alle = [document.documentElement.outerHTML, ...Array.from(document.querySelectorAll('input,textarea')).map(feld => feld.value)];
+          return alle.reduce((summe, quelle) => summe + (quelle.match(form) || []).length, 0);
+        }
+        """);
+
+    // Hält in jedem Dokument fest, wie die Seite beim Wiederherstellen aus dem Rückwärts-Cache aussieht, bevor etwas nachlädt:
+    // eine Aufgabe nach dem pageshow, also nach allen Zuhörern des Ereignisses. sessionStorage überlebt das Neuladen, das darauf folgt.
+    public Task BeobachteWiederherstellungAusDemCacheAsync() => seite.AddInitScriptAsync("""
+        addEventListener('pagehide', ereignis => sessionStorage.setItem('__pagehide', String(ereignis.persisted)));
+        addEventListener('pageshow', ereignis => {
+          sessionStorage.setItem('__pageshow', String(ereignis.persisted));
+          if (!ereignis.persisted) { return; }
+          setTimeout(() => {
+            const dialog = document.getElementById('keys-dialog');
+            const html = document.documentElement.outerHTML;
+            sessionStorage.setItem('__wiederhergestellt', JSON.stringify({
+              dialogOffen: !!dialog && dialog.open,
+              schluesselImDokument: /kbe_[A-Za-z0-9_-]{43}/.test(html),
+              keysSichtbar: !!document.getElementById('keys') && !document.getElementById('keys').hidden
+            }));
+          }, 0);
+        });
+        """);
+
+    // Wartet, bis der Browser die Seite aus dem Rückwärts-Cache geholt hat, und liefert, was beim Wiederherstellen zu sehen war.
+    public async Task<Wiederherstellung> WarteAufWiederherstellungAusDemCacheAsync()
+    {
+        var ende = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < ende)
+        {
+            try
+            {
+                var roh = await seite.EvaluateAsync<string?>("() => sessionStorage.getItem('__wiederhergestellt')");
+                if (roh is not null)
+                {
+                    return System.Text.Json.JsonSerializer.Deserialize<Wiederherstellung>(roh, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+                }
+            }
+            catch (PlaywrightException)
+            {
+                // Das Dokument wird gerade durch das Neuladen ersetzt; gleich noch einmal lesen.
+            }
+
+            await Task.Delay(50);
+        }
+
+        var gesehen = await seite.EvaluateAsync<string>("() => `pagehide persisted=${sessionStorage.getItem('__pagehide')}, pageshow persisted=${sessionStorage.getItem('__pageshow')}`");
+        throw new TimeoutException($"Die Seite kam nicht aus dem Rückwärts-Cache zurück: kein pageshow mit persisted=true ({gesehen}).");
+    }
+
+    public Task VerlasseZuFremdemDokumentAsync() => seite.GotoAsync("about:blank");
+
+    public Task WarteAsync(int millisekunden) => seite.WaitForTimeoutAsync(millisekunden);
+
     public Task<int> VerlaufslaengeAsync() => seite.EvaluateAsync<int>("() => history.length");
 
     public Task<int> ElementeAusServertextAsync() => seite.EvaluateAsync<int>(
@@ -123,6 +183,20 @@ internal sealed class Keymaske(IPage seite)
           } });
         }
         """, scheitern);
+
+    // Wie BeobachteZwischenablageAsync, aber das Schreiben dauert: der Aufruf endet erst nach den Millisekunden und dann mit Erfolg oder Ablehnung.
+    public Task BeobachteLangsameZwischenablageAsync(int millisekunden, bool scheitern) => seite.EvaluateAsync("""
+        ([millisekunden, scheitern]) => {
+          window.__kopiert = [];
+          Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+            writeText: text => new Promise((erfuellt, abgelehnt) => setTimeout(() => {
+              if (scheitern) { abgelehnt(new Error('verweigert')); return; }
+              window.__kopiert.push(text);
+              erfuellt();
+            }, millisekunden))
+          } });
+        }
+        """, new object[] { millisekunden, scheitern });
 
     public Task<string[]> KopierteTexteAsync() => seite.EvaluateAsync<string[]>("() => window.__kopiert || []");
 

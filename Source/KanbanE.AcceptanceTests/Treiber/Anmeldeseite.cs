@@ -82,7 +82,9 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
         var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
         {
             Headless = true,
-            Args = [$"--ignore-certificate-errors-spki-list={schluesselPin}"]
+            Channel = darstellung.MitRueckwaertsCache ? "chromium" : null,
+            Args = [$"--ignore-certificate-errors-spki-list={schluesselPin}"],
+            IgnoreDefaultArgs = darstellung.MitRueckwaertsCache ? ["--disable-back-forward-cache"] : null
         });
         var kontext = await browser.NewContextAsync(new BrowserNewContextOptions
         {
@@ -494,7 +496,8 @@ internal sealed record Ringkontrast(double Verhaeltnis, double Breite, bool IstS
 
 internal sealed record Ansageregion(bool Existiert, string Rolle, string Lage, string Text);
 
-public sealed record Darstellung(bool IstTouch, bool IstDunkel)
+// MitRueckwaertsCache: Playwright schaltet den Rückwärts-Cache des Browsers sonst ab; nur Proben, die ihn brauchen, schalten ihn ein.
+public sealed record Darstellung(bool IstTouch, bool IstDunkel, bool MitRueckwaertsCache = false)
 {
     public static readonly Darstellung Desktop = new(false, false);
 
