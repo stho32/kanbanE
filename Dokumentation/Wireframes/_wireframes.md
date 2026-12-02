@@ -82,6 +82,8 @@ Ein Richtungsvergleich entfällt.
 
 | 2026-12-02 | D0011 – I0102 Beschreibung als Markdown lesen und I0103 Beschreibung bearbeiten (R00043) | [Lesen und Bearbeiten](D0011.dc.html#beschreibung) mit Leerzuständen, Grenz-, Sende-, Fehler- und Konfliktzuständen; [Notiz für den Bau](D0011.dc.html#beschreibung-notiz) | Freigegebener Rahmen unverändert; Projekt-Tokens und Vorlage des Info-Bereichs. Wortlaute und Schließen mit geändertem Entwurf zur PO-Freigabe. |
 
+| 2026-12-02 | D0011 – I0101 Felder der Aufgabe bearbeiten (R00045) | [Felder](D0011.dc.html#felder), je hell/dunkel bei 1120 und 360 px; [Notiz für den Bau](D0011.dc.html#felder-notiz) | Titel am Kopf; Spalte, Klasse, Labels und Fälligkeit rechts, schmal nach der Beschreibung. Bestehende Zustände unverändert. Wortlaute und Speichern durch Wahl zur Freigabe durch den product-owner. |
+
 ## Offene Fragen
 
 - Die Board-Ansicht (I0050) ist in eigenen Zuständen gezeichnet; in den Zuständen des Anlegens steht unter
