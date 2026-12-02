@@ -138,6 +138,36 @@ public class PasswortSetzenTests
         await PruefeAbweisungOhneHashAsync(fall, fall.AlsSuperadmin, kuerzel, Neues, erwartet);
     }
 
+    // ADR-0043 „Passwort“: gelöscht ⇒ 409 benutzer.geloescht, ohne Hash und ohne Änderung (Abgleich nach dem Rebase auf #20).
+    [TestCase("jb")]
+    [TestCase("JB")]
+    public async Task Wenn_das_ziel_geloescht_ist_dann_meldet_das_neusetzen_geloescht_ohne_hash_und_ohne_aenderung(string kuerzel)
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var fall = await Passwortsetzfall.GegebenAsync(datenbank);
+        await fall.LoescheAsync(fall.Jb);
+
+        await PruefeAbweisungOhneHashAsync(fall, fall.AlsSuperadmin, kuerzel, Neues, Passwortsetzausgang.Geloescht);
+    }
+
+    // Prüfen-dann-Handeln: wird jb zwischen dem Lesen des Ziels und dem Schreiben gelöscht (Haken), schreibt das Neusetzen nichts.
+    [Test]
+    public async Task Wenn_jb_zwischen_lesen_und_schreiben_geloescht_wird_dann_bleibt_der_hash_und_das_neusetzen_meldet_geloescht()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var fall = await Passwortsetzfall.GegebenAsync(datenbank);
+        var hashVorher = await fall.HashVonAsync(fall.Jb);
+        var haken = new PasswortsetzRepositoryMitHaken(fall.Repository, () => fall.LoescheAsync(fall.Jb));
+
+        var ergebnis = await fall.PasswortSetzen(fall.Verfahren, new Fehlversuchsbremse(fall.Uhr), haken).SetzeAsync(fall.AlsSuperadmin, "jb", Neues);
+
+        Assert.That(haken.Gelaufen, Is.True, "Positivkontrolle: der Haken lief zwischen Lesen und Schreiben");
+        Assert.That(ergebnis.Ausgang, Is.EqualTo(Passwortsetzausgang.Geloescht));
+        Assert.That(await fall.HashVonAsync(fall.Jb), Is.EqualTo(hashVorher));
+        Assert.That(await fall.PflichtVonAsync(fall.Jb), Is.Zero);
+        Assert.That(await fall.EreigniszeilenAsync(), Is.Zero);
+    }
+
     [TestCase(11, Passwortsetzausgang.PasswortZuKurz)]
     [TestCase(129, Passwortsetzausgang.PasswortZuLang)]
     public async Task Wenn_das_neue_passwort_die_regel_verletzt_dann_wird_kein_hash_berechnet_und_nichts_geaendert(int laenge, Passwortsetzausgang erwartet)

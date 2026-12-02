@@ -88,6 +88,11 @@ internal sealed class Passwortsetzfall
     public Task<int> SitzungenVonAsync(int id) =>
         Testhilfen.Datenbank.ZaehleAsync(Datenbank.Verbindungszeichenfolge, $"SELECT COUNT(*) FROM dbo.Sitzung WHERE BenutzerId = {id}");
 
+    // Der Zustand „gelöscht“ ist die gesetzte Löschzeit (ADR-0043); das Ereignis des Löschens zählt hier nicht mit.
+    public Task LoescheAsync(int id) =>
+        Testhilfen.Datenbank.FuehreAusAsync(Datenbank.Verbindungszeichenfolge,
+            $"UPDATE dbo.Benutzer SET GeloeschtAm = '2026-12-02T09:00:00+00:00' WHERE Id = {id}");
+
     public Task<int> EreigniszeilenAsync() =>
         Testhilfen.Datenbank.ZaehleAsync(Datenbank.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.BenutzerEreignis");
 

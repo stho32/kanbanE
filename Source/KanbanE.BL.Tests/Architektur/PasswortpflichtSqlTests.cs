@@ -31,13 +31,13 @@ public class PasswortpflichtSqlTests
     public void Wenn_das_neusetzen_die_pflicht_setzt_dann_loescht_dieselbe_datei_alle_sitzungen_des_benutzers()
     {
         var neusetzen = SqlTexte().Where(text => text.Name == "SetzePasswortUndPflicht").ToList();
-        var loeschen = SqlTexte().Where(text => text.Name == "LoescheAlleSitzungenDesBenutzers").ToList();
+        var loeschen = SqlTexte().Where(text => text.Name == "BeendeSitzungenDesBenutzers").ToList();
 
         Assert.That(neusetzen, Has.Count.EqualTo(1), "Positivkontrolle: die Abtastung findet das Neusetzen");
         Assert.That(loeschen, Has.Count.EqualTo(1));
-        Assert.That(neusetzen[0].Datei, Is.EqualTo(loeschen[0].Datei));
-        Assert.That(Regex.Replace(loeschen[0].Sql, "\\s+", " ").Trim(), Is.EqualTo("DELETE FROM dbo.Sitzung WHERE BenutzerId = @Id"));
-        Assert.That(File.ReadAllText(neusetzen[0].Datei), Does.Contain("transaktion.FuehreAusAsync(LoescheAlleSitzungenDesBenutzers"));
+        Assert.That(Path.GetDirectoryName(neusetzen[0].Datei), Is.EqualTo(Path.GetDirectoryName(loeschen[0].Datei)), "beide im BenutzerRepository");
+        Assert.That(Regex.Replace(loeschen[0].Sql, "\\s+", " ").Trim().TrimEnd(';'), Is.EqualTo("DELETE FROM dbo.Sitzung WHERE BenutzerId = @Id"));
+        Assert.That(File.ReadAllText(neusetzen[0].Datei), Does.Contain("await BeendeAlleSitzungenAsync(transaktion, setzung.BenutzerId, ct)"));
     }
 
     private static IEnumerable<(string Name, string Sql, string Datei)> SqlTexte()

@@ -126,6 +126,32 @@ public class BenutzerLoeschenBrowserTests
         await Expect(maske.Erfolg).ToHaveTextAsync("");
     }
 
+    // Abgleich mit #20 (ADR-0043 „Passwort“): gelöscht ⇒ 409 benutzer.geloescht; die Liste zeigt danach keinen Passwort-Knopf mehr.
+    [Test]
+    public async Task Wenn_jb_waehrend_des_offenen_Passwortdialogs_geloescht_wird_dann_meldet_der_Dialog_es_und_die_Zeile_hat_nur_noch_den_Verlauf()
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verwaltung.WennDerSuperadminJbAnlegtAsync();
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+        await Expect(maske.Zeilen).ToHaveCountAsync(3);
+        await maske.OeffnePasswortSetzenAsync("jb");
+
+        var zweiterTab = await verwaltung.WennDerSuperadminLoeschtAsync("jb");
+        await maske.NeuesPasswortfeld.FillAsync("Neues-Passwort-2026");
+        await maske.SetzePasswortAsync();
+
+        Assert.That(zweiterTab.Status, Is.EqualTo(200));
+        await Expect(maske.Neusetzmeldung).ToHaveTextAsync("Dieser Benutzer wurde gelöscht. Die Liste wurde neu geladen.");
+        await Expect(maske.NeuesPasswortfeld).ToHaveValueAsync("");
+        await Expect(maske.Zeilen.Last).ToContainTextAsync("gelöscht, Person stillgelegt");
+        await Expect(maske.PasswortSetzenKnopf("jb")).ToHaveCountAsync(0);
+        await Expect(maske.LoeschenKnopf("jb")).ToHaveCountAsync(0);
+        await Expect(maske.VerlaufKnopf("jb")).ToHaveCountAsync(1);
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
     [Test]
     public async Task Wenn_die_Sitzung_beim_Loeschen_abgelaufen_ist_dann_fuehrt_der_Weg_zur_Anmeldung()
     {

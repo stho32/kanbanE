@@ -33,11 +33,17 @@ public sealed class PasswortSetzen(IPasswortsetzRepository repository, IPasswort
             return new Passwortsetzergebnis(Passwortsetzausgang.SuperadminNurNotweg);
         }
 
+        if (ziel.IstGeloescht)
+        {
+            return new Passwortsetzergebnis(Passwortsetzausgang.Geloescht);
+        }
+
         var setzung = new Passwortsetzung(ziel.BenutzerId, passwort.Hashe(neues), aufrufer.Id, uhr.GetUtcNow());
         var beendet = await repository.SetzePasswortUndBeendeSitzungenAsync(setzung, ct);
+        // Zeilen werden nie entfernt: schreibt das UPDATE nichts, wurde das Ziel nach dem Lesen gelöscht.
         if (beendet is not int anzahl)
         {
-            return new Passwortsetzergebnis(Passwortsetzausgang.Unbekannt);
+            return new Passwortsetzergebnis(Passwortsetzausgang.Geloescht);
         }
 
         bremse.SetzeZurueck(Zaehlschluessel.AusBenutzer(ziel.BenutzerId));

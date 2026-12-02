@@ -24,7 +24,7 @@ internal sealed class Benutzerpasswortendpunkt(PasswortSetzen passwortSetzen)
             .BeschreibeKoerper<Passwortsetzeingabe>().Produces(204)
             .Fehler(400, "anfrage.ungueltig | passwort.zu-kurz | passwort.zu-lang")
             .Fehler(403, "recht.fehlt | anmeldung.sitzung-erforderlich").Fehler(404, "benutzer.unbekannt")
-            .Fehler(409, "benutzer.superadmin-nur-notweg").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+            .Fehler(409, "benutzer.superadmin-nur-notweg | benutzer.geloescht").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     // Reihenfolge (R00036): Recht vor Körper, Form und Datenbank — wer nicht verwalten darf, erfährt nichts über Grenzen oder Ziele.
@@ -95,6 +95,8 @@ internal sealed class Benutzerpasswortendpunkt(PasswortSetzen passwortSetzen)
                 return Abweisen(kontext, StatusCodes.Status404NotFound, "benutzer.unbekannt", "unbekannt");
             case Passwortsetzausgang.SuperadminNurNotweg:
                 return Abweisen(kontext, StatusCodes.Status409Conflict, "benutzer.superadmin-nur-notweg", "superadmin");
+            case Passwortsetzausgang.Geloescht:
+                return Abweisen(kontext, StatusCodes.Status409Conflict, "benutzer.geloescht", "geloescht");
             default:
                 throw new InvalidOperationException($"Unbekannter Ausgang des Passwortsetzens: {ergebnis.Ausgang}.");
         }

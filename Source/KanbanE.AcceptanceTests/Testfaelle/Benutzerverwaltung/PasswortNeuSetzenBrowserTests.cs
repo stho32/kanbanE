@@ -103,6 +103,7 @@ public class PasswortNeuSetzenBrowserTests
             (400, "anfrage.ungueltig", true, "Das Passwort konnte nicht gelesen werden. Gib es erneut ein."),
             (404, "benutzer.unbekannt", false, "Diesen Benutzer gibt es nicht mehr. Die Liste wurde neu geladen."),
             (409, "benutzer.superadmin-nur-notweg", false, "Das Passwort des Superadmin ändert nur er selbst oder der Notweg am Server."),
+            (409, "benutzer.geloescht", false, "Dieser Benutzer wurde gelöscht. Die Liste wurde neu geladen."),
             (403, "recht.fehlt", false, "Nur der Superadmin darf Passwörter setzen."),
             (409, "unbekannt.neu", false, "Das Passwort konnte nicht gesetzt werden. Fehlercode: unbekannt.neu.")
         };

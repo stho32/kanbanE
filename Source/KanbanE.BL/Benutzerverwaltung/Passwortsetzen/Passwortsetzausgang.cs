@@ -7,5 +7,6 @@ public enum Passwortsetzausgang
     PasswortZuKurz,
     PasswortZuLang,
     Unbekannt,
-    SuperadminNurNotweg
+    SuperadminNurNotweg,
+    Geloescht
 }

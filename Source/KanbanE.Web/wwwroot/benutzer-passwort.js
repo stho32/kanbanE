@@ -10,6 +10,7 @@
     ["anfrage.ungueltig", ["passwort", "Das Passwort konnte nicht gelesen werden. Gib es erneut ein."]],
     ["benutzer.unbekannt", ["", "Diesen Benutzer gibt es nicht mehr. Die Liste wurde neu geladen."]],
     ["benutzer.superadmin-nur-notweg", ["", "Das Passwort des Superadmin ändert nur er selbst oder der Notweg am Server."]],
+    ["benutzer.geloescht", ["", "Dieser Benutzer wurde gelöscht. Die Liste wurde neu geladen."]],
     ["recht.fehlt", ["", "Nur der Superadmin darf Passwörter setzen."]]
   ]);
   const element = id => document.getElementById(id);
@@ -125,7 +126,9 @@
       element("benutzer-neusetzen-abbrechen").textContent = "Schließen";
     }
 
-    if (antwort.status === 404) {
+    // Unbekannt oder inzwischen gelöscht: die Zeile hat sich geändert, also die Liste neu laden.
+    const zeileHatSichGeaendert = antwort.status === 404 || (antwort.status === 409 && antwort.inhalt.fehler === "benutzer.geloescht");
+    if (zeileHatSichGeaendert) {
       auftrag.nachUnbekannt();
     }
 
