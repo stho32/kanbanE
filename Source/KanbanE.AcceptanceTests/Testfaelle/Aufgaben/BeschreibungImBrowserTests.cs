@@ -176,6 +176,7 @@ public sealed class BeschreibungImBrowserTests
         var beschreibung = seite.Beschreibung;
         await seite.Aufgabenfenster.SetzeBreiteAsync(320);
         await beschreibung.ZeigtStandAsync(2);
+        var vorherBreiter = await beschreibung.ScrolltDasFensterWaagerechtAsync();
 
         await beschreibung.FokussiereDenStiftAsync();
         var folge = new List<string>();
@@ -199,7 +200,8 @@ public sealed class BeschreibungImBrowserTests
         Assert.That(codeGescrollt, Is.GreaterThan(0), "Pfeiltaste scrollt den Codeblock");
         Assert.That(zurueck, Is.EqualTo("region:Tabelle"));
         Assert.That(tabelleGescrollt, Is.GreaterThan(0), "Pfeiltaste scrollt die Tabelle");
-        Assert.That(await beschreibung.ScrolltDasFensterWaagerechtAsync(), Is.False, "nur die Hüllen scrollen");
+        Assert.That(vorherBreiter, Is.False, "vor dem Scrollen: nur die Hüllen sind breit");
+        Assert.That(await beschreibung.ScrolltDasFensterWaagerechtAsync(), Is.False, "nach dem Scrollen: nur die Hüllen scrollen");
     }
 
     [Test]

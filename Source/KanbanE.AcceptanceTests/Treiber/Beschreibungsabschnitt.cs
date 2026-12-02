@@ -129,7 +129,19 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
         }
         """);
 
-    public async Task<int> WaagerechtGescrolltAsync() => await seite.EvaluateAsync<int>("() => Math.round(document.activeElement.scrollLeft)");
+    // Pfeiltasten scrollen weich: gewartet wird auf das Ergebnis (bis 2 s), nie eine feste Zeit.
+    public async Task<int> WaagerechtGescrolltAsync()
+    {
+        try
+        {
+            await seite.WaitForFunctionAsync("() => document.activeElement.scrollLeft > 0", null, new() { Timeout = 2000 });
+        }
+        catch (TimeoutException)
+        {
+        }
+
+        return await seite.EvaluateAsync<int>("() => Math.round(document.activeElement.scrollLeft)");
+    }
 
     // Der Link öffnet einen neuen Tab; das Ziel beantwortet die Seite selbst, damit kein Netz nötig ist.
     public async Task<string> EnterOeffnetAsync()
