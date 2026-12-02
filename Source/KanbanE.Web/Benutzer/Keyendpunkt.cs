@@ -99,6 +99,7 @@ internal static class Keyendpunkt
         Keyanlegeausgang.Ungueltig => Fehler(kontext, StatusCodes.Status400BadRequest, "name.ungueltig"),
         Keyanlegeausgang.NameVergeben => Fehler(kontext, StatusCodes.Status409Conflict, "key.name-vergeben"),
         Keyanlegeausgang.ZuViele => Fehler(kontext, StatusCodes.Status409Conflict, "key.zu-viele"),
+        Keyanlegeausgang.OhneZugang => Fehler(kontext, StatusCodes.Status401Unauthorized, "anmeldung.erforderlich"),
         _ => throw new InvalidOperationException("Inkonsistentes Ergebnis der API-Key-Anlage.")
     };
 

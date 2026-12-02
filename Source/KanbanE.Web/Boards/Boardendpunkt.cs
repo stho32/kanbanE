@@ -63,6 +63,7 @@ internal static class Boardendpunkt
         Boardanlageergebnis.Angelegt angelegt => AntworteMitBoard(angelegt.Board),
         Boardanlageergebnis.TitelAbgewiesen abgewiesen => Results.BadRequest(Abweisung.Merke(kontext, Fehlercode(abgewiesen.Grund))),
         Boardanlageergebnis.SlugVergeben vergeben => AntworteMitVergebenerAdresse(kontext, vergeben),
+        Boardanlageergebnis.OhneZugang => Results.Json(Abweisung.Merke(kontext, "anmeldung.erforderlich"), statusCode: StatusCodes.Status401Unauthorized),
         _ => throw new InvalidOperationException("Der Ausgang des Board-Anlegens ist unbekannt.")
     };
 

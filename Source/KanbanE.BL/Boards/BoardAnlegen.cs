@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Benutzer.Anzeige;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
@@ -13,6 +14,7 @@ public sealed class BoardAnlegen(string verbindung, TimeProvider uhr, IEreignisv
     private readonly BoardRepository _boards = new();
     private readonly RechteRepository _rechte = new(verbindung);
     private readonly EreignisRepository _ereignisse = new();
+    private readonly BenutzeranzeigeRepository _benutzer = new(verbindung);
 
     public async Task<Boardanlageergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string titel, CancellationToken ct = default)
     {
@@ -24,7 +26,7 @@ public sealed class BoardAnlegen(string verbindung, TimeProvider uhr, IEreignisv
 
         var boardtitel = (Boardtitel)gepruefterTitel;
         var jetzt = uhr.GetUtcNow();
-        (Board Board, GeschriebenesEreignis Ereignis) gespeichert;
+        (Board Board, GeschriebenesEreignis Ereignis)? gespeichert;
         try
         {
             gespeichert = await _sql.MitVerbindungAsync(verbindung,
@@ -35,13 +37,25 @@ public sealed class BoardAnlegen(string verbindung, TimeProvider uhr, IEreignisv
             return new Boardanlageergebnis.SlugVergeben(boardtitel.Slug);
         }
 
-        await verteiler.MeldenAsync(gespeichert.Ereignis);
-        return new Boardanlageergebnis.Angelegt(gespeichert.Board);
+        if (gespeichert is not { } angelegt)
+        {
+            return new Boardanlageergebnis.OhneZugang();
+        }
+
+        await verteiler.MeldenAsync(angelegt.Ereignis);
+        return new Boardanlageergebnis.Angelegt(angelegt.Board);
     }
 
-    private async Task<(Board Board, GeschriebenesEreignis Ereignis)> SpeichereBoardAsync(SqlTransaktion tx,
+    // Liefert null, wenn der Anleger gelöscht wurde, während seine Anfrage lief: dann entsteht weder Board noch Recht (ADR-0043).
+    private async Task<(Board Board, GeschriebenesEreignis Ereignis)?> SpeichereBoardAsync(SqlTransaktion tx,
         Boardtitel titel, AngemeldeterBenutzer benutzer, DateTimeOffset jetzt, CancellationToken ct)
     {
+        var istAktiv = await _benutzer.SperreAktivenAsync(tx, benutzer.Id, ct);
+        if (!istAktiv)
+        {
+            return null;
+        }
+
         var kreis = await _nummernkreise.EigenenAnlegenAsync(tx, titel.Slug, ct);
         var boardId = await _boards.BoardEinfuegenAsync(tx, titel, kreis.Id, benutzer.Id, jetzt, ct);
         var spalten = await _boards.StandardspaltenEinfuegenAsync(tx, boardId, benutzer.Id, jetzt, ct);

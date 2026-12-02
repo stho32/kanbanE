@@ -17,6 +17,13 @@ internal sealed class BenutzeranzeigeRepository(string verbindung)
            AND b.GeloeschtAm IS NULL;
         """;
 
+    private const string SperreAktivenNachId = """
+        SELECT b.Id
+          FROM dbo.Benutzer b WITH (UPDLOCK, HOLDLOCK, ROWLOCK)
+         WHERE b.Id = @Id
+           AND b.GeloeschtAm IS NULL;
+        """;
+
     private const string LiesNachKuerzel = """
         SELECT b.Id, p.Kuerzel, p.Name, b.IstSuperadmin
           FROM dbo.Person   p
@@ -36,6 +43,14 @@ internal sealed class BenutzeranzeigeRepository(string verbindung)
 
     public Task<Zielbenutzer?> SperreAktivenNachKuerzelAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct) =>
         LiesZielAsync(transaktion, SperreNachKuerzel, kuerzel, ct);
+
+    // Sperrt die eigene Benutzerzeile für Anlagen, die Rechte schreiben (Sperrfolge Benutzer vor Board vor BoardRecht);
+    // false, wenn der Benutzer inzwischen gelöscht ist.
+    public async Task<bool> SperreAktivenAsync(SqlTransaktion transaktion, int benutzerId, CancellationToken ct)
+    {
+        var gesperrt = await transaktion.LiesAsync(SperreAktivenNachId, [new Abfrageparameter("@Id", benutzerId)], leser => leser.GetInt32(0), ct);
+        return gesperrt.Count == 1;
+    }
 
     public Task<Zielbenutzer?> LiesAktivenNachKuerzelAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct) =>
         LiesZielAsync(transaktion, LiesNachKuerzel, kuerzel, ct);

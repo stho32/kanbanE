@@ -10,7 +10,8 @@ public sealed class ApiKeyRepository
     private const string SperreBenutzer = """
         SELECT Id
           FROM dbo.Benutzer WITH (UPDLOCK, HOLDLOCK)
-         WHERE Id = @BenutzerId;
+         WHERE Id = @BenutzerId
+           AND GeloeschtAm IS NULL;
         """;
 
     private const string ZaehleAktive = """
@@ -104,12 +105,13 @@ public sealed class ApiKeyRepository
         SqlTransaktion transaktion, int benutzerId, Keyeintrag eintrag, string hash, CancellationToken ct)
     {
         Abfrageparameter[] benutzer = [new("@BenutzerId", benutzerId)];
-        // Die Benutzerzeile serialisiert Anlagen auch dann, wenn noch kein Key existiert.
+        // Die Benutzerzeile serialisiert Anlagen auch dann, wenn noch kein Key existiert, und gegen das Löschen (ADR-0043):
+        // wer gelöscht wurde, während seine Anfrage lief, legt keinen Key mehr an.
         var gesperrt = await transaktion.LiesAsync(SperreBenutzer, benutzer, leser => leser.GetInt32(0), ct);
-        var benutzerFehlt = gesperrt.Count == 0;
-        if (benutzerFehlt)
+        var istGeloescht = gesperrt.Count == 0;
+        if (istGeloescht)
         {
-            throw new InvalidOperationException("Für einen fehlenden Benutzer kann kein API-Key angelegt werden.");
+            return Keyanlegeausgang.OhneZugang;
         }
 
         var aktive = await transaktion.LiesAsync(ZaehleAktive, benutzer, leser => leser.GetInt32(0), ct);

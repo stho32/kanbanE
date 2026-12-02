@@ -5,5 +5,6 @@ public enum Keyanlegeausgang
     Ungueltig,
     Angelegt,
     NameVergeben,
-    ZuViele
+    ZuViele,
+    OhneZugang
 }
