@@ -7,28 +7,46 @@ public sealed class KlassenRepository
 {
     private const int MaximaleAnzahl = 50;
     private const string LiesKlassen = """
-        SELECT Schluessel, Bezeichnung, Farbe
-          FROM dbo.Klassenvorgabe
-         ORDER BY Position;
+        SELECT k.Schluessel, v.Bezeichnung, v.Farbe
+          FROM dbo.Klassenvorgabe v
+          JOIN dbo.Klasse         k ON k.Id = v.KlasseId
+         ORDER BY v.Position;
         """;
     private const string ZaehleKlassenFuerAnlage = """
         SELECT COUNT(*)
           FROM dbo.Klassenvorgabe WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Klassenvorgabe));
         """;
+    // Ein Schlüssel, der schon einmal in der Vorgabe stand, bekommt seine Identität zurück (ADR-0048 Festlegung 5); steht er noch
+    // in der Vorgabe, scheitert das zweite Einfügen am Primärschlüssel der Vorgabe (2627).
     private const string FuegeEin = """
-        INSERT INTO dbo.Klassenvorgabe (Schluessel, Bezeichnung, Farbe, GeaendertAm, GeaendertVonBenutzerId)
-             VALUES (@Schluessel, @Bezeichnung, @Farbe, @GeaendertAm, @BenutzerId);
+        IF NOT EXISTS
+           (
+               SELECT 1
+                 FROM dbo.Klasse WITH (UPDLOCK, HOLDLOCK)
+                WHERE Schluessel = @Schluessel
+           )
+            INSERT INTO dbo.Klasse (Schluessel)
+                 VALUES (@Schluessel);
+
+        INSERT INTO dbo.Klassenvorgabe (KlasseId, Bezeichnung, Farbe, GeaendertAm, GeaendertVonBenutzerId)
+             SELECT k.Id, @Bezeichnung, @Farbe, @GeaendertAm, @BenutzerId
+               FROM dbo.Klasse k
+              WHERE k.Schluessel = @Schluessel;
         """;
     private const string Aendere = """
-        UPDATE dbo.Klassenvorgabe
+        UPDATE v
            SET Bezeichnung = @Bezeichnung, Farbe = @Farbe, GeaendertAm = @GeaendertAm,
                GeaendertVonBenutzerId = @BenutzerId
-         WHERE Schluessel = @Schluessel;
+          FROM dbo.Klassenvorgabe v
+          JOIN dbo.Klasse         k ON k.Id = v.KlasseId
+         WHERE k.Schluessel = @Schluessel;
         """;
+    // Nur die Vorgabe verliert den Eintrag; die Identität bleibt, damit Aufgaben und Verlauf auf sie zeigen können.
     private const string Entferne = """
-        DELETE
-          FROM dbo.Klassenvorgabe
-         WHERE Schluessel = @Schluessel;
+        DELETE v
+          FROM dbo.Klassenvorgabe v
+          JOIN dbo.Klasse         k ON k.Id = v.KlasseId
+         WHERE k.Schluessel = @Schluessel;
         """;
 
     private readonly string _verbindungszeichenfolge;
