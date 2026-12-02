@@ -1,6 +1,7 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Benutzerverwaltung;
+using KanbanE.BL.Boards.Rechte.Verwaltung;
 
 namespace KanbanE.BL.Tests.Benutzerverwaltung;
 
@@ -14,7 +15,7 @@ public sealed class BenutzerAuflistenTests
     {
         var verzeichnis = new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("jb", "Jonas Bauer", "jb", true, Angelegt),
             new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt));
-        var auflisten = new BenutzerAuflisten(verzeichnis);
+        var auflisten = new BenutzerAuflisten(verzeichnis, new ZaehlenderVerwaisteBoardsLeser());
 
         var ergebnis = await auflisten.AuflistenAsync(Superadmin(), Wert(" bau "), Wert("2"), Wert("20"), CancellationToken.None);
 
@@ -26,6 +27,48 @@ public sealed class BenutzerAuflistenTests
         Assert.That(gelesen.Liste[1].Zustand, Is.EqualTo("aktiv"));
     }
 
+    [TestCase(1)]
+    [TestCase(5)]
+    [TestCase(40)]
+    public async Task Wenn_n_geloeschte_auf_der_seite_stehen_dann_ein_gebuendelter_aufruf_und_nur_sie_tragen_loeschzeit_und_verwaiste(int geloeschte)
+    {
+        var geloeschtAm = Angelegt.AddDays(1);
+        var zeilen = Enumerable.Range(1, geloeschte)
+            .Select(nummer => new Verzeichniszeile($"g{nummer}", $"Gelöscht {nummer:00}", $"g.login{nummer}", false, Angelegt, 100 + nummer, geloeschtAm))
+            .Prepend(new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1))
+            .ToArray();
+        var altsystem = new VerwaistesBoard(7, "altsystem", "Altsystem");
+        var leser = new ZaehlenderVerwaisteBoardsLeser((101, altsystem));
+        var auflisten = new BenutzerAuflisten(new ZaehlendesBenutzerverzeichnis(zeilen), leser);
+
+        var gelesen = (Auflistungsergebnis.Aufgelistet)await auflisten.AuflistenAsync(Superadmin(), Wert(null), Wert(null), Wert("100"), CancellationToken.None);
+
+        Assert.That(leser.Aufrufe, Has.Count.EqualTo(1));
+        Assert.That(leser.Aufrufe[0], Is.EqualTo(Enumerable.Range(101, geloeschte)));
+        Assert.That(gelesen.Liste[0], Is.EqualTo(new Benutzereintrag("sa", "Superadmin", "superadmin", "aktiv", Angelegt)), "aktive ohne Löschfelder");
+        var erster = gelesen.Liste[1];
+        Assert.That((erster.Zustand, erster.GeloeschtAm, erster.VerwaisteBoards!.Anzahl, erster.VerwaisteBoards[0]),
+            Is.EqualTo(("geloescht", (DateTimeOffset?)geloeschtAm, 1, altsystem)));
+        var letzter = gelesen.Liste[geloeschte];
+        var hatNurEinenGeloeschten = geloeschte == 1;
+        if (!hatNurEinenGeloeschten)
+        {
+            Assert.That(letzter.VerwaisteBoards!.Anzahl, Is.EqualTo(0), "nur g1 hat ein verwaistes Board");
+        }
+    }
+
+    [Test]
+    public async Task Wenn_niemand_auf_der_seite_geloescht_ist_dann_werden_keine_verwaisten_boards_gelesen()
+    {
+        var leser = new ZaehlenderVerwaisteBoardsLeser();
+        var auflisten = new BenutzerAuflisten(new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1)),
+            leser);
+
+        await auflisten.AuflistenAsync(Superadmin(), Wert(null), Wert(null), Wert(null), CancellationToken.None);
+
+        Assert.That(leser.Aufrufe, Is.Empty);
+    }
+
     [TestCase(null, null, null)]
     [TestCase(null, "0", null)]
     [TestCase(null, null, "101")]
@@ -34,7 +77,7 @@ public sealed class BenutzerAuflistenTests
     public async Task Wenn_mi_ohne_superadmin_recht_liest_dann_kein_recht_vor_jeder_form_und_ohne_lesezugriff(string? q, string? seite, string? proSeite)
     {
         var verzeichnis = new ZaehlendesBenutzerverzeichnis();
-        var auflisten = new BenutzerAuflisten(verzeichnis);
+        var auflisten = new BenutzerAuflisten(verzeichnis, new ZaehlenderVerwaisteBoardsLeser());
 
         var ergebnis = await auflisten.AuflistenAsync(Mi(), Wert(q), Wert(seite), Wert(proSeite), CancellationToken.None);
 
@@ -46,7 +89,7 @@ public sealed class BenutzerAuflistenTests
     public async Task Wenn_der_superadmin_eine_ungueltige_form_sendet_dann_ungueltig_mit_grund_und_ohne_lesezugriff()
     {
         var verzeichnis = new ZaehlendesBenutzerverzeichnis();
-        var auflisten = new BenutzerAuflisten(verzeichnis);
+        var auflisten = new BenutzerAuflisten(verzeichnis, new ZaehlenderVerwaisteBoardsLeser());
 
         var seite = await auflisten.AuflistenAsync(Superadmin(), Wert(null), Wert("0"), Wert(null), CancellationToken.None);
         var proSeite = await auflisten.AuflistenAsync(Superadmin(), Wert(null), Wert(null), Wert("101"), CancellationToken.None);

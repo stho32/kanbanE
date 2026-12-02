@@ -22,8 +22,9 @@ public class BenutzerverzeichnisRepositoryTests
         Assert.That(Zeilen.Von(seite2).Select(zeile => zeile.Name), Is.EqualTo(new[] { "Nutzer 40", "Nutzer 41", "Nutzer 42", "Nutzer 43", "Superadmin" }));
         Assert.That(seite3.Zeilenanzahl, Is.EqualTo(0));
         Assert.That((seite1.Gesamt, seite2.Gesamt, seite3.Gesamt), Is.EqualTo((45, 45, 45)));
-        Assert.That(Zeilen.Von(seite1).Single(zeile => zeile.Kuerzel == "jb"),
-            Is.EqualTo(new Verzeichniszeile("jb", "Jonas Bauer", "jb", true, Verzeichnisbestand.AngelegtAm)));
+        var jb = Zeilen.Von(seite1).Single(zeile => zeile.Kuerzel == "jb");
+        Assert.That(jb, Is.EqualTo(new Verzeichniszeile("jb", "Jonas Bauer", "jb", true, Verzeichnisbestand.AngelegtAm, jb.BenutzerId)));
+        Assert.That(jb.BenutzerId, Is.GreaterThan(0), "die Id dient nur dem Nachlesen verwaister Boards, nie der Antwort");
         Assert.That(Zeilen.Von(seite2).Single(zeile => zeile.Kuerzel == "sa").MussPasswortAendern, Is.False);
     }
 

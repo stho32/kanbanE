@@ -15,9 +15,14 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
         """;
 
     private const string LiesListenseite = """
-        SELECT p.Kuerzel, p.Name, b.Anmeldename, b.MussPasswortAendern, b.AngelegtAm
+        SELECT p.Kuerzel, p.Name, b.Anmeldename, b.MussPasswortAendern, b.AngelegtAm, b.Id, b.GeloeschtAm
         """ + "\n" + Listenfilter + "\n" + """
-         ORDER BY p.Name    COLLATE Latin1_General_100_CI_AS_SC,
+         ORDER BY CASE
+                      WHEN b.GeloeschtAm IS NULL
+                      THEN 0
+                      ELSE 1
+                  END,
+                  p.Name    COLLATE Latin1_General_100_CI_AS_SC,
                   p.Kuerzel COLLATE Latin1_General_BIN2
         OFFSET @Ueberspringen ROWS
          FETCH NEXT @ProSeite ROWS ONLY;
@@ -76,8 +81,18 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
         return new Benutzersuchzeilen(zeilen, lesemass);
     }
 
-    private static Verzeichniszeile LiesVerzeichniszeile(SqlDataReader leser) =>
-        new(leser.GetString(0), leser.GetString(1), leser.GetString(2), leser.GetBoolean(3), leser.GetDateTimeOffset(4));
+    private static Verzeichniszeile LiesVerzeichniszeile(SqlDataReader leser)
+    {
+        DateTimeOffset? geloeschtAm = null;
+        var istGeloescht = !leser.IsDBNull(6);
+        if (istGeloescht)
+        {
+            geloeschtAm = leser.GetDateTimeOffset(6);
+        }
+
+        return new(leser.GetString(0), leser.GetString(1), leser.GetString(2), leser.GetBoolean(3), leser.GetDateTimeOffset(4), leser.GetInt32(5),
+            geloeschtAm);
+    }
 
     private static Suchzeile LiesSuchzeile(SqlDataReader leser) => new(leser.GetString(0), leser.GetString(1));
 }

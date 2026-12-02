@@ -11,4 +11,11 @@ public sealed class BenutzerzustandTests
     {
         Assert.That(Benutzerzustand.Aus(mussPasswortAendern), Is.EqualTo(zustand));
     }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void Wenn_der_benutzer_geloescht_ist_dann_ist_der_zustand_geloescht_gleich_welche_pflicht(bool mussPasswortAendern)
+    {
+        Assert.That(Benutzerzustand.Aus(mussPasswortAendern, istGeloescht: true), Is.EqualTo("geloescht"));
+    }
 }
