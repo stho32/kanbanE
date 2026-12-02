@@ -43,8 +43,9 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
         SELECT TOP (@Hoechstens)
                p.Kuerzel, p.Name, p.Art
           FROM dbo.Person p
-         WHERE CHARINDEX(@Kuerzelanfang, p.Kuerzel COLLATE Latin1_General_100_BIN2) = 1
-            OR CHARINDEX(@Suchtext,      p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
+         WHERE p.StillgelegtAm IS NULL
+           AND (CHARINDEX(@Kuerzelanfang, p.Kuerzel COLLATE Latin1_General_100_BIN2) = 1
+            OR CHARINDEX(@Suchtext,      p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0)
          ORDER BY CASE
                       WHEN p.Kuerzel = @Kuerzelanfang COLLATE Latin1_General_100_BIN2
                       THEN 0

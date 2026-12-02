@@ -18,6 +18,13 @@ public sealed class PersonenRepository
              VALUES (@Kuerzel, @Name, @Art, @AngelegtAm, @AngelegtVonBenutzerId)
         """;
 
+    private const string LegeNochAktiveStill = """
+        UPDATE dbo.Person
+           SET StillgelegtAm = @StillgelegtAm
+         WHERE Id            = @Id
+           AND StillgelegtAm IS NULL;
+        """;
+
     private const string LiesBekannteKuerzel = """
         SELECT p.Kuerzel
           FROM dbo.Person p
@@ -60,6 +67,14 @@ public sealed class PersonenRepository
         };
         var ids = await transaktion.LiesAsync(LegePersonAn, parameter, leser => leser.GetInt32(0), ct);
         return ids[0];
+    }
+
+    // Die Person bleibt lesbar (Zeiten, Zuständigkeiten, Liste); stillgelegt fehlt sie nur in der Auswahl (ADR-0043, I0134).
+    public async Task<bool> StilllegenAsync(SqlTransaktion transaktion, int personId, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@Id", personId), new("@StillgelegtAm", zeitpunkt)];
+        var stillgelegt = await transaktion.FuehreAusAsync(LegeNochAktiveStill, parameter, ct);
+        return stillgelegt == 1;
     }
 
     internal async Task<(Personenspeicherung Ausgang, int? Id)> LegeUnterObergrenzeAnAsync(
