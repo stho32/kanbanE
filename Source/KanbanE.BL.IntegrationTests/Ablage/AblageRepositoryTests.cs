@@ -1,3 +1,4 @@
+using KanbanE.BL.Ablage;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.IntegrationTests.Benutzer;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -55,5 +56,53 @@ public sealed class AblageRepositoryTests
             await repository.VermerkeAsync("/erster", benutzerId, uhr.GetUtcNow(), default));
         Assert.That(fehler!.Number, Is.EqualTo(51000));
         Assert.That(await repository.LiesAsync(default), Is.Null);
+    }
+}
+
+public sealed class AblagezeilenLesenTests
+{
+    [Test]
+    public async Task Wenn_eine_aktuelle_und_zwei_abgeloeste_zeilen_bestehen_dann_kommt_die_aktuelle_mit_festleger_und_die_frueheren_zuletzt_abgeloest_zuerst()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var verbindung = datenbank.Verbindungszeichenfolge;
+        var (repository, admin) = await AblageordnerTests.BereiteVorAsync(verbindung);
+        await Datenbank.FuehreAusAsync(verbindung, $"""
+            INSERT INTO dbo.Ablage (Pfad, FestgelegtAm, FestgelegtVonBenutzerId, AbgeloestAm, AbgeloestVonBenutzerId)
+                 VALUES (N'/srv/b', '2026-12-01T09:00:00+00:00', {admin.Id}, '2026-12-01T10:00:00+00:00', {admin.Id}),
+                        (N'/srv/a', '2026-12-01T11:00:00+00:00', {admin.Id}, NULL, NULL),
+                        (N'/srv/c', '2026-12-01T10:00:00+00:00', {admin.Id}, '2026-12-01T11:00:00+00:00', {admin.Id});
+            """);
+
+        var zeilen = await repository.LiesZeilenAsync(default);
+
+        Assert.That(zeilen.Aktuelle, Is.EqualTo(new Ablagezeile(2, "/srv/a", DateTimeOffset.Parse("2026-12-01T11:00:00+00:00"),
+            new Ablagefestleger(admin.Id, "sa"), null)));
+        Assert.That(Beschreibe(zeilen.Fruehere),
+            Is.EqualTo(new[] { "3|/srv/c|11", "1|/srv/b|10" }));
+        Assert.That(zeilen.Anzahl, Is.EqualTo(3));
+    }
+
+    [Test]
+    public async Task Wenn_keine_zeile_besteht_dann_gibt_es_keine_aktuelle_und_keine_frueheren()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var (repository, _) = await AblageordnerTests.BereiteVorAsync(datenbank.Verbindungszeichenfolge);
+
+        var zeilen = await repository.LiesZeilenAsync(default);
+
+        Assert.That(zeilen.Aktuelle, Is.Null);
+        Assert.That(zeilen.Fruehere.Anzahl, Is.Zero);
+    }
+
+    private static List<string> Beschreibe(Ablagezeilen zeilen)
+    {
+        var beschreibungen = new List<string>();
+        foreach (var zeile in zeilen)
+        {
+            beschreibungen.Add($"{zeile.Id}|{zeile.Pfad}|{zeile.AbgeloestAm:HH}");
+        }
+
+        return beschreibungen;
     }
 }

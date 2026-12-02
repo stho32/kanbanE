@@ -21,6 +21,32 @@ internal sealed class AblageRepository(string verbindungszeichenfolge)
         return zeilen.SingleOrDefault();
     }
 
+    internal async Task<Ablagezeilen> LiesZeilenAsync(CancellationToken ct)
+    {
+        const string sql = """
+            SELECT a.Id, a.Pfad, a.FestgelegtAm, a.FestgelegtVonBenutzerId, p.Kuerzel, a.AbgeloestAm
+              FROM dbo.Ablage a
+              JOIN dbo.Benutzer b ON b.Id = a.FestgelegtVonBenutzerId
+              JOIN dbo.Person p ON p.Id = b.PersonId
+            """;
+        var zeilen = await _zugriff.MitVerbindungAsync(verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(sql, [], LiesZeile, ct), ct);
+        return new Ablagezeilen(zeilen);
+    }
+
+    private static Ablagezeile LiesZeile(SqlDataReader leser)
+    {
+        DateTimeOffset? abgeloestAm = null;
+        var istAbgeloest = !leser.IsDBNull(5);
+        if (istAbgeloest)
+        {
+            abgeloestAm = leser.GetDateTimeOffset(5);
+        }
+
+        var festleger = new Ablagefestleger(leser.GetInt32(3), leser.GetString(4));
+        return new Ablagezeile(leser.GetInt32(0), leser.GetString(1), leser.GetDateTimeOffset(2), festleger, abgeloestAm);
+    }
+
     internal async Task<bool> VermerkeAsync(string pfad, int benutzerId, DateTimeOffset zeitpunkt, CancellationToken ct)
     {
         const string sql = """
