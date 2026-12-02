@@ -116,6 +116,7 @@ muster = "Source/KanbanE.Web/wwwroot/maske-bausteine.js"
 wirkung = "thema"
 thema = "Benutzerverwaltung"
 flaeche = "browser"
+direkt = ["PersonenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Benutzer*"
 wirkung = "thema"
@@ -144,11 +145,6 @@ wirkung = "thema"
 thema = "Keys"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/personen.*"
-wirkung = "thema"
-thema = "Personen"
-flaeche = "browser"
-[[regeln]]
-muster = "Source/KanbanE.Web/wwwroot/maske-bausteine.js"
 wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
