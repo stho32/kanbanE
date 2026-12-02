@@ -10,11 +10,11 @@ internal sealed class AufgabenRepository
              VALUES (@Id, @Titel, @Jetzt, @BenutzerId, @Jetzt, @BenutzerId);
         """;
 
-    // Je Kürzel eine Anweisung: ein INSERT ... SELECT aus OPENJSON prüft den Fremdschlüssel per Durchsuchen von PK_Aufgabe
+    // Je Zuständigem eine Anweisung: ein INSERT ... SELECT aus OPENJSON prüft den Fremdschlüssel per Durchsuchen von PK_Aufgabe
     // und stößt dabei auf die unbestätigten Aufgaben gleichzeitiger Anlegen (Verklemmung, Probe mit 20 gleichzeitigen).
     private const string FuegeZustaendigeEin = """
-        INSERT INTO dbo.AufgabeZustaendige (AufgabeId, Kuerzel)
-             VALUES (@Id, @Kuerzel);
+        INSERT INTO dbo.AufgabeZustaendige (AufgabeId, PersonId)
+             VALUES (@Id, @PersonId);
         """;
 
     private const string TrageNummerEin = """
@@ -24,14 +24,14 @@ internal sealed class AufgabenRepository
          WHERE Id = @Id;
         """;
 
-    public async Task EinfuegenAsync(SqlTransaktion transaktion, Guid id, Aufgabeneingabe eingabe, int benutzerId, DateTimeOffset jetzt,
-        CancellationToken ct)
+    public async Task EinfuegenAsync(SqlTransaktion transaktion, Guid id, string titel, IReadOnlyList<int> zustaendigePersonIds, int benutzerId,
+        DateTimeOffset jetzt, CancellationToken ct)
     {
-        Abfrageparameter[] aufgabe = [new("@Id", id), new("@Titel", eingabe.Titel), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId)];
+        Abfrageparameter[] aufgabe = [new("@Id", id), new("@Titel", titel), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId)];
         await transaktion.FuehreAusAsync(FuegeAufgabeEin, aufgabe, ct);
-        foreach (var kuerzel in eingabe.Zustaendige)
+        foreach (var personId in zustaendigePersonIds)
         {
-            Abfrageparameter[] zustaendige = [new("@Id", id), new("@Kuerzel", kuerzel)];
+            Abfrageparameter[] zustaendige = [new("@Id", id), new("@PersonId", personId)];
             await transaktion.FuehreAusAsync(FuegeZustaendigeEin, zustaendige, ct);
         }
     }

@@ -81,16 +81,17 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
             return new Gespeichert(new Aufgabenanlageergebnis.UnzulaessigeSpalte(boardId), null);
         }
 
-        var unbekannte = await _personen.UnbekannteKuerzelAsync(tx, eingabe.Zustaendige.AlsListe(), ct);
-        if (unbekannte.Count > 0)
+        var zustaendige = await _personen.LoeseKuerzelAufAsync(tx, eingabe.Zustaendige.AlsListe(), ct);
+        var sindUnbekannteDabei = zustaendige.Unbekannte.Count > 0;
+        if (sindUnbekannteDabei)
         {
-            return new Gespeichert(new Aufgabenanlageergebnis.UnbekannteZustaendige(boardId, new Kuerzelliste(unbekannte)), null);
+            return new Gespeichert(new Aufgabenanlageergebnis.UnbekannteZustaendige(boardId, new Kuerzelliste(zustaendige.Unbekannte)), null);
         }
 
         var id = neueKennung();
         var jetzt = uhr.GetUtcNow();
-        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.PersonId, eingabe.Titel, eingabe.Zustaendige.AlsListe(), jetzt);
-        await _aufgaben.EinfuegenAsync(tx, id, eingabe, benutzer.Id, jetzt, ct);
+        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.PersonId, eingabe.Titel, zustaendige.PersonIds, jetzt);
+        await _aufgaben.EinfuegenAsync(tx, id, eingabe.Titel, zustaendige.PersonIds, benutzer.Id, jetzt, ct);
         await _plaetze.PlatziereObenAsync(tx, ort, id, ct);
         var ereignis = await _ereignisse.AufgabeAngelegtAnhaengenAsync(tx, anlage, ct);
         await _ereignisse.ZugangAnhaengenAsync(tx, anlage, ct);

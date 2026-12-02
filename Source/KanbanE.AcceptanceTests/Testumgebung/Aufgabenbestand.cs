@@ -32,9 +32,10 @@ internal static class Aufgabenbestand
         """;
 
     private const string LiesZustaendige = """
-        SELECT STRING_AGG(z.Kuerzel, ',') WITHIN GROUP (ORDER BY z.Kuerzel)
+        SELECT STRING_AGG(p.Kuerzel, ',') WITHIN GROUP (ORDER BY p.Kuerzel)
           FROM dbo.Aufgabe a
           JOIN dbo.AufgabeZustaendige z ON z.AufgabeId = a.Id
+          JOIN dbo.Person             p ON p.Id = z.PersonId
          WHERE a.Id = @Id;
         """;
 

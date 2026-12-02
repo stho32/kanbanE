@@ -37,7 +37,7 @@ public sealed class AufgabeAnlegenTests
               JOIN dbo.Nummernkreis k ON k.Id = a.NummernkreisId
              WHERE a.Id = '{Kennung}';
             """), Is.EqualTo($"Login reparieren|entwicklung|1|{welt.Mi.Id}|1"));
-        Assert.That(await ZeileAsync(welt, "SELECT STRING_AGG(Kuerzel, ',') FROM dbo.AufgabeZustaendige;"), Is.EqualTo("mi"));
+        Assert.That(await ZeileAsync(welt, "SELECT STRING_AGG(PersonId, ',') FROM dbo.AufgabeZustaendige;"), Is.EqualTo($"{welt.Mi.PersonId}"));
         Assert.That(await ZeileAsync(welt, "SELECT CONCAT(SpalteId, '|', Position, '|', AufgabeId) FROM dbo.Platz;"),
             Is.EqualTo($"{zuErledigen.Id}|0|{Kennung}"));
         Assert.That(await ZeileAsync(welt, "SELECT CONCAT(Art, '|', BenutzerId, '|', ISNULL(PersonId, -1), '|', BoardId, '|', Nachgetragen) FROM dbo.AufgabeEreignis;"),
@@ -47,7 +47,7 @@ public sealed class AufgabeAnlegenTests
         Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, "SELECT Zeitpunkt FROM dbo.AufgabeEreignis"), Is.EqualTo(Boardwelt.Zehn));
         using var wert = JsonDocument.Parse((string)(await Datenbank.LiesWertAsync(welt.Verbindung, "SELECT NeuerWert FROM dbo.AufgabeEreignis"))!);
         Assert.That(wert.RootElement.GetProperty("titel").GetString(), Is.EqualTo("Login reparieren"));
-        Assert.That(wert.RootElement.GetProperty("zustaendige")[0].GetString(), Is.EqualTo("mi"));
+        Assert.That(wert.RootElement.GetProperty("zustaendigeIds")[0].GetInt32(), Is.EqualTo(welt.Mi.PersonId));
         Assert.That(wert.RootElement.TryGetProperty("nummer", out _), Is.False, "die Nummer steht in der Zeile der Aufgabe");
         var beleg = verteiler.Meldungen.Single();
         Assert.That(beleg.WarSichtbar, Is.True, "gemeldet erst nach dem Commit");

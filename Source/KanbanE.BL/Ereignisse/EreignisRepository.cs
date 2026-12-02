@@ -62,7 +62,7 @@ internal sealed class EreignisRepository
           FROM @Geschrieben;
         """;
 
-    // Der Wert hält Titel, Zuständige, Board und Spalte fest; die Nummer steht in der Zeile der Aufgabe.
+    // Der Wert hält Titel, Zuständige (Person-Ids), Board und Spalte fest; die Nummer steht in der Zeile der Aufgabe (ADR-0049).
     public async Task<GeschriebenesEreignis> AufgabeAngelegtAnhaengenAsync(SqlTransaktion transaktion, Aufgabenanlage anlage,
         CancellationToken ct)
     {
@@ -70,7 +70,7 @@ internal sealed class EreignisRepository
         var wert = JsonSerializer.Serialize(new
         {
             titel = anlage.Titel,
-            zustaendige = anlage.Zustaendige,
+            zustaendigeIds = anlage.ZustaendigePersonIds,
             boardId = anlage.BoardId,
             spalteId = anlage.SpalteId
         });

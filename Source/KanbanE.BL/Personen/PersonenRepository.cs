@@ -25,34 +25,42 @@ public sealed class PersonenRepository
            AND StillgelegtAm IS NULL;
         """;
 
-    private const string LiesBekannteKuerzel = """
-        SELECT p.Kuerzel
-          FROM dbo.Person p
-          JOIN OPENJSON(@Kuerzel) j ON p.Kuerzel COLLATE Latin1_General_100_BIN2 = j.value COLLATE Latin1_General_100_BIN2;
+    // Kürzel bestehen nur aus Kleinbuchstaben und Ziffern; der Binärvergleich unterscheidet Groß- und Kleinschreibung.
+    // SQL Server füllt beim Vergleich mit Leerzeichen auf, auch unter BIN2: erst die gleiche Länge macht „mi “ zu einem fremden Kürzel.
+    private const string LiesPersonenZuKuerzeln = """
+        SELECT CAST(j.[key] AS INT), p.Id
+          FROM OPENJSON(@Kuerzel) j
+          JOIN dbo.Person         p ON p.Kuerzel COLLATE Latin1_General_100_BIN2 = j.value COLLATE Latin1_General_100_BIN2
+                                   AND DATALENGTH(p.Kuerzel) = DATALENGTH(j.value);
         """;
 
-    // Kürzel bestehen nur aus Kleinbuchstaben und Ziffern; der Vergleich unterscheidet darum Groß- und Kleinschreibung.
-    public async Task<IReadOnlyList<string>> UnbekannteKuerzelAsync(SqlTransaktion transaktion, IReadOnlyList<string> kuerzel, CancellationToken ct)
+    // Die einzige Auflösung Kürzel → Person: Zuständigkeiten und Ereignis verwenden dieselben Ids.
+    internal async Task<Kuerzelaufloesung> LoeseKuerzelAufAsync(SqlTransaktion transaktion, IReadOnlyList<string> kuerzel, CancellationToken ct)
     {
         if (kuerzel.Count == 0)
         {
-            return [];
+            return new Kuerzelaufloesung([], []);
         }
 
         Abfrageparameter[] parameter = [new("@Kuerzel", JsonSerializer.Serialize(kuerzel))];
-        var bekannte = await transaktion.LiesAsync(LiesBekannteKuerzel, parameter, leser => leser.GetString(0), ct);
-        var bekannteKuerzel = new HashSet<string>(bekannte, StringComparer.Ordinal);
+        var treffer = await transaktion.LiesAsync(LiesPersonenZuKuerzeln, parameter, leser => (Stelle: leser.GetInt32(0), PersonId: leser.GetInt32(1)), ct);
+        var personIdJeStelle = treffer.ToDictionary(eintrag => eintrag.Stelle, eintrag => eintrag.PersonId);
+        var personIds = new List<int>();
         var unbekannte = new List<string>();
-        foreach (var eintrag in kuerzel)
+        for (var stelle = 0; stelle < kuerzel.Count; stelle++)
         {
-            var istUnbekannt = !bekannteKuerzel.Contains(eintrag);
-            if (istUnbekannt)
+            var istBekannt = personIdJeStelle.TryGetValue(stelle, out var personId);
+            if (istBekannt)
             {
-                unbekannte.Add(eintrag);
+                personIds.Add(personId);
+            }
+            else
+            {
+                unbekannte.Add(kuerzel[stelle]);
             }
         }
 
-        return unbekannte;
+        return new Kuerzelaufloesung(personIds, unbekannte);
     }
 
     public async Task<int> LegeAnAsync(SqlTransaktion transaktion, NeuePerson person, CancellationToken ct)

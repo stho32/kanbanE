@@ -25,8 +25,9 @@ internal sealed class BoardleseRepository(string verbindung)
                (
                    SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
                           (
-                              SELECT STRING_AGG(z.Kuerzel, ',') WITHIN GROUP (ORDER BY z.Kuerzel)
+                              SELECT STRING_AGG(zp.Kuerzel, ',') WITHIN GROUP (ORDER BY zp.Kuerzel)
                                 FROM dbo.AufgabeZustaendige z
+                                JOIN dbo.Person             zp ON zp.Id = z.PersonId
                                WHERE z.AufgabeId = p.AufgabeId
                           ) AS Zustaendige
                      FROM dbo.Platz p
@@ -55,8 +56,9 @@ internal sealed class BoardleseRepository(string verbindung)
                (
                    SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
                           (
-                              SELECT STRING_AGG(z.Kuerzel, ',') WITHIN GROUP (ORDER BY z.Kuerzel)
+                              SELECT STRING_AGG(zp.Kuerzel, ',') WITHIN GROUP (ORDER BY zp.Kuerzel)
                                 FROM dbo.AufgabeZustaendige z
+                                JOIN dbo.Person             zp ON zp.Id = z.PersonId
                                WHERE z.AufgabeId = p.AufgabeId
                           ) AS Zustaendige
                      FROM dbo.Platz p
@@ -86,8 +88,9 @@ internal sealed class BoardleseRepository(string verbindung)
                (
                    SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
                           (
-                              SELECT STRING_AGG(z.Kuerzel, ',') WITHIN GROUP (ORDER BY z.Kuerzel)
+                              SELECT STRING_AGG(zp.Kuerzel, ',') WITHIN GROUP (ORDER BY zp.Kuerzel)
                                 FROM dbo.AufgabeZustaendige z
+                                JOIN dbo.Person             zp ON zp.Id = z.PersonId
                                WHERE z.AufgabeId = p.AufgabeId
                           ) AS Zustaendige
                      FROM dbo.Platz p

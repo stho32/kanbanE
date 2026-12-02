@@ -101,6 +101,44 @@ public sealed class AufgabeAnlegenTests
         Assert.That((await fall.KartenAsync(ZuErledigen)).Single().Titel, Is.EqualTo(gespeichert));
     }
 
+    // Angriffsmatrix I0196 A1–A6 über die API: ein Kürzel wird Zeichen für Zeichen aufgelöst oder abgewiesen, nie über
+    // Groß/Klein, Leerraum, ähnlich aussehende Zeichen, Breitenvarianten oder eine Zahl, die zufällig eine Id ist.
+    [Test]
+    public async Task Wenn_ein_Zustaendiger_nur_aehnlich_aussieht_eine_Id_ist_oder_kein_Text_ist_dann_ist_es_400_und_es_entsteht_nichts()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        var bestandVorher = await fall.BestandAsync();
+        string[][] unbekannte =
+        [
+            ["MI"], ["Mi"], ["mI"], [" mi"], ["mi "], ["mi\t"], ["mi\u00a0"], ["mi\u200b"], ["mi\n"], ["m\u0456"], ["\uff4d\uff49"],
+            ["m\u0131"], ["\u217fi"], ["mi\u0307"], [""], ["abcdefghi"], ["1"], ["2"], ["mi", "mi "]
+        ];
+        string[] ungueltige = ["[2]", "[2.0]", "[true]", "[null]", """[["mi"]]""", """[{"id":2}]""", "\"mi\""];
+
+        var erwartet = new List<string>();
+        var bekommen = new List<string>();
+        foreach (var zustaendige in unbekannte)
+        {
+            var rumpf = JsonSerializer.Serialize(new { titel = "Login reparieren", board = "entwicklung", zustaendige });
+            erwartet.Add($"{rumpf} -> 400 zustaendige.unbekannt");
+            bekommen.Add($"{rumpf} -> {Abweisung(await fall.WennEinClientDenRumpfSendetAsync(mi, rumpf))}");
+        }
+
+        foreach (var zustaendige in ungueltige)
+        {
+            var rumpf = $$"""{"titel":"Login reparieren","board":"entwicklung","zustaendige":{{zustaendige}}}""";
+            erwartet.Add($"{rumpf} -> 400 zustaendige.ungueltig");
+            bekommen.Add($"{rumpf} -> {Abweisung(await fall.WennEinClientDenRumpfSendetAsync(mi, rumpf))}");
+        }
+
+        Assert.That(bekommen, Is.EqualTo(erwartet));
+        Assert.That(await fall.BestandAsync(), Is.EqualTo(bestandVorher), "in keinem Fehlfall entsteht etwas, der Kreis steht");
+        var angelegt = AufgabeAnlegen.DannIstAngelegt(await fall.WennEinClientAnlegtAsync(mi, "Login reparieren", zustaendige: ["mi"]),
+            "entwicklung#1", "Login reparieren", ZuErledigen, "mi");
+        Assert.That(await fall.ZustaendigeInDerDatenbankAsync(angelegt.Id), Is.EqualTo("mi"), "Positivkontrolle: das genaue Kürzel");
+    }
+
     [TestCase("""{"titel":"","board":"entwicklung"}""", "titel.ungueltig")]
     [TestCase("""{"titel":"   ","board":"entwicklung"}""", "titel.ungueltig")]
     [TestCase("""{"titel":"Login\nreparieren","board":"entwicklung"}""", "titel.ungueltig")]
@@ -304,4 +342,16 @@ public sealed class AufgabeAnlegenTests
         "Zweihundert Zeichen außerhalb der Grundebene" => string.Concat(Enumerable.Repeat(char.ConvertFromUtf32(0x1F600), 200)),
         _ => beschreibung
     };
+
+    private static string Abweisung(Apiantwort antwort)
+    {
+        var fehler = "";
+        if (antwort.Status == 400)
+        {
+            using var json = JsonDocument.Parse(antwort.Inhalt);
+            fehler = json.RootElement.GetProperty("fehler").GetString()!;
+        }
+
+        return $"{antwort.Status} {fehler}";
+    }
 }
