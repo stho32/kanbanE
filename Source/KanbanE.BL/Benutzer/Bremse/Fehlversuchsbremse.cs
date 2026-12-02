@@ -46,6 +46,12 @@ public sealed class Fehlversuchsbremse
         }
     }
 
+    // Ein neu gesetztes Passwort beendet die Sperre (R00036): die Fehlversuche galten dem alten.
+    public void SetzeZurueck(Zaehlschluessel schluessel)
+    {
+        LoescheEintrag(schluessel);
+    }
+
     internal void LoescheEintrag(Zaehlschluessel schluessel)
     {
         lock (_sperre)

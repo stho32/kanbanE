@@ -2,6 +2,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Bremse;
+using KanbanE.BL.Benutzerverwaltung.Passwortsetzen;
 using KanbanE.BL.IntegrationTests.Benutzer.Anmelden;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using Microsoft.Data.SqlClient;
@@ -180,16 +181,25 @@ public class PasswortpflichtWechselTests
     {
         await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
         var fall = await LegeJbMitPflichtUndZweiSitzungenAnAsync(datenbank);
-        var neugesetzt = new Passwort(new Zufall()).Hashe("Neugesetzt-vom-Superadmin");
-        var repository = new RepositoryMitPflichthaken(fall.Repository, () => SetzeNeuAsync(datenbank, fall.Id, neugesetzt));
+        var superadmin = await LegeSuperadminAnAsync(datenbank);
+        var verfahren = new Passwort(new Zufall());
+        var uhr = new GestellteUhr(Beginn);
+        var neusetzen = new PasswortSetzen(fall.Repository, verfahren, new Fehlversuchsbremse(uhr), uhr);
+        Passwortsetzergebnis? dazwischen = null;
+        var repository = new RepositoryMitPflichthaken(fall.Repository, async () =>
+        {
+            dazwischen ??= await neusetzen.SetzeAsync(superadmin, "mi", "Neugesetzt-vom-Superadmin");
+        });
 
-        var ergebnis = await Neu(repository, new Passwort(new Zufall())).AendernAsync(fall.Id, fall.W1.IdHash, true, Vergebenes, Eigenes);
+        var ergebnis = await Neu(repository, verfahren).AendernAsync(fall.Id, fall.W1.IdHash, true, Vergebenes, Eigenes);
 
+        Assert.That(dazwischen, Is.EqualTo(new Passwortsetzergebnis(Passwortsetzausgang.Gesetzt, 2)), "Positivkontrolle: das Neusetzen lief im Haken");
         Assert.That(ergebnis.Ausgang, Is.EqualTo(Passwortaenderungsausgang.BisherigesFalsch));
         Assert.That(await PflichtAsync(datenbank, fall.Id), Is.EqualTo(1));
-        Assert.That(await AnmeldeRepositoryTests.HashVonMiAsync(datenbank), Is.EqualTo(neugesetzt.Wert));
+        Assert.That(verfahren.Stimmt(new Passworthash(await AnmeldeRepositoryTests.HashVonMiAsync(datenbank)), "Neugesetzt-vom-Superadmin"), Is.True);
         Assert.That(await AnmeldeRepositoryTests.IdHashesAsync(datenbank), Is.Empty, "Die Sitzungen des Neusetzens bleiben weg.");
-        Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.BenutzerEreignis"), Is.Zero);
+        Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT COUNT(*) FROM dbo.BenutzerEreignis"), Is.EqualTo(1),
+            "nur die Zeile des Neusetzens, keine des Wechsels");
     }
 
     [Test]
@@ -234,15 +244,18 @@ public class PasswortpflichtWechselTests
         return new JbMitPflicht(repository, id, hash, w1, w2);
     }
 
-    // Testumgebung für „Passwort neu setzen“ (I0020), bis der Weg besteht: neuer Hash, Pflicht, Sitzungen weg — eine Transaktion.
-    private static Task SetzeNeuAsync(Testdatenbank datenbank, int id, Passworthash hash) =>
-        Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"""
-            SET XACT_ABORT ON;
-            BEGIN TRANSACTION;
-            UPDATE dbo.Benutzer SET PasswortHash = '{hash.Wert}', MussPasswortAendern = 1 WHERE Id = {id};
-            DELETE FROM dbo.Sitzung WHERE BenutzerId = {id};
-            COMMIT TRANSACTION;
+    private static async Task<AngemeldeterBenutzer> LegeSuperadminAnAsync(Testdatenbank datenbank)
+    {
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, """
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 VALUES (N'sa', N'Superadmin', 1, SYSDATETIMEOFFSET());
+
+            INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                 VALUES (SCOPE_IDENTITY(), N'superadmin', 'sa-hash', 1, 0, SYSDATETIMEOFFSET());
             """);
+        var id = (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1"))!;
+        return new AngemeldeterBenutzer(id, "superadmin", "sa", true, "idhash-sa", false);
+    }
 
     private const string NachbarHash = "nachbar-hash-bleibt";
 
