@@ -176,7 +176,7 @@ public class ArchitekturTests
     [TestCase("ALTER TABLE dbo.AufgabeEreignis SWITCH TO dbo.Leer;")]
     [TestCase("EXEC sp_rename N'dbo.BoardEreignis', N'Alt';")]
     [TestCase("DROP TABLE dbo.Spaltenwechsel;")]
-    [TestCase("SELECT * INTO dbo.Kopie FROM dbo.BenutzerEreignis;")]
+    [TestCase("SELECT Nr INTO dbo.Kopie FROM dbo.BenutzerEreignis;")]
     public void R4_die_Pruefung_auf_Umgehung_der_Historie_erkennt(string umgehung)
     {
         Assert.That(UmgehungDerHistorie().IsMatch(umgehung), Is.True);

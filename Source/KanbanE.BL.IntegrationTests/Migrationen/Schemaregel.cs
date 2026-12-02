@@ -7,7 +7,7 @@ namespace KanbanE.BL.IntegrationTests.Migrationen;
 internal static class Schemaregel
 {
     // Befristet bis zur genannten Karte; fällt die Ausnahme dort nicht weg, wird die Regel rot (Ausnahme ohne Befund).
-    public static readonly string[] Ausnahmen =
+    private static readonly IReadOnlyList<string> Ausnahmen =
     [
         // #110 I0110 Signale setzen und zurücknehmen
         "pk-fachlich:Signal.Schluessel",

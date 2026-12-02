@@ -18,7 +18,7 @@ namespace KanbanE.BL.IntegrationTests.Ereignisse;
 [TestFixture]
 public sealed class EreignisinhalteTests
 {
-    private static readonly string[] FachlicheSchluessel = ["kuerzel", "slug", "zustaendige"];
+    private static readonly IReadOnlyList<string> FachlicheSchluessel = ["kuerzel", "slug", "zustaendige"];
 
     [Test]
     public async Task Wenn_jede_Schreibstelle_ein_Ereignis_schreibt_dann_enthaelt_kein_Wert_einen_Kuerzel_Slug_oder_Zustaendige_Schluessel()
