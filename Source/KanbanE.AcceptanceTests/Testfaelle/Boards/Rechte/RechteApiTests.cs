@@ -30,13 +30,15 @@ public sealed class RechteApiTests
         Assert.That((await vergabe.WennGibtAsync("ab", "fr", "eingeladen")).Status, Is.EqualTo(200), "ab verwaltet mit");
         Assert.That((await vergabe.WennEntziehtAsync("ab", "fr")).Status, Is.EqualTo(204));
         var ereignisse = await vergabe.RechtereignisseAsync();
-        Assert.That(ereignisse.Take(4).Select(e => (e.Art, e.AlterWert, e.NeuerWert, e.Handelnder)), Is.EqualTo(new[]
+        Assert.That(ereignisse.Take(4).Select(e => (e.Art, e.AlteStufe, e.NeueStufe, e.Ziel, e.Handelnder)), Is.EqualTo(new[]
         {
-            ("recht.gewaehrt", (string?)null, (string?)"""{"kuerzel":"jb","stufe":"eingeladen"}""", "mi"),
-            ("recht.gewaehrt", null, """{"kuerzel":"tk","stufe":"bearbeiten"}""", "mi"),
-            ("recht.gewaehrt", null, """{"kuerzel":"ab","stufe":"administrator"}""", "mi"),
-            ("recht.entzogen", """{"kuerzel":"tk","stufe":"bearbeiten"}""", null, "mi")
+            ("recht.gewaehrt", (string?)null, (string?)"eingeladen", "jb", "mi"),
+            ("recht.gewaehrt", null, "bearbeiten", "tk", "mi"),
+            ("recht.gewaehrt", null, "administrator", "ab", "mi"),
+            ("recht.entzogen", "bearbeiten", null, "tk", "mi")
         }));
+        Assert.That(await Testumgebung.Rechtebestand.AlleEreigniswerteAsync(vergabe.Verbindung), Does.Not.Contain("kuerzel"),
+            "Ziele stehen als Benutzer-Id, nie als Kürzel");
         Assert.That(await Testumgebung.Rechtebestand.AlleEreigniswerteAsync(vergabe.Verbindung), Does.Not.Contain(Rechtevergabe.MarkeAnmeldename));
     }
 

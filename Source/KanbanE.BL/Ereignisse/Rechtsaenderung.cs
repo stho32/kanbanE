@@ -1,5 +1,6 @@
 namespace KanbanE.BL.Ereignisse;
 
-// Ziel nur über das unveränderliche Kürzel, nie über Anmeldename oder Id; Stufen als Wort.
-internal sealed record Rechtsaenderung(string Art, int BoardId, string Kuerzel, string? AlteStufe, string? NeueStufe, int BenutzerId,
+// Das Ziel steht als Benutzer-Id (der Primärschlüssel), nie als Kürzel oder Anmeldename: das Ereignis ist unveränderlich,
+// Kürzel und Name werden erst beim Lesen aufgelöst. Stufen als Wort.
+internal sealed record Rechtsaenderung(string Art, int BoardId, int ZielBenutzerId, string? AlteStufe, string? NeueStufe, int BenutzerId,
     int? PersonId, DateTimeOffset Zeitpunkt);

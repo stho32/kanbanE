@@ -3,7 +3,8 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testumgebung;
 
-internal sealed record Rechtereignis(string Art, string? AlterWert, string? NeuerWert, string Handelnder);
+internal sealed // Ziel und Stufen sind aus dem gespeicherten Wert aufgelöst: der Wert selbst trägt nur die Benutzer-Id des Ziels.
+internal sealed record Rechtereignis(string Art, string? AlteStufe, string? NeueStufe, string Ziel, string Handelnder);
 
 // Bestände und Nachweise, die keine Anwendungsabfrage hergibt: Benutzer mit Namen, Zustand der Rechte, Ereignisse (bis I0043).
 internal static class Rechtebestand
@@ -57,11 +58,13 @@ internal static class Rechtebestand
         await verbindung.OpenAsync();
         await using var befehl = verbindung.CreateCommand();
         befehl.CommandText = """
-            SELECT e.Art, e.AlterWert, e.NeuerWert, p.Kuerzel
+            SELECT e.Art, JSON_VALUE(e.AlterWert, '$.stufe'), JSON_VALUE(e.NeuerWert, '$.stufe'), zp.Kuerzel, p.Kuerzel
               FROM dbo.BoardEreignis e
               JOIN dbo.Board         b ON b.Id = e.BoardId
               JOIN dbo.Benutzer      u ON u.Id = e.BenutzerId
               JOIN dbo.Person        p ON p.Id = u.PersonId
+              JOIN dbo.Benutzer      z ON z.Id = CAST(JSON_VALUE(COALESCE(e.NeuerWert, e.AlterWert), '$.benutzerId') AS INT)
+              JOIN dbo.Person       zp ON zp.Id = z.PersonId
              WHERE b.Slug = @Slug
                AND e.Art LIKE 'recht.%'
              ORDER BY e.Nr;
@@ -71,7 +74,7 @@ internal static class Rechtebestand
         var ereignisse = new List<Rechtereignis>();
         while (await leser.ReadAsync())
         {
-            ereignisse.Add(new Rechtereignis(leser.GetString(0), TextOderNull(leser, 1), TextOderNull(leser, 2), leser.GetString(3)));
+            ereignisse.Add(new Rechtereignis(leser.GetString(0), TextOderNull(leser, 1), TextOderNull(leser, 2), leser.GetString(3), leser.GetString(4)));
         }
 
         return ereignisse;

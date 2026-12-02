@@ -88,7 +88,7 @@ public sealed class RechtEntziehen
     {
         await _rechte.LoescheAsync(tx, boardId, ziel.Id, ct);
         await _haken.NachDemSchreiben();
-        var aenderung = new Rechtsaenderung("recht.entzogen", boardId, ziel.Kuerzel, Stufenregel.Wort(zeile.Stufe), null, aufrufer.Id,
+        var aenderung = new Rechtsaenderung("recht.entzogen", boardId, ziel.Id, Stufenregel.Wort(zeile.Stufe), null, aufrufer.Id,
             aufrufer.PersonId, _uhr.GetUtcNow());
         var meldung = await _ereignisse.RechtsaenderungAnhaengenAsync(tx, aenderung, ct);
         return new Entzugsausgang(new Entzugsergebnis.Entzogen(boardId, ziel.Id, zeile.Stufe), meldung);

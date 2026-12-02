@@ -31,9 +31,9 @@ public sealed class RechtSetzenTests
         var ereignisse = await welt.RechtereignisseAsync(board);
         Assert.That(ereignisse.Select(e => (e.Art, e.AlterWert, e.NeuerWert)), Is.EqualTo(new[]
         {
-            ("recht.gewaehrt", (string?)null, (string?)"""{"kuerzel":"jb","stufe":"eingeladen"}"""),
-            ("recht.gewaehrt", null, """{"kuerzel":"tk","stufe":"bearbeiten"}"""),
-            ("recht.gewaehrt", null, """{"kuerzel":"ab","stufe":"administrator"}""")
+            ("recht.gewaehrt", (string?)null, (string?)Wert(welt.Jb, "eingeladen")),
+            ("recht.gewaehrt", null, Wert(welt.Tk, "bearbeiten")),
+            ("recht.gewaehrt", null, Wert(welt.Ab, "administrator"))
         }));
         Assert.That(ereignisse.All(e => e.BenutzerId == welt.Mi.Id && e.PersonId == welt.Mi.PersonId && !e.Nachgetragen && e.Zeitpunkt == seit),
             Is.True, "Handelnde ist mi, nichts nachgetragen, Zeit aus der Uhr");
@@ -80,8 +80,8 @@ public sealed class RechtSetzenTests
         var ereignisse = await welt.RechtereignisseAsync(board);
         Assert.That(ereignisse.Select(e => (e.Art, e.AlterWert, e.NeuerWert)), Is.EqualTo(new[]
         {
-            ("recht.geaendert", (string?)"""{"kuerzel":"tk","stufe":"bearbeiten"}""", (string?)"""{"kuerzel":"tk","stufe":"eingeladen"}"""),
-            ("recht.geaendert", """{"kuerzel":"tk","stufe":"eingeladen"}""", """{"kuerzel":"tk","stufe":"administrator"}""")
+            ("recht.geaendert", (string?)Wert(welt.Tk, "bearbeiten"), (string?)Wert(welt.Tk, "eingeladen")),
+            ("recht.geaendert", Wert(welt.Tk, "eingeladen"), Wert(welt.Tk, "administrator"))
         }));
     }
 
@@ -140,6 +140,30 @@ public sealed class RechtSetzenTests
         Assert.That(koerper.Lesungen, Is.EqualTo(1));
         Assert.That(await welt.RechteAsync(board), Is.EqualTo("jb=1,mi=3,tk=2"), "Entwicklung bleibt unberührt");
         Assert.That(await welt.RechteAsync(marketing), Is.EqualTo("fr=3,xa=3"));
+    }
+
+    [Test]
+    public async Task Wenn_mi_tk_vergibt_aendert_und_entzieht_dann_verweisen_die_drei_Ereignisse_per_Benutzer_Id_und_nie_per_Kuerzel()
+    {
+        await using var welt = await Rechtewelt.AnlegenAsync();
+        var board = await welt.LegeBoardAnAsync(welt.Mi, "Entwicklung");
+        var setzen = new RechtSetzen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler());
+        var entziehen = new RechtEntziehen(welt.Verbindung, welt.Uhr, new LeererEreignisverteiler());
+
+        await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "tk", Koerper("bearbeiten"), default);
+        await setzen.AusfuehrenAsync(welt.Mi, "entwicklung", "tk", Koerper("eingeladen"), default);
+        await entziehen.AusfuehrenAsync(welt.Mi, "entwicklung", "tk", default);
+
+        var ereignisse = await welt.RechtereignisseAsync(board);
+        Assert.That(ereignisse.Select(e => e.Art), Is.EqualTo(new[] { "recht.gewaehrt", "recht.geaendert", "recht.entzogen" }));
+        Assert.That(ereignisse.Select(e => (e.AlterWert, e.NeuerWert)), Is.EqualTo(new[]
+        {
+            ((string?)null, (string?)Wert(welt.Tk, "bearbeiten")),
+            (Wert(welt.Tk, "bearbeiten"), Wert(welt.Tk, "eingeladen")),
+            (Wert(welt.Tk, "eingeladen"), (string?)null)
+        }));
+        var texte = string.Concat(ereignisse.Select(e => $"{e.AlterWert}{e.NeuerWert}"));
+        Assert.That(texte, Does.Not.Contain("kuerzel").And.Not.Contain("\"tk\"").And.Not.Contain(Rechtewelt.MarkeAnmeldename).And.Not.Contain("\"tom\""));
     }
 
     [Test]

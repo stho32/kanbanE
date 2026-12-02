@@ -1,4 +1,5 @@
 using System.Text;
+using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 
 namespace KanbanE.BL.IntegrationTests.Boards.Rechte;
@@ -10,6 +11,9 @@ internal static class Rechteproben
 
     public static Func<CancellationToken, Task<Rohkoerper>> RoherKoerper(string inhalt) =>
         _ => Task.FromResult<Rohkoerper>(new Rohkoerper.KoerperGelesen(Encoding.UTF8.GetBytes(inhalt)));
+
+    // Ereigniswert eines Rechts: das Ziel als Benutzer-Id (nie als Kürzel), die Stufe als Wort.
+    public static string Wert(AngemeldeterBenutzer ziel, string stufe) => $$"""{"benutzerId":{{ziel.Id}},"stufe":"{{stufe}}"}""";
 
     // Zählt, ob der Körper gelesen wurde: wer das Board nicht verwaltet, darf ihn nie auslösen.
     public sealed class GezaehlterKoerper(string stufe)

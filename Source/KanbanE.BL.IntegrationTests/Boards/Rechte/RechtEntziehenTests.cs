@@ -33,10 +33,10 @@ public sealed class RechtEntziehenTests
         var ereignisse = await welt.RechtereignisseAsync(board);
         Assert.That(ereignisse.Take(4).Select(e => (e.Art, e.AlterWert, e.NeuerWert)), Is.EqualTo(new[]
         {
-            ("recht.gewaehrt", (string?)null, (string?)"""{"kuerzel":"jb","stufe":"eingeladen"}"""),
-            ("recht.gewaehrt", null, """{"kuerzel":"tk","stufe":"bearbeiten"}"""),
-            ("recht.gewaehrt", null, """{"kuerzel":"ab","stufe":"administrator"}"""),
-            ("recht.entzogen", """{"kuerzel":"tk","stufe":"bearbeiten"}""", null)
+            ("recht.gewaehrt", (string?)null, (string?)Wert(welt.Jb, "eingeladen")),
+            ("recht.gewaehrt", null, Wert(welt.Tk, "bearbeiten")),
+            ("recht.gewaehrt", null, Wert(welt.Ab, "administrator")),
+            ("recht.entzogen", Wert(welt.Tk, "bearbeiten"), null)
         }));
         Assert.That(ereignisse.Any(e => $"{e.AlterWert}{e.NeuerWert}".Contains(Rechtewelt.MarkeAnmeldename, StringComparison.Ordinal)), Is.False);
         Assert.That(verteiler.Meldungen.Select(m => (m.Ereignis.Art, m.WarSichtbar)).Skip(3).First(), Is.EqualTo(("recht.entzogen", true)));

@@ -115,21 +115,21 @@ internal sealed class EreignisRepository
         [
             new("@BoardId", aenderung.BoardId), new("@Jetzt", aenderung.Zeitpunkt), new("@BenutzerId", aenderung.BenutzerId),
             new("@PersonId", OptionaleId(aenderung.PersonId)), new("@Art", aenderung.Art),
-            new("@AlterWert", Rechtswert(aenderung.Kuerzel, aenderung.AlteStufe)),
-            new("@NeuerWert", Rechtswert(aenderung.Kuerzel, aenderung.NeueStufe))
+            new("@AlterWert", Rechtswert(aenderung.ZielBenutzerId, aenderung.AlteStufe)),
+            new("@NeuerWert", Rechtswert(aenderung.ZielBenutzerId, aenderung.NeueStufe))
         ];
         var nummern = await transaktion.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), aenderung.BoardId, aenderung.Art, aenderung.Zeitpunkt);
     }
 
-    private static object Rechtswert(string kuerzel, string? stufe)
+    private static object Rechtswert(int zielBenutzerId, string? stufe)
     {
         if (stufe is null)
         {
             return DBNull.Value;
         }
 
-        return JsonSerializer.Serialize(new { kuerzel, stufe });
+        return JsonSerializer.Serialize(new { benutzerId = zielBenutzerId, stufe });
     }
 
     public async Task<GeschriebenesEreignis> BoardAngelegtAnhaengenAsync(SqlTransaktion transaktion,

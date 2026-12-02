@@ -124,7 +124,7 @@ public sealed class RechtSetzen
         }
 
         await _haken.NachDemSchreiben();
-        var aenderung = new Rechtsaenderung(art, boardId, ziel.Kuerzel, WortOderNichts(vorher), Stufenregel.Wort(gewuenscht), aufrufer.Id,
+        var aenderung = new Rechtsaenderung(art, boardId, ziel.Id, WortOderNichts(vorher), Stufenregel.Wort(gewuenscht), aufrufer.Id,
             aufrufer.PersonId, jetzt);
         var meldung = await _ereignisse.RechtsaenderungAnhaengenAsync(tx, aenderung, ct);
         var ergebnis = new Rechtergebnis.RechtGesetzt(boardId, Eintrag(aufrufer, ziel, gewuenscht, jetzt), vorher, WurdeGeaendert: true);
