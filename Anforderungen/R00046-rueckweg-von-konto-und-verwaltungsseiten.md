@@ -41,7 +41,7 @@ Als Mitarbeiterin `mi`, die zwischendurch einen API-Key anlegt oder ihr Passwort
 **Szenario: Jede Konto- und Verwaltungsseite**
 - **Gegeben** `sa` hat zuletzt „Entwicklung“ angesehen
 - **Wenn** er nacheinander jede Seite öffnet, die das Kontomenü und die Navigation „Instanz“ anbieten (heute: Passwort ändern, Personen, Eigene API-Keys, Benutzer, Ablageordner, Klassen-Vorgabe, Signale, Anwendungen), und dort jeweils „Zurück zum Board“ wählt
-- **Dann** trägt jede Seite genau einen Rückweg mit diesem Namen an derselben Stelle, und jeder führt auf „Entwicklung“
+- **Dann** trägt jede Seite genau einen Rückweg mit diesem Namen an derselben Stelle, und jeder führt auf „Entwicklung“; auf „Passwort ändern“ auch nach dem Erfolg, ohne zusätzlichen Knopf „Zur Startseite“
 
 **Szenario: Auf dem Telefon**
 - **Gegeben** ein Browser mit 360 px Breite und Touch-Bedienung, `mi` hat zuletzt „Entwicklung“ angesehen
@@ -87,7 +87,8 @@ Als Kollege `jb`, der noch kein Board sehen darf, möchte ich auch über den Rü
 - Jede Konto- und Verwaltungsseite, die das Kontomenü oder die Navigation „Instanz“ anbietet, trägt genau einen Rückweg „Zurück zum Board“; er führt auf die Startadresse (`#/`), die das zuletzt benutzte Board öffnet oder „Noch kein Board“ zeigt.
 - Der Rückweg steht auf allen diesen Seiten an derselben Stelle zwischen Kopfzeile und Seiteninhalt, in jeder Breite ab 320 px sichtbar, in der Tab-Folge nach der Kopfzeile und vor dem Seiteninhalt.
 - Board, Rechte eines Boards, Anmeldung, Einrichtung und Passwortpflicht zeigen keinen Rückweg (dort ist man schon am Board oder noch nicht angemeldet).
-- Auf „Passwort ändern“, „Personen“ und „Eigene API-Keys“ steht neben dem Rückweg für Benutzer mit Instanzrecht „Einstellungen der Instanz“ mit demselben Ziel wie der Eintrag im Kontomenü; ohne Instanzrecht fehlt er. In den Bereichen der Einstellungen bleibt die Navigation „Instanz“ der Weg zwischen den Bereichen.
+- Auf „Passwort ändern“, „Personen“ und „Eigene API-Keys“ steht neben dem Rückweg für Benutzer mit Instanzrecht „Einstellungen der Instanz“ mit demselben Ziel wie der Eintrag im Kontomenü; ohne Instanzrecht fehlt er. Der Rückweg trägt sichtbar einen Pfeil (← Zurück zum Board; der Pfeil ist für Hilfstechnik verborgen); der zugängliche Name lautet „Zurück zum Board“. „Einstellungen der Instanz“ steht rechts neben dem Rückweg. In den Bereichen der Einstellungen bleibt die Navigation „Instanz“ der Weg zwischen den Bereichen; dort trägt die Leiste nur „Zurück zum Board“.
+- Auf „Passwort ändern“ entfällt nach erfolgreicher Änderung der Knopf „Zur Startseite“; der Rückweg ist der einzige Weg zum Board.
 - Nach dem Rückweg liegt der Fokus sichtbar auf dem Board; Browser-Zurück führt auf die verlassene Seite.
 - Ein Einmalwert der verlassenen Seite (Klartext eines gerade angelegten Keys, Eingaben im Passwortformular) erscheint nach Browser-Zurück nicht wieder.
 
@@ -101,6 +102,7 @@ Als Kollege `jb`, der noch kein Board sehen darf, möchte ich auch über den Rü
 ### Rückweg zum Board
 - [ ] Gegeben `mi` hat zuletzt „Entwicklung“ angesehen, wenn sie über das Kontomenü „Eigene API-Keys“ öffnet und per Klick oder per Tastatur „Zurück zum Board“ wählt, dann zeigt kanbanE „Entwicklung“ mit dem Fokus sichtbar auf dem Board; ebenso von „Personen“ und „Passwort ändern“.
 - [ ] Gegeben `sa` hat zuletzt „Entwicklung“ angesehen, wenn er jede Seite öffnet, die Kontomenü und Navigation „Instanz“ anbieten (heute 8: 3 Konto-Seiten + 5 Bereiche der Einstellungen), dann trägt jede genau einen Rückweg „Zurück zum Board“ an derselben Stelle, der auf „Entwicklung“ führt (8 von 8; abgetastet über die Menge, nicht über Beispiele).
+- [ ] Gegeben `mi` hat ihr Passwort erfolgreich geändert, wenn die Erfolgsmeldung steht, dann gibt es genau einen Link zum Board („Zurück zum Board“) und keinen „Zur Startseite“.
 - [ ] Gegeben ein Telefon mit 360 px Breite, wenn `mi` „Personen“ und `sa` „Signale“ öffnet, dann ist „Zurück zum Board“ ohne waagrechtes Scrollen sichtbar, mindestens 48 px hoch, und führt auf das zuletzt benutzte Board.
 
 ### Einstellungen der Instanz
@@ -142,6 +144,8 @@ Bubbles aus der WBS (I0197), als Datenfluss:
 Artboards: `Dokumentation/Wireframes/D0005.dc.html` (Eigene API-Keys), `D0015.dc.html` (Personen), `D0003.dc.html` (Passwort ändern), `D0004.dc.html` (Einstellungen der Instanz) — je ein additiver Abschnitt „Rückweg“ des gestalter, hell, dunkel, 1120 und 360 px; die vorhandenen Zustände bleiben unverändert. Gebaut wird nach der Freigabe durch den product-owner.
 
 ### Änderungen an bestehenden Klassen
+- Der Bestandsknopf „Zur Startseite“ im Erfolgszustand von „Passwort ändern“ (`Source/KanbanE.Web/wwwroot`) entfällt ersatzlos; nach dem Erfolg bleibt der Fokus wie bisher auf der Seitenüberschrift. Die vier älteren Zeichnungen `passwort-geaendert-*` in D0003 (mit dem Knopf) und die Randnotiz „„Zur Startseite“ führt zu `#/`“ sind überholt und werden nicht gebaut; maßgeblich ist der Abschnitt `#rueckweg` von D0003.
+- Der Rückweg zeigt vor dem Namen einen Pfeil `←` mit `aria-hidden`, der zugängliche Name bleibt „Zurück zum Board“.
 - `anmeldung.js`: `zeigeKontoroute` blendet den Rückweg je Route ein und aus; die Fokusregel nach dem Wechsel aufs Board gilt für jede verlassene Konto- und Verwaltungsseite, nicht nur für Passwort und Instanz.
 - `signale.js`: `setzePflegerecht` steuert zusätzlich den Instanz-Eintrag im Rückweg.
 
@@ -178,6 +182,7 @@ Auslöser ist der Befund des Betreibers in der Demo: auf „Eigene API-Keys“ g
 ## Notizen
 
 ### Verworfene Alternativen
+- **Knopf „Zur Startseite“ im Passwort-Erfolg umbenennen statt entfernen**: ergäbe zwei gleich benannte Links zum Board auf einer Seite; der Rückweg der Leiste ist schon da (PO 2026-12-02).
 - **Hauptnavigation („Board“) auf allen Konto-Seiten einblenden**: deckt das Telefon nicht ab (dort ausgeblendet), und „Board“ als Navigationspunkt liest sich nicht als Rückweg; die Hauptnavigation gehört I0161.
 - **Rückweg nennt das Board beim Namen („Zurück zu Entwicklung“)**: braucht auf jeder Konto-Seite eine Anfrage nach dem zuletzt benutzten Board und kann veralten; der feste Name „Zurück zum Board“ führt auf dasselbe Ziel.
 - **Je Seite ein eigener Rückweg im Seitenkopf**: acht Kopien von Name, Ziel und Stelle; ein Element mit Sichtbarkeit je Route hält sie gleich.
