@@ -97,6 +97,21 @@
   }
 
   async function zeigeKontoroute() {
+    const anzeige = zeigeSeiteDerKontoroute();
+    zeigeRueckwegFuerDieAngezeigteSeite();
+    await anzeige;
+  }
+
+  // Konto- und Verwaltungsseiten tragen den Rückweg; „Einstellungen der Instanz“ steht nur auf den Konto-Seiten und nur, wenn auch das Kontomenü ihn anbietet.
+  function zeigeRueckwegFuerDieAngezeigteSeite() {
+    const istKontoseite = ["passwort", "personen", "keys"].includes(aktuelleKontoroute());
+    const istInstanzseite = !document.getElementById("instanz-signale").hidden;
+    const bietetDasKontomenueDieInstanzAn = !document.getElementById("signale-kontoeintrag").hidden;
+    seite.setzeSichtbar("rueckweg", istKontoseite || istInstanzseite);
+    seite.setzeSichtbar("rueckweg-instanz", istKontoseite && bietetDasKontomenueDieInstanzAn);
+  }
+
+  async function zeigeSeiteDerKontoroute() {
     const ziel = aktuelleKontoroute();
     letzteKontoroute = ziel;
     beschrifteKonto();
@@ -377,6 +392,7 @@
     kanbanE.benutzer.setzeVerwaltungsrecht(false);
     kanbanE.ablageordner.setzeVerwaltungsrecht(false);
     schliesseKontomenue();
+    seite.setzeSichtbar("rueckweg", false);
     seite.setzeSichtbar("konto", false);
     seite.setzeSichtbar("abmeldefehler", false);
     document.getElementById("kontoname").textContent = "";

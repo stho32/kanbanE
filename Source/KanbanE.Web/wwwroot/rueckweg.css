@@ -1,0 +1,8 @@
+/* Rückweg von Konto- und Verwaltungsseiten (R00046, D0003/D0004/D0005/D0015 #rueckweg): eine Leiste unter der Kopfzeile. */
+.rueckweg-leiste{flex:none;display:flex;flex-wrap:wrap;column-gap:var(--kd-s3);padding-inline:var(--kd-s3);
+  background:var(--kd-surface);border-bottom:1px solid var(--kd-line)}
+.rueckweg-leiste[hidden],.rueckweg-leiste a[hidden]{display:none}
+.rueckweg-leiste a{display:inline-flex;align-items:center;gap:var(--kd-s2);min-inline-size:var(--kd-ziel);
+  min-block-size:var(--kd-ziel);padding-inline:var(--kd-s2);color:var(--kd-accent-ink);text-decoration:underline}
+.rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
+.rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}

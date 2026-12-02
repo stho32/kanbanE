@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="/benutzer.css">
 <link rel="stylesheet" href="/api-keys.css">
 <link rel="stylesheet" href="/board-rechte.css">
+<link rel="stylesheet" href="/rueckweg.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -79,6 +80,10 @@
 <span class="mono pflicht-name" id="pflichtname"></span><button class="kontoknopf" id="pflicht-abmelden" type="button">Abmelden</button>
 </div>
 </header>
+<nav class="rueckweg-leiste" id="rueckweg" aria-label="Rückweg" hidden>
+<a id="rueckweg-board" href="#/"><span aria-hidden="true">&larr;</span>Zurück zum Board</a>
+<a id="rueckweg-instanz" href="#/instanz/signale" hidden>Einstellungen der Instanz</a>
+</nav>
 <div class="nur-screen" id="board-ansage" role="status" aria-label="Board-Ansagen"></div>
 <div class="meldung streifen" id="abmeldefehler" role="alert" hidden>
 <span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
