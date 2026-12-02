@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
@@ -174,14 +175,20 @@ public sealed class AufgabenfensterImBrowserTests
         await fenster.ZeigtZustandAsync("Aufgabe lädt …");
         await fenster.ZeigtKopfAsync("#1", "Login reparieren");
 
-        await fenster.DrueckeEscapeAsync();
-        await fenster.KlickeKarteAsync("Login reparieren");
+        await seite.HebeAlleUmleitungenAufAsync();
+        await fenster.VerzoegereDasLesenAsync(fall.Rechnung.ToString(), 1500);
+        var spaeteAntwort = fenster.WarteAufDieAntwortAsync(fall.Rechnung.ToString());
+        await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Rechnung}");
+        await fenster.ZeigtZustandAsync("Aufgabe lädt …");
+        await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Login}");
+        await fenster.ZeigtKopfAsync("#1", "Login reparieren");
+        await (await spaeteAntwort).FinishedAsync();
+        await seite.WarteEinenZeichenschrittAsync();
+        await fenster.ZeigtKopfAsync("#1", "Login reparieren");
+        Assert.That(await fenster.FenstertextAsync(), Does.Not.Contain("Rechnung"), "die späte Antwort von #2 zeichnet nichts");
+        await seite.HebeAlleUmleitungenAufAsync();
         await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Rechnung}");
         await fenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
-        await Task.Delay(2500);
-        await fenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
-        Assert.That(await fenster.FenstertextAsync(), Does.Not.Contain("Login"), "die späte Antwort von #1 zeichnet nichts");
-        await seite.HebeAlleUmleitungenAufAsync();
 
         foreach (var ausfall in new[] { Leseausfall.Serverfehler, Leseausfall.Netzabbruch })
         {
@@ -249,5 +256,22 @@ public sealed class AufgabenfensterImBrowserTests
         await fenster.ZeigtKopfAsync("#1", "Login reparieren");
         Assert.That(await fenster.AbschnittstextAsync("probe"), Is.EqualTo("Probeabschnitt"));
         Assert.That(await fenster.FenstertextAsync(), Does.Contain("Inhalt"));
+    }
+
+    [Test]
+    public async Task D9_Wenn_mi_unter_Passwortpflicht_eine_Fensteradresse_oeffnet_dann_steht_die_Pflichtseite_und_kein_Fenster()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        var fenster = seite.Aufgabenfenster;
+        await fenster.KlickeKarteAsync("Login reparieren");
+        await fenster.ZeigtKopfAsync("#1", "Login reparieren");
+
+        await fall.GegebenMiStehtUnterPasswortpflichtAsync();
+        await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Rechnung}");
+
+        await seite.PruefePflichtseiteAsync(AnmeldenUndAbmelden.Mi);
+        await fenster.IstZuAsync();
+        Assert.That(await fenster.FenstertextAsync(), Does.Not.Contain("Login").And.Not.Contain("Rechnung").And.Not.Contain("nicht gefunden"));
     }
 }

@@ -37,6 +37,9 @@ internal sealed partial class AufgabeLesen
 
     public Task MeldeMiImBrowserWiederAnAsync(Anmeldeseite seite) => seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
 
+    public Task GegebenMiStehtUnterPasswortpflichtAsync() =>
+        Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(_welt.Testdatenbank, AnmeldenUndAbmelden.Mi);
+
     public Task BeendeDieSitzungAsync(Anmeldeseite seite) => _welt.BeendeDieSitzungDesBrowsersAsync(seite);
 
     public async Task<Guid> GegebenEineAufgabeAsync(string titel, string board = AufgabeAnlegen.Board, params string[] zustaendige)

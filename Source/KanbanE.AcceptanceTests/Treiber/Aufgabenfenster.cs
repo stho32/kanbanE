@@ -167,6 +167,9 @@ internal sealed class Aufgabenfenster(IPage seite, IBrowserContext kontext)
         });
     }
 
+    public Task<IResponse> WarteAufDieAntwortAsync(string kennung) =>
+        seite.WaitForResponseAsync(antwort => antwort.Url.EndsWith($"/api/aufgaben/{kennung}", StringComparison.Ordinal));
+
     public async Task LasseDasLesenScheiternAsync(Leseausfall ausfall)
     {
         await seite.RouteAsync(Leseweg, async route =>

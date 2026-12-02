@@ -208,10 +208,8 @@
 
   function binde(bahnenDomElement, findeKarteImBild, beimGreifen, beimZiehen, beimLoslassen, beimAbbruch) {
     let geste = null;
-    let klickNachZugVerschlucken = false;
 
     bahnenDomElement.addEventListener("pointerdown", fasseAn);
-    bahnenDomElement.addEventListener("click", verschluckeKlickNachZug, true);
     window.addEventListener("pointermove", verschiebeZeiger);
     window.addEventListener("pointerup", lasseLos);
     bahnenDomElement.addEventListener("lostpointercapture", zeigerVerloren);
@@ -227,18 +225,7 @@
       giltFuer: () => geste !== null, aktion: brichAb });
     return brichAb;
 
-    // Der Klick, den der Browser nach dem Loslassen eines Zugs schickt, öffnet kein Aufgabenfenster; Enter (detail 0) bleibt unberührt.
-    function verschluckeKlickNachZug(ereignis) {
-      const kommtVomZug = klickNachZugVerschlucken && ereignis.detail !== 0;
-      klickNachZugVerschlucken = false;
-      if (kommtVomZug) {
-        ereignis.preventDefault();
-        ereignis.stopPropagation();
-      }
-    }
-
     function fasseAn(ereignis) {
-      klickNachZugVerschlucken = false;
       const karteDomElement = ereignis.target.closest(".ka[data-aufgabe]");
       if (geste !== null || !ereignis.isPrimary || ereignis.button !== 0 || karteDomElement === null) {
         return;
@@ -330,7 +317,6 @@
     function beendeGeste() {
       const beendet = geste;
       geste = null;
-      klickNachZugVerschlucken = beendet.zieht;
       window.clearTimeout(beendet.frist);
       beendet.beruehrtesElement?.removeEventListener("touchmove", verhindereScrollen);
       if (bahnenDomElement.hasPointerCapture(beendet.id)) {

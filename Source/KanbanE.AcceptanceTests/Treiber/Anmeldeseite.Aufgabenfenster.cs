@@ -9,5 +9,9 @@ internal sealed partial class Anmeldeseite
 
     public Task HebeAlleUmleitungenAufAsync() => _seite.UnrouteAllAsync();
 
+    // Eine Antwort, die gerade angekommen ist, zeichnet die Seite in der nächsten Aufgabe: zwei Bildschritte abwarten, nie eine feste Zeit.
+    public async Task WarteEinenZeichenschrittAsync() =>
+        await _seite.EvaluateAsync("() => new Promise(fertig => requestAnimationFrame(() => requestAnimationFrame(fertig)))");
+
     public Task WarteAufAnmeldeseiteAsync() => WarteAufEinenDerZustaendeAsync(["anmelden"]);
 }

@@ -701,6 +701,8 @@
     juengsteSpaltenlesung.clear();
     verbergeSpaltenfehler();
     if (zustand !== "board") {
+      vergissDasFenster();
+      slugDesGezeigtenBoards = "";
       gezeigtesBoard = null;
       rechteLinkDomElement.hidden = true;
       kanbanE.tasten.setzeOrt("");
