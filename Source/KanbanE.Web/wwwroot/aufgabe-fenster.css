@@ -23,8 +23,18 @@
 .aufgabe-menue button{width:100%;justify-content:flex-start}
 .aufgabe-dialog :focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
 .aufgabe-rolle{flex:1 1 auto;min-width:0;min-height:0;overflow:auto}
-.aufgabe-reiter{display:flex;align-items:center;gap:12px;min-height:var(--kd-row);padding:0 16px;border-bottom:1px solid var(--kd-line)}
-.aufgabe-reiter strong{align-self:stretch;display:grid;align-items:center;border-bottom:2px solid var(--kd-accent-ink)}
+/* Ansichtsmenü (Artboard D0011 #ansichten-*, M3 Tabs als Lesart): nur das Band scrollt waagerecht, es bleibt beim Scrollen oben stehen. */
+.ansichten-band{position:sticky;top:0;z-index:1;min-width:0;overflow-x:auto;background:var(--kd-surface);border-bottom:1px solid var(--kd-line);
+  scrollbar-width:thin;scrollbar-color:var(--kd-muted) var(--kd-sunken)}
+.ansichten-reiterliste{display:flex;width:max-content;padding-inline:var(--kd-s3)}
+.ansichten-reiter{position:relative;display:flex;align-items:center;justify-content:center;min-width:88px;min-height:48px;padding:0 var(--kd-s4);
+  border:0;background:none;color:var(--kd-muted);font:inherit;white-space:nowrap;cursor:pointer}
+.ansichten-reiter[aria-selected="true"]{color:var(--kd-accent-ink);font-weight:600}
+.ansichten-reiter[aria-selected="true"]::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:currentColor}
+.aufgabe-dialog .ansichten-reiter:focus-visible{outline-offset:-6px}
+.ansichten-leer,.ansichten-fehler{margin:0;padding:16px}
+.ansichten-leer{color:var(--kd-muted)}
+.ansichten-bereich:focus-visible{outline-offset:-2px}
 .aufgabe-raster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);grid-template-areas:"frei daten"}
 .aufgabe-daten{grid-area:daten;min-width:0;padding:16px;background:var(--kd-bg);border-inline-start:1px solid var(--kd-line);overflow-wrap:anywhere}
 .aufgabe-daten h3{margin:0 0 6px;font-size:12px;font-weight:600}
@@ -56,4 +66,6 @@
   .aufgabe-raster{grid-template-columns:minmax(0,1fr);grid-template-areas:"daten" "frei"}
   .aufgabe-daten{border-inline-start:0;border-bottom:1px solid var(--kd-line)}
   .aufgabe-frei{padding:12px 16px}
+  .ansichten-reiterliste{padding-inline:0}
+  .ansichten-reiter{min-width:96px}
 }
