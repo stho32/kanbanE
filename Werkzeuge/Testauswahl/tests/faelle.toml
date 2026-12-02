@@ -172,3 +172,21 @@ pfade = ["Source/KanbanE.Web/wwwroot/board-sicht.js"]
 erwartet = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests"]
 direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests"]
 ausgang = 10
+
+[[fall]]
+name = "Beschreibung im Strom"
+pfade = ["Source/KanbanE.Web/wwwroot/strom.js"]
+direkt = ["BeschreibungImBrowserTests"]
+ausgang = 10
+
+[[fall]]
+name = "Beschreibung in der Board-Sicht"
+pfade = ["Source/KanbanE.Web/wwwroot/board-sicht.js"]
+direkt = ["BeschreibungImBrowserTests"]
+ausgang = 10
+
+[[fall]]
+name = "Treiber des Abschnitts Beschreibung"
+pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Beschreibungsabschnitt.cs"]
+direkt = ["BeschreibungImBrowserTests"]
+ausgang = 10

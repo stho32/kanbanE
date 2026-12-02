@@ -218,7 +218,7 @@ muster = "Source/KanbanE.Web/wwwroot/strom.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/favicon.svg"
 wirkung = "stichprobe"
@@ -235,6 +235,12 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 direkt = ["BenutzerverwaltungBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-*"
 wirkung = "thema"
@@ -359,6 +365,12 @@ muster = "Source/KanbanE.AcceptanceTests/Treiber/Aufgabe*"
 wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Beschreibungsabschnitt.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["BeschreibungImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/**"
 wirkung = "stichprobe"
