@@ -517,17 +517,44 @@
       zustand.text = aufgabe.beschreibung;
       zustand.version = aufgabe.version;
       zustand.darfBearbeiten = aufgabe.darfBearbeiten === true;
-      const hatteFokusAmStift = document.activeElement !== null && document.activeElement.classList.contains("beschr-stift");
+      const fokusschluessel = merkeFokus();
       zeichneLesen();
-      if (hatteFokusAmStift) {
-        fokussiereStift();
-      }
-
+      stelleFokusHer(fokusschluessel);
       return;
     }
 
     zustand.entwurf.geaendert = true;
     zeichneEntwurfszustand();
+  }
+
+  // Fokus beim Neuzeichnen über einen Inhaltsschlüssel halten (Element, Ziel, Text), nie über die Position; fehlt das Ziel, der Stift.
+  function merkeFokus() {
+    const aktivDomElement = document.activeElement;
+    const liegtImAbschnitt = aktivDomElement !== null && zustand.platz.contains(aktivDomElement);
+    if (!liegtImAbschnitt) {
+      return null;
+    }
+
+    return inhaltsschluessel(aktivDomElement);
+  }
+
+  function inhaltsschluessel(zielDomElement) {
+    return zielDomElement.tagName + "|" + (zielDomElement.getAttribute("href") || "") + "|" + zielDomElement.textContent;
+  }
+
+  function stelleFokusHer(fokusschluessel) {
+    if (fokusschluessel === null) {
+      return;
+    }
+
+    const kandidaten = Array.from(zustand.platz.querySelectorAll(".beschr-lesetext a, .beschr-lesetext [tabindex='0']"));
+    const zielDomElement = kandidaten.find(kandidatDomElement => inhaltsschluessel(kandidatDomElement) === fokusschluessel);
+    if (zielDomElement === undefined) {
+      fokussiereStift();
+      return;
+    }
+
+    zielDomElement.focus({ preventScroll: true });
   }
 
   function warnVorDemVerlassen(ereignis) {
