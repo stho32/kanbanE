@@ -82,8 +82,8 @@ public sealed class AufgabeMigrationTests
             "Aufgabe:UX_Aufgabe_Nummer:1:NummernkreisId,Nummer:([Nummer] IS NOT NULL)|" +
             "AufgabeEreignis:IX_AufgabeEreignis_Aufgabe:0:AufgabeId,Nr:|" +
             "AufgabeEreignis:PK_AufgabeEreignis:1:Nr:|" +
-            "AufgabeZustaendige:IX_AufgabeZustaendige_Kuerzel:0:Kuerzel,AufgabeId:|" +
-            "AufgabeZustaendige:PK_AufgabeZustaendige:1:AufgabeId,Kuerzel:|" +
+            "AufgabeZustaendige:IX_AufgabeZustaendige_Person:0:PersonId,AufgabeId:|" +
+            "AufgabeZustaendige:PK_AufgabeZustaendige:1:AufgabeId,PersonId:|" +
             "Spaltenwechsel:IX_Spaltenwechsel_Aufgabe:0:AufgabeId,Nr:|" +
             "Spaltenwechsel:IX_Spaltenwechsel_Board_Zeitpunkt:0:BoardId,Zeitpunkt,AufgabeId INCLUDE,NachSpalteId INCLUDE,VonSpalteId INCLUDE:|" +
             "Spaltenwechsel:PK_Spaltenwechsel:1:Nr:"));
@@ -139,7 +139,7 @@ public sealed class AufgabeMigrationTests
     }
 
     [Test]
-    public async Task Wenn_ein_Platz_auf_eine_fehlende_Aufgabe_oder_eine_Zustaendige_auf_ein_fremdes_Kuerzel_zeigt_dann_scheitert_es_mit_547()
+    public async Task Wenn_ein_Platz_auf_eine_fehlende_Aufgabe_oder_eine_Zustaendige_auf_eine_fehlende_Person_zeigt_dann_scheitert_es_mit_547()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
         var verbindung = datenbank.Verbindungszeichenfolge;
@@ -153,19 +153,20 @@ public sealed class AufgabeMigrationTests
                    FROM dbo.Spalte s;
             """;
         const string zustaendig = """
-            INSERT INTO dbo.AufgabeZustaendige (AufgabeId, Kuerzel)
-                 VALUES (@AufgabeId, @Kuerzel);
+            INSERT INTO dbo.AufgabeZustaendige (AufgabeId, PersonId)
+                 VALUES (@AufgabeId, @PersonId);
             """;
 
         var ohneAufgabe = Assert.ThrowsAsync<SqlException>(() => FuehreAusAsync(verbindung, platziere, ("@AufgabeId", Guid.NewGuid())));
-        var fremdesKuerzel = Assert.ThrowsAsync<SqlException>(() => FuehreAusAsync(verbindung, zustaendig, ("@AufgabeId", aufgabe), ("@Kuerzel", "xy")));
+        var mi = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'mi'"))!;
+        var fehlendePerson = Assert.ThrowsAsync<SqlException>(() => FuehreAusAsync(verbindung, zustaendig, ("@AufgabeId", aufgabe), ("@PersonId", mi + 100)));
 
         Assert.That(ohneAufgabe!.Number, Is.EqualTo(547));
-        Assert.That(fremdesKuerzel!.Number, Is.EqualTo(547));
+        Assert.That(fehlendePerson!.Number, Is.EqualTo(547));
         await FuehreAusAsync(verbindung, platziere, ("@AufgabeId", aufgabe));
-        await FuehreAusAsync(verbindung, zustaendig, ("@AufgabeId", aufgabe), ("@Kuerzel", "mi"));
+        await FuehreAusAsync(verbindung, zustaendig, ("@AufgabeId", aufgabe), ("@PersonId", mi));
         Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.Platz"), Is.EqualTo(1), "Positivkontrolle: vorhandene Aufgabe");
-        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.AufgabeZustaendige"), Is.EqualTo(1), "Positivkontrolle: bekanntes Kürzel");
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.AufgabeZustaendige"), Is.EqualTo(1), "Positivkontrolle: vorhandene Person");
     }
 
     [Test]
