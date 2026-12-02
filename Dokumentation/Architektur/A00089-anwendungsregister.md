@@ -41,6 +41,7 @@ Das Topic Anwendungsregister besitzt die in der Instanz eingetragenen Anwendunge
 ## Entscheidungen
 
 - [ADR-0040: Register der Anwendungen pflegen](../ADRs/0040-register-der-anwendungen-pflegen-eigene-tabelle-kuerzel-fest-repository-text-nie-aufgerufen-lesen-fuer-jeden-pflegen-nur-superadmin-und-entfernen-nur-ohne-gebundene-boards.md) — Akzeptiert, 2026-12-01
+- [ADR-0049: Verweise per Primärschlüssel — Zuständige per PersonId, Anwendung mit Surrogat-Id, Ereignisse neu per Id (Altform bleibt), Schemaregel als Architekturtest](../ADRs/0049-verweise-per-primaerschluessel-zustaendige-per-person-id-anwendung-mit-surrogat-id-ereignisse-neu-per-id-altform-bleibt-schemaregel-als-architekturtest.md) — Akzeptiert, 2026-12-02
 
 ## Offene Fragen
 
@@ -52,3 +53,5 @@ Das Topic Anwendungsregister besitzt die in der Instanz eingetragenen Anwendunge
 ## Notizen / Quellen
 
 Topic-Ordner mit je einem Einstieg je Operation, Form wie [A00087](A00087-signale.md). Datenhoheit: nur dieses Topic schreibt `dbo.Anwendung`. Erster Test (Einheit): `Anwendungskuerzel` — `kd`, `gw`, `a1b2c3d4` gültig; `KD`, `k d`, `kd:x`, `` (leer), 9 Zeichen, `ä` ungültig. Danach `Anwendungsname` (Trimmen, 1–60, Steuerzeichen) und `Repositorytext` (`ssh://host/kanbanD` unverändert; 500 gültig, 501, Zeilenumbruch, Rand-Leerraum, leer → ungültig). Abhängigkeitstest des Topics (kein `System.Net`, `Process`, `System.IO`). Integration gegen SQL Server: Anlegen, Ändern, Entfernen, zwei parallele Anlegungen desselben Kürzels (eine 201, eine 409), Obergrenze 50. Akzeptanz: Kriterium von I0024 (Superadmin trägt `kd: kanbanD`/`ssh://host/kanbanD` ein, `GET` liefert es unverändert; lauschender Socket auf dem Text sieht nie eine Verbindung; doppeltes Kürzel 409; Nicht-Superadmin und Key beim Pflegen 403). Betrieb: kein Start, keine Konfiguration; Fehlerpfad sind die Codes und Protokollzeilen, nie Name oder Repository-Text im Protokoll. Keine Zugriffsgrenze neu; der Repository-Text ist Fremdtext, der nie aufgerufen oder verlinkt wird (Prüfpunkt für den security-reviewer).
+
+**Soll nach ADR-0049 (#201)**: `Anwendung.Id INT IDENTITY` ist Primärschlüssel (`PK_Anwendung`, gruppiert), `UQ_Anwendung_Kuerzel` (BIN2) hält die Eindeutigkeit; die API und `Anwendungsauskunft` bleiben beim Kürzel. Bindung (I0078) und Herkunft (I0108) verweisen auf `Anwendung.Id`. Der Sperrhinweis `INDEX(PK_Anwendung)` beim Zählen sperrt weiter die ganze Tabelle. Ob das Kürzel änderbar wird, entscheidet #202 (Empfehlung: ja, mit Folgenwarnung).

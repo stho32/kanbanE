@@ -28,13 +28,14 @@ Zugriff über eine schmale Schnittstelle (`SqlZugriff`, Repositories je Thema), 
 - SQL im Hausstil (`sql-stil`), Schema-Präfix `dbo.`, explizite Spaltenlisten, Zeitpunkte als `datetimeoffset`.
 - Keine SQL-Zeichenkette aus Eingaben; Werte immer als Parameter.
 - Abfragen mit Board-Bezug bekommen ihren Sichtbarkeitsfilter von [A00015 Rechte](../A00015-rechte.md).
+- Verweise nur per Surrogat-Primärschlüssel: jeder Fremdschlüssel zeigt auf den PK der Zieltabelle; Kürzel, Slug und Schlüssel sind eindeutige Attribute, aufgelöst am Eingang; gespeicherte Ereigniswerte tragen Ids ([ADR-0049](../../ADRs/0049-verweise-per-primaerschluessel-zustaendige-per-person-id-anwendung-mit-surrogat-id-ereignisse-neu-per-id-altform-bleibt-schemaregel-als-architekturtest.md)).
 - Migrationen: eingebettete Dateien `NNNN_name.sql` in `KanbanE.BL/Migrationen/`, eine Transaktion je Datei, Journal `dbo.Schemamigration` mit Prüfsumme.
 - **Verweise nur per Surrogat-Primärschlüssel** (Betreiber 2026-12-02, [ADR-0048](../../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md), Entscheidung 5): Fremdschlüssel, Verknüpfungstabellen und gespeicherte Ereigniswerte zeigen auf die `Id`; Kürzel, Schlüssel und Slug sind eindeutige, änderbare Attribute. Werte ohne Gegenstand (Labels) bleiben Text.
 
 ## Abweichungen
 
-- A00031, `Source/KanbanE.BL/Migrationen/0006_aufgabe.sql` (`FK_AufgabeZustaendige_Person`): Fremdschlüssel auf `Person.Kuerzel` statt auf `Person.Id`; der Ereigniswert von `aufgabe.angelegt` trägt Kürzel (`Ereignisse/EreignisRepository.cs:47`). Umbaukarte vorgeschlagen (ADR-0048, Folgeaufgaben).
-- A00088, `0011_klassenvorgabe.sql` (ebenso `0010_signal.sql`, `0013_anwendung.sql`): fachlicher Schlüssel als Primärschlüssel; noch zeigt kein Fremdschlüssel darauf — die erste verweisende Karte (I0101, I0108, I0110) legt den Surrogatschlüssel an.
+- `AufgabeZustaendige.Kuerzel` mit Fremdschlüssel auf `Person(Kuerzel)` und `Anwendung` mit PK `Kuerzel` — Umbau mit #201 (ADR-0049).
+- `Signal.Schluessel`, `Klassenvorgabe.Schluessel` als PK — befristete Ausnahme bis I0110 bzw. I0101 (Ausnahmeliste der Schemaregel).
 
 ## Offene Fragen
 
@@ -44,3 +45,5 @@ Zugriff über eine schmale Schnittstelle (`SqlZugriff`, Repositories je Thema), 
 
 Durchsetzung (Makro): Architekturtest R2 und R4 (A00008) — `KanbanE.Web` referenziert kein `Microsoft.Data.SqlClient`, und in der Fachlogik verwendet nur das Topic `Datenzugriff`, das Topic `Migrationen` oder ein `Repository`-Typ eines Fachthemas den SQL-Client; Integrationstests je Repository gegen echte Datenbank.
 Durchsetzung der Primärschlüssel-Regel (ADR-0048, Konsequenzen a): Architekturtest gegen die migrierte Test-Datenbank — jeder Fremdschlüssel in `sys.foreign_keys` zeigt auf den Primärschlüssel der Zieltabelle (`referenced_object_id` + Schlüsselspalten gleich `sys.key_constraints` Typ `PK`); bekannte Abweichungen stehen als Liste im Test und werden mit ihrer Umbaukarte entfernt; Mutant „neuer Fremdschlüssel auf `Person.Kuerzel`“ → rot.
+
+Durchsetzung der Verweisregel (Makro, ADR-0049): Schemaregel als Integrationstest nach allen Migrationen — FK nur auf PK, keine FK-Spalte `*Kuerzel*`/`*Slug*`/`*Schluessel*`/`*Kennung*`, kein PK auf `*Kuerzel*`/`*Slug*`/`*Schluessel*` außer der Ausnahmeliste (Ausnahme ohne Befund = rot); Positivkontrolle mit Mutant-FK auf `Person(Kuerzel)`. Dazu der Abtasttest der Ereigniswerte (A00026) und der Review-Punkt des architektur-reviewer bei jeder neuen Spalte mit Verweis.
