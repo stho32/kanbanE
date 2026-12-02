@@ -111,6 +111,12 @@ internal static class Ablageverwaltungsendpunkt
             return null;
         }
 
+        var istPositiv = wert >= 1;
+        if (!istPositiv)
+        {
+            return null;
+        }
+
         return wert;
     }
 

@@ -141,7 +141,7 @@ public sealed class AblageordnerAendernTests
         };
         foreach (var koerper in new[] { "{}", """{"pfad":"/x"}""", """{"bisher":1}""", """{"bisher":"1","pfad":"/x"}""", """{"bisher":1.5,"pfad":"/x"}""",
                      """{"bisher":2147483648,"pfad":"/x"}""", """{"bisher":null,"pfad":"/x"}""", """{"bisher":1,"pfad":7}""", """{"bisher":1,"pfad":null}""",
-                     """{"bisher":1,"pfad":["/x"]}""", "[]", "null", """{"bisher":1,"pfad":"\ud83d"}""" })
+                     """{"bisher":1,"pfad":["/x"]}""", """{"bisher":0,"pfad":"/x"}""", """{"bisher":-1,"pfad":"/x"}""", "[]", "null", """{"bisher":1,"pfad":"\ud83d"}""" })
         {
             faelle = faelle.Append((await api.SendeAenderungAsync(koerper, instanz.Sa), 400, "anfrage.ungueltig")).ToArray();
         }
