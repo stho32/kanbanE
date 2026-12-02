@@ -24,6 +24,17 @@ internal sealed class EreignisRepository
           FROM @Geschrieben;
         """;
 
+    private const string FuegeRechtsaenderungAn = """
+        DECLARE @Geschrieben TABLE (Nr BIGINT NOT NULL);
+
+        INSERT INTO dbo.BoardEreignis (BoardId, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId, Art, AlterWert, NeuerWert)
+             OUTPUT INSERTED.Nr INTO @Geschrieben
+             VALUES (@BoardId, @Jetzt, @Jetzt, 0, @BenutzerId, @PersonId, @Art, @AlterWert, @NeuerWert);
+
+        SELECT Nr
+          FROM @Geschrieben;
+        """;
+
     private const string FuegeWechselAn = """
         DECLARE @Geschrieben TABLE (Nr BIGINT NOT NULL);
 
@@ -95,6 +106,30 @@ internal sealed class EreignisRepository
         }
 
         return DBNull.Value;
+    }
+
+    public async Task<GeschriebenesEreignis> RechtsaenderungAnhaengenAsync(SqlTransaktion transaktion, Rechtsaenderung aenderung,
+        CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", aenderung.BoardId), new("@Jetzt", aenderung.Zeitpunkt), new("@BenutzerId", aenderung.BenutzerId),
+            new("@PersonId", OptionaleId(aenderung.PersonId)), new("@Art", aenderung.Art),
+            new("@AlterWert", Rechtswert(aenderung.Kuerzel, aenderung.AlteStufe)),
+            new("@NeuerWert", Rechtswert(aenderung.Kuerzel, aenderung.NeueStufe))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), aenderung.BoardId, aenderung.Art, aenderung.Zeitpunkt);
+    }
+
+    private static object Rechtswert(string kuerzel, string? stufe)
+    {
+        if (stufe is null)
+        {
+            return DBNull.Value;
+        }
+
+        return JsonSerializer.Serialize(new { kuerzel, stufe });
     }
 
     public async Task<GeschriebenesEreignis> BoardAngelegtAnhaengenAsync(SqlTransaktion transaktion,
