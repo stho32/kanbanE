@@ -83,6 +83,11 @@ Als Mitarbeiterin `mi` möchte ich die Beschreibung im Fenster bearbeiten, mit S
 - **Wenn** `mi` einen Text mit 20 001 Zeichen einfügt
 - **Dann** nennt das Fenster die Grenze von 20 000 Zeichen, Speichern ist gesperrt, und der eingefügte Text ist vollständig im Feld
 
+**Szenario: Schließen mit ungespeichertem Entwurf**
+- **Gegeben** `mi` hat den Stift gewählt und den Text geändert
+- **Wenn** `mi` das Fenster mit ✕ schließen will
+- **Dann** fragt das Fenster „Entwurf verwerfen?“, bleibt offen und der Fokus liegt auf „Weiter bearbeiten“; erst „Entwurf verwerfen“ schließt es
+
 ### US-4
 
 **Gleichzeitig schreiben, ohne den Entwurf zu verlieren**
@@ -93,21 +98,42 @@ Als Mitarbeiterin `mi` möchte ich merken, dass jemand anders die Beschreibung g
 - **Gegeben** `mi` hat einen Entwurf der Beschreibung von `entwicklung#1`
 - **Wenn** der Superadmin in einer zweiten Sitzung die Beschreibung auf „Neu von sa“ speichert und `mi` danach speichert
 - **Dann** sieht `mi` zuerst den Hinweis, dass die Beschreibung inzwischen geändert wurde, und ihr Entwurf bleibt unverändert
-- **Und** nach dem Speichern bleibt der Entwurf mit „Meine Fassung speichern“ stehen; wählt `mi` es, steht ihr Text, drückt sie Esc, steht „Neu von sa“
+- **Und** nach dem Speichern bleibt der Entwurf mit „Meine Fassung speichern“ stehen; wählt `mi` es, steht ihr Text; wählt sie „Neu laden“ oder drückt Esc, steht „Neu von sa“
 
 ## Funktionale Anforderungen
 
-- Die Beschreibung ist Markdown und wird im Browser mit dem vorhandenen Renderer (`markdown.js`, A00083) dargestellt: feste Elementliste, nie `img`, Adressen nur `http(s)://` mit Rechner, an jedem Link `target="_blank"` und `rel="noopener"`; alles andere erscheint als Text.
+- Die Beschreibung ist Markdown und wird im Browser mit dem vorhandenen Renderer (`markdown.js`, A00083) dargestellt: feste Elementliste, nie `img`, Adressen nur `http(s)://` mit Rechner, an jedem Link `target="_blank"` und `rel="noopener"`; alles andere erscheint als Text, auch HTML-Kommentare (`<!-- … -->`, Entscheidung des product-owner 2026-12-02: nichts Unsichtbares in fremdem Text).
 - Renderer-Ausgabe gelangt nur über eine Senke in die Seite, die Info-Bereich und Fenster teilen; scheitert die Darstellung, steht der Rohtext als Text.
 - Die Beschreibung erscheint im Fenster als eigener Abschnitt von „Inhalt“; scheitert die Darstellung eines Abschnitts, steht in seinem Platz eine Meldung und das übrige Fenster bleibt.
 - `GET /api/aufgaben/{guid}` nennt zusätzlich `beschreibung` (Rohtext, `""` ohne Beschreibung), `version` und `darfBearbeiten`.
 - `PATCH /api/aufgaben/{guid}` mit `application/json` nimmt `{beschreibung?, version?}`; fehlend heißt „bleibt“, ein unbekanntes Feld ist 400 `anfrage.ungueltig`.
 - Die Beschreibung hat höchstens 20 000 Unicode-Codepunkte, Zeilenenden werden zu `\n`, U+0000 und unpaarige Ersatzzeichen sind 400 `beschreibung.ungueltig`, mehr als 20 000 Codepunkte 400 `beschreibung.zu-lang`; ein leerer Text entfernt die Beschreibung. Der Körper hat höchstens 256 KiB (413 `anfrage.zu-gross`, auch chunked, ohne das Ganze zu puffern).
 - Mit `version` prüft der Weg den Stand (409 `aufgabe.veraltet` ohne Inhalt), ohne `version` gewinnt der Letzte; jede Änderung erhöht den Stand um 1 und setzt „geändert am/von“; derselbe Text ändert nichts (kein Stand, keine Historie, keine Meldung).
-- Ändern darf, wer auf mindestens einem Board der Aufgabe `bearbeiten` hat, und der Superadmin (ADR-0048, Entscheidung 8-A, gilt bis zur Antwort des product-owner); nicht sichtbar ist 404 wie unbekannt, sichtbar ohne Recht 403 `recht.fehlt`; ein API-Key ist an diesem Weg 403 `anmeldung.sitzung-erforderlich`, bis I0031 die Key-Wege erweitert; fremde Herkunft ist 403 wie an den übrigen schreibenden Wegen.
+- Ändern darf, wer auf mindestens einem Board der Aufgabe `bearbeiten` hat, und der Superadmin (ADR-0048, Entscheidung 8-A, vom product-owner am 2026-12-02 bestätigt; `darfBearbeiten` der Leseantwort rechnet dieselbe Regel); nicht sichtbar ist 404 wie unbekannt, sichtbar ohne Recht 403 `recht.fehlt`; ein API-Key ist an diesem Weg 403 `anmeldung.sitzung-erforderlich`, bis I0031 die Key-Wege erweitert; fremde Herkunft ist 403 wie an den übrigen schreibenden Wegen.
 - Je Änderung genau eine Zeile `aufgabe.beschreibung` in der Historie mit dem vollen neuen Text, Benutzer und Person per Primärschlüssel; nach dem Speichern genau eine Meldung `aufgabe.geaendert` je Board der Aufgabe, die nur die Kennung der Aufgabe trägt.
-- Im Fenster: der Stift erscheint nur mit `darfBearbeiten`; das Feld zeigt den Rohtext und einen Zähler in Codepunkten; Strg+Enter und „Speichern“ senden genau einmal, während des Sendens ist das Bearbeiten gesperrt; Esc im Feld verwirft den Entwurf und schließt das Fenster nicht; eine Abweisung lässt den Entwurf mit Meldung stehen.
-- Eine Meldung zur eigenen Aufgabe liest das Fenster nach und überschreibt nie einen offenen Entwurf (Hinweis „geändert“); bei 409 bleibt der Entwurf mit „Meine Fassung speichern“, außer die Beschreibung ist seit Beginn des Entwurfs unverändert — dann sendet das Fenster ohne Rückfrage erneut.
+- Im Fenster: der Stift erscheint nur mit `darfBearbeiten`; das Feld zeigt den Rohtext und einen Zähler in Codepunkten; Strg+Enter und „Speichern“ senden genau einmal, während des Sendens ist das Bearbeiten gesperrt; Esc im Feld verwirft den Entwurf und schließt das Fenster nicht; eine Abweisung lässt den Entwurf mit Meldung stehen; weicht der Entwurf vom gespeicherten Text ab und wird nicht gesendet, fragen ✕, Zurück-Taste und Adresswechsel inline „Entwurf verwerfen?“ (Fenster bleibt offen, Fokus auf „Weiter bearbeiten“, Esc in der Rückfrage wirkt wie dieser Knopf, „Entwurf verwerfen“ führt den Wunsch aus, bei Zurück und Adresswechsel bleibt die Adresse des Fensters, solange die Rückfrage steht); Neuladen und Tab-Schließen lösen den nativen Browserhinweis aus, ohne eigenen Text.
+- Eine Meldung zur eigenen Aufgabe liest das Fenster nach und überschreibt nie einen offenen Entwurf (Hinweis „geändert“); bei 409 bleibt der Entwurf mit „Meine Fassung speichern“ und „Neu laden“, außer die Beschreibung ist seit Beginn des Entwurfs unverändert — dann sendet das Fenster ohne Rückfrage erneut.
+
+### Wortlaute (bindend, vom product-owner am 2026-12-02 mit dem Artboard D0011 freigegeben)
+
+| Stelle | Wortlaut |
+|---|---|
+| Stift (Name und Tooltip, nur mit `darfBearbeiten`) | „Beschreibung bearbeiten“ |
+| Leerzustand (mit und ohne Recht gleich) | „Noch keine Beschreibung.“ |
+| Feldbeschriftung, Zähler, Hilfe | „Beschreibung (Markdown)“ · „28 von 20 000 Zeichen“ · „Strg + Enter speichert · Esc verwirft.“ |
+| Knöpfe | „Verwerfen“ · „Speichern“ |
+| Zu lang (am Feld, auch bei 400 `beschreibung.zu-lang` und 413) | „Die Beschreibung darf höchstens 20 000 Zeichen haben.“ |
+| Senden (Status) | „Beschreibung wird gespeichert …“, Knopf „Speichert …“ |
+| 400 `beschreibung.ungueltig` | „Der Text enthält ein ungültiges Zeichen. Prüfe deine Eingabe.“ |
+| 403 | „Du darfst diese Beschreibung nicht mehr ändern. Dein Entwurf bleibt erhalten.“ |
+| 404 | „Die Aufgabe ist nicht mehr verfügbar. Dein Entwurf bleibt erhalten.“ |
+| 5xx, Abbruch, alles Übrige (401 behandelt der Rahmen) | „Das Speichern konnte nicht bestätigt werden. Dein Entwurf bleibt erhalten.“ |
+| Hinweis „geändert“ (Status, bewegt Fokus und Eingabe nicht) | „Die Beschreibung wurde inzwischen geändert. Dein Entwurf bleibt erhalten.“ |
+| Konflikt nach 409 | „Die Beschreibung wurde inzwischen geändert. Wenn du deine Fassung speicherst, ersetzt sie den neueren Text.“ mit „Neu laden“ und „Meine Fassung speichern“ |
+| Rückfrage beim Schließen | „Entwurf verwerfen?“ · „Deine Änderungen sind noch nicht gespeichert.“ · „Weiter bearbeiten“ (Startfokus) · „Entwurf verwerfen“ |
+| Rohtext-Rückfall (Status) | „Die Formatierung konnte nicht angezeigt werden. Hier ist der Originaltext.“ |
+| Abschnitt nicht darstellbar (am Platz des Abschnitts) | „Dieser Abschnitt konnte nicht angezeigt werden.“ |
+| Zusatz an jedem Link für Hilfstechnik | „ (öffnet in einem neuen Tab)“ |
 
 ## Nicht-funktionale Anforderungen
 
@@ -118,7 +144,7 @@ Als Mitarbeiterin `mi` möchte ich merken, dass jemand anders die Beschreibung g
 
 ## Akzeptanzkriterien
 
-In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nennt der entwickler im Bericht. Browser nur für den Hot Path (K1, K5) und Browser-Eigenes (DOM-Sicherheit, Tastatur, Fokus, Zähler, Sendesperre, Konflikt). Alle Kriterien sind heute rot: `GET /api/aufgaben/{guid}` liefert weder `beschreibung` noch `version`, einen `PATCH`-Weg und einen Abschnitt „Beschreibung“ gibt es nicht (geprüft auf `karte/102` nach dem Merge von `karte/99`). Wortlaute der Meldungen stammen aus dem vom product-owner freigegebenen Artboard D0011.
+In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nennt der entwickler im Bericht. Browser nur für den Hot Path (K1, K5) und Browser-Eigenes (DOM-Sicherheit, Tastatur, Fokus, Zähler, Sendesperre, Konflikt). Alle Kriterien sind heute rot: `GET /api/aufgaben/{guid}` liefert weder `beschreibung` noch `version`, einen `PATCH`-Weg und einen Abschnitt „Beschreibung“ gibt es nicht (geprüft auf `karte/102` nach dem Merge von `karte/99`). Wortlaute der Meldungen stehen in der Tabelle „Wortlaute“ und stammen aus dem vom product-owner freigegebenen Artboard D0011.
 
 ### Beschreibung als Markdown lesen (I0102)
 
@@ -133,7 +159,9 @@ In Klammern steht die vorgeschlagene Testebene je Kriterium; die endgültige nen
 
 - [ ] **K5** Gegeben das Fenster von `entwicklung#1` mit „## Plan“ bei `mi`, wenn `mi` den Stift wählt, „**Termin**: Freitag“ anhängt und Strg+Enter drückt, dann geht genau eine Änderung mit Stand 1 an den Server, das Fenster zeigt „Termin“ fett, der Fokus liegt sichtbar auf dem Stift, und nach Neuladen steht derselbe Text; wählt `mi` danach erneut den Stift, ändert den Text und drückt Esc, wird nichts gesendet, die gespeicherte Fassung steht da, das Fenster ist offen und der Fokus liegt auf dem Stift, ein zweites Esc schließt das Fenster; während des Bearbeitens führt Tab vom letzten Bedienelement an den Anfang des Fensters und Umschalt+Tab vom ersten ans Ende. (Browser, Hot Path)
 - [ ] **K6** Gegeben `mi` hat den Stift gewählt, wenn `mi` 20 000 × „😀“ einfügt, dann zeigt der Zähler 20 000 von 20 000 und Speichern ist frei; mit einem weiteren Zeichen (20 001) steht die Grenze als Meldung am Feld und als Ansage, Speichern ist gesperrt, nichts wird gesendet und der Text ist vollständig im Feld (kein Abschneiden, auch beim Einfügen von 25 000 Zeichen); bei einem Server, der 2 s braucht, senden Doppelklick auf „Speichern“ und zweimal Strg+Enter genau eine Änderung, währenddessen sind Feld und Speichern gesperrt; weist der Server ab (400) oder antwortet er 500 bzw. bricht die Verbindung ab, bleibt der Entwurf mit Meldung stehen und der Fokus im Feld, ein erneutes Speichern gelingt; schließt `mi` das Fenster oder öffnet eine andere Aufgabe während des Sendens, zeigt die späte Antwort nichts. Rechenbeispiel: „😀“ ist ein Codepunkt aus zwei UTF-16-Einheiten — 20 000 × „😀“ zählen 20 000, obwohl die Länge des Feldwerts im Browser 40 000 ist. (Browser mit verzögertem Server)
-- [ ] **K7** Gegeben `mi` hat einen Entwurf der Beschreibung von `entwicklung#1`, wenn der Superadmin in einer zweiten Sitzung „Neu von sa“ speichert, dann erscheint bei `mi` ohne Neuladen der Hinweis, dass die Beschreibung inzwischen geändert wurde, und der Entwurf bleibt Zeichen für Zeichen; speichert `mi` danach, bleibt der Entwurf mit „Meine Fassung speichern“ stehen, das ihren Text mit dem neuen Stand speichert (danach Stand 3, ihr Text steht da), Esc verwirft und zeigt „Neu von sa“; hat `mi` keinen Entwurf, zeigt ihr Fenster „Neu von sa“ ohne Neuladen. (Browser, zwei Sitzungen)
+- [ ] **K7** Gegeben `mi` hat einen Entwurf der Beschreibung von `entwicklung#1`, wenn der Superadmin in einer zweiten Sitzung „Neu von sa“ speichert, dann erscheint bei `mi` ohne Neuladen der Hinweis, dass die Beschreibung inzwischen geändert wurde, und der Entwurf bleibt Zeichen für Zeichen; speichert `mi` danach, bleibt der Entwurf mit „Meine Fassung speichern“ stehen, das ihren Text mit dem neuen Stand speichert (danach Stand 3, ihr Text steht da), „Neu laden“ und Esc verwerfen den Entwurf und zeigen „Neu von sa“; hat `mi` keinen Entwurf, zeigt ihr Fenster „Neu von sa“ ohne Neuladen. (Browser, zwei Sitzungen)
+
+- [ ] **K11** Gegeben `mi` hat den Stift gewählt und den Text geändert, wenn `mi` ✕ wählt, die Zurück-Taste drückt oder zu einer anderen Aufgabe wechselt, dann bleibt das Fenster offen, die Adresse bleibt die der Aufgabe, „Entwurf verwerfen?“ steht da mit dem Fokus auf „Weiter bearbeiten“ (Esc dort und der Knopf stellen Feld, Cursor und Text her, nichts wird gesendet), und „Entwurf verwerfen“ führt den Wunsch aus (✕ schließt, Zurück geht zurück, der Wechsel öffnet die andere Aufgabe); ist der Entwurf gleich dem gespeicherten Text oder wird gerade gesendet, schließt ✕ ohne Rückfrage; Neuladen mit geändertem Entwurf löst `beforeunload` aus, ohne Änderung nicht. (Browser, Tastatur, Fokus; auf `dialog` und `beforeunload` hören)
 
 **Über die API (F0003)**
 
@@ -197,14 +225,14 @@ Vorplanung aus der WBS (I0102: B0485–B0492, F0003: B0493–B0499, F0004: B0500
 
 ## Tests
 
-Nach `test-pyramide`: Die Kriterien K8 bis K10 laufen als Integrationstests gegen den Interactor `AufgabeAendern` und als Akzeptanztests über den API-Treiber; K3 über den API-Treiber für die Felder, der Browser nur für Leerzustand und Stift. Browser-Tests für den Hot Path (K1 lesen, K5 bearbeiten) und Browser-Eigenes (K2 DOM-Sicherheit, K4 Darstellung und Fehlerpfad, K6 Zähler und Sendesperre, K7 Konflikt).
+Nach `test-pyramide`: Die Kriterien K8 bis K10 laufen als Integrationstests gegen den Interactor `AufgabeAendern` und als Akzeptanztests über den API-Treiber; K3 über den API-Treiber für die Felder, der Browser nur für Leerzustand und Stift. Browser-Tests für den Hot Path (K1 lesen, K5 bearbeiten) und Browser-Eigenes (K2 DOM-Sicherheit, K4 Darstellung und Fehlerpfad, K6 Zähler und Sendesperre, K7 Konflikt, K11 Rückfrage beim Schließen).
 
 **Kandidaten für Unit Tests (pure Logik nach IOSP):**
 - `Beschreibungspruefung` — Codepunkte, Normalisierung der Zeilenenden, U+0000, unpaarige Ersatzzeichen, Grenze 20 000/20 001 (auch außerhalb der Grundebene).
 - Zähler im Browser (Modul ohne Browser) — dieselben Grenzen wie die Prüfregel, größter und kleinster zulässiger Wert **beider** Seiten.
 
 **Integration:** Schreiben mit Stand, Wettlauf über einen Haken zwischen Lesen und Schreiben, Historienzeile, Transaktion mit Haken nach der Historienzeile, Meldungen gezählt am aufzeichnenden Verteiler, Protokoll ohne Text mit Positivkontrolle.
-**E2E:** K1, K2, K4 bis K7 durch die Oberfläche; ein verzögert antwortender Server nur für K6; zwei Browser-Kontexte für K7.
+**E2E:** K1, K2, K4 bis K7 und K11 durch die Oberfläche; ein verzögert antwortender Server nur für K6; zwei Browser-Kontexte für K7.
 
 ## Abhängigkeiten
 
@@ -215,18 +243,15 @@ Nach `test-pyramide`: Die Kriterien K8 bis K10 laufen als Integrationstests gege
 
 ## Offene Fragen
 
-Bis zur Antwort gilt jeweils die Empfehlung; alle stehen auch in der WBS unter „Offene Fragen“.
+Bis zur Antwort gilt jeweils die Empfehlung; alle stehen auch in der WBS unter „Offene Fragen“. Die Fragen an den product-owner (HTML-Kommentare, Schreibrecht, Schließen mit geändertem Entwurf) sind am 2026-12-02 beantwortet und stehen in den Funktionalen Anforderungen, den Wortlauten und K11.
 
 - **Adressen `mailto:`** (architekt): Der Auftrag der Karte nennt Links „http/https/mailto“, der gemeinsame Renderer lässt nur `http(s)` zu. Empfehlung: bei `http(s)` bleiben, `mailto:` erscheint als Text; eine Erweiterung wäre eine Änderung von ADR-0030/A00083 mit eigener Probe.
-- **HTML-Kommentare** (product-owner): Der Auftrag nennt „Kommentare“ unter dem, was gerendert wird; der Renderer zeigt `<!-- … -->` als Text. Empfehlung: als Text zeigen; unsichtbare Kommentare wären eine Ausbaustufe des Renderers für Info-Bereich und Fenster.
 - **Bearbeitungsrecht in der Leseantwort** (architekt): Empfehlung: Feld `darfBearbeiten` in `GET /api/aufgaben/{guid}`, A00098 nachziehen.
-- **Schließen mit geändertem Entwurf** (gestalter, product-owner): Empfehlung: ✕, Zurück-Taste und Adresswechsel fragen „Entwurf verwerfen?“ mit „Weiter bearbeiten“ zuerst; Neuladen und Tab schließen über `beforeunload`; Esc verwirft ohne Rückfrage (Auftrag).
-- **Schreibrecht** (product-owner, ADR-0048 Offene Frage 1): `bearbeiten` auf mindestens einem Board der Aufgabe (Empfehlung) oder auf allen.
 - **Begriff „Version“** (fachspezialist): D00049 meint die Release-Version; Empfehlung: im Fachtext „Stand der Aufgabe“, im API-Feld `version`.
 
 ## Manuelle Vorbereitungstätigkeiten
 
-- Abschnitt „Beschreibung“ im Artboard D0011 durch den gestalter, Freigabe durch den product-owner, vor dem Bau von B0489 und F0004.
+- Abschnitt „Beschreibung“ im Artboard D0011 durch den gestalter, Freigabe durch den product-owner, vor dem Bau von B0489 und F0004 — erteilt am 2026-12-02 (mit einer Änderung und zwei Ergänzungen der Wortlaute).
 - Angriffsmatrix `Angriffsmatrix-I0102.md` durch den security-reviewer vor dem Bau.
 
 ## Manuelle Nachbereitungstätigkeiten
