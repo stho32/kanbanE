@@ -144,6 +144,20 @@ muster = "Source/KanbanE.AcceptanceTests/Treiber/ApiKeyApi.cs"
 wirkung = "thema"
 thema = "Keys"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/api-keys.*"
+wirkung = "thema"
+thema = "Keys"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Keymaske.cs"
+wirkung = "thema"
+thema = "Keys"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Keys.cs"
+wirkung = "thema"
+thema = "Keys"
+flaeche = "browser"
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/personen.*"
 wirkung = "thema"
 thema = "Personen"
