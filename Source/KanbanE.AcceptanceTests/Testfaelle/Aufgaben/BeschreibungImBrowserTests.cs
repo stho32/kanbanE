@@ -298,13 +298,16 @@ public sealed class BeschreibungImBrowserTests
         await beschreibung.DrueckeAsync("Enter");
         await beschreibung.DrueckeAsync("Escape");
         var nachEnterUndEsc = await beschreibung.FokusAsync();
-        await beschreibung.KlickeVerwerfenTrotzSperreAsync();
+        await beschreibung.DrueckeAsync("Shift+Tab");
+        var aufVerwerfen = await beschreibung.FokusAsync();
+        await beschreibung.DrueckeAsync("Enter");
         await beschreibung.ZeigtStatusAsync("Beschreibung wird gespeichert …");
 
         await beschreibung.ZeigtStandAsync(2);
         await beschreibung.FokusLiegtAufDemStiftAsync();
         Assert.That(waehrendDesSendens, Is.EqualTo("button:Speichert …"), "sichtbarer Fokus im Dialog, nicht BODY");
         Assert.That(nachEnterUndEsc, Is.EqualTo("button:Speichert …"));
+        Assert.That(aufVerwerfen, Is.EqualTo("button:Verwerfen"), "der gesperrte Verwerfen-Knopf bleibt erreichbar, Enter darauf verwirft nicht");
         Assert.That(await beschreibung.FokusAsync(), Is.EqualTo("button:Beschreibung bearbeiten"), "danach sichtbar am Stift");
         Assert.That(seite.ApiAnfragen.Where(Beschreibungsabschnitt.IstPatch).ToArray(), Has.Length.EqualTo(1), "der gesperrte Knopf sendet nicht noch einmal");
         Assert.That(await beschreibung.LesetextAsync(), Is.EqualTo("Per Tastatur"));
