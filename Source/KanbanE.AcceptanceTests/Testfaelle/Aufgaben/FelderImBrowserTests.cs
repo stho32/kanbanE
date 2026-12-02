@@ -8,7 +8,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 [TestFixture]
 [Category("Akzeptanz")]
 [Category("Browser")]
-public sealed class FelderImBrowserTests
+public sealed partial class FelderImBrowserTests
 {
     private const string Markup = "<img src=x onerror=\"window.__x=1\">";
 

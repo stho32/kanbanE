@@ -19,9 +19,12 @@ internal sealed partial class AufgabeLesen
     public Task<Anmeldeseite> GegebenJbImBrowserAsync(string pfad = Brett, string zustand = "board") =>
         ImBrowserAsync(AufgabeAnlegen.Jb, AufgabeAnlegen.PasswortVonJb, pfad, zustand);
 
-    public async Task<Anmeldeseite> ImBrowserAsync(string anmeldename, string passwort, string pfad, string zustand)
+    public Task<Anmeldeseite> GegebenMiPerTouchImBrowserAsync(string pfad) =>
+        ImBrowserAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, pfad, "board", new Darstellung(IstTouch: true, IstDunkel: false));
+
+    public async Task<Anmeldeseite> ImBrowserAsync(string anmeldename, string passwort, string pfad, string zustand, Darstellung? darstellung = null)
     {
-        var seite = await _welt.Anmeldung.WennEinMenschDieOberflaecheOeffnetAsync(pfad);
+        var seite = await _welt.Anmeldung.WennEinMenschDieOberflaecheOeffnetAsync(pfad, darstellung);
         try
         {
             await seite.MeldeAnAsync(anmeldename, passwort);

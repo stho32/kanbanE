@@ -239,6 +239,23 @@ public sealed class FelderAendernTests
         Assert.That(umgestellt.Kopf.Version, Is.EqualTo(4));
     }
 
+    // Code-Review #101 (Sollte): gleich viele Labels, anderer Text — der Vergleich darf nicht an der Anzahl enden.
+    [Test]
+    public async Task F7_Wenn_gleich_viele_Labels_einen_anderen_Text_tragen_dann_ist_es_eine_Aenderung_mit_einer_Historienzeile()
+    {
+        await using var welt = await Felderwelt.AnlegenAsync();
+        Geaendert(await welt.AendertAsync(welt.Mi, welt.Login, Felder(labels: ["ui"])));
+
+        var anders = Geaendert(await welt.AendertAsync(welt.Mi, welt.Login, Felder(labels: ["ux"])));
+
+        Assert.That(Labels(anders), Is.EqualTo(new[] { "ux" }));
+        Assert.That(anders.Kopf.Version, Is.EqualTo(3));
+        var historie = await welt.HistorieAsync(welt.Login);
+        Assert.That(historie.Select(zeile => string.Join('|', zeile.Split('|').Take(3))),
+            Is.EqualTo(new[] { "aufgabe.labels|[]|[\"ui\"]", "aufgabe.labels|[\"ui\"]|[\"ux\"]" }));
+        Assert.That(welt.Meldungen(), Has.Length.EqualTo(4), "je Änderung eine Meldung an beide Boards");
+    }
+
     [Test]
     public async Task FA3_H1_Wenn_die_Uhr_des_Servers_nahe_Mitternacht_steht_dann_ist_die_Faelligkeit_der_gesendete_Tag_und_die_Historie_kennt_keine_Kuerzel()
     {

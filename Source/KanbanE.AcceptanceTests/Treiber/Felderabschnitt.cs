@@ -104,6 +104,28 @@ internal sealed class Felderabschnitt(IPage seite)
 
     public Task DrueckeAsync(string taste) => seite.Keyboard.PressAsync(taste);
 
+    public Task KlickeTitelSpeichernAsync() => Kopfplatz.Locator("#aufgabe-felder-titel-speichern").ClickAsync();
+
+    // Rolle und Name des fokussierten Elements; „(unsichtbar)“, wenn der Fokus nicht sichtbar ist, „(außerhalb)“ außerhalb des Fensters.
+    public async Task<string> FokusAsync() => await seite.EvaluateAsync<string>("""
+        () => {
+            const element = document.activeElement;
+            const art = element.getAttribute("role") || element.tagName.toLowerCase();
+            const name = (element.getAttribute("aria-label") || element.textContent || "").trim().slice(0, 60);
+            const istSichtbar = element.matches(":focus-visible") && getComputedStyle(element).outlineStyle !== "none";
+            const istImFenster = document.getElementById("aufgabe-fenster").contains(element);
+            return art + ":" + name + (istSichtbar ? "" : " (unsichtbar)") + (istImFenster ? "" : " (außerhalb)");
+        }
+        """);
+
+    // Die Auswahl per Tastatur öffnen und den Fokus auf einen Eintrag legen (der Fokus bleibt so sichtbar).
+    public async Task FokussiereDenEintragAsync(string feld, string eintrag)
+    {
+        await Abschnitt.Locator($"#aufgabe-felder-{feld}wahl").FocusAsync();
+        await seite.Keyboard.PressAsync("Enter");
+        await Abschnitt.Locator($"#aufgabe-felder-{feld}liste").GetByRole(AriaRole.Option, new() { Name = eintrag, Exact = true }).FocusAsync();
+    }
+
     public Task OeffneAuswahlAsync(string feld) => Abschnitt.Locator($"#aufgabe-felder-{feld}wahl").ClickAsync();
 
     public async Task WaehleAsync(string feld, string eintrag)
@@ -137,6 +159,40 @@ internal sealed class Felderabschnitt(IPage seite)
         await feld.FocusAsync();
         await seite.Keyboard.PressAsync("Control+A");
         await seite.Keyboard.InsertTextAsync(datum);
+    }
+
+    public async Task<string> DatumsfeldwertAsync() =>
+        await Gruppe("faellig").GetByRole(AriaRole.Textbox, new() { Name = "Datum (TT.MM.JJJJ)", Exact = true }).InputValueAsync();
+
+    public async Task DatumseditorIstZuAsync() =>
+        await Assertions.Expect(Gruppe("faellig").GetByRole(AriaRole.Textbox, new() { Name = "Datum (TT.MM.JJJJ)", Exact = true })).ToHaveCountAsync(0);
+
+    public async Task DatumsknopfIstGesperrtAsync() => await Assertions.Expect(Gruppe("faellig").Locator("#aufgabe-felder-faelligwahl")).ToBeDisabledAsync();
+
+    // Klick auch auf einen gesperrten Knopf: die Sperre muss im Fenster wirken, nicht erst im Browser.
+    public Task KlickeDenDatumsknopfTrotzSperreAsync() => Gruppe("faellig").Locator("#aufgabe-felder-faelligwahl").ClickAsync(new() { Force = true });
+
+    public async Task WaehleImKalenderAsync(string tag)
+    {
+        await KlickeAsync("Kalender öffnen");
+        await Gruppe("faellig").Locator("#aufgabe-felder-kalender").GetByRole(AriaRole.Button, new() { Name = tag, Exact = true }).ClickAsync();
+    }
+
+    // Touch: tippen statt klicken, Text wie eine Bildschirmtastatur einsetzen (ohne Enter).
+    public async Task TippeEinDatumAsync(string datum)
+    {
+        await Gruppe("faellig").Locator("#aufgabe-felder-faelligwahl").TapAsync();
+        await Gruppe("faellig").GetByRole(AriaRole.Textbox, new() { Name = "Datum (TT.MM.JJJJ)", Exact = true }).FillAsync(datum);
+    }
+
+    public Task TippeAsync(string feld, string knopf) => Gruppe(feld).GetByRole(AriaRole.Button, new() { Name = knopf, Exact = true }).TapAsync();
+
+    public async Task<string> LabelfeldwertAsync() => await Abschnitt.GetByRole(AriaRole.Textbox, new() { Name = "Labels", Exact = true }).InputValueAsync();
+
+    public async Task LabelknoepfeHeissenAsync(string links, string rechts)
+    {
+        await Assertions.Expect(Abschnitt.Locator("#aufgabe-felder-labels-verwerfen")).ToHaveTextAsync(links);
+        await Assertions.Expect(Abschnitt.Locator("#aufgabe-felder-labels-speichern")).ToHaveTextAsync(rechts);
     }
 
     public async Task DatumsknopfHeisstAsync(string text) => await Assertions.Expect(Gruppe("faellig").Locator("#aufgabe-felder-faelligwahl")).ToHaveTextAsync(text);
