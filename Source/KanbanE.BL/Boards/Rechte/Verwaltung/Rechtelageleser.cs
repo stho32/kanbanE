@@ -4,7 +4,7 @@ using KanbanE.BL.Datenzugriff;
 
 namespace KanbanE.BL.Boards.Rechte.Verwaltung;
 
-// Sperrfolge Benutzer → Board → BoardRecht (ADR-0043, ADR-0046); der Aufrufer wird unter der Sperre erneut gelesen.
+// Sperrfolge Benutzer vor Board vor BoardRecht (ADR-0043, ADR-0046); der Aufrufer wird unter der Sperre erneut gelesen.
 internal sealed class Rechtelageleser(RechteRepository rechte, BenutzeranzeigeRepository benutzer)
 {
     public async Task<Rechtelage> SperreUndLiesAsync(SqlTransaktion tx, AngemeldeterBenutzer aufrufer, int boardId, string kuerzel,

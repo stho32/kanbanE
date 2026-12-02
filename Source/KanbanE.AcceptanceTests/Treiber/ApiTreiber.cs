@@ -115,6 +115,51 @@ internal sealed class ApiTreiber
         await pruefe(() => LiesNaechsteMeldungAsync(strom, frist.Token));
     }
 
+    // Wie LiesStromAsync, liefert aber je Rahmen Art und Daten; am Ende des Stroms null statt einer Ausnahme.
+    public async Task LiesStromrahmenAsync(string adresse, string pfad, string cookie, Func<Func<Task<Stromrahmen?>>, Task> pruefe,
+        int fristInSekunden)
+    {
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(fristInSekunden));
+        using var client = ErzeugeClient();
+        using var anfrage = new HttpRequestMessage(HttpMethod.Get, adresse + pfad)
+        {
+            Version = HttpVersion.Version20,
+            VersionPolicy = HttpVersionPolicy.RequestVersionExact
+        };
+        anfrage.Headers.TryAddWithoutValidation("Cookie", cookie);
+        using var antwort = await client.SendAsync(anfrage, HttpCompletionOption.ResponseHeadersRead, frist.Token);
+        Assert.That((int)antwort.StatusCode, Is.EqualTo(200));
+        using var strom = new StreamReader(await antwort.Content.ReadAsStreamAsync(frist.Token));
+        Assert.That(await strom.ReadLineAsync(frist.Token), Is.EqualTo("retry: 2000"));
+        await pruefe(() => LiesNaechstenRahmenAsync(strom, frist.Token));
+    }
+
+    private static async Task<Stromrahmen?> LiesNaechstenRahmenAsync(StreamReader strom, CancellationToken ct)
+    {
+        string? art = null;
+        string? daten = null;
+        while (await strom.ReadLineAsync(ct) is { } zeile)
+        {
+            var istRahmenende = zeile.Length == 0 && daten is not null;
+            if (istRahmenende)
+            {
+                return new Stromrahmen(art, daten!);
+            }
+
+            if (zeile.StartsWith("event: ", StringComparison.Ordinal))
+            {
+                art = zeile["event: ".Length..];
+            }
+
+            if (zeile.StartsWith("data: ", StringComparison.Ordinal))
+            {
+                daten = zeile["data: ".Length..];
+            }
+        }
+
+        return null;
+    }
+
     private static async Task<string> LiesNaechsteMeldungAsync(StreamReader strom, CancellationToken ct)
     {
         const string datenpraefix = "data: ";
@@ -411,6 +456,8 @@ internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhal
     string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false,
     string? Autorisierung = null, int? AbbruchNachMillisekunden = null, string? Host = null, string? Accept = null,
     bool KoerperbytesLesen = false, IReadOnlyList<KeyValuePair<string, string>>? Zusatzkoepfe = null);
+
+internal sealed record Stromrahmen(string? Art, string Daten);
 
 internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen,
     ReadOnlyMemory<byte> Koerperbytes = default);

@@ -19,6 +19,12 @@ internal static partial class Pfadfeld
             return Personenunterweg;
         }
 
+        var rechteweg = Rechteweg(anfrage.Path);
+        if (rechteweg is not null)
+        {
+            return rechteweg;
+        }
+
         var istKartenzug = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var rest)
             && rest.Value?.TrimEnd('/').EndsWith("/bewegen", StringComparison.OrdinalIgnoreCase) == true;
         if (istKartenzug)
@@ -41,6 +47,30 @@ internal static partial class Pfadfeld
         }
 
         return Kappe(pfad);
+    }
+
+    // Vor den Endungsprüfungen: ein Kürzel „info“ oder „bewegen“ unter …/rechte/ ist kein Info- oder Bewegungsweg.
+    private static string? Rechteweg(PathString pfad)
+    {
+        var liegtUnterBoards = pfad.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var rest);
+        string[] segmente = [];
+        if (rest.Value is string restpfad)
+        {
+            segmente = restpfad.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        var istRechteweg = liegtUnterBoards && segmente.Length >= 2 && string.Equals(segmente[1], "rechte", StringComparison.OrdinalIgnoreCase);
+        if (!istRechteweg)
+        {
+            return null;
+        }
+
+        if (segmente.Length == 2)
+        {
+            return Boards.Rechteendpunkt.Route;
+        }
+
+        return Boards.Rechteendpunkt.Einzelroute;
     }
 
     // Ein Pfad kommt ungeprüft vom Client: gekappt und mit seiner wahren Länge geschrieben bleibt jede Zeile klein.

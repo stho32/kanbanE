@@ -1,6 +1,6 @@
 namespace KanbanE.BL.Boards.Rechte.Verwaltung;
 
-// Reihenfolge der Abweisungen unter der Sperre: Board → Aufrufer → Ziel → Superadmin → letzter Administrator.
+// Reihenfolge der Abweisungen unter der Sperre: Board vor Aufrufer vor Ziel vor Superadmin vor letzter Administrator.
 internal static class Rechteregel
 {
     public static Rechteentscheidung EntscheideSetzen(Rechtelage lage, Boardstufe gewuenscht)

@@ -9,6 +9,8 @@ using KanbanE.BL.Boards;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Bewegen;
 using KanbanE.BL.Boards.Info;
+using KanbanE.BL.Boards.Rechte.Verwaltung;
+using KanbanE.BL.Boards.Strom;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Benutzer.Anlegen;
@@ -126,7 +128,9 @@ internal static class Webanwendung
         Boardendpunkt.Bilde(app, boardAnlegen);
         var info = new BoardInfoLesen(konfiguration.Datenbank);
         BoardInfoEndpunkt.Bilde(app, info, new BoardInfoSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler));
-        new EreignisstromEndpunkt(info, sitzung, verteiler, app.Lifetime.ApplicationStopping, TimeSpan.FromSeconds(20)).Bilde(app);
+        new Rechteendpunkt(new RechteLesen(konfiguration.Datenbank), new RechtSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
+            new RechtEntziehen(konfiguration.Datenbank, TimeProvider.System, verteiler)).Bilde(app);
+        new EreignisstromEndpunkt(info, sitzung, new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping, TimeSpan.FromSeconds(20)).Bilde(app);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);

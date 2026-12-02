@@ -94,6 +94,11 @@ public sealed class BoardInfostromTests
                 Assert.That(abmeldung.Status, Is.EqualTo(204));
             }
 
+            if (nurRecht)
+            {
+                Assert.That(await lies(), Is.EqualTo("""{"grund":"recht"}"""), "Schlussrahmen zugriff.beendet (R00040)");
+            }
+
             var ende = Assert.ThrowsAsync<EndOfStreamException>(async () => await lies());
             Assert.That(ende, Is.Not.Null);
         }, fristInSekunden: 24);

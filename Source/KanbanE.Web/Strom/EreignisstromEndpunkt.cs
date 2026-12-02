@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Info;
+using KanbanE.BL.Boards.Strom;
 using KanbanE.BL.Ereignisse;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
@@ -9,7 +10,7 @@ using Serilog;
 
 namespace KanbanE.Web.Strom;
 
-internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung, Ereignisverteiler verteiler,
+internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung, BoardstromAbonnieren abonnieren,
     CancellationToken programmstopp, TimeSpan herzschlagabstand)
 {
     public const string Route = "/api/ereignisse";
@@ -36,13 +37,14 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
         }
 
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        var boardId = await info.SichtbareBoardIdAsync(benutzer, slug, kontext.RequestAborted);
-        if (boardId is not int id)
+        using var abo = await abonnieren.AbonniereAsync(benutzer, slug, kontext.RequestAborted);
+        if (abo is null)
         {
             await WeiseAbAsync(kontext, 404, "board.nicht-gefunden");
             return;
         }
 
+        var id = abo.BoardId;
         if (!_plaetze.Belege(benutzer.Id, out var offen))
         {
             Log.Information("strom.abgewiesen boardId={BoardId} grund={Grund} offen={Offen}", id, "strom.zu-viele", offen);
@@ -53,7 +55,6 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
 
         try
         {
-            using var abo = verteiler.Abonniere(id);
             Log.Information("strom.geoeffnet boardId={BoardId} benutzerId={BenutzerId} offen={Offen}", id, benutzer.Id, offen);
             var grund = await SchreibeBisZumEndeAsync(kontext, abo, benutzer, slug, id);
             Log.Information("strom.beendet boardId={BoardId} grund={Grund}", id, grund);
@@ -107,6 +108,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
                 var grund = await PruefeHerzschlagAsync(benutzer, slug, boardId, ct);
                 if (grund is not null)
                 {
+                    await SchreibeSchlussrahmenAsync(antwort, grund, ct);
                     return grund;
                 }
 
@@ -123,6 +125,13 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
 
                 if (abo.Meldungen.TryRead(out var ereignis))
                 {
+                    var grund = await PruefeBeiRechteereignisAsync(ereignis, benutzer, slug, boardId, ct);
+                    if (grund is not null)
+                    {
+                        await SchreibeSchlussrahmenAsync(antwort, grund, ct);
+                        return grund;
+                    }
+
                     var rahmen = BildeMeldung(ereignis, slug);
                     if (rahmen is not null)
                     {
@@ -133,6 +142,18 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
                 bereit = abo.Meldungen.WaitToReadAsync(ct).AsTask();
             }
         }
+    }
+
+    private async Task<string?> PruefeBeiRechteereignisAsync(GeschriebenesEreignis ereignis, AngemeldeterBenutzer benutzer, string slug,
+        int boardId, CancellationToken ct)
+    {
+        var betrifftRechte = BoardstromAbonnieren.VerlangtSichtbarkeitspruefung(ereignis);
+        if (!betrifftRechte)
+        {
+            return null;
+        }
+
+        return await PruefeHerzschlagAsync(benutzer, slug, boardId, ct);
     }
 
     private async Task<string?> PruefeHerzschlagAsync(AngemeldeterBenutzer benutzer, string slug, int boardId, CancellationToken ct)
@@ -155,7 +176,8 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
     private static string? BildeMeldung(GeschriebenesEreignis ereignis, string slug)
     {
         var art = ereignis.Art;
-        var istBekannt = art is "info.geaendert" or "board.angelegt" or "aufgabe.angelegt" or "aufgabe.bewegt" or "aufgabe.umgeordnet";
+        var istBekannt = art is "info.geaendert" or "board.angelegt" or "aufgabe.angelegt" or "aufgabe.bewegt" or "aufgabe.umgeordnet"
+            or "recht.gewaehrt" or "recht.geaendert" or "recht.entzogen";
         if (!istBekannt)
         {
             return null;
@@ -163,6 +185,16 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
 
         var daten = JsonSerializer.Serialize(new { id = ereignis.Nr, art, board = slug, zeit = ereignis.Zeitpunkt });
         return FormattableString.Invariant($"id: {ereignis.Nr}\nevent: {art}\ndata: {daten}\n\n");
+    }
+
+    // Der Schlussrahmen verrät nichts über das Board; die Oberfläche zeigt danach „Zugriff verloren“.
+    private static async Task SchreibeSchlussrahmenAsync(HttpResponse antwort, string grund, CancellationToken ct)
+    {
+        var zugriffIstWeg = grund == "recht";
+        if (zugriffIstWeg)
+        {
+            await SchreibeRahmenAsync(antwort, "event: zugriff.beendet\ndata: {\"grund\":\"recht\"}\n\n", ct);
+        }
     }
 
     private static async Task SchreibeRahmenAsync(HttpResponse antwort, string rahmen, CancellationToken ct)
