@@ -99,7 +99,7 @@ public sealed class AblageordnerTests
         await new Einrichtung(new BenutzerRepository(verbindung), new Zufall(), TimeProvider.System)
             .SuperadminFestlegenAsync("korrekt-pferd-42");
         var id = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Benutzer"))!;
-        return (new AblageRepository(verbindung), new AngemeldeterBenutzer(id, "superadmin", "SA", true, ""));
+        return (new AblageRepository(verbindung), new AngemeldeterBenutzer(id, "superadmin", "SA", true, "", false));
     }
 
     private sealed class GestelltesAblagedateisystem(string? ziel = null, Action? beiProbe = null) : IAblagedateisystem

@@ -7,5 +7,6 @@ public enum Passwortaenderungsausgang
     ZuLang,
     BisherigesFalsch,
     Gesperrt,
-    Ueberlastet
+    Ueberlastet,
+    Unveraendert
 }

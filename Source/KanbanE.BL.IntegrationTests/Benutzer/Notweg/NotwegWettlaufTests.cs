@@ -63,7 +63,7 @@ public sealed class NotwegWettlaufTests
         }
 
         var aenderung = EinePasswortaenderung.Neu(repository, new Passwort(new Zufall()));
-        var ergebnis = await aenderung.AendernAsync(fall.Id, fall.Erste.IdHash, Alt, Zwischenpasswort);
+        var ergebnis = await aenderung.AendernAsync(fall.Id, fall.Erste.IdHash, false, Alt, Zwischenpasswort);
 
         if (notwegVorAenderung)
         {
@@ -106,10 +106,10 @@ public sealed class NotwegWettlaufTests
             repository.LiesPasswortHashAsync(benutzerId, ct);
 
         public async Task<int?> AendereHashUndBeendeAndereSitzungenAsync(int benutzerId, Passworthash alt, Passworthash neu,
-            string aktuellerIdHash, CancellationToken ct)
+            string aktuellerIdHash, Pflichtwechsel pflichtwechsel, CancellationToken ct)
         {
             await vorDemErsetzen();
-            return await repository.AendereHashUndBeendeAndereSitzungenAsync(benutzerId, alt, neu, aktuellerIdHash, ct);
+            return await repository.AendereHashUndBeendeAndereSitzungenAsync(benutzerId, alt, neu, aktuellerIdHash, pflichtwechsel, ct);
         }
     }
 }

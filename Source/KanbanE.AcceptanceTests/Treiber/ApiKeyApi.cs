@@ -76,7 +76,7 @@ internal sealed class ApiKeyApi(Testinstanz instanz)
 
     public async Task PruefeSitzungswegeMitSitzungAsync(string cookie, string admin)
     {
-        var aenderung = PasswortaenderungApi.Aenderung(cookie, BenutzerAnlegen.PasswortVonJb, "Geaendert-fuer-die-Key-Probe", null, null);
+        var aenderung = PasswortaenderungApi.Aenderung(cookie, PersonenApi.EigenesPasswort, "Geaendert-fuer-die-Key-Probe", null, null);
         Assert.That((await instanz.SendeAsync(aenderung)).Status, Is.EqualTo(204));
         var boards = new BoardApi(instanz);
         Assert.That((await boards.LegeAnAsync("Probe", cookie)).Status, Is.EqualTo(201));

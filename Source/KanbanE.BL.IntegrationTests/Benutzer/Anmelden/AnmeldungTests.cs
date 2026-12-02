@@ -131,7 +131,7 @@ public class AnmeldungTests
     private static async Task<AngemeldeterBenutzer> ErwarteteSitzungVonMiAsync(Testdatenbank datenbank, string sitzungswert)
     {
         var person = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'mi'");
-        return new(await IdVonMiAsync(datenbank), "mi", "mi", false, Sitzungswert.IdHashVon(sitzungswert), person);
+        return new(await IdVonMiAsync(datenbank), "mi", "mi", false, Sitzungswert.IdHashVon(sitzungswert), false, person);
     }
 
     [TestCase(null)]

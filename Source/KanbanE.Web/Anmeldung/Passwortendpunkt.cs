@@ -14,10 +14,10 @@ internal static class Passwortendpunkt
     public static void Bilde(IEndpointRouteBuilder app, Passwortaenderung aenderung)
     {
         Func<HttpContext, Task<IResult>> route = kontext => AendereAsync(kontext, aenderung);
-        app.MapPut("/api/wer/passwort", route)
+        app.MapPut("/api/wer/passwort", route).AuchBeiPasswortpflicht()
             .Beschreibe("Ändert das eigene Passwort und beendet andere Sitzungen des Benutzers.")
             .BeschreibeKoerper<Passworteingabe>().Produces(204)
-            .Fehler(400, "anfrage.ungueltig | passwort.zu-kurz | passwort.zu-lang | passwort.bisheriges-falsch")
+            .Fehler(400, "anfrage.ungueltig | passwort.zu-kurz | passwort.zu-lang | passwort.bisheriges-falsch | passwort.unveraendert")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json")
             .Fehler(429, "passwort.warten").Fehler(503, "passwort.ueberlastet");
     }
@@ -43,7 +43,8 @@ internal static class Passwortendpunkt
             return Abweisen(kontext, benutzer.Id, StatusCodes.Status400BadRequest, "anfrage.ungueltig");
         }
 
-        var ergebnis = await aenderung.AendernAsync(benutzer.Id, benutzer.IdHash, eingabe.Bisheriges, eingabe.Neues, kontext.RequestAborted);
+        var ergebnis = await aenderung.AendernAsync(benutzer.Id, benutzer.IdHash, benutzer.MussPasswortAendern, eingabe.Bisheriges, eingabe.Neues,
+            kontext.RequestAborted);
         return Beantworte(kontext, ergebnis, benutzer);
     }
 
@@ -70,12 +71,15 @@ internal static class Passwortendpunkt
         switch (ergebnis.Ausgang)
         {
             case Passwortaenderungsausgang.Geaendert:
-                Log.Information("passwort.geaendert benutzer={Benutzer} beendeteSitzungen={BeendeteSitzungen}", benutzer.Anmeldename, ergebnis.BeendeteSitzungen);
+                Log.Information("passwort.geaendert benutzer={Benutzer} beendeteSitzungen={BeendeteSitzungen} pflicht={Pflicht}",
+                    benutzer.Anmeldename, ergebnis.BeendeteSitzungen, Pflichttext(benutzer));
                 return Results.NoContent();
             case Passwortaenderungsausgang.ZuKurz:
                 return Abweisen(kontext, benutzer.Id, StatusCodes.Status400BadRequest, "passwort.zu-kurz");
             case Passwortaenderungsausgang.ZuLang:
                 return Abweisen(kontext, benutzer.Id, StatusCodes.Status400BadRequest, "passwort.zu-lang");
+            case Passwortaenderungsausgang.Unveraendert:
+                return Abweisen(kontext, benutzer.Id, StatusCodes.Status400BadRequest, "passwort.unveraendert");
             case Passwortaenderungsausgang.BisherigesFalsch:
                 ProtokolliereBegonneneSperre(ergebnis.Begonnen);
                 return Abweisen(kontext, benutzer.Id, StatusCodes.Status400BadRequest, "passwort.bisheriges-falsch");
@@ -87,6 +91,16 @@ internal static class Passwortendpunkt
             default:
                 throw new InvalidOperationException("Unbekannter Ausgang der Passwortänderung.");
         }
+    }
+
+    private static string Pflichttext(AngemeldeterBenutzer benutzer)
+    {
+        if (benutzer.MussPasswortAendern)
+        {
+            return "ja";
+        }
+
+        return "nein";
     }
 
     private static IResult BeantworteGesperrt(HttpContext kontext, int benutzerId, TimeSpan rest)
@@ -111,7 +125,7 @@ internal static class Passwortendpunkt
     // eine zu kurze oder zu lange Eingabe ist ein Vertippen (Information).
     private static IResult Abweisen(HttpContext kontext, int benutzerId, int status, string grund)
     {
-        var istVertippen = grund is "passwort.zu-kurz" or "passwort.zu-lang";
+        var istVertippen = grund is "passwort.zu-kurz" or "passwort.zu-lang" or "passwort.unveraendert";
         if (istVertippen)
         {
             Log.Information("passwort.aenderung-abgewiesen benutzerId={BenutzerId} grund={Grund}", benutzerId, grund);

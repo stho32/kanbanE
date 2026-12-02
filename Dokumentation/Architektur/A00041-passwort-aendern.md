@@ -25,6 +25,7 @@ Die Komponente ändert das Passwort des angemeldeten Benutzers nach Prüfung des
 ## Schnittstellen
 
 - eingehend: `Passwortaenderung.AendernAsync(benutzerId, aktuellerIdHash, bisheriges, neues)` aus dem Host; `PUT /api/wer/passwort` `{bisheriges, neues}` → 204, 400 `passwort.zu-kurz` | `passwort.zu-lang` | `passwort.bisheriges-falsch`, 413 `anfrage.zu-gross`, 415, 403 `anmeldung.sitzung-erforderlich` (Key)
+- Soll (I0017, ADR-0045, Status Geplant): `AendernAsync` bekommt die Pflicht aus der aufgelösten Sitzung (`mussWechseln`); unter der Pflicht ist `neues` gleich `bisheriges` 400 `passwort.unveraendert` (vor Bremse und Hash), das `UPDATE` setzt `MussPasswortAendern = 0` in derselben Anweisung wie den Hash, und die Transaktion schreibt `benutzer.passwort-ersetzt` in `BenutzerEreignis`; der Weg ist unter der Pflicht frei (`.AuchBeiPasswortpflicht()`); Ist: das Merkmal bleibt nach dem Ändern gesetzt
 - ausgehend: `IBenutzerRepository.AendereHashUndBeendeAndereSitzungenAsync` über [A00005](A00005-datenzugriff.md); `IPasswortverfahren` (ein Hash je Änderung)
 
 ## Abhaengigkeiten
@@ -35,6 +36,7 @@ Die Komponente ändert das Passwort des angemeldeten Benutzers nach Prüfung des
 
 ## Entscheidungen
 
+- [ADR-0045: Vergebenes Passwort ersetzen](../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md) — Akzeptiert, 2026-12-02
 - [ADR-0018: Eigenes Passwort ändern](../ADRs/0018-eigenes-passwort-aendern.md) — Akzeptiert, 2026-11-28
 
 ## Offene Fragen

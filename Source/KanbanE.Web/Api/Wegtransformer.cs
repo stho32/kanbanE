@@ -32,7 +32,7 @@ internal static class Wegtransformer
         }
 
         ErgaenzeAbweisungen(operation, dokument, kontext.Description.HttpMethod ?? "", "/" + kontext.Description.RelativePath,
-            anonymitaet, metadaten.OfType<Fehlerangabe>());
+            anonymitaet, metadaten.OfType<Fehlerangabe>(), Passwortpflicht.GiltFuer(metadaten));
         Statustexte.ErsetzeStandardtexte(operation.Responses ?? []);
     }
 
@@ -73,7 +73,7 @@ internal static class Wegtransformer
     }
 
     private static void ErgaenzeAbweisungen(OpenApiOperation operation, OpenApiDocument dokument, string methode, string pfad,
-        Anonymitaet anonymitaet, IEnumerable<Fehlerangabe> fehler)
+        Anonymitaet anonymitaet, IEnumerable<Fehlerangabe> fehler, bool istFreiUnterPasswortpflicht)
     {
         var antworten = operation.Responses ??= new OpenApiResponses();
         foreach (var angabe in fehler)
@@ -91,6 +91,12 @@ internal static class Wegtransformer
             var gruende = Einrichtungssperre.InAblageschrittFreigegeben(methode, pfad)
                 ? "einrichtung.offen" : "einrichtung.offen | einrichtung.ablage-fehlt";
             SetzeFehler(antworten, dokument, new(409, gruende), mitAllgemeinerFehlerform: true);
+        }
+
+        var istUnterPasswortpflichtGesperrt = anonymitaet != Anonymitaet.Immer && !istFreiUnterPasswortpflicht;
+        if (istUnterPasswortpflichtGesperrt)
+        {
+            SetzeFehler(antworten, dokument, new(403, Passwortpflicht.Fehlercode));
         }
 
         var istLesend = HttpMethods.IsGet(methode) || HttpMethods.IsHead(methode) || HttpMethods.IsOptions(methode);

@@ -1,4 +1,6 @@
+using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse;
 
 namespace KanbanE.BL.Benutzer;
 
@@ -9,6 +11,16 @@ public sealed partial class BenutzerRepository
           FROM dbo.Benutzer
          WHERE Id = @Id
         """;
+
+    private const string ErsetzeVergebenesWennUnveraendert = """
+        UPDATE dbo.Benutzer
+           SET PasswortHash        = @Neu,
+               MussPasswortAendern = 0
+         WHERE Id = @Id
+           AND CONVERT(VARBINARY(200), PasswortHash) = CONVERT(VARBINARY(200), CAST(@Alt AS VARCHAR(200)))
+        """;
+
+    private const string EreignisartPasswortErsetzt = "benutzer.passwort-ersetzt";
 
     private const string LoescheAndereSitzungen = """
         DELETE FROM dbo.Sitzung
@@ -24,22 +36,37 @@ public sealed partial class BenutzerRepository
         return hashes.SingleOrDefault();
     }
 
-    public Task<int?> AendereHashUndBeendeAndereSitzungenAsync(int benutzerId, Passworthash alt, Passworthash neu, string aktuellerIdHash, CancellationToken ct)
+    public Task<int?> AendereHashUndBeendeAndereSitzungenAsync(int benutzerId, Passworthash alt, Passworthash neu, string aktuellerIdHash,
+        Pflichtwechsel pflichtwechsel, CancellationToken ct)
     {
         return _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
-            verbindung.InTransaktionAsync(transaktion => ErsetzeUndBeendeAsync(transaktion, benutzerId, alt, neu, aktuellerIdHash, ct), ct), ct);
+            verbindung.InTransaktionAsync(transaktion => ErsetzeUndBeendeAsync(transaktion, benutzerId, alt, neu, aktuellerIdHash, pflichtwechsel, ct), ct), ct);
     }
 
+    // Nur der Wechsel unter der Pflicht setzt sie zurück und schreibt die Ereigniszeile (ohne Hash, ohne Wert);
+    // das gewöhnliche Ändern lässt die Spalte unberührt (Angriffsmatrix I0017 E1, F3).
     private static async Task<int?> ErsetzeUndBeendeAsync(SqlTransaktion transaktion, int benutzerId, Passworthash alt, Passworthash neu,
-        string aktuellerIdHash, CancellationToken ct)
+        string aktuellerIdHash, Pflichtwechsel pflichtwechsel, CancellationToken ct)
     {
         var id = new Abfrageparameter("@Id", benutzerId);
         Abfrageparameter[] ersetzung = [id, new("@Alt", alt.Wert), new("@Neu", neu.Wert)];
-        var anzahlErsetzt = await transaktion.FuehreAusAsync(ErsetzeHashWennUnveraendert, ersetzung, ct);
+        var anweisung = ErsetzeHashWennUnveraendert;
+        if (pflichtwechsel.ErsetztVergebenes)
+        {
+            anweisung = ErsetzeVergebenesWennUnveraendert;
+        }
+
+        var anzahlErsetzt = await transaktion.FuehreAusAsync(anweisung, ersetzung, ct);
         var hashHatSichGeaendert = anzahlErsetzt == 0;
         if (hashHatSichGeaendert)
         {
             return null;
+        }
+
+        if (pflichtwechsel.ErsetztVergebenes)
+        {
+            await new BenutzerEreignisRepository().AnhaengenAsync(transaktion, EreignisartPasswortErsetzt, benutzerId, benutzerId, "{}",
+                pflichtwechsel.Zeitpunkt, ct);
         }
 
         Abfrageparameter[] andereSitzungen = [id, new("@Aktuell", aktuellerIdHash)];

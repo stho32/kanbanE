@@ -12,8 +12,8 @@ namespace KanbanE.BL.IntegrationTests.Klassenvorgabe;
 [TestFixture]
 public sealed class KlassenvorgabePflegenTests
 {
-    private static readonly AngemeldeterBenutzer Superadmin = new(1, "superadmin", "sa", true, "");
-    private static readonly AngemeldeterBenutzer Mi = new(2, "mi", "mi", false, "");
+    private static readonly AngemeldeterBenutzer Superadmin = new(1, "superadmin", "sa", true, "", false);
+    private static readonly AngemeldeterBenutzer Mi = new(2, "mi", "mi", false, "", false);
     private const string Marke = "Klassenname-nicht-im-Protokoll";
 
     [Test]

@@ -58,9 +58,9 @@ public sealed class BenutzerAuflistenTests
         Assert.That(verzeichnis.Lesezugriffe, Is.EqualTo(0));
     }
 
-    internal static AngemeldeterBenutzer Superadmin() => new(1, "superadmin", "sa", true, Sitzungswert.IdHashVon("sitzung"));
+    internal static AngemeldeterBenutzer Superadmin() => new(1, "superadmin", "sa", true, Sitzungswert.IdHashVon("sitzung"), false);
 
-    internal static AngemeldeterBenutzer Mi() => new(2, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"));
+    internal static AngemeldeterBenutzer Mi() => new(2, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false);
 
     internal static Abfragewert Wert(string? text)
     {

@@ -103,7 +103,7 @@ internal sealed partial class Anmeldeseite
     public async Task PruefePasswortausfallAsync()
     {
         await WarteAufPasswortzustandAsync("passwort-nicht-geklappt");
-        await Assertions.Expect(_seite.GetByText("Die Passwortänderung hat nicht geklappt.")).ToBeVisibleAsync();
+        await Assertions.Expect(_seite.Locator("#passwort-ausfall").GetByText("Die Passwortänderung hat nicht geklappt.")).ToBeVisibleAsync();
         await Assertions.Expect(_seite.Locator($"{Passwortformular} button[type=submit]")).ToBeEnabledAsync();
     }
 

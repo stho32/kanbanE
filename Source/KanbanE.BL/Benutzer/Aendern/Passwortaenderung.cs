@@ -4,14 +4,24 @@ using KanbanE.BL.Benutzer.Pruefplatz;
 
 namespace KanbanE.BL.Benutzer.Aendern;
 
-public sealed class Passwortaenderung(IPasswortaenderungsRepository repository, IPasswortverfahren passwort, Fehlversuchsbremse bremse, Pruefplatz.Pruefplatz pruefplatz)
+public sealed class Passwortaenderung(IPasswortaenderungsRepository repository, IPasswortverfahren passwort, Fehlversuchsbremse bremse,
+    Pruefplatz.Pruefplatz pruefplatz, TimeProvider uhr)
 {
-    public async Task<Passwortaenderungsergebnis> AendernAsync(int benutzerId, string aktuellerIdHash, string bisheriges, string neues, CancellationToken ct = default)
+    public async Task<Passwortaenderungsergebnis> AendernAsync(int benutzerId, string aktuellerIdHash, bool mussWechseln, string bisheriges,
+        string neues, CancellationToken ct = default)
     {
         var regelverstoss = PruefeNeuesPasswort(neues);
         if (regelverstoss is not null)
         {
             return regelverstoss;
+        }
+
+        // Unter der Pflicht ist das vergebene Passwort als neues keines (R00039): ein Vergleich der beiden Eingaben,
+        // vor Bremse und Hash, damit die Antwort nur von der Anfrage abhängt und nichts über das Gespeicherte verrät.
+        var bleibtVergebenesPasswort = mussWechseln && string.Equals(bisheriges, neues, StringComparison.Ordinal);
+        if (bleibtVergebenesPasswort)
+        {
+            return new Passwortaenderungsergebnis(Passwortaenderungsausgang.Unveraendert);
         }
 
         var entscheid = bremse.Buche(Zaehlschluessel.AusBenutzer(benutzerId));
@@ -35,11 +45,12 @@ public sealed class Passwortaenderung(IPasswortaenderungsRepository repository, 
 
         using (platz)
         {
-            return await AendereUnterDemPlatzAsync(buchung, benutzerId, aktuellerIdHash, bisheriges, neues, ct);
+            return await AendereUnterDemPlatzAsync(buchung, benutzerId, aktuellerIdHash, mussWechseln, bisheriges, neues, ct);
         }
     }
 
-    private async Task<Passwortaenderungsergebnis> AendereUnterDemPlatzAsync(Buchung buchung, int benutzerId, string aktuellerIdHash, string bisheriges, string neues, CancellationToken ct)
+    private async Task<Passwortaenderungsergebnis> AendereUnterDemPlatzAsync(Buchung buchung, int benutzerId, string aktuellerIdHash,
+        bool mussWechseln, string bisheriges, string neues, CancellationToken ct)
     {
         var alt = await repository.LiesPasswortHashAsync(benutzerId, ct);
         if (alt is null)
@@ -53,7 +64,8 @@ public sealed class Passwortaenderung(IPasswortaenderungsRepository repository, 
         }
 
         var neu = passwort.Hashe(neues);
-        var beendet = await repository.AendereHashUndBeendeAndereSitzungenAsync(benutzerId, alt, neu, aktuellerIdHash, ct);
+        var pflichtwechsel = new Pflichtwechsel(mussWechseln, uhr.GetUtcNow());
+        var beendet = await repository.AendereHashUndBeendeAndereSitzungenAsync(benutzerId, alt, neu, aktuellerIdHash, pflichtwechsel, ct);
         if (beendet is not int anzahl)
         {
             return BisherigesFalsch(buchung);

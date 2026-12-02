@@ -123,7 +123,7 @@ internal static class Webanwendung
         Ablageendpunkt.Bilde(app, ablage);
         Anmeldeendpunkt.Bilde(app);
         Keyendpunkt.Bilde(app, new ApiKeyAnlegen(keys, zufall, TimeProvider.System, Log.Logger));
-        Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz));
+        Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz, TimeProvider.System));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
         var info = new BoardInfoLesen(konfiguration.Datenbank);
