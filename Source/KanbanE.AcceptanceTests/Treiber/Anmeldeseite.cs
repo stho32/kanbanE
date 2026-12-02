@@ -174,7 +174,7 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
     {
         await _seite.Locator("#kontoknopf").FocusAsync();
         await _seite.Keyboard.PressAsync("Enter");
-        await _seite.Keyboard.PressAsync("ArrowDown");
+        await _seite.Keyboard.PressAsync("ArrowUp");
         await _seite.WaitForFunctionAsync("() => document.activeElement && document.activeElement.id === 'abmelden'");
         var werte = await _seite.EvaluateAsync<double[]>("""
             () => {

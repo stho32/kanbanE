@@ -200,6 +200,8 @@ internal sealed partial class Anmeldeseite
         await OeffneKontomenueAsync();
         await Assertions.Expect(_seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
         await _seite.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(_seite.Locator("#personen-link")).ToBeFocusedAsync();
+        await _seite.Keyboard.PressAsync("Tab");
         await Assertions.Expect(_seite.Locator("#abmelden")).ToBeFocusedAsync();
         await _seite.Keyboard.PressAsync("Tab");
     }
