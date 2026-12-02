@@ -9,6 +9,21 @@ internal static class Verweismigration
 
     public static bool IstVerweismigration(Migration migration) => migration.Name.EndsWith(Namensende, StringComparison.Ordinal);
 
+    // Spätere Migrationen anderer Karten laufen beim Start auf dem Bestand mit; gezählt wird ab der Verweismigration.
+    public static int AnzahlAbVerweismigration()
+    {
+        var anzahl = 0;
+        foreach (var migration in new MigrationenAusRessourcen().Lesen())
+        {
+            if (anzahl > 0 || IstVerweismigration(migration))
+            {
+                anzahl++;
+            }
+        }
+
+        return anzahl;
+    }
+
     public static async Task SpieleEinBisVorAsync(string verbindung)
     {
         var vorher = new List<Migration>();

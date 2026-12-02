@@ -98,7 +98,7 @@ public sealed class VerweismigrationTests
 
         var erster = await new MigrationenEinspielen().EinspielenAsync(verbindung, DateTimeOffset.UnixEpoch);
 
-        Assert.That(erster.AnzahlEingespielt, Is.EqualTo(1));
+        Assert.That(erster.AnzahlEingespielt, Is.EqualTo(Verweismigration.AnzahlAbVerweismigration()).And.GreaterThanOrEqualTo(1));
         Assert.That(await Datenbank.LiesWertAsync(verbindung, PaareNachher), Is.EqualTo(paareVorher));
         Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.AufgabeZustaendige"), Is.EqualTo(6));
         Assert.That(await Datenbank.LiesWertAsync(verbindung, Anwendungen), Is.EqualTo(anwendungenVorher));
