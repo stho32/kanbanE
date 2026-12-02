@@ -13,7 +13,7 @@ internal sealed partial class Benutzermaske(IPage seite)
     public ILocator Dialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Benutzer anlegen" });
     public ILocator Passwortfeld => seite.Locator("#benutzer-passwort");
     public ILocator AnlegenKnopf => seite.GetByRole(AriaRole.Button, new() { Name = "+ Benutzer anlegen", Exact = true });
-    public ILocator Suchfeld => seite.GetByLabel("Benutzer suchen", new() { Exact = true });
+    public ILocator Suchfeld => seite.Locator("#benutzer-inhalt").GetByLabel("Benutzer suchen", new() { Exact = true });
     public ILocator Liste => seite.Locator("#benutzer-liste");
     public ILocator Anmeldeseite => seite.Locator("#anmelden");
     public ILocator Laedt => seite.Locator("#benutzer-laedt");
