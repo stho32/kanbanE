@@ -102,5 +102,79 @@
   }
 
   kanbanE.passwortvorschlag = { erzeuge: erzeugePasswortvorschlag };
-  kanbanE.maskenbausteine = { baueSeitenwaehler, oeffneDialog, schliesseDialog, halteFokusImDialog, bildeFehlermeldung };
+
+  // Passwortfeld mit Vorschlag und Kopieren. Während gesperrt (etwa beim Senden) ändert nichts den Feldwert und nichts bestätigt „Kopiert.“.
+  function baueVorschlagsfeld(teile) {
+    const feldDomElement = teile.feldDomElement;
+    const hilfeDomElement = teile.hilfeDomElement;
+    const erzeugenDomElement = teile.erzeugenDomElement;
+    const kopierenDomElement = teile.kopierenDomElement;
+    const statusDomElement = teile.statusDomElement;
+    const standardhilfe = hilfeDomElement.textContent;
+    let istGesperrt = false;
+
+    function verdecke() {
+      feldDomElement.type = "password";
+      feldDomElement.classList.remove("mono");
+      hilfeDomElement.textContent = standardhilfe;
+      kopierenDomElement.hidden = true;
+      statusDomElement.textContent = "";
+    }
+
+    function leere() {
+      feldDomElement.value = "";
+      verdecke();
+    }
+
+    function sperre(gesperrt) {
+      istGesperrt = gesperrt;
+      feldDomElement.readOnly = gesperrt;
+      erzeugenDomElement.disabled = gesperrt;
+      kopierenDomElement.disabled = gesperrt;
+    }
+
+    function erzeugeVorschlag() {
+      if (istGesperrt) {
+        return;
+      }
+
+      const vorschlag = erzeugePasswortvorschlag();
+      if (vorschlag === "") {
+        statusDomElement.textContent = "Kein Vorschlag möglich. Bitte erneut versuchen.";
+        return;
+      }
+
+      feldDomElement.value = vorschlag;
+      feldDomElement.type = "text";
+      feldDomElement.classList.add("mono");
+      hilfeDomElement.textContent = "20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.";
+      kopierenDomElement.hidden = false;
+      statusDomElement.textContent = "";
+    }
+
+    async function kopiereVorschlag() {
+      if (istGesperrt) {
+        return;
+      }
+
+      const kopierterWert = feldDomElement.value;
+      try {
+        await navigator.clipboard.writeText(kopierterWert);
+      } catch (fehler) {
+        statusDomElement.textContent = "Kopieren ging nicht. Markiere das Passwort und kopiere es von Hand.";
+        return;
+      }
+
+      const istUnveraendert = feldDomElement.value === kopierterWert;
+      if (istUnveraendert) {
+        statusDomElement.textContent = "Kopiert.";
+      }
+    }
+
+    erzeugenDomElement.addEventListener("click", erzeugeVorschlag);
+    kopierenDomElement.addEventListener("click", kopiereVorschlag);
+    return { verdecke, leere, sperre };
+  }
+
+  kanbanE.maskenbausteine = { baueSeitenwaehler, oeffneDialog, schliesseDialog, halteFokusImDialog, bildeFehlermeldung, baueVorschlagsfeld };
 }());

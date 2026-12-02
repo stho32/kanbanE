@@ -25,19 +25,26 @@
   const dialogDomElement = element("benutzer-anlegen-dialog");
   const formularDomElement = dialogDomElement.querySelector("form");
   const passwortDomElement = element("benutzer-passwort");
+  const passwortfeld = bausteine.baueVorschlagsfeld({
+    feldDomElement: passwortDomElement,
+    hilfeDomElement: element("benutzer-passwort-hilfe"),
+    erzeugenDomElement: element("benutzer-vorschlag-erzeugen"),
+    kopierenDomElement: element("benutzer-vorschlag-kopieren"),
+    statusDomElement: element("benutzer-vorschlag-status")
+  });
   let darfVerwalten = false;
   let leseKennung = 0;
   let gezeigteAdresse = "";
   let sendet = false;
   let suchzeitgeber = 0;
+  let letzteSeite = 1;
 
   function init() {
     element("benutzer-erneut").addEventListener("click", () => ladeListe());
     element("benutzer-suchfeld").addEventListener("input", beiSuchEingabe);
     element("benutzer-neu").addEventListener("click", oeffneAnlegen);
     element("benutzer-abbrechen").addEventListener("click", brichAb);
-    element("benutzer-vorschlag-erzeugen").addEventListener("click", erzeugeVorschlag);
-    element("benutzer-vorschlag-kopieren").addEventListener("click", kopiereVorschlag);
+    element("benutzer-zur-letzten").addEventListener("click", wechsleZurLetztenSeite);
     dialogDomElement.addEventListener("cancel", brichAb);
     formularDomElement.addEventListener("submit", sende);
     bausteine.halteFokusImDialog(dialogDomElement);
@@ -62,7 +69,7 @@
     kanbanE.signale.zeigeRahmen("benutzer");
     element("benutzer-erfolg").textContent = "";
     element("benutzer-titel").focus();
-    ladeListe();
+    ladeListe(true);
   }
 
   function zeigeOhneRecht() {
@@ -85,7 +92,8 @@
   function folgeDerAdresse() {
     const istNeueAdresseDerListe = istRoute() && darfVerwalten && window.location.hash !== gezeigteAdresse && gezeigteAdresse !== "";
     if (istNeueAdresseDerListe) {
-      ladeListe();
+      window.clearTimeout(suchzeitgeber);
+      ladeListe(true);
     }
   }
 
@@ -144,7 +152,8 @@
     suchzeitgeber = window.setTimeout(() => wechsleAdresse({ suchtext, seitennummer: 1 }, false), 250);
   }
 
-  async function ladeListe() {
+  // Das Suchfeld folgt der Adresse, wenn sie von außen kam (Zurück, Vor, Aufruf); nach eigener Eingabe bleibt der Text, den der Mensch gerade tippt.
+  async function ladeListe(folgtDerAdresse = false) {
     const stand = liesAdresse();
     const adresse = bildeAdresse(stand);
     if (window.location.hash !== adresse) {
@@ -153,7 +162,7 @@
 
     gezeigteAdresse = adresse;
     const suchfeldDomElement = element("benutzer-suchfeld");
-    if (document.activeElement !== suchfeldDomElement) {
+    if (folgtDerAdresse || document.activeElement !== suchfeldDomElement) {
       suchfeldDomElement.value = stand.suchtext;
     }
 
@@ -194,6 +203,11 @@
   }
 
   function zeigeEintraege(liste, stand) {
+    if (liste.eintraege.length === 0 && liste.gesamt > 0) {
+      zeigeHinterDerLetztenSeite(liste, stand);
+      return;
+    }
+
     if (liste.eintraege.length === 0) {
       zeigeListenbereich("benutzer-leer");
       return;
@@ -206,8 +220,23 @@
     zeigeListenbereich("benutzer-liste");
   }
 
+  function zeigeHinterDerLetztenSeite(liste, stand) {
+    letzteSeite = Math.max(1, Math.ceil(liste.gesamt / liste.proSeite));
+    let seitenwort = "Seiten";
+    if (letzteSeite === 1) {
+      seitenwort = "Seite";
+    }
+
+    element("benutzer-ausserhalb-text").textContent = `Seite ${stand.seitennummer} gibt es nicht. Es gibt ${letzteSeite} ${seitenwort}.`;
+    zeigeListenbereich("benutzer-ausserhalb");
+  }
+
+  function wechsleZurLetztenSeite() {
+    wechsleAdresse({ suchtext: liesAdresse().suchtext, seitennummer: letzteSeite }, false);
+  }
+
   function zeigeListenbereich(sichtbar) {
-    for (const id of ["benutzer-laedt", "benutzer-leer", "benutzer-ladefehler", "benutzer-liste"]) {
+    for (const id of ["benutzer-laedt", "benutzer-leer", "benutzer-ausserhalb", "benutzer-ladefehler", "benutzer-liste"]) {
       element(id).hidden = id !== sichtbar;
     }
 
@@ -274,6 +303,7 @@
     leereMeldungen();
     setzeSendend(false);
     element("benutzer-anlegen").hidden = false;
+    element("benutzer-abbrechen").textContent = "Abbrechen";
   }
 
   function brichAb(ereignis) {
@@ -329,6 +359,11 @@
       leerePasswort();
     }
 
+    if (antwort.status === 403) {
+      element("benutzer-anlegen").hidden = true;
+      element("benutzer-abbrechen").textContent = "Schließen";
+    }
+
     zeigeAbweisung(antwort);
   }
 
@@ -380,6 +415,7 @@
     sendet = laeuft;
     formularDomElement.setAttribute("aria-busy", String(laeuft));
     element("benutzer-anlegen").disabled = laeuft;
+    passwortfeld.sperre(laeuft);
     if (laeuft) {
       element("benutzer-sendestatus").textContent = "Benutzer wird angelegt …";
       return;
@@ -389,41 +425,11 @@
   }
 
   function leerePasswort() {
-    passwortDomElement.value = "";
-    verdeckePasswort();
+    passwortfeld.leere();
   }
 
   function verdeckePasswort() {
-    passwortDomElement.type = "password";
-    passwortDomElement.classList.remove("mono");
-    element("benutzer-passwort-hilfe").textContent = "12 bis 128 Zeichen.";
-    element("benutzer-vorschlag-kopieren").hidden = true;
-    element("benutzer-vorschlag-status").textContent = "";
-  }
-
-  function erzeugeVorschlag() {
-    const vorschlag = kanbanE.passwortvorschlag.erzeuge();
-    if (vorschlag === "") {
-      element("benutzer-vorschlag-status").textContent = "Kein Vorschlag möglich. Bitte erneut versuchen.";
-      return;
-    }
-
-    passwortDomElement.value = vorschlag;
-    passwortDomElement.type = "text";
-    passwortDomElement.classList.add("mono");
-    element("benutzer-passwort-hilfe").textContent = "20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.";
-    element("benutzer-vorschlag-kopieren").hidden = false;
-    element("benutzer-vorschlag-status").textContent = "";
-  }
-
-  async function kopiereVorschlag() {
-    const statusDomElement = element("benutzer-vorschlag-status");
-    try {
-      await navigator.clipboard.writeText(passwortDomElement.value);
-      statusDomElement.textContent = "Kopiert.";
-    } catch (fehler) {
-      statusDomElement.textContent = "Kopieren ging nicht. Markiere das Passwort und kopiere es von Hand.";
-    }
+    passwortfeld.verdecke();
   }
 
   function neuesElement(tag, klasse, text = "") {

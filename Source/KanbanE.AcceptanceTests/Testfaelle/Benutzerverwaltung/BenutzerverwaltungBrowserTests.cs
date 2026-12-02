@@ -180,6 +180,17 @@ public class BenutzerverwaltungBrowserTests
             }
 
             await Expect(meldungsort).ToContainTextAsync(fall.Text);
+            var istRechtefehler = fall.Status == 403;
+            await Expect(maske.Abbrechenknopf).ToHaveTextAsync(istRechtefehler ? "Schließen" : "Abbrechen");
+            if (istRechtefehler)
+            {
+                await Expect(maske.Anlegeknopf).ToBeHiddenAsync();
+            }
+            else
+            {
+                await Expect(maske.Anlegeknopf).ToBeVisibleAsync();
+            }
+
             await Expect(maske.Feld("anmeldename")).ToHaveValueAsync("jb");
             await Expect(maske.Feld("kuerzel")).ToHaveValueAsync("jb");
             await Expect(maske.Feld("name")).ToHaveValueAsync("Jonas Bauer");
@@ -338,5 +349,128 @@ public class BenutzerverwaltungBrowserTests
         await Expect(maske.Passwortfeld).ToHaveAttributeAsync("type", "password");
         Assert.That(await verwaltung.AnmeldestatusAsync("vs", markenvorschlag), Is.EqualTo(200));
         Assert.That(await maske.SpeicherUndVerlaufAsync(), Does.Not.Contain(markenvorschlag));
+    }
+
+    [TestCase(360)]
+    [TestCase(1280)]
+    public async Task Wenn_bei_fokussiertem_suchfeld_im_browser_zurueckgegangen_wird_dann_zeigen_feld_adresse_und_liste_wieder_den_alten_suchtext(int breite)
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verwaltung.GegebenNummerierteBenutzerAsync("Nutzer", "n", 43);
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true, false, breite);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute + "?q=Nutzer");
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
+        await maske.BlaettereWeiterAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(3);
+
+        await maske.SucheAsync("zzz");
+        await Expect(maske.Leer).ToBeVisibleAsync();
+        await Expect(maske.Suchfeld).ToBeFocusedAsync();
+        await browser.ZurueckAsync();
+
+        await Expect(maske.Suchfeld).ToHaveValueAsync("Nutzer");
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
+        Assert.That(maske.Adresse, Does.EndWith("#/instanz/benutzer?q=Nutzer"));
+        await Expect(maske.Suchfeld).ToHaveValueAsync("Nutzer", new() { Timeout = 1500 });
+    }
+
+    [Test]
+    public async Task Wenn_beim_tippen_die_antwort_eintrifft_dann_bleibt_der_weitergetippte_text_im_feld()
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verwaltung.GegebenNummerierteBenutzerAsync("Nutzer", "n", 43);
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
+
+        await maske.VerzoegereListeAsync(1200);
+        await maske.SucheAsync("Nutz");
+        await Expect(maske.Laedt).ToBeVisibleAsync();
+        await maske.Suchfeld.PressSequentiallyAsync("er 4");
+        await Expect(maske.Zeilen).ToHaveCountAsync(4, new() { Timeout = 6000 });
+
+        await Expect(maske.Suchfeld).ToHaveValueAsync("Nutzer 4");
+    }
+
+    [Test]
+    public async Task Wenn_die_seite_hinter_der_letzten_aufgerufen_wird_dann_steht_ein_hinweis_mit_weg_zur_letzten_seite_statt_keine_benutzer()
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verwaltung.GegebenNummerierteBenutzerAsync("Nutzer", "n", 43);
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true, false, 360);
+        var maske = browser.Benutzer;
+
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute + "?seite=9");
+
+        await Expect(maske.SeiteJenseitsDesEndes).ToContainTextAsync("Seite 9 gibt es nicht");
+        await Expect(maske.SeiteJenseitsDesEndes).ToContainTextAsync("2 Seiten");
+        await Expect(maske.Leer).ToBeHiddenAsync();
+        await maske.SeiteJenseitsDesEndes.GetByRole(AriaRole.Button, new() { Name = "Zur letzten Seite" }).ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(5);
+        Assert.That(maske.Adresse, Does.EndWith("#/instanz/benutzer?seite=2"));
+        await Expect(maske.SeiteJenseitsDesEndes).ToBeHiddenAsync();
+
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute + "?q=zzz&seite=2");
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Benutzer gefunden.");
+        await Expect(maske.SeiteJenseitsDesEndes).ToBeHiddenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_der_anlage_post_laeuft_dann_erzeugt_und_kopiert_der_vorschlag_nichts_und_der_gesendete_vorschlag_gilt()
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+        await Expect(maske.Zeilen).ToHaveCountAsync(2);
+        await maske.ErlaubeZwischenablageAsync();
+        await maske.OeffneAnlegenAsync();
+        await maske.FuelleAusAsync("jb", "jb", "Jonas Bauer", "wird-ersetzt-0");
+        await maske.ErzeugeVorschlagAsync();
+        var vorschlagA = await maske.Passwortfeld.InputValueAsync();
+        await maske.KopiereVorschlagAsync();
+        await Expect(maske.Vorschlagsstatus).ToHaveTextAsync("Kopiert.");
+
+        await maske.SchreibeInZwischenablageAsync("Ablenkung");
+        await maske.VerzoegereAnlegenAsync(2500);
+        await maske.KlickeAnlegenAsync();
+        await Expect(maske.Sendestatus).ToHaveTextAsync("Benutzer wird angelegt …");
+        await Expect(maske.VorschlagErzeugenKnopf).ToBeDisabledAsync();
+        await Expect(maske.VorschlagKopierenKnopf).ToBeDisabledAsync();
+        await maske.DruckeTrotzSperreAsync(maske.VorschlagErzeugenKnopf);
+        await maske.DruckeTrotzSperreAsync(maske.VorschlagKopierenKnopf);
+        await maske.Passwortfeld.PressAsync("Enter").WaitAsync(TimeSpan.FromSeconds(3));
+
+        await Expect(maske.Passwortfeld).ToHaveValueAsync(vorschlagA);
+        await Expect(maske.Vorschlagsstatus).Not.ToHaveTextAsync("Kopiert.");
+        Assert.That(await maske.ZwischenablageAsync(), Is.EqualTo("Ablenkung"), "kein Kopieren während des Sendens");
+        await Expect(maske.Dialog).ToBeHiddenAsync(new() { Timeout = 8000 });
+        Assert.That(await verwaltung.AnmeldestatusAsync("jb", vorschlagA), Is.EqualTo(200));
+    }
+
+    [Test]
+    public async Task Wenn_der_anlage_post_scheitert_dann_sind_vorschlag_und_kopieren_wieder_bedienbar()
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+        await Expect(maske.Zeilen).ToHaveCountAsync(2);
+        await maske.BeantworteAnlegenAsync(400, "{\"fehler\":\"name.ungueltig\"}");
+        await maske.OeffneAnlegenAsync();
+        await maske.FuelleAusAsync("jb", "jb", "Jonas Bauer", "wird-ersetzt-0");
+        await maske.ErzeugeVorschlagAsync();
+        var vorschlag = await maske.Passwortfeld.InputValueAsync();
+        await maske.KlickeAnlegenAsync();
+        await Expect(maske.Feldfehler("name")).ToBeVisibleAsync();
+
+        await Expect(maske.VorschlagErzeugenKnopf).ToBeEnabledAsync();
+        await Expect(maske.VorschlagKopierenKnopf).ToBeEnabledAsync();
+        await Expect(maske.Passwortfeld).ToBeEditableAsync();
+        await Expect(maske.Passwortfeld).ToHaveValueAsync(vorschlag);
+        await maske.ErzeugeVorschlagAsync();
+        Assert.That(await maske.Passwortfeld.InputValueAsync(), Is.Not.EqualTo(vorschlag));
     }
 }

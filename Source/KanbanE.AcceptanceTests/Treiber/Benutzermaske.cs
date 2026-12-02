@@ -22,6 +22,12 @@ internal sealed class Benutzermaske(IPage seite)
     public ILocator OhneRecht => seite.Locator("#benutzer-ohne-recht");
     public ILocator Erfolg => seite.Locator("#benutzer-erfolg");
     public ILocator Dialogmeldung => seite.Locator("#benutzer-dialogmeldung");
+    public ILocator Abbrechenknopf => seite.Locator("#benutzer-abbrechen");
+    public ILocator Anlegeknopf => seite.Locator("#benutzer-anlegen");
+    public ILocator VorschlagErzeugenKnopf => seite.Locator("#benutzer-vorschlag-erzeugen");
+    public ILocator VorschlagKopierenKnopf => seite.Locator("#benutzer-vorschlag-kopieren");
+    public ILocator Sendestatus => seite.Locator("#benutzer-sendestatus");
+    public ILocator SeiteJenseitsDesEndes => seite.Locator("#benutzer-ausserhalb");
     public ILocator Seitenangabe => seite.Locator("#benutzer-seiten .hin");
 
     public async Task OeffneUeberKontoUndNavigationAsync()
@@ -73,6 +79,9 @@ internal sealed class Benutzermaske(IPage seite)
     public ILocator Feldfehler(string feld) => seite.Locator($"#benutzer-{feld}-fehler");
 
     public ILocator Feld(string feld) => seite.Locator($"#benutzer-{feld}");
+
+    // Wie ein Mensch, der trotz gesperrtem Knopf weiterdrückt (Tastatur, Touch, Skript): der Klick wird ohne Bedienbarkeitsprüfung ausgelöst.
+    public Task DruckeTrotzSperreAsync(ILocator knopf) => knopf.ClickAsync(new LocatorClickOptions { Force = true, Timeout = 3000 });
 
     public Task ErzeugeVorschlagAsync() => Dialog.GetByRole(AriaRole.Button, new() { Name = "Vorschlag erzeugen", Exact = true }).ClickAsync();
 
@@ -199,6 +208,8 @@ internal sealed class Benutzermaske(IPage seite)
     public Task SetzeZufallAsync(string skript) => seite.EvaluateAsync(skript);
 
     public Task ErlaubeZwischenablageAsync() => seite.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+
+    public Task SchreibeInZwischenablageAsync(string text) => seite.EvaluateAsync("text => navigator.clipboard.writeText(text)", text);
 
     public Task<string> ZwischenablageAsync() => seite.EvaluateAsync<string>("() => navigator.clipboard.readText()");
 }
