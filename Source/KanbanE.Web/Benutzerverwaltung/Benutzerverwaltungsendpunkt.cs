@@ -66,7 +66,7 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
 
     private static IResult LehneLoeschenAb(HttpContext kontext, int status, string code, string grund)
     {
-        Log.Information("benutzer.loeschen-abgewiesen grund={Grund}", grund);
+        Log.Information(Abgewiesen, grund);
         return Results.Json(Abweisung.Merke(kontext, code), statusCode: status);
     }
 
