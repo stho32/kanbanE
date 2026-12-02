@@ -24,7 +24,7 @@
 .beschr-hinweis{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
 .beschr-aktionen{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .beschr-aktionen .aufgabe-knopf{max-width:100%;white-space:normal;text-align:center;padding:4px 8px}
-.beschr-aktionen button:disabled{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.beschr-aktionen button[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
 .beschr-haupt{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
 .beschr-entscheidung{border:1px solid var(--kd-line);background:var(--kd-sunken);padding:8px}
 .beschr-entscheidung h4{margin:0 0 4px;font-size:13px;font-weight:600}

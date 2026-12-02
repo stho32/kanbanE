@@ -202,7 +202,7 @@
     hilfeDomElement.textContent = WORTLAUT.hilfe;
     const aktionenDomElement = document.createElement("div");
     aktionenDomElement.className = "beschr-aktionen";
-    const verwerfenDomElement = baueKnopf("aufgabe-beschreibung-verwerfen", "", verwirfEntwurf);
+    const verwerfenDomElement = baueKnopf("aufgabe-beschreibung-verwerfen", "", beiVerwerfen);
     const speichernDomElement = baueKnopf("aufgabe-beschreibung-speichern", "", speichere);
     speichernDomElement.classList.add("beschr-haupt");
     aktionenDomElement.append(verwerfenDomElement, speichernDomElement);
@@ -274,8 +274,9 @@
       speichernDomElement.textContent = WORTLAUT.speichert;
     }
 
-    verwerfenDomElement.disabled = entwurf.sendet;
-    speichernDomElement.disabled = entwurf.sendet || istZuLang;
+    // aria-disabled statt disabled: ein gesperrter Knopf behält den Fokus, sonst fiele er beim Senden auf BODY (WCAG 2.4.3).
+    verwerfenDomElement.setAttribute("aria-disabled", String(entwurf.sendet));
+    speichernDomElement.setAttribute("aria-disabled", String(entwurf.sendet || istZuLang));
   }
 
   function beiTasteImFeld(ereignis) {
@@ -303,6 +304,14 @@
 
     verwirfEntwurf();
     return true;
+  }
+
+  function beiVerwerfen() {
+    if (zustand.entwurf.sendet) {
+      return;
+    }
+
+    verwirfEntwurf();
   }
 
   function verwirfEntwurf() {
