@@ -30,6 +30,7 @@ Die Oberfläche ist die aus kanbanD übernommene JavaScript-Anwendung, die im Br
 - ausgehend (geplant, ADR-0046): Rechte-Seite [A00097](A00097-rechte-seite-der-oberflaeche.md) unter `#/board/<slug>/rechte`
 - ausgehend (geplant, ADR-0044): Personen-Maske [A00095](A00095-personen-maske-der-oberflaeche.md) unter `#/personen`
 - ausgehend: nichts anderes — keine direkte Datenbank, keine Server-Renderteile (Leitplanke 3)
+- ausgehend (geplant, ADR-0048): Aufgabenfenster [A00100](A00100-aufgabenfenster-der-oberflaeche.md) unter `#/board/<slug>/aufgabe/<guid>`
 
 ## Abhaengigkeiten
 
@@ -42,6 +43,7 @@ Die Oberfläche ist die aus kanbanD übernommene JavaScript-Anwendung, die im Br
 - [ADR-0015: Board ansehen — Lese-API mit Kartenseiten, zuletzt benutztes Board, Adresse](../ADRs/0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md) — Akzeptiert, 2026-11-28 (Adresse `#/board/<slug>`)
 - [ADR-0025: Lizenzhinweise mitliefern](../ADRs/0025-lizenzhinweise-mitliefern-erzeugte-datei-im-programm-utf-8-antwort-und-abdeckungspruefung-aus-der-programmbeschreibung.md) — Akzeptiert, 2026-11-30 (`LIZENZEN.md` erzeugt, Antwort `text/plain; charset=utf-8`, Link in der Fußzeile)
 - [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Info-Bereich, Markdown-Renderer `markdown.js`, Strom-Anschluss `strom.js`; Lage je Betrachter im Browser)
+- [ADR-0048: Aufgabenfenster — Dialog über dem Board, eine Leseantwort je Aufgabe, PATCH mit freiwilliger Version, Verweise per Primärschlüssel, Meldung je Board](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Aufgabenfenster als `<dialog>`, Ansichten als Module)
 
 ## Offene Fragen
 

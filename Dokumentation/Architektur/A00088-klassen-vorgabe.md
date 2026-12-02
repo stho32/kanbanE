@@ -31,6 +31,8 @@ Das Topic Klassenvorgabe besitzt die in der Instanz eingerichteten Klassen (Schl
 - eingehend: `KlasseAnlegen`, `KlasseAendern`, `KlasseEntfernen` (je ein Einstieg, Ausgänge: `Angelegt | Geaendert | Entfernt | KeinRecht | SchluesselUngueltig | SchluesselReserviert | BezeichnungUngueltig | FarbeUngueltig | FarbeKontrast | Unbekannt | SchluesselVergeben | BezeichnungVergeben | ZuViele`) aus `POST/PUT/DELETE /api/klassen[/{schluessel}]` ([A00003](A00003-host-und-api.md))
 - ausgehend: `dbo.Klassenvorgabe` über [A00005 Datenzugriff](A00005-datenzugriff.md); `Instanzrecht.DarfKlassenvorgabePflegen(benutzer)` aus [A00021 Benutzer](A00021-benutzer.md) (rein, `IstSuperadmin`); Zeit über `TimeProvider`; Protokollzeilen `klasse.*` ([X00001](Aspekte/X00001-logging-und-diagnose.md))
 - rein: `Klassenschluessel`, `Klassenbezeichnung`, `Klassenfarbe` mit `Kontrastprobe` (WCAG-Verhältnis von `--kd-text` gegen `mix_sRGB(farbe, anteil, --kd-surface)`, je Thema, beide ≥ 4,5; Themenwerte als Daten, Test gegen `kd-tokens.css`) und die gemeinsame `Farbpalette` (16 Namen; auch von `Signalfarbe`, [A00087](A00087-signale.md))
+- ausgehend (geplant, ADR-0048, mit I0101): `dbo.Klasse (Id, Schluessel)` als instanzweite Identität einer Klasse, geschrieben nur von diesem Topic; `Klassenvorgabe.KlasseId` zeigt darauf, künftige Board-Klassen (I0077) ebenso; `Aufgabe.KlasseId` verweist auf die Identität, nicht auf die Vorgabe
+- eingehend (geplant): `KlassenAuskunft.KlasseFuerBoardsAsync(schluessel, boardIds)` → `KlasseId` oder unbekannt, für [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md)
 
 ## Abhaengigkeiten
 
@@ -42,6 +44,7 @@ Das Topic Klassenvorgabe besitzt die in der Instanz eingerichteten Klassen (Schl
 ## Entscheidungen
 
 - [ADR-0039: Klassen-Vorgabe der Instanz pflegen](../ADRs/0039-klassen-vorgabe-der-instanz-pflegen-eigene-tabelle-freie-farbe-als-hex-mit-kontrastprobe-gegen-die-abgeleitete-kartenflaeche-vorgabe-gilt-live-fuer-boards-ohne-eigene-klassen-und-entfernen-laesst-karten-unberuehrt.md) — Akzeptiert, 2026-12-01
+- [ADR-0048: Aufgabenfenster — Dialog über dem Board, eine Leseantwort je Aufgabe, PATCH mit freiwilliger Version, Verweise per Primärschlüssel, Meldung je Board](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Klassen-Identität `dbo.Klasse`)
 
 ## Offene Fragen
 

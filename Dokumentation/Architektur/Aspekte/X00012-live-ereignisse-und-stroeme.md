@@ -12,6 +12,8 @@ betrifft:
   - A00080
   - A00081
   - A00084
+  - A00099
+  - A00100
 herkunft: dialog
 quellen:
   - Source/KanbanE.BL/Ereignisse/IEreignisverteiler.cs
@@ -32,6 +34,7 @@ Keine — der Katalog lässt das je System entscheiden; entschieden ist es in [A
 - **Das Ereignis trägt keinen Inhalt** (`id`, `art`, `board`, `zeit`); die Sicht liest über ihre Lese-API nach, die die Rechte frisch prüft. Ein entzogenes Recht beendet den Strom beim nächsten Herzschlag (20 s).
 - **Grenzen**: Abo-Kanal 32 Plätze (voll heißt Abo schließen), höchstens 10 Ströme je Benutzer (503 `Retry-After`), Herzschlag 20 s, der Strom hängt an `RequestAborted` und `ApplicationStopping`.
 - Ereignisse ohne Historienzeile (Bedienzustand, überschreibbarer Inhalt) tragen ihre `Nr` aus `dbo.EreignisNr` und werden gemeldet wie die übrigen (`aufgabe.umgeordnet`, `info.geaendert`).
+- **Ereignisse einer Aufgabe auf mehreren Boards** ([ADR-0048](../../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md), Entscheidung 7): die Integration liest in der Transaktion die Boards der Aufgabe und meldet nach dem Commit je Board einmal `aufgabe.geaendert` (Weckruf mit `aufgabe`); eine Aufgabe ohne Board meldet nichts, bis der Strom über alle sichtbaren Boards (I0159) kommt.
 
 ## Abweichungen
 

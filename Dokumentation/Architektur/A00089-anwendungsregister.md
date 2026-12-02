@@ -47,6 +47,7 @@ Das Topic Anwendungsregister besitzt die in der Instanz eingetragenen Anwendunge
 - Darf Entfernen an gebundenen Boards mit 409 scheitern, und löst der Superadmin Bindungen? Empfehlung: ja (ADR-0040, Frage 1).
 - Kürzelform 1–8 Kleinbuchstaben und Ziffern? Empfehlung: ja (ADR-0040, Frage 2).
 - Repository-Text für alle Angemeldeten lesbar? Empfehlung: ja (ADR-0040, Frage 3).
+- Mit I0108 bekommt `dbo.Anwendung` eine `Id` als Primärschlüssel-Ziel, `AufgabeHerkunft (AufgabeId, AnwendungId, Verweis)` verweist darauf; die Karte zeigt das aktuelle Kürzel (ADR-0048, Entscheidung 5; Betreiber-Regel 2026-12-02).
 
 ## Notizen / Quellen
 

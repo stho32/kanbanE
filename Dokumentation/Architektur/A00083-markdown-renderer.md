@@ -25,6 +25,7 @@ Der Renderer wandelt fremden Text in eine feste Liste harmloser HTML-Elemente.
 
 - eingehend: `markdownHtml(md, stufe = 2)` für Blöcke, `markdownInline(text)` und `markdownOhneMarken(text)` für eine Zeile; reine Zeichenketten, kein DOM-Zugriff, keine Abhängigkeit; `window` als Ziel der Exporte
 - ausgehend: nichts — die Ausgabe setzt allein [A00082](A00082-info-bereich-der-oberflaeche.md) in `innerHTML`; später die Beschreibung der Aufgabe (I0102)
+- ausgehend (geplant, ADR-0048): die Ausgabe gelangt nur über **eine** Senke in die Seite (eine Funktion in einer Datei), die Info-Bereich und [A00100 Aufgabenfenster](A00100-aufgabenfenster-der-oberflaeche.md) teilen; Beschreibung (I0102/I0103), später Kommentare (I0105) und Teilaufgaben (I0104, inline)
 
 ## Abhaengigkeiten
 
@@ -33,6 +34,7 @@ Der Renderer wandelt fremden Text in eine feste Liste harmloser HTML-Elemente.
 ## Entscheidungen
 
 - [ADR-0030: Info-Bereich am Board](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30
+- [ADR-0048: Aufgabenfenster — Dialog über dem Board, eine Leseantwort je Aufgabe, PATCH mit freiwilliger Version, Verweise per Primärschlüssel, Meldung je Board](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Beschreibung über denselben Renderer, eine Senke)
 
 ## Offene Fragen
 

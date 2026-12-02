@@ -1,0 +1,51 @@
+---
+id: A00098
+name: Aufgabe lesen
+code: KanbanE.BL/Aufgaben/Lesen
+ebene: Komponente
+eltern: A00031
+repo: kanbanE
+status: Geplant
+herkunft: dialog
+quellen:
+  - Source/KanbanE.BL/Aufgaben/Lesen/
+  - Source/KanbanE.Web/Aufgaben/
+verwandt:
+  - A00015
+  - A00088
+  - A00100
+domaene: []
+---
+
+# Aufgabe lesen
+
+## Verantwortung
+
+Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in einer Antwort.
+
+## Schnittstellen
+
+- eingehend: `AufgabeLesen.AusfuehrenAsync(AngemeldeterBenutzer, guid, ct)` → `Gelesen(Aufgabenbild) | NichtGefunden` aus `GET /api/aufgaben/{guid}` (dünner Adapter in `KanbanE.Web/Aufgaben/`, `400 aufgabe.ungueltig` für eine Nicht-GUID schon an der Tür)
+- ausgehend: Lese-Repository im Topic über [A00005 Datenzugriff](A00005-datenzugriff.md): `Aufgabe`, `AufgabeBeschreibung`, `AufgabeLabel`, `AufgabeZustaendige`, `Klasse`, `Platz` mit Spalte und Board; ein Lauf mit fester Zahl von Abfragen, unabhängig von der Zahl der Boards und Labels
+- ausgehend: Sichtbarkeit über [A00015 Rechte](A00015-rechte.md) — sichtbar, wenn der Benutzer mindestens ein Board der Aufgabe sieht oder Superadmin ist; die Antwort nennt nur sichtbare Boards
+- ausgehend: `ansichten` als Rechenregel im Interactor (immer `inhalt`, `zeiten`, `details`, `verlauf`; `kosten`, `commits`, `laeufe` erst mit ihren Daten und ihren Karten)
+
+## Abhaengigkeiten
+
+- [A00031 Aufgaben](A00031-aufgaben.md) (Eltern), [A00015 Rechte](A00015-rechte.md), [A00088 Klassen-Vorgabe](A00088-klassen-vorgabe.md) (Identität `Klasse`), [A00052 Personen](A00052-personen.md)
+
+## Entscheidungen
+
+- [ADR-0048: Aufgabenfenster](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Entscheidungen 2, 8)
+
+## Offene Fragen
+
+- Aufgabe ohne Board: wer sieht sie? Entscheidet die Karte, die sie anlegt (I0098) bzw. die Aufgabenliste (I0128); bis dahin gibt es keine.
+
+## Notizen / Quellen
+
+Form der Antwort: ADR-0048, Festlegung 2. Nicht sichtbar und unbekannt antworten byte-gleich `404 aufgabe.nicht-gefunden`; `Cache-Control: no-store`. Zeitpunkte mit Versatz zur UTC (Leitplanke 5), Fälligkeit als Datum `JJJJ-MM-TT`.
+
+Erster Test (Integration gegen SQL Server, Uhr gestellt): Aufgabe #1 auf „Entwicklung“ (`mi` bearbeiten) und „Personal“ (`mi` ohne Recht) mit Beschreibung, Klasse `bug`, Labels `ui`, `team:web` → `Gelesen` mit genau einem Board „Entwicklung“, Version 1, `ansichten` in der Reihenfolge inhalt, zeiten, details, verlauf; `jb` ohne Recht und eine unbekannte GUID → `NichtGefunden`; Superadmin → beide Boards; Zähler der Abfragen gleich für 1 und 20 Boards. Ersetzte Provider: keine (Uhr nur für die Testdaten).
+
+Betrieb: keine Konfiguration; Fehlerpfad Datenbank → 500 mit Protokollzeile ohne Titel und Text (Aufgabe-Id, Ergebnis).

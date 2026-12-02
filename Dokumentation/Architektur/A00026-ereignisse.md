@@ -32,6 +32,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - eingehend (I0010, ADR-0035): `BenutzerEreignisAnhaengen(tx, …)` schreibt in `dbo.BenutzerEreignis` (Gegenstand Benutzer; `Art benutzer.passwort-notweg`, `BetroffenerBenutzerId`, Handelnder `NULL` = der Server; `NeuerWert` ohne Passwort und Hash); `INSTEAD OF`-Trigger wie die anderen Historientabellen; keine Meldung an den Verteiler
 - eingehend (I0087, ADR-0046): Arten `recht.gewaehrt`, `recht.geaendert`, `recht.entzogen` in `BoardEreignis` (Ziel als Kürzel und Stufe in `AlterWert`/`NeuerWert`, nie ein Anmeldename); der Verteiler reicht sie als Weckruf ohne Inhalt weiter, die Strom-Endpunkte prüfen darauf die Sichtbarkeit sofort ([A00081](A00081-ereignisstrom-endpunkt.md))
 - Lesen für Verlauf und Berichte: `Verlauf` und `Wechsel` (I0043, I0113) mit dem Sichtbarkeitsfilter von [A00015 Rechte](A00015-rechte.md)
+- eingehend (geplant, ADR-0048): `AufgabeGeaendertAnhaengenAsync(tx, …)` — je geändertem Feld eine Zeile `AufgabeEreignis` (`aufgabe.titel`, `aufgabe.beschreibung`, `aufgabe.klasse`, `aufgabe.labels`, `aufgabe.faellig`; `BoardId NULL`), Werte als JSON mit Primärschlüsseln, bei der Beschreibung nur der neue Text; Meldung `aufgabe.geaendert` je Board der Aufgabe ohne Historienzeile darüber hinaus
 
 ## Abhaengigkeiten
 
@@ -47,6 +48,7 @@ Das Topic Ereignisse hält jedes Ereignis einer schreibenden Aktion in der Trans
 - [ADR-0007: Rechteprüfung an einer Stelle und Ereignisstrom](../ADRs/0007-rechtepruefung-und-ereignisstrom.md) — Akzeptiert, 2026-11-28
 - [ADR-0002: Datenzugriff und Migrationen](../ADRs/0002-datenzugriff-und-migrationen.md) — Akzeptiert, 2026-11-28
 - [ADR-0030: Info-Bereich am Board — ein Text je Board ohne Historie, Version statt Sperre, eigener Markdown-Renderer, live über den gemeinsamen Ereignisstrom, Lage je Betrachter](../ADRs/0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md) — Akzeptiert, 2026-11-30 (Verteiler und Strom-Kern; `info.geaendert` ohne Historienzeile)
+- [ADR-0048: Aufgabenfenster — Dialog über dem Board, eine Leseantwort je Aufgabe, PATCH mit freiwilliger Version, Verweise per Primärschlüssel, Meldung je Board](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Ereignisarten der Aufgabenfelder, Werte per Primärschlüssel)
 
 ## Offene Fragen
 

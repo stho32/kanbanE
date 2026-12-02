@@ -30,23 +30,27 @@ Das Topic Aufgaben besitzt die boardunabhängige Aufgabe (GUID, Nummer, Titel, Z
 - ausgehend: `PlatzRepository.LiesAnlageortAsync` und `PlatziereObenAsync(tx, ort, aufgabeId)` ([A00032](A00032-platzierung.md)), `NummernkreisRepository.NaechsteAsync(tx, kreis)` ([A00025](A00025-nummernkreise.md)), `RechteRepository.FindeSichtbaresAsync(benutzer, slug)` mit `Boardstufe.Bearbeiten` ([A00015](A00015-rechte.md)), `EreignisRepository.AufgabeAngelegtAnhaengenAsync` und `ZugangAnhaengenAsync` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
 - ausgehend: eine Frage an das Topic `Personen` („welche dieser Kürzel sind unbekannt?“, `PersonenRepository.UnbekannteKuerzelAsync`), nie die Tabelle
 - Zeit und GUID über Provider
+- eingehend (geplant, ADR-0048): `AufgabeLesen` aus `GET /api/aufgaben/{guid}` ([A00098](A00098-aufgabe-lesen.md)) und `AufgabeAendern` aus `PATCH /api/aufgaben/{guid}` ([A00099](A00099-aufgabe-aendern.md)); das Topic schreibt dann zusätzlich `AufgabeBeschreibung` und `AufgabeLabel` und die Spalten `Version`, `KlasseId`, `Faellig`
 
 ## Abhaengigkeiten
 
 - [A00005 Datenzugriff](A00005-datenzugriff.md)
 - [A00024 Boards](A00024-boards.md), [A00025 Nummernkreise](A00025-nummernkreise.md), [A00026 Ereignisse](A00026-ereignisse.md), [A00015 Rechte](A00015-rechte.md), [A00052 Personen](A00052-personen.md) (Zuständige); vom Topic Benutzer kommt nur der angemeldete Benutzer als Eingabe ([A00021](A00021-benutzer.md))
+- Kinder (geplant): [A00098 Aufgabe lesen](A00098-aufgabe-lesen.md), [A00099 Aufgabe ändern](A00099-aufgabe-aendern.md)
 
 ## Entscheidungen
 
 - [ADR-0016: Aufgabe im Dialog anlegen — Aufgabe und Nummer in einer Transaktion, Platz oben ohne Umnummerieren, Zuständige über das Kürzel, Tastenregister der Oberfläche](../ADRs/0016-aufgabe-anlegen-aufgabe-platz-oben-zustaendige-und-dialog.md) — Akzeptiert, 2026-11-28
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
+- [ADR-0048: Aufgabenfenster — Dialog über dem Board, eine Leseantwort je Aufgabe, PATCH mit freiwilliger Version, Verweise per Primärschlüssel, Meldung je Board](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Lesen, Ändern, Version, Beschreibung, Verweise per Primärschlüssel)
 
 ## Offene Fragen
 
 - Kürzel einer Person unveränderlich? Empfehlung ja (ADR-0016, Offene Fragen); Frage an den product-owner mit I0019/I0133.
 - Die kleine Kürzelliste gibt es zweimal, `Aufgaben/Kuerzelliste` (Eingabe, Ergebnis `UnbekannteZustaendige`) und `Boards/Ansicht/Kartenzustaendige` (Anzeige an der Karte); bewusst nicht zusammengelegt: sie gehören verschiedenen Topics mit verschiedenem Sinn (Eingabe der Anlage gegen Anzeige einer Karte), eine gemeinsame Klasse hängte die Ansicht an die Aufgaben oder verlangte einen geteilten Kern für zehn Zeilen.
 - Titel 1–200 Zeichen; der Auftrag nennt keine Grenze.
+- `AufgabeZustaendige.Kuerzel` mit Fremdschlüssel auf `Person.Kuerzel` und die Kürzel im Ereigniswert von `aufgabe.angelegt` widersprechen der Betreiber-Regel 2026-12-02 (Verweise nur per Primärschlüssel); Umbaukarte vorgeschlagen (ADR-0048, Folgeaufgaben), vor I0106.
 
 ## Notizen / Quellen
 
