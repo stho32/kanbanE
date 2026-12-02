@@ -35,6 +35,21 @@ internal sealed class EreignisRepository
           FROM @Geschrieben;
         """;
 
+    private const string FuegeRechtsaenderungenAn = """
+        DECLARE @Geschrieben TABLE (Nr BIGINT NOT NULL, BoardId INT NOT NULL);
+
+        INSERT INTO dbo.BoardEreignis (BoardId, Zeitpunkt, GeschriebenAm, Nachgetragen, BenutzerId, PersonId, Art, AlterWert, NeuerWert)
+             OUTPUT INSERTED.Nr, INSERTED.BoardId INTO @Geschrieben
+             SELECT a.BoardId, @Jetzt, @Jetzt, 0, @BenutzerId, @PersonId, @Art, a.AlterWert, a.NeuerWert
+               FROM OPENJSON(@Aenderungen) WITH (BoardId   INT           '$.boardId',
+                                                 AlterWert NVARCHAR(400) '$.alterWert',
+                                                 NeuerWert NVARCHAR(400) '$.neuerWert') a;
+
+        SELECT Nr, BoardId
+          FROM @Geschrieben
+         ORDER BY Nr;
+        """;
+
     private const string FuegeWechselAn = """
         DECLARE @Geschrieben TABLE (Nr BIGINT NOT NULL);
 
@@ -120,6 +135,26 @@ internal sealed class EreignisRepository
         ];
         var nummern = await transaktion.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), aenderung.BoardId, aenderung.Art, aenderung.Zeitpunkt);
+    }
+
+    // Viele Änderungen derselben Art, desselben Handelnden und Zeitpunkts in einer Anweisung: die Arbeit hängt nicht von der Zahl der Boards ab.
+    public async Task<IReadOnlyList<GeschriebenesEreignis>> RechtsaenderungenAnhaengenAsync(SqlTransaktion transaktion,
+        IReadOnlyList<Rechtsaenderung> aenderungen, CancellationToken ct)
+    {
+        var erste = aenderungen[0];
+        var zeilen = aenderungen.Select(aenderung => new
+        {
+            boardId = aenderung.BoardId,
+            alterWert = Rechtswert(aenderung.ZielBenutzerId, aenderung.AlteStufe) as string,
+            neuerWert = Rechtswert(aenderung.ZielBenutzerId, aenderung.NeueStufe) as string
+        });
+        Abfrageparameter[] parameter =
+        [
+            new("@Jetzt", erste.Zeitpunkt), new("@BenutzerId", erste.BenutzerId), new("@PersonId", OptionaleId(erste.PersonId)),
+            new("@Art", erste.Art), new("@Aenderungen", JsonSerializer.Serialize(zeilen))
+        ];
+        var geschrieben = await transaktion.LiesAsync(FuegeRechtsaenderungenAn, parameter, leser => (Nr: leser.GetInt64(0), BoardId: leser.GetInt32(1)), ct);
+        return geschrieben.Select(zeile => new GeschriebenesEreignis(zeile.Nr, zeile.BoardId, erste.Art, erste.Zeitpunkt)).ToList();
     }
 
     private static object Rechtswert(int zielBenutzerId, string? stufe)

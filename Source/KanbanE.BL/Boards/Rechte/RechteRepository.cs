@@ -1,3 +1,5 @@
+using KanbanE.BL.Boards.Rechte.Verwaltung;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Verzeichnis;
@@ -76,6 +78,40 @@ public sealed partial class RechteRepository(string verbindung)
         SELECT BenutzerId, Stufe, StufeSeit
           FROM dbo.BoardRecht
          WHERE BoardId = @BoardId;
+        """;
+
+    private const string SperreBoardsMitRechtDesBenutzers = """
+        SELECT b.Id
+          FROM dbo.Board b WITH (UPDLOCK, ROWLOCK)
+         WHERE b.Id IN (SELECT r.BoardId
+                          FROM dbo.BoardRecht r
+                         WHERE r.BenutzerId = @BenutzerId)
+         ORDER BY b.Id;
+        """;
+
+    private const string LoescheAlleRechteDesBenutzers = """
+        DECLARE @Entzogen TABLE (BoardId INT NOT NULL, Stufe TINYINT NOT NULL);
+
+        DELETE
+          FROM dbo.BoardRecht
+        OUTPUT DELETED.BoardId, DELETED.Stufe INTO @Entzogen
+         WHERE BenutzerId = @BenutzerId;
+
+        SELECT BoardId, Stufe
+          FROM @Entzogen
+         ORDER BY BoardId;
+        """;
+
+    private const string LiesBoardsOhneAdministrator = """
+        SELECT b.Id, b.Slug, b.Titel
+          FROM OPENJSON(@BoardIds) WITH (Id INT '$') ids
+          JOIN dbo.Board b ON b.Id = ids.Id
+         WHERE b.GeloeschtAm IS NULL
+           AND NOT EXISTS (SELECT 1
+                             FROM dbo.BoardRecht r
+                            WHERE r.BoardId = b.Id
+                              AND r.Stufe   = @Administrator)
+         ORDER BY b.Titel, b.Id;
         """;
 
     private readonly SqlZugriff _sql = new();
@@ -172,6 +208,28 @@ public sealed partial class RechteRepository(string verbindung)
 
     internal Task LoescheAsync(SqlTransaktion transaktion, int boardId, int benutzerId, CancellationToken ct) =>
         SchreibeGenauEineZeileAsync(transaktion, LoescheRecht, [new("@BoardId", boardId), new("@BenutzerId", benutzerId)], ct);
+
+    internal static async Task SperreBoardsMitRechtAsync(SqlTransaktion transaktion, int benutzerId, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BenutzerId", benutzerId)];
+        await transaktion.LiesAsync(SperreBoardsMitRechtDesBenutzers, parameter, leser => leser.GetInt32(0), ct);
+    }
+
+    internal static Task<List<Entzogenesrecht>> LoescheAlleAsync(SqlTransaktion transaktion, int benutzerId, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BenutzerId", benutzerId)];
+        return transaktion.LiesAsync(LoescheAlleRechteDesBenutzers, parameter,
+            leser => new Entzogenesrecht(leser.GetInt32(0), (Boardstufe)leser.GetByte(1)), ct);
+    }
+
+    internal static async Task<VerwaisteBoards> LiesOhneAdministratorAsync(SqlTransaktion transaktion, IReadOnlyCollection<int> boardIds,
+        CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BoardIds", JsonSerializer.Serialize(boardIds)), new("@Administrator", (byte)Boardstufe.Administrator)];
+        var boards = await transaktion.LiesAsync(LiesBoardsOhneAdministrator, parameter,
+            leser => new VerwaistesBoard(leser.GetInt32(0), leser.GetString(1), leser.GetString(2)), ct);
+        return new VerwaisteBoards(boards);
+    }
 
     internal Task<Rechtzeilen> LiesZeilenAsync(int boardId, CancellationToken ct)
     {

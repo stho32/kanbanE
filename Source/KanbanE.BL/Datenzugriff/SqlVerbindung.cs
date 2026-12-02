@@ -45,6 +45,18 @@ public sealed class SqlVerbindung : IAsyncDisposable
         return abfragen;
     }
 
+    // Jeder Befehl, auch Beginn und Ende einer Transaktion, ist eine Rundreise zum Server.
+    internal long Serverrundreisen()
+    {
+        var zaehler = _verbindung.RetrieveStatistics()["ServerRoundtrips"];
+        if (zaehler is not long rundreisen)
+        {
+            throw new InvalidOperationException("SqlClient liefert keinen Zähler der Rundreisen zum Server.");
+        }
+
+        return rundreisen;
+    }
+
     public async Task<List<T>> LiesAsync<T>(string sql, IReadOnlyCollection<Abfrageparameter> parameter, Func<SqlDataReader, T> liesZeile, CancellationToken ct)
     {
         await using var befehl = ErzeugeBefehl(sql, parameter);
