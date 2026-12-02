@@ -89,13 +89,13 @@ Bewusst in Kauf genommen: eine Automatisierung (Factory) kann Berechtigte nicht 
 7. Wird eine Administrator-Zeile entfernt oder herabgestuft: Zahl der Administrator-Zeilen des Boards **unter der Sperre** lesen; ist sie 1, dann 409 `recht.letzter-administrator`. Die Regel gilt für **jeden** Aufrufer, auch den Superadmin (er benennt zuerst einen anderen Administrator); sie verlangt keine Zeile auf einem Board ohne Zeilen (ADR-0013, Klarstellung) und gilt **nicht** für das Löschen eines Benutzers (`EntziehenAlle`, I0021 erlaubt verwaiste Boards ausdrücklich).
 8. `INSERT`/`UPDATE`/`DELETE` auf `BoardRecht` (`StufeSeit` aus dem Zeit-Provider), Ereignis anhängen (`Ereignisse.Anhaengen`), Commit. **Danach** `IEreignisverteiler.MeldenAsync` (ADR-0007).
 
-**Ereignisse** (Tabelle `BoardEreignis`, Schreiber allein `Ereignisse`; `BenutzerId` = wer handelt, `PersonId` = handelnde Person; das Ziel steht im Wert, über das **unveränderliche Kürzel** lesbar auch nach dem Löschen des Benutzers):
+**Ereignisse** (Tabelle `BoardEreignis`, Schreiber allein `Ereignisse`; `BenutzerId` = wer handelt, `PersonId` = handelnde Person; das Ziel steht im Wert als **Benutzer-Id**, nie als Kürzel — nachgezogen 2026-12-02 nach der Betreiber-Regel 2026-12-02 (Factory `gemeinsam/gelerntes.md`, Abschnitt Datenmodell): in der Datenbank nie per Kürzel verweisen, das Kürzel ist änderbar; die Anzeige löst Kürzel und Name beim Lesen auf, auch für gelöschte Benutzer über die Zeile in `dbo.Benutzer`):
 
 | Art | AlterWert | NeuerWert |
 |---|---|---|
-| `recht.gewaehrt` (neue Zeile) | — | `{"kuerzel":"jb","stufe":"eingeladen"}` |
-| `recht.geaendert` (Stufe wechselt, auch Herabstufung) | `{"kuerzel":"tk","stufe":"bearbeiten"}` | `{"kuerzel":"tk","stufe":"administrator"}` |
-| `recht.entzogen` (Zeile weg) | `{"kuerzel":"tk","stufe":"bearbeiten"}` | — (bei `Benutzer löschen`, I0021: `{"grund":"benutzer-geloescht"}`) |
+| `recht.gewaehrt` (neue Zeile) | — | `{"benutzerId":7,"stufe":"eingeladen"}` |
+| `recht.geaendert` (Stufe wechselt, auch Herabstufung) | `{"benutzerId":9,"stufe":"bearbeiten"}` | `{"benutzerId":9,"stufe":"administrator"}` |
+| `recht.entzogen` (Zeile weg) | `{"benutzerId":9,"stufe":"bearbeiten"}` | — (bei `Benutzer löschen`, I0021: `{"grund":"benutzer-geloescht"}`) |
 
 Nie ein Anmeldename, nie ein Titel des Boards. Kein Nachtragen (`Nachgetragen = 0`, Zukunft und Vergangenheit gibt es für Rechte nicht). Das Ereignis erreicht den Strom als Weckruf ohne Inhalt (Entscheidung 5).
 
