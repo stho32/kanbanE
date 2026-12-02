@@ -40,7 +40,8 @@
     dialogDomElement.addEventListener("cancel", beiAbbruchDurchEscape);
     formularDomElement.addEventListener("submit", sende);
     bausteine.halteFokusImDialog(dialogDomElement);
-    window.addEventListener("hashchange", folgeDerAdresse);
+    // Vor dem Einfrieren der Seite (Weggehen, Rückwärts-Cache) muss der Klartext weg sein: aus dem Cache kommt sie unverändert zurück.
+    window.addEventListener("pagehide", verwirf);
   }
 
   function istRoute() {
@@ -69,12 +70,6 @@
     zeigeBereich("");
     neuDomElement.disabled = true;
     element("keys").hidden = true;
-  }
-
-  function folgeDerAdresse() {
-    if (!istRoute()) {
-      verwirf();
-    }
   }
 
   async function ladeListe(still) {
@@ -308,14 +303,18 @@
     const statusDomElement = element("keys-kopierstatus");
     const wert = element("keys-klartext-wert").textContent;
     statusDomElement.textContent = "";
+    let meldung = texte.kopiert;
     try {
       await navigator.clipboard.writeText(wert);
-    } catch (fehler) {
-      statusDomElement.textContent = texte.kopierenFehlt;
-      return;
+    } catch {
+      meldung = texte.kopierenFehlt;
     }
 
-    statusDomElement.textContent = texte.kopiert;
+    // Die Antwort kann spät kommen: gilt nur, solange derselbe Schlüssel noch offen steht.
+    const istDerselbeSchluessel = !klartextDomElement.hidden && element("keys-klartext-wert").textContent === wert;
+    if (istDerselbeSchluessel) {
+      statusDomElement.textContent = meldung;
+    }
   }
 
   function zeigeDialogmeldung(text) {
