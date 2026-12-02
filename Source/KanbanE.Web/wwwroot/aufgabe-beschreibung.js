@@ -260,7 +260,9 @@
     const statusDomElement = document.getElementById("aufgabe-beschreibung-status");
     statusDomElement.textContent = status;
     statusDomElement.hidden = status === "";
-    feld().readOnly = entwurf.sendet;
+    // Während des Sendens und der Rückfrage „Entwurf verwerfen?“ sind Feld und ursprüngliche Knöpfe inaktiv (Artboard D0011).
+    const istGesperrt = entwurf.sendet || entwurf.rueckfrage !== null;
+    feld().readOnly = istGesperrt;
     const verwerfenDomElement = document.getElementById("aufgabe-beschreibung-verwerfen");
     const speichernDomElement = document.getElementById("aufgabe-beschreibung-speichern");
     verwerfenDomElement.textContent = WORTLAUT.verwerfen;
@@ -275,8 +277,8 @@
     }
 
     // aria-disabled statt disabled: ein gesperrter Knopf behält den Fokus, sonst fiele er beim Senden auf BODY (WCAG 2.4.3).
-    verwerfenDomElement.setAttribute("aria-disabled", String(entwurf.sendet));
-    speichernDomElement.setAttribute("aria-disabled", String(entwurf.sendet || istZuLang));
+    verwerfenDomElement.setAttribute("aria-disabled", String(istGesperrt));
+    speichernDomElement.setAttribute("aria-disabled", String(istGesperrt || istZuLang));
   }
 
   function beiTasteImFeld(ereignis) {
@@ -307,7 +309,7 @@
   }
 
   function beiVerwerfen() {
-    if (zustand.entwurf.sendet) {
+    if (zustand.entwurf.sendet || zustand.entwurf.rueckfrage !== null) {
       return;
     }
 
@@ -360,6 +362,7 @@
     aktionenDomElement.append(weiterDomElement, baueKnopf("aufgabe-beschreibung-entwurf-verwerfen", WORTLAUT.entwurfVerwerfen, fuehreWunschAus));
     entscheidungDomElement.append(frageDomElement, textDomElement, aktionenDomElement);
     zustand.platz.append(entscheidungDomElement);
+    zeichneEntwurfszustand();
     weiterDomElement.focus();
     return true;
   }
@@ -372,6 +375,7 @@
 
     const cursor = zustand.entwurf.cursor || [0, 0];
     zustand.entwurf.rueckfrage = null;
+    zeichneEntwurfszustand();
     const feldDomElement = feld();
     feldDomElement.focus();
     feldDomElement.setSelectionRange(cursor[0], cursor[1]);
@@ -387,7 +391,7 @@
   // Senden genau einmal: während des Sendens sind Feld und Knöpfe gesperrt; die Antwort zählt nur für denselben Lauf.
   async function speichere() {
     const entwurf = zustand.entwurf;
-    const darfSenden = !entwurf.sendet && zaehleCodepunkte(entwurf.text) <= HOECHSTENS;
+    const darfSenden = !entwurf.sendet && entwurf.rueckfrage === null && zaehleCodepunkte(entwurf.text) <= HOECHSTENS;
     if (!darfSenden) {
       return;
     }
