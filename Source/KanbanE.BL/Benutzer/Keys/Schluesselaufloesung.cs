@@ -31,7 +31,7 @@ public sealed class Schluesselaufloesung
         }
 
         var benutzer = new AngemeldeterBenutzer(gefunden.Id, gefunden.Anmeldename, gefunden.Kuerzel, gefunden.IstSuperadmin,
-            "", gefunden.PersonId, Zugangsart.Key, gefunden.KeyId, gefunden.MussPasswortAendern);
+            "", gefunden.MussPasswortAendern, gefunden.PersonId, Zugangsart.Key, gefunden.KeyId);
         return new(benutzer, null);
     }
 }

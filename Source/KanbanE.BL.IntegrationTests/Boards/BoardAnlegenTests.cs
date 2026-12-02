@@ -234,7 +234,7 @@ public sealed class BoardAnlegenTests
              WHERE b.Anmeldename = '{name}';
             """);
         var teile = ((string)zeile!).Split('|');
-        return new AngemeldeterBenutzer(int.Parse(teile[0]), name, teile[1], istSuperadmin, Sitzungswert.IdHashVon("sitzung"));
+        return new AngemeldeterBenutzer(int.Parse(teile[0]), name, teile[1], istSuperadmin, Sitzungswert.IdHashVon("sitzung"), false);
     }
 
     private static async Task PruefeTabellenAsync(string verbindung, int anzahl)

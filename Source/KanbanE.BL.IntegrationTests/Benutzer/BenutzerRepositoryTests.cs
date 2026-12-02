@@ -99,7 +99,7 @@ public class BenutzerRepositoryTests
 
         var superadminId = (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1"))!;
         var person = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'sa'");
-        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(superadminId, "superadmin", "sa", true, Beginn, sitzung.Ablauf, person)));
+        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(superadminId, "superadmin", "sa", true, Beginn, sitzung.Ablauf, false, person)));
         Assert.That(unbekannt, Is.Null);
     }
 

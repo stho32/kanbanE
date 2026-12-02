@@ -8,7 +8,7 @@ namespace KanbanE.BL.IntegrationTests.Benutzer.Anmelden;
 public class AnmeldeRepositoryTests
 {
     private static readonly DateTimeOffset Beginn = new(2026, 11, 28, 10, 0, 0, TimeSpan.Zero);
-    private const string HashVonMi = "pbkdf2-sha512$210000$AAECAwQFBgcICQoLDA0ODw==$fGDizGe6ksBQj53v3gtdatSURn6m6vw5vHlxRe6Uq40=";
+    internal const string HashVonMi = "pbkdf2-sha512$210000$AAECAwQFBgcICQoLDA0ODw==$fGDizGe6ksBQj53v3gtdatSURn6m6vw5vHlxRe6Uq40=";
 
     [Test]
     public async Task Wenn_ein_anmeldename_gelesen_wird_dann_kommt_mi_mit_hash_auch_in_grossschreibung_und_xy_liefert_keinen()
@@ -52,7 +52,7 @@ public class AnmeldeRepositoryTests
         Assert.That(bestand, Is.EquivalentTo(new[] { zweitesGeraet.IdHash, neu.IdHash }));
         var gelesen = await repository.LiesSitzungAsync(neu.IdHash, CancellationToken.None);
         var person = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'mi'");
-        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(id, "mi", "mi", false, Beginn, neu.Ablauf, person)));
+        Assert.That(gelesen, Is.EqualTo(new GespeicherteSitzung(id, "mi", "mi", false, Beginn, neu.Ablauf, false, person)));
     }
 
     [Test]

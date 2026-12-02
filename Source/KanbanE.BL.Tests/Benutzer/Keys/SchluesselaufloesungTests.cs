@@ -40,7 +40,7 @@ public sealed class SchluesselaufloesungTests
 
         var ergebnis = await aufloesung.AufloesenAsync(Schluesselwert.StelleAus(new byte[32]), CancellationToken.None);
 
-        var erwartet = new AngemeldeterBenutzer(8, "mi", "mi", false, "", 9, Zugangsart.Key, keyId, true);
+        var erwartet = new AngemeldeterBenutzer(8, "mi", "mi", false, "", true, 9, Zugangsart.Key, keyId);
         Assert.That(ergebnis, Is.EqualTo(new Keyaufloesung(erwartet, null)));
         Assert.That(datenquelle.Hashes, Has.Count.EqualTo(1));
     }

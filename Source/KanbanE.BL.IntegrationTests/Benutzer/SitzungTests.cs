@@ -23,7 +23,7 @@ public class SitzungTests
 
         var superadminId = (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1"))!;
         var person = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'sa'");
-        Assert.That(benutzer, Is.EqualTo(new AngemeldeterBenutzer(superadminId, "superadmin", "sa", true, Sitzungswert.IdHashVon(festgelegt.Sitzung.Wert), person)));
+        Assert.That(benutzer, Is.EqualTo(new AngemeldeterBenutzer(superadminId, "superadmin", "sa", true, Sitzungswert.IdHashVon(festgelegt.Sitzung.Wert), false, person)));
         Assert.That(unbekannt, Is.Null);
         Assert.That(leer, Is.Null);
     }

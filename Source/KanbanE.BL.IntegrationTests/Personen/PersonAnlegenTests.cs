@@ -94,7 +94,7 @@ public sealed class PersonAnlegenTests
             Assert.That(angelegt.Ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
         }
         var miId = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'mi'");
-        return (new AngemeldeterBenutzer((int)miId!, "mi", "mi", false, "sitzung"), sa, benutzer);
+        return (new AngemeldeterBenutzer((int)miId!, "mi", "mi", false, "sitzung", false), sa, benutzer);
     }
 
     private static async Task<Personenanlage[]> StarteZwanzigAsync(Func<int, Task<Personenanlage>> anlegen)
