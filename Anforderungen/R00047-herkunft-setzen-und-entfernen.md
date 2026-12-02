@@ -108,9 +108,9 @@ Als Mitarbeiterin `mi` möchte ich eine Herkunft mit einem Tastendruck entfernen
 - Die Herkunft verweist per Primärschlüssel auf die Anwendung; Lesen nennt `herkunft` als Liste `{anwendung, verweis}` mit dem heutigen Kürzel, sortiert nach Kürzel, dann Verweis.
 - Rechte, 401/403/404 und die Prüfung von `Origin` und `Sec-Fetch-Site` (A00027) wie R00043: `bearbeiten` auf mindestens einem Board der Aufgabe oder Superadmin; unsichtbar und unbekannt bekommen dieselbe 404; API-Key 403 bis I0031.
 - Jede Änderung erhöht den Stand einmal und schreibt eine Zeile `aufgabe.herkunft` in die Historie (Anwendung per Primärschlüssel und Verweis, Person per Primärschlüssel); nach dem Speichern genau eine Meldung `aufgabe.geaendert` je Board der Aufgabe; unverändert heißt kein Stand, keine Zeile, keine Meldung.
-- Eine Anwendung, die Herkunft mindestens einer Aufgabe ist, lässt sich nicht aus dem Register entfernen: 409 `anwendung.verwendet` mit der Zahl der Aufgaben; die Einstellungen zeigen das in Worten.
-- Im Fenster: Abschnitt „Herkunft“ mit den Herkünften als Text (nie als Link), Hinzufügen über die Wahl einer registrierten Anwendung und einen Verweis (Enter oder „Hinzufügen“, Esc verwirft den Entwurf, ohne das Fenster zu schließen), Entfernen je Eintrag ohne Rückfrage; ohne Recht keine Bedienelemente.
-- Hinweis „Rückgängig“: nach einer Entfernung erscheint im Fenster genau ein Hinweis „Herkunft <kürzel>:<verweis> entfernt.“ mit der Aktion „Rückgängig“, die dieselbe Herkunft wieder setzt; er hat keine Ablaufzeit und geht, wenn der Benutzer ihn schließt (✕ oder Esc im Hinweis), eine weitere Herkunft entfernt (der neue ersetzt ihn) oder das Fenster schließt; er wird als Status angesagt, ohne den Fokus zu nehmen, und ist per Tab im Fenster erreichbar.
+- Eine Anwendung, die Herkunft mindestens einer Aufgabe ist, lässt sich nicht aus dem Register entfernen: 409 `anwendung.verwendet` mit der Zahl der Aufgaben; Herkünfte werden nie mitgelöscht; die Einstellungen zeigen in der Zeile des Eintrags „Anwendung in Gebrauch“ und „<n> Aufgabe verwendet <name> als Herkunft. Entferne zuerst diese Herkunftsverweise.“ (Plural „<n> Aufgaben verwenden …“); der Eintrag bleibt, der Fokus kehrt auf sein „Entfernen“ zurück.
+- Im Fenster: Abschnitt „Herkunft“ mit den Herkünften als Text (nie als Link), Hinzufügen über die Wahl einer registrierten Anwendung und einen Verweis (Enter oder „Hinzufügen“, Esc verwirft den Entwurf, ohne das Fenster zu schließen), Entfernen je Eintrag ohne Rückfrage; ohne Recht keine Bedienelemente. Ohne Recht zeigt der Abschnitt nur die Einträge als Text und bei keiner Herkunft „Keine Herkunft“.
+- Hinweis „Rückgängig“: nach einer Entfernung erscheint im Fenster genau ein Hinweis „Herkunft <kürzel>:<verweis> entfernt.“ mit der Aktion „Rückgängig“, die dieselbe Herkunft wieder setzt; er hat keine Ablaufzeit und geht, wenn der Benutzer ihn schließt (✕ „Hinweis schließen“ oder Esc im Hinweis), eine weitere Herkunft entfernt (der neue ersetzt ihn) oder das Fenster schließt; er wird als Status angesagt, ohne den Fokus zu nehmen, und ist per Tab im Fenster erreichbar; nach „Rückgängig“ steht als Status „Herkunft wiederhergestellt.“.
 - Fokus: nach dem Entfernen auf „Entfernen“ des nächsten Eintrags, beim letzten auf „Herkunft hinzufügen“; nach „Rückgängig“ auf dem zurückgeholten Eintrag; nach dem Hinzufügen im leeren Verweisfeld.
 - Eine Meldung zur eigenen Aufgabe überschreibt nie einen offenen Verweis-Entwurf und nimmt keinen stehenden Hinweis weg; das Fenster übernimmt den Stand aus jeder eigenen Antwort.
 
@@ -120,7 +120,7 @@ Als Mitarbeiterin `mi` möchte ich eine Herkunft mit einem Tastendruck entfernen
 - Datenmodell: jeder neue Verweis zeigt auf einen Primärschlüssel (Betreiber-Regel 2026-12-02, ADR-0049); die Schemaregel aus I0196 bleibt grün.
 - Arbeit begrenzt: höchstens 20 Herkünfte je Aufgabe, je höchstens 100 Codepunkte; das Lesen kostet eine feste Zahl von Abfragen bei 0, 1 und 20 Herkünften; Meldungen werden am Meldeort gezählt. Antwortzeiten (p95 unter 300 ms, Leitplanke 12) in der Lastmessung, nicht im Gate.
 - Protokoll: je Änderung Aufgabe, Anwendung per Id, Richtung, Stand und Länge des Verweises, nie der Verweis (Leitplanke 11).
-- Darstellung: per Tastatur vollständig bedienbar, Fokus bleibt im Fenster, hell, dunkel, 360 und 320 px ohne waagerechtes Scrollen; Meldungen je Feld zugeordnet und als Ansage; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Senden, Fokus, Fehlermeldungen, veraltete Antworten); Wortlaute und Gestalt aus dem freigegebenen Artboard-Abschnitt „Herkunft“ in D0011 (Material 3 Snackbar nur als Lesart).
+- Darstellung: per Tastatur vollständig bedienbar, Fokus bleibt im Fenster, hell, dunkel, 360 und 320 px ohne waagerechtes Scrollen; Meldungen je Feld zugeordnet und als Ansage; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Senden, Fokus, Fehlermeldungen, veraltete Antworten); Wortlaute und Gestalt wörtlich aus dem freigegebenen Abschnitt „Herkunft“ in D0011 und der Meldung „in Gebrauch“ in D0004 (PO #108, Protokollzeile „Artboard D0011 Abschnitt „Herkunft““); Material 3 nur als Lesart.
 
 ## Akzeptanzkriterien
 
@@ -148,7 +148,7 @@ Schnitt nach ADR-0048, ADR-0049, A00089, A00098, A00099, A00100:
 - Host: `Source/KanbanE.Web/Aufgaben/` (Herkunftswege), `Source/KanbanE.Web/Anwendungsregister/` (409).
 - Oberfläche: neues Modul `Source/KanbanE.Web/wwwroot/aufgabe-herkunft.js` (+ `.css`) am Rahmen, Abschnitt Anwendungen der Einstellungen (Meldung), Eintrag in `index.html`.
 - Tests: `Source/KanbanE.BL.Tests/Aufgaben/`, `Source/KanbanE.BL.IntegrationTests/Aufgaben/` und `…/Anwendungsregister/`, `Source/KanbanE.AcceptanceTests/Testfaelle/Aufgaben/` und `Testfaelle/Oberflaeche/` samt Testsprache und Treibern.
-- Wireframe: [D0011](../Dokumentation/Wireframes/D0011.dc.html), Abschnitt „Herkunft“ — fehlt, zeichnet der gestalter vor dem Bau von F0008; [D0004](../Dokumentation/Wireframes/D0004.dc.html), Abschnitt Anwendungen — Meldung „in Gebrauch“.
+- Wireframe: [D0011](../Dokumentation/Wireframes/D0011.dc.html), Abschnitt „Herkunft“ — freigegeben (PO #108, Commit 04dae8d); [D0004](../Dokumentation/Wireframes/D0004.dc.html), Abschnitt Anwendungen — Meldung „in Gebrauch“ ebenso freigegeben (PO #108, Commit 04dae8d).
 - Sicherheit: `Dokumentation/Sicherheit/Angriffsmatrix-I0108.md` (vor dem Bau).
 
 ## Technische Überlegungen
@@ -200,8 +200,8 @@ Nach Skill `test-pyramide`: Unit für die Prüfregel (Grenzen 100/101 auch auße
 
 - **architekt**: Element im Pfad (ein Segment, genau einmal dekodiert, `%2F` erlaubt) wie ADR-0048 3-A, oder `PUT …/herkunft` mit Körper `{anwendung, verweis}`? Empfehlung: Pfad wie die ADR. Bis zur Antwort gilt die Empfehlung.
 - **architekt**: Verweisregel 1–100 Codepunkte ohne Leerraum, Steuer- und Formatzeichen, binär verglichen, höchstens 20 je Aufgabe? Empfehlung: ja. Bis zur Antwort gilt die Empfehlung.
-- **product-owner**: Entfernen einer Anwendung, die Herkunft ist: 409 `anwendung.verwendet` (Empfehlung) oder Herkünfte mitlöschen? Bis zur Antwort gilt die Empfehlung.
-- **gestalter, product-owner**: Hinweis „Rückgängig“ ohne Ablaufzeit nach M3 Snackbar (Empfehlung) oder 10 s mit Pause bei Fokus und Zeiger? Wortlaute des Abschnitts „Herkunft“ (Leerzustand, Meldungen je Code, Hinweis ohne registrierte Anwendung) und der Meldung „in Gebrauch“ in D0004. Bis zur Antwort gilt die Empfehlung.
+- Entfernen einer Anwendung, die Herkunft ist: entschieden (PO #108, `AI-Team/po-entscheidungen.md`, Zeile „Eine Anwendung entfernen, die Herkunft von Aufgaben ist“): 409 `anwendung.verwendet`, kein Mitlöschen.
+- Hinweis „Rückgängig“ ohne Ablaufzeit, Wortlaute des Abschnitts „Herkunft“ und der Meldung „in Gebrauch“: entschieden (PO #108, `AI-Team/po-entscheidungen.md`, Zeilen „Hinweis „Herkunft kd:I0007 entfernt.“ …“; Artboard und Wortlaute: Zeile „Artboard D0011 Abschnitt „Herkunft““).
 - **fachspezialist**: Glossareinträge „Herkunft (einer Aufgabe)“ mit Abgrenzung zu D00051 und „Anwendung“ (WBS, Offene Fragen).
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
