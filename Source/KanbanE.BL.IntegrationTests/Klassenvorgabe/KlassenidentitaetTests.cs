@@ -44,7 +44,7 @@ public sealed class KlassenidentitaetTests
 
         var gefuehrt = await FrageAsync(verbindung, "bug", [7]);
         var ohneBoard = await FrageAsync(verbindung, "bug", []);
-        string[] fremdeSchreibungen = ["BUG", "Bug", "bug ", " bug", "bug\0", "ｂｕｇ", "bu", "bugs", "bug%", "b_g", "none", "", new string('b', 25), "xyz"];
+        string[] fremdeSchreibungen = ["BUG", "Bug", "bug ", " bug", "bug\0", "\uff42\uff55\uff47", "bu", "bugs", "bug%", "b_g", "none", "", new string('b', 25), "xyz"];
         var fremde = new List<int?>();
         foreach (var schluessel in fremdeSchreibungen)
         {
