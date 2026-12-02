@@ -187,6 +187,25 @@ public class PasswortNeuSetzenApiTests
     }
 
     [Test]
+    public async Task Wenn_der_superadmin_32_mib_gestueckelt_sendet_dann_413_ohne_den_koerper_zu_puffern()
+    {
+        await using var welt = await Welt.GegebenEineEingerichteteInstanzMitMiAsync();
+        await welt.GegebenJbMitEigenemPasswortZweiSitzungenUndKeyAsync();
+        var vorher = await welt.SchutzbestandAsync();
+        var einMebibyte = "{\"neues\":\"" + new string('x', 1024 * 1024) + "\"}";
+        var zweiunddreissigMebibyte = "{\"neues\":\"" + new string('x', 32 * 1024 * 1024) + "\"}";
+
+        var warm = await welt.WennMitCookieEinPasswortGesetztWirdAsync(welt.CookieDesSuperadmins, Welt.Jb, einMebibyte, gestueckelt: true);
+        var speicherVorher = welt.AnonymerProzessspeicherInByte();
+        var gross = await welt.WennMitCookieEinPasswortGesetztWirdAsync(welt.CookieDesSuperadmins, Welt.Jb, zweiunddreissigMebibyte, gestueckelt: true);
+        var zuwachs = welt.AnonymerProzessspeicherInByte() - speicherVorher;
+
+        Assert.That(new[] { warm.Status, gross.Status }, Is.All.AnyOf(413, 0), "abgewiesen oder Verbindung beendet, nie 204");
+        Prozessspeicher.PruefeGegenVollpufferung(zuwachs);
+        Assert.That(await welt.SchutzbestandAsync(), Is.EqualTo(vorher));
+    }
+
+    [Test]
     public async Task Wenn_der_inhaltstyp_kein_json_ist_dann_415()
     {
         await using var welt = await Welt.GegebenEineEingerichteteInstanzMitMiAsync();

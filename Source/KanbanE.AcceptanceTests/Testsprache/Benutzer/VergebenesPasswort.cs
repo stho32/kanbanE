@@ -71,6 +71,12 @@ internal sealed partial class VergebenesPasswort(
 
     public Task<string> JbMeldetSichMitDemVergebenenPasswortAnAsync() => _api.MeldeAnAsync(Jb, Vergebenes);
 
+    public const string NeuGesetztVonMi = "mi-neu-gesetzt-2026";
+
+    // Der echte Weg zur Pflicht an einem bestehenden Benutzer (R00036): neues Passwort, Pflicht, Sitzungen weg.
+    public Task<Apiantwort> DerSuperadminSetztNeuAsync(string kuerzel, string neues) =>
+        _api.SendeKoerperAsync("PUT", $"/api/benutzer/{kuerzel}/passwort", JsonSerializer.Serialize(new { neues }), superadmin);
+
     public Task DieTestumgebungSetztDiePflichtAsync(string anmeldename) =>
         Passwortpflichtsetzer.SetzeAsync(datenbank.Verbindungszeichenfolge, anmeldename);
 

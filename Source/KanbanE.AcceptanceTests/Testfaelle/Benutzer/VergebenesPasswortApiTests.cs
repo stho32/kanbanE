@@ -60,6 +60,18 @@ public sealed class VergebenesPasswortApiTests
     }
 
     [Test]
+    public async Task Wenn_der_Superadmin_bei_offenem_Strom_neu_setzt_dann_gilt_das_Cookie_nicht_mehr_und_der_Strom_endet()
+    {
+        await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
+        await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
+        var w2 = await welt.JbMeldetSichMitDemVergebenenPasswortAnAsync();
+        var w1 = await welt.JbMeldetSichMitDemVergebenenPasswortAnAsync();
+        await welt.DannGelingtDerWechselUndNurDasNeueGiltAsync(w1, w2);
+
+        await welt.DannEndetEinOffenerStromWennDerSuperadminNeuSetztAsync(w1);
+    }
+
+    [Test]
     public async Task Wenn_jb_das_vergebene_Passwort_noch_einmal_sendet_dann_ist_es_unveraendert_und_die_Pflicht_bleibt()
     {
         await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
@@ -89,14 +101,15 @@ public sealed class VergebenesPasswortApiTests
     {
         await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
         await welt.MiLegtDenKeyFactoryAnAsync();
-        await welt.DieTestumgebungSetztDiePflichtAsync(VergebenesPasswort.Mi);
+        var gesetzt = await welt.DerSuperadminSetztNeuAsync(VergebenesPasswort.Mi, VergebenesPasswort.NeuGesetztVonMi);
+        Assert.That(gesetzt.Status, Is.EqualTo(204), gesetzt.Inhalt);
 
         await welt.DannIstMitDemKeyNurWerOffenAsync();
-        var sitzung = await welt.Api.MeldeAnAsync(VergebenesPasswort.Mi, VergebenesPasswort.EigenesVonMi);
+        var sitzung = await welt.Api.MeldeAnAsync(VergebenesPasswort.Mi, VergebenesPasswort.NeuGesetztVonMi);
         await welt.DannLegtDieSitzungUnterDerPflichtKeinenKeyAnAsync(sitzung, VergebenesPasswort.Mi);
         await welt.DannBeendetDerKeyDiePflichtNichtAsync(sitzung);
         await welt.DannSindKopfUndCookieNieGemischtAsync(sitzung, VergebenesPasswort.Mi);
-        var gewechselt = await welt.Api.WechselAsync(sitzung, VergebenesPasswort.EigenesVonMi, "mi-viertes-passwort-5678");
+        var gewechselt = await welt.Api.WechselAsync(sitzung, VergebenesPasswort.NeuGesetztVonMi, "mi-viertes-passwort-5678");
         Assert.That(gewechselt.Status, Is.EqualTo(204), gewechselt.Inhalt);
         await welt.DannGiltNachDemWechselDerselbeKeyWiederAsync();
     }

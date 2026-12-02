@@ -64,5 +64,26 @@ internal sealed partial class VergebenesPasswort
         Assert.That(instanz.Konsolenprotokoll().Any(IstStromEndeDurchPflicht), Is.True, "das Protokoll nennt strom.beendet grund=passwortpflicht");
     }
 
+    // Angriffsmatrix I0017 E3 und I0019–I0021 H10: das Neusetzen (R00036) löscht die Sitzungen; das gestohlene Cookie gilt sofort nicht mehr,
+    // ein offener Strom endet spätestens am nächsten Herzschlag.
+    public async Task DannEndetEinOffenerStromWennDerSuperadminNeuSetztAsync(string cookie)
+    {
+        var board = await _api.SendeKoerperAsync("POST", "/api/boards", """{"titel":"Jonas Neusetzen"}""", cookie);
+        Assert.That(board.Status, Is.EqualTo(201), board.Inhalt);
+        await instanz.LiesStromAsync($"/api/ereignisse?board={Textfeld(board, "slug")}", cookie, async lies =>
+        {
+            var gesetzt = await DerSuperadminSetztNeuAsync(Jb, "jb-neu-gesetzt-2026");
+            Assert.That(gesetzt.Status, Is.EqualTo(204), gesetzt.Inhalt);
+            Assert.That((await _api.WerAsync(cookie)).Status, Is.EqualTo(401), "das Cookie gilt sofort nicht mehr");
+            Assert.ThrowsAsync<EndOfStreamException>(async () =>
+            {
+                while (true)
+                {
+                    await lies();
+                }
+            });
+        }, 45);
+    }
+
     private static bool IstStromEndeDurchPflicht(Protokollzeile zeile) => zeile.Ereignis == "strom.beendet" && zeile.Text("grund") == "passwortpflicht";
 }
