@@ -198,6 +198,32 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   min-height:var(--kd-ziel);padding-inline:var(--kd-s2,4px);color:var(--kd-accent-ink);text-decoration:underline}
 .rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
 .rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+
+/* #202 · Derselbe Dialog für Personen und Benutzer; nur vorhandene Farbrollen. */
+.kuerzel-bild .dlg{min-width:0;overflow-wrap:anywhere}
+.kuerzel-bild .dlg-fuss{flex-wrap:wrap}
+.kuerzel-bild .btn:not(.btn-haupt):not(:disabled),
+.kuerzel-bild .inp:not([aria-invalid=true]){border-color:var(--kd-muted)}
+.kuerzel-bild .inp[aria-invalid=true]{border:2px solid var(--kd-status-error)}
+.kuerzel-bild :is(.btn,.inp,.kuerzel-bestaetigen):is(:focus-visible,.zeigt-fokus),
+.kuerzel-bild .kuerzel-ziel.zeigt-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.kuerzel-bild .dlg-kopf .hilfe{margin:4px 0 0}
+.kuerzel-bild .kuerzel-folgen{display:grid;gap:8px;padding:12px;border:1px solid var(--kd-line-strong);
+  border-inline-start:3px solid var(--kd-accent-ink);background:var(--kd-sunken)}
+.kuerzel-bild .kuerzel-folgen h4,.kuerzel-bild .kuerzel-folgen p{margin:0}
+.kuerzel-bild .kuerzel-folgen h4{font-size:13px;font-weight:600}
+.kuerzel-bild .dlg-inhalt .kuerzel-folgen ul{display:grid;gap:6px;margin:0;padding-inline-start:18px}
+.kuerzel-bild .kuerzel-bestaetigen{display:flex;align-items:center;gap:8px;min-height:var(--kd-ziel);
+  padding:4px 8px;border:1px solid var(--kd-muted)}
+.kuerzel-bild .kuerzel-bestaetigen input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--kd-accent-ink)}
+.kuerzel-bild .kuerzel-status{margin:0;color:var(--kd-muted);font-size:12px}
+
+.kuerzel-bild .zeile .kuerzel-aktion{justify-self:end}
+.kuerzel-bild .kuerzel-fall .hintergrund{min-height:530px}
+@container (max-width:599px){
+  .kuerzel-bild .zeile .kuerzel-aktion{grid-column:1/-1;justify-self:start}
+  .kuerzel-bild .kuerzel-fall .hintergrund{min-height:0}
+}
 </style>
 </helmet>
 </head>
@@ -237,6 +263,27 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 <li><a href="#personen-erledigt">Person angelegt</a></li>
 <li><a href="#personen-erledigt-fremdtext">Person angelegt · Name als Text</a></li>
 <li><a href="#personen-notiz">Notiz für den Bau</a></li>
+  </ul></nav>
+  <nav aria-label="Kürzel ändern"><ul class="verz">
+    <li><a href="#kuerzel-einstieg">Einstieg: Kürzel ändern</a></li>
+    <li><a href="#kuerzel-ohne-recht">Personenliste ohne Superadmin-Recht</a></li>
+    <li><a href="#kuerzel-eingabe">Neues Kürzel eingeben</a></li>
+    <li><a href="#kuerzel-prueft">Folgen werden geprüft</a></li>
+    <li><a href="#kuerzel-warnung">Folgen mit Zahlen</a></li>
+    <li><a href="#kuerzel-leerfall">Folgen ohne Treffer</a></li>
+    <li><a href="#kuerzel-bestaetigt">Folgen bestätigt</a></li>
+    <li><a href="#kuerzel-sendet">Kürzel wird geändert</a></li>
+    <li><a href="#kuerzel-ungueltig">Ungültiges Kürzel</a></li>
+    <li><a href="#kuerzel-unveraendert">Kürzel unverändert</a></li>
+    <li><a href="#kuerzel-vergeben">Kürzel vergeben</a></li>
+    <li><a href="#kuerzel-abgeloest">Abgelöstes Kürzel</a></li>
+    <li><a href="#kuerzel-unbestaetigt">Änderung nicht bestätigt</a></li>
+    <li><a href="#kuerzel-pruefen-fehlgeschlagen">Prüfen fehlgeschlagen</a></li>
+    <li><a href="#kuerzel-fehlgeschlagen">Ausgang der Änderung offen</a></li>
+    <li><a href="#kuerzel-kein-zugriff">Zugriff abgewiesen</a></li>
+    <li><a href="#kuerzel-erledigt">Kürzel geändert</a></li>
+    <li><a href="#kuerzel-fremdtext">Name als Text</a></li>
+    <li><a href="#kuerzel-notiz">Notiz für den Bau</a></li>
   </ul></nav>
 </header>
 
@@ -554,7 +601,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-bereit-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
 
-    <div class="feld"><label for="personen-bereit-kuerzel">Kürzel</label><input class="inp mono zeigt-fokus" id="personen-bereit-kuerzel" type="text" value="" aria-describedby="personen-bereit-kuerzel-hilfe"><p class="hilfe" id="personen-bereit-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p></div>
+    <div class="feld"><label for="personen-bereit-kuerzel">Kürzel</label><input class="inp mono zeigt-fokus" id="personen-bereit-kuerzel" type="text" value="" aria-describedby="personen-bereit-kuerzel-hilfe"><p class="hilfe" id="personen-bereit-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p></div>
 <div class="feld"><label for="personen-bereit-name">Name</label><input class="inp" id="personen-bereit-name" type="text" value=""></div>
 <div class="feld"><label for="personen-bereit-art">Art</label><select class="inp" id="personen-bereit-art"><option value="human">Mensch (ohne Anmeldung)</option><option value="agent">Agent</option></select></div>
 
@@ -616,7 +663,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-sendet-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
 
-    <div class="feld"><label for="personen-sendet-kuerzel">Kürzel</label><input class="inp mono" id="personen-sendet-kuerzel" type="text" value="entw" aria-describedby="personen-sendet-kuerzel-hilfe"><p class="hilfe" id="personen-sendet-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p></div>
+    <div class="feld"><label for="personen-sendet-kuerzel">Kürzel</label><input class="inp mono" id="personen-sendet-kuerzel" type="text" value="entw" aria-describedby="personen-sendet-kuerzel-hilfe"><p class="hilfe" id="personen-sendet-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p></div>
 <div class="feld"><label for="personen-sendet-name">Name</label><input class="inp" id="personen-sendet-name" type="text" value="Entwickler"></div>
 <div class="feld"><label for="personen-sendet-art">Art</label><select class="inp" id="personen-sendet-art"><option value="human">Mensch (ohne Anmeldung)</option><option value="agent" selected>Agent</option></select></div>
     <p class="sende" role="status">Person wird angelegt …</p>
@@ -678,7 +725,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-400-kuerzel-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
 
-    <div class="feld"><label for="personen-400-kuerzel-kuerzel">Kürzel</label><input class="inp mono zeigt-fokus" id="personen-400-kuerzel-kuerzel" type="text" value="Entwickler1" aria-describedby="personen-400-kuerzel-kuerzel-hilfe personen-400-kuerzel-kuerzel-fehler" aria-invalid="true"><p class="hilfe" id="personen-400-kuerzel-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p><p class="feldfehler" id="personen-400-kuerzel-kuerzel-fehler" role="alert">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p></div>
+    <div class="feld"><label for="personen-400-kuerzel-kuerzel">Kürzel</label><input class="inp mono zeigt-fokus" id="personen-400-kuerzel-kuerzel" type="text" value="Entwickler1" aria-describedby="personen-400-kuerzel-kuerzel-hilfe personen-400-kuerzel-kuerzel-fehler" aria-invalid="true"><p class="hilfe" id="personen-400-kuerzel-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" id="personen-400-kuerzel-kuerzel-fehler" role="alert">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p></div>
 <div class="feld"><label for="personen-400-kuerzel-name">Name</label><input class="inp" id="personen-400-kuerzel-name" type="text" value="Entwickler"></div>
 <div class="feld"><label for="personen-400-kuerzel-art">Art</label><select class="inp" id="personen-400-kuerzel-art"><option value="human">Mensch (ohne Anmeldung)</option><option value="agent" selected>Agent</option></select></div>
 
@@ -740,7 +787,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-400-name-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
 
-    <div class="feld"><label for="personen-400-name-kuerzel">Kürzel</label><input class="inp mono" id="personen-400-name-kuerzel" type="text" value="entw" aria-describedby="personen-400-name-kuerzel-hilfe"><p class="hilfe" id="personen-400-name-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p></div>
+    <div class="feld"><label for="personen-400-name-kuerzel">Kürzel</label><input class="inp mono" id="personen-400-name-kuerzel" type="text" value="entw" aria-describedby="personen-400-name-kuerzel-hilfe"><p class="hilfe" id="personen-400-name-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p></div>
 <div class="feld"><label for="personen-400-name-name">Name</label><input class="inp zeigt-fokus" id="personen-400-name-name" type="text" value="   " aria-describedby="personen-400-name-name-fehler" aria-invalid="true"><p class="feldfehler" id="personen-400-name-name-fehler" role="alert">Gib einen Namen mit 1 bis 200 Zeichen ohne Steuerzeichen ein.</p></div>
 <div class="feld"><label for="personen-400-name-art">Art</label><select class="inp" id="personen-400-name-art"><option value="human">Mensch (ohne Anmeldung)</option><option value="agent" selected>Agent</option></select></div>
 
@@ -802,7 +849,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-400-art-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
 
-    <div class="feld"><label for="personen-400-art-kuerzel">Kürzel</label><input class="inp mono" id="personen-400-art-kuerzel" type="text" value="entw" aria-describedby="personen-400-art-kuerzel-hilfe"><p class="hilfe" id="personen-400-art-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p></div>
+    <div class="feld"><label for="personen-400-art-kuerzel">Kürzel</label><input class="inp mono" id="personen-400-art-kuerzel" type="text" value="entw" aria-describedby="personen-400-art-kuerzel-hilfe"><p class="hilfe" id="personen-400-art-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p></div>
 <div class="feld"><label for="personen-400-art-name">Name</label><input class="inp" id="personen-400-art-name" type="text" value="Entwickler"></div>
 <div class="feld"><label for="personen-400-art-art">Art</label><select class="inp zeigt-fokus" id="personen-400-art-art" aria-describedby="personen-400-art-art-fehler" aria-invalid="true"><option value="" selected disabled>Bitte wählen</option><option value="human">Mensch (ohne Anmeldung)</option><option value="agent">Agent</option></select><p class="feldfehler" id="personen-400-art-art-fehler" role="alert">Wähle „Mensch (ohne Anmeldung)“ oder „Agent“.</p></div>
 
@@ -864,7 +911,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-400-anfrage-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
     <p class="meldung zeigt-fokus" tabindex="-1" role="alert">Die Angaben konnten nicht verarbeitet werden. Prüfe deine Eingaben und versuche es erneut.</p>
-    <div class="feld"><label for="personen-400-anfrage-kuerzel">Kürzel</label><input class="inp mono" id="personen-400-anfrage-kuerzel" type="text" value="entw" aria-describedby="personen-400-anfrage-kuerzel-hilfe"><p class="hilfe" id="personen-400-anfrage-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p></div>
+    <div class="feld"><label for="personen-400-anfrage-kuerzel">Kürzel</label><input class="inp mono" id="personen-400-anfrage-kuerzel" type="text" value="entw" aria-describedby="personen-400-anfrage-kuerzel-hilfe"><p class="hilfe" id="personen-400-anfrage-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p></div>
 <div class="feld"><label for="personen-400-anfrage-name">Name</label><input class="inp" id="personen-400-anfrage-name" type="text" value="Entwickler"></div>
 <div class="feld"><label for="personen-400-anfrage-art">Art</label><select class="inp" id="personen-400-anfrage-art"><option value="human">Mensch (ohne Anmeldung)</option><option value="agent" selected>Agent</option></select></div>
 
@@ -926,7 +973,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-409-vergeben-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
 
-    <div class="feld"><label for="personen-409-vergeben-kuerzel">Kürzel</label><input class="inp mono zeigt-fokus" id="personen-409-vergeben-kuerzel" type="text" value="bild" aria-describedby="personen-409-vergeben-kuerzel-hilfe personen-409-vergeben-kuerzel-fehler" aria-invalid="true"><p class="hilfe" id="personen-409-vergeben-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p><p class="feldfehler" id="personen-409-vergeben-kuerzel-fehler" role="alert">Das Kürzel „bild“ für „&lt;img src=beispiel&gt;“ ist bereits vergeben; auch Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.</p></div>
+    <div class="feld"><label for="personen-409-vergeben-kuerzel">Kürzel</label><input class="inp mono zeigt-fokus" id="personen-409-vergeben-kuerzel" type="text" value="bild" aria-describedby="personen-409-vergeben-kuerzel-hilfe personen-409-vergeben-kuerzel-fehler" aria-invalid="true"><p class="hilfe" id="personen-409-vergeben-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" id="personen-409-vergeben-kuerzel-fehler" role="alert">Das Kürzel „bild“ für „&lt;img src=beispiel&gt;“ ist bereits vergeben. Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.</p></div>
 <div class="feld"><label for="personen-409-vergeben-name">Name</label><input class="inp" id="personen-409-vergeben-name" type="text" value="&lt;img src=beispiel&gt;"></div>
 <div class="feld"><label for="personen-409-vergeben-art">Art</label><select class="inp" id="personen-409-vergeben-art"><option value="human">Mensch (ohne Anmeldung)</option><option value="agent" selected>Agent</option></select></div>
 
@@ -988,7 +1035,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-409-zu-viele-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
     <p class="meldung zeigt-fokus" tabindex="-1" role="alert">Es gibt bereits 1.000 oder mehr Personen. Über diese Maske kann keine weitere Person angelegt werden.</p>
-    <div class="feld"><label for="personen-409-zu-viele-kuerzel">Kürzel</label><input class="inp mono" id="personen-409-zu-viele-kuerzel" type="text" value="entw" aria-describedby="personen-409-zu-viele-kuerzel-hilfe"><p class="hilfe" id="personen-409-zu-viele-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p></div>
+    <div class="feld"><label for="personen-409-zu-viele-kuerzel">Kürzel</label><input class="inp mono" id="personen-409-zu-viele-kuerzel" type="text" value="entw" aria-describedby="personen-409-zu-viele-kuerzel-hilfe"><p class="hilfe" id="personen-409-zu-viele-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p></div>
 <div class="feld"><label for="personen-409-zu-viele-name">Name</label><input class="inp" id="personen-409-zu-viele-name" type="text" value="Entwickler"></div>
 <div class="feld"><label for="personen-409-zu-viele-art">Art</label><select class="inp" id="personen-409-zu-viele-art"><option value="human">Mensch (ohne Anmeldung)</option><option value="agent" selected>Agent</option></select></div>
 
@@ -1050,7 +1097,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <div class="dlg-kopf"><h3 id="personen-fehlgeschlagen-titel">Person anlegen</h3></div>
   <div class="dlg-inhalt">
     <p class="meldung zeigt-fokus" tabindex="-1" role="alert">Das Anlegen ist fehlgeschlagen. Prüfe bei einem Verbindungsabbruch zuerst, ob die Person schon in der Liste steht.</p>
-    <div class="feld"><label for="personen-fehlgeschlagen-kuerzel">Kürzel</label><input class="inp mono" id="personen-fehlgeschlagen-kuerzel" type="text" value="entw" aria-describedby="personen-fehlgeschlagen-kuerzel-hilfe"><p class="hilfe" id="personen-fehlgeschlagen-kuerzel-hilfe">Kürzel nicht änderbar und nie wieder frei</p></div>
+    <div class="feld"><label for="personen-fehlgeschlagen-kuerzel">Kürzel</label><input class="inp mono" id="personen-fehlgeschlagen-kuerzel" type="text" value="entw" aria-describedby="personen-fehlgeschlagen-kuerzel-hilfe"><p class="hilfe" id="personen-fehlgeschlagen-kuerzel-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p></div>
 <div class="feld"><label for="personen-fehlgeschlagen-name">Name</label><input class="inp" id="personen-fehlgeschlagen-name" type="text" value="Entwickler"></div>
 <div class="feld"><label for="personen-fehlgeschlagen-art">Art</label><select class="inp" id="personen-fehlgeschlagen-art"><option value="human">Mensch (ohne Anmeldung)</option><option value="agent" selected>Agent</option></select></div>
 
@@ -1176,8 +1223,8 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     <li>Seitenwähler wie in D0004: „Seite n von m“, Trefferbereich, „Zurück“ und „Weiter“ mit gesperrten Grenzen.
       Ohne Treffer gibt es keinen Seitenwähler. Auf einer Seite hinter dem Ende bei vorhandenen Treffern bleibt „Zurück“ verfügbar.</li>
     <li>Die Liste enthält keine IDs und keine Anmeldenamen. „abgebildet“ steht für einen Menschen ohne eigenen Benutzer.
-      I0191 liefert die separate Suche für Auswahlen und hat hier keine eigene Oberfläche. Der rechte Zeilenbereich
-      bleibt frei für I0134 (Stilllegen) und I0135 (Tagesleiste); es gibt keine vorgezogenen Bedienelemente.</li>
+      I0191 liefert die separate Suche für Auswahlen und hat hier keine eigene Oberfläche. Für I0134 (Stilllegen) und I0135 (Tagesleiste) gibt es keine vorgezogenen Bedienelemente.
+      Die neue Zeilenaktion aus #202 steht unter <a href="#kuerzel-einstieg">Kürzel ändern</a>.</li>
   </ul>
   <h3>Dialog und Meldungen</h3>
   <ul>
@@ -1200,6 +1247,1571 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     Der aus <code>--kd-muted</code> und <code>--kd-surface</code> abgeleitete Bedienrand sichert den Kontrast in beiden Themes.
     Wortlaute und Zeichnung gehen vor dem Bau der Oberfläche an den Product Owner zur Freigabe.</p>
 </section>
+<section class="bst" id="kuerzel-einstieg">
+  <header class="bst-kopf"><h2>Einstieg: Kürzel ändern <code class="id">#kuerzel-einstieg</code></h2>
+    <p>Superadmin: Die Aktion steht an der jeweiligen Person, nicht im Seitenkopf.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild">
+  <div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-einstieg-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-einstieg-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-einstieg-suche">Personen suchen</label>
+      <input id="kuerzel-einstieg-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn zeigt-fokus" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-ohne-recht">
+  <header class="bst-kopf"><h2>Personenliste ohne Superadmin-Recht <code class="id">#kuerzel-ohne-recht</code></h2>
+    <p>Mira Imhof (mi) sieht keine Aktion „Kürzel ändern“, auch nicht am eigenen Eintrag.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild">
+  <div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von Mira Imhof" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Mira Imhof</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-ohne-recht-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-ohne-recht-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-ohne-recht-suche">Personen suchen</label>
+      <input id="kuerzel-ohne-recht-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-eingabe">
+  <header class="bst-kopf"><h2>Neues Kürzel eingeben <code class="id">#kuerzel-eingabe</code></h2>
+    <p>Schritt 1: Folgen prüfen, noch nichts ändern.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-eingabe-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-eingabe-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-eingabe-suche">Personen suchen</label>
+      <input id="kuerzel-eingabe-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-eingabe-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-eingabe-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-eingabe-neu">Neues Kürzel</label>
+      <input id="kuerzel-eingabe-neu" class="inp mono zeigt-fokus" type="text"
+             value="" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-eingabe-hilfe">
+      <p class="hilfe" id="kuerzel-eingabe-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-prueft">
+  <header class="bst-kopf"><h2>Folgen werden geprüft <code class="id">#kuerzel-prueft</code></h2>
+    <p>Feld bleibt sichtbar; Abbrechen bleibt möglich.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-prueft-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-prueft-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-prueft-suche">Personen suchen</label>
+      <input id="kuerzel-prueft-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-prueft-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-prueft-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-prueft-neu">Neues Kürzel</label>
+      <input id="kuerzel-prueft-neu" class="inp mono" type="text"
+             value="pko" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-prueft-hilfe" readonly>
+      <p class="hilfe" id="kuerzel-prueft-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+      <p class="kuerzel-status kuerzel-ziel zeigt-fokus" tabindex="-1" role="status">Folgen werden geprüft …</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-warnung">
+  <header class="bst-kopf"><h2>Folgen mit Zahlen <code class="id">#kuerzel-warnung</code></h2>
+    <p>Schritt 2: Die Warnung steht vor dem Ankreuzfeld.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-warnung-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-warnung-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-warnung-suche">Personen suchen</label>
+      <input id="kuerzel-warnung-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-warnung-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-warnung-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-warnung-neu">Neues Kürzel</label>
+      <input id="kuerzel-warnung-neu" class="inp mono" type="text"
+             value="pko" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-warnung-hilfe">
+      <p class="hilfe" id="kuerzel-warnung-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="kuerzel-warnung-folgen">
+      <h4 id="kuerzel-warnung-folgen" class="kuerzel-ziel zeigt-fokus" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: pk</code>“, Adressen und Lesezeichen mit „<code>pk</code>“, Schnelleingaben und Filter mit „<code>@pk</code>“.</li>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@pk</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+      </ul>
+      <p><strong>„<code>pk</code>“ wird nie wieder frei, auch nicht für „<bdi>Prüfagent</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen">
+      <input type="checkbox">
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-leerfall">
+  <header class="bst-kopf"><h2>Folgen ohne Treffer <code class="id">#kuerzel-leerfall</code></h2>
+    <p>Keine Zuständigkeiten und keine Erwähnungen; feste Folgen bleiben sichtbar.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-leerfall-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-leerfall-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-leerfall-suche">Personen suchen</label>
+      <input id="kuerzel-leerfall-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-leerfall-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-leerfall-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Entwicklung</bdi> · Bisheriges Kürzel: <bdi class="mono">entw</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-leerfall-neu">Neues Kürzel</label>
+      <input id="kuerzel-leerfall-neu" class="inp mono" type="text"
+             value="entw2" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-leerfall-hilfe">
+      <p class="hilfe" id="kuerzel-leerfall-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="kuerzel-leerfall-folgen">
+      <h4 id="kuerzel-leerfall-folgen" class="kuerzel-ziel zeigt-fokus" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: entw</code>“, Adressen und Lesezeichen mit „<code>entw</code>“, Schnelleingaben und Filter mit „<code>@entw</code>“.</li>
+        <li>Keine Zuständigkeiten.</li>
+        <li>Keine Erwähnungen von <code>@entw</code> gefunden.</li>
+      </ul>
+      <p><strong>„<code>entw</code>“ wird nie wieder frei, auch nicht für „<bdi>Entwicklung</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen">
+      <input type="checkbox">
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-bestaetigt">
+  <header class="bst-kopf"><h2>Folgen bestätigt <code class="id">#kuerzel-bestaetigt</code></h2>
+    <p>Erst das angekreuzte Feld gibt „Kürzel ändern“ frei.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-bestaetigt-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-bestaetigt-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-bestaetigt-suche">Personen suchen</label>
+      <input id="kuerzel-bestaetigt-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-bestaetigt-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-bestaetigt-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-bestaetigt-neu">Neues Kürzel</label>
+      <input id="kuerzel-bestaetigt-neu" class="inp mono" type="text"
+             value="pko" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-bestaetigt-hilfe">
+      <p class="hilfe" id="kuerzel-bestaetigt-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="kuerzel-bestaetigt-folgen">
+      <h4 id="kuerzel-bestaetigt-folgen" class="kuerzel-ziel" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: pk</code>“, Adressen und Lesezeichen mit „<code>pk</code>“, Schnelleingaben und Filter mit „<code>@pk</code>“.</li>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@pk</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+      </ul>
+      <p><strong>„<code>pk</code>“ wird nie wieder frei, auch nicht für „<bdi>Prüfagent</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen zeigt-fokus">
+      <input type="checkbox" checked>
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-sendet">
+  <header class="bst-kopf"><h2>Kürzel wird geändert <code class="id">#kuerzel-sendet</code></h2>
+    <p>Kein zweiter Versand; der Fokus bleibt im Dialog.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-sendet-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-sendet-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-sendet-suche">Personen suchen</label>
+      <input id="kuerzel-sendet-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-sendet-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-sendet-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-sendet-neu">Neues Kürzel</label>
+      <input id="kuerzel-sendet-neu" class="inp mono" type="text"
+             value="pko" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-sendet-hilfe" readonly>
+      <p class="hilfe" id="kuerzel-sendet-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="kuerzel-sendet-folgen">
+      <h4 id="kuerzel-sendet-folgen" class="kuerzel-ziel" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: pk</code>“, Adressen und Lesezeichen mit „<code>pk</code>“, Schnelleingaben und Filter mit „<code>@pk</code>“.</li>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@pk</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+      </ul>
+      <p><strong>„<code>pk</code>“ wird nie wieder frei, auch nicht für „<bdi>Prüfagent</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen">
+      <input type="checkbox" checked disabled>
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+      <p class="kuerzel-status kuerzel-ziel zeigt-fokus" tabindex="-1" role="status">Kürzel wird geändert …</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn" disabled>Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-ungueltig">
+  <header class="bst-kopf"><h2>Ungültiges Kürzel <code class="id">#kuerzel-ungueltig</code></h2>
+    <p>Formfehler am Feld; keine Warnung für diese Eingabe.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-ungueltig-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-ungueltig-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-ungueltig-suche">Personen suchen</label>
+      <input id="kuerzel-ungueltig-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-ungueltig-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-ungueltig-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-ungueltig-neu">Neues Kürzel</label>
+      <input id="kuerzel-ungueltig-neu" class="inp mono zeigt-fokus" type="text"
+             value="PKO" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-ungueltig-feldfehler" aria-invalid="true">
+      <p id="kuerzel-ungueltig-feldfehler" class="feldfehler" role="alert">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-unveraendert">
+  <header class="bst-kopf"><h2>Kürzel unverändert <code class="id">#kuerzel-unveraendert</code></h2>
+    <p>Eigene Meldung am Feld statt eines Formfehlers.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-unveraendert-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-unveraendert-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-unveraendert-suche">Personen suchen</label>
+      <input id="kuerzel-unveraendert-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-unveraendert-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-unveraendert-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-unveraendert-neu">Neues Kürzel</label>
+      <input id="kuerzel-unveraendert-neu" class="inp mono zeigt-fokus" type="text"
+             value="pk" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-unveraendert-feldfehler" aria-invalid="true">
+      <p id="kuerzel-unveraendert-feldfehler" class="feldfehler" role="alert">Das neue Kürzel ist mit dem bisherigen identisch.</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-vergeben">
+  <header class="bst-kopf"><h2>Kürzel vergeben <code class="id">#kuerzel-vergeben</code></h2>
+    <p>Kürzel ist nicht wählbar; die Meldung gilt auch beim Anlegen.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-vergeben-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-vergeben-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-vergeben-suche">Personen suchen</label>
+      <input id="kuerzel-vergeben-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-vergeben-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-vergeben-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-vergeben-neu">Neues Kürzel</label>
+      <input id="kuerzel-vergeben-neu" class="inp mono zeigt-fokus" type="text"
+             value="mi" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-vergeben-feldfehler" aria-invalid="true">
+      <p id="kuerzel-vergeben-feldfehler" class="feldfehler" role="alert">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-abgeloest">
+  <header class="bst-kopf"><h2>Abgelöstes Kürzel <code class="id">#kuerzel-abgeloest</code></h2>
+    <p>Beispiel für 409: kein Rückwechsel, auch für dieselbe Person nicht.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-abgeloest-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-abgeloest-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-abgeloest-suche">Personen suchen</label>
+      <input id="kuerzel-abgeloest-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pko</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-abgeloest-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-abgeloest-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pko</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-abgeloest-neu">Neues Kürzel</label>
+      <input id="kuerzel-abgeloest-neu" class="inp mono zeigt-fokus" type="text"
+             value="pk" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-abgeloest-feldfehler" aria-invalid="true">
+      <p id="kuerzel-abgeloest-feldfehler" class="feldfehler" role="alert">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-unbestaetigt">
+  <header class="bst-kopf"><h2>Änderung nicht bestätigt <code class="id">#kuerzel-unbestaetigt</code></h2>
+    <p>Abweisung des Servers: Warnung bleibt, Bestätigung muss erneut erfolgen.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-unbestaetigt-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-unbestaetigt-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-unbestaetigt-suche">Personen suchen</label>
+      <input id="kuerzel-unbestaetigt-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-unbestaetigt-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-unbestaetigt-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+      <p class="meldung" role="alert" tabindex="-1">Bestätige die Folgen, bevor du das Kürzel änderst.</p>
+    <div class="feld">
+      <label for="kuerzel-unbestaetigt-neu">Neues Kürzel</label>
+      <input id="kuerzel-unbestaetigt-neu" class="inp mono" type="text"
+             value="pko" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-unbestaetigt-hilfe">
+      <p class="hilfe" id="kuerzel-unbestaetigt-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="kuerzel-unbestaetigt-folgen">
+      <h4 id="kuerzel-unbestaetigt-folgen" class="kuerzel-ziel" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: pk</code>“, Adressen und Lesezeichen mit „<code>pk</code>“, Schnelleingaben und Filter mit „<code>@pk</code>“.</li>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@pk</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+      </ul>
+      <p><strong>„<code>pk</code>“ wird nie wieder frei, auch nicht für „<bdi>Prüfagent</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen zeigt-fokus">
+      <input type="checkbox">
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-pruefen-fehlgeschlagen">
+  <header class="bst-kopf"><h2>Prüfen fehlgeschlagen <code class="id">#kuerzel-pruefen-fehlgeschlagen</code></h2>
+    <p>Kein Speichern ohne geprüfte Folgen; Eingabe bleibt stehen.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-pruefen-fehlgeschlagen-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-pruefen-fehlgeschlagen-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-pruefen-fehlgeschlagen-suche">Personen suchen</label>
+      <input id="kuerzel-pruefen-fehlgeschlagen-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-pruefen-fehlgeschlagen-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-pruefen-fehlgeschlagen-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Die Folgen konnten nicht geprüft werden. Versuche es erneut.</p>
+    <div class="feld">
+      <label for="kuerzel-pruefen-fehlgeschlagen-neu">Neues Kürzel</label>
+      <input id="kuerzel-pruefen-fehlgeschlagen-neu" class="inp mono" type="text"
+             value="pko" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-pruefen-fehlgeschlagen-hilfe">
+      <p class="hilfe" id="kuerzel-pruefen-fehlgeschlagen-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-fehlgeschlagen">
+  <header class="bst-kopf"><h2>Ausgang der Änderung offen <code class="id">#kuerzel-fehlgeschlagen</code></h2>
+    <p>Bei Verbindungsfehler keine Erfolgsmeldung und keine blinde Wiederholung.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-fehlgeschlagen-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-fehlgeschlagen-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-fehlgeschlagen-suche">Personen suchen</label>
+      <input id="kuerzel-fehlgeschlagen-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-fehlgeschlagen-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-fehlgeschlagen-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Die Änderung konnte nicht bestätigt werden. Lade die Liste neu, bevor du es erneut versuchst.</p>
+    <div class="feld">
+      <label for="kuerzel-fehlgeschlagen-neu">Neues Kürzel</label>
+      <input id="kuerzel-fehlgeschlagen-neu" class="inp mono" type="text"
+             value="pko" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-fehlgeschlagen-hilfe" readonly>
+      <p class="hilfe" id="kuerzel-fehlgeschlagen-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Schließen</button><button type="button" class="btn btn-haupt">Liste neu laden</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-kein-zugriff">
+  <header class="bst-kopf"><h2>Zugriff abgewiesen <code class="id">#kuerzel-kein-zugriff</code></h2>
+    <p>Keine Folgenzahlen bei fehlendem Recht.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-kein-zugriff-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-kein-zugriff-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-kein-zugriff-suche">Personen suchen</label>
+      <input id="kuerzel-kein-zugriff-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-kein-zugriff-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-kein-zugriff-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Prüfagent</bdi> · Bisheriges Kürzel: <bdi class="mono">pk</bdi></p></div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Du darfst dieses Kürzel nicht ändern.</p>
+
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Schließen</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-erledigt">
+  <header class="bst-kopf"><h2>Kürzel geändert <code class="id">#kuerzel-erledigt</code></h2>
+    <p>Statuszeile, aktualisierte Zeile und sichtbarer Fokus am Auslöser.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild">
+  <div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-erledigt-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-erledigt-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-erledigt-suche">Personen suchen</label>
+      <input id="kuerzel-erledigt-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="erfolg" role="status" tabindex="-1">„<bdi>Prüfagent</bdi>“ heißt jetzt <bdi class="mono">pko</bdi>.</p>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Prüfagent</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pko</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn zeigt-fokus" aria-label="Kürzel ändern · Prüfagent">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwicklung</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Entwicklung">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><bdi>Sabine Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">sk</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Sabine Koch">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+
+  </div>
+</div></div>
+</section>
+
+<section class="bst" id="kuerzel-fremdtext">
+  <header class="bst-kopf"><h2>Name als Text <code class="id">#kuerzel-fremdtext</code></h2>
+    <p>Spitze Klammern im Namen sind Text, kein Markup.</p></header>
+  <div class="buehne"><div class="bild kuerzel-bild dialogbild">
+  <div class="bild-inner kuerzel-fall">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts">
+    <button class="kontoknopf" type="button" aria-label="Konto von superadmin" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+      <span>Superadmin</span>
+    </button>
+  </div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="kuerzel-fremdtext-filter">Art</span><div class="seg" role="group" aria-labelledby="kuerzel-fremdtext-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button></div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="kuerzel-fremdtext-suche">Personen suchen</label>
+      <input id="kuerzel-fremdtext-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">B</span><bdi>&lt;img src=beispiel&gt;</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">bild</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · &lt;img src=beispiel&gt;">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><bdi>Mira Imhof</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">mi</bdi></span>
+      <span role="cell"><span class="feldname">Art</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="kuerzel-aktion"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="kuerzel-fremdtext-titel">
+    <div class="dlg-kopf"><h3 id="kuerzel-fremdtext-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>&lt;img src=beispiel&gt;</bdi> · Bisheriges Kürzel: <bdi class="mono">bild</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="kuerzel-fremdtext-neu">Neues Kürzel</label>
+      <input id="kuerzel-fremdtext-neu" class="inp mono" type="text"
+             value="bildx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="kuerzel-fremdtext-hilfe">
+      <p class="hilfe" id="kuerzel-fremdtext-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="kuerzel-fremdtext-folgen">
+      <h4 id="kuerzel-fremdtext-folgen" class="kuerzel-ziel zeigt-fokus" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: bild</code>“, Adressen und Lesezeichen mit „<code>bild</code>“, Schnelleingaben und Filter mit „<code>@bild</code>“.</li>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@bild</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+      </ul>
+      <p><strong>„<code>bild</code>“ wird nie wieder frei, auch nicht für „<bdi>&lt;img src=beispiel&gt;</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen">
+      <input type="checkbox">
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div>
+</section>
+
+<section class="bst notiz" id="kuerzel-notiz">
+  <h2>Kürzel ändern · Notiz für den Bau</h2>
+  <ul>
+    <li><b>Recht und Einstieg:</b> Nur der Superadmin mit Sitzung sieht die Zeilenaktion, auch für abgebildete
+      Menschen und Agenten. Ohne Recht kein Knopf und keine Folgenzahlen. 401 wie im bestehenden Rahmen;
+      403 schließt den Zugriff aus. Bei 404: „Diese Person ist unter dem bisherigen Kürzel nicht mehr verfügbar.“
+      Danach Liste neu laden, nicht umleiten.</li>
+    <li><b>Zwei Schritte:</b> „Folgen prüfen“ liest nur. Enter im Eingabefeld darf Folgen prüfen, aber nie den Wechsel
+      absenden; der Wechsel braucht das Ankreuzfeld und die ausdrückliche Aktion „Kürzel ändern“. Beim Bearbeiten einer
+      geprüften Eingabe Warnung und Bestätigung sofort verwerfen; späte Antworten nur zur noch passenden Eingabe
+      im noch offenen Dialog zeigen. Abbrechen oder Esc schließen vor dem Senden ohne Wechsel.</li>
+    <li><b>Folgen:</b> Nur die Zahlen aus der Antwort, nicht Titel, Board-Namen oder Textstellen. Singular und Plural
+      nach Zahl; wenn beide Erwähnungszahlen null sind, „Keine Erwähnungen von @alt gefunden.“. Feste Sätze und
+      Sperre auch bei null. Bei Agenten zuerst „Läuft ins Leere“, bei Menschen mit Benutzer zuerst „Folgt ohne Zutun“.
+      Anmeldename und Passwort nur für Menschen mit Benutzer erwähnen (siehe
+      <a href="D0004.dc.html#benutzer-kuerzel-warnung">Benutzerverwaltung</a>).</li>
+    <li><b>Fokus:</b> Beim Öffnen ins Feld, beim Prüfen zum Prüfstatus, bei erfolgreicher Prüfung zur
+      Warnungsüberschrift, dann per Tab zum Ankreuzfeld. Feldfehler ansagen und dem Feld zuordnen; bei 400 ohne
+      Bestätigung die Meldung ansagen und das leere Ankreuzfeld fokussieren. Bei allgemeinen Fehlern Fokus zur
+      Meldung. Tab bleibt im Dialog, Abbrechen und Esc stellen den Auslöser wieder her.</li>
+    <li><b>Antwort:</b> Während des Wechsels nur eine Anfrage, Status bleibt fokussierbar, kein Abbrechen im Dialog.
+      Nach bestätigtem Erfolg Liste neu laden, den neuen Wert ansagen und anhand der Zeile zur Aktion
+      zurückkehren. Ist die Zeile wegen des Filters nicht mehr sichtbar: zum Suchfeld, Status bleibt.
+      Bei Netzfehler oder Fristablauf nach dem Senden erst Liste neu laden; keinen zweiten Wechsel auslösen.
+      Fremdtexte in Liste, Dialog, Warnung und Status nur als Text.</li>
+    <li><b>409:</b> Für aktuell vergebene und abgelöste Kürzel dieselbe Meldung „Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.“
+      verwenden, solange der Server nur einen gemeinsamen Fehlercode liefert. „Dieses Kürzel wurde abgelöst und wird nie wieder frei.“ ist die Variante
+      bei eindeutiger Unterscheidung, keine Anforderung an einen neuen Fehlercode.
+      Auch beim Anlegen bleiben frühere Kürzel vergeben.</li>
+    <li><b>Gestaltung:</b> Rahmen wie „Person anlegen“ und D0004; breit modal, schmal vollbreit mit
+      48-px-Zielen. M3 Basic/Full-screen Dialog und Checkbox dienen nur der Lesart. Keine neuen Tokens oder Bilder.
+      Wortlaute, Rechte und dauerhafte Sperre sind Entwürfe zur PO-Freigabe.</li>
+  </ul>
+</section>
+
 </main>
 </body>
 </html>

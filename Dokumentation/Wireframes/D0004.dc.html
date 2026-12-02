@@ -42,7 +42,8 @@
 --kd-c-lime:oklch(0.96 0.05 125);--kd-c-lime-line:oklch(0.7 0.16 125);
 --kd-c-grey:oklch(0.935 0.006 250);--kd-c-grey-line:oklch(0.58 0.012 250);
 }
-[data-theme="dark"],#rueckweg:has(#rueckweg-dunkel:checked) .bild{color-scheme:dark;
+[data-theme="dark"],#rueckweg:has(#rueckweg-dunkel:checked) .bild,
+.kuerzel-bereich:has(#benutzer-kuerzel-dunkel:checked) .kuerzel-bild{color-scheme:dark;
 --kd-bg:oklch(0.2 0.012 255);--kd-surface:oklch(0.25 0.014 255);--kd-sunken:oklch(0.17 0.01 255);
 --kd-line:oklch(0.33 0.016 255);--kd-line-strong:oklch(0.42 0.018 255);
 --kd-text:oklch(0.92 0.008 250);--kd-muted:oklch(0.74 0.014 250);
@@ -345,13 +346,14 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .s360.bz-bild.dialogbild .kz{display:none}
 
 /* ── Ablageordner (#197): aktueller Ordner, Wechsel, frühere Ordner ── */
-.abl-bild{
+.abl-bild,.kuerzel-bild{
   width:1120px;max-width:100%;
   --kd-status-ok-bg:var(--kd-c-green);--kd-status-ok-ink:oklch(0.38 0.1 150);
   --kd-status-warn-bg:var(--kd-c-amber);--kd-status-warn-ink:oklch(0.42 0.11 65);
   --kd-status-neutral:var(--kd-c-grey-line);
 }
-.abl-bild[data-theme="dark"]{
+.abl-bild[data-theme="dark"],
+.kuerzel-bereich:has(#benutzer-kuerzel-dunkel:checked) .kuerzel-bild{
   --kd-status-ok-ink:oklch(0.86 0.1 150);--kd-status-warn-ink:oklch(0.87 0.11 75);
 }
 .abl-bild .seite a{min-height:var(--kd-ziel)}
@@ -401,6 +403,69 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   min-height:var(--kd-ziel);padding-inline:var(--kd-s2,4px);color:var(--kd-accent-ink);text-decoration:underline}
 .rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
 .rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+
+/* #202 · Derselbe Dialog für Personen und Benutzer; nur vorhandene Farbrollen. */
+.kuerzel-bild .dlg{min-width:0;overflow-wrap:anywhere}
+.kuerzel-bild .dlg-fuss{flex-wrap:wrap}
+.kuerzel-bild .btn:not(.btn-haupt):not(:disabled),
+.kuerzel-bild .inp:not([aria-invalid=true]){border-color:var(--kd-muted)}
+.kuerzel-bild .inp[aria-invalid=true]{border:2px solid var(--kd-status-error)}
+.kuerzel-bild :is(.btn,.inp,.kuerzel-bestaetigen):is(:focus-visible,.zeigt-fokus),
+.kuerzel-bild .kuerzel-ziel.zeigt-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.kuerzel-bild .dlg-kopf .hilfe{margin:4px 0 0}
+.kuerzel-bild .kuerzel-folgen{display:grid;gap:8px;padding:12px;border:1px solid var(--kd-line-strong);
+  border-inline-start:3px solid var(--kd-accent-ink);background:var(--kd-sunken)}
+.kuerzel-bild .kuerzel-folgen h4,.kuerzel-bild .kuerzel-folgen p{margin:0}
+.kuerzel-bild .kuerzel-folgen h4{font-size:13px;font-weight:600}
+.kuerzel-bild .dlg-inhalt .kuerzel-folgen ul{display:grid;gap:6px;margin:0;padding-inline-start:18px}
+.kuerzel-bild .kuerzel-bestaetigen{display:flex;align-items:center;gap:8px;min-height:var(--kd-ziel);
+  padding:4px 8px;border:1px solid var(--kd-muted)}
+.kuerzel-bild .kuerzel-bestaetigen input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--kd-accent-ink)}
+.kuerzel-bild .kuerzel-status{margin:0;color:var(--kd-muted);font-size:12px}
+
+.kuerzel-vorschau{display:flex;flex-wrap:wrap;gap:4px 16px}
+.kuerzel-vorschau label{display:inline-flex;align-items:center;gap:4px;min-height:28px}
+.kuerzel-bereich .fall{width:100%}
+.kuerzel-bild{container-type:inline-size}
+.kuerzel-bereich:has(#benutzer-kuerzel-360:checked) .kuerzel-bild{width:360px}
+.kuerzel-bereich:has(#benutzer-kuerzel-320:checked) .kuerzel-bild{width:320px}
+.kuerzel-bild .kuerzel-fall{display:grid}
+.kuerzel-bild .kuerzel-fall > *{grid-area:1/1}
+.kuerzel-bild .kuerzel-fall .over{position:relative;padding-block-end:24px}
+.kuerzel-bild .bz-weitere-aktionen .bz-zeile{
+  grid-template-columns:minmax(0,1.25fr) 54px minmax(0,1fr) 70px 90px minmax(0,2.1fr);
+  align-items:center}
+.kuerzel-bild .kuerzel-erfolg{margin:0;padding:10px 12px;border:1px solid var(--kd-status-ok-ink);
+  background:var(--kd-c-green);color:var(--kd-status-ok-ink)}
+@container (max-width:899px){
+  .kuerzel-bild .kuerzel-app,.kuerzel-bild .over{--kd-ziel:48px}
+  .kuerzel-bild :is(.kz-nav,.modus,.bz-seitennav,.bz-spalten){display:none}
+  .kuerzel-bild .kz .z1{padding-inline:12px}
+  .kuerzel-bild .kz .rechts{padding-inline:4px}
+  .kuerzel-bild .rahmen{display:block;min-height:0}
+  .kuerzel-bild .seite{display:block;padding:0;border:0;border-bottom:1px solid var(--kd-line)}
+  .kuerzel-bild .bz-auswahl{display:block}
+  .kuerzel-bild .inhalt{padding:12px 12px 20px}
+  .kuerzel-bild .ab-aktion{margin-left:0}
+  .kuerzel-bild .bz-liste{display:grid;gap:8px;border:0;background:none}
+  .kuerzel-bild .bz-liste .bz-zeile:not(.bz-spalten){grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px 12px;padding:8px 12px;border:1px solid var(--kd-line-strong);background:var(--kd-surface)}
+  .kuerzel-bild .bz-aktionen,.kuerzel-bild .bz-name{grid-column:1/-1;justify-content:flex-start;gap:8px}
+  .kuerzel-bild .bz-feldname{display:block;color:var(--kd-muted);font-size:11px;font-weight:500}
+  .kuerzel-bild .bz-historie .bz-zeile:not(.bz-spalten){grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:599px){
+  .kuerzel-bild .kuerzel-fall .kuerzel-app{display:none}
+  .kuerzel-bild .kuerzel-fall .over{padding:0;background:none}
+  .kuerzel-bild .dlg{width:100%;border:0;box-shadow:none}
+  .kuerzel-bild :is(.dlg-kopf,.dlg-fuss){padding:10px 16px}
+  .kuerzel-bild .dlg-inhalt{padding:12px 16px}
+  .kuerzel-bild .dlg-fuss .btn{flex:1 1 auto}
+}
+@media(max-width:400px){
+  .kuerzel-bereich{margin-inline:-32px}
+  .kuerzel-bereich :is(.bst-kopf,.noten,.kuerzel-vorschau,.verz){padding-inline:12px}
+}
 </style>
 </helmet>
 </head>
@@ -497,6 +562,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#benutzer-geloescht">#21 · Benutzer gelöscht</a></li>
     <li><a href="#benutzer-notiz">Notiz für den Bau</a></li>
   </ol>
+  <p class="verz-lbl"><a href="#benutzer-kuerzel-einstieg">Kürzel ändern (#202 · I0200)</a></p>
   <p class="verz-lbl">Ablageordner (I0194 · I0195)</p>
   <ol class="verz" aria-label="Ablageordner">
     <li><a href="#ablage-laedt">Lädt</a></li>
@@ -10038,7 +10104,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-anlegen-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-anlegen-hell-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-anlegen-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-anlegen-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-anlegen-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-anlegen-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-anlegen-hell-feld-2" type="text" autocomplete="off" value="">
@@ -10116,7 +10182,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-anlegen-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-anlegen-dunkel-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-anlegen-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-anlegen-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-anlegen-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-anlegen-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-anlegen-dunkel-feld-2" type="text" autocomplete="off" value="">
@@ -10194,7 +10260,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-anlegen-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-anlegen-hell-360-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-anlegen-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-anlegen-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-anlegen-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-anlegen-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-anlegen-hell-360-feld-2" type="text" autocomplete="off" value="">
@@ -10272,7 +10338,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-anlegen-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-anlegen-dunkel-360-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-anlegen-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-anlegen-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-anlegen-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-anlegen-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-anlegen-dunkel-360-feld-2" type="text" autocomplete="off" value="">
@@ -10358,7 +10424,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-anmeldename-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehler-anmeldename-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehler-anmeldename-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehler-anmeldename-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehler-anmeldename-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-anmeldename-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-fehler-anmeldename-hell-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -10436,7 +10502,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-anmeldename-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehler-anmeldename-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehler-anmeldename-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehler-anmeldename-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehler-anmeldename-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-anmeldename-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-fehler-anmeldename-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -10514,7 +10580,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-anmeldename-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehler-anmeldename-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehler-anmeldename-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehler-anmeldename-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehler-anmeldename-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-anmeldename-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-fehler-anmeldename-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -10592,7 +10658,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-anmeldename-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehler-anmeldename-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehler-anmeldename-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehler-anmeldename-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehler-anmeldename-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-anmeldename-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-fehler-anmeldename-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -10678,7 +10744,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-kuerzel-hell-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-fehler-kuerzel-hell-feld-1" type="text" autocomplete="off" value="JB" aria-describedby="benutzer-fehler-kuerzel-hell-feld-1-hilfe benutzer-fehler-kuerzel-hell-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-fehler-kuerzel-hell-feld-1-hilfe">Kürzel nicht änderbar.</p><p class="feldfehler" role="alert" id="benutzer-fehler-kuerzel-hell-feld-1-fehler">Verwende 1 bis 8 Kleinbuchstaben (a–z) oder Ziffern.</p>
+<p class="hilfe" id="benutzer-fehler-kuerzel-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-fehler-kuerzel-hell-feld-1-fehler">Verwende 1 bis 8 Kleinbuchstaben (a–z) oder Ziffern.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-kuerzel-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-fehler-kuerzel-hell-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -10756,7 +10822,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-kuerzel-dunkel-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-fehler-kuerzel-dunkel-feld-1" type="text" autocomplete="off" value="JB" aria-describedby="benutzer-fehler-kuerzel-dunkel-feld-1-hilfe benutzer-fehler-kuerzel-dunkel-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-fehler-kuerzel-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p><p class="feldfehler" role="alert" id="benutzer-fehler-kuerzel-dunkel-feld-1-fehler">Verwende 1 bis 8 Kleinbuchstaben (a–z) oder Ziffern.</p>
+<p class="hilfe" id="benutzer-fehler-kuerzel-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-fehler-kuerzel-dunkel-feld-1-fehler">Verwende 1 bis 8 Kleinbuchstaben (a–z) oder Ziffern.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-kuerzel-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-fehler-kuerzel-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -10834,7 +10900,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-kuerzel-hell-360-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-fehler-kuerzel-hell-360-feld-1" type="text" autocomplete="off" value="JB" aria-describedby="benutzer-fehler-kuerzel-hell-360-feld-1-hilfe benutzer-fehler-kuerzel-hell-360-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-fehler-kuerzel-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p><p class="feldfehler" role="alert" id="benutzer-fehler-kuerzel-hell-360-feld-1-fehler">Verwende 1 bis 8 Kleinbuchstaben (a–z) oder Ziffern.</p>
+<p class="hilfe" id="benutzer-fehler-kuerzel-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-fehler-kuerzel-hell-360-feld-1-fehler">Verwende 1 bis 8 Kleinbuchstaben (a–z) oder Ziffern.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-kuerzel-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-fehler-kuerzel-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -10912,7 +10978,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-kuerzel-dunkel-360-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-fehler-kuerzel-dunkel-360-feld-1" type="text" autocomplete="off" value="JB" aria-describedby="benutzer-fehler-kuerzel-dunkel-360-feld-1-hilfe benutzer-fehler-kuerzel-dunkel-360-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-fehler-kuerzel-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p><p class="feldfehler" role="alert" id="benutzer-fehler-kuerzel-dunkel-360-feld-1-fehler">Verwende 1 bis 8 Kleinbuchstaben (a–z) oder Ziffern.</p>
+<p class="hilfe" id="benutzer-fehler-kuerzel-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-fehler-kuerzel-dunkel-360-feld-1-fehler">Verwende 1 bis 8 Kleinbuchstaben (a–z) oder Ziffern.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-kuerzel-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-fehler-kuerzel-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -10998,7 +11064,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-name-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehler-name-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehler-name-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehler-name-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehler-name-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-name-hell-feld-2">Name</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-fehler-name-hell-feld-2" type="text" autocomplete="off" value="   " aria-describedby="benutzer-fehler-name-hell-feld-2-fehler" aria-invalid="true">
@@ -11076,7 +11142,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-name-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehler-name-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehler-name-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehler-name-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehler-name-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-name-dunkel-feld-2">Name</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-fehler-name-dunkel-feld-2" type="text" autocomplete="off" value="   " aria-describedby="benutzer-fehler-name-dunkel-feld-2-fehler" aria-invalid="true">
@@ -11154,7 +11220,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-name-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehler-name-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehler-name-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehler-name-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehler-name-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-name-hell-360-feld-2">Name</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-fehler-name-hell-360-feld-2" type="text" autocomplete="off" value="   " aria-describedby="benutzer-fehler-name-hell-360-feld-2-fehler" aria-invalid="true">
@@ -11232,7 +11298,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehler-name-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehler-name-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehler-name-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehler-name-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehler-name-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehler-name-dunkel-360-feld-2">Name</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-fehler-name-dunkel-360-feld-2" type="text" autocomplete="off" value="   " aria-describedby="benutzer-fehler-name-dunkel-360-feld-2-fehler" aria-invalid="true">
@@ -11318,7 +11384,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-passwort-zu-kurz-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-zu-kurz-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-passwort-zu-kurz-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-zu-kurz-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-zu-kurz-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-zu-kurz-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-zu-kurz-hell-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -11396,7 +11462,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-passwort-zu-kurz-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-zu-kurz-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-passwort-zu-kurz-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-zu-kurz-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-zu-kurz-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-zu-kurz-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-zu-kurz-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -11474,7 +11540,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-passwort-zu-kurz-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-zu-kurz-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-passwort-zu-kurz-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-zu-kurz-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-zu-kurz-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-zu-kurz-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-zu-kurz-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -11552,7 +11618,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-passwort-zu-kurz-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-zu-kurz-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-passwort-zu-kurz-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-zu-kurz-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-zu-kurz-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-zu-kurz-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-zu-kurz-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -11638,7 +11704,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-passwort-zu-lang-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-zu-lang-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-passwort-zu-lang-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-zu-lang-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-zu-lang-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-zu-lang-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-zu-lang-hell-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -11716,7 +11782,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-passwort-zu-lang-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-zu-lang-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-passwort-zu-lang-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-zu-lang-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-zu-lang-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-zu-lang-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-zu-lang-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -11794,7 +11860,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-passwort-zu-lang-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-zu-lang-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-passwort-zu-lang-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-zu-lang-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-zu-lang-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-zu-lang-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-zu-lang-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -11872,7 +11938,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-passwort-zu-lang-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-zu-lang-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-passwort-zu-lang-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-zu-lang-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-zu-lang-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-zu-lang-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-zu-lang-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -11958,7 +12024,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-409-anmeldename-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-409-anmeldename-hell-feld-1" type="text" autocomplete="off" value="jbe" aria-describedby="benutzer-409-anmeldename-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-409-anmeldename-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-409-anmeldename-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-409-anmeldename-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-409-anmeldename-hell-feld-2" type="text" autocomplete="off" value="Jonas Berger">
@@ -12036,7 +12102,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-409-anmeldename-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-409-anmeldename-dunkel-feld-1" type="text" autocomplete="off" value="jbe" aria-describedby="benutzer-409-anmeldename-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-409-anmeldename-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-409-anmeldename-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-409-anmeldename-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-409-anmeldename-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Berger">
@@ -12114,7 +12180,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-409-anmeldename-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-409-anmeldename-hell-360-feld-1" type="text" autocomplete="off" value="jbe" aria-describedby="benutzer-409-anmeldename-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-409-anmeldename-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-409-anmeldename-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-409-anmeldename-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-409-anmeldename-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Berger">
@@ -12192,7 +12258,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-409-anmeldename-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-409-anmeldename-dunkel-360-feld-1" type="text" autocomplete="off" value="jbe" aria-describedby="benutzer-409-anmeldename-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-409-anmeldename-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-409-anmeldename-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-409-anmeldename-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-409-anmeldename-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Berger">
@@ -12278,7 +12344,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-409-kuerzel-hell-feld-1-hilfe benutzer-409-kuerzel-hell-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-hell-feld-1-hilfe">Kürzel nicht änderbar.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-feld-1-fehler">Das Kürzel ist schon vergeben; auch gelöschte Namen bleiben vergeben.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-hell-feld-2" type="text" autocomplete="off" value="Jonas Berger">
@@ -12356,7 +12422,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-409-kuerzel-dunkel-feld-1-hilfe benutzer-409-kuerzel-dunkel-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-feld-1-fehler">Das Kürzel ist schon vergeben; auch gelöschte Namen bleiben vergeben.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Berger">
@@ -12434,7 +12500,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-360-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-409-kuerzel-hell-360-feld-1-hilfe benutzer-409-kuerzel-hell-360-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-360-feld-1-fehler">Das Kürzel ist schon vergeben; auch gelöschte Namen bleiben vergeben.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-360-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Berger">
@@ -12512,7 +12578,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-360-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe benutzer-409-kuerzel-dunkel-360-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-360-feld-1-fehler">Das Kürzel ist schon vergeben; auch gelöschte Namen bleiben vergeben.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-360-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Berger">
@@ -12564,7 +12630,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-anlegen-403-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-anlegen-403-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-anlegen-403-hell-feld-1-hilfe" disabled>
-<p class="hilfe" id="benutzer-anlegen-403-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-anlegen-403-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-anlegen-403-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-anlegen-403-hell-feld-2" type="text" autocomplete="off" value="Jonas Bauer" disabled>
@@ -12608,7 +12674,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-anlegen-403-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-anlegen-403-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-anlegen-403-dunkel-feld-1-hilfe" disabled>
-<p class="hilfe" id="benutzer-anlegen-403-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-anlegen-403-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-anlegen-403-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-anlegen-403-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Bauer" disabled>
@@ -12652,7 +12718,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-anlegen-403-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-anlegen-403-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-anlegen-403-hell-360-feld-1-hilfe" disabled>
-<p class="hilfe" id="benutzer-anlegen-403-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-anlegen-403-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-anlegen-403-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-anlegen-403-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer" disabled>
@@ -12696,7 +12762,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-anlegen-403-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-anlegen-403-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-anlegen-403-dunkel-360-feld-1-hilfe" disabled>
-<p class="hilfe" id="benutzer-anlegen-403-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-anlegen-403-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-anlegen-403-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-anlegen-403-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer" disabled>
@@ -12782,7 +12848,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-sendet-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-sendet-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-sendet-hell-feld-1-hilfe" disabled>
-<p class="hilfe" id="benutzer-sendet-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-sendet-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-sendet-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-sendet-hell-feld-2" type="text" autocomplete="off" value="Jonas Bauer" disabled>
@@ -12860,7 +12926,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-sendet-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-sendet-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-sendet-dunkel-feld-1-hilfe" disabled>
-<p class="hilfe" id="benutzer-sendet-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-sendet-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-sendet-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-sendet-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Bauer" disabled>
@@ -12938,7 +13004,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-sendet-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-sendet-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-sendet-hell-360-feld-1-hilfe" disabled>
-<p class="hilfe" id="benutzer-sendet-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-sendet-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-sendet-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-sendet-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer" disabled>
@@ -13016,7 +13082,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-sendet-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-sendet-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-sendet-dunkel-360-feld-1-hilfe" disabled>
-<p class="hilfe" id="benutzer-sendet-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-sendet-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-sendet-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-sendet-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer" disabled>
@@ -13102,7 +13168,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehlgeschlagen-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehlgeschlagen-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehlgeschlagen-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehlgeschlagen-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehlgeschlagen-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehlgeschlagen-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-fehlgeschlagen-hell-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -13180,7 +13246,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehlgeschlagen-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehlgeschlagen-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehlgeschlagen-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehlgeschlagen-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehlgeschlagen-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehlgeschlagen-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-fehlgeschlagen-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -13258,7 +13324,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehlgeschlagen-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehlgeschlagen-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehlgeschlagen-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehlgeschlagen-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehlgeschlagen-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehlgeschlagen-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-fehlgeschlagen-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -13336,7 +13402,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-fehlgeschlagen-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-fehlgeschlagen-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-fehlgeschlagen-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-fehlgeschlagen-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-fehlgeschlagen-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-fehlgeschlagen-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-fehlgeschlagen-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -13422,7 +13488,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-unbekannter-fehler-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-unbekannter-fehler-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-unbekannter-fehler-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-unbekannter-fehler-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-unbekannter-fehler-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-unbekannter-fehler-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-unbekannter-fehler-hell-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -13500,7 +13566,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-unbekannter-fehler-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-unbekannter-fehler-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-unbekannter-fehler-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-unbekannter-fehler-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-unbekannter-fehler-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-unbekannter-fehler-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-unbekannter-fehler-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -13578,7 +13644,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-unbekannter-fehler-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-unbekannter-fehler-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-unbekannter-fehler-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-unbekannter-fehler-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-unbekannter-fehler-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-unbekannter-fehler-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-unbekannter-fehler-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -13656,7 +13722,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </div><div class="feld">
 <label for="benutzer-unbekannter-fehler-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-unbekannter-fehler-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-unbekannter-fehler-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-unbekannter-fehler-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-unbekannter-fehler-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-unbekannter-fehler-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-unbekannter-fehler-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Bauer">
@@ -13991,7 +14057,7 @@ zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in 
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-vorschlag-hell-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-vorschlag-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-vorschlag-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-vorschlag-hell-feld-2" type="text" autocomplete="off" value="">
@@ -14069,7 +14135,7 @@ zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in 
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-vorschlag-dunkel-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-vorschlag-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-vorschlag-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-vorschlag-dunkel-feld-2" type="text" autocomplete="off" value="">
@@ -14147,7 +14213,7 @@ zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in 
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-vorschlag-hell-360-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-vorschlag-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-vorschlag-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-vorschlag-hell-360-feld-2" type="text" autocomplete="off" value="">
@@ -14225,7 +14291,7 @@ zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in 
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-vorschlag-dunkel-360-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-vorschlag-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-vorschlag-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-vorschlag-dunkel-360-feld-2" type="text" autocomplete="off" value="">
@@ -14312,7 +14378,7 @@ zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in 
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-feld-2" type="text" autocomplete="off" value="">
@@ -14396,7 +14462,7 @@ zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in 
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-feld-2" type="text" autocomplete="off" value="">
@@ -14480,7 +14546,7 @@ zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in 
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-hell-360-feld-2" type="text" autocomplete="off" value="">
@@ -14564,7 +14630,7 @@ zeigt den <a href="#benutzer-passwort-vorschlag-erzeugt">erzeugten Vorschlag in 
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1">Kürzel</label>
 <input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1" type="text" autocomplete="off" value="" aria-describedby="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1-hilfe">
-<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1-hilfe">Kürzel nicht änderbar.</p>
+<p class="hilfe" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 </div><div class="feld">
 <label for="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-passwort-vorschlag-erzeugt-anlegen-dunkel-360-feld-2" type="text" autocomplete="off" value="">
@@ -15490,7 +15556,7 @@ Die API-Keys des Benutzers pausieren, bis er das Passwort geändert hat.</p><div
 <section class="bst" id="benutzer-verlauf">
 <div class="bst-kopf">
 <h2>#20 · Verlauf <span class="id">#benutzer-verlauf</span></h2>
-<p>Neueste Ereignisse zuerst: Art, Zeit, handelnde Person oder „Notweg am Server“. Das Beispiel zeigt den Verlauf des Superadmins.</p>
+<p>Neueste Ereignisse zuerst: Art, Zeit, handelnde Person oder „Notweg am Server“. Das Beispiel zeigt den Verlauf des Superadmins. <a href="#benutzer-kuerzel-verlauf">Kürzelwechsel im Verlauf von Jonas Bauer</a>.</p>
 </div>
 <div class="buehne">
 <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -16769,7 +16835,7 @@ Die API-Keys des Benutzers pausieren, bis er das Passwort geändert hat.</p><div
       „Abbrechen“. Tab und Umschalt+Tab bleiben im Dialog; Enter im letzten Eingabefeld sendet,
       Esc schließt und gibt den Fokus an den Auslöser zurück. Kein zweiter Versand während „sendet“.</li>
     <li>400/409: Feldmeldung über <code>aria-describedby</code>, Fokus zurück ins Fehlerfeld;
-      „vergeben“ immer mit „auch gelöschte Namen bleiben vergeben“. Bei allgemeinen Fehlern Fokus auf
+      „vergeben“ nennt gelöschte Namen bzw. bei Kürzeln auch frühere Kürzel. Bei allgemeinen Fehlern Fokus auf
       die Meldung. Unbekannter Code als Text, keine rohe Serverantwort. Beim Ladefehler Fokus auf „Erneut laden“.</li>
     <li>Bei 201 Dialog schließen, Fokus zurück auf „Benutzer anlegen“, Liste aktualisieren und Erfolg ansagen.
       Passt der neue Benutzer nicht in die aktuelle Seite oder den Filter, bleibt die Erfolgsmeldung sichtbar.</li>
@@ -22883,6 +22949,1818 @@ Die API-Keys des Benutzers pausieren, bis er das Passwort geändert hat.</p><div
     vorhandenen Neutral-Token für den Rand. Bei 320/360 px übernimmt die ausklappbare Bereichsauswahl
     das Muster aus „Benutzer“, mit 48 px hohen Bedienflächen.</p>
 </section>
+
+<div class="kuerzel-bereich">
+  <div class="bst bst-kopf"><h2>Kürzel ändern · #202 · I0200</h2>
+    <p>R00052 · Benutzerverwaltung. Statische Zustände. Vorschau für die nachfolgenden Abschnitte:</p>
+  </div>
+  <div class="kuerzel-vorschau">
+    <div role="group" aria-label="Farbschema der Kürzel-Vorschau">
+      <label><input id="benutzer-kuerzel-hell" type="radio" name="kuerzel-thema" checked> Hell</label>
+      <label><input id="benutzer-kuerzel-dunkel" type="radio" name="kuerzel-thema"> Dunkel</label>
+    </div>
+    <div role="group" aria-label="Breite der Kürzel-Vorschau">
+      <label><input id="benutzer-kuerzel-weit" type="radio" name="kuerzel-breite" checked> Breit (bis 1120 px)</label>
+      <label><input id="benutzer-kuerzel-360" type="radio" name="kuerzel-breite"> 360 px</label>
+      <label><input id="benutzer-kuerzel-320" type="radio" name="kuerzel-breite"> 320 px</label>
+    </div>
+  </div>
+  <ol class="verz" aria-label="Zustände beim Kürzelwechsel">
+    <li><a href="#benutzer-kuerzel-einstieg">Einstieg: Kürzel ändern</a></li>
+    <li><a href="#benutzer-kuerzel-eingabe">Neues Kürzel eingeben</a></li>
+    <li><a href="#benutzer-kuerzel-prueft">Folgen werden geprüft</a></li>
+    <li><a href="#benutzer-kuerzel-warnung">Folgen mit Zahlen</a></li>
+    <li><a href="#benutzer-kuerzel-leerfall">Folgen ohne Treffer</a></li>
+    <li><a href="#benutzer-kuerzel-bestaetigt">Folgen bestätigt</a></li>
+    <li><a href="#benutzer-kuerzel-sendet">Kürzel wird geändert</a></li>
+    <li><a href="#benutzer-kuerzel-ungueltig">Ungültiges Kürzel</a></li>
+    <li><a href="#benutzer-kuerzel-unveraendert">Kürzel unverändert</a></li>
+    <li><a href="#benutzer-kuerzel-vergeben">Kürzel vergeben</a></li>
+    <li><a href="#benutzer-kuerzel-abgeloest">Abgelöstes Kürzel</a></li>
+    <li><a href="#benutzer-kuerzel-unbestaetigt">Änderung nicht bestätigt</a></li>
+    <li><a href="#benutzer-kuerzel-pruefen-fehlgeschlagen">Prüfen fehlgeschlagen</a></li>
+    <li><a href="#benutzer-kuerzel-fehlgeschlagen">Ausgang der Änderung offen</a></li>
+    <li><a href="#benutzer-kuerzel-kein-zugriff">Zugriff abgewiesen</a></li>
+    <li><a href="#benutzer-kuerzel-erledigt">Kürzel geändert</a></li>
+    <li><a href="#benutzer-kuerzel-fremdtext">Name als Text</a></li>
+    <li><a href="#benutzer-kuerzel-verlauf">Benutzerverlauf nach dem Wechsel</a></li>
+    <li><a href="#benutzer-kuerzel-notiz">Notiz für den Bau</a></li>
+  </ol>
+
+<section class="bst" id="benutzer-kuerzel-einstieg">
+  <header class="bst-kopf"><h2>Einstieg: Kürzel ändern <code class="id">#benutzer-kuerzel-einstieg</code></h2>
+    <p>Aktive Zeilen einschließlich root; nur root hat weder „Passwort neu setzen“ noch „Löschen“.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-seite">
+<div class="kuerzel-app">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-einstieg-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-einstieg-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jbx</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn zeigt-fokus" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-eingabe">
+  <header class="bst-kopf"><h2>Neues Kürzel eingeben <code class="id">#benutzer-kuerzel-eingabe</code></h2>
+    <p>Schritt 1: Folgen prüfen, noch nichts ändern.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-eingabe-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-eingabe-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-eingabe-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-eingabe-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-eingabe-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-eingabe-neu" class="inp mono zeigt-fokus" type="text"
+             value="" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-eingabe-hilfe">
+      <p class="hilfe" id="benutzer-kuerzel-eingabe-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-prueft">
+  <header class="bst-kopf"><h2>Folgen werden geprüft <code class="id">#benutzer-kuerzel-prueft</code></h2>
+    <p>Feld bleibt sichtbar; Abbrechen bleibt möglich.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-prueft-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-prueft-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-prueft-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-prueft-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-prueft-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-prueft-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-prueft-hilfe" readonly>
+      <p class="hilfe" id="benutzer-kuerzel-prueft-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+      <p class="kuerzel-status kuerzel-ziel zeigt-fokus" tabindex="-1" role="status">Folgen werden geprüft …</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-warnung">
+  <header class="bst-kopf"><h2>Folgen mit Zahlen <code class="id">#benutzer-kuerzel-warnung</code></h2>
+    <p>Schritt 2: Die Warnung steht vor dem Ankreuzfeld.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-warnung-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-warnung-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-warnung-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-warnung-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-warnung-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-warnung-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-warnung-hilfe">
+      <p class="hilfe" id="benutzer-kuerzel-warnung-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="benutzer-kuerzel-warnung-folgen">
+      <h4 id="benutzer-kuerzel-warnung-folgen" class="kuerzel-ziel zeigt-fokus" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf. Anmeldename und Passwort bleiben unverändert.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@jb</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: jb</code>“, Adressen und Lesezeichen mit „<code>jb</code>“, Schnelleingaben und Filter mit „<code>@jb</code>“.</li>
+      </ul>
+      <p><strong>„<code>jb</code>“ wird nie wieder frei, auch nicht für „<bdi>Jonas Bauer</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen">
+      <input type="checkbox">
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-leerfall">
+  <header class="bst-kopf"><h2>Folgen ohne Treffer <code class="id">#benutzer-kuerzel-leerfall</code></h2>
+    <p>Keine Zuständigkeiten und keine Erwähnungen; feste Folgen bleiben sichtbar.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-leerfall-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-leerfall-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-leerfall-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-leerfall-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-leerfall-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-leerfall-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-leerfall-hilfe">
+      <p class="hilfe" id="benutzer-kuerzel-leerfall-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="benutzer-kuerzel-leerfall-folgen">
+      <h4 id="benutzer-kuerzel-leerfall-folgen" class="kuerzel-ziel zeigt-fokus" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Keine Zuständigkeiten. Anmeldename und Passwort bleiben unverändert.</li>
+        <li>Keine Erwähnungen von <code>@jb</code> gefunden.</li>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: jb</code>“, Adressen und Lesezeichen mit „<code>jb</code>“, Schnelleingaben und Filter mit „<code>@jb</code>“.</li>
+      </ul>
+      <p><strong>„<code>jb</code>“ wird nie wieder frei, auch nicht für „<bdi>Jonas Bauer</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen">
+      <input type="checkbox">
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-bestaetigt">
+  <header class="bst-kopf"><h2>Folgen bestätigt <code class="id">#benutzer-kuerzel-bestaetigt</code></h2>
+    <p>Erst das angekreuzte Feld gibt „Kürzel ändern“ frei.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-bestaetigt-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-bestaetigt-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-bestaetigt-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-bestaetigt-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-bestaetigt-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-bestaetigt-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-bestaetigt-hilfe">
+      <p class="hilfe" id="benutzer-kuerzel-bestaetigt-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="benutzer-kuerzel-bestaetigt-folgen">
+      <h4 id="benutzer-kuerzel-bestaetigt-folgen" class="kuerzel-ziel" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf. Anmeldename und Passwort bleiben unverändert.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@jb</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: jb</code>“, Adressen und Lesezeichen mit „<code>jb</code>“, Schnelleingaben und Filter mit „<code>@jb</code>“.</li>
+      </ul>
+      <p><strong>„<code>jb</code>“ wird nie wieder frei, auch nicht für „<bdi>Jonas Bauer</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen zeigt-fokus">
+      <input type="checkbox" checked>
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-sendet">
+  <header class="bst-kopf"><h2>Kürzel wird geändert <code class="id">#benutzer-kuerzel-sendet</code></h2>
+    <p>Kein zweiter Versand; der Fokus bleibt im Dialog.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-sendet-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-sendet-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-sendet-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-sendet-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-sendet-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-sendet-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-sendet-hilfe" readonly>
+      <p class="hilfe" id="benutzer-kuerzel-sendet-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="benutzer-kuerzel-sendet-folgen">
+      <h4 id="benutzer-kuerzel-sendet-folgen" class="kuerzel-ziel" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf. Anmeldename und Passwort bleiben unverändert.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@jb</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: jb</code>“, Adressen und Lesezeichen mit „<code>jb</code>“, Schnelleingaben und Filter mit „<code>@jb</code>“.</li>
+      </ul>
+      <p><strong>„<code>jb</code>“ wird nie wieder frei, auch nicht für „<bdi>Jonas Bauer</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen">
+      <input type="checkbox" checked disabled>
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+      <p class="kuerzel-status kuerzel-ziel zeigt-fokus" tabindex="-1" role="status">Kürzel wird geändert …</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn" disabled>Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-ungueltig">
+  <header class="bst-kopf"><h2>Ungültiges Kürzel <code class="id">#benutzer-kuerzel-ungueltig</code></h2>
+    <p>Formfehler am Feld; keine Warnung für diese Eingabe.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-ungueltig-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-ungueltig-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-ungueltig-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-ungueltig-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-ungueltig-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-ungueltig-neu" class="inp mono zeigt-fokus" type="text"
+             value="JBX" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-ungueltig-feldfehler" aria-invalid="true">
+      <p id="benutzer-kuerzel-ungueltig-feldfehler" class="feldfehler" role="alert">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-unveraendert">
+  <header class="bst-kopf"><h2>Kürzel unverändert <code class="id">#benutzer-kuerzel-unveraendert</code></h2>
+    <p>Eigene Meldung am Feld statt eines Formfehlers.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-unveraendert-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-unveraendert-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-unveraendert-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-unveraendert-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-unveraendert-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-unveraendert-neu" class="inp mono zeigt-fokus" type="text"
+             value="jb" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-unveraendert-feldfehler" aria-invalid="true">
+      <p id="benutzer-kuerzel-unveraendert-feldfehler" class="feldfehler" role="alert">Das neue Kürzel ist mit dem bisherigen identisch.</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-vergeben">
+  <header class="bst-kopf"><h2>Kürzel vergeben <code class="id">#benutzer-kuerzel-vergeben</code></h2>
+    <p>Kürzel ist nicht wählbar; die Meldung gilt auch beim Anlegen.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-vergeben-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-vergeben-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-vergeben-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-vergeben-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-vergeben-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-vergeben-neu" class="inp mono zeigt-fokus" type="text"
+             value="ab" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-vergeben-feldfehler" aria-invalid="true">
+      <p id="benutzer-kuerzel-vergeben-feldfehler" class="feldfehler" role="alert">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-abgeloest">
+  <header class="bst-kopf"><h2>Abgelöstes Kürzel <code class="id">#benutzer-kuerzel-abgeloest</code></h2>
+    <p>Beispiel für 409: kein Rückwechsel, auch für dieselbe Person nicht.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-abgeloest-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-abgeloest-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jbx</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-abgeloest-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-abgeloest-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jbx</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-abgeloest-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-abgeloest-neu" class="inp mono zeigt-fokus" type="text"
+             value="jb" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-abgeloest-feldfehler" aria-invalid="true">
+      <p id="benutzer-kuerzel-abgeloest-feldfehler" class="feldfehler" role="alert">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-unbestaetigt">
+  <header class="bst-kopf"><h2>Änderung nicht bestätigt <code class="id">#benutzer-kuerzel-unbestaetigt</code></h2>
+    <p>Abweisung des Servers: Warnung bleibt, Bestätigung muss erneut erfolgen.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-unbestaetigt-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-unbestaetigt-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-unbestaetigt-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-unbestaetigt-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+      <p class="meldung" role="alert" tabindex="-1">Bestätige die Folgen, bevor du das Kürzel änderst.</p>
+    <div class="feld">
+      <label for="benutzer-kuerzel-unbestaetigt-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-unbestaetigt-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-unbestaetigt-hilfe">
+      <p class="hilfe" id="benutzer-kuerzel-unbestaetigt-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="benutzer-kuerzel-unbestaetigt-folgen">
+      <h4 id="benutzer-kuerzel-unbestaetigt-folgen" class="kuerzel-ziel" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf. Anmeldename und Passwort bleiben unverändert.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@jb</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: jb</code>“, Adressen und Lesezeichen mit „<code>jb</code>“, Schnelleingaben und Filter mit „<code>@jb</code>“.</li>
+      </ul>
+      <p><strong>„<code>jb</code>“ wird nie wieder frei, auch nicht für „<bdi>Jonas Bauer</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen zeigt-fokus">
+      <input type="checkbox">
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-pruefen-fehlgeschlagen">
+  <header class="bst-kopf"><h2>Prüfen fehlgeschlagen <code class="id">#benutzer-kuerzel-pruefen-fehlgeschlagen</code></h2>
+    <p>Kein Speichern ohne geprüfte Folgen; Eingabe bleibt stehen.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-pruefen-fehlgeschlagen-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-pruefen-fehlgeschlagen-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-pruefen-fehlgeschlagen-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-pruefen-fehlgeschlagen-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Die Folgen konnten nicht geprüft werden. Versuche es erneut.</p>
+    <div class="feld">
+      <label for="benutzer-kuerzel-pruefen-fehlgeschlagen-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-pruefen-fehlgeschlagen-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-pruefen-fehlgeschlagen-hilfe">
+      <p class="hilfe" id="benutzer-kuerzel-pruefen-fehlgeschlagen-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Folgen prüfen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-fehlgeschlagen">
+  <header class="bst-kopf"><h2>Ausgang der Änderung offen <code class="id">#benutzer-kuerzel-fehlgeschlagen</code></h2>
+    <p>Bei Verbindungsfehler keine Erfolgsmeldung und keine blinde Wiederholung.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-fehlgeschlagen-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-fehlgeschlagen-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-fehlgeschlagen-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-fehlgeschlagen-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Die Änderung konnte nicht bestätigt werden. Lade die Liste neu, bevor du es erneut versuchst.</p>
+    <div class="feld">
+      <label for="benutzer-kuerzel-fehlgeschlagen-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-fehlgeschlagen-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-fehlgeschlagen-hilfe" readonly>
+      <p class="hilfe" id="benutzer-kuerzel-fehlgeschlagen-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Schließen</button><button type="button" class="btn btn-haupt">Liste neu laden</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-kein-zugriff">
+  <header class="bst-kopf"><h2>Zugriff abgewiesen <code class="id">#benutzer-kuerzel-kein-zugriff</code></h2>
+    <p>Keine Folgenzahlen bei fehlendem Recht.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-kein-zugriff-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-kein-zugriff-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-kein-zugriff-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-kein-zugriff-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>Jonas Bauer</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Du darfst dieses Kürzel nicht ändern.</p>
+
+
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Schließen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-erledigt">
+  <header class="bst-kopf"><h2>Kürzel geändert <code class="id">#benutzer-kuerzel-erledigt</code></h2>
+    <p>Statuszeile, aktualisierte Zeile und sichtbarer Fokus am Auslöser.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-seite">
+<div class="kuerzel-app">
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-erledigt-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-erledigt-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+  <p class="kuerzel-erfolg" role="status" tabindex="-1">„<bdi>Jonas Bauer</bdi>“ heißt jetzt <bdi class="mono">jbx</bdi>.</p>
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jbx</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn zeigt-fokus" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-fremdtext">
+  <header class="bst-kopf"><h2>Name als Text <code class="id">#benutzer-kuerzel-fremdtext</code></h2>
+    <p>Spitze Klammern im Namen sind Text, kein Markup.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-fremdtext-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-fremdtext-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>&lt;img src=beispiel&gt;</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · &lt;img src=beispiel&gt;">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · &lt;img src=beispiel&gt;">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · &lt;img src=beispiel&gt;">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · &lt;img src=beispiel&gt;">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-fremdtext-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-fremdtext-titel">Kürzel ändern</h3>
+      <p class="hilfe"><bdi>&lt;img src=beispiel&gt;</bdi> · Bisheriges Kürzel: <bdi class="mono">jb</bdi></p></div>
+    <div class="dlg-inhalt">
+
+    <div class="feld">
+      <label for="benutzer-kuerzel-fremdtext-neu">Neues Kürzel</label>
+      <input id="benutzer-kuerzel-fremdtext-neu" class="inp mono" type="text"
+             value="jbx" autocomplete="off" autocapitalize="off" spellcheck="false"
+             aria-describedby="benutzer-kuerzel-fremdtext-hilfe">
+      <p class="hilfe" id="benutzer-kuerzel-fremdtext-hilfe">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+    </div>
+    <div class="kuerzel-folgen" role="group" aria-labelledby="benutzer-kuerzel-fremdtext-folgen">
+      <h4 id="benutzer-kuerzel-fremdtext-folgen" class="kuerzel-ziel zeigt-fokus" tabindex="-1">Folgen der Änderung</h4>
+      <ul>
+        <li>Folgt ohne Zutun: 2 Zuständigkeiten, Rechte, API-Keys und Verlauf. Anmeldename und Passwort bleiben unverändert.</li>
+        <li>Bleibt als Text stehen: Erwähnungen von <code>@jb</code> in 2 Aufgaben und 1 Info-Bereich.</li>
+        <li>Läuft ins Leere: Agenten und Skripte mit „<code>X-KanbanE-Wer: jb</code>“, Adressen und Lesezeichen mit „<code>jb</code>“, Schnelleingaben und Filter mit „<code>@jb</code>“.</li>
+      </ul>
+      <p><strong>„<code>jb</code>“ wird nie wieder frei, auch nicht für „<bdi>&lt;img src=beispiel&gt;</bdi>“.</strong></p>
+    </div>
+    <label class="kuerzel-bestaetigen">
+      <input type="checkbox">
+      <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span>
+    </label>
+
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt" disabled>Kürzel ändern</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+<section class="bst" id="benutzer-kuerzel-verlauf">
+  <header class="bst-kopf"><h2>Benutzerverlauf nach dem Wechsel <code class="id">#benutzer-kuerzel-verlauf</code></h2>
+    <p>Der Eintrag nennt beide Kürzel, Zeit und die handelnde Person.</p></header>
+  <div class="buehne"><div class="fall"><div class="bild bz-bild kuerzel-bild">
+  <div class="kuerzel-fall">
+<div class="kuerzel-app" inert>
+<header class="kz">
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen">
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<div class="inhalt" role="region" aria-label="Benutzer">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="benutzer-kuerzel-verlauf-suche">Benutzer suchen</label>
+<input id="benutzer-kuerzel-verlauf-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+
+  <div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+    <div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Jonas Bauer</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jbx</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Jonas Bauer">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Jonas Bauer">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Jonas Bauer">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Anna Becker</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">ab</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Anna Becker">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Anna Becker">Verlauf</button><button type="button" class="btn" aria-label="Passwort neu setzen · Anna Becker">Passwort neu setzen</button><button type="button" class="btn" aria-label="Löschen · Anna Becker">Löschen</button></span>
+    </div>
+    <div role="row" class="bz-zeile">
+      <span role="cell" class="bz-name"><bdi>Superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><bdi class="mono">root</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi></span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+      <span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+      <span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin">Kürzel ändern</button><button type="button" class="btn" aria-label="Verlauf · Superadmin">Verlauf</button></span>
+    </div>
+  </div>
+</div>
+</div>
+<footer class="fuss"><a href="#benutzer-notiz">Lizenzen</a></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-kuerzel-verlauf-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-kuerzel-verlauf-titel">Verlauf · Jonas Bauer (jbx)</h3></div>
+    <div class="dlg-inhalt">
+      <div class="bz-liste bz-historie" role="table" aria-label="Ereignisse für Jonas Bauer">
+        <div class="bz-zeile bz-spalten" role="row"><span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Durch</span></div>
+        <div class="bz-zeile" role="row">
+          <span role="cell"><span class="bz-feldname" aria-hidden="true">Zeit</span><time datetime="2026-12-03T09:10:00">03.12.2026 · 09:10</time></span>
+          <span role="cell"><span class="bz-feldname" aria-hidden="true">Art</span>Kürzel geändert: <bdi class="mono">jb</bdi> → <bdi class="mono">jbx</bdi></span>
+          <span role="cell"><span class="bz-feldname" aria-hidden="true">Durch</span><bdi class="mono">root</bdi></span>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Schließen</button></div>
+  </div>
+</div>
+  </div>
+</div></div></div>
+</section>
+
+
+<section class="noten" id="benutzer-kuerzel-notiz">
+  <h2>Kürzel ändern · Notiz für den Bau</h2>
+  <ul>
+    <li><b>Ein Dialog:</b> Wortlaute, Fokus, Ankreuzfeld und Fehler wie auf der
+      <a href="D0015.dc.html#kuerzel-notiz">Personenseite</a>. Für Menschen mit Benutzer zuerst, was folgt,
+      einschließlich „Anmeldename und Passwort bleiben unverändert.“ Ohne Recht kein Einstieg wie in
+      <a href="#benutzer-navigation-ohne-recht">der vorhandenen Navigation ohne Superadmin-Recht</a>.</li>
+    <li><b>Aktionen:</b> Aktive Zeilen bieten „Kürzel ändern“, auch die eigene Superadmin-Zeile. Gelöschte
+      Zeilen bieten den Wechsel nicht an. Beim Superadmin fehlen „Passwort neu setzen“ und „Löschen“.
+      Dafür gilt das Merkmal <code>istSuperadmin</code> aus der Liste, nicht ein Vergleich mit einem Kürzel.</li>
+    <li><b>Verlauf:</b> Zeit, Art und „Durch“ wie im vorhandenen Verlauf; alt → neu stammt aus dem jeweiligen
+      Ereignis, nicht aus dem aktuellen Kürzel. Kürzel, Namen und Ereigniswerte als Text. Die Änderung
+      berührt den Anmeldenamen nicht.</li>
+    <li><b>Vorschläge:</b> Wortlaute und Zeichnung gehen vor B0625 an den Product Owner. Keine Freigabe vorweggenommen.</li>
+  </ul>
+</section>
+
+</div>
 
 </div>
 </body>
