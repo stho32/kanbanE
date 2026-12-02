@@ -21,6 +21,7 @@
 --kd-head:oklch(0.29 0.028 255);--kd-head-text:oklch(0.93 0.01 250);--kd-head-muted:oklch(0.77 0.02 250);--kd-head-line:oklch(0.38 0.03 255);
 --kd-accent:oklch(0.5 0.13 255);--kd-accent-hover:oklch(0.44 0.13 255);--kd-accent-weak:oklch(0.93 0.035 255);--kd-accent-ink:oklch(0.38 0.12 255);--kd-on-accent:oklch(1 0 0);--kd-link-hover:var(--kd-accent);
 --kd-warn:oklch(0.52 0.16 30);
+--kd-status-warn:oklch(0.72 0.14 70);--kd-status-warn-bg:oklch(0.955 0.05 80);--kd-status-warn-ink:oklch(0.42 0.11 65);
 --kd-status-ok:oklch(0.6 0.13 150);--kd-status-ok-bg:oklch(0.955 0.04 150);--kd-status-ok-ink:oklch(0.38 0.1 150);
 --kd-status-error:oklch(0.58 0.19 27);--kd-status-error-bg:oklch(0.95 0.04 25);--kd-status-error-ink:oklch(0.43 0.16 27);
 --kd-shadow:0 2px 8px oklch(0.24 0.02 255 / .14);
@@ -32,6 +33,7 @@
 --kd-head:oklch(0.15 0.015 255);--kd-head-text:oklch(0.93 0.01 250);--kd-head-muted:oklch(0.77 0.02 250);--kd-head-line:oklch(0.3 0.02 255);
 --kd-accent:oklch(0.56 0.13 255);--kd-accent-hover:oklch(0.52 0.13 255);--kd-accent-weak:oklch(0.32 0.06 255);--kd-accent-ink:oklch(0.84 0.08 255);--kd-on-accent:oklch(1 0 0);--kd-link-hover:var(--kd-accent-ink);
 --kd-warn:oklch(0.72 0.16 30);
+--kd-status-warn:oklch(0.72 0.14 75);--kd-status-warn-bg:oklch(0.31 0.045 75);--kd-status-warn-ink:oklch(0.87 0.11 75);
 --kd-status-ok:oklch(0.72 0.14 150);--kd-status-ok-bg:oklch(0.31 0.045 150);--kd-status-ok-ink:oklch(0.86 0.1 150);
 --kd-status-error:oklch(0.72 0.14 27);--kd-status-error-bg:oklch(0.31 0.045 27);--kd-status-error-ink:oklch(0.84 0.1 27);
 --kd-shadow:0 2px 8px oklch(0 0 0 / .5);
@@ -129,6 +131,27 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .passwort-seite .feldfehler{color:var(--kd-status-error-ink);font-size:12px;margin:0}
 .passwort-seite .meldung:focus,.passwort-seite .meldung.zeigt-fokus{outline:2px solid var(--kd-accent);outline-offset:2px}
 
+/* Passwortpflicht: Anmelderahmen und Formular aus D0003, Hinweisband aus der Auftragsvorlage. */
+.pflicht-bild{width:1120px;max-width:100%}
+.pflicht-bild.s360 .kz{min-height:var(--kd-ziel)}
+.pflicht-bild .meldung.pflicht-hinweis{margin:0;border-color:var(--kd-status-warn);background:var(--kd-status-warn-bg);color:var(--kd-status-warn-ink)}
+.pflicht-bild .btn-sicht:disabled{background:var(--kd-sunken);border-color:var(--kd-line);cursor:default}
+.pflicht-bild .karte-kopf h3{margin:0;font-size:15px;font-weight:600}
+.pflicht-bild .rechts:has(.pflicht-name){padding-right:var(--kd-s3);gap:var(--kd-s3)}
+.pflicht-bild .pflicht-name{min-width:0;overflow-wrap:anywhere;color:var(--kd-head-muted)}
+.pflicht-zustand .fall{max-width:100%}
+/* Ausschnitt der Zielansicht aus D0007; Ring markiert die Hauptfläche, keine zusätzliche Seite. */
+.pflicht-ziel .kz nav{display:flex;align-items:stretch}
+.pflicht-ziel .kz nav .kontoknopf{height:auto}
+.pflicht-ziel.s360 .kz{flex-wrap:wrap}
+.pflicht-ziel.s360 .kz nav{order:1;flex-basis:100%;border-top:1px solid var(--kd-head-line)}
+.pflicht-ziel .kz [aria-current="page"]{border-bottom-color:var(--kd-head-text)}
+.pflicht-ziel .ziel-flaeche{margin:var(--kd-s5);padding:var(--kd-s4);outline:2px solid var(--kd-accent);outline-offset:2px}
+.pflicht-ziel .ziel-flaeche h3{margin:0 0 var(--kd-s3);font-size:16px}
+.pflicht-ziel .ziel-spalten{display:flex;overflow-x:auto;background:var(--kd-sunken);border:1px solid var(--kd-line-strong)}
+.pflicht-ziel .ziel-spalte{position:relative;flex:0 0 272px;min-height:160px;border-right:1px solid var(--kd-line-strong)}
+.pflicht-ziel .ziel-spalte h4{display:flex;justify-content:space-between;margin:0;padding:var(--kd-s3);border-bottom:1px solid var(--kd-line-strong);font-size:12px}
+
 /* Startseite nach dem Anmelden (I0001) */
 .startseite{width:100%;max-width:640px;background:var(--kd-surface);border:1px solid var(--kd-line-strong);padding:20px 24px}
 .startseite h2{font-size:18px;font-weight:600;margin:0 0 6px}
@@ -209,6 +232,18 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#passwort-nicht-geklappt">nicht geklappt</a></li>
     <li><a href="#passwort-geaendert">geändert</a></li>
     <li><a href="#notiz-passwort">Notiz für den Bau</a></li>
+  </ol>
+  <ol class="verz" aria-label="Passwortpflicht">
+    <li><a href="#passwortpflicht">Passwortpflicht</a></li>
+    <li><a href="#passwortpflicht-eingabe">Eingabe</a></li>
+    <li><a href="#passwortpflicht-sendet">sendet</a></li>
+    <li><a href="#passwortpflicht-bisheriges-falsch">bisheriges falsch</a></li>
+    <li><a href="#passwortpflicht-zu-kurz">zu kurz</a></li>
+    <li><a href="#passwortpflicht-zu-lang">zu lang</a></li>
+    <li><a href="#passwortpflicht-ungleich">Wiederholung ungleich</a></li>
+    <li><a href="#passwortpflicht-unveraendert">unverändert</a></li>
+    <li><a href="#passwortpflicht-nicht-geklappt">nicht geklappt</a></li>
+    <li><a href="#passwortpflicht-uebergang">Übergang nach Erfolg</a></li>
   </ol>
   <ol class="verz" aria-label="Stammzertifikat-Link">
     <li><a href="#zertifikat-leer">leer</a></li>
@@ -2984,11 +3019,1162 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </ul>
   <h3>Offen</h3>
   <ul>
-    <li>„Neues Passwort festlegen“ nach vergebenem Passwort (I0017) fehlt; die Vorlage zeigt es — hier bewusst nicht gezeichnet.</li>
+    <li>„Neues Passwort festlegen“ nach vergebenem Passwort (I0017) ist separat unter <a href="#passwortpflicht">Passwortpflicht</a> gezeichnet.</li>
     <li>Der Rahmen der Oberfläche (D0018: Navigation, Themen, Hilfe) ist nicht Teil dieses Artboards; die
       Kopfzeile hier ist der Ausschnitt, den I0014 braucht.</li>
   </ul>
 </section>
+<section class="noten" id="passwortpflicht">
+  <h2>Passwortpflicht</h2>
+  <p class="unter">I0017 · R00039 · ADR-0045 · „Neues Passwort festlegen“ aus der Auftragsvorlage
+    <code>Dokumentation/Auftrag/Wireframes/Anmelden.html</code>. Statische Zustandsbilder, keine Demo des Wechsels.</p>
+  <ul>
+    <li><b>Eintritt:</b> Nach Anmeldung und beim Start entscheidet <code>GET /api/wer</code>;
+      <code>403 passwort.wechsel-erforderlich</code> führt über denselben zentralen Übergang hierher.
+      Der Seitenzustand geht jeder Route vor. Adresse, Neuladen und „Zurück“ ändern daran nichts.
+      Bis zum Wechsel keine gesperrten Aufrufe und kein Ereignisstrom.</li>
+    <li><b>Kopf und Tastatur:</b> Nur Marke, Anmeldename und direkt erreichbares „Abmelden“, kein Kontomenü.
+      Beim Eintritt zeigt die Desktop-Zeichnung den Fokus am bisherigen Passwort; auf Touch kein Autofokus.
+      Tab vom Kopf zu den Feldern, jeweils auch zum eigenen Sichtbarkeitsschalter, dann zu „Passwort ändern“.
+      Die Schalter ändern nur die Darstellung ihres Feldes. Beschriftung, Längenhinweis und verdeckte Eingabe
+      wie bei „Benutzer“ (D0004); „Passwort anzeigen“ wie beim bestehenden Passwortwechsel (D0003).</li>
+    <li><b>Senden und Korrigieren:</b> Wiederholung lokal vergleichen; keine Anfrage, wenn sie abweicht.
+      12–128 Unicode-Codepunkte, keine stillschweigende Kürzung. Nur ein Absenden, auch bei Doppelklick
+      oder doppeltem Enter. Maskierung wiederherstellen, Werte nur lesbar, Sichtbarkeit und Absenden sperren;
+      „Abmelden“ bleibt erreichbar. Feldfehler fokussieren das Feld und sind über <code>aria-describedby</code>
+      zugeordnet; der allgemeine Fehler fokussiert die Meldung. Alle Eingaben bleiben bis zur Korrektur erhalten.</li>
+    <li><b>Austritt:</b> „Abmelden“ führt nach bestätigtem Abmelden zur <a href="#zustand-abgemeldet">Anmeldung</a>;
+      Fehler beim Abmelden wie <a href="#zustand-abmelden-fehlgeschlagen">im bestehenden Muster</a>.
+      401 wegen abgelaufener Sitzung führt zur Anmeldung mit „Deine Sitzung ist abgelaufen.“
+      Beim Austritt Passwortwerte und Sichtbarkeit zurücksetzen, nie in Adresse, Browser-Speicher oder Protokoll ablegen.
+      Der erfolgreiche Wechsel bleibt in derselben Sitzung.</li>
+  </ul>
+</section>
+<section class="bst pflicht-zustand" id="passwortpflicht-eingabe">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — Eingabe <span class="id">#passwortpflicht-eingabe</span></h2>
+    <p>Drei leere, verdeckte Felder. Auf Touch öffnet sich die Bildschirmtastatur erst beim Antippen.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="light" data-zustand="passwortpflicht-eingabe-light-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-eingabe-light-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-eingabe-light-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-eingabe-light-1120-alt">Bisheriges Passwort</label>
+                <input class="inp zeigt-fokus" id="passwortpflicht-eingabe-light-1120-alt" type="password" autocomplete="current-password">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-light-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-eingabe-light-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-eingabe-light-1120-neu" type="password" autocomplete="new-password" aria-describedby="passwortpflicht-eingabe-light-1120-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-eingabe-light-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-light-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-eingabe-light-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-eingabe-light-1120-wieder" type="password" autocomplete="new-password">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-light-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="dark" data-zustand="passwortpflicht-eingabe-dark-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-eingabe-dark-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-eingabe-dark-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-eingabe-dark-1120-alt">Bisheriges Passwort</label>
+                <input class="inp zeigt-fokus" id="passwortpflicht-eingabe-dark-1120-alt" type="password" autocomplete="current-password">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-dark-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-eingabe-dark-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-eingabe-dark-1120-neu" type="password" autocomplete="new-password" aria-describedby="passwortpflicht-eingabe-dark-1120-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-eingabe-dark-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-dark-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-eingabe-dark-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-eingabe-dark-1120-wieder" type="password" autocomplete="new-password">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-dark-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="light" data-zustand="passwortpflicht-eingabe-light-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-eingabe-light-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-eingabe-light-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-eingabe-light-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-eingabe-light-360-alt" type="password" autocomplete="current-password">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-light-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-eingabe-light-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-eingabe-light-360-neu" type="password" autocomplete="new-password" aria-describedby="passwortpflicht-eingabe-light-360-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-eingabe-light-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-light-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-eingabe-light-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-eingabe-light-360-wieder" type="password" autocomplete="new-password">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-light-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="dark" data-zustand="passwortpflicht-eingabe-dark-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-eingabe-dark-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-eingabe-dark-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-eingabe-dark-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-eingabe-dark-360-alt" type="password" autocomplete="current-password">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-dark-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-eingabe-dark-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-eingabe-dark-360-neu" type="password" autocomplete="new-password" aria-describedby="passwortpflicht-eingabe-dark-360-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-eingabe-dark-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-dark-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-eingabe-dark-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-eingabe-dark-360-wieder" type="password" autocomplete="new-password">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-eingabe-dark-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst pflicht-zustand" id="passwortpflicht-sendet">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — wird gesendet <span class="id">#passwortpflicht-sendet</span></h2>
+    <p>Genau eine Anfrage läuft. Eingaben bleiben maskiert und sind nur lesbar; „Wird gesendet …“ ist gesperrt.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="light" data-zustand="passwortpflicht-sendet-light-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-sendet-light-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-sendet-light-1120-titel">Neues Passwort festlegen</h3></div>
+            <p class="nur-screen" role="status">Die Passwortänderung wird gesendet …</p>
+            <form class="karte-inhalt" aria-busy="true">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-sendet-light-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-sendet-light-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx" readonly>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-light-1120-alt" disabled>Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-sendet-light-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-sendet-light-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-sendet-light-1120-neu-hilfe" readonly>
+                <p class="hilfe" id="passwortpflicht-sendet-light-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-light-1120-neu" disabled>Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-sendet-light-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-sendet-light-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" readonly>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-light-1120-wieder" disabled>Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button" disabled>Wird gesendet …</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="dark" data-zustand="passwortpflicht-sendet-dark-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-sendet-dark-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-sendet-dark-1120-titel">Neues Passwort festlegen</h3></div>
+            <p class="nur-screen" role="status">Die Passwortänderung wird gesendet …</p>
+            <form class="karte-inhalt" aria-busy="true">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-sendet-dark-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-sendet-dark-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx" readonly>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-dark-1120-alt" disabled>Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-sendet-dark-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-sendet-dark-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-sendet-dark-1120-neu-hilfe" readonly>
+                <p class="hilfe" id="passwortpflicht-sendet-dark-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-dark-1120-neu" disabled>Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-sendet-dark-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-sendet-dark-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" readonly>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-dark-1120-wieder" disabled>Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button" disabled>Wird gesendet …</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="light" data-zustand="passwortpflicht-sendet-light-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-sendet-light-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-sendet-light-360-titel">Neues Passwort festlegen</h3></div>
+            <p class="nur-screen" role="status">Die Passwortänderung wird gesendet …</p>
+            <form class="karte-inhalt" aria-busy="true">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-sendet-light-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-sendet-light-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx" readonly>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-light-360-alt" disabled>Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-sendet-light-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-sendet-light-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-sendet-light-360-neu-hilfe" readonly>
+                <p class="hilfe" id="passwortpflicht-sendet-light-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-light-360-neu" disabled>Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-sendet-light-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-sendet-light-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" readonly>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-light-360-wieder" disabled>Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button" disabled>Wird gesendet …</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="dark" data-zustand="passwortpflicht-sendet-dark-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-sendet-dark-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-sendet-dark-360-titel">Neues Passwort festlegen</h3></div>
+            <p class="nur-screen" role="status">Die Passwortänderung wird gesendet …</p>
+            <form class="karte-inhalt" aria-busy="true">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-sendet-dark-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-sendet-dark-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx" readonly>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-dark-360-alt" disabled>Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-sendet-dark-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-sendet-dark-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-sendet-dark-360-neu-hilfe" readonly>
+                <p class="hilfe" id="passwortpflicht-sendet-dark-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-dark-360-neu" disabled>Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-sendet-dark-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-sendet-dark-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" readonly>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-sendet-dark-360-wieder" disabled>Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button" disabled>Wird gesendet …</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst pflicht-zustand" id="passwortpflicht-bisheriges-falsch">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — bisheriges Passwort falsch <span class="id">#passwortpflicht-bisheriges-falsch</span></h2>
+    <p>400 <code>passwort.bisheriges-falsch</code>: Meldung und Fokus am bisherigen Passwort.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="light" data-zustand="passwortpflicht-bisheriges-falsch-light-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-bisheriges-falsch-light-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-bisheriges-falsch-light-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-light-1120-alt">Bisheriges Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-bisheriges-falsch-light-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-bisheriges-falsch-light-1120-alt-fehler" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-bisheriges-falsch-light-1120-alt-fehler" role="alert">Das bisherige Passwort stimmt nicht. Bitte prüfe es.</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-light-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-light-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-bisheriges-falsch-light-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-bisheriges-falsch-light-1120-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-bisheriges-falsch-light-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-light-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-light-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-bisheriges-falsch-light-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-light-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="dark" data-zustand="passwortpflicht-bisheriges-falsch-dark-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-bisheriges-falsch-dark-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-bisheriges-falsch-dark-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-dark-1120-alt">Bisheriges Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-bisheriges-falsch-dark-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-bisheriges-falsch-dark-1120-alt-fehler" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-bisheriges-falsch-dark-1120-alt-fehler" role="alert">Das bisherige Passwort stimmt nicht. Bitte prüfe es.</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-dark-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-dark-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-bisheriges-falsch-dark-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-bisheriges-falsch-dark-1120-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-bisheriges-falsch-dark-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-dark-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-dark-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-bisheriges-falsch-dark-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-dark-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="light" data-zustand="passwortpflicht-bisheriges-falsch-light-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-bisheriges-falsch-light-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-bisheriges-falsch-light-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-light-360-alt">Bisheriges Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-bisheriges-falsch-light-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-bisheriges-falsch-light-360-alt-fehler" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-bisheriges-falsch-light-360-alt-fehler" role="alert">Das bisherige Passwort stimmt nicht. Bitte prüfe es.</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-light-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-light-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-bisheriges-falsch-light-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-bisheriges-falsch-light-360-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-bisheriges-falsch-light-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-light-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-light-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-bisheriges-falsch-light-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-light-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="dark" data-zustand="passwortpflicht-bisheriges-falsch-dark-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-bisheriges-falsch-dark-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-bisheriges-falsch-dark-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-dark-360-alt">Bisheriges Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-bisheriges-falsch-dark-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-bisheriges-falsch-dark-360-alt-fehler" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-bisheriges-falsch-dark-360-alt-fehler" role="alert">Das bisherige Passwort stimmt nicht. Bitte prüfe es.</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-dark-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-dark-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-bisheriges-falsch-dark-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-bisheriges-falsch-dark-360-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-bisheriges-falsch-dark-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-dark-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-bisheriges-falsch-dark-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-bisheriges-falsch-dark-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-bisheriges-falsch-dark-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst pflicht-zustand" id="passwortpflicht-zu-kurz">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — neues Passwort zu kurz <span class="id">#passwortpflicht-zu-kurz</span></h2>
+    <p>11 Zeichen: Meldung und Fokus am neuen Passwort; gleicher Zustand bei 400 <code>passwort.zu-kurz</code>.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="light" data-zustand="passwortpflicht-zu-kurz-light-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-zu-kurz-light-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-zu-kurz-light-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-light-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-zu-kurz-light-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-light-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-light-1120-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-zu-kurz-light-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxx" aria-describedby="passwortpflicht-zu-kurz-light-1120-neu-fehler passwortpflicht-zu-kurz-light-1120-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-zu-kurz-light-1120-neu-fehler" role="alert">Das neue Passwort ist zu kurz. Verwende mindestens 12 Zeichen.</p>
+                <p class="hilfe" id="passwortpflicht-zu-kurz-light-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-light-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-light-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-zu-kurz-light-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-light-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="dark" data-zustand="passwortpflicht-zu-kurz-dark-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-zu-kurz-dark-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-zu-kurz-dark-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-dark-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-zu-kurz-dark-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-dark-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-dark-1120-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-zu-kurz-dark-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxx" aria-describedby="passwortpflicht-zu-kurz-dark-1120-neu-fehler passwortpflicht-zu-kurz-dark-1120-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-zu-kurz-dark-1120-neu-fehler" role="alert">Das neue Passwort ist zu kurz. Verwende mindestens 12 Zeichen.</p>
+                <p class="hilfe" id="passwortpflicht-zu-kurz-dark-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-dark-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-dark-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-zu-kurz-dark-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-dark-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="light" data-zustand="passwortpflicht-zu-kurz-light-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-zu-kurz-light-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-zu-kurz-light-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-light-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-zu-kurz-light-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-light-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-light-360-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-zu-kurz-light-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxx" aria-describedby="passwortpflicht-zu-kurz-light-360-neu-fehler passwortpflicht-zu-kurz-light-360-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-zu-kurz-light-360-neu-fehler" role="alert">Das neue Passwort ist zu kurz. Verwende mindestens 12 Zeichen.</p>
+                <p class="hilfe" id="passwortpflicht-zu-kurz-light-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-light-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-light-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-zu-kurz-light-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-light-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="dark" data-zustand="passwortpflicht-zu-kurz-dark-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-zu-kurz-dark-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-zu-kurz-dark-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-dark-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-zu-kurz-dark-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-dark-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-dark-360-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-zu-kurz-dark-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxx" aria-describedby="passwortpflicht-zu-kurz-dark-360-neu-fehler passwortpflicht-zu-kurz-dark-360-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-zu-kurz-dark-360-neu-fehler" role="alert">Das neue Passwort ist zu kurz. Verwende mindestens 12 Zeichen.</p>
+                <p class="hilfe" id="passwortpflicht-zu-kurz-dark-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-dark-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-kurz-dark-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-zu-kurz-dark-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-kurz-dark-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst pflicht-zustand" id="passwortpflicht-zu-lang">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — neues Passwort zu lang <span class="id">#passwortpflicht-zu-lang</span></h2>
+    <p>129 Zeichen: Meldung und Fokus am neuen Passwort; gleicher Zustand bei 400 <code>passwort.zu-lang</code>. Der eingegebene Wert bleibt vollständig erhalten.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="light" data-zustand="passwortpflicht-zu-lang-light-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-zu-lang-light-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-zu-lang-light-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-zu-lang-light-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-zu-lang-light-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-light-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-lang-light-1120-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-zu-lang-light-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-zu-lang-light-1120-neu-fehler passwortpflicht-zu-lang-light-1120-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-zu-lang-light-1120-neu-fehler" role="alert">Das neue Passwort ist zu lang. Verwende höchstens 128 Zeichen.</p>
+                <p class="hilfe" id="passwortpflicht-zu-lang-light-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-light-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-lang-light-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-zu-lang-light-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-light-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="dark" data-zustand="passwortpflicht-zu-lang-dark-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-zu-lang-dark-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-zu-lang-dark-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-zu-lang-dark-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-zu-lang-dark-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-dark-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-lang-dark-1120-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-zu-lang-dark-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-zu-lang-dark-1120-neu-fehler passwortpflicht-zu-lang-dark-1120-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-zu-lang-dark-1120-neu-fehler" role="alert">Das neue Passwort ist zu lang. Verwende höchstens 128 Zeichen.</p>
+                <p class="hilfe" id="passwortpflicht-zu-lang-dark-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-dark-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-lang-dark-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-zu-lang-dark-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-dark-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="light" data-zustand="passwortpflicht-zu-lang-light-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-zu-lang-light-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-zu-lang-light-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-zu-lang-light-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-zu-lang-light-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-light-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-lang-light-360-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-zu-lang-light-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-zu-lang-light-360-neu-fehler passwortpflicht-zu-lang-light-360-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-zu-lang-light-360-neu-fehler" role="alert">Das neue Passwort ist zu lang. Verwende höchstens 128 Zeichen.</p>
+                <p class="hilfe" id="passwortpflicht-zu-lang-light-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-light-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-lang-light-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-zu-lang-light-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-light-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="dark" data-zustand="passwortpflicht-zu-lang-dark-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-zu-lang-dark-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-zu-lang-dark-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-zu-lang-dark-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-zu-lang-dark-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-dark-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-lang-dark-360-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-zu-lang-dark-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-zu-lang-dark-360-neu-fehler passwortpflicht-zu-lang-dark-360-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-zu-lang-dark-360-neu-fehler" role="alert">Das neue Passwort ist zu lang. Verwende höchstens 128 Zeichen.</p>
+                <p class="hilfe" id="passwortpflicht-zu-lang-dark-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-dark-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-zu-lang-dark-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-zu-lang-dark-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-zu-lang-dark-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst pflicht-zustand" id="passwortpflicht-ungleich">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — Wiederholung ungleich <span class="id">#passwortpflicht-ungleich</span></h2>
+    <p>Im Browser erkannt, keine Anfrage. Meldung und Fokus am dritten Feld.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="light" data-zustand="passwortpflicht-ungleich-light-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-ungleich-light-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-ungleich-light-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-ungleich-light-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-ungleich-light-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-light-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-ungleich-light-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-ungleich-light-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-ungleich-light-1120-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-ungleich-light-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-light-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-ungleich-light-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-ungleich-light-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-ungleich-light-1120-wieder-fehler" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-ungleich-light-1120-wieder-fehler" role="alert">Die Wiederholung stimmt nicht mit dem neuen Passwort überein.</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-light-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="dark" data-zustand="passwortpflicht-ungleich-dark-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-ungleich-dark-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-ungleich-dark-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-ungleich-dark-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-ungleich-dark-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-dark-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-ungleich-dark-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-ungleich-dark-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-ungleich-dark-1120-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-ungleich-dark-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-dark-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-ungleich-dark-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-ungleich-dark-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-ungleich-dark-1120-wieder-fehler" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-ungleich-dark-1120-wieder-fehler" role="alert">Die Wiederholung stimmt nicht mit dem neuen Passwort überein.</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-dark-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="light" data-zustand="passwortpflicht-ungleich-light-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-ungleich-light-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-ungleich-light-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-ungleich-light-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-ungleich-light-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-light-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-ungleich-light-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-ungleich-light-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-ungleich-light-360-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-ungleich-light-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-light-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-ungleich-light-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-ungleich-light-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-ungleich-light-360-wieder-fehler" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-ungleich-light-360-wieder-fehler" role="alert">Die Wiederholung stimmt nicht mit dem neuen Passwort überein.</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-light-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="dark" data-zustand="passwortpflicht-ungleich-dark-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-ungleich-dark-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-ungleich-dark-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-ungleich-dark-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-ungleich-dark-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-dark-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-ungleich-dark-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-ungleich-dark-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-ungleich-dark-360-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-ungleich-dark-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-dark-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-ungleich-dark-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-ungleich-dark-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-ungleich-dark-360-wieder-fehler" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-ungleich-dark-360-wieder-fehler" role="alert">Die Wiederholung stimmt nicht mit dem neuen Passwort überein.</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-ungleich-dark-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst pflicht-zustand" id="passwortpflicht-unveraendert">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — neues Passwort unverändert <span class="id">#passwortpflicht-unveraendert</span></h2>
+    <p>400 <code>passwort.unveraendert</code>: Statt des vergebenen Passworts ein anderes wählen. Meldung und Fokus am neuen Passwort; das bisherige muss nicht erneut eingegeben werden.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="light" data-zustand="passwortpflicht-unveraendert-light-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-unveraendert-light-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-unveraendert-light-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-unveraendert-light-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-unveraendert-light-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-light-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-unveraendert-light-1120-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-unveraendert-light-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-unveraendert-light-1120-neu-fehler passwortpflicht-unveraendert-light-1120-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-unveraendert-light-1120-neu-fehler" role="alert">Wähle ein anderes Passwort als das vergebene.</p>
+                <p class="hilfe" id="passwortpflicht-unveraendert-light-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-light-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-unveraendert-light-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-unveraendert-light-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-light-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="dark" data-zustand="passwortpflicht-unveraendert-dark-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-unveraendert-dark-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-unveraendert-dark-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-unveraendert-dark-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-unveraendert-dark-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-dark-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-unveraendert-dark-1120-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-unveraendert-dark-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-unveraendert-dark-1120-neu-fehler passwortpflicht-unveraendert-dark-1120-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-unveraendert-dark-1120-neu-fehler" role="alert">Wähle ein anderes Passwort als das vergebene.</p>
+                <p class="hilfe" id="passwortpflicht-unveraendert-dark-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-dark-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-unveraendert-dark-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-unveraendert-dark-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-dark-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="light" data-zustand="passwortpflicht-unveraendert-light-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-unveraendert-light-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-unveraendert-light-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-unveraendert-light-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-unveraendert-light-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-light-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-unveraendert-light-360-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-unveraendert-light-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-unveraendert-light-360-neu-fehler passwortpflicht-unveraendert-light-360-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-unveraendert-light-360-neu-fehler" role="alert">Wähle ein anderes Passwort als das vergebene.</p>
+                <p class="hilfe" id="passwortpflicht-unveraendert-light-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-light-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-unveraendert-light-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-unveraendert-light-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-light-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="dark" data-zustand="passwortpflicht-unveraendert-dark-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-unveraendert-dark-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-unveraendert-dark-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="feld"><label for="passwortpflicht-unveraendert-dark-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-unveraendert-dark-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-dark-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-unveraendert-dark-360-neu">Neues Passwort</label>
+                <input class="inp fehler zeigt-fokus" id="passwortpflicht-unveraendert-dark-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-unveraendert-dark-360-neu-fehler passwortpflicht-unveraendert-dark-360-neu-hilfe" aria-invalid="true">
+                <p class="feldfehler" id="passwortpflicht-unveraendert-dark-360-neu-fehler" role="alert">Wähle ein anderes Passwort als das vergebene.</p>
+                <p class="hilfe" id="passwortpflicht-unveraendert-dark-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-dark-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-unveraendert-dark-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-unveraendert-dark-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-unveraendert-dark-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst pflicht-zustand" id="passwortpflicht-nicht-geklappt">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — nicht geklappt <span class="id">#passwortpflicht-nicht-geklappt</span></h2>
+    <p>429, 503, Verbindungsabbruch und sonstige nicht einem Feld zugeordnete Fehler (außer Sitzungsablauf) teilen diese Meldung. Die Werte bleiben erhalten; nach der Meldung ist „Passwort ändern“ wieder bedienbar.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="light" data-zustand="passwortpflicht-nicht-geklappt-light-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-nicht-geklappt-light-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-nicht-geklappt-light-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="meldung zeigt-fokus" role="alert" tabindex="-1"><b>Die Passwortänderung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-light-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-light-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-light-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-light-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-light-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-nicht-geklappt-light-1120-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-nicht-geklappt-light-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-light-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-light-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-light-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-light-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild" data-theme="dark" data-zustand="passwortpflicht-nicht-geklappt-dark-1120">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-nicht-geklappt-dark-1120-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-nicht-geklappt-dark-1120-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="meldung zeigt-fokus" role="alert" tabindex="-1"><b>Die Passwortänderung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-dark-1120-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-dark-1120-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-dark-1120-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-dark-1120-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-dark-1120-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-nicht-geklappt-dark-1120-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-nicht-geklappt-dark-1120-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-dark-1120-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-dark-1120-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-dark-1120-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-dark-1120-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="light" data-zustand="passwortpflicht-nicht-geklappt-light-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-nicht-geklappt-light-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-nicht-geklappt-light-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="meldung zeigt-fokus" role="alert" tabindex="-1"><b>Die Passwortänderung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-light-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-light-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-light-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-light-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-light-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-nicht-geklappt-light-360-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-nicht-geklappt-light-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-light-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-light-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-light-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-light-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360" data-theme="dark" data-zustand="passwortpflicht-nicht-geklappt-dark-360">
+        <header class="kz"><div class="z1">kanbanE</div><div class="rechts">
+          <span class="mono pflicht-name">jb</span><button class="kontoknopf" type="button">Abmelden</button>
+        </div></header>
+        <main class="haupt passwort-seite">
+          <section class="karte" aria-labelledby="passwortpflicht-nicht-geklappt-dark-360-titel">
+            <div class="karte-kopf"><h3 id="passwortpflicht-nicht-geklappt-dark-360-titel">Neues Passwort festlegen</h3></div>
+            <form class="karte-inhalt">
+              <p class="meldung pflicht-hinweis">Dein Passwort hat der Superadmin vergeben. Ändere es jetzt.</p>
+              <div class="meldung zeigt-fokus" role="alert" tabindex="-1"><b>Die Passwortänderung hat nicht geklappt.</b> <span>Bitte erneut versuchen.</span></div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-dark-360-alt">Bisheriges Passwort</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-dark-360-alt" type="password" autocomplete="current-password" value="xxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-dark-360-alt">Passwort anzeigen<span class="nur-screen">: Bisheriges Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-dark-360-neu">Neues Passwort</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-dark-360-neu" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx" aria-describedby="passwortpflicht-nicht-geklappt-dark-360-neu-hilfe">
+                <p class="hilfe" id="passwortpflicht-nicht-geklappt-dark-360-neu-hilfe">12 bis 128 Zeichen</p>
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-dark-360-neu">Passwort anzeigen<span class="nur-screen">: Neues Passwort</span></button>
+              </div>
+              <div class="feld"><label for="passwortpflicht-nicht-geklappt-dark-360-wieder">Neues Passwort wiederholen</label>
+                <input class="inp" id="passwortpflicht-nicht-geklappt-dark-360-wieder" type="password" autocomplete="new-password" value="xxxxxxxxxxxxxxxxxxxxxxxx">
+                <button class="btn-sicht" type="button" aria-pressed="false" aria-controls="passwortpflicht-nicht-geklappt-dark-360-wieder">Passwort anzeigen<span class="nur-screen">: Neues Passwort wiederholen</span></button>
+              </div>
+              <div class="zeile"><button class="btn btn-haupt" type="button">Passwort ändern</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bst pflicht-zustand" id="passwortpflicht-uebergang">
+  <div class="bst-kopf">
+    <h2>Passwortpflicht — Übergang nach Erfolg <span class="id">#passwortpflicht-uebergang</span></h2>
+    <p>Nach 204 erscheint direkt die zuletzt gewählte Adresse, hier <code>#/board/entwicklung</code> als Ausschnitt aus D0007. Eine Statusregion sagt „Passwort geändert.“ an. Der Ring markiert den Fokus auf der Hauptfläche. Board-Umschalter, Navigation und das Kontomenü mit „Passwort ändern“ sind wieder verfügbar; das Menü bleibt geschlossen. Ist <code>#/konto/passwort</code> gewählt, erscheint der <a href="#passwort-geaendert">bestehende Erfolgszustand der Kontoseite</a>; es gibt keinen eigenen Erfolgsbildschirm der Passwortpflicht.</p>
+  </div>
+  <div class="buehne">
+    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild pflicht-ziel" data-theme="light" data-zustand="passwortpflicht-uebergang-light-1120">
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <button class="kontoknopf" type="button" aria-label="Board-Umschalter: Entwicklung" aria-haspopup="dialog" aria-expanded="false">Entwicklung ▾</button>
+          <nav aria-label="Hauptnavigation">
+            <a class="kontoknopf" href="D0007.dc.html#zustand-board-leer" aria-current="page">Board</a>
+            <button class="kontoknopf" type="button">Berichte</button><button class="kontoknopf" type="button">Portfolio</button><button class="kontoknopf" type="button">Mehr ▾</button>
+          </nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von jb" aria-haspopup="menu" aria-expanded="false">jb ▾</button></div>
+        </header>
+        <p class="nur-screen" role="status">Passwort geändert.</p>
+        <main class="ziel-flaeche" tabindex="-1" aria-labelledby="passwortpflicht-uebergang-light-1120-titel">
+          <h3 id="passwortpflicht-uebergang-light-1120-titel">Entwicklung</h3>
+          <div class="ziel-spalten">
+            <div class="ziel-spalte"><h4>Zu erledigen<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+            <div class="ziel-spalte"><h4>In Arbeit<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+            <div class="ziel-spalte"><h4>Erledigt<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+      <div class="bild passwort-ansicht pflicht-bild pflicht-ziel" data-theme="dark" data-zustand="passwortpflicht-uebergang-dark-1120">
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <button class="kontoknopf" type="button" aria-label="Board-Umschalter: Entwicklung" aria-haspopup="dialog" aria-expanded="false">Entwicklung ▾</button>
+          <nav aria-label="Hauptnavigation">
+            <a class="kontoknopf" href="D0007.dc.html#zustand-board-leer" aria-current="page">Board</a>
+            <button class="kontoknopf" type="button">Berichte</button><button class="kontoknopf" type="button">Portfolio</button><button class="kontoknopf" type="button">Mehr ▾</button>
+          </nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von jb" aria-haspopup="menu" aria-expanded="false">jb ▾</button></div>
+        </header>
+        <p class="nur-screen" role="status">Passwort geändert.</p>
+        <main class="ziel-flaeche" tabindex="-1" aria-labelledby="passwortpflicht-uebergang-dark-1120-titel">
+          <h3 id="passwortpflicht-uebergang-dark-1120-titel">Entwicklung</h3>
+          <div class="ziel-spalten">
+            <div class="ziel-spalte"><h4>Zu erledigen<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+            <div class="ziel-spalte"><h4>In Arbeit<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+            <div class="ziel-spalte"><h4>Erledigt<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360 pflicht-ziel" data-theme="light" data-zustand="passwortpflicht-uebergang-light-360">
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <button class="kontoknopf" type="button" aria-label="Board-Umschalter: Entwicklung" aria-haspopup="dialog" aria-expanded="false">Entwicklung ▾</button>
+          <nav aria-label="Hauptnavigation">
+            <a class="kontoknopf" href="D0007.dc.html#zustand-board-leer" aria-current="page">Board</a>
+            <button class="kontoknopf" type="button">Berichte</button><button class="kontoknopf" type="button">Portfolio</button><button class="kontoknopf" type="button">Mehr ▾</button>
+          </nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von jb" aria-haspopup="menu" aria-expanded="false">jb ▾</button></div>
+        </header>
+        <p class="nur-screen" role="status">Passwort geändert.</p>
+        <main class="ziel-flaeche" tabindex="-1" aria-labelledby="passwortpflicht-uebergang-light-360-titel">
+          <h3 id="passwortpflicht-uebergang-light-360-titel">Entwicklung</h3>
+          <div class="ziel-spalten">
+            <div class="ziel-spalte"><h4>Zu erledigen<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+            <div class="ziel-spalte"><h4>In Arbeit<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+            <div class="ziel-spalte"><h4>Erledigt<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+      <div class="bild passwort-ansicht pflicht-bild s360 pflicht-ziel" data-theme="dark" data-zustand="passwortpflicht-uebergang-dark-360">
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <button class="kontoknopf" type="button" aria-label="Board-Umschalter: Entwicklung" aria-haspopup="dialog" aria-expanded="false">Entwicklung ▾</button>
+          <nav aria-label="Hauptnavigation">
+            <a class="kontoknopf" href="D0007.dc.html#zustand-board-leer" aria-current="page">Board</a>
+            <button class="kontoknopf" type="button">Berichte</button><button class="kontoknopf" type="button">Portfolio</button><button class="kontoknopf" type="button">Mehr ▾</button>
+          </nav>
+          <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von jb" aria-haspopup="menu" aria-expanded="false">jb ▾</button></div>
+        </header>
+        <p class="nur-screen" role="status">Passwort geändert.</p>
+        <main class="ziel-flaeche" tabindex="-1" aria-labelledby="passwortpflicht-uebergang-dark-360-titel">
+          <h3 id="passwortpflicht-uebergang-dark-360-titel">Entwicklung</h3>
+          <div class="ziel-spalten">
+            <div class="ziel-spalte"><h4>Zu erledigen<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+            <div class="ziel-spalte"><h4>In Arbeit<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+            <div class="ziel-spalte"><h4>Erledigt<span>0<span class="nur-screen"> Karten</span></span></h4></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+</section>
+
 </div>
 </body>
 </html>
