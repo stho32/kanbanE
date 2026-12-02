@@ -90,6 +90,50 @@ public sealed class AblageordnerTests
         Assert.That(await ablage.LiesAsync(), Is.Null);
     }
 
+    [Test]
+    public async Task Wenn_der_superadmin_die_ablage_ansieht_dann_bekommt_er_aktuelle_zeile_zustand_und_fruehere()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var (repository, admin) = await BereiteVorAsync(datenbank.Verbindungszeichenfolge);
+        var system = new GestelltesAblagedateisystem();
+        var ablage = new Ablageordner(repository, Orte(), system, TimeProvider.System);
+        await ablage.FestlegenAsync(admin, Testpfad("ablage"));
+
+        var abfrage = await ablage.LiesAuskunftAsync(admin);
+
+        Assert.That(abfrage.Ausgang, Is.EqualTo(Ablageabfrageausgang.Gelesen));
+        var auskunft = abfrage.Auskunft!;
+        Assert.That((auskunft.Aktuelle.Id, auskunft.Aktuelle.Pfad, auskunft.Aktuelle.FestgelegtVon.Kuerzel), Is.EqualTo((1, Testpfad("ablage"), "sa")));
+        Assert.That((auskunft.Zustand.Erreichbar, auskunft.Zustand.Schreibbar), Is.EqualTo((true, true)));
+        Assert.That(auskunft.Fruehere.Anzahl, Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_ein_gewoehnlicher_benutzer_die_ablage_ansieht_dann_fehlt_das_recht_ohne_datenbank_und_ohne_dateisystem()
+    {
+        var system = new GestelltesAblagedateisystem();
+        var unerreichbar = new AblageRepository("Server=127.0.0.1,1;Database=gibt-es-nicht;Connect Timeout=1;User Id=x;Password=y");
+        var ablage = new Ablageordner(unerreichbar, Orte(), system, TimeProvider.System);
+        var mi = new AngemeldeterBenutzer(2, "mi", "MI", false, "", false);
+
+        var abfrage = await ablage.LiesAuskunftAsync(mi);
+
+        Assert.That(abfrage, Is.EqualTo(new Ablageabfrage(Ablageabfrageausgang.RechtFehlt)));
+        Assert.That(system.Zugriffe, Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_noch_kein_ordner_festgelegt_ist_dann_meldet_die_auskunft_nicht_festgelegt()
+    {
+        await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
+        var (repository, admin) = await BereiteVorAsync(datenbank.Verbindungszeichenfolge);
+        var ablage = new Ablageordner(repository, Orte(), new GestelltesAblagedateisystem(), TimeProvider.System);
+
+        var abfrage = await ablage.LiesAuskunftAsync(admin);
+
+        Assert.That(abfrage, Is.EqualTo(new Ablageabfrage(Ablageabfrageausgang.NichtFestgelegt)));
+    }
+
     private static GeschuetzteOrte Orte() => new(OperatingSystem.IsWindows(), [Testpfad("geschuetzt")], [], []);
 
     private static string Testpfad(string name) => Path.Combine(Path.GetTempPath(), name);
