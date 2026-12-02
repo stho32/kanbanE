@@ -35,8 +35,8 @@ Als Mitarbeiterin `mi`, die zwischendurch einen API-Key anlegt oder ihr Passwort
 **Szenario: Von „Eigene API-Keys“ zurück — Klick und Tastatur** (Abnahme-Probe der Karte #198)
 - **Gegeben** `mi` hat zuletzt das Board „Entwicklung“ angesehen
 - **Wenn** sie über das Kontomenü „Eigene API-Keys“ öffnet und „Zurück zum Board“ wählt
-- **Dann** zeigt kanbanE das Board „Entwicklung“, der Umschalter nennt „Entwicklung“, und der Fokus liegt sichtbar auf dem Board
-- **Und** per Tastatur (vom Seitentitel mit Umschalt+Tab bzw. aus der Kopfzeile mit Tab zum Rückweg, Enter) ist das Ergebnis dasselbe; Browser-Zurück zeigt wieder „Eigene API-Keys“
+- **Dann** zeigt kanbanE das Board „Entwicklung“, der Umschalter nennt „Entwicklung“, und der Fokus liegt auf dem Board
+- **Und** per Tastatur (vom Seitentitel mit Umschalt+Tab bzw. aus der Kopfzeile mit Tab zum Rückweg, Enter) ist das Ergebnis dasselbe, der Fokus ist dabei sichtbar markiert; Browser-Zurück zeigt wieder „Eigene API-Keys“
 
 **Szenario: Jede Konto- und Verwaltungsseite**
 - **Gegeben** `sa` hat zuletzt „Entwicklung“ angesehen
@@ -89,7 +89,7 @@ Als Kollege `jb`, der noch kein Board sehen darf, möchte ich auch über den Rü
 - Board, Rechte eines Boards, Anmeldung, Einrichtung und Passwortpflicht zeigen keinen Rückweg (dort ist man schon am Board oder noch nicht angemeldet).
 - Auf „Passwort ändern“, „Personen“ und „Eigene API-Keys“ steht neben dem Rückweg für Benutzer mit Instanzrecht „Einstellungen der Instanz“ mit demselben Ziel wie der Eintrag im Kontomenü; ohne Instanzrecht fehlt er. Der Rückweg trägt sichtbar einen Pfeil (← Zurück zum Board; der Pfeil ist für Hilfstechnik verborgen); der zugängliche Name lautet „Zurück zum Board“. „Einstellungen der Instanz“ steht rechts neben dem Rückweg. In den Bereichen der Einstellungen bleibt die Navigation „Instanz“ der Weg zwischen den Bereichen; dort trägt die Leiste nur „Zurück zum Board“.
 - Auf „Passwort ändern“ entfällt nach erfolgreicher Änderung der Knopf „Zur Startseite“; der Rückweg ist der einzige Weg zum Board.
-- Nach dem Rückweg liegt der Fokus sichtbar auf dem Board; Browser-Zurück führt auf die verlassene Seite.
+- Nach dem Rückweg liegt der Fokus auf dem Board, bei Bedienung per Tastatur sichtbar markiert; Browser-Zurück führt auf die verlassene Seite.
 - Ein Einmalwert der verlassenen Seite (Klartext eines gerade angelegten Keys, Eingaben im Passwortformular) erscheint nach Browser-Zurück nicht wieder.
 
 ## Nicht-funktionale Anforderungen
@@ -100,7 +100,7 @@ Als Kollege `jb`, der noch kein Board sehen darf, möchte ich auch über den Rü
 ## Akzeptanzkriterien
 
 ### Rückweg zum Board
-- [ ] Gegeben `mi` hat zuletzt „Entwicklung“ angesehen, wenn sie über das Kontomenü „Eigene API-Keys“ öffnet und per Klick oder per Tastatur „Zurück zum Board“ wählt, dann zeigt kanbanE „Entwicklung“ mit dem Fokus sichtbar auf dem Board; ebenso von „Personen“ und „Passwort ändern“.
+- [ ] Gegeben `mi` hat zuletzt „Entwicklung“ angesehen, wenn sie über das Kontomenü „Eigene API-Keys“ öffnet und per Klick oder per Tastatur „Zurück zum Board“ wählt, dann zeigt kanbanE „Entwicklung“ mit dem Fokus auf dem Board (per Tastatur sichtbar markiert); ebenso von „Personen“ und „Passwort ändern“.
 - [ ] Gegeben `sa` hat zuletzt „Entwicklung“ angesehen, wenn er jede Seite öffnet, die Kontomenü und Navigation „Instanz“ anbieten (heute 8: 3 Konto-Seiten + 5 Bereiche der Einstellungen), dann trägt jede genau einen Rückweg „Zurück zum Board“ an derselben Stelle, der auf „Entwicklung“ führt (8 von 8; abgetastet über die Menge, nicht über Beispiele).
 - [ ] Gegeben `mi` hat ihr Passwort erfolgreich geändert, wenn die Erfolgsmeldung steht, dann gibt es genau einen Link zum Board („Zurück zum Board“) und keinen „Zur Startseite“.
 - [ ] Gegeben ein Telefon mit 360 px Breite, wenn `mi` „Personen“ und `sa` „Signale“ öffnet, dann ist „Zurück zum Board“ ohne waagrechtes Scrollen sichtbar, mindestens 48 px hoch, und führt auf das zuletzt benutzte Board.
@@ -180,6 +180,9 @@ Auslöser ist der Befund des Betreibers in der Demo: auf „Eigene API-Keys“ g
 - Keine Regel im Projekt, welche Seite als „Konto- oder Verwaltungsseite“ gilt; diese Anforderung definiert sie über die Links des Kontomenüs und der Navigation „Instanz“.
 
 ## Notizen
+
+### Entscheidung zum Fokus nach Mausklick (Befund #187)
+Browser zeigen `:focus-visible` nach Mausklick bewusst nicht; WCAG 2.4.7 verlangt den sichtbaren Fokus für die Tastaturbedienung. Darum liegt der Fokus nach dem Klick auf dem Board, sichtbar markiert ist er bei Bedienung per Tastatur. Das Programm bleibt, die Story ist präzisiert (PO 2026-12-02, `AI-Team/po-entscheidungen.md`; wie Entscheidung #20).
 
 ### Verworfene Alternativen
 - **Knopf „Zur Startseite“ im Passwort-Erfolg umbenennen statt entfernen**: ergäbe zwei gleich benannte Links zum Board auf einer Seite; der Rückweg der Leiste ist schon da (PO 2026-12-02).
