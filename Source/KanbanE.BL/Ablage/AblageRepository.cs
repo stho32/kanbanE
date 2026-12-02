@@ -5,6 +5,8 @@ namespace KanbanE.BL.Ablage;
 
 internal sealed class AblageRepository(string verbindungszeichenfolge)
 {
+    private const string AktuelleAblage = "UX_Ablage_Aktuell";
+
     private readonly SqlZugriff _zugriff = new();
 
     internal async Task<string?> LiesAsync(CancellationToken ct)
@@ -12,7 +14,7 @@ internal sealed class AblageRepository(string verbindungszeichenfolge)
         const string sql = """
             SELECT Pfad
               FROM dbo.Ablage
-             WHERE Id = 1
+             WHERE AbgeloestAm IS NULL
             """;
         var zeilen = await _zugriff.MitVerbindungAsync(verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(sql, [], leser => leser.GetString(0), ct), ct);
@@ -22,8 +24,8 @@ internal sealed class AblageRepository(string verbindungszeichenfolge)
     internal async Task<bool> VermerkeAsync(string pfad, int benutzerId, DateTimeOffset zeitpunkt, CancellationToken ct)
     {
         const string sql = """
-            INSERT INTO dbo.Ablage (Id, Pfad, FestgelegtAm, FestgelegtVonBenutzerId)
-                 VALUES (1, @Pfad, @FestgelegtAm, @BenutzerId)
+            INSERT INTO dbo.Ablage (Pfad, FestgelegtAm, FestgelegtVonBenutzerId)
+                 VALUES (@Pfad, @FestgelegtAm, @BenutzerId)
             """;
         Abfrageparameter[] parameter = [new("@Pfad", pfad), new("@FestgelegtAm", zeitpunkt), new("@BenutzerId", benutzerId)];
         try
@@ -32,7 +34,7 @@ internal sealed class AblageRepository(string verbindungszeichenfolge)
                 verbindung.FuehreAusAsync(sql, parameter, ct), ct);
             return true;
         }
-        catch (SqlException fehler) when (fehler.Number == 2627 && fehler.Message.Contains("'PK_Ablage'", StringComparison.Ordinal))
+        catch (SqlException fehler) when (SqlEindeutigkeit.WurdeVerletzt(fehler, AktuelleAblage))
         {
             return false;
         }
