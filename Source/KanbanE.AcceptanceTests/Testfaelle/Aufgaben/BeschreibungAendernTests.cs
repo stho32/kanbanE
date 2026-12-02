@@ -107,6 +107,9 @@ public sealed class BeschreibungAendernTests
             ("""{"nummer":1}""", "anfrage.ungueltig"), ("""{"id":"x","beschreibung":"a"}""", "anfrage.ungueltig"), ("""{"titel":"t"}""", "anfrage.ungueltig"),
             ("""{"darfBearbeiten":true}""", "anfrage.ungueltig"), ("""{"Beschreibung":"a"}""", "anfrage.ungueltig"),
             ("""{"beschreibung\u0000":"a"}""", "anfrage.ungueltig"),
+            ("""{"\ud83d":"a"}""", "anfrage.ungueltig"), ("""{"beschreibung":"a","\ude00":1}""", "anfrage.ungueltig"),
+            ("""{"\ude00\ud83d":1}""", "anfrage.ungueltig"), ("""{"version":1,"Feldmarke-102\ud83d":"a"}""", "anfrage.ungueltig"),
+            ("""{"\ud83d\ude00":1}""", "anfrage.ungueltig"),
             ("""{"beschreibung":"a","beschreibung":"b"}""", "anfrage.ungueltig"), ("""{"version":1,"version":7}""", "anfrage.ungueltig"),
             ("""{"beschreibung":5}""", "beschreibung.ungueltig"), ("""{"beschreibung":true}""", "beschreibung.ungueltig"),
             ("""{"beschreibung":[]}""", "beschreibung.ungueltig"), ("""{"beschreibung":{}}""", "beschreibung.ungueltig"),
@@ -143,6 +146,11 @@ public sealed class BeschreibungAendernTests
         Assert.That(chunkZuGross, Does.StartWith("HTTP/1.1 413 "), "chunked über 256 KiB");
         Assert.That(await fall.BestandVonAsync(fall.Login), Is.EqualTo("1|<keine>|0"));
         AufgabeLesen.DannIstGespeichert(nullEntfernt, "", 1);
+        var gelungen = await fall.WennGeaendertWirdAsync(mi, kennung, """{"beschreibung":"x","version":1}""");
+        AufgabeLesen.DannIstGespeichert(gelungen, "x", 2);
+        await fall.AenderungszeilenAsync(1);
+        Assert.That(fall.GanzesProtokoll().Where(zeile => zeile.Contains("Feldmarke", StringComparison.Ordinal)
+            || zeile.Contains("anfrage.fehlgeschlagen", StringComparison.Ordinal)), Is.Empty, "kein Feldname und kein Serverfehler im Protokoll");
     }
 
     [Test]

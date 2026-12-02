@@ -21,7 +21,8 @@ internal static class Aenderungsanfrageleser
         var felder = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var feld in dokument.RootElement.EnumerateObject())
         {
-            var istBekanntUndEinmalig = feld.Name is Beschreibungsfeld or Versionsfeld && felder.TryAdd(feld.Name, feld.Value);
+            var name = LiesName(feld);
+            var istBekanntUndEinmalig = name is Beschreibungsfeld or Versionsfeld && felder.TryAdd(name, feld.Value);
             if (!istBekanntUndEinmalig)
             {
                 return Gelesene.Abgewiesen("anfrage.ungueltig");
@@ -51,6 +52,19 @@ internal static class Aenderungsanfrageleser
         }
 
         return new Gelesene(new Aenderungsanfrage(beschreibung, version), null);
+    }
+
+    // Ein einzelnes Ersatzzeichen im Feldnamen lässt Name werfen; ein solcher Name ist nie ein bekanntes Feld.
+    private static string? LiesName(JsonProperty feld)
+    {
+        try
+        {
+            return feld.Name;
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     // null entfernt die Beschreibung wie "" (E4); ein einzelnes Ersatzzeichen lässt GetString werfen.
