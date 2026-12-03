@@ -46,6 +46,9 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(benutzer.Status, Is.EqualTo(201), benutzer.Inhalt);
         antworten.Add(("DELETE", BenutzerverwaltungApi.Einzelroute),
             await instanz.SendeAsync(BenutzerverwaltungApi.Loeschen("sl", _sitzung)));
+        var agent = await _api.SendeJsonAsync("POST", BeschreibungApi.Personenweg, """{"kuerzel":"schema","name":"Schema","art":"agent"}""", _sitzung);
+        Assert.That(agent.Status, Is.EqualTo(201), agent.Inhalt);
+        antworten.Add(("PUT", KuerzelApi.Wechselroute), await instanz.SendeAsync(KuerzelApi.Wechsel("schema", KuerzelApi.Bestaetigt("schema2"), _sitzung)));
         var lesewege = new[]
         {
             (PersonenApi.Listenweg, PersonenApi.Listenweg),
@@ -60,7 +63,8 @@ internal sealed partial class Beschreibungspruefung
             ("/api/endpunkte", "/api/endpunkte"),
             ("/api/benutzer", "/api/benutzer"),
             ("/api/benutzer-suche", "/api/benutzer-suche?q=s"),
-            ("/api/benutzer/{kuerzel}/verlauf", "/api/benutzer/sa/verlauf")
+            ("/api/benutzer/{kuerzel}/verlauf", "/api/benutzer/sa/verlauf"),
+            (KuerzelApi.Folgenroute, KuerzelApi.Folgenweg("sa", "x1"))
         };
         foreach (var (route, abruf) in lesewege)
         {

@@ -74,6 +74,14 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", "/api/benutzer/{kuerzel}/passwort", "/api/benutzer/sa/passwort", """{"neues":7}""", _sitzung);
         yield return new("DELETE", BenutzerverwaltungApi.Einzelroute, "/api/benutzer/zz", null, _sitzung);
         yield return new("DELETE", BenutzerverwaltungApi.Einzelroute, "/api/benutzer/sa", null, _sitzung);
+        yield return new("GET", KuerzelApi.Folgenroute, KuerzelApi.Folgenweg("zz", "x1"), null, _sitzung);
+        yield return new("GET", KuerzelApi.Folgenroute, "/api/personen/sa/kuerzel-folgen", null, _sitzung);
+        yield return new("GET", KuerzelApi.Folgenroute, KuerzelApi.Folgenweg("sa", "X-1"), null, _sitzung);
+        yield return new("GET", KuerzelApi.Folgenroute, KuerzelApi.Folgenweg("sa", "sa"), null, _sitzung);
+        yield return new("PUT", KuerzelApi.Wechselroute, KuerzelApi.Wechselweg("zz"), KuerzelApi.Bestaetigt("x1"), _sitzung);
+        yield return new("PUT", KuerzelApi.Wechselroute, KuerzelApi.Wechselweg("sa"), "[", _sitzung);
+        yield return new("PUT", KuerzelApi.Wechselroute, KuerzelApi.Wechselweg("sa"), """{"neu":"x1"}""", _sitzung);
+        yield return new("PUT", KuerzelApi.Wechselroute, KuerzelApi.Wechselweg("sa"), KuerzelApi.Bestaetigt("sa"), _sitzung);
     }
 
     private static IEnumerable<Abweisung> OhneAnmeldung(Dictionary<(string Methode, string Pfad), System.Text.Json.JsonElement> operationen)

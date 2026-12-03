@@ -279,11 +279,17 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("PUT", BenutzerverwaltungApi.Passwortweg("{kuerzel}")),
                 () => (BenutzerverwaltungApi.Passwortweg("bs"), """{"neues":"neu-gesetztes-passwort-42"}"""), [("neues", Geheim)]);
             yield return new(("POST", BeschreibungApi.Personenweg),
+<<<<<<< HEAD
                 () => (BeschreibungApi.Personenweg, """{"kuerzel":"entw","name":"Entwickler","art":"agent"}"""),
                 [("kuerzel", Form), ("name", Einzeilig), ("art", Form)]);
             yield return new(("POST", BeschreibungApi.Aufgabenweg),
                 () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{proben.Boardslug()}}"}"""),
                 [("titel", Einzeilig), ("board", Form), ("zustaendige", Form)]);
+=======
+                () => (BeschreibungApi.Personenweg, """{"kuerzel":"entw","name":"Entwickler","art":"agent"}"""));
+            yield return new(("PUT", KuerzelApi.Wechselroute), () => (KuerzelApi.Wechselweg("entw"), KuerzelApi.Bestaetigt("entw2")));
+            yield return new(("POST", BeschreibungApi.Aufgabenweg), () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{Boardslug()}}"}"""));
+>>>>>>> 7e4f0cb ([I0199] B0619 Wege GET /api/personen/{kuerzel}/kuerzel-folgen und PUT /api/personen/{kuerzel}/kuerzel: dünne Adapter nur mit Sitzung)
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
                 [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);
