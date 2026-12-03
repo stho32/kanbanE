@@ -35,7 +35,8 @@
     zeichneLage();
     zeichneLesestand(kontext);
     const lies = () => liesStandAsync(kontext);
-    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, { beiZugriffsende, beiAufgabe: kennung => kanbanE.aufgabenfenster.beiAenderung(kennung) });
+    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, { beiZugriffsende, beiAufgabe: kennung => kanbanE.aufgabenfenster.beiAenderung(kennung),
+      beiKommentar: kennung => kanbanE.aufgabenfenster.beiKommentar(kennung) });
   }
 
   function schliesse() {

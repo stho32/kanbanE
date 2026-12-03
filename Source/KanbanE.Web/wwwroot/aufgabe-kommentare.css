@@ -1,0 +1,13 @@
+/* I0105 · Kommentare in „Inhalt“ (Artboard D0011 #kommentare-*); Feld, Meldungen und Rückfrage kommen aus aufgabe-beschreibung.css. */
+.kommentar-liste{list-style:none;margin:0;padding:0;min-width:0}
+.kommentar-eintrag{display:grid;min-width:0;gap:var(--kd-s2);padding:var(--kd-s3) 0;unicode-bidi:isolate}
+.kommentar-eintrag + .kommentar-eintrag{border-top:1px solid var(--kd-line)}
+.kommentar-eintrag:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.kommentar-metadaten{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--kd-s2) var(--kd-s4);min-width:0}
+.kommentar-metadaten bdi{min-width:0;overflow-wrap:anywhere}
+.kommentar-metadaten time{color:var(--kd-muted);font-size:12px}
+.kommentar-abschnitt .beschr-lesetext{min-width:0;overflow-wrap:anywhere}
+.kommentar-abschnitt .beschr-edit{border-top:1px solid var(--kd-line);padding-top:var(--kd-s4)}
+.kommentar-abschnitt .beschr-lesetext p{white-space:pre-line}
+.kommentar-frueher{justify-self:start;max-width:100%;text-align:start;color:var(--kd-accent-ink);text-decoration:underline}
+.kommentar-frueher:hover,.kommentar-abschnitt .beschr-lesetext a:hover{color:var(--kd-link-hover)}

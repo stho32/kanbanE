@@ -505,6 +505,20 @@
     gibDenStandWeiter(antwort.inhalt);
   }
 
+  // Eine Meldung „aufgabe.kommentiert“ zur offenen Aufgabe: nur die Abschnitte mit Kommentaren lesen nach, der Stand bleibt.
+  function beiKommentar(kennung) {
+    const betrifftDieOffeneAufgabe = offen !== null && offen.kennung === pruefeKennung(kennung);
+    if (!betrifftDieOffeneAufgabe) {
+      return;
+    }
+
+    abschnitte.forEach(function (abschnitt) {
+      if (abschnitt.beiKommentar) {
+        abschnitt.beiKommentar();
+      }
+    });
+  }
+
   // Ein Abschnitt bekam für die offene Aufgabe 404: das Fenster liest nach. Ist sie nicht mehr da (Zugriff entzogen, Ereignis noch
   // unterwegs), zeigt es seinen Rahmenzustand ohne alte Daten und Aktionen, Fokus am Schließen; sonst geht der Stand an alle (UX #108 M3).
   async function liesNachNichtGefunden() {
@@ -571,7 +585,8 @@
     }
 
     abschnitte.push({ name: eintrag.name, ort: ort, kopf: eintrag.kopf === true, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige,
-      vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc, haeltAuf: eintrag.haeltAuf, beiNeuemStand: eintrag.beiNeuemStand });
+      vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc, haeltAuf: eintrag.haeltAuf, beiNeuemStand: eintrag.beiNeuemStand,
+      beiKommentar: eintrag.beiKommentar });
     abschnitte.sort(function (links, rechts) {
       return links.reihenfolge - rechts.reihenfolge;
     });
@@ -728,6 +743,6 @@
 
   ansicht({ name: INHALT, titel: "Inhalt", zeige: zeigeInhalt });
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand,
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand,
     liesNachNichtGefunden: liesNachNichtGefunden, bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
 }());

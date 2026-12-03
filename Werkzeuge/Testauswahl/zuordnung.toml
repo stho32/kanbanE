@@ -204,14 +204,14 @@ muster = "Source/KanbanE.Web/wwwroot/markdown.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests"]
+direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "KommentareImBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/markdown-info.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/markdown-senke.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "BeschreibungImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests"]
 [[regeln]]
 muster = "Werkzeuge/Tests/markdown-info.test.cjs"
 wirkung = "kern"
@@ -221,7 +221,7 @@ muster = "Source/KanbanE.Web/wwwroot/strom.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/favicon.svg"
 wirkung = "stichprobe"
@@ -398,6 +398,17 @@ wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
 direkt = ["BeschreibungImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Kommentarabschnitt.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["KommentareImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/KommentarApi.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+direkt = ["KommentareUeberDieApiTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Herkunftsabschnitt.cs"
 wirkung = "thema"

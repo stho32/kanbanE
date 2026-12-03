@@ -4,6 +4,7 @@ internal sealed partial class Anmeldeseite
 {
     private Beschreibungsabschnitt? _beschreibung;
     private Felderabschnitt? _felder;
+    private Kommentarabschnitt? _kommentare;
 
     public Aufgabenfenster Aufgabenfenster => new(_seite, _kontext);
 
@@ -12,6 +13,7 @@ internal sealed partial class Anmeldeseite
     public Felderabschnitt Felder => _felder ??= new Felderabschnitt(_seite);
 
     public Ansichtsmenue Ansichten => new(_seite);
+    public Kommentarabschnitt Kommentare => _kommentare ??= new Kommentarabschnitt(_seite);
 
     // Wechselt nur das Fragment der Adresse, ohne die Seite neu zu laden (wie ein Link innerhalb der Anwendung).
     public async Task OeffneHashAsync(string hash) => await _seite.EvaluateAsync("hash => { window.location.hash = hash; }", hash);
