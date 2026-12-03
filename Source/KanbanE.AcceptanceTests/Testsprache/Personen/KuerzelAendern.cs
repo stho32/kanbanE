@@ -156,6 +156,33 @@ internal sealed class KuerzelAendern : IAsyncDisposable
 
     public Task<string> MeldeAnAsync(string anmeldename) => EingerichteteInstanz.MeldeAnAsync(_instanz, anmeldename, PersonenApi.EigenesPasswort);
 
+    // Der Superadmin meldet sich mit dem Passwort der Einrichtung an, mi mit dem selbst gesetzten (PersonenApi).
+    public async Task<Anmeldeseite> ImBrowserAsync(bool alsSuperadmin, bool dunkel = false, int breite = 1120)
+    {
+        var seite = await _instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        try
+        {
+            await seite.Personen.StellBreiteEinAsync(breite);
+            seite.Kuerzel.ZaehleAnfragen();
+            await seite.OeffneAsync("/");
+            if (alsSuperadmin)
+            {
+                await seite.MeldeAnAsync("superadmin", SuperadminFestlegen.Beispielpasswort);
+            }
+            else
+            {
+                await seite.MeldeAnAsync("mi", PersonenApi.EigenesPasswort);
+            }
+
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
     public static void PruefeAbgewiesen(Apiantwort antwort, int status, string code)
     {
         Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);

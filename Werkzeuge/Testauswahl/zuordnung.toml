@@ -125,6 +125,21 @@ thema = "Benutzerverwaltung"
 flaeche = "browser"
 direkt = ["PersonenImBrowserTests"]
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/kuerzel-aendern.js"
+wirkung = "thema"
+thema = "Personen"
+flaeche = "browser"
+direkt = ["KuerzelAendernImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Kuerzel*"
+wirkung = "thema"
+thema = "Personen"
+direkt = ["KuerzelAendernImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests", "KuerzelAendernApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Kuerzel.cs"
+wirkung = "thema"
+thema = "Personen"
+[[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Benutzer*"
 wirkung = "thema"
 thema = "Benutzerverwaltung"

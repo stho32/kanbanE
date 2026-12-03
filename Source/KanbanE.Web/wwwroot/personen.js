@@ -27,6 +27,8 @@
   let sendet = false;
   let suchzeitgeber = 0;
   let letzteSeite = 1;
+  let darfKuerzelAendern = false;
+  let fokusNachDemLaden = null;
 
   function init() {
     element("personen-erneut").addEventListener("click", () => ladeListe(true));
@@ -64,8 +66,15 @@
     element("personen-titel").focus();
   }
 
+  // Nur der Superadmin mit Sitzung sieht den Einstieg; der Server entscheidet trotzdem je Aufruf (R00052 US-4).
+  function setzeKuerzelrecht(darf) {
+    darfKuerzelAendern = darf === true;
+  }
+
   function verwirf() {
     leseKennung += 1;
+    fokusNachDemLaden = null;
+    kanbanE.kuerzelAendern.verwirf();
     gezeigteAdresse = "";
     window.clearTimeout(suchzeitgeber);
     leereDialog();
@@ -270,11 +279,13 @@
       return;
     }
 
+    element("personen-aktionen-kopf").hidden = !darfKuerzelAendern;
     element("personen-zeilen").replaceChildren(...liste.eintraege.map(baueZeile));
     const seitenstand = { seite: stand.seitennummer, proSeite: proSeite, gesamt: liste.gesamt, einheit: "Personen" };
     bausteine.baueSeitenwaehler(element("personen-seiten"), seitenstand,
       neueSeite => wechsleAdresse({ suchtext: stand.suchtext, art: stand.art, seitennummer: neueSeite }, true, false));
     zeigeListenbereich("personen-liste");
+    fokussiereNachDemLaden();
   }
 
   function zeigeHinterDerLetztenSeite(liste, stand) {
@@ -313,7 +324,60 @@
     personDomElement.append(avatarDomElement, neuesElement("bdi", "personen-name", String(eintrag.name)));
     zeileDomElement.append(personDomElement, zelle("personen-kuerzel", "Kürzel", neuesElement("bdi", "mono", String(eintrag.kuerzel))),
       zelle("", "Art", neuesElement("span", "personen-chip " + chip.klasse, chip.text)));
+    if (darfKuerzelAendern) {
+      zeileDomElement.append(kuerzelaktion(eintrag));
+    }
+
     return zeileDomElement;
+  }
+
+  function kuerzelaktion(eintrag) {
+    const zelleDomElement = neuesElement("span", "personen-aktion");
+    zelleDomElement.setAttribute("role", "cell");
+    const knopfDomElement = neuesElement("button", "btn", "Kürzel ändern");
+    knopfDomElement.type = "button";
+    knopfDomElement.dataset.kuerzel = String(eintrag.kuerzel);
+    knopfDomElement.setAttribute("aria-label", `Kürzel ändern · ${String(eintrag.name)}`);
+    knopfDomElement.addEventListener("click", ereignis => oeffneKuerzelAendern(eintrag, ereignis.currentTarget));
+    zelleDomElement.append(knopfDomElement);
+    return zelleDomElement;
+  }
+
+  function oeffneKuerzelAendern(eintrag, knopfDomElement) {
+    element("personen-status").textContent = "";
+    kanbanE.kuerzelAendern.oeffne({
+      kuerzel: String(eintrag.kuerzel),
+      name: String(eintrag.name),
+      ausloeserDomElement: knopfDomElement,
+      nachErfolg: (kuerzel, name) => {
+        element("personen-status").textContent = `„${name}“ heißt jetzt ${kuerzel}.`;
+        fokusNachDemLaden = kuerzel;
+        ladeListe(false);
+      },
+      nachNeuLaden: () => {
+        fokusNachDemLaden = String(eintrag.kuerzel);
+        ladeListe(false);
+      },
+      nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
+    });
+  }
+
+  // Nach einem Wechsel steht der Fokus auf der Zeilenaktion derselben Person; fehlt sie auf dieser Seite, auf dem Titel.
+  function fokussiereNachDemLaden() {
+    const gesuchtesKuerzel = fokusNachDemLaden;
+    fokusNachDemLaden = null;
+    if (gesuchtesKuerzel === null) {
+      return;
+    }
+
+    const knopfDomElement = Array.from(element("personen-zeilen").querySelectorAll("button[data-kuerzel]"))
+      .find(knopf => knopf.dataset.kuerzel === gesuchtesKuerzel);
+    if (knopfDomElement === undefined) {
+      fokussiereTitel();
+      return;
+    }
+
+    knopfDomElement.focus();
   }
 
   function chipFuer(art, mitBenutzer) {
@@ -435,8 +499,8 @@
     }
 
     if (code === "person.kuerzel-vergeben") {
-      zeigeFeldfehler("kuerzel", `Das Kürzel „${eingaben.kuerzel}“ für „${eingaben.name}“ ist bereits vergeben; ` +
-        "auch Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.");
+      zeigeFeldfehler("kuerzel", `Das Kürzel „${eingaben.kuerzel}“ für „${eingaben.name}“ ist bereits vergeben. ` +
+        "Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.");
       return;
     }
 
@@ -522,6 +586,6 @@
     return domElement;
   }
 
-  kanbanE.personen = { istRoute, zeige, verwirf, fokussiereTitel };
+  kanbanE.personen = { istRoute, zeige, verwirf, fokussiereTitel, setzeKuerzelrecht };
   init();
 }());

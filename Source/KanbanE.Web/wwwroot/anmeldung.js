@@ -350,6 +350,7 @@
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.benutzer.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
+    kanbanE.personen.setzeKuerzelrecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.ablageordner.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     if (nurEinrichtung) {
       kanbanE.boardAnlegen.verberge();

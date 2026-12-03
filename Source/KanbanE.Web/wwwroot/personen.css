@@ -31,6 +31,22 @@
 .personen-sendestatus{margin:0;padding:0 var(--kd-s5);color:var(--kd-muted);font-size:12px}
 .personen-sendestatus:empty{display:none}
 #personen-anlegen-dialog .inp{inline-size:100%;min-block-size:var(--kd-ziel)}
+.personen-aktion{justify-self:end}
+.personen-aktion .btn{min-block-size:var(--kd-ziel)}
+.personen-aktion .btn:focus-visible,.kuerzel-dialog .btn:focus-visible,.kuerzel-bestaetigen input:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.kuerzel-dialog .inp{inline-size:100%;min-block-size:var(--kd-ziel)}
+.kuerzel-dialog #kuerzel-person{margin:0;padding:0 var(--kd-s5);overflow-wrap:anywhere}
+.kuerzel-status{margin:0;color:var(--kd-muted)}
+.kuerzel-status:empty{display:none}
+.kuerzel-folgen{display:flex;flex-direction:column;gap:var(--kd-s2);padding:var(--kd-s3) var(--kd-s4);border:1px solid var(--kd-line-strong);
+  background:var(--kd-sunken);overflow-wrap:anywhere}
+.kuerzel-folgen h3{margin:0;font-size:14px}
+.kuerzel-folgen ul{margin:0;padding-inline-start:var(--kd-s5)}
+.kuerzel-folgen code{font-family:var(--kd-mono);unicode-bidi:isolate}
+.kuerzel-sperre{margin:0}
+.kuerzel-ziel:focus-visible,.kuerzel-status:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
+.kuerzel-bestaetigen{display:flex;align-items:start;gap:var(--kd-s2);min-block-size:var(--kd-ziel)}
+.kuerzel-bestaetigen input{inline-size:20px;block-size:20px;margin:2px 0 0}
 
 @media (width < 600px){
   .personen-suche{flex-basis:100%;max-inline-size:none}
@@ -40,6 +56,8 @@
     border:1px solid var(--kd-line-strong);background:var(--kd-surface)}
   .personen-zeile:last-child{border-block-end:1px solid var(--kd-line-strong)}
   .personen-person{grid-column:1 / -1}
+  .personen-aktion{grid-column:1 / -1;justify-self:stretch}
+  .personen-aktion .btn{inline-size:100%;min-block-size:48px}
   .personen-feldname{display:block;color:var(--kd-muted);font-size:11px;font-weight:500}
   .personen-seiten .btn,.personen-kopf .btn,.personen-seg .btn{min-block-size:48px}
 }

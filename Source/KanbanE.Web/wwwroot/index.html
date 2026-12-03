@@ -297,7 +297,7 @@
 </div>
 <div id="personen-liste" hidden>
 <div class="personen-tabelle" role="table" aria-label="Personen der Instanz">
-<div role="rowgroup"><div role="row" class="personen-zeile personen-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span></div></div>
+<div role="rowgroup"><div role="row" class="personen-zeile personen-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader" id="personen-aktionen-kopf" hidden>Aktionen</span></div></div>
 <div role="rowgroup" id="personen-zeilen"></div>
 </div>
 <nav id="personen-seiten" class="personen-seiten" aria-label="Seiten der Personenliste"></nav>
@@ -643,7 +643,7 @@
 <div class="feld">
 <label for="personen-kuerzel">Kürzel</label>
 <input id="personen-kuerzel" name="kuerzel" class="inp mono" type="text" autocomplete="off" spellcheck="false" aria-describedby="personen-kuerzel-hilfe personen-kuerzel-fehler">
-<p id="personen-kuerzel-hilfe" class="hin">Kürzel nicht änderbar und nie wieder frei</p>
+<p id="personen-kuerzel-hilfe" class="hin">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 <p id="personen-kuerzel-fehler" class="signal-feldfehler" role="alert" hidden></p>
 </div>
 <div class="feld">
@@ -663,6 +663,32 @@
 <div class="signal-dialogaktionen">
 <button class="btn" type="button" id="personen-abbrechen">Abbrechen</button>
 <button class="btn btn-haupt" type="submit" id="personen-anlegen">Anlegen</button>
+</div>
+</form>
+</dialog>
+<dialog id="kuerzel-dialog" class="signal-dialog kuerzel-dialog" aria-labelledby="kuerzel-titel" aria-describedby="kuerzel-person">
+<h2 id="kuerzel-titel">Kürzel ändern</h2>
+<p id="kuerzel-person" class="hin"><bdi id="kuerzel-person-name"></bdi> · Bisheriges Kürzel: <bdi id="kuerzel-bisher" class="mono"></bdi></p>
+<form class="signal-steuerung" novalidate>
+<p id="kuerzel-dialogmeldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<div class="feld">
+<label for="kuerzel-neu">Neues Kürzel</label>
+<input id="kuerzel-neu" name="neu" class="inp mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="kuerzel-hilfe kuerzel-neu-fehler">
+<p id="kuerzel-hilfe" class="hin">Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).</p>
+<p id="kuerzel-neu-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<p id="kuerzel-status" class="kuerzel-status" role="status" tabindex="-1"></p>
+<div id="kuerzel-folgen" class="kuerzel-folgen" role="group" aria-labelledby="kuerzel-folgen-titel" hidden>
+<h3 id="kuerzel-folgen-titel" class="kuerzel-ziel" tabindex="-1">Folgen der Änderung</h3>
+<ul id="kuerzel-folgen-liste"></ul>
+<p id="kuerzel-sperre" class="kuerzel-sperre"></p>
+</div>
+<label id="kuerzel-bestaetigung" class="kuerzel-bestaetigen" hidden><input id="kuerzel-bestaetigen" type="checkbox"> <span>Ich habe die Folgen gelesen und will das Kürzel ändern.</span></label>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="kuerzel-abbrechen">Abbrechen</button>
+<button class="btn" type="button" id="kuerzel-neu-laden" hidden>Liste neu laden</button>
+<button class="btn btn-haupt" type="submit" id="kuerzel-pruefen">Folgen prüfen</button>
+<button class="btn btn-haupt" type="button" id="kuerzel-aendern" hidden disabled>Kürzel ändern</button>
 </div>
 </form>
 </dialog>
@@ -822,7 +848,7 @@
 <div class="feld">
 <label for="benutzer-kuerzel">Kürzel</label>
 <input id="benutzer-kuerzel" name="kuerzel" class="inp" type="text" autocomplete="off" spellcheck="false" aria-describedby="benutzer-kuerzel-hilfe benutzer-kuerzel-fehler">
-<p id="benutzer-kuerzel-hilfe" class="hin">Kürzel nicht änderbar.</p>
+<p id="benutzer-kuerzel-hilfe" class="hin">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p>
 <p id="benutzer-kuerzel-fehler" class="signal-feldfehler" role="alert" hidden></p>
 </div>
 <div class="feld">
@@ -958,6 +984,7 @@
 <script src="/benutzer-passwort.js"></script>
 <script src="/benutzer-verlauf.js"></script>
 <script src="/benutzer-loeschen.js"></script>
+<script src="/kuerzel-aendern.js"></script>
 <script src="/benutzer.js"></script>
 <script src="/api-keys.js"></script>
 <script src="/board-rechte.js"></script>
