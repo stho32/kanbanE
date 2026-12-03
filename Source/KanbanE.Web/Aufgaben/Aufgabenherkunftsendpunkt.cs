@@ -16,7 +16,6 @@ namespace KanbanE.Web.Aufgaben;
 internal static class Aufgabenherkunftsendpunkt
 {
     public const string Pfad = "/api/aufgaben/{guid}/herkunft/{element}";
-    private const int HoechstgroesseInByte = 16 * 1024;
     private const string Geaendert =
         "aufgabe.herkunft aufgabeId={AufgabeId} anwendungId={AnwendungId} richtung={Richtung} version={Version} laenge={Laenge} benutzerId={BenutzerId}";
 
@@ -50,10 +49,10 @@ internal static class Aufgabenherkunftsendpunkt
             return WeiseAb(kontext, 400, "aufgabe.ungueltig");
         }
 
-        var koerperfehler = await PruefeLeerenKoerperAsync(kontext);
+        var koerperfehler = await Leerkoerper.PruefeAsync(kontext);
         if (koerperfehler is not null)
         {
-            return koerperfehler;
+            return WeiseAb(kontext, koerperfehler.Status, koerperfehler.Grund);
         }
 
         if (weg.Element is not string element)
@@ -64,36 +63,6 @@ internal static class Aufgabenherkunftsendpunkt
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
         var ergebnis = await aendern.AusfuehrenAsync(benutzer, kennung, element, richtung, kontext.RequestAborted);
         return Beantworte(kontext, benutzer, richtung, ergebnis);
-    }
-
-    // Ein Körper hat an diesen Wegen keine Bedeutung: leer gilt, jeder Inhalt ist 400, über 16 KiB 413 ohne Lesen.
-    private static async Task<IResult?> PruefeLeerenKoerperAsync(HttpContext kontext)
-    {
-        byte[]? bytes;
-        try
-        {
-            bytes = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted, HoechstgroesseInByte);
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status400BadRequest)
-        {
-            return WeiseAb(kontext, 400, "anfrage.ungueltig");
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)
-        {
-            return WeiseAb(kontext, 408, "anfrage.zu-langsam");
-        }
-
-        if (bytes is null)
-        {
-            return WeiseAb(kontext, 413, "anfrage.zu-gross");
-        }
-
-        if (bytes.Length > 0)
-        {
-            return WeiseAb(kontext, 400, "anfrage.ungueltig");
-        }
-
-        return null;
     }
 
     private static IResult Beantworte(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenherkunftsrichtung richtung,

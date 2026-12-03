@@ -9,13 +9,19 @@ internal static partial class Pfadfeld
     private const int Hoechstlaenge = 200;
     private const string Personenunterweg = "/api/personen/{kuerzel}";
     private const string Herkunftsweg = "/api/aufgaben/{guid}/herkunft/{element}";
+    private const string Signalweg = "/api/aufgaben/{guid}/signale/{schluessel}";
 
     public static string Standard(HttpRequest anfrage)
     {
         var pfad = anfrage.Path.Value;
-        if (LiegtUnterEinerHerkunft(pfad))
+        if (LiegtUnterDerAufgabe(pfad, "herkunft"))
         {
             return Herkunftsweg;
+        }
+
+        if (LiegtUnterDerAufgabe(pfad, "signale"))
+        {
+            return Signalweg;
         }
 
         var liegtUnterEinerPerson = anfrage.Path.StartsWithSegments("/api/personen", StringComparison.OrdinalIgnoreCase, out var personenrest)
@@ -55,9 +61,9 @@ internal static partial class Pfadfeld
         return Kappe(pfad);
     }
 
-    // Der Verweis einer Herkunft steht im Pfad (Leitplanke 11, Angriffsmatrix I0108 H4): alles unter /api/aufgaben/*/herkunft wird
-    // zur Vorlage, ohne Groß/Klein, mit leeren Abschnitten (//api/…) und ohne Rücksicht darauf, ob eine Route passt.
-    private static bool LiegtUnterEinerHerkunft(string? pfad)
+    // Das Element eines Elementwegs steht im Pfad (Leitplanke 11, Angriffsmatrix I0108 H4, I0110 H4): alles unter /api/aufgaben/*/<menge>
+    // wird zur Vorlage, ohne Groß/Klein, mit leeren Abschnitten (//api/…) und ohne Rücksicht darauf, ob eine Route passt.
+    private static bool LiegtUnterDerAufgabe(string? pfad, string menge)
     {
         if (pfad is null)
         {
@@ -68,7 +74,7 @@ internal static partial class Pfadfeld
         return segmente.Length >= 4
             && string.Equals(segmente[0], "api", StringComparison.OrdinalIgnoreCase)
             && string.Equals(segmente[1], "aufgaben", StringComparison.OrdinalIgnoreCase)
-            && string.Equals(segmente[3], "herkunft", StringComparison.OrdinalIgnoreCase);
+            && string.Equals(segmente[3], menge, StringComparison.OrdinalIgnoreCase);
     }
 
     // Vor den Endungsprüfungen: ein Kürzel „info“ oder „bewegen“ unter …/rechte/ ist kein Info- oder Bewegungsweg.
