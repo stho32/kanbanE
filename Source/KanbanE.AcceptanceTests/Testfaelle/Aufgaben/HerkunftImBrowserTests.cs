@@ -472,6 +472,25 @@ public sealed class HerkunftImBrowserTests
         await seite.Aufgabenfenster.IstOffenAsync();
     }
 
+    // UX M2, Klasse: auch das Hinzufügen nach der Herabstufung — das Formular fällt mit der Lesefassung weg, der Fokus nicht auf BODY.
+    [Test]
+    public async Task M2_Wenn_jb_nach_der_Herabstufung_per_Enter_hinzufuegt_dann_Lesefassung_und_sichtbarer_Fokus_auf_der_Meldung()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await fall.GegebenJbBearbeitetEntwicklungAsync();
+        await using var seite = await fall.GegebenJbImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await fall.WennJbAufEntwicklungNurNochEingeladenIstAsync();
+
+        await herkunft.TippeUndDrueckeEnterAsync("I0007");
+
+        await herkunft.ZeigtKeineBedienelementeAsync();
+        await herkunft.ZeigtLeerzustandAsync();
+        await herkunft.FokusAufMeldungAsync("Du darfst die Herkunft dieser Aufgabe nicht mehr ändern.");
+    }
+
     // UX M3: echter 404 beim Entfernen (Zugriff entzogen, Ereignis noch nicht angekommen) — das Fenster liest nach und zeigt seinen
     // Rahmenzustand ohne die alte Aufgabe und ohne Aktionen; der Fokus liegt im Rahmen.
     [Test]
