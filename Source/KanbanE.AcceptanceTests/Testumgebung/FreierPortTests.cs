@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 namespace KanbanE.AcceptanceTests.Testumgebung;
@@ -48,6 +49,45 @@ public sealed class FreierPortTests
         using var port = FreierPort.Reserviere(KurzlebigePorts, [25000, 25001]);
 
         Assert.That(port.Nummer, Is.EqualTo(25001));
+    }
+
+    [Test]
+    public async Task Wenn_ein_zweiter_Prozess_den_ersten_Port_reserviert_dann_wird_bis_zu_seinem_Ende_der_zweite_Port_vergeben()
+    {
+        const int erster = 25000;
+        const int zweiter = 25001;
+        var ordner = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "kanbanE-testports"));
+        var sperrdatei = Path.Combine(ordner.FullName, $"{erster}.lock");
+        using var halter = HalteSperreInZweitemProzess(sperrdatei);
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        try
+        {
+            var meldung = await halter.StandardOutput.ReadLineAsync(frist.Token);
+            Assert.That(meldung, Is.EqualTo("gesperrt"), "Der zweite Prozess hält die Sperre vor der Vergabe");
+
+            using var waehrenddessen = FreierPort.Reserviere(KurzlebigePorts, [erster, zweiter]);
+            Assert.That(waehrenddessen.Nummer, Is.EqualTo(zweiter));
+        }
+        finally
+        {
+            halter.StandardInput.Close();
+            await halter.WaitForExitAsync(frist.Token);
+        }
+
+        Assert.That(halter.ExitCode, Is.Zero);
+        using var nachProzessende = FreierPort.Reserviere(KurzlebigePorts, [erster]);
+        Assert.That(nachProzessende.Nummer, Is.EqualTo(erster));
+    }
+
+    private static Process HalteSperreInZweitemProzess(string sperrdatei)
+    {
+        var start = new ProcessStartInfo("flock") { RedirectStandardOutput = true, RedirectStandardInput = true, UseShellExecute = false };
+        foreach (var argument in new[] { "--nonblock", "--no-fork", sperrdatei, "sh", "-c", "printf 'gesperrt\\n'; read -r ende || true" })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        return Process.Start(start) ?? throw new InvalidOperationException("Der Sperrprozess ließ sich nicht starten.");
     }
 
     [Test]

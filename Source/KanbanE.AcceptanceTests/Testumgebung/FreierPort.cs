@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 
@@ -8,6 +9,7 @@ internal static class FreierPort
 {
     private const int ErsterPort = 20000;
     private const int LetzterPort = 29999;
+    private const int LinuxEwouldblock = 11;
     private static readonly ConcurrentDictionary<int, byte> ReserviertePorts = new();
 
     public static Portreservierung Ermittle()
@@ -45,9 +47,10 @@ internal static class FreierPort
 
             try
             {
-                if (KannBinden(port))
+                var sperre = VersuchePortZuSperren(port);
+                if (sperre is not null)
                 {
-                    return new Portreservierung(port);
+                    return new Portreservierung(port, sperre);
                 }
             }
             catch
@@ -60,6 +63,27 @@ internal static class FreierPort
         }
 
         throw new InvalidOperationException($"Kein freier Testport in {ErsterPort}–{LetzterPort}.");
+    }
+
+    private static FileStream? VersuchePortZuSperren(int port)
+    {
+        var kannBinden = KannBinden(port);
+        if (!kannBinden)
+        {
+            return null;
+        }
+
+        var ordner = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "kanbanE-testports"));
+        var dateiname = port.ToString(CultureInfo.InvariantCulture) + ".lock";
+        var pfad = Path.Combine(ordner.FullName, dateiname);
+        try
+        {
+            return new FileStream(pfad, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (IOException fehler) when (fehler.HResult == LinuxEwouldblock)
+        {
+            return null;
+        }
     }
 
     private static bool KannBinden(int port)
@@ -91,18 +115,28 @@ internal static class FreierPort
         }
     }
 
-    internal sealed class Portreservierung(int port) : IDisposable
+    internal sealed class Portreservierung(int port, FileStream sperre) : IDisposable
     {
-        private int _freizugebenderPort = port;
+        private FileStream? _sperre = sperre;
 
         internal int Nummer { get; } = port;
 
         public void Dispose()
         {
-            var bisherReserviert = Interlocked.Exchange(ref _freizugebenderPort, 0);
-            if (bisherReserviert != 0)
+            var gehalteneSperre = Interlocked.Exchange(ref _sperre, null);
+            if (gehalteneSperre is null)
             {
-                ReserviertePorts.TryRemove(bisherReserviert, out _);
+                return;
+            }
+
+            try
+            {
+                // Die Datei muss dieselbe bleiben, solange ein anderer Prozess sie öffnen kann.
+                gehalteneSperre.Dispose();
+            }
+            finally
+            {
+                ReserviertePorts.TryRemove(Nummer, out _);
             }
         }
     }
