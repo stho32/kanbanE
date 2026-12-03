@@ -463,6 +463,40 @@ public sealed class KommentareImBrowserTests
             "der eigene genau einmal nach Antwort und Meldung, gleiche Texte mit verschiedenen Ids zweimal");
     }
 
+    [Test]
+    public async Task K6_A1_Wenn_mi_mit_Kommentarentwurf_die_Ansicht_wechselt_dann_verschwindet_der_Abschnitt_der_Entwurf_bleibt_Neues_kommt_dazu_und_Schliessen_fragt_im_Inhalt()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var kommentare = seite.Kommentare;
+        var ansichten = seite.Ansichten;
+        await kommentare.HatFeldAsync();
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await kommentare.KlickeInsFeldAsync();
+        await kommentare.SchreibeAsync("Halber **Satz**");
+
+        await ansichten.WaehleAsync("Zeiten");
+        await ansichten.IstGewaehltAsync("Zeiten");
+        await kommentare.FeldIstVerborgenAsync();
+        AufgabeLesen.DannIstAngehaengt(await fall.WennKommentiertWirdAsync(fall.Superadmin, fall.Login, "Während Zeiten"), "Während Zeiten", "sa");
+        await ansichten.WaehleAsync("Inhalt");
+        await kommentare.ZeigtAnzahlAsync(1);
+        Assert.That(await kommentare.TexteAsync(), Is.EqualTo(new[] { "Während Zeiten" }));
+        Assert.That(await kommentare.FeldwertAsync(), Is.EqualTo("Halber **Satz**"), "der Entwurf überlebt Hin und Zurück");
+
+        await ansichten.WaehleAsync("Zeiten");
+        await seite.Aufgabenfenster.DrueckeEscapeAsync();
+        await seite.Aufgabenfenster.IstOffenAsync();
+        await ansichten.IstGewaehltAsync("Inhalt");
+        await kommentare.ZeigtRueckfrageAsync("Dein Kommentar ist noch nicht gesendet.");
+        await kommentare.FokusLiegtAufAsync("Weiter bearbeiten");
+        await kommentare.KlickeAsync("Weiter bearbeiten");
+        Assert.That(await kommentare.FeldwertAsync(), Is.EqualTo("Halber **Satz**"));
+        await kommentare.DrueckeAsync("Control+Enter");
+        await kommentare.ZeigtAnzahlAsync(2);
+        Assert.That(await kommentare.TexteAsync(), Is.EqualTo(new[] { "Während Zeiten", "Halber Satz" }));
+    }
+
     private static IEnumerable<TestCaseData> Ausgaenge()
     {
         yield return new TestCaseData(Kommentarausgang.Serverfehler,

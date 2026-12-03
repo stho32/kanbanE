@@ -49,6 +49,8 @@ internal sealed class Kommentarabschnitt(IPage seite)
         await Assertions.Expect(Abschnitt.Locator("textarea, button#aufgabe-kommentare-senden")).ToHaveCountAsync(0);
     }
 
+    public async Task FeldIstVerborgenAsync() => await Assertions.Expect(Feld).ToBeHiddenAsync();
+
     public async Task HatFeldAsync() => await Assertions.Expect(Feld).ToBeVisibleAsync();
 
     // Elemente und Attribute aller gerenderten Kommentare gegen die feste Liste des Renderers (A00083) und sichere Links.

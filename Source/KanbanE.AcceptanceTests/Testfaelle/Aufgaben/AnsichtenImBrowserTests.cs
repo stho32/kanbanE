@@ -65,7 +65,8 @@ public sealed class AnsichtenImBrowserTests
         await ansichten.BereichZeigtAsync("Zeiten", "Noch keine Zeiten erfasst.");
 
         Assert.That(seite.ApiAnfragen.Where(anfrage => anfrage.Contains("/api/aufgaben", StringComparison.Ordinal)),
-            Is.EqualTo(new[] { $"GET /api/aufgaben/{fall.Login}" }), "genau ein Aufruf beim Öffnen");
+            Is.EquivalentTo(new[] { $"GET /api/aufgaben/{fall.Login}", $"GET /api/aufgaben/{fall.Login}/kommentare" }),
+            "beim Öffnen je ein Aufruf für Aufgabe und Kommentare (I0105), der Ansichtswechsel löst keinen weiteren aus");
 
         await fenster.KlickeSchliessenAsync();
         await fenster.IstZuAsync();
