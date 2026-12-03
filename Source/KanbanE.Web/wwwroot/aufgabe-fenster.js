@@ -201,6 +201,7 @@
     reiterlisteDomElement.setAttribute("aria-label", "Ansichten");
     reiterlisteDomElement.addEventListener("keydown", beiTasteImMenue);
     bandDomElement.append(reiterlisteDomElement);
+    haltDieBandhoeheFrei(bandDomElement);
     fragment.append(bandDomElement);
     menue = angeboteneAnsichten.map(function (ansicht) {
       const eintrag = { ansicht: ansicht, reiterDomElement: baueAnsichtsreiter(ansicht), bereichDomElement: baueAnsichtsbereich(ansicht), gezeichnet: false };
@@ -212,6 +213,20 @@
       return eintrag;
     });
     return fragment;
+  }
+
+  // Das Band haftet oben im scrollenden Bereich: dessen scroll-padding-top (CSS) folgt der tatsächlichen Höhe des Bands, auch wenn sich
+  // Schrift, Zoom oder eine Bildlaufleiste ändern; so landet ein fokussiertes Element nie unter dem Band.
+  function haltDieBandhoeheFrei(bandDomElement) {
+    const beobachter = new ResizeObserver(function () {
+      const rolleDomElement = bandDomElement.closest(".aufgabe-rolle");
+      if (rolleDomElement === null) {
+        return;
+      }
+
+      rolleDomElement.style.setProperty("--ansichten-band-hoehe", bandDomElement.getBoundingClientRect().height + "px");
+    });
+    beobachter.observe(bandDomElement);
   }
 
   function baueAnsichtsreiter(ansicht) {
@@ -272,6 +287,7 @@
       eintrag.ansicht.zeige(bereichDomElement, gezeigteAufgabe);
       eintrag.gezeichnet = true;
     } catch (fehler) {
+      console.error("Ansicht „" + eintrag.ansicht.name + "“ konnte nicht gezeichnet werden:", fehler);
       zeigeAnsichtsfehler(bereichDomElement);
     }
 

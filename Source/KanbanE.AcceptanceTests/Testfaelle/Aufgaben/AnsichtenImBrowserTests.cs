@@ -100,7 +100,8 @@ public sealed class AnsichtenImBrowserTests
         await ansichten.WaehleAsync("Details");
         await ansichten.BereichZeigtAsync("Details", "Probe gezeichnet");
         Assert.That(await ansichten.ZeichnungenAsync(), Is.EqualTo(2), "einmal gescheitert, einmal gelungen, danach nie neu");
-        Assert.That(seite.Konsolenfehler, Is.Empty);
+        Assert.That(seite.Konsolenfehler, Has.Count.EqualTo(1), "der gescheiterte Versuch steht einmal in der Konsole");
+        Assert.That(seite.Konsolenfehler[0], Does.Contain("Ansicht „details“ konnte nicht gezeichnet werden"));
     }
 
     [Test]
@@ -334,6 +335,31 @@ public sealed class AnsichtenImBrowserTests
         await ansichten.DrueckeAsync("Home");
         await PruefeSchmaleLageAsync(ansichten);
     }
+
+    public static IEnumerable<TestCaseData> BreitenM1() =>
+        Breiten().Select(fall => new TestCaseData(fall.Arguments).SetName(fall.TestName!.Replace("K6_B0552", "M1")));
+
+    // UX M1 (WCAG 2.4.11): das haftende Band darf den Tastaturfokus nicht verdecken; Probe wörtlich aus dem Bericht des UX-Reviews.
+    [TestCaseSource(nameof(BreitenM1))]
+    public async Task M1_Beim_Rueckwaerts_tabben_in_langem_Inhalt_liegt_der_Spaltenknopf_vollstaendig_unter_dem_Band(int breite, bool dunkel)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDieBeschreibungAsync(fall.Rechnung, LangeBeschreibung);
+        await using var seite = await fall.GegebenMiImBrowserAsync(new Darstellung(IstTouch: true, IstDunkel: dunkel));
+        var fenster = seite.Aufgabenfenster;
+        var ansichten = seite.Ansichten;
+        await fenster.SetzeBreiteAsync(breite, 530);
+        await fenster.KlickeKarteAsync("Rechnung prüfen");
+        await ansichten.IstGewaehltAsync("Inhalt");
+
+        await ansichten.TabbeZumLinkUndZurueckZumSpaltenknopfAsync("Ende");
+
+        Assert.That(await ansichten.FokusLiegtFreiVomBandAsync(), Is.EqualTo("frei"), "Beschriftung und Fokusring unterhalb des Bands");
+    }
+
+    private static string LangeBeschreibung => "[Anfang](https://example.org/anfang)\n\n"
+        + string.Join("\n\n", Enumerable.Range(1, 45).Select(nummer => $"Absatz {nummer} mit etwas Text, damit der Inhalt über das Fenster hinaus wächst."))
+        + "\n\n[Ende](https://example.org/ende)";
 
     private static async Task PruefeSchmaleLageAsync(Ansichtsmenue ansichten)
     {

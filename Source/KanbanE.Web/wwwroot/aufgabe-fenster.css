@@ -22,7 +22,8 @@
 .aufgabe-menue[hidden]{display:none}
 .aufgabe-menue button{width:100%;justify-content:flex-start}
 .aufgabe-dialog :focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
-.aufgabe-rolle{flex:1 1 auto;min-width:0;min-height:0;overflow:auto}
+/* scroll-padding-top hält beim Fokusscrollen die Höhe des haftenden Reiterbands frei (WCAG 2.4.11); aufgabe-fenster.js setzt die Variable aus der tatsächlichen Höhe. */
+.aufgabe-rolle{flex:1 1 auto;min-width:0;min-height:0;overflow:auto;scroll-padding-top:var(--ansichten-band-hoehe,0px)}
 /* Ansichtsmenü (Artboard D0011 #ansichten-*, M3 Tabs als Lesart): nur das Band scrollt waagerecht, es bleibt beim Scrollen oben stehen. */
 .ansichten-band{position:sticky;top:0;z-index:1;min-width:0;overflow-x:auto;background:var(--kd-surface);border-bottom:1px solid var(--kd-line);
   scrollbar-width:thin;scrollbar-color:var(--kd-muted) var(--kd-sunken)}

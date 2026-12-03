@@ -241,7 +241,7 @@ internal sealed class Aufgabenfenster(IPage seite, IBrowserContext kontext)
 
     public async Task<bool> SkriptLiefAsync() => await seite.EvaluateAsync<bool>("() => window.__x === 1");
 
-    public async Task SetzeBreiteAsync(int breite) => await seite.SetViewportSizeAsync(breite, 720);
+    public async Task SetzeBreiteAsync(int breite, int hoehe = 720) => await seite.SetViewportSizeAsync(breite, hoehe);
 
     public async Task<bool> ScrolltWaagerechtAsync() => await seite.EvaluateAsync<bool>("""
         () => {

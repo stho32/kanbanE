@@ -175,6 +175,56 @@ internal sealed class Ansichtsmenue(IPage seite)
         }
         """, new object[] { ansichtenAlsJson, angemeldet });
 
+    // Wandert mit Tab zum Link mit diesem Text, dann mit Umschalt+Tab zurück zum Spaltenknopf des Abschnitts „Felder“ (Tastatur, wie ein Mensch).
+    public async Task TabbeZumLinkUndZurueckZumSpaltenknopfAsync(string linktext)
+    {
+        await FokussiereAsync("Inhalt");
+        await ErreicheMitTasteAsync("Tab", "a", linktext);
+        await ErreicheMitTasteAsync("Shift+Tab", ".felder-gruppe[data-feld=spalte] button", null);
+    }
+
+    private async Task ErreicheMitTasteAsync(string taste, string selektor, string? text)
+    {
+        var besucht = new List<string>();
+        for (var versuch = 0; versuch < 60; versuch++)
+        {
+            await seite.Keyboard.PressAsync(taste);
+            var erreicht = await seite.EvaluateAsync<bool>("""
+                ([selektor, text]) => document.activeElement.matches(selektor) && (text === null || document.activeElement.textContent.startsWith(text))
+                """, new object?[] { selektor, text });
+            if (erreicht)
+            {
+                return;
+            }
+
+            besucht.Add(await seite.EvaluateAsync<string>("() => document.activeElement.tagName + ':' + document.activeElement.textContent.slice(0, 20)"));
+        }
+
+        Assert.Fail($"{taste} erreichte {selektor} {text} nicht; besucht: {string.Join(" | ", besucht)}");
+    }
+
+    // Liegt das Element mit Fokus samt Fokusring (Außenkante) vollständig unterhalb des haftenden Bands und im Sichtbereich des Fensters, und trifft
+    // sein Mittelpunkt es (nichts davor)? Ausgabe „frei“ oder die Abstände in Pixeln.
+    public async Task<string> FokusLiegtFreiVomBandAsync() => await seite.EvaluateAsync<string>("""
+        () => {
+          const aktiv = document.activeElement;
+          const rolle = aktiv.closest(".aufgabe-rolle");
+          const band = rolle.querySelector(".ansichten-band");
+          const rect = aktiv.getBoundingClientRect();
+          const rolleRect = rolle.getBoundingClientRect();
+          const stil = getComputedStyle(aktiv);
+          const ring = parseFloat(stil.outlineOffset) + parseFloat(stil.outlineWidth);
+          const abstandZumBand = rect.top - ring - band.getBoundingClientRect().bottom;
+          const abstandUnten = rolleRect.bottom - (rect.bottom + ring);
+          const treffer = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          const getroffen = treffer === aktiv || aktiv.contains(treffer);
+          if (abstandZumBand >= -0.5 && abstandUnten >= -0.5 && getroffen) {
+            return "frei";
+          }
+          return "Abstand zum Band " + abstandZumBand.toFixed(1) + " px, unten " + abstandUnten.toFixed(1) + " px, Mittelpunkt " + (getroffen ? "trifft" : "verdeckt");
+        }
+        """);
+
     // Schmale Breite: liegt der gewählte Reiter ganz im sichtbaren Teil des Bands, scrollt das Band in sich, nicht das Fenster?
     public async Task<string> LageImBandAsync() => await Menue.EvaluateAsync<string>("""
         menue => {
