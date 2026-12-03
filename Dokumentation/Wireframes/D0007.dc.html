@@ -368,7 +368,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 .rechte-bild .bahnen{width:100%}
 .rechte-bild .ka{min-height:30px}
 
-/* ── I0099: Karte öffnen; Metadaten als Vorgriff auf I0052 ── */
+/* ── I0099: Karte öffnen; I0052: Kartenmetadaten ── */
 #aufgabe-karte .fall,#aufgabe-kartenmetadaten .fall{min-width:0;max-width:100%}
 .aufgabe-board.bild{width:100%}
 .aufgabe-board .bahnen{height:232px}
@@ -449,6 +449,18 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .kopf206-leiste .kopf206-rechts{flex:none;gap:0;padding:0}
   .kopf206-leiste .kopf206-konto{justify-content:center}
 }
+/* I0052: schmaler Ausschnitt einer Spalte; die Karte wächst mit ihrem Inhalt. */
+.aufgabe-board.kartenmetadaten-grenzfall .bahnen{height:auto}
+.kartenmetadaten-grenzfall .bahn{flex:0 1 272px}
+.kartenmetadaten-grenzfall .aufgabe-meta>*{min-width:0;max-width:100%}
+/* Signalzeile aus I0110; die Palettenwerte entsprechen kd-tokens.css. */
+.kartenmetadaten-grenzfall[data-theme="light"]{--kd-c-violet-line:oklch(0.54 0.15 300)}
+.kartenmetadaten-grenzfall[data-theme="dark"]{--kd-c-violet-line:oklch(0.72 0.14 300)}
+.kartenmetadaten-grenzfall .signal-zeichen{display:flex;align-items:flex-start;gap:4px;margin:0;
+  font:inherit;overflow-wrap:anywhere;color:color-mix(in oklab,var(--kd-c-violet-line) 45%,var(--kd-text))}
+.kartenmetadaten-grenzfall .signal-zeichen svg{flex:none}
+.kartenmetadaten-grenzfall .signal-zeichen bdi{color:var(--kd-text)}
+
 </style>
 </helmet>
 </head>
@@ -480,7 +492,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#zustand-board-kein-board">kein Board beim Start</a></li>
     <li><a href="#zustand-board-aufgaben">Karten mit Aufgaben (I0094)</a></li>
     <li><a href="#aufgabe-karte">Karte als Link (I0099)</a></li>
-    <li><a href="#aufgabe-kartenmetadaten">Kartenmetadaten (Vorschau I0052)</a></li>
+    <li><a href="#aufgabe-kartenmetadaten">Kartenmetadaten (I0052)</a></li>
     <li><a href="#ziehen-gegriffen">Ziehen: gegriffen</a></li>
     <li><a href="#ziehen-einfuegemarke">Ziehen: Einfügemarke</a></li>
     <li><a href="#ziehen-leere-spalte">Ziehen: leere Spalte</a></li>
@@ -5773,8 +5785,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 </section>
 <section class="bst" id="aufgabe-kartenmetadaten">
   <div class="bst-kopf">
-    <h2>Kartenmetadaten · Vorschau auf I0052 <span class="id">#aufgabe-kartenmetadaten</span></h2>
-    <p>Klasse, Labels, Fälligkeit und Herkunft sind nicht Teil der Umsetzung von I0099.</p>
+    <h2>Kartenmetadaten · I0052 Karte zeigen <span class="id">#aufgabe-kartenmetadaten</span></h2>
+    <p>Klasse, Labels, Fälligkeit und Herkunft auf der Board-Karte · R00053.</p>
   </div>
   <div class="buehne">
 
@@ -5959,10 +5971,221 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       </div>
     </figure>
   </div>
+  <h3 id="aufgabe-kartenmetadaten-ueberlaenge">Überlänge und gemeinsame Zeilenfolge mit I0110</h3>
+  <p>Eine Spalte im Ausschnitt: 20 Labels mit je 50 Zeichen und ein Herkunftsverweis mit 100 Zeichen ohne Leerzeichen.
+    Die ruhende Fackel ist nur zum Abgleich mit <code>#signale-karte</code> dargestellt; sie bleibt Teil von I0110.</p>
+  <div class="buehne">
+    <figure class="fall" style="width:360px">
+      <figcaption class="fall-titel">Überlänge · Hell · 360 px</figcaption>
+      <div class="bild aufgabe-board kartenmetadaten-grenzfall s360 touch" data-theme="light" data-zustand="kartenmetadaten-ueberlaenge-hell-360">
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">1</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="kartenmetadaten-signal-hell-360"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen" id="kartenmetadaten-signal-hell-360" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                    <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>01AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>02AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>03AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>04AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>05AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>06AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>07AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>08AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>09AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>10AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>11AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>12AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>13AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>14AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>15AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>16AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>17AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>18AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>19AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>20AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                    <span class="mono"><span class="nur-screen">Herkunft: </span>kd:<bdi>QualitaetssicherungOberflaechenKompatibilitaetTestBoardOberflaecheAnmeldungKompatibilitaetRegression</bdi></span>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:360px">
+      <figcaption class="fall-titel">Überlänge · Dunkel · 360 px</figcaption>
+      <div class="bild aufgabe-board kartenmetadaten-grenzfall s360 touch" data-theme="dark" data-zustand="kartenmetadaten-ueberlaenge-dunkel-360">
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">1</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="kartenmetadaten-signal-dunkel-360"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen" id="kartenmetadaten-signal-dunkel-360" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                    <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>01AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>02AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>03AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>04AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>05AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>06AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>07AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>08AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>09AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>10AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>11AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>12AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>13AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>14AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>15AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>16AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>17AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>18AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>19AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>20AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                    <span class="mono"><span class="nur-screen">Herkunft: </span>kd:<bdi>QualitaetssicherungOberflaechenKompatibilitaetTestBoardOberflaecheAnmeldungKompatibilitaetRegression</bdi></span>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:320px">
+      <figcaption class="fall-titel">Überlänge · Hell · 320 px</figcaption>
+      <div class="bild aufgabe-board kartenmetadaten-grenzfall s360 touch" data-theme="light" data-zustand="kartenmetadaten-ueberlaenge-hell-320">
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">1</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="kartenmetadaten-signal-hell-320"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen" id="kartenmetadaten-signal-hell-320" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                    <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>01AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>02AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>03AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>04AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>05AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>06AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>07AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>08AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>09AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>10AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>11AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>12AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>13AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>14AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>15AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>16AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>17AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>18AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>19AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>20AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                    <span class="mono"><span class="nur-screen">Herkunft: </span>kd:<bdi>QualitaetssicherungOberflaechenKompatibilitaetTestBoardOberflaecheAnmeldungKompatibilitaetRegression</bdi></span>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall" style="width:320px">
+      <figcaption class="fall-titel">Überlänge · Dunkel · 320 px</figcaption>
+      <div class="bild aufgabe-board kartenmetadaten-grenzfall s360 touch" data-theme="dark" data-zustand="kartenmetadaten-ueberlaenge-dunkel-320">
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen">
+            <section class="bahn">
+              <h4 class="bahn-kopf">In Arbeit <span class="n">1</span></h4>
+              <ol class="karten" aria-label="In Arbeit">
+                <li class="ka">
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="kartenmetadaten-signal-dunkel-320"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <p class="signal-zeichen" id="kartenmetadaten-signal-dunkel-320" role="img" aria-label="Signal: Ich habe Fragen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
+                    <bdi>Ich habe Fragen</bdi>
+                  </p>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                    <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>01AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>02AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>03AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>04AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>05AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>06AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>07AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>08AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>09AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>10AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>11AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>12AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>13AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>14AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>15AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>16AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>17AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>18AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>19AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>20AnmeldungsintegrationOberflaechenregressionWebUI</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                    <span class="mono"><span class="nur-screen">Herkunft: </span>kd:<bdi>QualitaetssicherungOberflaechenKompatibilitaetTestBoardOberflaecheAnmeldungKompatibilitaetRegression</bdi></span>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
   <ul>
     <li>Eine bekannte Klasse (<code>bug</code>) trägt den Klassenfarbton des Boards.
       Ein Klassenschlüssel, den das Board nicht führt (<code>feature</code>), bleibt als ungefärbter Text lesbar.
       Labels und Herkunft sind Text, keine zusätzlichen Links; die Fälligkeit steht im deutschen Datumsformat.</li>
+    <li><b>Gemeinsame Reihenfolge:</b> Nummer und Titel als ein Link → Signalzeile direkt darunter (nur I0110) →
+      Klasse, Zuständige und Labels in dieser Reihenfolge → Fälligkeit und Herkunft in dieser Reihenfolge.
+      Fehlende Angaben erzeugen keine Leerzeile.</li>
+    <li><b>Empfehlung zur Freigabe:</b> Alle Labels in Aufgabenreihenfolge anzeigen. Die Marken fließen in neue
+      Zeilen; einzelne lange Labels und Verweise brechen bei Bedarf innerhalb des Worts um. Die Karte wächst
+      nach unten; es wird nichts abgeschnitten, ausgeblendet oder seitlich gescrollt.</li>
   </ul>
 </section>
 
