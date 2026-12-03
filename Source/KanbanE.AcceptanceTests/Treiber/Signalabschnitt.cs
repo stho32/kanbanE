@@ -183,6 +183,25 @@ internal sealed class Signalabschnitt
         }), { once: true })
         """);
 
+    // Eine späte Antwort eines anderen Abschnitts (die Herkunft) schiebt das Menü zwischen Drücken und Loslassen der Maustaste nach unten:
+    // 80 px neuer Inhalt über dem Abschnitt, sobald der Druck auf eine Option der Seite begonnen hat.
+    public async Task LasseBeimDruckAufEineOptionInhaltDarueberWachsenAsync() => await _seite.EvaluateAsync("""
+        () => document.addEventListener("pointerdown", ereignis => {
+            if (ereignis.target.closest(".signale-option") === null) {
+                return;
+            }
+
+            requestAnimationFrame(() => {
+                const abstand = document.createElement("div");
+                abstand.style.height = "80px";
+                document.querySelector("#aufgabe-fenster section[data-abschnitt='signale']").before(abstand);
+                window.inhaltIstGewachsen = true;
+            });
+        }, { capture: true, once: true })
+        """);
+
+    public Task<bool> InhaltIstGewachsenAsync() => _seite.EvaluateAsync<bool>("() => window.inhaltIstGewachsen === true");
+
     public async Task FokusAufEinstiegAsync() => await IstSichtbarFokussiertAsync(Einstieg);
 
     public async Task FokusAufZuruecknehmenAsync(string name) => await IstSichtbarFokussiertAsync(Zuruecknehmen(name));

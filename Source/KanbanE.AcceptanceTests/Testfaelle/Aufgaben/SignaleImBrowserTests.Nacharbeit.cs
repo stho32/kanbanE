@@ -289,6 +289,32 @@ public sealed partial class SignaleImBrowserTests
         Assert.That(signale.SchreibendeAnfragen(), Is.EqualTo(new[] { $"PUT /api/aufgaben/{fall.Login}/signale/wartet" }));
     }
 
+    // Nacharbeit 3: Eine späte Antwort eines anderen Abschnitts (die Herkunft) schob das Menü zwischen Drücken und Loslassen weg; der Klick fiel
+    // ins Leere, es ging kein PUT hinaus. Die Wahl gilt der Option, auf die der Druck traf.
+    [TestCase(false, TestName = "S_d_Mausklick_waehrend_das_Menue_nachrutscht_mit_Klickfokus")]
+    [TestCase(true, TestName = "S_d_Mausklick_waehrend_das_Menue_nachrutscht_in_einem_Browser_ohne_Klickfokus")]
+    public async Task S_d_Wenn_waehrend_des_Mausklicks_auf_eine_Option_Inhalt_darueber_nachwaechst_dann_geht_genau_ein_PUT_fuer_diese_Option_hinaus(bool ohneKlickfokus)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieSignalweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var signale = seite.Aufgabensignale;
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        if (ohneKlickfokus)
+        {
+            await signale.OhneKlickfokusAsync();
+        }
+
+        await signale.KlickeEinstiegAsync();
+        await signale.MenueIstOffenAsync();
+        await signale.LasseBeimDruckAufEineOptionInhaltDarueberWachsenAsync();
+        await signale.KlickeOptionAsync(Wartet);
+
+        Assert.That(await signale.InhaltIstGewachsenAsync(), Is.True, "die Probe hat das Menü wirklich verschoben");
+        await signale.ZeigtAsync(Wartet);
+        await signale.StatusAsync($"Signal „{Wartet}“ gesetzt.");
+        Assert.That(signale.SchreibendeAnfragen(), Is.EqualTo(new[] { $"PUT /api/aufgaben/{fall.Login}/signale/wartet" }));
+    }
+
     [TestCase(403, "zugriff.verweigert", "Du darfst die Signale dieser Aufgabe nicht mehr ändern.", TestName = "S_c_403_nennt_im_Fenster_den_Wortlaut")]
     [TestCase(404, "aufgabe.nicht-gefunden", "Die Aufgabe ist nicht mehr verfügbar.", TestName = "S_c_404_nennt_im_Fenster_den_Wortlaut")]
     [TestCase(400, "signal.zu-viele", "Höchstens 50 Signale an einer Aufgabe. Nimm zuerst eines zurück.", TestName = "S_c_zu_viele_Signale_nennt_im_Fenster_den_Wortlaut")]

@@ -28,6 +28,7 @@
   };
   const SETZEN = "setzen";
   const EINGABEN = ["keydown", "pointerdown", "wheel", "touchstart"];
+  const DRUCKTOLERANZ_IN_PIXELN = 6;
   let zustand = null;
 
   // Die Statusmeldung besteht aus Teilen: die Bezeichnung steht isoliert in einem eigenen bdi, ein Steuerzeichen darin dreht den Rest nicht um.
@@ -358,9 +359,35 @@
       optionDomElement.addEventListener("click", function () {
         setze(signal);
       });
+      optionDomElement.addEventListener("pointerdown", function (ereignis) {
+        merkeDruck(ereignis, signal, optionDomElement);
+      });
       menueDomElement.append(optionDomElement);
     });
     return menueDomElement;
+  }
+
+  // Zeichnet ein anderer Abschnitt (die Herkunft) zwischen Drücken und Loslassen, rutscht das Menü unter dem ruhenden Zeiger weg und der Klick
+  // erreicht die Option nicht mehr (kein gemeinsames Ziel von Druck und Loslassen). Die Wahl gilt der Option, auf die der Druck traf: lässt der
+  // Zeiger an derselben Stelle los und das Ziel ist nicht mehr diese Option, wählt das Loslassen sie. Ein Ziehen weg vom Druckpunkt wählt nichts.
+  function merkeDruck(druck, signal, optionDomElement) {
+    if (druck.button !== 0 || !druck.isPrimary) {
+      return;
+    }
+
+    const auftrag = zustand;
+    const beiEnde = function (ende) {
+      document.removeEventListener("pointerup", beiEnde, true);
+      document.removeEventListener("pointercancel", beiEnde, true);
+      const wanderteNicht = Math.hypot(ende.clientX - druck.clientX, ende.clientY - druck.clientY) <= DRUCKTOLERANZ_IN_PIXELN;
+      const verfehltDieOption = !(ende.target instanceof Node) || !optionDomElement.contains(ende.target);
+      const istNochAngeboten = zustand === auftrag && zustand.menueOffen && angebot().some(eintrag => eintrag.schluessel === signal.schluessel);
+      if (ende.type === "pointerup" && wanderteNicht && verfehltDieOption && istNochAngeboten) {
+        setze(signal);
+      }
+    };
+    document.addEventListener("pointerup", beiEnde, true);
+    document.addEventListener("pointercancel", beiEnde, true);
   }
 
   function baueStatus() {
