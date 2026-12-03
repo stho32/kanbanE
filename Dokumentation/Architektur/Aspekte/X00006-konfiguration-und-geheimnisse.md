@@ -42,3 +42,5 @@ Keine — geplant.
 ## Notizen / Quellen
 
 Durchsetzung (Makro): Test „gleicher Schlüssel in drei Quellen — Argument gewinnt"; Test „ungültiger Port — Exit 2"; Review-Punkt „keine Verbindungszeichenkette in Log oder Antwort"; Review-Punkt „`ca.key`/`server.key` mit `0600`, Ordner `0700`, kein Schlüssel in Log oder Antwort".
+
+Soll nach [ADR-0050](../../ADRs/0050-git-remotes-register-mit-id-zuordnungen-je-anwendung-klon-adresse-aus-basis-und-pfad-beim-lesen-keine-zugangsdaten-lesen-mit-key.md) (#203): Adressen im Register der Git-Remotes tragen nie Zugangsdaten — eine Basis mit Userinfo bei `https://` oder `…:…@` wird mit 400 `remote.basis-zugangsdaten` abgewiesen, Basis und Pfad stehen nie im Protokoll; der Zugang zum Remote liegt bei den Schlüsseln des Agenten, nicht in kanbanE. Durchsetzung: Grammatik-Tabelle als Einheitstest, Review-Punkt des security-reviewer.
