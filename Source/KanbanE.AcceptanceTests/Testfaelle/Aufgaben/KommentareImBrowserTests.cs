@@ -344,6 +344,46 @@ public sealed class KommentareImBrowserTests
         await seite.Aufgabenfenster.IstZuAsync();
     }
 
+    [TestCase(false, 0)]
+    [TestCase(false, 1000)]
+    [TestCase(true, 0)]
+    [TestCase(true, 1000)]
+    public async Task K6_Wenn_mi_nach_Neuladen_zwei_Entwuerfe_nacheinander_mit_Esc_verwirft_dann_bleibt_das_Fenster_beide_Male_offen_das_leere_Feld_fokussiert_und_erst_Esc_ohne_Entwurf_schliesst(
+        bool mitKlick, int pauseMillisekunden)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var kommentare = seite.Kommentare;
+        await kommentare.HatFeldAsync();
+        await seite.NeuLadenAsync();
+        await kommentare.HatFeldAsync();
+        seite.VergissApiAnfragen();
+
+        foreach (var entwurf in new[] { "Erster Entwurf", "Zweiter Entwurf" })
+        {
+            if (mitKlick)
+            {
+                await kommentare.KlickeInsFeldAsync();
+            }
+            else
+            {
+                await kommentare.ErreicheDasFeldPerTabAsync();
+            }
+
+            await kommentare.SchreibeAsync(entwurf);
+            await kommentare.DrueckeAsync("Escape");
+            await Task.Delay(pauseMillisekunden);
+
+            await seite.Aufgabenfenster.IstOffenAsync();
+            Assert.That(await kommentare.FeldwertAsync(), Is.Empty, entwurf);
+            await kommentare.FokusLiegtImFeldAsync();
+        }
+
+        Assert.That(seite.ApiAnfragen.Where(Kommentarabschnitt.IstAnhaengen), Is.Empty);
+        await kommentare.DrueckeAsync("Escape");
+        await seite.Aufgabenfenster.IstZuAsync();
+    }
+
     public enum Schliessweg
     {
         Kreuz,
