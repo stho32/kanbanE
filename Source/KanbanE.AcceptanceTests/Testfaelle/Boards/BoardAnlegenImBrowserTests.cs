@@ -51,6 +51,7 @@ public sealed class BoardAnlegenImBrowserTests
         var boards = seite.Boardumschalter;
         await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
         await PruefeEntwicklungAsync(boards);
+        await seite.Boardsicht.IstMitFertigerKopfzeileGeladenAsync();
 
         await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
         await boards.ZeigtFehlerAsync("Es gibt schon ein Board unter der Adresse entwicklung.", "Entwicklung", true);
@@ -164,12 +165,26 @@ public sealed class BoardAnlegenImBrowserTests
     }
 
     [TestCaseSource(nameof(AusgangMalWegMalRolle))]
-    public async Task Wenn_das_Popover_waehrend_der_Anfrage_verlassen_wird_dann_bleibt_der_Ausgang_sichtbar_und_angesagt(
-        Anlegeausgang ausgang, Verlassen weg, bool superadmin)
+    public Task Wenn_das_Popover_waehrend_der_Anfrage_verlassen_wird_dann_bleibt_der_Ausgang_sichtbar_und_angesagt(
+        Anlegeausgang ausgang, Verlassen weg, bool superadmin) =>
+        PruefeVerlassenWaehrendDerAnfrageAsync(ausgang, weg, superadmin, TimeSpan.Zero);
+
+    // Kontrollpaar: ein langsames Lesen des Boards darf den Ausgang nicht ändern, weil der Fall auf die geladene Board-Sicht wartet statt auf Zeit.
+    [TestCase(false)]
+    [TestCase(true)]
+    public Task Wenn_das_Lesen_des_Boards_zwei_Sekunden_dauert_dann_wartet_der_Fall_auf_die_geladene_Sicht(bool superadmin) =>
+        PruefeVerlassenWaehrendDerAnfrageAsync(Anlegeausgang.Angelegt, Verlassen.Tab, superadmin, TimeSpan.FromSeconds(2));
+
+    private static async Task PruefeVerlassenWaehrendDerAnfrageAsync(Anlegeausgang ausgang, Verlassen weg, bool superadmin, TimeSpan leseVerzoegerung)
     {
         await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
         await using var seite = superadmin ? await fall.GegebenDerSuperadminImBrowserAsync() : await fall.GegebenMiImBrowserAsync();
         var boards = seite.Boardumschalter;
+        if (leseVerzoegerung > TimeSpan.Zero)
+        {
+            await seite.Boardsicht.VerzoegereLesenUmAsync("entwicklung", leseVerzoegerung);
+        }
+
         if (weg == Verlassen.Kontoknopf)
         {
             await boards.SetzeSchmalenViewportAsync();
@@ -177,6 +192,7 @@ public sealed class BoardAnlegenImBrowserTests
 
         await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
         await PruefeEntwicklungAsync(boards);
+        await seite.Boardsicht.IstMitFertigerKopfzeileGeladenAsync();
         var titel = TitelFuer(ausgang);
         await boards.OeffneAnlegenAsync(titel);
 

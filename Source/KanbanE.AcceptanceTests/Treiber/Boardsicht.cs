@@ -17,6 +17,13 @@ internal sealed partial class Boardsicht(IPage seite)
 
     public Task IstImZustandAsync(string zustand) => Assertions.Expect(Bereich).ToHaveAttributeAsync("data-zustand", zustand);
 
+    // Die Kopfzeile ist fertig gezeichnet, wenn die Board-Sicht geladen ist und „Rechte“ sichtbar steht (kommt erst nach dem Lesen des Boards).
+    public async Task IstMitFertigerKopfzeileGeladenAsync()
+    {
+        await IstImZustandAsync("board");
+        await Assertions.Expect(seite.GetByRole(AriaRole.Link, new() { Name = "Rechte", Exact = true })).ToBeVisibleAsync();
+    }
+
     public async Task AdresseEndetAufAsync(string hash)
     {
         await Assertions.Expect(seite).ToHaveURLAsync(new Regex(Regex.Escape(hash) + "$"));
@@ -224,6 +231,15 @@ internal sealed partial class Boardsicht(IPage seite)
             }
 
             await route.AbortAsync("timedout");
+        });
+    }
+
+    public async Task VerzoegereLesenUmAsync(string slug, TimeSpan dauer)
+    {
+        await seite.RouteAsync(new Regex($"/api/boards/{Regex.Escape(slug)}\\?"), async route =>
+        {
+            await Task.Delay(dauer);
+            await route.ContinueAsync();
         });
     }
 
