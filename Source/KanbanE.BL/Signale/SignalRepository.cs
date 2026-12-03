@@ -13,6 +13,19 @@ public sealed class SignalRepository
          ORDER BY e.Position;
         """;
 
+    private const string LiesEingerichteteId = """
+        SELECT s.Id
+          FROM dbo.Signal            s
+          JOIN dbo.Signaleinrichtung e ON e.SignalId = s.Id
+         WHERE s.Schluessel = @Schluessel;
+        """;
+
+    private const string LiesId = """
+        SELECT Id
+          FROM dbo.Signal
+         WHERE Schluessel = @Schluessel;
+        """;
+
     // Die Obergrenze zählt Einrichtungen, nicht Identitäten (Angriffsmatrix I0110 M6); die Bereichssperre hält jeden weiteren Anleger
     // bis zum Ende der Transaktion auf, darum gibt es zwischen „Identität suchen“ und „anlegen“ keinen zweiten Schreiber (M7).
     private const string ZaehleSignaleFuerAnlage = """
@@ -69,6 +82,17 @@ public sealed class SignalRepository
     internal async Task<IReadOnlyList<Signal>> LiesAsync(CancellationToken ct = default) =>
         await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(LiesSignale, [], leser => new Signal(leser.GetString(0), leser.GetString(1), leser.GetString(2)), ct), ct);
+
+    internal Task<int?> EingerichteteIdAsync(string schluessel, CancellationToken ct) => LiesIdAsync(LiesEingerichteteId, schluessel, ct);
+
+    internal Task<int?> IdAsync(string schluessel, CancellationToken ct) => LiesIdAsync(LiesId, schluessel, ct);
+
+    private async Task<int?> LiesIdAsync(string sql, string schluessel, CancellationToken ct)
+    {
+        var ids = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(sql, [new("@Schluessel", schluessel)], leser => (int?)leser.GetInt32(0), ct), ct);
+        return ids.SingleOrDefault();
+    }
 
     internal async Task<SignalAusgang> AnlegenAsync(Signal signal, int benutzerId, DateTimeOffset jetzt, CancellationToken ct = default)
     {
