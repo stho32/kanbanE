@@ -8,7 +8,7 @@ public sealed partial class SignaleImBrowserTests
     private const string Neu = "Wartet auf Systemressourcen (neu)";
     private const string Geaendert = "Die Aufgabe wurde inzwischen geändert. Dein Entwurf bleibt erhalten.";
     private const string BeschreibungGeaendert = "Die Beschreibung wurde inzwischen geändert. Dein Entwurf bleibt erhalten.";
-    private const string Umgekehrt = "‮Rtl";
+    private const string Umgekehrt = "אבג Rtl";
 
     public enum Ausloeser
     {
@@ -234,7 +234,7 @@ public sealed partial class SignaleImBrowserTests
     }
 
     [Test]
-    public async Task S_a_Wenn_ein_Signalname_mit_Steuerzeichen_beginnt_dann_steht_jeder_Name_auf_der_Karte_in_einem_eigenen_bdi_und_die_Nachbarn_bleiben_lesbar()
+    public async Task S_a_Wenn_ein_Signalname_in_Rechts_nach_links_Schrift_beginnt_dann_steht_jeder_Name_auf_der_Karte_in_einem_eigenen_bdi_und_die_Nachbarn_bleiben_lesbar()
     {
         await using var fall = await AufgabeLesen.GegebenDieSignalweltAsync();
         await fall.GegebenDasSignalAsync("arr", Umgekehrt, "red");
@@ -250,7 +250,7 @@ public sealed partial class SignaleImBrowserTests
     }
 
     [Test]
-    public async Task S_a_Wenn_mi_ein_Signal_mit_Steuerzeichen_im_Namen_setzt_dann_steht_die_Bezeichnung_in_der_Statusmeldung_in_einem_eigenen_bdi()
+    public async Task S_a_Wenn_mi_ein_Signal_mit_Rechts_nach_links_Schrift_im_Namen_setzt_dann_steht_die_Bezeichnung_in_der_Statusmeldung_in_einem_eigenen_bdi()
     {
         await using var fall = await AufgabeLesen.GegebenDieSignalweltAsync();
         await fall.GegebenDasSignalAsync("arr", Umgekehrt, "red");
