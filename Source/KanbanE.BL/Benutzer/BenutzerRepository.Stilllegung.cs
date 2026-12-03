@@ -16,7 +16,8 @@ public sealed partial class BenutzerRepository
                     END AS BIT) AS IstGeloescht
           FROM dbo.Person   p WITH (UPDLOCK, ROWLOCK)
           JOIN dbo.Benutzer b WITH (UPDLOCK, ROWLOCK) ON b.PersonId = p.Id
-         WHERE p.Kuerzel = @Kuerzel;
+         WHERE p.Kuerzel COLLATE Latin1_General_100_BIN2 = @Kuerzel COLLATE Latin1_General_100_BIN2
+           AND DATALENGTH(p.Kuerzel)                     = DATALENGTH(@Kuerzel);
         """;
 
     private const string MarkiereNochNichtGeloeschten = """

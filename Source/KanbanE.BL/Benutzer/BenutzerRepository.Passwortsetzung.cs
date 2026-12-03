@@ -17,6 +17,7 @@ public sealed partial class BenutzerRepository : IPasswortsetzRepository
           FROM dbo.Benutzer b
           JOIN dbo.Person   p ON p.Id = b.PersonId
          WHERE p.Kuerzel COLLATE Latin1_General_100_BIN2 = @Kuerzel COLLATE Latin1_General_100_BIN2
+           AND DATALENGTH(p.Kuerzel)                     = DATALENGTH(@Kuerzel)
         """;
 
     private const string SetzePasswortUndPflicht = """

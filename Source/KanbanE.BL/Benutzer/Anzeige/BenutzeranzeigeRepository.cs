@@ -13,7 +13,8 @@ internal sealed class BenutzeranzeigeRepository(string verbindung)
         SELECT b.Id, p.Kuerzel, p.Name, b.IstSuperadmin
           FROM dbo.Person   p
           JOIN dbo.Benutzer b WITH (UPDLOCK, ROWLOCK) ON b.PersonId = p.Id
-         WHERE p.Kuerzel = @Kuerzel
+         WHERE p.Kuerzel COLLATE Latin1_General_100_BIN2 = @Kuerzel COLLATE Latin1_General_100_BIN2
+           AND DATALENGTH(p.Kuerzel)                     = DATALENGTH(@Kuerzel)
            AND b.GeloeschtAm IS NULL;
         """;
 
@@ -28,7 +29,8 @@ internal sealed class BenutzeranzeigeRepository(string verbindung)
         SELECT b.Id, p.Kuerzel, p.Name, b.IstSuperadmin
           FROM dbo.Person   p
           JOIN dbo.Benutzer b ON b.PersonId = p.Id
-         WHERE p.Kuerzel = @Kuerzel
+         WHERE p.Kuerzel COLLATE Latin1_General_100_BIN2 = @Kuerzel COLLATE Latin1_General_100_BIN2
+           AND DATALENGTH(p.Kuerzel)                     = DATALENGTH(@Kuerzel)
            AND b.GeloeschtAm IS NULL;
         """;
 

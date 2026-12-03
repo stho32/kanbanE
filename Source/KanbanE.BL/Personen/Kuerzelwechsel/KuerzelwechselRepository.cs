@@ -55,13 +55,15 @@ internal sealed class KuerzelwechselRepository
            SET AbgeloestAm            = @Zeitpunkt,
                AbgeloestVonBenutzerId = @HandelnderBenutzerId
         OUTPUT inserted.Id INTO @Abgeloest
-         WHERE PersonId = @PersonId
-           AND Kuerzel  = @Alt;
+         WHERE PersonId            = @PersonId
+           AND Kuerzel             = @Alt
+           AND DATALENGTH(Kuerzel) = DATALENGTH(@Alt);
 
         SELECT a.Id, n.Id
           FROM @Abgeloest          a
          CROSS JOIN dbo.Kuerzelregister n
-         WHERE n.Kuerzel = @Neu;
+         WHERE n.Kuerzel             = @Neu
+           AND DATALENGTH(n.Kuerzel) = DATALENGTH(@Neu);
         """;
 
     private readonly BenutzerEreignisRepository _verlauf = new();
