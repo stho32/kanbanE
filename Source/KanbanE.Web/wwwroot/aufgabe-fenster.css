@@ -17,7 +17,7 @@
 .aufgabe-knopf:hover,.aufgabe-knopf[aria-expanded=true]{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
 .aufgabe-x{min-width:max(var(--kd-ziel),var(--kd-row));padding:0;font-size:16px}
 .aufgabe-aktionen{position:relative}
-.aufgabe-menue{position:absolute;z-index:1;right:0;top:calc(100% + 4px);width:176px;padding:4px;
+.aufgabe-menue{position:absolute;z-index:2;right:0;top:calc(100% + 4px);width:176px;padding:4px;
   border:1px solid var(--kd-line-strong);background:var(--kd-surface);box-shadow:var(--kd-shadow)}
 .aufgabe-menue[hidden]{display:none}
 .aufgabe-menue button{width:100%;justify-content:flex-start}
