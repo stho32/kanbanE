@@ -98,4 +98,27 @@ public sealed class KuerzelInDerBenutzerverwaltungImBrowserTests
 
         await Expect(browser.Kuerzel.HinweisBeimAnlegenEinesBenutzers).ToHaveTextAsync("Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.");
     }
+
+    // Nacharbeit 3 (R00052 US-3, Entwicklertest 202-entwicklertester-1): die Meldung am Kürzelfeld des Anlegens nennt frühere Kürzel,
+    // gleich für ein abgelöstes (pk) und ein aktuell vergebenes Kürzel (pko); Eingaben bleiben, das Passwortfeld ist leer, es entsteht kein Benutzer.
+    [TestCase("pk")]
+    [TestCase("pko")]
+    public async Task US3_Wenn_beim_Benutzeranlegen_ein_vergebenes_oder_abgeloestes_Kuerzel_gewaehlt_wird_dann_nennt_die_Meldung_am_Kuerzelfeld_auch_fruehere_Kuerzel(string kuerzel)
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
+        await welt.WennDerSuperadminAendertUndBestaetigtAsync("pk", "pko", "Prüfagent");
+        await using var browser = await welt.ImBrowserAsync(true);
+        var maske = browser.Benutzer;
+        await maske.OeffneUeberKontoUndNavigationAsync();
+
+        await maske.OeffneAnlegenAsync();
+        await maske.FuelleAusAsync("neuer", kuerzel, "Neuer Benutzer", "ein-sehr-langes-passwort-1");
+        await maske.KlickeAnlegenAsync();
+
+        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.");
+        await Expect(maske.Feld("kuerzel")).ToHaveValueAsync(kuerzel);
+        await Expect(maske.Feld("anmeldename")).ToHaveValueAsync("neuer");
+        await Expect(maske.Passwortfeld).ToHaveValueAsync("");
+    }
 }

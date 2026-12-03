@@ -15,7 +15,7 @@
     ["name.ungueltig", ["name", "Gib einen Namen mit 1 bis 200 Zeichen ohne Steuerzeichen ein."]],
     ["passwort.zu-kurz", ["passwort", "Das Passwort ist zu kurz. Verwende mindestens 12 Zeichen."]],
     ["passwort.zu-lang", ["passwort", "Das Passwort ist zu lang. Verwende höchstens 128 Zeichen."]],
-    ["benutzer.kuerzel-vergeben", ["kuerzel", `Das Kürzel ist schon vergeben; ${vergebenHinweis}`]],
+    ["benutzer.kuerzel-vergeben", ["kuerzel", "Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben."]],
     ["benutzer.anmeldename-vergeben", ["anmeldename", `Der Anmeldename ist schon vergeben; ${vergebenHinweis}`]],
     ["recht.fehlt", ["", "Nur der Superadmin darf Benutzer verwalten."]]
   ]);

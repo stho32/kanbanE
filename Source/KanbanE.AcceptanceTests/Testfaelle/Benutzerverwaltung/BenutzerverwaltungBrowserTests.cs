@@ -160,7 +160,7 @@ public class BenutzerverwaltungBrowserTests
             (400, "name.ungueltig", "name", "Gib einen Namen mit 1 bis 200 Zeichen", true),
             (400, "passwort.zu-kurz", "passwort", "Das Passwort ist zu kurz.", true),
             (400, "passwort.zu-lang", "passwort", "Das Passwort ist zu lang.", true),
-            (409, "benutzer.kuerzel-vergeben", "kuerzel", "auch gelöschte Namen bleiben vergeben", false),
+            (409, "benutzer.kuerzel-vergeben", "kuerzel", "Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben", false),
             (409, "benutzer.anmeldename-vergeben", "anmeldename", "auch gelöschte Namen bleiben vergeben", false),
             (403, "recht.fehlt", "", "Nur der Superadmin darf Benutzer verwalten.", false),
             (418, "benutzer.unerwartet", "", "Fehlercode: benutzer.unerwartet.", false)
@@ -210,7 +210,7 @@ public class BenutzerverwaltungBrowserTests
         await maske.OeffneAnlegenAsync();
         await maske.FuelleAusAsync("jonas", "jb", "Jonas Berger", Verwaltung.PasswortVonJb);
         await maske.KlickeAnlegenAsync();
-        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Das Kürzel ist schon vergeben; auch gelöschte Namen bleiben vergeben.");
+        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.");
         await Expect(maske.Passwortfeld).ToHaveValueAsync("");
         await maske.FuelleAusAsync("jb", "jb2", "Jonas Berger", Verwaltung.PasswortVonJb);
         await maske.KlickeAnlegenAsync();
