@@ -54,6 +54,7 @@ public sealed class QuelltextTests
         yield return new TestCaseData("$\"\"\"{x}\"\"\" + '{'").SetArgDisplayNames("roh interpoliert");
         yield return new TestCaseData("$$\"\"\"{{x}} { \"\"\"").SetArgDisplayNames("roh interpoliert mit zwei Dollarzeichen");
         yield return new TestCaseData("$\"\"\"{\"}\"}\"\"\"").SetArgDisplayNames("roh interpoliert mit String im Loch");
+        yield return new TestCaseData("$\"\"\"{ \"\"\"{\"\"\" }\"\"\"").SetArgDisplayNames("roh interpoliert mit rohem String im Loch");
         yield return new TestCaseData("// {\n").SetArgDisplayNames("Zeilenkommentar");
         yield return new TestCaseData("/* { */").SetArgDisplayNames("Blockkommentar auf");
         yield return new TestCaseData("/* } \" */").SetArgDisplayNames("Blockkommentar zu mit Anführungszeichen");
