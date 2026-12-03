@@ -115,6 +115,22 @@ public sealed partial class SignaleImBrowserTests
     }
 
     [Test]
+    public async Task M2_Wenn_neben_das_offene_Menue_geklickt_wird_ohne_dass_der_Fokus_wechselt_dann_schliesst_es_und_sendet_nichts()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieSignalweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var signale = seite.Aufgabensignale;
+        await signale.DruckAufDieUeberschriftBehaeltDenFokusAsync();
+        await signale.OeffneMenueMitTastaturAsync();
+
+        await signale.KlickeDanebenAsync();
+
+        await signale.MenueIstZuAsync();
+        await seite.Aufgabenfenster.IstOffenAsync();
+        Assert.That(signale.SchreibendeAnfragen(), Is.Empty);
+    }
+
+    [Test]
     public async Task M3_Wenn_der_Superadmin_nach_dem_Laden_des_Boards_ein_Signal_einrichtet_und_mi_es_waehlt_dann_zeigt_die_Karte_Bezeichnung_und_Farbe_ohne_Neuladen()
     {
         await using var fall = await AufgabeLesen.GegebenDieSignalweltAsync();

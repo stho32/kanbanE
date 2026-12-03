@@ -190,6 +190,15 @@ internal sealed class Signalabschnitt
         Assert.Fail($"Option {name} nicht erreicht");
     }
 
+    // Ein Druck auf die Überschrift behält den Fokus, wo er ist: kein focusout, nur der Klick sagt, dass daneben geklickt wurde.
+    public async Task DruckAufDieUeberschriftBehaeltDenFokusAsync() => await _seite.EvaluateAsync("""
+        () => document.addEventListener("mousedown", ereignis => {
+            if (ereignis.target.closest("section[data-abschnitt='signale'] h3") !== null) {
+                ereignis.preventDefault();
+            }
+        }, true)
+        """);
+
     public async Task<string> AktivesElementAsync() =>
         await _seite.EvaluateAsync<string>("() => document.activeElement?.tagName ?? 'keines'");
 
