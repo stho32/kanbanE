@@ -1,0 +1,21 @@
+/* Abschnitt „Signale“ im Aufgabenfenster (Artboard D0011 #signale-*, PO #110): rechts bei den Daten nach „Herkunft“, Bezeichnung immer als
+   Text neben der Farbe; die Farbe ist die Linie der Palette, zu 45 % mit der Textfarbe gemischt (Kontrast ≥ 4,5:1 in beiden Themen). */
+.signale-modul{display:grid;min-width:0;gap:8px;margin-block:16px 0;overflow-wrap:anywhere}
+.aufgabe-daten .signale-modul h3{margin:0;padding-block-end:6px;border-bottom:1px solid var(--kd-line)}
+.signale-modul p{margin:0}
+.signale-modul [hidden]{display:none}
+.signale-leise{font-size:12px;color:var(--kd-muted)}
+.signale-liste{list-style:none;padding:0;margin:0}
+.signale-eintrag{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:4px 0;border-bottom:1px solid var(--kd-line);min-height:var(--kd-row)}
+.signale-wert{min-width:0;overflow-wrap:anywhere;user-select:text;font-weight:500;unicode-bidi:isolate}
+.signale-entfernt{display:grid;font-weight:400}
+.signal-farbig{color:color-mix(in oklab,var(--signal-linie) 45%,var(--kd-text))}
+.signale-zurueck{flex:none;color:var(--kd-accent-ink)}
+.signale-setzen{justify-self:start;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.signale-modul button[aria-disabled=true],.signale-modul button:disabled{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.signale-auswahl{display:grid;max-block-size:calc(4 * max(var(--kd-ziel),var(--kd-row)) + 8px);overflow-y:auto;
+  padding:4px;border:1px solid var(--kd-line-strong);background:var(--kd-surface);box-shadow:var(--kd-shadow)}
+.signale-option{width:100%;justify-content:flex-start;text-align:start;padding-block:4px;white-space:normal}
+.signale-option bdi{min-width:0;overflow-wrap:anywhere}
+.signale-hinweis{padding:8px;overflow-wrap:anywhere}
