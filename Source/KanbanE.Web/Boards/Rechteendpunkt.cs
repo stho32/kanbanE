@@ -101,6 +101,12 @@ internal sealed class Rechteendpunkt(RechteLesen lesen, RechtSetzen setzen, Rech
                 return new Rohkoerper.KoerperAbgewiesen("anfrage.zu-gross");
             }
 
+            var istText = Jsonanfrage.IstTextgueltig(bytes);
+            if (!istText)
+            {
+                return new Rohkoerper.KoerperAbgewiesen("anfrage.ungueltig");
+            }
+
             return new Rohkoerper.KoerperGelesen(bytes);
         }
         catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)

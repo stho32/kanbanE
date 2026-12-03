@@ -3,7 +3,7 @@ using KanbanE.BL.Aufgaben.Aendern;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Liest den Körper eines PATCH ohne Jsonanfrage.Textfeld: dort wären „fehlt“, „kein Text“ und „einzelnes Ersatzzeichen“ gleich,
+// Liest den Körper eines PATCH ohne Jsonanfrage.Textfeld: dort wären „fehlt“ und „kein Text“ gleich,
 // hier ist nur „fehlt“ ein „bleibt“ (Angriffsmatrix I0102 C9, D2; I0101 C2). Doppelte und unbekannte Felder sind keine Lesart (E2, C1).
 // Ein Wert falschen Typs bekommt den Code seines Felds, nie „bleibt“; die Klasse kennt nur klasse.unbekannt (Entscheidung F5).
 internal static class Aenderungsanfrageleser
@@ -37,7 +37,7 @@ internal static class Aenderungsanfrageleser
         var felder = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (var feld in objekt.EnumerateObject())
         {
-            var name = LiesName(feld);
+            var name = feld.Name;
             var istBekanntUndEinmalig = name is Beschreibungsfeld or Versionsfeld or Titelfeld or Klassenfeld or Labelsfeld or Faelligkeitsfeld
                 && felder.TryAdd(name, feld.Value);
             if (!istBekanntUndEinmalig)
@@ -94,14 +94,7 @@ internal static class Aenderungsanfrageleser
             return null;
         }
 
-        try
-        {
-            return feld.GetString();
-        }
-        catch (InvalidOperationException)
-        {
-            return null;
-        }
+        return feld.GetString();
     }
 
     // null entfernt (Klasse, Fälligkeit); Text ist der Wert; alles andere ist kein Wert dieses Felds.
@@ -149,20 +142,7 @@ internal static class Aenderungsanfrageleser
         return labels;
     }
 
-    // Ein einzelnes Ersatzzeichen im Feldnamen lässt Name werfen; ein solcher Name ist nie ein bekanntes Feld.
-    private static string? LiesName(JsonProperty feld)
-    {
-        try
-        {
-            return feld.Name;
-        }
-        catch (InvalidOperationException)
-        {
-            return null;
-        }
-    }
-
-    // null entfernt die Beschreibung wie "" (E4); ein einzelnes Ersatzzeichen lässt GetString werfen.
+    // null entfernt die Beschreibung wie "" (E4).
     private static string? LiesBeschreibung(JsonElement feld)
     {
         if (feld.ValueKind == JsonValueKind.Null)
@@ -175,14 +155,7 @@ internal static class Aenderungsanfrageleser
             return null;
         }
 
-        try
-        {
-            return feld.GetString();
-        }
-        catch (InvalidOperationException)
-        {
-            return null;
-        }
+        return feld.GetString();
     }
 
     private static Versionswert? LiesVersion(JsonElement feld)
