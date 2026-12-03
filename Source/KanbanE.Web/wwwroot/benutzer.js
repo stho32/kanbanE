@@ -7,7 +7,6 @@
   const route = "#/instanz/benutzer";
   const pfad = "/api/benutzer";
   const proSeite = 40;
-  const superadminKuerzel = "sa";
   const hoechsteSuchlaenge = 64;
   const vergebenHinweis = "auch gelöschte Namen bleiben vergeben.";
   const meldungen = new Map([
@@ -95,6 +94,7 @@
     kanbanE.passwortNeuSetzen.verwirf();
     kanbanE.benutzerverlauf.verwirf();
     kanbanE.benutzerLoeschen.verwirf();
+    kanbanE.kuerzelAendern.verwirf();
     seite.setzeSichtbar("benutzer-ohne-recht", false);
   }
 
@@ -290,10 +290,15 @@
 
   // Das Passwort des Superadmin setzt nur er selbst oder der Notweg am Server; den Verlauf gibt es bei jedem Benutzer.
   // Den Superadmin und bereits Gelöschte kann niemand löschen, und ein Gelöschter bekommt kein neues Passwort.
+  // Den Superadmin erkennt die Liste am Feld istSuperadmin, nie am Kürzel: es ist änderbar (R00052).
   function aktionszelle(eintrag, istGeloescht) {
     const zelleDomElement = neuesElement("span", "benutzer-aktionen");
     zelleDomElement.setAttribute("role", "cell");
-    const istSuperadmin = eintrag.kuerzel === superadminKuerzel;
+    const istSuperadmin = eintrag.istSuperadmin === true;
+    if (!istGeloescht) {
+      zelleDomElement.append(aktionsknopf("kuerzel", "Kürzel ändern", eintrag, oeffneKuerzelAendern));
+    }
+
     if (!istSuperadmin && !istGeloescht) {
       zelleDomElement.append(aktionsknopf("passwort", "Passwort setzen", eintrag, oeffnePasswortSetzen));
     }
@@ -326,6 +331,25 @@
         ladeListe();
       },
       nachUnbekannt: () => ladeListe(),
+      nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
+    });
+  }
+
+  function oeffneKuerzelAendern(eintrag, knopfDomElement) {
+    element("benutzer-erfolg").textContent = "";
+    kanbanE.kuerzelAendern.oeffne({
+      kuerzel: eintrag.kuerzel,
+      name: eintrag.name,
+      ausloeserDomElement: knopfDomElement,
+      nachErfolg: (kuerzel, name) => {
+        element("benutzer-erfolg").textContent = `„${name}“ heißt jetzt ${kuerzel}.`;
+        fokusNachDemLaden = { kuerzel, aktion: "kuerzel" };
+        ladeListe();
+      },
+      nachNeuLaden: () => {
+        fokusNachDemLaden = { kuerzel: eintrag.kuerzel, aktion: "kuerzel" };
+        ladeListe();
+      },
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
     });
   }

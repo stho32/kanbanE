@@ -1,0 +1,61 @@
+using KanbanE.AcceptanceTests.Testsprache.Personen;
+using static Microsoft.Playwright.Assertions;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Benutzerverwaltung;
+
+// B0625, B0626 (R00052 K6, D0004): die Liste erkennt den Superadmin am Feld istSuperadmin; jede aktive Zeile bietet „Kürzel ändern“
+// mit demselben Dialog wie die Personenseite; der Verlauf nennt den Wechsel. Mutant „Erkennung am Kürzel sa“: root bekäme „Löschen“.
+[TestFixture]
+[Category("Akzeptanz")]
+public sealed class KuerzelInDerBenutzerverwaltungImBrowserTests
+{
+    [TestCase(false, 1120)]
+    [TestCase(true, 360)]
+    public async Task K6_Wenn_sa_root_heisst_dann_bietet_root_weder_Passwort_noch_Loeschen_und_jb_wechselt_ueber_den_Dialog_mit_Verlauf(bool dunkel, int breite)
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        Assert.That((await welt.LegeBenutzerAnAsync("ab", "ab")).Status, Is.EqualTo(201));
+        await welt.WennDerSuperadminAendertUndBestaetigtAsync("sa", "root", "Superadmin");
+        await using var browser = await welt.ImBrowserAsync(true, dunkel, breite);
+        var benutzer = browser.Benutzer;
+        var dialog = browser.Kuerzel;
+
+        await benutzer.OeffneAdresseAsync(Treiber.Benutzermaske.Listenroute);
+        await Expect(benutzer.Liste).ToBeVisibleAsync();
+
+        await Expect(benutzer.ZeileVon("root").Locator("button[data-aktion]")).ToHaveCountAsync(2);
+        await Expect(benutzer.ZeileVon("root").Locator("button[data-aktion=kuerzel]")).ToHaveCountAsync(1);
+        await Expect(benutzer.ZeileVon("root").Locator("button[data-aktion=loeschen]")).ToHaveCountAsync(0);
+        await Expect(benutzer.PasswortSetzenKnopf("root")).ToHaveCountAsync(0);
+        foreach (var kuerzel in new[] { "jb", "ab", "mi" })
+        {
+            await Expect(benutzer.ZeileVon(kuerzel).Locator("button[data-aktion]")).ToHaveCountAsync(4);
+        }
+
+        await benutzer.ZeileVon("jb").Locator("button[data-aktion=kuerzel]").ClickAsync();
+        await Expect(dialog.Dialog).ToBeVisibleAsync();
+        await dialog.PruefeFolgenAsync("jbx");
+        await Expect(dialog.Folgensaetze.Last).ToHaveTextAsync("Anmeldename und Passwort bleiben unverändert.");
+        await dialog.Bestaetigung.CheckAsync();
+        await dialog.KuerzelAendern.ClickAsync();
+
+        await Expect(benutzer.Erfolg).ToHaveTextAsync("„Testbenutzer“ heißt jetzt jbx.");
+        await Expect(benutzer.ZeileVon("jbx").Locator("button[data-aktion=kuerzel]")).ToBeFocusedAsync();
+        await benutzer.OeffneVerlaufAsync("jbx");
+        await Expect(benutzer.Verlaufszeilen.First).ToContainTextAsync("Kürzel geändert: jb → jbx");
+        await Expect(benutzer.Verlaufszeilen.First).ToContainTextAsync("Superadmin (root)");
+        Assert.That(dialog.Wechselanfragen, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_der_Superadmin_einen_Benutzer_anlegen_will_dann_nennt_der_Hinweis_die_Folgen_statt_nicht_aenderbar()
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        await using var browser = await welt.ImBrowserAsync(true);
+        await browser.Benutzer.OeffneUeberKontoUndNavigationAsync();
+
+        await browser.Benutzer.OeffneAnlegenAsync();
+
+        await Expect(browser.Kuerzel.HinweisBeimAnlegenEinesBenutzers).ToHaveTextAsync("Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.");
+    }
+}
