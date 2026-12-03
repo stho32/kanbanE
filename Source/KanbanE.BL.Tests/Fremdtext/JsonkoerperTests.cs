@@ -83,6 +83,8 @@ public sealed class JsonkoerperTests
     [TestCase("C3 Komma am Ende", "{\"titel\":\"t\",}")]
     [TestCase("C5 Wurzel ist eine Liste", "[\"\\ud800\"]")]
     [TestCase("C5 Wurzel ist ein Text", "\"\\ud800\"")]
+    [TestCase("Wurzel ist eine gültige Liste", "[\"a\"]")]
+    [TestCase("Wurzel ist eine Zahl", "1")]
     [TestCase("leerer Körper", "")]
     public void Wenn_der_Koerper_an_irgendeiner_Stelle_kein_Text_ist_dann_liest_die_Tuer_kein_Objekt(string fall, string koerper)
     {
