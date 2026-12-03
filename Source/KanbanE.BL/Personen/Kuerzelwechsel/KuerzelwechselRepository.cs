@@ -18,6 +18,15 @@ internal sealed class KuerzelwechselRepository
            AND DATALENGTH(p.Kuerzel)                     = DATALENGTH(@Kuerzel);
         """;
 
+    // Lesen ohne Sperre für das Zählen der Folgen: ein Anlegen oder Wechseln wartet nicht darauf; geschrieben wird erst unter SperrePersonNachKuerzel.
+    private const string LiesPersonNachKuerzel = """
+        SELECT p.Id, p.Kuerzel, p.Name, p.Art, b.Id
+          FROM dbo.Person   p
+          LEFT JOIN dbo.Benutzer b ON b.PersonId = p.Id
+         WHERE p.Kuerzel COLLATE Latin1_General_100_BIN2 = @Kuerzel COLLATE Latin1_General_100_BIN2
+           AND DATALENGTH(p.Kuerzel)                     = DATALENGTH(@Kuerzel);
+        """;
+
     // Eine Erwähnung ist @ und das Kürzel ohne Unterschied der Groß- und Kleinschreibung, danach Textende oder ein Zeichen
     // außer a–z und 0–9 (R00052, Angriffsmatrix E5). Das Muster entsteht aus dem gespeicherten
     // Kürzel der Person, nie aus der Eingabe (Z4), und enthält damit keine Platzhalter.
@@ -68,9 +77,15 @@ internal sealed class KuerzelwechselRepository
 
     private readonly BenutzerEreignisRepository _verlauf = new();
 
-    public async Task<Kuerzelziel?> SperreZielAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
+    public Task<Kuerzelziel?> SperreZielAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct) =>
+        LiesZielMitAsync(transaktion, SperrePersonNachKuerzel, kuerzel, ct);
+
+    public Task<Kuerzelziel?> LiesZielAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct) =>
+        LiesZielMitAsync(transaktion, LiesPersonNachKuerzel, kuerzel, ct);
+
+    private static async Task<Kuerzelziel?> LiesZielMitAsync(SqlTransaktion transaktion, string abfrage, string kuerzel, CancellationToken ct)
     {
-        var ziele = await transaktion.LiesAsync(SperrePersonNachKuerzel, [new Abfrageparameter("@Kuerzel", kuerzel)], leser =>
+        var ziele = await transaktion.LiesAsync(abfrage, [new Abfrageparameter("@Kuerzel", kuerzel)], leser =>
             new Kuerzelziel(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), (Personenart)leser.GetByte(3), OptionaleId(leser, 4)), ct);
         return ziele.SingleOrDefault();
     }

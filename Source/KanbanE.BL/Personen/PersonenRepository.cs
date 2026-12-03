@@ -33,6 +33,13 @@ public sealed class PersonenRepository
            AND DATALENGTH(Kuerzel) = DATALENGTH(@Kuerzel);
         """;
 
+    private const string ZaehleVergebeneKuerzel = """
+        SELECT COUNT(*)
+          FROM dbo.Kuerzelregister
+         WHERE Kuerzel             = @Kuerzel
+           AND DATALENGTH(Kuerzel) = DATALENGTH(@Kuerzel);
+        """;
+
     private const string LegeNochAktiveStill = """
         UPDATE dbo.Person
            SET StillgelegtAm = @StillgelegtAm
@@ -82,6 +89,13 @@ public sealed class PersonenRepository
     internal async Task<bool> IstKuerzelVergebenUnterSperreAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
     {
         var anzahl = await transaktion.LiesAsync(SperreUndZaehleVergebeneKuerzel, [new Abfrageparameter("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct);
+        return anzahl.Single() > 0;
+    }
+
+    // Nur lesend, ohne Sperre: für Vorprüfungen, die nichts schreiben (Folgen eines Kürzelwechsels zählen).
+    internal async Task<bool> IstKuerzelVergebenAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
+    {
+        var anzahl = await transaktion.LiesAsync(ZaehleVergebeneKuerzel, [new Abfrageparameter("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct);
         return anzahl.Single() > 0;
     }
 

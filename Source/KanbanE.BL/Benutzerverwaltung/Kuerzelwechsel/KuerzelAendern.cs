@@ -27,13 +27,14 @@ public sealed class KuerzelAendern
         _haken = haken;
     }
 
+    // Zählen schreibt nichts: ohne Schreibsperre, damit kein Anlegen darauf wartet; die Sperre nimmt erst der Wechsel.
     public Task<Kuerzelaenderung> LiesFolgenAsync(AngemeldeterBenutzer aufrufer, string kuerzel, string neu, CancellationToken ct) =>
-        FuehreAusAsync(aufrufer, kuerzel, neu, (tx, ziel) => ZaehleAsync(tx, ziel, ct), ct);
+        FuehreAusAsync(aufrufer, kuerzel, neu, mitSperre: false, (tx, ziel) => ZaehleAsync(tx, ziel, ct), ct);
 
     public Task<Kuerzelaenderung> AendereAsync(AngemeldeterBenutzer aufrufer, string kuerzel, string neu, bool bestaetigt, CancellationToken ct) =>
-        FuehreAusAsync(aufrufer, kuerzel, neu, (tx, ziel) => WechsleBestaetigtAsync(tx, ziel, neu, bestaetigt, aufrufer.Id, ct), ct);
+        FuehreAusAsync(aufrufer, kuerzel, neu, mitSperre: true, (tx, ziel) => WechsleBestaetigtAsync(tx, ziel, neu, bestaetigt, aufrufer.Id, ct), ct);
 
-    private async Task<Kuerzelaenderung> FuehreAusAsync(AngemeldeterBenutzer aufrufer, string kuerzel, string neu,
+    private async Task<Kuerzelaenderung> FuehreAusAsync(AngemeldeterBenutzer aufrufer, string kuerzel, string neu, bool mitSperre,
         Func<SqlTransaktion, Kuerzelziel, Task<Kuerzelaenderung>> schritt, CancellationToken ct)
     {
         var darfKuerzelAendern = Instanzrecht.DarfKuerzelAendern(aufrufer);
@@ -51,7 +52,7 @@ public sealed class KuerzelAendern
         try
         {
             return await _sql.MitVerbindungAsync(_verbindung,
-                sql => sql.InTransaktionAsync(tx => PruefeUnterSperreAsync(tx, kuerzel, neu, pruefung, schritt, ct), ct), ct);
+                sql => sql.InTransaktionAsync(tx => PruefeAsync(tx, kuerzel, neu, pruefung, mitSperre, schritt, ct), ct), ct);
         }
         catch (SchluesselBereitsVergebenException)
         {
@@ -59,11 +60,15 @@ public sealed class KuerzelAendern
         }
     }
 
-    private async Task<Kuerzelaenderung> PruefeUnterSperreAsync(SqlTransaktion tx, string kuerzel, string neu, Kuerzelwechselpruefung pruefung,
+    private async Task<Kuerzelaenderung> PruefeAsync(SqlTransaktion tx, string kuerzel, string neu, Kuerzelwechselpruefung pruefung, bool mitSperre,
         Func<SqlTransaktion, Kuerzelziel, Task<Kuerzelaenderung>> schritt, CancellationToken ct)
     {
-        await _personen.SperreAnlagenAsync(tx, ct);
-        var ziel = await _wechsel.SperreZielAsync(tx, kuerzel, ct);
+        if (mitSperre)
+        {
+            await _personen.SperreAnlagenAsync(tx, ct);
+        }
+
+        var ziel = mitSperre ? await _wechsel.SperreZielAsync(tx, kuerzel, ct) : await _wechsel.LiesZielAsync(tx, kuerzel, ct);
         if (ziel is null)
         {
             return new Kuerzelaenderung.PersonUnbekannt();
@@ -75,7 +80,7 @@ public sealed class KuerzelAendern
             return abweisung;
         }
 
-        var istVergeben = await _personen.IstKuerzelVergebenUnterSperreAsync(tx, neu, ct);
+        var istVergeben = mitSperre ? await _personen.IstKuerzelVergebenUnterSperreAsync(tx, neu, ct) : await _personen.IstKuerzelVergebenAsync(tx, neu, ct);
         if (istVergeben)
         {
             return new Kuerzelaenderung.NeuesVergeben();

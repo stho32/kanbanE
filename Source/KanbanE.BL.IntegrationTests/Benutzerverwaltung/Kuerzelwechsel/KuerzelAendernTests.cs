@@ -172,6 +172,30 @@ public sealed class KuerzelAendernTests
             """), Is.EqualTo("pk-,a1"), "a2 bleibt frei");
     }
 
+    // Review-Befund (Sollte): das Zählen der Folgen ist nur lesend und hält keine Sperre auf dbo.Person; ein Anlegen wartet nicht darauf.
+    [Test]
+    public async Task Wenn_die_Folgen_gezaehlt_werden_und_die_Zaehlung_haengt_dann_wartet_ein_paralleles_Anlegen_nicht()
+    {
+        await using var welt = await Kuerzelwelt.MitPkUndEntwAsync();
+        var gezaehlt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var weiter = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var haken = new Kuerzelwechselhaken(() => Task.CompletedTask, async () =>
+        {
+            gezaehlt.SetResult();
+            await weiter.Task;
+        });
+        var zaehlung = new KuerzelAendern(welt.Verbindung, welt.Uhr, haken).LiesFolgenAsync(welt.Superadmin, "pk", "pko", default);
+        await gezaehlt.Task;
+
+        var anlegen = new PersonAnlegen(welt.Verbindung, welt.Uhr).AnlegenAsync(welt.Superadmin.Id, new Personenrohangaben("pq", "Neue Person", "agent"), default);
+        var erstes = await Task.WhenAny(anlegen, Task.Delay(TimeSpan.FromSeconds(5)));
+        weiter.SetResult();
+
+        Assert.That(erstes, Is.SameAs(anlegen), "das Anlegen wartet nicht auf die hängende Zählung");
+        Assert.That(await anlegen, Is.TypeOf<Personenanlage.PersonAngelegt>());
+        Assert.That(await zaehlung, Is.TypeOf<Kuerzelaenderung.FolgenGezaehlt>());
+    }
+
     // Der erste Wechsel hält nach Prüfung und Sperre; der zweite Aufruf startet, dann schreibt der erste.
     private static async Task<(Kuerzelaenderung Erster, T Zweiter)> WettlaufAsync<T>(Kuerzelwelt welt, string alt, string neu, Func<Task<T>> zweiterAufruf)
     {
