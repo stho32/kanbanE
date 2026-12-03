@@ -52,5 +52,5 @@
 .signal-zeichen{display:flex;align-items:flex-start;gap:4px;margin:0;min-width:0;font:inherit;color:var(--kd-muted)}
 .signal-zeichen.signal-farbig{color:color-mix(in oklab,var(--signal-linie) 45%,var(--kd-text))}
 .signal-zeichen svg{flex:none}
-.signal-zeichen bdi{min-width:0;color:var(--kd-text);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
+.signal-zeichen .signal-namen{min-width:0;color:var(--kd-text);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
   -webkit-line-clamp:2;line-clamp:2;overflow:hidden}

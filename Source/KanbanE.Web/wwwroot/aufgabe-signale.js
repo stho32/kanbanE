@@ -29,12 +29,17 @@
   const SETZEN = "setzen";
   let zustand = null;
 
+  // Die Statusmeldung besteht aus Teilen: die Bezeichnung steht isoliert in einem eigenen bdi, ein Steuerzeichen darin dreht den Rest nicht um.
+  function einTeil(text) {
+    return [{ text: text }];
+  }
+
   function gesetztMeldung(name) {
-    return "Signal „" + name + "“ gesetzt.";
+    return [{ text: "Signal „" }, { text: name, isoliert: true }, { text: "“ gesetzt." }];
   }
 
   function zurueckgenommenMeldung(name) {
-    return "Signal „" + name + "“ zurückgenommen.";
+    return [{ text: "Signal „" }, { text: name, isoliert: true }, { text: "“ zurückgenommen." }];
   }
 
   // Der einzige Ort, der einen Signalweg baut: die Kennung aus der geprüften Adresse, der Schlüssel genau einmal kodiert.
@@ -88,7 +93,7 @@
       menueGewuenscht: false,
       sendet: null,
       meldung: null,
-      status: "",
+      status: [],
       lauf: 0
     };
     platzDomElement.className = "signale-modul";
@@ -111,6 +116,7 @@
 
   function zeichne(fokusziel) {
     const hatteFokus = zustand.platz.contains(document.activeElement);
+    const optionenVorher = Array.from(zustand.platz.querySelectorAll(".signale-option")).map(option => option.dataset.fokus);
     const titelDomElement = document.createElement("h3");
     titelDomElement.id = "aufgabe-signale-titel";
     titelDomElement.textContent = WORTLAUT.titel;
@@ -120,7 +126,7 @@
     }
 
     zustand.platz.append(baueStatus(), baueMeldung());
-    fokussiere(fokusziel, hatteFokus);
+    fokussiere(fokusziel, hatteFokus, optionenVorher);
   }
 
   function baueListe() {
@@ -189,7 +195,11 @@
     knopfDomElement.classList.add("signale-zurueck");
     knopfDomElement.dataset.fokus = "zurueck:" + signal.schluessel;
     knopfDomElement.setAttribute("aria-label", WORTLAUT.zuruecknehmen + ": " + signalname(signal));
-    knopfDomElement.disabled = zustand.sendet !== null;
+    // Gesperrt, aber fokussierbar (aria-disabled statt disabled): der Fokus bleibt bis zur Antwort am Auslöser.
+    if (zustand.sendet !== null) {
+      knopfDomElement.setAttribute("aria-disabled", "true");
+    }
+
     return knopfDomElement;
   }
 
@@ -235,7 +245,7 @@
       beschreibung.push("aufgabe-signale-meldung");
     }
 
-    if (zustand.status !== "") {
+    if (zustand.status.length > 0) {
       beschreibung.push("aufgabe-signale-status");
     }
 
@@ -313,7 +323,16 @@
     statusDomElement.id = "aufgabe-signale-status";
     statusDomElement.className = "signale-leise";
     statusDomElement.setAttribute("role", "status");
-    statusDomElement.textContent = zustand.status;
+    zustand.status.forEach(function (teil) {
+      if (!teil.isoliert) {
+        statusDomElement.append(teil.text);
+        return;
+      }
+
+      const nameDomElement = document.createElement("bdi");
+      nameDomElement.textContent = teil.text;
+      statusDomElement.append(nameDomElement);
+    });
     return statusDomElement;
   }
 
@@ -330,8 +349,9 @@
     return meldungDomElement;
   }
 
-  // Der Fokus folgt seinem Inhaltsschlüssel durch das Neuzeichnen, nie der Listenposition; fällt sein Ziel weg, nimmt ihn der Einstieg.
-  function fokussiere(fokusziel, hatteFokus) {
+  // Der Fokus folgt seinem Inhaltsschlüssel durch das Neuzeichnen, nie der Listenposition; fällt sein Ziel weg, nimmt ihn die nächste Wahl
+  // des offenen Menüs, sonst der Einstieg.
+  function fokussiere(fokusziel, hatteFokus, optionenVorher) {
     if (fokusziel === null) {
       if (hatteFokus && !zustand.platz.contains(document.activeElement)) {
         fokussiereSinnvoll();
@@ -342,12 +362,48 @@
 
     const zielDomElement = zustand.platz.querySelector('[data-fokus="' + CSS.escape(fokusziel) + '"]');
     if (zielDomElement === null) {
-      fokussiereSinnvoll();
+      fokussiereErsatz(fokusziel, optionenVorher);
       return;
     }
 
     zielDomElement.focus({ preventScroll: true });
     zielDomElement.scrollIntoView({ block: "nearest" });
+  }
+
+  function fokussiereErsatz(fokusziel, optionenVorher) {
+    const warEineWahl = fokusziel.startsWith("option:");
+    const wahlDomElement = naechsteWahl(fokusziel, optionenVorher);
+    if (wahlDomElement !== null) {
+      wahlDomElement.focus({ preventScroll: true });
+      wahlDomElement.scrollIntoView({ block: "nearest" });
+      return;
+    }
+
+    const einstiegDomElement = zustand.platz.querySelector(".signale-setzen");
+    if (warEineWahl && einstiegDomElement !== null) {
+      einstiegDomElement.focus({ preventScroll: true });
+      return;
+    }
+
+    fokussiereSinnvoll();
+  }
+
+  // Fiel die fokussierte Wahl des offenen Menüs weg: die nächste noch angebotene danach, sonst die nächste davor.
+  function naechsteWahl(fokusziel, optionenVorher) {
+    const stelle = optionenVorher.indexOf(fokusziel);
+    if (stelle < 0 || !zustand.menueOffen) {
+      return null;
+    }
+
+    const jetzt = Array.from(zustand.platz.querySelectorAll(".signale-option"));
+    const danach = optionenVorher.slice(stelle + 1);
+    const davor = optionenVorher.slice(0, stelle).reverse();
+    const schluessel = danach.concat(davor).find(kandidat => jetzt.some(option => option.dataset.fokus === kandidat));
+    if (schluessel === undefined) {
+      return null;
+    }
+
+    return jetzt.find(option => option.dataset.fokus === schluessel);
   }
 
   function fokussiereSinnvoll() {
@@ -447,29 +503,40 @@
     }
   }
 
-  // Ein Klick daneben schließt das Menü; der Fokus bleibt, wo der Klick ihn hingesetzt hat. Entschieden wird erst, wenn der Fokus
-  // angekommen ist: beim Neuzeichnen fällt das fokussierte Element aus dem Dokument und meldet focusout, obwohl der Fokus im Menü bleibt.
-  function beiFokusAusDemMenue() {
-    const auftrag = zustand;
-    window.setTimeout(function () {
-      schliesseMenueOhneFokus(auftrag);
-    }, 0);
+  // Ein echter Fokusverlust schließt das Menü: der Fokus geht auf ein Element außerhalb des Menüs (relatedTarget). Ohne Ziel (Neuzeichnen,
+  // Druck auf eine Option in einem Browser ohne Klickfokus, anderes Fenster) bleibt es offen — die Wahl darf nicht vor dem Klick verloren gehen.
+  function beiFokusAusDemMenue(ereignis) {
+    const neuesZiel = ereignis.relatedTarget;
+    if (zustand === null || !zustand.menueOffen || !(neuesZiel instanceof Element)) {
+      return;
+    }
+
+    if (neuesZiel.closest("#aufgabe-signale-wahl, #aufgabe-signale-setzen") === null) {
+      schliesseMenueStill();
+    }
   }
 
-  function schliesseMenueOhneFokus(auftrag) {
-    if (zustand !== auftrag || !auftrag.menueOffen) {
-      return;
+  // Ein Klick daneben schließt das Menü; der Fokus bleibt, wo der Klick ihn hingesetzt hat.
+  function beiKlickAusserhalb(ereignis) {
+    const liegtAusserhalb = ereignis.target instanceof Element && ereignis.target.closest("#aufgabe-signale-wahl, #aufgabe-signale-setzen") === null;
+    if (zustand !== null && zustand.menueOffen && liegtAusserhalb) {
+      schliesseMenueStill();
+    }
+  }
+
+  // Schließt nur das Menü, ohne den Abschnitt neu zu zeichnen: ein Element, das den Fokus oder den Klick bekommt, bleibt dasselbe.
+  function schliesseMenueStill() {
+    zustand.menueOffen = false;
+    const menueDomElement = zustand.platz.querySelector("#aufgabe-signale-wahl");
+    if (menueDomElement !== null) {
+      menueDomElement.remove();
     }
 
-    const aktivDomElement = document.activeElement;
-    const bleibtImMenue = aktivDomElement !== null &&
-      (aktivDomElement.closest("#aufgabe-signale-wahl") !== null || aktivDomElement.id === "aufgabe-signale-setzen");
-    if (bleibtImMenue) {
-      return;
+    const einstiegDomElement = zustand.platz.querySelector(".signale-setzen");
+    if (einstiegDomElement !== null) {
+      einstiegDomElement.setAttribute("aria-expanded", "false");
+      einstiegDomElement.removeAttribute("aria-controls");
     }
-
-    auftrag.menueOffen = false;
-    zeichne(null);
   }
 
   // ---------- Senden ----------
@@ -498,7 +565,7 @@
     const lauf = auftrag.lauf;
     const vorher = auftrag.signale.map(signal => signal.schluessel);
     auftrag.sendet = wunsch;
-    auftrag.status = WORTLAUT.sendet[wunsch.art];
+    auftrag.status = einTeil(WORTLAUT.sendet[wunsch.art]);
     auftrag.meldung = null;
     zeichne(fokusziel);
     const antwort = await seite.frage(signalweg(auftrag.kennung, wunsch.schluessel),
@@ -509,7 +576,7 @@
     }
 
     auftrag.sendet = null;
-    auftrag.status = "";
+    auftrag.status = [];
     if (antwort.status === 200 && Array.isArray(antwort.inhalt.signale)) {
       uebernimmAntwort(antwort.inhalt);
       bestaetige(wunsch, vorher);
@@ -557,7 +624,13 @@
   // Die eigene Sicht des Boards zeigt die Änderung ohne Neuladen: die Spalte der Karte wird neu gelesen (ADR-0048 Festlegung 7).
   function liesKarteNach(aufgabe) {
     const board = kanbanE.boardsicht.aktuellesBoard();
-    if (board === null || !Array.isArray(aufgabe.boards)) {
+    if (board === null) {
+      return;
+    }
+
+    // Ein nach dem Laden des Boards eingerichtetes Signal kennt die Karte nur durch die Aufgabe: Bezeichnung und Farbe gehen mit.
+    kanbanE.boardsicht.uebernimmSignale(liesSignale(aufgabe.signale));
+    if (!Array.isArray(aufgabe.boards)) {
       return;
     }
 
@@ -720,6 +793,7 @@
     return true;
   }
 
+  document.addEventListener("click", beiKlickAusserhalb);
   kanbanE.aufgabenfenster.abschnitt({ name: "signale", ort: "daten", reihenfolge: 30, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc,
     beiNeuemStand: beiNeuemStand });
   kanbanE.aufgabeSignale = { signalweg: signalweg, palettenfarbe: palettenfarbe };

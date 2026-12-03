@@ -22,6 +22,7 @@
     weg: "Die Aufgabe ist nicht mehr verfügbar. Dein Entwurf bleibt erhalten.",
     unbestaetigt: "Das Speichern konnte nicht bestätigt werden. Dein Entwurf bleibt erhalten.",
     geaendert: "Die Beschreibung wurde inzwischen geändert. Dein Entwurf bleibt erhalten.",
+    aufgabeGeaendert: "Die Aufgabe wurde inzwischen geändert. Dein Entwurf bleibt erhalten.",
     konflikt: "Die Beschreibung wurde inzwischen geändert. Wenn du deine Fassung speicherst, ersetzt sie den neueren Text.",
     neuLaden: "Neu laden",
     meineFassung: "Meine Fassung speichern",
@@ -165,7 +166,7 @@
   // Bearbeiten: der Entwurf merkt sich Text und Stand beim Beginn; darauf beruhen Konflikt und stilles Wiederholen.
   function beginneEntwurf() {
     zustand.entwurf = { text: zustand.text, basisText: zustand.text, basisVersion: zustand.version, sendet: false, meldung: null,
-      geaendert: false, konflikt: false, rueckfrage: null };
+      geaendert: false, beschreibungGeaendert: false, konflikt: false, rueckfrage: null };
     zeichneEntwurf();
     feld().focus();
   }
@@ -254,7 +255,10 @@
     if (entwurf.sendet) {
       status = WORTLAUT.sendet;
     } else if (entwurf.geaendert && !entwurf.konflikt) {
-      status = WORTLAUT.geaendert;
+      status = WORTLAUT.aufgabeGeaendert;
+      if (entwurf.beschreibungGeaendert) {
+        status = WORTLAUT.geaendert;
+      }
     }
 
     const statusDomElement = document.getElementById("aufgabe-beschreibung-status");
@@ -535,7 +539,13 @@
       return;
     }
 
+    // Der Hinweis nennt die Beschreibung nur, wenn deren Text sich geändert hat; jede andere Änderung der Aufgabe (Signal, Herkunft, Titel) heißt
+    // „Die Aufgabe“. Hat sich der Text einmal geändert, bleibt der Hinweis bei der Beschreibung.
     zustand.entwurf.geaendert = true;
+    if (aufgabe.beschreibung !== zustand.text) {
+      zustand.entwurf.beschreibungGeaendert = true;
+    }
+
     zeichneEntwurfszustand();
   }
 

@@ -512,10 +512,27 @@
       zeichenDomElement.style.setProperty("--signal-linie", "var(--kd-c-" + ersteFarbe + "-line)");
     }
 
-    const namenDomElement = document.createElement("bdi");
-    namenDomElement.textContent = namen;
-    zeichenDomElement.append(baueFackel(), namenDomElement);
+    zeichenDomElement.append(baueFackel(), baueNamen(signale));
     return zeichenDomElement;
+  }
+
+  // Der äußere Block kürzt auf zwei Zeilen, der Fluss darin trägt je Namen ein eigenes bdi: ein Steuerzeichen in einem Namen dreht die
+  // Nachbarn nicht um (Angriffsmatrix I0110 O7).
+  function baueNamen(signale) {
+    const blockDomElement = document.createElement("span");
+    blockDomElement.className = "signal-namen";
+    const flussDomElement = document.createElement("span");
+    signale.forEach(function (signal, stelle) {
+      if (stelle > 0) {
+        flussDomElement.append(", ");
+      }
+
+      const nameDomElement = document.createElement("bdi");
+      nameDomElement.textContent = signal.name;
+      flussDomElement.append(nameDomElement);
+    });
+    blockDomElement.append(flussDomElement);
+    return blockDomElement;
   }
 
   function zaehleSignalzeichen() {
@@ -642,6 +659,41 @@
 
   function aktuellesBoard() {
     return gezeigtesBoard;
+  }
+
+  // Die Karten kennen Bezeichnung und Farbe eines Signals aus der Antwort beim Laden des Boards. Wurde ein Signal danach eingerichtet und
+  // trägt eine Aufgabe es jetzt, kommt es mit den Signaldaten der Aufgabe hinzu; die Bahnen mit dieser Karte zeichnen sich neu.
+  function uebernimmSignale(signale) {
+    if (gezeigtesBoard === null || !Array.isArray(signale)) {
+      return;
+    }
+
+    const bekannte = Array.isArray(gezeigtesBoard.signale) ? gezeigtesBoard.signale : [];
+    const geaenderte = new Set();
+    signale.filter(signal => signal.bezeichnung !== null).forEach(function (signal) {
+      const stelle = bekannte.findIndex(eintrag => eintrag.schluessel === signal.schluessel);
+      const istGleich = stelle >= 0 && bekannte[stelle].bezeichnung === signal.bezeichnung && bekannte[stelle].farbe === signal.farbe;
+      if (istGleich) {
+        return;
+      }
+
+      const eintrag = { schluessel: signal.schluessel, bezeichnung: signal.bezeichnung, farbe: signal.farbe };
+      if (stelle >= 0) {
+        bekannte[stelle] = eintrag;
+      } else {
+        bekannte.push(eintrag);
+      }
+
+      geaenderte.add(signal.schluessel);
+    });
+    if (geaenderte.size === 0) {
+      return;
+    }
+
+    gezeigtesBoard.signale = bekannte;
+    const betroffene = gezeigtesBoard.spalten.filter(spalte => spalte.karten.some(karte => Array.isArray(karte.signale) &&
+      karte.signale.some(schluessel => geaenderte.has(schluessel)))).map(spalte => spalte.id);
+    zeichneProjektion(gezeigtesBoard, betroffene);
   }
 
   // Nach dem Anlegen wird nur die betroffene Spalte einmal neu gelesen; Fokus und Ansagen der Sicht bleiben.
@@ -1080,6 +1132,7 @@
     oeffneAusUmschalter: oeffneAusUmschalter,
     warteAufDasMerken: warteAufDasMerken,
     aktuellesBoard: aktuellesBoard,
+    uebernimmSignale: uebernimmSignale,
     aktualisiereSpalte: aktualisiereSpalte,
     fokussierePlus: fokussierePlus,
     nummerAlsText: nummerAlsText,
