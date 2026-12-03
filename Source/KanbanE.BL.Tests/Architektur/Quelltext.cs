@@ -9,6 +9,9 @@ internal sealed class Quelltext
     private const string Namensraumblock = "namensraum";
     private const string Codeblock = "block";
 
+    private static readonly Regex UsingDirektiveAufTyp = new(
+        @"^\s*(?:global\s+)?using\s+(?:static\s+|\w+\s*=\s*)(?:\w+\.)*(?<typ>\w+)\s*;", RegexOptions.Multiline);
+
     private static readonly Regex DeklarationOderKlammer = new(
         @"(?<namensraum>\bnamespace\s+[\w.]+\s*\{)|\b(?:record\s+(?:struct|class)|class|record|interface|enum|struct)\s+(?<typ>\w+)|(?<block>\{)|\}");
 
@@ -171,10 +174,20 @@ internal sealed class Quelltext
 
     private static HashSet<string> WoerterOhneMemberzugriff(string topicOrdner)
     {
-        return QuelltexteIn(topicOrdner)
+        var quelltexte = QuelltexteIn(topicOrdner).ToList();
+        var woerter = quelltexte
             .Select(text => Regex.Replace(text, "\"(?:[^\"\\\\]|\\\\.)*\"|//[^\n]*|\\benum\\s+\\w+\\s*\\{[^}]*\\}", " "))
             .SelectMany(text => Regex.Matches(text, @"(?<![\w.])[A-Za-z_]\w*").Select(treffer => treffer.Value))
             .ToHashSet();
+        var typenAusUsingDirektiven = quelltexte.SelectMany(TypnamenAusUsingDirektiven);
+        woerter.UnionWith(typenAusUsingDirektiven);
+        return woerter;
+    }
+
+    // „using static T.A.AErgebnis;“ und „using Ergebnis = T.A.AErgebnis;“ nennen den Typ nur qualifiziert; ohne diese Lesart bliebe der Verweis unsichtbar (R00074 P2).
+    private static IEnumerable<string> TypnamenAusUsingDirektiven(string quelltext)
+    {
+        return UsingDirektiveAufTyp.Matches(quelltext).Select(treffer => treffer.Groups[Typgruppe].Value);
     }
 
     private static IEnumerable<string> QuelltexteIn(string ordner)

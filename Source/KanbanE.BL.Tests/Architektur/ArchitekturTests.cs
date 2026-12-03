@@ -252,20 +252,33 @@ public class ArchitekturTests
     }
 
     [Test]
-    public void R6_die_topics_der_bl_haengen_nur_in_eine_richtung_voneinander_ab()
+    public void R6_die_topics_der_bl_bilden_keinen_ring()
     {
         var verweise = _quelle.Topicverweise("KanbanE.BL");
 
-        Assert.That(GegenseitigeVerweise(verweise), Is.Empty);
+        Assert.That(Ringsuche.Ringe(verweise), Is.Empty);
     }
 
-    [TestCase("Boards")]
-    [TestCase("Benutzer")]
-    public void R6_die_komponenten_eines_topics_haengen_nur_in_eine_richtung_voneinander_ab(string topic)
+    [TestCaseSource(nameof(TopicsDerBl))]
+    public void R6_die_komponenten_eines_topics_bilden_keinen_ring(string topic)
     {
         var verweise = _quelle.Komponentenverweise("KanbanE.BL", topic);
 
-        Assert.That(GegenseitigeVerweise(verweise), Is.Empty);
+        Assert.That(Ringsuche.Ringe(verweise), Is.Empty);
+    }
+
+    private static IEnumerable<string> TopicsDerBl()
+    {
+        return Quelltext.Finde().ObersteOrdner("KanbanE.BL");
+    }
+
+    [Test]
+    public void R6_der_komponentenfall_laeuft_fuer_jeden_obersten_ordner_der_bl_ohne_feste_liste()
+    {
+        var obersteOrdner = _quelle.ObersteOrdner("KanbanE.BL");
+
+        Assert.That(TopicsDerBl(), Is.EqualTo(obersteOrdner));
+        Assert.That(obersteOrdner, Does.Contain("Aufgaben").And.Contain("Benutzerverwaltung"), "Positivkontrolle: die Topics mit den früheren Ringen sind dabei");
     }
 
     [Test]
@@ -278,24 +291,5 @@ public class ArchitekturTests
         Assert.That(verweise.Keys, Does.Contain("Lesen").And.Contain("Aufgabenherkunft"), "Positivkontrolle: beide Komponenten gelesen");
         Assert.That(verweise["Lesen"], Does.Not.Contain("Aufgabenherkunft"));
         Assert.That(lesedateienMitHerkunftsnamensraum, Is.Empty);
-    }
-
-    private static IEnumerable<string> GegenseitigeVerweise(IReadOnlyDictionary<string, IReadOnlySet<string>> verweise)
-    {
-        return verweise
-            .SelectMany(eintrag => eintrag.Value.Where(ziel => verweise[ziel].Contains(eintrag.Key)).Select(ziel => Paar(eintrag.Key, ziel)))
-            .Distinct()
-            .OrderBy(paar => paar, StringComparer.Ordinal);
-    }
-
-    private static string Paar(string eins, string zwei)
-    {
-        var istGeordnet = string.CompareOrdinal(eins, zwei) < 0;
-        if (istGeordnet)
-        {
-            return $"{eins} <-> {zwei}";
-        }
-
-        return $"{zwei} <-> {eins}";
     }
 }
