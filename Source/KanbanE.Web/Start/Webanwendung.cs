@@ -28,6 +28,7 @@ using KanbanE.BL.Benutzer.Keys;
 using KanbanE.BL.Instanz;
 using KanbanE.BL.Klassenvorgabe;
 using KanbanE.BL.Anwendungsregister;
+using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
 using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Signale;
 using KanbanE.BL.Personen;
@@ -170,6 +171,7 @@ internal static class Webanwendung
         var anwendungen = new AnwendungRepository(konfiguration.Datenbank);
         var registerpflege = new AnwendungsregisterPflegen(anwendungen, TimeProvider.System, Log.Logger);
         new Anwendungsendpunkt(new Anwendungsauskunft(anwendungen), registerpflege).Bilde(app);
+        new Anwendungskuerzelendpunkt(new AnwendungskuerzelAendern(konfiguration.Datenbank, TimeProvider.System, Log.Logger)).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
             klassenauskunft, signalauskunft);

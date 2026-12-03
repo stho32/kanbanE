@@ -11,16 +11,16 @@ public sealed class AnwendungRepository
           FROM dbo.Anwendung
          ORDER BY Kuerzel;
         """;
-    private const string ZaehleAnwendungenFuerAnlage = """
+    private const string ZaehleAnwendungenUnterSperre = """
         SELECT COUNT(*)
           FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Anwendung));
         """;
-    // Seit die Anwendung eine eigene Id hat (ADR-0049), prüft SQL Server die eindeutigen Schlüssel für Kürzel und Name
-    // in keiner zugesicherten Reihenfolge; unter der Sperre der Anlage entscheidet darum diese Abfrage über „Kürzel vergeben“.
-    private const string ZaehleGleichesKuerzel = """
+    // Ein abgelöstes Kürzel bleibt vergeben, auch wenn daneben der Name schon belegt ist.
+    internal const string ZaehleGleichesKuerzel = """
         SELECT COUNT(*)
-          FROM dbo.Anwendung
-         WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
+          FROM dbo.Anwendungskuerzelregister
+         WHERE CONVERT(NVARCHAR(8), Kuerzel) COLLATE Latin1_General_100_BIN2 = @Kuerzel
+           AND DATALENGTH(CONVERT(NVARCHAR(8), Kuerzel)) = DATALENGTH(@Kuerzel);
         """;
     private const string FuegeEin = """
         INSERT INTO dbo.Anwendung (Kuerzel, Name, Repository, GeaendertAm, GeaendertVonBenutzerId)
@@ -32,11 +32,10 @@ public sealed class AnwendungRepository
                GeaendertVonBenutzerId = @BenutzerId
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
         """;
-    // Sperrreihenfolge wie beim Setzen einer Herkunft (Angriffsmatrix I0108 E6): erst die Zeile der Anwendung, dann der Indexbereich ihrer
-    // Herkünfte; gezählt werden Aufgaben, nicht Herkünfte (R1, R3).
-    private const string SperreFuerEntfernen = """
+    // Nach der gemeinsamen Registersperre: erst die Anwendung, dann ihre Herkünfte (Angriffsmatrix I0108 E6).
+    private const string LiesIdFuerEntfernen = """
         SELECT Id
-          FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
+          FROM dbo.Anwendung
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
         """;
     private const string ZaehleAufgabenMitHerkunft = """
@@ -56,9 +55,7 @@ public sealed class AnwendungRepository
           FROM dbo.Anwendung
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
         """;
-    // Wer eine Herkunft setzt, hält die Zeile der Anwendung bis zum Commit; das Entfernen der Anwendung wartet darauf (E6, R3, R4).
-    // Gesucht wird über den geclusterten Primärschlüssel, FORCESEEK ändert daran nichts; gegen die Verklemmung mit dem Entfernen wirkt,
-    // dass das Entfernen nach der Suche über das Kürzel dieselbe Zeilensperre nimmt (EntferneUnterSperreAsync).
+    // Wer eine Herkunft setzt, hält den Primärschlüssel der Anwendung bis zum Commit. Die Registersperre wartet darauf (I0108 E6).
     private const string SperreAnwendung = """
         SELECT COUNT(*)
           FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
@@ -140,14 +137,13 @@ public sealed class AnwendungRepository
 
     private async Task<Entfernausgang> EntferneUnterSperreAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
     {
-        var ids = await transaktion.LiesAsync(SperreFuerEntfernen, [new("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct);
+        await ZaehleUnterSperreAsync(transaktion, ct);
+        var ids = await transaktion.LiesAsync(LiesIdFuerEntfernen, [new("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct);
         if (ids.Count == 0)
         {
             return new Entfernausgang(Anwendungsausgang.Unbekannt, 0);
         }
 
-        // Die Suche über das Kürzel sperrt nur den Kürzel-Index; dieselbe Zeilensperre wie beim Setzen einer Herkunft ordnet beide.
-        await SperreAsync(transaktion, ids[0], ct);
         Abfrageparameter[] id = [new("@Id", ids[0])];
         var aufgaben = await transaktion.LiesAsync(ZaehleAufgabenMitHerkunft, id, leser => leser.GetInt32(0), ct);
         var istInGebrauch = aufgaben.Single() > 0;
@@ -168,8 +164,8 @@ public sealed class AnwendungRepository
     private async Task<Anwendungsausgang> LegeUnterSperreAnAsync(SqlTransaktion transaktion,
         IReadOnlyCollection<Abfrageparameter> parameter, CancellationToken ct)
     {
-        var anzahl = await transaktion.LiesAsync(ZaehleAnwendungenFuerAnlage, [], leser => leser.GetInt32(0), ct);
-        var istObergrenzeErreicht = anzahl.Single() >= MaximaleAnzahl;
+        var anzahl = await ZaehleUnterSperreAsync(transaktion, ct);
+        var istObergrenzeErreicht = anzahl >= MaximaleAnzahl;
         if (istObergrenzeErreicht)
         {
             return Anwendungsausgang.ZuViele;
@@ -189,6 +185,12 @@ public sealed class AnwendungRepository
 
         await transaktion.FuehreAusAsync(FuegeEin, parameter, ct);
         return Anwendungsausgang.Erfolg;
+    }
+
+    internal static async Task<int> ZaehleUnterSperreAsync(SqlTransaktion transaktion, CancellationToken ct)
+    {
+        var zahlen = await transaktion.LiesAsync(ZaehleAnwendungenUnterSperre, [], leser => leser.GetInt32(0), ct);
+        return zahlen.Single();
     }
 
     private static Anwendungsausgang AusgangDerAenderung(int zeilen)

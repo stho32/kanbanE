@@ -49,6 +49,10 @@ internal sealed partial class Beschreibungspruefung
         var agent = await _api.SendeJsonAsync("POST", BeschreibungApi.Personenweg, """{"kuerzel":"schema","name":"Schema","art":"agent"}""", _sitzung);
         Assert.That(agent.Status, Is.EqualTo(201), agent.Inhalt);
         antworten.Add(("PUT", KuerzelApi.Wechselroute), await instanz.SendeAsync(KuerzelApi.Wechsel("schema", KuerzelApi.Bestaetigt("schema2"), _sitzung)));
+        var anwendung = await _api.SendeJsonAsync("POST", "/api/anwendungen", """{"kuerzel":"schema","name":"Schema"}""", _sitzung);
+        Assert.That(anwendung.Status, Is.EqualTo(201), anwendung.Inhalt);
+        antworten.Add(("PUT", "/api/anwendungen/{kuerzel}/kuerzel"),
+            await _api.SendeJsonAsync("PUT", "/api/anwendungen/schema/kuerzel", """{"neu":"schema2","bestaetigt":true}""", _sitzung));
         var lesewege = new[]
         {
             (PersonenApi.Listenweg, PersonenApi.Listenweg),
@@ -64,7 +68,8 @@ internal sealed partial class Beschreibungspruefung
             ("/api/benutzer", "/api/benutzer"),
             ("/api/benutzer-suche", "/api/benutzer-suche?q=s"),
             ("/api/benutzer/{kuerzel}/verlauf", "/api/benutzer/sa/verlauf"),
-            (KuerzelApi.Folgenroute, KuerzelApi.Folgenweg("sa", "x1"))
+            (KuerzelApi.Folgenroute, KuerzelApi.Folgenweg("sa", "x1")),
+            ("/api/anwendungen/{kuerzel}/kuerzel-folgen", "/api/anwendungen/schema2/kuerzel-folgen?neu=schema3")
         };
         foreach (var (route, abruf) in lesewege)
         {

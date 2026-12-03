@@ -365,6 +365,8 @@ internal sealed partial class Beschreibungspruefung
                 [("kuerzel", Form), ("name", Einzeilig), ("repository", Einzeilig)]);
             yield return new(("PUT", "/api/anwendungen/{kuerzel}"), () => ("/api/anwendungen/probe", """{"name":"Geänderte Probe"}"""),
                 [("name", Einzeilig), ("repository", Einzeilig)]);
+            yield return new(("PUT", "/api/anwendungen/{kuerzel}/kuerzel"),
+                () => ("/api/anwendungen/probe/kuerzel", """{"neu":"probe2","bestaetigt":true}"""), [("neu", Form)]);
             yield return new(("PUT", BeschreibungApi.Passwortweg),
                 () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""),
                 [("bisheriges", Geheim), ("neues", Geheim)]);

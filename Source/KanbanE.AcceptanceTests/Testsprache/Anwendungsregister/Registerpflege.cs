@@ -23,6 +23,59 @@ internal sealed class Registerpflege(BenutzerAnlegen instanz) : IAsyncDisposable
     public async Task AendereAsync(Anwendungszeile anwendung) =>
         ErwarteGespeichert(await _api.AendereAsync(Superadmin, anwendung), 200, anwendung);
 
+    public async Task ErwarteLeereKuerzelfolgenAsync(string bisher, string neu) =>
+        PruefeLeereFolgen(await _api.LiesKuerzelfolgenAsync(Superadmin, bisher, neu));
+
+    public async Task WechsleKuerzelAsync(Anwendungszeile vorher, string neu) =>
+        ErwarteGespeichert(await _api.WechsleKuerzelAsync(Superadmin, vorher.Kuerzel, neu, "true"), 200, vorher with { Kuerzel = neu });
+
+    public async Task ErwarteAbgeloestesKuerzelGesperrtAsync(string kuerzel) =>
+        ErwarteAbweisung(await _api.LegeAnAsync(Superadmin, new(kuerzel, "Früheres Kürzel", null)), 409, "anwendung.kuerzel-vergeben");
+
+    public async Task ErwarteFehlendeBestaetigungAsync(string bisher, string neu, string? bestaetigung) =>
+        ErwarteAbweisung(await _api.WechsleKuerzelAsync(Superadmin, bisher, neu, bestaetigung), 400, "kuerzel.unbestaetigt");
+
+    public async Task ErwarteKeinKuerzelrechtAsync(string cookie, string ziel)
+    {
+        ErwarteAbweisung(await _api.LiesKuerzelfolgenAsync(cookie, ziel, "x1"), 403, "recht.fehlt");
+        ErwarteAbweisung(await _api.WechsleKuerzelAsync(cookie, ziel, "x1", "true"), 403, "recht.fehlt");
+    }
+
+    public async Task ErwarteSitzungspflichtBeimKuerzelwechselAsync(string ziel)
+    {
+        var key = await _api.HoleKeyAsync(Superadmin);
+        ErwarteAbweisung(await _api.LiesKuerzelfolgenAsync(null, ziel, "kx", key), 403, "anmeldung.sitzung-erforderlich");
+        ErwarteAbweisung(await _api.WechsleKuerzelAsync(null, ziel, "kx", "true", key), 403, "anmeldung.sitzung-erforderlich");
+        ErwarteAbweisung(await _api.LiesKuerzelfolgenAsync(null, ziel, "kx"), 401, "anmeldung.erforderlich");
+        ErwarteAbweisung(await _api.WechsleKuerzelAsync(null, ziel, "kx", "true"), 401, "anmeldung.erforderlich");
+    }
+
+    public async Task ErwarteKeineRueckkehrZumAbgeloestenKuerzelAsync(string aktuell, string abgeloest)
+    {
+        ErwarteAbweisung(await _api.LiesKuerzelfolgenAsync(Superadmin, aktuell, abgeloest), 409, "anwendung.kuerzel-vergeben");
+        ErwarteAbweisung(await _api.WechsleKuerzelAsync(Superadmin, aktuell, abgeloest, "true"), 409, "anwendung.kuerzel-vergeben");
+    }
+
+    public async Task ErwarteKeineAufloesungEinesKuerzelsAsync(string abgeloest)
+    {
+        ErwarteAbweisung(await _api.LiesKuerzelfolgenAsync(Superadmin, abgeloest, "ky"), 404, "anwendung.unbekannt");
+        ErwarteAbweisung(await _api.WechsleKuerzelAsync(Superadmin, abgeloest, "ky", "true"), 404, "anwendung.unbekannt");
+        ErwarteAbweisung(await _api.AendereAsync(Superadmin, new(abgeloest, "Nicht gespeichert", null)), 404, "anwendung.unbekannt");
+        await ErwarteUnbekanntBeimEntfernenAsync(abgeloest);
+    }
+
+    public async Task ErwarteKeineWarnungZuNeuemKuerzelAsync(string bisher, string neu)
+    {
+        var code = "anwendung.kuerzel-ungueltig";
+        if (bisher == neu)
+        {
+            code = "kuerzel.unveraendert";
+        }
+
+        ErwarteAbweisung(await _api.LiesKuerzelfolgenAsync(Superadmin, bisher, neu), 400, code);
+        ErwarteAbweisung(await _api.WechsleKuerzelAsync(Superadmin, bisher, neu, "true"), 400, code);
+    }
+
     public async Task EntferneAsync(string kuerzel) =>
         Assert.That((await _api.EntferneAsync(Superadmin, kuerzel)).Status, Is.EqualTo(204));
 

@@ -1,0 +1,92 @@
+using KanbanE.BL.Benutzer;
+using Serilog;
+
+namespace KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
+
+public sealed class AnwendungskuerzelAendern(string verbindungszeichenfolge, TimeProvider uhr, ILogger protokoll)
+{
+    private readonly AnwendungskuerzelRepository _repository = new(verbindungszeichenfolge);
+
+    public Task<AnwendungskuerzelErgebnis> LiesFolgenAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu, CancellationToken ct) =>
+        MitGeprueftemZielAsync(benutzer, kuerzel, neu, async ziel =>
+            new AnwendungskuerzelErgebnis.Gezaehlt(await _repository.ZaehleFolgenAsync(ziel, ct)), ct);
+
+    public Task<AnwendungskuerzelErgebnis> AendereAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu, bool bestaetigt,
+        CancellationToken ct) =>
+        MitGeprueftemZielAsync(benutzer, kuerzel, neu, ziel => WechsleBestaetigtAsync(benutzer.Id, ziel, neu, bestaetigt, ct), ct);
+
+    private async Task<AnwendungskuerzelErgebnis> MitGeprueftemZielAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu,
+        Func<AnwendungskuerzelZiel, Task<AnwendungskuerzelErgebnis>> aktion, CancellationToken ct)
+    {
+        var darfKuerzelAendern = Instanzrecht.DarfKuerzelAendern(benutzer);
+        if (!darfKuerzelAendern)
+        {
+            return new AnwendungskuerzelErgebnis.Abgewiesen("recht.fehlt");
+        }
+
+        var ziel = await LiesGueltigesZielAsync(kuerzel, ct);
+        if (ziel is null)
+        {
+            return new AnwendungskuerzelErgebnis.Abgewiesen("anwendung.unbekannt");
+        }
+
+        var fehler = await PruefeNeuesKuerzelAsync(ziel, neu, ct);
+        if (fehler is not null)
+        {
+            return new AnwendungskuerzelErgebnis.Abgewiesen(fehler);
+        }
+
+        return await aktion(ziel);
+    }
+
+    private async Task<AnwendungskuerzelZiel?> LiesGueltigesZielAsync(string kuerzel, CancellationToken ct)
+    {
+        var istUnbekannt = Anwendungskuerzel.Pruefe(kuerzel) is not null;
+        if (istUnbekannt)
+        {
+            return null;
+        }
+
+        return await _repository.LiesZielAsync(kuerzel, ct);
+    }
+
+    private async Task<string?> PruefeNeuesKuerzelAsync(AnwendungskuerzelZiel ziel, string neu, CancellationToken ct)
+    {
+        var fehler = Anwendungskuerzel.Pruefe(neu);
+        if (fehler is not null)
+        {
+            return fehler;
+        }
+
+        var istUnveraendert = ziel.Anwendung.Kuerzel == neu;
+        if (istUnveraendert)
+        {
+            return "kuerzel.unveraendert";
+        }
+
+        var istVergeben = await _repository.IstVergebenAsync(neu, ct);
+        if (istVergeben)
+        {
+            return "anwendung.kuerzel-vergeben";
+        }
+
+        return null;
+    }
+
+    private async Task<AnwendungskuerzelErgebnis> WechsleBestaetigtAsync(int benutzerId, AnwendungskuerzelZiel ziel, string neu,
+        bool bestaetigt, CancellationToken ct)
+    {
+        if (!bestaetigt)
+        {
+            return new AnwendungskuerzelErgebnis.Abgewiesen("kuerzel.unbestaetigt");
+        }
+
+        var ergebnis = await _repository.WechsleAsync(ziel, neu, benutzerId, uhr.GetUtcNow(), ct);
+        if (ergebnis is AnwendungskuerzelErgebnis.Gewechselt gewechselt)
+        {
+            protokoll.Information("anwendung.kuerzel-geaendert anwendungId={AnwendungId} benutzerId={BenutzerId}", gewechselt.AnwendungId, benutzerId);
+        }
+
+        return ergebnis;
+    }
+}

@@ -25,7 +25,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
         app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync)
             .Beschreibe("Listet die registrierten Anwendungen nach Kürzel.").Produces<AnwendungslisteAntwort>();
         BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
-                .Beschreibe("Trägt als Superadmin eine Anwendung mit festem Kürzel ein.")
+                .Beschreibe("Trägt als Superadmin eine Anwendung ein; auch frühere Kürzel bleiben vergeben.")
                 .BeschreibeKoerper<AnwendungAnlegenKoerper>().Produces<Anwendung>(201))
             .Fehler(409, "anwendung.kuerzel-vergeben | anwendung.name-vergeben | anwendung.zu-viele");
         BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync)

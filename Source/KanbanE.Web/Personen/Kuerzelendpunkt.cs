@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
@@ -18,8 +16,7 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
     public const string Folgenpfad = "/api/personen/{kuerzel}/kuerzel-folgen";
     public const string Wechselpfad = "/api/personen/{kuerzel}/kuerzel";
     private const string Abgewiesen = "person.kuerzel-abgewiesen grund={Grund}";
-    private const string FeldNeu = "neu";
-    private const string FeldBestaetigt = "bestaetigt";
+    private const string FeldNeu = Kuerzelwechseleingabe.FeldNeu;
 
     public void Bilde(IEndpointRouteBuilder app)
     {
@@ -82,7 +79,7 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
             return Abweisen(kontext, StatusCodes.Status413PayloadTooLarge, "anfrage.zu-gross", "zu-gross");
         }
 
-        var eingabe = LiesEingabe(inhalt);
+        var eingabe = Kuerzelwechseleingabe.Lies(inhalt);
         if (eingabe is null)
         {
             return Abweisen(kontext, StatusCodes.Status400BadRequest, "anfrage.ungueltig", "ungueltig");
@@ -90,33 +87,6 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
 
         var ergebnis = await kuerzelAendern.AendereAsync(aufrufer, kuerzel, eingabe.Neu, eingabe.Bestaetigt, kontext.RequestAborted);
         return Beantworte(kontext, ergebnis);
-    }
-
-    // Nur neu (Text, genau einmal) und bestaetigt; bestätigt ist allein der JSON-Wahrheitswert true (Angriffsmatrix I0199 N5, N7).
-    private static Kuerzelwechseleingabe? LiesEingabe(byte[] inhalt)
-    {
-        using var dokument = Jsonanfrage.LiesObjekt(inhalt);
-        if (dokument is null)
-        {
-            return null;
-        }
-
-        var felder = dokument.RootElement.EnumerateObject().Select(feld => feld.Name).ToList();
-        var kommtNeuGenauEinmal = felder.Count(name => name == FeldNeu) == 1;
-        var hatNurBekannteFelderEinmal = felder.All(name => name is FeldNeu or FeldBestaetigt) && felder.Distinct().Count() == felder.Count;
-        if (!kommtNeuGenauEinmal || !hatNurBekannteFelderEinmal)
-        {
-            return null;
-        }
-
-        var neu = Jsonanfrage.Textfeld(dokument, FeldNeu);
-        if (neu is null)
-        {
-            return null;
-        }
-
-        var istBestaetigt = dokument.RootElement.TryGetProperty(FeldBestaetigt, out var bestaetigt) && bestaetigt.ValueKind == JsonValueKind.True;
-        return new Kuerzelwechseleingabe(neu, istBestaetigt);
     }
 
     private static IResult Beantworte(HttpContext kontext, Kuerzelaenderung ergebnis) => ergebnis switch
@@ -143,8 +113,6 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
         Log.Information(Abgewiesen, grund);
         return Results.Json(Abweisung.Merke(kontext, fehlercode), statusCode: status);
     }
-
-    private sealed record Kuerzelwechseleingabe([property: JsonRequired] string Neu, [property: JsonRequired] bool Bestaetigt);
 
     private sealed record Kuerzelwechselantwort(string Kuerzel, string Name);
 

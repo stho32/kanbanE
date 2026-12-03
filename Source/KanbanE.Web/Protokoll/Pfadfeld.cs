@@ -8,6 +8,7 @@ internal static partial class Pfadfeld
     public const string Benutzerunterweg = "/api/benutzer/{kuerzel}";
     private const int Hoechstlaenge = 200;
     private const string Personenunterweg = "/api/personen/{kuerzel}";
+    private const string Anwendungsunterweg = "/api/anwendungen/{kuerzel}";
     private const string Herkunftsweg = "/api/aufgaben/{guid}/herkunft/{element}";
     private const string Signalweg = "/api/aufgaben/{guid}/signale/{schluessel}";
 
@@ -29,6 +30,13 @@ internal static partial class Pfadfeld
         if (liegtUnterEinerPerson)
         {
             return Personenunterweg;
+        }
+
+        var liegtUnterEinerAnwendung = anfrage.Path.StartsWithSegments("/api/anwendungen", StringComparison.OrdinalIgnoreCase, out var anwendungsrest)
+            && anwendungsrest.Value?.Trim('/').Length > 0;
+        if (liegtUnterEinerAnwendung)
+        {
+            return Anwendungsunterweg;
         }
 
         var rechteweg = Rechteweg(anfrage.Path);
