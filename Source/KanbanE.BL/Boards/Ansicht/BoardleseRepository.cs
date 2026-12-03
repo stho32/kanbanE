@@ -12,7 +12,7 @@ internal sealed class BoardleseRepository(string verbindung)
                    THEN CAST(1 AS BIT)
                    ELSE CAST(0 AS BIT)
                END AS IstAbschluss,
-               z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige
+               z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale
           FROM dbo.Spalte s
          CROSS APPLY
                (
@@ -29,7 +29,20 @@ internal sealed class BoardleseRepository(string verbindung)
                                 FROM dbo.AufgabeZustaendige z
                                 JOIN dbo.Person             zp ON zp.Id = z.PersonId
                                WHERE z.AufgabeId = p.AufgabeId
-                          ) AS Zustaendige
+                          ) AS Zustaendige,
+                          (
+                              SELECT STRING_AGG(sg.Schluessel, ',')
+                                     WITHIN GROUP (ORDER BY CASE
+                                                                WHEN se.SignalId IS NULL
+                                                                THEN 1
+                                                                ELSE 0
+                                                            END,
+                                                            se.Position, sg.Schluessel)
+                                FROM dbo.AufgabeSignal          asg
+                                JOIN dbo.Signal                 sg ON sg.Id = asg.SignalId
+                                LEFT JOIN dbo.Signaleinrichtung se ON se.SignalId = sg.Id
+                               WHERE asg.AufgabeId = p.AufgabeId
+                          ) AS Signale
                      FROM dbo.Platz p
                      JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
                      LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
@@ -43,7 +56,7 @@ internal sealed class BoardleseRepository(string verbindung)
         """;
 
     private const string LiesErsteSeite = """
-        SELECT z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige
+        SELECT z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale
           FROM dbo.Spalte s
          CROSS APPLY
                (
@@ -60,7 +73,20 @@ internal sealed class BoardleseRepository(string verbindung)
                                 FROM dbo.AufgabeZustaendige z
                                 JOIN dbo.Person             zp ON zp.Id = z.PersonId
                                WHERE z.AufgabeId = p.AufgabeId
-                          ) AS Zustaendige
+                          ) AS Zustaendige,
+                          (
+                              SELECT STRING_AGG(sg.Schluessel, ',')
+                                     WITHIN GROUP (ORDER BY CASE
+                                                                WHEN se.SignalId IS NULL
+                                                                THEN 1
+                                                                ELSE 0
+                                                            END,
+                                                            se.Position, sg.Schluessel)
+                                FROM dbo.AufgabeSignal          asg
+                                JOIN dbo.Signal                 sg ON sg.Id = asg.SignalId
+                                LEFT JOIN dbo.Signaleinrichtung se ON se.SignalId = sg.Id
+                               WHERE asg.AufgabeId = p.AufgabeId
+                          ) AS Signale
                      FROM dbo.Platz p
                      JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
                      LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
@@ -75,7 +101,7 @@ internal sealed class BoardleseRepository(string verbindung)
         """;
 
     private const string LiesSeiteNachCursor = """
-        SELECT z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige
+        SELECT z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale
           FROM dbo.Spalte s
          CROSS APPLY
                (
@@ -92,7 +118,20 @@ internal sealed class BoardleseRepository(string verbindung)
                                 FROM dbo.AufgabeZustaendige z
                                 JOIN dbo.Person             zp ON zp.Id = z.PersonId
                                WHERE z.AufgabeId = p.AufgabeId
-                          ) AS Zustaendige
+                          ) AS Zustaendige,
+                          (
+                              SELECT STRING_AGG(sg.Schluessel, ',')
+                                     WITHIN GROUP (ORDER BY CASE
+                                                                WHEN se.SignalId IS NULL
+                                                                THEN 1
+                                                                ELSE 0
+                                                            END,
+                                                            se.Position, sg.Schluessel)
+                                FROM dbo.AufgabeSignal          asg
+                                JOIN dbo.Signal                 sg ON sg.Id = asg.SignalId
+                                LEFT JOIN dbo.Signaleinrichtung se ON se.SignalId = sg.Id
+                               WHERE asg.AufgabeId = p.AufgabeId
+                          ) AS Signale
                      FROM dbo.Platz p
                      JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
                      LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
@@ -109,15 +148,15 @@ internal sealed class BoardleseRepository(string verbindung)
 
     private readonly SqlZugriff _sql = new();
 
-    public async Task<(Spaltensichten Spalten, long GelieferteZeilen)> LiesSpaltenAsync(int boardId, Boardleseform form, CancellationToken ct)
+    public async Task<(Spaltensichten Spalten, long GelieferteZeilen, long Abfragen)> LiesSpaltenAsync(int boardId, Boardleseform form, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@KartenMitFortsetzung", KartenMitFortsetzung(form.KartenProSpalte))];
-        var (zeilen, geliefert) = await LiesGezaehltAsync(LiesSpaltenMitErsterSeite, parameter, LiesSpaltenzeile, ct);
+        var (zeilen, geliefert, abfragen) = await LiesGezaehltAsync(LiesSpaltenMitErsterSeite, parameter, LiesSpaltenzeile, ct);
         var spalten = Spaltenbildung.Bilde(zeilen, form.KartenProSpalte);
-        return (spalten, geliefert);
+        return (spalten, geliefert, abfragen);
     }
 
-    public async Task<(Kartenseite? Seite, long GelieferteZeilen)> LiesSeiteAsync(int boardId, int spalteId, Kartenseitenform form,
+    public async Task<(Kartenseite? Seite, long GelieferteZeilen, long Abfragen)> LiesSeiteAsync(int boardId, int spalteId, Kartenseitenform form,
         CancellationToken ct)
     {
         List<Abfrageparameter> parameter =
@@ -131,9 +170,9 @@ internal sealed class BoardleseRepository(string verbindung)
             parameter.Add(new("@Nach", form.Nach.Position));
         }
 
-        var (zeilen, geliefert) = await LiesGezaehltAsync(sql, parameter, LiesSeitenzeile, ct);
+        var (zeilen, geliefert, abfragen) = await LiesGezaehltAsync(sql, parameter, LiesSeitenzeile, ct);
         var seite = Spaltenbildung.BildeSeite(spalteId, zeilen, form.Limit);
-        return (seite, geliefert);
+        return (seite, geliefert, abfragen);
     }
 
     private static int KartenMitFortsetzung(int karten)
@@ -147,14 +186,14 @@ internal sealed class BoardleseRepository(string verbindung)
         return karten + 1;
     }
 
-    private async Task<(List<T> Zeilen, long GelieferteZeilen)> LiesGezaehltAsync<T>(string sql, IReadOnlyCollection<Abfrageparameter> parameter,
+    private async Task<(List<T> Zeilen, long GelieferteZeilen, long Abfragen)> LiesGezaehltAsync<T>(string sql, IReadOnlyCollection<Abfrageparameter> parameter,
         Func<SqlDataReader, T> liesZeile, CancellationToken ct)
     {
         return await _sql.MitVerbindungAsync(verbindung, async sqlVerbindung =>
         {
             sqlVerbindung.ZaehleGelieferteZeilen();
             var zeilen = await sqlVerbindung.LiesAsync(sql, parameter, liesZeile, ct);
-            return (zeilen, sqlVerbindung.GelieferteZeilen());
+            return (zeilen, sqlVerbindung.GelieferteZeilen(), sqlVerbindung.GelieferteAbfragen());
         }, ct);
     }
 
@@ -180,7 +219,9 @@ internal sealed class BoardleseRepository(string verbindung)
         }
 
         var zustaendige = TextOderNichts(leser, erstesFeld + 5);
-        return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), kreis, nummer, zustaendige);
+        var signale = TextOderNichts(leser, erstesFeld + 6);
+        return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), kreis, nummer, zustaendige,
+            signale);
     }
 
     private static string? TextOderNichts(SqlDataReader leser, int feld)

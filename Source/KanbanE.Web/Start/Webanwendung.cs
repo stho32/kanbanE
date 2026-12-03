@@ -158,7 +158,8 @@ internal static class Webanwendung
         new Benutzerpasswortendpunkt(new PasswortSetzen(benutzerRepository, passwort, bremse, TimeProvider.System)).Bilde(app);
         new Benutzerverlaufendpunkt(new BenutzerVerlaufLesen(new BenutzerverlaufRepository(konfiguration.Datenbank))).Bilde(app);
         var signale = new SignalRepository(konfiguration.Datenbank);
-        new Signaleendpunkt(new SignalAuskunft(signale), new SignalePflegen(signale, TimeProvider.System, Log.Logger)).Bilde(app);
+        var signalauskunft = new SignalAuskunft(signale);
+        new Signaleendpunkt(signalauskunft, new SignalePflegen(signale, TimeProvider.System, Log.Logger)).Bilde(app);
         var personenverzeichnis = new PersonenverzeichnisRepository(konfiguration.Datenbank);
         Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System), new PersonenLesen(personenverzeichnis),
             new Personensuche(personenverzeichnis));
@@ -171,7 +172,7 @@ internal static class Webanwendung
         new Anwendungsendpunkt(new Anwendungsauskunft(anwendungen), registerpflege).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
-            klassenauskunft);
+            klassenauskunft, signalauskunft);
         app.MapFallback("/api/{**rest}", (HttpContext kontext) =>
         {
             Abweisung.Merke(kontext, "weg.unbekannt");

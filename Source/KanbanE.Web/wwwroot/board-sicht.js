@@ -24,6 +24,7 @@
   let juengsteMerknummer = 0;
   let merkkette = Promise.resolve();
   let gezeigtesBoard = null;
+  let signalzeichenZaehler = 0;
   // Je Spalte die Nummer des jüngsten Nachlesens: nur dessen Antwort darf die Spalte zeichnen, eine ältere kommt zu spät.
   const juengsteSpaltenlesung = new Map();
   const fehlgeschlageneSpalten = new Map();
@@ -447,7 +448,96 @@
       karteDomElement.append(baueZustaendige(karte.zustaendige));
     }
 
+    const signale = signaleDerKarte(karte);
+    if (signale.length > 0) {
+      const zeichenDomElement = baueSignalzeichen(signale, karte.aufgabe);
+      karteDomElement.append(zeichenDomElement);
+      kopfzeileDomElement.setAttribute("aria-describedby", zeichenDomElement.id);
+    }
+
     return karteDomElement;
+  }
+
+  // Signale der Karte in der Reihenfolge der Antwort; Bezeichnung und Farbe kommen einmal je Board-Antwort, ein entferntes Signal steht
+  // mit seinem Schlüssel und ohne Farbe (R00050, PO #22). Nur Namen aus der festen Palette werden Farbe (Angriffsmatrix I0110 O2).
+  function signaleDerKarte(karte) {
+    if (!Array.isArray(karte.signale)) {
+      return [];
+    }
+
+    const eingerichtete = eingerichteteSignale();
+    return karte.signale.filter(schluessel => typeof schluessel === "string").map(function (schluessel) {
+      const eingerichtet = eingerichtete.get(schluessel);
+      if (eingerichtet === undefined) {
+        return { name: schluessel, farbe: null };
+      }
+
+      return { name: eingerichtet.bezeichnung, farbe: kanbanE.aufgabeSignale.palettenfarbe(eingerichtet.farbe) };
+    });
+  }
+
+  function eingerichteteSignale() {
+    const nachSchluessel = new Map();
+    const liste = gezeigtesBoard?.signale;
+    if (!Array.isArray(liste)) {
+      return nachSchluessel;
+    }
+
+    liste.forEach(function (signal) {
+      const istVollstaendig = signal !== null && typeof signal.schluessel === "string" && typeof signal.bezeichnung === "string";
+      if (istVollstaendig) {
+        nachSchluessel.set(signal.schluessel, signal);
+      }
+    });
+    return nachSchluessel;
+  }
+
+  // Ruhende Fackel in der Farbe des ersten Signals mit den ausgeschriebenen Namen; sichtbar höchstens zwei Zeilen, der zugängliche
+  // Name nennt alle. Alles als Text, nie als Markup.
+  function baueSignalzeichen(signale, aufgabe) {
+    const zeichenDomElement = document.createElement("p");
+    zeichenDomElement.className = "signal-zeichen";
+    zeichenDomElement.id = "signal-" + fenster.pruefeKennung(aufgabe) + "-" + zaehleSignalzeichen();
+    zeichenDomElement.setAttribute("role", "img");
+    const namen = signale.map(signal => signal.name).join(", ");
+    let vorsatz = "Signale: ";
+    if (signale.length === 1) {
+      vorsatz = "Signal: ";
+    }
+
+    zeichenDomElement.setAttribute("aria-label", vorsatz + namen);
+    const ersteFarbe = signale[0].farbe;
+    if (ersteFarbe !== null) {
+      zeichenDomElement.classList.add("signal-farbig");
+      zeichenDomElement.style.setProperty("--signal-linie", "var(--kd-c-" + ersteFarbe + "-line)");
+    }
+
+    const namenDomElement = document.createElement("bdi");
+    namenDomElement.textContent = namen;
+    zeichenDomElement.append(baueFackel(), namenDomElement);
+    return zeichenDomElement;
+  }
+
+  function zaehleSignalzeichen() {
+    signalzeichenZaehler += 1;
+    return signalzeichenZaehler;
+  }
+
+  function baueFackel() {
+    const SVG = "http://www.w3.org/2000/svg";
+    const bildDomElement = document.createElementNS(SVG, "svg");
+    bildDomElement.setAttribute("width", "16");
+    bildDomElement.setAttribute("height", "16");
+    bildDomElement.setAttribute("viewBox", "0 0 24 24");
+    bildDomElement.setAttribute("fill", "none");
+    bildDomElement.setAttribute("stroke", "currentColor");
+    bildDomElement.setAttribute("stroke-width", "2");
+    bildDomElement.setAttribute("stroke-linecap", "square");
+    bildDomElement.setAttribute("aria-hidden", "true");
+    const pfadDomElement = document.createElementNS(SVG, "path");
+    pfadDomElement.setAttribute("d", "M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4");
+    bildDomElement.append(pfadDomElement);
+    return bildDomElement;
   }
 
   // Nummer und Titel bilden den Link zum Aufgabenfenster, wenn die Karte eine gültige Kennung trägt; sonst bleiben sie Text.

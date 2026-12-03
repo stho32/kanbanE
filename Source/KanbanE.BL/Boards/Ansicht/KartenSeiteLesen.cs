@@ -24,7 +24,7 @@ public sealed class KartenSeiteLesen(string verbindung)
         }
 
         var seitenform = (Kartenseitenform)form;
-        var (seite, gelieferteZeilen) = await _boards.LiesSeiteAsync(board.Id, spalteId, seitenform, ct);
+        var (seite, gelieferteZeilen, _) = await _boards.LiesSeiteAsync(board.Id, spalteId, seitenform, ct);
         if (seite is null)
         {
             return new Kartenseitenergebnis.NichtGefunden();

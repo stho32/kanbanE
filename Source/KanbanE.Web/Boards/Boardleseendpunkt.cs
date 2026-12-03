@@ -2,6 +2,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Klassenvorgabe;
+using KanbanE.BL.Signale;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -16,10 +17,10 @@ internal static class Boardleseendpunkt
     private const string GrundNichtGefunden = "board.nicht-gefunden";
 
     public static void Bilde(IEndpointRouteBuilder app, SichtbareBoardsLesen sammlung, BoardAnsehen ansehen, KartenSeiteLesen seiten,
-        BoardAlsBenutztMerken merken, KlassenAuskunft klassen)
+        BoardAlsBenutztMerken merken, KlassenAuskunft klassen, SignalAuskunft signale)
     {
         Func<HttpContext, Task<IResult>> liesSammlung = kontext => LiesSammlungAsync(kontext, sammlung);
-        Func<HttpContext, string, Task<IResult>> liesBoard = (kontext, slug) => LiesBoardAsync(kontext, slug, ansehen, klassen);
+        Func<HttpContext, string, Task<IResult>> liesBoard = (kontext, slug) => LiesBoardAsync(kontext, slug, ansehen, klassen, signale);
         Func<HttpContext, string, int, Task<IResult>> liesSeite = (kontext, slug, id) => LiesSeiteAsync(kontext, slug, id, seiten);
         Func<HttpContext, string, Task<IResult>> merke = (kontext, slug) => MerkeAsync(kontext, slug, merken);
         app.MapGet(Pfad, liesSammlung).Beschreibe("Liest eine Seite der sichtbaren Boards, optional passend zur Suche.")
@@ -69,13 +70,13 @@ internal static class Boardleseendpunkt
     }
 
     private static async Task<IResult> LiesBoardAsync(HttpContext kontext, string slug, BoardAnsehen ansehen,
-        KlassenAuskunft klassen)
+        KlassenAuskunft klassen, SignalAuskunft signale)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
         var ergebnis = await ansehen.AusfuehrenAsync(benutzer, slug, Wert(kontext.Request.Query, "kartenProSpalte"), kontext.RequestAborted);
         return ergebnis switch
         {
-            Boardleseergebnis.Gefunden gefunden => await AntworteMitBoardAsync(gefunden, benutzer, klassen, kontext.RequestAborted),
+            Boardleseergebnis.Gefunden gefunden => await AntworteMitBoardAsync(gefunden, benutzer, klassen, signale, kontext.RequestAborted),
             Boardleseergebnis.NichtGefunden => AntworteNichtGefunden(kontext, "lesen"),
             Boardleseergebnis.FalscheLeseform ungueltig => FalscheLeseform(kontext, ungueltig.Grund),
             _ => throw new InvalidOperationException("Der Ausgang des Board-Lesens ist unbekannt.")
@@ -83,12 +84,13 @@ internal static class Boardleseendpunkt
     }
 
     private static async Task<IResult> AntworteMitBoardAsync(Boardleseergebnis.Gefunden gefunden, AngemeldeterBenutzer benutzer,
-        KlassenAuskunft klassen, CancellationToken ct)
+        KlassenAuskunft klassen, SignalAuskunft signale, CancellationToken ct)
     {
         var wirksameKlassen = await klassen.WirksamFuerBoardAsync(gefunden.Sicht.Id, ct);
+        var eingerichteteSignale = await signale.LiesAsync(ct);
         Log.Information("board.gelesen benutzerId={BenutzerId} boardId={BoardId} kartenProSpalte={KartenProSpalte} zeilen={Zeilen}",
             benutzer.Id, gefunden.Sicht.Id, gefunden.Form.KartenProSpalte, gefunden.GelieferteZeilen);
-        return Results.Ok(Boardsichtantwort.Aus(gefunden.Sicht, wirksameKlassen));
+        return Results.Ok(Boardsichtantwort.Aus(gefunden.Sicht, wirksameKlassen, eingerichteteSignale));
     }
 
     private static async Task<IResult> LiesSeiteAsync(HttpContext kontext, string slug, int spalteId, KartenSeiteLesen seiten)

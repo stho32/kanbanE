@@ -57,6 +57,12 @@ internal static class Spaltenbildung
             kuerzel = platz.Zustaendige.Split(',');
         }
 
-        return new Karte(platz.Aufgabe, nummer, platz.Titel, new Kartenzustaendige(kuerzel));
+        var signale = Array.Empty<string>();
+        if (platz.Signale is not null)
+        {
+            signale = platz.Signale.Split(',');
+        }
+
+        return new Karte(platz.Aufgabe, nummer, platz.Titel, new Kartenzustaendige(kuerzel), new Kartensignale(signale));
     }
 }

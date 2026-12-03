@@ -2,18 +2,20 @@ using System.Collections.ObjectModel;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Klassenvorgabe;
+using KanbanE.BL.Signale;
 
 namespace KanbanE.Web.Boards;
 
 internal sealed class Boardsichtantwort
 {
-    private Boardsichtantwort(Boardsicht sicht, List<Spaltenantwort> spalten, Klasse[] klassen)
+    private Boardsichtantwort(Boardsicht sicht, List<Spaltenantwort> spalten, Klasse[] klassen, List<Signalangabe> signale)
     {
         Slug = sicht.Slug;
         Titel = sicht.Titel;
         Recht = Rechtname(sicht.Recht);
         Spalten = spalten.AsReadOnly();
         Klassen = Array.AsReadOnly(klassen);
+        Signale = signale.AsReadOnly();
     }
 
     public string Slug { get; }
@@ -21,8 +23,9 @@ internal sealed class Boardsichtantwort
     public string Recht { get; }
     public ReadOnlyCollection<Spaltenantwort> Spalten { get; }
     public ReadOnlyCollection<Klasse> Klassen { get; }
+    public ReadOnlyCollection<Signalangabe> Signale { get; }
 
-    public static Boardsichtantwort Aus(Boardsicht sicht, Klassenliste klassen)
+    public static Boardsichtantwort Aus(Boardsicht sicht, Klassenliste klassen, Signalliste signale)
     {
         var spalten = new List<Spaltenantwort>(sicht.Spalten.Spaltenanzahl);
         foreach (var spalte in sicht.Spalten)
@@ -31,7 +34,22 @@ internal sealed class Boardsichtantwort
             spalten.Add(new Spaltenantwort(spalte.Id, spalte.Name, spalte.IstAbschluss, seite.Anzahl, seite.Karten, seite.Weiter));
         }
 
-        return new Boardsichtantwort(sicht, spalten, [.. klassen]);
+        return new Boardsichtantwort(sicht, spalten, [.. klassen], EingerichteteAus(signale));
+    }
+
+    // Einmal je Antwort die eingerichteten Signale mit Bezeichnung und Farbe; „Fällig“ trägt keine Karte als Signal (I0069 rechnet es).
+    private static List<Signalangabe> EingerichteteAus(Signalliste signale)
+    {
+        var eingerichtete = new List<Signalangabe>();
+        foreach (var signal in signale)
+        {
+            if (!signal.Eingebaut)
+            {
+                eingerichtete.Add(new Signalangabe(signal.Schluessel, signal.Bezeichnung, signal.Farbe));
+            }
+        }
+
+        return eingerichtete;
     }
 
     private static string Rechtname(Boardstufe stufe) => stufe switch
@@ -41,6 +59,8 @@ internal sealed class Boardsichtantwort
         Boardstufe.Administrator => "administrator",
         _ => throw new ArgumentOutOfRangeException(nameof(stufe), stufe, "Unbekannte Stufe eines Board-Rechts.")
     };
+
+    public sealed record Signalangabe(string Schluessel, string Bezeichnung, string Farbe);
 
     public sealed record Spaltenantwort(int Id, string Name, bool Abschluss, int Anzahl,
         ReadOnlyCollection<Kartenseitenantwort.Kartenantwort> Karten, string? Weiter);

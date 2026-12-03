@@ -47,3 +47,10 @@
 .textlink{display:inline-flex;align-items:center;min-block-size:var(--kd-ziel);font-weight:500;color:var(--kd-accent-ink);text-decoration:underline}
 .textlink:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 #board-ladefehler .btn:focus-visible{outline-color:var(--kd-status-error-ink)}
+/* Signalzeichen auf der Karte (R00050, D0007 #signale-karte, PO #110): ruhende Fackel in der Farbe des ersten Signals (Linie der Palette
+   zu 45 % mit der Textfarbe gemischt), die Namen in Textfarbe, höchstens zwei Zeilen; ohne Farbe bei einem entfernten Signal. */
+.signal-zeichen{display:flex;align-items:flex-start;gap:4px;margin:0;min-width:0;font:inherit;color:var(--kd-muted)}
+.signal-zeichen.signal-farbig{color:color-mix(in oklab,var(--signal-linie) 45%,var(--kd-text))}
+.signal-zeichen svg{flex:none}
+.signal-zeichen bdi{min-width:0;color:var(--kd-text);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:2;line-clamp:2;overflow:hidden}

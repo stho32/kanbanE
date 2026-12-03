@@ -22,7 +22,8 @@ internal sealed record Kartenseitenantwort(int Anzahl, ReadOnlyCollection<Karten
         return new Kartenseitenantwort(seite.Anzahl, karten.AsReadOnly(), weiter);
     }
 
-    public sealed record Kartenantwort(Guid Aufgabe, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<string> Zustaendige)
+    public sealed record Kartenantwort(Guid Aufgabe, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<string> Zustaendige,
+        ReadOnlyCollection<string> Signale)
     {
         public static Kartenantwort Aus(Karte karte)
         {
@@ -38,7 +39,13 @@ internal sealed record Kartenseitenantwort(int Anzahl, ReadOnlyCollection<Karten
                 zustaendige.Add(kuerzel);
             }
 
-            return new Kartenantwort(karte.Aufgabe, nummer, karte.Titel, zustaendige.AsReadOnly());
+            var signale = new List<string>(karte.Signale.Signalanzahl);
+            foreach (var schluessel in karte.Signale)
+            {
+                signale.Add(schluessel);
+            }
+
+            return new Kartenantwort(karte.Aufgabe, nummer, karte.Titel, zustaendige.AsReadOnly(), signale.AsReadOnly());
         }
     }
 }
