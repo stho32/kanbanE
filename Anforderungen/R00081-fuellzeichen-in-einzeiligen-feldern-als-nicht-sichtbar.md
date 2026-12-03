@@ -8,7 +8,7 @@ datum: 2026-12-03
 
 ## Beschreibung
 
-Die Einzeilerregel (R00061) verlangt in jedem einzeiligen Namen, Titel und jeder Bezeichnung mindestens ein sichtbares Zeichen und entfernt Leerraum am Rand. Fünf Zeichen werden heute als sichtbar gezählt, obwohl sie leer dargestellt werden: die Hangul-Füller U+115F, U+1160, U+3164, U+FFA0 und das Braille-Leerzeichen U+2800. Deshalb entsteht heute eine Person, deren Name nur aus `"ㅤ"` besteht (in der Liste eine leere Zeile), und neben der Klasse „Alpha“ eine zweite Klasse `"Alphaㅤ"`, die genauso aussieht. Künftig zählen diese fünf Zeichen als nicht sichtbar: Ein Wert nur daraus wird wie ein leerer Wert mit dem Code des Felds abgewiesen. Am Rand werden sie wie Leerraum entfernt, sodass `"Alphaㅤ"` zu „Alpha“ wird und an die Eindeutigkeit stößt (409). In der Mitte bleiben sie erlaubt (PO-Entscheidung #193, `AI-Team/po-entscheidungen.md` Zeile 165).
+Die Einzeilerregel (R00061) verlangt in jedem einzeiligen Namen, Titel und jeder Bezeichnung mindestens ein sichtbares Zeichen und entfernt Leerraum am Rand. Fünf Zeichen werden heute als sichtbar gezählt, obwohl sie leer dargestellt werden: die Hangul-Füller U+115F, U+1160, U+3164, U+FFA0 und das Braille-Leerzeichen U+2800. Deshalb entsteht heute eine Person, deren Name nur aus `"\u3164"` besteht (in der Liste eine leere Zeile), und neben der Klasse „Alpha“ eine zweite Klasse `"Alpha\u3164"`, die genauso aussieht. Künftig zählen diese fünf Zeichen als nicht sichtbar: Ein Wert nur daraus wird wie ein leerer Wert mit dem Code des Felds abgewiesen. Am Rand werden sie wie Leerraum entfernt, sodass `"Alpha\u3164"` zu „Alpha“ wird und an die Eindeutigkeit stößt (409). In der Mitte bleiben sie erlaubt (PO-Entscheidung #193, `AI-Team/po-entscheidungen.md` Zeile 165).
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 2 „Benutzer mit Rechten je Board“: ein Name, der leer aussieht oder einem anderen gleicht, verschleiert, wer was getan hat; Zielbild 1: eine Regel, gleich für Weboberfläche und REST-API.
 
@@ -25,7 +25,7 @@ Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 2 „Benutzer mit Rechten
 
 ## User Stories
 
-Die fünf Zeichen stehen hier in der Schreibweise `\uXXXX`; gemeint ist jeweils das eine Zeichen. `ㅤ` im Fließtext ist U+3164.
+Die fünf Zeichen stehen hier in der Schreibweise `\uXXXX`; gemeint ist jeweils das eine Zeichen. „ㅤ“ im Fließtext ist U+3164.
 
 ### US-1
 **Kein Name, der leer aussieht**
@@ -34,7 +34,7 @@ Als Superadmin möchte ich, dass ein Name, der nur aus Hangul-Füllern oder Brai
 
 **Szenario: Person nur aus Füllzeichen**
 - **Gegeben** der Superadmin auf der Seite „Personen“ und 12 Personen
-- **Wenn** er eine Person mit dem Namen `"ㅤ"` oder `"⠀⠀"` anlegt
+- **Wenn** er eine Person mit dem Namen `"\u3164"` oder `"\u2800\u2800"` anlegt
 - **Dann** steht am Feld „Name“ derselbe Fehler wie bei einem leeren Namen, und es gibt weiter 12 Personen
 - **Und** mit „Alpha“ entsteht die Person (13)
 
@@ -45,9 +45,9 @@ Als Superadmin möchte ich, dass „Alphaㅤ“ als „Alpha“ gilt, damit nebe
 
 **Szenario: Klasse mit Füllzeichen am Rand**
 - **Gegeben** der Superadmin in der Klassenvorgabe mit der Klasse `alpha` „Alpha“ und 5 Klassen
-- **Wenn** er die Klasse `alpha2` mit der Bezeichnung `"Alphaㅤ"` anlegt
+- **Wenn** er die Klasse `alpha2` mit der Bezeichnung `"Alpha\u3164"` anlegt
 - **Dann** steht am Feld „Bezeichnung“ „Die Bezeichnung ist schon vergeben. Groß- und Kleinschreibung zählt nicht.“, und es bleiben 5 Klassen
-- **Und** mit `"Beta⠀"` entsteht die Klasse `alpha2` mit der Bezeichnung „Beta“ (6 Klassen)
+- **Und** mit `"Beta\u2800"` entsteht die Klasse `alpha2` mit der Bezeichnung „Beta“ (6 Klassen)
 
 ### US-3
 **Koreanische und Braille-Texte bleiben möglich**
@@ -56,7 +56,7 @@ Als `mi` möchte ich Titel mit Hangul-Füllern oder Braille-Leerzeichen zwischen
 
 **Szenario: Füllzeichen in der Mitte**
 - **Gegeben** das Board „Entwicklung“
-- **Wenn** `mi` eine Aufgabe `"⠁⠀⠃ Blindenschrift"` anlegt
+- **Wenn** `mi` eine Aufgabe `"⠁\u2800⠃ Blindenschrift"` anlegt
 - **Dann** entsteht sie, und der Titel wird Zeichen für Zeichen so gelesen, wie er gesendet wurde
 
 ### US-4
@@ -65,7 +65,7 @@ Als `mi` möchte ich Titel mit Hangul-Füllern oder Braille-Leerzeichen zwischen
 Als Superadmin möchte ich, dass eine Klasse aus der Zeit vor dieser Regel, deren Bezeichnung ein Füllzeichen trägt, unverändert angezeigt wird und ich beim nächsten Ändern erfahre, was zu korrigieren ist, damit nichts still verschwindet und kein Doppel entsteht.
 
 **Szenario: Altwert stößt beim Ändern an die Eindeutigkeit**
-- **Gegeben** die Klassen `alpha` „Alpha“ und `alt` `"Alphaㅤ"` mit Farbe „amber“ aus der Vorversion
+- **Gegeben** die Klassen `alpha` „Alpha“ und `alt` `"Alpha\u3164"` mit Farbe „amber“ aus der Vorversion
 - **Wenn** der Superadmin die Klassenvorgabe öffnet und bei `alt` nur die Farbe auf „blue“ ändert
 - **Dann** steht die Bezeichnung von `alt` in der Liste unverändert, das Speichern zeigt „Die Bezeichnung ist schon vergeben. Groß- und Kleinschreibung zählt nicht.“ am Feld „Bezeichnung“, und die Farbe bleibt „amber“
 - **Und** mit der Bezeichnung „Alpha alt“ gelingt das Speichern
@@ -74,11 +74,11 @@ Als Superadmin möchte ich, dass eine Klasse aus der Zeit vor dieser Regel, dere
 
 - Füllzeichen sind genau U+115F, U+1160, U+3164, U+FFA0 und U+2800 (feste Liste, keine Unicode-Eigenschaft).
 - Ein Füllzeichen ist kein sichtbares Zeichen: ein Wert, der nach dem Trim kein anderes sichtbares Zeichen trägt, ist ungültig, mit dem Code des Felds, und hat denselben Wortlaut wie bei leerem Wert.
-- Der Trim entfernt am Anfang und am Ende Leerraum und Füllzeichen in beliebiger Mischung, bis ein anderes Zeichen kommt (`" ㅤ Alpha ⠀ "` → „Alpha“).
+- Der Trim entfernt am Anfang und am Ende Leerraum und Füllzeichen in beliebiger Mischung, bis ein anderes Zeichen kommt (`" \u3164 Alpha \u2800 "` → „Alpha“).
 - Zwischen zwei anderen Zeichen bleiben Füllzeichen unverändert erhalten.
-- Ein Füllzeichen trägt die ZWJ/ZWNJ-Ausnahme nicht: ZWJ oder ZWNJ neben einem Füllzeichen ist verboten wie neben einem Leerzeichen. Sonst würde aus `"ㅤ‍Alpha"` nach dem Trim ein ZWJ am Rand.
+- Ein Füllzeichen trägt die ZWJ/ZWNJ-Ausnahme nicht: ZWJ oder ZWNJ neben einem Füllzeichen ist verboten wie neben einem Leerzeichen. Sonst würde aus `"\u3164\u200DAlpha"` nach dem Trim ein ZWJ am Rand.
 - Gilt für dieselben einzeiligen Felder wie R00061: Aufgabe `titel` und `labels`, Board `titel`, Klassen- und Signal-`bezeichnung`, Anwendung `name`, Person- und Benutzer-`name` und Key-`name`. `repository` bleibt ohne Sichtbarkeitsprüfung und ohne Trim (Verweis, nicht Anzeige; R00061).
-- Eindeutigkeit prüft den getrimmten Wert. Damit treffen Klassen- und Signalbezeichnung, Anwendungsname und Key-Name (je Benutzer) mit Füllzeichen am Rand auf 409 mit dem bestehenden Code `*-vergeben`. Labels einer Aufgabe fasst der Faltschlüssel zusammen (`["ui", "uiㅤ"]` → ein Label „ui“).
+- Eindeutigkeit prüft den getrimmten Wert. Damit treffen Klassen- und Signalbezeichnung, Anwendungsname und Key-Name (je Benutzer) mit Füllzeichen am Rand auf 409 mit dem bestehenden Code `*-vergeben`. Labels einer Aufgabe fasst der Faltschlüssel zusammen (`["ui", "ui\u3164"]` → ein Label „ui“).
 - Gespeicherte Altwerte werden nicht migriert, beim Lesen nicht geprüft und unverändert als Text angezeigt. Werden sie unverändert erneut gesendet (PUT von Klasse, Signal oder Anwendung; PATCH `labels` mit der ganzen Liste), gelten sie als neuer Wert. Nur Füllzeichen ergeben 400 mit dem Feldcode. Füllzeichen am Rand werden entfernt und können dabei 409 auslösen. Ohne Kollision wird der gekürzte Wert gespeichert.
 - Die Regel steht an genau einer Stelle (`Fremdtext/`, R11). Mehrzeilige Texte und Geheimnisse bleiben unberührt.
 
@@ -90,7 +90,7 @@ Als Superadmin möchte ich, dass eine Klasse aus der Zeit vor dieser Regel, dere
 
 ## Akzeptanzkriterien
 
-Je Kriterium steht die vorgeschlagene Testebene in Klammern; der entwickler nennt die gewählte im Bericht. Die Angaben „heute …“ sind aus `Einzeiler.cs` und `Zeichenklasse.cs` (Stand `karte/222` = `main` 1e349250) und aus einer Kollationsprobe des planer begründet: In `Latin1_General_100_CI_AS_SC`, `CI_AI_SC` und `BIN2` sind `"Alpha"` + jedes der fünf Zeichen und `"Alㅤpha"` von „Alpha“ verschieden, ein eindeutiger Index weist sie also heute nicht ab. Am Programm sind sie nicht nachgeprobt; der Test zuerst zeigt sie rot.
+Je Kriterium steht die vorgeschlagene Testebene in Klammern; der entwickler nennt die gewählte im Bericht. Die Angaben „heute …“ sind aus `Einzeiler.cs` und `Zeichenklasse.cs` (Stand `karte/222` = `main` 1e349250) und aus einer Kollationsprobe des planer begründet: In `Latin1_General_100_CI_AS_SC`, `CI_AI_SC` und `BIN2` sind `"Alpha"` + jedes der fünf Zeichen und `"Al\u3164pha"` von „Alpha“ verschieden, ein eindeutiger Index weist sie also heute nicht ab. Am Programm sind sie nicht nachgeprobt; der Test zuerst zeigt sie rot.
 
 ### Zeichentabelle (Regel)
 
@@ -102,21 +102,21 @@ Je Kriterium steht die vorgeschlagene Testebene in Klammern; der entwickler nenn
 | U+FFA0 Halfwidth Hangul Filler | ungültig | „Alpha“ | unverändert |
 | U+2800 Braille Pattern Blank | ungültig | „Alpha“ | unverändert |
 
-- [ ] **K1** Gegeben die Zeichentabelle, wenn die Einzeilerregel jede Zelle prüft, dann ist das Ergebnis wie in der Tabelle; außerdem ist `"ᅟᅠㅤﾠ⠀"` ungültig, `" ㅤ "` ungültig, `"ㅤ‍Alpha"`, `"Alpha‍ㅤ"` und `"Alㅤ‍pha"` sind ungültig (Füllzeichen trägt keinen Verbinder), und `"Alpha"`, `"👨‍👩"`, `"می‌خواهم"` sowie `"가"` (ein Jamo-Paar ohne Füller) bleiben wie in R00061. Mutant „Füllzeichen wieder sichtbar“ → Zeile „allein“ rot; Mutant „Trim nur `string.Trim`“ → Spalte „Rand“ rot. (Einheitstest der Regel)
+- [ ] **K1** Gegeben die Zeichentabelle, wenn die Einzeilerregel jede Zelle prüft, dann ist das Ergebnis wie in der Tabelle; außerdem ist `"\u115F\u1160\u3164\uFFA0\u2800"` ungültig, `" \u3164 "` ungültig, `"\u3164\u200DAlpha"`, `"Alpha\u200D\u3164"` und `"Al\u3164\u200Dpha"` sind ungültig (Füllzeichen trägt keinen Verbinder), und `"Alpha"`, `"👨\u200D👩"`, `"می\u200Cخواهم"` sowie `"\u1100\u1161"` (ein Jamo-Paar ohne Füller) bleiben wie in R00061. Mutant „Füllzeichen wieder sichtbar“ → Zeile „allein“ rot; Mutant „Trim nur `string.Trim`“ → Spalte „Rand“ rot. (Einheitstest der Regel)
 
 ### Nur Füllzeichen
-- [ ] **K2** Gegeben der Superadmin mit 12 Personen und `mi` mit `entwicklung#1` „Login reparieren“ und 2 Boards, wenn der Personenname `"ㅤ"`, der Name des eigenen Keys `"⠀"`, der Aufgabentitel `"ﾠ"` (beim Anlegen und beim Ändern), das Label `"ᅟ"`, der Boardtitel `"ᅠ"` oder die Klassen-, Signal- bzw. Anwendungsbezeichnung `"ㅤㅤ"` gesendet wird, dann kommt je 400 mit dem Code des Felds (`name.ungueltig`, `titel.ungueltig`, `labels.ungueltig`, `board.titel-ungueltig`, `klasse.bezeichnung-ungueltig`, `signal.bezeichnung-ungueltig`, `anwendung.name-ungueltig`), heute je 2xx. Es bleiben 12 Personen und 2 Boards, die Zahl der Keys, Klassen, Signale und Anwendungen ist unverändert, und `entwicklung#1` heißt weiter „Login reparieren“. Mit „Probe“ wird jedes Feld angenommen. (API-Akzeptanz)
-- [ ] **K3** Gegeben die Beispieltabelle der Beschreibungsprüfung mit jedem Zeichenkettenfeld der Art `einzeilig` an jedem Weg mit Körper, wenn ein Feld außer `repository` `"ㅤ"`, `"⠀"`, `"ﾠ"` oder `"ᅟᅠ"` trägt, dann ist jede Antwort 400 mit einem Code `*.ungueltig` dieses Felds, nie 2xx, nie 5xx. Gezählt wird „jedes Feld geprobt“, und `repository` steht als benannte Ausnahme mit Grund in der Abtastung. Mutant „Füllzeichen wieder sichtbar“ → rot. (Akzeptanz-Abtastung, erweitert die Abtastung (d) aus R00061 K5)
+- [ ] **K2** Gegeben der Superadmin mit 12 Personen und `mi` mit `entwicklung#1` „Login reparieren“ und 2 Boards, wenn der Personenname `"\u3164"`, der Name des eigenen Keys `"\u2800"`, der Aufgabentitel `"\uFFA0"` (beim Anlegen und beim Ändern), das Label `"\u115F"`, der Boardtitel `"\u1160"` oder die Klassen-, Signal- bzw. Anwendungsbezeichnung `"\u3164\u3164"` gesendet wird, dann kommt je 400 mit dem Code des Felds (`name.ungueltig`, `titel.ungueltig`, `labels.ungueltig`, `board.titel-ungueltig`, `klasse.bezeichnung-ungueltig`, `signal.bezeichnung-ungueltig`, `anwendung.name-ungueltig`), heute je 2xx. Es bleiben 12 Personen und 2 Boards, die Zahl der Keys, Klassen, Signale und Anwendungen ist unverändert, und `entwicklung#1` heißt weiter „Login reparieren“. Mit „Probe“ wird jedes Feld angenommen. (API-Akzeptanz)
+- [ ] **K3** Gegeben die Beispieltabelle der Beschreibungsprüfung mit jedem Zeichenkettenfeld der Art `einzeilig` an jedem Weg mit Körper, wenn ein Feld außer `repository` `"\u3164"`, `"\u2800"`, `"\uFFA0"` oder `"\u115F\u1160"` trägt, dann ist jede Antwort 400 mit einem Code `*.ungueltig` dieses Felds, nie 2xx, nie 5xx. Gezählt wird „jedes Feld geprobt“, und `repository` steht als benannte Ausnahme mit Grund in der Abtastung. Mutant „Füllzeichen wieder sichtbar“ → rot. (Akzeptanz-Abtastung, erweitert die Abtastung (d) aus R00061 K5)
 
 ### Rand und Eindeutigkeit
-- [ ] **K4** Gegeben der Superadmin mit der Klasse „Alpha“, dem Signal „Alpha“, der Anwendung „Alpha“ und einem eigenen Key „Alpha“, wenn er eine Klasse `"Alphaㅤ"`, ein Signal `"⠀Alpha"`, eine Anwendung `"Alphaﾠ"` bzw. einen Key `"Alphaᅟ"` anlegt oder eine zweite Klasse „Beta“ in `"Alphaᅠ"` umbenennt, dann kommt je 409 `klasse.bezeichnung-vergeben`, `signal.bezeichnung-vergeben`, `anwendung.name-vergeben` bzw. `key.name-vergeben`, heute je 2xx und ein zweiter, gleich aussehender Eintrag. Die Zahl der Einträge bleibt, und „Beta“ heißt weiter „Beta“. (API-Akzeptanz)
-- [ ] **K5** Gegeben der Superadmin und `mi`, wenn der Personenname `"Alpha⠀"`, der Aufgabentitel `" ㅤLogin reparierenㅤ "` und die Labels `["ui", "uiㅤ"]` gesendet werden, dann entstehen sie und werden als „Alpha“, „Login reparieren“ und genau ein Label „ui“ gelesen (5 Codepunkte, 16, 1 Label). (API-Akzeptanz)
+- [ ] **K4** Gegeben der Superadmin mit der Klasse „Alpha“, dem Signal „Alpha“, der Anwendung „Alpha“ und einem eigenen Key „Alpha“, wenn er eine Klasse `"Alpha\u3164"`, ein Signal `"\u2800Alpha"`, eine Anwendung `"Alpha\uFFA0"` bzw. einen Key `"Alpha\u115F"` anlegt oder eine zweite Klasse „Beta“ in `"Alpha\u1160"` umbenennt, dann kommt je 409 `klasse.bezeichnung-vergeben`, `signal.bezeichnung-vergeben`, `anwendung.name-vergeben` bzw. `key.name-vergeben`, heute je 2xx und ein zweiter, gleich aussehender Eintrag. Die Zahl der Einträge bleibt, und „Beta“ heißt weiter „Beta“. (API-Akzeptanz)
+- [ ] **K5** Gegeben der Superadmin und `mi`, wenn der Personenname `"Alpha\u2800"`, der Aufgabentitel `" \u3164Login reparieren\u3164 "` und die Labels `["ui", "ui\u3164"]` gesendet werden, dann entstehen sie und werden als „Alpha“, „Login reparieren“ und genau ein Label „ui“ gelesen (5 Codepunkte, 16, 1 Label). (API-Akzeptanz)
 
 ### Mitte
-- [ ] **K6** Gegeben die Klasse „Alpha“, wenn der Superadmin eine Klasse `"Alㅤpha"` und `mi` die Aufgabe `"⠁⠀⠃ Blindenschrift"` anlegt, dann entstehen beide (201) und werden Zeichen für Zeichen unverändert gelesen; die Klasse „Alpha“ bleibt daneben bestehen (2 Klassen mit diesen Bezeichnungen). (API-Akzeptanz)
+- [ ] **K6** Gegeben die Klasse „Alpha“, wenn der Superadmin eine Klasse `"Al\u3164pha"` und `mi` die Aufgabe `"⠁\u2800⠃ Blindenschrift"` anlegt, dann entstehen beide (201) und werden Zeichen für Zeichen unverändert gelesen; die Klasse „Alpha“ bleibt daneben bestehen (2 Klassen mit diesen Bezeichnungen). (API-Akzeptanz)
 
 ### Altwerte
-- [ ] **K7** Gegeben die Klassen `alpha` „Alpha“, `alt` `"Alphaㅤ"` (Farbe „amber“) und `leer` `"ㅤ"` (Farbe „amber“) aus der Vorversion (im Test per SQL in der Test-Datenbank gesetzt), wenn der Superadmin die Klassenvorgabe liest, dann kommen beide Bezeichnungen Zeichen für Zeichen unverändert und werden als Text angezeigt. Speichert er `alt` mit unveränderter Bezeichnung und Farbe „blue“, kommt 409 `klasse.bezeichnung-vergeben`. Bei `leer` kommt 400 `klasse.bezeichnung-ungueltig`. Die Maske zeigt den Fehler je am Feld „Bezeichnung“, und die Farbe bleibt „amber“. Mit „Alpha alt“ bzw. „Leer“ gelingt es. Eine Klasse `beta` `"Beta⠀"` ohne Kollision wird mit Farbe „blue“ gespeichert und danach als „Beta“ gelesen. (Integration gegen die echte Test-Datenbank für Lesen und Ändern; Browser für den Fehler am Feld, Fehlerpfad durch die Oberfläche)
+- [ ] **K7** Gegeben die Klassen `alpha` „Alpha“, `alt` `"Alpha\u3164"` (Farbe „amber“) und `leer` `"\u3164"` (Farbe „amber“) aus der Vorversion (im Test per SQL in der Test-Datenbank gesetzt), wenn der Superadmin die Klassenvorgabe liest, dann kommen beide Bezeichnungen Zeichen für Zeichen unverändert und werden als Text angezeigt. Speichert er `alt` mit unveränderter Bezeichnung und Farbe „blue“, kommt 409 `klasse.bezeichnung-vergeben`. Bei `leer` kommt 400 `klasse.bezeichnung-ungueltig`. Die Maske zeigt den Fehler je am Feld „Bezeichnung“, und die Farbe bleibt „amber“. Mit „Alpha alt“ bzw. „Leer“ gelingt es. Eine Klasse `beta` `"Beta\u2800"` ohne Kollision wird mit Farbe „blue“ gespeichert und danach als „Beta“ gelesen. (Integration gegen die echte Test-Datenbank für Lesen und Ändern; Browser für den Fehler am Feld, Fehlerpfad durch die Oberfläche)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -138,7 +138,7 @@ Vorplanung; welche Bubbles es am Ende werden, entscheidet der entwickler.
 2. **Einzeiler** `Pruefe(string? roh)`, Reihenfolge wie gebaut
    - 2.1 Zerlegen je `Rune` mit Status (unverändert)
    - 2.2 Verbotsprüfung über den Rohtext; `IstTraeger` schließt Füllzeichen aus
-   - 2.3 NFC (NFC verändert die fünf Zeichen nicht; geprobt mit Unicode 15.1: auch `"ᄀᅠ"` und `"ᅟᅡ"` bleiben unverändert)
+   - 2.3 NFC (NFC verändert die fünf Zeichen nicht; geprobt mit Unicode 15.1: auch `"\u1100\u1160"` und `"\u115F\u1161"` bleiben unverändert)
    - 2.4 Trim: am Rand Leerraum (`Rune.IsWhiteSpace`) und Füllzeichen entfernen, bis ein anderes Zeichen kommt (ersetzt `string.Trim`)
    - 2.5 mindestens ein sichtbares Zeichen
 3. **Feldregeln, Eindeutigkeit, Oberfläche**: unverändert; die getrimmte Speicherform erreicht den eindeutigen Index und meldet dort `*-vergeben`
@@ -185,8 +185,8 @@ Nach der Test-Pyramide. Die Einheitstests der Regel tragen K1 (die Tabelle als d
 
 Keine Frage hält den Bau auf; bis zur Antwort des product-owner gilt jeweils die Empfehlung (WBS, Abschnitt „Offene Fragen“, F0020).
 
-- Altwert mit Füllzeichen am Rand ohne Kollision wird beim nächsten Speichern still gekürzt (`"Beta⠀"` → „Beta“, K7). Empfehlung: so lassen, wie Leerzeichen am Rand heute.
-- `repository` bleibt ohne Sichtbarkeitsprüfung (`"ㅤ"` als Repository bleibt möglich). Empfehlung: ja, Verweis statt Anzeige wie in R00061.
+- Altwert mit Füllzeichen am Rand ohne Kollision wird beim nächsten Speichern still gekürzt (`"Beta\u2800"` → „Beta“, K7). Empfehlung: so lassen, wie Leerzeichen am Rand heute.
+- `repository` bleibt ohne Sichtbarkeitsprüfung (`"\u3164"` als Repository bleibt möglich). Empfehlung: ja, Verweis statt Anzeige wie in R00061.
 - Wortlaute: kein eigener Text für „nur Füllzeichen“, es bleibt beim bestehenden Feldwortlaut. Empfehlung: ja, PO Zeile 165 sagt „Feldcode wie bei leerem Wert“.
 
 ## Manuelle Vorbereitungstätigkeiten
