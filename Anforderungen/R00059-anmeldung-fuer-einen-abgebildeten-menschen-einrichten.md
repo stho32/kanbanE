@@ -89,7 +89,9 @@ Als Superadmin, der versehentlich in zwei Fenstern einrichtet, möchte ich, dass
 - Die neue Anmeldung trägt die Pflicht zum Passwortwechsel (R00039); ein Ereignis „Anmeldung eingerichtet“ nennt Benutzer und Superadmin per Id.
 - Der Anmeldename folgt derselben Regel wie „Benutzer anlegen“ und ist über alle Benutzer eindeutig; das Erstpasswort folgt der Passwortregel (12 bis 128 Zeichen).
 - Agenten, Personen mit Benutzer (auch der Superadmin), Personen mit gelöschtem Benutzer und stillgelegte Personen werden abgewiesen, ohne Änderung.
-- Die Seite „Personen“ bietet die Einrichtung nur dem Superadmin und nur bei aktiven abgebildeten Menschen an; die Benutzerverwaltung nennt sie als Ausweg, wenn „Benutzer anlegen“ an einem vergebenen Kürzel scheitert.
+- Die Seite „Personen“ bietet die Einrichtung nur dem Superadmin und nur bei aktiven abgebildeten Menschen an; die Benutzerverwaltung nennt sie als Ausweg, wenn „Benutzer anlegen“ an einem vergebenen Kürzel scheitert. Der Ausweg lautet: „… richte seine Anmeldung auf der Seite „Personen“ ein.“ (Seitenname in Anführungszeichen wie überall).
+- Nach einer Abweisung im Dialog, die den Stand der Person betrifft (hat Benutzer, stillgelegt, gelöscht, unbekannt, nicht bestätigt), lädt „Schließen“ die Liste neu, damit die Zeile den wahren Stand zeigt.
+- Drei Wortlaute sind vom PO geändert (Artboards D0015 und D0004, ohne Nachzeichnen): `#anmeldung-einrichten-fehlgeschlagen` „Die Einrichtung konnte nicht bestätigt werden. Schließe den Dialog und prüfe in der Liste, ob die Anmeldung eingerichtet wurde.“; `#anmeldung-einrichten-stillgelegt` „Diese Person ist stillgelegt. Schließe den Dialog und prüfe ihren Status in der Liste.“; D0004 `#benutzer-409-kuerzel` mit dem Ausweg wie oben. Alle übrigen Wortlaute gelten wie gezeichnet (Zeilenaktion „Anmeldung einrichten“, Dialogtitel, Felder „Anmeldename“ und „Erstpasswort“, „Vorschlag erzeugen“, „Kopieren“, „Kopiert.“, Hinweis auf den Passwortwechsel, „Abbrechen“, „Einrichten“, bei Abweisung „Schließen“, „Anmeldung wird eingerichtet …“, die Texte für vergeben, hat Benutzer, Agent, zu kurz, zu lang, gelöscht, unbekannt, 403, 400/413/415, Kopierfehler, Erfolg „Anmeldung für <Name> (<kürzel>) eingerichtet.“, Verlaufseintrag „Anmeldung eingerichtet“).
 
 ## Nicht-funktionale Anforderungen
 
@@ -115,7 +117,7 @@ Je Kriterium steht in Klammern die vorgeschlagene Testebene; der entwickler nenn
 - [ ] Gegeben `pk` ist abgebildet, wenn der Weg ohne Sitzung, mit einem Key (auch des Superadmin), von fremder Herkunft oder von `mi` gerufen wird, dann 401 `anmeldung.erforderlich` bzw. 403 `anmeldung.sitzung-erforderlich`, `herkunft.unzulaessig`, `recht.fehlt` — `mi` auch bei einem Körper von 1 MiB, ohne ihn zu lesen; der Superadmin bekommt für `Content-Length: 16385` 413 `anfrage.zu-gross`, für den Anmeldenamen `p koch` 400 `anmeldename.ungueltig`, für ein Passwort aus 11 Zeichen 400 `passwort.zu-kurz` (12 und 128 gelingen, 129 ist `passwort.zu-lang`) und für ein unbekanntes Feld 400 `anfrage.ungueltig`; `pk` bleibt jeweils ohne Benutzer, und ein Markenwort als Anmeldename oder Passwort steht weder im Protokoll noch in Antwort, Ereignis oder Verlauf. (API-Akzeptanz, Interactor für die Formgrenzen)
 
 ### Seiten „Personen“ und Benutzerverwaltung
-- [ ] Gegeben die Personen `pk` (abgebildet), `entw` (Agent), `jb` (Benutzer) und `hk` (stillgelegt), wenn der Superadmin die Seite „Personen“ öffnet, dann trägt nur `pk` die Zeilenaktion „Anmeldung einrichten“, bei `mi` keine Zeile; der Dialog nennt Name und Kürzel, sendet bei Doppelklick genau einmal, Esc und Abbrechen senden nichts, eine Abweisung steht in Worten am Feld bzw. im Dialog (abgetastet über alle Codes des Wegs, die Eingaben bleiben), nach Erfolg ist das Passwortfeld geleert, die Liste neu geladen und der Fokus auf der Zeile; in „Benutzer anlegen“ nennt die Meldung zu `benutzer.kuerzel-vergeben` den Ausweg über die Seite „Personen“. (Browser)
+- [ ] Gegeben die Personen `pk` (abgebildet), `entw` (Agent), `jb` (Benutzer) und `hk` (stillgelegt), wenn der Superadmin die Seite „Personen“ öffnet, dann trägt nur `pk` die Zeilenaktion „Anmeldung einrichten“, bei `mi` keine Zeile; der Dialog nennt Name und Kürzel, sendet bei Doppelklick genau einmal, Esc und Abbrechen senden nichts, eine Abweisung steht in Worten am Feld bzw. im Dialog (abgetastet über alle Codes des Wegs, die Eingaben bleiben), nach Erfolg ist das Passwortfeld geleert, die Liste neu geladen und der Fokus auf der Zeile; nach einer Abweisung, die den Stand der Person betrifft (`person.hat-benutzer`, `person.stillgelegt`, `benutzer.geloescht`, `person.unbekannt`, nicht bestätigt), lädt „Schließen“ die Liste neu und die Zeile zeigt den wahren Stand; die Texte für „nicht bestätigt“ und „stillgelegt“ senden in die Liste („… prüfe in der Liste …“, nicht auf die Seite „Personen“); in „Benutzer anlegen“ nennt die Meldung zu `benutzer.kuerzel-vergeben` den Ausweg „… richte seine Anmeldung auf der Seite „Personen“ ein.“. (Browser)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -158,7 +160,7 @@ Datenfluss der WBS (I0206, Vorplanung):
 | B0680 Verlauf und Ausweg in der Benutzerverwaltung | Ereignisart → Verlaufstext; Fehlercode → Meldung mit Ausweg |
 | B0681 Testsprache, Treiber und Testfälle | Bausteine → Interactor-, API-, Browser-Treiber |
 
-Artboards: `Dokumentation/Wireframes/D0015.dc.html` (Zeilenaktion, Dialog „Anmeldung einrichten“ mit Lade-, Fehler- und Erfolgszustand) und `Dokumentation/Wireframes/D0004.dc.html` (Meldung „Kürzel vergeben“ in „Benutzer anlegen“, Verlaufseintrag) — beide werden vor dem Bau vom gestalter ergänzt und vom product-owner freigegeben; heute zeigen sie die Einrichtung noch nicht.
+Artboards: `Dokumentation/Wireframes/D0015.dc.html` (Zeilenaktion, Dialog „Anmeldung einrichten“ mit Lade-, Fehler- und Erfolgszustand) und `Dokumentation/Wireframes/D0004.dc.html` (Meldung „Kürzel vergeben“ in „Benutzer anlegen“, Verlaufseintrag) — beide ergänzt (gestalter, Commit 8d2961e) und vom product-owner freigegeben mit drei geänderten Wortlauten (PO 2026-12-03).
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
@@ -189,7 +191,9 @@ Artboards: `Dokumentation/Wireframes/D0015.dc.html` (Zeilenaktion, Dialog „Anm
 - **Namen**: `Einrichtung…` ist durch die Ersteinrichtung der Instanz belegt (`Benutzer/Einrichtung.cs`); neue Typen heißen `Anmeldung…`.
 - **Superadmin nie am Kürzel**: Recht über `Instanzrecht`, in der Oberfläche über `istSuperadmin`, nie über `sa` (ADR-0049, Betreiber-Regel „Verweise per Primärschlüssel“).
 - **Prüfen-dann-Handeln**: die Vorprüfung entscheidet nichts; Wettläufe über einen Haken zwischen Prüfung und Schreiben, nicht nur über Threads (Gelerntes).
-- **Kein neuer Leseweg**: der Dialog nennt Name und Kürzel aus der Liste; „angelegt von“ und Zuständigkeiten nur, wenn der product-owner sie verlangt (offene Frage).
+- **Kein neuer Leseweg**: der Dialog nennt Name und Kürzel aus der Liste; „angelegt von“ und Zuständigkeiten zeigt er nicht (PO 2026-12-03, Protokoll Zeile 146).
+- **Reihenfolge der Zeilenaktionen** auf „Personen“: „Kürzel ändern“ → „Anmeldung einrichten“ → „Stilllegen“ bzw. „Zurückholen“; nur die jeweils zulässigen stehen, schmal umbrechen, ohne die Tab-Reihenfolge zu ändern. Gilt gemeinsam für #134, #202 und #199 (PO 2026-12-03, Zeile 150); beim Zusammenführen die Reihenfolge prüfen.
+- **Liste neu laden**: nach jeder Abweisung im Dialog, die den Stand der Person betrifft, lädt „Schließen“ die Liste neu (Funktionale Anforderungen).
 
 ## Tests
 
@@ -207,18 +211,19 @@ Nach `~/.claude/skills/test-pyramide/SKILL.md`; Akzeptanzkriterien als Integrati
 - Abhängig von: R00033 Person anlegen (I0133), R00038 Personen im Browser (I0190, I0192), R00039 Vergebenes Passwort ersetzen (I0017) — Code jeweils auf `main`, in der WBS noch `rot`; R00012 Benutzer anlegen (I0019, gruen, Anmeldename-Regel). Reihenfolge nach R00054 (I0134, `karte/134`) und R00052 (I0199, `karte/202`).
 - Blockiert: Karte #200 „Anmeldung entziehen“ (Wiedereinrichtung als weiterer Ausgang von `AnmeldungEinrichten`).
 
-## Offene Fragen
+## Entschieden (PO 2026-12-03)
 
-Alle gelten bis zur Antwort mit der Empfehlung.
+Protokoll `AI-Team/po-entscheidungen.md`, Zeilen 143–150; Bericht `199-product-owner-1`.
 
-- Ersatz für „erfasste Zeiten“ in der Abnahme-Probe der Karte: nur Zuständigkeiten prüfen, das Zeiten-Kriterium steht an I0114. Empfehlung: ja (ADR-0051 Frage 5, product-owner).
-- Ersteinrichtung nur auf der Seite „Personen“, in „Benutzer anlegen“ nur der Ausweg im Fehlertext. Empfehlung: ja (ADR-0051 Frage 3, product-owner).
-- Zeigt der Dialog vor dem Einrichten „angelegt von“ und die Zuständigkeiten der Person (Schutz gegen eine untergeschobene Person)? Empfehlung: nein, Name und Kürzel genügen; sonst eigene Bubble mit neuem Leseweg (product-owner).
-- Wortlaute von Zeilenaktion, Dialog, Hinweis, Statuszeile und Ausweg. Empfehlung: die Wortlaute der ADR-0051, verbindlich mit der Freigabe der Artboards (ADR-0051 Frage 6, product-owner).
+- Abnahme-Probe der Karte: Zuständigkeiten statt „erfasster Zeiten“ (ADR-0051 Frage 5); das Zeiten-Kriterium bleibt Notiz an I0114. Ja (Zeile 144).
+- Ersteinrichtung nur auf der Seite „Personen“, in „Benutzer anlegen“ nur der Ausweg im Fehlertext (ADR-0051 Frage 3). Ja (Zeile 145).
+- Dialog zeigt nur Name und Kürzel, kein „angelegt von“, keine Zuständigkeiten; kein neuer Leseweg, keine eigene Bubble. Nein zur Erweiterung (Zeile 146).
+- Wortlaute und Artboards D0015 und D0004: frei mit Änderung (drei Wortlaute, ohne Nachzeichnen; ADR-0051 Frage 6), dazu das Neuladen der Liste nach Abweisung (Zeile 143); Reihenfolge der Zeilenaktionen (Zeile 150).
+- Für #200 (nicht hier gebaut, Knoten von #200): Wiedereinrichtung ohne Board-Rechte (Zeile 147), entzogener Benutzer endgültig löschbar (Zeile 148), Anmeldename bei der Wiedereinrichtung fest (Zeile 149).
 
 ## Manuelle Vorbereitungstätigkeiten
 
-- Artboards D0015 und D0004 ergänzen (gestalter) und freigeben (product-owner).
+- Erledigt: Artboards D0015 und D0004 ergänzt (gestalter, Commit 8d2961e) und vom product-owner freigegeben mit Änderung (drei Wortlaute, Protokollzeile 143).
 
 ## Manuelle Nachbereitungstätigkeiten
 
