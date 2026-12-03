@@ -12,6 +12,10 @@ public static class Instanzrecht
     public static bool DarfSignalePflegen(AngemeldeterBenutzer benutzer) =>
         benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 
+    // Die Folgen eines Kürzelwechsels zählen über alle Boards; nur der Superadmin mit Sitzung sieht sie (R00052, PO #202).
+    public static bool DarfKuerzelAendern(AngemeldeterBenutzer benutzer) =>
+        benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
+
     public static bool DarfKlassenvorgabePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
 
     public static bool DarfAnwendungsregisterPflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;

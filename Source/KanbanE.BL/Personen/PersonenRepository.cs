@@ -133,6 +133,10 @@ public sealed class PersonenRepository
         }
     }
 
+    // Anlegen und Kürzelwechsel nehmen dieselbe Sperre zuerst: ohne gemeinsame Reihenfolge verklemmen sich Personenindex und Register.
+    internal Task SperreAnlagenAsync(SqlTransaktion transaktion, CancellationToken ct) =>
+        transaktion.LiesAsync(ZaehleUnterAnlagesperre, [], leser => leser.GetInt32(0), ct);
+
     internal async Task<bool> HatPlatzUnterAnlagesperreAsync(SqlTransaktion transaktion, CancellationToken ct)
     {
         var anzahl = await transaktion.LiesAsync(ZaehleUnterAnlagesperre, [], leser => leser.GetInt32(0), ct);
