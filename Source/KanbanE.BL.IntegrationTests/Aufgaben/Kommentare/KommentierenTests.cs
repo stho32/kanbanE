@@ -48,7 +48,7 @@ public sealed class KommentierenTests
         {
             foreach (var (text, grund) in faelle)
             {
-                Assert.That(await welt.KommentiertAsync(welt.Mi, aufgabe, text), Is.EqualTo(new Kommentarergebnis.Ungueltig(grund)), grund.ToString());
+                Assert.That(await welt.KommentiertAsync(welt.Mi, aufgabe, text), Is.EqualTo(new Kommentarergebnis.KommentarAbgewiesen(grund)), grund.ToString());
             }
         }
 
@@ -77,8 +77,8 @@ public sealed class KommentierenTests
         var jb = await welt.KommentiertAsync(welt.Jb, welt.Login, "Marke");
         var superadminUnbekannt = await welt.KommentiertAsync(welt.Superadmin, Guid.NewGuid(), "x");
 
-        Assert.That(unsichtbar, Is.All.EqualTo(new Kommentarergebnis.NichtGefunden()), "nie Recht fehlt an Unsichtbarem");
-        Assert.That(superadminUnbekannt, Is.EqualTo(new Kommentarergebnis.NichtGefunden()));
+        Assert.That(unsichtbar, Is.All.EqualTo(new Kommentarergebnis.KommentarOhneSichtbareAufgabe()), "nie Recht fehlt an Unsichtbarem");
+        Assert.That(superadminUnbekannt, Is.EqualTo(new Kommentarergebnis.KommentarOhneSichtbareAufgabe()));
         Assert.That(jb, Is.EqualTo(new Kommentarergebnis.OhneBearbeitungsrecht(new(welt.Login))));
         Assert.That(await welt.AnzahlAsync(), Is.Zero);
         Assert.That(welt.Meldungen(), Is.Empty);
@@ -101,11 +101,11 @@ public sealed class KommentierenTests
         var entzogen = await welt.KommentiertAsync(welt.Mi, welt.Login, "x");
 
         Assert.That(herabgesetzt, Is.EqualTo(new Kommentarergebnis.OhneBearbeitungsrecht(new(welt.Login))));
-        Assert.That(entzogen, Is.EqualTo(new Kommentarergebnis.NichtGefunden()));
+        Assert.That(entzogen, Is.EqualTo(new Kommentarergebnis.KommentarOhneSichtbareAufgabe()));
         await welt.Lese.Welt.GewaehreAsync(welt.Lese.Entwicklung, welt.Mi, 2);
         var haken = new Kommentarhaken(NachDemSperren: async ct => await welt.Lese.Welt.LoescheBoardAsync(welt.Lese.Entwicklung));
         var unterDerSperre = await welt.KommentiertAsync(welt.Mi, welt.Login, "x", haken);
-        Assert.That(unterDerSperre, Is.EqualTo(new Kommentarergebnis.NichtGefunden()), "Board gelöscht zwischen Sperre und Rechteprüfung");
+        Assert.That(unterDerSperre, Is.EqualTo(new Kommentarergebnis.KommentarOhneSichtbareAufgabe()), "Board gelöscht zwischen Sperre und Rechteprüfung");
         Assert.That(await welt.AnzahlAsync(), Is.EqualTo(1));
     }
 

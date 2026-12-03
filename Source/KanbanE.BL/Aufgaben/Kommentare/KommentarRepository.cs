@@ -12,7 +12,8 @@ internal sealed class KommentarRepository
          OUTPUT INSERTED.Id, INSERTED.PersonId INTO @Geschrieben
          SELECT @AufgabeId, @Text, @Jetzt, b.Id, b.PersonId
            FROM dbo.Benutzer b
-          WHERE b.Id = @BenutzerId;
+          WHERE b.Id          = @BenutzerId
+            AND b.GeloeschtAm IS NULL;
 
          SELECT g.Id, p.Kuerzel, p.Name
            FROM @Geschrieben g

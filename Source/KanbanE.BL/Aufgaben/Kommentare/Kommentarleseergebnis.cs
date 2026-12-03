@@ -7,6 +7,6 @@ public abstract record Kommentarleseergebnis
 {
     private Kommentarleseergebnis() { }
 
-    public sealed record SeiteGelesen(Aufgabenkennung Kennung, Kommentarseite Seite, Lesemass Lesemass) : Kommentarleseergebnis;
-    public sealed record NichtGefunden(Aufgabenkennung Kennung, Lesemass Lesemass) : Kommentarleseergebnis;
+    public sealed record KommentarseiteGelesen(Aufgabenkennung Kennung, Kommentarseite Seite, Lesemass Lesemass) : Kommentarleseergebnis;
+    public sealed record KommentareOhneSichtbareAufgabe(Aufgabenkennung Kennung, Lesemass Lesemass) : Kommentarleseergebnis;
 }

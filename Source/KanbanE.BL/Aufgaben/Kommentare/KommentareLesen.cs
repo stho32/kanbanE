@@ -25,7 +25,7 @@ public sealed class KommentareLesen(string verbindung)
         var sichtbar = await SiehtDieAufgabeAsync(sql, benutzer, kennung, ct);
         if (!sichtbar)
         {
-            return new Kommentarleseergebnis.NichtGefunden(kennung, Lesemass(sql));
+            return new Kommentarleseergebnis.KommentareOhneSichtbareAufgabe(kennung, Lesemass(sql));
         }
 
         var anzahl = await _kommentare.ZaehleAsync(sql, kennung.Wert, ct);
@@ -37,7 +37,7 @@ public sealed class KommentareLesen(string verbindung)
 
         var neuesteZuerst = await _kommentare.LiesNeuesteZuerstAsync(sql, kennung.Wert, schranke, wahl.Limit, ct);
         var seite = Kommentarblaettern.Bilde(neuesteZuerst, wahl.Limit, anzahl);
-        return new Kommentarleseergebnis.SeiteGelesen(kennung, seite, Lesemass(sql));
+        return new Kommentarleseergebnis.KommentarseiteGelesen(kennung, seite, Lesemass(sql));
     }
 
     private async Task<bool> SiehtDieAufgabeAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, CancellationToken ct)

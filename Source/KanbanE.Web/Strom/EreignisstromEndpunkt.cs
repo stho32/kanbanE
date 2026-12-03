@@ -187,14 +187,14 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
     {
         var art = ereignis.Art;
         var istBekannt = art is "info.geaendert" or "board.angelegt" or "aufgabe.angelegt" or "aufgabe.bewegt" or "aufgabe.umgeordnet"
-            or "recht.gewaehrt" or "recht.geaendert" or "recht.entzogen" or "aufgabe.geaendert";
+            or "recht.gewaehrt" or "recht.geaendert" or "recht.entzogen" or "aufgabe.geaendert" or "aufgabe.kommentiert";
         if (!istBekannt)
         {
             return null;
         }
 
         var daten = JsonSerializer.Serialize(new { id = ereignis.Nr, art, board = slug, zeit = ereignis.Zeitpunkt });
-        var nenntDieAufgabe = art == "aufgabe.geaendert" && ereignis.AufgabeId is not null;
+        var nenntDieAufgabe = art is "aufgabe.geaendert" or "aufgabe.kommentiert" && ereignis.AufgabeId is not null;
         if (nenntDieAufgabe)
         {
             // Nur die Kennung: das Fenster liest selbst nach, was sich geändert hat (Angriffsmatrix I0102 F3).

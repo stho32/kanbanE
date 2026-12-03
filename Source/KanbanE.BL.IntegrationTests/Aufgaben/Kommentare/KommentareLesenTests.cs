@@ -55,11 +55,11 @@ public sealed class KommentareLesenTests
         var unsichtbar = await LiesAsync(welt, welt.Mi, welt.Gehalt, 1, null);
         var unbekannt = await LiesAsync(welt, welt.Mi, Guid.NewGuid(), 1, null);
 
-        Assert.That(unsichtbar, Is.TypeOf<Kommentarleseergebnis.NichtGefunden>());
-        Assert.That(unbekannt, Is.TypeOf<Kommentarleseergebnis.NichtGefunden>());
-        Assert.That(((Kommentarleseergebnis.NichtGefunden)unsichtbar).Lesemass, Is.EqualTo(((Kommentarleseergebnis.NichtGefunden)unbekannt).Lesemass));
+        Assert.That(unsichtbar, Is.TypeOf<Kommentarleseergebnis.KommentareOhneSichtbareAufgabe>());
+        Assert.That(unbekannt, Is.TypeOf<Kommentarleseergebnis.KommentareOhneSichtbareAufgabe>());
+        Assert.That(((Kommentarleseergebnis.KommentareOhneSichtbareAufgabe)unsichtbar).Lesemass, Is.EqualTo(((Kommentarleseergebnis.KommentareOhneSichtbareAufgabe)unbekannt).Lesemass));
         Assert.That(Seite(await LiesAsync(welt, welt.Superadmin, welt.Gehalt, 50, null)).Anzahl, Is.EqualTo(3), "Positivkontrolle: sichtbar für sa");
-        Assert.That(await LiesAsync(welt, welt.Superadmin, Guid.NewGuid(), 50, null), Is.TypeOf<Kommentarleseergebnis.NichtGefunden>());
+        Assert.That(await LiesAsync(welt, welt.Superadmin, Guid.NewGuid(), 50, null), Is.TypeOf<Kommentarleseergebnis.KommentareOhneSichtbareAufgabe>());
     }
 
     [Test]
@@ -111,12 +111,12 @@ public sealed class KommentareLesenTests
 
     private static Kommentarseite Seite(Kommentarleseergebnis ergebnis)
     {
-        Assert.That(ergebnis, Is.TypeOf<Kommentarleseergebnis.SeiteGelesen>());
-        return ((Kommentarleseergebnis.SeiteGelesen)ergebnis).Seite;
+        Assert.That(ergebnis, Is.TypeOf<Kommentarleseergebnis.KommentarseiteGelesen>());
+        return ((Kommentarleseergebnis.KommentarseiteGelesen)ergebnis).Seite;
     }
 
     private static KanbanE.BL.Benutzer.Verzeichnis.Lesemass Mass(Kommentarleseergebnis ergebnis) =>
-        ((Kommentarleseergebnis.SeiteGelesen)ergebnis).Lesemass;
+        ((Kommentarleseergebnis.KommentarseiteGelesen)ergebnis).Lesemass;
 
     private static string[] Texte(Kommentarseite seite)
     {

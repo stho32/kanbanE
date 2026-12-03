@@ -287,6 +287,9 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
                 [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);
+            yield return new(("POST", "/api/aufgaben/{guid}/kommentare"),
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/kommentare", """{"text":"Probe"}"""),
+                [("text", Mehrzeilig)]);
             yield return new(("POST", BeschreibungApi.Bewegungsroute), () => proben.Bewegung(), [("aufgabe", Form)]);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""),
                 [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);

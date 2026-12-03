@@ -30,7 +30,7 @@ public sealed class Kommentieren
         var geprueft = Kommentarpruefung.Pruefe(rohtext);
         if (geprueft is Kommentarpruefergebnis.KommentarUngueltig ungueltig)
         {
-            return new Kommentarergebnis.Ungueltig(ungueltig.Grund);
+            return new Kommentarergebnis.KommentarAbgewiesen(ungueltig.Grund);
         }
 
         var text = ((Kommentarpruefergebnis.KommentarGueltig)geprueft).Kommentar;
@@ -45,8 +45,8 @@ public sealed class Kommentieren
 
     private static Kommentarergebnis Beantworte(Aufgabenkennung kennung, Kommentarschreibung schreibung, int laenge) => schreibung.Ausgang switch
     {
-        Schreibausgang.Geschrieben => new Kommentarergebnis.Angehaengt(kennung, schreibung.Kommentar!, laenge),
-        Schreibausgang.NichtGefunden => new Kommentarergebnis.NichtGefunden(),
+        Schreibausgang.Geschrieben => new Kommentarergebnis.KommentarAngehaengt(kennung, schreibung.Kommentar!, laenge),
+        Schreibausgang.NichtGefunden => new Kommentarergebnis.KommentarOhneSichtbareAufgabe(),
         Schreibausgang.OhneBearbeitungsrecht => new Kommentarergebnis.OhneBearbeitungsrecht(kennung),
         _ => throw new InvalidOperationException("Unbekannter Ausgang beim Anhängen eines Kommentars.")
     };

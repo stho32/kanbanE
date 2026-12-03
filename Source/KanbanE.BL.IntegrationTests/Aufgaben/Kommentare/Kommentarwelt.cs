@@ -66,8 +66,8 @@ internal sealed class Kommentarwelt : IAsyncDisposable
 
     public static Kommentar Angehaengt(Kommentarergebnis ergebnis)
     {
-        Assert.That(ergebnis, Is.TypeOf<Kommentarergebnis.Angehaengt>());
-        return ((Kommentarergebnis.Angehaengt)ergebnis).Kommentar;
+        Assert.That(ergebnis, Is.TypeOf<Kommentarergebnis.KommentarAngehaengt>());
+        return ((Kommentarergebnis.KommentarAngehaengt)ergebnis).Kommentar;
     }
 
     public string[] Meldungen() =>
