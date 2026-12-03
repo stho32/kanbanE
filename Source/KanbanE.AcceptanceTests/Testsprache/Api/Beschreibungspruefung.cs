@@ -126,7 +126,8 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         Assert.That(Pflichtfelder(dokument, operation.GetProperty("requestBody")), Is.EqualTo(new[] { "titel" }));
         var antworten = operation.GetProperty("responses");
         Assert.That(SchemaZu(dokument, SchemaVon(antworten.GetProperty("201"))).TryGetProperty("properties", out _), Is.True);
-        PruefeFehlercodes(antworten, "400", "anfrage.ungueltig", "board.titel-leer", "board.titel-zu-lang", "board.titel-ohne-adresse");
+        PruefeFehlercodes(antworten, "400", "anfrage.ungueltig", "board.titel-leer", "board.titel-zu-lang", "board.titel-ohne-adresse",
+            "board.titel-ungueltig");
         PruefeFehlercodes(antworten, "401", "anmeldung.erforderlich");
         PruefeFehlercodes(antworten, "409", "board.adresse-vergeben", "einrichtung.offen");
         PruefeFehlercodes(antworten, "413", "anfrage.zu-gross");

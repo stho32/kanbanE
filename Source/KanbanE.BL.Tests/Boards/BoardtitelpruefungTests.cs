@@ -53,6 +53,29 @@ public sealed class BoardtitelpruefungTests
         Assert.That(ergebnis, Is.EqualTo(new TitelUngueltig(grund)));
     }
 
+    // R00061 K3, B0691: der Boardtitel folgt der Einzeilerregel.
+    [TestCase("A\nB")]
+    [TestCase("A\u202EB")]
+    [TestCase("A\u200B")]
+    [TestCase("Plan\u2028B")]
+    [TestCase("Entwicklung\t")]
+    [TestCase("\u200B")]
+    [TestCase("\u200DPlan")]
+    public void Wenn_der_Titel_ein_Steuer_Trenn_oder_Formatzeichen_traegt_dann_ist_er_ungueltig(string titel)
+    {
+        var ergebnis = Boardtitelpruefung.Pruefe(titel);
+
+        Assert.That(ergebnis, Is.EqualTo(new TitelUngueltig(Titelgrund.Ungueltig)));
+    }
+
+    [Test]
+    public void Wenn_der_Titel_ein_einzelnes_Surrogat_enthaelt_dann_ist_er_ungueltig()
+    {
+        var ergebnis = Boardtitelpruefung.Pruefe("Plan " + (char)0xD83D);
+
+        Assert.That(ergebnis, Is.EqualTo(new TitelUngueltig(Titelgrund.Ungueltig)));
+    }
+
     [Test]
     public void Wenn_der_Titel_Nicht_BMP_Zeichen_enthaelt_dann_zaehlt_er_Codepunkte()
     {

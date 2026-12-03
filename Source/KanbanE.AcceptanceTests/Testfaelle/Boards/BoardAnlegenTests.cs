@@ -73,6 +73,25 @@ public sealed class BoardAnlegenTests
         await fall.DannSindBoardsGespeichertAsync(1);
     }
 
+    // R00061 K3, B0691.
+    [Test]
+    public async Task Wenn_mi_ein_Board_mit_Steuer_Richtungs_oder_Nullbreitenzeichen_anlegt_dann_400_board_titel_ungueltig_und_Entwicklung_2_entsteht()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        BoardAnlegen.DannIstDasBoardAngelegt(await fall.WennMiPerApiAnlegtAsync("Alt"), "Alt", "alt");
+        BoardAnlegen.DannIstDasBoardAngelegt(await fall.WennMiPerApiAnlegtAsync("Neu"), "Neu", "neu");
+
+        foreach (var titel in new[] { "A\nB", "A\u202EB", "A\u200B" })
+        {
+            var antwort = await fall.WennMiPerApiAnlegtAsync(titel);
+            BoardAnlegen.DannWurdeAbgewiesen(antwort, 400, "board.titel-ungueltig");
+        }
+
+        await fall.DannSindBoardsGespeichertAsync(2);
+        BoardAnlegen.DannIstDasBoardAngelegt(await fall.WennMiPerApiAnlegtAsync("Entwicklung 2"), "Entwicklung 2", "entwicklung-2");
+        await fall.DannSindBoardsGespeichertAsync(3);
+    }
+
     [Test]
     public async Task Wenn_Sitzung_oder_eigene_Herkunft_fehlt_dann_wird_kein_Board_angelegt()
     {

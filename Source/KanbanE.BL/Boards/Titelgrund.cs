@@ -4,5 +4,6 @@ public enum Titelgrund
 {
     Leer,
     ZuLang,
-    OhneAdresse
+    OhneAdresse,
+    Ungueltig
 }

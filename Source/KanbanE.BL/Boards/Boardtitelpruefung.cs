@@ -1,5 +1,5 @@
-using System.Text;
 using System.Text.RegularExpressions;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.BL.Boards;
 
@@ -10,11 +10,16 @@ public static partial class Boardtitelpruefung
 
     public static Titelergebnis Pruefe(string titel)
     {
-        var getrimmt = Normalisiere(titel).Trim();
-        var istLeer = getrimmt.Length == 0;
+        var istLeer = titel.Trim().Length == 0;
         if (istLeer)
         {
             return new TitelUngueltig(Titelgrund.Leer);
+        }
+
+        var getrimmt = Einzeiler.Pruefe(titel);
+        if (getrimmt is null)
+        {
+            return new TitelUngueltig(Titelgrund.Ungueltig);
         }
 
         var istZuLang = getrimmt.EnumerateRunes().Count() > HoechsteTitelcodepunkte;
@@ -31,19 +36,6 @@ public static partial class Boardtitelpruefung
         }
 
         return new Boardtitel(getrimmt, slug);
-    }
-
-    private static string Normalisiere(string titel)
-    {
-        try
-        {
-            return titel.Normalize(NormalizationForm.FormC);
-        }
-        catch (ArgumentException)
-        {
-            // Ein einzelnes Surrogat ist kein gültiger Unicode-Text; die Grenze weist es vorher ab, hier bleibt der Titel unverändert.
-            return titel;
-        }
     }
 
     private static string LeiteSlugAb(string titel)

@@ -16,7 +16,7 @@ internal static class Boardendpunkt
         Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, boardAnlegen);
         app.MapPost(Pfad, handler).Beschreibe("Legt ein Board mit eigenen Spalten und eigenem Nummernkreis an.")
             .BeschreibeKoerper<Boardeingabe>().Produces<Boardantwort>(201).Produces<Adresskonflikt>(409)
-            .Fehler(400, "anfrage.ungueltig | board.titel-leer | board.titel-zu-lang | board.titel-ohne-adresse")
+            .Fehler(400, "anfrage.ungueltig | board.titel-leer | board.titel-zu-lang | board.titel-ohne-adresse | board.titel-ungueltig")
             .Fehler(409, "board.adresse-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
@@ -84,6 +84,7 @@ internal static class Boardendpunkt
         Titelgrund.Leer => "board.titel-leer",
         Titelgrund.ZuLang => "board.titel-zu-lang",
         Titelgrund.OhneAdresse => "board.titel-ohne-adresse",
+        Titelgrund.Ungueltig => "board.titel-ungueltig",
         _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund für einen ungültigen Board-Titel.")
     };
 
