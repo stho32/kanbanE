@@ -349,12 +349,12 @@ internal sealed class ApiTreiber
 
     private static void FuegeInhaltHinzu(HttpRequestMessage nachricht, Apianfrage anfrage)
     {
-        if (anfrage.Inhalt is null)
+        var bytes = InhaltsbytesVon(anfrage);
+        if (bytes is null)
         {
             return;
         }
 
-        var bytes = System.Text.Encoding.UTF8.GetBytes(anfrage.Inhalt);
         HttpContent inhalt = anfrage.Gestueckelt ? new GestueckelterInhalt(bytes) : new ByteArrayContent(bytes);
         if (anfrage.Inhaltstyp is not null)
         {
@@ -362,6 +362,22 @@ internal sealed class ApiTreiber
         }
 
         nachricht.Content = inhalt;
+    }
+
+    // Rohe Bytes gehen unverändert hinaus; ein Text würde ein einzelnes Ersatzzeichen beim Kodieren still durch U+FFFD ersetzen.
+    private static byte[]? InhaltsbytesVon(Apianfrage anfrage)
+    {
+        if (anfrage.Inhaltsbytes is not null)
+        {
+            return anfrage.Inhaltsbytes;
+        }
+
+        if (anfrage.Inhalt is null)
+        {
+            return null;
+        }
+
+        return System.Text.Encoding.UTF8.GetBytes(anfrage.Inhalt);
     }
 
     private static void FuegeKopfzeilenHinzu(HttpRequestMessage nachricht, Apianfrage anfrage)
@@ -478,7 +494,7 @@ internal sealed class ApiTreiber
 internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null,
     string? Cookie = null, string? Herkunft = null, string? AbrufStelle = null, bool Gestueckelt = false,
     string? Autorisierung = null, int? AbbruchNachMillisekunden = null, string? Host = null, string? Accept = null,
-    bool KoerperbytesLesen = false, IReadOnlyList<KeyValuePair<string, string>>? Zusatzkoepfe = null);
+    bool KoerperbytesLesen = false, IReadOnlyList<KeyValuePair<string, string>>? Zusatzkoepfe = null, byte[]? Inhaltsbytes = null);
 
 internal sealed record Stromrahmen(string? Art, string Daten);
 

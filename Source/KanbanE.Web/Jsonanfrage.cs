@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KanbanE.BL.Fremdtext;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Net.Http.Headers;
 
@@ -63,25 +64,11 @@ internal static class Jsonanfrage
         }
     }
 
-    public static JsonDocument? LiesObjekt(byte[] inhalt)
-    {
-        try
-        {
-            var dokument = JsonDocument.Parse(inhalt);
-            var istObjekt = dokument.RootElement.ValueKind == JsonValueKind.Object;
-            if (!istObjekt)
-            {
-                dokument.Dispose();
-                return null;
-            }
+    // Die einzige JSON-Tür der Wege (ADR-0052): null heißt 400 anfrage.ungueltig, auch bei ungültigem Unicode an irgendeiner Stelle.
+    public static JsonDocument? LiesObjekt(byte[] inhalt) => Jsonkoerper.LiesObjekt(inhalt);
 
-            return dokument;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
+    // Für Leser mit eigenem Utf8JsonReader: vor der Übergabe rufen.
+    public static bool IstTextgueltig(ReadOnlySpan<byte> inhalt) => Jsonkoerper.IstTextgueltig(inhalt);
 
     public static string? Textfeld(JsonDocument dokument, string name)
     {

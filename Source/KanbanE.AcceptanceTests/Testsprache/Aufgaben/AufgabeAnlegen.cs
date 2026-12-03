@@ -206,6 +206,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         bool gestueckelt = false, string? herkunft = null) =>
         Api.SendeAsync(inhalt, cookie, inhaltstyp, gestueckelt, herkunft);
 
+    public Task<Apiantwort> WennEinClientDieBytesSendetAsync(string? cookie, byte[] inhalt) => Api.SendeBytesAsync(inhalt, cookie);
+
     public Task<bool> WirdDerRumpfVorDemEndeAbgewiesenAsync(string cookie) =>
         Api.WeistOffenenRumpfAbAsync(cookie);
 

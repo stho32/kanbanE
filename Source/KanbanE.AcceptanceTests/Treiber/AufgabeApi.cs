@@ -28,6 +28,9 @@ internal sealed class AufgabeApi(Testinstanz instanz)
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Pfad, inhalt, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
             AbbruchNachMillisekunden: abbruchNachMillisekunden));
 
+    public Task<Apiantwort> SendeBytesAsync(byte[] inhalt, string? cookie) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Pfad, Inhaltstyp: "application/json", Cookie: cookie, Inhaltsbytes: inhalt));
+
     public Task<Apiantwort> LiesAsync(string? cookie, string kennung, string? autorisierung = null, string? herkunft = null,
         string? accept = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"{Pfad}/{kennung}", Cookie: cookie, Herkunft: herkunft, Autorisierung: autorisierung,
