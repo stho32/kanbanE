@@ -93,7 +93,7 @@ internal sealed partial class EigeneKeys
                 (SELECT KeyId, SchluesselHash, Name FROM dbo.ApiKey ORDER BY Id FOR JSON PATH),
                 (SELECT IdHash, BenutzerId FROM dbo.Sitzung ORDER BY IdHash FOR JSON PATH),
                 (SELECT Id, PasswortHash FROM dbo.Benutzer ORDER BY Id FOR JSON PATH),
-                (SELECT Schluessel, Farbe FROM dbo.Signal ORDER BY Schluessel FOR JSON PATH));
+                (SELECT s.Schluessel, e.Farbe FROM dbo.Signal s LEFT JOIN dbo.Signaleinrichtung e ON e.SignalId = s.Id ORDER BY s.Schluessel FOR JSON PATH));
             """;
         return (string)(await befehl.ExecuteScalarAsync())!;
     }

@@ -118,7 +118,7 @@ internal sealed partial class VergebenesPasswort(
                 (SELECT Id, Slug, Titel FROM dbo.Board ORDER BY Id FOR JSON PATH),
                 (SELECT Nr, Art FROM dbo.BenutzerEreignis ORDER BY Nr FOR JSON PATH),
                 (SELECT Nr FROM dbo.BoardEreignis ORDER BY Nr FOR JSON PATH),
-                (SELECT Schluessel, Farbe FROM dbo.Signal ORDER BY Schluessel FOR JSON PATH));
+                (SELECT s.Schluessel, e.Farbe FROM dbo.Signal s LEFT JOIN dbo.Signaleinrichtung e ON e.SignalId = s.Id ORDER BY s.Schluessel FOR JSON PATH));
             """;
         return (string)(await befehl.ExecuteScalarAsync())!;
     }

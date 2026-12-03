@@ -8,7 +8,7 @@ namespace KanbanE.BL.IntegrationTests.Migrationen;
 public sealed class SchemaregelTests
 {
     [Test]
-    public async Task Wenn_alle_Migrationen_eingespielt_sind_dann_meldet_die_Schemaregel_nur_die_befristeten_Ausnahmen()
+    public async Task Wenn_alle_Migrationen_eingespielt_sind_dann_meldet_die_Schemaregel_keinen_Befund()
     {
         await using var datenbank = await EingespielteDatenbankAsync();
 
@@ -16,11 +16,11 @@ public sealed class SchemaregelTests
         var verstoesse = await Schemaregel.VerstoesseAsync(datenbank.Verbindungszeichenfolge);
 
         Assert.That(verstoesse, Is.Empty);
-        Assert.That(befunde, Is.EqualTo(new[] { "pk-fachlich:Signal.Schluessel" }));
+        Assert.That(befunde, Is.Empty, "die befristete Ausnahme Signal.Schluessel ist mit I0110 entfallen");
     }
 
     [Test]
-    public async Task Wenn_die_Datenbank_vor_der_Verweismigration_steht_dann_meldet_die_Regel_genau_fuenf_Befunde_ausserhalb_der_Ausnahmen()
+    public async Task Wenn_die_Datenbank_vor_der_Verweismigration_steht_dann_meldet_die_Regel_genau_sechs_Befunde()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
         await Verweismigration.SpieleEinBisVorAsync(datenbank.Verbindungszeichenfolge);
@@ -33,7 +33,8 @@ public sealed class SchemaregelTests
             "fk-spalte-fachlich:AufgabeZustaendige.Kuerzel",
             "pk-fachlich:Anwendung.Kuerzel",
             "pk-fachlich:AufgabeZustaendige.Kuerzel",
-            "pk-fachlich:Klassenvorgabe.Schluessel"
+            "pk-fachlich:Klassenvorgabe.Schluessel",
+            "pk-fachlich:Signal.Schluessel"
         }));
     }
 
@@ -65,18 +66,19 @@ public sealed class SchemaregelTests
         CREATE TABLE dbo.ProbeFoo (Schluessel VARCHAR(24) NOT NULL PRIMARY KEY);
         """, "pk-fachlich:ProbeFoo.Schluessel")]
     [TestCase("""
-        ALTER TABLE dbo.Signal ADD Kuerzel VARCHAR(8) NOT NULL CONSTRAINT DF_ProbeSignal DEFAULT 'x';
-        ALTER TABLE dbo.Signal DROP CONSTRAINT PK_Signal;
-        ALTER TABLE dbo.Signal ADD CONSTRAINT PK_Signal PRIMARY KEY (Schluessel, Kuerzel);
-        """, "pk-fachlich:Signal.Kuerzel")]
+        ALTER TABLE dbo.Signaleinrichtung ADD Kuerzel VARCHAR(8) NOT NULL CONSTRAINT DF_ProbeSignal DEFAULT 'x';
+        ALTER TABLE dbo.Signaleinrichtung DROP CONSTRAINT PK_Signaleinrichtung;
+        ALTER TABLE dbo.Signaleinrichtung ADD CONSTRAINT PK_Signaleinrichtung PRIMARY KEY (SignalId, Kuerzel);
+        """, "pk-fachlich:Signaleinrichtung.Kuerzel")]
+    [TestCase("""
+        CREATE TABLE dbo.ProbeSignalverweis (Id INT NOT NULL PRIMARY KEY, Wert VARCHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL);
+        ALTER TABLE dbo.ProbeSignalverweis ADD CONSTRAINT FK_ProbeSignalverweis_Signal FOREIGN KEY (Wert) REFERENCES dbo.Signal (Schluessel);
+        """, "fk-nicht-auf-pk:FK_ProbeSignalverweis_Signal")]
     [TestCase("""
         CREATE TABLE dbo.ProbeZiel (Code NVARCHAR(8) NOT NULL PRIMARY KEY);
         CREATE TABLE dbo.ProbeQuelle (Id INT NOT NULL PRIMARY KEY, Wer NVARCHAR(8) NOT NULL);
         ALTER TABLE dbo.ProbeQuelle ADD CONSTRAINT FK_ProbeQuelle_Ziel FOREIGN KEY (Wer) REFERENCES dbo.ProbeZiel (Code);
         """, "fk-ziel-fachlich:FK_ProbeQuelle_Ziel")]
-    [TestCase("""
-        EXEC sp_rename N'dbo.Signal.Schluessel', N'Code', N'COLUMN';
-        """, "ausnahme-ohne-befund:pk-fachlich:Signal.Schluessel")]
     public async Task Wenn_ein_Verweis_auf_einen_fachlichen_Schluessel_entsteht_oder_eine_Ausnahme_wegfaellt_dann_wird_die_Regel_rot(
         string aenderung, string erwarteterVerstoss)
     {
