@@ -27,6 +27,7 @@
     weg: "Die Aufgabe ist nicht mehr verfügbar."
   };
   const SETZEN = "setzen";
+  const EINGABEN = ["keydown", "pointerdown", "wheel", "touchstart"];
   let zustand = null;
 
   // Die Statusmeldung besteht aus Teilen: die Bezeichnung steht isoliert in einem eigenen bdi, ein Steuerzeichen darin dreht den Rest nicht um.
@@ -94,7 +95,8 @@
       sendet: null,
       meldung: null,
       status: [],
-      lauf: 0
+      lauf: 0,
+      beobachter: null
     };
     platzDomElement.className = "signale-modul";
     platzDomElement.setAttribute("aria-labelledby", "aufgabe-signale-titel");
@@ -107,6 +109,7 @@
   function vergiss() {
     if (zustand !== null) {
       zustand.lauf += 1;
+      beendeFokusBeobachtung();
     }
 
     zustand = null;
@@ -127,6 +130,43 @@
 
     zustand.platz.append(baueStatus(), baueMeldung());
     fokussiere(fokusziel, hatteFokus, optionenVorher);
+    if (zustand.platz.contains(document.activeElement)) {
+      halteFokusSichtbar();
+    }
+  }
+
+  // Zeichnen andere Abschnitte erst nach dem Fokussieren (etwa die Herkunft nach derselben Meldung), wächst der Inhalt über dem Fokus und schiebt
+  // ihn aus dem sichtbaren Ausschnitt; bis zur nächsten Eingabe des Benutzers holt der Abschnitt ihn zurück, sobald er nicht mehr ganz sichtbar ist.
+  function halteFokusSichtbar() {
+    beendeFokusBeobachtung();
+    const auftrag = zustand;
+    const fokusDomElement = document.activeElement;
+    const beobachter = new IntersectionObserver(eintraege => {
+      const istVerdeckt = eintraege.some(eintrag => eintrag.intersectionRatio < 1);
+      if (zustand === auftrag && istVerdeckt && document.activeElement === fokusDomElement) {
+        fokusDomElement.scrollIntoView({ block: "nearest" });
+      }
+    }, { root: fokusDomElement.closest(".aufgabe-rolle"), threshold: 1 });
+    const beendeBeiEingabe = () => beendeFokusBeobachtung();
+    auftrag.beobachter = { beobachter: beobachter, beendeBeiEingabe: beendeBeiEingabe };
+    beobachter.observe(fokusDomElement);
+    for (const art of EINGABEN) {
+      document.addEventListener(art, beendeBeiEingabe, { capture: true, passive: true });
+    }
+  }
+
+  function beendeFokusBeobachtung() {
+    const aktiv = zustand === null ? null : zustand.beobachter;
+    if (aktiv === null) {
+      return;
+    }
+
+    aktiv.beobachter.disconnect();
+    for (const art of EINGABEN) {
+      document.removeEventListener(art, aktiv.beendeBeiEingabe, { capture: true });
+    }
+
+    zustand.beobachter = null;
   }
 
   function baueListe() {

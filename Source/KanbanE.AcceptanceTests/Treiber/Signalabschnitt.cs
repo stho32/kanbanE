@@ -167,6 +167,15 @@ internal sealed class Signalabschnitt
     // Der scrollende Bereich des Fensters steht ganz oben: der Einstieg unter den Daten liegt dann unterhalb des sichtbaren Ausschnitts, bis der Fokus ihn heranholt.
     public async Task ScrolleDenFensterbereichNachObenAsync() => await _seite.EvaluateAsync("() => { document.querySelector('.aufgabe-rolle').scrollTop = 0; }");
 
+    // Ein anderer Abschnitt zeichnet erst nach dem Fokussieren des Einstiegs (die Herkunft nach derselben Meldung): 80 px neuer Inhalt über dem Abschnitt.
+    public async Task LasseNachDemNaechstenFokusAmEinstiegInhaltDarueberWachsenAsync() => await _seite.EvaluateAsync("""
+        () => document.addEventListener("focusin", ereignis => requestAnimationFrame(() => {
+            const abstand = document.createElement("div");
+            abstand.style.height = "80px";
+            ereignis.target.closest("section[data-abschnitt='signale']").before(abstand);
+        }), { once: true })
+        """);
+
     public async Task FokusAufEinstiegAsync() => await IstSichtbarFokussiertAsync(Einstieg);
 
     public async Task FokusAufZuruecknehmenAsync(string name) => await IstSichtbarFokussiertAsync(Zuruecknehmen(name));
@@ -220,17 +229,27 @@ internal sealed class Signalabschnitt
         }, true)
         """);
 
+    // Gewartet wird auf den Zustand, nie auf Zeit: Fokus am Ziel, dann sichtbarer Fokusrahmen und unverdecktes Ziel — der Abschnitt holt einen
+    // später verschobenen Fokus mit dem nächsten Bild zurück.
     private async Task IstSichtbarFokussiertAsync(ILocator ziel)
     {
         await Assertions.Expect(ziel).ToBeFocusedAsync();
-        var sichtbar = await ziel.EvaluateAsync<bool>("""
-            element => {
-                const rahmen = element.getBoundingClientRect();
-                const mitte = document.elementFromPoint(rahmen.left + rahmen.width / 2, rahmen.top + rahmen.height / 2);
-                return element.matches(":focus-visible") && getComputedStyle(element).outlineStyle !== "none" && (mitte === element || element.contains(mitte));
-            }
-            """);
-        Assert.That(sichtbar, Is.True, "Fokus sichtbar und das Ziel unverdeckt");
+        var element = await ziel.ElementHandleAsync();
+        try
+        {
+            await _seite.WaitForFunctionAsync("""
+                element => {
+                    const rahmen = element.getBoundingClientRect();
+                    const mitte = document.elementFromPoint(rahmen.left + rahmen.width / 2, rahmen.top + rahmen.height / 2);
+                    return document.activeElement === element && element.matches(":focus-visible") && getComputedStyle(element).outlineStyle !== "none"
+                        && (mitte === element || element.contains(mitte));
+                }
+                """, element, new() { Timeout = 5000 });
+        }
+        catch (TimeoutException)
+        {
+            Assert.Fail("Fokus sichtbar und das Ziel unverdeckt");
+        }
     }
 
     public async Task<bool> SkriptLiefAsync() => await _seite.EvaluateAsync<bool>("() => window.__x !== undefined");

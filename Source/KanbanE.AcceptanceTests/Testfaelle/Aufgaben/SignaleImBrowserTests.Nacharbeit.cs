@@ -120,6 +120,27 @@ public sealed partial class SignaleImBrowserTests
         await signale.FokusAufEinstiegAsync();
     }
 
+    // Nacharbeit 2, Ursache der Suite-Rotläufe: Die Herkunft zeichnet nach derselben Meldung später und schiebt den schon fokussierten Einstieg aus dem Ausschnitt.
+    [TestCase(1280, 900)]
+    [TestCase(320, 480)]
+    public async Task M2_Wenn_nach_dem_Fokus_am_Einstieg_Inhalt_darueber_nachwaechst_dann_bleibt_der_Fokus_sichtbar_und_unverdeckt(int breite, int hoehe)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieSignalweltAsync();
+        await fall.GegebenDasGetrageneSignalAsync(fall.Login, "wartet");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        await seite.Aufgabenfenster.SetzeBreiteAsync(breite, hoehe);
+        var signale = seite.Aufgabensignale;
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await signale.OeffneMenueMitTastaturAsync();
+        await signale.ScrolleDenFensterbereichNachObenAsync();
+        await signale.LasseNachDemNaechstenFokusAmEinstiegInhaltDarueberWachsenAsync();
+
+        await fall.WennDerSuperadminDasSignalSetztAsync(fall.Login, "fragen");
+
+        await signale.MenueIstZuAsync();
+        await signale.FokusAufEinstiegAsync();
+    }
+
     [Test]
     public async Task M2_Wenn_der_Fokus_ausserhalb_des_Menues_landet_dann_schliesst_es_weiterhin()
     {
