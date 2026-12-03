@@ -8,7 +8,8 @@
     ["benutzer.angelegt", "Benutzer angelegt"],
     ["benutzer.passwort-gesetzt", "Passwort neu gesetzt"],
     ["benutzer.passwort-ersetzt", "Vergebenes Passwort ersetzt"],
-    ["benutzer.passwort-notweg", "Passwort neu gesetzt"]
+    ["benutzer.passwort-notweg", "Passwort neu gesetzt"],
+    ["benutzer.kuerzel-geaendert", "Kürzel geändert"]
   ]);
   const element = id => document.getElementById(id);
   const dialogDomElement = element("benutzer-verlauf-dialog");
@@ -93,7 +94,7 @@
     const zeileDomElement = document.createElement("div");
     zeileDomElement.className = "benutzer-verlauf-zeile";
     zeileDomElement.setAttribute("role", "row");
-    zeileDomElement.append(zelle("Zeit", zeittext(eintrag.zeitpunkt)), zelle("Art", arttext(eintrag.art)), zelle("Durch", durchtext(eintrag.durch)));
+    zeileDomElement.append(zelle("Zeit", zeittext(eintrag.zeitpunkt)), zelle("Art", arttext(eintrag)), zelle("Durch", durchtext(eintrag.durch)));
     return zeileDomElement;
   }
 
@@ -121,10 +122,15 @@
     return `${tag} · ${uhrzeit}`;
   }
 
-  function arttext(art) {
-    const name = artnamen.get(art);
+  function arttext(eintrag) {
+    const name = artnamen.get(eintrag.art);
     if (name === undefined) {
-      return String(art);
+      return String(eintrag.art);
+    }
+
+    const nenntKuerzelwechsel = eintrag.kuerzel !== null && typeof eintrag.kuerzel === "object";
+    if (nenntKuerzelwechsel) {
+      return `${name}: ${String(eintrag.kuerzel.alt)} → ${String(eintrag.kuerzel.neu)}`;
     }
 
     return name;

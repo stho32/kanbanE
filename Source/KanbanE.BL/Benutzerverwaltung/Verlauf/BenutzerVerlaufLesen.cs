@@ -40,10 +40,21 @@ public sealed class BenutzerVerlaufLesen(BenutzerverlaufRepository verlauf)
         var eintraege = new List<Verlaufseintrag>(zeilen.Zeilenanzahl);
         foreach (var zeile in zeilen)
         {
-            eintraege.Add(new Verlaufseintrag(zeile.Zeitpunkt, zeile.Art, HandelnderAus(zeile), Verlaufszusatz.NurZahlenAus(zeile.NeuerWert)));
+            eintraege.Add(BildeEintrag(zeile));
         }
 
         return new Verlaufseintraege(eintraege, new Lesemass(zeilen.Abfragen, zeilen.GelieferteZeilen));
+    }
+
+    // Der Wert eines Kürzelwechsels trägt nur Ids des Registers: sie erscheinen nie als Zahl, der Eintrag nennt das alte und das neue Kürzel.
+    private static Verlaufseintrag BildeEintrag(Benutzerverlaufszeile zeile)
+    {
+        if (zeile.AltesKuerzel is string alt && zeile.NeuesKuerzel is string neu)
+        {
+            return new Verlaufseintrag(zeile.Zeitpunkt, zeile.Art, HandelnderAus(zeile), Verlaufszusatz.Keiner, new Verlaufskuerzelwechsel(alt, neu));
+        }
+
+        return new Verlaufseintrag(zeile.Zeitpunkt, zeile.Art, HandelnderAus(zeile), Verlaufszusatz.NurZahlenAus(zeile.NeuerWert));
     }
 
     private static Verlaufshandelnder? HandelnderAus(Benutzerverlaufszeile zeile)

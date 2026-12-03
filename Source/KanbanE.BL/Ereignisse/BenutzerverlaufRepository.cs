@@ -16,10 +16,17 @@ public sealed class BenutzerverlaufRepository(string verbindungszeichenfolge)
 
     private const string LiesNeuesteEreignisse = """
         SELECT TOP (@Hoechstens)
-               e.Zeitpunkt, e.Art, hp.Kuerzel, hp.Name, e.NeuerWert
-          FROM dbo.BenutzerEreignis e
-          LEFT JOIN dbo.Benutzer hb ON hb.Id = e.BenutzerId
-          LEFT JOIN dbo.Person   hp ON hp.Id = hb.PersonId
+               e.Zeitpunkt, e.Art, hp.Kuerzel, hp.Name, e.NeuerWert, ka.Kuerzel, kn.Kuerzel
+          FROM dbo.BenutzerEreignis     e
+          JOIN dbo.Benutzer             bb ON bb.Id = e.BetroffenerBenutzerId
+          LEFT JOIN dbo.Benutzer        hb ON hb.Id = e.BenutzerId
+          LEFT JOIN dbo.Person          hp ON hp.Id = hb.PersonId
+          LEFT JOIN dbo.Kuerzelregister ka ON e.Art       = 'benutzer.kuerzel-geaendert'
+                                          AND ka.PersonId = bb.PersonId
+                                          AND ka.Id       = TRY_CAST(JSON_VALUE(e.NeuerWert, '$.altkuerzelId') AS INT)
+          LEFT JOIN dbo.Kuerzelregister kn ON e.Art       = 'benutzer.kuerzel-geaendert'
+                                          AND kn.PersonId = bb.PersonId
+                                          AND kn.Id       = TRY_CAST(JSON_VALUE(e.NeuerWert, '$.neukuerzelId') AS INT)
          WHERE e.BetroffenerBenutzerId = @Id
          ORDER BY e.Zeitpunkt DESC,
                   e.Nr        DESC;
@@ -50,7 +57,7 @@ public sealed class BenutzerverlaufRepository(string verbindungszeichenfolge)
     private static Benutzerverlaufszeile LiesZeile(SqlDataReader leser)
     {
         return new Benutzerverlaufszeile(leser.GetDateTimeOffset(0), leser.GetString(1), OptionalerText(leser, 2), OptionalerText(leser, 3),
-            OptionalerText(leser, 4));
+            OptionalerText(leser, 4), OptionalerText(leser, 5), OptionalerText(leser, 6));
     }
 
     private static string? OptionalerText(SqlDataReader leser, int spalte)

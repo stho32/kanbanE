@@ -13,6 +13,8 @@ public sealed class Verlaufszusatz
         _zahlen = zahlen.ToArray();
     }
 
+    public static Verlaufszusatz Keiner { get; } = new([]);
+
     public int Zahlenanzahl => _zahlen.Length;
 
     public static Verlaufszusatz NurZahlenAus(string? neuerWert)

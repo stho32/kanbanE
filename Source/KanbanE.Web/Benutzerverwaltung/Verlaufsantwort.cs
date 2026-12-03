@@ -1,11 +1,13 @@
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzerverwaltung.Verlauf;
 
 namespace KanbanE.Web.Benutzerverwaltung;
 
 internal sealed record Verlaufsantwort(ReadOnlyCollection<Verlaufsantwort.Eintrag> Eintraege)
 {
-    public sealed record Eintrag(DateTimeOffset Zeitpunkt, string Art, Person? Durch, ReadOnlyDictionary<string, long> Zusatz)
+    public sealed record Eintrag(DateTimeOffset Zeitpunkt, string Art, Person? Durch, ReadOnlyDictionary<string, long> Zusatz,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Kuerzelwechsel? Kuerzel = null)
     {
         public static Eintrag Aus(Verlaufseintrag eintrag)
         {
@@ -21,9 +23,17 @@ internal sealed record Verlaufsantwort(ReadOnlyCollection<Verlaufsantwort.Eintra
                 zusatz[zahl.Key] = zahl.Value;
             }
 
-            return new Eintrag(eintrag.Zeitpunkt, eintrag.Art, durch, zusatz.AsReadOnly());
+            Kuerzelwechsel? kuerzel = null;
+            if (eintrag.Kuerzel is not null)
+            {
+                kuerzel = new Kuerzelwechsel(eintrag.Kuerzel.Alt, eintrag.Kuerzel.Neu);
+            }
+
+            return new Eintrag(eintrag.Zeitpunkt, eintrag.Art, durch, zusatz.AsReadOnly(), kuerzel);
         }
     }
 
     public sealed record Person(string Kuerzel, string Name);
+
+    public sealed record Kuerzelwechsel(string Alt, string Neu);
 }
