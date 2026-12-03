@@ -86,6 +86,8 @@ zieht = ["Benutzer"]
 [themen.Anwendungsregister]
 [themen.Farben]
 zieht = ["Signale", "Klassenvorgabe"]
+[themen.Fremdtext]
+zieht = ["Api"]
 
 # Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
 [[regeln]]
