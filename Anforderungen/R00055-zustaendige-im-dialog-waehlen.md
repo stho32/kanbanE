@@ -8,7 +8,7 @@ datum: 2026-12-03
 
 ## Beschreibung
 
-Im Fenster „Neue Aufgabe“ findet die Anlegende Zuständige über die Personensuche, statt Kürzel auswendig zu kennen: Sie tippt einen Teil von Kürzel oder Name, sieht höchstens 20 passende Personen mit Name und Kürzel und übernimmt eine davon per Pfeiltasten und Enter oder per Maus. Das Feld bleibt eine Liste von Kürzeln mit Komma; die Vorbelegung mit dem eigenen Kürzel und das direkte Tippen bekannter Kürzel bleiben wie bisher.
+Im Fenster „Neue Aufgabe“ findet die Anlegende Zuständige über die Personensuche, statt Kürzel auswendig zu kennen: Sie tippt einen Teil von Kürzel oder Name, sieht höchstens 20 passende Personen mit Name, Kürzel und Art (Agent, Mensch, abgebildet) und übernimmt eine davon per Pfeiltasten und Enter oder per Maus. Das Feld bleibt eine Liste von Kürzeln mit Komma; die Vorbelegung mit dem eigenen Kürzel und das direkte Tippen bekannter Kürzel bleiben wie bisher.
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Auftrag „Die Auswahl von Zuständigen sucht in den Personen, statt alle zu zeigen“, Zielbild 7 (vollständig per Tastatur, barrierefrei).
 
@@ -32,13 +32,13 @@ Als Benutzerin `mi` (kein Superadmin), die eine Aufgabe für einen Agenten anleg
 - **Gegeben** 300 Personen, darunter der Agent `entw` „Entwickler“, `ck` „Clara Kentner“ und `vl` „Vincent Lohr“; alle übrigen 297 enthalten „ent“ weder im Kürzel noch im Namen
 - **Und** `mi` hat auf „Entwicklung“ den Dialog „Neue Aufgabe“ geöffnet; im Feld „Zuständige“ steht die Vorbelegung `mi`
 - **Wenn** sie hinter `mi` „, ent“ tippt
-- **Dann** bietet das Feld „Entwickler · entw“, „Clara Kentner · ck“ und „Vincent Lohr · vl“ in dieser Reihenfolge an
-- **Und** die Ansage nennt 3 Treffer; keine der übrigen 297 Personen erscheint
+- **Dann** bietet das Feld „Entwickler · entw · Agent“, „Clara Kentner · ck · Mensch“ und „Vincent Lohr · vl · Mensch“ in dieser Reihenfolge an
+- **Und** die Ansage lautet „3 Treffer.“; keine der übrigen 297 Personen erscheint
 
 **Szenario: mehr als 20 Treffer**
 - **Gegeben** 25 Personen, deren Name „ent“ enthält
 - **Wenn** `mi` „ent“ ins Feld „Zuständige“ tippt
-- **Dann** bietet das Feld 20 Personen an, und die Ansage sagt, dass es mehr gibt und die Suche einzugrenzen ist
+- **Dann** bietet das Feld 20 Personen an, und die Ansage lautet „Mehr als 20 Treffer. Die ersten 20 werden angezeigt. Grenze die Suche ein.“
 
 ### US-2
 **Wählen per Tastatur und Maus**
@@ -85,13 +85,18 @@ Als Benutzerin `mi` möchte ich, dass die Auswahl immer zu dem passt, was gerade
 **Szenario: Suche nicht erreichbar**
 - **Gegeben** die Personensuche antwortet mit einem Serverfehler
 - **Wenn** `mi` „, ent“ tippt
-- **Dann** steht am Feld ein Hinweis, dass die Suche gerade nicht erreichbar ist
+- **Dann** steht am Feld der Hinweis „Die Suche ist gerade nicht erreichbar. Du kannst bekannte Kürzel trotzdem eingeben.“
 - **Und** „mi, entw“ getippt lässt sich trotzdem anlegen
 
 ## Funktionale Anforderungen
 - Das Feld „Zuständige“ sucht nach dem Kürzelstück, in dem der Cursor steht (Text zwischen den Kommas), über `GET /api/personen-suche`.
 - Ein leeres Kürzelstück und eines über 64 Zeichen lösen keine Suche aus.
 - Die Wahl eines Treffers ersetzt das Kürzelstück durch dessen Kürzel; ein schon eingetragenes Kürzel wird nicht doppelt eingetragen.
+- Beim Öffnen der Auswahl ist kein Treffer aktiv; Pfeil nach unten aktiviert den ersten, Pfeil nach oben auf dem ersten nimmt die Aktivierung zurück (Fokus im Feld), Pfeil nach unten auf dem letzten bleibt dort.
+- Ändert sich das Kürzelstück, schließt die Auswahl sofort, bis die Antwort zum neuen Stück eintrifft; es gibt keine Anzeige „Suche läuft“, und nie ist ein Treffer zu einem alten Stück wählbar.
+- Jeder Treffer steht wörtlich „<Name> · <Kürzel> · <Art>“; die Art wie auf der Seite „Personen“ („Agent“, „Mensch“, „abgebildet“); für Hilfsmittel lautet der Optionstext „<Name>, <Kürzel>, <Art>“.
+- Wortlaute (PO #194): Hilfetext „Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.“; Ansage in der Statuszeile außerhalb der Listbox „<n> Treffer.“, bei einem Treffer „1 Treffer.“; „Mehr als 20 Treffer. Die ersten 20 werden angezeigt. Grenze die Suche ein.“; „Keine Person gefunden. Versuche es mit einem anderen Kürzel oder Namen.“; „Die Suche ist gerade nicht erreichbar. Du kannst bekannte Kürzel trotzdem eingeben.“; Zeile „Esc schließt die Auswahl zuerst“ unter dem Feld nur bei offener Auswahl.
+- Die Feldmeldungen des Servers (R00009, R00054) stehen wie bisher an der Stelle des Hilfetextes; die Statuszeile der Auswahl ist davon getrennt und erscheint nur mit offener Auswahl oder Hinweis.
 - Enter auf einem Treffer wählt und legt nicht an; Enter ohne aktiven Treffer legt an wie bisher.
 - Esc bei offener Auswahl schließt nur die Auswahl; Tab schließt sie ohne Wahl.
 - Senden schickt den Feldtext so, wie er steht; Prüfung und Meldungen des Servers bleiben unverändert (R00009, R00044, R00054).
@@ -107,7 +112,7 @@ Als Benutzerin `mi` möchte ich, dass die Auswahl immer zu dem passt, was gerade
 Ebene je Kriterium in Klammern (Vorschlag planer): Die Kriterien prüfen Tastatur, Fokus und DOM — Browser-Eigenes nach `gemeinsam/regeln.md` „Interactor je Interaction, E2E nur für den Hot Path“. Ein neuer Interactor entsteht nicht: Suche (`Personensuche`, I0191) und Anlegen (`AufgabeAnlegen`, I0094) sind gebaut und als Integration abgenommen.
 
 ### Treffer
-- [ ] Gegeben 300 Personen, davon `entw` „Entwickler“, `ck` „Clara Kentner“ und `vl` „Vincent Lohr“ mit „ent“ in Kürzel oder Name, wenn `mi` im Dialog „Neue Aufgabe“ hinter ihrer Vorbelegung „, ent“ tippt, dann werden genau diese drei mit Name und Kürzel in der Reihenfolge Entwickler, Clara Kentner, Vincent Lohr angeboten (Kürzel-Anfang vor Name, I0191), die Ansage nennt 3 Treffer, und keine der übrigen 297 erscheint (300 − 3 = 297); bei 25 Personen mit „ent“ im Namen werden 20 angeboten, und die Ansage sagt, dass es mehr gibt (25 > 20). (Browser)
+- [ ] Gegeben 300 Personen, davon `entw` „Entwickler“, `ck` „Clara Kentner“ und `vl` „Vincent Lohr“ mit „ent“ in Kürzel oder Name, wenn `mi` im Dialog „Neue Aufgabe“ hinter ihrer Vorbelegung „, ent“ tippt, dann werden genau diese drei als „Entwickler · entw · Agent“, „Clara Kentner · ck · Mensch“ und „Vincent Lohr · vl · Mensch“ in dieser Reihenfolge angeboten (Kürzel-Anfang vor Name, I0191), die Ansage lautet „3 Treffer.“ (bei einem Treffer „1 Treffer.“), und keine der übrigen 297 erscheint (300 − 3 = 297); bei 25 Personen mit „ent“ im Namen werden 20 angeboten, und die Ansage lautet „Mehr als 20 Treffer. Die ersten 20 werden angezeigt. Grenze die Suche ein.“ (25 > 20); beim Öffnen ist kein Treffer aktiv, der erste Pfeil nach unten aktiviert den ersten; ohne Treffer lautet die Ansage „Keine Person gefunden. Versuche es mit einem anderen Kürzel oder Namen.“. (Browser)
 
 ### Wählen
 - [ ] Gegeben die Vorbelegung `mi` und die drei Treffer zu „ent“, wenn `mi` mit Pfeil nach unten „Entwickler“ ansteuert und Enter drückt, dann steht „mi, entw, “ im Feld, die Auswahl ist zu, der Dialog offen und noch keine Aufgabe angelegt; nach Strg+Enter nennt die Karte `mi` und `entw`; ein Klick auf „Clara Kentner“ setzt ebenso `ck`, und „JB“ getippt mit Wahl von „Jonas Bauer“ setzt `jb` in Kleinbuchstaben. (Browser)
@@ -117,8 +122,8 @@ Ebene je Kriterium in Klammern (Vorschlag planer): Die Kriterien prüfen Tastatu
 - [ ] Gegeben `mi` tippt „mi, xy“ ohne Wahl (es gibt keine Person `xy`), wenn sie mit Strg+Enter anlegt, auch bei offener Auswahl, dann entsteht keine Aufgabe, und am Feld steht „Mindestens ein Kürzel ist unbekannt.“; „mi, ck“ ohne Wahl legt die Aufgabe mit `mi` und `ck` an. (Browser; die Prüfung des Servers ist als Integration aus R00009 abgenommen)
 
 ### Veraltete Antworten und Störungen
-- [ ] Gegeben die Suche nach „e“ antwortet 2 s später als die nach „ent“, wenn `mi` „e“ tippt und nach der Eingabepause „nt“ ergänzt, dann zeigt die Auswahl die drei Treffer zu „ent“ und behält sie nach dem Eintreffen der Antwort zu „e“; schließt sie den Dialog oder legt sie an, während eine Suche läuft, erscheint danach keine Auswahl. (Browser, gegen den echten Server mit verzögerter Antwort, mit Kontrollpaar ohne Verzögerung)
-- [ ] Gegeben die Suche ist nicht erreichbar (Serverfehler oder Netzabbruch) bzw. eine Person heißt `<img src=x onerror=…>`, wenn `mi` „, ent“ bzw. „img“ tippt, dann steht am Feld ein Hinweis, dass die Suche nicht erreichbar ist, und die Aufgabe mit getipptem „mi, entw“ wird trotzdem angelegt, bzw. der Name erscheint als Text, ohne dass ein Skript läuft. (Browser)
+- [ ] Gegeben die Suche nach „e“ antwortet 2 s später als die nach „ent“, wenn `mi` „e“ tippt und nach der Eingabepause „nt“ ergänzt, dann zeigt die Auswahl die drei Treffer zu „ent“ und behält sie nach dem Eintreffen der Antwort zu „e“; ändert sich das Stück, ist die Auswahl bis zur passenden Antwort zu (keine Anzeige „Suche läuft“, nie ein Treffer zu einem alten Stück); schließt sie den Dialog oder legt sie an, während eine Suche läuft, erscheint danach keine Auswahl. (Browser, gegen den echten Server mit verzögerter Antwort, mit Kontrollpaar ohne Verzögerung)
+- [ ] Gegeben die Suche ist nicht erreichbar (Serverfehler oder Netzabbruch) bzw. eine Person heißt `<img src=x onerror=…>`, wenn `mi` „, ent“ bzw. „img“ tippt, dann steht am Feld der Hinweis „Die Suche ist gerade nicht erreichbar. Du kannst bekannte Kürzel trotzdem eingeben.“, und die Aufgabe mit getipptem „mi, entw“ wird trotzdem angelegt, bzw. der Name erscheint als Text, ohne dass ein Skript läuft. (Browser)
 
 ## Betroffene Verzeichnisstruktur
 
@@ -148,7 +153,7 @@ Datenfluss der WBS (I0193, Vorplanung — welche Bubbles es am Ende werden, ents
 | B0651 Auswahl in den Dialog „Neue Aufgabe“ einbauen | Dialogzustand → Feld als Combobox; Senden unverändert |
 | B0652 Testsprache, Treiber und Testfälle | Bausteine → Browser-Treiber (Dialog aus B0130, `Personenanlage` aus B0426) |
 
-Artboard: `Dokumentation/Wireframes/D0010.dc.html` — für I0193 gelten die neuen Zustände des Felds „Zuständige“ (Auswahl offen mit aktivem Treffer, mehr als 20, keine Person gefunden, Suche nicht erreichbar) und der Hilfetext; sie zeichnet der gestalter, frei gibt sie der product-owner.
+Artboard: `Dokumentation/Wireframes/D0010.dc.html` — für I0193 gelten die neuen Zustände des Felds „Zuständige“ (Auswahl offen mit aktivem Treffer, mehr als 20, keine Person gefunden, Suche nicht erreichbar) und der Hilfetext; gezeichnet vom gestalter (961cd68), frei gegeben vom product-owner mit Ergänzungen (PO #194, `AI-Team/po-entscheidungen.md`); der gezeichnete Zustand „Drei Treffer“ mit aktivem Entwickler zeigt den Zustand nach dem ersten Pfeil nach unten; die Gegen-Skizze `#zustaendige-auswahl-chips` ist Vergleich, kein Zustand.
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
@@ -192,13 +197,13 @@ Nach `~/.claude/skills/test-pyramide/SKILL.md`.
 
 ## Offene Fragen
 
-Beide gelten mit Empfehlung, bis der product-owner bei der Freigabe des Artboards anders entscheidet.
+Keine. Beide Fragen sind entschieden (PO #194, 2026-12-03, `AI-Team/po-entscheidungen.md`):
 
-1. **Mehrfachauswahl als Text oder Chips** (product-owner): Empfehlung Option A (Vervollständigung im bisherigen Textfeld, siehe Notizen). Entscheidet der product-owner für Chips (Option B), wird das eine Ausbaustufe unter I0193, nicht ein Umbau dieser Anforderung.
-2. **Art im Treffer** (gestalter, Freigabe product-owner): Empfehlung „Agent“ bzw. „Mensch“ als leiser Zusatz je Treffer, weil Agenten und Menschen gleich heißen können; die Suche liefert die Art schon.
+1. ~~Mehrfachauswahl als Text oder Chips~~ — entschieden: Option A, Vervollständigung im bisherigen Textfeld. Chips (B) werden nicht gebaut und nicht als Ausbaustufe geplant.
+2. ~~Art im Treffer~~ — entschieden: ja, leise und rechtsbündig neben dem Kürzel (Name · Kürzel · Art).
 
 ## Manuelle Vorbereitungstätigkeiten
-- Artboard D0010 um die Zustände des Felds „Zuständige“ ergänzen (gestalter), Freigabe durch den product-owner.
+- Erledigt: Artboard D0010 um die Zustände des Felds „Zuständige“ ergänzt (gestalter, 961cd68), freigegeben durch den product-owner (PO #194).
 
 ## Manuelle Nachbereitungstätigkeiten
 - Keine.
@@ -223,10 +228,10 @@ Auslöser ist, dass der Dialog „Neue Aufgabe“ Zuständige nur als getippte K
 | Kollision mit #134 | gering (nur Verdrahtung) | hoch (Feld, Meldung, Artboard neu) | hoch |
 | Bubbles | 5 | Hypothese 7–8 (Chips, Entfernen, Text-zu-Chip) | Hypothese 7 |
 
-Empfehlung A: Sie erfüllt das Fertig-Kriterium („die Auswahl setzt das Kürzel, ein getipptes Kürzel ohne Auswahl wird weiter wie bisher geprüft“) mit der kleinsten Änderung, die Karte zeigt ohnehin Kürzel, und das Modul passt ebenso in I0106.
+Entscheidung A (PO #194, wie die Empfehlung des planer): Sie erfüllt das Fertig-Kriterium („die Auswahl setzt das Kürzel, ein getipptes Kürzel ohne Auswahl wird weiter wie bisher geprüft“) mit der kleinsten Änderung, die Karte zeigt ohnehin Kürzel, und das Modul passt ebenso in I0106.
 
 ### Verworfene Alternativen und Abgrenzung (mit Zielknoten)
-- **Option B Chips** — zeigt die Namen der Gewählten, ändert aber Feld, Meldungen und Artboard von #134 und braucht eine eigene Regel für getippten Text; bei Wunsch des product-owner als Ausbaustufe unter I0193.
+- **Option B Chips** — zeigt die Namen der Gewählten, ändert aber Feld, Meldungen und Artboard von #134 und braucht eine eigene Regel für getippten Text; entschieden (PO #194): nicht gebaut und nicht als Ausbaustufe geplant; die Gegen-Skizze bleibt als Vergleich im Artboard.
 - **Option C Liste** — mehr Tab-Halte im Dialog, der per Tastatur in Sekunden bedient werden soll.
 - **Stillgelegte abweisen und Meldung am Feld** → I0134 (#134, R00054); die Suche filtert sie schon (B0411).
 - **Zuständige an einer bestehenden Aufgabe ändern** → I0106 (D0011, Aufgabenfenster), nutzt `personen-auswahl.js`.
