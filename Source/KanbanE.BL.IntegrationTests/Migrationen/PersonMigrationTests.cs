@@ -76,26 +76,35 @@ public class PersonMigrationTests
         var schluessel = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, """
             SELECT STRING_AGG(name, ',') WITHIN GROUP (ORDER BY name)
               FROM sys.objects
-             WHERE name IN (N'UQ_Person_Kuerzel', N'UQ_Benutzer_Person', N'UQ_Benutzer_Anmeldename', N'CK_Person_Kuerzel', N'CK_Person_Art', N'TR_Person_KuerzelFest')
+             WHERE name IN (N'UQ_Person_Kuerzel', N'UQ_Benutzer_Person', N'UQ_Benutzer_Anmeldename', N'CK_Person_Kuerzel', N'CK_Person_Art', N'TR_Person_KuerzelFest', N'TR_Person_Kuerzelregister')
             """);
-        Assert.That(schluessel, Is.EqualTo("CK_Person_Art,CK_Person_Kuerzel,TR_Person_KuerzelFest,UQ_Benutzer_Anmeldename,UQ_Benutzer_Person,UQ_Person_Kuerzel"));
+        Assert.That(schluessel, Is.EqualTo("CK_Person_Art,CK_Person_Kuerzel,TR_Person_Kuerzelregister,UQ_Benutzer_Anmeldename,UQ_Benutzer_Person,UQ_Person_Kuerzel"));
     }
 
-    // Großbuchstaben weist schon CK_Person_Kuerzel ab (547), bevor der AFTER-Trigger läuft; jedes der Form nach gültige neue Kürzel weist der Trigger ab.
-    [TestCase("jb2", 51000, "person.kuerzel-fest")]
+    // Seit R00052 ist das Kürzel änderbar (B0614); Großbuchstaben weist weiter CK_Person_Kuerzel ab (547), der Name bleibt änderbar.
+    [TestCase("jb2", 0, "")]
     [TestCase("JB", 547, "CK_Person_Kuerzel")]
-    public async Task Wenn_das_kuerzel_einer_person_geaendert_werden_soll_dann_scheitert_es_und_der_name_laesst_sich_aendern(string neuesKuerzel, int fehlernummer, string meldungsteil)
+    public async Task Wenn_das_kuerzel_einer_person_geaendert_wird_dann_gelingt_es_nur_in_gueltiger_form_und_der_name_laesst_sich_aendern(string neuesKuerzel, int fehlernummer, string meldungsteil)
     {
         await using var datenbank = await LeereDatenbankMitPersonJbAsync();
+        var erwartetesKuerzel = "jb";
 
-        var ausnahme = Assert.ThrowsAsync<SqlException>(() => Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"UPDATE dbo.Person SET Kuerzel = N'{neuesKuerzel}' WHERE Kuerzel = N'jb'"));
-        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, "UPDATE dbo.Person SET Name = N'Jonas Berger' WHERE Kuerzel = N'jb'");
-        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, "UPDATE dbo.Person SET Kuerzel = Kuerzel WHERE Kuerzel = N'jb'");
+        if (fehlernummer == 0)
+        {
+            await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"UPDATE dbo.Person SET Kuerzel = N'{neuesKuerzel}' WHERE Kuerzel = N'jb'");
+            erwartetesKuerzel = neuesKuerzel;
+        }
+        else
+        {
+            var ausnahme = Assert.ThrowsAsync<SqlException>(() => Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"UPDATE dbo.Person SET Kuerzel = N'{neuesKuerzel}' WHERE Kuerzel = N'jb'"));
+            Assert.That(ausnahme!.Number, Is.EqualTo(fehlernummer));
+            Assert.That(ausnahme.Message, Does.Contain(meldungsteil));
+        }
 
-        Assert.That(ausnahme!.Number, Is.EqualTo(fehlernummer));
-        Assert.That(ausnahme.Message, Does.Contain(meldungsteil));
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, "UPDATE dbo.Person SET Name = N'Jonas Berger'");
+
         var person = await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT CONCAT(Kuerzel COLLATE Latin1_General_BIN2, '|', Name) FROM dbo.Person");
-        Assert.That(person, Is.EqualTo("jb|Jonas Berger"));
+        Assert.That(person, Is.EqualTo($"{erwartetesKuerzel}|Jonas Berger"));
     }
 
     [TestCase("JB")]

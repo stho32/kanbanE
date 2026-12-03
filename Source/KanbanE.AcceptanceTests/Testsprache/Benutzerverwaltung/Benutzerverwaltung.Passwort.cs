@@ -158,6 +158,7 @@ internal sealed partial class Benutzerverwaltung
         ZaehleAsync($"""
             DECLARE @PersonId INT = (SELECT PersonId FROM dbo.Benutzer WHERE Anmeldename = N'{anmeldename}');
             DELETE FROM dbo.Benutzer WHERE Anmeldename = N'{anmeldename}';
+            DELETE FROM dbo.Kuerzelregister WHERE PersonId = @PersonId;
             DELETE FROM dbo.Person WHERE Id = @PersonId;
             SELECT @@ROWCOUNT;
             """);
