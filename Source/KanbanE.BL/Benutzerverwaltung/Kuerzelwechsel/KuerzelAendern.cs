@@ -94,6 +94,7 @@ public sealed class KuerzelAendern
 
     private async Task<Kuerzelaenderung> ZaehleAsync(SqlTransaktion tx, Kuerzelziel ziel, CancellationToken ct)
     {
+        await _haken.WarteVorDemZaehlenAsync();
         var folgen = await _wechsel.ZaehleFolgenAsync(tx, ziel, ct);
         return new Kuerzelaenderung.FolgenGezaehlt(folgen);
     }
