@@ -334,10 +334,11 @@
   function kuerzelaktion(eintrag) {
     const zelleDomElement = neuesElement("span", "personen-aktion");
     zelleDomElement.setAttribute("role", "cell");
+    // Der Name steht nur als vorgelesener Text im Knopf, nie in einem Attribut (Fremdtext bleibt Text).
     const knopfDomElement = neuesElement("button", "btn", "Kürzel ändern");
     knopfDomElement.type = "button";
     knopfDomElement.dataset.kuerzel = String(eintrag.kuerzel);
-    knopfDomElement.setAttribute("aria-label", `Kürzel ändern · ${String(eintrag.name)}`);
+    knopfDomElement.append(neuesElement("span", "personen-vorgelesen", ` · ${String(eintrag.name)}`));
     knopfDomElement.addEventListener("click", ereignis => oeffneKuerzelAendern(eintrag, ereignis.currentTarget));
     zelleDomElement.append(knopfDomElement);
     return zelleDomElement;

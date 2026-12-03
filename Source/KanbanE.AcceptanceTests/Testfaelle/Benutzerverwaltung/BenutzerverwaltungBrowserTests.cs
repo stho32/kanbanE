@@ -37,7 +37,7 @@ public class BenutzerverwaltungBrowserTests
 
         await maske.OeffneAnlegenAsync();
         Assert.That(await maske.FokusIdAsync(), Is.EqualTo("benutzer-anmeldename"));
-        await Expect(maske.Dialog.GetByText("Kürzel nicht änderbar.")).ToBeVisibleAsync();
+        await Expect(maske.Dialog.GetByText("Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.")).ToBeVisibleAsync();
         await Expect(maske.Dialog.Locator("input:not([type=search])")).ToHaveCountAsync(4);
         await maske.FuelleAusAsync("jb", "jb", "Jonas Bauer", Verwaltung.PasswortVonJb);
         await maske.Passwortfeld.PressAsync("Enter");

@@ -269,7 +269,7 @@ public class PersonenImBrowserTests
 
         await maske.OeffneAnlegenAsync();
         Assert.That(await maske.FokusIdAsync(), Is.EqualTo("personen-kuerzel"));
-        await Expect(maske.Dialog.GetByText("Kürzel nicht änderbar und nie wieder frei")).ToBeVisibleAsync();
+        await Expect(maske.Dialog.GetByText("Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.")).ToBeVisibleAsync();
         Assert.That(await maske.Artauswahl.Locator("option:not([hidden])").AllTextContentsAsync(), Is.EqualTo(new[] { "Mensch (ohne Anmeldung)", "Agent" }));
         await Expect(maske.Artauswahl).ToHaveValueAsync("human");
         await maske.FuelleAusAsync("entw", "Entwickler", "agent");
@@ -313,7 +313,7 @@ public class PersonenImBrowserTests
             await maske.FuelleAusAsync("bild", Markenname, "agent");
             await maske.KlickeAnlegenAsync();
             await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync(
-                $"Das Kürzel „bild“ für „{Markenname}“ ist bereits vergeben; auch Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.");
+                $"Das Kürzel „bild“ für „{Markenname}“ ist bereits vergeben. Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.");
         });
 
         Assert.That(koerper.Count(inhalt => inhalt.Contains("onerror", StringComparison.Ordinal)), Is.EqualTo(2), "Positivkontrolle: die Marke stand im gesendeten Körper");
@@ -341,7 +341,7 @@ public class PersonenImBrowserTests
             ["art.ungueltig"] = ("art", "Wähle „Mensch (ohne Anmeldung)“ oder „Agent“."),
             ["anfrage.ungueltig"] = ("", "Die Angaben konnten nicht verarbeitet werden. Prüfe deine Eingaben und versuche es erneut."),
             ["person.kuerzel-vergeben"] = ("kuerzel",
-                "Das Kürzel „entw“ für „Entwickler“ ist bereits vergeben; auch Kürzel von Benutzern und stillgelegten Personen bleiben vergeben."),
+                "Das Kürzel „entw“ für „Entwickler“ ist bereits vergeben. Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben."),
             ["person.zu-viele"] = ("", "Es gibt bereits 1.000 oder mehr Personen. Über diese Maske kann keine weitere Person angelegt werden."),
             ["anfrage.zu-gross"] = ("", "Die Angaben sind zu umfangreich. Kürze den Namen und versuche es erneut."),
             ["anfrage.kein-json"] = ("", "Die Angaben konnten nicht gelesen werden. Versuche es erneut.")
@@ -413,7 +413,7 @@ public class PersonenImBrowserTests
         await maske.OeffneAnlegenAsync();
         await maske.FuelleAusAsync("sa", "Zweiter Superadmin", "human");
         await maske.KlickeAnlegenAsync();
-        await Expect(maske.Feldfehler("kuerzel")).ToContainTextAsync("auch Kürzel von Benutzern und stillgelegten Personen bleiben vergeben");
+        await Expect(maske.Feldfehler("kuerzel")).ToContainTextAsync("Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.");
         await maske.Feld("kuerzel").FillAsync("Entwickler1");
         await maske.KlickeAnlegenAsync();
         await Expect(maske.Feldfehler("kuerzel")).ToContainTextAsync("1 bis 8 Kleinbuchstaben oder Ziffern");
