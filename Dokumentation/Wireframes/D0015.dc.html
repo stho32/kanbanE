@@ -31,6 +31,7 @@
 --kd-on-accent:oklch(1 0 0);
 --kd-agent-weak:oklch(0.94 0.045 75);
 --kd-agent-ink:oklch(0.42 0.1 60);
+--kd-still:oklch(0.88 0.015 250);--kd-on-still:oklch(0.42 0.02 250);
 --kd-shadow:0 2px 8px oklch(0.24 0.02 255 / .14);
 --kd-shadow-mod:0 12px 40px oklch(0.24 0.02 255 / .35);
 --kd-scrim:oklch(0.24 0.02 255 / .45);
@@ -61,6 +62,7 @@
 --kd-on-accent:oklch(1 0 0);
 --kd-agent-weak:oklch(0.33 0.05 75);
 --kd-agent-ink:oklch(0.86 0.1 70);
+--kd-still:oklch(0.36 0.015 255);--kd-on-still:oklch(0.84 0.01 250);
 --kd-shadow:0 2px 8px oklch(0 0 0 / .5);
 --kd-shadow-mod:0 12px 40px oklch(0 0 0 / .6);
 --kd-scrim:oklch(0 0 0 / .55);
@@ -199,6 +201,22 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 .rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
 .rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
 
+/* I0206: gemeinsame Zeilenaktionen und Passwortwerkzeuge. */
+.anmeldung-aktionen,.anmeldung-passwortwerkzeuge{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.anmeldung-aktionen{justify-content:flex-end}
+.anmeldung-bild .chip.stillgelegt{background:var(--kd-still);color:var(--kd-on-still)}
+.spalten .anmeldung-aktionen{justify-self:end}
+.anmeldung-bild .btn-haupt:not(:disabled){background:var(--kd-accent-weak);color:var(--kd-accent-ink);border-color:var(--kd-accent-ink)}
+.anmeldung-bild .inp[aria-invalid=true]{border-color:var(--kd-status-error-ink)}
+.anmeldung-bild .zeigt-fokus.zeile{outline-offset:-3px}
+.anmeldung-bild .dlg-kopf p{margin-top:4px;overflow-wrap:anywhere}
+.anmeldung-bild .sende{padding:10px 12px;border:1px solid var(--kd-line-strong);background:var(--kd-sunken)}
+@container (max-width:599px){
+  .anmeldung-bild .zeile:not(.spalten){grid-template-columns:88px minmax(0,1fr)}
+  .anmeldung-bild .person,.anmeldung-aktionen{grid-column:1/-1}
+  .anmeldung-aktionen:not(:empty){margin-top:4px}
+}
+
 /* #202 · Derselbe Dialog für Personen und Benutzer; nur vorhandene Farbrollen. */
 .kuerzel-bild .dlg{min-width:0;overflow-wrap:anywhere}
 .kuerzel-bild .dlg-fuss{flex-wrap:wrap}
@@ -334,6 +352,18 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 <li><a href="#personen-erledigt">Person angelegt</a></li>
 <li><a href="#personen-erledigt-fremdtext">Person angelegt · Name als Text</a></li>
 <li><a href="#personen-notiz">Notiz für den Bau</a></li>
+<li><a href="#anmeldung-einrichten-zeilenaktion">Zeilenaktionen als Superadmin</a></li>
+<li><a href="#anmeldung-einrichten-ohne-recht">Personenliste ohne Superadmin-Recht</a></li>
+<li><a href="#anmeldung-einrichten-dialog">Dialog „Anmeldung einrichten“</a></li>
+<li><a href="#anmeldung-einrichten-vorschlag">Vorschlag erzeugt und kopiert</a></li>
+<li><a href="#anmeldung-einrichten-sendet">Anmeldung wird eingerichtet</a></li>
+<li><a href="#anmeldung-einrichten-name-vergeben">Anmeldename vergeben</a></li>
+<li><a href="#anmeldung-einrichten-hat-benutzer">Schon Benutzer</a></li>
+<li><a href="#anmeldung-einrichten-stillgelegt">Person stillgelegt</a></li>
+<li><a href="#anmeldung-einrichten-agent">Person ist ein Agent</a></li>
+<li><a href="#anmeldung-einrichten-fehlgeschlagen">Einrichtung nicht bestätigt</a></li>
+<li><a href="#anmeldung-einrichten-erfolg">Anmeldung eingerichtet</a></li>
+<li><a href="#anmeldung-einrichten-notiz">Notiz · Anmeldung einrichten</a></li>
   </ul></nav>
   <nav aria-label="Kürzel ändern"><ul class="verz">
     <li><a href="#kuerzel-einstieg">Einstieg: Kürzel ändern</a></li>
@@ -2525,6 +2555,804 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     mit 48-px-Bedienzielen. Dialograhmen nach D0004 (Material 3 Basic Dialog bzw. Full-screen Dialog).
     Der aus <code>--kd-muted</code> und <code>--kd-surface</code> abgeleitete Bedienrand sichert den Kontrast in beiden Themes.
     Wortlaute und Zeichnung gehen vor dem Bau der Oberfläche an den Product Owner zur Freigabe.</p>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-zeilenaktion">
+<header class="bst-kopf"><h2>Zeilenaktionen als Superadmin</h2><p>Nur Paula ist aktiv, abgebildet und ein Mensch. „Kürzel ändern“ und „Stilllegen“ sind die Nachbaraktionen aus #202 bzw. #134.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild"><div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-zeilenaktion-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-zeilenaktion-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-zeilenaktion-suche">Personen suchen</label><input id="anmeldung-einrichten-zeilenaktion-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-ohne-recht">
+<header class="bst-kopf"><h2>Personenliste ohne Superadmin-Recht</h2><p>Mira sieht keine Aktion „Anmeldung einrichten“ – auch nicht bei Paula. „Stilllegen“ bleibt bei Agenten verfügbar (#134).</p></header>
+<div class="buehne"><div class="bild anmeldung-bild"><div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Mira Imhof</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-ohne-recht-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-ohne-recht-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-ohne-recht-suche">Personen suchen</label><input id="anmeldung-einrichten-ohne-recht-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-dialog">
+<header class="bst-kopf"><h2>Dialog „Anmeldung einrichten“</h2><p>Name und Kürzel aus der Zeile; keine Zuständigkeiten und keine Angabe „angelegt von“. Gezeichnet ist der anfängliche Tastaturfokus.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild dialogbild"><div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-dialog-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-dialog-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-dialog-suche">Personen suchen</label><input id="anmeldung-einrichten-dialog-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-dialog-titel" aria-describedby="anmeldung-einrichten-dialog-person anmeldung-einrichten-dialog-wechsel">
+    <div class="dlg-kopf">
+      <h3 id="anmeldung-einrichten-dialog-titel">Anmeldung einrichten</h3>
+      <p id="anmeldung-einrichten-dialog-person"><bdi>Paula Koch</bdi> (<bdi class="mono">pk</bdi>)</p>
+    </div>
+    <div class="dlg-inhalt">
+
+      <div class="feld">
+        <label for="anmeldung-einrichten-dialog-name">Anmeldename</label>
+        <input id="anmeldung-einrichten-dialog-name" class="inp mono zeigt-fokus" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" value="" aria-describedby="anmeldung-einrichten-dialog-name-hilfe">
+        <p class="hilfe" id="anmeldung-einrichten-dialog-name-hilfe">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p>
+      </div>
+      <div class="feld">
+        <label for="anmeldung-einrichten-dialog-passwort">Erstpasswort</label>
+        <input id="anmeldung-einrichten-dialog-passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" value="" aria-describedby="anmeldung-einrichten-dialog-passwort-hilfe">
+        <p class="hilfe" id="anmeldung-einrichten-dialog-passwort-hilfe">12 bis 128 Zeichen. Nach dem Einrichten wird das Erstpasswort nicht mehr angezeigt.</p>
+        <div class="anmeldung-passwortwerkzeuge">
+          <button type="button" class="btn" aria-controls="anmeldung-einrichten-dialog-passwort">Vorschlag erzeugen</button>
+          <button type="button" class="btn" disabled>Kopieren</button>
+        </div>
+      </div>
+      <p id="anmeldung-einrichten-dialog-wechsel">Paula Koch muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Einrichten</button></div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-vorschlag">
+<header class="bst-kopf"><h2>Vorschlag erzeugt und kopiert</h2><p>Wie in „Passwort setzen“ (D0004): erzeugter Beispielwert im Feld; die Rückmeldung „Kopiert.“ steht neben der Aktion.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild dialogbild"><div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-vorschlag-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-vorschlag-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-vorschlag-suche">Personen suchen</label><input id="anmeldung-einrichten-vorschlag-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-vorschlag-titel" aria-describedby="anmeldung-einrichten-vorschlag-person anmeldung-einrichten-vorschlag-wechsel">
+    <div class="dlg-kopf">
+      <h3 id="anmeldung-einrichten-vorschlag-titel">Anmeldung einrichten</h3>
+      <p id="anmeldung-einrichten-vorschlag-person"><bdi>Paula Koch</bdi> (<bdi class="mono">pk</bdi>)</p>
+    </div>
+    <div class="dlg-inhalt">
+
+      <div class="feld">
+        <label for="anmeldung-einrichten-vorschlag-name">Anmeldename</label>
+        <input id="anmeldung-einrichten-vorschlag-name" class="inp mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" value="pkoch" aria-describedby="anmeldung-einrichten-vorschlag-name-hilfe">
+        <p class="hilfe" id="anmeldung-einrichten-vorschlag-name-hilfe">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p>
+      </div>
+      <div class="feld">
+        <label for="anmeldung-einrichten-vorschlag-passwort">Erstpasswort</label>
+        <input id="anmeldung-einrichten-vorschlag-passwort" class="inp mono" type="text" autocomplete="new-password" spellcheck="false" autocapitalize="none" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="anmeldung-einrichten-vorschlag-passwort-hilfe">
+        <p class="hilfe" id="anmeldung-einrichten-vorschlag-passwort-hilfe">20 Zeichen erzeugt. Kopiere das Erstpasswort, bevor du die Anmeldung einrichtest.</p>
+        <div class="anmeldung-passwortwerkzeuge">
+          <button type="button" class="btn" aria-controls="anmeldung-einrichten-vorschlag-passwort">Vorschlag erzeugen</button>
+          <button type="button" class="btn">Kopieren</button><p class="hilfe" role="status">Kopiert.</p>
+        </div>
+      </div>
+      <p id="anmeldung-einrichten-vorschlag-wechsel">Paula Koch muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Einrichten</button></div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-sendet">
+<header class="bst-kopf"><h2>Anmeldung wird eingerichtet</h2><p>Ladezustand des Dialogs: Eingaben bleiben sichtbar, sind aber ebenso wie die Passwortwerkzeuge gesperrt.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild dialogbild"><div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-sendet-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-sendet-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-sendet-suche">Personen suchen</label><input id="anmeldung-einrichten-sendet-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-sendet-titel" aria-describedby="anmeldung-einrichten-sendet-person anmeldung-einrichten-sendet-wechsel">
+    <div class="dlg-kopf">
+      <h3 id="anmeldung-einrichten-sendet-titel">Anmeldung einrichten</h3>
+      <p id="anmeldung-einrichten-sendet-person"><bdi>Paula Koch</bdi> (<bdi class="mono">pk</bdi>)</p>
+    </div>
+    <div class="dlg-inhalt">
+      <p class="sende" role="status">Anmeldung wird eingerichtet …</p>
+      <div class="feld">
+        <label for="anmeldung-einrichten-sendet-name">Anmeldename</label>
+        <input id="anmeldung-einrichten-sendet-name" class="inp mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" value="pkoch" aria-describedby="anmeldung-einrichten-sendet-name-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-sendet-name-hilfe">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p>
+      </div>
+      <div class="feld">
+        <label for="anmeldung-einrichten-sendet-passwort">Erstpasswort</label>
+        <input id="anmeldung-einrichten-sendet-passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="anmeldung-einrichten-sendet-passwort-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-sendet-passwort-hilfe">12 bis 128 Zeichen. Nach dem Einrichten wird das Erstpasswort nicht mehr angezeigt.</p>
+        <div class="anmeldung-passwortwerkzeuge">
+          <button type="button" class="btn" aria-controls="anmeldung-einrichten-sendet-passwort" disabled>Vorschlag erzeugen</button>
+          <button type="button" class="btn" disabled>Kopieren</button>
+        </div>
+      </div>
+      <p id="anmeldung-einrichten-sendet-wechsel">Paula Koch muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn zeigt-fokus" aria-disabled="true">Einrichten</button></div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-name-vergeben">
+<header class="bst-kopf"><h2>Anmeldename vergeben</h2><p>Feldfehler mit Fokus am Anmeldenamen; Erstpasswort bleibt erhalten.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild dialogbild"><div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-name-vergeben-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-name-vergeben-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-name-vergeben-suche">Personen suchen</label><input id="anmeldung-einrichten-name-vergeben-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-name-vergeben-titel" aria-describedby="anmeldung-einrichten-name-vergeben-person anmeldung-einrichten-name-vergeben-wechsel">
+    <div class="dlg-kopf">
+      <h3 id="anmeldung-einrichten-name-vergeben-titel">Anmeldung einrichten</h3>
+      <p id="anmeldung-einrichten-name-vergeben-person"><bdi>Paula Koch</bdi> (<bdi class="mono">pk</bdi>)</p>
+    </div>
+    <div class="dlg-inhalt">
+
+      <div class="feld">
+        <label for="anmeldung-einrichten-name-vergeben-name">Anmeldename</label>
+        <input id="anmeldung-einrichten-name-vergeben-name" class="inp mono zeigt-fokus" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" value="jbauer" aria-describedby="anmeldung-einrichten-name-vergeben-name-hilfe anmeldung-einrichten-name-vergeben-name-fehler" aria-invalid="true">
+        <p class="hilfe" id="anmeldung-einrichten-name-vergeben-name-hilfe">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p><p class="feldfehler" role="alert" id="anmeldung-einrichten-name-vergeben-name-fehler">Dieser Anmeldename ist schon vergeben. Wähle einen anderen.</p>
+      </div>
+      <div class="feld">
+        <label for="anmeldung-einrichten-name-vergeben-passwort">Erstpasswort</label>
+        <input id="anmeldung-einrichten-name-vergeben-passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="anmeldung-einrichten-name-vergeben-passwort-hilfe">
+        <p class="hilfe" id="anmeldung-einrichten-name-vergeben-passwort-hilfe">12 bis 128 Zeichen. Nach dem Einrichten wird das Erstpasswort nicht mehr angezeigt.</p>
+        <div class="anmeldung-passwortwerkzeuge">
+          <button type="button" class="btn" aria-controls="anmeldung-einrichten-name-vergeben-passwort">Vorschlag erzeugen</button>
+          <button type="button" class="btn">Kopieren</button>
+        </div>
+      </div>
+      <p id="anmeldung-einrichten-name-vergeben-wechsel">Paula Koch muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="button" class="btn btn-haupt">Einrichten</button></div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-hat-benutzer">
+<header class="bst-kopf"><h2>Schon Benutzer</h2><p>Abweisung nach einer Änderung in einem anderen Fenster.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild dialogbild"><div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-hat-benutzer-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-hat-benutzer-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-hat-benutzer-suche">Personen suchen</label><input id="anmeldung-einrichten-hat-benutzer-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-hat-benutzer-titel" aria-describedby="anmeldung-einrichten-hat-benutzer-person anmeldung-einrichten-hat-benutzer-wechsel">
+    <div class="dlg-kopf">
+      <h3 id="anmeldung-einrichten-hat-benutzer-titel">Anmeldung einrichten</h3>
+      <p id="anmeldung-einrichten-hat-benutzer-person"><bdi>Paula Koch</bdi> (<bdi class="mono">pk</bdi>)</p>
+    </div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Diese Person hat bereits eine Anmeldung. Schließe den Dialog.</p>
+      <div class="feld">
+        <label for="anmeldung-einrichten-hat-benutzer-name">Anmeldename</label>
+        <input id="anmeldung-einrichten-hat-benutzer-name" class="inp mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" value="pkoch" aria-describedby="anmeldung-einrichten-hat-benutzer-name-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-hat-benutzer-name-hilfe">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p>
+      </div>
+      <div class="feld">
+        <label for="anmeldung-einrichten-hat-benutzer-passwort">Erstpasswort</label>
+        <input id="anmeldung-einrichten-hat-benutzer-passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="anmeldung-einrichten-hat-benutzer-passwort-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-hat-benutzer-passwort-hilfe">12 bis 128 Zeichen. Nach dem Einrichten wird das Erstpasswort nicht mehr angezeigt.</p>
+        <div class="anmeldung-passwortwerkzeuge">
+          <button type="button" class="btn" aria-controls="anmeldung-einrichten-hat-benutzer-passwort" disabled>Vorschlag erzeugen</button>
+          <button type="button" class="btn" disabled>Kopieren</button>
+        </div>
+      </div>
+      <p id="anmeldung-einrichten-hat-benutzer-wechsel">Paula Koch muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Schließen</button></div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-stillgelegt">
+<header class="bst-kopf"><h2>Person stillgelegt</h2><p>Abweisung bei inzwischen stillgelegter Person.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild dialogbild"><div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-stillgelegt-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-stillgelegt-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-stillgelegt-suche">Personen suchen</label><input id="anmeldung-einrichten-stillgelegt-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-stillgelegt-titel" aria-describedby="anmeldung-einrichten-stillgelegt-person anmeldung-einrichten-stillgelegt-wechsel">
+    <div class="dlg-kopf">
+      <h3 id="anmeldung-einrichten-stillgelegt-titel">Anmeldung einrichten</h3>
+      <p id="anmeldung-einrichten-stillgelegt-person"><bdi>Paula Koch</bdi> (<bdi class="mono">pk</bdi>)</p>
+    </div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Diese Person ist stillgelegt. Schließe den Dialog und prüfe ihren Status unter „Personen“.</p>
+      <div class="feld">
+        <label for="anmeldung-einrichten-stillgelegt-name">Anmeldename</label>
+        <input id="anmeldung-einrichten-stillgelegt-name" class="inp mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" value="pkoch" aria-describedby="anmeldung-einrichten-stillgelegt-name-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-stillgelegt-name-hilfe">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p>
+      </div>
+      <div class="feld">
+        <label for="anmeldung-einrichten-stillgelegt-passwort">Erstpasswort</label>
+        <input id="anmeldung-einrichten-stillgelegt-passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="anmeldung-einrichten-stillgelegt-passwort-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-stillgelegt-passwort-hilfe">12 bis 128 Zeichen. Nach dem Einrichten wird das Erstpasswort nicht mehr angezeigt.</p>
+        <div class="anmeldung-passwortwerkzeuge">
+          <button type="button" class="btn" aria-controls="anmeldung-einrichten-stillgelegt-passwort" disabled>Vorschlag erzeugen</button>
+          <button type="button" class="btn" disabled>Kopieren</button>
+        </div>
+      </div>
+      <p id="anmeldung-einrichten-stillgelegt-wechsel">Paula Koch muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Schließen</button></div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-agent">
+<header class="bst-kopf"><h2>Person ist ein Agent</h2><p>Dialogmeldung für die Abweisung, nicht als aufrufbare Aktion beim Agenten.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild dialogbild"><div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-agent-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-agent-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-agent-suche">Personen suchen</label><input id="anmeldung-einrichten-agent-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-agent-titel" aria-describedby="anmeldung-einrichten-agent-person anmeldung-einrichten-agent-wechsel">
+    <div class="dlg-kopf">
+      <h3 id="anmeldung-einrichten-agent-titel">Anmeldung einrichten</h3>
+      <p id="anmeldung-einrichten-agent-person"><bdi>Paula Koch</bdi> (<bdi class="mono">pk</bdi>)</p>
+    </div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Diese Person ist ein Agent. Für Agenten lässt sich hier keine Anmeldung einrichten.</p>
+      <div class="feld">
+        <label for="anmeldung-einrichten-agent-name">Anmeldename</label>
+        <input id="anmeldung-einrichten-agent-name" class="inp mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" value="pkoch" aria-describedby="anmeldung-einrichten-agent-name-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-agent-name-hilfe">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p>
+      </div>
+      <div class="feld">
+        <label for="anmeldung-einrichten-agent-passwort">Erstpasswort</label>
+        <input id="anmeldung-einrichten-agent-passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="anmeldung-einrichten-agent-passwort-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-agent-passwort-hilfe">12 bis 128 Zeichen. Nach dem Einrichten wird das Erstpasswort nicht mehr angezeigt.</p>
+        <div class="anmeldung-passwortwerkzeuge">
+          <button type="button" class="btn" aria-controls="anmeldung-einrichten-agent-passwort" disabled>Vorschlag erzeugen</button>
+          <button type="button" class="btn" disabled>Kopieren</button>
+        </div>
+      </div>
+      <p id="anmeldung-einrichten-agent-wechsel">Paula Koch muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Schließen</button></div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-fehlgeschlagen">
+<header class="bst-kopf"><h2>Einrichtung nicht bestätigt</h2><p>Unklarer Ausgang: kein Erfolg und kein stilles erneutes Senden.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild dialogbild"><div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-fehlgeschlagen-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-fehlgeschlagen-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-fehlgeschlagen-suche">Personen suchen</label><input id="anmeldung-einrichten-fehlgeschlagen-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-fehlgeschlagen-titel" aria-describedby="anmeldung-einrichten-fehlgeschlagen-person anmeldung-einrichten-fehlgeschlagen-wechsel">
+    <div class="dlg-kopf">
+      <h3 id="anmeldung-einrichten-fehlgeschlagen-titel">Anmeldung einrichten</h3>
+      <p id="anmeldung-einrichten-fehlgeschlagen-person"><bdi>Paula Koch</bdi> (<bdi class="mono">pk</bdi>)</p>
+    </div>
+    <div class="dlg-inhalt">
+      <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Die Einrichtung konnte nicht bestätigt werden. Prüfe auf der Seite „Personen“, ob die Anmeldung eingerichtet wurde.</p>
+      <div class="feld">
+        <label for="anmeldung-einrichten-fehlgeschlagen-name">Anmeldename</label>
+        <input id="anmeldung-einrichten-fehlgeschlagen-name" class="inp mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" value="pkoch" aria-describedby="anmeldung-einrichten-fehlgeschlagen-name-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-fehlgeschlagen-name-hilfe">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p>
+      </div>
+      <div class="feld">
+        <label for="anmeldung-einrichten-fehlgeschlagen-passwort">Erstpasswort</label>
+        <input id="anmeldung-einrichten-fehlgeschlagen-passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" value="n7P!q4Z#x8R$k3T%v6Hs" aria-describedby="anmeldung-einrichten-fehlgeschlagen-passwort-hilfe" readonly>
+        <p class="hilfe" id="anmeldung-einrichten-fehlgeschlagen-passwort-hilfe">12 bis 128 Zeichen. Nach dem Einrichten wird das Erstpasswort nicht mehr angezeigt.</p>
+        <div class="anmeldung-passwortwerkzeuge">
+          <button type="button" class="btn" aria-controls="anmeldung-einrichten-fehlgeschlagen-passwort" disabled>Vorschlag erzeugen</button>
+          <button type="button" class="btn" disabled>Kopieren</button>
+        </div>
+      </div>
+      <p id="anmeldung-einrichten-fehlgeschlagen-wechsel">Paula Koch muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Schließen</button></div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-erfolg">
+<header class="bst-kopf"><h2>Anmeldung eingerichtet</h2><p>Dialog zu, Liste neu geladen. Dieselbe Zeile hat jetzt den Chip „Mensch“ statt „abgebildet“; ihr gilt der Fokus.</p></header>
+<div class="buehne"><div class="bild anmeldung-bild"><div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-erfolg-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-erfolg-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="anmeldung-einrichten-erfolg-suche">Personen suchen</label><input id="anmeldung-einrichten-erfolg-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="erfolg" role="status">Anmeldung für Paula Koch (<bdi class="mono">pk</bdi>) eingerichtet.</p>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
+    <div role="row" class="zeile mensch zeigt-fokus" tabindex="-1">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
+    </div>
+  </div>
+  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst notiz" id="anmeldung-einrichten-notiz">
+  <h2>Notiz für den Bau · Anmeldung einrichten (#199)</h2>
+  <ul>
+    <li><b>Gemeinsamer Aktionsplatz rechts:</b> Kürzel ändern (#202) → Anmeldung einrichten (#199) → Stilllegen bzw. Zurückholen (#134).
+      Die Verwaltungsaktion zum Stilllegen steht zuletzt. Nur jeweils zulässige Aktionen anzeigen; schmal umbrechen, ohne die Tab-Reihenfolge zu ändern.</li>
+    <li><b>Sichtbarkeit:</b> Nur mit <code>istSuperadmin</code> und nur beim aktiven abgebildeten Menschen (ADR-0051 Zustand 1);
+      Agent, Mensch mit Benutzer, stillgelegt und gelöschter Benutzer nie. Wiedereinrichtung nach Entzug gehört zu #200.</li>
+    <li><b>Dialog:</b> Modale Fläche wie bei „Passwort setzen“, unter 600 px vollbreit. Fokus ins erste Feld, auf Touch ohne automatisch geöffnete Tastatur.
+      Tab bleibt im Dialog, Esc und Abbrechen senden nicht und geben den Fokus an den Auslöser zurück. Einrichten sendet genau einmal, auch bei Enter oder Doppelklick.
+      Während des Sendens kein weiteres Senden, Kopieren, Ändern oder Schließen aus dem Dialog. Späte Antworten nach Seitenwechsel ignorieren.</li>
+    <li><b>Erstpasswort:</b> Vorschlag und Kopieren nach D0004; Kopierfehler als Text: „Kopieren hat nicht geklappt. Kopiere das Erstpasswort aus dem Feld.“
+      „Kopiert.“ nur für den noch sichtbaren Wert. Erstpasswort niemals in URL, Verlauf, Protokoll oder Storage; beim Schließen und bei <code>pagehide</code> verwerfen.
+      Beispielwert nur im Mockup, kein echtes Erstpasswort.</li>
+    <li><b>Fehler am Feld:</b> <code>benutzer.anmeldename-vergeben</code> und <code>anmeldename.ungueltig</code> ans Namensfeld
+      (bei ungültigem Namen den Hilfetext als Fehlermeldung verwenden). <code>passwort.zu-kurz</code> / <code>passwort.zu-lang</code> ans Erstpasswort:
+      „Das Erstpasswort ist zu kurz. Verwende mindestens 12 Zeichen.“ / „Das Erstpasswort ist zu lang. Verwende höchstens 128 Zeichen.“
+      Eingaben behalten und Fokus ans fehlerhafte Feld; <code>aria-invalid</code>, <code>aria-describedby</code> und <code>role="alert"</code>.</li>
+    <li><b>Abweisung im Dialog:</b> Meldung mit Fokus vor den Feldern; Eingaben bleiben bis zum Schließen. Neben den gezeichneten Fällen:
+      <code>benutzer.geloescht</code> „Der Benutzer dieser Person wurde gelöscht. Hier lässt sich keine Anmeldung einrichten.“;
+      <code>person.unbekannt</code> „Diese Person wurde nicht gefunden. Prüfe die Personenliste.“;
+      403 „Du darfst keine Anmeldung einrichten.“; 401 zur Anmeldung.
+      Bei 400/413/415 ohne Feldzuordnung: „Die Angaben konnten nicht verarbeitet werden. Prüfe deine Eingaben.“
+      Bei unbestätigtem Ausgang führt Schließen zurück zur neu geladenen Liste; vorher kein erneutes Senden.</li>
+    <li><b>201:</b> Erstpasswort leeren, Dialog schließen, Erfolg mit Name und Kürzel ansagen (<code>role="status"</code>), Liste neu laden.
+      Fokus auf Paulas Zeile, nicht auf die verschwundene Aktion. Bleibt die Zeile wegen Filter, Seite oder Ladefehler unsichtbar,
+      als Rückfall Statuszeile fokussieren (<code>tabindex="-1"</code>); den bestätigten Erfolg nicht als Fehlschlag melden. Name und Kürzel nur als Text einsetzen.</li>
+  </ul>
+  <p>Benutzerverwaltung: <a href="D0004.dc.html#benutzer-409-kuerzel">Ausweg bei vergebenem Kürzel</a> und
+    <a href="D0004.dc.html#anmeldung-einrichten-verlauf">Verlaufseintrag</a>.</p>
+  <p>Wortlaute und Aktionsreihenfolge sind Empfehlungen zur PO-Freigabe. Die Zeichnung ist statisch, ohne Anbindung oder echtes Kopieren.</p>
 </section>
 <section class="bst" id="kuerzel-einstieg">
   <header class="bst-kopf"><h2>Einstieg: Kürzel ändern <code class="id">#kuerzel-einstieg</code></h2>

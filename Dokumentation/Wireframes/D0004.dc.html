@@ -547,6 +547,20 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
   .remote-bild .dlg :is(.dlg-kopf,.dlg-inhalt,.dlg-fuss){padding-inline:var(--kd-s4)}
   .remote-bild .dlg-fuss .btn{flex:1 1 auto}
 }
+
+/* I0206: Ausweg bei vergebenem Kürzel und Verlaufseintrag. */
+.fall:has(>.anmeldung-ausweg),.fall:has(>.anmeldung-verlauf){max-width:100%}
+.anmeldung-ausweg.s320,.anmeldung-verlauf.s320{width:320px}
+.anmeldung-ausweg:not(.s360),.anmeldung-verlauf:not(.s360){display:grid;grid-template-rows:auto 1fr auto}
+.anmeldung-ausweg:not(.s360) .over,.anmeldung-verlauf:not(.s360) .over{position:relative;grid-area:1/1/4/2}
+:is(.anmeldung-ausweg,.anmeldung-verlauf):not(.s360)> .kz{grid-area:1/1/2/2}
+:is(.anmeldung-ausweg,.anmeldung-verlauf):not(.s360)> .rahmen{grid-area:2/1/3/2}
+:is(.anmeldung-ausweg,.anmeldung-verlauf):not(.s360)> .fuss{grid-area:3/1/4/2}
+.anmeldung-ausweg .feldfehler{color:var(--kd-status-error-ink)}
+.anmeldung-ausweg .inp:not(.fehler),.anmeldung-verlauf .dlg .btn,.anmeldung-ausweg .dlg .btn:not(.btn-haupt){border-color:var(--kd-muted)}
+.anmeldung-ausweg .inp.fehler{border-color:var(--kd-status-error-ink)}
+.anmeldung-ausweg .dlg .btn-haupt{background:var(--kd-accent-weak);color:var(--kd-accent-ink);border-color:var(--kd-accent-ink)}
+:is(.anmeldung-ausweg,.anmeldung-verlauf) .dlg .zeigt-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
 </style>
 </helmet>
 </head>
@@ -640,6 +654,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
     <li><a href="#benutzer-passwort-setzen">#20 · Passwort neu setzen</a></li>
     <li><a href="#benutzer-verlauf">#20 · Verlauf</a></li>
     <li><a href="#benutzer-verlauf-benutzer">#20 · Verlauf mit handelnder Person</a></li>
+    <li><a href="#anmeldung-einrichten-verlauf">#199 · Anmeldung eingerichtet</a></li>
     <li><a href="#benutzer-loeschen">#21 · Löschen bestätigen</a></li>
     <li><a href="#benutzer-geloescht">#21 · Benutzer gelöscht</a></li>
     <li><a href="#benutzer-notiz">Notiz für den Bau</a></li>
@@ -13976,11 +13991,11 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <section class="bst" id="benutzer-409-kuerzel">
 <div class="bst-kopf">
 <h2>409 · Kürzel vergeben <span class="id">#benutzer-409-kuerzel</span></h2>
-<p>Der Konflikt steht am Feld; das Passwortfeld ist leer.</p>
+<p>Der Konflikt steht am Feld, das Passwortfeld bleibt leer. Für abgebildete Menschen nennt die Meldung den Ausweg aus #199.</p>
 </div>
 <div class="buehne">
 <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
-<div class="bild bz-bild dialogbild" data-theme="light" data-zustand="benutzer-409-kuerzel-hell">
+<div class="bild bz-bild anmeldung-ausweg dialogbild" data-theme="light" data-zustand="benutzer-409-kuerzel-hell">
 <header class="kz" inert>
 <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
 <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
@@ -14036,15 +14051,15 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-inhalt">
 <div class="feld">
 <label for="benutzer-409-kuerzel-hell-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-hell-feld-0" type="text" autocomplete="off" value="jonas">
+<input class="inp" id="benutzer-409-kuerzel-hell-feld-0" type="text" autocomplete="off" value="pkoch">
 
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-feld-1">Kürzel</label>
-<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-409-kuerzel-hell-feld-1-hilfe benutzer-409-kuerzel-hell-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.</p>
+<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-hell-feld-1-hilfe benutzer-409-kuerzel-hell-feld-1-fehler" aria-invalid="true">
+<p class="hilfe" id="benutzer-409-kuerzel-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-feld-2">Name</label>
-<input class="inp" id="benutzer-409-kuerzel-hell-feld-2" type="text" autocomplete="off" value="Jonas Berger">
+<input class="inp" id="benutzer-409-kuerzel-hell-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-feld-3">Passwort</label>
@@ -14058,7 +14073,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 </div>
 </div>
 <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
-<div class="bild bz-bild dialogbild" data-theme="dark" data-zustand="benutzer-409-kuerzel-dunkel">
+<div class="bild bz-bild anmeldung-ausweg dialogbild" data-theme="dark" data-zustand="benutzer-409-kuerzel-dunkel">
 <header class="kz" inert>
 <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
 <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
@@ -14114,15 +14129,15 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-inhalt">
 <div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-dunkel-feld-0" type="text" autocomplete="off" value="jonas">
+<input class="inp" id="benutzer-409-kuerzel-dunkel-feld-0" type="text" autocomplete="off" value="pkoch">
 
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-feld-1">Kürzel</label>
-<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-409-kuerzel-dunkel-feld-1-hilfe benutzer-409-kuerzel-dunkel-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.</p>
+<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-dunkel-feld-1-hilfe benutzer-409-kuerzel-dunkel-feld-1-fehler" aria-invalid="true">
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-feld-2">Name</label>
-<input class="inp" id="benutzer-409-kuerzel-dunkel-feld-2" type="text" autocomplete="off" value="Jonas Berger">
+<input class="inp" id="benutzer-409-kuerzel-dunkel-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-feld-3">Passwort</label>
@@ -14136,7 +14151,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 </div>
 </div>
 <div class="fall"><p class="fall-titel">Hell · 360 px</p>
-<div class="bild bz-bild s360 dialogbild" data-theme="light" data-zustand="benutzer-409-kuerzel-hell-360">
+<div class="bild bz-bild anmeldung-ausweg s360 dialogbild" data-theme="light" data-zustand="benutzer-409-kuerzel-hell-360">
 <header class="kz" inert>
 <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
 <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
@@ -14192,15 +14207,15 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-inhalt">
 <div class="feld">
 <label for="benutzer-409-kuerzel-hell-360-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-hell-360-feld-0" type="text" autocomplete="off" value="jonas">
+<input class="inp" id="benutzer-409-kuerzel-hell-360-feld-0" type="text" autocomplete="off" value="pkoch">
 
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-360-feld-1">Kürzel</label>
-<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-409-kuerzel-hell-360-feld-1-hilfe benutzer-409-kuerzel-hell-360-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-360-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.</p>
+<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-360-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-hell-360-feld-1-hilfe benutzer-409-kuerzel-hell-360-feld-1-fehler" aria-invalid="true">
+<p class="hilfe" id="benutzer-409-kuerzel-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-360-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-360-feld-2">Name</label>
-<input class="inp" id="benutzer-409-kuerzel-hell-360-feld-2" type="text" autocomplete="off" value="Jonas Berger">
+<input class="inp" id="benutzer-409-kuerzel-hell-360-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-360-feld-3">Passwort</label>
@@ -14214,7 +14229,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 </div>
 </div>
 <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
-<div class="bild bz-bild s360 dialogbild" data-theme="dark" data-zustand="benutzer-409-kuerzel-dunkel-360">
+<div class="bild bz-bild anmeldung-ausweg s360 dialogbild" data-theme="dark" data-zustand="benutzer-409-kuerzel-dunkel-360">
 <header class="kz" inert>
 <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
 <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
@@ -14270,15 +14285,15 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-inhalt">
 <div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-360-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-0" type="text" autocomplete="off" value="jonas">
+<input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-0" type="text" autocomplete="off" value="pkoch">
 
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-360-feld-1">Kürzel</label>
-<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-360-feld-1" type="text" autocomplete="off" value="jb" aria-describedby="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe benutzer-409-kuerzel-dunkel-360-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-360-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.</p>
+<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-360-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe benutzer-409-kuerzel-dunkel-360-feld-1-fehler" aria-invalid="true">
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-360-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-360-feld-2">Name</label>
-<input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-2" type="text" autocomplete="off" value="Jonas Berger">
+<input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-360-feld-3">Passwort</label>
@@ -14291,7 +14306,66 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 </div>
 </div>
 </div>
+<div class="fall"><p class="fall-titel">Hell · 320 px</p>
+<div class="bild bz-bild anmeldung-ausweg s360 s320 dialogbild" data-theme="light" data-zustand="benutzer-409-kuerzel-hell-320">
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-409-kuerzel-hell-320-titel">
+<div class="dlg-kopf"><h3 id="benutzer-409-kuerzel-hell-320-titel">Benutzer anlegen</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="feld">
+<label for="benutzer-409-kuerzel-hell-320-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-409-kuerzel-hell-320-feld-0" type="text" autocomplete="off" value="pkoch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-hell-320-feld-1">Kürzel</label>
+<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-320-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-hell-320-feld-1-hilfe benutzer-409-kuerzel-hell-320-feld-1-fehler" aria-invalid="true">
+<p class="hilfe" id="benutzer-409-kuerzel-hell-320-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-320-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-hell-320-feld-2">Name</label>
+<input class="inp" id="benutzer-409-kuerzel-hell-320-feld-2" type="text" autocomplete="off" value="Paula Koch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-hell-320-feld-3">Passwort</label>
+<input class="inp" id="benutzer-409-kuerzel-hell-320-feld-3" type="password" autocomplete="new-password" value="" aria-describedby="benutzer-409-kuerzel-hell-320-feld-3-hilfe">
+<p class="hilfe" id="benutzer-409-kuerzel-hell-320-feld-3-hilfe">12 bis 128 Zeichen.</p>
 </div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Anlegen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Dunkel · 320 px</p>
+<div class="bild bz-bild anmeldung-ausweg s360 s320 dialogbild" data-theme="dark" data-zustand="benutzer-409-kuerzel-dunkel-320">
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-409-kuerzel-dunkel-320-titel">
+<div class="dlg-kopf"><h3 id="benutzer-409-kuerzel-dunkel-320-titel">Benutzer anlegen</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="feld">
+<label for="benutzer-409-kuerzel-dunkel-320-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-409-kuerzel-dunkel-320-feld-0" type="text" autocomplete="off" value="pkoch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-dunkel-320-feld-1">Kürzel</label>
+<input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-320-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-dunkel-320-feld-1-hilfe benutzer-409-kuerzel-dunkel-320-feld-1-fehler" aria-invalid="true">
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-320-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-320-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-dunkel-320-feld-2">Name</label>
+<input class="inp" id="benutzer-409-kuerzel-dunkel-320-feld-2" type="text" autocomplete="off" value="Paula Koch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-dunkel-320-feld-3">Passwort</label>
+<input class="inp" id="benutzer-409-kuerzel-dunkel-320-feld-3" type="password" autocomplete="new-password" value="" aria-describedby="benutzer-409-kuerzel-dunkel-320-feld-3-hilfe">
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-320-feld-3-hilfe">12 bis 128 Zeichen.</p>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button><button type="submit" class="btn btn-haupt">Anlegen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div></div>
 </section>
 <section class="bst" id="benutzer-anlegen-403">
 <div class="bst-kopf">
@@ -24645,6 +24719,254 @@ Die API-Keys des Benutzers pausieren, bis er das Passwort geändert hat.</p><div
     ausgeschrieben und nutzen die vorhandenen Status-Farbpaare. Das Eingabefeld verwendet den stärkeren
     vorhandenen Neutral-Token für den Rand. Bei 320/360 px übernimmt die ausklappbare Bereichsauswahl
     das Muster aus „Benutzer“, mit 48 px hohen Bedienflächen.</p>
+</section>
+
+<section class="bst" id="anmeldung-einrichten-verlauf">
+<div class="bst-kopf">
+<h2>#199 · Verlauf nach der Ersteinrichtung</h2>
+<p>Ein Eintrag „Anmeldung eingerichtet“, Zeitpunkt und handelnde Person; keine Anmeldedaten im Ereignis.</p>
+</div>
+<div class="buehne">
+<div class="fall"><p class="fall-titel">Hell · 1120 px</p>
+<div class="bild bz-bild anmeldung-verlauf dialogbild" data-theme="light" data-zustand="anmeldung-einrichten-verlauf-hell">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="anmeldung-einrichten-verlauf-hell-suche">Benutzer suchen</label>
+<input id="anmeldung-einrichten-verlauf-hell-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Paula Koch</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">pk</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">pkoch</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span><span class="bz-passwortstatus">muss Passwort ändern</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Passwort für Paula Koch setzen">Passwort setzen</button><button type="button" class="btn" aria-label="Verlauf für Paula Koch">Verlauf</button></span>
+</div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Verlauf für Superadmin">Verlauf</button></span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-verlauf-hell-titel">
+<div class="dlg-kopf"><h3 id="anmeldung-einrichten-verlauf-hell-titel">Verlauf · Paula Koch (pk)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="bz-liste bz-historie" role="table" aria-label="Ereignisse für Paula Koch">
+<div class="bz-zeile bz-spalten" role="row">
+<span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Durch</span></div>
+<div class="bz-zeile" role="row">
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zeit</span><time datetime="2026-12-01T09:10:00">01.12.2026 · 09:10</time></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Art</span>Anmeldung eingerichtet</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Durch</span>Superadmin (<span class="mono">sa</span>)</span></div>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Schließen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
+<div class="bild bz-bild anmeldung-verlauf dialogbild" data-theme="dark" data-zustand="anmeldung-einrichten-verlauf-dunkel">
+<header class="kz" inert>
+<div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+<nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+<div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
+</header>
+<div class="rahmen" inert>
+<nav class="seite" aria-label="Instanz">
+<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a></div>
+<details class="bz-auswahl">
+<summary><span>INSTANZ</span> Benutzer</summary>
+<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendungen-liste">Anwendungen</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+</details>
+</nav>
+<main class="inhalt">
+<div class="ab-kopf">
+<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+</div>
+<div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
+<label for="anmeldung-einrichten-verlauf-dunkel-suche">Benutzer suchen</label>
+<input id="anmeldung-einrichten-verlauf-dunkel-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+</div>
+<div class="bz-liste bz-weitere-aktionen" role="table" aria-label="Benutzer der Instanz">
+<div role="row" class="bz-zeile bz-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Anmeldename</span><span role="columnheader">Zustand</span><span role="columnheader">Angelegt am</span><span role="columnheader">Aktionen</span></div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Paula Koch</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">pk</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">pkoch</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span><span class="bz-passwortstatus">muss Passwort ändern</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>01.12.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Passwort für Paula Koch setzen">Passwort setzen</button><button type="button" class="btn" aria-label="Verlauf für Paula Koch">Verlauf</button></span>
+</div>
+<div role="row" class="bz-zeile">
+<span role="cell" class="bz-name">Superadmin</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Kürzel</span><span class="mono">sa</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Anmeldename</span><span class="mono">superadmin</span></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zustand</span>aktiv</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Angelegt am</span>28.11.2026</span>
+<span role="cell" class="bz-aktionen"><button type="button" class="btn" aria-label="Verlauf für Superadmin">Verlauf</button></span>
+</div>
+</div>
+</main>
+</div>
+<footer class="fuss" inert><a href="#benutzer-notiz">Lizenzen</a></footer>
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-verlauf-dunkel-titel">
+<div class="dlg-kopf"><h3 id="anmeldung-einrichten-verlauf-dunkel-titel">Verlauf · Paula Koch (pk)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="bz-liste bz-historie" role="table" aria-label="Ereignisse für Paula Koch">
+<div class="bz-zeile bz-spalten" role="row">
+<span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Durch</span></div>
+<div class="bz-zeile" role="row">
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zeit</span><time datetime="2026-12-01T09:10:00">01.12.2026 · 09:10</time></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Art</span>Anmeldung eingerichtet</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Durch</span>Superadmin (<span class="mono">sa</span>)</span></div>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Schließen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Hell · 360 px</p>
+<div class="bild bz-bild anmeldung-verlauf s360 dialogbild" data-theme="light" data-zustand="anmeldung-einrichten-verlauf-hell-360">
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-verlauf-hell-360-titel">
+<div class="dlg-kopf"><h3 id="anmeldung-einrichten-verlauf-hell-360-titel">Verlauf · Paula Koch (pk)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="bz-liste bz-historie" role="table" aria-label="Ereignisse für Paula Koch">
+<div class="bz-zeile bz-spalten" role="row">
+<span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Durch</span></div>
+<div class="bz-zeile" role="row">
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zeit</span><time datetime="2026-12-01T09:10:00">01.12.2026 · 09:10</time></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Art</span>Anmeldung eingerichtet</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Durch</span>Superadmin (<span class="mono">sa</span>)</span></div>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Schließen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
+<div class="bild bz-bild anmeldung-verlauf s360 dialogbild" data-theme="dark" data-zustand="anmeldung-einrichten-verlauf-dunkel-360">
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-verlauf-dunkel-360-titel">
+<div class="dlg-kopf"><h3 id="anmeldung-einrichten-verlauf-dunkel-360-titel">Verlauf · Paula Koch (pk)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="bz-liste bz-historie" role="table" aria-label="Ereignisse für Paula Koch">
+<div class="bz-zeile bz-spalten" role="row">
+<span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Durch</span></div>
+<div class="bz-zeile" role="row">
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zeit</span><time datetime="2026-12-01T09:10:00">01.12.2026 · 09:10</time></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Art</span>Anmeldung eingerichtet</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Durch</span>Superadmin (<span class="mono">sa</span>)</span></div>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Schließen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Hell · 320 px</p>
+<div class="bild bz-bild anmeldung-verlauf s360 s320 dialogbild" data-theme="light" data-zustand="anmeldung-einrichten-verlauf-hell-320">
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-verlauf-hell-320-titel">
+<div class="dlg-kopf"><h3 id="anmeldung-einrichten-verlauf-hell-320-titel">Verlauf · Paula Koch (pk)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="bz-liste bz-historie" role="table" aria-label="Ereignisse für Paula Koch">
+<div class="bz-zeile bz-spalten" role="row">
+<span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Durch</span></div>
+<div class="bz-zeile" role="row">
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zeit</span><time datetime="2026-12-01T09:10:00">01.12.2026 · 09:10</time></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Art</span>Anmeldung eingerichtet</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Durch</span>Superadmin (<span class="mono">sa</span>)</span></div>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Schließen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div class="fall"><p class="fall-titel">Dunkel · 320 px</p>
+<div class="bild bz-bild anmeldung-verlauf s360 s320 dialogbild" data-theme="dark" data-zustand="anmeldung-einrichten-verlauf-dunkel-320">
+<div class="over">
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anmeldung-einrichten-verlauf-dunkel-320-titel">
+<div class="dlg-kopf"><h3 id="anmeldung-einrichten-verlauf-dunkel-320-titel">Verlauf · Paula Koch (pk)</h3></div>
+<form class="dlg-form">
+<div class="dlg-inhalt">
+<div class="bz-liste bz-historie" role="table" aria-label="Ereignisse für Paula Koch">
+<div class="bz-zeile bz-spalten" role="row">
+<span role="columnheader">Zeit</span><span role="columnheader">Art</span><span role="columnheader">Durch</span></div>
+<div class="bz-zeile" role="row">
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Zeit</span><time datetime="2026-12-01T09:10:00">01.12.2026 · 09:10</time></span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Art</span>Anmeldung eingerichtet</span>
+<span role="cell"><span class="bz-feldname" aria-hidden="true">Durch</span>Superadmin (<span class="mono">sa</span>)</span></div>
+</div>
+</div><div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Schließen</button></div>
+</form>
+</div>
+</div>
+</div>
+</div></div>
 </section>
 
 <div class="kuerzel-bereich">
