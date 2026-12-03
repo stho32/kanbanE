@@ -1,5 +1,6 @@
 using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
+using KanbanE.BL.IntegrationTests.Testhilfen;
 using Microsoft.Data.SqlClient;
 using static KanbanE.BL.IntegrationTests.Signale.SignalRepositoryTests;
 
@@ -11,6 +12,7 @@ public sealed class AnwendungskuerzelWettlaufTests
     [TestCase("Anlegen", false)]
     [TestCase("Anlegen", true)]
     [TestCase("Anderer Wechsel", false)]
+    [TestCase("Anderer Wechsel", true)]
     [TestCase("Gleiche Anwendung", false)]
     [TestCase("Ringwechsel", false)]
     [TestCase("Entfernen", false)]
@@ -20,17 +22,19 @@ public sealed class AnwendungskuerzelWettlaufTests
         await using var datenbank = await EingerichteteDatenbankAsync();
         var verbindung = datenbank.Verbindungszeichenfolge;
         var wiederholungen = 2;
-        if (zweiterWeg == "Anlegen")
+        if (zweiterWeg is "Anlegen" or "Anderer Wechsel")
         {
             wiederholungen = 20;
         }
+        await PruefeSchreibreihenfolgeAsync(verbindung, wiederholungen, zweiterWeg, umgekehrt, mitHaken: false);
+
         for (var lauf = 0; lauf < wiederholungen; lauf++)
         {
             await PruefeSchreibreihenfolgeAsync(verbindung, lauf, zweiterWeg, umgekehrt);
         }
     }
 
-    private static async Task PruefeSchreibreihenfolgeAsync(string verbindung, int lauf, string zweiterWeg, bool umgekehrt)
+    private static async Task PruefeSchreibreihenfolgeAsync(string verbindung, int lauf, string zweiterWeg, bool umgekehrt, bool mitHaken = true)
     {
         var a = new Anwendung($"a{lauf}", $"Anwendung A {lauf}", null);
         var b = new Anwendung($"b{lauf}", $"Anwendung B {lauf}", null);
@@ -52,16 +56,34 @@ public sealed class AnwendungskuerzelWettlaufTests
             return weiter.Task.WaitAsync(ct);
         }
 
-        var wartenderBestand = new AnwendungRepository(verbindung, WarteAsync);
-        var wartenderWechsel = new AnwendungskuerzelRepository(verbindung, WarteAsync);
+        Func<CancellationToken, Task>? haken = null;
+        if (mitHaken)
+        {
+            haken = WarteAsync;
+        }
+
+        var wartenderBestand = new AnwendungRepository(verbindung, haken);
+        var wartenderWechsel = new AnwendungskuerzelRepository(verbindung, haken);
         var erster = StarteErsteAktion();
         Task<string> zweiter;
         try
         {
-            var haeltSperre = await Task.WhenAny(erster, steht.Task).WaitAsync(TimeSpan.FromSeconds(15));
-            Assert.That(haeltSperre, Is.SameAs(steht.Task));
-            await ErwarteBlockiertenSchreibplatzAsync(verbindung);
+            if (mitHaken)
+            {
+                var haeltSperre = await Task.WhenAny(erster, steht.Task).WaitAsync(TimeSpan.FromSeconds(15));
+                Assert.That(haeltSperre, Is.SameAs(steht.Task));
+                await ErwarteBlockiertenSchreibplatzAsync(verbindung);
+            }
+            else
+            {
+                await erster.WaitAsync(TimeSpan.FromSeconds(15));
+            }
+
             zweiter = StarteZweiteAktion();
+            if (mitHaken)
+            {
+                await WarteAufKonkurrierendenSchreibwegAsync(verbindung, zweiter);
+            }
         }
         finally
         {
@@ -85,7 +107,8 @@ public sealed class AnwendungskuerzelWettlaufTests
         }
 
         Assert.That(aktuelle.Count(anwendung => anwendung.Kuerzel == neu), Is.EqualTo(erwarteteAnzahl));
-        Assert.That(aktuelle.Any(anwendung => anwendung.Kuerzel == a.Kuerzel), Is.EqualTo(umgekehrt && zweiterWeg == "Anlegen"));
+        Assert.That(aktuelle.Any(anwendung => anwendung.Kuerzel == a.Kuerzel),
+            Is.EqualTo(umgekehrt && zweiterWeg is "Anlegen" or "Anderer Wechsel"));
         foreach (var kuerzel in new[] { neu, b.Kuerzel, a.Kuerzel })
         {
             await bestand.EntfernenAsync(kuerzel);
@@ -153,5 +176,27 @@ public sealed class AnwendungskuerzelWettlaufTests
             """;
         var fehler = Assert.ThrowsAsync<SqlException>(async () => await befehl.ExecuteScalarAsync());
         Assert.That(fehler!.Number, Is.EqualTo(1222));
+    }
+
+    private static async Task WarteAufKonkurrierendenSchreibwegAsync(string verbindung, Task<string> zweiter)
+    {
+        using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        while (!zweiter.IsCompleted)
+        {
+            var wartet = await Datenbank.ZaehleAsync(verbindung, """
+                SELECT COUNT(*)
+                  FROM sys.dm_exec_requests
+                 WHERE database_id = DB_ID()
+                   AND blocking_session_id <> 0;
+                """);
+            if (wartet > 0)
+            {
+                return;
+            }
+
+            await Task.Delay(20, frist.Token);
+        }
+
+        Assert.Fail("Der zweite Schreibweg war fertig, während der erste noch am Haken hielt.");
     }
 }
