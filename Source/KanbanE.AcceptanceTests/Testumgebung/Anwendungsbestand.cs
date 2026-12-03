@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testumgebung;
@@ -8,12 +9,12 @@ internal sealed record Registerzeile(string Kuerzel, int AnwendungId, bool IstAb
 // Test-Datenbank (Angriffsmatrix I0201, Abschnitt „Zustand unverändert“). Nur Testumgebung.
 internal static class Anwendungsbestand
 {
-    public static readonly string[] Tabellen =
+    public static readonly ImmutableArray<string> Tabellen =
     [
         "Anwendung", "Anwendungskuerzelregister", "Kuerzelregister", "AufgabeHerkunft", "AufgabeEreignis", "BenutzerEreignis", "BoardEreignis"
     ];
 
-    public static readonly string[] Historientabellen = ["AufgabeHerkunft", "AufgabeEreignis", "BenutzerEreignis", "BoardEreignis"];
+    public static readonly ImmutableArray<string> Historientabellen = ["AufgabeHerkunft", "AufgabeEreignis", "BenutzerEreignis", "BoardEreignis"];
 
     // Jede Zeile der Tabelle als JSON, nach den ersten drei Spalten geordnet: ein Vergleich vorher/nachher ist Zeichen für Zeichen.
     public static async Task<string> TabelleAsync(string verbindungszeichenfolge, string tabelle)

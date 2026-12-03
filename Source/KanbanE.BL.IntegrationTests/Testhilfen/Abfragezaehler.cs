@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.IntegrationTests.Testhilfen;
@@ -12,7 +13,7 @@ internal sealed class Abfragezaehler(string verbindungszeichenfolge)
     public const string Aufgabentexte = "%LOWER(a.Titel)%";
     public const string Infobereiche = "%LOWER(Text)%";
 
-    private static readonly string[] Muster = [Kuerzelabfrage, Register, Herkunft, Aufgabentexte, Infobereiche];
+    private static readonly ImmutableArray<string> Muster = [Kuerzelabfrage, Register, Herkunft, Aufgabentexte, Infobereiche];
 
     private const string Zaehle = """
         SELECT COALESCE(SUM(qs.execution_count), 0)

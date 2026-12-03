@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -12,7 +13,7 @@ public sealed class AnwendungskuerzelGrenzenApiTests
     private const string Rumpf = """{"neu":"x1","bestaetigt":true}""";
     private const string KeinRecht = """{"fehler":"recht.fehlt"}""";
     private const string Unbekannt = """{"fehler":"anwendung.unbekannt"}""";
-    private static readonly string[] Ziele = ["kd", "gw", "zz", "KD", "kd%20", "5", "kx"];
+    private static readonly ImmutableArray<string> Ziele = ["kd", "gw", "zz", "KD", "kd%20", "5", "kx"];
 
     [Test]
     public async Task A1_A6_Z2_Wenn_kein_Superadmin_fragt_dann_antwortet_jedes_Ziel_byte_gleich_und_Geheimes_aendert_nichts()

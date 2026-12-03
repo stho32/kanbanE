@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.IntegrationTests.Aufgaben.Lesen;
@@ -12,7 +13,7 @@ namespace KanbanE.BL.IntegrationTests.Anwendungsregister;
 [TestFixture]
 public sealed class AnwendungskuerzelAbfragezaehlerTests
 {
-    private static readonly string[] Ziele = ["kd", "gw", "zz", "KD", "kd ", "5", "kx", "ｋｄ", "kđ", "kdabcdefX", "", "k%64"];
+    private static readonly ImmutableArray<string> Ziele = ["kd", "gw", "zz", "KD", "kd ", "5", "kx", "ｋｄ", "kđ", "kdabcdefX", "", "k%64"];
 
     [Test]
     public async Task A1_A2b_Z2_Wenn_nicht_der_Superadmin_mit_Sitzung_fragt_dann_laeuft_keine_Abfrage_gegen_Anwendung_Register_Herkunft_oder_Texte()
