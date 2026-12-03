@@ -348,7 +348,7 @@
 
   function oeffneKuerzelAendern(eintrag, knopfDomElement) {
     element("personen-status").textContent = "";
-    kanbanE.kuerzelAendern.oeffne({
+    oeffnePersonenkuerzel({
       kuerzel: String(eintrag.kuerzel),
       name: String(eintrag.name),
       ausloeserDomElement: knopfDomElement,
@@ -361,6 +361,60 @@
       },
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
     });
+  }
+
+  function oeffnePersonenkuerzel(auftrag) {
+    kanbanE.kuerzelAendern.oeffne({
+      ...auftrag,
+      pfad: "/api/personen",
+      codes: { form: "kuerzel.ungueltig", vergeben: "person.kuerzel-vergeben", unbekannt: "person.unbekannt" },
+      neuLadenBei: [],
+      unbekannt: "Diese Person ist unter dem bisherigen Kürzel nicht mehr verfügbar.",
+      saetze: personenkuerzelfolgen,
+      nachErfolg: (kuerzel, name) => {
+        kanbanE.anmeldung.liesKuerzelNeu();
+        auftrag.nachErfolg(kuerzel, name);
+      }
+    });
+  }
+
+  function personenkuerzelfolgen(folgen, alt) {
+    const { code } = kanbanE.kuerzelAendern;
+    const saetze = [zustaendigkeitssatz(folgen), erwaehnungssatz(folgen, alt)];
+    const laeuftInsLeere = ["Läuft ins Leere: Agenten und Skripte mit „", code(`X-KanbanE-Wer: ${alt}`), "“, Adressen und Lesezeichen mit „",
+      code(alt), "“, Schnelleingaben und Filter mit „", code(`@${alt}`), "“."];
+    if (folgen.art === "agent") {
+      return [laeuftInsLeere, ...saetze];
+    }
+
+    saetze.push(laeuftInsLeere);
+    if (folgen.art === "human" && folgen.mitBenutzer === true) {
+      saetze.push(["Anmeldename und Passwort bleiben unverändert."]);
+    }
+
+    return saetze;
+  }
+
+  function zustaendigkeitssatz(folgen) {
+    const anzahl = Number(folgen.zustaendigkeiten);
+    if (anzahl === 0) {
+      return ["Keine Zuständigkeiten."];
+    }
+
+    const { mehrzahl } = kanbanE.kuerzelAendern;
+    return [`Folgt ohne Zutun: ${anzahl} ${mehrzahl(anzahl, "Zuständigkeit", "Zuständigkeiten")}, Rechte, API-Keys und Verlauf.`];
+  }
+
+  function erwaehnungssatz(folgen, alt) {
+    const { code, mehrzahl } = kanbanE.kuerzelAendern;
+    const aufgaben = Number(folgen.aufgabenMitErwaehnung);
+    const infobereiche = Number(folgen.infobereicheMitErwaehnung);
+    if (aufgaben === 0 && infobereiche === 0) {
+      return ["Keine Erwähnungen von ", code(`@${alt}`), " gefunden."];
+    }
+
+    return ["Bleibt als Text stehen: Erwähnungen von ", code(`@${alt}`),
+      ` in ${aufgaben} ${mehrzahl(aufgaben, "Aufgabe", "Aufgaben")} und ${infobereiche} ${mehrzahl(infobereiche, "Info-Bereich", "Info-Bereichen")}.`];
   }
 
   // Der Dialog ist zu, die Liste lädt: der Fokus wartet auf der Überschrift, nie auf BODY (WCAG 2.4.3).
@@ -600,6 +654,6 @@
     return domElement;
   }
 
-  kanbanE.personen = { istRoute, zeige, verwirf, fokussiereTitel, setzeKuerzelrecht };
+  kanbanE.personen = { istRoute, zeige, verwirf, fokussiereTitel, setzeKuerzelrecht, oeffnePersonenkuerzel };
   init();
 }());

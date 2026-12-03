@@ -30,6 +30,106 @@ internal sealed class Anwendungsansicht(IPage seite)
 
     public Task PruefeLeeresRegisterAsync() => Expect(seite.Locator("#anwendungen-leer")).ToBeVisibleAsync();
 
+    public async Task ErwarteKuerzelaktionenAsync(params Anwendungszeile[] anwendungen)
+    {
+        await Expect(Liste.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Kürzel ändern · ") }))
+            .ToHaveCountAsync(anwendungen.Length);
+        foreach (var anwendung in anwendungen)
+        {
+            await Expect(Kuerzelaktion(anwendung)).ToBeVisibleAsync();
+        }
+    }
+
+    public async Task PruefeFolgenUndBrichAbAsync(Anwendungszeile anwendung, string neu)
+    {
+        var geschrieben = 0;
+        void ZaehleWechsel(object? _, IRequest anfrage)
+        {
+            if (anfrage.Method == "PUT" && anfrage.Url.EndsWith($"/api/anwendungen/{anwendung.Kuerzel}/kuerzel", StringComparison.Ordinal))
+            {
+                Interlocked.Increment(ref geschrieben);
+            }
+        }
+
+        seite.Request += ZaehleWechsel;
+        try
+        {
+            await PruefeFolgenUndSchliesseMitEscAsync(anwendung, neu);
+            Assert.That(Volatile.Read(ref geschrieben), Is.Zero);
+        }
+        finally
+        {
+            seite.Request -= ZaehleWechsel;
+        }
+    }
+
+    private async Task PruefeFolgenUndSchliesseMitEscAsync(Anwendungszeile anwendung, string neu)
+    {
+        var dialog = await PruefeFolgenAsync(anwendung, neu);
+        await Expect(dialog.Folgensaetze).ToHaveTextAsync(new[]
+        {
+            $"Läuft ins Leere: Agenten und Skripte, die „{anwendung.Kuerzel}:…“ als Herkunft setzen, Adressen und Lesezeichen mit „{anwendung.Kuerzel}“, Schnelleingaben und Filter mit „origin:{anwendung.Kuerzel}:“.",
+            "Keine Herkunft an Aufgaben.",
+            $"Keine Erwähnungen von {anwendung.Kuerzel}: gefunden."
+        });
+        await Expect(dialog.KuerzelAendern).ToBeDisabledAsync();
+        await seite.Keyboard.PressAsync("Escape");
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+        await Expect(Kuerzelaktion(anwendung)).ToBeFocusedAsync();
+    }
+
+    public async Task BestaetigeKuerzelwechselAsync(Anwendungszeile anwendung, string neu)
+    {
+        var dialog = await PruefeFolgenAsync(anwendung, neu);
+        await dialog.Bestaetigung.CheckAsync();
+        await SendeEinmalTrotzDoppelklickAsync(dialog, anwendung);
+        await Expect(seite.Locator("#anwendungen-erfolg")).ToHaveTextAsync($"„{anwendung.Name}“ heißt jetzt {neu}.");
+        await Expect(Kuerzelaktion(anwendung with { Kuerzel = neu })).ToBeFocusedAsync();
+    }
+
+    private async Task SendeEinmalTrotzDoppelklickAsync(Kuerzeldialog dialog, Anwendungszeile anwendung)
+    {
+        var pfad = $"**/api/anwendungen/{anwendung.Kuerzel}/kuerzel";
+        var eingetroffen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var anfragen = 0;
+        Func<IRoute, Task> halteWechsel = async route =>
+        {
+            Interlocked.Increment(ref anfragen);
+            eingetroffen.TrySetResult();
+            await freigabe.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await route.ContinueAsync();
+        };
+        await seite.RouteAsync(pfad, halteWechsel);
+        try
+        {
+            await dialog.KlickeKuerzelAendernZweimalSofortAsync();
+            await eingetroffen.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await Expect(dialog.KuerzelAendern).ToBeDisabledAsync();
+            freigabe.SetResult();
+            await Expect(dialog.Dialog).ToBeHiddenAsync();
+            Assert.That(Volatile.Read(ref anfragen), Is.EqualTo(1));
+        }
+        finally
+        {
+            freigabe.TrySetResult();
+            await seite.UnrouteAsync(pfad, halteWechsel);
+        }
+    }
+
+    private async Task<Kuerzeldialog> PruefeFolgenAsync(Anwendungszeile anwendung, string neu)
+    {
+        await Kuerzelaktion(anwendung).ClickAsync();
+        var dialog = new Kuerzeldialog(seite);
+        await Expect(dialog.NeuesKuerzel).ToBeFocusedAsync();
+        await dialog.PruefeFolgenAsync(neu);
+        await Expect(dialog.Folgenueberschrift).ToBeFocusedAsync();
+        return dialog;
+    }
+
+    private ILocator Kuerzelaktion(Anwendungszeile anwendung) =>
+        Zeile(anwendung).GetByRole(AriaRole.Button, new() { Name = $"Kürzel ändern · {anwendung.Name}", Exact = true });
+
     public async Task LegeAnAsync(Anwendungszeile anwendung)
     {
         await Knopf("+ Anwendung").ClickAsync();
@@ -44,7 +144,7 @@ internal sealed class Anwendungsansicht(IPage seite)
         await Zeile(anwendung).GetByRole(AriaRole.Button, new() { NameRegex = new Regex(" ändern$") }).ClickAsync();
         await Expect(Feld("Kürzel")).ToHaveAttributeAsync("readonly", "");
         await Expect(Feld("Kürzel")).ToHaveValueAsync(anwendung.Kuerzel);
-        await Expect(seite.GetByText("Das Kürzel bleibt fest. Soll die Anwendung anders heißen, lege eine neue an.",
+        await Expect(seite.GetByText("Das Kürzel änderst du mit „Kürzel ändern“ in der Liste.",
             new() { Exact = true })).ToBeVisibleAsync();
         await FuellNameUndTextAsync(anwendung);
         await Knopf("Speichern").ClickAsync();
@@ -96,7 +196,7 @@ internal sealed class Anwendungsansicht(IPage seite)
 
     public async Task PruefeKuerzelkonfliktUndBrichAbAsync(string kuerzel, string name)
     {
-        await Expect(seite.GetByText("Das Kürzel ist schon vergeben. Wähle ein anderes.", new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(seite.GetByText("Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.", new() { Exact = true })).ToBeVisibleAsync();
         await Expect(Feld("Kürzel")).ToBeFocusedAsync();
         await Expect(Feld("Kürzel")).ToHaveValueAsync(kuerzel);
         await Expect(Feld("Name")).ToHaveValueAsync(name);

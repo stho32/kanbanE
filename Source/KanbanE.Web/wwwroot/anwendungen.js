@@ -13,7 +13,7 @@
     ["anwendung.kuerzel-ungueltig", ["kuerzel", "Das Kürzel ist ungültig. Erlaubt sind 1 bis 8 Zeichen: Kleinbuchstaben a–z und Ziffern 0–9."]],
     ["anwendung.name-ungueltig", ["name", "Der Name braucht 1 bis 60 Zeichen ohne Steuer- und Zeilenumbruchzeichen."]],
     ["anwendung.repository-ungueltig", ["repository", "Der Repository-Text ist ungültig. Erlaubt sind 1 bis 500 Zeichen ohne Steuer- und Zeilenumbruchzeichen und ohne Leerraum am Anfang oder Ende."]],
-    ["anwendung.kuerzel-vergeben", ["kuerzel", "Das Kürzel ist schon vergeben. Wähle ein anderes."]],
+    ["anwendung.kuerzel-vergeben", ["kuerzel", "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben."]],
     ["anwendung.name-vergeben", ["name", "Der Name ist schon vergeben. Groß- und Kleinschreibung zählt nicht."]],
     ["anwendung.zu-viele", ["", "Es sind schon 50 Anwendungen eingetragen. Mehr gehen nicht; entferne zuerst eine."]],
     ["anfrage.ungueltig", ["", "Die Anfrage war unvollständig. Bitte erneut versuchen."]],
@@ -24,6 +24,7 @@
   const entfernenDialog = element("anwendung-entfernendialog");
   const felder = ["kuerzel", "name", "repository"];
   let darfPflegen = false;
+  let darfKuerzelAendern = false;
   let ladeKennung = 0;
   let offeneAktion = null;
 
@@ -52,9 +53,10 @@
   function verwirf() {
     ladeKennung += 1;
     schliesseAktion(false);
+    kanbanE.kuerzelAendern.verwirf();
   }
 
-  async function ladeListe(fokusKuerzel) {
+  async function ladeListe(fokusKuerzel, fokusAktion) {
     zeigeListenbereich("anwendungen-laedt");
     const kennung = ++ladeKennung;
     const antwort = await seite.frage(pfad, { cache: "no-cache" });
@@ -69,10 +71,10 @@
       return;
     }
 
-    zeigeAnwendungen(anwendungen, fokusKuerzel);
+    zeigeAnwendungen(anwendungen, fokusKuerzel, fokusAktion);
   }
 
-  function zeigeAnwendungen(anwendungen, fokusKuerzel) {
+  function zeigeAnwendungen(anwendungen, fokusKuerzel, fokusAktion) {
     const zeilen = anwendungen.map(baueZeile);
     const istLeer = zeilen.length === 0;
     const liste = element("anwendung-zeilen");
@@ -82,7 +84,7 @@
     element("anwendung-anzahl").textContent = `${zeilen.length} von höchstens 50 eingetragen.`;
     zeigeListenbereich("anwendungen-liste");
     if (fokusKuerzel !== undefined) {
-      fokussiereZeile(zeilen, fokusKuerzel);
+      fokussiereZeile(zeilen, fokusKuerzel, fokusAktion);
     }
   }
 
@@ -100,17 +102,31 @@
     aktualisierePflegeknoepfe();
   }
 
+  function setzeKuerzelrecht(erlaubt) {
+    darfKuerzelAendern = erlaubt;
+    aktualisierePflegeknoepfe();
+  }
+
   function aktualisierePflegeknoepfe() {
     element("anwendung-neu").hidden = !darfPflegen || element("anwendungen-liste").hidden;
     element("anwendungen-erster-eintrag").hidden = !darfPflegen;
     element("anwendung-zeilen").querySelectorAll(".signal-zeile-aktionen").forEach(aktionen => {
       aktionen.hidden = !darfPflegen;
     });
+    element("anwendung-zeilen").querySelectorAll("[data-anwendung-kuerzelaktion]").forEach(knopf => {
+      knopf.hidden = !darfKuerzelAendern;
+    });
   }
 
-  function fokussiereZeile(zeilen, kuerzel) {
+  function fokussiereZeile(zeilen, kuerzel, fokusAktion) {
     const zeile = zeilen.find(kandidat => kandidat.dataset.kuerzel === kuerzel);
     if (zeile) {
+      const aktionDomElement = zeile.querySelector("[data-anwendung-kuerzelaktion]:not([hidden])");
+      if (fokusAktion && darfKuerzelAendern && aktionDomElement !== null) {
+        aktionDomElement.focus();
+        return;
+      }
+
       zeile.focus();
     } else if (darfPflegen) {
       element("anwendung-neu").focus();
@@ -137,12 +153,71 @@
 
   function zeilenaktionen(anwendung) {
     const aktionen = neuesElement("div", "signal-zeile-aktionen");
+    const kuerzel = aktionsknopf("Kürzel ändern", ausloeser => oeffneKuerzelwechsel(ausloeser, anwendung));
+    kuerzel.dataset.anwendungKuerzelaktion = "";
+    kuerzel.setAttribute("aria-label", `Kürzel ändern · ${anwendung.name}`);
     const aendern = aktionsknopf("Ändern", ausloeser => oeffneEingabe(ausloeser, anwendung));
     const entfernen = aktionsknopf("Entfernen", ausloeser => oeffneEntfernen(ausloeser, anwendung));
     aendern.setAttribute("aria-label", `Anwendung „${anwendung.name}“ ändern`);
     entfernen.setAttribute("aria-label", `Anwendung „${anwendung.name}“ entfernen`);
-    aktionen.append(aendern, entfernen);
+    aktionen.append(kuerzel, aendern, entfernen);
     return aktionen;
+  }
+
+  function oeffneKuerzelwechsel(ausloeserDomElement, anwendung) {
+    if (!darfKuerzelAendern || offeneAktion) {
+      return;
+    }
+
+    kanbanE.kuerzelAendern.oeffne({
+      pfad,
+      kuerzel: anwendung.kuerzel,
+      name: anwendung.name,
+      ausloeserDomElement,
+      saetze: anwendungskuerzelfolgen,
+      codes: { form: "anwendung.kuerzel-ungueltig", vergeben: "anwendung.kuerzel-vergeben", unbekannt: "anwendung.unbekannt" },
+      neuLadenBei: ["anwendung.unbekannt", "kuerzel.unbestaetigt"],
+      unbekannt: "Diese Anwendung ist unter dem bisherigen Kürzel nicht mehr verfügbar.",
+      nachErfolg: (kuerzel, name) => {
+        zeigeMeldung("anwendungen-erfolg", `„${name}“ heißt jetzt ${kuerzel}.`);
+        ladeNachKuerzelwechsel(kuerzel);
+      },
+      nachNeuLaden: () => ladeNachKuerzelwechsel(anwendung.kuerzel),
+      nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
+    });
+  }
+
+  function ladeNachKuerzelwechsel(kuerzel) {
+    element("anwendungen-titel").focus();
+    ladeListe(kuerzel, true);
+  }
+
+  function anwendungskuerzelfolgen(folgen, alt) {
+    const { code } = kanbanE.kuerzelAendern;
+    const laeuftInsLeere = ["Läuft ins Leere: Agenten und Skripte, die „", code(`${alt}:…`),
+      "“ als Herkunft setzen, Adressen und Lesezeichen mit „", code(alt), "“, Schnelleingaben und Filter mit „", code(`origin:${alt}:`), "“."];
+    return [laeuftInsLeere, herkunftssatz(folgen.aufgabenMitHerkunft), erwaehnungssatz(folgen, alt)];
+  }
+
+  function herkunftssatz(anzahl) {
+    if (anzahl === 0) {
+      return ["Keine Herkunft an Aufgaben."];
+    }
+
+    const aufgaben = kanbanE.kuerzelAendern.mehrzahl(anzahl, "Aufgabe", "Aufgaben");
+    return [`Folgt ohne Zutun: Herkunft an ${anzahl} ${aufgaben}, Name und Repository-Text.`];
+  }
+
+  function erwaehnungssatz(folgen, alt) {
+    const { code, mehrzahl } = kanbanE.kuerzelAendern;
+    const { aufgabenMitErwaehnung, infobereicheMitErwaehnung } = folgen;
+    if (aufgabenMitErwaehnung === 0 && infobereicheMitErwaehnung === 0) {
+      return ["Keine Erwähnungen von ", code(`${alt}:`), " gefunden."];
+    }
+
+    const aufgaben = mehrzahl(aufgabenMitErwaehnung, "Aufgabe", "Aufgaben");
+    const infobereiche = mehrzahl(infobereicheMitErwaehnung, "Info-Bereich", "Info-Bereichen");
+    return ["Bleibt als Text stehen: „", code(`${alt}:`), `“ in ${aufgabenMitErwaehnung} ${aufgaben} und ${infobereicheMitErwaehnung} ${infobereiche}.`];
   }
 
   function neuesElement(tag, klasse, text = "") {
@@ -171,7 +246,7 @@
     const hilfe = element("anwendung-kuerzel-hilfe");
     if (anwendung) {
       element("anwendung-eingabetitel").textContent = "Anwendung ändern";
-      hilfe.textContent = "Das Kürzel bleibt fest. Soll die Anwendung anders heißen, lege eine neue an.";
+      hilfe.textContent = "Das Kürzel änderst du mit „Kürzel ändern“ in der Liste.";
       kuerzel.value = anwendung.kuerzel;
       name.value = anwendung.name;
       element("anwendung-repository").value = anwendung.repository || "";
@@ -180,7 +255,7 @@
     }
 
     element("anwendung-eingabetitel").textContent = "Anwendung anlegen";
-    hilfe.textContent = "1 bis 8 Zeichen: Kleinbuchstaben a–z und Ziffern 0–9. Das Kürzel bleibt nach dem Anlegen fest.";
+    hilfe.textContent = "1 bis 8 Zeichen: Kleinbuchstaben a–z und Ziffern 0–9. Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.";
     oeffneAktion({ art: "anlegen", ausloeser, dialog: eingabeDialog }, kuerzel);
   }
 
@@ -398,6 +473,6 @@
     }
   }
 
-  kanbanE.anwendungen = { istRoute, zeige, setzePflegerecht, verwirf };
+  kanbanE.anwendungen = { istRoute, zeige, setzePflegerecht, setzeKuerzelrecht, verwirf };
   init();
 }());

@@ -8,14 +8,11 @@
   const bausteine = kanbanE.maskenbausteine;
   const formtext = "Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).";
   const feldmeldungen = new Map([
-    ["kuerzel.ungueltig", formtext],
-    ["kuerzel.unveraendert", "Das neue Kürzel ist mit dem bisherigen identisch."],
-    ["person.kuerzel-vergeben", "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben."]
+    ["kuerzel.unveraendert", "Das neue Kürzel ist mit dem bisherigen identisch."]
   ]);
   const dialogmeldungen = new Map([
     ["recht.fehlt", "Du darfst dieses Kürzel nicht ändern."],
     ["anmeldung.sitzung-erforderlich", "Du darfst dieses Kürzel nicht ändern."],
-    ["person.unbekannt", "Diese Person ist unter dem bisherigen Kürzel nicht mehr verfügbar."],
     ["kuerzel.unbestaetigt", "Bestätige die Folgen, bevor du das Kürzel änderst."]
   ]);
   const pruefungFehlgeschlagen = "Die Folgen konnten nicht geprüft werden. Versuche es erneut.";
@@ -41,7 +38,6 @@
     bausteine.halteFokusImDialog(dialogDomElement);
   }
 
-  // auftrag: { kuerzel, name, ausloeserDomElement, nachErfolg(kuerzel, name), nachNeuLaden(), nachAbgelaufenerSitzung() }
   function oeffne(auftrag) {
     if (dialogDomElement.open) {
       return;
@@ -50,7 +46,7 @@
     ziel = auftrag;
     anfrageKennung += 1;
     formularDomElement.reset();
-    element("kuerzel-person-name").textContent = String(auftrag.name);
+    element("kuerzel-ziel-name").textContent = String(auftrag.name);
     element("kuerzel-bisher").textContent = String(auftrag.kuerzel);
     zeigeEingabe();
     bausteine.oeffneDialog(dialogDomElement, neuDomElement);
@@ -116,7 +112,7 @@
     leereMeldungen();
     setzeSendend(true, "Folgen werden geprüft …");
     const antwort = await seite.frage(
-      `/api/personen/${encodeURIComponent(auftrag.kuerzel)}/kuerzel-folgen?neu=${encodeURIComponent(neu)}`,
+      `${einzelpfad(auftrag)}/kuerzel-folgen?neu=${encodeURIComponent(neu)}`,
       { headers: { Accept: "application/json" }, cache: "no-store" });
     const istVeraltet = kennung !== anfrageKennung || !dialogDomElement.open;
     if (istVeraltet) {
@@ -143,7 +139,7 @@
     const kennung = ++anfrageKennung;
     leereMeldungen();
     setzeSendend(true, "Kürzel wird geändert …");
-    const antwort = await seite.frage(`/api/personen/${encodeURIComponent(auftrag.kuerzel)}/kuerzel`, {
+    const antwort = await seite.frage(`${einzelpfad(auftrag)}/kuerzel`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ neu, bestaetigt: true })
@@ -158,12 +154,15 @@
       sendet = false;
       bausteine.schliesseDialog(dialogDomElement, null);
       ziel = null;
-      kanbanE.anmeldung.liesKuerzelNeu();
       auftrag.nachErfolg(String(antwort.inhalt.kuerzel), String(antwort.inhalt.name));
       return;
     }
 
     zeigeAbweisung(antwort, auftrag, zeigeUnbestaetigteAenderung);
+  }
+
+  function einzelpfad(auftrag) {
+    return `${auftrag.pfad}/${encodeURIComponent(auftrag.kuerzel)}`;
   }
 
   function zeigeAbweisung(antwort, auftrag, zeigeOhneBekanntenCode) {
@@ -174,6 +173,17 @@
     }
 
     const code = antwort.inhalt && antwort.inhalt.fehler;
+    if (code === auftrag.codes.form || code === auftrag.codes.vergeben) {
+      zeigeEingabe();
+      let meldung = formtext;
+      if (code === auftrag.codes.vergeben) {
+        meldung = "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.";
+      }
+
+      zeigeFeldfehler(meldung);
+      return;
+    }
+
     if (feldmeldungen.has(code)) {
       zeigeEingabe();
       zeigeFeldfehler(feldmeldungen.get(code));
@@ -183,6 +193,18 @@
     if (dialogmeldungen.has(code)) {
       zeigeEingabe();
       zeigeDialogmeldung(dialogmeldungen.get(code));
+      if (auftrag.neuLadenBei.includes(code)) {
+        zeigeNurNeuLaden();
+      }
+      return;
+    }
+
+    if (code === auftrag.codes.unbekannt) {
+      zeigeEingabe();
+      zeigeDialogmeldung(auftrag.unbekannt);
+      if (auftrag.neuLadenBei.includes(code)) {
+        zeigeNurNeuLaden();
+      }
       return;
     }
 
@@ -196,13 +218,17 @@
 
   // Ob ein abgebrochener Wechsel geschrieben wurde, weiß der Browser nicht: erst die Liste zeigt den Stand, nie ein blindes zweites Senden.
   function zeigeUnbestaetigteAenderung() {
+    zeigeNurNeuLaden();
+    zeigeDialogmeldung(aenderungUnbestaetigt);
+  }
+
+  function zeigeNurNeuLaden() {
     neuDomElement.readOnly = true;
     element("kuerzel-folgen").hidden = true;
     element("kuerzel-bestaetigung").hidden = true;
     element("kuerzel-pruefen").hidden = true;
     element("kuerzel-aendern").hidden = true;
     element("kuerzel-neu-laden").hidden = false;
-    zeigeDialogmeldung(aenderungUnbestaetigt);
   }
 
   function ladeListeNeu() {
@@ -217,19 +243,8 @@
     geprueftesKuerzel = neu;
     const alt = String(auftrag.kuerzel);
     const listeDomElement = element("kuerzel-folgen-liste");
-    const saetze = [zutunSatz(folgen), textSatz(folgen, alt)];
-    const istAgent = folgen.art === "agent";
-    if (istAgent) {
-      saetze.unshift(leereSatz(alt));
-    } else {
-      saetze.push(leereSatz(alt));
-    }
-
-    if (folgen.art === "human" && folgen.mitBenutzer === true) {
-      saetze.push([text("Anmeldename und Passwort bleiben unverändert.")]);
-    }
-
-    listeDomElement.replaceChildren(...saetze.map(teile => listeneintrag(teile)));
+    const saetze = auftrag.saetze(folgen, alt);
+    listeDomElement.replaceChildren(...saetze.map(listeneintrag));
     const sperreDomElement = document.createElement("strong");
     sperreDomElement.append(text("„"), code(alt), text("“ wird nie wieder frei, auch nicht für „"), bdi(String(auftrag.name)), text("“."));
     element("kuerzel-sperre").replaceChildren(sperreDomElement);
@@ -242,31 +257,6 @@
     element("kuerzel-folgen-titel").focus();
   }
 
-  function zutunSatz(folgen) {
-    const anzahl = Number(folgen.zustaendigkeiten);
-    if (anzahl === 0) {
-      return [text("Keine Zuständigkeiten.")];
-    }
-
-    return [text(`Folgt ohne Zutun: ${anzahl} ${mehrzahl(anzahl, "Zuständigkeit", "Zuständigkeiten")}, Rechte, API-Keys und Verlauf.`)];
-  }
-
-  function textSatz(folgen, alt) {
-    const aufgaben = Number(folgen.aufgabenMitErwaehnung);
-    const infobereiche = Number(folgen.infobereicheMitErwaehnung);
-    if (aufgaben === 0 && infobereiche === 0) {
-      return [text("Keine Erwähnungen von "), code(`@${alt}`), text(" gefunden.")];
-    }
-
-    return [text("Bleibt als Text stehen: Erwähnungen von "), code(`@${alt}`),
-      text(` in ${aufgaben} ${mehrzahl(aufgaben, "Aufgabe", "Aufgaben")} und ${infobereiche} ${mehrzahl(infobereiche, "Info-Bereich", "Info-Bereichen")}.`)];
-  }
-
-  function leereSatz(alt) {
-    return [text("Läuft ins Leere: Agenten und Skripte mit „"), code(`X-KanbanE-Wer: ${alt}`), text("“, Adressen und Lesezeichen mit „"),
-      code(alt), text("“, Schnelleingaben und Filter mit „"), code(`@${alt}`), text("“.")];
-  }
-
   function mehrzahl(anzahl, einzahl, mehrzahlwort) {
     if (anzahl === 1) {
       return einzahl;
@@ -275,9 +265,9 @@
     return mehrzahlwort;
   }
 
-  function listeneintrag(teile) {
+  function listeneintrag(satz) {
     const eintragDomElement = document.createElement("li");
-    eintragDomElement.append(...teile);
+    eintragDomElement.append(...satz);
     return eintragDomElement;
   }
 
@@ -332,6 +322,6 @@
     neuDomElement.removeAttribute("aria-invalid");
   }
 
-  kanbanE.kuerzelAendern = { oeffne, verwirf };
+  kanbanE.kuerzelAendern = { oeffne, verwirf, code, mehrzahl };
   init();
 }());

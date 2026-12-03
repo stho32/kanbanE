@@ -350,6 +350,7 @@
     kanbanE.signale.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
+    kanbanE.anwendungen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.benutzer.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.personen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.ablageordner.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
@@ -410,6 +411,7 @@
     kanbanE.signale.setzePflegerecht(false);
     kanbanE.klassen.setzePflegerecht(false);
     kanbanE.anwendungen.setzePflegerecht(false);
+    kanbanE.anwendungen.setzeKuerzelrecht(false);
     kanbanE.benutzer.setzeVerwaltungsrecht(false);
     kanbanE.ablageordner.setzeVerwaltungsrecht(false);
     schliesseKontomenue();

@@ -339,7 +339,7 @@
 
   function oeffneKuerzelAendern(eintrag, knopfDomElement) {
     element("benutzer-erfolg").textContent = "";
-    kanbanE.kuerzelAendern.oeffne({
+    kanbanE.personen.oeffnePersonenkuerzel({
       kuerzel: eintrag.kuerzel,
       name: eintrag.name,
       ausloeserDomElement: knopfDomElement,
