@@ -268,6 +268,18 @@ public class ArchitekturTests
         Assert.That(GegenseitigeVerweise(verweise), Is.Empty);
     }
 
+    [Test]
+    public void R6_das_lesen_der_aufgaben_nennt_keinen_typ_der_aufgabenherkunft()
+    {
+        var verweise = _quelle.Komponentenverweise("KanbanE.BL", "Aufgaben");
+        var lesedateienMitHerkunftsnamensraum = _quelle.DateienMitText("KanbanE.BL", "using KanbanE.BL.Aufgaben.Aufgabenherkunft;")
+            .Where(pfad => pfad.StartsWith(Path.Combine("Aufgaben", "Lesen"), StringComparison.Ordinal));
+
+        Assert.That(verweise.Keys, Does.Contain("Lesen").And.Contain("Aufgabenherkunft"), "Positivkontrolle: beide Komponenten gelesen");
+        Assert.That(verweise["Lesen"], Does.Not.Contain("Aufgabenherkunft"));
+        Assert.That(lesedateienMitHerkunftsnamensraum, Is.Empty);
+    }
+
     private static IEnumerable<string> GegenseitigeVerweise(IReadOnlyDictionary<string, IReadOnlySet<string>> verweise)
     {
         return verweise

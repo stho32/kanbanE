@@ -1,18 +1,16 @@
-using KanbanE.BL.Aufgaben.Aufgabenherkunft;
-
 namespace KanbanE.BL.Aufgaben.Lesen;
 
 // Herkünfte einer Aufgabe mit dem heutigen Kürzel der Anwendung, binär nach Kürzel, dann Verweis (R00047, B0538).
 public sealed class Herkunftsliste
 {
-    private readonly Aufgabenherkunftsangabe[] _angaben;
+    private readonly Herkunftseintrag[] _eintraege;
 
-    internal Herkunftsliste(IEnumerable<Aufgabenherkunftsangabe> angaben)
+    internal Herkunftsliste(IEnumerable<Herkunftseintrag> eintraege)
     {
-        _angaben = angaben.ToArray();
+        _eintraege = eintraege.ToArray();
     }
 
-    public int Herkunftsanzahl => _angaben.Length;
+    public int Herkunftsanzahl => _eintraege.Length;
 
-    public IEnumerator<Aufgabenherkunftsangabe> GetEnumerator() => ((IEnumerable<Aufgabenherkunftsangabe>)_angaben).GetEnumerator();
+    public IEnumerator<Herkunftseintrag> GetEnumerator() => ((IEnumerable<Herkunftseintrag>)_eintraege).GetEnumerator();
 }

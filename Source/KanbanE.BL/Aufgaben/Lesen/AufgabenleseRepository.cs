@@ -1,4 +1,3 @@
-using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Datenzugriff;
 using Microsoft.Data.SqlClient;
 
@@ -112,8 +111,8 @@ internal sealed class AufgabenleseRepository
     public async Task<Herkunftsliste> LiesHerkunftAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
-        var angaben = await sql.LiesAsync(LiesHerkunftMitKuerzel, parameter, leser => new Aufgabenherkunftsangabe(leser.GetString(0), leser.GetString(1)), ct);
-        return new Herkunftsliste(angaben);
+        var eintraege = await sql.LiesAsync(LiesHerkunftMitKuerzel, parameter, leser => new Herkunftseintrag(leser.GetString(0), leser.GetString(1)), ct);
+        return new Herkunftsliste(eintraege);
     }
 
     private static Aufgabenkopf LiesKopfzeile(SqlDataReader leser, Aufgabenkennung kennung)
