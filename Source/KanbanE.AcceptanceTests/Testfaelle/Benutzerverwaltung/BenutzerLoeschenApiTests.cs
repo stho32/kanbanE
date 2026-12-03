@@ -230,10 +230,10 @@ public class BenutzerLoeschenApiTests
         var eintraege = BenutzerverwaltungApi.Eintraege(liste);
         Assert.That(eintraege.Select(eintrag => eintrag["kuerzel"]), Is.EqualTo(new[] { "mi", "sa", "tk" }), "aktive zuerst, der Gelöschte zuletzt");
         var tk = eintraege[2];
-        Assert.That(tk.Keys.Order(), Is.EqualTo(new[] { "angelegtAm", "anmeldename", "geloeschtAm", "kuerzel", "name", "verwaisteBoards", "zustand" }));
+        Assert.That(tk.Keys.Order(), Is.EqualTo(new[] { "angelegtAm", "anmeldename", "geloeschtAm", "istSuperadmin", "kuerzel", "name", "verwaisteBoards", "zustand" }));
         Assert.That(tk["zustand"], Is.EqualTo("geloescht"));
         Assert.That(tk["verwaisteBoards"], Is.EqualTo("[{\"slug\":\"altsystem\",\"titel\":\"Altsystem\"}]"));
-        Assert.That(eintraege.Take(2).Select(eintrag => eintrag.Count), Is.All.EqualTo(5), "aktive behalten genau die fünf Felder");
+        Assert.That(eintraege.Take(2).Select(eintrag => eintrag.Count), Is.All.EqualTo(6), "aktive behalten genau die sechs Felder");
         Assert.That(BenutzerverwaltungApi.Eintraege(gesucht).Select(eintrag => eintrag["kuerzel"]), Is.EqualTo(new[] { "tk" }));
         Assert.That(benannt.Status, Is.EqualTo(200), benannt.Inhalt);
         Assert.That(BenutzerverwaltungApi.Eintraege(nachher)[2]["verwaisteBoards"], Is.EqualTo("[]"));
