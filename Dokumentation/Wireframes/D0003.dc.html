@@ -213,6 +213,54 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   min-height:var(--kd-ziel);padding-inline:var(--kd-s2,4px);color:var(--kd-accent-ink);text-decoration:underline}
 .rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
 .rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+
+/* #206 / R00072: derselbe statische Kopf in D0003 und D0007.
+   Containerbreite und Zeigerklasse bilden die einzelnen Ausschnitte ab,
+   unabhängig vom Viewport des Artboard-Blatts. Maße und Reihenfolge aus wwwroot. */
+.kopf206{container-type:inline-size;position:relative;background:var(--kd-bg);color:var(--kd-text);
+  font:13px/1.4 var(--kd-font);outline:1px solid var(--kd-line-strong)}
+.kopf206.zeiger-fein{--kd-ziel:24px}
+.kopf206.zeiger-grob{--kd-ziel:48px}
+.kopf206[data-theme="light"]{--kd-head-link:oklch(0.93 0.035 255)}
+.kopf206[data-theme="dark"]{--kd-head-link:oklch(0.85 0.06 255)}
+.kopf206-leiste{height:max(40px,var(--kd-ziel));display:flex;align-items:stretch;
+  background:var(--kd-head);color:var(--kd-head-text)}
+.kopf206-marke{display:flex;align-items:center;gap:var(--kd-s3);padding:0 var(--kd-s5);font-size:14px;font-weight:600}
+.kopf206-adresse{font:400 12px var(--kd-mono);color:var(--kd-head-muted)}
+.kopf206-wahl{display:flex;align-items:center;min-width:0;max-width:320px}
+.kopf206 :is(button,a){min-width:var(--kd-ziel);min-height:var(--kd-ziel)}
+.kopf206 :is(.kopf206-umschalter,.kopf206-konto){display:flex;align-items:center;height:var(--kd-row);
+  padding:0 var(--kd-s3);background:none;color:inherit;border:1px solid transparent;font:inherit;font-weight:500;cursor:pointer}
+.kopf206 .kopf206-umschalter{gap:var(--kd-s3);max-width:100%}
+.kopf206-umschalter::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;
+  border-width:0 1px 1px 0;transform:rotate(45deg);margin-block-end:3px}
+.kopf206 :is(.kopf206-titel,.kopf206-kurzname){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kopf206-kurzname{max-width:24ch}
+.kopf206-rechts{margin-left:auto;display:flex;align-items:center;gap:var(--kd-s2);padding:0 6px;position:relative}
+.kopf206 .kopf206-info{order:-1;align-self:center;background:none;color:inherit;font:inherit;
+  border:1px solid currentColor;padding:0 10px;cursor:pointer}
+.kopf206 .kopf206-rechte{display:inline-flex;align-items:center;padding:0 var(--kd-s3);border:1px solid transparent;
+  color:var(--kd-head-link);text-decoration:none}
+.kopf206 .kopf206-konto{gap:6px;background:var(--kd-head-line);border-color:var(--kd-head-line)}
+.kopf206-konto svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square;flex:none}
+.kopf206-menue{position:absolute;top:calc(100% + 4px);right:var(--kd-s3);width:max-content;
+  max-width:calc(100cqw - 2 * var(--kd-s3));min-width:176px;z-index:10;
+  background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod)}
+.kopf206-name{padding:var(--kd-s3) var(--kd-s4);font-weight:600;overflow-wrap:anywhere;
+  background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
+.kopf206 .kopf206-eintrag{display:flex;align-items:center;width:100%;height:var(--kd-row);padding:0 var(--kd-s4);
+  font:inherit;text-align:left;border:0;background:none;color:var(--kd-text);cursor:pointer;white-space:nowrap;text-decoration:none}
+.kopf206-leiste :is(a,button):focus-visible{outline:2px solid var(--kd-head-text);outline-offset:-2px}
+.kopf206 .kopf206-eintrag:is(:focus-visible,.zeigt-fokus){outline:2px solid var(--kd-text);outline-offset:-2px}
+/* Platz für das frei schwebende Menü; nicht Teil der Kopfzeile. */
+.kopf206{padding-bottom:calc(5 * max(var(--kd-ziel),var(--kd-row)) + 92px)}
+@container (max-width:600px){
+  .kopf206-leiste .kopf206-marke{padding:0 var(--kd-s4)}
+  .kopf206-leiste :is(.kopf206-adresse,.kopf206-kurzname){display:none}
+  .kopf206-leiste .kopf206-wahl{flex:1;max-width:none;min-width:var(--kd-ziel)}
+  .kopf206-leiste .kopf206-rechts{flex:none;gap:0;padding:0}
+  .kopf206-leiste .kopf206-konto{justify-content:center}
+}
 </style>
 </helmet>
 </head>
@@ -674,89 +722,203 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 <section class="bst" id="zustand-angemeldet-kopfzeile">
   <div class="bst-kopf">
     <h2>Zustand „angemeldet — Kopfzeile“ <span class="id">#zustand-angemeldet-kopfzeile</span></h2>
-    <p>Angemeldete Seite: Kopfzeile mit Marke, Anmeldename <code>mi</code> und Kontoknopf. Im offenen Menü steht zuerst „Passwort ändern“, darunter „Abmelden“. Der erste Eintrag trägt den Fokus und führt auf die eigene Seite <code>#/konto/passwort</code>. Darunter die Startseite aus I0001.</p>
+    <p>Nachtrag #206 / R00072 · Board „Entwicklung“, Superadmin mit langem Beispielnamen (64 Zeichen), Kontomenü offen. Dargestellt ist der gemeinsame Kopf am Beispiel eines geöffneten Boards; ohne Board fehlen dessen Aktionen.</p>
+    <p>Bis einschließlich 600 px zeigt der Kontoknopf nur das Personensymbol; ab 601 px sind es höchstens 24 Zeichen plus „…“. Der vollständige Name bleibt im zugänglichen Namen und als erste, nicht auswählbare Zeile im Menü. Der Fokus liegt auf „Passwort ändern“.</p>
+    <p>Der Board-Umschalter behält mindestens <code>--kd-ziel</code> (24 px mit Maus, 48 px bei Touch); bei Platzmangel kürzt sich nur der Titel. „Info“ und „Rechte“ bleiben getrennt erreichbar. Bei 601 px kann der Titel mit einem breiten Namen ebenfalls stark gekürzt sein.</p>
   </div>
   <div class="buehne">
-    <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
-      <div class="bild" data-theme="light" style="width:1120px" data-zustand="angemeldet-kopfzeile-hell">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-hell-konto" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
-          <div class="konto" id="angemeldet-kopfzeile-hell-konto" role="menu" aria-label="Konto von mi">
-            <a class="konto-eintrag zeigt-fokus" href="#passwort-eingabe" role="menuitem">Passwort ändern</a>
-            <button class="konto-eintrag" type="button" role="menuitem">Abmelden</button>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 320 px · Touch</figcaption>
+      <div class="kopf206 zeiger-grob" data-theme="light" data-zustand="angemeldet-kopfzeile-light-320" style="width:320px">
+        <header class="kopf206-leiste">
+          <div class="kopf206-marke">kanbanE <span class="kopf206-adresse">127.0.0.1:12345</span></div>
+          <div class="kopf206-wahl">
+            <button class="kopf206-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="kopf206-titel">Entwicklung</span></button>
           </div>
-        </div>
-      </header>
-      <main class="haupt">
-      <section class="startseite" aria-labelledby="angemeldet-kopfzeile-hell-h">
-        <h2 id="angemeldet-kopfzeile-hell-h">kanbanE</h2>
-        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
-      </section>
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Dunkel · 1120 px</p>
-      <div class="bild" data-theme="dark" style="width:1120px" data-zustand="angemeldet-kopfzeile-dunkel">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-dunkel-konto" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
-          <div class="konto" id="angemeldet-kopfzeile-dunkel-konto" role="menu" aria-label="Konto von mi">
-            <a class="konto-eintrag zeigt-fokus" href="#passwort-eingabe" role="menuitem">Passwort ändern</a>
-            <button class="konto-eintrag" type="button" role="menuitem">Abmelden</button>
+          <div class="kopf206-rechts">
+            <a class="kopf206-rechte" href="D0009.dc.html#rechte-liste">Rechte</a>
+            <button class="kopf206-konto" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-light-320-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kopf206-kurzname">wwwwwwwwwwwwwwwwwwwwwwww…</span></button>
+            <div class="kopf206-menue" id="angemeldet-kopfzeile-light-320-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+              <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+              <a class="kopf206-eintrag zeigt-fokus" href="D0003.dc.html#passwort-eingabe" role="menuitem">Passwort ändern</a>
+              <a class="kopf206-eintrag" href="#/personen" role="menuitem">Personen</a>
+              <a class="kopf206-eintrag" href="#/instanz/signale" role="menuitem">Einstellungen der Instanz</a>
+              <a class="kopf206-eintrag" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+              <button class="kopf206-eintrag" type="button" role="menuitem">Abmelden</button>
+            </div>
+            <button class="kopf206-info" type="button" aria-expanded="false">Info</button>
           </div>
-        </div>
-      </header>
-      <main class="haupt">
-      <section class="startseite" aria-labelledby="angemeldet-kopfzeile-dunkel-h">
-        <h2 id="angemeldet-kopfzeile-dunkel-h">kanbanE</h2>
-        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
-      </section>
-      </main>
+        </header>
       </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Hell · 360 px</p>
-      <div class="bild s360 passwort-ansicht" data-theme="light" data-zustand="angemeldet-kopfzeile-360">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-360-konto" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
-          <div class="konto" id="angemeldet-kopfzeile-360-konto" role="menu" aria-label="Konto von mi">
-            <a class="konto-eintrag zeigt-fokus" href="#passwort-eingabe" role="menuitem">Passwort ändern</a>
-            <button class="konto-eintrag" type="button" role="menuitem">Abmelden</button>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 320 px · Touch</figcaption>
+      <div class="kopf206 zeiger-grob" data-theme="dark" data-zustand="angemeldet-kopfzeile-dark-320" style="width:320px">
+        <header class="kopf206-leiste">
+          <div class="kopf206-marke">kanbanE <span class="kopf206-adresse">127.0.0.1:12345</span></div>
+          <div class="kopf206-wahl">
+            <button class="kopf206-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="kopf206-titel">Entwicklung</span></button>
           </div>
-        </div>
-      </header>
-      <main class="haupt">
-      <section class="startseite" aria-labelledby="angemeldet-kopfzeile-360-h">
-        <h2 id="angemeldet-kopfzeile-360-h">kanbanE</h2>
-        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
-      </section>
-      </main>
-      </div>
-    </div>
-    <div class="fall"><p class="fall-titel">Dunkel · 360 px</p>
-      <div class="bild s360 passwort-ansicht" data-theme="dark" data-zustand="angemeldet-kopfzeile-dunkel-360">
-      <header class="kz">
-        <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
-        <div class="rechts">
-          <button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-dunkel-360-konto" aria-label="Konto von mi"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>mi</button>
-          <div class="konto" id="angemeldet-kopfzeile-dunkel-360-konto" role="menu" aria-label="Konto von mi">
-            <a class="konto-eintrag zeigt-fokus" href="#passwort-eingabe" role="menuitem">Passwort ändern</a>
-            <button class="konto-eintrag" type="button" role="menuitem">Abmelden</button>
+          <div class="kopf206-rechts">
+            <a class="kopf206-rechte" href="D0009.dc.html#rechte-liste">Rechte</a>
+            <button class="kopf206-konto" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-dark-320-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kopf206-kurzname">wwwwwwwwwwwwwwwwwwwwwwww…</span></button>
+            <div class="kopf206-menue" id="angemeldet-kopfzeile-dark-320-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+              <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+              <a class="kopf206-eintrag zeigt-fokus" href="D0003.dc.html#passwort-eingabe" role="menuitem">Passwort ändern</a>
+              <a class="kopf206-eintrag" href="#/personen" role="menuitem">Personen</a>
+              <a class="kopf206-eintrag" href="#/instanz/signale" role="menuitem">Einstellungen der Instanz</a>
+              <a class="kopf206-eintrag" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+              <button class="kopf206-eintrag" type="button" role="menuitem">Abmelden</button>
+            </div>
+            <button class="kopf206-info" type="button" aria-expanded="false">Info</button>
           </div>
-        </div>
-      </header>
-      <main class="haupt">
-      <section class="startseite" aria-labelledby="angemeldet-kopfzeile-dunkel-360-h">
-        <h2 id="angemeldet-kopfzeile-dunkel-360-h">kanbanE</h2>
-        <p>Die Instanz läuft. Die Oberfläche wächst mit den nächsten Slots.</p>
-      </section>
-      </main>
+        </header>
       </div>
-    </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+      <div class="kopf206 zeiger-grob" data-theme="light" data-zustand="angemeldet-kopfzeile-360" style="width:360px">
+        <header class="kopf206-leiste">
+          <div class="kopf206-marke">kanbanE <span class="kopf206-adresse">127.0.0.1:12345</span></div>
+          <div class="kopf206-wahl">
+            <button class="kopf206-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="kopf206-titel">Entwicklung</span></button>
+          </div>
+          <div class="kopf206-rechts">
+            <a class="kopf206-rechte" href="D0009.dc.html#rechte-liste">Rechte</a>
+            <button class="kopf206-konto" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-360-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kopf206-kurzname">wwwwwwwwwwwwwwwwwwwwwwww…</span></button>
+            <div class="kopf206-menue" id="angemeldet-kopfzeile-360-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+              <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+              <a class="kopf206-eintrag zeigt-fokus" href="D0003.dc.html#passwort-eingabe" role="menuitem">Passwort ändern</a>
+              <a class="kopf206-eintrag" href="#/personen" role="menuitem">Personen</a>
+              <a class="kopf206-eintrag" href="#/instanz/signale" role="menuitem">Einstellungen der Instanz</a>
+              <a class="kopf206-eintrag" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+              <button class="kopf206-eintrag" type="button" role="menuitem">Abmelden</button>
+            </div>
+            <button class="kopf206-info" type="button" aria-expanded="false">Info</button>
+          </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+      <div class="kopf206 zeiger-grob" data-theme="dark" data-zustand="angemeldet-kopfzeile-dunkel-360" style="width:360px">
+        <header class="kopf206-leiste">
+          <div class="kopf206-marke">kanbanE <span class="kopf206-adresse">127.0.0.1:12345</span></div>
+          <div class="kopf206-wahl">
+            <button class="kopf206-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="kopf206-titel">Entwicklung</span></button>
+          </div>
+          <div class="kopf206-rechts">
+            <a class="kopf206-rechte" href="D0009.dc.html#rechte-liste">Rechte</a>
+            <button class="kopf206-konto" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-dunkel-360-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kopf206-kurzname">wwwwwwwwwwwwwwwwwwwwwwww…</span></button>
+            <div class="kopf206-menue" id="angemeldet-kopfzeile-dunkel-360-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+              <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+              <a class="kopf206-eintrag zeigt-fokus" href="D0003.dc.html#passwort-eingabe" role="menuitem">Passwort ändern</a>
+              <a class="kopf206-eintrag" href="#/personen" role="menuitem">Personen</a>
+              <a class="kopf206-eintrag" href="#/instanz/signale" role="menuitem">Einstellungen der Instanz</a>
+              <a class="kopf206-eintrag" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+              <button class="kopf206-eintrag" type="button" role="menuitem">Abmelden</button>
+            </div>
+            <button class="kopf206-info" type="button" aria-expanded="false">Info</button>
+          </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 601 px · Maus</figcaption>
+      <div class="kopf206 zeiger-fein" data-theme="light" data-zustand="angemeldet-kopfzeile-light-601" style="width:601px">
+        <header class="kopf206-leiste">
+          <div class="kopf206-marke">kanbanE <span class="kopf206-adresse">127.0.0.1:12345</span></div>
+          <div class="kopf206-wahl">
+            <button class="kopf206-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="kopf206-titel">Entwicklung</span></button>
+          </div>
+          <div class="kopf206-rechts">
+            <a class="kopf206-rechte" href="D0009.dc.html#rechte-liste">Rechte</a>
+            <button class="kopf206-konto" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-light-601-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kopf206-kurzname">wwwwwwwwwwwwwwwwwwwwwwww…</span></button>
+            <div class="kopf206-menue" id="angemeldet-kopfzeile-light-601-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+              <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+              <a class="kopf206-eintrag zeigt-fokus" href="D0003.dc.html#passwort-eingabe" role="menuitem">Passwort ändern</a>
+              <a class="kopf206-eintrag" href="#/personen" role="menuitem">Personen</a>
+              <a class="kopf206-eintrag" href="#/instanz/signale" role="menuitem">Einstellungen der Instanz</a>
+              <a class="kopf206-eintrag" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+              <button class="kopf206-eintrag" type="button" role="menuitem">Abmelden</button>
+            </div>
+            <button class="kopf206-info" type="button" aria-expanded="false">Info</button>
+          </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 601 px · Maus</figcaption>
+      <div class="kopf206 zeiger-fein" data-theme="dark" data-zustand="angemeldet-kopfzeile-dark-601" style="width:601px">
+        <header class="kopf206-leiste">
+          <div class="kopf206-marke">kanbanE <span class="kopf206-adresse">127.0.0.1:12345</span></div>
+          <div class="kopf206-wahl">
+            <button class="kopf206-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="kopf206-titel">Entwicklung</span></button>
+          </div>
+          <div class="kopf206-rechts">
+            <a class="kopf206-rechte" href="D0009.dc.html#rechte-liste">Rechte</a>
+            <button class="kopf206-konto" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-dark-601-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kopf206-kurzname">wwwwwwwwwwwwwwwwwwwwwwww…</span></button>
+            <div class="kopf206-menue" id="angemeldet-kopfzeile-dark-601-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+              <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+              <a class="kopf206-eintrag zeigt-fokus" href="D0003.dc.html#passwort-eingabe" role="menuitem">Passwort ändern</a>
+              <a class="kopf206-eintrag" href="#/personen" role="menuitem">Personen</a>
+              <a class="kopf206-eintrag" href="#/instanz/signale" role="menuitem">Einstellungen der Instanz</a>
+              <a class="kopf206-eintrag" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+              <button class="kopf206-eintrag" type="button" role="menuitem">Abmelden</button>
+            </div>
+            <button class="kopf206-info" type="button" aria-expanded="false">Info</button>
+          </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px · Maus</figcaption>
+      <div class="kopf206 zeiger-fein" data-theme="light" data-zustand="angemeldet-kopfzeile-hell" style="width:1120px">
+        <header class="kopf206-leiste">
+          <div class="kopf206-marke">kanbanE <span class="kopf206-adresse">127.0.0.1:12345</span></div>
+          <div class="kopf206-wahl">
+            <button class="kopf206-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="kopf206-titel">Entwicklung</span></button>
+          </div>
+          <div class="kopf206-rechts">
+            <a class="kopf206-rechte" href="D0009.dc.html#rechte-liste">Rechte</a>
+            <button class="kopf206-konto" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-hell-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kopf206-kurzname">wwwwwwwwwwwwwwwwwwwwwwww…</span></button>
+            <div class="kopf206-menue" id="angemeldet-kopfzeile-hell-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+              <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+              <a class="kopf206-eintrag zeigt-fokus" href="D0003.dc.html#passwort-eingabe" role="menuitem">Passwort ändern</a>
+              <a class="kopf206-eintrag" href="#/personen" role="menuitem">Personen</a>
+              <a class="kopf206-eintrag" href="#/instanz/signale" role="menuitem">Einstellungen der Instanz</a>
+              <a class="kopf206-eintrag" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+              <button class="kopf206-eintrag" type="button" role="menuitem">Abmelden</button>
+            </div>
+            <button class="kopf206-info" type="button" aria-expanded="false">Info</button>
+          </div>
+        </header>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px · Maus</figcaption>
+      <div class="kopf206 zeiger-fein" data-theme="dark" data-zustand="angemeldet-kopfzeile-dunkel" style="width:1120px">
+        <header class="kopf206-leiste">
+          <div class="kopf206-marke">kanbanE <span class="kopf206-adresse">127.0.0.1:12345</span></div>
+          <div class="kopf206-wahl">
+            <button class="kopf206-umschalter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Board-Umschalter: Entwicklung"><span class="kopf206-titel">Entwicklung</span></button>
+          </div>
+          <div class="kopf206-rechts">
+            <a class="kopf206-rechte" href="D0009.dc.html#rechte-liste">Rechte</a>
+            <button class="kopf206-konto" type="button" aria-haspopup="menu" aria-expanded="true" aria-controls="angemeldet-kopfzeile-dunkel-konto" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kopf206-kurzname">wwwwwwwwwwwwwwwwwwwwwwww…</span></button>
+            <div class="kopf206-menue" id="angemeldet-kopfzeile-dunkel-konto" role="menu" aria-label="Konto von wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww">
+              <div class="kopf206-name" role="presentation">wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww</div>
+              <a class="kopf206-eintrag zeigt-fokus" href="D0003.dc.html#passwort-eingabe" role="menuitem">Passwort ändern</a>
+              <a class="kopf206-eintrag" href="#/personen" role="menuitem">Personen</a>
+              <a class="kopf206-eintrag" href="#/instanz/signale" role="menuitem">Einstellungen der Instanz</a>
+              <a class="kopf206-eintrag" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+              <button class="kopf206-eintrag" type="button" role="menuitem">Abmelden</button>
+            </div>
+            <button class="kopf206-info" type="button" aria-expanded="false">Info</button>
+          </div>
+        </header>
+      </div>
+    </figure>
   </div>
 </section>
 
@@ -2985,12 +3147,13 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       weil <code>--kd-accent</code> auf dem Fehlerhintergrund im Dunkeln nur 2,87:1 erreicht. Heute setzt
       <code>kd-base.css</code> den Ring am Feld mit <code>offset:-1px</code> innen — das ersetzt diese eine Regel.</li>
     <li><b>Abmelden</b> steht als Kontomenü in der Kopfzeile jeder angemeldeten Seite (M3 Top App Bar, klein):
-      Kontoknopf mit Anmeldename und Personensymbol, Menü darunter mit „Passwort ändern“ vor „Abmelden“
+      Kontoknopf mit Personensymbol und ab 601 px dem ggf. gekürzten Anmeldenamen; im Menü steht der volle
+      Name als nicht auswählbare Zeile vor der ersten Aktion „Passwort ändern“
       (<code>aria-haspopup="menu"</code>, <code>aria-expanded</code>, <code>role="menu"</code>/<code>menuitem</code>;
       Öffnen setzt den Fokus auf „Passwort ändern“, <kbd>Esc</kbd> schließt und gibt den Fokus zurück, Klick daneben
       schließt). Ein Klick auf „Abmelden“ ruft <code>DELETE /api/sitzung</code>; <b>erst eine 204-Antwort</b>
       verwirft den Zustand der Seite und zeigt <code>#zustand-abgemeldet</code>. 5xx, eine andere Antwort oder
-      ein Verbindungsabbruch ändern nichts: die Seite bleibt stehen, <code>mi</code> bleibt in der Kopfzeile,
+      ein Verbindungsabbruch ändern nichts: die Seite und der Kontoknopf bleiben stehen,
       und der Streifen aus <code>#zustand-abmelden-fehlgeschlagen</code> sagt in <code>role="alert"</code>
       „Abmelden hat nicht geklappt. Deine Sitzung ist möglicherweise noch aktiv.“ mit dem Knopf „Erneut
       versuchen“; der Eintrag „Abmelden“ ist wieder bedienbar. Der Streifen blendet sich nicht selbst aus —
