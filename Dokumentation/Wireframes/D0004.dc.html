@@ -44,7 +44,8 @@
 }
 [data-theme="dark"],#rueckweg:has(#rueckweg-dunkel:checked) .bild,
 .kuerzel-bereich:has(#benutzer-kuerzel-dunkel:checked) .kuerzel-bild,
-.anwendungen-kuerzel-bereich:has(#anwendungen-kuerzel-dunkel:checked) .anw-kuerzel-bild{color-scheme:dark;
+.anwendungen-kuerzel-bereich:has(#anwendungen-kuerzel-dunkel:checked) .anw-kuerzel-bild,
+#remotes-entwurf:has(#remotes-dunkel:checked) .bild{color-scheme:dark;
 --kd-bg:oklch(0.2 0.012 255);--kd-surface:oklch(0.25 0.014 255);--kd-sunken:oklch(0.17 0.01 255);
 --kd-line:oklch(0.33 0.016 255);--kd-line-strong:oklch(0.42 0.018 255);
 --kd-text:oklch(0.92 0.008 250);--kd-muted:oklch(0.74 0.014 250);
@@ -480,6 +481,72 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .anw-kuerzel-bild .anw-knoepfe{grid-column:1/-1;justify-content:flex-start}
 }
 section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
+
+/* R00058: ein responsives Bild je Zustand. Die Vorschauwahl gehört zum Artboard, nicht zur Maske. */
+#remotes-entwurf .bild{width:1120px;max-width:100%;margin-top:var(--kd-s4);container-type:inline-size}
+#remotes-entwurf:has(#remotes-360:checked) .bild{width:360px;--kd-ziel:48px}
+#remotes-entwurf:has(#remotes-320:checked) .bild{width:320px;--kd-ziel:48px}
+.remote-vorschauwahl{display:flex;flex-wrap:wrap;gap:var(--kd-s3);margin:var(--kd-s4) 0}
+.remote-vorschauwahl fieldset{margin:0;border:1px solid var(--kd-line-strong)}
+.remote-bild :is(code,.mono,.remote-umbruch){overflow-wrap:anywhere;min-width:0}
+.remote-bild .seite a{min-height:var(--kd-row)}
+.remote-bild .rahmen{min-height:440px}
+.remote-bild .remote-bereich{display:none}
+.remote-bild .ab-kopf{justify-content:space-between}
+.remote-bild .ab-hilfe{flex:1 0 100%;max-width:none}
+.remote-liste{background:var(--kd-surface);border:1px solid var(--kd-line)}
+.remote-zeile{display:grid;grid-template-columns:5rem minmax(0,1fr) max-content;gap:var(--kd-s3) var(--kd-s4);
+  align-items:start;padding:var(--kd-s4);border-bottom:1px solid var(--kd-line)}
+.remote-zeile:last-child{border-bottom:0}
+.remote-zeile > .mono{color:var(--kd-muted)}
+.remote-zeile .meldung{grid-column:2/-1}
+.remote-aktionen,.remote-kopie{display:flex;align-items:center;flex-wrap:wrap;gap:var(--kd-s3)}
+.remote-metadaten{display:grid;gap:var(--kd-s2);min-width:0}
+.remote-metadaten b{font-weight:600}
+.remote-label{color:var(--kd-muted);font-size:12px}
+.remote-bild .remote-mit-dialog{display:grid}
+.remote-mit-dialog > *{grid-area:1/1;min-width:0}
+.remote-bild .over{position:relative;padding:var(--kd-s6) var(--kd-s5)}
+.remote-bild .dlg{min-width:0}
+.remote-bild .dlg-fuss{flex-wrap:wrap}
+.remote-bild :is(.inp,.btn){border-color:var(--kd-c-grey-line)}
+.remote-bild .fehler,.remote-bild .btn-gefahr{border-color:var(--kd-status-error)}
+.remote-bild .btn-haupt{background:var(--kd-accent-weak);color:var(--kd-accent-ink);border-color:var(--kd-accent-ink)}
+.remote-bild .btn-haupt:hover{background:var(--kd-sunken)}
+.remote-bild [aria-disabled="true"].btn{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.remote-bild :is(.btn,.inp,.remote-zeile):is(:focus-visible,.zeigt-fokus){
+  outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.remote-bild .remote-zeile:is(:focus-visible,.zeigt-fokus){outline-offset:-2px}
+.remote-status,.remote-adresse{margin:0;padding:var(--kd-s3) var(--kd-s4);background:var(--kd-sunken)}
+.remote-status{border-inline-start:2px solid var(--kd-accent-ink)}
+.remote-adresse{display:grid;gap:var(--kd-s2)}
+.remote-gruppe{min-inline-size:0;margin:0;padding:0;border:0;display:grid;gap:var(--kd-s3)}
+.remote-gruppe legend{font-weight:600;margin-bottom:var(--kd-s2)}
+.remote-bild .meldung p,.remote-bild .dlg-inhalt > p{margin:0}
+.remote-bild .dlg-inhalt > .leer{margin:0}
+.remote-zuordnung{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--kd-s3) var(--kd-s4);
+  border:1px solid var(--kd-line);padding:var(--kd-s4)}
+.remote-zuordnung .feld{min-width:0}
+.remote-zuordnung .remote-aktionen{grid-column:1/-1;justify-content:space-between}
+.remote-radio{display:inline-flex;align-items:center;gap:var(--kd-s3);min-block-size:var(--kd-ziel)}
+.remote-radio input{margin:0;accent-color:var(--kd-accent-ink)}
+.remote-radio input:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+@container (width < 600px){
+  .remote-bild :is(.kz-nav,.modus,.seite){display:none}
+  .remote-bild .remote-bereich{display:flex;align-items:center;gap:var(--kd-s3);
+    padding:var(--kd-s2) var(--kd-s4);border-bottom:1px solid var(--kd-line)}
+  .remote-bereich .inp{width:auto;max-width:100%}
+  .remote-bild .rahmen{display:block;min-height:0}
+  .remote-bild .inhalt{padding:var(--kd-s4) var(--kd-s4) var(--kd-s5)}
+  .remote-zeile,.remote-zuordnung{grid-template-columns:minmax(0,1fr)}
+  .remote-zeile .meldung{grid-column:1}
+  .remote-bild .remote-mit-dialog > [inert],.remote-bild:has(.remote-mit-dialog) > .fuss{display:none}
+  .remote-bild:has(.remote-mit-dialog) > .kz{display:none}
+  .remote-bild .over{padding:0}
+  .remote-bild .dlg{width:100%;border:0;box-shadow:none}
+  .remote-bild .dlg :is(.dlg-kopf,.dlg-inhalt,.dlg-fuss){padding-inline:var(--kd-s4)}
+  .remote-bild .dlg-fuss .btn{flex:1 1 auto}
+}
 </style>
 </helmet>
 </head>
@@ -601,6 +668,13 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
     <li><a href="#ablage-403">Kein Zugriff</a></li>
     <li><a href="#ablage-fehlgeschlagen">Ändern fehlgeschlagen</a></li>
     <li><a href="#ablage-notiz">Notiz für den Bau</a></li>
+  </ol>
+  <p class="verz-lbl">Git-Remotes und Zuordnungen (I0204 / I0205)</p>
+  <ol class="verz" aria-label="Git-Remotes und Zuordnungen">
+    <li><a href="#git-remotes-liste">Git-Remotes</a></li>
+    <li><a href="#anwendung-remotes-liste">Anwendungen mit Klon-Adresse</a></li>
+    <li><a href="#remotes-entwurf">Vorschauwahl und alle Zustände</a></li>
+    <li><a href="#git-remotes-notiz">Notiz für den Bau</a></li>
   </ol>
 </header>
 
@@ -26380,6 +26454,2051 @@ Die API-Keys des Benutzers pausieren, bis er das Passwort geändert hat.</p><div
       Ereignis, nicht aus dem aktuellen Kürzel. Kürzel, Namen und Ereigniswerte als Text. Die Änderung
       berührt den Anmeldenamen nicht.</li>
     <li><b>Vorschläge:</b> Wortlaute und Zeichnung gehen vor B0625 an den Product Owner. Keine Freigabe vorweggenommen.</li>
+  </ul>
+</section>
+
+</div>
+
+<!-- R00058: Zeichnungen Git-Remotes und Zuordnungen -->
+<div id="remotes-entwurf">
+<section class="noten" aria-labelledby="remotes-entwurf-titel">
+  <h2 id="remotes-entwurf-titel">R00058 · Git-Remotes und Zuordnungen</h2>
+  <p>Statische Zustandsbilder. Die Vorschauwahl ändert alle folgenden Bilder; die Dialoge zeigen keine Produktionslogik.</p>
+  <div class="remote-vorschauwahl">
+    <fieldset><legend>Farbschema</legend><label><input id="remotes-hell" type="radio" name="remote-theme" checked> Hell</label>
+      <label><input id="remotes-dunkel" type="radio" name="remote-theme"> Dunkel</label></fieldset>
+    <fieldset><legend>Breite</legend><label><input id="remotes-1120" type="radio" name="remote-breite" checked> 1120 px</label>
+      <label><input id="remotes-360" type="radio" name="remote-breite"> 360 px</label>
+      <label><input id="remotes-320" type="radio" name="remote-breite"> 320 px</label></fieldset>
+  </div>
+
+<p class="verz-lbl">Git-Remotes</p>
+<ol class="verz" aria-label="Git-Remotes">
+
+  <li><a href="#git-remotes-liste">Liste</a></li>
+
+  <li><a href="#git-remotes-leer">Keine Git-Remotes</a></li>
+
+  <li><a href="#git-remotes-laedt">Lädt</a></li>
+
+  <li><a href="#git-remotes-ladefehler">Laden fehlgeschlagen</a></li>
+
+  <li><a href="#git-remotes-fremdtext">Fremdtext und lange Basis</a></li>
+
+  <li><a href="#git-remotes-anlegen">Anlegen</a></li>
+
+  <li><a href="#git-remotes-aendern-basis-1">Ändern · Basis · 1</a></li>
+
+  <li><a href="#git-remotes-aendern-basis-2">Ändern · Basis · 2</a></li>
+
+  <li><a href="#git-remotes-aendern-kuerzel-1">Ändern · Kürzel · 1</a></li>
+
+  <li><a href="#git-remotes-aendern-kuerzel-2">Ändern · Kürzel · 2</a></li>
+
+  <li><a href="#git-remotes-aendern-beides-1">Ändern · Basis und Kürzel · 1</a></li>
+
+  <li><a href="#git-remotes-aendern-beides-2">Ändern · Basis und Kürzel · 2</a></li>
+
+  <li><a href="#git-remotes-aendern-ohne-nutzung">Ändern · 0 Anwendungen</a></li>
+
+  <li><a href="#git-remotes-aendern-name">Ändern · nur Name</a></li>
+
+  <li><a href="#git-remotes-aendern-zurueckgesetzt">Ändern · Basis und Kürzel zurückgesetzt</a></li>
+
+  <li><a href="#git-remotes-sendet">Speichert</a></li>
+
+  <li><a href="#git-remotes-basis-zugangsdaten">Abweisung · Zugangsdaten</a></li>
+
+  <li><a href="#git-remotes-basis-ungueltig">Abweisung · Form</a></li>
+
+  <li><a href="#git-remotes-kuerzel-vergeben">Abweisung · Kürzel vergeben</a></li>
+
+  <li><a href="#git-remotes-name-vergeben">Abweisung · Name vergeben</a></li>
+
+  <li><a href="#git-remotes-entfernen">Entfernen bestätigen</a></li>
+
+  <li><a href="#git-remotes-in-gebrauch">Abweisung · in Gebrauch</a></li>
+
+  <li><a href="#git-remotes-nicht-gefunden">Remote inzwischen entfernt</a></li>
+
+</ol>
+
+<p class="verz-lbl">Anwendungen · Zuordnungen</p>
+<ol class="verz" aria-label="Anwendungen · Zuordnungen">
+
+  <li><a href="#anwendung-remotes-liste">Anwendungen mit Klon-Adresse</a></li>
+
+  <li><a href="#anwendung-remotes-kopiert">Adresse kopiert</a></li>
+
+  <li><a href="#anwendung-remotes-leer">Remotes · keine Zuordnung</a></li>
+
+  <li><a href="#anwendung-remotes-eine">Remotes · eine Zuordnung</a></li>
+
+  <li><a href="#anwendung-remotes-zwei">Remotes · zwei Zuordnungen</a></li>
+
+  <li><a href="#anwendung-remotes-lange-adresse">Remotes · lange Adresse</a></li>
+
+  <li><a href="#anwendung-remotes-pfad-ungueltig">Remotes · Pfad abgewiesen</a></li>
+
+  <li><a href="#anwendung-remotes-klonquelle-ungueltig">Remotes · Klonquelle fehlt</a></li>
+
+  <li><a href="#anwendung-remotes-remote-unbekannt">Remotes · Remote unbekannt</a></li>
+
+  <li><a href="#anwendung-remotes-sendet">Remotes · speichert</a></li>
+
+  <li><a href="#anwendung-remotes-alternative">Alternative · im Dialog „Ändern“</a></li>
+
+</ol>
+
+</section>
+
+<section class="bst" id="git-remotes-liste">
+  <div class="bst-kopf"><h2>Liste <span class="id">#git-remotes-liste</span></h2>
+    <p>Nach dem Anlegen steht der Fokus auf der neuen Zeile „gitlab“. Die Zahl meint Anwendungen, nicht Klonquellen.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-liste">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-liste-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-liste-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile zeigt-fokus" role="listitem" tabindex="-1">
+  <span class="mono">gitlab</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitLab</b><code>git@gitlab.com:team/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitlab: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitlab: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-leer">
+  <div class="bst-kopf"><h2>Keine Git-Remotes <span class="id">#git-remotes-leer</span></h2>
+    <p>„+ Git-Remote“ bleibt als Einstieg sichtbar.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-leer">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-leer-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-leer-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="leer">Noch keine Git-Remotes eingetragen.</div>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-laedt">
+  <div class="bst-kopf"><h2>Lädt <span class="id">#git-remotes-laedt</span></h2>
+    <p>Bis zur Antwort keinen leeren Bestand vortäuschen.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-laedt">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-laedt-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-laedt-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="lade" role="status">Git-Remotes werden geladen …</div>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-ladefehler">
+  <div class="bst-kopf"><h2>Laden fehlgeschlagen <span class="id">#git-remotes-ladefehler</span></h2>
+    <p>Erneut versuchen lädt nur die Liste.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-ladefehler">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-ladefehler-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-ladefehler-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="meldung"><p class="remote-status-text" role="alert">Die Git-Remotes konnten nicht geladen werden.</p><div><button type="button" class="btn " >Erneut versuchen</button></div></div>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-fremdtext">
+  <div class="bst-kopf"><h2>Fremdtext und lange Basis <span class="id">#git-remotes-fremdtext</span></h2>
+    <p>Der Name wird wörtlich angezeigt; die Basis läuft um, ohne abgeschnitten zu werden.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-fremdtext">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-fremdtext-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-fremdtext-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">probe</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">&lt;b&gt;Fremdtext&lt;/b&gt;</b><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote probe: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote probe: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-anlegen">
+  <div class="bst-kopf"><h2>Anlegen <span class="id">#git-remotes-anlegen</span></h2>
+    <p>Kürzel, Name und Basis; die drei Formen und die Zugangsdaten-Hilfe stehen dauerhaft unter Basis.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-anlegen">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-anlegen-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-anlegen-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-anlegen-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-anlegen-titel">Git-Remote anlegen</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-anlegen-kuerzel">Kürzel</label>
+<input id="git-remotes-anlegen-kuerzel" type="text" class="inp mono" value="" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-anlegen-name">Name</label>
+<input id="git-remotes-anlegen-name" type="text" class="inp" value="" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-anlegen-basis">Basis</label>
+<input id="git-remotes-anlegen-basis" type="text" class="inp mono" value="" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-anlegen-basis-hilfe">
+<p class="hilfe" id="git-remotes-anlegen-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Anlegen</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-basis-1">
+  <div class="bst-kopf"><h2>Ändern · Basis · 1 <span class="id">#git-remotes-aendern-basis-1</span></h2>
+    <p>Die Hinweiszeile wird angesagt; „Speichern“ bleibt ein Schritt.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-basis-1">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-basis-1-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-basis-1-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-basis-1-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-basis-1-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-basis-1-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-basis-1-kuerzel" type="text" class="inp mono" value="gitnas" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-basis-1-name">Name</label>
+<input id="git-remotes-aendern-basis-1-name" type="text" class="inp" value="Git NAS" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-basis-1-basis">Basis</label>
+<input id="git-remotes-aendern-basis-1-basis" type="text" class="inp mono" value="ssh://gitnas2/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-basis-1-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-basis-1-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+<p class="remote-status" role="status">Diese Änderung wirkt auf 1 Anwendung: Agenten erhalten sofort die neue Klon-Adresse.</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-basis-2">
+  <div class="bst-kopf"><h2>Ändern · Basis · 2 <span class="id">#git-remotes-aendern-basis-2</span></h2>
+    <p>Die Hinweiszeile wird angesagt; „Speichern“ bleibt ein Schritt.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-basis-2">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-basis-2-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-basis-2-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">2 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-basis-2-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-basis-2-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-basis-2-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-basis-2-kuerzel" type="text" class="inp mono" value="gitnas" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-basis-2-name">Name</label>
+<input id="git-remotes-aendern-basis-2-name" type="text" class="inp" value="Git NAS" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-basis-2-basis">Basis</label>
+<input id="git-remotes-aendern-basis-2-basis" type="text" class="inp mono" value="ssh://gitnas2/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-basis-2-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-basis-2-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+<p class="remote-status" role="status">Diese Änderung wirkt auf 2 Anwendungen: Agenten erhalten sofort die neuen Klon-Adressen.</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-kuerzel-1">
+  <div class="bst-kopf"><h2>Ändern · Kürzel · 1 <span class="id">#git-remotes-aendern-kuerzel-1</span></h2>
+    <p>Die Hinweiszeile wird angesagt; „Speichern“ bleibt ein Schritt.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-kuerzel-1">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-kuerzel-1-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-kuerzel-1-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-kuerzel-1-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-kuerzel-1-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-kuerzel-1-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-kuerzel-1-kuerzel" type="text" class="inp mono" value="gitnas2" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-kuerzel-1-name">Name</label>
+<input id="git-remotes-aendern-kuerzel-1-name" type="text" class="inp" value="Git NAS" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-kuerzel-1-basis">Basis</label>
+<input id="git-remotes-aendern-kuerzel-1-basis" type="text" class="inp mono" value="ssh://gitnas/srv/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-kuerzel-1-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-kuerzel-1-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+<p class="remote-status" role="status">Diese Änderung wirkt auf 1 Anwendung: Agenten sehen sofort das neue Kürzel.</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-kuerzel-2">
+  <div class="bst-kopf"><h2>Ändern · Kürzel · 2 <span class="id">#git-remotes-aendern-kuerzel-2</span></h2>
+    <p>Die Hinweiszeile wird angesagt; „Speichern“ bleibt ein Schritt.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-kuerzel-2">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-kuerzel-2-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-kuerzel-2-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">2 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-kuerzel-2-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-kuerzel-2-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-kuerzel-2-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-kuerzel-2-kuerzel" type="text" class="inp mono" value="gitnas2" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-kuerzel-2-name">Name</label>
+<input id="git-remotes-aendern-kuerzel-2-name" type="text" class="inp" value="Git NAS" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-kuerzel-2-basis">Basis</label>
+<input id="git-remotes-aendern-kuerzel-2-basis" type="text" class="inp mono" value="ssh://gitnas/srv/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-kuerzel-2-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-kuerzel-2-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+<p class="remote-status" role="status">Diese Änderung wirkt auf 2 Anwendungen: Agenten sehen sofort das neue Kürzel.</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-beides-1">
+  <div class="bst-kopf"><h2>Ändern · Basis und Kürzel · 1 <span class="id">#git-remotes-aendern-beides-1</span></h2>
+    <p>Die Hinweiszeile wird angesagt; „Speichern“ bleibt ein Schritt.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-beides-1">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-beides-1-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-beides-1-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-beides-1-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-beides-1-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-beides-1-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-beides-1-kuerzel" type="text" class="inp mono" value="gitnas2" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-beides-1-name">Name</label>
+<input id="git-remotes-aendern-beides-1-name" type="text" class="inp" value="Git NAS" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-beides-1-basis">Basis</label>
+<input id="git-remotes-aendern-beides-1-basis" type="text" class="inp mono" value="ssh://gitnas2/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-beides-1-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-beides-1-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+<p class="remote-status" role="status">Diese Änderung wirkt auf 1 Anwendung: Agenten erhalten sofort die neue Klon-Adresse und sehen das neue Kürzel.</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-beides-2">
+  <div class="bst-kopf"><h2>Ändern · Basis und Kürzel · 2 <span class="id">#git-remotes-aendern-beides-2</span></h2>
+    <p>Die Hinweiszeile wird angesagt; „Speichern“ bleibt ein Schritt.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-beides-2">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-beides-2-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-beides-2-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">2 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-beides-2-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-beides-2-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-beides-2-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-beides-2-kuerzel" type="text" class="inp mono" value="gitnas2" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-beides-2-name">Name</label>
+<input id="git-remotes-aendern-beides-2-name" type="text" class="inp" value="Git NAS" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-beides-2-basis">Basis</label>
+<input id="git-remotes-aendern-beides-2-basis" type="text" class="inp mono" value="ssh://gitnas2/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-beides-2-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-beides-2-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+<p class="remote-status" role="status">Diese Änderung wirkt auf 2 Anwendungen: Agenten erhalten sofort die neuen Klon-Adressen und sehen das neue Kürzel.</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-ohne-nutzung">
+  <div class="bst-kopf"><h2>Ändern · 0 Anwendungen <span class="id">#git-remotes-aendern-ohne-nutzung</span></h2>
+    <p>Trotz geänderter Basis kein Folgenhinweis.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-ohne-nutzung">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-ohne-nutzung-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-ohne-nutzung-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-ohne-nutzung-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-ohne-nutzung-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-ohne-nutzung-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-ohne-nutzung-kuerzel" type="text" class="inp mono" value="github" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-ohne-nutzung-name">Name</label>
+<input id="git-remotes-aendern-ohne-nutzung-name" type="text" class="inp" value="GitHub" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-ohne-nutzung-basis">Basis</label>
+<input id="git-remotes-aendern-ohne-nutzung-basis" type="text" class="inp mono" value="git@github.com:anderes-team/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-ohne-nutzung-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-ohne-nutzung-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-name">
+  <div class="bst-kopf"><h2>Ändern · nur Name <span class="id">#git-remotes-aendern-name</span></h2>
+    <p>Kein Folgenhinweis, obwohl der Remote verwendet wird.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-name">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-name-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-name-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-name-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-name-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-name-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-name-kuerzel" type="text" class="inp mono" value="gitnas" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-name-name">Name</label>
+<input id="git-remotes-aendern-name-name" type="text" class="inp" value="Git NAS intern" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-name-basis">Basis</label>
+<input id="git-remotes-aendern-name-basis" type="text" class="inp mono" value="ssh://gitnas/srv/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-name-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-name-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-aendern-zurueckgesetzt">
+  <div class="bst-kopf"><h2>Ändern · Basis und Kürzel zurückgesetzt <span class="id">#git-remotes-aendern-zurueckgesetzt</span></h2>
+    <p>Wenn Basis und Kürzel wieder dem gespeicherten Stand entsprechen, verschwindet die Hinweiszeile.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-aendern-zurueckgesetzt">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-aendern-zurueckgesetzt-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-aendern-zurueckgesetzt-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-aendern-zurueckgesetzt-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-aendern-zurueckgesetzt-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-aendern-zurueckgesetzt-kuerzel">Kürzel</label>
+<input id="git-remotes-aendern-zurueckgesetzt-kuerzel" type="text" class="inp mono" value="gitnas" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-zurueckgesetzt-name">Name</label>
+<input id="git-remotes-aendern-zurueckgesetzt-name" type="text" class="inp" value="Git NAS" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-aendern-zurueckgesetzt-basis">Basis</label>
+<input id="git-remotes-aendern-zurueckgesetzt-basis" type="text" class="inp mono" value="ssh://gitnas/srv/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-aendern-zurueckgesetzt-basis-hilfe">
+<p class="hilfe" id="git-remotes-aendern-zurueckgesetzt-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-sendet">
+  <div class="bst-kopf"><h2>Speichert <span class="id">#git-remotes-sendet</span></h2>
+    <p>Ein Request; Fokus am Auslöser, Eingaben bleiben sichtbar.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-sendet">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-sendet-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-sendet-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-sendet-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-sendet-titel">Git-Remote ändern</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-sendet-kuerzel">Kürzel</label>
+<input id="git-remotes-sendet-kuerzel" type="text" class="inp mono" value="gitnas" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-sendet-name">Name</label>
+<input id="git-remotes-sendet-name" type="text" class="inp" value="Git NAS" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-sendet-basis">Basis</label>
+<input id="git-remotes-sendet-basis" type="text" class="inp mono" value="ssh://gitnas2/git/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-sendet-basis-hilfe">
+<p class="hilfe" id="git-remotes-sendet-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+<p class="remote-status" role="status">Diese Änderung wirkt auf 1 Anwendung: Agenten erhalten sofort die neue Klon-Adresse.</p>
+<p class="remote-status" role="status">Git-Remote wird gespeichert …</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " aria-disabled="true">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus" aria-disabled="true">Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-basis-zugangsdaten">
+  <div class="bst-kopf"><h2>Abweisung · Zugangsdaten <span class="id">#git-remotes-basis-zugangsdaten</span></h2>
+    <p>400 remote.basis-zugangsdaten; Eingaben bleiben. Der Satz am Feld enthält nicht den eingegebenen Wert.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-basis-zugangsdaten">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-basis-zugangsdaten-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-basis-zugangsdaten-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-basis-zugangsdaten-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-basis-zugangsdaten-titel">Git-Remote anlegen</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-basis-zugangsdaten-kuerzel">Kürzel</label>
+<input id="git-remotes-basis-zugangsdaten-kuerzel" type="text" class="inp mono" value="gitlab" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-basis-zugangsdaten-name">Name</label>
+<input id="git-remotes-basis-zugangsdaten-name" type="text" class="inp" value="GitLab" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-basis-zugangsdaten-basis">Basis</label>
+<input id="git-remotes-basis-zugangsdaten-basis" type="text" class="inp mono fehler zeigt-fokus" value="https://beispiel:platzhalter@git.example.org/team/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-basis-zugangsdaten-basis-hilfe git-remotes-basis-zugangsdaten-basis-fehler" aria-invalid="true">
+<p class="hilfe" id="git-remotes-basis-zugangsdaten-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+<p class="feldfehler" id="git-remotes-basis-zugangsdaten-basis-fehler" role="alert">Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.</p>
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Anlegen</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-basis-ungueltig">
+  <div class="bst-kopf"><h2>Abweisung · Form <span class="id">#git-remotes-basis-ungueltig</span></h2>
+    <p>400 remote.basis-ungueltig; eigener Text, keine Vermischung mit der Abweisung für Zugangsdaten.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-basis-ungueltig">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-basis-ungueltig-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-basis-ungueltig-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-basis-ungueltig-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-basis-ungueltig-titel">Git-Remote anlegen</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-basis-ungueltig-kuerzel">Kürzel</label>
+<input id="git-remotes-basis-ungueltig-kuerzel" type="text" class="inp mono" value="gitlab" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-basis-ungueltig-name">Name</label>
+<input id="git-remotes-basis-ungueltig-name" type="text" class="inp" value="GitLab" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-basis-ungueltig-basis">Basis</label>
+<input id="git-remotes-basis-ungueltig-basis" type="text" class="inp mono fehler zeigt-fokus" value="git.example.org/team" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-basis-ungueltig-basis-hilfe git-remotes-basis-ungueltig-basis-fehler" aria-invalid="true">
+<p class="hilfe" id="git-remotes-basis-ungueltig-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+<p class="feldfehler" id="git-remotes-basis-ungueltig-basis-fehler" role="alert">Die Basis hat keine zulässige Form. Verwende eine der unten gezeigten Formen.</p>
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Anlegen</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-kuerzel-vergeben">
+  <div class="bst-kopf"><h2>Abweisung · Kürzel vergeben <span class="id">#git-remotes-kuerzel-vergeben</span></h2>
+    <p>409 remote.kuerzel-vergeben; Fehler am Kürzel.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-kuerzel-vergeben">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-kuerzel-vergeben-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-kuerzel-vergeben-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-kuerzel-vergeben-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-kuerzel-vergeben-titel">Git-Remote anlegen</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-kuerzel-vergeben-kuerzel">Kürzel</label>
+<input id="git-remotes-kuerzel-vergeben-kuerzel" type="text" class="inp mono fehler zeigt-fokus" value="github" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-kuerzel-vergeben-kuerzel-fehler" aria-invalid="true">
+<p class="feldfehler" id="git-remotes-kuerzel-vergeben-kuerzel-fehler" role="alert">Dieses Kürzel ist bereits vergeben.</p>
+</div>
+<div class="feld"><label for="git-remotes-kuerzel-vergeben-name">Name</label>
+<input id="git-remotes-kuerzel-vergeben-name" type="text" class="inp" value="Git für Werkzeuge" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-kuerzel-vergeben-basis">Basis</label>
+<input id="git-remotes-kuerzel-vergeben-basis" type="text" class="inp mono" value="git@github.com:organisation/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-kuerzel-vergeben-basis-hilfe">
+<p class="hilfe" id="git-remotes-kuerzel-vergeben-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Anlegen</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-name-vergeben">
+  <div class="bst-kopf"><h2>Abweisung · Name vergeben <span class="id">#git-remotes-name-vergeben</span></h2>
+    <p>409 remote.name-vergeben; Fehler am Namen.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-name-vergeben">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-name-vergeben-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-name-vergeben-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="git-remotes-name-vergeben-titel">
+  <div class="dlg-kopf"><h3 id="git-remotes-name-vergeben-titel">Git-Remote anlegen</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="git-remotes-name-vergeben-kuerzel">Kürzel</label>
+<input id="git-remotes-name-vergeben-kuerzel" type="text" class="inp mono" value="gitwerkzeuge" autocomplete="off" spellcheck="false">
+</div>
+<div class="feld"><label for="git-remotes-name-vergeben-name">Name</label>
+<input id="git-remotes-name-vergeben-name" type="text" class="inp fehler zeigt-fokus" value="GitHub" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-name-vergeben-name-fehler" aria-invalid="true">
+<p class="feldfehler" id="git-remotes-name-vergeben-name-fehler" role="alert">Dieser Name ist bereits vergeben.</p>
+</div>
+<div class="feld"><label for="git-remotes-name-vergeben-basis">Basis</label>
+<input id="git-remotes-name-vergeben-basis" type="text" class="inp mono" value="git@github.com:organisation/" autocomplete="off" spellcheck="false" aria-describedby="git-remotes-name-vergeben-basis-hilfe">
+<p class="hilfe" id="git-remotes-name-vergeben-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Anlegen</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-entfernen">
+  <div class="bst-kopf"><h2>Entfernen bestätigen <span class="id">#git-remotes-entfernen</span></h2>
+    <p>Abbrechen ist zuerst fokussiert und sendet nichts; erst „Entfernen“ sendet.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-entfernen">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-entfernen-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-entfernen-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="git-remotes-entfernen-titel" aria-describedby="git-remotes-entfernen-frage">
+  <div class="dlg-kopf"><h3 id="git-remotes-entfernen-titel">Git-Remote „gitnas“ entfernen?</h3></div>
+  <div class="dlg-inhalt">
+<p id="git-remotes-entfernen-frage">Der Remote wird aus dem Register entfernt.</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn zeigt-fokus" >Abbrechen</button><button type="button" class="btn btn-gefahr" >Entfernen</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-in-gebrauch">
+  <div class="bst-kopf"><h2>Abweisung · in Gebrauch <span class="id">#git-remotes-in-gebrauch</span></h2>
+    <p>409 remote.verwendet: Dialog zu, Meldung in der betroffenen Zeile, Remote bleibt.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-in-gebrauch">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-in-gebrauch-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-in-gebrauch-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+  <div class="meldung"><p class="remote-status-text" role="alert">Der Remote „gitnas“ wird von 1 Anwendung verwendet. Entferne zuerst die Zuordnung.</p></div>
+</div>
+</div>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="git-remotes-nicht-gefunden">
+  <div class="bst-kopf"><h2>Remote inzwischen entfernt <span class="id">#git-remotes-nicht-gefunden</span></h2>
+    <p>404 beim Ändern oder Entfernen; „Neu laden“ liest die Liste, ohne die Aktion zu wiederholen.</p></div>
+<div class="bild remote-bild" data-zustand="git-remotes-nicht-gefunden">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste">Anwendungen</a>
+<a href="#git-remotes-liste" class="an" aria-current="page">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="git-remotes-nicht-gefunden-bereich" class="remote-label">Instanz</label><select class="inp" id="git-remotes-nicht-gefunden-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option>Anwendungen</option><option selected>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Git-Remotes</h2><button type="button" class="btn btn-haupt" >+ Git-Remote</button><p class="ab-hilfe">Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p></div>
+<div class="remote-liste" role="list" aria-label="Git-Remotes">
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">github</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">GitHub</b><code>git@github.com:organisation/</code><span class="remote-label">0 Anwendungen</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote github: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote github: Entfernen">Entfernen</button></div>
+  <div class="meldung"><p class="remote-status-text" role="alert">Der Remote „github“ wurde inzwischen entfernt.</p><div><button type="button" class="btn " >Neu laden</button></div></div>
+</div>
+<div class="remote-zeile" role="listitem" tabindex="-1">
+  <span class="mono">gitnas</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Git NAS</b><code>ssh://gitnas/srv/git/</code><span class="remote-label">1 Anwendung</span></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Remote gitnas: Ändern">Ändern</button><button type="button" class="btn " aria-label="Remote gitnas: Entfernen">Entfernen</button></div>
+</div>
+</div>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-liste">
+  <div class="bst-kopf"><h2>Anwendungen mit Klon-Adresse <span class="id">#anwendung-remotes-liste</span></h2>
+    <p>Nur Zeilen mit Klon-Adresse bieten „Kopieren“. „Remotes“ ist eine eigene Zeilenaktion.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-liste">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-liste-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-liste-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-kopiert">
+  <div class="bst-kopf"><h2>Adresse kopiert <span class="id">#anwendung-remotes-kopiert</span></h2>
+    <p>Nach erfolgreichem Speichern und Kopieren: Rückmeldung neben dem Knopf, kein Link.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-kopiert">
+  <header class="kz">
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+
+  <div class="rahmen">
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-kopiert-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-kopiert-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>git@github.com:organisation/gitreviewA.git</code><div class="remote-kopie"><button type="button" class="btn zeigt-fokus" >Kopieren</button><span role="status">Kopiert.</span></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+
+  <footer class="fuss"><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-leer">
+  <div class="bst-kopf"><h2>Remotes · keine Zuordnung <span class="id">#anwendung-remotes-leer</span></h2>
+    <p>Die leere Liste ist zulässig und hat keine Klonquelle. „Zeile hinzufügen“ startet die erste Zuordnung.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-leer">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-leer-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-leer-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-leer-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-leer-titel">Remotes · gitreviewA (gw)</h3></div>
+  <div class="dlg-inhalt">
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<p class="leer">Noch keine Zuordnungen.</p>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><span>Keine Klon-Adresse.</span></div>
+<div class="remote-metadaten"><b>Notiz</b><span>Keine Notiz.</span></div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-eine">
+  <div class="bst-kopf"><h2>Remotes · eine Zuordnung <span class="id">#anwendung-remotes-eine</span></h2>
+    <p>Der bisherige Repository-Text steht unverändert und schreibgeschützt als Notiz darunter.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-eine">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-eine-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-eine-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-eine-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-eine-titel">Remotes · kanbanD (kd)</h3></div>
+  <div class="dlg-inhalt">
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<fieldset class="remote-gruppe"><legend>Klonquelle</legend><div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-eine-zeile-1-remote">Remote <span class="nur-screen">der Zeile 1</span></label>
+    <select id="anwendung-remotes-eine-zeile-1-remote" class="inp"><option>github · GitHub</option><option selected>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-eine-zeile-1-pfad">Pfad <span class="nur-screen">der Zeile 1</span></label>
+<input id="anwendung-remotes-eine-zeile-1-pfad" type="text" class="inp mono" value="kanbanD.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-eine-klonquelle" checked> klonen von <span class="nur-screen">Zeile 1</span></label>
+    <button type="button" class="btn " aria-label="Zeile 1 entfernen">Zeile entfernen</button></div>
+</div></fieldset>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code></div>
+<div class="remote-metadaten"><b>Notiz</b><code>ssh://host/kanbanD</code></div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-zwei">
+  <div class="bst-kopf"><h2>Remotes · zwei Zuordnungen <span class="id">#anwendung-remotes-zwei</span></h2>
+    <p>Ein Radio-Name für alle Zeilen: Pfeiltasten wechseln die Klonquelle. Die Vorschau folgt der gewählten Zeile.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-zwei">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-zwei-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-zwei-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-zwei-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-zwei-titel">Remotes · gitreviewA (gw)</h3></div>
+  <div class="dlg-inhalt">
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<fieldset class="remote-gruppe"><legend>Klonquelle</legend><div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-zwei-zeile-1-remote">Remote <span class="nur-screen">der Zeile 1</span></label>
+    <select id="anwendung-remotes-zwei-zeile-1-remote" class="inp"><option selected>github · GitHub</option><option>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-zwei-zeile-1-pfad">Pfad <span class="nur-screen">der Zeile 1</span></label>
+<input id="anwendung-remotes-zwei-zeile-1-pfad" type="text" class="inp mono" value="gitreviewA.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-zwei-klonquelle" checked> klonen von <span class="nur-screen">Zeile 1</span></label>
+    <button type="button" class="btn " aria-label="Zeile 1 entfernen">Zeile entfernen</button></div>
+</div>
+<div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-zwei-zeile-2-remote">Remote <span class="nur-screen">der Zeile 2</span></label>
+    <select id="anwendung-remotes-zwei-zeile-2-remote" class="inp"><option>github · GitHub</option><option selected>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-zwei-zeile-2-pfad">Pfad <span class="nur-screen">der Zeile 2</span></label>
+<input id="anwendung-remotes-zwei-zeile-2-pfad" type="text" class="inp mono" value="gitreviewA.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-zwei-klonquelle"> klonen von <span class="nur-screen">Zeile 2</span></label>
+    <button type="button" class="btn " aria-label="Zeile 2 entfernen">Zeile entfernen</button></div>
+</div></fieldset>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><code>git@github.com:organisation/gitreviewA.git</code></div>
+<div class="remote-metadaten"><b>Notiz</b><span>Keine Notiz.</span></div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-lange-adresse">
+  <div class="bst-kopf"><h2>Remotes · lange Adresse <span class="id">#anwendung-remotes-lange-adresse</span></h2>
+    <p>Die Vorschau bricht um, ohne den Wert zu kürzen oder zusätzliche Zeichen einzufügen.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-lange-adresse">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-lange-adresse-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-lange-adresse-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-lange-adresse-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-lange-adresse-titel">Remotes · Integrationswerkzeuge (iw)</h3></div>
+  <div class="dlg-inhalt">
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<fieldset class="remote-gruppe"><legend>Klonquelle</legend><div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-lange-adresse-zeile-1-remote">Remote <span class="nur-screen">der Zeile 1</span></label>
+    <select id="anwendung-remotes-lange-adresse-zeile-1-remote" class="inp"><option selected>gitlang · Git für Integrationswerkzeuge</option><option>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-lange-adresse-zeile-1-pfad">Pfad <span class="nur-screen">der Zeile 1</span></label>
+<input id="anwendung-remotes-lange-adresse-zeile-1-pfad" type="text" class="inp mono" value="werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-lange-adresse-klonquelle" checked> klonen von <span class="nur-screen">Zeile 1</span></label>
+    <button type="button" class="btn " aria-label="Zeile 1 entfernen">Zeile entfernen</button></div>
+</div></fieldset>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code></div>
+<div class="remote-metadaten"><b>Notiz</b><span>Keine Notiz.</span></div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-pfad-ungueltig">
+  <div class="bst-kopf"><h2>Remotes · Pfad abgewiesen <span class="id">#anwendung-remotes-pfad-ungueltig</span></h2>
+    <p>anwendung.pfad-ungueltig: Meldung am betroffenen Pfad; alle Eingaben bleiben.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-pfad-ungueltig">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-pfad-ungueltig-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-pfad-ungueltig-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-pfad-ungueltig-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-pfad-ungueltig-titel">Remotes · gitreviewA (gw)</h3></div>
+  <div class="dlg-inhalt">
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<fieldset class="remote-gruppe"><legend>Klonquelle</legend><div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-pfad-ungueltig-zeile-1-remote">Remote <span class="nur-screen">der Zeile 1</span></label>
+    <select id="anwendung-remotes-pfad-ungueltig-zeile-1-remote" class="inp"><option selected>github · GitHub</option><option>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-pfad-ungueltig-zeile-1-pfad">Pfad <span class="nur-screen">der Zeile 1</span></label>
+<input id="anwendung-remotes-pfad-ungueltig-zeile-1-pfad" type="text" class="inp mono fehler zeigt-fokus" value="../x" autocomplete="off" spellcheck="false" aria-describedby="anwendung-remotes-pfad-ungueltig-zeile-1-pfad-fehler" aria-invalid="true">
+<p class="feldfehler" id="anwendung-remotes-pfad-ungueltig-zeile-1-pfad-fehler" role="alert">Trage einen relativen Git-Pfad ohne „..“ ein.</p>
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-pfad-ungueltig-klonquelle" checked> klonen von <span class="nur-screen">Zeile 1</span></label>
+    <button type="button" class="btn " aria-label="Zeile 1 entfernen">Zeile entfernen</button></div>
+</div></fieldset>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><code>git@github.com:organisation/../x</code></div>
+<div class="remote-metadaten"><b>Notiz</b><span>Keine Notiz.</span></div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-klonquelle-ungueltig">
+  <div class="bst-kopf"><h2>Remotes · Klonquelle fehlt <span class="id">#anwendung-remotes-klonquelle-ungueltig</span></h2>
+    <p>anwendung.klonquelle-ungueltig: Meldung an der Radiogruppe, nicht an einem einzelnen Pfad.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-klonquelle-ungueltig">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-klonquelle-ungueltig-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-klonquelle-ungueltig-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-klonquelle-ungueltig-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-klonquelle-ungueltig-titel">Remotes · gitreviewA (gw)</h3></div>
+  <div class="dlg-inhalt">
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<fieldset class="remote-gruppe" aria-invalid="true" aria-describedby="anwendung-remotes-klonquelle-ungueltig-gruppenfehler"><legend>Klonquelle</legend><div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-klonquelle-ungueltig-zeile-1-remote">Remote <span class="nur-screen">der Zeile 1</span></label>
+    <select id="anwendung-remotes-klonquelle-ungueltig-zeile-1-remote" class="inp"><option selected>github · GitHub</option><option>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-klonquelle-ungueltig-zeile-1-pfad">Pfad <span class="nur-screen">der Zeile 1</span></label>
+<input id="anwendung-remotes-klonquelle-ungueltig-zeile-1-pfad" type="text" class="inp mono" value="gitreviewA.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-klonquelle-ungueltig-klonquelle"> klonen von <span class="nur-screen">Zeile 1</span></label>
+    <button type="button" class="btn " aria-label="Zeile 1 entfernen">Zeile entfernen</button></div>
+</div>
+<div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-klonquelle-ungueltig-zeile-2-remote">Remote <span class="nur-screen">der Zeile 2</span></label>
+    <select id="anwendung-remotes-klonquelle-ungueltig-zeile-2-remote" class="inp"><option>github · GitHub</option><option selected>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-klonquelle-ungueltig-zeile-2-pfad">Pfad <span class="nur-screen">der Zeile 2</span></label>
+<input id="anwendung-remotes-klonquelle-ungueltig-zeile-2-pfad" type="text" class="inp mono" value="gitreviewA.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-klonquelle-ungueltig-klonquelle"> klonen von <span class="nur-screen">Zeile 2</span></label>
+    <button type="button" class="btn " aria-label="Zeile 2 entfernen">Zeile entfernen</button></div>
+</div><p id="anwendung-remotes-klonquelle-ungueltig-gruppenfehler" class="feldfehler" role="alert">Wähle genau eine Zeile als Klonquelle.</p></fieldset>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><span>Wähle zuerst „klonen von“.</span></div>
+<div class="remote-metadaten"><b>Notiz</b><span>Keine Notiz.</span></div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-remote-unbekannt">
+  <div class="bst-kopf"><h2>Remotes · Remote unbekannt <span class="id">#anwendung-remotes-remote-unbekannt</span></h2>
+    <p>anwendung.remote-unbekannt: Neu laden erneuert die Auswahl, erhält die übrigen Eingaben und sendet nicht automatisch.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-remote-unbekannt">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-remote-unbekannt-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-remote-unbekannt-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-remote-unbekannt-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-remote-unbekannt-titel">Remotes · gitreviewA (gw)</h3></div>
+  <div class="dlg-inhalt">
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<fieldset class="remote-gruppe"><legend>Klonquelle</legend><div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-remote-unbekannt-zeile-1-remote">Remote <span class="nur-screen">der Zeile 1</span></label>
+    <select id="anwendung-remotes-remote-unbekannt-zeile-1-remote" class="inp"><option selected>github · GitHub</option><option>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-remote-unbekannt-zeile-1-pfad">Pfad <span class="nur-screen">der Zeile 1</span></label>
+<input id="anwendung-remotes-remote-unbekannt-zeile-1-pfad" type="text" class="inp mono" value="gitreviewA.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-remote-unbekannt-klonquelle" checked> klonen von <span class="nur-screen">Zeile 1</span></label>
+    <button type="button" class="btn " aria-label="Zeile 1 entfernen">Zeile entfernen</button></div>
+</div>
+<div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-remote-unbekannt-zeile-2-remote">Remote <span class="nur-screen">der Zeile 2</span></label>
+    <select id="anwendung-remotes-remote-unbekannt-zeile-2-remote" class="inp fehler zeigt-fokus" aria-invalid="true" aria-describedby="anwendung-remotes-remote-unbekannt-zeile-2-remote-fehler"><option selected>gitnas · nicht mehr verfügbar</option><option>github · GitHub</option></select><p class="feldfehler" id="anwendung-remotes-remote-unbekannt-zeile-2-remote-fehler" role="alert">Dieser Remote ist nicht mehr verfügbar.</p><div><button type="button" class="btn " >Neu laden</button></div></div>
+  <div class="feld"><label for="anwendung-remotes-remote-unbekannt-zeile-2-pfad">Pfad <span class="nur-screen">der Zeile 2</span></label>
+<input id="anwendung-remotes-remote-unbekannt-zeile-2-pfad" type="text" class="inp mono" value="gitreviewA.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-remote-unbekannt-klonquelle"> klonen von <span class="nur-screen">Zeile 2</span></label>
+    <button type="button" class="btn " aria-label="Zeile 2 entfernen">Zeile entfernen</button></div>
+</div></fieldset>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><code>git@github.com:organisation/gitreviewA.git</code></div>
+<div class="remote-metadaten"><b>Notiz</b><span>Keine Notiz.</span></div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-sendet">
+  <div class="bst-kopf"><h2>Remotes · speichert <span class="id">#anwendung-remotes-sendet</span></h2>
+    <p>Die ganze Zuordnungsliste wird einmal gesendet. Fokus am Auslöser, Entwurf sichtbar.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-sendet">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-sendet-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-sendet-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-sendet-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-sendet-titel">Remotes · gitreviewA (gw)</h3></div>
+  <div class="dlg-inhalt">
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<fieldset class="remote-gruppe"><legend>Klonquelle</legend><div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-sendet-zeile-1-remote">Remote <span class="nur-screen">der Zeile 1</span></label>
+    <select id="anwendung-remotes-sendet-zeile-1-remote" class="inp"><option selected>github · GitHub</option><option>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-sendet-zeile-1-pfad">Pfad <span class="nur-screen">der Zeile 1</span></label>
+<input id="anwendung-remotes-sendet-zeile-1-pfad" type="text" class="inp mono" value="gitreviewA.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-sendet-klonquelle" checked> klonen von <span class="nur-screen">Zeile 1</span></label>
+    <button type="button" class="btn " aria-label="Zeile 1 entfernen">Zeile entfernen</button></div>
+</div>
+<div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-sendet-zeile-2-remote">Remote <span class="nur-screen">der Zeile 2</span></label>
+    <select id="anwendung-remotes-sendet-zeile-2-remote" class="inp"><option>github · GitHub</option><option selected>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-sendet-zeile-2-pfad">Pfad <span class="nur-screen">der Zeile 2</span></label>
+<input id="anwendung-remotes-sendet-zeile-2-pfad" type="text" class="inp mono" value="gitreviewA.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-sendet-klonquelle"> klonen von <span class="nur-screen">Zeile 2</span></label>
+    <button type="button" class="btn " aria-label="Zeile 2 entfernen">Zeile entfernen</button></div>
+</div></fieldset>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><code>git@github.com:organisation/gitreviewA.git</code></div>
+<div class="remote-metadaten"><b>Notiz</b><span>Keine Notiz.</span></div>
+<p class="remote-status" role="status">Zuordnungen werden gespeichert …</p>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " aria-disabled="true">Abbrechen</button><button type="button" class="btn btn-haupt zeigt-fokus" aria-disabled="true">Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="bst" id="anwendung-remotes-alternative">
+  <div class="bst-kopf"><h2>Alternative · im Dialog „Ändern“ <span class="id">#anwendung-remotes-alternative</span></h2>
+    <p>Name, Zuordnungen und Notiz im selben Dialog: weniger Zeilenaktionen, dafür ein größeres Formular mit zwei getrennten Speicherumfängen.</p></div>
+<div class="bild remote-bild" data-zustand="anwendung-remotes-alternative">
+  <header class="kz" inert>
+    <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+    <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#benutzer-navigation">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr ▾</a></nav>
+    <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von superadmin">superadmin</button></div>
+  </header>
+  <div class="remote-mit-dialog">
+  <div class="rahmen" inert>
+    <nav class="seite" aria-label="Instanz"><div class="seite-titel">INSTANZ</div>
+<a href="D0015.dc.html#benutzer-superadmin">Benutzer</a>
+<a href="#ablage-anzeige">Ablageordner</a>
+<a href="#klassen-liste">Klassen-Vorgabe</a>
+<a href="#signale-liste">Signale</a>
+<a href="#anwendung-remotes-liste" class="an" aria-current="page">Anwendungen</a>
+<a href="#git-remotes-liste">Git-Remotes</a>
+<a href="#signale-rahmen">Transkripte erfassen</a>
+<a href="#signale-rahmen">Nummernkreise</a>
+    </nav>
+    <div class="remote-bereich"><label for="anwendung-remotes-alternative-bereich" class="remote-label">Instanz</label><select class="inp" id="anwendung-remotes-alternative-bereich"><option>Benutzer</option><option>Ablageordner</option><option>Klassen-Vorgabe</option><option>Signale</option><option selected>Anwendungen</option><option>Git-Remotes</option><option>Transkripte erfassen</option><option>Nummernkreise</option></select></div>
+    <main class="inhalt">
+<div class="ab-kopf"><h2>Anwendungen</h2><button type="button" class="btn btn-haupt" >+ Anwendung</button><p class="ab-hilfe">Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p></div>
+<div class="remote-liste" role="list" aria-label="Anwendungen">
+<div class="remote-zeile" role="listitem">
+  <span class="mono">gw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">gitreviewA</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><span>Keine Klon-Adresse.</span></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="gitreviewA: Ändern">Ändern</button><button type="button" class="btn " aria-label="gitreviewA: Remotes">Remotes</button><button type="button" class="btn " aria-label="gitreviewA: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">kd</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">kanbanD</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="kanbanD: Ändern">Ändern</button><button type="button" class="btn " aria-label="kanbanD: Remotes">Remotes</button><button type="button" class="btn " aria-label="kanbanD: Entfernen">Entfernen</button></div>
+</div>
+<div class="remote-zeile" role="listitem">
+  <span class="mono">iw</span>
+  <div class="remote-metadaten"><b class="remote-umbruch">Integrationswerkzeuge</b><div class="remote-metadaten"><span class="remote-label">Klon-Adresse</span><code>https://git.example.org/abteilungen/qualitaetssicherung/integrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamenintegrationsplattformmitsehrlangemprojektnamen/werkzeuge/automatisiertesintegrationsrepositoryautomatisiertesintegrationsrepositoryautomatisiertesintegrationsrepository.git</code><div class="remote-kopie"><button type="button" class="btn " >Kopieren</button></div></div></div>
+  <div class="remote-aktionen"><button type="button" class="btn " aria-label="Integrationswerkzeuge: Ändern">Ändern</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Remotes">Remotes</button><button type="button" class="btn " aria-label="Integrationswerkzeuge: Entfernen">Entfernen</button></div>
+</div>
+</div><p class="anw-fuss">3 von höchstens 50 eingetragen.</p>
+    </main>
+  </div>
+<div class="over"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="anwendung-remotes-alternative-titel">
+  <div class="dlg-kopf"><h3 id="anwendung-remotes-alternative-titel">Anwendung ändern · kanbanD (kd)</h3></div>
+  <div class="dlg-inhalt">
+<div class="feld"><label for="anwendung-remotes-alternative-name">Name</label>
+<input id="anwendung-remotes-alternative-name" type="text" class="inp" value="kanbanD" autocomplete="off" spellcheck="false">
+</div>
+<p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+<fieldset class="remote-gruppe"><legend>Klonquelle</legend><div class="remote-zuordnung">
+  <div class="feld"><label for="anwendung-remotes-alternative-zeile-1-remote">Remote <span class="nur-screen">der Zeile 1</span></label>
+    <select id="anwendung-remotes-alternative-zeile-1-remote" class="inp"><option>github · GitHub</option><option selected>gitnas · Git NAS</option></select></div>
+  <div class="feld"><label for="anwendung-remotes-alternative-zeile-1-pfad">Pfad <span class="nur-screen">der Zeile 1</span></label>
+<input id="anwendung-remotes-alternative-zeile-1-pfad" type="text" class="inp mono" value="kanbanD.git" autocomplete="off" spellcheck="false">
+</div>
+  <div class="remote-aktionen"><label class="remote-radio"><input type="radio" name="anwendung-remotes-alternative-klonquelle" checked> klonen von <span class="nur-screen">Zeile 1</span></label>
+    <button type="button" class="btn " aria-label="Zeile 1 entfernen">Zeile entfernen</button></div>
+</div></fieldset>
+<div><button type="button" class="btn " >Zeile hinzufügen</button></div>
+<div class="remote-adresse"><span class="remote-label">Vorschau der Klon-Adresse</span><code>ssh://gitnas/srv/git/kanbanD.git</code></div>
+<div class="feld"><label for="anwendung-remotes-alternative-notiz">Notiz</label>
+<input id="anwendung-remotes-alternative-notiz" type="text" class="inp mono" value="ssh://host/kanbanD" autocomplete="off" spellcheck="false">
+</div>
+  </div>
+  <div class="dlg-fuss"><button type="button" class="btn " >Abbrechen</button><button type="button" class="btn btn-haupt" >Speichern</button></div>
+</div></div></div>
+  <footer class="fuss" inert><a href="#git-remotes-notiz">Lizenzen</a></footer>
+</div>
+</section>
+
+<section class="noten" id="git-remotes-notiz">
+  <h2>Notiz für den Bau · Git-Remotes und Zuordnungen</h2>
+  <p>#203 · R00058 · I0204 / I0205 · ADR-0050 · AI-Team/po-entscheidungen.md, Zeilen 143–151.</p>
+  <ul>
+    <li>„Git-Remotes“ folgt „Anwendungen“ in der Instanznavigation, auch in der kompakten Bereichsauswahl. Verwaltung nur für Superadmins; lesender API-Zugriff ist davon getrennt. Name, Basis, Notiz, Pfad und Adressen bleiben Text, nie Navigation oder Markup. „Kopieren“ kopiert den unveränderten Serverwert; „Kopiert.“ erst nach Erfolg ansagen.</li>
+    <li>Der Folgenhinweis ist eine nicht blockierende Statuszeile. N stammt aus <code>anwendungen</code> der Remote-Liste. Nur bei Abweichung von Basis oder Kürzel und N ≥ 1 anzeigen; beim Zurücksetzen verschwindet er. Kein zweiter Schritt. Nach Anlegen/Ändern die bestätigte Liste zeigen und die betroffene Zeile fokussieren.</li>
+    <li>Form und Zugangsdaten getrennt behandeln. Die Zugangsdaten-Meldung enthält nie den Eingabewert; synthetische Eingabe bleibt hier nur im Feld. Nach 409 „in Gebrauch“ auf die erhaltene Zeile zurück und Zahl aus der Serverantwort verwenden; bei Mehrzahl „wird von N Anwendungen verwendet“. Nach fremdem Entfernen „Neu laden“ statt nochmals zu senden.</li>
+    <li><b>Empfehlung: eigener Dialog <a href="#anwendung-remotes-zwei">„Remotes“</a>.</b> Der Name und die editierbare Notiz bleiben in „Ändern“ (Feldname „Notiz“ statt „Repository“). Im Remote-Dialog steht die Notiz unter den Zuordnungen unverändert zum Nachlesen. So hat „Speichern“ je Dialog genau einen Umfang. <a href="#anwendung-remotes-alternative">Alternative „Ändern“</a>: ein Einstieg weniger, aber Name, Notiz und eine variable Zeilenliste mit getrennten Speicheroperationen in einem Formular. Eine aufklappbare Bearbeitung in der Liste spart den Dialog, verschiebt bei vielen Zuordnungen aber die nachfolgenden Anwendungen und erschwert die Orientierung bei 320 px.</li>
+    <li>0 Zeilen sind zulässig; bei 1..n Zuordnungen genau eine Klonquelle. Die Vorschau ist reine Verkettung von Basis und Pfad, keine Adressprüfung und kein Nachschlagen am Remote. Fehler kommen vom Server, werden am zugehörigen Feld bzw. an der Gruppe angesagt und behalten den Entwurf. Nach „Neu laden“ bleibt die betroffene Zeile mit ihrem Pfad zur Korrektur stehen, aber der entfernte Remote ist nicht mehr auswählbar. Kein automatisches Senden.</li>
+    <li>Native Radiogruppe: Tab hinein, Pfeiltasten wechseln die Quelle; im echten modalen Dialog bleibt der Fokus innen. Beim Senden bleibt der Fokus am Auslöser; wiederholtes Auslösen ist gesperrt. Abbrechen stellt den Fokus am Auslöser wieder her, Abweisungen fokussieren das betroffene Feld bzw. die Gruppe oder Zeile.</li>
+    <li>D0004 und Projekt-Tokens haben Vorrang. Material 3 als Lesart: Basic Dialog für Bestätigen, Vollbild für kompakte Dialoge, Radio Button als Einzelauswahl. Wörtliche PO-Texte sind gesetzt; übrige neue Meldungen, Aktionsnamen und Dialogvariante sind Vorschläge zur Freigabe.</li>
   </ul>
 </section>
 
