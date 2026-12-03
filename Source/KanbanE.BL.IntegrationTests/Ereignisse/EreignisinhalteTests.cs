@@ -2,6 +2,7 @@ using System.Text.Json;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
+using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Aendern;
@@ -14,6 +15,7 @@ using KanbanE.BL.IntegrationTests.Benutzer.Anlegen;
 using KanbanE.BL.IntegrationTests.Boards.Rechte;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Klassenvorgabe;
+using KanbanE.BL.Signale;
 using Serilog.Core;
 using static KanbanE.BL.IntegrationTests.Boards.Rechte.Rechteproben;
 
@@ -28,7 +30,7 @@ namespace KanbanE.BL.IntegrationTests.Ereignisse;
 [TestFixture]
 public sealed class EreignisinhalteTests
 {
-    private static readonly IReadOnlyList<string> FachlicheSchluessel = ["kuerzel", "slug", "zustaendige"];
+    private static readonly IReadOnlyList<string> FachlicheSchluessel = ["kuerzel", "slug", "schluessel", "zustaendige"];
     private static readonly IReadOnlyList<string> Textarten = ["aufgabe.beschreibung", "aufgabe.titel", "aufgabe.faellig"];
     private const string Beschreibung = "## Plan\nmi prüft";
 
@@ -61,6 +63,11 @@ public sealed class EreignisinhalteTests
         var herkunft = new AufgabenherkunftAendern(verbindung, welt.Uhr, verteiler);
         var herkunftGesetzt = await herkunft.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "kd:I0007", Aufgabenherkunftsrichtung.Setzen);
         var herkunftEntfernt = await herkunft.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "kd:I0007", Aufgabenherkunftsrichtung.Entfernen);
+        await new SignalePflegen(new SignalRepository(verbindung), welt.Uhr, Logger.None).AnlegenAsync(welt.Sa, "fragen", "Ich habe Fragen", "violet");
+        var fragen = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Signal WHERE Schluessel = 'fragen';"))!;
+        var signal = new AufgabensignalAendern(verbindung, welt.Uhr, verteiler);
+        var signalGesetzt = await signal.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "fragen", Aufgabensignalrichtung.Setzen);
+        var signalZurueck = await signal.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "fragen", Aufgabensignalrichtung.Zuruecknehmen);
         var ab = await new BenutzerAnlegen(repository, new GestelltesPasswortverfahren(), welt.Uhr)
             .AnlegenAsync(welt.Sa, new Benutzerrohangaben("anmeldung-ab2", "ab2", "Anna Berg", "Marke-7f3a-Passwort"));
         var setzen = new RechtSetzen(verbindung, welt.Uhr, verteiler);
@@ -84,10 +91,12 @@ public sealed class EreignisinhalteTests
         Assert.That(felder, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
         Assert.That(herkunftGesetzt, Is.TypeOf<Aufgabenherkunftsergebnis.HerkunftGeaendert>());
         Assert.That(herkunftEntfernt, Is.TypeOf<Aufgabenherkunftsergebnis.HerkunftGeaendert>());
+        Assert.That(signalGesetzt, Is.TypeOf<Aufgabensignalergebnis.SignalGeaendert>());
+        Assert.That(signalZurueck, Is.TypeOf<Aufgabensignalergebnis.SignalGeaendert>());
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.titel", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
             "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
@@ -108,6 +117,8 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Where(wert => wert.Art == "aufgabe.herkunft").Select(wert => wert.Json),
             Is.EqualTo(new[] { $"{{\"anwendungId\":{kdId},\"verweis\":\"I0007\"}}", $"{{\"anwendungId\":{kdId},\"verweis\":\"I0007\"}}" }),
             "gesetzt (neuer Wert) und entfernt (alter Wert) per Id der Anwendung");
+        Assert.That(werte.Where(wert => wert.Art == "aufgabe.signal").Select(wert => wert.Json),
+            Is.EqualTo(new[] { $"{{\"signalId\":{fragen}}}", $"{{\"signalId\":{fragen}}}" }), "gesetzt und zurückgenommen per Id der Identität");
     }
 
     [TestCase("""{"Kuerzel":"jb"}""", "Kuerzel")]

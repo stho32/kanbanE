@@ -132,6 +132,29 @@ internal sealed class EreignisRepository
         return nummern.Single();
     }
 
+    // Gesetzt steht das Signal im neuen Wert, zurückgenommen im alten — per Id der Identität, nie per Schlüssel (ADR-0049 Festlegung 5,
+    // Angriffsmatrix I0110 H1); serialisiert, nie verkettet.
+    public async Task<long> AufgabeSignalAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        int signalId, bool gesetzt, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        var wert = JsonSerializer.Serialize(new { signalId });
+        object alterWert = wert;
+        object neuerWert = DBNull.Value;
+        if (gesetzt)
+        {
+            alterWert = DBNull.Value;
+            neuerWert = wert;
+        }
+
+        Abfrageparameter[] parameter =
+        [
+            new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", "aufgabe.signal"), new("@AufgabeId", aufgabeId),
+            new("@BoardId", DBNull.Value), new("@AlterWert", alterWert), new("@NeuerWert", neuerWert), new("@PersonId", OptionaleId(benutzer.PersonId))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
+        return nummern.Single();
+    }
+
     // Ein Feld der Aufgabe mit altem und neuem Wert (null = leer); Benutzer und Person per Primärschlüssel (R00045, ADR-0049 Festlegung 5).
     public async Task<long> AufgabeFeldAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
         string art, string? alterWert, string? neuerWert, DateTimeOffset zeitpunkt, CancellationToken ct)
