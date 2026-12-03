@@ -28,6 +28,13 @@ internal sealed class Anwendungsansicht(IPage seite)
         await Expect(Liste).ToBeVisibleAsync();
     }
 
+    // Ohne Recht zur Instanzverwaltung fehlt der Menüeintrag; die Adresse des Abschnitts ist trotzdem erreichbar (Lesen bleibt erlaubt).
+    public async Task OeffneUeberAdresseAsync()
+    {
+        await seite.EvaluateAsync("hash => { window.location.hash = hash; }", "#/instanz/anwendungen");
+        await Expect(Liste).ToBeVisibleAsync();
+    }
+
     public Task PruefeLeeresRegisterAsync() => Expect(seite.Locator("#anwendungen-leer")).ToBeVisibleAsync();
 
     public async Task ErwarteKuerzelaktionenAsync(params Anwendungszeile[] anwendungen)
@@ -76,6 +83,151 @@ internal sealed class Anwendungsansicht(IPage seite)
         await seite.Keyboard.PressAsync("Escape");
         await Expect(dialog.Dialog).ToBeHiddenAsync();
         await Expect(Kuerzelaktion(anwendung)).ToBeFocusedAsync();
+    }
+
+    // Beobachtet jede Anfrage an die beiden Kürzelwege einer Anwendung („METHODE /api/anwendungen/…/kuerzel…“) für die Abtastungen A9/O1/O3.
+    public Func<IReadOnlyList<string>> BeobachteKuerzelwege()
+    {
+        var anfragen = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        seite.Request += (_, anfrage) =>
+        {
+            var anfang = anfrage.Url.IndexOf("/api/anwendungen/", StringComparison.Ordinal);
+            if (anfang >= 0 && anfrage.Url.Contains("/kuerzel", StringComparison.Ordinal))
+            {
+                anfragen.Enqueue($"{anfrage.Method} {anfrage.Url[anfang..]}");
+            }
+        };
+        return () => anfragen.ToArray();
+    }
+
+    // A9: der Abschnitt zeigt die Zeilen, bietet aber keine Aktion „Kürzel ändern“ (Lesen bleibt, Pflege fehlt).
+    public async Task ErwarteLesbareZeilenOhneKuerzelaktionAsync(params Anwendungszeile[] anwendungen)
+    {
+        foreach (var anwendung in anwendungen)
+        {
+            await Expect(Zeile(anwendung).GetByText(anwendung.Name, new() { Exact = true })).ToBeVisibleAsync();
+        }
+
+        await Expect(Liste.GetByRole(AriaRole.Button)).ToHaveCountAsync(0);
+        await Expect(Liste.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Kürzel ändern") })).ToHaveCountAsync(0);
+    }
+
+    // O3: jeder Schließweg × jeder Zustand des Dialogs sendet nie den Wechsel; das Kürzel heißt danach weiter wie vorher.
+    public async Task SchliesseDialogOhneZuSendenAsync(Anwendungszeile anwendung, string neu, Dialogzustand zustand, Schliessweg weg)
+    {
+        await Kuerzelaktion(anwendung).ClickAsync();
+        var dialog = new Kuerzeldialog(seite);
+        await Expect(dialog.NeuesKuerzel).ToBeFocusedAsync();
+        var zustaende = new Dictionary<Dialogzustand, Func<Task>>
+        {
+            [Dialogzustand.Eingabe] = async () => await dialog.NeuesKuerzel.FillAsync(neu),
+            [Dialogzustand.FolgenGeladen] = async () =>
+            {
+                await dialog.PruefeFolgenAsync(neu);
+                await Expect(dialog.Folgenueberschrift).ToBeFocusedAsync();
+            },
+            [Dialogzustand.Bestaetigt] = async () =>
+            {
+                await dialog.PruefeFolgenAsync(neu);
+                await Expect(dialog.Folgenueberschrift).ToBeFocusedAsync();
+                await dialog.Bestaetigung.CheckAsync();
+            }
+        };
+        await zustaende[zustand]();
+
+        switch (weg)
+        {
+            case Schliessweg.Escape:
+                await seite.Keyboard.PressAsync("Escape");
+                break;
+            case Schliessweg.Abbrechen:
+                await dialog.Abbrechen.ClickAsync();
+                break;
+            case Schliessweg.KlickAusserhalb:
+                await seite.Mouse.ClickAsync(1, 1);
+                await Expect(dialog.Dialog).ToBeVisibleAsync();
+                await seite.Keyboard.PressAsync("Escape");
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(weg), weg, "Ein neuer Schließweg braucht seinen Fall.");
+        }
+
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+        await Expect(Kuerzelaktion(anwendung)).ToBeFocusedAsync();
+    }
+
+    // O1: die Liste kommt aus einer gefälschten Antwort mit Kürzeln, die einen Pfad umbauen würden; geprüft wird jede gesendete Anfrage.
+    public async Task FaelscheDieListeUndDieKuerzelwegeAsync(IReadOnlyList<Anwendungszeile> zeilen)
+    {
+        var liste = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            anwendungen = zeilen.Select(zeile => new { kuerzel = zeile.Kuerzel, name = zeile.Name, repository = zeile.Repository })
+        });
+        await seite.RouteAsync(new Regex(@"/api/anwendungen(/.*)?$"), async route =>
+        {
+            var url = route.Request.Url;
+            var istListe = route.Request.Method == "GET" && url.EndsWith("/api/anwendungen", StringComparison.Ordinal);
+            if (istListe)
+            {
+                await route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = liste });
+                return;
+            }
+
+            if (url.Contains("/kuerzel-folgen?", StringComparison.Ordinal))
+            {
+                await route.FulfillAsync(new() { Status = 200, ContentType = "application/json",
+                    Body = """{"aufgabenMitHerkunft":0,"aufgabenMitErwaehnung":0,"infobereicheMitErwaehnung":0}""" });
+                return;
+            }
+
+            if (route.Request.Method == "PUT" && url.EndsWith("/kuerzel", StringComparison.Ordinal))
+            {
+                await route.FulfillAsync(new() { Status = 200, ContentType = "application/json",
+                    Body = """{"kuerzel":"ky","name":"Gefälscht","repository":null}""" });
+                return;
+            }
+
+            await route.ContinueAsync();
+        });
+    }
+
+    public async Task WechsleOhneAntwortAnDenServerAsync(Anwendungszeile anwendung, string neu)
+    {
+        var dialog = await PruefeFolgenAsync(anwendung, neu);
+        await dialog.Bestaetigung.CheckAsync();
+        await dialog.KuerzelAendern.ClickAsync();
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+    }
+
+    public async Task PruefeWarnungMitZahlenAsync(Anwendungszeile anwendung, string neu, string herkunftssatz, string erwaehnungssatz)
+    {
+        var dialog = await PruefeFolgenAsync(anwendung, neu);
+        await Expect(dialog.Folgensaetze).ToHaveTextAsync(new[]
+        {
+            $"Läuft ins Leere: Agenten und Skripte, die „{anwendung.Kuerzel}:…“ als Herkunft setzen, Adressen und Lesezeichen mit „{anwendung.Kuerzel}“, Schnelleingaben und Filter mit „origin:{anwendung.Kuerzel}:“.",
+            herkunftssatz,
+            erwaehnungssatz
+        });
+        await Expect(dialog.Sperre).ToContainTextAsync($"„{anwendung.Kuerzel}“ wird nie wieder frei, auch nicht für „{anwendung.Name}“.");
+        await Expect(dialog.KuerzelAendern).ToBeDisabledAsync();
+        await dialog.Bestaetigung.CheckAsync();
+        await Expect(dialog.KuerzelAendern).ToBeEnabledAsync();
+        await seite.Keyboard.PressAsync("Escape");
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+    }
+
+    public async Task ErwarteHinweiseAmKuerzelAsync(Anwendungszeile vorhandene)
+    {
+        await Knopf("+ Anwendung").ClickAsync();
+        var hinweis = seite.Locator("#anwendung-kuerzel-hilfe");
+        await Expect(hinweis).ToHaveTextAsync(
+            "1 bis 8 Zeichen: Kleinbuchstaben a–z und Ziffern 0–9. Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.");
+        await Expect(hinweis).Not.ToContainTextAsync("fest");
+        await Knopf("Abbrechen").ClickAsync();
+        await Zeile(vorhandene).GetByRole(AriaRole.Button, new() { NameRegex = new Regex(" ändern$") }).ClickAsync();
+        await Expect(hinweis).ToHaveTextAsync("Das Kürzel änderst du mit „Kürzel ändern“ in der Liste.");
+        await Expect(hinweis).Not.ToContainTextAsync("fest");
+        await Knopf("Abbrechen").ClickAsync();
     }
 
     public async Task BestaetigeKuerzelwechselAsync(Anwendungszeile anwendung, string neu)
@@ -358,4 +510,18 @@ internal sealed class Anwendungsansicht(IPage seite)
 
     private ILocator Zeile(Anwendungszeile anwendung) => Liste.GetByRole(AriaRole.Listitem)
         .Filter(new() { Has = seite.GetByText(anwendung.Kuerzel, new() { Exact = true }) });
+}
+
+internal enum Dialogzustand
+{
+    Eingabe,
+    FolgenGeladen,
+    Bestaetigt
+}
+
+internal enum Schliessweg
+{
+    Escape,
+    Abbrechen,
+    KlickAusserhalb
 }

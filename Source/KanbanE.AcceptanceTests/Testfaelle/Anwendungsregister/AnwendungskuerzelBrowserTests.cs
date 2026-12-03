@@ -1,3 +1,5 @@
+using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Treiber;
 using static KanbanE.AcceptanceTests.Testsprache.Anwendungsregister.Registerpflege;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Anwendungsregister;
@@ -26,6 +28,7 @@ public sealed class AnwendungskuerzelBrowserTests
 
     [TestCase("Name mit <em>Daten</em>")]
     [TestCase("יישום")]
+    [TestCase("""<img src=x onerror="window.__x=1">""")]
     public async Task O2_Wenn_ein_Name_Fremdtext_enthaelt_dann_bleibt_er_im_Dialog_und_im_Erfolg_ein_isolierter_Text(string name)
     {
         await using var register = await GegebenEingerichteteInstanzAsync();
@@ -36,6 +39,7 @@ public sealed class AnwendungskuerzelBrowserTests
 
         await browser.Anwendungen.PruefeFremdtextBeimKuerzelwechselAsync(anwendung, "kx");
 
+        Assert.That(await browser.Anwendungen.SkriptLiefAsync(), Is.False, "O2: der Name läuft nie als Markup");
         await register.ErwarteRegisterAsync(anwendung with { Kuerzel = "kx" });
     }
 
@@ -69,5 +73,96 @@ public sealed class AnwendungskuerzelBrowserTests
         await browser.Anwendungen.BestaetigeKuerzelwechselAsync(KanbanD, "kx");
 
         await register.ErwarteRegisterAsync(Gitreview, KanbanD with { Kuerzel = "kx" });
+    }
+
+    [Test]
+    public async Task O3_Wenn_der_Dialog_in_jedem_Zustand_auf_jedem_Weg_geschlossen_wird_dann_wird_nie_gesendet()
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        await register.TrageEinAsync(KanbanD);
+        await using var browser = await register.MeldeImBrowserAnAsync(false, 1120);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        var kuerzelwege = browser.Anwendungen.BeobachteKuerzelwege();
+
+        foreach (var zustand in Enum.GetValues<Dialogzustand>())
+        {
+            foreach (var weg in Enum.GetValues<Schliessweg>())
+            {
+                await browser.Anwendungen.SchliesseDialogOhneZuSendenAsync(KanbanD, "kx", zustand, weg);
+                Assert.That(kuerzelwege().Where(anfrage => anfrage.StartsWith("PUT", StringComparison.Ordinal)), Is.Empty, $"{zustand} / {weg}");
+            }
+        }
+
+        Assert.That(kuerzelwege(), Is.Not.Empty, "Positivkontrolle: die Folgen wurden in den Fällen geprüft (GET)");
+        await register.ErwarteRegisterAsync(KanbanD);
+        await register.ErwarteAnzahlAbgeloesterKuerzelAsync(0);
+    }
+
+    [Test]
+    public async Task O1_Wenn_Kuerzel_einen_Pfad_umbauen_wuerden_dann_gehen_beide_Anfragen_nur_an_das_kodierte_Segment_dieser_Zeile()
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        var zeilen = new[]
+        {
+            new Anwendungszeile("../personen/kx", "Pfadprobe eins", null), new Anwendungszeile("a?b", "Pfadprobe zwei", null),
+            new Anwendungszeile("%2e%2e", "Pfadprobe drei", null)
+        };
+        await using var browser = await register.MeldeImBrowserAnAsync(false, 1120);
+        await browser.Anwendungen.FaelscheDieListeUndDieKuerzelwegeAsync(zeilen);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        var kuerzelwege = browser.Anwendungen.BeobachteKuerzelwege();
+
+        foreach (var zeile in zeilen)
+        {
+            await browser.Anwendungen.WechsleOhneAntwortAnDenServerAsync(zeile, "ky");
+        }
+
+        var erwartet = zeilen.SelectMany(zeile => new[]
+        {
+            $"GET /api/anwendungen/{Uri.EscapeDataString(zeile.Kuerzel)}/kuerzel-folgen?neu=ky",
+            $"PUT /api/anwendungen/{Uri.EscapeDataString(zeile.Kuerzel)}/kuerzel"
+        });
+        Assert.That(kuerzelwege(), Is.EqualTo(erwartet), "O1: je Zeile genau eine Folgen- und eine Wechselanfrage, nie an einen anderen Pfad");
+        await register.ErwarteRegisterAsync();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task A9_Wenn_kein_Superadmin_die_Anwendungen_oeffnet_dann_gibt_es_keine_Kuerzelaktion_und_keine_Anfrage(bool alsJb)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDieAnwendungAsync(KanbanD.Kuerzel, KanbanD.Name);
+        await fall.GegebenDieAnwendungAsync(Gitreview.Kuerzel, Gitreview.Name);
+        Anmeldeseite seite;
+        if (alsJb)
+        {
+            seite = await fall.GegebenJbImBrowserAsync();
+        }
+        else
+        {
+            seite = await fall.GegebenMiImBrowserAsync();
+        }
+
+        await using var browser = seite;
+        var kuerzelwege = browser.Anwendungen.BeobachteKuerzelwege();
+        await browser.Anwendungen.OeffneUeberAdresseAsync();
+
+        await browser.Anwendungen.ErwarteLesbareZeilenOhneKuerzelaktionAsync(new Anwendungszeile(KanbanD.Kuerzel, KanbanD.Name, null),
+            new Anwendungszeile(Gitreview.Kuerzel, Gitreview.Name, null));
+        Assert.That(kuerzelwege(), Is.Empty, "A9: keine Anfrage an …/kuerzel*");
+    }
+
+    [Test]
+    public async Task K2_K6_Wenn_Folgen_vorliegen_dann_nennt_die_Warnung_die_Zahlen_und_die_Hinweise_am_Kuerzel_sagen_nicht_mehr_fest()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieMatrixweltAsync();
+        await using var browser = await fall.GegebenDerSuperadminInDenAnwendungenAsync();
+        var kd = new Anwendungszeile("kd", "kanbanD", "ssh://host/kanbanD");
+
+        await browser.Anwendungen.PruefeWarnungMitZahlenAsync(kd, "kx", "Folgt ohne Zutun: Herkunft an 3 Aufgaben, Name und Repository-Text.",
+            "Bleibt als Text stehen: „kd:“ in 3 Aufgaben und 1 Info-Bereich.");
+        await browser.Anwendungen.PruefeWarnungMitZahlenAsync(new Anwendungszeile("gw", "gitreviewA", null), "gx", "Keine Herkunft an Aufgaben.",
+            "Keine Erwähnungen von gw: gefunden.");
+        await browser.Anwendungen.ErwarteHinweiseAmKuerzelAsync(kd);
     }
 }
