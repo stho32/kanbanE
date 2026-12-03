@@ -93,7 +93,7 @@ internal sealed class Benutzerverwaltungsendpunkt(BenutzerAuflisten auflisten, B
         var eintraege = new List<Benutzerlistenantwort.Eintrag>(liste.Eintragsanzahl);
         foreach (var eintrag in liste)
         {
-            eintraege.Add(new Benutzerlistenantwort.Eintrag(eintrag.Kuerzel, eintrag.Name, eintrag.Anmeldename, eintrag.Zustand, eintrag.AngelegtAm,
+            eintraege.Add(new Benutzerlistenantwort.Eintrag(eintrag.Kuerzel, eintrag.Name, eintrag.Anmeldename, eintrag.Zustand, eintrag.AngelegtAm, eintrag.IstSuperadmin,
                 eintrag.GeloeschtAm, VerwaisteOderNichts(eintrag.VerwaisteBoards)));
         }
 

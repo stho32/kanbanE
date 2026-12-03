@@ -13,8 +13,8 @@ public sealed class BenutzerAuflistenTests
     [Test]
     public async Task Wenn_der_superadmin_seite_2_mit_suchtext_liest_dann_gelesen_mit_zustand_als_name()
     {
-        var verzeichnis = new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("jb", "Jonas Bauer", "jb", true, Angelegt, 2, null),
-            new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1, null));
+        var verzeichnis = new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("jb", "Jonas Bauer", "jb", true, Angelegt, 2, null, false),
+            new Verzeichniszeile("root", "Superadmin", "superadmin", false, Angelegt, 1, null, true));
         var auflisten = new BenutzerAuflisten(verzeichnis, new ZaehlenderVerwaisteBoardsLeser());
 
         var ergebnis = await auflisten.AuflistenAsync(Superadmin(), Wert(" bau "), Wert("2"), Wert("20"), CancellationToken.None);
@@ -23,7 +23,7 @@ public sealed class BenutzerAuflistenTests
         Assert.That(verzeichnis.LetzteSeitenfrage, Is.EqualTo(("bau", 20L, 20)));
         Assert.That(gelesen.Form, Is.EqualTo(new Benutzerlistenform("bau", 2, 20)));
         Assert.That(gelesen.Liste.Gesamt, Is.EqualTo(2));
-        Assert.That(gelesen.Liste[0], Is.EqualTo(new Benutzereintrag("jb", "Jonas Bauer", "jb", "muss-passwort-aendern", Angelegt)));
+        Assert.That(gelesen.Liste[0], Is.EqualTo(new Benutzereintrag("jb", "Jonas Bauer", "jb", "muss-passwort-aendern", Angelegt, false)));
         Assert.That(gelesen.Liste[1].Zustand, Is.EqualTo("aktiv"));
     }
 
@@ -34,8 +34,8 @@ public sealed class BenutzerAuflistenTests
     {
         var geloeschtAm = Angelegt.AddDays(1);
         var zeilen = Enumerable.Range(1, geloeschte)
-            .Select(nummer => new Verzeichniszeile($"g{nummer}", $"Gelöscht {nummer:00}", $"g.login{nummer}", false, Angelegt, 100 + nummer, geloeschtAm))
-            .Prepend(new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1, null))
+            .Select(nummer => new Verzeichniszeile($"g{nummer}", $"Gelöscht {nummer:00}", $"g.login{nummer}", false, Angelegt, 100 + nummer, geloeschtAm, false))
+            .Prepend(new Verzeichniszeile("root", "Superadmin", "superadmin", false, Angelegt, 1, null, true))
             .ToArray();
         var altsystem = new VerwaistesBoard(7, "altsystem", "Altsystem");
         var leser = new ZaehlenderVerwaisteBoardsLeser((101, altsystem));
@@ -45,7 +45,7 @@ public sealed class BenutzerAuflistenTests
 
         Assert.That(leser.Aufrufe, Has.Count.EqualTo(1));
         Assert.That(leser.Aufrufe[0], Is.EqualTo(Enumerable.Range(101, geloeschte)));
-        Assert.That(gelesen.Liste[0], Is.EqualTo(new Benutzereintrag("sa", "Superadmin", "superadmin", "aktiv", Angelegt)), "aktive ohne Löschfelder");
+        Assert.That(gelesen.Liste[0], Is.EqualTo(new Benutzereintrag("root", "Superadmin", "superadmin", "aktiv", Angelegt, true)), "aktive ohne Löschfelder");
         var erster = gelesen.Liste[1];
         Assert.That((erster.Zustand, erster.GeloeschtAm, erster.VerwaisteBoards!.Anzahl, erster.VerwaisteBoards[0]),
             Is.EqualTo(("geloescht", (DateTimeOffset?)geloeschtAm, 1, altsystem)));
@@ -61,7 +61,7 @@ public sealed class BenutzerAuflistenTests
     public async Task Wenn_niemand_auf_der_seite_geloescht_ist_dann_werden_keine_verwaisten_boards_gelesen()
     {
         var leser = new ZaehlenderVerwaisteBoardsLeser();
-        var auflisten = new BenutzerAuflisten(new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("sa", "Superadmin", "superadmin", false, Angelegt, 1, null)),
+        var auflisten = new BenutzerAuflisten(new ZaehlendesBenutzerverzeichnis(new Verzeichniszeile("root", "Superadmin", "superadmin", false, Angelegt, 1, null, true)),
             leser);
 
         await auflisten.AuflistenAsync(Superadmin(), Wert(null), Wert(null), Wert(null), CancellationToken.None);

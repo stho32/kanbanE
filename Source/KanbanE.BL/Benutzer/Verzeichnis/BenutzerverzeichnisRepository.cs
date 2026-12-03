@@ -15,7 +15,7 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
         """;
 
     private const string LiesListenseite = """
-        SELECT p.Kuerzel, p.Name, b.Anmeldename, b.MussPasswortAendern, b.AngelegtAm, b.Id, b.GeloeschtAm
+        SELECT p.Kuerzel, p.Name, b.Anmeldename, b.MussPasswortAendern, b.AngelegtAm, b.Id, b.GeloeschtAm, b.IstSuperadmin
         """ + "\n" + Listenfilter + "\n" + """
          ORDER BY CASE
                       WHEN b.GeloeschtAm IS NULL
@@ -91,7 +91,7 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
         }
 
         return new(leser.GetString(0), leser.GetString(1), leser.GetString(2), leser.GetBoolean(3), leser.GetDateTimeOffset(4), leser.GetInt32(5),
-            geloeschtAm);
+            geloeschtAm, leser.GetBoolean(7));
     }
 
     private static Suchzeile LiesSuchzeile(SqlDataReader leser) => new(leser.GetString(0), leser.GetString(1));

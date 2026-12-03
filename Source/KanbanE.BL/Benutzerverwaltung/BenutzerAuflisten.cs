@@ -62,10 +62,10 @@ public sealed class BenutzerAuflisten(IBenutzerverzeichnis verzeichnis, IVerwais
         var zustand = Benutzerzustand.Aus(zeile.MussPasswortAendern, istGeloescht);
         if (!istGeloescht)
         {
-            return new Benutzereintrag(zeile.Kuerzel, zeile.Name, zeile.Anmeldename, zustand, zeile.AngelegtAm);
+            return new Benutzereintrag(zeile.Kuerzel, zeile.Name, zeile.Anmeldename, zustand, zeile.AngelegtAm, zeile.IstSuperadmin);
         }
 
-        return new Benutzereintrag(zeile.Kuerzel, zeile.Name, zeile.Anmeldename, zustand, zeile.AngelegtAm, zeile.GeloeschtAm,
+        return new Benutzereintrag(zeile.Kuerzel, zeile.Name, zeile.Anmeldename, zustand, zeile.AngelegtAm, zeile.IstSuperadmin, zeile.GeloeschtAm,
             verwaisteJeBenutzer.Von(zeile.BenutzerId));
     }
 }

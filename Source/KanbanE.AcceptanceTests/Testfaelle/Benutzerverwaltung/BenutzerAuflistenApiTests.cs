@@ -31,10 +31,11 @@ public class BenutzerAuflistenApiTests
         Assert.That(namen2, Is.EqualTo(nutzer.Skip(38).Append("Superadmin")));
         Assert.That(BenutzerverwaltungApi.Eintraege(seite3), Is.Empty);
         Assert.That(BenutzerverwaltungApi.Zahl(seite3, "gesamt"), Is.EqualTo(45));
-        string[] eintragsfelder = ["kuerzel", "name", "anmeldename", "zustand", "angelegtAm"];
+        string[] eintragsfelder = ["kuerzel", "name", "anmeldename", "zustand", "angelegtAm", "istSuperadmin"];
         var alle = BenutzerverwaltungApi.Eintraege(seite1).Concat(BenutzerverwaltungApi.Eintraege(seite2)).ToList();
         Assert.That(alle, Has.Count.EqualTo(45), "Positivkontrolle: alle 45 Einträge gesehen");
-        Assert.That(alle.Where(eintrag => !eintrag.Keys.Order().SequenceEqual(eintragsfelder.Order())), Is.Empty, "jeder Eintrag hat genau die fünf Felder");
+        Assert.That(alle.Where(eintrag => !eintrag.Keys.Order().SequenceEqual(eintragsfelder.Order())), Is.Empty, "jeder Eintrag hat genau die sechs Felder");
+        Assert.That(alle.Where(eintrag => eintrag["istSuperadmin"] == "True").Select(eintrag => eintrag["kuerzel"]), Is.EqualTo(new[] { "sa" }), "genau ein Superadmin");
         Assert.That(alle.Single(eintrag => eintrag["kuerzel"] == "jb")["zustand"], Is.EqualTo("muss-passwort-aendern"));
         Assert.That(alle.Single(eintrag => eintrag["kuerzel"] == "sa")["zustand"], Is.EqualTo("aktiv"));
         Assert.That(alle.Single(eintrag => eintrag["kuerzel"] == "sa")["anmeldename"], Is.EqualTo("superadmin"));

@@ -45,5 +45,5 @@ public sealed class BenutzersucheTests
     }
 
     private static Verzeichniszeile[] Passende(int anzahl) =>
-        Enumerable.Range(1, anzahl).Select(nummer => new Verzeichniszeile($"s{nummer}", $"Suchtest {nummer:00}", $"s.login{nummer}", false, Angelegt, nummer, null)).ToArray();
+        Enumerable.Range(1, anzahl).Select(nummer => new Verzeichniszeile($"s{nummer}", $"Suchtest {nummer:00}", $"s.login{nummer}", false, Angelegt, nummer, null, false)).ToArray();
 }
