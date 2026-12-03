@@ -109,6 +109,9 @@ public sealed class AnwendungskuerzelWettlaufTests
         Assert.That(aktuelle.Count(anwendung => anwendung.Kuerzel == neu), Is.EqualTo(erwarteteAnzahl));
         Assert.That(aktuelle.Any(anwendung => anwendung.Kuerzel == a.Kuerzel),
             Is.EqualTo(umgekehrt && zweiterWeg is "Anlegen" or "Anderer Wechsel"));
+        Assert.That(await LiesRegisterAsync(verbindung, a.Kuerzel, b.Kuerzel, neu, $"m{lauf}"),
+            Is.EqualTo(await ErwartetesRegisterAsync(verbindung, zweiterWeg, umgekehrt, a.Kuerzel, b.Kuerzel, neu, zielA!.Id, zielB!.Id)),
+            $"{zweiterWeg} umgekehrt={umgekehrt}: das Register hat genau die erwarteten Zeilen, keine verwaiste und keine doppelte");
         foreach (var kuerzel in new[] { neu, b.Kuerzel, a.Kuerzel })
         {
             await bestand.EntfernenAsync(kuerzel);
@@ -144,6 +147,38 @@ public sealed class AnwendungskuerzelWettlaufTests
                 "Entfernen" => EntferneAsync(pflege, a.Kuerzel),
                 _ => throw new ArgumentOutOfRangeException(nameof(zweiterWeg))
             };
+    }
+
+    private static async Task<string> LiesRegisterAsync(string verbindung, params string[] kuerzel) =>
+        (string)(await Datenbank.LiesWertAsync(verbindung, $"""
+            SELECT COALESCE(STRING_AGG(CONCAT(Kuerzel, '|', AnwendungId, '|', CASE WHEN AbgeloestAm IS NULL THEN 'aktuell' ELSE 'abgeloest' END), ',')
+                            WITHIN GROUP (ORDER BY Kuerzel), '')
+              FROM dbo.Anwendungskuerzelregister
+             WHERE Kuerzel IN ({string.Join(", ", kuerzel.Select(wert => $"'{wert}'"))});
+            """))!;
+
+    // Je Ausgang der Matrix (F5–F9) steht fest, welche Registerzeilen übrig bleiben: abgelöst nur das Kürzel, das wirklich gewechselt wurde.
+    private static async Task<string> ErwartetesRegisterAsync(string verbindung, string zweiterWeg, bool umgekehrt, string a, string b, string neu,
+        int idA, int idB)
+    {
+        var anlegenZuerst = umgekehrt && zweiterWeg == "Anlegen";
+        if (anlegenZuerst)
+        {
+            var idNeu = await Datenbank.LiesWertAsync(verbindung, $"SELECT Id FROM dbo.Anwendung WHERE Kuerzel = '{neu}';");
+            return $"{a}|{idA}|aktuell,{b}|{idB}|aktuell,{neu}|{idNeu}|aktuell";
+        }
+
+        if (umgekehrt && zweiterWeg == "Anderer Wechsel")
+        {
+            return $"{a}|{idA}|aktuell,{b}|{idB}|abgeloest,{neu}|{idB}|aktuell";
+        }
+
+        if (umgekehrt && zweiterWeg == "Entfernen")
+        {
+            return $"{b}|{idB}|aktuell";
+        }
+
+        return $"{a}|{idA}|abgeloest,{b}|{idB}|aktuell,{neu}|{idA}|aktuell";
     }
 
     private static async Task<string> LegeAnAsync(AnwendungRepository repository, Anwendung anwendung) =>
