@@ -1,8 +1,9 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Datenzugriff;
-using Microsoft.Data.SqlClient;
+using KanbanE.BL.Personen;
+using KanbanE.BL.Personen.Kuerzelwechsel;
 
-namespace KanbanE.BL.Personen.Kuerzelwechsel;
+namespace KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
 
 // Reihenfolge (Angriffsmatrix I0199 A5): Recht vor jeder Abfrage, dann Person, neues Kürzel, Vergabe, Bestätigung, Schreiben.
 public sealed class KuerzelAendern
@@ -38,13 +39,13 @@ public sealed class KuerzelAendern
         var darfKuerzelAendern = Instanzrecht.DarfKuerzelAendern(aufrufer);
         if (!darfKuerzelAendern)
         {
-            return new Kuerzelaenderung.KeinRecht();
+            return new Kuerzelaenderung.OhneKuerzelrecht();
         }
 
         var pruefung = Kuerzelwechselregel.Pruefe(kuerzel, neu);
         if (pruefung == Kuerzelwechselpruefung.AltesUnbekannt)
         {
-            return new Kuerzelaenderung.Unbekannt();
+            return new Kuerzelaenderung.PersonUnbekannt();
         }
 
         try
@@ -52,9 +53,9 @@ public sealed class KuerzelAendern
             return await _sql.MitVerbindungAsync(_verbindung,
                 sql => sql.InTransaktionAsync(tx => PruefeUnterSperreAsync(tx, kuerzel, neu, pruefung, schritt, ct), ct), ct);
         }
-        catch (SqlException fehler) when (Kuerzelverletzung.LiegtVor(fehler.Number, fehler.Message))
+        catch (SchluesselBereitsVergebenException)
         {
-            return new Kuerzelaenderung.Vergeben();
+            return new Kuerzelaenderung.NeuesVergeben();
         }
     }
 
@@ -65,7 +66,7 @@ public sealed class KuerzelAendern
         var ziel = await _wechsel.SperreZielAsync(tx, kuerzel, ct);
         if (ziel is null)
         {
-            return new Kuerzelaenderung.Unbekannt();
+            return new Kuerzelaenderung.PersonUnbekannt();
         }
 
         var abweisung = AbweisungDesNeuen(pruefung);
@@ -77,7 +78,7 @@ public sealed class KuerzelAendern
         var istVergeben = await _personen.IstKuerzelVergebenUnterSperreAsync(tx, neu, ct);
         if (istVergeben)
         {
-            return new Kuerzelaenderung.Vergeben();
+            return new Kuerzelaenderung.NeuesVergeben();
         }
 
         return await schritt(tx, ziel);
@@ -87,7 +88,7 @@ public sealed class KuerzelAendern
     {
         Kuerzelwechselpruefung.Gueltig => null,
         Kuerzelwechselpruefung.NeuesUngueltig => new Kuerzelaenderung.NeuesUngueltig(),
-        Kuerzelwechselpruefung.Unveraendert => new Kuerzelaenderung.Unveraendert(),
+        Kuerzelwechselpruefung.NeuesGleichAltes => new Kuerzelaenderung.NeuesGleichAltes(),
         _ => throw new ArgumentOutOfRangeException(nameof(pruefung), pruefung, "Unbekannter Ausgang der Prüfung des neuen Kürzels.")
     };
 

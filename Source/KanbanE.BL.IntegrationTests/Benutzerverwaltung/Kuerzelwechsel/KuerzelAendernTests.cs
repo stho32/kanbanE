@@ -1,9 +1,11 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Personen;
+using KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
+using KanbanE.BL.IntegrationTests.Personen.Kuerzelwechsel;
 using KanbanE.BL.Personen.Kuerzelwechsel;
 
-namespace KanbanE.BL.IntegrationTests.Personen.Kuerzelwechsel;
+namespace KanbanE.BL.IntegrationTests.Benutzerverwaltung.Kuerzelwechsel;
 
 // B0618 (R00052 K1, K3, K4, K5; Angriffsmatrix I0199 A1, A2, A5, N2, N5, F2–F6, P1–P3): Akzeptanz über den Interactor.
 [TestFixture]
@@ -25,7 +27,7 @@ public sealed class KuerzelAendernTests
 
         Assert.That(folgen, Is.EqualTo(new Kuerzelaenderung.FolgenGezaehlt(new Kuerzelfolgen(2, 2, 1, Personenart.Agent, false))));
         Assert.That(gewechselt, Is.EqualTo(new Kuerzelaenderung.Gewechselt("pko", "Prüfagent", pk, null)));
-        Assert.That(nochmal, Is.EqualTo(new Kuerzelaenderung.Unbekannt()), "ein abgelöstes Kürzel löst nie auf");
+        Assert.That(nochmal, Is.EqualTo(new Kuerzelaenderung.PersonUnbekannt()), "ein abgelöstes Kürzel löst nie auf");
         Assert.That(await welt.PersonIdAsync("pko"), Is.EqualTo(pk));
     }
 
@@ -67,10 +69,10 @@ public sealed class KuerzelAendernTests
 
         Assert.That(faelle, Is.EqualTo(new Dictionary<string, Kuerzelaenderung>
         {
-            ["entw→pk"] = new Kuerzelaenderung.Vergeben(), ["entw→mi"] = new Kuerzelaenderung.Vergeben(), ["pko→pk"] = new Kuerzelaenderung.Vergeben(),
-            ["Folgen entw→pk"] = new Kuerzelaenderung.Vergeben(), ["pko→PKO"] = new Kuerzelaenderung.NeuesUngueltig(),
-            ["Folgen pko→pko "] = new Kuerzelaenderung.NeuesUngueltig(), ["pko→pko"] = new Kuerzelaenderung.Unveraendert(),
-            ["zz→x1"] = new Kuerzelaenderung.Unbekannt(), ["zz→X-1"] = new Kuerzelaenderung.Unbekannt()
+            ["entw→pk"] = new Kuerzelaenderung.NeuesVergeben(), ["entw→mi"] = new Kuerzelaenderung.NeuesVergeben(), ["pko→pk"] = new Kuerzelaenderung.NeuesVergeben(),
+            ["Folgen entw→pk"] = new Kuerzelaenderung.NeuesVergeben(), ["pko→PKO"] = new Kuerzelaenderung.NeuesUngueltig(),
+            ["Folgen pko→pko "] = new Kuerzelaenderung.NeuesUngueltig(), ["pko→pko"] = new Kuerzelaenderung.NeuesGleichAltes(),
+            ["zz→x1"] = new Kuerzelaenderung.PersonUnbekannt(), ["zz→X-1"] = new Kuerzelaenderung.PersonUnbekannt()
         }));
         Assert.That(await StandAsync(welt), Is.EqualTo(vorher));
     }
@@ -99,8 +101,8 @@ public sealed class KuerzelAendernTests
             formfalsch.Add(await ohneDatenbank.AendereAsync(welt.Superadmin, ziel, "x1", true, default));
         }
 
-        Assert.That(ergebnisse, Is.All.EqualTo(new Kuerzelaenderung.KeinRecht()));
-        Assert.That(formfalsch, Is.All.EqualTo(new Kuerzelaenderung.Unbekannt()));
+        Assert.That(ergebnisse, Is.All.EqualTo(new Kuerzelaenderung.OhneKuerzelrecht()));
+        Assert.That(formfalsch, Is.All.EqualTo(new Kuerzelaenderung.PersonUnbekannt()));
         var mitDatenbank = new KuerzelAendern(welt.Verbindung, welt.Uhr);
         Assert.That(await mitDatenbank.LiesFolgenAsync(welt.Superadmin, "entw", "x1", default), Is.TypeOf<Kuerzelaenderung.FolgenGezaehlt>(),
             "Positivkontrolle: der Superadmin mit Sitzung");
@@ -123,7 +125,7 @@ public sealed class KuerzelAendernTests
                 () => new KuerzelAendern(welt.Verbindung, welt.Uhr).AendereAsync(welt.Superadmin, zweiter, $"n{runde}", true, default));
 
             Assert.That(erster, Is.TypeOf<Kuerzelaenderung.Gewechselt>(), $"Runde {runde}");
-            Assert.That(folgender, Is.EqualTo(new Kuerzelaenderung.Vergeben()), $"Runde {runde}");
+            Assert.That(folgender, Is.EqualTo(new Kuerzelaenderung.NeuesVergeben()), $"Runde {runde}");
         }
 
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Person WHERE Kuerzel LIKE N'n%'"), Is.EqualTo(20));
@@ -162,7 +164,7 @@ public sealed class KuerzelAendernTests
             () => new KuerzelAendern(welt.Verbindung, welt.Uhr).AendereAsync(welt.Superadmin, "pk", "a2", true, default));
 
         Assert.That(erster, Is.TypeOf<Kuerzelaenderung.Gewechselt>());
-        Assert.That(zweiter, Is.EqualTo(new Kuerzelaenderung.Unbekannt()));
+        Assert.That(zweiter, Is.EqualTo(new Kuerzelaenderung.PersonUnbekannt()));
         Assert.That(await Datenbank.LiesWertAsync(welt.Verbindung, """
             SELECT STRING_AGG(CONCAT(Kuerzel, IIF(AbgeloestAm IS NULL, '', '-')), ',') WITHIN GROUP (ORDER BY Id)
               FROM dbo.Kuerzelregister

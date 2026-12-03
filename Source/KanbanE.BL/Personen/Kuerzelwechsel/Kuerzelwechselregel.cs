@@ -20,7 +20,7 @@ public static class Kuerzelwechselregel
         var istUnveraendert = string.Equals(altesKuerzel, neuesKuerzel, StringComparison.Ordinal);
         if (istUnveraendert)
         {
-            return Kuerzelwechselpruefung.Unveraendert;
+            return Kuerzelwechselpruefung.NeuesGleichAltes;
         }
 
         return Kuerzelwechselpruefung.Gueltig;

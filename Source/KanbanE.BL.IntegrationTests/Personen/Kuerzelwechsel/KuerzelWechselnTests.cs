@@ -12,7 +12,7 @@ namespace KanbanE.BL.IntegrationTests.Personen.Kuerzelwechsel;
 [TestFixture]
 public sealed class KuerzelWechselnTests
 {
-    private static readonly string[] UnberuehrteTabellen = ["AufgabeZustaendige", "Aufgabe", "AufgabeEreignis", "BoardRecht", "Benutzer", "Sitzung", "ApiKey"];
+    private static readonly IReadOnlyList<string> UnberuehrteTabellen = ["AufgabeZustaendige", "Aufgabe", "AufgabeEreignis", "BoardRecht", "Benutzer", "Sitzung", "ApiKey"];
 
     [Test]
     public async Task Wenn_der_Agent_pk_in_pko_wechselt_dann_aendern_sich_nur_seine_Zeile_und_das_Register_und_die_Karten_folgen()

@@ -131,6 +131,11 @@ public sealed class PersonenRepository
         {
             return (Personenspeicherung.KuerzelVergeben, null);
         }
+        catch (SqlException fehler) when (Kuerzelverletzung.LiegtVor(fehler.Number, fehler.Message))
+        {
+            // Die Verletzung im Auslöser des Registers hat die Transaktion schon beendet; gemeldet wird außerhalb.
+            throw new SchluesselBereitsVergebenException(fehler);
+        }
     }
 
     // Anlegen und Kürzelwechsel nehmen dieselbe Sperre zuerst: ohne gemeinsame Reihenfolge verklemmen sich Personenindex und Register.

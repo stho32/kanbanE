@@ -5,5 +5,5 @@ public enum Kuerzelwechselpruefung
     Gueltig,
     AltesUnbekannt,
     NeuesUngueltig,
-    Unveraendert
+    NeuesGleichAltes
 }

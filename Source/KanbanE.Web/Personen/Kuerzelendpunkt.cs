@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Personen;
+using KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
 using KanbanE.BL.Personen.Kuerzelwechsel;
 using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.Web.Anmeldung;
@@ -122,11 +123,11 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
     {
         Kuerzelaenderung.FolgenGezaehlt gezaehlt => Results.Ok(Kuerzelfolgenantwort.Aus(gezaehlt.Folgen)),
         Kuerzelaenderung.Gewechselt gewechselt => BestaetigeWechsel(gewechselt),
-        Kuerzelaenderung.KeinRecht => Abweisen(kontext, StatusCodes.Status403Forbidden, "recht.fehlt", "kein-recht"),
-        Kuerzelaenderung.Unbekannt => Abweisen(kontext, StatusCodes.Status404NotFound, "person.unbekannt", "unbekannt"),
+        Kuerzelaenderung.OhneKuerzelrecht => Abweisen(kontext, StatusCodes.Status403Forbidden, "recht.fehlt", "kein-recht"),
+        Kuerzelaenderung.PersonUnbekannt => Abweisen(kontext, StatusCodes.Status404NotFound, "person.unbekannt", "unbekannt"),
         Kuerzelaenderung.NeuesUngueltig => Abweisen(kontext, StatusCodes.Status400BadRequest, "kuerzel.ungueltig", "ungueltig"),
-        Kuerzelaenderung.Unveraendert => Abweisen(kontext, StatusCodes.Status400BadRequest, "kuerzel.unveraendert", "unveraendert"),
-        Kuerzelaenderung.Vergeben => Abweisen(kontext, StatusCodes.Status409Conflict, "person.kuerzel-vergeben", "vergeben"),
+        Kuerzelaenderung.NeuesGleichAltes => Abweisen(kontext, StatusCodes.Status400BadRequest, "kuerzel.unveraendert", "unveraendert"),
+        Kuerzelaenderung.NeuesVergeben => Abweisen(kontext, StatusCodes.Status409Conflict, "person.kuerzel-vergeben", "vergeben"),
         Kuerzelaenderung.Unbestaetigt => Abweisen(kontext, StatusCodes.Status400BadRequest, "kuerzel.unbestaetigt", "unbestaetigt"),
         _ => throw new InvalidOperationException("Unbekannter Ausgang des Kürzelwechsels.")
     };

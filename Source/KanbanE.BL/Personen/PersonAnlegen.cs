@@ -1,5 +1,4 @@
 using KanbanE.BL.Datenzugriff;
-using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Personen;
 
@@ -29,7 +28,7 @@ public sealed class PersonAnlegen(string verbindungszeichenfolge, TimeProvider u
             return await _sql.MitVerbindungAsync(verbindungszeichenfolge, verbindung =>
                 verbindung.InTransaktionAsync(transaktion => _repository.LegeUnterObergrenzeAnAsync(transaktion, person, ct), ct), ct);
         }
-        catch (SqlException fehler) when (Kuerzelverletzung.LiegtVor(fehler.Number, fehler.Message))
+        catch (SchluesselBereitsVergebenException)
         {
             return (Personenspeicherung.KuerzelVergeben, null);
         }

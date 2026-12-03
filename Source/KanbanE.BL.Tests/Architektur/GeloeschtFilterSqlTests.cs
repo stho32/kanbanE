@@ -23,6 +23,7 @@ public class GeloeschtFilterSqlTests
         ["BenutzerRepository.Passwortsetzung.cs/LiesZielNachKuerzel"] = "Neusetzen liest Gelöschte, um 409 benutzer.geloescht statt 404 zu melden (ADR-0043); das UPDATE filtert",
         ["BenutzerverlaufRepository.cs/LiesBetroffenenNachKuerzel"] = "Verlauf eines Gelöschten bleibt lesbar, er endet mit benutzer.geloescht (R00036)",
         ["BenutzerverlaufRepository.cs/LiesNeuesteEreignisse"] = "Namensauflösung der Spur: auch gelöschte Handelnde bleiben lesbar",
+        ["KuerzelwechselRepository.cs/SperrePersonNachKuerzel"] = "Kürzel jeder Person, auch eines gelöschten Benutzers: die Person bleibt, ihr Kürzel ist änderbar (R00052)",
         ["AblageRepository.cs/sql"] = "Verlauf der Ablageordner: ein gelöschter Benutzer bleibt als „festgelegt von“ mit Kürzel sichtbar (JOIN auf die Spur, kein Filter)",
     };
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Personen.Kuerzelwechsel;
 
@@ -84,7 +85,7 @@ internal sealed class KuerzelwechselRepository
         return new Kuerzelfolgen(zustaendigkeiten, aufgaben, infobereiche, ziel.Art, mitBenutzer);
     }
 
-    // Genau eine Zeile Person, eine abgelöste und eine neue Registerzeile, bei einem Benutzer ein Ereignis per Id (ADR-0049).
+    // Genau ein Datensatz Person, eine abgelöste und eine neue Registerzeile, bei einem Benutzer ein Ereignis per Id (ADR-0049).
     public async Task<Kuerzelregisterwechsel> WechsleAsync(SqlTransaktion transaktion, Kuerzelziel ziel, string neuesKuerzel, int handelnderBenutzerId,
         DateTimeOffset zeitpunkt, CancellationToken ct)
     {
@@ -93,9 +94,7 @@ internal sealed class KuerzelwechselRepository
             new("@PersonId", ziel.PersonId), new("@Alt", ziel.Kuerzel), new("@Neu", neuesKuerzel), new("@Zeitpunkt", zeitpunkt),
             new("@HandelnderBenutzerId", handelnderBenutzerId)
         ];
-        var registerzeilen = await transaktion.LiesAsync(WechsleKuerzel, parameter,
-            leser => new Kuerzelregisterwechsel(leser.GetInt32(0), leser.GetInt32(1)), ct);
-        var wechsel = registerzeilen.Single();
+        var wechsel = await SchreibeWechselAsync(transaktion, parameter, ct);
         if (ziel.BenutzerId is int betroffenerBenutzer)
         {
             var neuerWert = JsonSerializer.Serialize(new { altkuerzelId = wechsel.AbgeloestesKuerzelId, neukuerzelId = wechsel.NeuesKuerzelId });
@@ -105,7 +104,22 @@ internal sealed class KuerzelwechselRepository
         return wechsel;
     }
 
-    private static int? OptionaleId(Microsoft.Data.SqlClient.SqlDataReader leser, int spalte)
+    // Die Sperre schließt einen gleichzeitigen Vergeber aus; schreibt einer an ihr vorbei, bricht der Auslöser die Transaktion ab.
+    private static async Task<Kuerzelregisterwechsel> SchreibeWechselAsync(SqlTransaktion transaktion, Abfrageparameter[] parameter, CancellationToken ct)
+    {
+        try
+        {
+            var registerzeilen = await transaktion.LiesAsync(WechsleKuerzel, parameter,
+                leser => new Kuerzelregisterwechsel(leser.GetInt32(0), leser.GetInt32(1)), ct);
+            return registerzeilen.Single();
+        }
+        catch (SqlException fehler) when (Kuerzelverletzung.LiegtVor(fehler.Number, fehler.Message))
+        {
+            throw new SchluesselBereitsVergebenException(fehler);
+        }
+    }
+
+    private static int? OptionaleId(SqlDataReader leser, int spalte)
     {
         if (leser.IsDBNull(spalte))
         {

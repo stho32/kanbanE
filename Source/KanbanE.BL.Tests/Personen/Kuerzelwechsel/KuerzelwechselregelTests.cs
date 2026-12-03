@@ -19,7 +19,7 @@ public sealed class KuerzelwechselregelTests
     [TestCase("a1b2c3d4")]
     public void Wenn_das_neue_Kuerzel_dem_bisherigen_gleicht_dann_ist_es_unveraendert(string kuerzel)
     {
-        Assert.That(Kuerzelwechselregel.Pruefe(kuerzel, kuerzel), Is.EqualTo(Kuerzelwechselpruefung.Unveraendert));
+        Assert.That(Kuerzelwechselregel.Pruefe(kuerzel, kuerzel), Is.EqualTo(Kuerzelwechselpruefung.NeuesGleichAltes));
     }
 
     [TestCase("PKO")]
