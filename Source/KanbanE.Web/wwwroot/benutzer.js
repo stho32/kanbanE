@@ -317,7 +317,8 @@
     const knopfDomElement = neuesElement("button", "btn", text);
     knopfDomElement.type = "button";
     knopfDomElement.dataset.aktion = aktion;
-    knopfDomElement.setAttribute("aria-label", `${text}: ${eintrag.name} (${eintrag.kuerzel})`);
+    // Der Name steht nur als vorgelesener Text im Knopf, nie in einem Attribut (Fremdtext bleibt Text).
+    knopfDomElement.append(neuesElement("span", "benutzer-vorgelesen", ` · ${eintrag.name} (${eintrag.kuerzel})`));
     knopfDomElement.addEventListener("click", ereignis => beimKlick(eintrag, ereignis.currentTarget));
     return knopfDomElement;
   }

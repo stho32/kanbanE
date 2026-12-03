@@ -5,6 +5,7 @@
 .benutzer-zeile > span{min-inline-size:0;overflow-wrap:anywhere}
 .benutzer-spalten{color:var(--kd-muted);font-size:12px;font-weight:600}
 .benutzer-name{font-weight:600}
+.benutzer-vorgelesen{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .benutzer-aktionen{display:flex;flex-wrap:wrap;gap:var(--kd-s2)}
 .benutzer-verlauf-dialog{inline-size:min(720px,calc(100% - 2 * var(--kd-s5)))}
 .benutzer-verlauf-inhalt{position:relative;padding:var(--kd-s4) var(--kd-s5);overflow:auto}
