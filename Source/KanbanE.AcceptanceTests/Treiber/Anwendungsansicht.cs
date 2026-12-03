@@ -230,6 +230,45 @@ internal sealed class Anwendungsansicht(IPage seite)
         await Knopf("Abbrechen").ClickAsync();
     }
 
+    // B0779: 400/409 stehen in Worten am Feld, die Eingabe bleibt und das Feld behält den Fokus; die Warnung erscheint nicht.
+    public async Task PruefeFeldmeldungAsync(Anwendungszeile anwendung, string eingabe, string meldung)
+    {
+        await Kuerzelaktion(anwendung).ClickAsync();
+        var dialog = new Kuerzeldialog(seite);
+        await Expect(dialog.NeuesKuerzel).ToBeFocusedAsync();
+        await dialog.PruefeFolgenAsync(eingabe);
+        await Expect(dialog.Feldfehler).ToHaveTextAsync(meldung);
+        await Expect(dialog.NeuesKuerzel).ToHaveValueAsync(eingabe);
+        await Expect(dialog.NeuesKuerzel).ToBeFocusedAsync();
+        await Expect(dialog.NeuesKuerzel).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(dialog.Folgen).ToBeHiddenAsync();
+        await Expect(dialog.FolgenPruefen).ToBeEnabledAsync();
+        await seite.Keyboard.PressAsync("Escape");
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+    }
+
+    // Die Anwendung bekam hinter dem offenen Dialog ein neues Kürzel: 404 in Worten, nur „Liste neu laden“ bleibt, nie ein stilles Umleiten.
+    public async Task PruefeVeralteteAnwendungImDialogAsync(Anwendungszeile anwendung, Func<Task> aendereHinterDemRuecken, Anwendungszeile jetzt)
+    {
+        await Kuerzelaktion(anwendung).ClickAsync();
+        var dialog = new Kuerzeldialog(seite);
+        await Expect(dialog.NeuesKuerzel).ToBeFocusedAsync();
+        await aendereHinterDemRuecken();
+        var schreibanfragen = BeobachteKuerzelwege();
+
+        await dialog.PruefeFolgenAsync("kz");
+
+        await Expect(dialog.Dialogmeldung).ToHaveTextAsync("Diese Anwendung ist unter dem bisherigen Kürzel nicht mehr verfügbar.");
+        await Expect(dialog.ListeNeuLaden).ToBeVisibleAsync();
+        await Expect(dialog.FolgenPruefen).ToBeHiddenAsync();
+        await Expect(dialog.KuerzelAendern).ToBeHiddenAsync();
+        await dialog.ListeNeuLaden.ClickAsync();
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+        await Expect(Zeile(jetzt)).ToBeVisibleAsync();
+        await Expect(Zeile(anwendung)).ToHaveCountAsync(0);
+        Assert.That(schreibanfragen().Where(anfrage => anfrage.StartsWith("PUT", StringComparison.Ordinal)), Is.Empty);
+    }
+
     public async Task BestaetigeKuerzelwechselAsync(Anwendungszeile anwendung, string neu)
     {
         var dialog = await PruefeFolgenAsync(anwendung, neu);

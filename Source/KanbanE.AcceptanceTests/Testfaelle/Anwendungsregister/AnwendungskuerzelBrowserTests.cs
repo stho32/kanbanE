@@ -165,4 +165,39 @@ public sealed class AnwendungskuerzelBrowserTests
             "Keine Erwähnungen von gw: gefunden.");
         await browser.Anwendungen.ErwarteHinweiseAmKuerzelAsync(kd);
     }
+
+    [Test]
+    public async Task B0779_Wenn_das_neue_Kuerzel_abgewiesen_wird_dann_steht_die_Meldung_in_Worten_am_Feld_und_die_Eingabe_bleibt()
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        await register.TrageEinAsync(KanbanD);
+        await register.TrageEinAsync(Gitreview);
+        await register.WechsleKuerzelAsync(KanbanD, "kx");
+        await using var browser = await register.MeldeImBrowserAnAsync(false, 1120);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        const string vergeben = "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.";
+
+        await browser.Anwendungen.PruefeFeldmeldungAsync(Gitreview, "KX", "Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9).");
+        await browser.Anwendungen.PruefeFeldmeldungAsync(Gitreview, "kd", vergeben);
+        await browser.Anwendungen.PruefeFeldmeldungAsync(Gitreview, "kx", vergeben);
+        await browser.Anwendungen.PruefeFeldmeldungAsync(Gitreview, "gw", "Das neue Kürzel ist mit dem bisherigen identisch.");
+
+        await register.ErwarteRegisterAsync(Gitreview, KanbanD with { Kuerzel = "kx" });
+        await register.ErwarteAnzahlAbgeloesterKuerzelAsync(1);
+    }
+
+    [Test]
+    public async Task B0779_Wenn_die_Anwendung_hinter_dem_offenen_Dialog_ein_neues_Kuerzel_bekam_dann_meldet_der_Dialog_es_und_sendet_nichts()
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        await register.TrageEinAsync(KanbanD);
+        await using var browser = await register.MeldeImBrowserAnAsync(false, 1120);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+
+        await browser.Anwendungen.PruefeVeralteteAnwendungImDialogAsync(KanbanD,
+            () => register.WechsleKuerzelAsync(KanbanD, "kx"), KanbanD with { Kuerzel = "kx" });
+
+        await register.ErwarteRegisterAsync(KanbanD with { Kuerzel = "kx" });
+        await register.ErwarteAnzahlAbgeloesterKuerzelAsync(1);
+    }
 }
