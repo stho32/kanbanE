@@ -2,9 +2,9 @@ using System.Text.Json;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Liest den Körper eines Kommentars ohne Jsonanfrage.Textfeld: dort wären 5, null, "\ud83d" und „fehlt“ dasselbe (Angriffsmatrix I0105 C5).
-// Hier sind „fehlt“ und null leerer Text (kommentar.leer über die Textregel), jeder andere Typ und ein unpaariges Ersatzzeichen
-// kommentar.ungueltig. Nur das Feld text, genau einmal; jedes andere Feld ist keine Lesart (B8, C6) — zeitpunkt bis I0041.
+// Liest den Körper eines Kommentars ohne Jsonanfrage.Textfeld: dort wären 5, null und „fehlt“ dasselbe (Angriffsmatrix I0105 C5).
+// Hier sind „fehlt“ und null leerer Text (kommentar.leer über die Textregel), jeder andere Typ kommentar.ungueltig; ein unpaariges
+// Ersatzzeichen weist schon die JSON-Tür vor diesem Leser als anfrage.ungueltig ab (ADR-0052). Nur das Feld text, genau einmal; jedes andere Feld ist keine Lesart (B8, C6) — zeitpunkt bis I0041.
 internal static class Kommentaranfrageleser
 {
     private const string Textfeld = "text";
