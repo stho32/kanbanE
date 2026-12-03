@@ -105,9 +105,14 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
     public async Task<int> RegistriereAsync(string kuerzel, string name)
     {
         return (int)(await Datenbank.LiesWertAsync(_welt.Verbindung, $"""
+            DECLARE @Anwendungen TABLE (Id INT NOT NULL);
+
             INSERT INTO dbo.Anwendung (Kuerzel, Name, GeaendertAm, GeaendertVonBenutzerId)
-                 OUTPUT INSERTED.Id
+                 OUTPUT INSERTED.Id INTO @Anwendungen
                  VALUES ('{kuerzel}', N'{name}', SYSDATETIMEOFFSET(), {_welt.Superadmin.Id});
+
+            SELECT Id
+              FROM @Anwendungen;
             """))!;
     }
 
