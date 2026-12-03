@@ -179,7 +179,10 @@ public sealed class AnwendungskuerzelApiTests
         }
 
         await register.WechsleKuerzelAsync(KanbanD, "kx");
+        var registerNachWechsel = await register.RegisterzeilenAsync();
         await register.ErwarteKeineWarnungZuNeuemKuerzelAsync("kx", "kx");
+        Assert.That(await register.RegisterzeilenAsync(), Is.EqualTo(registerNachWechsel), "N2: kx → kx löst sich nicht selbst ab");
+        await register.ErwarteAnzahlAbgeloesterKuerzelAsync(1);
     }
 
     [TestCase(null, false)]
@@ -195,11 +198,13 @@ public sealed class AnwendungskuerzelApiTests
     {
         await using var register = await GegebenEingerichteteInstanzAsync();
         await register.TrageEinAsync(KanbanD);
+        var registerVorher = await register.RegisterzeilenAsync();
 
         await register.ErwarteFehlendeBestaetigungAsync(KanbanD.Kuerzel, "kx", bestaetigung, nurInAbfrage);
 
         await register.ErwarteRegisterAsync(KanbanD);
         await register.ErwarteAnzahlAbgeloesterKuerzelAsync(0);
+        Assert.That(await register.RegisterzeilenAsync(), Is.EqualTo(registerVorher), "N5: die Registerzeilen sind Zeile für Zeile gleich");
         await register.WechsleKuerzelAsync(KanbanD, "kx");
         await register.ErwarteAnzahlAbgeloesterKuerzelAsync(1);
     }
