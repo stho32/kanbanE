@@ -27,21 +27,21 @@ Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 1 „Weboberfläche und R
 ### US-1
 **Ein abgeschnittenes Emoji legt nichts halb an**
 
-Als Agent `entw`, der mit dem Key von `st` Aufgaben auf „Entwicklung“ anlegt, möchte ich bei einem kaputten Text eine klare Abweisung statt eines Serverfehlers, damit ich den Fehler bei mir suche und sicher bin, dass nichts halb angelegt ist.
+Als Agent `entw`, der sich als `st` anmeldet (Sitzung) und Aufgaben auf „Entwicklung“ anlegt, möchte ich bei einem kaputten Text eine klare Abweisung statt eines Serverfehlers, damit ich den Fehler bei mir suche und sicher bin, dass nichts halb angelegt ist.
 
 **Szenario: Ersatzzeichen in der Liste der Zuständigen**
-- **Gegeben** das Board „Entwicklung“ mit 3 Aufgaben und der Key von `st` mit dem Recht „bearbeiten“
+- **Gegeben** das Board „Entwicklung“ mit 3 Aufgaben und `entw` mit Sitzung von `st`, der das Recht „bearbeiten“ hat
 - **Wenn** `entw` eine Aufgabe mit dem Titel „t“ und den Zuständigen `["\ud800"]` anlegt
 - **Dann** antwortet kanbanE 400 `anfrage.ungueltig`
 - **Und** „Entwicklung“ hat weiter 3 Aufgaben; mit `["mi\ud800"]` ebenso
 
 **Szenario: Ersatzzeichen im Titel**
-- **Gegeben** dasselbe Board
+- **Gegeben** dasselbe Board und dieselbe Sitzung
 - **Wenn** `entw` eine Aufgabe mit dem Titel `"\ud800"` anlegt
 - **Dann** antwortet kanbanE 400 `anfrage.ungueltig` (bisher `titel.ungueltig`), und es bleiben 3 Aufgaben
 
 **Szenario: Ganzes Emoji geht durch**
-- **Gegeben** dasselbe Board
+- **Gegeben** dasselbe Board und dieselbe Sitzung
 - **Wenn** `entw` eine Aufgabe mit dem Titel „😀“ anlegt, einmal maskiert als `"😀"`, einmal roh
 - **Dann** entstehen zwei Aufgaben mit dem Titel „😀“
 
@@ -51,12 +51,12 @@ Als Agent `entw`, der mit dem Key von `st` Aufgaben auf „Entwicklung“ anlegt
 Als Agent `entw` möchte ich, dass auch ein Feldname mit einzelnem Ersatzzeichen oder ein Körper mit rohen ungültigen Bytes abgewiesen wird, damit kein Weg mit 500 antwortet, egal an welcher Stelle der Text kaputt ist.
 
 **Szenario: Feldname vor und hinter dem gesuchten Feld**
-- **Gegeben** das Board „Entwicklung“ mit 3 Aufgaben
+- **Gegeben** das Board „Entwicklung“ mit 3 Aufgaben und `entw` mit Sitzung von `st`
 - **Wenn** `entw` `{"\ud83d":"a","titel":"t","board":"entwicklung"}` bzw. `{"titel":"t","board":"entwicklung","\ud83d":"a"}` sendet
 - **Dann** antwortet kanbanE beide Male 400 `anfrage.ungueltig`, und es bleiben 3 Aufgaben
 
 **Szenario: Eigenen Key mit kaputtem Feldnamen anlegen**
-- **Gegeben** `st` hat 2 Keys
+- **Gegeben** `st` hat 2 Keys und ist mit Sitzung angemeldet (der Weg ist nicht key-freigegeben)
 - **Wenn** `st` einen Key mit `{"\ud83d":"a","name":"x"}` anlegt
 - **Dann** antwortet kanbanE 400 `anfrage.ungueltig` (bisher 500), und `st` hat weiter 2 Keys
 
@@ -76,6 +76,7 @@ Als Betreiber der Instanz möchte ich, dass jeder Weg mit Körper automatisch ge
 - Das gilt auch für Felder, die der Weg gar nicht liest, für Listeneinträge und für tief geschachtelte Werte (bis zur Schachtelungsgrenze 64).
 - Die bisherigen Feldcodes für ein einzelnes Ersatzzeichen (`titel.ungueltig`, `labels.ungueltig`, `klasse.unbekannt`/`faellig.ungueltig` im PATCH-Weg, `info.text-ungueltig`, `beschreibung.ungueltig`, `aufgabe.ungueltig` der Bewegung) entfallen dafür; für alle übrigen Verstöße gültigen Texts gelten sie unverändert (U+0000 bleibt `info.text-ungueltig` bzw. `beschreibung.ungueltig`).
 - Gültige Ersatzzeichenpaare (Zeichen außerhalb der Grundebene wie „😀“) werden maskiert und roh angenommen.
+- Zugangsweg der Szenarien: Sitzung. `POST /api/aufgaben`, `PATCH /api/aufgaben/{guid}` und `POST /api/wer/keys` sind nicht key-freigegeben (Key: 403 `anmeldung.sitzung-erforderlich`, `Keyfreigabe.cs`); die Freigabe ändert diese Anforderung nicht. Ein Key kommt nur an Wegen mit Key-Freigabe vor (z. B. `GET /api/wer`, `GET /api/personen`); die Tür prüft jeden Körper gleich, wer ihn schickt.
 - Die Abweisung schreibt die Protokollzeile `anfrage.abgewiesen` mit Ursache, nie mit dem Text (Leitplanke 11).
 - Jeder Weg, der einen JSON-Körper liest, nutzt die gemeinsame Lesestelle; Ausnahmen sind benannt und begründet (Leser eigener Dokumente aus Programm oder Datenbank).
 
@@ -90,13 +91,13 @@ Als Betreiber der Instanz möchte ich, dass jeder Weg mit Körper automatisch ge
 Je Kriterium steht in Klammern die vorgeschlagene Testebene; der entwickler nennt die gewählte im Bericht. Die Abnahme-Proben des architekt (Übergabe `arch-208/uebergabe-planer.md`) stehen wörtlich in K1 bis K3; sie sind auf Stand 7d33bbc rot. Die Angaben „heute …“ stammen aus der Bestandstabelle der ADR-0052 (Quelltext `main` 4408caf) und aus den Proben von security-reviewer (#201) und architekt; in der Detailplanung nicht am Programm nachgeprobt — der Test zuerst zeigt sie rot.
 
 ### Ersatzzeichen im Wert
-- [x] **K1** Gegeben das Board `<slug>` mit 3 Aufgaben, wenn `mi` `POST /api/aufgaben` mit `{"titel":"t","board":"<slug>","zustaendige":["\ud800"]}` bzw. `["mi\ud800"]` sendet, dann 400 `anfrage.ungueltig` (heute 500) und die Aufgabenzahl bleibt 3; mit `{"titel":"\ud800","board":"<slug>"}` 400 `anfrage.ungueltig` (heute `titel.ungueltig`); mit `{"titel":"😀","board":"<slug>"}` maskiert und roh je 201 (3 + 2 = 5 Aufgaben). (API-Akzeptanz; Einheitstest der Tür) Beleg: Akzeptanz `JsontuerTests.Wenn_ein_Agent_ein_abgeschnittenes_Emoji_in_Zustaendigen_oder_Titel_sendet_…`, `…_ein_ganzes_Emoji_maskiert_und_roh_sendet_…`; Einheit `JsonkoerperTests`.
+- [x] **K1** Gegeben das Board `<slug>` mit 3 Aufgaben, wenn `mi` mit Sitzung `POST /api/aufgaben` mit `{"titel":"t","board":"<slug>","zustaendige":["\ud800"]}` bzw. `["mi\ud800"]` sendet, dann 400 `anfrage.ungueltig` (heute 500) und die Aufgabenzahl bleibt 3; mit `{"titel":"\ud800","board":"<slug>"}` 400 `anfrage.ungueltig` (heute `titel.ungueltig`); mit `{"titel":"😀","board":"<slug>"}` maskiert und roh je 201 (3 + 2 = 5 Aufgaben). (API-Akzeptanz; Einheitstest der Tür) Beleg: Akzeptanz `JsontuerTests.Wenn_ein_Agent_ein_abgeschnittenes_Emoji_in_Zustaendigen_oder_Titel_sendet_…`, `…_ein_ganzes_Emoji_maskiert_und_roh_sendet_…`; Einheit `JsonkoerperTests`.
 
 ### Ersatzzeichen im Feldnamen und rohe Bytes
-- [x] **K2** Gegeben dasselbe Board und `mi` mit 2 Keys, wenn `mi` `{"\ud83d":"a","titel":"t","board":"<slug>"}` oder `{"titel":"t","board":"<slug>","\ud83d":"a"}` an `POST /api/aufgaben` bzw. `{"\ud83d":"a","name":"x"}` an `POST /api/wer/keys` sendet, dann je 400 `anfrage.ungueltig` (heute: Feldname hinter den gesuchten Feldern 500, davor 201 mit angelegter Aufgabe; an `POST /api/wer/keys` 500), die Aufgabenzahl bleibt 3 und `mi` hat 2 Keys; ebenso, wenn der Titel als rohe Bytes `ED A0 80`, überlang `C0 AF` oder abgeschnitten `F0 9F 98` kommt (heute 400 `titel.ungueltig`, Soll `anfrage.ungueltig`). (API-Akzeptanz mit rohem Körper; Einheitstest der Tür) Beleg: `JsontuerTests.Wenn_das_Ersatzzeichen_an_irgendeiner_Stelle_des_Koerpers_steht_…` (B1–B10, roh), `JsontuerEigeneLeserTests.Wenn_mi_einen_Key_mit_kaputtem_Feldnamen_…`.
+- [x] **K2** Gegeben dasselbe Board und `mi` mit Sitzung und 2 Keys, wenn `mi` `{"\ud83d":"a","titel":"t","board":"<slug>"}` oder `{"titel":"t","board":"<slug>","\ud83d":"a"}` an `POST /api/aufgaben` bzw. `{"\ud83d":"a","name":"x"}` an `POST /api/wer/keys` sendet, dann je 400 `anfrage.ungueltig` (heute: Feldname hinter den gesuchten Feldern 500, davor 201 mit angelegter Aufgabe; an `POST /api/wer/keys` 500), die Aufgabenzahl bleibt 3 und `mi` hat 2 Keys; ebenso, wenn der Titel als rohe Bytes `ED A0 80`, überlang `C0 AF` oder abgeschnitten `F0 9F 98` kommt (heute 400 `titel.ungueltig`, Soll `anfrage.ungueltig`). (API-Akzeptanz mit rohem Körper; Einheitstest der Tür) Beleg: `JsontuerTests.Wenn_das_Ersatzzeichen_an_irgendeiner_Stelle_des_Koerpers_steht_…` (B1–B10, roh), `JsontuerEigeneLeserTests.Wenn_mi_einen_Key_mit_kaputtem_Feldnamen_…`.
 
 ### Bisherige Feldcodes
-- [x] **K3** Gegeben `entwicklung#1` in Stand 1 und das Board mit Info-Text „Hallo“, wenn `mi` per `PATCH` `titel`, `labels: ["\ud83d"]`, `klasse`, `faellig` oder `beschreibung` mit einem einzelnen `\ud83d` bzw. einen Feldnamen `"\ud83d"` sendet und `st` den Info-Text `"\ud83d"` setzt, dann je 400 `anfrage.ungueltig` (heute Feldcodes), `entwicklung#1` bleibt in Stand 1 ohne neue Historienzeile und der Info-Text bleibt „Hallo“; U+0000 in Beschreibung bzw. Info-Text bleibt 400 `beschreibung.ungueltig` bzw. `info.text-ungueltig`. (API-Akzeptanz) Beleg: `JsontuerEigeneLeserTests.Wenn_mi_eine_Aufgabe_mit_Ersatzzeichen_…`, `…_Info_Text_…`; Bestandstests `FelderAendernTests`, `BeschreibungAendernTests`, `BoardInfoApiTests` auf `anfrage.ungueltig`.
+- [x] **K3** Gegeben `entwicklung#1` in Stand 1 und das Board mit Info-Text „Hallo“, wenn `mi` mit Sitzung per `PATCH` `titel`, `labels: ["\ud83d"]`, `klasse`, `faellig` oder `beschreibung` mit einem einzelnen `\ud83d` bzw. einen Feldnamen `"\ud83d"` sendet und `st` (Sitzung) den Info-Text `"\ud83d"` setzt, dann je 400 `anfrage.ungueltig` (heute Feldcodes), `entwicklung#1` bleibt in Stand 1 ohne neue Historienzeile und der Info-Text bleibt „Hallo“; U+0000 in Beschreibung bzw. Info-Text bleibt 400 `beschreibung.ungueltig` bzw. `info.text-ungueltig`. (API-Akzeptanz) Beleg: `JsontuerEigeneLeserTests.Wenn_mi_eine_Aufgabe_mit_Ersatzzeichen_…`, `…_Info_Text_…`; Bestandstests `FelderAendernTests`, `BeschreibungAendernTests`, `BoardInfoApiTests` auf `anfrage.ungueltig`.
 
 ### Jeder Weg
 - [x] **K4** Gegeben jeder Weg mit Körper, den `openapi.json` nennt (21 auf Stand 7d33bbc, gezählt in der Beispieltabelle der Beschreibungsprüfung), im Zustand, in dem sein Beispielkörper angenommen wird, wenn der Körper (a) ein zusätzliches Feld `"\ud800":1`, (b) einen seiner Zeichenkettenwerte (auch einen Listeneintrag) einzeln durch `"\ud800"` ersetzt oder (c) den ersten Zeichenkettenwert als rohe Bytes `ED A0 80` trägt, dann ist jede Antwort 400 `anfrage.ungueltig`, nie 2xx, nie 5xx, und die Lesesicht des Wegs ist unverändert; jedes Zeichenkettenfeld jedes Körperschemas trägt in der Tabelle eine Art (`einzeilig`, `mehrzeilig`, `geheim`, `form`), ein Weg ohne Tabellenzeile oder ein Feld ohne Art macht den Test rot. (Akzeptanztest, Abtastung über alle Wege und alle Zeichenkettenfelder) Beleg: `BeschreibungspruefungTests.Wenn_ein_Agent_an_irgendeinen_Weg_mit_Koerper_ungueltiges_Unicode_sendet_…` (Abtastung über die Beispieltabelle), `…_hat_jedes_Zeichenkettenfeld_eine_Feldart`.
@@ -197,4 +198,5 @@ Auslöser ist ein am echten Programm geprobter 500 bei `POST /api/aufgaben` mit 
 - Umfang: Ungültiges Unicode an der JSON-Tür abweisen (I0207) = 7 Bubbles: 4 Standard (~2h), 3 unklar (2–4h). Rest: 8h klar + 6–12h unklar · Richtwerte (ungemessen).
 - Verworfene Alternativen (ADR-0052): sichere Lesefunktionen je Zugriff (jede Suche bricht, sobald irgendein Name ein Surrogat trägt); Ausnahme in der Middleware übersetzen (`InvalidOperationException` mehrdeutig, kann nach Teilen der Fachlogik fliegen); typisierte Anfragen über `JsonSerializer` (verliert fehlt/`null`/Doppelfeld, Umbau aller Wege).
 - Bewusst außerhalb: Nichtzeichen (U+FFFE, U+FFFF, U+FDD0–U+FDEF, U+nFFFE/F): kein Fehler an der Tür; ein Körper mit `a￿` in einem Feld, das sonst gültig ist, wird angenommen (kein 400 `anfrage.ungueltig`, kein 500). Die Abtastung (K4) führt sie nicht als Abweisfall. Zeichenregel für einzeilige Felder (Bidi, unsichtbare Zeichen) — R00061; Ersatzzeichen in Adresse oder Abfrageparameter (Matrix-Kandidat M7, ASP.NET dekodiert zu U+FFFD — Vermutung).
+- Berichtigung Karte #208 (Lauf 208-planer-3, `anforderung_falsch` aus dem Entwicklertest): Zugangsweg der Szenarien US-1 und US-2 von „Key“ auf „Sitzung“ gestellt; Kriterien und Erwartungswerte unverändert, Key-Freigabe unverändert.
 - Herkunft: Karte #208; Labels `sicherheit` (Eingabe von außen, 500 durch jeden Key-Inhaber erreichbar), `fehlerpfad` (neuer 400-Pfad statt 500, Protokollzeile `anfrage.abgewiesen`), `architektur` (Durchsetzungsregel R10, einzige Lesestelle in A00003).
