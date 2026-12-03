@@ -28,6 +28,18 @@ public sealed class EinzeilerregelAufgabenTests
         AufgabeAnlegen.DannIstAngelegt(familie, "entwicklung#1", "\U0001F468\u200D\U0001F469 Familienansicht", ZuErledigen);
     }
 
+    // Offene Frage aus dem Security-Review #208, PO E1: Nichtzeichen (auch U+10FFFF) sind in einzeiligen Feldern erlaubt.
+    [Test]
+    public async Task Wenn_mi_einen_Titel_mit_dem_Nichtzeichen_U_10FFFF_anlegt_dann_entsteht_die_Aufgabe_mit_genau_diesem_Titel()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+
+        var antwort = await fall.WennEinClientDenRumpfSendetAsync(mi, """{"titel":"a\udbff\udfff","board":"entwicklung"}""");
+
+        AufgabeAnlegen.DannIstAngelegt(antwort, "entwicklung#1", "a\U0010FFFF", ZuErledigen);
+    }
+
     [Test]
     public async Task Wenn_mi_Titel_oder_Label_mit_LRM_RLM_oder_Nullbreite_aendert_dann_400_mit_dem_Feldcode_und_die_Aufgabe_bleibt()
     {

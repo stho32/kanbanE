@@ -73,6 +73,8 @@ public sealed class AufgabeneingabepruefungTests
     [TestCase("1", "1")]
     [TestCase("-", "-")]
     [TestCase("\U0001F600", "\U0001F600")]
+    [TestCase("a\U0010FFFF", "a\U0010FFFF")]
+    [TestCase("a\uFFFF", "a\uFFFF")]
     public void Wenn_der_Titel_ein_sichtbares_Zeichen_traegt_und_keine_Richtung_umschaltet_dann_bleibt_er_gueltig(string roh, string titel)
     {
         var ergebnis = Aufgabeneingabepruefung.Pruefe(roh, null);
