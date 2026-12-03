@@ -7,7 +7,7 @@ using KanbanE.BL.Klassenvorgabe;
 namespace KanbanE.Web.Aufgaben;
 
 internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<Aufgabenleseantwort.Zustaendigenangabe> Zustaendige,
-    ReadOnlyCollection<Aufgabenleseantwort.Herkunftsangabe> Herkunft,
+    ReadOnlyCollection<Aufgabenleseantwort.Herkunftsangabe> Herkunft, ReadOnlyCollection<Aufgabenleseantwort.Signalangabe> Signale,
     ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten,
     Aufgabenleseantwort.Klassenangabe? Klasse, ReadOnlyCollection<string> Labels, string? Faellig, ReadOnlyCollection<Aufgabenleseantwort.Klassenangabe> Klassen)
 {
@@ -21,6 +21,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         }
 
         return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), HerkunftAus(bild.Herkunft),
+            SignaleAus(bild.Signale),
             BoardsAus(bild), AnsichtenAus(bild.Ansichten),
             kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten, KlasseAus(bild.Felder.Klasse), LabelsAus(bild.Felder.Labels), FaelligkeitAus(bild.Felder.Faellig),
             KlassenAus(bild.Felder.Waehlbar));
@@ -90,6 +91,17 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         return herkunft.AsReadOnly();
     }
 
+    private static ReadOnlyCollection<Signalangabe> SignaleAus(Aufgabensignalliste liste)
+    {
+        var signale = new List<Signalangabe>(liste.Signalanzahl);
+        foreach (var signal in liste)
+        {
+            signale.Add(new Signalangabe(signal.Schluessel, signal.Bezeichnung, signal.Farbe));
+        }
+
+        return signale.AsReadOnly();
+    }
+
     private static ReadOnlyCollection<Boardangabe> BoardsAus(Aufgabenbild bild)
     {
         var boards = new List<Boardangabe>(bild.Boards.Platzanzahl);
@@ -115,6 +127,9 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
     public sealed record Zustaendigenangabe(string Kuerzel, string Name);
 
     public sealed record Herkunftsangabe(string Anwendung, string Verweis);
+
+    // Ein entferntes Signal nennt Bezeichnung und Farbe ausdrücklich als null (R00050).
+    public sealed record Signalangabe(string Schluessel, string? Bezeichnung, string? Farbe);
 
     public sealed record Boardangabe(string Slug, string Titel, Spaltenangabe Spalte);
 

@@ -124,14 +124,14 @@ public sealed class AufgabeLesenTests
         Assert.That(bild.Boards.Platzanzahl, Is.EqualTo(sichtbare));
         Assert.That(Aufgabenlesewelt.Boards(bild), Is.Ordered, "nach Titel");
         Assert.That(bild.Felder.Labels.Labelanzahl, Is.EqualTo(Math.Min(anzahl, 20)));
-        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(5), "Sichtbarkeit, Kopf, Zuständige, Felder (R00045), Herkunft (B0538)");
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(6), "Sichtbarkeit, Kopf, Zuständige, Felder (R00045), Herkunft (B0538), Signale (B0588)");
     }
 
     // B0538 (R00047, Angriffsmatrix I0108 E8, E9): Herkunft per Id mit dem heutigen Kürzel, binär nach Kürzel, dann Verweis.
     [TestCase(0)]
     [TestCase(1)]
     [TestCase(20)]
-    public async Task Wenn_die_Aufgabe_0_1_oder_20_Herkuenfte_hat_dann_kostet_das_Lesen_fuenf_Abfragen(int anzahl)
+    public async Task Wenn_die_Aufgabe_0_1_oder_20_Herkuenfte_hat_dann_kostet_das_Lesen_sechs_Abfragen(int anzahl)
     {
         await using var welt = await Aufgabenlesewelt.AnlegenAsync();
         var aufgabe = await welt.LegeAnAsync(welt.Entwicklung, "Herkunft", "In Arbeit");
@@ -141,7 +141,7 @@ public sealed class AufgabeLesenTests
         var ergebnis = await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString());
 
         Assert.That(Aufgabenlesewelt.Herkunft(Aufgabenlesewelt.Gelesen(ergebnis)), Has.Length.EqualTo(anzahl));
-        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(5));
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(6));
     }
 
     [Test]

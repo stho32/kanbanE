@@ -27,6 +27,8 @@ public sealed class AufgabensignalAendernTests
         var nochmal = Signalwelt.Unveraendert(await welt.NimmtZurueckAsync(mi, welt.Login, "fragen"));
 
         Assert.That(new[] { gesetzt, wiederholt, zweites, zurueck, nochmal }.Select(bild => bild.Kopf.Version), Is.EqualTo(new[] { 2, 2, 3, 4, 4 }));
+        Assert.That(new[] { gesetzt, wiederholt, zweites, zurueck, nochmal }.Select(Signalwelt.Signale),
+            Is.EqualTo(new[] { "fragen", "fragen", "fragen,wartet", "wartet", "wartet" }), "die Antwort ist die Leseantwort mit den Signalen (B0588)");
         Assert.That(await welt.GetrageneAsync(welt.Login), Is.EqualTo(new[] { "wartet" }));
         Assert.That(await welt.StandAsync(welt.Login), Is.EqualTo($"4|{Signalwelt.Jetzt:O}|{mi.Id}"));
         var person = $"{mi.Id}|{mi.PersonId}|<null>";

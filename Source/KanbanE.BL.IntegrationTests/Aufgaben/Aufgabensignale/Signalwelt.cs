@@ -187,6 +187,17 @@ internal sealed class Signalwelt : IAsyncDisposable
         return ((Aufgabensignalergebnis.SignalUnveraendert)ergebnis).Aufgabe;
     }
 
+    public static string Signale(Aufgabenbild bild)
+    {
+        var schluessel = new List<string>();
+        foreach (var signal in bild.Signale)
+        {
+            schluessel.Add(signal.Schluessel);
+        }
+
+        return string.Join(",", schluessel);
+    }
+
     public static string Wert(int signalId) => JsonSerializer.Serialize(new { signalId });
 
     public ValueTask DisposeAsync() => Lese.DisposeAsync();

@@ -56,6 +56,21 @@ internal sealed class AufgabenleseRepository
          ORDER BY an.Kuerzel, h.Verweis;
         """;
 
+    // Eingerichtete in Anlegereihenfolge, entfernte (ohne Einrichtung) danach binär nach Schlüssel; „Fällig“ ist kein getragenes Signal.
+    private const string LiesSignaleMitEinrichtung = """
+        SELECT s.Schluessel, e.Bezeichnung, e.Farbe
+          FROM dbo.AufgabeSignal          a
+          JOIN dbo.Signal                 s ON s.Id = a.SignalId
+          LEFT JOIN dbo.Signaleinrichtung e ON e.SignalId = s.Id
+         WHERE a.AufgabeId = @AufgabeId
+         ORDER BY CASE
+                      WHEN e.SignalId IS NULL
+                      THEN 1
+                      ELSE 0
+                  END,
+                  e.Position, s.Schluessel;
+        """;
+
     public async Task<Aufgabenkopf?> LiesKopfAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
@@ -113,6 +128,24 @@ internal sealed class AufgabenleseRepository
         Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
         var eintraege = await sql.LiesAsync(LiesHerkunftMitKuerzel, parameter, leser => new Herkunftseintrag(leser.GetString(0), leser.GetString(1)), ct);
         return new Herkunftsliste(eintraege);
+    }
+
+    public async Task<Aufgabensignalliste> LiesSignaleAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
+        var signale = await sql.LiesAsync(LiesSignaleMitEinrichtung, parameter, LiesSignalzeile, ct);
+        return new Aufgabensignalliste(signale);
+    }
+
+    private static Aufgabensignal LiesSignalzeile(SqlDataReader leser)
+    {
+        var istEingerichtet = !leser.IsDBNull(1);
+        if (!istEingerichtet)
+        {
+            return new Aufgabensignal(leser.GetString(0), null, null);
+        }
+
+        return new Aufgabensignal(leser.GetString(0), leser.GetString(1), leser.GetString(2));
     }
 
     private static Aufgabenkopf LiesKopfzeile(SqlDataReader leser, Aufgabenkennung kennung)
