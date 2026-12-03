@@ -29,6 +29,25 @@ public sealed class KommentareLesenTests
     }
 
     [Test]
+    public async Task L1_Wenn_genau_so_viele_Kommentare_wie_das_Limit_da_sind_dann_kein_Cursor_und_mit_einem_mehr_der_Cursor_auf_dem_aeltesten_gezeigten()
+    {
+        await using var welt = await Kommentarwelt.AnlegenAsync();
+        await GibKommentareAsync(welt, welt.Login, 50);
+
+        var genau = Seite(await LiesAsync(welt, welt.Mi, welt.Login, 50, null));
+        await GibKommentareAsync(welt, welt.Login, 1);
+        var einMehr = Seite(await LiesAsync(welt, welt.Mi, welt.Login, 50, null));
+
+        Assert.That(Texte(genau), Is.EqualTo(Nummern(1, 50)));
+        Assert.That(genau.Frueher, Is.Null, "50 von 50: nichts davor");
+        Assert.That(Texte(einMehr), Is.EqualTo(Nummern(2, 50)));
+        Assert.That(einMehr.Frueher, Is.Not.Null, "51 bei Limit 50: K1 liegt davor");
+        var davor = Seite(await LiesAsync(welt, welt.Mi, welt.Login, 50, einMehr.Frueher));
+        Assert.That(Texte(davor), Is.EqualTo(Nummern(1, 1)));
+        Assert.That(davor.Frueher, Is.Null);
+    }
+
+    [Test]
     public async Task L1_Wenn_keine_Kommentare_da_sind_oder_zwei_den_gleichen_Zeitpunkt_haben_dann_leer_bzw_in_Eingangsreihenfolge()
     {
         await using var welt = await Kommentarwelt.AnlegenAsync();
