@@ -265,6 +265,19 @@ internal sealed class Herkunftsabschnitt
     // Ohne Ereignisstrom kommt keine Meldung „aufgabe.geaendert“: der Stand der übrigen Abschnitte stammt dann nur aus der eigenen Antwort.
     public Task SperreDenStromAsync() => _seite.RouteAsync("**/api/ereignisse*", route => route.AbortAsync());
 
+    public async Task<int> WennEntferntWirdDannAntwortstatusAsync(string element)
+    {
+        var antwort = await _seite.RunAndWaitForResponseAsync(() => EntferneMitTastaturAsync(element),
+            antwort => antwort.Request.Method == "DELETE" && antwort.Url.Contains("/herkunft/", StringComparison.Ordinal));
+        return antwort.Status;
+    }
+
+    public void ErwarteNurDiesenEntfernversuch(Guid aufgabe, string element)
+    {
+        var weg = $"/api/aufgaben/{aufgabe}/herkunft/{Uri.EscapeDataString(element)}";
+        Assert.That(SchreibendeAnfragen(), Is.EqualTo(new[] { $"DELETE {weg}" }));
+    }
+
     public async Task WarteAufAntwortAsync(string methode)
     {
         var antwort = await _seite.WaitForResponseAsync(antwort => antwort.Request.Method == methode && antwort.Url.Contains("/herkunft/", StringComparison.Ordinal),

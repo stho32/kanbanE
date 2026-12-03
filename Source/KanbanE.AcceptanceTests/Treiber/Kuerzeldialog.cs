@@ -41,6 +41,47 @@ internal sealed partial class Kuerzeldialog(IPage seite)
 
     public ILocator HinweisBeimAnlegenEinesBenutzers => seite.Locator("#benutzer-kuerzel-hilfe");
 
+    public Task PruefeWechselwegDerAnwendungAsync(string name, string alt, string neu) =>
+        PruefeWechselwegAsync(Zeilenaktion(name), "anwendungen", alt, neu);
+
+    public Task PruefeWechselwegDerPersonAsync(string name, string alt, string neu) =>
+        PruefeWechselwegAsync(Zeilenaktion(name), "personen", alt, neu);
+
+    public Task PruefeWechselwegDesBenutzersAsync(string alt, string neu)
+    {
+        var zeile = new Benutzermaske(seite).ZeileVon(alt);
+        return PruefeWechselwegAsync(zeile.Locator("button[data-aktion=kuerzel]"), "personen", alt, neu);
+    }
+
+    private async Task PruefeWechselwegAsync(ILocator aktion, string namensraum, string alt, string neu)
+    {
+        var anfragen = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        void MerkeAnfrage(object? _, IRequest anfrage)
+        {
+            var ziel = new Uri(anfrage.Url).PathAndQuery;
+            if (ziel.EndsWith("/kuerzel", StringComparison.Ordinal) || ziel.Contains("/kuerzel-folgen?", StringComparison.Ordinal))
+            {
+                anfragen.Enqueue($"{anfrage.Method} {ziel}");
+            }
+        }
+
+        seite.Request += MerkeAnfrage;
+        try
+        {
+            await aktion.ClickAsync();
+            await PruefeFolgenAsync(neu);
+            await Bestaetigung.CheckAsync();
+            await KuerzelAendern.ClickAsync();
+            await Assertions.Expect(Dialog).ToBeHiddenAsync();
+            var zielpfad = $"/api/{namensraum}/{alt}";
+            Assert.That(anfragen, Is.EqualTo(new[] { $"GET {zielpfad}/kuerzel-folgen?neu={neu}", $"PUT {zielpfad}/kuerzel" }));
+        }
+        finally
+        {
+            seite.Request -= MerkeAnfrage;
+        }
+    }
+
     public void ZaehleAnfragen()
     {
         seite.Request += (_, anfrage) =>

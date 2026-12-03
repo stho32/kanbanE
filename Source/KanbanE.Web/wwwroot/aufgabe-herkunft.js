@@ -25,6 +25,7 @@
     verweisUngueltig: "Der Verweis braucht 1 bis 100 Zeichen und darf keine Leer-, Steuer- oder Formatzeichen enthalten.",
     auswahlFehlt: "Wähle eine registrierte Anwendung.",
     anwendungUnbekannt: "Diese Anwendung ist nicht mehr registriert. Wähle eine andere Anwendung.",
+    bisherigesKuerzelUnbekannt: "Diese Herkunft konnte unter dem bisherigen Anwendungskürzel nicht entfernt werden.",
     zuViele: "Höchstens 20 Herkünfte. Entferne zuerst eine Herkunft.",
     anfrageUngueltig: "Die Anfrage war ungültig. Bitte versuche es erneut.",
     ohneRecht: "Du darfst die Herkunft dieser Aufgabe nicht mehr ändern.",
@@ -705,6 +706,10 @@
   function fehlerwortlaut(art, code) {
     if (code === "herkunft.zu-viele") {
       return WORTLAUT.zuViele;
+    }
+
+    if (art === "entfernen" && code === "herkunft.anwendung-unbekannt") {
+      return WORTLAUT.bisherigesKuerzelUnbekannt;
     }
 
     return WORTLAUT.unbestaetigt[art];

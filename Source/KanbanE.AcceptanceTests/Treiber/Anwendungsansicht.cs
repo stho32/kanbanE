@@ -87,6 +87,67 @@ internal sealed class Anwendungsansicht(IPage seite)
         await Expect(Kuerzelaktion(anwendung with { Kuerzel = neu })).ToBeFocusedAsync();
     }
 
+    public async Task PruefeFremdtextBeimKuerzelwechselAsync(Anwendungszeile anwendung, string neu)
+    {
+        var dialog = await PruefeFolgenAsync(anwendung, neu);
+        await ErwarteIsoliertenNamenAsync(dialog.Personenzeile, anwendung.Name);
+        await ErwarteIsoliertenNamenAsync(dialog.Sperre, anwendung.Name);
+        await dialog.Bestaetigung.CheckAsync();
+        await dialog.KuerzelAendern.ClickAsync();
+
+        var erfolg = seite.Locator("#anwendungen-erfolg");
+        await Expect(erfolg).ToHaveTextAsync($"„{anwendung.Name}“ heißt jetzt {neu}.");
+        await ErwarteIsoliertenNamenAsync(erfolg, anwendung.Name);
+    }
+
+    private static async Task ErwarteIsoliertenNamenAsync(ILocator zeile, string name)
+    {
+        var namensfeld = zeile.Locator("bdi").Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(name)}$") });
+        await Expect(namensfeld).ToBeVisibleAsync();
+        await Expect(namensfeld.Locator("*")).ToHaveCountAsync(0);
+        await Expect(namensfeld).ToHaveCSSAsync("unicode-bidi", "isolate");
+    }
+
+    public async Task WechsleErstNachNeuerBestaetigungAsync(Anwendungszeile anwendung, string zuerst, string danach)
+    {
+        var anfragen = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        void MerkeAnfrage(object? _, IRequest anfrage)
+        {
+            var ziel = new Uri(anfrage.Url).PathAndQuery;
+            if (ziel.EndsWith("/kuerzel", StringComparison.Ordinal) || ziel.Contains("/kuerzel-folgen?", StringComparison.Ordinal))
+            {
+                anfragen.Enqueue($"{anfrage.Method} {ziel}");
+            }
+        }
+
+        seite.Request += MerkeAnfrage;
+        try
+        {
+            var dialog = await PruefeFolgenAsync(anwendung, zuerst);
+            await dialog.Bestaetigung.CheckAsync();
+            await dialog.NeuesKuerzel.FillAsync(danach);
+            await Expect(dialog.Folgen).ToBeHiddenAsync();
+            await Expect(dialog.KuerzelAendern).ToBeHiddenAsync();
+            await dialog.FolgenPruefen.ClickAsync();
+            await Expect(dialog.Folgen).ToBeVisibleAsync();
+            await Expect(dialog.Bestaetigung).Not.ToBeCheckedAsync();
+            await Expect(dialog.KuerzelAendern).ToBeDisabledAsync();
+            await dialog.Bestaetigung.CheckAsync();
+            await dialog.KuerzelAendern.ClickAsync();
+            await Expect(dialog.Dialog).ToBeHiddenAsync();
+            await Expect(Kuerzelaktion(anwendung with { Kuerzel = danach })).ToBeFocusedAsync();
+            var zielpfad = $"/api/anwendungen/{anwendung.Kuerzel}";
+            Assert.That(anfragen, Is.EqualTo(new[]
+            {
+                $"GET {zielpfad}/kuerzel-folgen?neu={zuerst}", $"GET {zielpfad}/kuerzel-folgen?neu={danach}", $"PUT {zielpfad}/kuerzel"
+            }));
+        }
+        finally
+        {
+            seite.Request -= MerkeAnfrage;
+        }
+    }
+
     private async Task SendeEinmalTrotzDoppelklickAsync(Kuerzeldialog dialog, Anwendungszeile anwendung)
     {
         var pfad = $"**/api/anwendungen/{anwendung.Kuerzel}/kuerzel";

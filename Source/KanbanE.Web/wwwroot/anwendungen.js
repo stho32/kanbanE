@@ -179,12 +179,19 @@
       neuLadenBei: ["anwendung.unbekannt", "kuerzel.unbestaetigt"],
       unbekannt: "Diese Anwendung ist unter dem bisherigen Kürzel nicht mehr verfügbar.",
       nachErfolg: (kuerzel, name) => {
-        zeigeMeldung("anwendungen-erfolg", `„${name}“ heißt jetzt ${kuerzel}.`);
+        zeigeKuerzelwechselErfolg(kuerzel, name);
         ladeNachKuerzelwechsel(kuerzel);
       },
       nachNeuLaden: () => ladeNachKuerzelwechsel(anwendung.kuerzel),
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
     });
+  }
+
+  function zeigeKuerzelwechselErfolg(kuerzel, name) {
+    const meldung = element("anwendungen-erfolg");
+    const nameDomElement = neuesElement("bdi", "", name);
+    meldung.replaceChildren("„", nameDomElement, `“ heißt jetzt ${kuerzel}.`);
+    meldung.hidden = false;
   }
 
   function ladeNachKuerzelwechsel(kuerzel) {
