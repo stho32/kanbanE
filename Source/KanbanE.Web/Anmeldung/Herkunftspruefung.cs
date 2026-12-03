@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer.Herkunft;
+using KanbanE.BL.Protokoll;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -24,7 +25,7 @@ internal static class Herkunftspruefung
                 anfrage.Host.ToString(), anfrage.Headers.Origin.ToString(), abrufstelle);
             if (!istZulaessig)
             {
-                Log.Warning("herkunft.abgewiesen methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}", anfrage.Method, Pfadfeld.Standard(anfrage), Pfadfeld.Laenge(anfrage.Path.Value));
+                Log.Warning("herkunft.abgewiesen methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}", Methodenfeld.Standard(anfrage.Method), Pfadfeld.Standard(anfrage), Pfadfeld.Laenge(anfrage.Path.Value));
                 kontext.Response.StatusCode = StatusCodes.Status403Forbidden;
                 await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, "herkunft.unzulaessig"), kontext.RequestAborted);
                 return;

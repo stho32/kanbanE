@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using KanbanE.BL.Ablage;
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Protokoll;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -40,7 +41,7 @@ internal static class Ablageverwaltungsendpunkt
             var istAblageweg = kontext.Request.Path.Equals(Pfad, StringComparison.OrdinalIgnoreCase);
             if (istAblageweg && Abweisung.GrundVon(kontext) is { } grund)
             {
-                Log.Information("ablage.abgewiesen methode={Methode} grund={Grund}", kontext.Request.Method, grund.Replace('.', '-'));
+                Log.Information("ablage.abgewiesen methode={Methode} grund={Grund}", Methodenfeld.Standard(kontext.Request.Method), grund.Replace('.', '-'));
             }
         });
     }

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using KanbanE.BL.Protokoll;
 using Serilog;
 using Serilog.Context;
 
@@ -43,7 +44,7 @@ internal static class Anfragekontext
         var status = kontext.Response.StatusCode;
         var pfad = Pfadfeld.Standard(anfrage);
         var pfadLaenge = Pfadfeld.Laenge(anfrage.Path.Value);
-        protokoll.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, pfad, pfadLaenge, dauerMs);
+        protokoll.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, Methodenfeld.Standard(anfrage.Method), pfad, pfadLaenge, dauerMs);
         var istStrom = string.Equals(RouteVon(kontext), Strom.EreignisstromEndpunkt.Route, StringComparison.Ordinal);
         var istAntwortAufLesenOderSchreiben = !istStrom &&
             (HttpMethods.IsGet(anfrage.Method) || HttpMethods.IsPost(anfrage.Method) || HttpMethods.IsPut(anfrage.Method));
@@ -51,7 +52,7 @@ internal static class Anfragekontext
         if (istLangsam)
         {
             // Auf der Standardstufe nie der Pfad: Er enthält den Slug des Boards, und der entsteht aus dessen Titel. Die Vorlage der Route ist fest.
-            protokoll.Warning("anfrage.langsam status={Status} methode={Methode} route={Route} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, anfrage.Method, RouteVon(kontext), pfadLaenge, dauerMs);
+            protokoll.Warning("anfrage.langsam status={Status} methode={Methode} route={Route} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, Methodenfeld.Standard(anfrage.Method), RouteVon(kontext), pfadLaenge, dauerMs);
         }
 
         // Eine 5xx ist nur dann eine Abweisung, wenn die Stelle ihren Grund gemerkt hat (503 „überlastet“); ein Fehler des Servers bleibt anfrage.fehlgeschlagen.
@@ -61,7 +62,7 @@ internal static class Anfragekontext
         {
             var grund = gemerkterGrund ?? GrundUnbenannt;
             protokoll.Information("anfrage.abgewiesen status={Status} grund={Grund} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge}",
-                status, grund, anfrage.Method, pfad, pfadLaenge);
+                status, grund, Methodenfeld.Standard(anfrage.Method), pfad, pfadLaenge);
         }
     }
 
