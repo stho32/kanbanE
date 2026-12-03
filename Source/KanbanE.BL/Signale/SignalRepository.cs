@@ -7,28 +7,51 @@ public sealed class SignalRepository
 {
     private const int MaximaleAnzahl = 50;
     private const string LiesSignale = """
-        SELECT Schluessel, Bezeichnung, Farbe
-          FROM dbo.Signal
-         ORDER BY Position;
+        SELECT s.Schluessel, e.Bezeichnung, e.Farbe
+          FROM dbo.Signaleinrichtung e
+          JOIN dbo.Signal            s ON s.Id = e.SignalId
+         ORDER BY e.Position;
         """;
+
+    // Die Obergrenze zählt Einrichtungen, nicht Identitäten (Angriffsmatrix I0110 M6); die Bereichssperre hält jeden weiteren Anleger
+    // bis zum Ende der Transaktion auf, darum gibt es zwischen „Identität suchen“ und „anlegen“ keinen zweiten Schreiber (M7).
     private const string ZaehleSignaleFuerAnlage = """
         SELECT COUNT(*)
-          FROM dbo.Signal WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Signal));
+          FROM dbo.Signaleinrichtung WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Signaleinrichtung));
         """;
+
+    // Identität einmal je Schlüssel, nie gelöscht: ein entfernter Schlüssel bekommt beim Wiederanlegen dieselbe (PO #110).
     private const string FuegeEin = """
-        INSERT INTO dbo.Signal (Schluessel, Bezeichnung, Farbe, GeaendertAm, GeaendertVonBenutzerId)
-             VALUES (@Schluessel, @Bezeichnung, @Farbe, @GeaendertAm, @BenutzerId);
+        DECLARE @SignalId INT = (SELECT Id FROM dbo.Signal WHERE Schluessel = @Schluessel);
+
+             IF @SignalId IS NULL
+          BEGIN
+                INSERT INTO dbo.Signal (Schluessel)
+                     VALUES (@Schluessel);
+
+                SET @SignalId = SCOPE_IDENTITY();
+            END;
+
+        INSERT INTO dbo.Signaleinrichtung (SignalId, Bezeichnung, Farbe, GeaendertAm, GeaendertVonBenutzerId)
+             VALUES (@SignalId, @Bezeichnung, @Farbe, @GeaendertAm, @BenutzerId);
         """;
+
+    // Ändern belebt keine entfernte Einrichtung wieder (M5): kein Upsert.
     private const string Aendere = """
-        UPDATE dbo.Signal
+        UPDATE e
            SET Bezeichnung = @Bezeichnung, Farbe = @Farbe, GeaendertAm = @GeaendertAm,
                GeaendertVonBenutzerId = @BenutzerId
-         WHERE Schluessel = @Schluessel;
+          FROM dbo.Signaleinrichtung e
+          JOIN dbo.Signal            s ON s.Id = e.SignalId
+         WHERE s.Schluessel = @Schluessel;
         """;
+
+    // Entfernen löscht nur die Einrichtung; Aufgaben, die das Signal tragen, bleiben unverändert (PO #22).
     private const string Entferne = """
-        DELETE
-          FROM dbo.Signal
-         WHERE Schluessel = @Schluessel;
+        DELETE e
+          FROM dbo.Signaleinrichtung e
+          JOIN dbo.Signal            s ON s.Id = e.SignalId
+         WHERE s.Schluessel = @Schluessel;
         """;
 
     private readonly string _verbindungszeichenfolge;
@@ -116,7 +139,7 @@ public sealed class SignalRepository
 
     private static bool IstBezeichnungVergeben(SqlException fehler) =>
         fehler.Number == 2601 ||
-        (fehler.Number == 547 && fehler.Message.Contains("CK_Signal_BezeichnungNichtFaellig", StringComparison.Ordinal));
+        (fehler.Number == 547 && fehler.Message.Contains("CK_Signaleinrichtung_BezeichnungNichtFaellig", StringComparison.Ordinal));
 
     private static Abfrageparameter[] ParameterFuer(Signal signal, int benutzerId, DateTimeOffset jetzt) =>
         [new("@Schluessel", signal.Schluessel), new("@Bezeichnung", signal.Bezeichnung), new("@Farbe", signal.Farbe),

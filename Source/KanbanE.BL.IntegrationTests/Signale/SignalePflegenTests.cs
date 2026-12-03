@@ -33,8 +33,8 @@ public sealed class SignalePflegenTests
         var geaendert = await pflege.AendernAsync(Superadmin, "fragen", Marke, "blue");
         Assert.That(geaendert.Signal, Is.EqualTo(Fragen with { Bezeichnung = Marke, Farbe = "blue" }));
         Assert.That(await repository.LiesAsync(), Is.EqualTo(new[] { geaendert.Signal }));
-        Assert.That(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT GeaendertAm FROM dbo.Signal;"), Is.EqualTo(Jetzt));
-        Assert.That(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT GeaendertVonBenutzerId FROM dbo.Signal;"), Is.EqualTo(Superadmin.Id));
+        Assert.That(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT GeaendertAm FROM dbo.Signaleinrichtung;"), Is.EqualTo(Jetzt));
+        Assert.That(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT GeaendertVonBenutzerId FROM dbo.Signaleinrichtung;"), Is.EqualTo(Superadmin.Id));
         Assert.That((await pflege.EntfernenAsync(Superadmin, "fragen")).Fehlercode, Is.Null);
         Assert.That(await repository.LiesAsync(), Is.Empty);
 

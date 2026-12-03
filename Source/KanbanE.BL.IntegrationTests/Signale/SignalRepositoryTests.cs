@@ -105,7 +105,7 @@ public sealed class SignalRepositoryTests
         }
     }
 
-    private static async Task PruefeSperreAsync(string verbindung)
+    internal static async Task PruefeSperreAsync(string verbindung)
     {
         await using var probe = new SqlConnection(verbindung);
         await probe.OpenAsync();
@@ -113,7 +113,7 @@ public sealed class SignalRepositoryTests
         command.CommandText = """
             SET LOCK_TIMEOUT 0;
             SELECT COUNT(*)
-              FROM dbo.Signal WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Signal));
+              FROM dbo.Signaleinrichtung WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Signaleinrichtung));
             """;
         var fehler = Assert.ThrowsAsync<SqlException>(async () => { await command.ExecuteScalarAsync(); });
         Assert.That(fehler?.Number, Is.EqualTo(1222));
