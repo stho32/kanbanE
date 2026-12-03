@@ -66,6 +66,20 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_die_Koerper_nachliest_dann_hat_jedes_Zeichenkettenfeld_eine_Feldart()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeFeldartenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_Agent_an_irgendeinen_Weg_mit_Koerper_ungueltiges_Unicode_sendet_dann_400_anfrage_ungueltig_und_nichts_veraendert()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeTuerUeberJedenWegAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_eine_Antwort_nach_der_Beschreibung_liest_dann_passt_ihr_Schema_zur_echten_Antwort()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();

@@ -65,6 +65,12 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
     public Task<Apiantwort> SendeJsonAsync(string methode, string pfad, string koerper, string? cookie = null) =>
         instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, koerper, Json, Cookie: cookie));
 
+    public Task<Apiantwort> SendeBytesAsync(string methode, string pfad, byte[] koerper, string? cookie = null) =>
+        instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, Inhaltstyp: Json, Cookie: cookie, Inhaltsbytes: koerper));
+
+    public Task<Apiantwort> LiesMitSitzungAsync(string pfad, string? cookie) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, pfad, Cookie: cookie));
+
     public static void PruefeUngueltig(Apiantwort antwort, string weg) =>
         Assert.That(antwort.Status, Is.EqualTo(400), $"{weg}: {antwort.Inhalt}");
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using KanbanE.AcceptanceTests.Treiber;
+using static KanbanE.AcceptanceTests.Testsprache.Api.Feldart;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
 
@@ -9,28 +10,102 @@ internal sealed partial class Beschreibungspruefung
     public async Task PruefePflichtfelderAsync()
     {
         var dokument = await _api.DokumentAsync();
-        await new Koerperproben(_api).PruefeAsync(dokument);
+        var proben = new Koerperproben(_api, instanz);
+        await proben.PruefeAsync(dokument, proben.PruefeBeispielAsync);
     }
 
-    private sealed class Koerperproben(BeschreibungApi api)
+    // R00060 K4, Angriffsmatrix I0207 E: jeder Weg mit Körper im Zustand, in dem sein Beispiel angenommen wird.
+    public async Task PruefeTuerUeberJedenWegAsync()
     {
+        var dokument = await _api.DokumentAsync();
+        var proben = new Koerperproben(_api, instanz);
+        await proben.PruefeAsync(dokument, proben.TasteDieTuerAbAsync);
+        proben.DannStehtJedeAbweisungOhneFehlschlagImProtokoll();
+    }
+
+    // R00060 K4, Angriffsmatrix I0207 E3: die Feldart je Zeichenkettenfeld jedes Körperschemas.
+    public async Task PruefeFeldartenAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var mitKoerper = KoerperschemasAus(dokument);
+        var abweichungen = new List<string>();
+        foreach (var beispiel in Koerperproben.Beispiele(null!))
+        {
+            var schemafelder = Zeichenkettenfelder(dokument, mitKoerper[beispiel.Weg]).Select(feld => feld.Name).ToHashSet();
+            var tabellenfelder = beispiel.Feldarten.Select(eintrag => eintrag.Feld).ToHashSet();
+            abweichungen.AddRange(schemafelder.Except(tabellenfelder).Select(feld => $"{beispiel.Weg}: Feld '{feld}' ohne Art"));
+            abweichungen.AddRange(tabellenfelder.Except(schemafelder).Select(feld => $"{beispiel.Weg}: Art für '{feld}', das das Schema nicht kennt"));
+        }
+
+        Assert.That(abweichungen, Is.Empty);
+    }
+
+    private static Dictionary<(string Methode, string Pfad), JsonElement> KoerperschemasAus(JsonElement dokument) =>
+        OperationenAus(dokument)
+            .Where(eintrag => eintrag.Value.TryGetProperty("requestBody", out _))
+            .ToDictionary(eintrag => eintrag.Key, eintrag => eintrag.Value.GetProperty("requestBody"));
+
+    private static IReadOnlyList<Zeichenkettenfeld> Zeichenkettenfelder(JsonElement dokument, JsonElement koerper)
+    {
+        var schema = SchemaZu(dokument, SchemaVon(koerper));
+        var felder = new List<Zeichenkettenfeld>();
+        if (!schema.TryGetProperty("properties", out var eigenschaften))
+        {
+            return felder;
+        }
+
+        foreach (var eigenschaft in eigenschaften.EnumerateObject())
+        {
+            var feldschema = SchemaZu(dokument, eigenschaft.Value);
+            var istText = HatTyp(feldschema, "string") && !IstZahl(feldschema);
+            var istTextliste = HatTyp(feldschema, "array") && feldschema.TryGetProperty("items", out var eintrag)
+                && HatTyp(SchemaZu(dokument, eintrag), "string");
+            if (istText || istTextliste)
+            {
+                felder.Add(new Zeichenkettenfeld(eigenschaft.Name, istTextliste));
+            }
+        }
+
+        return felder;
+    }
+
+    // Die Beschreibung lässt Zahlen auch als Text zu ("type": ["integer", "string"]); sie sind keine Zeichenkettenfelder.
+    private static bool IstZahl(JsonElement schema) => HatTyp(schema, "integer") || HatTyp(schema, "number");
+
+    private static bool HatTyp(JsonElement schema, string typ)
+    {
+        if (!schema.TryGetProperty("type", out var angabe))
+        {
+            return false;
+        }
+
+        if (angabe.ValueKind == JsonValueKind.Array)
+        {
+            return angabe.EnumerateArray().Any(eintrag => eintrag.GetString() == typ);
+        }
+
+        return angabe.GetString() == typ;
+    }
+
+    private sealed class Koerperproben(BeschreibungApi api, Testinstanz instanz)
+    {
+        private const string Platzhalter = "\"__ersatzzeichen__\"";
+        private const string Ersatzzeichen = "\"\\ud800\"";
         private readonly Dictionary<(string Methode, string Pfad), JsonElement> _antworten = [];
         private string? _sitzung;
+        private int _abtastungen;
 
-        public async Task PruefeAsync(JsonElement dokument)
+        public async Task PruefeAsync(JsonElement dokument, Func<JsonElement, Koerperbeispiel, string, string, Task> probe)
         {
-            var mitKoerper = OperationenAus(dokument)
-                .Where(eintrag => eintrag.Value.TryGetProperty("requestBody", out _))
-                .ToDictionary(eintrag => eintrag.Key, eintrag => eintrag.Value.GetProperty("requestBody"));
-            var beispiele = Beispiele().ToArray();
+            var mitKoerper = KoerperschemasAus(dokument);
+            var beispiele = Beispiele(this).ToArray();
             Assert.That(beispiele.Select(beispiel => beispiel.Weg), Is.EquivalentTo(mitKoerper.Keys),
                 "Für jeden Weg mit Körper braucht die Pflichtfeldprobe genau einen Beispielkörper.");
 
             foreach (var beispiel in beispiele)
             {
-                var pflichtfelder = Pflichtfelder(dokument, mitKoerper[beispiel.Weg]);
                 var (pfad, vollstaendig) = beispiel.Inhalt();
-                await PruefeBeispielAsync(beispiel.Weg.Methode, pfad, vollstaendig, pflichtfelder, beispiel.Anonym);
+                await probe(dokument, beispiel, pfad, vollstaendig);
                 var antwort = await SendeAsync(beispiel.Weg.Methode, pfad, vollstaendig, beispiel.Anonym);
                 BeschreibungApi.PruefeVollstaendigenKoerper(antwort, beispiel.Weg.ToString());
                 if (antwort.GesetzteCookies.Length != 0 && antwort.Inhalt.Length != 0)
@@ -45,75 +120,194 @@ internal sealed partial class Beschreibungspruefung
             }
         }
 
-        private async Task PruefeBeispielAsync(string methode, string pfad, string vollstaendig, string[] pflichtfelder, bool anonym)
+        public async Task PruefeBeispielAsync(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
         {
+            var (methode, _) = beispiel.Weg;
+            var pflichtfelder = Pflichtfelder(dokument, KoerperschemasAus(dokument)[beispiel.Weg]);
             if (methode == "PATCH")
             {
                 Assert.That(pflichtfelder, Is.Empty, $"{methode} {pfad}: eine Teiländerung hat keine Pflichtfelder");
-                var leer = await SendeAsync(methode, pfad, "{}", anonym);
+                var leer = await SendeAsync(methode, pfad, "{}", beispiel.Anonym);
                 Assert.That(leer.Status, Is.EqualTo(200), $"{methode} {pfad} mit {{}}: nichts genannt, nichts geändert");
                 return;
             }
 
             Assert.That(pflichtfelder, Is.Not.Empty, $"{methode} {pfad}");
-            var beispiel = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
-            Assert.That(pflichtfelder, Is.EquivalentTo(beispiel.Select(feld => feld.Key)), $"{methode} {pfad}: Pflichtfelder des Minimalbeispiels");
+            var vorlage = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
+            Assert.That(pflichtfelder, Is.EquivalentTo(vorlage.Select(feld => feld.Key)), $"{methode} {pfad}: Pflichtfelder des Minimalbeispiels");
             foreach (var feld in pflichtfelder)
             {
-                var gekuerzt = beispiel.DeepClone().AsObject();
+                var gekuerzt = vorlage.DeepClone().AsObject();
                 Assert.That(gekuerzt.Remove(feld), Is.True, $"{methode} {pfad}: Pflichtfeld '{feld}' fehlt im Beispiel.");
-                var antwort = await SendeAsync(methode, pfad, gekuerzt.ToJsonString(), anonym);
+                var antwort = await SendeAsync(methode, pfad, gekuerzt.ToJsonString(), beispiel.Anonym);
                 BeschreibungApi.PruefeUngueltig(antwort, $"{methode} {pfad} ohne '{feld}'");
             }
         }
 
-        private Task<Apiantwort> SendeAsync(string methode, string pfad, string koerper, bool anonym)
+        // (a) Feldname mit Ersatzzeichen hinten und vorn, (b) jedes Zeichenkettenfeld des Schemas einzeln ersetzt, (c) erster Text als rohe Bytes.
+        public async Task TasteDieTuerAbAsync(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
+        {
+            var weg = $"{beispiel.Weg.Methode} {pfad}";
+            var vorher = await LesesichtAsync(dokument);
+            Assert.That(vorher, Is.Not.Empty, $"{weg}: ohne Lesesicht prüft die Abtastung keinen Bestand");
+            var vorlage = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
+            var varianten = new List<(string Name, byte[] Koerper)>
+            {
+                ("(a) Feldname hinten", Koerper.Text(vollstaendig[..vollstaendig.LastIndexOf('}')] + "," + Ersatzzeichen + ":1}")),
+                ("(a') Feldname vorn", Koerper.Text("{" + Ersatzzeichen + ":1," + vollstaendig[(vollstaendig.IndexOf('{') + 1)..]))
+            };
+            foreach (var feld in Zeichenkettenfelder(dokument, KoerperschemasAus(dokument)[beispiel.Weg]))
+            {
+                varianten.Add(($"(b) {feld.Name}", Ersetzt(vorlage, feld)));
+            }
+
+            varianten.Add(("(c) erster Text roh", ErsterTextRoh(vorlage, weg)));
+            foreach (var (name, koerper) in varianten)
+            {
+                var antwort = await api.SendeBytesAsync(beispiel.Weg.Methode, pfad, koerper, Sitzung(beispiel.Anonym));
+                Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((400, """{"fehler":"anfrage.ungueltig"}""")), $"{weg} {name}");
+                _abtastungen++;
+            }
+
+            Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
+        }
+
+        public void DannStehtJedeAbweisungOhneFehlschlagImProtokoll()
+        {
+            var protokoll = instanz.Konsolenprotokoll();
+            var abweisungen = protokoll.Count(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("grund") == "anfrage.ungueltig");
+            Assert.That(_abtastungen, Is.GreaterThan(0));
+            Assert.That(abweisungen, Is.GreaterThanOrEqualTo(_abtastungen), "Positivkontrolle: je Variante eine Abweisung im Mitschnitt");
+            Assert.That(protokoll.Where(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen").Select(zeile => zeile.Roh), Is.Empty);
+        }
+
+        private static byte[] Ersetzt(JsonObject vorlage, Zeichenkettenfeld feld)
+        {
+            var koerper = vorlage.DeepClone().AsObject();
+            JsonNode wert = JsonValue.Create("__ersatzzeichen__");
+            if (feld.IstListe)
+            {
+                wert = new JsonArray(JsonValue.Create("__ersatzzeichen__"));
+            }
+
+            koerper[feld.Name] = wert;
+            return Koerper.Text(koerper.ToJsonString().Replace(Platzhalter, Ersatzzeichen, StringComparison.Ordinal));
+        }
+
+        private static byte[] ErsterTextRoh(JsonObject vorlage, string weg)
+        {
+            var koerper = vorlage.DeepClone().AsObject();
+            var erster = koerper.FirstOrDefault(feld => feld.Value?.GetValueKind() == JsonValueKind.String).Key;
+            Assert.That(erster, Is.Not.Null, $"{weg}: das Beispiel trägt keinen Text");
+            koerper[erster] = "__ersatzzeichen__";
+            var teile = koerper.ToJsonString().Split("__ersatzzeichen__");
+            return Koerper.MitRohenBytes(teile[0], "ED A0 80", teile[1]);
+        }
+
+        // Alle Lesewege ohne offene Pfadangabe, die zweimal hintereinander dasselbe liefern; der Ereignisstrom endet nie.
+        private async Task<IReadOnlyList<string>> LesesichtAsync(JsonElement dokument)
+        {
+            var sicht = new List<string>();
+            foreach (var ((methode, route), _) in OperationenAus(dokument))
+            {
+                var pfad = Lesepfad(route);
+                var istLesbar = methode == "GET" && route != BeschreibungApi.Stromweg && !pfad.Contains('{', StringComparison.Ordinal);
+                if (!istLesbar)
+                {
+                    continue;
+                }
+
+                var erste = await api.LiesMitSitzungAsync(pfad, _sitzung);
+                var zweite = await api.LiesMitSitzungAsync(pfad, _sitzung);
+                var istStabil = erste.Status == zweite.Status && erste.Inhalt == zweite.Inhalt;
+                if (istStabil)
+                {
+                    sicht.Add($"{pfad} {erste.Status} {erste.Inhalt}");
+                }
+            }
+
+            return sicht;
+        }
+
+        private string Lesepfad(string route)
+        {
+            var hatBoard = _antworten.ContainsKey(("POST", BeschreibungApi.Boardanlageweg));
+            if (!hatBoard)
+            {
+                return route;
+            }
+
+            return route.Replace("{slug}", Boardslug(), StringComparison.Ordinal);
+        }
+
+        private string? Sitzung(bool anonym)
         {
             if (anonym)
             {
-                return api.SendeJsonAsync(methode, pfad, koerper);
+                return null;
             }
 
-            return api.SendeJsonAsync(methode, pfad, koerper, _sitzung ?? throw new InvalidOperationException("Testsitzung fehlt."));
+            return _sitzung ?? throw new InvalidOperationException("Testsitzung fehlt.");
         }
 
-        private IEnumerable<Koerperbeispiel> Beispiele()
+        private Task<Apiantwort> SendeAsync(string methode, string pfad, string koerper, bool anonym) =>
+            api.SendeJsonAsync(methode, pfad, koerper, Sitzung(anonym));
+
+        public static IEnumerable<Koerperbeispiel> Beispiele(Koerperproben proben)
         {
             const string einrichtung = BeschreibungApi.Einrichtungsweg;
             const string passwort = BeschreibungApi.SuperadminPasswort;
-            yield return new(("POST", einrichtung), () => (einrichtung, $$"""{"passwort":"{{passwort}}"}"""), Anonym: true);
+            yield return new(("POST", einrichtung), () => (einrichtung, $$"""{"passwort":"{{passwort}}"}"""), [("passwort", Geheim)], Anonym: true);
             yield return new(("POST", BeschreibungApi.Sitzungsweg),
-                () => (BeschreibungApi.Sitzungsweg, $$"""{"anmeldename":"superadmin","passwort":"{{passwort}}"}"""), Anonym: true);
+                () => (BeschreibungApi.Sitzungsweg, $$"""{"anmeldename":"superadmin","passwort":"{{passwort}}"}"""),
+                [("anmeldename", Form), ("passwort", Geheim)], Anonym: true);
             yield return new(("POST", BeschreibungApi.Ablageweg),
-                () => (BeschreibungApi.Ablageweg, JsonSerializer.Serialize(new { pfad = api.NeuerAblageordner() })));
+                () => (BeschreibungApi.Ablageweg, JsonSerializer.Serialize(new { pfad = proben.Api.NeuerAblageordner() })), [("pfad", Form)]);
             yield return new(("PUT", AblageApi.Pfad),
-                () => (AblageApi.Pfad, JsonSerializer.Serialize(new { bisher = 1, pfad = api.NeuerAblageordner() })));
-            yield return new(("POST", ApiKeyApi.Keys), () => (ApiKeyApi.Keys, """{"name":"Vertragsprobe"}"""));
-            yield return new(("POST", BeschreibungApi.Boardanlageweg), () => (BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}"""));
+                () => (AblageApi.Pfad, JsonSerializer.Serialize(new { bisher = 1, pfad = proben.Api.NeuerAblageordner() })), [("pfad", Form)]);
+            yield return new(("POST", ApiKeyApi.Keys), () => (ApiKeyApi.Keys, """{"name":"Vertragsprobe"}"""), [("name", Einzeilig)]);
+            yield return new(("POST", BeschreibungApi.Boardanlageweg), () => (BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}"""),
+                [("titel", Einzeilig)]);
             yield return new(("PUT", BeschreibungApi.Infoweg),
-                () => (BeschreibungApi.Infoweg.Replace("{slug}", Boardslug(), StringComparison.Ordinal), """{"text":"Probe"}"""));
+                () => (BeschreibungApi.Infoweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"text":"Probe"}"""),
+                [("text", Mehrzeilig)]);
             yield return new(("POST", BeschreibungApi.Benutzerweg),
-                () => (BeschreibungApi.Benutzerweg, """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""));
-            yield return new(("PUT", RechteApi.Einzelroute), () => (RechteApi.Einzelweg(Boardslug(), "bs"), RechteApi.Stufe("eingeladen")));
+                () => (BeschreibungApi.Benutzerweg, """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""),
+                [("anmeldename", Form), ("kuerzel", Form), ("name", Einzeilig), ("passwort", Geheim)]);
+            yield return new(("PUT", RechteApi.Einzelroute), () => (RechteApi.Einzelweg(proben.Boardslug(), "bs"), RechteApi.Stufe("eingeladen")),
+                [("stufe", Form)]);
             yield return new(("PUT", BenutzerverwaltungApi.Passwortweg("{kuerzel}")),
-                () => (BenutzerverwaltungApi.Passwortweg("bs"), """{"neues":"neu-gesetztes-passwort-42"}"""));
+                () => (BenutzerverwaltungApi.Passwortweg("bs"), """{"neues":"neu-gesetztes-passwort-42"}"""), [("neues", Geheim)]);
             yield return new(("POST", BeschreibungApi.Personenweg),
-                () => (BeschreibungApi.Personenweg, """{"kuerzel":"entw","name":"Entwickler","art":"agent"}"""));
-            yield return new(("POST", BeschreibungApi.Aufgabenweg), () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{Boardslug()}}"}"""));
+                () => (BeschreibungApi.Personenweg, """{"kuerzel":"entw","name":"Entwickler","art":"agent"}"""),
+                [("kuerzel", Form), ("name", Einzeilig), ("art", Form)]);
+            yield return new(("POST", BeschreibungApi.Aufgabenweg),
+                () => (BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{proben.Boardslug()}}"}"""),
+                [("titel", Einzeilig), ("board", Form), ("zustaendige", Form)]);
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
-                () => ("/api/aufgaben/" + Text(_antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""));
-            yield return new(("POST", BeschreibungApi.Bewegungsroute), Bewegung);
-            yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""));
-            yield return new(("PUT", SignalApi.Einzelpfad), () => (SignalApi.Einzelweg("probe"), """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""));
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
+                [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);
+            yield return new(("POST", BeschreibungApi.Bewegungsroute), () => proben.Bewegung(), [("aufgabe", Form)]);
+            yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""),
+                [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);
+            yield return new(("PUT", SignalApi.Einzelpfad), () => (SignalApi.Einzelweg("probe"), """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""),
+                [("bezeichnung", Einzeilig), ("farbe", Form)]);
             yield return new(("POST", KlassenApi.Pfad),
-                () => (KlassenApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""));
+                () => (KlassenApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""),
+                [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);
             yield return new(("PUT", KlassenApi.Einzelroute),
-                () => (KlassenApi.Pfad + "/probe", """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""));
-            yield return new(("POST", "/api/anwendungen"), () => ("/api/anwendungen", """{"kuerzel":"probe","name":"Probe"}"""));
-            yield return new(("PUT", "/api/anwendungen/{kuerzel}"), () => ("/api/anwendungen/probe", """{"name":"Geänderte Probe"}"""));
+                () => (KlassenApi.Pfad + "/probe", """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""),
+                [("bezeichnung", Einzeilig), ("farbe", Form)]);
+            yield return new(("POST", "/api/anwendungen"), () => ("/api/anwendungen", """{"kuerzel":"probe","name":"Probe"}"""),
+                [("kuerzel", Form), ("name", Einzeilig), ("repository", Form)]);
+            yield return new(("PUT", "/api/anwendungen/{kuerzel}"), () => ("/api/anwendungen/probe", """{"name":"Geänderte Probe"}"""),
+                [("name", Einzeilig), ("repository", Form)]);
             yield return new(("PUT", BeschreibungApi.Passwortweg),
-                () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""));
+                () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""),
+                [("bisheriges", Geheim), ("neues", Geheim)]);
         }
+
+        private BeschreibungApi Api => api;
 
         private string Boardslug() => Text(_antworten[("POST", BeschreibungApi.Boardanlageweg)], "slug");
 
@@ -126,5 +320,8 @@ internal sealed partial class Beschreibungspruefung
         }
     }
 
-    private sealed record Koerperbeispiel((string Methode, string Pfad) Weg, Func<(string Pfad, string Inhalt)> Inhalt, bool Anonym = false);
+    private sealed record Koerperbeispiel((string Methode, string Pfad) Weg, Func<(string Pfad, string Inhalt)> Inhalt,
+        (string Feld, Feldart Art)[] Feldarten, bool Anonym = false);
+
+    private sealed record Zeichenkettenfeld(string Name, bool IstListe);
 }
