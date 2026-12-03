@@ -7,7 +7,7 @@ public sealed class AufgabeneingabepruefungTests
 {
     [TestCase("Login reparieren", "Login reparieren")]
     [TestCase("  Login reparieren  ", "Login reparieren")]
-    [TestCase("\tLogin reparieren\u00a0", "Login reparieren")]
+    [TestCase("\u3000Login reparieren\u00a0", "Login reparieren")]
     [TestCase("a", "a")]
     public void Wenn_der_Titel_nach_dem_Trimmen_1_bis_200_Zeichen_hat_dann_ist_er_gueltig(string roh, string titel)
     {
@@ -36,6 +36,7 @@ public sealed class AufgabeneingabepruefungTests
     [TestCase("Login\nreparieren")]
     [TestCase("Login\u0007reparieren")]
     [TestCase("Login reparieren\u007f")]
+    [TestCase("\tLogin reparieren")]
     public void Wenn_der_Titel_fehlt_leer_ist_oder_ein_Steuerzeichen_traegt_dann_ist_er_ungueltig(string? roh)
     {
         var ergebnis = Aufgabeneingabepruefung.Pruefe(roh, null);
@@ -55,19 +56,19 @@ public sealed class AufgabeneingabepruefungTests
     [TestCase("\u202aLogin", "Einbettung links-nach-rechts")]
     [TestCase("Login\u202c", "Ende der Richtungsformatierung")]
     [TestCase("Login\u2066reparieren\u2069", "Isolate")]
-    public void Wenn_der_Titel_nur_unsichtbar_ist_oder_Textrichtung_umschaltet_dann_ist_er_ungueltig(string roh, string beschreibung)
+    [TestCase("a\u200b", "Nullbreite Leerstelle nach sichtbarem Zeichen (R00061)")]
+    [TestCase("\u200ba", "Nullbreite Leerstelle vor sichtbarem Zeichen (R00061)")]
+    [TestCase("Login\u200e reparieren", "LRM (PO 2026-12-03, ADR-0052 Frage 3)")]
+    [TestCase("שלום\u200f 1", "RLM (PO 2026-12-03, ADR-0052 Frage 3)")]
+    public void Wenn_der_Titel_ein_Formatzeichen_traegt_oder_nur_unsichtbar_ist_dann_ist_er_ungueltig(string roh, string beschreibung)
     {
         var ergebnis = Aufgabeneingabepruefung.Pruefe(roh, null);
 
         Assert.That(ergebnis, Is.TypeOf<Aufgabeneingabeergebnis.UngueltigerTitel>(), beschreibung);
     }
 
-    // Gegenprobe: was sichtbar ist oder nur die Richtung eines Wortes markiert, bleibt erlaubt.
-    [TestCase("a\u200b", "a\u200b")]
-    [TestCase("\u200ba", "\u200ba")]
+    // Gegenprobe: was sichtbar ist, bleibt erlaubt; ZWJ nur zwischen zwei tragenden Zeichen.
     [TestCase("\U0001F468\u200d\U0001F469\u200d\U0001F467", "\U0001F468\u200d\U0001F469\u200d\U0001F467")]
-    [TestCase("Login\u200e reparieren", "Login\u200e reparieren")]
-    [TestCase("שלום\u200f 1", "שלום\u200f 1")]
     [TestCase("e\u0301", "e\u0301")]
     [TestCase("1", "1")]
     [TestCase("-", "-")]

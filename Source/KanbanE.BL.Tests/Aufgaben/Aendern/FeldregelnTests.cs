@@ -101,6 +101,12 @@ public sealed class FeldregelnTests
     [TestCase("\u200b")]
     [TestCase("\u00ad")]
     [TestCase("\u2060")]
+    [TestCase("u\u00adi")]
+    [TestCase("u\u2060i")]
+    [TestCase("ui\u200b")]
+    [TestCase("ui\u200f")]
+    [TestCase("\u200dui")]
+    [TestCase("ui\t")]
     public void Wenn_ein_Label_leer_ist_umbricht_steuert_die_Richtung_umschaltet_oder_unsichtbar_ist_dann_ist_die_Liste_ungueltig(string label)
     {
         Assert.That(Labelregel.Pruefe(["ok", label]), Is.Null);

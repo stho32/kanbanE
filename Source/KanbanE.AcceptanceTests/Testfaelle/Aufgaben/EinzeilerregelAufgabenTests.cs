@@ -1,0 +1,55 @@
+using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
+
+// R00061 K2 und K4 (B0690): Aufgabentitel und Labels folgen der einen Einzeilerregel, beim Anlegen und beim Ändern.
+[TestFixture]
+[Category("Akzeptanz")]
+public sealed class EinzeilerregelAufgabenTests
+{
+    private const string ZuErledigen = "Zu erledigen";
+
+    [Test]
+    public async Task Wenn_mi_eine_Aufgabe_mit_LRM_oder_Nullbreite_anlegt_dann_400_titel_ungueltig_und_eine_Emoji_Folge_mit_ZWJ_entsteht_unveraendert()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        var bestand = await fall.BestandAsync();
+
+        var mitLrm = await fall.WennEinClientDenRumpfSendetAsync(mi, """{"titel":"Login\u200ereparieren","board":"entwicklung"}""");
+        var mitNullbreite = await fall.WennEinClientDenRumpfSendetAsync(mi, """{"titel":"Login\u200b","board":"entwicklung"}""");
+        var mitRlm = await fall.WennEinClientDenRumpfSendetAsync(mi, """{"titel":"Login\u200f","board":"entwicklung"}""");
+
+        AufgabeAnlegen.DannWurdeAbgewiesen(mitLrm, 400, "titel.ungueltig");
+        AufgabeAnlegen.DannWurdeAbgewiesen(mitNullbreite, 400, "titel.ungueltig");
+        AufgabeAnlegen.DannWurdeAbgewiesen(mitRlm, 400, "titel.ungueltig");
+        Assert.That(await fall.BestandAsync(), Is.EqualTo(bestand));
+        var familie = await fall.WennEinClientDenRumpfSendetAsync(mi, """{"titel":"\ud83d\udc68\u200d\ud83d\udc69 Familienansicht","board":"entwicklung"}""");
+        AufgabeAnlegen.DannIstAngelegt(familie, "entwicklung#1", "\U0001F468\u200D\U0001F469 Familienansicht", ZuErledigen);
+    }
+
+    [Test]
+    public async Task Wenn_mi_Titel_oder_Label_mit_LRM_RLM_oder_Nullbreite_aendert_dann_400_mit_dem_Feldcode_und_die_Aufgabe_bleibt()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var faelle = new (string Koerper, string Code)[]
+        {
+            ("""{"titel":"Login\u200ereparieren"}""", "titel.ungueltig"),
+            ("""{"titel":"Login\u200b"}""", "titel.ungueltig"),
+            ("""{"labels":["ui\u200f"]}""", "labels.ungueltig"),
+            ("""{"labels":["ok","\u200dui"]}""", "labels.ungueltig"),
+            ("""{"labels":["ui\t"]}""", "labels.ungueltig")
+        };
+
+        foreach (var (koerper, code) in faelle)
+        {
+            var antwort = await fall.WennRohGesendetWirdAsync(mi, fall.Login, koerper);
+            Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((400, $"{{\"fehler\":\"{code}\"}}")), koerper);
+        }
+
+        Assert.That(await fall.FelderbestandVonAsync(fall.Login), Is.EqualTo("1|Login reparieren|<keine>|<keine>|<keine>|0"));
+        var probe = await fall.WennFelderGesendetWerdenAsync(mi, fall.Login, new { titel = "Probe", labels = new[] { "Probe" }, version = 1 });
+        AufgabeLesen.DannStehenDieFelder(probe, "Probe", null, ["Probe"], null, 2);
+    }
+}
