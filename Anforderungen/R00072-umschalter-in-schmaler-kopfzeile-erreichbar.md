@@ -75,12 +75,12 @@ Entfällt — reine Darstellung.
 - `Wenn_die_vergebene_Adresse_40_Zeichen_hat_dann_passt_sie_bei_320_px_ins_Fenster` und die Kontoknopf-Fälle von R00013 (Board wechseln) bleiben grün.
 
 ## Akzeptanzkriterien
-- [ ] Der Reproduktionstest ist ohne Fix rot und mit Fix grün
-- [ ] Gegeben der Superadmin auf „Entwicklung“ mit „Rechte“ und „Info“ bei 320 px, wenn er den Board-Umschalter antippt, dann öffnet sich „Boards“ (Browser-E2E, Darstellung)
-- [ ] Gegeben ein Administrator von „Entwicklung“ mit 64 Zeichen Anmeldename bei 320 px, wenn er den Board-Umschalter antippt, dann öffnet sich „Boards“, und der Kontoknopf nennt den vollen Anmeldenamen als zugänglichen Namen (Browser-E2E)
-- [ ] Gegeben 320 und 360 px, `mi`, Superadmin und der 64-Zeichen-Benutzer, dann überdeckt kein Bedienelement der Kopfzeile ein anderes (Abtastung aller 6 Kombinationen, je Element Mittelpunkt trifft sich selbst), und die Seite scrollt nicht quer (Browser-E2E)
-- [ ] Der ursprüngliche Fehler tritt im Szenario von US-1 nicht mehr auf
-- [ ] Keine neuen Fehler: alle Tests aller Ebenen grün
+- [x] Der Reproduktionstest ist ohne Fix rot und mit Fix grün — Beleg: `KopfzeileSchmalImBrowserTests` am Stand ohne CSS rot (18 von 36 Fällen, darunter Superadmin 320 px und 64-Zeichen-Name 320/360 px), mit Fix 36/36 grün (B0755)
+- [x] Gegeben der Superadmin auf „Entwicklung“ mit „Rechte“ und „Info“ bei 320 px, wenn er den Board-Umschalter antippt, dann öffnet sich „Boards“ (Browser-E2E, Darstellung) — Beleg: `…trifft_jedes_Bedienelement_sich_selbst_und_der_Umschalter_oeffnet_Boards(320, Superadmin, fein|grob)`
+- [x] Gegeben ein Administrator von „Entwicklung“ mit 64 Zeichen Anmeldename bei 320 px, wenn er den Board-Umschalter antippt, dann öffnet sich „Boards“, und der Kontoknopf nennt den vollen Anmeldenamen als zugänglichen Namen (Browser-E2E) — Beleg: `(320, LangerAnmeldename, …)` und `Wenn_das_Kontomenue_offen_ist_dann_steht_der_Anmeldename_als_erste_Zeile_und_der_Kontoknopf_nennt_ihn(…, LangerAnmeldename, …)`
+- [x] Gegeben 320 und 360 px, `mi`, Superadmin und der 64-Zeichen-Benutzer, dann überdeckt kein Bedienelement der Kopfzeile ein anderes (Abtastung aller 6 Kombinationen, je Element Mittelpunkt trifft sich selbst), und die Seite scrollt nicht quer (Browser-E2E) — Beleg: Abtastung 320/360/601 px × 3 Rollen × fein/grob = 18 Fälle, je Element Mittelpunkt und Zielbreite, `scrollWidth` = `clientWidth`
+- [x] Der ursprüngliche Fehler tritt im Szenario von US-1 nicht mehr auf — Beleg: `BoardAnlegenImBrowserTests` 10 Läufe in Folge grün (`--worker 1`, je 52/52), darin die 5 Fälle `(…, Kontoknopf, superadmin)` des Wacklers
+- [x] Keine neuen Fehler: alle Tests aller Ebenen grün — Beleg: schlankes Worktree-Gate grün, siehe Bericht des Laufs 206-entwickler-1
 
 ## Implementierungshinweise
 - Nur CSS und gegebenenfalls ein `title`/`aria-label` am Kontoknopf; keine Logik in `board-anlegen.js`.
