@@ -54,6 +54,65 @@ internal sealed class Registerpflege(BenutzerAnlegen instanz) : IAsyncDisposable
     public Task ErwarteAbgeloestesKuerzelAnAllenEinzelwegenAsync(string alt, string aktuell) =>
         _api.ErwarteAbgeloestesKuerzelAnAllenEinzelwegenAsync(Superadmin, alt, aktuell);
 
+    public Task<IReadOnlyDictionary<string, string>> StandAsync() => Anwendungsbestand.StandAsync(instanz.TestdatenbankVerbindung);
+
+    public async Task ErwarteStandUnveraendertAsync(IReadOnlyDictionary<string, string> vorher) =>
+        Assert.That(await StandAsync(), Is.EqualTo(vorher), "nichts geschrieben: Anwendung, beide Register, Herkunft und Historien gleich");
+
+    public Task<IReadOnlyList<Registerzeile>> RegisterzeilenAsync() => Anwendungsbestand.RegisterAsync(instanz.TestdatenbankVerbindung);
+
+    public Task<int> AnwendungIdAsync(string kuerzel) => Anwendungsbestand.AnwendungIdAsync(instanz.TestdatenbankVerbindung, kuerzel);
+
+    // Rohe Bytes im Körper (ADR-0052): Text würde ein einzelnes Ersatzzeichen beim Kodieren still durch U+FFFD ersetzen.
+    public async Task ErwarteUngueltigeBytesImWechselkoerperAsync(string alt, byte[] inhalt)
+    {
+        var antwort = await instanz.Instanz.SendeAsync(new Apianfrage(HttpMethod.Put, $"/api/anwendungen/{alt}/kuerzel", Inhaltstyp: "application/json",
+            Cookie: Superadmin, Inhaltsbytes: inhalt));
+        Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((400, """{"fehler":"anfrage.ungueltig"}""")));
+    }
+
+    // Ungültiges UTF-8 in der Abfrage dekodiert ASP.NET zu U+FFFD (ADR-0052 Abschnitt 1): fachlich ungültig, nie 500.
+    public async Task ErwarteUngueltigesUtf8InDerAbfrageAsync(string alt)
+    {
+        var antwort = await instanz.Instanz.SendeRohMitMethodeAsync("GET", $"/api/anwendungen/{alt}/kuerzel-folgen?neu=%ED%A0%80",
+            ["Accept: application/json", $"Cookie: {Superadmin}"], null);
+        Assert.That((antwort.Status, System.Text.Encoding.UTF8.GetString(antwort.Koerper)),
+            Is.EqualTo((400, """{"fehler":"anwendung.kuerzel-ungueltig"}""")));
+    }
+
+    public IReadOnlyList<string> Konsolenausgabe() => instanz.Konsolenausgabe();
+
+    public async Task<bool> ProtokollenthaeltAbweisungenAsync(int mindestens)
+    {
+        var frist = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < frist)
+        {
+            if (instanz.Instanz.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anfrage.abgewiesen") >= mindestens)
+            {
+                return true;
+            }
+
+            await Task.Delay(100);
+        }
+
+        return false;
+    }
+
+    public async Task ErwarteUnklareAbfragenAbgewiesenAsync(string alt)
+    {
+        foreach (var abfrage in new[] { "?neu=kx&neu=gw", "?neu=", "" })
+        {
+            var antwort = await instanz.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/anwendungen/{alt}/kuerzel-folgen{abfrage}",
+                Cookie: Superadmin));
+            Assert.That(antwort.Status, Is.EqualTo(400), $"„{abfrage}“");
+        }
+
+        // ASP.NET liest Abfrageschlüssel ohne Groß/Klein: „NEU=kx“ ist derselbe Wert wie „neu=kx“, es zählt nie für einen anderen Wert.
+        var gross = await instanz.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/anwendungen/{alt}/kuerzel-folgen?NEU=kx", Cookie: Superadmin));
+        var klein = await instanz.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/anwendungen/{alt}/kuerzel-folgen?neu=kx", Cookie: Superadmin));
+        Assert.That((gross.Status, gross.Inhalt), Is.EqualTo((klein.Status, klein.Inhalt)));
+    }
+
     public async Task ErwarteUngeeignetenWechselkoerperAsync(string alt, string inhalt, string typ, int status, string code)
     {
         var antwort = await _api.SendeKuerzelwechselAsync(Superadmin, alt, inhalt, typ);
