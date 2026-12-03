@@ -1,4 +1,5 @@
 using KanbanE.BL.Datenzugriff;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Personen;
 
@@ -20,9 +21,19 @@ public sealed class PersonAnlegen(string verbindungszeichenfolge, TimeProvider u
         return ErgebnisAus(ausgang, angaben);
     }
 
-    private Task<(Personenspeicherung Ausgang, int? Id)> SpeichereAsync(NeuePerson person, CancellationToken ct) =>
-        _sql.MitVerbindungAsync(verbindungszeichenfolge, verbindung =>
-            verbindung.InTransaktionAsync(transaktion => _repository.LegeUnterObergrenzeAnAsync(transaktion, person, ct), ct), ct);
+    // Verletzt ein gleichzeitiger Schreiber das Register, bricht der Auslöser die Transaktion ab: gemeldet wird erst danach.
+    private async Task<(Personenspeicherung Ausgang, int? Id)> SpeichereAsync(NeuePerson person, CancellationToken ct)
+    {
+        try
+        {
+            return await _sql.MitVerbindungAsync(verbindungszeichenfolge, verbindung =>
+                verbindung.InTransaktionAsync(transaktion => _repository.LegeUnterObergrenzeAnAsync(transaktion, person, ct), ct), ct);
+        }
+        catch (SqlException fehler) when (Kuerzelverletzung.LiegtVor(fehler.Number, fehler.Message))
+        {
+            return (Personenspeicherung.KuerzelVergeben, null);
+        }
+    }
 
     private static Personenanlage ErgebnisAus(Personenspeicherung ausgang, Personenangaben angaben) => ausgang switch
     {

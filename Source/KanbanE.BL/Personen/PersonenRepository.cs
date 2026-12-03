@@ -7,15 +7,30 @@ namespace KanbanE.BL.Personen;
 public sealed class PersonenRepository
 {
     private const int Obergrenze = 1000;
+    private const string SchluesselDesKuerzels = "UQ_Person_Kuerzel";
     private const string ZaehleUnterAnlagesperre = """
         SELECT COUNT(*)
           FROM dbo.Person WITH (UPDLOCK, HOLDLOCK);
         """;
 
+    // Der Auslöser des Kürzelregisters verbietet OUTPUT ohne INTO auf dbo.Person.
     private const string LegePersonAn = """
+        DECLARE @Angelegt TABLE (Id INT NOT NULL);
+
         INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm, AngelegtVonBenutzerId)
-        OUTPUT inserted.Id
-             VALUES (@Kuerzel, @Name, @Art, @AngelegtAm, @AngelegtVonBenutzerId)
+        OUTPUT inserted.Id INTO @Angelegt
+             VALUES (@Kuerzel, @Name, @Art, @AngelegtAm, @AngelegtVonBenutzerId);
+
+        SELECT Id
+          FROM @Angelegt;
+        """;
+
+    // Die Sperre auf den Schlüsselbereich hält ein gleichzeitiges Vergeben desselben Kürzels bis zum Ende der Transaktion an.
+    private const string SperreUndZaehleVergebeneKuerzel = """
+        SELECT COUNT(*)
+          FROM dbo.Kuerzelregister WITH (UPDLOCK, HOLDLOCK)
+         WHERE Kuerzel             = @Kuerzel
+           AND DATALENGTH(Kuerzel) = DATALENGTH(@Kuerzel);
         """;
 
     private const string LegeNochAktiveStill = """
@@ -63,6 +78,13 @@ public sealed class PersonenRepository
         return new Kuerzelaufloesung(personIds, unbekannte);
     }
 
+    // Vergeben ist jedes Kürzel, das je eine Person trug (Register, B0614): aktuell, abgelöst oder früher das eigene.
+    internal async Task<bool> IstKuerzelVergebenUnterSperreAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
+    {
+        var anzahl = await transaktion.LiesAsync(SperreUndZaehleVergebeneKuerzel, [new Abfrageparameter("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct);
+        return anzahl.Single() > 0;
+    }
+
     public async Task<int> LegeAnAsync(SqlTransaktion transaktion, NeuePerson person, CancellationToken ct)
     {
         var parameter = new List<Abfrageparameter>
@@ -94,12 +116,18 @@ public sealed class PersonenRepository
             return (Personenspeicherung.ZuViele, null);
         }
 
+        var istVergeben = await IstKuerzelVergebenUnterSperreAsync(transaktion, person.Kuerzel, ct);
+        if (istVergeben)
+        {
+            return (Personenspeicherung.KuerzelVergeben, null);
+        }
+
         try
         {
             var id = await LegeAnAsync(transaktion, person, ct);
             return (Personenspeicherung.Angelegt, id);
         }
-        catch (SqlException fehler) when (Kuerzelverletzung.LiegtVor(fehler.Number, fehler.Message))
+        catch (SqlException fehler) when (SqlEindeutigkeitsverletzung.NenntSchluessel(fehler.Number, fehler.Message, SchluesselDesKuerzels))
         {
             return (Personenspeicherung.KuerzelVergeben, null);
         }
