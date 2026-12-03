@@ -75,6 +75,11 @@ internal sealed partial class Kuerzeldialog(IPage seite)
         await FolgenPruefen.ClickAsync();
     }
 
+    // Zwei Klicks in derselben Aufgabe des Browsers: ein Doppelklick der Maus trifft nach der Layoutverschiebung durch die
+    // Statuszeile oft nicht mehr denselben Knopf und beweist darum keine Sendesperre.
+    public Task KlickeKuerzelAendernZweimalSofortAsync() =>
+        KuerzelAendern.EvaluateAsync("knopf => { knopf.click(); knopf.click(); }");
+
     public Task<string?> FokussiertesElementAsync() =>
         seite.EvaluateAsync<string?>("() => document.activeElement === null ? null : (document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.tagName)");
 

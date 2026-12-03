@@ -119,7 +119,7 @@ public sealed class KuerzelAendernImBrowserTests
         await dialog.Zeilenaktion("Prüfagent").ClickAsync();
         await dialog.PruefeFolgenAsync("pko");
         await dialog.Bestaetigung.CheckAsync();
-        await dialog.KuerzelAendern.DblClickAsync();
+        await dialog.KlickeKuerzelAendernZweimalSofortAsync();
         await browser.Personen.DrueckeAsync("Escape");
 
         await Expect(browser.Personen.Status).ToHaveTextAsync("„Prüfagent“ heißt jetzt pko.");
