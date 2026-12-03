@@ -14,6 +14,7 @@
     leer: "Noch keine Kommentare.",
     frueher: "Frühere Kommentare zeigen",
     frueherFehler: "Frühere Kommentare konnten nicht geladen werden.",
+    laedt: "Kommentare werden geladen …",
     lesefehler: "Die Kommentare konnten nicht geladen werden.",
     feld: "Kommentar (Markdown)",
     kommentieren: "Kommentieren",
@@ -74,6 +75,7 @@
     platzDomElement.className = "beschr kommentar-abschnitt";
     platzDomElement.setAttribute("aria-labelledby", "aufgabe-kommentare-titel");
     zeichneGeruest();
+    zeigeStatus(WORTLAUT.laedt);
     liesNeuesteSeite();
   }
 
@@ -131,6 +133,10 @@
     }
 
     zustand.liestNach = false;
+    if (antwort.status !== 200 || !istSeite(antwort.inhalt)) {
+      zustand.nachlesenAusstehend = false;
+    }
+
     if (antwort.status === 404) {
       kanbanE.aufgabenfenster.liesNachNichtGefunden();
       return;
@@ -163,6 +169,9 @@
       zustand.geladen = true;
       zustand.frueher = cursorAus(seiteninhalt);
       zeichneFrueherKnopf();
+      if (element("status").textContent === WORTLAUT.laedt) {
+        zeigeStatus("");
+      }
     }
 
     haengeUntenAn(neue);
@@ -189,8 +198,14 @@
       }
 
       zustand.ids.add(kommentar.id);
-      listeDomElement.append(baueEintrag(kommentar));
+      fuegeNachIdEin(listeDomElement, baueEintrag(kommentar), kommentar.id);
     });
+  }
+
+  // Die Reihenfolge ist die der Kommentar-Ids, nicht die des Antworteingangs: Erstantwort und Sendeantwort dürfen in jeder Folge ankommen.
+  function fuegeNachIdEin(listeDomElement, eintragDomElement, id) {
+    const naechster = Array.from(listeDomElement.children).find(vorhanden => Number(vorhanden.dataset.kommentar) > id);
+    listeDomElement.insertBefore(eintragDomElement, naechster || null);
   }
 
   function zeigeLeerzustand() {
@@ -504,6 +519,14 @@
     zeichneEntwurfszustand();
     zeigeStatus(WORTLAUT.gesendet);
     feldDomElement.focus();
+    holeDieEingabeInDenSichtbarenBereich();
+  }
+
+  // Der neue Kommentar schiebt die Eingabe nach unten; focus() scrollt nicht, wenn das Feld schon den Fokus hat. Erst die ganze Eingabe
+  // (Feld und Knopf), danach das Feld selbst, falls die Eingabe höher ist als der sichtbare Bereich.
+  function holeDieEingabeInDenSichtbarenBereich() {
+    element("eingabe").scrollIntoView({ block: "nearest" });
+    feld().scrollIntoView({ block: "nearest" });
   }
 
   // Esc im Feld verwirft den Entwurf ohne Aufruf und lässt das Fenster offen; ohne Entwurf schließt es (der Rahmen fragt weiter).

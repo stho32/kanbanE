@@ -38,14 +38,113 @@ public sealed class KommentareImBrowserTests
         Assert.That(await kommentare.FeldwertAsync(), Is.Empty);
         await kommentare.FokusLiegtImFeldAsync();
         await kommentare.ZeigtStatusAsync("Kommentar gesendet.");
-        Assert.That(await fall.KommentarzeilenVonAsync(fall.Login), Does.EndWith("~Erledigt,\n**siehe** Verlauf|" + await fall.BenutzerIdAsync("mi") + "|"
-            + (await fall.KommentarzeilenVonAsync(fall.Login)).Split('|')[^1]));
+        Assert.That(await fall.KommentarzeilenVonAsync(fall.Login),
+            Does.EndWith($"~Erledigt,\n**siehe** Verlauf|{await fall.BenutzerIdAsync("mi")}|{await fall.PersonIdAsync("mi")}"),
+            "Benutzer und Person von mi stehen am Kommentar, beide aus der Datenbank gelesen");
 
         await seite.NeuLadenAsync();
         await kommentare.ZeigtAnzahlAsync(3);
         Assert.That(await kommentare.TexteAsync(), Is.EqualTo(new[] { "Erster", "Zweiter", "Erledigt,siehe Verlauf" }));
         Assert.That(await kommentare.ElementeImLetztenAsync("br"), Is.EqualTo(1));
         Assert.That(seite.Konsolenfehler, Is.Empty);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task K4_Wenn_mi_nach_einem_langen_Kommentar_mit_Strg_Enter_sendet_dann_bleibt_das_leere_Feld_fokussiert_und_im_sichtbaren_Bereich(bool dunkel)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var lang = new string('x', 400) + "\n\n```\nzeile eins\nzeile zwei\n```\n\n| Spalte | Wert |\n|---|---|\n| A | B |";
+        AufgabeLesen.DannIstAngehaengt(await fall.WennKommentiertWirdAsync(await fall.MiAsync(), fall.Login, lang), lang, "mi");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var kommentare = seite.Kommentare;
+        await kommentare.SetzeFenstergroesseAsync(1120, 768);
+        await kommentare.StelleDasFarbschemaEinAsync(dunkel);
+        await kommentare.ZeigtAnzahlAsync(1);
+        await kommentare.ErreicheDasFeldPerTabAsync();
+        await kommentare.SchreibeAsync("Erledigt,");
+        await kommentare.DrueckeAsync("Enter");
+        await kommentare.SchreibeAsync("zweite Zeile");
+
+        await kommentare.DrueckeAsync("Control+Enter");
+
+        await kommentare.ZeigtStatusAsync("Kommentar gesendet.");
+        await kommentare.ZeigtAnzahlAsync(2);
+        Assert.That(await kommentare.FeldwertAsync(), Is.Empty);
+        await kommentare.FokusLiegtImFeldAsync();
+        await kommentare.FeldIstVollstaendigSichtbarAsync();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task K6_F2_Wenn_Erstantwort_und_Sendeantwort_in_jeder_Reihenfolge_eintreffen_dann_steht_Zuerst_vor_Danach_je_genau_einmal(bool lesenKommtZuerst)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        AufgabeLesen.DannIstAngehaengt(await fall.WennKommentiertWirdAsync(await fall.MiAsync(), fall.Login, "Zuerst vorhanden"), "Zuerst vorhanden", "mi");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Brett, "board");
+        var kommentare = seite.Kommentare;
+        await kommentare.HalteDasNaechsteLesenAnAsync();
+        await seite.Aufgabenfenster.KlickeKarteAsync("Login reparieren");
+        await kommentare.HatFeldAsync();
+
+        if (lesenKommtZuerst)
+        {
+            kommentare.GibDasGehalteneLesenFrei();
+            await kommentare.ZeigtAnzahlAsync(1);
+        }
+
+        await kommentare.FuegeEinAsync("Erst danach gesendet");
+        await kommentare.DrueckeAsync("Control+Enter");
+        await kommentare.WarteAufDieAntwortDesSendensAsync();
+        await kommentare.ZeigtStatusAsync("Kommentar gesendet.");
+        kommentare.GibDasGehalteneLesenFrei();
+
+        await kommentare.ZeigtAnzahlAsync(2);
+        await seite.WarteEinenZeichenschrittAsync();
+        Assert.That(await kommentare.TexteAsync(), Is.EqualTo(new[] { "Zuerst vorhanden", "Erst danach gesendet" }));
+        Assert.That(seite.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
+    public async Task K6_Wenn_das_erste_Lesen_noch_aussteht_dann_sagt_der_Status_Kommentare_werden_geladen_und_danach_nichts()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        AufgabeLesen.DannIstAngehaengt(await fall.WennKommentiertWirdAsync(await fall.MiAsync(), fall.Login, "Schon da"), "Schon da", "mi");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Brett, "board");
+        var kommentare = seite.Kommentare;
+        await kommentare.HalteDasNaechsteLesenAnAsync();
+
+        await seite.Aufgabenfenster.KlickeKarteAsync("Login reparieren");
+        await kommentare.ZeigtStatusAsync("Kommentare werden geladen …");
+        kommentare.GibDasGehalteneLesenFrei();
+
+        await kommentare.ZeigtAnzahlAsync(1);
+        await kommentare.ZeigtStatusAsync("");
+    }
+
+    [Test]
+    public async Task K6_F6_Wenn_ein_Nachlesen_ansteht_und_das_Lesen_scheitert_dann_liest_die_naechste_Meldung_genau_einmal_nach()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var kommentare = seite.Kommentare;
+        await kommentare.HatFeldAsync();
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await kommentare.HalteDasNaechsteLesenAnAsync(mitFehler: true);
+
+        await fall.WennKommentiertWirdAsync(fall.Superadmin, fall.Login, "Eins");
+        await fall.WennKommentiertWirdAsync(fall.Superadmin, fall.Login, "Zwei");
+        await Task.Delay(1000);
+        kommentare.GibDasGehalteneLesenFrei();
+        await kommentare.ZeigtStatusAsync("Die Kommentare konnten nicht geladen werden.");
+        await kommentare.HebeUmleitungenAufAsync();
+        seite.VergissApiAnfragen();
+        await fall.WennKommentiertWirdAsync(fall.Superadmin, fall.Login, "Drei");
+
+        await kommentare.ZeigtAnzahlAsync(3);
+        await Task.Delay(1000);
+        Assert.That(seite.ApiAnfragen.Count(anfrage => anfrage.StartsWith("GET /api/aufgaben/", StringComparison.Ordinal) && anfrage.EndsWith("/kommentare", StringComparison.Ordinal)),
+            Is.EqualTo(1), "ein Lesen für die Meldung, kein überzähliges Nachlesen aus dem gescheiterten Lauf");
     }
 
     [Test]

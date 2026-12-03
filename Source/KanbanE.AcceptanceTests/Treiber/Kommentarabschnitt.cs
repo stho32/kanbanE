@@ -19,6 +19,8 @@ internal sealed class Kommentarabschnitt(IPage seite)
 {
     private const string Kommentarweg = "**/api/aufgaben/*/kommentare*";
 
+    private TaskCompletionSource? _gehaltenesLesen;
+
     private ILocator Abschnitt => seite.Locator("#aufgabe-fenster section[data-abschnitt='kommentare']");
     private ILocator Liste => Abschnitt.Locator("#aufgabe-kommentare-liste");
     private ILocator Eintraege => Liste.Locator("li.kommentar-eintrag");
@@ -68,6 +70,44 @@ internal sealed class Kommentarabschnitt(IPage seite)
     public async Task<int> LinksAsync() => await Liste.Locator(".beschr-lesetext a").CountAsync();
 
     public async Task<int> BilderAsync() => await seite.Locator("#aufgabe-fenster img").CountAsync();
+
+    public Task SetzeFenstergroesseAsync(int breite, int hoehe) => seite.SetViewportSizeAsync(breite, hoehe);
+
+    public Task StelleDasFarbschemaEinAsync(bool dunkel) => seite.EmulateMediaAsync(new() { ColorScheme = dunkel ? ColorScheme.Dark : ColorScheme.Light });
+
+    // Das Feld wie mit Tab erreichen: der Browser scrollt es in den sichtbaren Bereich des Fensters.
+    public Task ErreicheDasFeldPerTabAsync() => Feld.FocusAsync();
+
+    // Das ganze Feld liegt im sichtbaren Teil des scrollenden Fensterbereichs (Rahmen und Ring inbegriffen), ohne dass jemand scrollt.
+    public async Task FeldIstVollstaendigSichtbarAsync() => await Assertions.Expect(Feld).ToBeInViewportAsync(new() { Ratio = 1 });
+
+    // Die erste Antwort des Lesens zurückhalten, bis GibDasGehalteneLesenFreiAsync gerufen wird; weitere Lesevorgänge laufen echt.
+    public async Task HalteDasNaechsteLesenAnAsync(bool mitFehler = false)
+    {
+        var freigabe = new TaskCompletionSource();
+        _gehaltenesLesen = freigabe;
+        var gehalten = false;
+        await seite.RouteAsync(Kommentarweg, async route =>
+        {
+            if (route.Request.Method != "GET" || gehalten)
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            gehalten = true;
+            await freigabe.Task;
+            if (mitFehler)
+            {
+                await route.FulfillAsync(new() { Status = 500, ContentType = "application/json", Body = "{}" });
+                return;
+            }
+
+            await route.ContinueAsync();
+        });
+    }
+
+    public void GibDasGehalteneLesenFrei() => _gehaltenesLesen!.TrySetResult();
 
     public Task KlickeInsFeldAsync() => Feld.ClickAsync();
 

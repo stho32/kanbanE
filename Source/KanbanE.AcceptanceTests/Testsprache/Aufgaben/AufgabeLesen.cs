@@ -104,6 +104,8 @@ internal sealed partial class AufgabeLesen : IAsyncDisposable
 
     public Task<int> BenutzerIdAsync(string anmeldename) => _welt.BenutzerIdAsync(anmeldename);
 
+    public Task<int> PersonIdAsync(string anmeldename) => _welt.PersonIdAsync(anmeldename);
+
     public static JsonElement DannIstGelesen(Apiantwort antwort)
     {
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);

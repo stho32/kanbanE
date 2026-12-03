@@ -194,6 +194,8 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     public Task<int> BenutzerIdAsync(string anmeldename) => Datenbankleser.BenutzerIdAsync(Verbindung, anmeldename);
 
+    public Task<int> PersonIdAsync(string anmeldename) => Datenbankleser.PersonIdAsync(Verbindung, anmeldename);
+
     public Task<Boardsperre> HalteDieBoardtabelleGesperrtAsync() => Boardsperre.HalteAsync(Verbindung);
 
     public IReadOnlyList<Protokollzeile> Konsolenprotokoll() => _anmeldung.Konsolenprotokoll();
