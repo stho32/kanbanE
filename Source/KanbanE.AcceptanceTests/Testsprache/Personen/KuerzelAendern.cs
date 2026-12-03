@@ -1,0 +1,199 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Personen;
+
+// Testsprache „Kürzel ändern“ (R00052, I0199/I0200): Ausgangszustand nur über die Wege der Anwendung.
+internal sealed class KuerzelAendern : IAsyncDisposable
+{
+    public const string Board = "entwicklung";
+    private const string Json = "application/json";
+
+    private readonly Testdatenbank _datenbank;
+    private readonly Testkonfiguration _konfiguration;
+    private readonly Testinstanz _instanz;
+    private readonly PersonenApi _personen;
+    private readonly AufgabeApi _aufgaben;
+    private readonly Dictionary<string, Guid> _aufgabenJeTitel = [];
+
+    private KuerzelAendern(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz, string superadmin, string mi, string jb)
+    {
+        _datenbank = datenbank;
+        _konfiguration = konfiguration;
+        _instanz = instanz;
+        Superadmin = superadmin;
+        Mi = mi;
+        Jb = jb;
+        _personen = new PersonenApi(instanz, superadmin);
+        _aufgaben = new AufgabeApi(instanz);
+    }
+
+    public string Superadmin { get; }
+
+    public string Mi { get; }
+
+    public string Jb { get; }
+
+    public static async Task<KuerzelAendern> GegebenEingerichtetMitMiJbUndBoardAsync()
+    {
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
+        Testinstanz? instanz = null;
+        try
+        {
+            instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
+            TestContext.Out.WriteLine($"Kürzel-Testinstanz PID={instanz.ProzessId} Port={instanz.Port} DB={datenbank.Name}");
+            var (superadmin, _) = await EingerichteteInstanz.RichteEinAsync(instanz);
+            var personen = new PersonenApi(instanz, superadmin);
+            var mi = await personen.RichteBenutzerEinAsync("mi");
+            var jb = await personen.RichteBenutzerEinAsync("jb");
+            var welt = new KuerzelAendern(datenbank, konfiguration, instanz, superadmin, mi, jb);
+            await welt.LegeBoardMitRechtFuerMiAnAsync();
+            return welt;
+        }
+        catch
+        {
+            if (instanz is not null)
+            {
+                await instanz.DisposeAsync();
+            }
+
+            await konfiguration.DisposeAsync();
+            await datenbank.DisposeAsync();
+            throw;
+        }
+    }
+
+    // Rechenbeispiel aus R00052 K2: pk zuständig an zwei Aufgaben, Erwähnungen in 2 Aufgaben und 1 Info-Bereich, @pkx zählt nicht.
+    public async Task GegebenDerAgentPkMitZustaendigkeitenUndErwaehnungenAsync()
+    {
+        await GegebenEinAgentAsync(Superadmin, "pk", "Prüfagent");
+        await GegebenEinAgentAsync(Mi, "entw", "Entwickler");
+        await GegebenEineAufgabeAsync("Login reparieren", ["pk"]);
+        var suche = await GegebenEineAufgabeAsync("Suche verbessern", ["pk"]);
+        await GegebenEineBeschreibungAsync(suche, "Frage an @PK, danach @pk.");
+        await GegebenEineAufgabeAsync("Review @pk", null);
+        await GegebenEineAufgabeAsync("Rückfrage @pkx", null);
+        var info = await _instanz.SendeAsync(new Apianfrage(HttpMethod.Put, $"/api/boards/{Board}/info",
+            JsonSerializer.Serialize(new { text = "Urlaub: @pk bis Freitag" }), Json, Superadmin));
+        Assert.That(info.Status, Is.EqualTo(200), info.Inhalt);
+    }
+
+    public async Task GegebenEinAgentAsync(string cookie, string kuerzel, string name)
+    {
+        var antwort = await _personen.SendeAsync(JsonSerializer.Serialize(new { kuerzel, name, art = "agent" }), cookie);
+        PersonenApi.PruefeAngelegt(antwort, kuerzel, name, "agent");
+    }
+
+    public async Task<Guid> GegebenEineAufgabeAsync(string titel, string[]? zustaendige)
+    {
+        var antwort = await _aufgaben.LegeAnAsync(Mi, titel, Board, zustaendige);
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        var id = Guid.Parse(Textfeld(antwort, "id"));
+        _aufgabenJeTitel[titel] = id;
+        return id;
+    }
+
+    public Task<Apiantwort> MiLegtAufgabeMitZustaendigemAnAsync(string titel, string zustaendiger) =>
+        _aufgaben.LegeAnAsync(Mi, titel, Board, [zustaendiger]);
+
+    public Task<Apiantwort> FolgenAsync(string kuerzel, string neu, string? cookie, string? autorisierung = null) =>
+        _instanz.SendeAsync(KuerzelApi.Folgen(kuerzel, neu, cookie, autorisierung));
+
+    public Task<Apiantwort> WechselAsync(string kuerzel, string koerper, string? cookie, string? autorisierung = null) =>
+        _instanz.SendeAsync(KuerzelApi.Wechsel(kuerzel, koerper, cookie, autorisierung));
+
+    public async Task WennDerSuperadminAendertUndBestaetigtAsync(string alt, string neu, string name)
+    {
+        var antwort = await WechselAsync(alt, KuerzelApi.Bestaetigt(neu), Superadmin);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        var felder = KuerzelApi.Felder(antwort);
+        Assert.That(felder.Keys, Is.EquivalentTo(new[] { "kuerzel", "name" }));
+        Assert.That(felder["kuerzel"].GetString(), Is.EqualTo(neu));
+        Assert.That(felder["name"].GetString(), Is.EqualTo(name));
+    }
+
+    public async Task<IReadOnlyList<string>> ZustaendigeDerKarteAsync(string titel)
+    {
+        var antwort = await _aufgaben.LiesAsync(Mi, _aufgabenJeTitel[titel].ToString("D"));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        return dokument.RootElement.GetProperty("zustaendige").EnumerateArray()
+            .Select(zustaendiger => zustaendiger.GetProperty("kuerzel").GetString() ?? "").ToList();
+    }
+
+    public async Task<IReadOnlyList<(string Kuerzel, string Name)>> PersonenlisteAsync()
+    {
+        var antwort = await _instanz.SendeAsync(PersonenApi.Liste("?proSeite=100", Mi));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return PersonenApi.Eintraege(antwort).Select(eintrag => (eintrag["kuerzel"].GetString() ?? "", eintrag["name"].GetString() ?? "")).ToList();
+    }
+
+    public Task<IReadOnlyList<Personenzeile>> PersonenMitKuerzelAsync(string kuerzel) =>
+        Benutzerbestand.PersonenMitKuerzelAsync(_datenbank.Verbindungszeichenfolge, kuerzel);
+
+    public Task<Apiantwort> LegePersonAnAsync(string cookie, string kuerzel, string name) =>
+        _personen.SendeAsync(JsonSerializer.Serialize(new { kuerzel, name, art = "agent" }), cookie);
+
+    public Task<Apiantwort> LegeBenutzerAnAsync(string anmeldename, string kuerzel) => _personen.LegeBenutzerAnAsync(anmeldename, kuerzel);
+
+    public async Task<string> KeyDesSuperadminAsync()
+    {
+        var antwort = await new ApiKeyApi(_instanz).LegeAnAsync("kuerzelprobe", Superadmin);
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        return $"Bearer {Textfeld(antwort, "schluessel")}";
+    }
+
+    public Task<Apiantwort> BenutzerlisteAsync() => _instanz.SendeAsync(BenutzerverwaltungApi.Liste("?proSeite=100", Superadmin));
+
+    public Task<Apiantwort> VerlaufAsync(string kuerzel) => _instanz.SendeAsync(BenutzerverwaltungApi.Verlauf(kuerzel, "", Superadmin));
+
+    public Task<Apiantwort> SendeAsync(Apianfrage anfrage) => _instanz.SendeAsync(anfrage);
+
+    public Task<Apiantwort> WerAsync(string cookie) => _instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/wer", Cookie: cookie, Accept: Json));
+
+    public Task<string> MeldeAnAsync(string anmeldename) => EingerichteteInstanz.MeldeAnAsync(_instanz, anmeldename, PersonenApi.EigenesPasswort);
+
+    public static void PruefeAbgewiesen(Apiantwort antwort, int status, string code)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
+        Assert.That(KuerzelApi.Fehlercode(antwort), Is.EqualTo(code), antwort.Inhalt);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await _instanz.BeendeGeordnetAsync();
+        }
+        finally
+        {
+            await _instanz.DisposeAsync();
+            await _konfiguration.DisposeAsync();
+            await _datenbank.DisposeAsync();
+        }
+    }
+
+    private async Task LegeBoardMitRechtFuerMiAnAsync()
+    {
+        var board = await new BoardApi(_instanz).LegeAnAsync("Entwicklung", Superadmin);
+        Assert.That(board.Status, Is.EqualTo(201), board.Inhalt);
+        var recht = await _instanz.SendeAsync(RechteApi.Setze(Board, "mi", RechteApi.Stufe("bearbeiten"), Superadmin));
+        Assert.That(recht.Status, Is.EqualTo(200), recht.Inhalt);
+    }
+
+    private async Task GegebenEineBeschreibungAsync(Guid aufgabe, string text)
+    {
+        var antwort = await _instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, $"/api/aufgaben/{aufgabe:D}",
+            JsonSerializer.Serialize(new { beschreibung = text, version = 1 }), Json, Mi));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
+    private static string Textfeld(Apiantwort antwort, string feld)
+    {
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        return dokument.RootElement.GetProperty(feld).GetString() ?? "";
+    }
+}
