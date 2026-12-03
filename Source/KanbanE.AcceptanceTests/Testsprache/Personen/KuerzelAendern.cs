@@ -152,6 +152,35 @@ internal sealed class KuerzelAendern : IAsyncDisposable
 
     public Task<Apiantwort> SendeAsync(Apianfrage anfrage) => _instanz.SendeAsync(anfrage);
 
+    public Task<Rohantwort> SendeRohAsync(string methode, string ziel, string? cookie, string? rumpf = null)
+    {
+        var kopfzeilen = new List<string> { "Accept: application/json" };
+        if (cookie is not null)
+        {
+            kopfzeilen.Add($"Cookie: {cookie}");
+        }
+
+        if (rumpf is not null)
+        {
+            kopfzeilen.Add("Content-Type: application/json");
+        }
+
+        return _instanz.SendeRohMitMethodeAsync(methode, ziel, kopfzeilen, rumpf);
+    }
+
+    // Ein über die Anwendung angelegter Benutzer steht bis zum eigenen Passwort unter der Passwortpflicht (R00039).
+    public async Task<string> SitzungUnterPasswortpflichtAsync(string kuerzel)
+    {
+        Assert.That((await LegeBenutzerAnAsync(kuerzel, kuerzel)).Status, Is.EqualTo(201));
+        return await new PasswortpflichtApi(_instanz).MeldeAnAsync(kuerzel, BenutzerAnlegen.PasswortVonJb);
+    }
+
+    public async Task<IReadOnlyList<string>> ProtokollNachDemBeendenAsync()
+    {
+        await _instanz.BeendeGeordnetAsync();
+        return _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToList();
+    }
+
     public Task<Apiantwort> WerAsync(string cookie) => _instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/wer", Cookie: cookie, Accept: Json));
 
     public Task<string> MeldeAnAsync(string anmeldename) => EingerichteteInstanz.MeldeAnAsync(_instanz, anmeldename, PersonenApi.EigenesPasswort);
