@@ -1,12 +1,12 @@
 ---
-id: R00071
+id: R00072
 status: Neu
 datum: 2026-12-03
 ursprung: Bug-Report
 ursprungslauf: R00040
 ---
 
-# R00071: Behebung von „Kopfzeile bei 320 px verdeckt den Board-Umschalter“
+# R00072: Behebung von „Kopfzeile bei 320 px verdeckt den Board-Umschalter“
 
 ## Beschreibung
 
@@ -71,7 +71,7 @@ Browser-Test (Darstellung ist Browser-Eigenes, keine Interactor-Logik): `Wenn_di
 Entfällt — reine Darstellung.
 
 ### Regressionstests
-- `BoardAnlegenImBrowserTests.Wenn_das_Popover_waehrend_der_Anfrage_verlassen_wird…` 10 Läufe hintereinander grün (mit B0752).
+- `BoardAnlegenImBrowserTests.Wenn_das_Popover_waehrend_der_Anfrage_verlassen_wird…` 10 Läufe hintereinander grün (mit B0754).
 - `Wenn_die_vergebene_Adresse_40_Zeichen_hat_dann_passt_sie_bei_320_px_ins_Fenster` und die Kontoknopf-Fälle von R00013 (Board wechseln) bleiben grün.
 
 ## Akzeptanzkriterien
@@ -85,7 +85,7 @@ Entfällt — reine Darstellung.
 ## Implementierungshinweise
 - Nur CSS und gegebenenfalls ein `title`/`aria-label` am Kontoknopf; keine Logik in `board-anlegen.js`.
 - Der Test-Treiber hat mit `TrifftMittelpunktAsync` (Boardumschalter.cs) schon den Baustein der Abtastung.
-- WBS: B0753 unter I0049 (Braucht B0752, das den Fall deterministisch macht).
+- WBS: B0755 unter I0049 (Braucht B0754, das den Fall deterministisch macht).
 
 ## Offene Fragen
 - Gestaltung der schmalen Kopfzeile (Option A, B oder C) — an den product-owner; bis zur Antwort gilt Option A.
