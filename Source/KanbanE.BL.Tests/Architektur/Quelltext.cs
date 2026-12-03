@@ -151,6 +151,12 @@ internal sealed class Quelltext
         return typen;
     }
 
+    // Summe der öffnenden minus schließenden Klammern außerhalb von Kommentaren und Literalen; 0 heißt: der Lexer hat die Datei bis zum Ende ausgewogen gelesen.
+    internal static int Klammerstand(string quelltext)
+    {
+        return Quelltextlexer.OhneKommentareUndLiterale(quelltext).Sum(Quelltextlexer.Klammerwirkung);
+    }
+
     private static void FuehreOffeneBloeckeNach(Stack<string> offeneBloecke, Match klammer)
     {
         if (klammer.Groups[Namensraumblock].Success)

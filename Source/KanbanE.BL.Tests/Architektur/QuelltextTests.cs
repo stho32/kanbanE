@@ -100,6 +100,42 @@ public sealed class QuelltextTests
     }
 
     [Test]
+    public void P5_Wenn_jede_Quelldatei_der_BL_gelesen_wird_dann_ist_ihr_Klammerstand_am_Ende_null()
+    {
+        var quelle = Quelltext.Finde();
+
+        var unausgewogen = quelle.QuelldateienMit("KanbanE.BL", text => Quelltext.Klammerstand(text) != 0);
+
+        Assert.That(unausgewogen, Is.Empty);
+    }
+
+    [TestCase("#region Peter's Sachen")]
+    [TestCase("#pragma warning disable CS0618 // Peter's")]
+    [TestCase("  #if DEBUG // it's")]
+    public void Wenn_eine_Praeprozessorzeile_einen_Apostroph_enthaelt_dann_wird_er_nicht_als_Zeichenliteral_gelesen(string zeile)
+    {
+        var quelltext = $"namespace T;\n{zeile}\npublic sealed record Oben\n{{\n    public sealed record Innen;\n}}\n";
+
+        var typen = Quelltext.TypenAufObersterEbene(quelltext);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(typen, Is.EquivalentTo(new[] { "Oben" }));
+            Assert.That(Quelltext.Klammerstand(quelltext), Is.Zero);
+        });
+    }
+
+    [Test]
+    public void Wenn_eine_Zeile_nach_der_Praeprozessorzeile_Code_hat_dann_bleibt_er_erhalten()
+    {
+        const string quelltext = "#region Peter's\npublic sealed record Oben;\n#endregion\n";
+
+        var typen = Quelltext.TypenAufObersterEbene(quelltext);
+
+        Assert.That(typen, Is.EquivalentTo(new[] { "Oben" }));
+    }
+
+    [Test]
     public void P1_Wenn_zwei_Ergebnisse_gleich_benannte_geschachtelte_Faelle_haben_dann_gibt_es_keine_Kante()
     {
         using var baum = Testbaum.Anlegen();

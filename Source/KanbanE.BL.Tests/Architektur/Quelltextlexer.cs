@@ -31,7 +31,6 @@ internal sealed class Quelltextlexer
             var lochEndetHier = istLoch && klammertiefe == 0 && IstEndeDesLochs();
             if (lochEndetHier)
             {
-                UeberspringeFormatangabe();
                 return;
             }
 
@@ -44,14 +43,6 @@ internal sealed class Quelltextlexer
         var zeichen = _text[_stelle];
         var istFormatangabe = zeichen == ':' && Zeichen(_stelle + 1) != ':' && Zeichen(_stelle - 1) != ':';
         return zeichen == '}' || istFormatangabe;
-    }
-
-    private void UeberspringeFormatangabe()
-    {
-        while (_stelle < _text.Length && _text[_stelle] != '}')
-        {
-            _stelle++;
-        }
     }
 
     private int LiesBaustein()
@@ -83,6 +74,12 @@ internal sealed class Quelltextlexer
             return true;
         }
 
+        if (BeginntPraeprozessorzeile())
+        {
+            UeberspringeBisZeilenende();
+            return true;
+        }
+
         if (_text[_stelle] == '\'')
         {
             LiesZeichenliteral();
@@ -98,7 +95,7 @@ internal sealed class Quelltextlexer
         return beginntString;
     }
 
-    private static int Klammerwirkung(char zeichen)
+    internal static int Klammerwirkung(char zeichen)
     {
         return zeichen switch
         {
@@ -106,6 +103,23 @@ internal sealed class Quelltextlexer
             '}' or ')' or ']' => -1,
             _ => 0
         };
+    }
+
+    // „#region Peter's“ ist kein Zeichenliteral: eine Zeile, deren erstes Zeichen außer Leerraum ein # ist, trägt nur Direktive und Text.
+    private bool BeginntPraeprozessorzeile()
+    {
+        if (_text[_stelle] != '#')
+        {
+            return false;
+        }
+
+        var stelle = _stelle - 1;
+        while (Zeichen(stelle) is ' ' or '\t')
+        {
+            stelle--;
+        }
+
+        return Zeichen(stelle) is '\n' or '\0';
     }
 
     private void UeberspringeBisZeilenende()
