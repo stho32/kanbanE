@@ -78,8 +78,8 @@ public sealed partial class SignaleImBrowserTests
         await fall.WennDerSuperadminDasSignalSetztAsync(fall.Login, gesetzt);
 
         await signale.MenueIstOffenAsync();
+        await signale.ZeigtAngebotAsync(new[] { Fragen, Wartet }.Where(name => name != (gesetzt == "fragen" ? Fragen : Wartet)).ToArray());
         await signale.FokusAufOptionSichtbarAsync(erwartet);
-        Assert.That(await signale.AngeboteneAsync(), Is.EqualTo(new[] { Fragen, Wartet }.Where(name => name != (gesetzt == "fragen" ? Fragen : Wartet))));
         Assert.That(signale.SchreibendeAnfragen(), Is.Empty);
     }
 

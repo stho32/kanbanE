@@ -83,6 +83,13 @@ internal sealed class Signalabschnitt
         return (await Optionen.AllTextContentsAsync()).ToArray();
     }
 
+    // Wartet auf den Zustand: das offene Menü bietet genau diese Wahlen an (eine fremde Änderung kommt über den Strom und zeichnet später).
+    public async Task ZeigtAngebotAsync(params string[] namen)
+    {
+        await Assertions.Expect(Menue).ToBeVisibleAsync();
+        await Assertions.Expect(Optionen).ToHaveTextAsync(namen);
+    }
+
     public async Task MenueIstZuAsync()
     {
         await Assertions.Expect(Menue).ToHaveCountAsync(0);
@@ -230,33 +237,38 @@ internal sealed class Signalabschnitt
         """);
 
     // Gewartet wird auf den Zustand, nie auf Zeit: Fokus am Ziel, dann sichtbarer Fokusrahmen und unverdecktes Ziel — der Abschnitt holt einen
-    // später verschobenen Fokus mit dem nächsten Bild zurück.
+    // später verschobenen Fokus mit dem nächsten Bild zurück. Das Ziel wird über seinen Inhaltsschlüssel erkannt: ein Neuzeichnen ersetzt das Element.
     private async Task IstSichtbarFokussiertAsync(ILocator ziel)
     {
         await Assertions.Expect(ziel).ToBeFocusedAsync();
-        var element = await ziel.ElementHandleAsync();
+        var schluessel = await ziel.GetAttributeAsync("data-fokus");
         try
         {
             await _seite.WaitForFunctionAsync("""
-                element => {
+                schluessel => {
+                    const element = document.activeElement;
+                    if (element === null || element.dataset.fokus !== schluessel) {
+                        return false;
+                    }
+
                     const rahmen = element.getBoundingClientRect();
                     const mitte = document.elementFromPoint(rahmen.left + rahmen.width / 2, rahmen.top + rahmen.height / 2);
-                    return document.activeElement === element && element.matches(":focus-visible") && getComputedStyle(element).outlineStyle !== "none"
-                        && (mitte === element || element.contains(mitte));
+                    return element.matches(":focus-visible") && getComputedStyle(element).outlineStyle !== "none" && (mitte === element || element.contains(mitte));
                 }
-                """, element, new() { Timeout = 5000 });
+                """, schluessel, new() { Timeout = 5000 });
         }
         catch (TimeoutException)
         {
-            var lage = await element.EvaluateAsync<string>("""
-                element => {
+            var lage = await _seite.EvaluateAsync<string>("""
+                schluessel => {
+                    const element = document.activeElement;
                     const rahmen = element.getBoundingClientRect();
                     const mitte = document.elementFromPoint(rahmen.left + rahmen.width / 2, rahmen.top + rahmen.height / 2);
                     const bereich = element.closest(".aufgabe-rolle")?.getBoundingClientRect();
-                    return `Fokus ${document.activeElement === element}, focus-visible ${element.matches(":focus-visible")}, Umriss ${getComputedStyle(element).outlineStyle}, `
+                    return `Fokus ${element.dataset.fokus} (erwartet ${schluessel}), focus-visible ${element.matches(":focus-visible")}, Umriss ${getComputedStyle(element).outlineStyle}, `
                         + `Mitte ${mitte?.tagName}.${mitte?.className}, Ziel ${Math.round(rahmen.top)}..${Math.round(rahmen.bottom)}, Bereich ${Math.round(bereich?.top)}..${Math.round(bereich?.bottom)}`;
                 }
-                """);
+                """, schluessel);
             Assert.Fail("Fokus sichtbar und das Ziel unverdeckt: " + lage);
         }
     }
