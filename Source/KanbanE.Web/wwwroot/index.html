@@ -796,13 +796,13 @@
 <div class="feld">
 <label for="klasse-schluessel">Schlüssel</label>
 <input id="klasse-schluessel" name="schluessel" class="inp mono" placeholder="z. B. bug" autocomplete="off" spellcheck="false" aria-describedby="klasse-schluessel-hilfe klasse-schluessel-fehler">
-<p id="klasse-schluessel-fehler" class="signal-feldfehler" hidden></p>
+<p id="klasse-schluessel-fehler" class="signal-feldfehler" role="alert" hidden></p>
 <p id="klasse-schluessel-hilfe" class="hin">Kleinbuchstaben, Ziffern und Bindestriche; 1 bis 24 Zeichen; beginnt mit einem Buchstaben. „none“ ist reserviert.</p>
 </div>
 <div class="feld">
 <label for="klasse-bezeichnung">Bezeichnung</label>
 <input id="klasse-bezeichnung" name="bezeichnung" class="inp" placeholder="z. B. Fehler" aria-describedby="klasse-bezeichnung-hilfe klasse-bezeichnung-fehler">
-<p id="klasse-bezeichnung-fehler" class="signal-feldfehler" hidden></p>
+<p id="klasse-bezeichnung-fehler" class="signal-feldfehler" role="alert" hidden></p>
 <p id="klasse-bezeichnung-hilfe" class="hin">1 bis 60 Zeichen. Erscheint an jeder Aufgabe als Text.</p>
 </div>
 <fieldset class="signal-farbgruppe">
@@ -813,7 +813,7 @@
 <input id="klasse-farbe" class="inp mono" type="text" placeholder="#rrggbb" aria-label="Eigene Farbe als Hex-Wert" aria-describedby="klasse-farbe-hilfe klasse-farbe-fehler" spellcheck="false">
 <input id="klasse-farbwaehler" type="color" aria-label="Eigene Farbe wählen">
 </div>
-<p id="klasse-farbe-fehler" class="signal-feldfehler" hidden></p>
+<p id="klasse-farbe-fehler" class="signal-feldfehler" role="alert" hidden></p>
 <p id="klasse-farbe-hilfe" class="hin">Eigene Farbe als # mit sechs Hexziffern, zum Beispiel #b04a8c. Palettennamen brauchen keine eigene Farbe.</p>
 </fieldset>
 <div id="klasse-formularvorschau"></div>

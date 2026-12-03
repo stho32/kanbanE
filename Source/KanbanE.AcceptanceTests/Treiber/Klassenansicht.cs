@@ -52,6 +52,15 @@ internal sealed class Klassenansicht(IPage seite)
         await Formular.GetByRole(AriaRole.Button, new() { Name = "Klasse anlegen", Exact = true }).ClickAsync();
     }
 
+    public async Task LegeMitEnterAnAsync(string schluessel, string bezeichnung)
+    {
+        await NeueKlasse.ClickAsync();
+        await Formular.GetByLabel("Schlüssel", new() { Exact = true }).FillAsync(schluessel);
+        var feld = Formular.GetByLabel("Bezeichnung", new() { Exact = true });
+        await feld.FillAsync(bezeichnung);
+        await feld.PressAsync("Enter");
+    }
+
     public async Task PruefeReihenfolgeUndVorschauAsync(params string[] bezeichnungen)
     {
         await Expect(Liste.Locator("[data-klassename]")).ToHaveTextAsync(bezeichnungen);
@@ -186,8 +195,12 @@ internal sealed class Klassenansicht(IPage seite)
     public async Task PruefeBezeichnungsfehlerAmFeldAsync(string bezeichnung)
     {
         var feld = Formulardialog.GetByLabel("Bezeichnung", new() { Exact = true });
-        await Expect(seite.Locator("#klasse-bezeichnung-fehler"))
-            .ToHaveTextAsync("Die Bezeichnung braucht 1 bis 60 Zeichen ohne Steuer- und Zeilenumbruchzeichen.");
+        const string text = "Die Bezeichnung braucht 1 bis 60 Zeichen ohne Steuer- und Zeilenumbruchzeichen.";
+        await Expect(seite.Locator("#klasse-bezeichnung-fehler")).ToHaveTextAsync(text);
+        await Expect(seite.GetByRole(AriaRole.Alert), "genau ein sichtbarer Alert, dem Feld zugeordnet (WCAG 4.1.3)").ToHaveCountAsync(1);
+        await Expect(seite.GetByRole(AriaRole.Alert)).ToHaveTextAsync(text);
+        await Expect(seite.GetByRole(AriaRole.Alert)).ToHaveIdAsync("klasse-bezeichnung-fehler");
+        await Expect(feld).ToHaveAttributeAsync("aria-describedby", new System.Text.RegularExpressions.Regex("klasse-bezeichnung-fehler"));
         await Expect(feld).ToHaveAttributeAsync("aria-invalid", "true");
         await Expect(feld).ToBeFocusedAsync();
         await Expect(feld).ToHaveValueAsync(bezeichnung);

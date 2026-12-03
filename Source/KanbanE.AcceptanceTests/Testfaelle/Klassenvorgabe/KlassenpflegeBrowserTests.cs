@@ -33,8 +33,9 @@ public sealed class KlassenpflegeBrowserTests
     }
 
     // R00061 US-4, K6 (Matrix-Kandidat M10): ein Altwert bleibt lesbar und wird beim Ändern am Feld korrigiert, nichts still umgeschrieben.
-    [Test]
-    public async Task Wenn_eine_Bezeichnung_aus_der_Vorversion_einen_Richtungsumschalter_traegt_dann_bleibt_sie_lesbar_und_das_Aendern_zeigt_den_Fehler_am_Feld()
+    [TestCase(false, 1120)]
+    [TestCase(true, 360)]
+    public async Task Wenn_eine_Bezeichnung_aus_der_Vorversion_einen_Richtungsumschalter_traegt_dann_bleibt_sie_lesbar_und_das_Aendern_zeigt_den_Fehler_am_Feld(bool dunkel, int breite)
     {
         const string altwert = "Alt\u202Ewert";
         await using var pflege = await Klassenpflege.GegebenEingerichteteInstanzAsync();
@@ -42,7 +43,7 @@ public sealed class KlassenpflegeBrowserTests
         await pflege.GegebenDieBezeichnungAusDerVorversionAsync("alt", altwert);
         Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[] { new Klassenzeile("alt", altwert, "amber") }), "Lesen: Zeichen für Zeichen unverändert");
         Klassenpflege.ErwarteAbweisung(await pflege.AendereAsync(new Klassenzeile("alt", altwert, "blue")), 400, "klasse.bezeichnung-ungueltig");
-        await using var browser = await pflege.MeldeImBrowserAnAsync(false, 1024);
+        await using var browser = await pflege.MeldeImBrowserAnAsync(dunkel, breite);
         var klassen = browser.Klassen;
         await klassen.OeffneUeberKontoAsync();
         await klassen.PruefeTextAsync(altwert);
@@ -53,6 +54,22 @@ public sealed class KlassenpflegeBrowserTests
         Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[] { new Klassenzeile("alt", altwert, "amber") }), "die Farbe bleibt amber");
         await klassen.SpeichereDieBezeichnungAsync("Altwert");
         Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[] { new Klassenzeile("alt", "Altwert", "blue") }));
+    }
+
+    // Muss 2 des UX-Reviews #193: die Feldmeldung wird als Alert angesagt (WCAG 4.1.3); Fokus und Entwurf bleiben im Feld.
+    [TestCase(false, 1120)]
+    [TestCase(true, 360)]
+    public async Task Wenn_eine_neue_Klasse_mit_Richtungsumschalter_per_Enter_gesendet_wird_dann_steht_genau_ein_Alert_am_Feld_und_der_Entwurf_bleibt(bool dunkel, int breite)
+    {
+        const string entwurf = "a\u202Eb";
+        await using var pflege = await Klassenpflege.GegebenEingerichteteInstanzAsync();
+        await using var browser = await pflege.MeldeImBrowserAnAsync(dunkel, breite);
+        await browser.Klassen.OeffneUeberKontoAsync();
+
+        await browser.Klassen.LegeMitEnterAnAsync("neu", entwurf);
+
+        await browser.Klassen.PruefeBezeichnungsfehlerAmFeldAsync(entwurf);
+        Assert.That(await pflege.LiesAsync(), Is.Empty);
     }
 
     [Test]
