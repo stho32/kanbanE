@@ -24,7 +24,7 @@ Zahlt ein auf: [Vision](R00000-vision.md) — Zielbild 7 (vollständig per Tasta
 
 ### Sendewege
 
-Die Menge, über die abgenommen wird. Sie ist abgeschlossen: weitere Masken kommen nur über eine eigene Karte dazu.
+Die Menge, über die abgenommen wird. Sie ist abgeschlossen: weitere Masken kommen nur über eine eigene Karte dazu (#224 „Senden hält den Fokus — weitere Wege“).
 
 | Nr | Maske | Sendeweg (Auslöser) | heute: Fokus beim Senden | Beleg |
 |---|---|---|---|---|
@@ -39,10 +39,10 @@ Die Menge, über die abgenommen wird. Sie ist abgeschlossen: weitere Masken komm
 | 15 | Neue Aufgabe | „Anlegen“, „Anlegen und nächste“, Strg+Enter | `BODY` bei Klick; im Feld bleibt er (Feld nur `readOnly`) | `aufgabe-neu.js:257-259` |
 | 16 | Passwort ändern | „Passwort ändern“ | `BODY` bei Klick | `passwort-aendern.js:160` |
 | 17 | Passwortpflicht | „Passwort ändern“ | `BODY` bei Klick | `passwortpflicht.js:191` |
-| — | Benutzerverwaltung | Kürzel ändern | kein Befund: Fokus auf die Statuszeile | `kuerzel-aendern.js:308-310`, `index.html:680` (`tabindex="-1"`) |
+| 18 | Kürzel-Dialog (Personen und Benutzerverwaltung) | „Folgen prüfen“ (auch Enter im Feld „Neues Kürzel“), danach „Kürzel ändern“ | Statuszeile statt Auslöser, bei Klick und bei Enter; Knöpfe und Haken `disabled` | `kuerzel-aendern.js:300-311`, `index.html:680` (`tabindex="-1"`); PO #223 |
 | — | Benutzerverwaltung | Benutzer löschen | kein Befund: `aria-disabled` | `benutzer-loeschen.js:139-145` |
 
-Auf allen Wegen außer 4 bleibt der Fokus beim Enter in einem Textfeld erhalten (soweit der Weg ein Textfeld hat), weil die Felder änderbar oder nur schreibgeschützt bleiben. Betroffen ist dort der Klick, beim API-Key auch das Enter. Die Mechanik ist am Browser der Tests geprobt (Chrome for Testing 159, je Fall eine eigene Seite, zweimal): fokussierter Knopf `disabled` → `BODY`, `aria-disabled` → bleibt am Knopf, fokussiertes Feld `disabled` → `BODY`, `readOnly` → bleibt im Feld. Die Zuordnung je Maske folgt aus dem Code (Spalte Beleg). Am laufenden Programm geprobt ist nur Weg 1 (Nachtest #202).
+Auf allen Wegen außer 4 und 18 bleibt der Fokus beim Enter in einem Textfeld erhalten (soweit der Weg ein Textfeld hat), weil die Felder änderbar oder nur schreibgeschützt bleiben. Betroffen ist dort der Klick, beim API-Key auch das Enter. Weg 18 legt den Fokus heute nicht auf `BODY`, sondern bei Klick und Enter bewusst auf die Statuszeile; das widerspricht PO #101 („am gedrückten Knopf“), darum gehört er dazu (PO #223, `AI-Team/po-entscheidungen.md` Zeile 166). Die Mechanik ist am Browser der Tests geprobt (Chrome for Testing 159, je Fall eine eigene Seite, zweimal): fokussierter Knopf `disabled` → `BODY`, `aria-disabled` → bleibt am Knopf, fokussiertes Feld `disabled` → `BODY`, `readOnly` → bleibt im Feld. Die Zuordnung je Maske folgt aus dem Code (Spalte Beleg). Am laufenden Programm geprobt ist nur Weg 1 (Nachtest #202); Weg 18 folgt aus dem Code (`setzeSendend` fokussiert die Statuszeile).
 
 ## User Stories
 
@@ -78,7 +78,7 @@ Als `mi` bzw. `sa`, die nacheinander Personen, Klassen, Signale und Anwendungen 
 
 **Szenario: Jeder Sendeweg**
 - **Gegeben** die eingerichtete Instanz mit je einer Klasse, einem Signal und einer Anwendung, alle Antworten verzögert
-- **Wenn** `sa` nacheinander jeden der 17 Sendewege aus „Sendewege“ mit gültiger Eingabe auslöst (per Klick und, wo ein Textfeld sendet, mit Enter)
+- **Wenn** `sa` nacheinander jeden der 18 Sendewege aus „Sendewege“ mit gültiger Eingabe auslöst (per Klick und, wo ein Textfeld sendet, mit Enter)
 - **Dann** liegt der Fokus bei jedem Weg während des Sendens am Auslöser bzw. im Feld, nie auf der Seite selbst
 - **Und** eine Antwort 500 lässt den Fokus ebenfalls in der Maske
 
@@ -87,6 +87,12 @@ Als `mi` bzw. `sa`, die nacheinander Personen, Klassen, Signale und Anwendungen 
 - **Wenn** er während des Sendens eine andere Farbe anklickt, mit den Pfeiltasten wechselt oder „Abbrechen“ wählt
 - **Dann** bleibt „Grün“ gewählt, die Maske bleibt offen, und es geht genau eine Anfrage hinaus
 - **Und** in „Neue Aufgabe“ bewirkt „Abbrechen“, in „Passwort ändern“ „Passwort anzeigen“ und in „Benutzer anlegen“ „Vorschlag erzeugen“ während des Sendens ebenso nichts
+
+**Szenario: Kürzel ändern in zwei Schritten**
+- **Gegeben** der Agent `pk` „Prüfagent“, `sa` im Dialog „Kürzel ändern“ mit dem neuen Kürzel `pko`, beide Antworten verzögert
+- **Wenn** er „Folgen prüfen“ wählt und nach der Warnung den Haken setzt und „Kürzel ändern“ wählt
+- **Dann** liegt der Fokus während jeder Anfrage auf dem gewählten Knopf, als nicht verfügbar angesagt, und die Statuszeile sagt „Folgen werden geprüft …“ bzw. „Kürzel wird geändert …“ an, ohne den Fokus zu nehmen
+- **Und** nach der Prüfung liegt der Fokus auf der Überschrift der Folgen, nach dem Wechsel auf der Zeilenaktion von `pko`, wie R00052 es festlegt
 
 ### US-3
 
@@ -128,9 +134,10 @@ Als `mi`, die mit Bildschirmleser eine Aufgabe anlegt oder ihr Passwort ändert,
 
 ### Fokus beim Senden (I0224)
 - [ ] Gegeben `sa` legt den Benutzer `jb2` mit dem vergebenen Kürzel `jb` an und die Antwort kommt erst nach 1,5 s, wenn er „Anlegen“ wählt, dann liegt der Fokus nach 100 ms und nach 1,2 s auf „Anlegen“, das als nicht verfügbar gekennzeichnet ist, und nach der Abweisung im Feld „Kürzel“. (Browser; heute rot: `BODY`)
-- [ ] Gegeben jeder der 17 Sendewege mit gültiger Eingabe und verzögerter Antwort, wenn per Klick bzw. mit Enter im Textfeld gesendet wird, dann liegt der Fokus nach 100 ms und nach 1,2 s am Auslöser bzw. im Feld und nach einer Antwort 500 in der Maske, bei keinem Weg auf `BODY`; die Positivkontrollen „Kürzel ändern“ und „Benutzer löschen“ bestehen dieselbe Probe schon heute. (Browser, Abtastung über die Liste; heute rot für alle 17 Wege)
-- [ ] Gegeben eine verzögerte Antwort, wenn auf einem der 17 Wege nach 300 ms ein zweites Mal geklickt bzw. Enter gedrückt wird, dann geht genau eine Anfrage hinaus. (Browser, in derselben Abtastung)
+- [ ] Gegeben jeder der 18 Sendewege mit gültiger Eingabe und verzögerter Antwort, wenn per Klick bzw. mit Enter im Textfeld gesendet wird, dann liegt der Fokus nach 100 ms und nach 1,2 s am Auslöser bzw. im Feld und nach einer Antwort 500 in der Maske, bei keinem Weg auf `BODY` oder einer Statuszeile; die Positivkontrolle „Benutzer löschen“ besteht dieselbe Probe schon heute. (Browser, Abtastung über die Liste; heute rot für alle 18 Wege, Weg 18 mit Fokus auf der Statuszeile)
+- [ ] Gegeben eine verzögerte Antwort, wenn auf einem der 18 Wege nach 300 ms ein zweites Mal geklickt bzw. Enter gedrückt wird, dann geht genau eine Anfrage hinaus. (Browser, in derselben Abtastung)
 - [ ] Gegeben „Klasse anlegen“ mit gewählter Farbe „Grün“ während des Sendens, wenn eine andere Farbe angeklickt, per Pfeiltaste gewechselt oder „Abbrechen“ gewählt wird, dann bleibt „Grün“, die Maske bleibt offen, und es geht genau eine Anfrage hinaus; ebenso „Abbrechen“ in „Neue Aufgabe“, „Passwort anzeigen“ in „Passwort ändern“ und „Vorschlag erzeugen“ in „Benutzer anlegen“. (Browser)
+- [ ] Gegeben `sa` ändert das Kürzel `pk` „Prüfagent“ in `pko` und beide Antworten kommen erst nach 1,5 s, wenn er „Folgen prüfen“ (Klick oder Enter im Feld) und nach dem Haken „Kürzel ändern“ wählt, dann liegt der Fokus nach 100 ms und nach 1,2 s auf dem gewählten Knopf (nicht verfügbar gekennzeichnet) bzw. im Feld, nie auf der Statuszeile; Haken, „Folgen prüfen“, „Abbrechen“ und Esc bewirken bis zur Antwort nichts (genau eine Prüf- und eine Wechselanfrage); nach der Antwort liegt der Fokus, wo R00052 ihn hinlegt (Überschrift der Folgen, Feld mit Meldung, Dialogmeldung, nach dem Erfolg Zeilenaktion bzw. Suchfeld), nie auf `BODY`, und die bestehenden Browser-Tests zu R00052 bleiben grün. (Browser, Personen und Benutzerverwaltung; heute rot: Fokus auf der Statuszeile)
 - [ ] Gegeben ein gesperrter und ein freier Knopf derselben Art, wenn beide hell und dunkel dargestellt werden, dann gleichen Hintergrund, Schriftfarbe und Zeiger des gesperrten Knopfs denen von heute (`:disabled`). (Browser, berechnete Stile)
 
 ### Ansage der Feldmeldungen (I0225)
@@ -140,7 +147,7 @@ Als `mi`, die mit Bildschirmleser eine Aufgabe anlegt oder ihr Passwort ändert,
 
 ## Betroffene Verzeichnisstruktur
 
-Oberfläche: `Source/KanbanE.Web/wwwroot/` — der Baustein in `maske-bausteine.js`, die Aufrufe in den Masken-Skripten aus „Sendewege“, die Stile neben den bestehenden `:disabled`-Regeln, die Alerts in `index.html`. Tests: `Source/KanbanE.AcceptanceTests/Testfaelle/Oberflaeche/` für die zwei Abtastungen, die Fälle je Maske neben deren bestehenden Browser-Tests (`Benutzerverwaltung/`, `Aufgaben/`, `Benutzer/`), Treiber unter `Treiber/`. Kein Code in `KanbanE.BL`, kein Weg in `KanbanE.Web/Api`.
+Oberfläche: `Source/KanbanE.Web/wwwroot/` — der Baustein in `maske-bausteine.js`, die Aufrufe in den Masken-Skripten aus „Sendewege“, die Stile neben den bestehenden `:disabled`-Regeln, die Alerts in `index.html`. Tests: `Source/KanbanE.AcceptanceTests/Testfaelle/Oberflaeche/` für die zwei Abtastungen, die Fälle je Maske neben deren bestehenden Browser-Tests (`Benutzerverwaltung/`, `Aufgaben/`, `Benutzer/`, `Personen/`), Treiber unter `Treiber/`. Kein Code in `KanbanE.BL`, kein Weg in `KanbanE.Web/Api`.
 
 ## Technische Überlegungen
 
@@ -161,10 +168,11 @@ Oberfläche: `Source/KanbanE.Web/wwwroot/` — der Baustein in `maske-bausteine.
 - `baueVorschlagsfeld(...).sperre` — Erzeugen und Kopieren über `aria-disabled` statt `disabled` (`maske-bausteine.js:132-133`); die eigene Wache `istGesperrt` besteht schon.
 - CSS — `.btn[aria-disabled="true"]`, `.btn-sicht[aria-disabled="true"]`, `.textknopf[aria-disabled="true"]` wie die `:disabled`-Regeln in `einrichtung.css:54-56` und `aufgabe-neu.css:19`.
 
-Datenfluss der Bubbles (I0224): Testfall Benutzer anlegen (B0787) → Baustein (B0789) → je Maskengruppe der Umbau (B0790 Benutzerverwaltung, B0791 Personen und Keys, B0792 Klassen/Signale/Anwendungen, B0793 Board und Neue Aufgabe, B0794 Passwort und Passwortpflicht) → Abtastung über die 17 Wege (B0788). I0225: Abtastung des Markups (B0795), Neue Aufgabe (B0796), Passwort ändern (B0797).
+Datenfluss der Bubbles (I0224): Testfall Benutzer anlegen (B0787) → Baustein (B0789) → je Maskengruppe der Umbau (B0790 Benutzerverwaltung, B0791 Personen und Keys, B0792 Klassen/Signale/Anwendungen, B0793 Board und Neue Aufgabe, B0794 Passwort und Passwortpflicht, B0798 Kürzel-Dialog) → Abtastung über die 18 Wege (B0788). I0225: Abtastung des Markups (B0795), Neue Aufgabe (B0796), Passwort ändern (B0797).
 
 ### Änderungen an bestehenden Klassen
 - Masken-Skripte aus „Sendewege“: die Sperrfunktion ruft den Baustein; ihre Wachen gegen Doppelsenden bleiben.
+- `kuerzel-aendern.js` `setzeSendend` (Z. 300-311): ruft den Baustein, `element("kuerzel-status").focus()` entfällt, die Statuszeile sagt nur an. Die Haken-Freigabe von „Kürzel ändern“ (`gibAendernFrei`, außerhalb des Sendens) bleibt Sache des Dialogs; das Entsperren des Bausteins darf sie nicht überschreiben.
 - `passwort-aendern.js` `setzeAusgangsfokus` (Z. 112-119): für Feldmeldungen keine zusätzliche Statusansage mehr, sonst wird doppelt angesagt; für die allgemeine Meldung bleibt sie.
 - `index.html`: `role="alert"` an den fünf Feldmeldungen (Z. 248, 255, 261, 625, 628).
 - Das Aufgabenfenster (sieben Stellen mit eigenem `aria-disabled`) wird hier nicht umgezogen: es erfüllt die Regel schon, und es umzuziehen wäre eine Umbaukarte.
@@ -178,30 +186,30 @@ Nach `~/.claude/skills/test-pyramide/SKILL.md`. Fokus, Ansage und Darstellung si
 
 **Unit:** keine. Der Baustein ist DOM-Code ohne reine Logik.
 **Integration:** keine.
-**E2E:** je Kriterium oben. Die zwei Abtastungen sind Allquantoren über eine Liste im Test (17 Wege) bzw. über das Markup und werden mit Mutanten gegengeprobt: „Baustein setzt `disabled`“, „Wache entfernt“, „Alert an `klasse-farbe-fehler` entfernt“.
+**E2E:** je Kriterium oben. Die zwei Abtastungen sind Allquantoren über eine Liste im Test (18 Wege) bzw. über das Markup und werden mit Mutanten gegengeprobt: „Baustein setzt `disabled`“, „Wache entfernt“, „Alert an `klasse-farbe-fehler` entfernt“.
 
 ## Abhängigkeiten
-- Abhängig von: keine offenen Slices. Die Masken aus „Sendewege“ stehen auf `main` (R00006, R00008, R00009, R00030–R00032, R00034–R00036, R00038, R00039).
+- Abhängig von: keine offenen Slices. Die Masken aus „Sendewege“ stehen auf `main` (R00006, R00008, R00009, R00030–R00032, R00034–R00036, R00038, R00039, R00052).
 - Blockiert: nichts.
 
 ## Offene Fragen
-- Weitere Sendewege mit demselben Muster außerhalb der Karte (Befund aus dem Code, nicht geprobt): Einrichtung „Superadmin anlegen“ (`einrichtung.js:156`), „Speichern und loslegen“ (`ablage.js:115`), „Anmelden“ (`anmeldung.js:316`), „Ordner ändern“ (`ablage-einstellungen.js:299-306`), Info-Text speichern (`info-bereich.js:391`), Rechte selbst entziehen (`board-rechte.js:526`). Empfehlung: eigene Karte, die die Liste in „Sendewege“ um diese Wege erweitert. Der Baustein ist dann schon da, und die Abtastung wächst um je eine Zeile.
-- Gilt die Fokusregel PO #101 („am gedrückten Knopf“) auch für Masken, die den Fokus beim Senden bewusst auf eine Statuszeile legen (Kürzel ändern)? Empfehlung: ja, als zulässige Ausnahme, weil der Fokus nicht auf `BODY` fällt und die Statuszeile das Senden ansagt. Kein Umbau.
+- Weitere Sendewege mit demselben Muster außerhalb der Karte (Befund aus dem Code, nicht geprobt): Einrichtung „Superadmin anlegen“ (`einrichtung.js:156`), „Speichern und loslegen“ (`ablage.js:115`), „Anmelden“ (`anmeldung.js:316`), „Ordner ändern“ (`ablage-einstellungen.js:299-306`), Info-Text speichern (`info-bereich.js:391`), Rechte selbst entziehen (`board-rechte.js:526`). Empfehlung: eigene Karte, die die Liste in „Sendewege“ um diese Wege erweitert. Der Baustein ist dann schon da, und die Abtastung wächst um je eine Zeile. · Entschieden (PO #223, `AI-Team/po-entscheidungen.md` Zeile 166): eigene Karte, angelegt als #224 „Senden hält den Fokus — weitere Wege“.
+- Gilt die Fokusregel PO #101 („am gedrückten Knopf“) auch für Masken, die den Fokus beim Senden bewusst auf eine Statuszeile legen (Kürzel ändern)? Empfehlung: ja, als zulässige Ausnahme, weil der Fokus nicht auf `BODY` fällt und die Statuszeile das Senden ansagt. Kein Umbau. · Entschieden (PO #223, `AI-Team/po-entscheidungen.md` Zeile 166, abweichend von der Empfehlung): keine Ausnahme. „Kürzel ändern“ ist Weg 18 in „Sendewege“, der Fokus bleibt am gedrückten Knopf, die Statuszeile sagt nur an (B0798).
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
 
-Auslöser ist der Nachtest #202: Beim verzögerten Anlegen eines Benutzers lag der Fokus auf der Seite selbst, und die Muster-Suche zeigt dasselbe in jeder Anlege- und Ändern-Maske. Die Ursache ist eine Zeile je Maske: der gedrückte Knopf wird `disabled`, und der Browser wirft den Fokus dann auf `BODY` (geprobt). Ersetzt man das durch `aria-disabled` und Schreibschutz, bleibt der Fokus, wo er war. Der Bildschirmleser sagt „nicht verfügbar“ an, die Statuszeile meldet das Senden, und nach einer Abweisung führt die Maske den Fokus ohne Sprung ins Feld. Ohne `disabled` blockiert der Browser aber keine Klicks mehr. Deshalb gehört die Wache gegen Klick, Taste und Auswahl in denselben Baustein, sonst entstünde ein Doppelsenden, das heute nicht möglich ist. Der Hebel sitzt in einem Baustein statt in 17 Wegen: die nächste Maske erbt die Regel. Die zwei Abtastungen machen jeden Rückfall in `disabled` oder eine Feldmeldung ohne Alert sofort rot.
+Auslöser ist der Nachtest #202: Beim verzögerten Anlegen eines Benutzers lag der Fokus auf der Seite selbst, und die Muster-Suche zeigt dasselbe in jeder Anlege- und Ändern-Maske. Die Ursache ist eine Zeile je Maske: der gedrückte Knopf wird `disabled`, und der Browser wirft den Fokus dann auf `BODY` (geprobt). Ersetzt man das durch `aria-disabled` und Schreibschutz, bleibt der Fokus, wo er war. Der Bildschirmleser sagt „nicht verfügbar“ an, die Statuszeile meldet das Senden, und nach einer Abweisung führt die Maske den Fokus ohne Sprung ins Feld. Ohne `disabled` blockiert der Browser aber keine Klicks mehr. Deshalb gehört die Wache gegen Klick, Taste und Auswahl in denselben Baustein, sonst entstünde ein Doppelsenden, das heute nicht möglich ist. Der Hebel sitzt in einem Baustein statt in 18 Wegen: die nächste Maske erbt die Regel. Die zwei Abtastungen machen jeden Rückfall in `disabled` oder eine Feldmeldung ohne Alert sofort rot.
 
 ## Missing-Docs
 - Verhalten des Bildschirmlesers bei `aria-disabled` an einem fokussierten Senden-Knopf (Ansage „nicht verfügbar“) ist in diesem Projekt nur über die Rolle im Zugänglichkeitsbaum prüfbar, nicht über eine echte Ansage. Die Tests prüfen Attribut und Rolle.
 
 ## Notizen
 
-- Umfang: I0224 Senden hält den Fokus in Anlege- und Ändern-Masken = 8 Bubbles, davon 5 Standard (~2 h) und 3 unklar (2–4 h); I0225 Feldmeldungen in „Neue Aufgabe“ und „Passwort ändern“ werden angesagt = 3 Bubbles, alle Standard (~2 h). Rest: 16 h klar + 6–12 h unklar. Das sind Richtwerte aus der Hypothesen-Zählung, nicht gemessen.
+- Umfang: I0224 Senden hält den Fokus in Anlege- und Ändern-Masken = 9 Bubbles, davon 5 Standard (~2 h) und 4 unklar (2–4 h); I0225 Feldmeldungen in „Neue Aufgabe“ und „Passwort ändern“ werden angesagt = 3 Bubbles, alle Standard (~2 h). Rest: 16 h klar + 8–16 h unklar. Das sind Richtwerte aus der Hypothesen-Zählung, nicht gemessen.
 
 ### Verworfene Alternativen
-- **Je Maske lokal auf `aria-disabled` umstellen** (wie im Aufgabenfenster): 17 Kopien derselben Regel samt Wache, die auseinanderlaufen. Die sieben Stellen im Aufgabenfenster zeigen, dass das schon begonnen hat.
-- **`disabled` behalten und den Fokus beim Senden auf die Statuszeile lenken** (wie Kürzel ändern): der Fokus springt vom Knopf weg, das widerspricht PO #101 („am gedrückten Knopf“), und nach der Antwort müsste jede Maske ihn zurückführen.
+- **Je Maske lokal auf `aria-disabled` umstellen** (wie im Aufgabenfenster): 18 Kopien derselben Regel samt Wache, die auseinanderlaufen. Die sieben Stellen im Aufgabenfenster zeigen, dass das schon begonnen hat.
+- **`disabled` behalten und den Fokus beim Senden auf die Statuszeile lenken** (wie bisher Kürzel ändern, das deshalb mit umgebaut wird, PO #223): der Fokus springt vom Knopf weg, das widerspricht PO #101 („am gedrückten Knopf“), und nach der Antwort müsste jede Maske ihn zurückführen.
 - **`inert` am Formular während des Sendens**: `inert` macht den fokussierten Knopf selbst unfokussierbar, und der Fokus fällt wieder auf `BODY` (geprobt wie oben).
 
 ### Herkunft und Weiche
