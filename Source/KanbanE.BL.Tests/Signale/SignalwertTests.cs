@@ -29,6 +29,10 @@ public sealed class SignalwertTests
     [TestCase("Hallo\nWelt", null)]
     [TestCase("Hallo \u2028", null)]
     [TestCase("Hallo\u2029Welt", null)]
+    [TestCase("a\u200Bb", null)]
+    [TestCase("a\u202Eb", null)]
+    [TestCase("Fragen\u200E", null)]
+    [TestCase(" Rene\u0301 ", "Ren\u00E9")]
     public void Bezeichnung_trimmt_Leerraum_ohne_Steuerzeichen_zuzulassen(string text, string? erwartet)
     {
         Assert.That(Signalbezeichnung.GueltigerWert(text), Is.EqualTo(erwartet));

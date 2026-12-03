@@ -29,6 +29,12 @@ public sealed class KlassenwertTests
     [TestCase("Vor\u2029Nach", null)]
     [TestCase("\tRand", null)]
     [TestCase("<b>x</b>", "<b>x</b>")]
+    [TestCase("a\u202Eb", null)]
+    [TestCase("a\u200Bb", null)]
+    [TestCase("Alt\u202Ewert", null)]
+    [TestCase("\u200DFehler", null)]
+    [TestCase("Al\u200Dpha", "Al\u200Dpha")]
+    [TestCase(" Rene\u0301 ", "Ren\u00E9")]
     public void Bezeichnung_trimmt_und_erlaubt_weder_Steuerzeichen_noch_Zeilenumbruch(string text, string? erwartet)
     {
         Assert.That(Klassenbezeichnung.GueltigerWert(text), Is.EqualTo(erwartet));

@@ -1,6 +1,4 @@
-using System.Buffers;
-using System.Globalization;
-using System.Text;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.BL.Ablage;
 
@@ -8,29 +6,12 @@ internal static class Ablagepfad
 {
     internal static string? Normalisiere(string pfad, bool windows)
     {
-        if (pfad.Length is 0 or > 1000 || pfad.AsSpan().Trim().Length != pfad.Length || !ZeichenSindGueltig(pfad))
+        if (pfad.Length is 0 or > 1000 || pfad.AsSpan().Trim().Length != pfad.Length || !Zeichenklasse.HatNurErlaubteZeichen(pfad))
         {
             return null;
         }
 
         return windows ? NormalisiereWindows(pfad) : NormalisiereUnix(pfad);
-    }
-
-    private static bool ZeichenSindGueltig(ReadOnlySpan<char> rest)
-    {
-        while (!rest.IsEmpty)
-        {
-            var gelesen = Rune.DecodeFromUtf16(rest, out var zeichen, out var laenge);
-            if (gelesen != OperationStatus.Done || Rune.GetUnicodeCategory(zeichen) is
-                UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)
-            {
-                return false;
-            }
-
-            rest = rest[laenge..];
-        }
-
-        return true;
     }
 
     private static string? NormalisiereUnix(string pfad)

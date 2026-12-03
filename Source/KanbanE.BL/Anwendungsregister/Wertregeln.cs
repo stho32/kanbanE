@@ -1,5 +1,5 @@
-using System.Text;
 using System.Text.RegularExpressions;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.BL.Anwendungsregister;
 
@@ -26,15 +26,19 @@ internal static class Anwendungsname
 
     public static string? GueltigerWert(string text)
     {
-        var name = text.Trim();
-        var istGueltig = Anwendungszeichen.HatLaengeInCodepunkten(name, MaximaleCodepunkte) &&
-            !Anwendungszeichen.HatSteuerOderZeilenumbruch(text);
-        if (istGueltig)
+        var name = Einzeiler.Pruefe(text);
+        if (name is null)
         {
-            return name;
+            return null;
         }
 
-        return null;
+        var hatGueltigeLaenge = Anwendungszeichen.HatLaengeInCodepunkten(name, MaximaleCodepunkte);
+        if (!hatGueltigeLaenge)
+        {
+            return null;
+        }
+
+        return name;
     }
 }
 
@@ -51,7 +55,7 @@ internal static class Repositorytext
 
         var hatGueltigeLaenge = Anwendungszeichen.HatLaengeInCodepunkten(text, MaximaleCodepunkte);
         var istGueltig = hatGueltigeLaenge && !char.IsWhiteSpace(text[0]) &&
-            !char.IsWhiteSpace(text[^1]) && !Anwendungszeichen.HatSteuerOderZeilenumbruch(text);
+            !char.IsWhiteSpace(text[^1]) && Zeichenklasse.HatNurErlaubteZeichen(text);
         if (istGueltig)
         {
             return null;
@@ -68,9 +72,4 @@ internal static class Anwendungszeichen
         var codepunkte = text.EnumerateRunes().Count();
         return codepunkte > 0 && codepunkte <= maximum;
     }
-
-    public static bool HatSteuerOderZeilenumbruch(string text) => text.Any(IstSteuerOderZeilenumbruch);
-
-    private static bool IstSteuerOderZeilenumbruch(char zeichen) =>
-        char.IsControl(zeichen) || zeichen is '\u2028' or '\u2029';
 }

@@ -1,5 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Treiber;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Klassenvorgabe;
 
@@ -22,6 +23,25 @@ internal sealed class Klassenpflege(BenutzerAnlegen instanz) : IAsyncDisposable
 
     public async Task<Klassenzeile[]> LiesAsync(string? lesender = null) =>
         KlassenApi.LiesZeilen(await _api.ListeAsync(Sitzung(lesender)));
+
+    // R00061 K6: eine Bezeichnung aus der Zeit vor der Einzeilerregel; der heutige Weg nimmt sie nicht mehr an, darum direkt in der Test-Datenbank.
+    public async Task GegebenDieBezeichnungAusDerVorversionAsync(string schluessel, string bezeichnung)
+    {
+        const string sql = """
+            UPDATE v
+               SET v.Bezeichnung = @Bezeichnung
+              FROM dbo.Klassenvorgabe v
+              JOIN dbo.Klasse         k ON k.Id = v.KlasseId
+             WHERE k.Schluessel = @Schluessel;
+            """;
+        await using var verbindung = new SqlConnection(instanz.TestdatenbankVerbindung);
+        await verbindung.OpenAsync();
+        await using var befehl = new SqlCommand(sql, verbindung);
+        befehl.Parameters.AddWithValue("@Bezeichnung", bezeichnung);
+        befehl.Parameters.AddWithValue("@Schluessel", schluessel);
+        var zeilen = await befehl.ExecuteNonQueryAsync();
+        Assert.That(zeilen, Is.EqualTo(1), "die Klasse gibt es");
+    }
 
     public Task<Apiantwort> LiesOhneSitzungAsync() => _api.ListeAsync(null);
 

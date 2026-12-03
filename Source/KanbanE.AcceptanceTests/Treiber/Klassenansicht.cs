@@ -8,6 +8,7 @@ internal sealed class Klassenansicht(IPage seite)
     private ILocator Liste => seite.Locator("#klassen-liste");
     private ILocator Formular => seite.GetByRole(AriaRole.Dialog, new() { Name = "Klasse anlegen" });
     private ILocator NeueKlasse => seite.GetByRole(AriaRole.Button, new() { Name = "+ Klasse", Exact = true });
+    private ILocator Formulardialog => seite.Locator("#klasse-formulardialog");
     private ILocator Hexfeld => Formular.GetByLabel("Eigene Farbe als Hex-Wert");
 
     public Task StellBreiteEinAsync(int breite) => seite.SetViewportSizeAsync(breite, 800);
@@ -171,6 +172,32 @@ internal sealed class Klassenansicht(IPage seite)
         {
             antworte.TrySetResult();
         }
+    }
+
+    public async Task AendereNurDieFarbeAsync(string bezeichnung, string farbe)
+    {
+        await Zeile(bezeichnung).GetByRole(AriaRole.Button, new() { Name = $"Klasse „{bezeichnung}“ ändern", Exact = true }).ClickAsync();
+        await Expect(Formulardialog).ToBeVisibleAsync();
+        await Expect(Formulardialog.GetByLabel("Bezeichnung", new() { Exact = true })).ToHaveValueAsync(bezeichnung);
+        await Formulardialog.GetByRole(AriaRole.Radio, new() { Name = farbe, Exact = true }).CheckAsync();
+        await Formulardialog.GetByRole(AriaRole.Button, new() { Name = "Änderung speichern", Exact = true }).ClickAsync();
+    }
+
+    public async Task PruefeBezeichnungsfehlerAmFeldAsync(string bezeichnung)
+    {
+        var feld = Formulardialog.GetByLabel("Bezeichnung", new() { Exact = true });
+        await Expect(seite.Locator("#klasse-bezeichnung-fehler"))
+            .ToHaveTextAsync("Die Bezeichnung braucht 1 bis 60 Zeichen ohne Steuer- und Zeilenumbruchzeichen.");
+        await Expect(feld).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(feld).ToBeFocusedAsync();
+        await Expect(feld).ToHaveValueAsync(bezeichnung);
+    }
+
+    public async Task SpeichereDieBezeichnungAsync(string bezeichnung)
+    {
+        await Formulardialog.GetByLabel("Bezeichnung", new() { Exact = true }).FillAsync(bezeichnung);
+        await Formulardialog.GetByRole(AriaRole.Button, new() { Name = "Änderung speichern", Exact = true }).ClickAsync();
+        await Expect(Formulardialog).ToBeHiddenAsync();
     }
 
     private ILocator Zeile(string bezeichnung) => Liste.GetByRole(AriaRole.Listitem)

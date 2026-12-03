@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Klassenvorgabe;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Klassenvorgabe;
 
@@ -29,6 +30,29 @@ public sealed class KlassenpflegeBrowserTests
         await klassen.EntferneMitBestaetigungAsync("Fehler");
         await browser.NeuLadenAsync();
         await klassen.PruefeReihenfolgeUndVorschauAsync("Funktion", "<b>x</b>");
+    }
+
+    // R00061 US-4, K6 (Matrix-Kandidat M10): ein Altwert bleibt lesbar und wird beim Ändern am Feld korrigiert, nichts still umgeschrieben.
+    [Test]
+    public async Task Wenn_eine_Bezeichnung_aus_der_Vorversion_einen_Richtungsumschalter_traegt_dann_bleibt_sie_lesbar_und_das_Aendern_zeigt_den_Fehler_am_Feld()
+    {
+        const string altwert = "Alt\u202Ewert";
+        await using var pflege = await Klassenpflege.GegebenEingerichteteInstanzAsync();
+        Assert.That((await pflege.LegeAnAsync(new Klassenzeile("alt", "Altwert", "amber"))).Status, Is.EqualTo(201));
+        await pflege.GegebenDieBezeichnungAusDerVorversionAsync("alt", altwert);
+        Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[] { new Klassenzeile("alt", altwert, "amber") }), "Lesen: Zeichen für Zeichen unverändert");
+        Klassenpflege.ErwarteAbweisung(await pflege.AendereAsync(new Klassenzeile("alt", altwert, "blue")), 400, "klasse.bezeichnung-ungueltig");
+        await using var browser = await pflege.MeldeImBrowserAnAsync(false, 1024);
+        var klassen = browser.Klassen;
+        await klassen.OeffneUeberKontoAsync();
+        await klassen.PruefeTextAsync(altwert);
+
+        await klassen.AendereNurDieFarbeAsync(altwert, "Blau");
+
+        await klassen.PruefeBezeichnungsfehlerAmFeldAsync(altwert);
+        Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[] { new Klassenzeile("alt", altwert, "amber") }), "die Farbe bleibt amber");
+        await klassen.SpeichereDieBezeichnungAsync("Altwert");
+        Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[] { new Klassenzeile("alt", "Altwert", "blue") }));
     }
 
     [Test]

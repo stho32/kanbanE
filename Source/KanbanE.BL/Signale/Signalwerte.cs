@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using KanbanE.BL.Farben;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.BL.Signale;
 
@@ -45,10 +46,14 @@ internal static class Signalbezeichnung
 
     public static string? GueltigerWert(string text)
     {
-        var wert = text.Trim();
-        var istGueltig = wert.Length is > 0 and <= MaximaleLaenge &&
-            !text.Any(zeichen => char.IsControl(zeichen) || zeichen is '\u2028' or '\u2029');
-        if (!istGueltig)
+        var wert = Einzeiler.Pruefe(text);
+        if (wert is null)
+        {
+            return null;
+        }
+
+        var passtInDieSpalte = wert.Length <= MaximaleLaenge;
+        if (!passtInDieSpalte)
         {
             return null;
         }

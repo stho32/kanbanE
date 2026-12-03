@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 
@@ -9,6 +10,28 @@ internal static class Zeichenklasse
 {
     public static bool IstVerboten(Rune zeichen) => Rune.GetUnicodeCategory(zeichen) is
         UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator;
+
+    // Für die Leerprüfung mehrzeiliger Texte (Kommentar): ein Formatzeichen trägt nichts Sichtbares.
+    public static bool IstFormatzeichen(Rune zeichen) => Rune.GetUnicodeCategory(zeichen) == UnicodeCategory.Format;
+
+    // Für Felder mit eigener Form (Verweis, Pfad): gültiges Unicode ohne verbotenes Zeichen, ohne Ausnahme und ohne NFC oder Trim.
+    public static bool HatNurErlaubteZeichen(ReadOnlySpan<char> text)
+    {
+        var rest = text;
+        while (!rest.IsEmpty)
+        {
+            var status = Rune.DecodeFromUtf16(rest, out var zeichen, out var verbraucht);
+            var istUnzulaessig = status != OperationStatus.Done || IstVerboten(zeichen);
+            if (istUnzulaessig)
+            {
+                return false;
+            }
+
+            rest = rest[verbraucht..];
+        }
+
+        return true;
+    }
 
     // Sichtbar ist ein Buchstabe, eine Ziffer, ein Satzzeichen oder ein Symbol; Leer-, Format- und Kombinationszeichen wirken leer.
     public static bool IstSichtbar(Rune zeichen) => Rune.GetUnicodeCategory(zeichen) is

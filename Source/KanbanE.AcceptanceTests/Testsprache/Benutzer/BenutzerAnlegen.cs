@@ -33,6 +33,8 @@ internal sealed class BenutzerAnlegen : IAsyncDisposable
 
     internal Testinstanz Instanz => _instanz;
 
+    internal string TestdatenbankVerbindung => _datenbank.Verbindungszeichenfolge;
+
     public IReadOnlyList<Apiantwort> AlleAntworten => _antworten.ToArray();
 
     public IReadOnlyList<string> AlleGesendetenInhalte => _gesendeteInhalte.ToArray();
