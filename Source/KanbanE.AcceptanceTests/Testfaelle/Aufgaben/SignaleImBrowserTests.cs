@@ -7,7 +7,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 // Fokus, Ansage, Sendesperre, Fremdtext, Kontrast); Zeilen der Angriffsmatrix I0110 im Namen.
 [TestFixture]
 [Category("Akzeptanz")]
-public sealed class SignaleImBrowserTests
+public sealed partial class SignaleImBrowserTests
 {
     private const string Fragen = "Ich habe Fragen";
     private const string Wartet = "Wartet auf Systemressourcen";

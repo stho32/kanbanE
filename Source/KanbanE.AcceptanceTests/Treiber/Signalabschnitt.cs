@@ -115,7 +115,8 @@ internal sealed class Signalabschnitt
         Assert.Fail($"Option {name} nicht erreicht");
     }
 
-    public Task KlickeOptionAsync(string name) => Optionen.Filter(new() { HasText = name }).ClickAsync(new() { Force = true });
+    // Ein Mausklick hält die Taste kurz gedrückt (Delay): zwischen Druck und Loslassen laufen die Zeitgeber der Seite.
+    public Task KlickeOptionAsync(string name) => Optionen.Filter(new() { HasText = name }).ClickAsync(new() { Force = true, Delay = 100 });
 
     public Task DoppelklickeOptionAsync(string name) => Optionen.Filter(new() { HasText = name }).DblClickAsync(new() { Force = true });
 
@@ -133,7 +134,9 @@ internal sealed class Signalabschnitt
 
     public Task KlickeDanebenAsync() => Abschnitt.Locator("h3").ClickAsync(new() { Force = true });
 
-    public async Task<bool> ZuruecknehmenIstGesperrtAsync(string name) => await Zuruecknehmen(name).IsDisabledAsync();
+    // Gesperrt heißt aria-disabled, nie das Attribut disabled: der Auslöser bleibt fokussierbar und behält den Fokus bis zur Antwort.
+    public async Task<bool> ZuruecknehmenIstGesperrtAsync(string name) =>
+        await Zuruecknehmen(name).GetAttributeAsync("aria-disabled") == "true" && await Zuruecknehmen(name).GetAttributeAsync("disabled") is null;
 
     public async Task EinstiegIstGesperrtAsync(string hinweis)
     {
@@ -146,6 +149,10 @@ internal sealed class Signalabschnitt
     }
 
     public async Task StatusAsync(string text) => await Assertions.Expect(Status).ToHaveTextAsync(text);
+
+    // Die Bezeichnung in der Statusmeldung steht in einem eigenen bdi.
+    public async Task StatusNenntIsoliertAsync(string bezeichnung) =>
+        await Assertions.Expect(Status.Locator("bdi")).ToHaveTextAsync(bezeichnung);
 
     public async Task MeldungAsync(string text)
     {
@@ -160,6 +167,46 @@ internal sealed class Signalabschnitt
     public async Task FokusAufEinstiegAsync() => await IstSichtbarFokussiertAsync(Einstieg);
 
     public async Task FokusAufZuruecknehmenAsync(string name) => await IstSichtbarFokussiertAsync(Zuruecknehmen(name));
+
+    // Nach einem Mausklick ist kein Fokusring gefordert, wohl aber ein Fokus, der nie auf dem Dokument (BODY) liegt.
+    public async Task FokusAufZuruecknehmenOhneRingAsync(string name) => await Assertions.Expect(Zuruecknehmen(name)).ToBeFocusedAsync();
+
+    public async Task FokusAufOptionSichtbarAsync(string name) => await IstSichtbarFokussiertAsync(Optionen.Filter(new() { HasText = name }));
+
+    // Im offenen Menü: Pfeil nach unten, bis die Option den Fokus hat (ohne Enter).
+    public async Task GeheMitPfeilZuOptionAsync(string name)
+    {
+        for (var schritt = 0; schritt < 60; schritt++)
+        {
+            var istDort = await _seite.EvaluateAsync<bool>("name => document.activeElement?.getAttribute('role') === 'menuitem' && document.activeElement.textContent === name", name);
+            if (istDort)
+            {
+                return;
+            }
+
+            await _seite.Keyboard.PressAsync("ArrowDown");
+        }
+
+        Assert.Fail($"Option {name} nicht erreicht");
+    }
+
+    public async Task<string> AktivesElementAsync() =>
+        await _seite.EvaluateAsync<string>("() => document.activeElement?.tagName ?? 'keines'");
+
+    // Ein echter Fokusverlust: der Fokus geht auf ein Element außerhalb des Abschnitts.
+    public Task FokussiereDasSchliessenAsync() =>
+        _seite.GetByRole(AriaRole.Button, new() { Name = "Aufgabenfenster schließen", Exact = true }).FocusAsync();
+
+    // Browser ohne Klickfokus (Safari, Firefox auf macOS): der Druck auf eine Option setzt den Fokus nicht auf sie, sondern entzieht ihn der
+    // bisherigen Stelle — focusout ohne relatedTarget, noch bevor der Klick ankommt.
+    public async Task OhneKlickfokusAsync() => await _seite.EvaluateAsync("""
+        () => document.addEventListener("mousedown", ereignis => {
+            if (ereignis.target.closest("#aufgabe-signale-wahl") !== null) {
+                ereignis.preventDefault();
+                document.activeElement.blur();
+            }
+        }, true)
+        """);
 
     private async Task IstSichtbarFokussiertAsync(ILocator ziel)
     {
@@ -184,7 +231,8 @@ internal sealed class Signalabschnitt
         await route.FallbackAsync();
     });
 
-    public async Task BeantworteAsync(string methode, int status, Func<Task>? vorDerAntwort = null) => await _seite.RouteAsync(Signalwege, async route =>
+    public async Task BeantworteAsync(string methode, int status, Func<Task>? vorDerAntwort = null, string fehler = "server.fehler") =>
+        await _seite.RouteAsync(Signalwege, async route =>
     {
         if (route.Request.Method != methode)
         {
@@ -203,7 +251,7 @@ internal sealed class Signalabschnitt
             return;
         }
 
-        await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = "{\"fehler\":\"server.fehler\"}" });
+        await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = $"{{\"fehler\":\"{fehler}\"}}" });
     });
 
     public async Task VerzoegereDasAngebotAsync(int millisekunden) => await _seite.RouteAsync("**/api/signale", async route =>
@@ -298,7 +346,7 @@ internal sealed class Signalabschnitt
     {
         var zeichen = Zeichen(titel);
         await Assertions.Expect(zeichen).ToHaveAttributeAsync("aria-label", zugaenglicherName);
-        await Assertions.Expect(zeichen.Locator("bdi")).ToHaveTextAsync(sichtbarerName);
+        await Assertions.Expect(zeichen.Locator(".signal-namen")).ToHaveTextAsync(sichtbarerName);
         await Assertions.Expect(zeichen.Locator("svg")).ToHaveCountAsync(1);
         if (farbig)
         {
@@ -315,17 +363,37 @@ internal sealed class Signalabschnitt
             Is.EqualTo("none|none"), "das Zeichen ruht");
     }
 
+    public async Task KarteHatPalettenfarbeAsync(string titel, string farbe) =>
+        await Assertions.Expect(Zeichen(titel)).ToHaveAttributeAsync("style", new System.Text.RegularExpressions.Regex($@"--signal-linie:\s*var\(--kd-c-{farbe}-line\)"));
+
     public async Task KarteOhneZeichenAsync(string titel)
     {
         await Assertions.Expect(Karte(titel)).ToHaveCountAsync(1);
         await Assertions.Expect(Zeichen(titel)).ToHaveCountAsync(0);
     }
 
+    // Je Signalname ein eigenes bdi (isoliert), damit ein Steuerzeichen in einem Namen die Nachbarn nicht dreht: die Namen lesen sich
+    // von links nach rechts, gemessen an der Stelle des ersten und des letzten Zeichens.
+    public async Task<string[]> NamenIsoliertAsync(string titel, params string[] namen)
+    {
+        var bdi = Zeichen(titel).Locator(".signal-namen bdi");
+        await Assertions.Expect(bdi).ToHaveTextAsync(namen);
+        return await bdi.EvaluateAllAsync<string[]>("""
+            elemente => elemente.map(element => {
+                const text = element.firstChild;
+                const laenge = text.length;
+                const von = (stelle) => { const b = document.createRange(); b.setStart(text, stelle); b.setEnd(text, stelle + 1); return b.getBoundingClientRect().left; };
+                const gleiche = element.textContent.length < 2 || von(0) < von(laenge - 1);
+                return element.textContent + "|" + getComputedStyle(element).unicodeBidi + ":" + (gleiche ? "ltr" : "umgedreht");
+            })
+            """);
+    }
+
     public async Task<int> ElementeImZeichenAsync(string titel, string selektor) => await Zeichen(titel).Locator(selektor).CountAsync();
 
     // Sichtbare Namen höchstens zwei Zeilen und abgeschnitten, der zugängliche Name vollständig.
     public async Task<double[]> NamenzeilenUndAbgeschnittenAsync(string titel) =>
-        await Zeichen(titel).Locator("bdi").EvaluateAsync<double[]>("""
+        await Zeichen(titel).Locator(".signal-namen").EvaluateAsync<double[]>("""
             element => {
                 const zeilenhoehe = parseFloat(getComputedStyle(element).lineHeight) || parseFloat(getComputedStyle(element).fontSize) * 1.2;
                 return [element.clientHeight / zeilenhoehe, element.scrollHeight > element.clientHeight + 1 ? 1 : 0];
