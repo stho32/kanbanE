@@ -136,20 +136,25 @@
   }
 
   // Zeichnen andere Abschnitte erst nach dem Fokussieren (etwa die Herkunft nach derselben Meldung), wächst der Inhalt über dem Fokus und schiebt
-  // ihn aus dem sichtbaren Ausschnitt; bis zur nächsten Eingabe des Benutzers holt der Abschnitt ihn zurück, sobald er nicht mehr ganz sichtbar ist.
+  // ihn aus dem sichtbaren Ausschnitt; bis zur nächsten Eingabe des Benutzers holt der Abschnitt ihn nach jeder Größenänderung des Rasters zurück
+  // (scrollIntoView mit „nearest“ ändert nichts, solange der Fokus sichtbar ist).
   function halteFokusSichtbar() {
     beendeFokusBeobachtung();
     const auftrag = zustand;
     const fokusDomElement = document.activeElement;
-    const beobachter = new IntersectionObserver(eintraege => {
-      const istVerdeckt = eintraege.some(eintrag => eintrag.intersectionRatio < 1);
-      if (zustand === auftrag && istVerdeckt && document.activeElement === fokusDomElement) {
+    const rasterDomElement = fokusDomElement.closest(".aufgabe-raster");
+    if (rasterDomElement === null) {
+      return;
+    }
+
+    const beobachter = new ResizeObserver(() => {
+      if (zustand === auftrag && document.activeElement === fokusDomElement) {
         fokusDomElement.scrollIntoView({ block: "nearest" });
       }
-    }, { root: fokusDomElement.closest(".aufgabe-rolle"), threshold: 1 });
+    });
     const beendeBeiEingabe = () => beendeFokusBeobachtung();
     auftrag.beobachter = { beobachter: beobachter, beendeBeiEingabe: beendeBeiEingabe };
-    beobachter.observe(fokusDomElement);
+    beobachter.observe(rasterDomElement);
     for (const art of EINGABEN) {
       document.addEventListener(art, beendeBeiEingabe, { capture: true, passive: true });
     }

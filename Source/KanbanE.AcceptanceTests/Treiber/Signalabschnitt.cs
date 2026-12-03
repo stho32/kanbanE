@@ -248,7 +248,16 @@ internal sealed class Signalabschnitt
         }
         catch (TimeoutException)
         {
-            Assert.Fail("Fokus sichtbar und das Ziel unverdeckt");
+            var lage = await element.EvaluateAsync<string>("""
+                element => {
+                    const rahmen = element.getBoundingClientRect();
+                    const mitte = document.elementFromPoint(rahmen.left + rahmen.width / 2, rahmen.top + rahmen.height / 2);
+                    const bereich = element.closest(".aufgabe-rolle")?.getBoundingClientRect();
+                    return `Fokus ${document.activeElement === element}, focus-visible ${element.matches(":focus-visible")}, Umriss ${getComputedStyle(element).outlineStyle}, `
+                        + `Mitte ${mitte?.tagName}.${mitte?.className}, Ziel ${Math.round(rahmen.top)}..${Math.round(rahmen.bottom)}, Bereich ${Math.round(bereich?.top)}..${Math.round(bereich?.bottom)}`;
+                }
+                """);
+            Assert.Fail("Fokus sichtbar und das Ziel unverdeckt: " + lage);
         }
     }
 
