@@ -224,6 +224,23 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   .kuerzel-bild .zeile .kuerzel-aktion{grid-column:1/-1;justify-self:start}
   .kuerzel-bild .kuerzel-fall .hintergrund{min-height:0}
 }
+
+/* I0134 · zusätzliche Zustände; die Zeilen- und Dialogmuster bleiben erhalten. */
+:root{--kd-still:oklch(0.88 0.015 250);--kd-on-still:oklch(0.42 0.02 250)}
+.blatt:has(#thema-dunkel:checked){--kd-still:oklch(0.36 0.015 255);--kd-on-still:oklch(0.84 0.01 250)}
+.still-bild .chip.still-chip{background:var(--kd-still);color:var(--kd-on-still)}
+.still-bild .zeile{grid-template-columns:minmax(0,320px) 68px minmax(124px,1fr) minmax(0,240px)}
+.still-merkmale{min-width:0}
+.still-aktionen{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.still-spaltenaktionen{text-align:right}
+.still-dialog .dlg-inhalt p+p{margin-top:8px}
+.still-bild .btn[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line);cursor:default}
+@container (max-width:599px){
+  .still-bild .z1 .mono{display:none}
+  .still-bild .zeile:not(.spalten){grid-template-columns:minmax(0,88px) minmax(0,1fr)}
+  .still-aktionen{grid-column:1/-1}
+  .still-aktionen:empty{display:none}
+}
 </style>
 </helmet>
 </head>
@@ -284,6 +301,20 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     <li><a href="#kuerzel-erledigt">Kürzel geändert</a></li>
     <li><a href="#kuerzel-fremdtext">Name als Text</a></li>
     <li><a href="#kuerzel-notiz">Notiz für den Bau</a></li>
+  </ul></nav>
+  <nav aria-label="Stilllegen und Zurückholen"><ul class="verz">
+<li><a href="#stilllegen-mi">Sicht von mi</a></li>
+<li><a href="#stilllegen-superadmin">Sicht des Superadmins</a></li>
+<li><a href="#stilllegen-rueckfrage">Rückfrage vor dem Stilllegen</a></li>
+<li><a href="#stilllegen-sendet">Stilllegen: sendet</a></li>
+<li><a href="#stilllegen-erledigt">Stillgelegt</a></li>
+<li><a href="#stilllegen-zurueckholen-sendet">Zurückholen: sendet</a></li>
+<li><a href="#stilllegen-zurueckgeholt">Zurückgeholt</a></li>
+<li><a href="#stilllegen-fehlgeschlagen">Änderung nicht bestätigt</a></li>
+<li><a href="#stilllegen-403">403 · Recht fehlt</a></li>
+<li><a href="#stilllegen-409-hat-benutzer">409 · Person hat einen Benutzer</a></li>
+<li><a href="#stilllegen-409-benutzer-geloescht">409 · Benutzer gelöscht</a></li>
+<li><a href="#stilllegen-notiz">Notiz · Stilllegen und Zurückholen</a></li>
   </ul></nav>
 </header>
 
@@ -2809,6 +2840,752 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     <li><b>Gestaltung:</b> Rahmen wie „Person anlegen“ und D0004; breit modal, schmal vollbreit mit
       48-px-Zielen. M3 Basic/Full-screen Dialog und Checkbox dienen nur der Lesart. Keine neuen Tokens oder Bilder.
       Wortlaute, Rechte und dauerhafte Sperre sind Entwürfe zur PO-Freigabe.</li>
+  </ul>
+</section>
+
+<!-- I0134 · Stilllegen und Zurückholen -->
+<section class="bst" id="stilllegen-mi">
+<header class="bst-kopf"><h2>Sicht von mi <code class="id">#stilllegen-mi</code></h2><p>Nur die Agenten haben eine Zustandsaktion.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    mi</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-mi-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-mi-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-mi-suche">Personen suchen</label><input id="stilllegen-mi-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Zurückholen · Entwickler">Zurückholen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-superadmin">
+<header class="bst-kopf"><h2>Sicht des Superadmins <code class="id">#stilllegen-superadmin</code></h2><p>Auch abgebildete Menschen haben eine Zustandsaktion. „Kürzel ändern“ ist eine separate Aktion aus #202.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von Superadmin" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-superadmin-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-superadmin-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-superadmin-suche">Personen suchen</label><input id="stilllegen-superadmin-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Architekt">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Entwickler">Zurückholen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Hanna Kurz" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Tom Klein">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-rueckfrage">
+<header class="bst-kopf"><h2>Rückfrage vor dem Stilllegen <code class="id">#stilllegen-rueckfrage</code></h2><p>Fokus auf „Abbrechen“; Abbrechen oder Esc senden nichts.</p></header>
+<div class="buehne"><div class="bild still-bild dialogbild">
+<div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    mi</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-rueckfrage-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-rueckfrage-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-rueckfrage-suche">Personen suchen</label><input id="stilllegen-rueckfrage-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg still-dialog" role="alertdialog" aria-modal="true" aria-labelledby="stilllegen-rueckfrage-titel" aria-describedby="stilllegen-rueckfrage-folgen">
+    <div class="dlg-kopf"><h3 id="stilllegen-rueckfrage-titel">Entwickler (<bdi class="mono">entw</bdi>) stilllegen?</h3></div>
+    <div class="dlg-inhalt">
+      <div id="stilllegen-rueckfrage-folgen">
+        <p>Die Person bleibt in der Liste und an ihren bisherigen Aufgaben sichtbar.</p>
+        <p>Sie fehlt in der Auswahl für neue Zuständigkeiten. Du kannst sie hier zurückholen.</p>
+      </div>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Abbrechen</button><button type="button" class="btn btn-haupt">Stilllegen</button></div>
+  </div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-sendet">
+<header class="bst-kopf"><h2>Stilllegen: sendet <code class="id">#stilllegen-sendet</code></h2><p>Der Dialog bleibt offen. Der Sende-Knopf bleibt fokussierbar, löst aber keine weitere Anfrage aus.</p></header>
+<div class="buehne"><div class="bild still-bild dialogbild">
+<div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    mi</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-sendet-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-sendet-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-sendet-suche">Personen suchen</label><input id="stilllegen-sendet-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg still-dialog" role="alertdialog" aria-modal="true" aria-labelledby="stilllegen-sendet-titel" aria-describedby="stilllegen-sendet-folgen">
+    <div class="dlg-kopf"><h3 id="stilllegen-sendet-titel">Entwickler (<bdi class="mono">entw</bdi>) stilllegen?</h3></div>
+    <div class="dlg-inhalt">
+      <div id="stilllegen-sendet-folgen">
+        <p>Die Person bleibt in der Liste und an ihren bisherigen Aufgaben sichtbar.</p>
+        <p>Sie fehlt in der Auswahl für neue Zuständigkeiten. Du kannst sie hier zurückholen.</p>
+      </div>
+      <p class="sende" role="status">Entwickler (entw) wird stillgelegt …</p>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn btn-haupt zeigt-fokus" aria-disabled="true">Stilllegen</button></div>
+  </div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-erledigt">
+<header class="bst-kopf"><h2>Stillgelegt <code class="id">#stilllegen-erledigt</code></h2><p>Die neu geladene Liste zeigt den Chip am selben Platz; Fokus auf „Zurückholen“.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    mi</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-erledigt-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-erledigt-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-erledigt-suche">Personen suchen</label><input id="stilllegen-erledigt-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="erfolg" role="status">Entwickler (entw) ist stillgelegt.</p>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn zeigt-fokus" aria-label="Zurückholen · Entwickler">Zurückholen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-zurueckholen-sendet">
+<header class="bst-kopf"><h2>Zurückholen: sendet <code class="id">#stilllegen-zurueckholen-sendet</code></h2><p>Die Zeilenaktion sendet direkt, ohne Rückfrage. Der Chip bleibt bis zur bestätigten Antwort.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    mi</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-zurueckholen-sendet-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-zurueckholen-sendet-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-zurueckholen-sendet-suche">Personen suchen</label><input id="stilllegen-zurueckholen-sendet-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="lade" role="status">Entwickler (entw) wird zurückgeholt …</p>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn zeigt-fokus" aria-label="Zurückholen · Entwickler" aria-disabled="true">Zurückholen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-zurueckgeholt">
+<header class="bst-kopf"><h2>Zurückgeholt <code class="id">#stilllegen-zurueckgeholt</code></h2><p>Die neu geladene Liste zeigt die Person ohne Chip; Fokus auf „Stilllegen“.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    mi</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-zurueckgeholt-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-zurueckgeholt-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-zurueckgeholt-suche">Personen suchen</label><input id="stilllegen-zurueckgeholt-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="erfolg" role="status">Entwickler (entw) ist wieder aktiv.</p>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn zeigt-fokus" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-fehlgeschlagen">
+<header class="bst-kopf"><h2>Änderung nicht bestätigt <code class="id">#stilllegen-fehlgeschlagen</code></h2><p>Beispiel: Netzabbruch beim Stilllegen. Kein Erfolg behauptet; zuerst die Liste neu laden.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    mi</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-fehlgeschlagen-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-fehlgeschlagen-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-fehlgeschlagen-suche">Personen suchen</label><input id="stilllegen-fehlgeschlagen-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="meldung"><p role="alert">Das Stilllegen konnte nicht bestätigt werden. Lade die Liste neu, um den Zustand zu prüfen.</p><button type="button" class="btn zeigt-fokus">Liste neu laden</button></div>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog" disabled>Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog" disabled>Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-403">
+<header class="bst-kopf"><h2>403 · Recht fehlt <code class="id">#stilllegen-403</code></h2><p>Beispiel einer abgewiesenen, inzwischen unzulässigen Aktion. Nach dem Neuladen fehlt die Aktion an Hanna Kurz.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von mi" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    mi</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-403-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-403-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-403-suche">Personen suchen</label><input id="stilllegen-403-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Du darfst den Zustand dieser Person nicht ändern.</p>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Zurückholen · Entwickler">Zurückholen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-409-hat-benutzer">
+<header class="bst-kopf"><h2>409 · Person hat einen Benutzer <code class="id">#stilllegen-409-hat-benutzer</code></h2><p>Nach dem Neuladen: Jonas Bauer ist aktiv, ohne Zustandsaktion. Kein automatischer Wechsel in die Benutzerverwaltung.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von Superadmin" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-409-hat-benutzer-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-409-hat-benutzer-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-409-hat-benutzer-suche">Personen suchen</label><input id="stilllegen-409-hat-benutzer-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Diese Person hat einen Benutzer. Sie kann nur über „Benutzer löschen“ stillgelegt werden.</p>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Architekt">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Entwickler">Zurückholen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Hanna Kurz" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Tom Klein">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="stilllegen-409-benutzer-geloescht">
+<header class="bst-kopf"><h2>409 · Benutzer gelöscht <code class="id">#stilllegen-409-benutzer-geloescht</code></h2><p>Nach dem Neuladen: Tom Klein bleibt stillgelegt, ohne Zustandsaktion.</p></header>
+<div class="buehne"><div class="bild still-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button class="kontoknopf" type="button" aria-label="Konto von Superadmin" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>
+    Superadmin</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Personen">
+  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="stilllegen-409-benutzer-geloescht-art">Art</span><div class="seg" role="group" aria-labelledby="stilllegen-409-benutzer-geloescht-art">
+      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
+    </div></div>
+    <div class="feld suche" role="search" aria-label="Personen filtern">
+      <label for="stilllegen-409-benutzer-geloescht-suche">Personen suchen</label><input id="stilllegen-409-benutzer-geloescht-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="meldung zeigt-fokus" role="alert" tabindex="-1">Der Benutzer dieser Person wurde gelöscht. Die Person kann nicht zurückgeholt werden.</p>
+  <div class="liste" role="table" aria-label="Personen der Instanz">
+    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="still-spaltenaktionen">Aktionen</span></div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><bdi>Architekt</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">arch</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Architekt">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Architekt" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile agent">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Entwickler">Zurückholen</button></span>
+    </div>
+    <div role="row" class="zeile abgebildet">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Hanna Kurz" aria-haspopup="dialog">Stilllegen</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer">Kürzel ändern</button></span>
+    </div>
+    <div role="row" class="zeile mensch">
+      <span role="cell" class="person"><span class="avatar" aria-hidden="true">T</span><bdi>Tom Klein</bdi></span>
+      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">tk</bdi></span>
+      <span role="cell" class="still-merkmale"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span>
+        <span class="chip still-chip">stillgelegt</span></span>
+      <span role="cell" class="still-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Tom Klein">Kürzel ändern</button></span>
+    </div>
+  </div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst notiz" id="stilllegen-notiz">
+  <h2>Stilllegen und Zurückholen · Notiz für den Bau</h2>
+  <p>Zeichnung und Wortlaute zu R00054 sind Empfehlungen zur PO-Freigabe. Statische Zustände; Fokusrahmen markieren das Ziel für Tastaturbedienung.</p>
+  <ul>
+    <li><b>Rechte:</b> Nur Agenten ohne Benutzer bei <code>mi</code>; beim Superadmin zusätzlich abgebildete Menschen ohne Benutzer. Aktive und gelöschte Benutzer-Personen haben keine Zustandsaktion, auch nicht deaktiviert. „Kürzel ändern“ bleibt unabhängig davon beim Superadmin nach R00052. Ein aktiver Eintrag hat keinen zusätzlichen Chip.</li>
+    <li><b>Stilllegen:</b> Modale Rückfrage mit Name und Kürzel (für Menschen derselbe Aufbau, etwa „Hanna Kurz (hk) stilllegen?“). Wie „Benutzer löschen“ in D0004, aber ohne Zugangssperre: Art, Kürzel, bestehende Zuständigkeiten und API-Keys bleiben unverändert. Tab bleibt im Dialog, Fokus zuerst auf „Abbrechen“; Abbrechen oder Esc schließen ohne Anfrage und geben den Fokus an den Auslöser zurück. Nur „Stilllegen“ bestätigt. „Zurückholen“ sendet direkt.</li>
+    <li><b>Senden und Erfolg:</b> Doppelklick und Enter senden nur einmal; der fokussierte Sende-Knopf bleibt mit <code>aria-disabled</code> erreichbar, Wiederholung ist gesperrt. Während der Rückfrage im Sendestatus weder Abbrechen noch Esc. Späte Antworten bei verlassener Ansicht oder neuerem Stand ignorieren. Erst bestätigten Zustand anzeigen, Liste mit aktuellem Filter neu laden und Erfolg als <code>status</code> ansagen. Fokus auf die neue Zustandsaktion derselben Person, ersatzweise ins Suchfeld, wenn die Zeile nicht mehr sichtbar ist.</li>
+    <li><b>Fehler:</b> Dialog schließen, Meldung bei der Liste ansagen. Bei nicht bestätigtem Ausgang (Netz, Frist, 5xx) zuletzt gelesenen Zustand stehen lassen und erst neu laden, nicht blind erneut senden. Beim Zurückholen entsprechend: „Das Zurückholen konnte nicht bestätigt werden. Lade die Liste neu, um den Zustand zu prüfen.“ 403/409 sind Abweisungen: keinen Erfolg anzeigen; nach Neuladen entfallene Aktionen nicht fokussieren, Fokus auf die Meldung. Die 409-Bilder zeigen die Hinweise für den Fall, dass eine zuvor sichtbare Aktion nicht mehr zulässig ist; sie sind kein eigener Einstieg.</li>
+    <li><b>Darstellung:</b> Chip als Textmarke mit <code>--kd-still</code> / <code>--kd-on-still</code>, nicht als Knopf. Schmal stehen die Aktionen unter den Daten, rechtsbündig und bei Bedarf umgebrochen, in derselben Tab-Reihenfolge. D0004 gibt Form und Dichte vor; Material 3 dient nur als Lesart des Dialogs. Keine neuen Icons oder Illustrationen.</li>
+    <li><b>Neue Aufgabe:</b> <a href="D0010.dc.html#zustaendige-stillgelegt">Fehlermeldung am Feld „Zuständige“</a>; bestehende Zuständigkeiten auf Karten und im Aufgabenfenster ändern sich nicht.</li>
   </ul>
 </section>
 
