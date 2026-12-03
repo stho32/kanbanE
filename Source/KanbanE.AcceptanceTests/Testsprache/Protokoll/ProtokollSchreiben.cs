@@ -149,6 +149,13 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
         return await SendeAsync(new Apianfrage(HttpMethod.Post, SuperadminFestlegen.Einrichtungspfad, rumpf, inhaltstyp));
     }
 
+    // Die Methode geht Byte für Byte so hinaus, wie sie dasteht: HttpClient schriebe „post“ als „POST“ und die Probe mäße den Client.
+    public async Task<int> WennMitMethodeUnveraendertGesendetWirdAsync(string methode, string pfad)
+    {
+        var antwort = await _instanz.SendeRohMitMethodeAsync(methode, pfad, [], null);
+        return antwort.Status;
+    }
+
     public async Task<Apiantwort> WennMitFremderHerkunftGesendetWirdAsync(string methode, string pfad)
     {
         return await SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, Cookie: _cookie, Herkunft: FremdeHerkunft));

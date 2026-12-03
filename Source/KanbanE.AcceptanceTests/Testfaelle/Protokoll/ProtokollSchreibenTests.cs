@@ -325,10 +325,11 @@ public class ProtokollSchreibenTests
     {
         await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
 
-        await lauf.WennGesendetWirdAsync(new Apianfrage(new HttpMethod(methode), ProtokollSchreiben.Boardpfad));
+        var status = await lauf.WennMitMethodeUnveraendertGesendetWirdAsync(methode, ProtokollSchreiben.Boardpfad);
         await lauf.WarteBisAsync(ansicht => ansicht.AnzahlAbweisungenInKonsoleUndDatei() >= 1);
         var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
 
+        Assert.That(status, Is.EqualTo(401));
         foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
         {
             Assert.That(ansicht.Abweisungen(zeilen).Select(zeile => zeile.Text("methode")), Is.EqualTo(new[] { "POST" }));
