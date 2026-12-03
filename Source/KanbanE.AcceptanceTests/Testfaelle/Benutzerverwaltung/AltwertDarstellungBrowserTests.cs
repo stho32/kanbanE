@@ -58,7 +58,7 @@ public sealed class AltwertDarstellungBrowserTests
             "UPDATE dbo.Person SET Name = @Name",
             "UPDATE dbo.ApiKey SET Name = @Name",
             "UPDATE v SET v.Bezeichnung = @Name FROM dbo.Klassenvorgabe v JOIN dbo.Klasse k ON k.Id = v.KlasseId WHERE k.Schluessel = 'alt'",
-            "UPDATE dbo.Signal SET Bezeichnung = @Name WHERE Schluessel = 'alt'",
+            "UPDATE e SET e.Bezeichnung = @Name FROM dbo.Signaleinrichtung e JOIN dbo.Signal s ON s.Id = e.SignalId WHERE s.Schluessel = 'alt'",
             "UPDATE dbo.Anwendung SET Name = @Name WHERE Kuerzel = 'alt'"
         ];
         foreach (var sql in befehle)
