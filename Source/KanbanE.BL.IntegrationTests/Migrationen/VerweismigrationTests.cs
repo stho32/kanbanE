@@ -243,7 +243,7 @@ public sealed class VerweismigrationTests
               FROM sys.triggers t
              WHERE t.name LIKE N'TR[_]%[_]Unveraenderlich';
             """);
-        Assert.That(ausloeser, Is.EqualTo("AufgabeEreignis:1:0,BenutzerEreignis:1:0,BoardEreignis:1:0,Spaltenwechsel:1:0"));
+        Assert.That(ausloeser, Is.EqualTo("AufgabeEreignis:1:0,AufgabeKommentar:1:0,BenutzerEreignis:1:0,BoardEreignis:1:0,Spaltenwechsel:1:0"));
         Assert.That(await Datenbank.ZaehleAsync(verbindung, $"SELECT COUNT(*) FROM dbo.{tabelle}"), Is.GreaterThan(0), "die Tabelle trägt Altbestand");
 
         var fehler = Assert.ThrowsAsync<SqlException>(() => Datenbank.FuehreAusAsync(verbindung, aenderung));
