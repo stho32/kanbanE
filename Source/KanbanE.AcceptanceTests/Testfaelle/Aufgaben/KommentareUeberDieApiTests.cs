@@ -107,7 +107,7 @@ public sealed class KommentareUeberDieApiTests
         var jb = await fall.JbAsync();
         var login = fall.Login.ToString();
         await fall.GegebenDieKommentareAsync(fall.Login, "mi", "K", 120);
-        await fall.GegebenDieKommentareAsync(fall.Gehalt, "sa", "Marke-T3-105 ", 3);
+        await fall.GegebenDieKommentareAsync(fall.Gehalt, "superadmin", "Marke-T3-105 ", 3);
 
         var erste = AufgabeLesen.DannIstDieSeite(await fall.WennKommentareGelesenWerdenAsync(mi, login, "?limit=50"));
         var zweite = AufgabeLesen.DannIstDieSeite(await fall.WennKommentareGelesenWerdenAsync(jb, login, "?limit=50&frueher=" + erste.Frueher));
@@ -308,5 +308,47 @@ public sealed class KommentareUeberDieApiTests
             "jb|False|403|403", "jb|False|403|403", "jb|404|404|404",
             "sa|True|200|201", "sa|True|200|201", "sa|True|200|201"
         }));
+    }
+
+    [Test]
+    public async Task A7_C3_Wenn_Pfadvarianten_oder_widerspruechliche_Laengen_kommen_dann_nie_Schreiben_oder_Lesen_einer_fremden_Aufgabe_und_nie_500()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        await fall.GegebenDieKommentareAsync(fall.Gehalt, "superadmin", "Marke-T3-105 ", 2);
+        var gehalt = fall.Gehalt.ToString();
+        string[] varianten =
+        [
+            $"//api/aufgaben/{gehalt}/kommentare", $"/API/AUFGABEN/{gehalt.ToUpperInvariant()}/KOMMENTARE", $"/api/aufgaben/{gehalt}/kommentare/",
+            $"/api/aufgaben/{gehalt}/kommentare.json", $"/api/aufgaben/{gehalt}%2fkommentare", $"/api/./aufgaben/{gehalt}/kommentare",
+            $"/api/boards/x/../../aufgaben/{gehalt}/kommentare", $"/api/aufgaben/{gehalt}/kommentare%00"
+        ];
+        var antworten = new List<(string Weg, string Methode, int Status, string Text)>();
+
+        foreach (var weg in varianten)
+        {
+            foreach (var cookie in new[] { null, mi })
+            {
+                var lesen = await fall.WennDerKommentarwegRohGerufenWirdAsync("GET", cookie, weg);
+                var schreiben = await fall.WennDerKommentarwegRohGerufenWirdAsync("POST", cookie, weg, ["Content-Type: application/json"], "{\"text\":\"x\"}");
+                antworten.Add((weg, "GET", lesen.Status, AufgabeLesen.Text(lesen)));
+                antworten.Add((weg, "POST", schreiben.Status, AufgabeLesen.Text(schreiben)));
+            }
+        }
+
+        var widerspruechlich = new[]
+        {
+            await fall.WennDerKommentarwegRohGerufenWirdAsync("POST", mi, KommentarApi.Weg(fall.Login),
+                ["Content-Type: application/json", "Content-Length: 12", "Transfer-Encoding: chunked"], "{\"text\":\"x\"}"),
+            await fall.WennDerKommentarwegRohGerufenWirdAsync("POST", mi, KommentarApi.Weg(fall.Login),
+                ["Content-Type: application/json", "Content-Length: 12", "Content-Length: 13"], "{\"text\":\"x\"}")
+        };
+
+        Assert.That(antworten.Where(antwort => antwort.Status is >= 200 and < 300 or >= 500).ToArray(), Is.Empty,
+            "keine Variante liest oder schreibt an der unsichtbaren Aufgabe, keine endet in 500");
+        Assert.That(antworten.Where(antwort => antwort.Text.Contains("Marke", StringComparison.Ordinal)), Is.Empty);
+        Assert.That(widerspruechlich.Select(antwort => antwort.Status), Is.All.EqualTo(400), "nie halber Kommentar, nie 500");
+        Assert.That(await fall.KommentarbestandVonAsync(fall.Login), Does.EndWith("|0"));
+        Assert.That(await fall.KommentarbestandVonAsync(fall.Gehalt), Does.EndWith("|2"));
     }
 }
