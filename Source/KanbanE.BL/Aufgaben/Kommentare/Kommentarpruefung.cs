@@ -1,6 +1,6 @@
-using System.Globalization;
 using System.Text;
 using KanbanE.BL.Aufgaben.Aendern;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.BL.Aufgaben.Kommentare;
 
@@ -38,7 +38,7 @@ internal static class Kommentarpruefung
     {
         foreach (var zeichen in text.EnumerateRunes())
         {
-            var istLeerraum = Rune.IsWhiteSpace(zeichen) || Rune.GetUnicodeCategory(zeichen) == UnicodeCategory.Format;
+            var istLeerraum = Rune.IsWhiteSpace(zeichen) || Zeichenklasse.IstFormatzeichen(zeichen);
             if (!istLeerraum)
             {
                 return false;

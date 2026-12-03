@@ -1,7 +1,7 @@
 using System.Buffers;
-using System.Globalization;
 using System.Text;
 using KanbanE.BL.Anwendungsregister;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.BL.Aufgaben.Aufgabenherkunft;
 
@@ -54,9 +54,5 @@ internal static class Aufgabenherkunftspruefung
         return laenge;
     }
 
-    private static bool IstVerboten(Rune zeichen)
-    {
-        var kategorie = Rune.GetUnicodeCategory(zeichen);
-        return Rune.IsWhiteSpace(zeichen) || kategorie is UnicodeCategory.Control or UnicodeCategory.Format;
-    }
+    private static bool IstVerboten(Rune zeichen) => Rune.IsWhiteSpace(zeichen) || Zeichenklasse.IstVerboten(zeichen);
 }
