@@ -102,7 +102,51 @@ internal sealed class Boardumschalter(IPage seite)
         await Assertions.Expect(Titel).ToBeHiddenAsync();
     }
 
-    public Task SetzeSchmalenViewportAsync() => seite.SetViewportSizeAsync(320, 800);
+    public Task SetzeBreiteAsync(int breite) => seite.SetViewportSizeAsync(breite, 800);
+
+    public Task SetzeSchmalenViewportAsync() => SetzeBreiteAsync(320);
+
+    // Kopfzeile bei schmaler Breite: jedes Bedienelement liegt mit seinem Mittelpunkt im Fenster, wird dort nicht überdeckt und ist mindestens so breit wie die Zielgröße.
+    public async Task<IReadOnlyList<string>> UnerreichbareKopfelementeAsync()
+    {
+        var unerreichbar = new List<string>();
+        foreach (var auswahl in new[] { "#board-umschalter", "#rechte-link", "#info-knopf", "#kontoknopf" })
+        {
+            await Assertions.Expect(seite.Locator(auswahl)).ToBeVisibleAsync();
+            if (!await TrifftMittelpunktAsync(auswahl) || !await IstMindestensZielgrossAsync(auswahl))
+            {
+                unerreichbar.Add(auswahl);
+            }
+        }
+
+        return unerreichbar;
+    }
+
+    public Task<bool> SeiteScrolltNichtQuerAsync() => seite.EvaluateAsync<bool>(
+        "() => document.documentElement.scrollWidth === document.documentElement.clientWidth");
+
+    private Task<bool> IstMindestensZielgrossAsync(string auswahl) => seite.Locator(auswahl).EvaluateAsync<bool>("""
+        element => element.getBoundingClientRect().width >=
+            parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kd-ziel'))
+        """);
+
+    public async Task OeffneBoardsMitDemUmschalterAsync()
+    {
+        await Umschalter.ClickAsync(new() { Timeout = 3000 });
+        await Assertions.Expect(seite.GetByRole(AriaRole.Dialog, new() { Name = "Boards" })).ToBeVisibleAsync();
+        await Assertions.Expect(seite.GetByRole(AriaRole.Combobox, new() { Name = "Board suchen" })).ToBeFocusedAsync();
+    }
+
+    public async Task ZeigtDenAnmeldenamenAlsKontoknopfNameUndErsteZeileImKontomenueAsync(string anmeldename)
+    {
+        var knopf = seite.Locator("#kontoknopf");
+        await Assertions.Expect(knopf).ToHaveAccessibleNameAsync($"Konto von {anmeldename}");
+        await knopf.ClickAsync(new() { Timeout = 3000 });
+        await Assertions.Expect(seite.Locator("#kontomenue > :first-child")).ToHaveTextAsync(anmeldename);
+        await Assertions.Expect(seite.Locator("#passwort-aendern-link")).ToBeFocusedAsync();
+        Assert.That(await TrifftMittelpunktAsync("#kontomenue > :first-child"), Is.True, "Der Anmeldename im Kontomenü ist verdeckt");
+        Assert.That(await TrifftMittelpunktAsync("#abmelden"), Is.True, "„Abmelden“ ist verdeckt");
+    }
 
     public Task<bool> MeldungPasstInViewportAsync() => Meldung.EvaluateAsync<bool>("""
         element => {

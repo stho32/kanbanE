@@ -22,7 +22,8 @@
 #board-fehler.neutral:focus{outline-color:var(--kd-status-neutral-ink)}
 @media (max-width:600px){
   .kz #kopfzusatz{display:none}
-  .board-wahl{position:static;flex:1;max-width:none}
+  .board-wahl{position:static;flex:1;max-width:none;min-width:var(--kd-ziel)}
+  .board-umschalter{min-width:var(--kd-ziel)}
   .board-popover{inset-inline:var(--kd-s3);width:auto}
 }
 @media (pointer:coarse){

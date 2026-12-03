@@ -3,7 +3,7 @@
 .kontoknopf{display:inline-flex;align-items:center;gap:6px;height:var(--kd-row);padding:0 var(--kd-s3);font:inherit;font-size:13px;font-weight:500;border:1px solid transparent;background:none;color:var(--kd-head-text);cursor:pointer}
 .kontoknopf:hover,.kontoknopf[aria-expanded="true"]{background:var(--kd-head-line);border-color:var(--kd-head-line)}
 .kontoknopf svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square;flex:none}
-.kontomenue{position:absolute;top:calc(100% + 4px);right:var(--kd-s3);z-index:10;min-width:176px;background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod)}
+.kontomenue{width:max-content;max-width:calc(100vw - 2 * var(--kd-s3));position:absolute;top:calc(100% + 4px);right:var(--kd-s3);z-index:10;min-width:176px;background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod)}
 .konto-eintrag{display:flex;align-items:center;width:100%;height:var(--kd-row);padding:0 var(--kd-s4);font:inherit;text-align:left;border:0;background:none;color:var(--kd-text);cursor:pointer;white-space:nowrap}
 .konto-eintrag:hover{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
 .konto-eintrag:disabled{color:var(--kd-muted);cursor:default}
@@ -38,4 +38,12 @@
 .karte{max-width:none;margin-top:0}
 .karte-kopf,.karte-inhalt{padding-inline:var(--kd-s5)}
 .kz .z1{padding:0 var(--kd-s4)}
+}
+.kontoknopf #kontoname{min-width:0;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.konto-name{padding:var(--kd-s3) var(--kd-s4);font-weight:600;overflow-wrap:anywhere;background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
+/* Schmale Kopfzeile: der Kontoknopf zeigt nur sein Symbol; den Anmeldenamen nennen sein zugänglicher Name und die erste Zeile des Kontomenüs. */
+@media (max-width:600px){
+.kz .rechts{flex:none;gap:0;padding:0}
+.kz .rechts .kontoknopf{min-width:var(--kd-ziel);justify-content:center;padding:0 var(--kd-s3)}
+.kontoknopf #kontoname{display:none}
 }

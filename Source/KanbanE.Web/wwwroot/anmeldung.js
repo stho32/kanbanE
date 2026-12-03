@@ -367,6 +367,7 @@
     document.getElementById("kontoname").textContent = name;
     document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + name);
     document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + name);
+    document.getElementById("kontomenue-name").textContent = name;
   }
 
   // Nach jedem Kürzelwechsel liest der Kopf sein Kürzel neu: es kann das eigene sein, und die Rechte-Seite zeigt es statt des Anmeldenamens.
