@@ -99,6 +99,27 @@ public sealed partial class SignaleImBrowserTests
         await signale.FokusAufEinstiegAsync();
     }
 
+    // Nacharbeit 2 (Entwicklertest #110): der Einstieg, der den Fokus nach dem Schließen übernimmt, liegt im sichtbaren Ausschnitt des scrollenden
+    // Fensterbereichs — auch wenn dieser vorher oben stand (vorher: Fokus auf einem abgeschnittenen Einstieg, je nach Inhaltshöhe und Scrollstand).
+    [TestCase(1280, 900)]
+    [TestCase(320, 480)]
+    public async Task M2_Wenn_ein_anderer_das_letzte_angebotene_Signal_setzt_und_der_Fensterbereich_oben_steht_dann_ist_der_Fokus_am_Einstieg_sichtbar_und_unverdeckt(int breite, int hoehe)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieSignalweltAsync();
+        await fall.GegebenDasGetrageneSignalAsync(fall.Login, "wartet");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        await seite.Aufgabenfenster.SetzeBreiteAsync(breite, hoehe);
+        var signale = seite.Aufgabensignale;
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await signale.OeffneMenueMitTastaturAsync();
+        await signale.ScrolleDenFensterbereichNachObenAsync();
+
+        await fall.WennDerSuperadminDasSignalSetztAsync(fall.Login, "fragen");
+
+        await signale.MenueIstZuAsync();
+        await signale.FokusAufEinstiegAsync();
+    }
+
     [Test]
     public async Task M2_Wenn_der_Fokus_ausserhalb_des_Menues_landet_dann_schliesst_es_weiterhin()
     {

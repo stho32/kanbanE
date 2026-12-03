@@ -164,6 +164,9 @@ internal sealed class Signalabschnitt
 
     public async Task KeineMeldungAsync() => await Assertions.Expect(Meldung).ToBeHiddenAsync();
 
+    // Der scrollende Bereich des Fensters steht ganz oben: der Einstieg unter den Daten liegt dann unterhalb des sichtbaren Ausschnitts, bis der Fokus ihn heranholt.
+    public async Task ScrolleDenFensterbereichNachObenAsync() => await _seite.EvaluateAsync("() => { document.querySelector('.aufgabe-rolle').scrollTop = 0; }");
+
     public async Task FokusAufEinstiegAsync() => await IstSichtbarFokussiertAsync(Einstieg);
 
     public async Task FokusAufZuruecknehmenAsync(string name) => await IstSichtbarFokussiertAsync(Zuruecknehmen(name));

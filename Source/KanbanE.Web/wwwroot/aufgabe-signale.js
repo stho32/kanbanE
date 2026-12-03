@@ -382,6 +382,7 @@
     const einstiegDomElement = zustand.platz.querySelector(".signale-setzen");
     if (warEineWahl && einstiegDomElement !== null) {
       einstiegDomElement.focus({ preventScroll: true });
+      einstiegDomElement.scrollIntoView({ block: "nearest" });
       return;
     }
 
@@ -410,12 +411,14 @@
     const zielDomElement = zustand.platz.querySelector(".signale-setzen, .signale-zurueck");
     if (zielDomElement !== null) {
       zielDomElement.focus({ preventScroll: true });
+      zielDomElement.scrollIntoView({ block: "nearest" });
       return;
     }
 
     const titelDomElement = zustand.platz.querySelector("h3");
     titelDomElement.tabIndex = -1;
     titelDomElement.focus({ preventScroll: true });
+    titelDomElement.scrollIntoView({ block: "nearest" });
   }
 
   function merkeFokus() {
