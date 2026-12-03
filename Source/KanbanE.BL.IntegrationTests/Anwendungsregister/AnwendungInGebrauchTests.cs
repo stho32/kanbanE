@@ -65,6 +65,30 @@ public sealed class AnwendungInGebrauchTests
         Assert.That(await welt.StandAsync(welt.Rechnung), Does.StartWith("1|"));
     }
 
+    // Gegenrichtung (Security-Review #108): das Setzen hält die Zeile der Anwendung, das Entfernen wartet auf die Sperre und zählt danach die
+    // neue Herkunft — 409 statt einer Herkunft ohne Anwendung oder eines Fremdschlüsselfehlers.
+    [Test]
+    public async Task R3_Wenn_das_Setzen_die_Anwendung_haelt_dann_wartet_das_Entfernen_und_meldet_sie_als_verwendet()
+    {
+        await using var welt = await Herkunftswelt.AnlegenAsync();
+        var pflege = new AnwendungsregisterPflegen(new AnwendungRepository(welt.Verbindung), welt.Lese.Welt.Uhr, Logger.None);
+        Task<AnwendungspflegeErgebnis>? entfernen = null;
+        var haken = new Aufgabenherkunftshaken(VorDemSchreiben: async _ =>
+        {
+            entfernen = pflege.EntfernenAsync(welt.Superadmin, "gw");
+            await welt.WarteBisBlockiertOderFertigAsync(entfernen);
+            Assert.That(entfernen.IsCompleted, Is.False, "das Entfernen wartet auf die Zeile der Anwendung");
+        });
+
+        var gesetzt = await welt.SetztAsync(welt.Mi, welt.Rechnung, "gw:9", haken);
+        var entfernt = await entfernen!;
+
+        Herkunftswelt.Geaendert(gesetzt);
+        Assert.That(entfernt, Is.EqualTo(new AnwendungspflegeErgebnis(null, "anwendung.verwendet", 1)));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Anwendung WHERE Kuerzel = 'gw';"), Is.EqualTo(1));
+        Assert.That(await welt.GespeicherteHerkunftAsync(welt.Rechnung), Is.EqualTo(new[] { welt.Gw + ":9" }));
+    }
+
     private sealed class Protokollprobe : ILogEventSink
     {
         public List<LogEvent> Zeilen { get; } = [];

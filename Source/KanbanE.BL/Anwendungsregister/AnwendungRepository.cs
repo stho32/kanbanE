@@ -57,7 +57,8 @@ public sealed class AnwendungRepository
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel);
         """;
     // Wer eine Herkunft setzt, hält die Zeile der Anwendung bis zum Commit; das Entfernen der Anwendung wartet darauf (E6, R3, R4).
-    // FORCESEEK: ein Durchsuchen des schmalen Kürzel-Index hielte Bereichssperren über fremde Zeilen und verklemmte sich mit dem Entfernen.
+    // Gesucht wird über den geclusterten Primärschlüssel, FORCESEEK ändert daran nichts; gegen die Verklemmung mit dem Entfernen wirkt,
+    // dass das Entfernen nach der Suche über das Kürzel dieselbe Zeilensperre nimmt (EntferneUnterSperreAsync).
     private const string SperreAnwendung = """
         SELECT COUNT(*)
           FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
