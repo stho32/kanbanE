@@ -237,7 +237,7 @@ Nach Skill `test-pyramide` und der Regel „Interactor je Interaction, E2E nur f
 Keine blockierenden; vorläufig gilt jeweils die Empfehlung (planer, Karte #189):
 
 - **Key an Liste und Suche**: entschieden (Director, nach Angriffsmatrix E1, 2026-12-01): Key an beiden GET-Wegen 200, an POST 403; Kriterien oben, Bauhinweis zum Rebase.
-- **Name ohne Format- und Bidi-Zeichen** (Unicode-Kategorie Cf): vom PO entschieden (2026-12-01): eine Regel für Person und Benutzer, kleine Anforderung, Sollte; **nicht Teil dieser Anforderung**, eigene Karte auf dem Board; bis dahin zeigt die Oberfläche den Namen als Text (US-5), und der Name gilt nie als Recht.
+- **Name ohne Format- und Bidi-Zeichen** (Unicode-Kategorie Cf): vom PO entschieden (2026-12-01): eine Regel für Person und Benutzer, kleine Anforderung, Sollte; **nicht Teil dieser Anforderung**, eigene Karte auf dem Board; bis dahin zeigt die Oberfläche den Namen als Text (US-5), und der Name gilt nie als Recht. Umgesetzt mit R00061 (Karten #193/#207): Cf bleibt verboten, mit der einen Ausnahme ZWJ/ZWNJ (U+200D/U+200C) unmittelbar zwischen zwei Zeichen, die weder Leerzeichen noch verboten noch selbst ZWJ/ZWNJ sind — für persische und indische Namen und Emoji-Folgen; am Rand, doppelt oder neben Leerzeichen bleibt es `name.ungueltig` (PO 2026-12-03, verfeinert die Entscheidung vom 2026-12-01).
 - **Chip „abgebildet“ für jeden Angemeldeten**: vom PO entschieden (2026-12-01): ja, nur in der Liste, nie in der Suche, nie mit Anmeldename oder Id.
 - **Kontomenü bis I0161**: vom PO entschieden: ja, genau ein Eintrag, später im Menü „Mehr“.
 - **Seite, Filter und Suchtext in der Adresse**: vom PO entschieden: ja.
