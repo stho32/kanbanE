@@ -14,17 +14,15 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
 
     private readonly Testdatenbank _datenbank;
     private readonly Testkonfiguration _konfiguration;
-    private readonly int _port;
     private readonly List<string> _gesendet = [];
     private Testinstanz _instanz;
     private string? _cookie;
 
-    private ProtokollSchreiben(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz, int port)
+    private ProtokollSchreiben(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz)
     {
         _datenbank = datenbank;
         _konfiguration = konfiguration;
         _instanz = instanz;
-        _port = port;
     }
 
     public IReadOnlyList<string> Gesendet => _gesendet.ToArray();
@@ -98,9 +96,10 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
 
     public async Task WennDieInstanzNeuMitLogStufeStartetAsync(string logStufe)
     {
+        var port = _instanz.Port;
         await _instanz.DisposeAsync();
         _konfiguration.SetzeLogStufe(logStufe);
-        _instanz = await Testinstanz.StarteAsync(_konfiguration, _port, null, null);
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, port, null, null);
     }
 
     public async Task<int> WennJederRegistrierteWegOhneSitzungGerufenWirdAsync()
@@ -194,7 +193,7 @@ internal sealed class ProtokollSchreiben : IAsyncDisposable
             }
 
             instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
-            var lauf = new ProtokollSchreiben(datenbank, konfiguration, instanz, port);
+            var lauf = new ProtokollSchreiben(datenbank, konfiguration, instanz);
             if (einrichten)
             {
                 await lauf.RichteEinAsync();

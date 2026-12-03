@@ -12,14 +12,20 @@ internal static class FreierPort
     private const int LinuxEwouldblock = 11;
     private static readonly ConcurrentDictionary<int, byte> ReserviertePorts = new();
 
-    public static Portreservierung Ermittle()
+    public static Portreservierung Ermittle(IReadOnlyCollection<int>? ausgeschlossenePorts = null)
     {
         const string pfad = "/proc/sys/net/ipv4/ip_local_port_range";
         var grenzen = File.ReadAllText(pfad).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var kurzlebigerBereich = (int.Parse(grenzen[0]), int.Parse(grenzen[1]));
         var kandidaten = Enumerable.Range(ErsterPort, LetzterPort - ErsterPort + 1).ToArray();
         Random.Shared.Shuffle(kandidaten);
-        return Reserviere(kurzlebigerBereich, kandidaten);
+        if (ausgeschlossenePorts is null)
+        {
+            return Reserviere(kurzlebigerBereich, kandidaten);
+        }
+
+        var unversuchtePorts = kandidaten.Where(port => !ausgeschlossenePorts.Contains(port));
+        return Reserviere(kurzlebigerBereich, unversuchtePorts);
     }
 
     internal static Portreservierung Reserviere((int Anfang, int Ende) kurzlebig, IEnumerable<int> kandidaten)

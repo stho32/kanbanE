@@ -52,11 +52,11 @@ public class GeruestProgrammStartenTests
     {
         using var dateiport = FreierPort.Ermittle();
         var portAusDatei = dateiport.Nummer;
-        await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEineKonfigurationsdateiMitPort(portAusDatei);
         using var umgebungsport = FreierPort.Ermittle();
         using var argumentport = FreierPort.Ermittle();
         var portAusUmgebung = umgebungsport.Nummer;
         var portAusArgument = argumentport.Nummer;
+        await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEineKonfigurationsdateiMitPort(portAusDatei);
 
         var instanz = await geruest.WennDasProgrammMitUmgebungUndArgumentStartet(portAusUmgebung, portAusArgument);
 
@@ -71,9 +71,9 @@ public class GeruestProgrammStartenTests
     {
         using var dateiport = FreierPort.Ermittle();
         var portAusDatei = dateiport.Nummer;
-        await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEineKonfigurationsdateiMitPort(portAusDatei);
         using var umgebungsport = FreierPort.Ermittle();
         var portAusUmgebung = umgebungsport.Nummer;
+        await using var geruest = await Geruest.GegebenEineLeereTestdatenbankUndEineKonfigurationsdateiMitPort(portAusDatei);
 
         var instanz = await geruest.WennDasProgrammMitUmgebungUndArgumentStartet(portAusUmgebung, null);
 

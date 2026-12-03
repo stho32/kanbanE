@@ -8,6 +8,8 @@ namespace KanbanE.AcceptanceTests.Testsprache;
 
 internal sealed class Testinstanz : IAsyncDisposable
 {
+    private const int AntwortfristDerBereitschaftsprobeInMillisekunden = 1000;
+    private const int HoechstensStartversuche = 3;
     private readonly Programmprozess _prozess;
     private readonly Testkonfiguration _konfiguration;
     private readonly ApiTreiber _apiTreiber;
@@ -30,21 +32,30 @@ internal sealed class Testinstanz : IAsyncDisposable
 
     public string Adresse => AdresseUeber("127.0.0.1");
 
-    public static async Task<Testinstanz> StarteAsync(Testkonfiguration konfiguration, int port, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? argumente, string? konfigurationspfad = null)
+    public static async Task<Testinstanz> StarteAsync(Testkonfiguration konfiguration, int port, IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? argumente, string? konfigurationspfad = null, Action<int>? vorProgrammstart = null)
     {
-        var apiTreiber = ApiTreiber.MitStammzertifikat(konfiguration.Stammzertifikat);
-        var prozess = Programmprozess.Starte(konfiguration, umgebung, argumente, konfigurationspfad);
-        try
+        var darfPortWechseln = IstPortDurchEigeneDateiVorgegeben(konfiguration, port, umgebung, argumente, konfigurationspfad);
+        var versuchtePorts = new List<int>(HoechstensStartversuche);
+        var startport = port;
+        while (true)
         {
-            await prozess.WarteAufBereitschaftAsync(() => IstBereitAsync(apiTreiber, konfiguration.Stammzertifikat, $"https://127.0.0.1:{port}"));
-        }
-        catch
-        {
-            await prozess.DisposeAsync();
-            throw;
-        }
+            versuchtePorts.Add(startport);
+            try
+            {
+                vorProgrammstart?.Invoke(startport);
+                return await StarteEinmalAsync(konfiguration, startport, umgebung, argumente, konfigurationspfad);
+            }
+            catch (Programmprozess.VorBereitschaftBeendetException fehler) when (darfPortWechseln && fehler.BetrifftBelegtenPort(startport))
+            {
+                var alleVersucheErschoepft = versuchtePorts.Count == HoechstensStartversuche;
+                if (alleVersucheErschoepft)
+                {
+                    throw new InvalidOperationException($"{fehler.Message} Versuchte Ports: {string.Join(", ", versuchtePorts)}.", fehler);
+                }
 
-        return new Testinstanz(prozess, konfiguration, apiTreiber, port);
+                startport = konfiguration.WechsleReserviertenPort(versuchtePorts);
+            }
+        }
     }
 
     public string AdresseUeber(string host)
@@ -240,6 +251,37 @@ internal sealed class Testinstanz : IAsyncDisposable
         await _prozess.DisposeAsync();
     }
 
+    private static bool IstPortDurchEigeneDateiVorgegeben(Testkonfiguration konfiguration, int port,
+        IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? argumente, string? konfigurationspfad)
+    {
+        var nutzeEigeneDatei = konfigurationspfad is null || Path.GetFullPath(konfigurationspfad, konfiguration.Ordner) == konfiguration.Pfad;
+        var hatStartvorgaben = argumente?.Count is > 0 || HatPortvorgabeInUmgebung(umgebung);
+        return nutzeEigeneDatei && !hatStartvorgaben && konfiguration.ReservierterPort == port;
+    }
+
+    private static bool HatPortvorgabeInUmgebung(IReadOnlyDictionary<string, string>? umgebung)
+    {
+        const string portvariable = "KANBANE_PORT";
+        return umgebung?.ContainsKey(portvariable) == true || Environment.GetEnvironmentVariable(portvariable) is not null;
+    }
+
+    private static async Task<Testinstanz> StarteEinmalAsync(Testkonfiguration konfiguration, int port,
+        IReadOnlyDictionary<string, string>? umgebung, IReadOnlyList<string>? argumente, string? konfigurationspfad)
+    {
+        var apiTreiber = ApiTreiber.MitStammzertifikat(konfiguration.Stammzertifikat);
+        var prozess = Programmprozess.Starte(konfiguration, umgebung, argumente, konfigurationspfad);
+        try
+        {
+            await prozess.WarteAufBereitschaftAsync(() => IstBereitAsync(apiTreiber, konfiguration.Stammzertifikat, $"https://127.0.0.1:{port}"));
+            return new Testinstanz(prozess, konfiguration, apiTreiber, port);
+        }
+        catch
+        {
+            await prozess.DisposeAsync();
+            throw;
+        }
+    }
+
     private async Task<Protokollzeile> WarteAufStartzeileMitAdresseAsync(string adresse)
     {
         var roh = await _prozess.WarteAufStartzeileAsync(adresse);
@@ -266,7 +308,9 @@ internal sealed class Testinstanz : IAsyncDisposable
 
         try
         {
-            var antwort = await apiTreiber.RufeAsync(adresse, "/api/instanz");
+            // Ein fremder Listener darf die Prüfung auf das Prozessende nicht blockieren.
+            var probe = new Apianfrage(HttpMethod.Get, "/api/instanz", AbbruchNachMillisekunden: AntwortfristDerBereitschaftsprobeInMillisekunden);
+            var antwort = await apiTreiber.SendeAsync(adresse, probe);
             return antwort.Status == 200;
         }
         catch (HttpRequestException)

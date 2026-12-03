@@ -13,22 +13,32 @@ internal sealed class NurHttps : IAsyncDisposable
     private readonly Testkonfiguration _konfiguration;
     private Testinstanz? _instanz;
 
-    private NurHttps(Testdatenbank? datenbank, Testkonfiguration konfiguration, int port)
+    private NurHttps(Testdatenbank? datenbank, Testkonfiguration konfiguration)
     {
         _datenbank = datenbank;
         _konfiguration = konfiguration;
-        Port = port;
     }
 
-    public int Port { get; }
+    public int Port
+    {
+        get
+        {
+            if (_konfiguration.ReservierterPort is int port)
+            {
+                return port;
+            }
+
+            throw new InvalidOperationException("Der HTTPS-Test braucht einen reservierten Port.");
+        }
+    }
 
     public static async Task<NurHttps> GegebenErsterStartMitLeeremZertifikatsordnerUndAdresseAlleSchnittstellen()
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
         try
         {
-            var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "::", out var port);
-            return new NurHttps(datenbank, konfiguration, port);
+            var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "::", out _);
+            return new NurHttps(datenbank, konfiguration);
         }
         catch
         {
@@ -54,11 +64,11 @@ internal sealed class NurHttps : IAsyncDisposable
 
     private static NurHttps MitVorbereitetenZertifikaten(Action<Testkonfiguration> vorbereiten)
     {
-        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(UnerreichbareDatenbank, "::", out var port);
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(UnerreichbareDatenbank, "::", out _);
         try
         {
             vorbereiten(konfiguration);
-            return new NurHttps(null, konfiguration, port);
+            return new NurHttps(null, konfiguration);
         }
         catch
         {

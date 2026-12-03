@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+
 namespace KanbanE.AcceptanceTests.Testumgebung;
 
 [NonParallelizable] // Die festen Ports 25000/25001 und die 1000 gehaltenen Ports kommen aus dem Pool aller parallelen Tests.
@@ -87,7 +88,13 @@ public sealed class FreierPortTests
             start.ArgumentList.Add(argument);
         }
 
-        return Process.Start(start) ?? throw new InvalidOperationException("Der Sperrprozess ließ sich nicht starten.");
+        var prozess = Process.Start(start);
+        if (prozess is null)
+        {
+            throw new InvalidOperationException("Der Sperrprozess ließ sich nicht starten.");
+        }
+
+        return prozess;
     }
 
     [Test]

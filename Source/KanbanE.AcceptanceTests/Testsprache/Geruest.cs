@@ -22,6 +22,8 @@ internal sealed class Geruest : IAsyncDisposable
 
     public string Verbindungszeichenfolge => _datenbank.Verbindungszeichenfolge;
 
+    private int PortDerDatei => _konfiguration.ReservierterPort.GetValueOrDefault(_portDerDatei);
+
     public static async Task<Geruest> GegebenEineLeereTestdatenbankUndEinFreierPort()
     {
         return await BildeAsync(null);
@@ -34,14 +36,14 @@ internal sealed class Geruest : IAsyncDisposable
 
     public async Task<Testinstanz> WennDasProgrammStartet()
     {
-        _instanz = await Testinstanz.StarteAsync(_konfiguration, _portDerDatei, null, null);
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, PortDerDatei, null, null);
         return _instanz;
     }
 
     public async Task<Testinstanz> WennDasProgrammMitRelativerKonfigurationStartet()
     {
         var relativerPfad = Path.GetFileName(_konfiguration.Pfad);
-        _instanz = await Testinstanz.StarteAsync(_konfiguration, _portDerDatei, null, null, relativerPfad);
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, PortDerDatei, null, null, relativerPfad);
         return _instanz;
     }
 
@@ -60,7 +62,8 @@ internal sealed class Geruest : IAsyncDisposable
             argumente.Add(portAusArgument.Value.ToString(CultureInfo.InvariantCulture));
         }
 
-        var wirksamerPort = portAusArgument ?? portAusUmgebung ?? _portDerDatei;
+        var portOhneArgument = portAusUmgebung.GetValueOrDefault(PortDerDatei);
+        var wirksamerPort = portAusArgument.GetValueOrDefault(portOhneArgument);
         _instanz = await Testinstanz.StarteAsync(_konfiguration, wirksamerPort, umgebung, argumente);
         return _instanz;
     }

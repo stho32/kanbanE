@@ -25,6 +25,8 @@ internal sealed class Testkonfiguration : IAsyncDisposable
 
     public string Stammzertifikat => Path.Combine(Zertifikatsordner, "ca.pem");
 
+    public int? ReservierterPort => _portreservierung?.Nummer;
+
     public string LiesDatei()
     {
         return File.ReadAllText(Pfad);
@@ -74,8 +76,37 @@ internal sealed class Testkonfiguration : IAsyncDisposable
 
     public void SetzeLogStufe(string logStufe)
     {
+        SetzeDateischluessel("log-stufe", logStufe);
+    }
+
+    public int WechsleReserviertenPort(IReadOnlyCollection<int> versuchtePorts)
+    {
+        var bisher = _portreservierung;
+        if (bisher is null)
+        {
+            throw new InvalidOperationException("Nur ein selbst reservierter Port kann gewechselt werden.");
+        }
+
+        var neu = FreierPort.Ermittle(versuchtePorts);
+        try
+        {
+            SetzeDateischluessel("port", neu.Nummer);
+        }
+        catch
+        {
+            neu.Dispose();
+            throw;
+        }
+
+        _portreservierung = neu;
+        bisher.Dispose();
+        return neu.Nummer;
+    }
+
+    private void SetzeDateischluessel(string schluesselname, object wert)
+    {
         var schluessel = JsonSerializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(Pfad))!;
-        schluessel["log-stufe"] = logStufe;
+        schluessel[schluesselname] = wert;
         File.WriteAllText(Pfad, JsonSerializer.Serialize(schluessel, new JsonSerializerOptions { WriteIndented = true }));
     }
 

@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Globalization;
+using KanbanE.BL.Start;
 
 namespace KanbanE.AcceptanceTests.Testumgebung;
 
@@ -124,7 +126,11 @@ internal sealed class Programmprozess : IAsyncDisposable
         {
             if (_prozess.HasExited)
             {
-                throw new InvalidOperationException($"Das Programm endete vor der Bereitschaft mit {_prozess.ExitCode}. {Befund()}");
+                await _prozess.WaitForExitAsync();
+                var exitcode = _prozess.ExitCode;
+                var zeilen = Protokollleser.AusKonsole(Ausgabe());
+                var verweigerung = zeilen.LastOrDefault(zeile => zeile.Ereignis == "start.verweigert" && zeile.Zahl("code") == exitcode);
+                throw new VorBereitschaftBeendetException(exitcode, verweigerung?.Text("ursache"), Befund());
             }
 
             var antwortetBereit = await istBereit();
@@ -242,5 +248,18 @@ internal sealed class Programmprozess : IAsyncDisposable
     private string Befund()
     {
         return $"Ausgabe: {string.Join(" | ", Ausgabe())} · Fehler: {string.Join(" | ", Fehlerausgabe())}";
+    }
+
+    internal sealed class VorBereitschaftBeendetException(int exitcode, string? ursache, string befund)
+        : InvalidOperationException($"Das Programm endete vor der Bereitschaft mit {exitcode}. {befund}")
+    {
+        public bool BetrifftBelegtenPort(int port)
+        {
+            var portnummer = port.ToString(CultureInfo.InvariantCulture);
+            return exitcode == (int)Startcode.PortBelegt
+                && ursache is not null
+                && ursache.StartsWith($"Port {portnummer} auf ", StringComparison.Ordinal)
+                && ursache.EndsWith(" ist belegt.", StringComparison.Ordinal);
+        }
     }
 }
