@@ -38,7 +38,7 @@ Als Superadmin möchte ich die Git-Remotes in den Einstellungen sehen und neue a
 **Szenario: Zugangsdaten**
 - **Gegeben** der Dialog zum Anlegen
 - **Wenn** der Superadmin als Basis `https://user:pass@github.com/o/` einträgt und speichert
-- **Dann** steht am Feld Basis ein eigener Satz, dass kanbanE keine Zugangsdaten speichert, und seine Eingaben bleiben
+- **Dann** steht am Feld Basis der Satz „Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.“ und seine Eingaben bleiben
 
 ### US-2
 **Folgen vor dem Ändern sehen**
@@ -79,7 +79,12 @@ Als Superadmin möchte ich je Anwendung die Klon-Adresse sehen und ihre Remotes 
 
 ## Funktionale Anforderungen
 - Abschnitt „Git-Remotes“ in den Einstellungen der Instanz: Liste mit Kürzel, Name, Basis und Zahl der Anwendungen; Zustände leer, lädt, Ladefehler.
-- Anlegen und Ändern (Kürzel, Name, Basis) mit Hilfetext zu den zulässigen Formen und „keine Zugangsdaten“; beim Ändern von Basis oder Kürzel eines verwendeten Remotes vor dem Speichern der Hinweis „wirkt auf N Anwendungen“.
+- Anlegen und Ändern (Kürzel, Name, Basis) mit Hilfetext zu den zulässigen Formen und „keine Zugangsdaten“; beim Ändern von Basis oder Kürzel eines verwendeten Remotes vor dem Speichern der Folgenhinweis (siehe unten).
+- Folgenhinweis (Wortlaut bindend, PO 2026-12-03): eine Hinweiszeile (`status`) im Dialog „Ändern“, kein Bestätigungsschritt; sie erscheint, sobald Basis oder Kürzel vom gespeicherten Wert abweichen und N ≥ 1 ist, nicht bei Änderung des Namens allein und nicht bei N = 0; N kommt aus der Zahl `anwendungen` der Liste; setzt der Benutzer den Wert zurück, verschwindet sie.
+  - Basis geändert: N = 1 „Diese Änderung wirkt auf 1 Anwendung: Agenten erhalten sofort die neue Klon-Adresse.“, N ≥ 2 „Diese Änderung wirkt auf N Anwendungen: Agenten erhalten sofort die neuen Klon-Adressen.“
+  - Kürzel geändert: N = 1 „Diese Änderung wirkt auf 1 Anwendung: Agenten sehen sofort das neue Kürzel.“, N ≥ 2 „Diese Änderung wirkt auf N Anwendungen: Agenten sehen sofort das neue Kürzel.“
+  - beides geändert: N = 1 „Diese Änderung wirkt auf 1 Anwendung: Agenten erhalten sofort die neue Klon-Adresse und sehen das neue Kürzel.“, N ≥ 2 „Diese Änderung wirkt auf N Anwendungen: Agenten erhalten sofort die neuen Klon-Adressen und sehen das neue Kürzel.“
+- Dauerhafte Feldhilfe unter Basis: „Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.“ Abweisung `remote.basis-zugangsdaten` am Feld Basis (`alert`, die Eingabe bleibt): „Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.“ `remote.basis-ungueltig` behält einen eigenen, allgemeinen Satz zur Form; beide Sätze werden nicht gemischt.
 - Entfernen mit Bestätigung; 409 `remote.verwendet` steht in der Zeile mit der Zahl.
 - Abschnitt „Anwendungen“: Klon-Adresse je Anwendung als Text mit „Kopieren“; Zuordnungen mit Remote-Auswahl (aus der Liste der Remotes), Pfad, „klonen von“ als Radiogruppe, Vorschau, Zeile hinzufügen und entfernen; Speichern sendet die ganze Liste.
 - Der Repository-Text heißt in der Maske „Notiz“.
@@ -95,7 +100,7 @@ In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler i
 
 ### Git-Remotes in der Maske pflegen (I0204)
 - [ ] **K1** Gegeben `github` (0 Anwendungen) und `gitnas` (1), wenn der Superadmin den Abschnitt „Git-Remotes“ öffnet und `gitlab` „GitLab“ mit `git@gitlab.com:team/` anlegt, dann zeigt die Liste `github` 0, `gitlab` 0, `gitnas` 1 mit Name und Basis, der Fokus steht auf `gitlab`; ohne Remote steht der Leerhinweis; ein Name `<img src=x onerror=alert(1)>` erscheint als Text, und der Abschnitt enthält kein `<a>` mit Name oder Basis. Heute rot: den Abschnitt gibt es nicht. (US-1; Browser)
-- [ ] **K2** Gegeben `gitnas` mit 1 Anwendung und `github` mit 0, wenn der Superadmin die Basis von `gitnas` ändert, dann steht vor dem Speichern „wirkt auf 1 Anwendung“ und nach dem Speichern die neue Basis in der Liste; bei `github` steht kein solcher Hinweis; eine Basis mit Zugangsdaten zeigt am Feld Basis den eigenen Satz zu Zugangsdaten, `ext::sh -c x` den allgemeinen Satz zur Form, die Eingaben bleiben, Doppelklick sendet einmal. (US-1, US-2; Browser mit verzögertem Fake)
+- [ ] **K2** Gegeben `gitnas` mit 1 Anwendung und `github` mit 0, wenn der Superadmin die Basis von `gitnas` ändert, dann steht vor dem Speichern „Diese Änderung wirkt auf 1 Anwendung: Agenten erhalten sofort die neue Klon-Adresse.“ (Hinweiszeile, kein Bestätigungsschritt) und nach dem Speichern die neue Basis in der Liste; bei `github` (0 Anwendungen) und bei einer Änderung des Namens allein steht kein solcher Hinweis, und setzt der Benutzer die Basis zurück, verschwindet er; eine Basis mit Zugangsdaten (auch `ssh://ghp_abc@github.com/o/`) zeigt am Feld Basis als `alert` den Satz „Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.“, `ext::sh -c x` den allgemeinen Satz zur Form, unter dem Feld steht dauerhaft „Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.“, die Eingaben bleiben, Doppelklick sendet einmal. (US-1, US-2; Browser mit verzögertem Fake)
 - [ ] **K3** Gegeben `gitnas` mit 1 Anwendung und `github` mit 0, wenn der Superadmin `github` nach Bestätigung entfernt, dann fehlt die Zeile; entfernt er `gitnas`, steht in der Zeile „von 1 Anwendung verwendet“, und `gitnas` bleibt; Abbrechen sendet nichts (Anfragezähler 0); wurde `github` in einem zweiten Tab entfernt, zeigt Ändern oder Entfernen den Hinweis mit dem Ausweg „neu laden“, und nach dem Neuladen fehlt die Zeile. (US-3; Browser mit zwei Sitzungen)
 
 ### Zuordnungen in der Maske pflegen (I0205)
@@ -130,7 +135,8 @@ In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler i
 
 ### Hinweise für den gestalter (Artboard D0004)
 - **Neuer Abschnitt „Git-Remotes“** nach dem Abschnitt „Anwendungen“ (oder davor, Wahl des gestalter), Zustände: Liste, leer, lädt, Ladefehler, Anlegen, Ändern mit Hinweis „wirkt auf N Anwendungen“ (N = 1 und N = 0), Abweisung Zugangsdaten (eigener Satz), Abweisung Form, 409 vergeben (Kürzel, Name), Bestätigung Entfernen, 409 „von N Anwendungen verwendet“ in der Zeile, 404 nach fremdem Entfernen mit „neu laden“, Fremdtext im Namen.
-- **Hilfetext** zur Basis: die drei Formen mit Beispiel (`ssh://gitnas/srv/git/`, `git@github.com:organisation/`, `https://github.com/organisation/`), „endet auf `/` (bzw. `:`)“, „keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel“.
+- **Hilfetext** zur Basis: die drei Formen mit Beispiel (`ssh://gitnas/srv/git/`, `git@github.com:organisation/`, `https://github.com/organisation/`), „endet auf `/` (bzw. `:`)“, und dauerhaft, wörtlich: „Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.“
+- **Folgenhinweis** (Wortlaute siehe Funktionale Anforderungen): eine `status`-Zeile im Dialog „Ändern“, keine Bremse, kein Bestätigungsschritt; zu zeichnen: Basis geändert N = 1 und N ≥ 2, Kürzel geändert, beides geändert, ohne Hinweis bei N = 0 und bei Name allein, Hinweis verschwindet beim Zurücksetzen.
 - **Abschnitt „Anwendungen“**: Spalte bzw. Zeile Klon-Adresse in Festschrift als Text mit „Kopieren“ und „Kopiert.“; Zuordnungen im Dialog „Ändern“ oder in einem eigenen Dialog „Remotes“ (Wahl des gestalter): Zeilen mit Remote-Auswahl, Pfad, „klonen von“ als Radiogruppe, Vorschau der Adresse, „Zeile hinzufügen“, „Zeile entfernen“; Zustände leer (keine Zuordnung), eine, zwei, Fehler am Pfad, Fehler an der Radiogruppe, Remote unbekannt mit „neu laden“, sendet.
 - Der Repository-Text heißt „Notiz“ und steht unter den Zuordnungen.
 - Jeder Zustand hell, dunkel und 360 px; die Wortlaute gibt der product-owner frei.
@@ -146,7 +152,6 @@ In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler i
 
 ## Offene Fragen
 - gestalter/product-owner: Zuordnungen im Dialog „Ändern“ der Anwendung oder in einem eigenen Dialog — Empfehlung: eigener Dialog „Remotes“, weil der Dialog „Ändern“ sonst Name, Notiz und eine Liste mischt; Wahl beim gestalter.
-- product-owner: Wortlaute des Folgenhinweises und des Satzes zu Zugangsdaten.
 - fachspezialist: Glossar „Git-Remote“, „Zuordnung“, „Klon-Adresse“.
 
 ## Manuelle Vorbereitungstätigkeiten

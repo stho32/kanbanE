@@ -63,7 +63,8 @@ Als Superadmin möchte ich, dass kanbanE eine Adresse mit Passwort oder Token ga
 **Szenario: Zugangsdaten**
 - **Gegeben** eine eingerichtete Instanz
 - **Wenn** der Superadmin `github` mit `https://user:pass@github.com/o/` eintragen will
-- **Dann** wird das mit 400 `remote.basis-zugangsdaten` abgewiesen, nichts ist gespeichert, und der Wert steht in keiner Antwort und keiner Protokollzeile
+- **Dann** wird das mit 400 `remote.basis-zugangsdaten` und der Meldung „Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.“ abgewiesen, nichts ist gespeichert, und der Wert steht in keiner Antwort und keiner Protokollzeile
+- **Und** dasselbe gilt für `ssh://ghp_abc@github.com/o/` und `glpat-abc@gitlab.com:o/` (Benutzer mit Token-Präfix)
 
 **Szenario: Fremder Transport**
 - **Gegeben** eine eingerichtete Instanz
@@ -83,7 +84,8 @@ Als `mi` sehe ich die Remotes, kann sie aber nicht ändern, damit nur jemand mit
 ## Funktionale Anforderungen
 - Jeder Remote hat Kürzel (1–8 Kleinbuchstaben oder Ziffern, eindeutig), Namen (getrimmt 1–60 Codepunkte, eindeutig ohne Groß-/Kleinschreibung) und Basis (1–500 ASCII-Zeichen).
 - Gültige Basis-Formen: `ssh://[benutzer@]host[:port]/[segment/]*`, `https://host[:port]/[segment/]*` ohne Benutzerangabe, `benutzer@host:[segment/]*`; die Grammatik steht in ADR-0050, Entscheidung 4-A.
-- Eine Basis mit Benutzerangabe bei `https://` oder mit `…:…@` vor dem ersten `/` wird mit `remote.basis-zugangsdaten` abgewiesen, jede andere nicht passende mit `remote.basis-ungueltig`.
+- Eine Basis mit Benutzerangabe bei `https://` oder mit `…:…@` vor dem ersten `/` wird mit `remote.basis-zugangsdaten` abgewiesen; ebenso ein Benutzer, der mit `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_` oder `glpat-` beginnt, ohne Beachtung der Groß-/Kleinschreibung (bei `ssh://benutzer@…` und `benutzer@host:`). Für Pfadsegmente gibt es keine Erkennung, nur den Hinweistext der Maske. Jede andere nicht passende Basis ergibt `remote.basis-ungueltig`.
+- Die Meldung zu `remote.basis-zugangsdaten` lautet in der API und in der Maske gleich und nennt nie den eingegebenen Wert: „Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.“ `remote.basis-ungueltig` behält einen eigenen, allgemeinen Satz zur Form.
 - Das Kürzel eines Remotes ist änderbar; alle Verweise hängen an der Id (ADR-0049).
 - Höchstens 20 Remotes je Instanz (409 `remote.zu-viele`).
 - Lesen mit Sitzung oder API-Key für jeden Angemeldeten; Anlegen, Ändern und Entfernen nur der Superadmin mit Sitzung.
@@ -100,7 +102,7 @@ In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler i
 ### Git-Remotes der Instanz pflegen (I0202)
 - [ ] **K1** Gegeben eine eingerichtete Instanz, wenn der Superadmin `gitnas` „GitNAS“ mit `ssh://gitnas/srv/git/` und `github` „GitHub“ mit `git@github.com:organisation/` anlegt, dann liest ein Agent mit API-Key genau `github`, `gitnas` in dieser Reihenfolge mit Name und Basis, `mi` liest dasselbe, ohne Anmeldung kommt 401; ohne Remote ist die Liste leer. Heute rot: den Weg gibt es nicht. (US-1; Integration über den Interactor, API für Key und 401)
 - [ ] **K2** Gegeben `gitnas` mit `ssh://gitnas/srv/git/`, wenn der Superadmin die Basis auf `ssh://gitnas2/git/` und das Kürzel auf `nas` ändert, dann nennt der nächste Abruf `nas` „GitNAS“ mit `ssh://gitnas2/git/`, ein Ändern von `gitnas` bekommt 404 `remote.unbekannt`, und geschrieben wurde genau eine Zeile. (US-2; Integration gegen eine echte Datenbank)
-- [ ] **K3** Gegeben eine eingerichtete Instanz, wenn der Superadmin eine Basis `https://user:pass@github.com/o/`, `https://ghp_token@github.com/o/`, `ssh://git:geheim@gitnas/git/` oder `git:geheim@github.com:o/` einträgt, dann kommt 400 `remote.basis-zugangsdaten`, das Register bleibt leer, und ein Markenwort im Wert steht in keiner Antwort und keiner Protokollzeile (Positivkontrolle: ein gezielt protokolliertes Markenwort wird gefunden). (US-3; Unit mit der Grammatik-Tabelle aus ADR-0050 „Erprobt“, 38 Fälle, zuerst rot gegen eine Regel ohne Zugangsdaten-Prüfung; Integration für das Protokoll)
+- [ ] **K3** Gegeben eine eingerichtete Instanz, wenn der Superadmin eine Basis `https://user:pass@github.com/o/`, `https://ghp_token@github.com/o/`, `ssh://git:geheim@gitnas/git/` oder `git:geheim@github.com:o/` einträgt, und ebenso `ssh://ghp_abc@github.com/o/`, `ghp_abc@github.com:o/`, `glpat-abc@gitlab.com:o/` oder `github_pat_x@github.com:o/` (Benutzer mit Token-Präfix, auch in Großschreibung), dann kommt 400 `remote.basis-zugangsdaten` mit der Meldung „Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.“ (ohne den eingegebenen Wert), das Register bleibt leer, und ein Markenwort im Wert steht in keiner Antwort und keiner Protokollzeile (Positivkontrolle: ein gezielt protokolliertes Markenwort wird gefunden). (US-3; Unit mit der Grammatik-Tabelle aus ADR-0050 „Erprobt“, 38 Fälle, zuzüglich der vier Token-Präfix-Fälle, zuerst rot gegen eine Regel ohne Zugangsdaten-Prüfung und gegen eine ohne Token-Präfix; Integration für das Protokoll)
 - [ ] **K4** Gegeben eine eingerichtete Instanz, wenn der Superadmin `ext::sh -c x`, `http://gitnas/git/`, `file:///srv/git/`, `ssh://-oProxyCommand=touch/`, `ssh://gitnas/srv/git` (ohne End-`/`) oder `ssh://gitnäs/git/` einträgt, dann kommt 400 `remote.basis-ungueltig`; Grenze: eine gültige Basis mit genau 500 Zeichen wird angenommen, mit 501 abgewiesen; ein zweites `gitnas` bekommt 409 `remote.kuerzel-vergeben`, der 21. Remote 409 `remote.zu-viele`. (US-3; Unit für die Grammatik, Integration für 409 samt Wettlauf zweier Anlegungen mit Haken zwischen Zählen und Einfügen)
 - [ ] **K5** Gegeben `gitnas`, `mi` mit Sitzung und ein API-Key des Superadmin, wenn `mi` oder der Key einen Remote anlegen, `gitnas` ändern oder entfernen will, dann bekommt `mi` 403 `recht.fehlt` und der Key 403 `anmeldung.sitzung-erforderlich`, `gitnas` bleibt unverändert; abgenommen über eine Abtastung aller Wege unter `/api/git-remotes` aus der Routentabelle (Key: jedes Lesen 200, jedes Pflegen 403). Positivkontrolle: derselbe Aufruf gelingt dem Superadmin mit Sitzung. (US-4; API)
 - [ ] **K6** Gegeben ein lauschender Socket auf `127.0.0.1:<freier Port>`, wenn der Superadmin `lokal` mit `ssh://127.0.0.1:<Port>/git/` anlegt, ändert, ein Agent liest und der Superadmin `lokal` entfernt, dann hat der Socket 0 Verbindungen gesehen, und nach dem Entfernen (204) fehlt `lokal` in der Liste; Positivkontrolle: ein gezielter Verbindungsaufbau zum Socket wird gezählt. (US-1, US-3; Akzeptanztest gegen das echte Programm)
@@ -151,7 +153,7 @@ Die Bubbles der WBS als Datenfluss. Es ist Vorplanung; welche es am Ende werden,
 - Abhängigkeitstest des Topics `Anwendungsregister`: schließt `Remotes/` ein.
 
 ## Tests
-**Unit:** `Remotebasis` mit der Grammatik-Tabelle aus ADR-0050 (38 Basis-Fälle), `Remotekuerzel`, `Remotename`.
+**Unit:** `Remotebasis` mit der Grammatik-Tabelle aus ADR-0050 (38 Basis-Fälle) und den vier Token-Präfix-Fällen aus K3, `Remotekuerzel`, `Remotename`.
 **Integration (echte Datenbank):** Repository mit Eindeutigkeit, Obergrenze und Wettlauf beim Anlegen; Interactors mit Recht und Protokoll.
 **Akzeptanz (API, echtes Programm):** Wege, Key-Abtastung, Körpergrenze, Socket-Probe. Kein Browser-Test.
 
@@ -160,10 +162,9 @@ Die Bubbles der WBS als Datenfluss. Es ist Vorplanung; welche es am Ende werden,
 - Blockiert: R00057 (I0203 Zuordnen und Klon-Adresse), R00058 (I0204, I0205 Masken)
 
 ## Offene Fragen
-Bis zur Antwort gilt die Empfehlung aus ADR-0050:
-- product-owner (ADR-0050 Frage 1): Kürzel eines Remotes änderbar — Empfehlung ja.
-- security-reviewer, dann product-owner (Frage 4): nur ASCII, kein `http://`, kein `git://` — Empfehlung ja.
 - fachspezialist: Glossar „Git-Remote“, „Basis-Adresse“.
+
+Entschieden (product-owner, `AI-Team/po-entscheidungen.md`, Zeilen vom 2026-12-03 zu #203): Kürzel eines Remotes änderbar (ADR-0050 Frage 1); nur ASCII, kein `http://`, kein `git://` (Frage 4); Benutzer mit bekanntem Token-Präfix wird als Zugangsdaten abgewiesen (Angriffsmatrix E2); Wortlaut der Meldung zu Zugangsdaten wie oben.
 
 ## Manuelle Vorbereitungstätigkeiten
 - Angriffsmatrix durch den security-reviewer vor dem Bau (Kandidaten 1–7 und 9 der Übergabe des architekt: Zugangsdaten in allen Schreibweisen, Option-Injektion, fremde Transporte, Pfadausbruch, Unicode, keine Verbindung, Zugriff, Körpergrenze).
