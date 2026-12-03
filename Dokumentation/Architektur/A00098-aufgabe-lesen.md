@@ -37,6 +37,7 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 ## Entscheidungen
 
 - [ADR-0048: Aufgabenfenster](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Entscheidungen 2, 8)
+- [ADR-0054: Zyklenfreiheit in allen Topics](../ADRs/0054-zyklenfreiheit-in-allen-topics-herkunft-im-lesen-als-eigener-lesewert-verweise-nur-ueber-typen-auf-oberster-ebene-vor-adr-0053.md) — Akzeptiert, 2026-12-03 (Entscheidung 1B: eigener Lesewert `Herkunftseintrag`, keine Abhängigkeit zu `Aufgabenherkunft`)
 
 ## Offene Fragen
 
@@ -47,5 +48,7 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 Form der Antwort: ADR-0048, Festlegung 2. Nicht sichtbar und unbekannt antworten byte-gleich `404 aufgabe.nicht-gefunden`; `Cache-Control: no-store`. Zeitpunkte mit Versatz zur UTC (Leitplanke 5), Fälligkeit als Datum `JJJJ-MM-TT`.
 
 Erster Test (Integration gegen SQL Server, Uhr gestellt): Aufgabe #1 auf „Entwicklung“ (`mi` bearbeiten) und „Personal“ (`mi` ohne Recht) mit Beschreibung, Klasse `bug`, Labels `ui`, `team:web` → `Gelesen` mit genau einem Board „Entwicklung“, Version 1, `ansichten` in der Reihenfolge inhalt, zeiten, details, verlauf; `jb` ohne Recht und eine unbekannte GUID → `NichtGefunden`; Superadmin → beide Boards; Zähler der Abfragen gleich für 1 und 20 Boards. Ersetzte Provider: keine (Uhr nur für die Testdaten).
+
+Herkunft der Aufgabe: eigener Lesewert `Herkunftseintrag(Kuerzel, Verweis)` mit dem heutigen Kürzel der Anwendung; die geprüfte Eingabe `Aufgabenherkunftsangabe` gehört der Schreibkomponente `Aufgabenherkunft`, die von hier liest, nie umgekehrt (ADR-0054, R6).
 
 Betrieb: keine Konfiguration; Fehlerpfad Datenbank → 500 mit Protokollzeile ohne Titel und Text (Aufgabe-Id, Ergebnis).
