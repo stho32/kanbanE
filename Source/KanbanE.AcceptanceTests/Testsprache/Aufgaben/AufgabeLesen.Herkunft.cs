@@ -46,6 +46,33 @@ internal sealed partial class AufgabeLesen
     public Task<Apiantwort> WennDieAnwendungEntferntWirdAsync(string cookie, string kuerzel) =>
         new AnwendungsregisterApi(_welt.Instanz).EntferneAsync(cookie, kuerzel);
 
+    public async Task WennDerSuperadminDasAnwendungskuerzelWechseltAsync(string bisher, string neu)
+    {
+        var register = new AnwendungsregisterApi(_welt.Instanz);
+        var antwort = await register.WechsleKuerzelAsync(Superadmin, bisher, neu, "true");
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
+    public async Task DannKannNurDieAktuelleAnwendungHerkunftAendernAsync(Guid aufgabe, string alt, string aktuell,
+        string vorhandenerVerweis, string neuerVerweis)
+    {
+        var vorher = await HerkunftsbestandVonAsync(aufgabe);
+        var mi = await MiAsync();
+        var setzen = await WennHerkunftGesetztWirdAsync(mi, aufgabe, $"{alt}%3A{neuerVerweis}");
+        var entfernen = await WennHerkunftEntferntWirdAsync(mi, aufgabe, $"{alt}%3A{vorhandenerVerweis}");
+        var abweisung = (400, """{"fehler":"herkunft.anwendung-unbekannt"}""");
+        Assert.That((setzen.Status, Text(setzen)), Is.EqualTo(abweisung));
+        Assert.That((entfernen.Status, Text(entfernen)), Is.EqualTo(abweisung));
+        Assert.That(await HerkunftsbestandVonAsync(aufgabe), Is.EqualTo(vorher));
+
+        var gesetzt = await WennHerkunftGesetztWirdAsync(mi, aufgabe, $"{aktuell}%3A{neuerVerweis}");
+        var entfernt = await WennHerkunftEntferntWirdAsync(mi, aufgabe, $"{aktuell}%3A{vorhandenerVerweis}");
+        Assert.That(gesetzt.Status, Is.EqualTo(200), Text(gesetzt));
+        Assert.That(entfernt.Status, Is.EqualTo(200), Text(entfernt));
+        using var aufgabenstand = JsonDocument.Parse(entfernt.Koerper);
+        Assert.That(Herkunft(aufgabenstand.RootElement), Is.EqualTo(new[] { $"{aktuell}:{neuerVerweis}" }));
+    }
+
     public Task<string> HerkunftsbestandVonAsync(Guid aufgabe) => Herkunftsbestand.BestandAsync(_welt.Testdatenbank, aufgabe);
 
     public Task<string> HerkunftshistorieVonAsync(Guid aufgabe) => Herkunftsbestand.HistorieAsync(_welt.Testdatenbank, aufgabe);

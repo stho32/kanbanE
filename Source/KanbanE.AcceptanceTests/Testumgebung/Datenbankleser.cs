@@ -4,6 +4,13 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 
 internal static class Datenbankleser
 {
+    public static Task<int> ZaehleAbgeloesteAnwendungskuerzelAsync(string verbindungszeichenfolge) =>
+        LiesZahlAsync(verbindungszeichenfolge, """
+            SELECT COUNT(*)
+              FROM dbo.Anwendungskuerzelregister
+             WHERE AbgeloestAm IS NOT NULL;
+            """);
+
     public static async Task<int[]> BoardbestandAsync(string verbindungszeichenfolge)
     {
         string[] tabellen = ["Board", "Nummernkreis", "Spalte", "BoardRecht", "BoardEreignis"];

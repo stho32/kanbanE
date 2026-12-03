@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 using static KanbanE.AcceptanceTests.Treiber.AnwendungsregisterApi;
 
@@ -17,6 +18,12 @@ internal sealed class Registerpflege(BenutzerAnlegen instanz) : IAsyncDisposable
     public Task<string> MeldeMiAnAsync() =>
         instanz.MeldeAnUndHoleCookieAsync(BenutzerAnlegen.Mi, BenutzerAnlegen.PasswortVonMi);
 
+    public async Task LegeGleichlautendenBenutzerAnAsync(string kuerzel, string name)
+    {
+        var angelegt = await instanz.WennDerSuperadminAnlegtAsync(kuerzel, kuerzel, name, BenutzerAnlegen.PasswortVonJb);
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+    }
+
     public async Task TrageEinAsync(Anwendungszeile anwendung) =>
         ErwarteGespeichert(await _api.LegeAnAsync(Superadmin, anwendung), 201, anwendung);
 
@@ -32,8 +39,58 @@ internal sealed class Registerpflege(BenutzerAnlegen instanz) : IAsyncDisposable
     public async Task ErwarteAbgeloestesKuerzelGesperrtAsync(string kuerzel) =>
         ErwarteAbweisung(await _api.LegeAnAsync(Superadmin, new(kuerzel, "Früheres Kürzel", null)), 409, "anwendung.kuerzel-vergeben");
 
-    public async Task ErwarteFehlendeBestaetigungAsync(string bisher, string neu, string? bestaetigung) =>
-        ErwarteAbweisung(await _api.WechsleKuerzelAsync(Superadmin, bisher, neu, bestaetigung), 400, "kuerzel.unbestaetigt");
+    public async Task ErwarteFehlendeBestaetigungAsync(string bisher, string neu, string? bestaetigung, bool nurInAbfrage)
+    {
+        var antwort = await _api.WechsleKuerzelAsync(Superadmin, bisher, neu, bestaetigung, bestaetigungNurInAbfrage: nurInAbfrage);
+        ErwarteAbweisung(antwort, 400, "kuerzel.unbestaetigt");
+    }
+
+    public async Task ErwarteAnzahlAbgeloesterKuerzelAsync(int anzahl)
+    {
+        var bestand = await Datenbankleser.ZaehleAbgeloesteAnwendungskuerzelAsync(instanz.TestdatenbankVerbindung);
+        Assert.That(bestand, Is.EqualTo(anzahl));
+    }
+
+    public Task ErwarteAbgeloestesKuerzelAnAllenEinzelwegenAsync(string alt, string aktuell) =>
+        _api.ErwarteAbgeloestesKuerzelAnAllenEinzelwegenAsync(Superadmin, alt, aktuell);
+
+    public async Task ErwarteUngeeignetenWechselkoerperAsync(string alt, string inhalt, string typ, int status, string code)
+    {
+        var antwort = await _api.SendeKuerzelwechselAsync(Superadmin, alt, inhalt, typ);
+        Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((status, $"{{\"fehler\":\"{code}\"}}")));
+    }
+
+    public async Task ErwartePrivateAntwortenUndProtokollOhneFremdtextAsync(Anwendungszeile anwendung, string marke, string mi)
+    {
+        var falscheForm = marke + "!";
+        await PruefeAntwortpaarAsync(Superadmin, anwendung.Kuerzel, falscheForm, 400, "anwendung.kuerzel-ungueltig");
+        await PruefeAntwortpaarAsync(mi, anwendung.Kuerzel, marke, 403, "recht.fehlt");
+        await PruefeAntwortpaarAsync(Superadmin, "zz", marke, 404, "anwendung.unbekannt");
+        await PruefeAntwortpaarAsync(Superadmin, anwendung.Kuerzel, Gitreview.Kuerzel, 409, "anwendung.kuerzel-vergeben");
+        await PruefeAntwortpaarAsync(Superadmin, anwendung.Kuerzel, marke, 200, null);
+
+        const string ereignis = "anwendung.kuerzel-geaendert";
+        var protokolliert = await instanz.ProtokollEnthaeltBinnenSekundenAsync(zeile => zeile.Ereignis == ereignis, 10);
+        Assert.That(protokolliert, Is.True);
+        var erfolg = instanz.Konsolenausgabe().Single(zeile => zeile.Contains(ereignis, StringComparison.Ordinal));
+        Assert.That(erfolg, Does.Contain("anwendungId=").And.Contain("benutzerId="));
+        Assert.That(instanz.Konsolenausgabe(), Has.None.Contains(marke));
+    }
+
+    private async Task PruefeAntwortpaarAsync(string cookie, string bisher, string neu, int status, string? code)
+    {
+        var folgen = await _api.LiesKuerzelfolgenAsync(cookie, bisher, neu);
+        var wechsel = await _api.WechsleKuerzelAsync(cookie, bisher, neu, "true");
+        foreach (var antwort in new[] { folgen, wechsel })
+        {
+            Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
+            ErwartePrivateJsonantwort(antwort);
+            if (code is not null)
+            {
+                Assert.That(antwort.Inhalt, Is.EqualTo($"{{\"fehler\":\"{code}\"}}"));
+            }
+        }
+    }
 
     public async Task ErwarteKeinKuerzelrechtAsync(string cookie, string ziel)
     {

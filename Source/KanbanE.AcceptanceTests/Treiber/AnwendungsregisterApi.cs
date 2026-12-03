@@ -29,7 +29,8 @@ internal sealed class AnwendungsregisterApi(Testinstanz instanz)
         instanz.SendeAsync(new(HttpMethod.Get, $"{Einzelpfad(bisher)}/kuerzel-folgen?neu={Uri.EscapeDataString(neu)}",
             Cookie: cookie, Autorisierung: autorisierung));
 
-    public Task<Apiantwort> WechsleKuerzelAsync(string? cookie, string bisher, string neu, string? bestaetigung, string? autorisierung = null)
+    public Task<Apiantwort> WechsleKuerzelAsync(string? cookie, string bisher, string neu, string? bestaetigung,
+        string? autorisierung = null, bool bestaetigungNurInAbfrage = false)
     {
         var feldNeu = JsonSerializer.Serialize(neu);
         var inhalt = $"{{\"neu\":{feldNeu}}}";
@@ -38,8 +39,27 @@ internal sealed class AnwendungsregisterApi(Testinstanz instanz)
             inhalt = $"{{\"neu\":{feldNeu},\"bestaetigt\":{bestaetigung}}}";
         }
 
-        return instanz.SendeAsync(new(HttpMethod.Put, $"{Einzelpfad(bisher)}/kuerzel", inhalt, "application/json", cookie,
-            Autorisierung: autorisierung));
+        return SendeKuerzelwechselAsync(cookie, bisher, inhalt, autorisierung: autorisierung, bestaetigungNurInAbfrage: bestaetigungNurInAbfrage);
+    }
+
+    public Task<Apiantwort> SendeKuerzelwechselAsync(string? cookie, string bisher, string inhalt, string typ = "application/json",
+        string? autorisierung = null, bool bestaetigungNurInAbfrage = false)
+    {
+        var ziel = $"{Einzelpfad(bisher)}/kuerzel";
+        if (bestaetigungNurInAbfrage)
+        {
+            ziel += "?bestaetigt=true";
+        }
+
+        return instanz.SendeAsync(new(HttpMethod.Put, ziel, inhalt, typ, cookie, Autorisierung: autorisierung));
+    }
+
+    public static void ErwartePrivateJsonantwort(Apiantwort antwort)
+    {
+        Assert.That(antwort.Kopfzeilen, Has.Some.EqualTo("cache-control: no-store").IgnoreCase);
+        Assert.That(antwort.Kopfzeilen, Has.Some.StartsWith("content-type: application/json").IgnoreCase);
+        Assert.That(antwort.Kopfzeilen, Has.Some.EqualTo("x-content-type-options: nosniff").IgnoreCase);
+        Assert.That(antwort.Kopfzeilen, Has.None.StartsWith("access-control-allow-").IgnoreCase);
     }
 
     public async Task<string> HoleKeyAsync(string cookie)
@@ -89,17 +109,47 @@ internal sealed class AnwendungsregisterApi(Testinstanz instanz)
     {
         var antwort = await ListeAsync(cookie);
         Assert.That(antwort.Kopfzeilen, Has.Some.EqualTo("cache-control: no-cache").IgnoreCase);
-        var wege = await instanz.RufeAsync("/api/endpunkte");
-        Assert.That(wege.Status, Is.EqualTo(200));
-        using var dokument = JsonDocument.Parse(wege.Inhalt);
-        var registerwege = dokument.RootElement.GetProperty("endpunkte").EnumerateArray()
-            .Select(weg => (Methode: weg.GetProperty("methode").GetString(), Pfad: weg.GetProperty("pfad").GetString()))
-            .Where(weg => weg.Pfad?.StartsWith(Pfad, StringComparison.Ordinal) == true);
+        var registerwege = await LiesRegisterwegeAsync();
         Assert.That(registerwege, Is.EquivalentTo(new[]
         {
             ("GET", Pfad), ("POST", Pfad), ("PUT", Pfad + "/{kuerzel}"), ("DELETE", Pfad + "/{kuerzel}"),
             ("GET", Pfad + "/{kuerzel}/kuerzel-folgen"), ("PUT", Pfad + "/{kuerzel}/kuerzel")
         }));
+    }
+
+    public async Task ErwarteAbgeloestesKuerzelAnAllenEinzelwegenAsync(string cookie, string alt, string aktuell)
+    {
+        const string einzelweg = Pfad + "/{kuerzel}";
+        (string Methode, string? Pfad, Func<string, Task<Apiantwort>> Rufe, int Erfolg, string Aktuell)[] wege =
+        [
+            ("GET", einzelweg + "/kuerzel-folgen", kuerzel => LiesKuerzelfolgenAsync(cookie, kuerzel, "ky"), 200, aktuell),
+            ("PUT", einzelweg, kuerzel => AendereAsync(cookie, new(kuerzel, "Aktueller Name", null)), 200, aktuell),
+            ("PUT", einzelweg + "/kuerzel", kuerzel => WechsleKuerzelAsync(cookie, kuerzel, "ky", "true"), 200, aktuell),
+            ("DELETE", einzelweg, kuerzel => EntferneAsync(cookie, kuerzel), 204, "ky")
+        ];
+        var registerwege = await LiesRegisterwegeAsync();
+        var einzelwege = registerwege.Where(weg => weg.Pfad?.StartsWith(einzelweg, StringComparison.Ordinal) == true);
+        Assert.That(einzelwege, Is.EquivalentTo(wege.Select(weg => (weg.Methode, weg.Pfad))));
+
+        foreach (var weg in wege)
+        {
+            var abgeloest = await weg.Rufe(alt);
+            var unbekannt = await weg.Rufe("zz");
+            var kontrolle = await weg.Rufe(weg.Aktuell);
+            Assert.That((abgeloest.Status, abgeloest.Inhalt), Is.EqualTo((404, """{"fehler":"anwendung.unbekannt"}""")), weg.Pfad);
+            Assert.That((abgeloest.Status, abgeloest.Inhalt), Is.EqualTo((unbekannt.Status, unbekannt.Inhalt)), weg.Pfad);
+            Assert.That(kontrolle.Status, Is.EqualTo(weg.Erfolg), weg.Pfad);
+        }
+    }
+
+    private async Task<(string? Methode, string? Pfad)[]> LiesRegisterwegeAsync()
+    {
+        var wege = await instanz.RufeAsync("/api/endpunkte");
+        Assert.That(wege.Status, Is.EqualTo(200));
+        using var dokument = JsonDocument.Parse(wege.Inhalt);
+        var alle = dokument.RootElement.GetProperty("endpunkte").EnumerateArray()
+            .Select(weg => (Methode: weg.GetProperty("methode").GetString(), Pfad: weg.GetProperty("pfad").GetString()));
+        return alle.Where(weg => weg.Pfad?.StartsWith(Pfad, StringComparison.Ordinal) == true).ToArray();
     }
 
     private static Anwendungszeile LiesZeile(JsonElement zeile) => new(
