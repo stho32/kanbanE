@@ -145,8 +145,29 @@ internal sealed class Quelltext
             .ToList();
     }
 
+    public IReadOnlyList<Fundstelle> Fundstellen(string projekt, Regex muster)
+    {
+        var funde = new List<Fundstelle>();
+        foreach (var datei in QuelldateienMit(projekt, muster.IsMatch))
+        {
+            var zeilen = File.ReadAllLines(Path.Combine(Wurzel.FullName, projekt, datei));
+            for (var index = 0; index < zeilen.Length; index++)
+            {
+                var istFund = muster.IsMatch(zeilen[index]);
+                if (istFund)
+                {
+                    funde.Add(new Fundstelle(datei, index + 1, zeilen[index].Trim()));
+                }
+            }
+        }
+
+        return funde;
+    }
+
     private string Projektdatei(string projekt)
     {
         return Path.Combine(Wurzel.FullName, projekt, projekt + ".csproj");
     }
 }
+
+internal sealed record Fundstelle(string Datei, int Zeile, string Text);
