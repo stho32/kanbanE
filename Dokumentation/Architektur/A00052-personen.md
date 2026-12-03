@@ -40,6 +40,7 @@ Das Topic Personen besitzt `dbo.Person` (Kürzel, Name, Art) für die ganze Inst
 
 ## Entscheidungen
 
+- [ADR-0051: Anmeldung einrichten und entziehen — dieselbe Benutzerzeile an der Person, ein Zugangstor mit Grund, Rechte und Keys enden beim Entzug, Person bleibt aktiv](../ADRs/0051-anmeldung-einrichten-und-entziehen-gleiche-benutzerzeile-an-der-person-ein-zugangstor-mit-grund-rechte-und-keys-enden-person-bleibt-aktiv.md) — Akzeptiert, 2026-12-03
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0041: Person anlegen — eigener Weg, für jeden Angemeldeten, Person ohne Benutzer, Obergrenze 1000](../ADRs/0041-person-anlegen-eigener-weg-post-api-personen-fuer-jeden-angemeldeten-person-ohne-benutzer-fuer-agenten-und-abgebildete-menschen-kuerzel-eindeutig-ueber-die-person-obergrenze-1000.md) — Akzeptiert, 2026-12-01
 

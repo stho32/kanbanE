@@ -63,6 +63,7 @@ Das Topic Benutzer besitzt Benutzer, Passwörter und Sitzungen samt dem Zustand 
 
 ## Entscheidungen
 
+- [ADR-0051: Anmeldung einrichten und entziehen — dieselbe Benutzerzeile an der Person, ein Zugangstor mit Grund, Rechte und Keys enden beim Entzug, Person bleibt aktiv](../ADRs/0051-anmeldung-einrichten-und-entziehen-gleiche-benutzerzeile-an-der-person-ein-zugangstor-mit-grund-rechte-und-keys-enden-person-bleibt-aktiv.md) — Akzeptiert, 2026-12-03
 - [ADR-0045: Vergebenes Passwort ersetzen — Sperre für jeden Weg in der Anmeldepflicht, 403 `passwort.wechsel-erforderlich`, Pflichtseite, Keys gesperrt](../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md) — Akzeptiert, 2026-12-02
 - [ADR-0043: Benutzerverwaltung im Browser — Liste und Suche getrennt, Passwort neu setzen, Löschen als Stilllegen, eigenes Topic](../ADRs/0043-benutzerverwaltung-im-browser-liste-und-suche-getrennt-passwort-neu-setzen-loeschen-als-stilllegen-eigenes-topic-benutzerverwaltung.md) — Akzeptiert, 2026-12-01
 - [ADR-0042: API-Key anlegen — Bearer-Schlüssel `kbe_`, nur SHA-256, einmalige Anzeige, Keys nur an gekennzeichneten Wegen](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md) — Akzeptiert, 2026-12-01
