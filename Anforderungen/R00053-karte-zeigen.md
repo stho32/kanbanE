@@ -86,7 +86,7 @@ Als Mitarbeiterin `mi` möchte ich an der Karte sehen, aus welcher Anforderung d
 
 - Arbeit begrenzt: je Lesen eine Abfrage, gleich bei 1 und 50 Karten mit je 20 Labels und 20 Herkünften (Zähler an der Lesestelle, kein N+1). Die Antwortzeit (Board unter 1 s, Leitplanke 12) gehört der Lastmessung, nicht dem Gate.
 - Sicherheit: keine neue Zugriffsgrenze und kein neuer Schreibweg; neue Senke für Fremdtext auf der Karte (Labels, Herkunft, Klassenschlüssel) nur über `textContent`.
-- Darstellung: hell und dunkel, 360 und 320 px ohne waagerechtes Scrollen, auch mit 20 Labels zu je 50 Zeichen und einem Verweis aus 100 Zeichen; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Fokus nach Schließen, veraltete Antworten, Fremdtext); Gestalt nach Artboard D0007 `#aufgabe-kartenmetadaten`, Material 3 nur als Lesart.
+- Darstellung: hell und dunkel, 360 und 320 px ohne waagerechtes Scrollen, auch mit 20 Labels zu je 50 Zeichen und einem Verweis aus 100 Zeichen; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Fokus nach Schließen, veraltete Antworten, Fremdtext); Gestalt nach Artboard D0007 `#aufgabe-kartenmetadaten`, Material 3 nur als Lesart. Labels, Klasse, Fälligkeit und Herkunft stehen vollständig und brechen um, ohne Kürzung und ohne „+n“; höchstens das Signalzeichen (I0110) ist auf zwei Zeilen begrenzt. Reihenfolge der Zeilen: Nummer und Titel als ein Link, Signalzeile, Klasse, Zuständige, Labels, Fälligkeit, Herkunft; fehlende Angaben erzeugen keine Leerzeile (PO 2026-12-03, `AI-Team/po-entscheidungen.md`).
 
 ## Akzeptanzkriterien
 
@@ -95,7 +95,7 @@ In Klammern steht die vorgeschlagene Testebene; die endgültige nennt der entwic
 ### Klasse, Labels und Fälligkeit (F0017)
 
 - [ ] **K1** Gegeben `entwicklung#1` mit Klasse `bug`, den Labels `ui`, `team:web` und `a,b` und Fälligkeit 2026-12-24 und `entwicklung#2` ohne Angaben, wenn ein Skript das Board „Entwicklung“ und die Kartenseite von „In Arbeit“ liest, dann nennt `#1` `klasse` `bug`, `labels` `[ui, team:web, a,b]` (drei Labels, `a,b` eines) und `faellig` `2026-12-24`, `#2` `null`, `[]`, `null`; nimmt der Superadmin `bug` aus der Vorgabe, nennt `#1` weiter `bug`; die Zahl der Abfragen je Lesen ist bei 1 und bei 50 Karten mit je 20 Labels dieselbe (1 = 1). (Integrationstest mit Zähler; Akzeptanztest über den API-Treiber)
-- [ ] **K2** Gegeben dieselben Aufgaben und `entwicklung#3` mit der Klasse `feature`, die nicht mehr in der Vorgabe steht, wenn `mi` das Board ansieht, dann zeigt `#1` `bug` in der Farbe der Klasse, `mi`, `ui`, `team:web`, `a,b` und „24.12.2026“, `#3` `feature` ohne Farbe und `#2` keine leere Zeile; ein Label `<img src=x onerror="window.__x=1">` steht als Text, `window.__x` bleibt ungesetzt; die Fälligkeit 2026-01-05 steht als „05.01.2026“ auch in den Zeitzonen `Pacific/Honolulu` und `Pacific/Kiritimati`; mit 20 Labels zu je 50 Zeichen scrollt das Board bei 320 px nicht waagerecht. (Browser: Darstellung und DOM-Sicherheit)
+- [ ] **K2** Gegeben dieselben Aufgaben und `entwicklung#3` mit der Klasse `feature`, die nicht mehr in der Vorgabe steht, wenn `mi` das Board ansieht, dann zeigt `#1` `bug` in der Farbe der Klasse, `mi`, `ui`, `team:web`, `a,b` und „24.12.2026“, `#3` `feature` ohne Farbe und `#2` keine leere Zeile; ein Label `<img src=x onerror="window.__x=1">` steht als Text, `window.__x` bleibt ungesetzt; die Fälligkeit 2026-01-05 steht als „05.01.2026“ auch in den Zeitzonen `Pacific/Honolulu` und `Pacific/Kiritimati`; mit 20 Labels zu je 50 Zeichen scrollt das Board bei 320 px nicht waagerecht, und alle 20 Labels zu je 50 Zeichen sowie ein Verweis aus 100 Zeichen stehen vollständig, umbrochen und ohne waagerechtes Scrollen bei 320 und 360 px, ohne Kürzung (Zähler: sichtbare Labelelemente = 20). (Browser: Darstellung und DOM-Sicherheit)
 - [ ] **K3** Gegeben das Fenster von `entwicklung#1` ohne Klasse über dem Board bei `mi` und ein Server, der 2 s braucht, wenn `mi` die Klasse `bug`, das Label `ui` und die Fälligkeit 24.12.2026 speichert und das Fenster schließt, dann zeigt die Karte `#1` alle drei ohne Neuladen des Boards, je gespeichertem Feld wurde die Spalte genau einmal nachgelesen (3 Felder → 3 Lesungen), nach einer Abweisung (400) keine, und der Fokus liegt sichtbar auf der Karte. (Browser mit verzögertem Server)
 
 ### Herkunft (F0018, nach I0108)
@@ -142,7 +142,7 @@ Vorplanung aus der WBS (F0017: B0627–B0631, F0018: B0632–B0636); welche Bubb
 - `aufgabe-felder.js` `uebernimmGespeichert`: Nachlesen auch nach `klasse`, `labels`, `faellig` (heute nur `titel`).
 - `aufgabe-herkunft.js` (aus #108): Nachlesen nach jedem eigenen 200.
 
-**Bauhinweis Kollision:** I0110 (#110, B0594) erweitert dieselben Stellen (`BoardleseRepository`, `Kartenantwort`, `baueKarte`) um die Signale; wer später auf `main` kommt, führt zusammen — eine gemeinsame Zeilenfolge der Karte nach D0007.
+**Bauhinweis Kollision:** I0110 (#110, B0594) erweitert dieselben Stellen (`BoardleseRepository`, `Kartenantwort`, `baueKarte`) um die Signale; wer später auf `main` kommt, führt zusammen — die gemeinsame Zeilenfolge der Karte nach D0007 `#aufgabe-kartenmetadaten`: Nummer und Titel als ein Link, Signalzeile, Klasse, Zuständige, Labels, Fälligkeit, Herkunft, keine Leerzeilen (PO 2026-12-03). Das Signal baut #110; #52 baut die übrigen Zeilen in dieser Folge.
 
 ## Tests
 
@@ -155,8 +155,7 @@ Nach Skill `test-pyramide`: Integration gegen SQL Server für die drei Lesewege 
 
 ## Offene Fragen
 
-- **product-owner**: Zeigt die Karte alle bis zu 20 Labels, umbrochen? Empfehlung: ja, wie der Auftrag „Labels“ auf der Karte nennt; Kürzen mit „+k“ wäre eine Ausbaustufe nach Rückmeldung aus dem Gebrauch. Bis zur Antwort gilt die Empfehlung.
-- **gestalter**: D0007 `#aufgabe-kartenmetadaten` um Überlänge (20 Labels zu je 50 Zeichen, Verweis aus 100 Zeichen, 360 und 320 px) und die Zeilenfolge neben dem Signalzeichen aus I0110 (`#signale-karte` auf `karte/110`) ergänzen; Titel „Vorschau auf I0052 … nicht Teil von I0099“ auf I0052 umstellen.
+- Entschieden (PO 2026-12-03, `AI-Team/po-entscheidungen.md`): Die Karte zeigt alle bis zu 20 Labels vollständig und umbrochen, ohne „+n“; D0007 `#aufgabe-kartenmetadaten` mit Überlänge und Zeilenfolge ist freigegeben (Commit cc4d9e8).
 - **fachspezialist**: Glossareinträge „Klasse“, „Label“, „Fälligkeit“, „Herkunft“, „Anwendung“ (offen seit R00045 und R00047).
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
