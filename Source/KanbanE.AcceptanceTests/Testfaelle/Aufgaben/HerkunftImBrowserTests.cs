@@ -404,6 +404,26 @@ public sealed class HerkunftImBrowserTests
         await seite.Aufgabenfenster.IstOffenAsync();
     }
 
+    // B1, Grenze der Regel: liegt der Fokus in der Herkunft, die nichts zu verwerfen hat, geht Esc nicht still an die Beschreibung, sondern wird
+    // zum Schließwunsch — dessen Rückfrage hält das Fenster auf, der Entwurf bleibt.
+    [Test]
+    public async Task B1_Wenn_der_Fokus_in_der_Herkunft_ohne_Entwurf_liegt_dann_fragt_Esc_nach_statt_den_Beschreibungsentwurf_zu_verwerfen()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0007");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.Beschreibung.WaehleDenStiftAsync();
+        await seite.Beschreibung.FuegeEinAsync("Entwurf-X");
+        await seite.Herkunft.FokussiereEntfernenAsync("kd:I0007");
+
+        await seite.Herkunft.DrueckeAsync("Escape");
+
+        await seite.Beschreibung.ZeigtRueckfrageAsync();
+        Assert.That(await seite.Beschreibung.FeldwertAsync(), Is.EqualTo("Entwurf-X"));
+        await seite.Aufgabenfenster.IstOffenAsync();
+    }
+
     // B1, Variante „Rückfrage der Herkunft offen“: Esc wirkt wie „Weiter bearbeiten“.
     [Test]
     public async Task B1_Wenn_die_Rueckfrage_der_Herkunft_offen_ist_dann_wirkt_Esc_wie_Weiter_bearbeiten()

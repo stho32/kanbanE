@@ -146,6 +146,8 @@ internal sealed class Herkunftsabschnitt
         await _seite.Keyboard.PressAsync("Enter");
     }
 
+    public Task FokussiereEntfernenAsync(string element) => Entfernen(element).FocusAsync();
+
     public Task KlickeEntfernenAsync(string element) => Entfernen(element).ClickAsync(new() { Force = true });
 
     public Task KlickeRueckgaengigAsync() => Rueckgaengig.ClickAsync(new() { Force = true });
