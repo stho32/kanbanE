@@ -275,10 +275,15 @@ public class ArchitekturTests
     [Test]
     public void R6_der_komponentenfall_laeuft_fuer_jeden_obersten_ordner_der_bl_ohne_feste_liste()
     {
-        var obersteOrdner = _quelle.ObersteOrdner("KanbanE.BL");
+        var methode = typeof(ArchitekturTests).GetMethod(nameof(R6_die_komponenten_eines_topics_bilden_keinen_ring))!;
+        var laufendeFaelle = Testfaelle.ErsteArgumente(methode);
+        var ordnerAufDerPlatte = Directory.GetDirectories(Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL"))
+            .Where(ordner => Path.GetFileName(ordner) is not ("bin" or "obj"))
+            .Where(ordner => Directory.EnumerateFiles(ordner, "*.cs", SearchOption.AllDirectories).Any())
+            .Select(ordner => Path.GetFileName(ordner));
 
-        Assert.That(TopicsDerBl(), Is.EqualTo(obersteOrdner));
-        Assert.That(obersteOrdner, Does.Contain("Aufgaben").And.Contain("Benutzerverwaltung"), "Positivkontrolle: die Topics mit den früheren Ringen sind dabei");
+        Assert.That(laufendeFaelle, Is.EquivalentTo(ordnerAufDerPlatte));
+        Assert.That(laufendeFaelle, Does.Contain("Aufgaben").And.Contain("Benutzerverwaltung"), "Positivkontrolle: die Topics mit den früheren Ringen sind dabei");
     }
 
     [Test]
