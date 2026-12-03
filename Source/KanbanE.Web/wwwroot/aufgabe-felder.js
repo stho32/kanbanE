@@ -1832,7 +1832,8 @@
   }
 
   window.addEventListener("beforeunload", warnVorDemVerlassen);
-  kanbanE.aufgabenfenster.abschnitt({ name: "felder", ort: "daten", reihenfolge: 10, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc, haeltAuf: haeltAuf,
-    beiNeuemStand: beiNeuemStand });
+  // `kopf`: der Titeleditor steht im Kopfplatz des Fensters; Esc dort gehört diesem Abschnitt.
+  kanbanE.aufgabenfenster.abschnitt({ name: "felder", ort: "daten", kopf: true, reihenfolge: 10, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc,
+    haeltAuf: haeltAuf, beiNeuemStand: beiNeuemStand });
   kanbanE.aufgabeFelder = { tagAusDeutsch: tagAusDeutsch, anzeigeDerFaelligkeit: anzeigeDerFaelligkeit };
 }());

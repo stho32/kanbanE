@@ -359,15 +359,28 @@ public sealed class HerkunftImBrowserTests
         await seite.Felder.TiteleditorIstZuAsync();
         Assert.That(await seite.Beschreibung.FeldwertAsync(), Is.EqualTo("Entwurf-X"), "Beschreibungsentwurf bleibt bei Fokus im Titel");
 
+        await seite.Aufgabenfenster.IstOffenAsync();
+        Assert.That(herkunft.SchreibendeAnfragen(), Is.Empty);
+    }
+
+    // B1, Gegenrichtung der alten Variante Beschreibung↔Felder: Fokus im Beschreibungseditor verwirft nur die Beschreibung, der Titel bleibt.
+    // Eigener Fall: Chromium bricht ein drittes `cancel` ohne neue Nutzeraktivierung nicht mehr ab (Esc am keydown kommt mit #100).
+    [Test]
+    public async Task B1_Wenn_der_Fokus_im_Beschreibungseditor_liegt_und_ein_Titelentwurf_offen_ist_dann_verwirft_Esc_nur_die_Beschreibung()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
         await seite.Felder.WaehleDenTitelstiftAsync();
         await seite.Felder.SchreibeTitelAsync("Titel-Q");
-        await seite.Beschreibung.HaengeAnAsync("!");
+        await seite.Beschreibung.WaehleDenStiftAsync();
+        await seite.Beschreibung.FuegeEinAsync("Entwurf-X");
+
         await seite.Beschreibung.DrueckeAsync("Escape");
 
         await seite.Beschreibung.ZeigtLeerzustandAsync(true);
         Assert.That(await seite.Felder.TitelfeldwertAsync(), Is.EqualTo("Titel-Q"), "Titelentwurf bleibt bei Fokus in der Beschreibung");
         await seite.Aufgabenfenster.IstOffenAsync();
-        Assert.That(herkunft.SchreibendeAnfragen(), Is.Empty);
     }
 
     // B1, Variante „Rückfrage der Herkunft offen“: Esc wirkt wie „Weiter bearbeiten“.
@@ -452,6 +465,7 @@ public sealed class HerkunftImBrowserTests
         await seite.LadeNeuAsync();
         await herkunft.ZeigtAsync("kd:I0007");
         await fall.WennJbDenZugriffAufEntwicklungVerliertAsync();
+        herkunft.VergissAnfragen();
 
         await herkunft.EntferneMitTastaturAsync("kd:I0007");
 

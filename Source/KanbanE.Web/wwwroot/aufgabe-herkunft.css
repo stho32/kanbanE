@@ -30,3 +30,4 @@
 .herkunft-hinweis-aktionen{display:flex;margin-inline-start:auto;gap:4px;align-items:center}
 .herkunft-entscheidung{display:grid;gap:8px;padding:8px;border:1px solid var(--kd-line-strong)}
 .herkunft-entscheidung h4{margin:0}
+.herkunft-formaktionen{display:flex;flex-wrap:wrap;gap:8px}

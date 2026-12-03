@@ -18,6 +18,7 @@
     hilfe: "Enter fügt hinzu · Esc verwirft.",
     knopf: "Hinzufügen",
     knopfSendet: "Fügt hinzu …",
+    verwerfen: "Verwerfen",
     entfernen: "Entfernen",
     hinzugefuegt: "Herkunft hinzugefügt.",
     ohneAnwendung: "Keine Anwendung registriert. Erst wenn eine Anwendung registriert ist, kannst du eine Herkunft hinzufügen.",
@@ -120,6 +121,7 @@
     const titelDomElement = document.createElement("h3");
     titelDomElement.id = "aufgabe-herkunft-titel";
     titelDomElement.textContent = WORTLAUT.titel;
+    titelDomElement.tabIndex = -1;
     const statusDomElement = document.createElement("p");
     statusDomElement.id = "aufgabe-herkunft-status";
     statusDomElement.className = "herkunft-leise";
@@ -128,6 +130,7 @@
     meldungDomElement.id = "aufgabe-herkunft-meldung";
     meldungDomElement.className = "aufgabe-fehler herkunft-meldung";
     meldungDomElement.setAttribute("role", "alert");
+    meldungDomElement.tabIndex = -1;
     const formularplatzDomElement = document.createElement("div");
     formularplatzDomElement.className = "herkunft-formularplatz";
     const listenplatzDomElement = document.createElement("div");
@@ -149,8 +152,10 @@
     return zustand.platz.querySelector("." + klasse);
   }
 
-  // Zeichnet alles außer einem offenen Formular neu (das Feld behält Wert, Cursor und Fokus); der Fokus folgt einem Inhaltsschlüssel.
+  // Zeichnet alles außer einem offenen Formular neu (das Feld behält Wert, Cursor und Fokus); der Fokus folgt einem Inhaltsschlüssel,
+  // und was im Abschnitt lag, bleibt im Abschnitt, auch wenn sein Element wegfällt.
   function zeichne(fokusziel) {
+    const hatteFokus = zustand.platz.contains(document.activeElement);
     const statusDomElement = imAbschnitt("aufgabe-herkunft-status");
     statusDomElement.textContent = zustand.status;
     statusDomElement.hidden = zustand.status === "";
@@ -167,6 +172,10 @@
     }
 
     fokussiere(fokusziel);
+    const verlorFokus = hatteFokus && !zustand.platz.contains(document.activeElement);
+    if (verlorFokus) {
+      ersatzziel().focus();
+    }
   }
 
   function zeichneListe() {
@@ -217,17 +226,23 @@
 
   function zeichneAusloeser() {
     const platzDomElement = teil("herkunft-ausloeserplatz");
-    const zeigtNichts = !zustand.darfBearbeiten || zustand.formular !== null || zustand.anwendungen === null;
+    const zeigtNichts = !zustand.darfBearbeiten || zustand.anwendungen === null;
     if (zeigtNichts) {
       platzDomElement.replaceChildren();
       return;
     }
 
+    // Der Leerhinweis steht auch neben einem offenen Formular: fällt die letzte Anwendung weg, erklärt er die leere Auswahl (UX #108 M4).
     if (zustand.anwendungen.length === 0) {
       const hinweisDomElement = document.createElement("p");
       hinweisDomElement.className = "herkunft-leise herkunft-ohne-anwendung";
       hinweisDomElement.textContent = WORTLAUT.ohneAnwendung;
       platzDomElement.replaceChildren(hinweisDomElement);
+      return;
+    }
+
+    if (zustand.formular !== null) {
+      platzDomElement.replaceChildren();
       return;
     }
 
@@ -272,7 +287,8 @@
     platzDomElement.replaceChildren(hinweisDomElement);
   }
 
-  // Fokusziele als Inhaltsschlüssel (nie als Listenposition): „entfernen:<element>“, „ausloeser“, „verweis“, „auswahl“, „rueckgaengig“.
+  // Fokusziele als Inhaltsschlüssel (nie als Listenposition): „entfernen:<element>“, „ausloeser“, „verweis“, „auswahl“, „rueckgaengig“,
+  // „hinweisSchliessen“. Fehlt das Ziel nach dem Neuzeichnen, nimmt ein Ersatzziel im Abschnitt den Fokus — nie BODY (PO #101).
   function fokussiere(fokusziel) {
     if (fokusziel === null) {
       return;
@@ -290,15 +306,30 @@
       zielDomElement = imAbschnitt("aufgabe-herkunft-auswahl");
     } else if (fokusziel === "rueckgaengig") {
       zielDomElement = zustand.platz.querySelector(".herkunft-rueckgaengig");
+    } else if (fokusziel === "hinweisSchliessen") {
+      zielDomElement = zustand.platz.querySelector(".herkunft-hinweis-schliessen");
     }
 
     if (zielDomElement === null) {
-      zielDomElement = zustand.platz.querySelector(".herkunft-ausloeser, .herkunft-entfernen");
+      zielDomElement = ersatzziel();
     }
 
-    if (zielDomElement !== null) {
-      zielDomElement.focus();
+    zielDomElement.focus();
+  }
+
+  // Erst ein Bedienelement, sonst die Meldung (sie sagt, warum die Aktionen fehlen), sonst die Überschrift des Abschnitts.
+  function ersatzziel() {
+    const bedienDomElement = zustand.platz.querySelector(".herkunft-ausloeser, .herkunft-entfernen");
+    if (bedienDomElement !== null) {
+      return bedienDomElement;
     }
+
+    const meldungDomElement = imAbschnitt("aufgabe-herkunft-meldung");
+    if (!meldungDomElement.hidden) {
+      return meldungDomElement;
+    }
+
+    return imAbschnitt("aufgabe-herkunft-titel");
   }
 
   function sinnvollesZiel() {
@@ -354,6 +385,10 @@
       return "ausloeser";
     }
 
+    if (aktivDomElement.classList.contains("herkunft-hinweis-schliessen")) {
+      return "hinweisSchliessen";
+    }
+
     return null;
   }
 
@@ -400,9 +435,15 @@
     sendenDomElement.type = "submit";
     sendenDomElement.id = "aufgabe-herkunft-senden";
     sendenDomElement.className = "aufgabe-knopf herkunft-aktion";
+    // Sichtbarer Rückweg ohne Tastatur (Touch): verwirft nur diesen Entwurf, Wortlaut wie bei Beschreibung und Feldern (UX #108 M5).
+    const verwerfenDomElement = baueKnopf(WORTLAUT.verwerfen, beiVerwerfen);
+    verwerfenDomElement.id = "aufgabe-herkunft-verwerfen";
+    const aktionenDomElement = document.createElement("div");
+    aktionenDomElement.className = "herkunft-formaktionen";
+    aktionenDomElement.append(verwerfenDomElement, sendenDomElement);
     const rueckfrageplatzDomElement = document.createElement("div");
     rueckfrageplatzDomElement.className = "herkunft-rueckfrageplatz";
-    formDomElement.append(eingabenDomElement, hilfeDomElement, formfehlerDomElement, sendenDomElement, rueckfrageplatzDomElement);
+    formDomElement.append(eingabenDomElement, hilfeDomElement, formfehlerDomElement, aktionenDomElement, rueckfrageplatzDomElement);
     formDomElement.addEventListener("submit", ereignis => {
       ereignis.preventDefault();
       fuegeHinzu();
@@ -466,6 +507,7 @@
     }
 
     sendenDomElement.setAttribute("aria-disabled", String(istGesperrt));
+    imAbschnitt("aufgabe-herkunft-verwerfen").setAttribute("aria-disabled", String(istGesperrt));
   }
 
   function setzeFeldmeldung(feldId, fehlerId, meldung) {
@@ -473,6 +515,15 @@
     fehlerDomElement.textContent = meldung || "";
     fehlerDomElement.hidden = !meldung;
     imAbschnitt(feldId).setAttribute("aria-invalid", String(Boolean(meldung)));
+  }
+
+  function beiVerwerfen() {
+    const istGesperrt = zustand.sendet !== null || zustand.formular === null || zustand.formular.rueckfrage !== null;
+    if (istGesperrt) {
+      return;
+    }
+
+    verwirfFormular();
   }
 
   function verwirfFormular() {
@@ -617,6 +668,8 @@
     return "entfernen:" + ziel;
   }
 
+  // Der Fokus folgt seinem Inhaltsschlüssel durch Meldung und Nachlesen; fällt die Aktion weg, nimmt ihn ein Ersatzziel (UX #108 M2).
+  // 404 klärt das Fenster: es liest nach und zeigt seinen Rahmenzustand, wenn die Aufgabe nicht mehr da ist (UX #108 M3).
   function zeigeFehler(art, antwort) {
     const code = antwort.inhalt && antwort.inhalt.fehler;
     const formular = zustand.formular;
@@ -625,26 +678,28 @@
       return;
     }
 
+    const fokusziel = merkeFokus();
     if (antwort.status === 403) {
       zustand.meldung = WORTLAUT.ohneRecht;
-      zeichne(null);
-      liesNach("ausloeser");
+      zeichne(fokusziel);
+      liesNach();
       return;
     }
 
     if (antwort.status === 404) {
       zustand.meldung = WORTLAUT.weg;
-      zeichne(null);
+      zeichne(fokusziel);
+      kanbanE.aufgabenfenster.liesNachNichtGefunden();
       return;
     }
 
     zustand.meldung = fehlerwortlaut(art, code);
-    zeichne(null);
+    zeichne(fokusziel);
     if (art === "hinzufuegen") {
       imAbschnitt("aufgabe-herkunft-verweis").focus();
     }
 
-    liesNach(null);
+    liesNach();
   }
 
   function fehlerwortlaut(art, code) {
@@ -674,7 +729,8 @@
     imAbschnitt(fokus).focus();
   }
 
-  async function liesNach(fokusziel) {
+  // Der Fokus wird erst nach der Antwort gemerkt: dort liegt er dann wirklich.
+  async function liesNach() {
     const auftrag = zustand;
     const lauf = auftrag.lauf;
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
@@ -683,6 +739,7 @@
       return;
     }
 
+    const fokusziel = merkeFokus();
     uebernimmStand(antwort.inhalt);
     kanbanE.aufgabenfenster.uebernimmStand(antwort.inhalt);
     zeichne(fokusziel);

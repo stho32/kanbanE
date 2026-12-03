@@ -7,6 +7,7 @@
   const ORT = "aufgabenfenster";
   // Ersatztitel des Artboards: Der Dialog trägt vom Öffnen an einen Namen, bis der Aufgabentitel vorliegt (WCAG 4.1.2).
   const ERSATZTITEL = "Aufgabe";
+  const NICHT_MEHR_VERFUEGBAR = "Die Aufgabe ist nicht mehr verfügbar.";
   const fensterDomElement = document.getElementById("aufgabe-fenster");
   const nummerDomElement = document.getElementById("aufgabe-fenster-nr");
   const titeltextDomElement = document.getElementById("aufgabe-fenster-titeltext");
@@ -246,9 +247,32 @@
     });
   }
 
+  // Esc geht an den Abschnitt, in dem der Fokus liegt, auch wenn ein anderer einen Entwurf hat (Code-Review #108 B1); nimmt er es nicht,
+  // folgt der Schließwunsch mit seiner Rückfrage. Nur wenn der Fokus in keinem Abschnitt mit eigenem Esc liegt, gilt die Reihenfolge.
   function gibEscAnDieAbschnitte() {
+    const abschnittMitFokus = findeAbschnittMitFokus();
+    if (abschnittMitFokus !== undefined) {
+      return abschnittMitFokus.beiEsc();
+    }
+
     return abschnitte.some(function (abschnitt) {
       return Boolean(abschnitt.beiEsc) && abschnitt.beiEsc();
+    });
+  }
+
+  // Ein Abschnitt besitzt seinen Platz (data-abschnitt) und, wenn er sich mit `kopf` anmeldet, den Kopfplatz des Fensters.
+  function findeAbschnittMitFokus() {
+    const aktivDomElement = document.activeElement;
+    const liegtImFenster = aktivDomElement !== null && fensterDomElement.contains(aktivDomElement);
+    if (!liegtImFenster) {
+      return undefined;
+    }
+
+    const platzDomElement = aktivDomElement.closest("[data-abschnitt]");
+    const liegtImKopf = kopfplatzDomElement.contains(aktivDomElement);
+    return abschnitte.find(function (abschnitt) {
+      const liegtImPlatz = platzDomElement !== null && platzDomElement.dataset.abschnitt === abschnitt.name;
+      return Boolean(abschnitt.beiEsc) && (liegtImPlatz || (liegtImKopf && abschnitt.kopf));
     });
   }
 
@@ -276,6 +300,33 @@
     });
   }
 
+  // Ein Abschnitt bekam für die offene Aufgabe 404: das Fenster liest nach. Ist sie nicht mehr da (Zugriff entzogen, Ereignis noch
+  // unterwegs), zeigt es seinen Rahmenzustand ohne alte Daten und Aktionen, Fokus am Schließen; sonst geht der Stand an alle (UX #108 M3).
+  async function liesNachNichtGefunden() {
+    const auftrag = offen;
+    if (auftrag === null) {
+      return;
+    }
+
+    const lauf = auftrag.lauf;
+    const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+    const istNochDieselbeAnsicht = offen === auftrag && auftrag.lauf === lauf;
+    if (!istNochDieselbeAnsicht) {
+      return;
+    }
+
+    if (antwort.status === 404) {
+      leere();
+      zeigeZustand(NICHT_MEHR_VERFUEGBAR);
+      schliessenDomElement.focus();
+      return;
+    }
+
+    if (antwort.status === 200) {
+      uebernimmStand(antwort.inhalt);
+    }
+  }
+
   // Die Antwort einer eigenen Änderung trägt den neuen Stand: alle Abschnitte übernehmen ihn, damit die nächste Änderung ohne Konflikt
   // speichert (R00047 K6, „Antworten aus eigenen Änderungen aktualisieren den Stand für die übrigen Module“).
   function uebernimmStand(aufgabe) {
@@ -301,8 +352,8 @@
       ort = "daten";
     }
 
-    abschnitte.push({ name: eintrag.name, ort: ort, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige, vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc,
-      haeltAuf: eintrag.haeltAuf, beiNeuemStand: eintrag.beiNeuemStand });
+    abschnitte.push({ name: eintrag.name, ort: ort, kopf: eintrag.kopf === true, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige,
+      vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc, haeltAuf: eintrag.haeltAuf, beiNeuemStand: eintrag.beiNeuemStand });
     abschnitte.sort(function (links, rechts) {
       return links.reihenfolge - rechts.reihenfolge;
     });
@@ -440,5 +491,6 @@
   }
 
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand };
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand,
+    liesNachNichtGefunden: liesNachNichtGefunden };
 }());
