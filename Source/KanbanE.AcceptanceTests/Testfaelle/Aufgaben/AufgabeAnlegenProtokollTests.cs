@@ -12,39 +12,67 @@ public sealed class AufgabeAnlegenProtokollTests
 {
     private static string[] Mi => ["mi"];
     private const string Marke = "Prüfmarke-Zebra-4711";
+    private const int LangsamAbMillisekunden = 1000;
 
     [Test]
     public async Task Wenn_eine_Anlage_eine_Sekunde_oder_laenger_dauert_dann_steht_anfrage_langsam_fuer_POST_ohne_Titel_und_Rohpfad_und_eine_schnelle_nicht()
     {
-        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(logStufe: "Debug");
         var mi = await fall.MiAsync();
         await fall.WennEinClientAnlegtAsync(mi, "Eins", zustaendige: Mi);
         await fall.WennEinClientAnlegtAsync(mi, "Zwei", zustaendige: Mi);
-        Assert.That(await fall.ProtokollEnthaeltAsync(_ => fall.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "aufgabe.angelegt") == 2), Is.True,
-            "Positivkontrolle: beide schnellen Antworten stehen im Protokoll");
-        var langsamVorher = LangsamePosts(fall).Count;
-        Assert.That(langsamVorher, Is.LessThanOrEqualTo(1), "höchstens die erste, kalte Antwort darf auffallen, die zweite nicht");
 
         Task<Apiantwort> langsam;
         await using (await fall.HalteDieBoardtabelleGesperrtAsync())
         {
             langsam = fall.WennEinClientAnlegtAsync(mi, Marke, zustaendige: Mi);
+            // Erzeugt eine langsame Anfrage; das Urteil nutzt ausschließlich die gemessene Serverdauer.
             await Task.Delay(1500);
         }
 
         var antwort = await langsam;
         AufgabeAnlegen.DannIstAngelegt(antwort, "entwicklung#3", Marke, "Zu erledigen", "mi");
-        Assert.That(await fall.ProtokollEnthaeltAsync(_ => LangsamePosts(fall).Count == langsamVorher + 1), Is.True, string.Join(" | ", fall.Konsolenausgabe()));
-        var zeile = LangsamePosts(fall).Last();
+        await fall.WennDerServerGeordnetBeendetWirdAsync();
+
+        var protokoll = fall.Konsolenprotokoll();
+        var anlagen = protokoll.Where(zeile => zeile.Ereignis == "aufgabe.angelegt").ToArray();
+        Assert.That(anlagen.Select(zeile => zeile.Zahl("nummer")), Is.EqualTo(new[] { 1, 2, 3 }));
+        var warnungen = protokoll.Where(zeile => IstPostEreignis(zeile, "anfrage.langsam")).ToLookup(zeile => zeile.Anfrage);
+        PruefeWarnungJePost(protokoll, anlagen, warnungen);
+
+        var gesperrteAnlage = anlagen.Single(zeile => zeile.Zahl("nummer") == 3);
+        Assert.That(warnungen[gesperrteAnlage.Anfrage], Has.Exactly(1).Items, "Die gesperrte Anlage hat genau eine Warnung");
+        var zeile = warnungen[gesperrteAnlage.Anfrage].Single();
         Assert.Multiple(() =>
         {
             Assert.That(zeile.Stufe, Is.EqualTo("Warning"));
             Assert.That(zeile.Zahl("status"), Is.EqualTo(201));
             Assert.That(zeile.Text("route"), Is.EqualTo("/api/aufgaben"), "die Vorlage der Route");
-            Assert.That(zeile.Zahl("dauer_ms"), Is.GreaterThanOrEqualTo(1000));
+            Assert.That(zeile.Zahl("dauer_ms"), Is.GreaterThanOrEqualTo(LangsamAbMillisekunden));
+            Assert.That(zeile.Hat("pfad"), Is.False, "kein Rohpfad");
             Assert.That(zeile.Roh, Does.Not.Contain(Marke), "kein Titel");
         });
     }
+
+    private static void PruefeWarnungJePost(IReadOnlyList<Protokollzeile> protokoll, Protokollzeile[] anlagen, ILookup<string, Protokollzeile> warnungen)
+    {
+        var antworten = protokoll.Where(zeile => IstPostEreignis(zeile, "anfrage.beantwortet")).ToArray();
+        var anfragen = antworten.Select(zeile => zeile.Anfrage).ToArray();
+        Assert.That(anfragen, Is.All.Not.Empty);
+        Assert.That(anfragen, Is.Unique);
+        Assert.That(anfragen, Is.SupersetOf(anlagen.Select(zeile => zeile.Anfrage)), "Antwortzeile je Anlage");
+        Assert.That(anfragen, Is.SupersetOf(warnungen.Select(gruppe => gruppe.Key)), "Keine Warnung ohne Antwortzeile");
+        foreach (var antwort in antworten)
+        {
+            var dauer = antwort.Zahl("dauer_ms");
+            Assert.That(dauer, Is.Not.Null, "Gemessene Dauer der Antwort");
+            var erwartet = Convert.ToInt32(dauer >= LangsamAbMillisekunden);
+            Assert.That(warnungen[antwort.Anfrage], Has.Exactly(erwartet).Items, $"{antwort.Anfrage}: POST mit {dauer} ms");
+        }
+    }
+
+    private static bool IstPostEreignis(Protokollzeile zeile, string ereignis) =>
+        zeile.Ereignis == ereignis && zeile.Text("methode") == "POST";
 
     [Test]
     public async Task Wenn_angelegt_oder_abgewiesen_wird_dann_nennt_jede_aufgabe_Zeile_den_Benutzer_und_nur_die_413_ist_eine_Warnung()
@@ -107,7 +135,4 @@ public sealed class AufgabeAnlegenProtokollTests
 
     private static List<Protokollzeile> Aufgabenzeilen(AufgabeAnlegen fall) =>
         fall.Konsolenprotokoll().Where(zeile => zeile.Ereignis.StartsWith("aufgabe.", StringComparison.Ordinal)).ToList();
-
-    private static List<Protokollzeile> LangsamePosts(AufgabeAnlegen fall) =>
-        fall.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.langsam" && zeile.Text("methode") == "POST").ToList();
 }
