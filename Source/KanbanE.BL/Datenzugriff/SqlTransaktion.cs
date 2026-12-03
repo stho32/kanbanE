@@ -20,9 +20,14 @@ public sealed class SqlTransaktion
     }
 
     internal async Task<List<T>> LiesAsync<T>(string sql, IReadOnlyCollection<Abfrageparameter> parameter,
-        Func<SqlDataReader, T> liesZeile, CancellationToken ct)
+        Func<SqlDataReader, T> liesZeile, CancellationToken ct, int? befehlsfristInSekunden = null)
     {
         await using var befehl = ErzeugeBefehl(sql, parameter);
+        if (befehlsfristInSekunden is int sekunden)
+        {
+            befehl.CommandTimeout = sekunden;
+        }
+
         await using var leser = await befehl.ExecuteReaderAsync(ct);
         var zeilen = new List<T>();
         while (await leser.ReadAsync(ct))

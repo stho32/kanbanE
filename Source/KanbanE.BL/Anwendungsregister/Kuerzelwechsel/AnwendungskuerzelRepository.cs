@@ -55,14 +55,19 @@ internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge
         return zahlen.Single() > 0;
     }
 
-    internal async Task<Anwendungskuerzelfolgen> ZaehleFolgenAsync(AnwendungskuerzelZiel ziel, CancellationToken ct)
+    internal Task<Anwendungskuerzelfolgen> ZaehleFolgenAsync(AnwendungskuerzelZiel ziel, CancellationToken ct) =>
+        _zugriff.MitVerbindungAsync(verbindungszeichenfolge,
+            verbindung => verbindung.InTransaktionAsync(tx => ZaehleFolgenAsync(tx, ziel, ct), ct), ct);
+
+    internal static async Task<Anwendungskuerzelfolgen> ZaehleFolgenAsync(
+        SqlTransaktion tx, AnwendungskuerzelZiel ziel, CancellationToken ct)
     {
         var kuerzel = ziel.Anwendung.Kuerzel;
         Abfrageparameter[] parameter = [new("@AnwendungId", ziel.Id), new("@AmAnfang", $"{kuerzel}:%"),
             new("@NachGrenze", $"%[^a-z0-9]{kuerzel}:%")];
-        var zahlen = await _zugriff.MitVerbindungAsync(verbindungszeichenfolge, verbindung =>
-            verbindung.LiesAsync(ZaehleFolgen, parameter, leser => new Anwendungskuerzelfolgen(
-                leser.GetInt32(0), leser.GetInt32(1), leser.GetInt32(2)), ct), ct);
+        const int timeoutFuerInstanzweiteTextsucheInSekunden = 120;
+        var zahlen = await tx.LiesAsync(ZaehleFolgen, parameter, leser => new Anwendungskuerzelfolgen(
+            leser.GetInt32(0), leser.GetInt32(1), leser.GetInt32(2)), ct, timeoutFuerInstanzweiteTextsucheInSekunden);
         return zahlen.Single();
     }
 
