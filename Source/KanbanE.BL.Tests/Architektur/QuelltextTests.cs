@@ -7,21 +7,18 @@ public sealed class QuelltextTests
     [Test]
     public void P4_Wenn_Klammern_in_Literalen_und_Kommentaren_vor_dem_Typ_stehen_dann_ist_nur_der_aeussere_Typ_auf_oberster_Ebene()
     {
-        const string quelltext = """"
-            namespace T;
-            var a = '{';
-            var b = "}";
-            var c = @"{";
-            var d = """
-                {
-                """;
-            // {
-            /* { */
-            public sealed record Oben
-            {
-                public sealed record Innen;
-            }
-            """";
+        const string quelltext =
+            "namespace T;\n" +
+            "var a = '{';\n" +
+            "var b = \"}\";\n" +
+            "var c = @\"{\";\n" +
+            "var d = \"\"\"\n    {\n    \"\"\";\n" +
+            "// {\n" +
+            "/* { */\n" +
+            "public sealed record Oben\n" +
+            "{\n" +
+            "    public sealed record Innen;\n" +
+            "}\n";
 
         var typen = Quelltext.TypenAufObersterEbene(quelltext);
 
