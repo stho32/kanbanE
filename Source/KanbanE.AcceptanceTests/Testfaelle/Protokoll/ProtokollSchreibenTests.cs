@@ -289,6 +289,53 @@ public class ProtokollSchreibenTests
     }
 
     [Test]
+    public async Task Wenn_die_methode_sehr_lang_ist_dann_steht_andere_und_nichts_vom_aufrufer_in_jeder_zeile_dieser_anfrage()
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Debug");
+        var lang = "MARKEMETHODE217" + new string('X', 5985);
+        Assert.That(lang, Has.Length.EqualTo(6000), "Positivkontrolle: die gesendete Methode hat 6 000 Zeichen");
+
+        var ohneAnmeldung = await lauf.WennGesendetWirdAsync(new Apianfrage(new HttpMethod(lang), ProtokollSchreiben.Boardpfad));
+        var mitFremderHerkunft = await lauf.WennMitFremderHerkunftGesendetWirdAsync(lang, ProtokollSchreiben.Boardpfad);
+        await lauf.WarteBisAsync(ansicht => MitMethode(ansicht.KonsoleAlsZeilen).Count >= 5 && MitMethode(ansicht.DateiAlsZeilen).Count >= 5);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        Assert.That(ohneAnmeldung.Status, Is.EqualTo(401), "wird abgewiesen");
+        Assert.That(mitFremderHerkunft.Status, Is.EqualTo(403));
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            var betroffene = MitMethode(zeilen);
+            Assert.That(betroffene.Select(zeile => zeile.Ereignis), Is.EquivalentTo(new[]
+            {
+                "anfrage.abgewiesen", "anfrage.beantwortet", "herkunft.abgewiesen", "anfrage.abgewiesen", "anfrage.beantwortet"
+            }));
+            foreach (var zeile in betroffene)
+            {
+                Assert.That(zeile.Text("methode"), Is.EqualTo("andere"), zeile.Ereignis);
+                Assert.That(zeile.Roh.Length, Is.LessThan(1024), zeile.Ereignis);
+            }
+        }
+
+        Assert.That(ansicht.KonsoleAlsZeilen.Concat(ansicht.DateiAlsZeilen).Select(zeile => zeile.Roh), Has.None.Contain("MARKEMETHODE217"));
+    }
+
+    [TestCase("POST")]
+    [TestCase("post")]
+    public async Task Wenn_eine_bekannte_methode_in_beliebiger_schreibweise_kommt_dann_steht_sie_in_grossbuchstaben(string methode)
+    {
+        await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
+
+        await lauf.WennGesendetWirdAsync(new Apianfrage(new HttpMethod(methode), ProtokollSchreiben.Boardpfad));
+        await lauf.WarteBisAsync(ansicht => ansicht.AnzahlAbweisungenInKonsoleUndDatei() >= 1);
+        var ansicht = await lauf.BeendeUndLiesDasProtokollAsync();
+
+        foreach (var zeilen in new[] { ansicht.KonsoleAlsZeilen, ansicht.DateiAlsZeilen })
+        {
+            Assert.That(ansicht.Abweisungen(zeilen).Select(zeile => zeile.Text("methode")), Is.EqualTo(new[] { "POST" }));
+        }
+    }
+
+    [Test]
     public async Task Wenn_die_instanz_geordnet_beendet_wird_dann_steht_start_beendet_in_konsole_und_datei()
     {
         await using var lauf = await ProtokollSchreiben.GegebenEineEingerichteteInstanzMitLogStufeAsync("Information");
@@ -412,6 +459,11 @@ public class ProtokollSchreibenTests
     private static List<Protokollzeile> LangeZeilen(IReadOnlyList<Protokollzeile> zeilen)
     {
         return zeilen.Where(zeile => zeile.Zahl("pfad_laenge") > 100).ToList();
+    }
+
+    private static List<Protokollzeile> MitMethode(IReadOnlyList<Protokollzeile> zeilen)
+    {
+        return zeilen.Where(zeile => zeile.Text("pfad") == ProtokollSchreiben.Boardpfad && zeile.Ereignis != "api.endpunkt").ToList();
     }
 
     private static List<Protokollzeile> Beantwortet(IReadOnlyList<Protokollzeile> zeilen, string pfad)
