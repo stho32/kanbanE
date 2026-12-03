@@ -243,6 +243,8 @@
         return { text: "Der Titel ist zu lang — höchstens 100 Zeichen.", amFeld: true };
       case "board.titel-ohne-adresse":
         return { text: "Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.", amFeld: true };
+      case "board.titel-ungueltig":
+        return { text: "Gib einen Titel mit 1 bis 100 Zeichen ohne Steuerzeichen ein.", amFeld: true };
       default:
         return bestaetigterFehlschlag();
     }

@@ -1,5 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Boards;
 using KanbanE.AcceptanceTests.Treiber;
+using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
@@ -9,6 +10,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 public sealed class BoardAnlegenImBrowserTests
 {
     private const string OhneAdresse = "Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.";
+    private const string TitelUngueltig = "Gib einen Titel mit 1 bis 100 Zeichen ohne Steuerzeichen ein.";
     private const string Unbestaetigt = "Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem angelegt worden sein.";
 
     [TestCase(true)]
@@ -18,6 +20,26 @@ public sealed class BoardAnlegenImBrowserTests
         await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
         await fall.DannKannMiEinBoardAnlegenAsync(imBrowser, "Entwicklung", "entwicklung");
 
+        await fall.DannSindBoardsGespeichertAsync(1);
+    }
+
+    // R00061 US-3, K3, B0692: Fehlerpfad durch die Oberfläche (Wortlaut PO 2026-12-03).
+    [Test]
+    public async Task Wenn_mi_einen_Titel_mit_Richtungsumschalter_einsetzt_dann_steht_der_Fehler_am_Feld_und_Entwicklung_2_entsteht_danach()
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        var boards = seite.Boardumschalter;
+
+        await fall.WennMiImUmschalterAnlegtAsync(boards, "A\u202EB");
+
+        await boards.ZeigtFehlerAsync(TitelUngueltig, "A\u202EB", true);
+        await Assertions.Expect(boards.Titelfeld).ToHaveAttributeAsync("aria-invalid", "true");
+        await Assertions.Expect(boards.Titelfeld).ToHaveAttributeAsync("aria-describedby", "board-titel-hilfe board-fehler");
+        await fall.DannSindBoardsGespeichertAsync(0);
+        await boards.Titelfeld.FillAsync("Entwicklung 2");
+        await boards.SendeAsync();
+        await boards.ZeigtAngelegtAsync("Entwicklung 2");
         await fall.DannSindBoardsGespeichertAsync(1);
     }
 
