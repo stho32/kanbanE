@@ -10,7 +10,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 [Category("Browser")]
 public sealed class AnsichtenImBrowserTests
 {
-    private static readonly string[] VierAnsichten = ["Inhalt", "Zeiten", "Details", "Verlauf"];
+    private static IReadOnlyList<string> VierAnsichten => ["Inhalt", "Zeiten", "Details", "Verlauf"];
 
     public enum Nutzer
     {
@@ -378,7 +378,7 @@ public sealed class AnsichtenImBrowserTests
     }
 
     // Pure Auswahl (B0547), in einer Seite abgetastet: (Liste der Antwort als JSON, angemeldete Module, erwartete Einträge „name:titel“).
-    private static readonly (string Fall, string Antwort, string[] Angemeldet, string Erwartet)[] Auswahlfaelle =
+    private static IReadOnlyList<(string Fall, string Antwort, string[] Angemeldet, string Erwartet)> Auswahlfaelle =>
     [
         ("Reihenfolge und Titel", "[\"inhalt\",\"zeiten\",\"details\",\"verlauf\"]", ["inhalt", "zeiten", "details", "verlauf"],
             "inhalt:T-inhalt,zeiten:T-zeiten,details:T-details,verlauf:T-verlauf"),
