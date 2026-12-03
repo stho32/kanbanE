@@ -85,10 +85,14 @@ Als Superadmin möchte ich je Anwendung die Klon-Adresse sehen und ihre Remotes 
   - Kürzel geändert: N = 1 „Diese Änderung wirkt auf 1 Anwendung: Agenten sehen sofort das neue Kürzel.“, N ≥ 2 „Diese Änderung wirkt auf N Anwendungen: Agenten sehen sofort das neue Kürzel.“
   - beides geändert: N = 1 „Diese Änderung wirkt auf 1 Anwendung: Agenten erhalten sofort die neue Klon-Adresse und sehen das neue Kürzel.“, N ≥ 2 „Diese Änderung wirkt auf N Anwendungen: Agenten erhalten sofort die neuen Klon-Adressen und sehen das neue Kürzel.“
 - Dauerhafte Feldhilfe unter Basis: „Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.“ Abweisung `remote.basis-zugangsdaten` am Feld Basis (`alert`, die Eingabe bleibt): „Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.“ `remote.basis-ungueltig` behält einen eigenen, allgemeinen Satz zur Form; beide Sätze werden nicht gemischt.
-- Entfernen mit Bestätigung; 409 `remote.verwendet` steht in der Zeile mit der Zahl.
-- Abschnitt „Anwendungen“: Klon-Adresse je Anwendung als Text mit „Kopieren“; Zuordnungen mit Remote-Auswahl (aus der Liste der Remotes), Pfad, „klonen von“ als Radiogruppe, Vorschau, Zeile hinzufügen und entfernen; Speichern sendet die ganze Liste.
+- Entfernen mit Bestätigung: „Git-Remote „<kürzel>“ entfernen?“ / „Der Remote wird aus dem Register entfernt.“, Abbrechen zuerst fokussiert. 409 `remote.verwendet` steht in der Zeile (N aus der Serverantwort): N = 1 „Der Remote „<kürzel>“ wird von 1 Anwendung verwendet. Entferne zuerst die Zuordnung.“, N ≥ 2 „Der Remote „<kürzel>“ wird von N Anwendungen verwendet. Entferne zuerst die Zuordnungen.“
+- Abschnitt „Anwendungen“: Klon-Adresse je Anwendung als Text mit „Kopieren“; Zuordnungen mit Remote-Auswahl (aus der Liste der Remotes), Pfad, „klonen von“ als Radiogruppe, Vorschau, Zeile hinzufügen und entfernen; Speichern sendet die ganze Liste. Die Zuordnungen stehen im eigenen Dialog „Remotes · <Name> (<Kürzel>)“, geöffnet über die Zeilenaktion „Remotes“; „Ändern“ enthält Name und Notiz; jeder Dialog speichert nur seinen Umfang.
 - Der Repository-Text heißt in der Maske „Notiz“.
 - Der Browser prüft keine Adresse; die Vorschau ist reine Verkettung, jede Abweisung kommt vom Server und steht am betroffenen Feld.
+- Wortlaute (PO 2026-12-03, bindend wie im Artboard D0004):
+  - Git-Remotes: Leerhinweis „Noch keine Git-Remotes eingetragen.“; Ladefehler „Die Git-Remotes konnten nicht geladen werden.“ mit „Erneut versuchen“; `remote.basis-ungueltig` „Die Basis hat keine zulässige Form. Verwende eine der unten gezeigten Formen.“; „Dieses Kürzel ist bereits vergeben.“; „Dieser Name ist bereits vergeben.“; 404 „Der Remote „<kürzel>“ wurde inzwischen entfernt.“ mit „Neu laden“.
+  - Dialog „Remotes“: Einleitung „Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.“; „Zeile hinzufügen“; „Zeile entfernen“; „Vorschau der Klon-Adresse“, ohne Klonquelle „Wähle zuerst „klonen von“.“; Radiogruppe ohne Wahl „Wähle genau eine Zeile als Klonquelle.“; `anwendung.pfad-ungueltig` „Trage einen relativen Git-Pfad ohne „..“ ein.“; `anwendung.remote-unbekannt` „Dieser Remote ist nicht mehr verfügbar.“ mit „Neu laden“ (der entfernte Remote ist nicht mehr wählbar, der Pfad bleibt); Senden „Zuordnungen werden gespeichert …“; „Keine Notiz.“
+  - Liste der Anwendungen: „Klon-Adresse“; „Keine Klon-Adresse.“; „Kopieren“ (nur bei vorhandener Klon-Adresse); „Kopiert.“
 
 ## Nicht-funktionale Anforderungen
 - Sicherheit: Name, Basis, Pfad, Vorschau und Klon-Adresse nur als Text (`textContent`), nie als Link, `src` oder Markup; „Kopieren“ ist keine Navigation.
@@ -101,7 +105,7 @@ In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler i
 ### Git-Remotes in der Maske pflegen (I0204)
 - [ ] **K1** Gegeben `github` (0 Anwendungen) und `gitnas` (1), wenn der Superadmin den Abschnitt „Git-Remotes“ öffnet und `gitlab` „GitLab“ mit `git@gitlab.com:team/` anlegt, dann zeigt die Liste `github` 0, `gitlab` 0, `gitnas` 1 mit Name und Basis, der Fokus steht auf `gitlab`; ohne Remote steht der Leerhinweis; ein Name `<img src=x onerror=alert(1)>` erscheint als Text, und der Abschnitt enthält kein `<a>` mit Name oder Basis. Heute rot: den Abschnitt gibt es nicht. (US-1; Browser)
 - [ ] **K2** Gegeben `gitnas` mit 1 Anwendung und `github` mit 0, wenn der Superadmin die Basis von `gitnas` ändert, dann steht vor dem Speichern „Diese Änderung wirkt auf 1 Anwendung: Agenten erhalten sofort die neue Klon-Adresse.“ (Hinweiszeile, kein Bestätigungsschritt) und nach dem Speichern die neue Basis in der Liste; bei `github` (0 Anwendungen) und bei einer Änderung des Namens allein steht kein solcher Hinweis, und setzt der Benutzer die Basis zurück, verschwindet er; eine Basis mit Zugangsdaten (auch `ssh://ghp_abc@github.com/o/`) zeigt am Feld Basis als `alert` den Satz „Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.“, `ext::sh -c x` den allgemeinen Satz zur Form, unter dem Feld steht dauerhaft „Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.“, die Eingaben bleiben, Doppelklick sendet einmal. (US-1, US-2; Browser mit verzögertem Fake)
-- [ ] **K3** Gegeben `gitnas` mit 1 Anwendung und `github` mit 0, wenn der Superadmin `github` nach Bestätigung entfernt, dann fehlt die Zeile; entfernt er `gitnas`, steht in der Zeile „von 1 Anwendung verwendet“, und `gitnas` bleibt; Abbrechen sendet nichts (Anfragezähler 0); wurde `github` in einem zweiten Tab entfernt, zeigt Ändern oder Entfernen den Hinweis mit dem Ausweg „neu laden“, und nach dem Neuladen fehlt die Zeile. (US-3; Browser mit zwei Sitzungen)
+- [ ] **K3** Gegeben `gitnas` mit 1 Anwendung und `github` mit 0, wenn der Superadmin `github` nach Bestätigung entfernt, dann fehlt die Zeile; entfernt er `gitnas`, steht in der Zeile „von 1 Anwendung verwendet“ (bei 2 Anwendungen „von 2 Anwendungen verwendet“, „Entferne zuerst die Zuordnungen.“), und `gitnas` bleibt; Abbrechen sendet nichts (Anfragezähler 0); wurde `github` in einem zweiten Tab entfernt, zeigt Ändern oder Entfernen den Hinweis mit dem Ausweg „neu laden“, und nach dem Neuladen fehlt die Zeile. (US-3; Browser mit zwei Sitzungen)
 
 ### Zuordnungen in der Maske pflegen (I0205)
 - [ ] **K4** Gegeben `gw` ohne Zuordnung, wenn der Superadmin für `gw` `github` + `gitreviewA.git` als „klonen von“ und `gitnas` + `gitreviewA.git` zuordnet, dann zeigt die Vorschau vor dem Speichern `git@github.com:organisation/gitreviewA.git`, das Speichern sendet die Liste genau einmal, und die Liste der Anwendungen zeigt bei `gw` diese Klon-Adresse als Text; „Kopieren“ legt genau sie in die Zwischenablage und meldet „Kopiert.“; eine Anwendung ohne Zuordnung bietet kein „Kopieren“. (US-4; Browser)
@@ -137,9 +141,10 @@ In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler i
 - **Neuer Abschnitt „Git-Remotes“** nach dem Abschnitt „Anwendungen“ (oder davor, Wahl des gestalter), Zustände: Liste, leer, lädt, Ladefehler, Anlegen, Ändern mit Hinweis „wirkt auf N Anwendungen“ (N = 1 und N = 0), Abweisung Zugangsdaten (eigener Satz), Abweisung Form, 409 vergeben (Kürzel, Name), Bestätigung Entfernen, 409 „von N Anwendungen verwendet“ in der Zeile, 404 nach fremdem Entfernen mit „neu laden“, Fremdtext im Namen.
 - **Hilfetext** zur Basis: die drei Formen mit Beispiel (`ssh://gitnas/srv/git/`, `git@github.com:organisation/`, `https://github.com/organisation/`), „endet auf `/` (bzw. `:`)“, und dauerhaft, wörtlich: „Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.“
 - **Folgenhinweis** (Wortlaute siehe Funktionale Anforderungen): eine `status`-Zeile im Dialog „Ändern“, keine Bremse, kein Bestätigungsschritt; zu zeichnen: Basis geändert N = 1 und N ≥ 2, Kürzel geändert, beides geändert, ohne Hinweis bei N = 0 und bei Name allein, Hinweis verschwindet beim Zurücksetzen.
-- **Abschnitt „Anwendungen“**: Spalte bzw. Zeile Klon-Adresse in Festschrift als Text mit „Kopieren“ und „Kopiert.“; Zuordnungen im Dialog „Ändern“ oder in einem eigenen Dialog „Remotes“ (Wahl des gestalter): Zeilen mit Remote-Auswahl, Pfad, „klonen von“ als Radiogruppe, Vorschau der Adresse, „Zeile hinzufügen“, „Zeile entfernen“; Zustände leer (keine Zuordnung), eine, zwei, Fehler am Pfad, Fehler an der Radiogruppe, Remote unbekannt mit „neu laden“, sendet.
+- **Abschnitt „Anwendungen“**: Spalte bzw. Zeile Klon-Adresse in Festschrift als Text mit „Kopieren“ und „Kopiert.“; Zuordnungen im eigenen Dialog „Remotes“ (entschieden, PO #203; Wahl erledigt): Zeilen mit Remote-Auswahl, Pfad, „klonen von“ als Radiogruppe, Vorschau der Adresse, „Zeile hinzufügen“, „Zeile entfernen“; Zustände leer (keine Zuordnung), eine, zwei, Fehler am Pfad, Fehler an der Radiogruppe, Remote unbekannt mit „neu laden“, sendet.
 - Der Repository-Text heißt „Notiz“ und steht unter den Zuordnungen.
 - Jeder Zustand hell, dunkel und 360 px; die Wortlaute gibt der product-owner frei.
+- Artboard freigegeben (PO #203, `AI-Team/po-entscheidungen.md` Z. 153, mit Änderung nur im Wortlaut „in Gebrauch“ bei N ≥ 2, Commit 4822e61): die Voraussetzung für B0666 und B0670 ist erfüllt. Die Alternative `#anwendung-remotes-alternative` entfällt und wird nicht gebaut.
 
 ## Tests
 **Unit:** keine — die Oberfläche hat keine eigene Regel (keine Adressprüfung im Browser).
@@ -147,15 +152,15 @@ In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler i
 **E2E (Browser):** K1–K6 mit verzögertem Fake für Senden und veraltete Antworten, zwei Sitzungen für fremdes Entfernen, Fremdtext, Tastatur, Darstellung.
 
 ## Abhängigkeiten
-- Abhängig von: R00056 (I0202), R00057 (I0203), Artboard D0004 mit den Abschnitten oben (gestalter, Freigabe product-owner)
+- Abhängig von: R00056 (I0202), R00057 (I0203), Artboard D0004 mit den Abschnitten oben (gestalter; Freigabe product-owner erteilt 2026-12-03)
 - Blockiert: —
 
 ## Offene Fragen
-- gestalter/product-owner: Zuordnungen im Dialog „Ändern“ der Anwendung oder in einem eigenen Dialog — Empfehlung: eigener Dialog „Remotes“, weil der Dialog „Ändern“ sonst Name, Notiz und eine Liste mischt; Wahl beim gestalter.
+- Entschieden (PO #203, `AI-Team/po-entscheidungen.md` Z. 152): eigener Dialog „Remotes“.
 - fachspezialist: Glossar „Git-Remote“, „Zuordnung“, „Klon-Adresse“.
 
 ## Manuelle Vorbereitungstätigkeiten
-- Artboard D0004 ergänzen (gestalter), Freigabe durch den product-owner vor B0666 und B0670.
+- Artboard D0004 ergänzen (gestalter), Freigabe durch den product-owner vor B0666 und B0670 — erledigt 2026-12-03.
 
 ## Manuelle Nachbereitungstätigkeiten
 - Keine.
