@@ -80,6 +80,13 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_in_irgendein_einzeiliges_Feld_Richtungs_Nullbreiten_Trenn_oder_Steuerzeichen_sendet_dann_400_mit_dem_Code_des_Felds()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeEinzeilerUeberJedesFeldAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_eine_Antwort_nach_der_Beschreibung_liest_dann_passt_ihr_Schema_zur_echten_Antwort()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();

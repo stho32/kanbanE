@@ -23,6 +23,15 @@ internal sealed partial class Beschreibungspruefung
         proben.DannStehtJedeAbweisungOhneFehlschlagImProtokoll();
     }
 
+    // R00061 K5, Abtastung (d): jedes als einzeilig markierte Feld jedes Wegs mit Körper.
+    public async Task PruefeEinzeilerUeberJedesFeldAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var proben = new Koerperproben(_api, instanz);
+        await proben.PruefeAsync(dokument, proben.TasteDieEinzeilerAbAsync);
+        proben.DannWurdeJedesEinzeiligeFeldAbgetastet();
+    }
+
     // R00060 K4, Angriffsmatrix I0207 E3: die Feldart je Zeichenkettenfeld jedes Körperschemas.
     public async Task PruefeFeldartenAsync()
     {
@@ -94,6 +103,7 @@ internal sealed partial class Beschreibungspruefung
         private readonly Dictionary<(string Methode, string Pfad), JsonElement> _antworten = [];
         private string? _sitzung;
         private int _abtastungen;
+        private readonly List<string> _einzeiligeFelder = [];
 
         public async Task PruefeAsync(JsonElement dokument, Func<JsonElement, Koerperbeispiel, string, string, Task> probe)
         {
@@ -170,6 +180,54 @@ internal sealed partial class Beschreibungspruefung
             }
 
             Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
+        }
+
+        // (d) je einzeiligem Feld vier Verstöße einzeln; die Antwort trägt den Code dieses Felds, nie 2xx, nie 5xx.
+        public async Task TasteDieEinzeilerAbAsync(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
+        {
+            var weg = $"{beispiel.Weg.Methode} {pfad}";
+            var vorher = await LesesichtAsync(dokument);
+            var vorlage = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
+            string[] verstoesse = [@"Al\u202Epha", @"Alpha\u200B", @"Al\u2028pha", @"Al\u0007pha"];
+            var einzeilig = beispiel.Feldarten.Where(eintrag => eintrag.Art == Einzeilig).Select(eintrag => eintrag.Feld).ToHashSet();
+            var felder = Zeichenkettenfelder(dokument, KoerperschemasAus(dokument)[beispiel.Weg]).Where(feld => einzeilig.Contains(feld.Name));
+            foreach (var feld in felder)
+            {
+                _einzeiligeFelder.Add($"{beispiel.Weg.Methode} {beispiel.Weg.Pfad} {feld.Name}");
+                foreach (var verstoss in verstoesse)
+                {
+                    var antwort = await api.SendeBytesAsync(beispiel.Weg.Methode, pfad, MitWert(vorlage, feld, verstoss), Sitzung(beispiel.Anonym));
+                    var fall = $"{weg} {feld.Name} = {verstoss}: {antwort.Status} {antwort.Inhalt}";
+                    Assert.That(antwort.Status, Is.EqualTo(400), fall);
+                    var code = BeschreibungApi.LiesJson(antwort).GetProperty("fehler").GetString() ?? "";
+                    var istCodeDesFelds = code.EndsWith("ungueltig", StringComparison.Ordinal) && code != "anfrage.ungueltig"
+                        && code.Contains(feld.Name, StringComparison.Ordinal);
+                    Assert.That(istCodeDesFelds, Is.True, fall);
+                }
+            }
+
+            Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
+        }
+
+        public void DannWurdeJedesEinzeiligeFeldAbgetastet()
+        {
+            var erwartet = Beispiele(this)
+                .SelectMany(beispiel => beispiel.Feldarten.Where(eintrag => eintrag.Art == Einzeilig)
+                    .Select(eintrag => $"{beispiel.Weg.Methode} {beispiel.Weg.Pfad} {eintrag.Feld}"));
+            Assert.That(_einzeiligeFelder, Is.EquivalentTo(erwartet), "jedes einzeilige Feld der Tabelle wurde geprobt");
+        }
+
+        private static byte[] MitWert(JsonObject vorlage, Zeichenkettenfeld feld, string maskiert)
+        {
+            var koerper = vorlage.DeepClone().AsObject();
+            JsonNode wert = JsonValue.Create("__einzeiler__");
+            if (feld.IstListe)
+            {
+                wert = new JsonArray(JsonValue.Create("__einzeiler__"));
+            }
+
+            koerper[feld.Name] = wert;
+            return Koerper.Text(koerper.ToJsonString().Replace("__einzeiler__", maskiert, StringComparison.Ordinal));
         }
 
         public void DannStehtJedeAbweisungOhneFehlschlagImProtokoll()
@@ -304,9 +362,9 @@ internal sealed partial class Beschreibungspruefung
                 () => (KlassenApi.Pfad + "/probe", """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""),
                 [("bezeichnung", Einzeilig), ("farbe", Form)]);
             yield return new(("POST", "/api/anwendungen"), () => ("/api/anwendungen", """{"kuerzel":"probe","name":"Probe"}"""),
-                [("kuerzel", Form), ("name", Einzeilig), ("repository", Form)]);
+                [("kuerzel", Form), ("name", Einzeilig), ("repository", Einzeilig)]);
             yield return new(("PUT", "/api/anwendungen/{kuerzel}"), () => ("/api/anwendungen/probe", """{"name":"Geänderte Probe"}"""),
-                [("name", Einzeilig), ("repository", Form)]);
+                [("name", Einzeilig), ("repository", Einzeilig)]);
             yield return new(("PUT", BeschreibungApi.Passwortweg),
                 () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""),
                 [("bisheriges", Geheim), ("neues", Geheim)]);
