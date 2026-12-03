@@ -26,6 +26,9 @@ internal sealed class Einzeilerfelder(BenutzerAnlegen anlegen) : IAsyncDisposabl
         return antwort.Inhalt;
     }
 
+    public int AnzahlFehlgeschlagenerAnfragen() =>
+        anlegen.Instanz.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen");
+
     public Task<int> AnzahlPersonenAsync() => anlegen.AnzahlPersonenAsync();
 
     public Task<int> AnzahlBenutzerAsync() => anlegen.AnzahlBenutzerAsync();
@@ -46,6 +49,20 @@ internal sealed class Einzeilerfelder(BenutzerAnlegen anlegen) : IAsyncDisposabl
     {
         Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
         return BenutzerAnlegen.TextfeldAus(antwort, feld);
+    }
+
+    // U+FFFE kommt als JSON-Escape oder als rohe Bytes EF BF BE; in den Quelltext schreiben wir ihn nie hinein (Testadapter ersetzt ihn).
+    public const char Nichtzeichen = (char)0xFFFE;
+
+    public static (string Gesendet, string Erwartet)[] Nichtzeichenfaelle(bool alsEscape)
+    {
+        var marke = alsEscape ? "\\ufffe" : Nichtzeichen.ToString();
+        return
+        [
+            ("a" + marke, "a" + Nichtzeichen),
+            (marke + "Alpha", Nichtzeichen + "Alpha"),
+            ("Cafe\\u0301" + marke, "Caf\u00E9" + Nichtzeichen)
+        ];
     }
 
     public ValueTask DisposeAsync() => anlegen.DisposeAsync();

@@ -22,7 +22,7 @@ public static partial class Boardtitelpruefung
             return new TitelUngueltig(Titelgrund.Ungueltig);
         }
 
-        var istZuLang = getrimmt.EnumerateRunes().Count() > HoechsteTitelcodepunkte;
+        var istZuLang = Einzeiler.IstLaenger(getrimmt, HoechsteTitelcodepunkte);
         if (istZuLang)
         {
             return new TitelUngueltig(Titelgrund.ZuLang);

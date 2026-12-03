@@ -84,4 +84,39 @@ public sealed class EinzeilerregelFelderTests
         Assert.That(await fall.AnzahlPersonenAsync(), Is.EqualTo(personen + 3));
         Assert.That(await fall.AnzahlKeysAsync(), Is.EqualTo(keys + 1));
     }
+
+    // Muss 1 des Security-Reviews #193: ICU wirft für U+FFFE; R00061 und PO E1 erlauben Nichtzeichen, also kein 500 und kein 400.
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Wenn_der_Superadmin_das_Nichtzeichen_U_FFFE_in_ein_einzeiliges_Feld_sendet_dann_201_oder_200_in_NFC_und_nie_ein_500(bool alsEscape)
+    {
+        await using var fall = await GegebenDerSuperadminAsync();
+        var faelle = Nichtzeichenfaelle(alsEscape);
+        var nichtzeichen = Nichtzeichen.ToString();
+        var gelesen = new List<string>();
+        var erwartet = new List<string>();
+        for (var nr = 0; nr < faelle.Length; nr++)
+        {
+            var (gesendet, soll) = faelle[nr];
+            var k = "p" + nr;
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("POST", Personenweg, $$"""{"kuerzel":"{{k}}","name":"{{gesendet}}","art":"agent"}"""), 201, "name"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("POST", Benutzerweg,
+                $$"""{"anmeldename":"anm{{nr}}","kuerzel":"b{{nr}}","name":"{{gesendet}}","passwort":"probe-passwort-42"}"""), 201, "name"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("POST", Keysweg, $$"""{"name":"{{gesendet}}"}"""), 201, "name"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("POST", KlassenApi.Pfad, $$"""{"schluessel":"{{k}}","bezeichnung":"{{gesendet}}","farbe":"amber"}"""), 201, "bezeichnung"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("PUT", KlassenApi.Pfad + "/" + k, $$"""{"bezeichnung":"{{gesendet}}","farbe":"blue"}"""), 200, "bezeichnung"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("POST", SignalApi.Pfad, $$"""{"schluessel":"{{k}}","bezeichnung":"{{gesendet}}","farbe":"amber"}"""), 201, "bezeichnung"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("PUT", SignalApi.Einzelweg(k), $$"""{"bezeichnung":"{{gesendet}}","farbe":"blue"}"""), 200, "bezeichnung"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("POST", Anwendungsweg, $$"""{"kuerzel":"{{k}}","name":"{{gesendet}}"}"""), 201, "name"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("PUT", Anwendungsweg + "/" + k, $$"""{"name":"{{gesendet}}"}"""), 200, "name"));
+            gelesen.Add(DannAngenommenMitName(await fall.WennDerSuperadminSendetAsync("POST", "/api/boards", $$"""{"titel":"{{gesendet}}"}"""), 201, "titel"));
+            erwartet.AddRange(Enumerable.Repeat(soll, 10));
+        }
+
+        Assert.That(gelesen, Is.EqualTo(erwartet));
+        DannAbgewiesen(await fall.WennDerSuperadminSendetAsync("POST", Personenweg, $$"""{"kuerzel":"pz","name":"{{(alsEscape ? "\\ufffe" : nichtzeichen)}}","art":"agent"}"""), "name.ungueltig", "Person nur U+FFFE");
+        DannAbgewiesen(await fall.WennDerSuperadminSendetAsync("POST", KlassenApi.Pfad, $$"""{"schluessel":"pz","bezeichnung":"{{(alsEscape ? "\\ufffe" : nichtzeichen)}}","farbe":"amber"}"""),
+            "klasse.bezeichnung-ungueltig", "Klasse nur U+FFFE");
+        Assert.That(fall.AnzahlFehlgeschlagenerAnfragen(), Is.Zero, "kein 500 im Protokoll");
+    }
 }

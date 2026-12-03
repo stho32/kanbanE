@@ -15,7 +15,7 @@ internal static class Titelregel
             return null;
         }
 
-        var istZuLang = titel.EnumerateRunes().Count() > HoechstensCodepunkte;
+        var istZuLang = Einzeiler.IstLaenger(titel, HoechstensCodepunkte);
         if (istZuLang)
         {
             return null;

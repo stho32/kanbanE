@@ -80,4 +80,59 @@ public sealed class EinzeilerTests
 
         Assert.That(text, Is.EqualTo(erwartet));
     }
+
+    // Der Testadapter ersetzt U+FFFE in Testdaten (wie ein einzelnes Surrogat), daher entsteht der Text erst im Test.
+    [Test]
+    public void Wenn_der_Text_das_Nichtzeichen_U_FFFE_traegt_dann_wird_er_angenommen_und_in_NFC_gebracht()
+    {
+        const char nz = (char)0xFFFE;
+        (string Roh, string Erwartet)[] faelle =
+        [
+            ("a" + nz, "a" + nz),
+            (nz + "Alpha", nz + "Alpha"),
+            ("Cafe\u0301" + nz, "Caf\u00E9" + nz),
+            ("e\u0301" + nz + "e\u0301", "\u00E9" + nz + "\u00E9"),
+            ("a\U0001FFFEb", "a\U0001FFFEb"),
+        ];
+
+        var urteile = faelle.Select(fall => Einzeiler.Pruefe(fall.Roh)).ToArray();
+
+        Assert.That(urteile, Is.EqualTo(faelle.Select(fall => fall.Erwartet).ToArray()));
+    }
+
+    [Test]
+    public void Wenn_der_Text_nur_das_Nichtzeichen_U_FFFE_traegt_dann_ist_er_ungueltig()
+    {
+        Assert.That(Einzeiler.Pruefe(((char)0xFFFE).ToString()), Is.Null);
+    }
+
+    // Klasse „die Normalisierung wirft“: ICU wirft für U+FFFE, nicht für U+FFFF; nur eine Abtastung über alle Skalarwerte deckt das.
+    [Test]
+    public void Wenn_ein_beliebiges_Zeichen_mittig_oder_am_Rand_steht_dann_wirft_die_Pruefung_nie()
+    {
+        var wirfte = new List<string>();
+        for (var wert = 0; wert <= 0x10FFFF; wert++)
+        {
+            var istSurrogat = wert is >= 0xD800 and <= 0xDFFF;
+            if (istSurrogat)
+            {
+                continue;
+            }
+
+            var zeichen = char.ConvertFromUtf32(wert);
+            foreach (var text in new[] { "a" + zeichen + "b", zeichen + "Alpha", "Cafe\u0301" + zeichen, zeichen })
+            {
+                try
+                {
+                    Einzeiler.Pruefe(text);
+                }
+                catch (Exception fehler)
+                {
+                    wirfte.Add($"U+{wert:X4}: {fehler.GetType().Name}");
+                }
+            }
+        }
+
+        Assert.That(wirfte, Is.Empty);
+    }
 }

@@ -32,8 +32,8 @@ internal static class Anwendungsname
             return null;
         }
 
-        var hatGueltigeLaenge = Anwendungszeichen.HatLaengeInCodepunkten(name, MaximaleCodepunkte);
-        if (!hatGueltigeLaenge)
+        var istZuLang = Einzeiler.IstLaenger(name, MaximaleCodepunkte);
+        if (istZuLang)
         {
             return null;
         }

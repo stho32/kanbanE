@@ -21,7 +21,7 @@ internal static class Labelregel
                 return null;
             }
 
-            var istZuLang = text.EnumerateRunes().Count() > HoechstensCodepunkte;
+            var istZuLang = Einzeiler.IstLaenger(text, HoechstensCodepunkte);
             if (istZuLang)
             {
                 return null;

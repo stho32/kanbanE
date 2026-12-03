@@ -1,3 +1,4 @@
+using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
@@ -63,5 +64,53 @@ public sealed class EinzeilerregelAufgabenTests
         Assert.That(await fall.FelderbestandVonAsync(fall.Login), Is.EqualTo("1|Login reparieren|<keine>|<keine>|<keine>|0"));
         var probe = await fall.WennFelderGesendetWerdenAsync(mi, fall.Login, new { titel = "Probe", labels = new[] { "Probe" }, version = 1 });
         AufgabeLesen.DannStehenDieFelder(probe, "Probe", null, ["Probe"], null, 2);
+    }
+
+    // Muss 1 des Security-Reviews #193: U+FFFE im Titel oder Label führt nicht zu 500, sondern wird angenommen (PO E1).
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Wenn_mi_das_Nichtzeichen_U_FFFE_in_Titel_oder_Label_sendet_dann_201_oder_200_in_NFC_und_nur_das_Nichtzeichen_allein_ist_400(bool alsEscape)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var marke = alsEscape ? "\\ufffe" : ((char)0xFFFE).ToString();
+        var nichtzeichen = ((char)0xFFFE).ToString();
+        (string Gesendet, string Erwartet)[] faelle =
+        [
+            ("a" + marke, "a" + nichtzeichen),
+            (marke + "Alpha", nichtzeichen + "Alpha"),
+            ("Cafe\\u0301" + marke, "Caf\u00E9" + nichtzeichen)
+        ];
+
+        var titel = new List<string>();
+        var labels = new List<string>();
+        foreach (var (gesendet, erwartet) in faelle)
+        {
+            var neu = await fall.WennRohGesendetWirdAsync(mi, fall.Login, $$"""{"titel":"{{gesendet}}"}""");
+            Assert.That(neu.Status, Is.EqualTo(200), neu.Inhalt);
+            titel.Add(JsonDocument.Parse(neu.Inhalt).RootElement.GetProperty("titel").GetString()!);
+            var etikett = await fall.WennRohGesendetWirdAsync(mi, fall.Login, $$"""{"labels":["{{gesendet}}"]}""");
+            Assert.That(etikett.Status, Is.EqualTo(200), etikett.Inhalt);
+            labels.Add(JsonDocument.Parse(etikett.Inhalt).RootElement.GetProperty("labels")[0].GetString()!);
+            Assert.That(erwartet, Is.Not.Empty);
+        }
+
+        Assert.That(titel, Is.EqualTo(faelle.Select(f => f.Erwartet)));
+        Assert.That(labels, Is.EqualTo(faelle.Select(f => f.Erwartet)));
+        var allein = await fall.WennRohGesendetWirdAsync(mi, fall.Login, $$"""{"titel":"{{marke}}"}""");
+        Assert.That((allein.Status, allein.Inhalt), Is.EqualTo((400, "{\"fehler\":\"titel.ungueltig\"}")));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Wenn_mi_eine_Aufgabe_mit_dem_Nichtzeichen_U_FFFE_im_Titel_anlegt_dann_entsteht_sie_in_NFC(bool alsEscape)
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        var marke = alsEscape ? "\\ufffe" : ((char)0xFFFE).ToString();
+
+        var antwort = await fall.WennEinClientDenRumpfSendetAsync(mi, $$"""{"titel":"Cafe\u0301{{marke}}","board":"entwicklung"}""");
+
+        AufgabeAnlegen.DannIstAngelegt(antwort, "entwicklung#1", "Caf\u00E9" + (char)0xFFFE, ZuErledigen);
     }
 }

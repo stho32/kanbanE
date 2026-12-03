@@ -8,6 +8,7 @@ namespace KanbanE.BL.Fremdtext;
 // (Emoji-Folgen, persische und indische Schriften). Länge, Eindeutigkeit und Fehlercode gehören der Feldregel.
 internal static class Einzeiler
 {
+    private const char Nichtzeichen = '\uFFFE';
     private static readonly Rune Nullbreitenverbinder = new(0x200D);
     private static readonly Rune Nullbreitennichtverbinder = new(0x200C);
 
@@ -30,7 +31,7 @@ internal static class Einzeiler
             return null;
         }
 
-        var speicherform = roh.Normalize(NormalizationForm.FormC).Trim();
+        var speicherform = NachNfc(roh).Trim();
         var hatSichtbaresZeichen = speicherform.EnumerateRunes().Any(Zeichenklasse.IstSichtbar);
         if (!hatSichtbaresZeichen)
         {
@@ -38,6 +39,23 @@ internal static class Einzeiler
         }
 
         return speicherform;
+    }
+
+    // Die Länge einer Speicherform, gezählt in Codepunkten; die eine Zählung für alle Feldregeln.
+    public static bool IstLaenger(string speicherform, int hoechstensCodepunkte) =>
+        speicherform.EnumerateRunes().Count() > hoechstensCodepunkte;
+
+    // ICU wirft bei U+FFFE (kein NFC-Verhalten, nur ein Nichtzeichen). Nichtzeichen sind Starter ohne Zusammensetzung, daher ist die
+    // Normalisierung der Stücke dazwischen gleich der des Ganzen.
+    private static string NachNfc(string text)
+    {
+        var hatNichtzeichen = text.Contains(Nichtzeichen);
+        if (!hatNichtzeichen)
+        {
+            return text.Normalize(NormalizationForm.FormC);
+        }
+
+        return string.Join(Nichtzeichen, text.Split(Nichtzeichen).Select(stueck => stueck.Normalize(NormalizationForm.FormC)));
     }
 
     // Nie EnumerateRunes auf dem Rohtext: es ersetzt ein einzelnes Surrogat still durch U+FFFD.
