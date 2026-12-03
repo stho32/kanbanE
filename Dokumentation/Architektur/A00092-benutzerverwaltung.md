@@ -11,6 +11,7 @@ quellen:
   - Source/KanbanE.BL/Benutzerverwaltung/
   - Source/KanbanE.Web/Benutzerverwaltung/
 verwandt:
+  - A00102
   - A00021
   - A00051
   - A00052
@@ -48,6 +49,7 @@ Das Topic `Benutzerverwaltung` führt die Instanzfunktionen des Superadmin über
 
 ## Entscheidungen
 
+- [ADR-0053: Leseform der Abfrageparameter — neutrales Topic `Abfragen`, Suchtext nach der Einzeilerregel, Zahlen ohne führende Null, Zyklenprobe transitiv](../ADRs/0053-leseform-der-abfrageparameter-neutrales-topic-abfragen-suchtext-nach-der-einzeilerregel-ziffernspanne-ohne-fuehrende-null-zyklenprobe-transitiv.md) — Akzeptiert, 2026-12-03
 - [ADR-0045: Vergebenes Passwort ersetzen — Sperre für jeden Weg in der Anmeldepflicht, 403 `passwort.wechsel-erforderlich`, Pflichtseite, Keys gesperrt](../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md) — Akzeptiert, 2026-12-02
 - [ADR-0043: Benutzerverwaltung im Browser — Liste und Suche getrennt, Passwort neu setzen beendet alle Sitzungen, Löschen als Stilllegen in einer Transaktion, eigenes Topic](../ADRs/0043-benutzerverwaltung-im-browser-liste-und-suche-getrennt-passwort-neu-setzen-loeschen-als-stilllegen-eigenes-topic-benutzerverwaltung.md) — Akzeptiert, 2026-12-01
 

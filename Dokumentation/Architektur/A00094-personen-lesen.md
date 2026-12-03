@@ -11,6 +11,7 @@ quellen:
   - Source/KanbanE.BL/Personen/
   - Source/KanbanE.Web/Personen/
 verwandt:
+  - A00102
   - A00052
   - A00090
   - A00095
@@ -41,6 +42,7 @@ Die Integrationen `PersonenLesen` und `Personensuche` geben jedem angemeldeten A
 
 ## Entscheidungen
 
+- [ADR-0053: Leseform der Abfrageparameter — neutrales Topic `Abfragen`, Suchtext nach der Einzeilerregel, Zahlen ohne führende Null, Zyklenprobe transitiv](../ADRs/0053-leseform-der-abfrageparameter-neutrales-topic-abfragen-suchtext-nach-der-einzeilerregel-ziffernspanne-ohne-fuehrende-null-zyklenprobe-transitiv.md) — Akzeptiert, 2026-12-03
 - [ADR-0044: Personen im Browser](../ADRs/0044-personen-im-browser-liste-und-suche-fuer-jeden-angemeldeten-als-zwei-wege-im-topic-personen-maske-plus-person-auf-der-seite-personen.md) — Akzeptiert, 2026-12-01
 
 ## Offene Fragen

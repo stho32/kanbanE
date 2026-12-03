@@ -45,6 +45,7 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [A00041 Passwort ändern](A00041-passwort-aendern.md)
 - [A00092 Benutzerverwaltung](A00092-benutzerverwaltung.md) (geplant)
 - [A00096 Rechte verwalten](A00096-rechte-verwalten.md) (geplant)
+- [A00102 Abfragen](A00102-abfragen.md) (geplant; Blatt-Topic für die Leseform der Abfrageparameter, ADR-0053)
 - [A00055 Karte bewegen](A00055-karte-bewegen.md) (mit [A00056 Platzvergabe](A00056-platzvergabe.md), Kind von [A00032 Platzierung](A00032-platzierung.md))
 
 ## Entscheidungen
@@ -59,6 +60,7 @@ Die Fachlogik trägt je Interaction genau eine Integration, die Rechte prüft, d
 - [ADR-0014: Historie — anhängende Ereignistabellen neben dem Zustand](../ADRs/0014-historie-als-anhaengende-ereignisse-neben-dem-zustand.md) — Akzeptiert, 2026-11-28
 - [ADR-0020: Benutzer anlegen — Person als eigene Tabelle, Kürzel eindeutig und unveränderlich, Anmeldename mit enger Form, Erstpasswort mit Pflicht zum Ersetzen](../ADRs/0020-benutzer-anlegen-person-kuerzel-anmeldename-und-erstpasswort.md) — Akzeptiert, 2026-11-28
 - [ADR-0011: Start verweigern — Exit-Codes als feste Liste, Port vor Migrationen, Migrationen ohne eigene Transaktionssteuerung](../ADRs/0011-start-verweigern-exit-codes-und-reihenfolge.md) — Akzeptiert, 2026-11-28
+- [ADR-0053: Leseform der Abfrageparameter — neutrales Topic `Abfragen`, Suchtext nach der Einzeilerregel, Zahlen ohne führende Null, Zyklenprobe transitiv](../ADRs/0053-leseform-der-abfrageparameter-neutrales-topic-abfragen-suchtext-nach-der-einzeilerregel-ziffernspanne-ohne-fuehrende-null-zyklenprobe-transitiv.md) — Akzeptiert, 2026-12-03
 
 ## Offene Fragen
 
