@@ -5,7 +5,7 @@ status: Aktiv
 sprache: de
 verwandt: [D00009, D00010, D00012, D00013, D00040, D00042, D00044]
 gebiet: Zugang und Rechte
-code: [IstSuperadmin, Einrichtung, superadmin, sa]
+code: [IstSuperadmin, Einrichtung, superadmin]
 ---
 
 # Superadmin
@@ -21,7 +21,7 @@ Der Superadmin ist der eine Verwalter der ganzen Installation, der alles sehen d
 ## Bestandteile
 
 - `dbo.Benutzer` mit `IstSuperadmin = 1`; gesichert durch einen gefilterten Unique-Index (genau einer)
-- fester Anmeldename `superadmin`; im Zielmodell Kürzel `sa` an seiner [Person](D00040-person.md) der Art Mensch
+- fester Anmeldename `superadmin`; anfänglich Kürzel `sa` an seiner [Person](D00040-person.md) der Art Mensch. Das Kürzel ist änderbar und bestimmt nicht das Superadmin-Recht.
 - keine Zeile in `BoardRecht`
 
 ## Beziehungen
@@ -43,6 +43,7 @@ Der Superadmin ist der eine Verwalter der ganzen Installation, der alles sehen d
 - [R00003 Superadmin-Passwort festlegen](../../Anforderungen/R00003-superadmin-passwort-festlegen.md)
 - [R00005 Anmelden und abmelden](../../Anforderungen/R00005-anmelden-und-abmelden.md) (Testsprache, Abgrenzung zu Benutzern)
 - [R00012 Benutzer anlegen](../../Anforderungen/R00012-benutzer-anlegen.md)
+- [R00052 Kürzel ändern mit Folgenwarnung](../../Anforderungen/R00052-kuerzel-aendern-mit-folgenwarnung.md) (K6: Superadmin bleibt Superadmin nach Kürzelwechsel)
 
 ## Notizen / Quellen
 

@@ -20,13 +20,13 @@ Eine Person sagt, wer mitarbeitet oder wem eine Aufgabe zugeordnet ist, auch wen
 
 ## Bestandteile
 
-- ein festes [Kürzel](D00041-kuerzel.md) und ein Name zur Anzeige
+- ein aktuelles, nach Bestätigung änderbares [Kürzel](D00041-kuerzel.md) und ein Name zur Anzeige
 - Art: Mensch oder Agent; im Entwurf `Personenart.Mensch` bzw. `Personenart.Agent`, in der API `human` bzw. `agent`
 
 ## Beziehungen
 
 - Jeder [Benutzer](D00042-benutzer.md) ist mit genau einer Person der Art Mensch verknüpft. Eine Person ist mit höchstens einem Benutzer verknüpft; abgebildete Menschen und [Agenten](D00018-agent.md) haben keinen eigenen Benutzer.
-- Zum [Superadmin](D00008-superadmin.md) gehört die Person `sa` der Art Mensch.
+- Zum [Superadmin](D00008-superadmin.md) gehört eine Person der Art Mensch; `sa` ist nur ihr anfängliches Kürzel.
 
 ## Wechselwirkungen
 
@@ -36,6 +36,7 @@ Eine Person sagt, wer mitarbeitet oder wem eine Aufgabe zugeordnet ist, auch wen
 ## Vorkommen in Anforderungen
 
 - [R00012 Benutzer anlegen](../../Anforderungen/R00012-benutzer-anlegen.md)
+- [R00052 Kürzel ändern mit Folgenwarnung](../../Anforderungen/R00052-kuerzel-aendern-mit-folgenwarnung.md) (Änderbarkeit und K6)
 
 ## Notizen / Quellen
 
