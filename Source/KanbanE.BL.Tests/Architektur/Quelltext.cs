@@ -5,6 +5,13 @@ namespace KanbanE.BL.Tests.Architektur;
 
 internal sealed class Quelltext
 {
+    private const string Typgruppe = "typ";
+    private const string Namensraumblock = "namensraum";
+    private const string Codeblock = "block";
+
+    private static readonly Regex DeklarationOderKlammer = new(
+        @"(?<namensraum>\bnamespace\s+[\w.]+\s*\{)|\b(?:record\s+(?:struct|class)|class|record|interface|enum|struct)\s+(?<typ>\w+)|(?<block>\{)|\}");
+
     private Quelltext(DirectoryInfo wurzel)
     {
         Wurzel = wurzel;
@@ -112,8 +119,54 @@ internal sealed class Quelltext
     private static HashSet<string> TypnamenIn(string topicOrdner)
     {
         return QuelltexteIn(topicOrdner)
-            .SelectMany(text => Regex.Matches(text, @"\b(?:class|record|interface|enum|struct)\s+(\w+)").Select(treffer => treffer.Groups[1].Value))
+            .SelectMany(TypenAufObersterEbene)
             .ToHashSet();
+    }
+
+    // Ein geschachtelter Typ ist von außen nur über den Namen seines äußeren Typs erreichbar; gleich benannte Fälle zweier Ergebnisse sind darum kein Verweis (ADR-0054).
+    internal static IReadOnlySet<string> TypenAufObersterEbene(string quelltext)
+    {
+        var code = Quelltextlexer.OhneKommentareUndLiterale(quelltext);
+        var typen = new HashSet<string>();
+        var offeneBloecke = new Stack<string>();
+        foreach (Match treffer in DeklarationOderKlammer.Matches(code))
+        {
+            var typ = treffer.Groups[Typgruppe];
+            if (!typ.Success)
+            {
+                FuehreOffeneBloeckeNach(offeneBloecke, treffer);
+                continue;
+            }
+
+            var liegtAufObersterEbene = !offeneBloecke.Contains(Codeblock);
+            if (liegtAufObersterEbene)
+            {
+                typen.Add(typ.Value);
+            }
+        }
+
+        return typen;
+    }
+
+    private static void FuehreOffeneBloeckeNach(Stack<string> offeneBloecke, Match klammer)
+    {
+        if (klammer.Groups[Namensraumblock].Success)
+        {
+            offeneBloecke.Push(Namensraumblock);
+            return;
+        }
+
+        if (klammer.Groups[Codeblock].Success)
+        {
+            offeneBloecke.Push(Codeblock);
+            return;
+        }
+
+        var schliesstOffenenBlock = offeneBloecke.Count > 0;
+        if (schliesstOffenenBlock)
+        {
+            offeneBloecke.Pop();
+        }
     }
 
     private static HashSet<string> WoerterOhneMemberzugriff(string topicOrdner)
