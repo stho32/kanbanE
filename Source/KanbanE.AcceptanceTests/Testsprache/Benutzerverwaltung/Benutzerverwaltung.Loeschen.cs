@@ -62,6 +62,15 @@ internal sealed partial class Benutzerverwaltung
 
     public IReadOnlyList<Testumgebung.Protokollzeile> Konsolenprotokoll() => _instanz.Konsolenprotokoll();
 
+    public async Task<int> SetzeNamenDirektAsync(string sql, string name)
+    {
+        await using var verbindung = new SqlConnection(_datenbank.Verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = new SqlCommand(sql, verbindung);
+        befehl.Parameters.AddWithValue("@Name", name);
+        return await befehl.ExecuteNonQueryAsync();
+    }
+
     public async Task<int> ZahlAsync(string sql)
     {
         await using var verbindung = new SqlConnection(_datenbank.Verbindungszeichenfolge);

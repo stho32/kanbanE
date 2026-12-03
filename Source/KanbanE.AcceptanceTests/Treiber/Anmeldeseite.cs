@@ -62,6 +62,15 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     internal Klassenansicht Klassen => new(_seite);
 
+    // Wie der Browser die Schreibrichtung eines Namens im Verbund behandelt: der berechnete Wert von unicode-bidi je Treffer.
+    internal async Task<string[]> SchreibrichtungsgrenzenAsync(string selektor)
+    {
+        var treffer = _seite.Locator(selektor);
+        await Microsoft.Playwright.Assertions.Expect(treffer.First).ToBeVisibleAsync();
+        var werte = await treffer.EvaluateAllAsync<string[]>("elemente => elemente.map(e => getComputedStyle(e).unicodeBidi)");
+        return werte;
+    }
+
     internal Benutzermaske Benutzer => new(_seite);
 
     public async Task WarteAufMerkanfragenAsync(int anzahl)

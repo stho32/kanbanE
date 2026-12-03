@@ -49,3 +49,7 @@
     margin: 0;
   }
 }
+
+.anwendung-beschreibung strong,.anwendung-zeile > .mono {
+  unicode-bidi: isolate;
+}

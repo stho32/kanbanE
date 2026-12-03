@@ -27,6 +27,7 @@ body:has(.signale-rahmen:not([hidden])) #board-wahl{display:none}
 .signal-zeile + .signal-zeile{border-block-start:1px solid var(--kd-line)}
 .signal-zeile-inhalt{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--kd-s2) var(--kd-s3);overflow-wrap:anywhere;min-inline-size:0}
 .signal-zeile-inhalt .mono{font-size:11px;color:var(--kd-muted)}
+.signal-zeile-inhalt strong,.signal-zeile-inhalt .mono{unicode-bidi:isolate}
 .signal-zeile-aktionen{display:flex;gap:var(--kd-s2)}
 .signal-farbpunkt{display:inline-block;inline-size:12px;block-size:12px;flex:none;border-radius:50%;
   background:var(--signal-linienfarbe,var(--kd-status-neutral))}

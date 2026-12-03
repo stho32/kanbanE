@@ -3,6 +3,7 @@
   align-items:center;gap:var(--kd-s3);min-block-size:max(var(--kd-row),var(--kd-ziel));padding:var(--kd-s2) var(--kd-s4)}
 .benutzer-zeile + .benutzer-zeile,#benutzer-zeilen .benutzer-zeile{border-block-start:1px solid var(--kd-line)}
 .benutzer-zeile > span{min-inline-size:0;overflow-wrap:anywhere}
+.benutzer-zeile > span > span{unicode-bidi:isolate}
 .benutzer-spalten{color:var(--kd-muted);font-size:12px;font-weight:600}
 .benutzer-name{font-weight:600}
 .benutzer-vorgelesen{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
