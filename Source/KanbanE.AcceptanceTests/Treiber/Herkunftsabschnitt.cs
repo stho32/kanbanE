@@ -29,6 +29,10 @@ internal sealed class Herkunftsabschnitt
     private ILocator Verweis => Abschnitt.GetByRole(AriaRole.Textbox, new() { Name = "Verweis", Exact = true });
     private ILocator Hinweis => Abschnitt.Locator(".herkunft-hinweis");
     private ILocator Rueckgaengig => Hinweis.GetByRole(AriaRole.Button, new() { Name = "Rückgängig", Exact = true });
+    private ILocator HinweisSchliessen => Hinweis.GetByRole(AriaRole.Button, new() { Name = "Hinweis schließen", Exact = true });
+    private ILocator Verwerfen => Abschnitt.GetByRole(AriaRole.Button, new() { Name = "Verwerfen", Exact = true });
+    private ILocator Meldung => Abschnitt.Locator("#aufgabe-herkunft-meldung");
+    private ILocator Rueckfrage => Abschnitt.GetByRole(AriaRole.Group, new() { Name = "Entwurf verwerfen?" });
     private ILocator Entfernen(string element) => Abschnitt.GetByRole(AriaRole.Button, new() { Name = $"Herkunft {element} entfernen", Exact = true });
 
     // Schreibende Anfragen der Seite („PUT /api/…“), ohne Lesen; je Methode und rohem Pfad.
@@ -57,6 +61,35 @@ internal sealed class Herkunftsabschnitt
     public async Task<int> ElementeAsync(string selektor) => await Abschnitt.Locator(selektor).CountAsync();
 
     public async Task<int> BedienelementeAsync() => await Abschnitt.Locator("button, input, select, a").CountAsync();
+
+    public async Task ZeigtKeineBedienelementeAsync() => await Assertions.Expect(Abschnitt.Locator("button, input, select, a")).ToHaveCountAsync(0);
+
+    public async Task IstNichtMehrImFensterAsync() => await Assertions.Expect(Abschnitt).ToHaveCountAsync(0);
+
+    public async Task FormularIstZuAsync() => await Assertions.Expect(Abschnitt.Locator("form")).ToHaveCountAsync(0);
+
+    public async Task ZeigtOhneAnwendungAsync() => await Assertions.Expect(Abschnitt.GetByText(
+        "Keine Anwendung registriert. Erst wenn eine Anwendung registriert ist, kannst du eine Herkunft hinzufügen.", new() { Exact = true })).ToBeVisibleAsync();
+
+    public async Task AuswahlFehlerAsync(string text)
+    {
+        await Assertions.Expect(Abschnitt.Locator("#aufgabe-herkunft-auswahlfehler")).ToHaveTextAsync(text);
+        await Assertions.Expect(Auswahl).ToHaveAttributeAsync("aria-invalid", "true");
+    }
+
+    public async Task ZeigtRueckfrageAsync() => await Assertions.Expect(Rueckfrage).ToBeVisibleAsync();
+
+    public async Task KeineRueckfrageAsync() => await Assertions.Expect(Rueckfrage).ToHaveCountAsync(0);
+
+    // Sichtbar heißt: im Bild und an seinem Mittelpunkt nicht verdeckt — ein Knopf unter dem Rand zählt nicht.
+    public async Task VerwerfenIstSichtbarAsync()
+    {
+        await Assertions.Expect(Verwerfen).ToBeVisibleAsync();
+        await Verwerfen.ScrollIntoViewIfNeededAsync();
+        Assert.That(await IstUnverdecktAsync(Verwerfen), Is.True, "„Verwerfen“ unverdeckt");
+    }
+
+    public Task TippeVerwerfenAsync() => Verwerfen.TapAsync();
 
     public async Task WaehleHinzufuegenAsync()
     {
@@ -131,6 +164,17 @@ internal sealed class Herkunftsabschnitt
 
     public async Task FokusAufRueckgaengigAsync() => await Assertions.Expect(Rueckgaengig).ToBeFocusedAsync();
 
+    public async Task FokusAufHinweisSchliessenAsync() => await IstSichtbarFokussiertAsync(HinweisSchliessen);
+
+    public async Task FokusAufVerweisAsync() => await Assertions.Expect(Verweis).ToBeFocusedAsync();
+
+    // Ohne Bedienelement im Abschnitt trägt die Meldung den Fokus: sie sagt, warum die Aktionen fehlen.
+    public async Task FokusAufMeldungAsync(string text)
+    {
+        await Assertions.Expect(Meldung).ToHaveTextAsync(text);
+        await IstSichtbarFokussiertAsync(Meldung);
+    }
+
     public async Task FokusAufAuswahlAsync() => await Assertions.Expect(Auswahl).ToBeFocusedAsync();
 
     private async Task IstSichtbarFokussiertAsync(ILocator ziel)
@@ -146,13 +190,25 @@ internal sealed class Herkunftsabschnitt
         Assert.That(sichtbar, Is.True, "Fokus sichtbar und das Ziel unverdeckt");
     }
 
-    // Tab innerhalb des Fensters, bis „Rückgängig“ den Fokus hat; höchstens so oft, wie das Fenster Ziele hat.
-    public async Task<bool> ErreicheRueckgaengigMitTabAsync()
+    private static async Task<bool> IstUnverdecktAsync(ILocator ziel) => await ziel.EvaluateAsync<bool>("""
+        element => {
+            const rahmen = element.getBoundingClientRect();
+            const mitte = document.elementFromPoint(rahmen.left + rahmen.width / 2, rahmen.top + rahmen.height / 2);
+            return mitte === element || element.contains(mitte);
+        }
+        """);
+
+    public Task<bool> ErreicheRueckgaengigMitTabAsync() => ErreicheMitTabAsync(Rueckgaengig);
+
+    public Task<bool> ErreicheHinweisSchliessenMitTabAsync() => ErreicheMitTabAsync(HinweisSchliessen);
+
+    // Tab innerhalb des Fensters, bis das Ziel den Fokus hat; höchstens so oft, wie das Fenster Ziele hat.
+    private async Task<bool> ErreicheMitTabAsync(ILocator ziel)
     {
         for (var schritt = 0; schritt < 40; schritt++)
         {
             await _seite.Keyboard.PressAsync("Tab");
-            var istDort = await Rueckgaengig.EvaluateAsync<bool>("element => document.activeElement === element");
+            var istDort = await ziel.EvaluateAsync<bool>("element => document.activeElement === element");
             if (istDort)
             {
                 return true;

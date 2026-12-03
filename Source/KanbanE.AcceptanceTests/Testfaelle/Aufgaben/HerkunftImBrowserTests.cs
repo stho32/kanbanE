@@ -171,10 +171,7 @@ public sealed class HerkunftImBrowserTests
 
         await herkunft.MeldungAsync(meldung);
         await herkunft.KeinHinweisAsync();
-        if (status != 404)
-        {
-            await herkunft.ZeigtAsync("gw:9", "kd:I0007");
-        }
+        await herkunft.ZeigtAsync("gw:9", "kd:I0007");
     }
 
     [Test]
@@ -297,6 +294,221 @@ public sealed class HerkunftImBrowserTests
             await seite.Herkunft.ZeigtAsync("kd:" + new string('W', 100), "kd:" + string.Concat(Enumerable.Repeat("😀", 100)));
             Assert.That(await seite.Herkunft.ScrolltWaagerechtAsync(), Is.False, $"{breite} px");
         }
+    }
+
+    // Code-Review #108 B1 = UX M1, Abnahme-Probe wörtlich: Esc geht an den Abschnitt, in dem der Fokus liegt — auch wenn ein anderer
+    // Abschnitt einen Entwurf hat; Kontrollpaar: Fokus im Beschreibungseditor verwirft nur die Beschreibung.
+    [Test]
+    public async Task B1_M1_Wenn_der_Fokus_im_Herkunftsformular_liegt_und_die_Beschreibung_einen_Entwurf_hat_dann_verwirft_Esc_nur_das_Herkunftsformular()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.Beschreibung.WaehleDenStiftAsync();
+        await seite.Beschreibung.FuegeEinAsync("Entwurf-X");
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await herkunft.TippeAsync("R0");
+        herkunft.VergissAnfragen();
+
+        await herkunft.DrueckeAsync("Escape");
+
+        await herkunft.FormularIstZuAsync();
+        await herkunft.FokusAufHinzufuegenAsync();
+        await seite.Aufgabenfenster.IstOffenAsync();
+        Assert.That(await seite.Beschreibung.FeldwertAsync(), Is.EqualTo("Entwurf-X"), "Beschreibungsentwurf unverändert im Editor");
+
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await herkunft.TippeAsync("R0");
+        await seite.Beschreibung.HaengeAnAsync("!");
+        await herkunft.DrueckeAsync("Escape");
+
+        await seite.Beschreibung.ZeigtLeerzustandAsync(true);
+        Assert.That(await herkunft.VerweisAsync(), Is.EqualTo("R0"), "Herkunftsformular bleibt");
+        await seite.Aufgabenfenster.IstOffenAsync();
+        Assert.That(herkunft.SchreibendeAnfragen(), Is.Empty, "keine Schreibanfrage");
+    }
+
+    // B1, Varianten derselben Klasse: der Titelentwurf (Abschnitt „Felder“, Editor im Kopf des Fensters) gegen Herkunft und Beschreibung.
+    [Test]
+    public async Task B1_Wenn_ein_Titelentwurf_offen_ist_dann_verwirft_Esc_nur_den_Entwurf_des_Abschnitts_mit_dem_Fokus()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.Felder.WaehleDenTitelstiftAsync();
+        await seite.Felder.SchreibeTitelAsync("Titel-Y");
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await herkunft.TippeAsync("R0");
+        herkunft.VergissAnfragen();
+
+        await herkunft.DrueckeAsync("Escape");
+
+        await herkunft.FormularIstZuAsync();
+        Assert.That(await seite.Felder.TitelfeldwertAsync(), Is.EqualTo("Titel-Y"), "Titelentwurf bleibt bei Fokus im Herkunftsformular");
+
+        await seite.Beschreibung.WaehleDenStiftAsync();
+        await seite.Beschreibung.FuegeEinAsync("Entwurf-X");
+        await seite.Felder.SchreibeTitelAsync("Titel-Z");
+        await seite.Felder.DrueckeAsync("Escape");
+
+        await seite.Felder.TiteleditorIstZuAsync();
+        Assert.That(await seite.Beschreibung.FeldwertAsync(), Is.EqualTo("Entwurf-X"), "Beschreibungsentwurf bleibt bei Fokus im Titel");
+
+        await seite.Felder.WaehleDenTitelstiftAsync();
+        await seite.Felder.SchreibeTitelAsync("Titel-Q");
+        await seite.Beschreibung.HaengeAnAsync("!");
+        await seite.Beschreibung.DrueckeAsync("Escape");
+
+        await seite.Beschreibung.ZeigtLeerzustandAsync(true);
+        Assert.That(await seite.Felder.TitelfeldwertAsync(), Is.EqualTo("Titel-Q"), "Titelentwurf bleibt bei Fokus in der Beschreibung");
+        await seite.Aufgabenfenster.IstOffenAsync();
+        Assert.That(herkunft.SchreibendeAnfragen(), Is.Empty);
+    }
+
+    // B1, Variante „Rückfrage der Herkunft offen“: Esc wirkt wie „Weiter bearbeiten“.
+    [Test]
+    public async Task B1_Wenn_die_Rueckfrage_der_Herkunft_offen_ist_dann_wirkt_Esc_wie_Weiter_bearbeiten()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await herkunft.TippeAsync("R0");
+        await seite.Aufgabenfenster.KlickeSchliessenAsync();
+        await herkunft.ZeigtRueckfrageAsync();
+
+        await herkunft.DrueckeAsync("Escape");
+
+        await herkunft.KeineRueckfrageAsync();
+        await herkunft.FokusAufVerweisAsync();
+        Assert.That(await herkunft.VerweisAsync(), Is.EqualTo("R0"));
+        await seite.Aufgabenfenster.IstOffenAsync();
+    }
+
+    // UX M2: Neuzeichnen nach fremder Änderung hält den Tastaturfokus am Knopf „Hinweis schließen“ (Inhaltsschlüssel, nie BODY).
+    [Test]
+    public async Task M2_Wenn_der_Fokus_auf_Hinweis_schliessen_liegt_und_eine_fremde_Aenderung_kommt_dann_bleiben_Hinweis_und_sichtbarer_Fokus()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0007");
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:R00014");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await herkunft.ZeigtAsync("kd:I0007", "kd:R00014");
+        await herkunft.EntferneMitTastaturAsync("kd:I0007");
+        await herkunft.HinweisAsync("Herkunft kd:I0007 entfernt.");
+        Assert.That(await herkunft.ErreicheHinweisSchliessenMitTabAsync(), Is.True);
+
+        await fall.GegebenDieHerkunftAsync(fall.Login, "gw:9");
+
+        await herkunft.ZeigtAsync("gw:9", "kd:R00014");
+        await herkunft.HinweisAsync("Herkunft kd:I0007 entfernt.");
+        await herkunft.FokusAufHinweisSchliessenAsync();
+
+        await fall.GegebenDieHerkunftAsync(fall.Login, "gw:10");
+
+        await herkunft.ZeigtAsync("gw:10", "gw:9", "kd:R00014");
+        await herkunft.FokusAufHinweisSchliessenAsync();
+    }
+
+    // UX M2, Variante: echte Herabstufung auf „eingeladen“, Entfernen per Enter — 403, Nachlesen, Lesefassung; der Fokus fällt nicht auf BODY.
+    [Test]
+    public async Task M2_Wenn_jb_nach_der_Herabstufung_per_Enter_entfernt_dann_Lesefassung_und_sichtbarer_Fokus_auf_der_Meldung()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await fall.GegebenJbBearbeitetEntwicklungAsync();
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0007");
+        await using var seite = await fall.GegebenJbImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.ZeigtAsync("kd:I0007");
+        await fall.WennJbAufEntwicklungNurNochEingeladenIstAsync();
+
+        await herkunft.EntferneMitTastaturAsync("kd:I0007");
+
+        await herkunft.ZeigtKeineBedienelementeAsync();
+        await herkunft.ZeigtAsync("kd:I0007");
+        await herkunft.FokusAufMeldungAsync("Du darfst die Herkunft dieser Aufgabe nicht mehr ändern.");
+        await seite.Aufgabenfenster.IstOffenAsync();
+    }
+
+    // UX M3: echter 404 beim Entfernen (Zugriff entzogen, Ereignis noch nicht angekommen) — das Fenster liest nach und zeigt seinen
+    // Rahmenzustand ohne die alte Aufgabe und ohne Aktionen; der Fokus liegt im Rahmen.
+    [Test]
+    public async Task M3_Wenn_das_Entfernen_echt_404_antwortet_dann_liest_das_Fenster_nach_und_zeigt_den_Rahmenzustand_ohne_alte_Aufgabe()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await fall.GegebenJbBearbeitetEntwicklungAsync();
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0007");
+        await using var seite = await fall.GegebenJbImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.SperreDenStromAsync();
+        await seite.LadeNeuAsync();
+        await herkunft.ZeigtAsync("kd:I0007");
+        await fall.WennJbDenZugriffAufEntwicklungVerliertAsync();
+
+        await herkunft.EntferneMitTastaturAsync("kd:I0007");
+
+        await seite.Aufgabenfenster.ZeigtZustandAsync("Die Aufgabe ist nicht mehr verfügbar.");
+        await seite.Aufgabenfenster.FokusLiegtImFensterAsync();
+        await herkunft.IstNichtMehrImFensterAsync();
+        var fenstertext = await seite.Aufgabenfenster.FenstertextAsync();
+        Assert.That(fenstertext, Does.Not.Contain("kd:I0007").And.Not.Contain("Login reparieren"), "keine alte Aufgabe");
+        Assert.That(herkunft.SchreibendeAnfragen(), Is.EqualTo(new[] { $"DELETE /api/aufgaben/{fall.Login}/herkunft/kd%3AI0007" }));
+    }
+
+    // UX M4: fällt die einzige Anwendung vor dem Senden weg, steht nach dem Neuladen der Auswahl auch der Leerhinweis; der Verweis bleibt.
+    [Test]
+    public async Task M4_Wenn_die_einzige_Anwendung_vor_dem_Senden_entfernt_wird_dann_Feldmeldung_Leerhinweis_und_der_Verweis_bleibt()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDieAnwendungAsync("kd", "kanbanD");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await herkunft.TippeAsync("I108");
+        Assert.That((await fall.WennDieAnwendungEntferntWirdAsync(fall.Superadmin, "kd")).Status, Is.EqualTo(204));
+
+        await herkunft.DrueckeAsync("Enter");
+
+        await herkunft.AuswahlFehlerAsync("Diese Anwendung ist nicht mehr registriert. Wähle eine andere Anwendung.");
+        await herkunft.ZeigtOhneAnwendungAsync();
+        Assert.That(await herkunft.AuswahlAsync(), Is.EqualTo(new[] { "Anwendung wählen" }), "Auswahl neu geladen");
+        Assert.That(await herkunft.VerweisAsync(), Is.EqualTo("I108"), "der Verweis bleibt");
+    }
+
+    // UX M5: per Touch ein sichtbarer Rückweg aus dem Herkunftsformular (Wortlaut „Verwerfen“ wie Beschreibung und Felder), ohne das Fenster.
+    [TestCase(360, "Entwurf108")]
+    [TestCase(320, "")]
+    public async Task M5_Wenn_mi_per_Touch_Verwerfen_tippt_dann_ist_nur_der_Herkunftsentwurf_weg(int breite, string entwurf)
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await using var seite = await fall.GegebenMiPerTouchImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login));
+        var herkunft = seite.Herkunft;
+        await seite.SetzeBreiteAsync(breite);
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await herkunft.TippeAsync(entwurf);
+        herkunft.VergissAnfragen();
+
+        await herkunft.VerwerfenIstSichtbarAsync();
+        await herkunft.TippeVerwerfenAsync();
+
+        await herkunft.FormularIstZuAsync();
+        await herkunft.KeineRueckfrageAsync();
+        await seite.Aufgabenfenster.IstOffenAsync();
+        await herkunft.ZeigtLeerzustandAsync();
+        Assert.That(herkunft.SchreibendeAnfragen(), Is.Empty);
+
+        await herkunft.WaehleHinzufuegenAsync();
+        Assert.That(await herkunft.VerweisAsync(), Is.Empty, "der verworfene Entwurf kommt nicht wieder");
     }
 
     // Unicode White_Space, Formatzeichen der Angriffsmatrix E3, Grenzen 100/101 in Codepunkten — dieselben Fälle wie die Unit-Tabelle.

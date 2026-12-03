@@ -53,6 +53,29 @@ internal static class Aufgabenbestand
         Assert.That(zeilen, Is.EqualTo(1), $"Recht {stufe} für {anmeldename} auf {slug}");
     }
 
+    private const string SetzeStufe = """
+        UPDATE r
+           SET r.Stufe = @Stufe
+          FROM dbo.BoardRecht r
+          JOIN dbo.Board      b ON b.Id = r.BoardId
+          JOIN dbo.Benutzer   u ON u.Id = r.BenutzerId
+         WHERE b.Slug = @Slug
+           AND u.Anmeldename = @Anmeldename;
+        """;
+
+    // Ändert ein bestehendes Recht ohne Ereignis — so sieht ein offenes Fenster die Änderung erst an der Antwort seiner nächsten Anfrage.
+    public static async Task SetzeStufeAsync(string verbindungszeichenfolge, string slug, string anmeldename, byte stufe)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = SetzeStufe;
+        befehl.Parameters.AddWithValue("@Slug", slug);
+        befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
+        befehl.Parameters.AddWithValue("@Stufe", stufe);
+        Assert.That(await befehl.ExecuteNonQueryAsync(), Is.EqualTo(1), $"Stufe {stufe} für {anmeldename} auf {slug}");
+    }
+
     // Aufgabe, Zuständige, Platz, Aufgabenereignis, Spaltenwechsel und der Zähler aller Kreise.
     public static async Task<long[]> BestandAsync(string verbindungszeichenfolge)
     {
