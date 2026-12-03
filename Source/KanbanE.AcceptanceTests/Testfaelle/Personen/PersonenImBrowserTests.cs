@@ -172,7 +172,7 @@ public class PersonenImBrowserTests
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
         string[] namen = [Markenname, "<script>window.__x=1</script>", "\"><svg onload=window.__x=1>", "'><b onmouseover=window.__x=1>x</b>",
-            "javascript:window.__x=1", "{{7*7}}", "${7*7}", "</td><td>", "&lt;img&gt;", "&amp;", "a‮b", new string('L', 200), new string('W', 200),
+            "javascript:window.__x=1", "{{7*7}}", "${7*7}", "</td><td>", "&lt;img&gt;", "&amp;", "\u05D0\u05D1 12 b", new string('L', 200), new string('W', 200),
             string.Concat(Enumerable.Repeat("\U0001F600", 100))];
         await verzeichnis.GegebenDiePersonenAsync(namen.Select((name, nummer) => new Verzeichnisperson($"x{nummer}", name, "agent")).ToArray());
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true, false, 360);
@@ -186,7 +186,7 @@ public class PersonenImBrowserTests
         Assert.That(await maske.MarkeGesetztAsync(), Is.False);
         Assert.That(await maske.AttributeMitMarkeAsync("__x"), Is.Empty);
         Assert.That(await maske.Zeilen.Locator("bdi.personen-name").CountAsync(), Is.EqualTo(16), "jeder Name steht isoliert in bdi");
-        await Expect(maske.Zeilen.Filter(new() { HasText = "a‮b" }).Locator(".personen-kuerzel")).ToHaveTextAsync("Kürzelx10");
+        await Expect(maske.Zeilen.Filter(new() { HasText = "\u05D0\u05D1 12 b" }).Locator(".personen-kuerzel")).ToHaveTextAsync("Kürzelx10");
         foreach (var breite in new[] { 360, 320 })
         {
             await maske.StellBreiteEinAsync(breite);

@@ -28,9 +28,25 @@ public sealed class PersonenangabenregelTests
         Assert.That(ausgang.Fehlercode, Is.EqualTo("kuerzel.ungueltig"));
     }
 
+    // R00061 K4: ZWNJ zwischen zwei Buchstaben bleibt, die Speicherform ist NFC.
+    [TestCase("\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645", "\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645")]
+    [TestCase("Rene\u0301", "Ren\u00E9")]
+    public void Wenn_der_Name_ZWNJ_zwischen_Buchstaben_oder_zerlegte_Akzente_traegt_dann_wird_er_in_NFC_angenommen(string name, string erwartet)
+    {
+        var ausgang = Personenangabenregel.Pruefe(new Personenrohangaben("entw", name, "agent"));
+        Assert.That(ausgang.Angaben?.Name, Is.EqualTo(erwartet));
+    }
+
     [TestCase("")]
     [TestCase("   ")]
     [TestCase("A\tB")]
+    [TestCase("Alpha\u200B")]
+    [TestCase("\u202Eabc")]
+    [TestCase("\u200DAlpha")]
+    [TestCase("Al\u200D\u200Dpha")]
+    [TestCase("Al \u200Dpha")]
+    [TestCase("Alpha\u2028")]
+    [TestCase("Alpha\u200E")]
     public void Wenn_der_Name_ungueltig_ist_dann_wird_er_vor_der_Art_abgewiesen(string name)
     {
         var ausgang = Personenangabenregel.Pruefe(new Personenrohangaben("entw", name, "bot"));

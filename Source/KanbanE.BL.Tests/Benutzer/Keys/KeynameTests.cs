@@ -22,6 +22,9 @@ public sealed class KeynameTests
     [TestCase("\u001b")]
     [TestCase("\u007f")]
     [TestCase("\u0085")]
+    [TestCase("Alpha\u200B")]
+    [TestCase("\u202Eabc")]
+    [TestCase("Alpha\u2028")]
     public void Wenn_der_Name_leer_ist_oder_Steuerzeichen_hat_dann_ist_er_ungueltig(string eingabe)
     {
         Assert.That(Keyname.GueltigerWert(eingabe), Is.Null);

@@ -1,3 +1,5 @@
+using KanbanE.BL.Fremdtext;
+
 namespace KanbanE.BL.Benutzer.Keys;
 
 internal static class Keyname
@@ -6,14 +8,13 @@ internal static class Keyname
 
     public static string? GueltigerWert(string eingabe)
     {
-        var hatSteuerzeichen = eingabe.Any(char.IsControl);
-        if (hatSteuerzeichen)
+        var name = Einzeiler.Pruefe(eingabe);
+        if (name is null)
         {
             return null;
         }
 
-        var name = eingabe.Trim();
-        var hatGueltigeLaenge = name.Length is > 0 and <= Hoechstlaenge;
+        var hatGueltigeLaenge = name.Length <= Hoechstlaenge;
         if (!hatGueltigeLaenge)
         {
             return null;

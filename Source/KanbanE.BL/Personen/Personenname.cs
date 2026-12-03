@@ -1,3 +1,5 @@
+using KanbanE.BL.Fremdtext;
+
 namespace KanbanE.BL.Personen;
 
 internal static class Personenname
@@ -6,13 +8,18 @@ internal static class Personenname
 
     internal static string? GueltigerAnzeigename(string rohname)
     {
-        var name = rohname.Trim();
-        var istGueltig = name.Length is > 0 and <= HoechstlaengeInUtf16Einheiten && !name.Any(char.IsControl);
-        if (istGueltig)
+        var name = Einzeiler.Pruefe(rohname);
+        if (name is null)
         {
-            return name;
+            return null;
         }
 
-        return null;
+        var passtInDieSpalte = name.Length <= HoechstlaengeInUtf16Einheiten;
+        if (!passtInDieSpalte)
+        {
+            return null;
+        }
+
+        return name;
     }
 }

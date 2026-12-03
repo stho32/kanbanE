@@ -229,7 +229,7 @@ public sealed class EigeneApiKeysImBrowserTests
     {
         await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
         string[] namen = ["<b>x</b>", "<img src=x onerror=\"window.__x=1\">", "<script>window.__x=1</script>", "\"><svg onload=window.__x=1>",
-            "javascript:window.__x=1", "{{7*7}}", "${7*7}", "</td><td>", "&lt;img&gt;", "&amp;", "a‮b", new string('W', 64),
+            "javascript:window.__x=1", "{{7*7}}", "${7*7}", "</td><td>", "&lt;img&gt;", "&amp;", "\u05D0\u05D1 12 b", new string('W', 64),
             string.Concat(Enumerable.Repeat("\U0001F600", 32))];
         foreach (var name in namen)
         {

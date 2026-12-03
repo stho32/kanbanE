@@ -89,7 +89,7 @@ public class BenutzerverwaltungBrowserTests
     {
         await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
         string[] namen = ["<img src=x onerror=\"window.__x=1\">", "<script>window.__x=1</script>", "\"><svg onload=window.__x=1>",
-            "javascript:window.__x=1", "{{7*7}}", "${7*7}", "a‮b", new string('L', 200)];
+            "javascript:window.__x=1", "{{7*7}}", "${7*7}", "\u05D0\u05D1 12 b", new string('L', 200)];
         await verwaltung.GegebenDieBenutzerAsync(namen.Select((name, nummer) => new Verzeichniseintrag($"x{nummer}", name, $"x{nummer}.login")).ToArray());
         await verwaltung.GegebenDieBenutzerAsync(new Verzeichniseintrag("lg", "Lang Login", new string('a', 64)));
         await using var browser = await verwaltung.MeldeImBrowserAnAsync(true, false, 360);
