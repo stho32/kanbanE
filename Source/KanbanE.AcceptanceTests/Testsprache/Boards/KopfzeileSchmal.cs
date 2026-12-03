@@ -18,24 +18,24 @@ internal sealed class KopfzeileSchmal : IAsyncDisposable
     private readonly AnmeldenUndAbmelden _anmeldung;
     private readonly Kopfrolle _rolle;
 
-    private KopfzeileSchmal(AnmeldenUndAbmelden anmeldung, Kopfrolle rolle)
+    private KopfzeileSchmal(AnmeldenUndAbmelden anmeldung, Kopfrolle rolle, string anmeldename)
     {
         _anmeldung = anmeldung;
         _rolle = rolle;
+        Anmeldename = anmeldename;
     }
 
-    public string Anmeldename => _rolle switch
-    {
-        Kopfrolle.Superadmin => "superadmin",
-        Kopfrolle.LangerAnmeldename => LangerAnmeldename,
-        _ => AnmeldenUndAbmelden.Mi
-    };
+    public string Anmeldename { get; }
 
     // Das Board „Entwicklung“ gibt es per API; der Test legt es nicht über die Oberfläche an und wartet danach nur auf die geladene Sicht.
-    public static async Task<KopfzeileSchmal> GegebenEntwicklungMitSichtbarerKopfzeileAsync(Kopfrolle rolle)
+    public static Task<KopfzeileSchmal> GegebenEntwicklungMitSichtbarerKopfzeileAsync(Kopfrolle rolle) =>
+        GegebenEntwicklungMitSichtbarerKopfzeileAsync(rolle, rolle == Kopfrolle.LangerAnmeldename ? LangerAnmeldename : AnmeldenUndAbmelden.Mi);
+
+    // Ein beliebiger Anmeldename eines gewöhnlichen Benutzers (nicht Superadmin), etwa 64 Zeichen aus lauter schmalen oder breiten Buchstaben.
+    public static async Task<KopfzeileSchmal> GegebenEntwicklungMitSichtbarerKopfzeileAsync(Kopfrolle rolle, string name)
     {
-        var name = rolle == Kopfrolle.LangerAnmeldename ? LangerAnmeldename : AnmeldenUndAbmelden.Mi;
-        var fall = new KopfzeileSchmal(await AnmeldenUndAbmelden.GegebenBenutzerMitPasswortAsync(name, AnmeldenUndAbmelden.Mi), rolle);
+        var fall = new KopfzeileSchmal(await AnmeldenUndAbmelden.GegebenBenutzerMitPasswortAsync(name, AnmeldenUndAbmelden.Mi), rolle,
+            rolle == Kopfrolle.Superadmin ? "superadmin" : name);
         try
         {
             var cookie = rolle == Kopfrolle.Superadmin
@@ -53,9 +53,12 @@ internal sealed class KopfzeileSchmal : IAsyncDisposable
         }
     }
 
-    public async Task<Anmeldeseite> WennDieKopfzeileBeiBreiteGeladenIstAsync(int breite, bool touch)
+    public Task<Anmeldeseite> WennDieKopfzeileBeiBreiteGeladenIstAsync(int breite, bool touch) =>
+        WennDieKopfzeileBeiBreiteGeladenIstAsync(breite, touch, dunkel: false);
+
+    public async Task<Anmeldeseite> WennDieKopfzeileBeiBreiteGeladenIstAsync(int breite, bool touch, bool dunkel)
     {
-        var seite = await _anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/", new Darstellung(touch, false));
+        var seite = await _anmeldung.WennEinMenschDieOberflaecheOeffnetAsync("/", new Darstellung(touch, dunkel));
         try
         {
             await seite.Boardumschalter.SetzeBreiteAsync(breite);

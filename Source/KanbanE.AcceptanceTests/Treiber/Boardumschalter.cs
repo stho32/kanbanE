@@ -148,6 +148,40 @@ internal sealed class Boardumschalter(IPage seite)
         Assert.That(await TrifftMittelpunktAsync("#abmelden"), Is.True, "„Abmelden“ ist verdeckt");
     }
 
+    // Die sichtbare Beschriftung des Kontoknopfs: bei einem Namen über 24 Zeichen genau 24 Zeichen plus „…“, bei höchstens 24 unverändert; zugänglicher Name und erste Menüzeile bleiben vollständig.
+    public async Task ZeigtDenNamenGekuerztAufHoechstens24ZeichenAsync(string anmeldename)
+    {
+        var knopf = seite.Locator("#kontoknopf");
+        await Assertions.Expect(knopf).ToHaveAccessibleNameAsync($"Konto von {anmeldename}");
+        var beschriftung = await seite.Locator("#kontoname").EvaluateAsync<System.Text.Json.JsonElement>("""
+            element => {
+                const text = element.firstChild ? element.firstChild.textContent : "";
+                const grenze = element.getBoundingClientRect().right + 0.5;
+                const zeichen = document.createRange();
+                let sichtbar = 0;
+                for (let i = 0; i < text.length; i++) {
+                    zeichen.setStart(element.firstChild, i);
+                    zeichen.setEnd(element.firstChild, i + 1);
+                    if (text[i] !== "…" && zeichen.getBoundingClientRect().right <= grenze) { sichtbar++; }
+                }
+                return { text: text, sichtbar: sichtbar };
+            }
+            """);
+        var text = beschriftung.GetProperty("text").GetString()!;
+        var sichtbar = beschriftung.GetProperty("sichtbar").GetInt32();
+        var erwartet = anmeldename.Length <= 24 ? anmeldename : anmeldename[..24] + "…";
+        Assert.That(text, Is.EqualTo(erwartet), "Beschriftung des Kontoknopfs");
+        Assert.That(sichtbar, Is.LessThanOrEqualTo(24), "sichtbare Namenszeichen");
+        if (anmeldename.Length <= 24 && anmeldename.All(zeichen => zeichen == 'i'))
+        {
+            Assert.That(sichtbar, Is.EqualTo(anmeldename.Length), "kurzer Name bleibt vollständig sichtbar");
+        }
+
+        await knopf.ClickAsync(new() { Timeout = 3000 });
+        await Assertions.Expect(seite.Locator("#kontomenue > :first-child")).ToHaveTextAsync(anmeldename);
+        await Assertions.Expect(seite.Locator("#kontomenue")).ToHaveAttributeAsync("aria-label", $"Konto von {anmeldename}");
+    }
+
     public Task<bool> MeldungPasstInViewportAsync() => Meldung.EvaluateAsync<bool>("""
         element => {
             const wurzel = document.documentElement;

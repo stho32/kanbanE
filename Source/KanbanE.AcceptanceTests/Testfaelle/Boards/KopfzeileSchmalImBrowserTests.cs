@@ -7,10 +7,10 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 [Category("Browser")]
 public sealed class KopfzeileSchmalImBrowserTests
 {
-    // Abtastung (601 px = knapp über dem Umbruchpunkt der schmalen Kopfzeile): Breite × Rolle × Zeigerart (grob = Handy mit Zielgröße 48 px, fein = Maus mit 24 px).
+    // Abtastung (600/601 px = beidseits des Umbruchpunkts der schmalen Kopfzeile): Breite × Rolle × Zeigerart (grob = Handy mit Zielgröße 48 px, fein = Maus mit 24 px).
     public static IEnumerable<TestCaseData> BreiteMalRolleMalZeiger()
     {
-        foreach (var breite in new[] { 320, 360, 601 })
+        foreach (var breite in new[] { 320, 360, 600, 601 })
         {
             foreach (var rolle in Enum.GetValues<Kopfrolle>())
             {
@@ -47,5 +47,37 @@ public sealed class KopfzeileSchmalImBrowserTests
         await boards.ZeigtDenAnmeldenamenAlsKontoknopfNameUndErsteZeileImKontomenueAsync(fall.Anmeldename);
 
         Assert.That(await boards.SeiteScrolltNichtQuerAsync(), Is.True, "Die Seite scrollt bei offenem Kontomenü quer");
+    }
+
+    // Abnahme-Probe: Name aus 64 schmalen bzw. breiten Zeichen oder 24 schmalen; breit (601/1120 px) × hell/dunkel × fein/grob.
+    public static IEnumerable<TestCaseData> NameMalBreiteMalDarstellung()
+    {
+        foreach (var (bezeichnung, name) in new[] { ("64 i", new string('i', 64)), ("64 w", new string('w', 64)), ("24 i", new string('i', 24)) })
+        {
+            foreach (var breite in new[] { 601, 1120 })
+            {
+                foreach (var dunkel in new[] { false, true })
+                {
+                    foreach (var touch in new[] { false, true })
+                    {
+                        yield return new TestCaseData(name, breite, dunkel, touch)
+                            .SetArgDisplayNames(bezeichnung, breite.ToString(), dunkel ? "dunkel" : "hell", touch ? "grob" : "fein");
+                    }
+                }
+            }
+        }
+    }
+
+    [TestCaseSource(nameof(NameMalBreiteMalDarstellung))]
+    public async Task Wenn_der_Anmeldename_lang_ist_dann_zeigt_der_Kontoknopf_hoechstens_24_Zeichen_plus_Auslassung(
+        string name, int breite, bool dunkel, bool touch)
+    {
+        await using var fall = await KopfzeileSchmal.GegebenEntwicklungMitSichtbarerKopfzeileAsync(Kopfrolle.LangerAnmeldename, name);
+        await using var seite = await fall.WennDieKopfzeileBeiBreiteGeladenIstAsync(breite, touch, dunkel);
+        var boards = seite.Boardumschalter;
+
+        await boards.ZeigtDenNamenGekuerztAufHoechstens24ZeichenAsync(name);
+
+        Assert.That(await boards.SeiteScrolltNichtQuerAsync(), Is.True, "Die Seite scrollt quer");
     }
 }

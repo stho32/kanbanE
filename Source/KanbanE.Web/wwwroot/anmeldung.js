@@ -360,11 +360,21 @@
     }
   }
 
+  const hoechstzeichenImKontoknopf = 24;
+
+  // Kürzt auf höchstens 24 Grapheme plus „…“; ein Graphem (auch ein Surrogatpaar oder Emoji-Folge) wird nie zerrissen.
+  function kuerzeFuerKontoknopf(name) {
+    const zeichen = typeof Intl !== "undefined" && Intl.Segmenter
+      ? Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(name), teil => teil.segment)
+      : Array.from(name);
+    return zeichen.length <= hoechstzeichenImKontoknopf ? name : zeichen.slice(0, hoechstzeichenImKontoknopf).join("") + "…";
+  }
+
   // Die Rechte-Seite zeigt Personen nur über ihr Kürzel; der Anmeldename steht dort nirgends, auch nicht im zugänglichen Namen.
   function beschrifteKonto() {
     const zeigtKuerzel = aktuelleKontoroute() === "rechte" && kontokuerzel !== null;
     const name = zeigtKuerzel ? kontokuerzel : kontoname;
-    document.getElementById("kontoname").textContent = name;
+    document.getElementById("kontoname").textContent = kuerzeFuerKontoknopf(name);
     document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + name);
     document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + name);
     document.getElementById("kontomenue-name").textContent = name;

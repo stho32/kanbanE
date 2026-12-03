@@ -281,7 +281,7 @@ muster = "Source/KanbanE.Web/wwwroot/anmeldung.*"
 wirkung = "thema"
 thema = "Benutzer"
 flaeche = "browser"
-direkt = ["BenutzerverwaltungBrowserTests", "RueckwegImBrowserTests"]
+direkt = ["BenutzerverwaltungBrowserTests", "RueckwegImBrowserTests", "KopfzeileSchmalImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/einrichtung.*"
 wirkung = "thema"
