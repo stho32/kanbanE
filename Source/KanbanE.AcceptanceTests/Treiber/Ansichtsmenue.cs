@@ -145,6 +145,20 @@ internal sealed class Ansichtsmenue(IPage seite)
         }
         """, new[] { name, titel });
 
+    // Test-Ansicht, die die Version zeigt, mit der sie gezeichnet bzw. zuletzt benachrichtigt wurde: „Version: <n>“.
+    public async Task MeldeVersionsAnsichtAnAsync(string name, string titel) => await seite.EvaluateAsync("""
+        ([name, titel]) => {
+          let text = null;
+          kanbanE.aufgabenfenster.ansicht({ name: name, titel: titel,
+            zeige: (bereich, aufgabe) => {
+              text = document.createElement("p");
+              text.textContent = "Version: " + aufgabe.version;
+              bereich.append(text);
+            },
+            beiNeuemStand: aufgabe => { text.textContent = "Version: " + aufgabe.version; } });
+        }
+        """, new[] { name, titel });
+
     public async Task MeldeLeereAnsichtAnAsync(string name, string titel) => await seite.EvaluateAsync("""
         ([name, titel]) => kanbanE.aufgabenfenster.ansicht({ name: name, titel: titel, zeige: bereich => { bereich.textContent = titel; } })
         """, new[] { name, titel });

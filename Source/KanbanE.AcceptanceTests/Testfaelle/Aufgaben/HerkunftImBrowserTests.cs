@@ -250,6 +250,36 @@ public sealed class HerkunftImBrowserTests
         Assert.That(await fall.BestandVonAsync(fall.Login), Does.StartWith("3|Nach der Herkunft|"));
     }
 
+    // Abgleich mit #100: die eigene Antwort erreicht auch die Ansichten — eine schon gezeichnete über `beiNeuemStand`, eine erst danach
+    // gewählte zeichnet mit dem neuen Stand.
+    [Test]
+    public async Task K6_Wenn_kein_Ereignisstrom_meldet_dann_bekommen_gezeichnete_und_spaeter_gewaehlte_Ansichten_den_Stand_der_eigenen_Antwort()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        var herkunft = seite.Herkunft;
+        var ansichten = seite.Ansichten;
+        await herkunft.SperreDenStromAsync();
+        await seite.LadeNeuAsync();
+        await ansichten.MeldeVersionsAnsichtAnAsync("zeiten", "Zeiten");
+        await ansichten.MeldeVersionsAnsichtAnAsync("details", "Details");
+        await seite.Aufgabenfenster.KlickeKarteAsync("Login reparieren");
+        await herkunft.ZeigtLeerzustandAsync();
+        await ansichten.WaehleAsync("Zeiten");
+        await ansichten.BereichZeigtAsync("Zeiten", "Version: 1");
+        await ansichten.WaehleAsync("Inhalt");
+
+        await herkunft.WaehleHinzufuegenAsync();
+        await herkunft.WaehleAnwendungAsync("kd");
+        await herkunft.TippeUndDrueckeEnterAsync("I0007");
+        await herkunft.ZeigtAsync("kd:I0007");
+
+        await ansichten.WaehleAsync("Zeiten");
+        await ansichten.BereichZeigtAsync("Zeiten", "Version: 2");
+        await ansichten.WaehleAsync("Details");
+        await ansichten.BereichZeigtAsync("Details", "Version: 2");
+    }
+
     [Test]
     public async Task O3_Wenn_ein_gespeicherter_Verweis_wie_ein_Pfad_aussieht_dann_schreiben_Entfernen_und_Rueckgaengig_nur_an_genau_dieses_Element()
     {

@@ -485,7 +485,7 @@
     });
   }
 
-  // Eine Meldung „aufgabe.geaendert“ zur offenen Aufgabe: das Fenster liest nach und gibt den Stand an die Abschnitte.
+  // Eine Meldung „aufgabe.geaendert“ zur offenen Aufgabe: das Fenster liest nach und gibt den Stand an Abschnitte und Ansichten.
   async function beiAenderung(kennung) {
     const auftrag = offen;
     const betrifftDieOffeneAufgabe = auftrag !== null && auftrag.kennung === pruefeKennung(kennung);
@@ -502,17 +502,7 @@
       return;
     }
 
-    gezeigteAufgabe = antwort.inhalt;
-    abschnitte.forEach(function (abschnitt) {
-      if (abschnitt.beiNeuemStand) {
-        abschnitt.beiNeuemStand(antwort.inhalt);
-      }
-    });
-    menue.forEach(function (eintrag) {
-      if (eintrag.gezeichnet && eintrag.ansicht.beiNeuemStand) {
-        eintrag.ansicht.beiNeuemStand(antwort.inhalt);
-      }
-    });
+    gibDenStandWeiter(antwort.inhalt);
   }
 
   // Ein Abschnitt bekam für die offene Aufgabe 404: das Fenster liest nach. Ist sie nicht mehr da (Zugriff entzogen, Ereignis noch
@@ -542,7 +532,7 @@
     }
   }
 
-  // Die Antwort einer eigenen Änderung trägt den neuen Stand: alle Abschnitte übernehmen ihn, damit die nächste Änderung ohne Konflikt
+  // Die Antwort einer eigenen Änderung trägt den neuen Stand: alle Abschnitte und Ansichten übernehmen ihn, damit die nächste Änderung ohne Konflikt
   // speichert (R00047 K6, „Antworten aus eigenen Änderungen aktualisieren den Stand für die übrigen Module“).
   function uebernimmStand(aufgabe) {
     const istOffen = offen !== null && istAufgabe(aufgabe) && pruefeKennung(aufgabe.id) === offen.kennung;
@@ -550,9 +540,20 @@
       return;
     }
 
+    gibDenStandWeiter(aufgabe);
+  }
+
+  // Ein neuer Stand geht an alle Abschnitte und an die gezeichneten Ansichten; eine erst später gewählte Ansicht zeichnet mit ihm.
+  function gibDenStandWeiter(aufgabe) {
+    gezeigteAufgabe = aufgabe;
     abschnitte.forEach(function (abschnitt) {
       if (abschnitt.beiNeuemStand) {
         abschnitt.beiNeuemStand(aufgabe);
+      }
+    });
+    menue.forEach(function (eintrag) {
+      if (eintrag.gezeichnet && eintrag.ansicht.beiNeuemStand) {
+        eintrag.ansicht.beiNeuemStand(aufgabe);
       }
     });
   }
