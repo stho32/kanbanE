@@ -88,8 +88,8 @@ public sealed class BeschreibungAendernTests
 
         AufgabeLesen.DannWurdeAbgewiesen(zuLang, 400, "beschreibung.zu-lang");
         AufgabeLesen.DannWurdeAbgewiesen(nul, 400, "beschreibung.ungueltig");
-        AufgabeLesen.DannWurdeAbgewiesen(einzeln, 400, "beschreibung.ungueltig");
-        AufgabeLesen.DannWurdeAbgewiesen(vertauscht, 400, "beschreibung.ungueltig");
+        AufgabeLesen.DannWurdeAbgewiesen(einzeln, 400, "anfrage.ungueltig");
+        AufgabeLesen.DannWurdeAbgewiesen(vertauscht, 400, "anfrage.ungueltig");
         AufgabeLesen.DannIstGespeichert(grenze, string.Concat(Enumerable.Repeat("😀", 20_000)), 2);
         AufgabeLesen.DannIstGespeichert(zeilenenden, "a\nb\nc", 3);
     }
