@@ -49,7 +49,7 @@ Als Benutzerin `mi` möchte ich, dass eine stillgelegte Person keine neue Zustä
 - **Gegeben** `entw` ist stillgelegt
 - **Wenn** `mi` im Dialog „Neue Aufgabe“ „Testfall schreiben“ mit den Zuständigen `mi, entw` anlegen will
 - **Dann** entsteht keine Aufgabe
-- **Und** am Feld „Zuständige“ steht in Worten, dass `entw` stillgelegt ist; Titel und Zuständige bleiben eingetragen
+- **Und** am Feld „Zuständige“ steht die Meldung „entw ist stillgelegt und kann nicht zuständig werden. Entferne das Kürzel oder wähle eine andere Person.“; bei mehreren Kürzeln „entw, hk sind stillgelegt und können nicht zuständig werden. Entferne die Kürzel oder wähle andere Personen.“; Titel und Zuständige bleiben eingetragen
 
 **Szenario: Zurückholen**
 - **Gegeben** `entw` ist stillgelegt
@@ -102,7 +102,7 @@ Als Superadmin möchte ich allein entscheiden, wann ein abgebildeter Mensch aus 
 - [ ] Gegeben `entw` ist stillgelegt, wenn `mi` `entw` zurückholt, dann führt die Liste `entw` als `aktiv`, die Personensuche `q=ent` findet `entw` wieder, und ein Ereignis „zurückgeholt“ nennt `entw` und `mi`; bei 25 Personen, deren Name „ent“ enthält, davon 5 stillgelegt, nennt die Suche 20 Treffer ohne einen Stillgelegten und „mehr“ ist falsch (25 − 5 = 20). (Integration, API-Akzeptanz)
 
 ### Neue Zuständigkeit
-- [ ] Gegeben `entw` ist stillgelegt, wenn `mi` eine Aufgabe „Testfall schreiben“ mit den Zuständigen `mi` und `entw` anlegt, dann entsteht keine Aufgabe, die Antwort ist 400 `zustaendige.stillgelegt` mit dem Kürzel `entw`, und im Dialog „Neue Aufgabe“ steht die Meldung in Worten am Feld der Zuständigen; nach dem Zurückholen gelingt derselbe Aufruf. (API-Akzeptanz, Browser für die Meldung)
+- [ ] Gegeben `entw` ist stillgelegt, wenn `mi` eine Aufgabe „Testfall schreiben“ mit den Zuständigen `mi` und `entw` anlegt, dann entsteht keine Aufgabe, die Antwort ist 400 `zustaendige.stillgelegt` mit dem Kürzel `entw`, und im Dialog „Neue Aufgabe“ steht am Feld „Zuständige“ die Meldung „entw ist stillgelegt und kann nicht zuständig werden. Entferne das Kürzel oder wähle eine andere Person.“ (Kürzel in Festbreite); nach dem Zurückholen gelingt derselbe Aufruf. Gegeben `entw` und `hk` sind stillgelegt, wenn `mi` eine Aufgabe mit den Zuständigen `mi, entw, hk` anlegt, dann nennt die Antwort 400 `zustaendige.stillgelegt` beide Kürzel (`entw`, `hk`, in Eingabereihenfolge), und die Meldung lautet „entw, hk sind stillgelegt und können nicht zuständig werden. Entferne die Kürzel oder wähle andere Personen.“; Titel und Zuständige bleiben eingetragen. (API-Akzeptanz, Browser für die Meldung)
 
 ### Recht und Grenzen
 - [ ] Gegeben der abgebildete Mensch `hk`, der aktive Benutzer `jb` und der gelöschte Benutzer `tk`, wenn `mi` `hk` stilllegt, dann 403 `recht.fehlt` ohne Änderung; legt der Superadmin `hk` still, dann ist `hk` stillgelegt; legt der Superadmin `jb` still, dann 409 `person.hat-benutzer`; holt er `tk` zurück, dann 409 `person.benutzer-geloescht`; ein Körper mit `art` ergibt 400 `anfrage.ungueltig`, und die Art keiner Person ändert sich. (Interactor, API-Akzeptanz)
@@ -134,7 +134,7 @@ Vorplanung — welche Bubbles es am Ende werden, entscheidet der entwickler.
    - 2.4 `StilllegenAsync` (Bestand) bzw. `ZurueckholenAsync` + Ereignis per Id
    - 2.5 Protokollzeile `person.stillgelegt`/`person.zurueckgeholt personId=… art=…` bzw. `person.zustand-abgewiesen grund=…`
 3. **Lesen**: `zustand` je Eintrag in `GET /api/personen`; die Suche filtert bereits (B0411)
-4. **Aufgabe anlegen**: `LoeseKuerzelAufAsync` liefert zusätzlich die Stillgelegten; `AufgabeAnlegen` weist mit `zustaendige.stillgelegt` ab (nach `zustaendige.unbekannt`)
+4. **Aufgabe anlegen**: `LoeseKuerzelAufAsync` liefert zusätzlich die Stillgelegten; `AufgabeAnlegen` weist mit `zustaendige.stillgelegt` ab (nach `zustaendige.unbekannt`); die 400-Antwort nennt alle abgewiesenen Kürzel als Liste in Eingabereihenfolge, nicht nur das erste
 5. **Oberfläche**: Zeilenaktion je Recht (Art, `mitBenutzer`, `zustand`, Superadmin aus `GET /api/wer`), Bestätigung nur beim Stilllegen, Meldung im Dialog „Neue Aufgabe“
 
 Datenfluss der WBS (I0134, Vorplanung):
@@ -150,7 +150,7 @@ Datenfluss der WBS (I0134, Vorplanung):
 | B0646 Personenseite: Stilllegen und Zurückholen in der Zeile | Liste + Recht → Zeilenaktion → `PUT` → Liste neu |
 | B0647 Testsprache, Treiber und Testfälle | Bausteine → Interactor-, API-, Browser-Treiber |
 
-Artboard: `Dokumentation/Wireframes/D0015.dc.html` — der rechte Zeilenbereich ist für I0134 freigehalten; Zeilenaktion, Rückfrage, Chip „stillgelegt“ und Meldungen fehlen und werden vor B0646 gezeichnet und vom product-owner freigegeben. Für die Meldung im Dialog „Neue Aufgabe“ gilt `Dokumentation/Wireframes/D0010.dc.html` (Fehler am Feld „Zuständige“). Vorlage im Auftrag: `Dokumentation/Auftrag/Wireframes/Personen.html` („Tom Klein tk · stillgelegt“, Token `--kd-still`).
+Artboard: `Dokumentation/Wireframes/D0015.dc.html` — der rechte Zeilenbereich ist für I0134 freigehalten; Zeilenaktion, Rückfrage, Chip „stillgelegt“ und Meldungen sind gezeichnet und vom product-owner mit zwei Änderungen freigegeben (2026-12-03, Wortlaut der Meldung am Feld „Zuständige“ und der 409-Hinweis `#stilllegen-409-hat-benutzer`: „Diese Person hat einen Benutzer. Sie wird nur stillgelegt, wenn ihr Benutzer in den Einstellungen der Instanz gelöscht wird.“); die Oberfläche sagt „Löschen“ in den Einstellungen der Instanz (R00037). Für die Meldung im Dialog „Neue Aufgabe“ gilt `Dokumentation/Wireframes/D0010.dc.html` (Fehler am Feld „Zuständige“). Vorlage im Auftrag: `Dokumentation/Auftrag/Wireframes/Personen.html` („Tom Klein tk · stillgelegt“, Token `--kd-still`).
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
@@ -170,7 +170,7 @@ Artboard: `Dokumentation/Wireframes/D0015.dc.html` — der rechte Zeilenbereich 
 - `Personenzeile`, `PersonenverzeichnisRepository.LiesSeiteAsync`, `Personenlistenantwort.Eintrag`: Feld `zustand`.
 - `Kuerzelaufloesung` und `PersonenRepository.LoeseKuerzelAufAsync`: Stillgelegte als eigene Liste (dieselbe eine Abfrage).
 - `AufgabeAnlegen`, `Aufgabenanlageergebnis`, `Aufgabenendpunkt`: Ausgang `StillgelegteZustaendige` → 400 `zustaendige.stillgelegt`.
-- `aufgabe-neu.js`: Meldung zu `zustaendige.stillgelegt`.
+- `aufgabe-neu.js`: Meldung zu `zustaendige.stillgelegt` (Wortlaut Einzahl und Mehrzahl wie in US-2 und im Kriterium „Neue Zuständigkeit“, Kürzel in Festbreite, Reihenfolge der Eingabe, getrennt mit Komma und Leerzeichen).
 
 ### Bauhinweise für den entwickler
 
@@ -192,15 +192,15 @@ Nach `~/.claude/skills/test-pyramide/SKILL.md`; Akzeptanzkriterien als Integrati
 
 ## Abhängigkeiten
 
-- Abhängig von: R00033 Person anlegen (I0133, gruen), R00038 Personen im Browser (I0190, gruen), R00037 Benutzer löschen als Stilllegen (I0021, gruen); Reihenfolge nach R00052 Kürzel ändern (I0199, `karte/202`).
+- Abhängig von: R00033 Person anlegen (I0133, gruen), R00038 Personen im Browser (I0190, gruen), R00037 Löschen eines Benutzers als Stilllegen (I0021, gruen); Reihenfolge nach R00052 Kürzel ändern (I0199, `karte/202`).
 - Blockiert: keine Interaction in `Braucht`; I0106 und I0193 sehen Stillgelegte über die Personensuche bereits nicht.
 
 ## Offene Fragen
 
-Beantwortet mit Empfehlung; bis zur Antwort gilt sie.
+Frage 3 gilt mit Empfehlung, bis der architekt widerspricht; Fragen 1 und 2 sind beantwortet.
 
-1. **Person mit aktivem Benutzer stilllegen** (product-owner): Empfehlung 409 `person.hat-benutzer` — ein angemeldeter Mensch, der handeln kann, aber nicht wählbar ist, wäre ein Widerspruch; der Weg für Menschen mit Anmeldung ist „Benutzer löschen“ (R00037).
-2. **Zurückholen der Person eines gelöschten Benutzers** (product-owner): Empfehlung 409 `person.benutzer-geloescht` — sonst entstünde ein wählbarer Mensch ohne Zugang. „Benutzer wiederherstellen“ ist nicht geplant; will der Betreiber es, wird es eine eigene Interaction in D0004, die Person und Benutzer zusammen zurückholt.
+1. ~~Person mit aktivem Benutzer stilllegen~~ — beantwortet (product-owner, 2026-12-03): 409 `person.hat-benutzer` ohne Änderung; ein Mensch mit Anmeldung wird nur über das Löschen seines Benutzers (R00037) stillgelegt.
+2. ~~Zurückholen der Person eines gelöschten Benutzers~~ — beantwortet (product-owner, 2026-12-03): 409 `person.benutzer-geloescht` ohne Änderung; ein Wiederherstellen des Benutzers wird nicht gebaut und nicht ohne Auftrag geplant (wäre eine eigene Interaction in D0004 und ginge an den Auftraggeber).
 3. **Spur als eigene Ereignistabelle** (architekt, nur falls er widerspricht): Empfehlung anhängende Ereignisse per Id (Option A unten), weil die Vision jede Aktion in der Historie verlangt und ein Zurückholen eine Spalte „stillgelegt von“ überschriebe.
 
 ## Manuelle Vorbereitungstätigkeiten
