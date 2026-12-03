@@ -270,8 +270,8 @@ public sealed class HerkunftAendernTests
         Assert.That((fremdeHerkunft.Status, AufgabeLesen.Text(fremdeHerkunft)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));
         Assert.That((querSeitig.Status, AufgabeLesen.Text(querSeitig)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));
         AufgabeLesen.DannWurdeRohAbgewiesen(abc, 400, "aufgabe.ungueltig");
-        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.EqualTo(405).Or.EqualTo(404), "keine andere Methode schreibt");
-        Assert.That(ueberschrieben.Status, Is.EqualTo(405).Or.EqualTo(404));
+        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.EqualTo(404), "keine andere Methode hat einen Weg, auch kein 405");
+        Assert.That(ueberschrieben.Status, Is.EqualTo(404), "der Kopf X-HTTP-Method-Override macht aus POST kein PUT");
         foreach (var antwort in koerper)
         {
             AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 400, "anfrage.ungueltig");
@@ -281,7 +281,7 @@ public sealed class HerkunftAendernTests
         Assert.That(chunkZuGross, Does.StartWith("HTTP/1.1 413 "), "chunked 1 MiB");
         foreach (var antwort in punkte)
         {
-            Assert.That(antwort.Status, Is.EqualTo(404).Or.EqualTo(400), AufgabeLesen.Text(antwort));
+            Assert.That(antwort.Status, Is.EqualTo(404), AufgabeLesen.Text(antwort));
         }
 
         Assert.That(await fall.HerkunftsbestandVonAsync(fall.Login), Is.EqualTo("1|0|0"));

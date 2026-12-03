@@ -203,6 +203,27 @@ public sealed class HerkunftImBrowserTests
         Assert.That(await fall.BestandVonAsync(fall.Login), Does.StartWith("4|Nach der Herkunft|"));
     }
 
+    // K6 wörtlich „eine folgende Titeländerung“ (Code-Review #108, Anmerkung 3): nach fremdem gw:9 speichert der Titel mit einem PATCH.
+    [Test]
+    public async Task K6_Wenn_der_Superadmin_gw_9_setzt_dann_speichert_die_folgende_Titelaenderung_von_mi_ohne_Konflikt()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await fall.GegebenDieHerkunftAsync(fall.Login, "gw:9");
+        await herkunft.ZeigtAsync("gw:9");
+        herkunft.VergissAnfragen();
+
+        await seite.Felder.WaehleDenTitelstiftAsync();
+        await seite.Felder.SchreibeTitelAsync("Titel neu");
+        await seite.Felder.DrueckeAsync("Enter");
+
+        await seite.Felder.TiteleditorIstZuAsync();
+        await seite.Aufgabenfenster.ZeigtKopfAsync("#1", "Titel neu");
+        Assert.That(herkunft.SchreibendeAnfragen(), Is.EqualTo(new[] { $"PATCH /api/aufgaben/{fall.Login}" }), "ohne 409 und ohne Wiederholung");
+    }
+
     [Test]
     public async Task K6_Wenn_kein_Ereignisstrom_meldet_dann_traegt_die_eigene_Antwort_den_Stand_und_die_Beschreibung_speichert_mit_einem_PATCH()
     {
