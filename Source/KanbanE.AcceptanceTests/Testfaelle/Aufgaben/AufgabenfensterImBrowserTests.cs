@@ -31,8 +31,7 @@ public sealed class AufgabenfensterImBrowserTests
         await fenster.ZeigtPlatzierungenAsync("EntwicklungIn Arbeit");
         await fenster.ZeigtZustaendigeAsync("mi Mira Imhof");
         Assert.That(seite.Leseanfragen, Is.EqualTo(1), "das Board wurde nur beim Öffnen der Seite gelesen");
-        Assert.That(seite.ApiAnfragen.Where(anfrage => anfrage.StartsWith("GET /api/aufgaben/", StringComparison.Ordinal)),
-            Is.EqualTo(new[] { $"GET /api/aufgaben/{fall.Login}" }));
+        Assert.That(seite.ApiAnfragen.Where(IstLesenDerAufgabe), Is.EqualTo(new[] { $"GET /api/aufgaben/{fall.Login}" }));
         Assert.That(await fenster.FokusBleibtBeimTabbenImFensterAsync(6), Is.True, "Tab bleibt im Fenster");
 
         await fenster.DrueckeEscapeAsync();
@@ -130,7 +129,7 @@ public sealed class AufgabenfensterImBrowserTests
             await fenster.IstOffenAsync();
             await seite.Boardsicht.AdresseEndetAufAsync($"#/board/entwicklung/aufgabe/{fall.Login}");
             await fenster.ZeigtKopfAsync("#1", "Login reparieren");
-            Assert.That(seite.ApiAnfragen.Where(anfrage => anfrage.StartsWith("GET /api/aufgaben/", StringComparison.Ordinal)), Is.EqualTo(gelesen));
+            Assert.That(seite.ApiAnfragen.Where(IstLesenDerAufgabe), Is.EqualTo(gelesen));
             return;
         }
 
@@ -397,4 +396,8 @@ public sealed class AufgabenfensterImBrowserTests
         await fenster.IstZuAsync();
         Assert.That(await fenster.FenstertextAsync(), Does.Not.Contain("Login").And.Not.Contain("Rechnung").And.Not.Contain("nicht gefunden"));
     }
+
+    // Die Aufgabe selbst wird genau einmal gelesen; Abschnitte mit eigener Ressource (Kommentare, I0105) lesen ihren Weg darunter.
+    private static bool IstLesenDerAufgabe(string anfrage) =>
+        System.Text.RegularExpressions.Regex.IsMatch(anfrage, "^GET /api/aufgaben/[^/?]+$");
 }
