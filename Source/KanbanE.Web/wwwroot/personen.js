@@ -276,6 +276,7 @@
 
     if (liste.gesamt === 0) {
       zeigeListenbereich("personen-leer");
+      fokussiereNachDemLaden(stand, false);
       return;
     }
 
@@ -285,7 +286,7 @@
     bausteine.baueSeitenwaehler(element("personen-seiten"), seitenstand,
       neueSeite => wechsleAdresse({ suchtext: stand.suchtext, art: stand.art, seitennummer: neueSeite }, true, false));
     zeigeListenbereich("personen-liste");
-    fokussiereNachDemLaden();
+    fokussiereNachDemLaden(stand, true);
   }
 
   function zeigeHinterDerLetztenSeite(liste, stand) {
@@ -297,6 +298,7 @@
 
     element("personen-ausserhalb-text").textContent = `Seite ${stand.seitennummer} gibt es nicht. Es gibt ${letzteSeite} ${seitenwort}.`;
     zeigeListenbereich("personen-ausserhalb");
+    fokussiereNachDemLaden(stand, false);
   }
 
   function wechsleZurLetztenSeite() {
@@ -352,19 +354,25 @@
       ausloeserDomElement: knopfDomElement,
       nachErfolg: (kuerzel, name) => {
         element("personen-status").textContent = `„${name}“ heißt jetzt ${kuerzel}.`;
-        fokusNachDemLaden = kuerzel;
-        ladeListe(false);
+        ladeNachWechsel(kuerzel);
       },
       nachNeuLaden: () => {
-        fokusNachDemLaden = String(eintrag.kuerzel);
-        ladeListe(false);
+        ladeNachWechsel(String(eintrag.kuerzel));
       },
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
     });
   }
 
-  // Nach einem Wechsel steht der Fokus auf der Zeilenaktion derselben Person; fehlt sie auf dieser Seite, auf dem Titel.
-  function fokussiereNachDemLaden() {
+  // Der Dialog ist zu, die Liste lädt: der Fokus wartet auf der Überschrift, nie auf BODY (WCAG 2.4.3).
+  function ladeNachWechsel(kuerzel) {
+    fokusNachDemLaden = kuerzel;
+    fokussiereTitel();
+    ladeListe(false);
+  }
+
+  // Nach einem Wechsel steht der Fokus auf der Zeilenaktion derselben Person. Fehlt sie, weil die Suche sie ausblendet oder die Liste leer
+  // ist, steht er im Suchfeld; fehlt sie nur auf dieser Seite, auf dem Titel.
+  function fokussiereNachDemLaden(stand, hatZeilen) {
     const gesuchtesKuerzel = fokusNachDemLaden;
     fokusNachDemLaden = null;
     if (gesuchtesKuerzel === null) {
@@ -373,12 +381,17 @@
 
     const knopfDomElement = Array.from(element("personen-zeilen").querySelectorAll("button[data-kuerzel]"))
       .find(knopf => knopf.dataset.kuerzel === gesuchtesKuerzel);
-    if (knopfDomElement === undefined) {
-      fokussiereTitel();
+    if (hatZeilen && knopfDomElement !== undefined) {
+      knopfDomElement.focus();
       return;
     }
 
-    knopfDomElement.focus();
+    if (!hatZeilen || stand.suchtext.trim() !== "") {
+      element("personen-suchfeld").focus();
+      return;
+    }
+
+    fokussiereTitel();
   }
 
   function chipFuer(art, mitBenutzer) {

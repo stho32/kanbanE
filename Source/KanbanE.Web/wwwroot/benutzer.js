@@ -219,6 +219,7 @@
 
     if (liste.eintraege.length === 0) {
       zeigeListenbereich("benutzer-leer");
+      fokussiereNachDemLaden(stand, false);
       return;
     }
 
@@ -227,7 +228,7 @@
     bausteine.baueSeitenwaehler(element("benutzer-seiten"), seitenstand,
       neueSeite => wechsleAdresse({ suchtext: stand.suchtext, seitennummer: neueSeite }, true));
     zeigeListenbereich("benutzer-liste");
-    fokussiereNachDemLaden();
+    fokussiereNachDemLaden(stand, true);
   }
 
   function zeigeHinterDerLetztenSeite(liste, stand) {
@@ -239,6 +240,7 @@
 
     element("benutzer-ausserhalb-text").textContent = `Seite ${stand.seitennummer} gibt es nicht. Es gibt ${letzteSeite} ${seitenwort}.`;
     zeigeListenbereich("benutzer-ausserhalb");
+    fokussiereNachDemLaden(stand, false);
   }
 
   function wechsleZurLetztenSeite() {
@@ -327,8 +329,7 @@
       ausloeserDomElement: knopfDomElement,
       nachErfolg: name => {
         element("benutzer-erfolg").textContent = `Das Passwort von ${name} wurde neu gesetzt.`;
-        fokusNachDemLaden = { kuerzel: eintrag.kuerzel, aktion: "passwort" };
-        ladeListe();
+        ladeNachAktion({ kuerzel: eintrag.kuerzel, aktion: "passwort" });
       },
       nachUnbekannt: () => ladeListe(),
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
@@ -343,12 +344,10 @@
       ausloeserDomElement: knopfDomElement,
       nachErfolg: (kuerzel, name) => {
         element("benutzer-erfolg").textContent = `„${name}“ heißt jetzt ${kuerzel}.`;
-        fokusNachDemLaden = { kuerzel, aktion: "kuerzel" };
-        ladeListe();
+        ladeNachAktion({ kuerzel, aktion: "kuerzel" });
       },
       nachNeuLaden: () => {
-        fokusNachDemLaden = { kuerzel: eintrag.kuerzel, aktion: "kuerzel" };
-        ladeListe();
+        ladeNachAktion({ kuerzel: eintrag.kuerzel, aktion: "kuerzel" });
       },
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
     });
@@ -370,20 +369,26 @@
       ausloeserDomElement: knopfDomElement,
       nachErfolg: name => {
         element("benutzer-erfolg").textContent = `${name} wurde gelöscht.`;
-        fokusNachDemLaden = { kuerzel: eintrag.kuerzel, aktion: null };
-        ladeListe();
+        ladeNachAktion({ kuerzel: eintrag.kuerzel, aktion: null });
       },
       nachBereitsGeloescht: () => {
-        fokusNachDemLaden = { kuerzel: eintrag.kuerzel, aktion: null };
-        ladeListe();
+        ladeNachAktion({ kuerzel: eintrag.kuerzel, aktion: null });
       },
       nachUnbekannt: () => ladeListe(),
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
     });
   }
 
+  // Der Dialog ist zu, die Liste lädt: der Fokus wartet auf der Überschrift, nie auf BODY (WCAG 2.4.3).
+  function ladeNachAktion(ziel) {
+    fokusNachDemLaden = ziel;
+    element("benutzer-titel").focus();
+    ladeListe();
+  }
+
   // Der Fokus folgt dem Benutzer über sein Kürzel, nicht über die Position: die neu geladene Liste kann anders geordnet sein.
-  function fokussiereNachDemLaden() {
+  // Fehlt die Zeile, weil die Suche sie ausblendet oder die Liste leer ist, steht er im Suchfeld; fehlt sie nur auf dieser Seite, auf dem Titel.
+  function fokussiereNachDemLaden(stand, hatZeilen) {
     const gemerkt = fokusNachDemLaden;
     fokusNachDemLaden = null;
     if (gemerkt === null) {
@@ -391,8 +396,13 @@
     }
 
     const zeilen = Array.from(element("benutzer-zeilen").children);
-    const zeileDomElement = zeilen.find(kandidatDomElement => kandidatDomElement.dataset.kuerzel === gemerkt.kuerzel);
+    const zeileDomElement = hatZeilen ? zeilen.find(kandidatDomElement => kandidatDomElement.dataset.kuerzel === gemerkt.kuerzel) : undefined;
     if (zeileDomElement === undefined) {
+      if (!hatZeilen || stand.suchtext.trim() !== "") {
+        element("benutzer-suchfeld").focus();
+        return;
+      }
+
       element("benutzer-titel").focus();
       return;
     }

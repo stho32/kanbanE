@@ -67,6 +67,40 @@ internal sealed partial class Kuerzeldialog(IPage seite)
             await route.ContinueAsync();
         });
 
+    // Hält jede Listenantwort (Personen und Benutzer, Suche eingeschlossen) um die genannte Zeit zurück; nach dem ersten Laden setzen.
+    public Task VerzoegereListenAsync(int millisekunden) =>
+        seite.RouteAsync(Listenweg(), async route =>
+        {
+            await Task.Delay(millisekunden);
+            await route.ContinueAsync();
+        });
+
+    // Nur Tastatur: Folgen mit Enter im Feld prüfen, Haken mit Leertaste, „Kürzel ändern“ mit Enter.
+    public async Task WechsleMitTastaturAsync(string neu)
+    {
+        await NeuesKuerzel.FillAsync(neu);
+        await seite.Keyboard.PressAsync("Enter");
+        await Folgenueberschrift.WaitForAsync();
+        await Bestaetigung.FocusAsync();
+        await seite.Keyboard.PressAsync("Space");
+        await KuerzelAendern.FocusAsync();
+        await seite.Keyboard.PressAsync("Enter");
+    }
+
+    // Beschreibt das fokussierte Element alle 50 ms für die Dauer; „BODY“ heißt: der Fokus liegt auf keinem Ziel.
+    public async Task<IReadOnlyList<string>> BeobachteFokusAsync(int millisekunden)
+    {
+        var beobachtet = new List<string>();
+        var ende = DateTime.UtcNow.AddMilliseconds(millisekunden);
+        while (DateTime.UtcNow < ende)
+        {
+            beobachtet.Add(await seite.EvaluateAsync<string>("() => document.activeElement === null ? 'null' : document.activeElement.tagName"));
+            await seite.WaitForTimeoutAsync(50);
+        }
+
+        return beobachtet;
+    }
+
     public Task BrichWechselAbAsync() => seite.RouteAsync(Wechselweg(), route => route.AbortAsync());
 
     public async Task PruefeFolgenAsync(string neu)
@@ -89,4 +123,7 @@ internal sealed partial class Kuerzeldialog(IPage seite)
 
     [GeneratedRegex(@"/api/personen/[^/?]+/kuerzel$")]
     private static partial Regex Wechselweg();
+
+    [GeneratedRegex(@"/api/(personen|benutzer)\?")]
+    private static partial Regex Listenweg();
 }
