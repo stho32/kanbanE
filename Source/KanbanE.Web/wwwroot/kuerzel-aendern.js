@@ -158,6 +158,7 @@
       sendet = false;
       bausteine.schliesseDialog(dialogDomElement, null);
       ziel = null;
+      kanbanE.anmeldung.liesKuerzelNeu();
       auftrag.nachErfolg(String(antwort.inhalt.kuerzel), String(antwort.inhalt.name));
       return;
     }

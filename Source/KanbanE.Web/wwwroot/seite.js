@@ -39,7 +39,8 @@
     }
 
     if (wer.status === 200) {
-      kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true, wer.inhalt.kuerzel);
+      kanbanE.anmeldung.zeigeAngemeldet(wer.inhalt.anmeldename, wer.inhalt.darfSignalePflegen === true, wer.inhalt.kuerzel,
+        wer.inhalt.darfKuerzelAendern === true);
       return;
     }
 

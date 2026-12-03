@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Personen;
+using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Benutzerverwaltung;
@@ -45,6 +46,45 @@ public sealed class KuerzelInDerBenutzerverwaltungImBrowserTests
         await Expect(benutzer.Verlaufszeilen.First).ToContainTextAsync("Kürzel geändert: jb → jbx");
         await Expect(benutzer.Verlaufszeilen.First).ToContainTextAsync("Superadmin (root)");
         Assert.That(dialog.Wechselanfragen, Is.EqualTo(1));
+    }
+
+    // Review-Befund (Sollte): die Rechte-Seite zeigt im Kopf das eigene Kürzel; nach dem Wechsel des eigenen Kürzels ohne Neuladen das neue.
+    [Test]
+    public async Task Wenn_der_Superadmin_sein_eigenes_Kuerzel_aendert_dann_zeigt_die_Rechte_Seite_im_Kopf_sofort_das_neue()
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        await using var browser = await welt.ImBrowserAsync(true);
+        var benutzer = browser.Benutzer;
+        var dialog = browser.Kuerzel;
+        await benutzer.OeffneUeberKontoUndNavigationAsync();
+        await benutzer.ZeileVon("sa").Locator("button[data-aktion=kuerzel]").ClickAsync();
+        await dialog.PruefeFolgenAsync("z9");
+        await dialog.Bestaetigung.CheckAsync();
+        await dialog.KuerzelAendern.ClickAsync();
+        await Expect(benutzer.Erfolg).ToHaveTextAsync("„Superadmin“ heißt jetzt z9.");
+
+        await browser.Rechte.OeffneAdresseAsync("#/board/entwicklung/rechte");
+
+        await Expect(browser.Rechte.Bereich).ToBeVisibleAsync();
+        await Expect(browser.Rechte.Kontoname).ToHaveTextAsync("z9");
+        await Expect(browser.Rechte.Kontoknopf).ToHaveAttributeAsync("aria-label", "Konto von z9");
+    }
+
+    // Bestandsregel (Personenseite, B0621): der Name der Person steht als vorgelesener Text im Knopf, nie in einem Attribut.
+    [Test]
+    public async Task Wenn_die_Benutzerliste_steht_dann_traegt_jede_Zeilenaktion_den_Namen_als_vorgelesenen_Text_und_kein_aria_label()
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        await using var browser = await welt.ImBrowserAsync(true);
+        var benutzer = browser.Benutzer;
+        await benutzer.OeffneUeberKontoUndNavigationAsync();
+
+        await Expect(benutzer.ZeileVon("jb").Locator("button")).ToHaveCountAsync(4);
+        await Expect(benutzer.Zeilen.Locator("button[aria-label]")).ToHaveCountAsync(0);
+        foreach (var aktion in new[] { "Kürzel ändern", "Passwort setzen", "Verlauf", "Löschen" })
+        {
+            await Expect(benutzer.ZeileVon("jb").GetByRole(AriaRole.Button, new() { Name = $"{aktion} · Testbenutzer (jb)", Exact = true })).ToHaveCountAsync(1);
+        }
     }
 
     [Test]

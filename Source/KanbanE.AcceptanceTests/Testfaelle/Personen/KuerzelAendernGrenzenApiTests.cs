@@ -11,6 +11,22 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 [Category("Akzeptanz")]
 public sealed class KuerzelAendernGrenzenApiTests
 {
+    // Review-Befund (Sollte): die Oberfläche liest das Recht zum Kürzelwechsel aus einem eigenen Feld, nicht aus darfSignalePflegen.
+    [Test]
+    public async Task Wenn_wer_gefragt_wird_dann_nennt_darfKuerzelAendern_den_Superadmin_mit_Sitzung_allein()
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        var key = await welt.KeyDesSuperadminAsync();
+
+        var superadmin = KuerzelApi.Felder(await welt.WerAsync(welt.Superadmin));
+        var mi = KuerzelApi.Felder(await welt.WerAsync(welt.Mi));
+        var mitKey = KuerzelApi.Felder(await welt.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/wer", Autorisierung: key, Accept: "application/json")));
+
+        Assert.That(superadmin["darfKuerzelAendern"].ValueKind, Is.EqualTo(System.Text.Json.JsonValueKind.True));
+        Assert.That(mi["darfKuerzelAendern"].ValueKind, Is.EqualTo(System.Text.Json.JsonValueKind.False));
+        Assert.That(mitKey["darfKuerzelAendern"].ValueKind, Is.EqualTo(System.Text.Json.JsonValueKind.False), "ein Key ändert nie ein Kürzel");
+    }
+
     [Test]
     public async Task A3_A4_A5_A7_Wenn_Pflicht_fremde_Herkunft_oder_vorgebliches_Recht_kommen_dann_403_vor_Koerper_und_Datenbank()
     {

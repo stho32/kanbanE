@@ -195,7 +195,7 @@ internal sealed partial class Anmeldeseite
         {
             Status = 200,
             ContentType = "application/json",
-            Body = $$"""{"anmeldename":"{{anmeldename}}","kuerzel":"{{anmeldename}}","darfSignalePflegen":false,"zugang":"sitzung","mussPasswortAendern":false}"""
+            Body = $$"""{"anmeldename":"{{anmeldename}}","kuerzel":"{{anmeldename}}","darfSignalePflegen":false,"darfKuerzelAendern":false,"zugang":"sitzung","mussPasswortAendern":false}"""
         }));
 
     public Task HebeAbfangenDesWechselsAufAsync() => _seite.UnrouteAsync($"**{PasswortaenderungApi.Pfad}");

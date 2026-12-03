@@ -41,7 +41,7 @@
     zeigeAnmeldemeldung("Deine Sitzung ist abgelaufen.", "Bitte melde dich erneut an.");
   }
 
-  async function zeigeAngemeldet(anmeldename, darfSignalePflegen, kuerzel = null) {
+  async function zeigeAngemeldet(anmeldename, darfSignalePflegen, kuerzel = null, darfKuerzelAendern = false) {
     if (kanbanE.ablage.istOffen()) {
       const instanz = await seite.frage("/api/instanz");
       if (instanz.status !== 200 || instanz.inhalt.einrichtung === "ablage") {
@@ -52,7 +52,7 @@
       kanbanE.ablage.merkeOffen(false);
     }
 
-    zeigeKonto(anmeldename, false, darfSignalePflegen, kuerzel);
+    zeigeKonto(anmeldename, false, darfSignalePflegen, kuerzel, darfKuerzelAendern);
     await zeigeKontoroute();
   }
 
@@ -255,7 +255,8 @@
 
       const darfSignalePflegen = wer.status === 200 && wer.inhalt.darfSignalePflegen === true;
       const kuerzel = wer.status === 200 && typeof wer.inhalt.kuerzel === "string" ? wer.inhalt.kuerzel : null;
-      zeigeAngemeldet(antwort.inhalt.anmeldename, darfSignalePflegen, kuerzel);
+      const darfKuerzelAendern = wer.status === 200 && wer.inhalt.darfKuerzelAendern === true;
+      zeigeAngemeldet(antwort.inhalt.anmeldename, darfSignalePflegen, kuerzel, darfKuerzelAendern);
       if (aktuelleKontoroute() === "board") {
         document.getElementById("board-bereich").focus();
       }
@@ -338,7 +339,7 @@
     seite.setzeSichtbar("anmeldemeldung", true);
   }
 
-  function zeigeKonto(anmeldename, nurEinrichtung = false, darfSignalePflegen = false, kuerzel = null) {
+  function zeigeKonto(anmeldename, nurEinrichtung = false, darfSignalePflegen = false, kuerzel = null, darfKuerzelAendern = false) {
     kontoname = anmeldename;
     kontokuerzel = typeof kuerzel === "string" ? kuerzel : null;
     beschrifteKonto();
@@ -350,7 +351,7 @@
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.benutzer.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
-    kanbanE.personen.setzeKuerzelrecht(darfSignalePflegen && !nurEinrichtung);
+    kanbanE.personen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.ablageordner.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     if (nurEinrichtung) {
       kanbanE.boardAnlegen.verberge();
@@ -366,6 +367,15 @@
     document.getElementById("kontoname").textContent = name;
     document.getElementById("kontoknopf").setAttribute("aria-label", "Konto von " + name);
     document.getElementById("kontomenue").setAttribute("aria-label", "Konto von " + name);
+  }
+
+  // Nach jedem Kürzelwechsel liest der Kopf sein Kürzel neu: es kann das eigene sein, und die Rechte-Seite zeigt es statt des Anmeldenamens.
+  async function liesKuerzelNeu() {
+    const wer = await seite.frage("/api/wer");
+    if (wer.status === 200 && typeof wer.inhalt.kuerzel === "string") {
+      kontokuerzel = wer.inhalt.kuerzel;
+      beschrifteKonto();
+    }
   }
 
   // Unter der Passwortpflicht zeigt der Kopf nur Marke, Anmeldename und „Abmelden“ (ADR-0045).
@@ -587,6 +597,6 @@
     }
   });
   document.addEventListener("click", beimKlickAusserhalbDesKontos);
-  kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto,
+  kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto, liesKuerzelNeu: liesKuerzelNeu,
     verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb, anmeldename: function () { return kontoname; } };
 }());
