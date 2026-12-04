@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using KanbanE.AcceptanceTests.Treiber;
@@ -222,9 +223,9 @@ internal sealed partial class Beschreibungspruefung
         // Verweis, keine Anzeige (PO Zeile 168): „repository“ nimmt Füllzeichen an und wird nicht gekürzt; das prüft FuellzeichenFelderTests (E10).
         private const string Repository = "repository";
 
-        private static readonly string[] VerstoesseGegenDenVerweis = [@"Al\u202Epha", @"Alpha\u200B", @"Al\u2028pha", @"Al\u0007pha"];
+        private static readonly ImmutableArray<string> VerstoesseGegenDenVerweis = [@"Al\u202Epha", @"Alpha\u200B", @"Al\u2028pha", @"Al\u0007pha"];
 
-        private static readonly string[] VerstoesseGegenJedesFeld =
+        private static readonly ImmutableArray<string> VerstoesseGegenJedesFeld =
         [
             ..VerstoesseGegenDenVerweis, @"\u3164", @"\u2800", @"\uFFA0", @"\u115F\u1160", @"Alpha\u3164\u034F", @"\u17B4\u3164Alpha"
         ];

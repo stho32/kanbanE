@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
@@ -21,7 +22,7 @@ internal sealed class Fuellzeichenwelt(AufgabeAnlegen welt) : IAsyncDisposable
     public const string Boardsweg = "/api/boards";
     public const string Aufgabenweg = "/api/aufgaben";
 
-    public static string[] Fuellzeichen { get; } = ["\u115F", "\u1160", "\u3164", "\uFFA0", "\u2800"];
+    public static ImmutableArray<string> Fuellzeichen { get; } = ["\u115F", "\u1160", "\u3164", "\uFFA0", "\u2800"];
 
     public static async Task<Fuellzeichenwelt> GegebenAsync(string? logStufe = null)
     {

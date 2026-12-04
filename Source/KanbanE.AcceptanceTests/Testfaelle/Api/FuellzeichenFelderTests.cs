@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testsprache.Api;
@@ -13,7 +14,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Api;
 [Category("Akzeptanz")]
 public sealed class FuellzeichenFelderTests
 {
-    private static readonly string[] NurFuellzeichen = ["\u3164", "\u2800", "\uFFA0", "\u115F\u1160", "\u1160", "\u3164\u3164"];
+    private static readonly ImmutableArray<string> NurFuellzeichen = ["\u3164", "\u2800", "\uFFA0", "\u115F\u1160", "\u1160", "\u3164\u3164"];
 
     private sealed record Weg(string Name, string Akteur, string Methode, Func<Guid, string> Pfad, Func<string, string> Koerper, string Code);
 
