@@ -1,6 +1,6 @@
 ---
 id: R00083
-status: Neu
+status: Erledigt
 datum: 2026-12-04
 ---
 
@@ -103,21 +103,21 @@ Als eingeladener Mitarbeiter `jb` möchte ich die Klasse genauso sehen wie alle 
 
 ## Akzeptanzkriterien
 
-Alle Kriterien sind heute rot: der Kopf zeigt nur Nummer und Titel (`aufgabe-fenster.js`, `zeigeKopf`; begründet aus dem Code, nicht gefahren). Ebene je Kriterium: Browser (Darstellung, Live und Kontrast sind Browser-Eigenes; kein Server-Bau, die Leseantwort nennt `klasse` mit Bezeichnung und Farbe seit R00045).
+Im Ausgangsstand waren alle Kriterien rot: der Kopf zeigte nur Nummer und Titel und hatte keinen 4-px-Klassenstreifen. Ebene je Kriterium: Browser (Darstellung, Live und Kontrast sind Browser-Eigenes; kein Server-Bau, die Leseantwort nennt `klasse` mit Bezeichnung und Farbe seit R00045).
 
 ### Anzeige beim Öffnen
-- [ ] **K1** Gegeben `entwicklung#1` mit `bug` („Fehler“, `red`), wenn `mi` das Fenster öffnet, dann steht im Kopf genau eine Klasse „Fehler“ mit Farbfeld vor dem Titel, der Kopf hat den Grund von `red`, der Streifen oben die Linienfarbe von `red` (beide gleich den berechneten Farben der Felder-Zeile derselben Aufgabe); in den Reitern „Inhalt“ und „Zeiten“ und nach Scrollen des Inhalts ist „Fehler“ im Kopf sichtbar; eine Bezeichnung `<img src=x onerror="window.__x=1">` steht als Text, `window.__x` bleibt ungesetzt.
-- [ ] **K2** Gegeben `entwicklung#2` ohne Klasse, wenn `mi` das Fenster öffnet, dann steht im Kopf keine Klasse, Kopf und Streifen tragen die neutralen Farben des Fensters, die Felder nennen „Keine Klasse“.
-- [ ] **K3** Gegeben der Superadmin hat `bug` aus der Vorgabe entfernt und `entwicklung#1` trägt `bug`, wenn `mi` das Fenster öffnet, dann steht im Kopf `bug` als Text ohne Farbfeld und ohne Farbe, gestrichelt umrandet, mit dem zugänglichen Namen „Klasse bug“, Kopf und Streifen neutral; legt der Superadmin `bug` wieder an, zeigt das neu geöffnete Fenster wieder „Fehler“ in Rot.
-- [ ] **K4** Gegeben `jb` (eingeladen auf „Entwicklung“), wenn `jb` das Fenster von `entwicklung#1` öffnet, dann sind Klasse, Kopfgrund und Streifen dieselben wie bei `mi` (berechnete Farben gleich), und die Klasse im Kopf ist kein Bedienelement (nicht fokussierbar, keine Rolle `button`).
+- [x] **K1** Gegeben `entwicklung#1` mit `bug` („Fehler“, `red`), wenn `mi` das Fenster öffnet, dann steht im Kopf genau eine Klasse „Fehler“ mit Farbfeld vor dem Titel, der Kopf hat den Grund von `red`, der Streifen oben die Linienfarbe von `red` (beide gleich den berechneten Farben der Felder-Zeile derselben Aufgabe); in den Reitern „Inhalt“ und „Zeiten“ und nach Scrollen des Inhalts ist „Fehler“ im Kopf sichtbar; eine Bezeichnung `<img src=x onerror="window.__x=1">` steht als Text, `window.__x` bleibt ungesetzt.
+- [x] **K2** Gegeben `entwicklung#2` ohne Klasse, wenn `mi` das Fenster öffnet, dann steht im Kopf keine Klasse, Kopf und Streifen tragen die neutralen Farben des Fensters, die Felder nennen „Keine Klasse“.
+- [x] **K3** Gegeben der Superadmin hat `bug` aus der Vorgabe entfernt und `entwicklung#1` trägt `bug`, wenn `mi` das Fenster öffnet, dann steht im Kopf `bug` als Text ohne Farbfeld und ohne Farbe, gestrichelt umrandet, mit dem zugänglichen Namen „Klasse bug“, Kopf und Streifen neutral; legt der Superadmin `bug` wieder an, zeigt das neu geöffnete Fenster wieder „Fehler“ in Rot.
+- [x] **K4** Gegeben `jb` (eingeladen auf „Entwicklung“), wenn `jb` das Fenster von `entwicklung#1` öffnet, dann sind Klasse, Kopfgrund und Streifen dieselben wie bei `mi` (berechnete Farben gleich), und die Klasse im Kopf ist kein Bedienelement (nicht fokussierbar, keine Rolle `button`).
 
 ### Wechsel
-- [ ] **K5** Gegeben das Fenster von `entwicklung#1` (`bug`) bei `mi` und eine Antwort, die 2 s verzögert ist, wenn `mi` in den Feldern `feature` wählt, dann zeigt der Kopf mit dem Eintreffen der Antwort „Funktion“ in Grün im selben Zug wie die Felder-Zeile, zu keinem Messpunkt (vor, während, nach der Antwort) zwei Klassen oder ein Kopf ohne Klasse; wählt sie danach „keine Klasse“, sind Kopf und Streifen neutral und kein Chip steht im Kopf.
-- [ ] **K6** Gegeben `mi` hat das Fenster von `entwicklung#1` (`bug`) offen und einen ungespeicherten Titel-Entwurf „Login absichern“, wenn der Superadmin in einer zweiten Sitzung `entwicklung#1` auf `feature` setzt, dann zeigt das Fenster von `mi` nach der Meldung über die Änderung „Funktion“ in Grün im Kopf, ohne Neuladen, und der Titel-Entwurf steht Zeichen für Zeichen; Positivkontrolle: dasselbe Fenster nach Neuladen zeigt „Funktion“.
-- [ ] **K7** Gegeben `mi` hat das Fenster von `entwicklung#1` (`bug`) offen, wenn sie zu `entwicklung#2` (ohne Klasse) wechselt, dann steht im Kopf keine Klasse, Kopf und Streifen sind neutral; zurück zu `entwicklung#1` steht wieder „Fehler“ in Rot.
+- [x] **K5** Gegeben das Fenster von `entwicklung#1` (`bug`) bei `mi` und eine Antwort, die 2 s verzögert ist, wenn `mi` in den Feldern `feature` wählt, dann zeigt der Kopf mit dem Eintreffen der Antwort „Funktion“ in Grün im selben Zug wie die Felder-Zeile, zu keinem Messpunkt (vor, während, nach der Antwort) zwei Klassen oder ein Kopf ohne Klasse; wählt sie danach „keine Klasse“, sind Kopf und Streifen neutral und kein Chip steht im Kopf.
+- [x] **K6** Gegeben `mi` hat das Fenster von `entwicklung#1` (`bug`) offen und einen ungespeicherten Titel-Entwurf „Login absichern“, wenn der Superadmin in einer zweiten Sitzung `entwicklung#1` auf `feature` setzt, dann zeigt das Fenster von `mi` nach der Meldung über die Änderung „Funktion“ in Grün im Kopf, ohne Neuladen, und der Titel-Entwurf steht Zeichen für Zeichen; Positivkontrolle: dasselbe Fenster nach Neuladen zeigt „Funktion“.
+- [x] **K7** Gegeben `mi` hat das Fenster von `entwicklung#1` (`bug`) offen, wenn sie zu `entwicklung#2` (ohne Klasse) wechselt, dann steht im Kopf keine Klasse, Kopf und Streifen sind neutral; zurück zu `entwicklung#1` steht wieder „Fehler“ in Rot.
 
 ### Darstellung und Kontrast
-- [ ] **K8** Gegeben je eine Aufgabe in jeder der 16 Palettenfarben und in den eigenen Farben `#000000` und `#ffffff`, im hellen und im dunklen Thema (36 Fälle), wenn das Fenster öffnet, dann ist jeder Text im Kopf (Nummer, Titel, Bezeichnung) mindestens 4,5:1 gegen den Kopfgrund, der Rand des Farbfelds und der Fokusring jedes Bedienelements im Kopf mindestens 3:1; bei 360 px steht die Klasse in eigener Zeile über dem Titel und der Titel behält die volle Breite, bei 320 und 360 px scrollt nichts waagerecht, auch mit einer Bezeichnung aus 40 Zeichen ohne Leerzeichen. Rechenbeispiel aus den heutigen Farbwerten (`kd-tokens.css`, gerechnet, nicht gefahren): dunkles Thema, Grund von `#ffffff` = 30 % `#ffffff` + 70 % Fläche; Text 4,68:1 (besteht), Fokusring 3,63:1 (besteht), Nummer im heutigen gedämpften Ton 2,57:1 (fällt durch, die Nummer braucht im Kopf auf Klassengrund den vollen Textton).
+- [x] **K8** Gegeben je eine Aufgabe in jeder der 16 Palettenfarben und in den eigenen Farben `#000000` und `#ffffff`, im hellen und im dunklen Thema (36 Fälle), wenn das Fenster öffnet, dann ist jeder Text im Kopf (Nummer, Titel, Bezeichnung) mindestens 4,5:1 gegen den Kopfgrund, der Rand des Farbfelds und der Fokusring jedes Bedienelements im Kopf mindestens 3:1; bei 360 px steht die Klasse in eigener Zeile über dem Titel und der Titel behält die volle Breite, bei 320 und 360 px scrollt nichts waagerecht, auch mit einer Bezeichnung aus 40 Zeichen ohne Leerzeichen. Rechenbeispiel aus den heutigen Farbwerten (`kd-tokens.css`, gerechnet, nicht gefahren): dunkles Thema, Grund von `#ffffff` = 30 % `#ffffff` + 70 % Fläche; Text 4,68:1 (besteht), Fokusring 3,63:1 (besteht), Nummer im heutigen gedämpften Ton 2,57:1 (fällt durch, die Nummer braucht im Kopf auf Klassengrund den vollen Textton).
 
 ## Betroffene Verzeichnisstruktur
 - Oberfläche: `Source/KanbanE.Web/wwwroot/aufgabe-fenster.js` und `aufgabe-fenster.css` (der Rahmen besitzt den Kopf), `aufgabe-felder.js` (gibt den neuen Stand an den Rahmen), `klassen.js` (Farbregel, unverändert).
@@ -153,6 +153,8 @@ Artboard: `Dokumentation/Wireframes/D0011.dc.html`, Nachtrag „Kopf mit Klasse�
 
 ## Tests
 Nach Skill `test-pyramide`: keine Server-Logik, keine Integrationstests. Browser für K1–K8 (Darstellung, Live, Tastatur und Kontrast sind Browser-Eigenes): zwei Sitzungen als eigene Browser-Kontexte (K6), verzögerter Fake (K5), Abtastung der 36 Farbfälle aus der Palette erzeugt (K8, Messhilfe wie `Signalabschnitt.KontrasteAsync`), Mutant „Nummer im gedämpften Ton“ für K8 und Mutant „Kopf nicht neu gezeichnet“ für K5/K6. Jeder Test zuerst rot.
+
+**Nachweis (2026-12-04):** `dotnet test Source/KanbanE.AcceptanceTests --no-build --artifacts-path <eigenes Build-Ziel> --filter FullyQualifiedName~KlasseImAufgabenfensterTests` bzw. dieselbe Testklasse im Worktree-Gate. K1–K8: 12 Fälle am Ausgangsstand `8dab4acc` rot (fehlender Chip oder neutraler 4-px-Streifen); 14 Fälle einschließlich zweier Stand-Regressionen am gebauten Stand `96e6ed39` grün. K8 misst 36 Farben-Themen-Kombinationen und 320/360 px im Browser.
 
 ## Abhängigkeiten
 - Abhängig von: R00045 (I0101, F0005 und F0006 grün: Leseantwort mit Klasse, Felder-Zeile, Klassenwahl), R00031 (I0023 Klassen-Vorgabe und Kontrastprobe, grün), Strom `aufgabe.geaendert` (R00043, grün); Artboard-Nachtrag D0011 (gestalter, Freigabe product-owner).
