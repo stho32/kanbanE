@@ -196,6 +196,11 @@ wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/personen-*"
+wirkung = "thema"
+thema = "Personen"
+flaeche = "browser"
+[[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Personen*"
 wirkung = "thema"
 thema = "Personen"

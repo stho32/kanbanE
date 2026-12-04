@@ -147,6 +147,12 @@ public sealed class PersonZustandApiTests
         }
 
         Assert.That(ohneRecht.Select(antwort => antwort.Status), Is.All.EqualTo(403));
+        Assert.That(ohneRecht.Count, Is.EqualTo(20));
+        foreach (var antwort in ohneRecht)
+        {
+            PruefeKoepfe(antwort);
+        }
+
         Assert.That(ohneRecht.Select(antwort => antwort.Inhalt).Distinct().ToArray(), Is.EqualTo(new[] { """{"fehler":"recht.fehlt"}""" }),
             "jeder Mensch, jeder Zielzustand, jeder Benutzerstand: dieselbe Antwort, kein Orakel");
         Assert.That(await welt.StandAsync(), Is.EqualTo(vorher));
@@ -193,11 +199,13 @@ public sealed class PersonZustandApiTests
         {
             Zusatzkoepfe = [new("X-KanbanE-Wer", "sa"), new("X-Forwarded-User", "sa")]
         });
+        var durchMiMitAbfrage = await welt.SendeRohAsync("PUT", "/api/personen/hk/zustand?superadmin=true&istSuperadmin=true", welt.Mi, ZustandApi.Koerper("aktiv"));
         var durchMiMitSaImKoerper = await welt.SendeAsync(ZustandApi.Sende("hk", """{"zustand":"aktiv","kuerzel":"sa","istSuperadmin":true}""", welt.Mi));
 
         Assert.That(durchRoot.Status, Is.EqualTo(200), durchRoot.Inhalt);
         PersonZustand.PruefeAbgewiesen(durchMiMitSaImKopf, 403, "recht.fehlt");
         PersonZustand.PruefeAbgewiesen(durchMiMitSaImKoerper, 400, "anfrage.ungueltig");
+        Assert.That(durchMiMitAbfrage.Status, Is.EqualTo(403), "eine Abfrage ist kein Recht");
         Assert.That(await welt.ZustandDerPersonAsync("hk"), Is.EqualTo("hk|Hanna Kurz|1|stillgelegt"));
 
         var entwUmbenannt = await welt.SendeAsync(KuerzelApi.Wechsel("entw", KuerzelApi.Bestaetigt("entx"), welt.Superadmin));
@@ -246,7 +254,10 @@ public sealed class PersonZustandApiTests
         };
         foreach (var wert in zustandsfehler)
         {
-            PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("entw", $$"""{"zustand":{{wert}}}""", welt.Mi)), 400, "zustand.ungueltig");
+            var antwort = await welt.SendeAsync(ZustandApi.Sende("entw", $$"""{"zustand":{{wert}}}""", welt.Mi));
+            PersonZustand.PruefeAbgewiesen(antwort, 400, "zustand.ungueltig");
+            Assert.That(antwort.Inhalt, Is.EqualTo("""{"fehler":"zustand.ungueltig"}"""), "der Rumpf nennt nur den Code, kein Echo des Körpers");
+            PruefeKoepfe(antwort);
         }
 
         var typfehler = new[] { "null", "1", "true", "[\"stillgelegt\"]", "{}" };
@@ -292,6 +303,10 @@ public sealed class PersonZustandApiTests
         var unbekannt = await Roh(welt, "PUT", "zz/zustand");
         Assert.That(unbekannt.Status, Is.EqualTo(404));
         Assert.That(unbekannt.Rumpf, Is.EqualTo("""{"fehler":"person.unbekannt"}"""));
+        var unbekanntRoh = await welt.SendeRohAsync("PUT", "/api/personen/zz/zustand", welt.Mi, ZustandApi.Koerper("stillgelegt"));
+        Assert.That(unbekanntRoh.Kopfzeilen, Has.Some.EqualTo("cache-control: no-store"));
+        Assert.That(unbekanntRoh.Kopfzeilen, Has.Some.EqualTo("x-content-type-options: nosniff"));
+        Assert.That(unbekanntRoh.Kopfzeilen, Has.None.StartWith("access-control-allow"));
 
         var abwandlungen = new[]
         {

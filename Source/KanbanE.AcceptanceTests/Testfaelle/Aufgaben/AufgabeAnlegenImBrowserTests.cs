@@ -297,6 +297,26 @@ public sealed class AufgabeAnlegenImBrowserTests
     }
 
     [Test]
+    public async Task W7_Wenn_entw_nach_dem_Oeffnen_des_Fensters_stillgelegt_wird_dann_weist_das_Anlegen_ab_und_Titel_und_Zustaendige_bleiben()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await fall.GegebenEinStillgelegterAgentAsync("entw", "Entwickler");
+        await fall.GegebenDerAgentIstZurueckgeholtAsync("entw");
+        await using var seite = await fall.GegebenMiImBrowserAufEntwicklungAsync();
+        var dialog = seite.Aufgabendialog;
+        await dialog.OeffneMitNAsync();
+        await dialog.TippeTitelAsync("Testfall schreiben");
+        await dialog.SetzeZustaendigeAsync("mi, entw");
+        var still = await fall.Instanz.SendeAsync(ZustandApi.Setze("entw", ZustandApi.Stillgelegt, fall.Superadmin));
+        Assert.That(still.Status, Is.EqualTo(200), "in einem zweiten Fenster wird entw stillgelegt");
+
+        await dialog.LegeAnAsync();
+
+        await dialog.ZeigtStillgelegteAsync(["entw"], EinzahlMeldung, "Testfall schreiben", "mi, entw");
+        Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero);
+    }
+
+    [Test]
     public async Task Wenn_die_Antwort_Kuerzel_mit_Markup_nennt_dann_stehen_sie_nur_als_Text_in_der_Meldung()
     {
         await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
