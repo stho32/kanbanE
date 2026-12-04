@@ -34,6 +34,7 @@ using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Signale;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
+using KanbanE.BL.Benutzerverwaltung.Zustandswechsel;
 using KanbanE.BL.Personen.Zustand;
 using KanbanE.BL.Start;
 using KanbanE.BL.Zertifikate;

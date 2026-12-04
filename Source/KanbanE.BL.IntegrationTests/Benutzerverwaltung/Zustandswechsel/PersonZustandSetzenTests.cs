@@ -5,9 +5,11 @@ using KanbanE.BL.Ereignisse;
 using KanbanE.BL.IntegrationTests.Benutzer;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Personen;
+using KanbanE.BL.Benutzerverwaltung.Zustandswechsel;
+using KanbanE.BL.IntegrationTests.Personen.Zustand;
 using KanbanE.BL.Personen.Zustand;
 
-namespace KanbanE.BL.IntegrationTests.Personen.Zustand;
+namespace KanbanE.BL.IntegrationTests.Benutzerverwaltung.Zustandswechsel;
 
 // B0642 (R00054, Angriffsmatrix I0134 A1–A3, A9, H3, W2–W4): der Interactor über echte Datenbank, Uhr gestellt.
 [TestFixture]

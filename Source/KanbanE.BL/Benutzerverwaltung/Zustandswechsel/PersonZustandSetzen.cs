@@ -1,7 +1,9 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Personen;
+using KanbanE.BL.Personen.Zustand;
 
-namespace KanbanE.BL.Personen.Zustand;
+namespace KanbanE.BL.Benutzerverwaltung.Zustandswechsel;
 
 // Interactor der Interaction I0134: Ausweis, Zielzustand, Person unter Sperre, Regel, Wechsel und Ereignis in einer Transaktion.
 // Der Zielzustand wird vor jeder Abfrage geprüft; ohne Sitzung ändert sich nie etwas, auch nicht für einen Key des Superadmins.

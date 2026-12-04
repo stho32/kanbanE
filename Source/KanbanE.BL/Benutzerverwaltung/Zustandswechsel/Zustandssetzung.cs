@@ -1,4 +1,7 @@
-namespace KanbanE.BL.Personen.Zustand;
+using KanbanE.BL.Personen;
+using KanbanE.BL.Personen.Zustand;
+
+namespace KanbanE.BL.Benutzerverwaltung.Zustandswechsel;
 
 // Gesetzt und Unveraendert tragen die Person im Zustand nach dem Aufruf; Unveraendert schreibt nichts und hängt kein Ereignis an.
 public abstract record Zustandssetzung
