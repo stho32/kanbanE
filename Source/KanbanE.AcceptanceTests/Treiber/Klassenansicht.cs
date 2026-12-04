@@ -81,6 +81,19 @@ internal sealed class Klassenansicht(IPage seite)
         Assert.That(helleFlaeche, Is.Not.EqualTo(dunkleFlaeche));
     }
 
+    public Task<string[]> VorschaufarbenAsync(string name, bool dunkel)
+    {
+        var thema = "light";
+        if (dunkel)
+        {
+            thema = "dark";
+        }
+
+        var vorschau = Zeile(name).Locator($".klasse-vorschau[data-theme={thema}]");
+        return vorschau.EvaluateAsync<string[]>(
+            "karte => { const stil = getComputedStyle(karte); return [stil.backgroundColor, stil.borderInlineStartColor]; }");
+    }
+
     public async Task PruefeFormfehlerUndBrichAbAsync(string farbe)
     {
         await Expect(Formular.GetByText("Die Farbe ist ungültig. Erlaubt ist ein Palettenname oder # mit sechs Hexziffern, zum Beispiel #b04a8c.",

@@ -28,9 +28,19 @@
 .ka .karte-link:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
 @media (pointer:coarse){.ka .karte-link{min-height:var(--kd-ziel);align-items:center}}
 .ka .r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.ka.karte-mit-klasse{background:var(--klasse-grund,var(--kd-surface));border-inline-start:3px solid var(--klasse-linie,var(--kd-line))}
+.karte-metadaten{font-size:11px;color:var(--kd-muted);overflow-wrap:anywhere}
+.karte-metadaten>*{min-inline-size:0;max-inline-size:100%}
+.karte-chip{padding:0 5px;border:1px solid var(--kd-line);background:var(--kd-sunken)}
+.karte-label,.karte-herkunft{display:block}
+.karte-klasse{color:var(--kd-text)}
+.karte-klasse-bekannt{display:inline-flex;align-items:center;gap:4px}
+.karte-klassenfarbe{box-sizing:border-box;flex:none;inline-size:10px;block-size:10px;background:var(--klasse-linie);border:1px solid var(--kd-text)}
+.karte-klasse-fremd{padding:0 5px;font-family:var(--kd-mono);border:1px dashed var(--kd-line-strong)}
+.karte-herkunft{font-family:var(--kd-mono)}
 .ka[data-aufgabe]{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media (pointer:coarse){.ka[data-aufgabe]{min-height:var(--kd-ziel)}}
-.ka-gezogen{outline:1px dashed var(--kd-accent);outline-offset:-1px;border-color:transparent;background:transparent}
+.ka.ka-gezogen{outline:1px dashed var(--kd-accent);outline-offset:-1px;border-color:transparent;background:transparent}
 .ka-gezogen>*{visibility:hidden}
 .zieh-karte{position:fixed;top:0;left:0;margin:0;pointer-events:none;z-index:20;box-shadow:var(--kd-shadow-mod);background:color-mix(in srgb,var(--kd-surface),var(--kd-text) 16%)}
 .zieh-karte .nr{color:var(--kd-text)}

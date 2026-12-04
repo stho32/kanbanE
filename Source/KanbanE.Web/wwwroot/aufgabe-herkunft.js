@@ -635,6 +635,7 @@
   function uebernimmAntwort(art, eintrag, aufgabe, vorher) {
     uebernimmStand(aufgabe);
     kanbanE.aufgabenfenster.uebernimmStand(aufgabe);
+    kanbanE.boardsicht.liesKarteNach(aufgabe);
     if (art === "hinzufuegen") {
       zustand.status = WORTLAUT.hinzugefuegt;
       if (zustand.formular !== null) {

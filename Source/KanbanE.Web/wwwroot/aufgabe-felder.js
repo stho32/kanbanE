@@ -100,6 +100,15 @@
     return zweistellig(tag.tag) + "." + zweistellig(tag.monat) + "." + String(tag.jahr).padStart(4, "0");
   }
 
+  function deutschAusIso(iso) {
+    const tag = tagAusIso(iso);
+    if (tag === null) {
+      return "";
+    }
+
+    return deutschAusTag(tag);
+  }
+
   function wochentag(tag) {
     const datum = new Date(Date.UTC(tag.jahr, tag.monat - 1, tag.tag));
     datum.setUTCFullYear(tag.jahr);
@@ -914,6 +923,7 @@
 
     if (antwort.status === 200 && istAufgabe(antwort.inhalt)) {
       bestaetigeWahl(wahl, antwort.inhalt);
+      kanbanE.boardsicht.liesKarteNach(antwort.inhalt);
       return;
     }
 
@@ -1362,7 +1372,7 @@
       return "";
     }
 
-    return deutschAusTag(tagAusIso(zustand.aufgabe.faellig));
+    return deutschAusIso(zustand.aufgabe.faellig);
   }
 
   // Solange eine Wahl gespeichert wird, öffnet kein Datumsentwurf (UX M4): er ersetzte die laufende Wahl.
@@ -1764,11 +1774,11 @@
   // Eigenes 200: Kopf und Abschnitt zeigen den bestätigten Wert, die Karte auf dem Board wird nachgelesen (ADR-0048 Festlegung 7).
   function uebernimmGespeichert(aufgabe, feld) {
     uebernimmStandOhneEntwurf(aufgabe);
+    kanbanE.boardsicht.liesKarteNach(aufgabe);
     zustand[feld] = null;
     if (feld === "titel") {
       zustand.status = { feld: "titel", text: WORTLAUT.titelGespeichert };
       zeichneKopf();
-      liesKarteNach(aufgabe);
       fokussiere("aufgabe-felder-titelstift");
       return;
     }
@@ -1776,18 +1786,6 @@
     zustand.status = { feld: "labels", text: WORTLAUT.labelsGespeichert };
     zeichneAbschnitt();
     fokussiere("aufgabe-felder-labelswahl");
-  }
-
-  function liesKarteNach(aufgabe) {
-    const board = geladenesBoard();
-    if (board === null) {
-      return;
-    }
-
-    const platz = platzAufDemBoard(aufgabe, board.slug);
-    if (platz !== null) {
-      kanbanE.boardsicht.aktualisiereSpalte(platz.spalte.id);
-    }
   }
 
   // ---------- Server ----------
@@ -1835,5 +1833,5 @@
   // `kopf`: der Titeleditor steht im Kopfplatz des Fensters; Esc dort gehört diesem Abschnitt.
   kanbanE.aufgabenfenster.abschnitt({ name: "felder", ort: "daten", kopf: true, reihenfolge: 10, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc,
     haeltAuf: haeltAuf, beiNeuemStand: beiNeuemStand });
-  kanbanE.aufgabeFelder = { tagAusDeutsch: tagAusDeutsch, anzeigeDerFaelligkeit: anzeigeDerFaelligkeit };
+  kanbanE.aufgabeFelder = { tagAusDeutsch: tagAusDeutsch, anzeigeDerFaelligkeit: anzeigeDerFaelligkeit, deutschAusIso: deutschAusIso };
 }());

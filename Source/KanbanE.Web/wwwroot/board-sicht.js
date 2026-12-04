@@ -430,7 +430,6 @@
     return listeDomElement;
   }
 
-  // Eine Karte: „#Nummer Titel“ in der ersten Zeile, darunter die Kürzel der Zuständigen; alles als Text, nie als Markup.
   function baueKarte(karte, slug) {
     const karteDomElement = document.createElement("li");
     karteDomElement.className = "ka";
@@ -450,11 +449,6 @@
     titelDerKarteDomElement.textContent = karte.titel;
     kopfzeileDomElement.append(titelDerKarteDomElement);
     karteDomElement.append(kopfzeileDomElement);
-    const hatZustaendige = Array.isArray(karte.zustaendige) && karte.zustaendige.length > 0;
-    if (hatZustaendige) {
-      karteDomElement.append(baueZustaendige(karte.zustaendige));
-    }
-
     const signale = signaleDerKarte(karte);
     if (signale.length > 0) {
       const zeichenDomElement = baueSignalzeichen(signale, karte.aufgabe);
@@ -462,7 +456,94 @@
       kopfzeileDomElement.setAttribute("aria-describedby", zeichenDomElement.id);
     }
 
+    fuegeKlasseAn(karteDomElement, karte.klasse);
+    if (Array.isArray(karte.zustaendige) && karte.zustaendige.length > 0) {
+      karteDomElement.append(baueZustaendige(karte.zustaendige));
+    }
+
+    fuegeMetadatenAn(karteDomElement, karte);
     return karteDomElement;
+  }
+
+  function fuegeKlasseAn(karteDomElement, schluessel) {
+    if (typeof schluessel !== "string" || schluessel === "") {
+      return;
+    }
+
+    const klassen = gezeigtesBoard?.klassen || [];
+    const bekannt = klassen.find(klasse => klasse.schluessel === schluessel);
+    const chipDomElement = document.createElement("span");
+    chipDomElement.className = "karte-klasse";
+    chipDomElement.setAttribute("role", "group");
+    if (bekannt === undefined) {
+      chipDomElement.classList.add("karte-klasse-fremd");
+      chipDomElement.textContent = schluessel;
+    } else {
+      karteDomElement.classList.add("karte-mit-klasse");
+      kanbanE.klassen.setzeFarbe(karteDomElement, bekannt.farbe);
+      chipDomElement.classList.add("karte-chip", "karte-klasse-bekannt");
+      const farbfeldDomElement = document.createElement("span");
+      farbfeldDomElement.className = "karte-klassenfarbe";
+      farbfeldDomElement.setAttribute("aria-hidden", "true");
+      chipDomElement.append(farbfeldDomElement, metadatentext("", bekannt.bezeichnung));
+    }
+
+    chipDomElement.setAttribute("aria-label", "Klasse: " + chipDomElement.textContent);
+    const zeileDomElement = neueMetadatenzeile();
+    zeileDomElement.append(chipDomElement);
+    karteDomElement.append(zeileDomElement);
+  }
+
+  function fuegeMetadatenAn(karteDomElement, karte) {
+    const labels = (karte.labels || []).map(label => metadatentext("karte-label karte-chip", label));
+    fuegeMetadatenzeileAn(karteDomElement, "Label: ", labels);
+    fuegeFaelligkeitAn(karteDomElement, karte.faellig);
+    const herkunft = (karte.herkunft || []).map(eintrag =>
+      metadatentext("karte-herkunft", eintrag.anwendung + ":" + eintrag.verweis));
+    fuegeMetadatenzeileAn(karteDomElement, "Herkunft: ", herkunft);
+  }
+
+  function fuegeFaelligkeitAn(karteDomElement, iso) {
+    const deutsch = kanbanE.aufgabeFelder.deutschAusIso(iso);
+    if (deutsch === "") {
+      return;
+    }
+
+    const datumDomElement = document.createElement("time");
+    datumDomElement.className = "karte-faellig";
+    datumDomElement.dateTime = iso;
+    datumDomElement.textContent = deutsch;
+    const zeileDomElement = neueMetadatenzeile();
+    zeileDomElement.append("Fällig: ", datumDomElement);
+    karteDomElement.append(zeileDomElement);
+  }
+
+  function fuegeMetadatenzeileAn(karteDomElement, vorspann, werte) {
+    if (werte.length === 0) {
+      return;
+    }
+
+    const zeileDomElement = neueMetadatenzeile();
+    for (const wertDomElement of werte) {
+      const eintragDomElement = document.createElement("span");
+      eintragDomElement.append(metadatentext("nur-screen", vorspann), wertDomElement);
+      zeileDomElement.append(eintragDomElement);
+    }
+
+    karteDomElement.append(zeileDomElement);
+  }
+
+  function neueMetadatenzeile() {
+    const zeileDomElement = document.createElement("div");
+    zeileDomElement.className = "r1 karte-metadaten";
+    return zeileDomElement;
+  }
+
+  function metadatentext(klasse, text) {
+    const textDomElement = document.createElement("span");
+    textDomElement.className = klasse;
+    textDomElement.textContent = text;
+    return textDomElement;
   }
 
   // Signale der Karte in der Reihenfolge der Antwort; Bezeichnung und Farbe kommen einmal je Board-Antwort, ein entferntes Signal steht
@@ -709,6 +790,18 @@
     return liesSpalteNeu(spalteId, true);
   }
 
+  function liesKarteNach(aufgabe) {
+    const board = aktuellesBoard();
+    if (board === null || !Array.isArray(aufgabe.boards)) {
+      return;
+    }
+
+    const platz = aufgabe.boards.find(eintrag => eintrag?.slug === board.slug);
+    if (Number.isInteger(platz?.spalte?.id)) {
+      aktualisiereSpalte(platz.spalte.id);
+    }
+  }
+
   async function liesSpalteNeu(spalteId, sollZeichnen) {
     if (gezeigtesBoard === null) {
       return true;
@@ -760,11 +853,24 @@
       return null;
     }
 
-    return aktiv.classList.contains("plus") ? ".plus" : ".karten";
+    if (aktiv.matches("a.karte-link")) {
+      return { aufgabe: aktiv.dataset.aufgabeLink };
+    }
+
+    return { selektor: aktiv.classList.contains("plus") ? ".plus" : ".karten" };
   }
 
   function stelleFokusWiederHer(bahnDomElement, stelle) {
-    const ziel = stelle === null ? null : bahnDomElement.querySelector(stelle);
+    if (stelle === null) {
+      return;
+    }
+
+    if (stelle.aufgabe !== undefined) {
+      fokussiereKarteDerAufgabe(stelle.aufgabe);
+      return;
+    }
+
+    const ziel = bahnDomElement.querySelector(stelle.selektor);
     if (ziel !== null) {
       ziel.focus({ preventScroll: true });
     }
@@ -1141,6 +1247,7 @@
     aktuellesBoard: aktuellesBoard,
     uebernimmSignale: uebernimmSignale,
     aktualisiereSpalte: aktualisiereSpalte,
+    liesKarteNach: liesKarteNach,
     fokussierePlus: fokussierePlus,
     nummerAlsText: nummerAlsText,
     bestimmeZiel: bestimmeZiel,
