@@ -12,7 +12,7 @@ public class PersonenAuflistenApiTests
     private const string Ohne = "{\"fehler\":\"anmeldung.erforderlich\"}";
 
     [Test]
-    public async Task Wenn_mi_die_45_personen_zu_40_liest_dann_zwei_seiten_nach_name_mit_genau_vier_feldern_und_mitBenutzer_nur_fuer_sa_und_mi()
+    public async Task Wenn_mi_die_45_personen_zu_40_liest_dann_zwei_seiten_nach_name_mit_genau_fuenf_feldern_und_mitBenutzer_nur_fuer_sa_und_mi()
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
         await verzeichnis.Gegeben45PersonenAsync();
@@ -34,10 +34,11 @@ public class PersonenAuflistenApiTests
         Assert.That(vorgabe.Inhalt, Is.EqualTo(seite1.Inhalt), "Vorgabe ist Seite 1 mit 40 Einträgen");
         var alle = PersonenApi.Eintraege(seite1).Concat(PersonenApi.Eintraege(seite2)).ToList();
         Assert.That(alle, Has.Count.EqualTo(45), "Positivkontrolle: jede Person gesehen");
-        Assert.That(alle.Where(eintrag => !eintrag.Keys.Order().SequenceEqual(new[] { "art", "kuerzel", "mitBenutzer", "name" })), Is.Empty);
+        Assert.That(alle.Where(eintrag => !eintrag.Keys.Order().SequenceEqual(new[] { "art", "kuerzel", "mitBenutzer", "name", "zustand" })), Is.Empty);
         Assert.That(alle.Select(eintrag => eintrag["mitBenutzer"].ValueKind).Distinct().Order(), Is.EqualTo(new[] { JsonValueKind.True, JsonValueKind.False }.Order()));
         Assert.That(alle.Where(eintrag => eintrag["mitBenutzer"].GetBoolean()).Select(Kuerzel).Order(), Is.EqualTo(new[] { "mi", "sa" }));
         Assert.That(alle.Count(eintrag => !eintrag["mitBenutzer"].GetBoolean()), Is.EqualTo(43));
+        Assert.That(alle.Select(eintrag => eintrag["zustand"].GetString()).Distinct(), Is.EqualTo(new[] { "aktiv" }), "niemand ist stillgelegt");
         Assert.That(alle.Single(eintrag => Kuerzel(eintrag) == "entw")["art"].GetString(), Is.EqualTo("agent"));
         Assert.That(alle.Single(eintrag => Kuerzel(eintrag) == "p1")["art"].GetString(), Is.EqualTo("human"));
         Assert.That(seite1.Inhalt, Does.Not.Contain("anmeldename").And.Not.Contain("\"id\"").And.Not.Contain("superadmin\""));

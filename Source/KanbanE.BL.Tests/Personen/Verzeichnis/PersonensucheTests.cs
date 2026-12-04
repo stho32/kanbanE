@@ -1,6 +1,7 @@
 using System.Globalization;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
+using KanbanE.BL.Personen.Zustand;
 
 namespace KanbanE.BL.Tests.Personen.Verzeichnis;
 
@@ -100,7 +101,7 @@ public sealed class PersonensucheTests
     }
 
     private static Personenzeile[] Passende(int anzahl) =>
-        Enumerable.Range(1, anzahl).Select(nummer => new Personenzeile($"s{nummer}", $"Suchtest {nummer:00}", Personenart.Mensch, false)).ToArray();
+        Enumerable.Range(1, anzahl).Select(nummer => new Personenzeile($"s{nummer}", $"Suchtest {nummer:00}", Personenart.Mensch, false, Personenzustand.Aktiv)).ToArray();
 
     private static Lesewert Wert(string? text)
     {

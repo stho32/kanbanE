@@ -1,5 +1,6 @@
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
+using KanbanE.BL.Personen.Zustand;
 
 namespace KanbanE.BL.Tests.Personen.Verzeichnis;
 
@@ -9,7 +10,7 @@ public sealed class PersonenLesenTests
     [Test]
     public async Task Wenn_die_form_gueltig_ist_dann_liest_das_verzeichnis_einmal_mit_genau_dieser_form()
     {
-        var verzeichnis = new ZaehlendesPersonenverzeichnis(new Personenzeile("entw", "Entwickler", Personenart.Agent, false));
+        var verzeichnis = new ZaehlendesPersonenverzeichnis(new Personenzeile("entw", "Entwickler", Personenart.Agent, false, Personenzustand.Aktiv));
         var lesen = new PersonenLesen(verzeichnis);
 
         var ergebnis = await lesen.AusfuehrenAsync(Wert(" ent "), Wert("agent"), Wert("2"), Wert("5"), CancellationToken.None);

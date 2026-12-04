@@ -94,15 +94,7 @@ internal sealed class Zustandsendpunkt(PersonZustandSetzen zustandSetzen)
 
     private sealed record Zustandsantwort(string Kuerzel, string Name, string Art, string Zustand)
     {
-        public static Zustandsantwort Aus(string kuerzel, Personenmerkmale person)
-        {
-            var zustand = "aktiv";
-            if (person.Zustand == Personenzustand.Stillgelegt)
-            {
-                zustand = "stillgelegt";
-            }
-
-            return new Zustandsantwort(kuerzel, person.Name, Personenangabenregel.ArtAlsText(person.Art), zustand);
-        }
+        public static Zustandsantwort Aus(string kuerzel, Personenmerkmale person) =>
+            new(kuerzel, person.Name, Personenangabenregel.ArtAlsText(person.Art), Zustandsregel.AlsText(person.Zustand));
     }
 }

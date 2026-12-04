@@ -40,6 +40,38 @@ public sealed class PersonZustandApiTests
     }
 
     [Test]
+    public async Task L1_L3_US1_US2_Wenn_entw_stillgelegt_wird_dann_bleiben_Karte_und_Board_gleich_die_Liste_nennt_den_Zustand_und_die_Suche_findet_entw_nicht()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        var karteVorher = await welt.KarteGelesenAsync(PersonZustand.Karte);
+        var boardVorher = await welt.BoardGelesenAsync();
+        var listeVorher = await welt.ListeAsync(welt.Mi);
+        var sucheVorher = await welt.SucheAsync("ent");
+
+        await welt.LegeStillAsync(welt.Mi, "entw");
+        var listeNachher = await welt.ListeAsync(welt.Mi);
+        var keyVonMi = await welt.KeyAsync(welt.Mi, "listenprobe");
+        var listeMitKey = await welt.ListeAsync(null, keyVonMi);
+        var sucheNachher = await welt.SucheAsync("ent");
+        await welt.HoleZurueckAsync(welt.Mi, "entw");
+        var sucheZurueck = await welt.SucheAsync("ent");
+        var listeZurueck = await welt.ListeAsync(welt.Mi);
+
+        Assert.That(sucheVorher, Is.EqualTo(new[] { "entw" }), "Positivkontrolle: vor dem Stilllegen findet die Suche entw");
+        Assert.That(sucheNachher, Is.Empty);
+        Assert.That(sucheZurueck, Is.EqualTo(new[] { "entw" }));
+        Assert.That(listeNachher.Select(eintrag => eintrag.Kuerzel), Is.EqualTo(listeVorher.Select(eintrag => eintrag.Kuerzel)), "entw bleibt an seinem Platz");
+        Assert.That(listeVorher.Where(eintrag => eintrag.Zustand == "stillgelegt").Select(eintrag => eintrag.Kuerzel), Is.EqualTo(new[] { "tk" }),
+            "vorher ist nur die Person des gelöschten Benutzers stillgelegt");
+        Assert.That(listeNachher.Where(eintrag => eintrag.Zustand == "stillgelegt").Select(eintrag => eintrag.Kuerzel).Order(), Is.EqualTo(new[] { "entw", "tk" }));
+        Assert.That(listeMitKey, Is.EqualTo(listeNachher), "die Liste ist auch mit Key lesbar und nennt dort denselben Zustand");
+        Assert.That(listeZurueck, Is.EqualTo(listeVorher));
+        Assert.That(await welt.KarteGelesenAsync(PersonZustand.Karte), Is.EqualTo(karteVorher), "kein Leseweg filtert nach dem Zustand");
+        Assert.That(await welt.BoardGelesenAsync(), Is.EqualTo(boardVorher));
+        Assert.That(karteVorher, Does.Contain("\"entw\""), "Positivkontrolle: die Karte nennt entw");
+    }
+
+    [Test]
     public async Task K2_A1_A3_A10_Wenn_Recht_und_Benutzerstand_geprueft_werden_dann_gilt_Agent_jeder_Mensch_nur_der_Superadmin_und_Person_mit_Benutzer_niemand()
     {
         await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
@@ -222,8 +254,8 @@ public sealed class PersonZustandApiTests
         Assert.That(await welt.StandAsync(), Is.EqualTo(vorher), "keine Abwandlung traf eine Person");
 
         var ziffernKuerzel = await welt.LegeStillAsync(welt.Mi, "7");
-        Assert.That(ziffernKuerzel.Status, Is.EqualTo(200), "Positivkontrolle: das Kürzel 7 trifft den Agenten Sieben, nicht die Person mit Id 7");
-        Assert.That(await welt.ZustandDerPersonAsync("7"), Is.EqualTo("7|Agent Sieben|2|stillgelegt"));
+        Assert.That(ziffernKuerzel.Status, Is.EqualTo(200), "Positivkontrolle: das Kürzel 7 trifft den Agenten „Sieben“, nicht die Person mit Id 7");
+        Assert.That(await welt.ZustandDerPersonAsync("7"), Is.EqualTo("7|Sieben|2|stillgelegt"));
         Assert.That(await welt.ZustandDerPersonAsync("tk"), Does.EndWith("|stillgelegt"));
         Assert.That(await welt.EreignisseAsync(), Is.EqualTo("7|person.stillgelegt|mi"), "nur der benannte Agent wechselte");
 

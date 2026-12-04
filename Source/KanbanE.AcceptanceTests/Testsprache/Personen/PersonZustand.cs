@@ -117,6 +117,35 @@ internal sealed class PersonZustand : IAsyncDisposable
             .Select(zustaendiger => zustaendiger.GetProperty("kuerzel").GetString() ?? "").ToList();
     }
 
+    public async Task<string> KarteGelesenAsync(string titel)
+    {
+        var antwort = await _aufgaben.LiesAsync(Mi, _aufgabenJeTitel[titel].ToString("D"));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return antwort.Inhalt;
+    }
+
+    public async Task<string> BoardGelesenAsync()
+    {
+        var antwort = await new BoardApi(_instanz).LiesAsync(Board, Mi);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return antwort.Inhalt;
+    }
+
+    public async Task<IReadOnlyList<(string Kuerzel, string Zustand)>> ListeAsync(string? cookie, string? autorisierung = null)
+    {
+        var antwort = await _instanz.SendeAsync(PersonenApi.Liste("?proSeite=100", cookie, autorisierung));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return PersonenApi.Eintraege(antwort)
+            .Select(eintrag => (eintrag["kuerzel"].GetString() ?? "", eintrag["zustand"].GetString() ?? "")).ToList();
+    }
+
+    public async Task<IReadOnlyList<string>> SucheAsync(string text)
+    {
+        var antwort = await _instanz.SendeAsync(PersonenApi.Suche($"?q={Uri.EscapeDataString(text)}", Mi));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        return PersonenApi.Treffer(antwort).Select(treffer => treffer["kuerzel"].GetString() ?? "").ToList();
+    }
+
     public Task<IReadOnlyDictionary<string, string>> StandAsync() => Zustandsbestand.LiesAsync(Verbindung);
 
     public Task<string> EreignisseAsync() => Zustandsbestand.EreignisseAsync(Verbindung);
@@ -177,7 +206,7 @@ internal sealed class PersonZustand : IAsyncDisposable
         await GegebenEinePersonAsync("hk", "Hanna Kurz", "human");
         await LegeGeloeschtenBenutzerTkAnAsync();
         await GegebenEinePersonAsync("fuell", "Füllperson", "agent");
-        await GegebenEinePersonAsync("7", "Agent Sieben", "agent");
+        await GegebenEinePersonAsync("7", "Sieben", "agent");
         var karte = await LegeAufgabeAnAsync(Mi, Karte, "entw", "hk");
         Assert.That(karte.Status, Is.EqualTo(201), karte.Inhalt);
         using var dokument = JsonDocument.Parse(karte.Inhalt);

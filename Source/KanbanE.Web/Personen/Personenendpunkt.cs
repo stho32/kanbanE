@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
+using KanbanE.BL.Personen.Zustand;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -68,7 +69,8 @@ internal static class Personenendpunkt
         var eintraege = new List<Personenlistenantwort.Eintrag>(seite.Zeilenanzahl);
         foreach (var zeile in seite)
         {
-            eintraege.Add(new Personenlistenantwort.Eintrag(zeile.Kuerzel, zeile.Name, Personenangabenregel.ArtAlsText(zeile.Art), zeile.MitBenutzer));
+            eintraege.Add(new Personenlistenantwort.Eintrag(zeile.Kuerzel, zeile.Name, Personenangabenregel.ArtAlsText(zeile.Art), zeile.MitBenutzer,
+                Zustandsregel.AlsText(zeile.Zustand)));
         }
 
         return Results.Ok(new Personenlistenantwort(eintraege.AsReadOnly(), form.Seite, form.ProSeite, seite.Gesamt));

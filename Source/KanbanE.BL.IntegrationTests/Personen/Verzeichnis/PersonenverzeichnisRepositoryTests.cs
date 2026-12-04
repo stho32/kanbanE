@@ -1,6 +1,7 @@
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
+using KanbanE.BL.Personen.Zustand;
 
 namespace KanbanE.BL.IntegrationTests.Personen.Verzeichnis;
 
@@ -26,9 +27,9 @@ public class PersonenverzeichnisRepositoryTests
         Assert.That(alle.Select(zeile => zeile.Kuerzel).Distinct().Count(), Is.EqualTo(45), "jede Person genau einmal");
         Assert.That(alle.Where(zeile => zeile.MitBenutzer).Select(zeile => zeile.Kuerzel).Order(), Is.EqualTo(new[] { "mi", "sa" }));
         Assert.That(alle.Count(zeile => !zeile.MitBenutzer), Is.EqualTo(43));
-        Assert.That(alle.Single(zeile => zeile.Kuerzel == "entw"), Is.EqualTo(new Personenzeile("entw", "Entwickler", Personenart.Agent, false)));
-        Assert.That(alle.Single(zeile => zeile.Kuerzel == "mi"), Is.EqualTo(new Personenzeile("mi", "Mira Imhof", Personenart.Mensch, true)));
-        Assert.That(alle.Single(zeile => zeile.Kuerzel == "p1"), Is.EqualTo(new Personenzeile("p1", "Person 01", Personenart.Mensch, false)));
+        Assert.That(alle.Single(zeile => zeile.Kuerzel == "entw"), Is.EqualTo(new Personenzeile("entw", "Entwickler", Personenart.Agent, false, Personenzustand.Aktiv)));
+        Assert.That(alle.Single(zeile => zeile.Kuerzel == "mi"), Is.EqualTo(new Personenzeile("mi", "Mira Imhof", Personenart.Mensch, true, Personenzustand.Aktiv)));
+        Assert.That(alle.Single(zeile => zeile.Kuerzel == "p1"), Is.EqualTo(new Personenzeile("p1", "Person 01", Personenart.Mensch, false, Personenzustand.Aktiv)));
     }
 
     [Test]

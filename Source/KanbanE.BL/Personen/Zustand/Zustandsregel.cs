@@ -22,6 +22,13 @@ public static class Zustandsregel
         return null;
     }
 
+    public static string AlsText(Personenzustand zustand) => zustand switch
+    {
+        Personenzustand.Stillgelegt => Stillgelegt,
+        Personenzustand.Aktiv => Aktiv,
+        _ => throw new ArgumentOutOfRangeException(nameof(zustand), zustand, "Unbekannter Zustand einer Person.")
+    };
+
     public static Zustandsentscheid Entscheide(bool aufruferIstSuperadmin, Personenmerkmale person, Personenzustand ziel)
     {
         var istMensch = person.Art == Personenart.Mensch;

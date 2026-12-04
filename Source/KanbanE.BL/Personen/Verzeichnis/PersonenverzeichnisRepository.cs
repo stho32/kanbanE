@@ -1,4 +1,5 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Personen.Zustand;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Personen.Verzeichnis;
@@ -23,7 +24,12 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
                         WHEN b.Id IS NULL
                         THEN 0
                         ELSE 1
-                    END AS BIT) AS MitBenutzer
+                    END AS BIT) AS MitBenutzer,
+               CASE
+                   WHEN p.StillgelegtAm IS NULL
+                   THEN 0
+                   ELSE 1
+               END AS Zustand
           FROM dbo.Person p
           LEFT JOIN dbo.Benutzer b ON b.PersonId = p.Id
         """ + "\n" + Filter + "\n" + """
@@ -106,7 +112,7 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
     }
 
     private static Personenzeile LiesPersonenzeile(SqlDataReader leser) =>
-        new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2), leser.GetBoolean(3));
+        new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2), leser.GetBoolean(3), (Personenzustand)leser.GetInt32(4));
 
     private static Personentreffer LiesPersonentreffer(SqlDataReader leser) =>
         new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2));
