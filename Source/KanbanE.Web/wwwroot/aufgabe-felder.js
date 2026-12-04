@@ -1680,13 +1680,18 @@
 
   // Meldung „aufgabe.geaendert“: die Felder ohne Entwurf zeigen den neuen Stand, ein Entwurf bleibt Zeichen für Zeichen mit Hinweis.
   function beiNeuemStand(aufgabe) {
-    if (zustand === null || aufgabe.version === zustand.aufgabe.version) {
+    if (zustand === null) {
+      return;
+    }
+
+    const standIstUnveraendert = aufgabe.version === zustand.aufgabe.version && istDieselbeKlasse(zustand.aufgabe.klasse, aufgabe.klasse);
+    if (standIstUnveraendert) {
       return;
     }
 
     const hatEntwurf = zustand.titel !== null || zustand.labels !== null || zustand.datum !== null;
     const fokus = fokusschluessel();
-    uebernimmStandOhneEntwurf(aufgabe);
+    zustand.aufgabe = aufgabe;
     if (!hatEntwurf) {
       zeichneAlles();
       stelleFokusHer(fokus);
@@ -1767,8 +1772,19 @@
   }
 
   function uebernimmStandOhneEntwurf(aufgabe) {
+    const klasseHatSichGeaendert = !istDieselbeKlasse(zustand.aufgabe.klasse, aufgabe.klasse);
     zustand.aufgabe = aufgabe;
-    kanbanE.aufgabenfenster.setzeTitel(aufgabe.titel);
+    if (klasseHatSichGeaendert) {
+      const fokus = fokusschluessel();
+      ersetzeGruppe("klasse", baueKlasse());
+      stelleFokusHer(fokus);
+    }
+
+    kanbanE.aufgabenfenster.uebernimmStand(aufgabe);
+  }
+
+  function istDieselbeKlasse(bisher, jetzt) {
+    return bisher?.schluessel === jetzt?.schluessel && bisher?.bezeichnung === jetzt?.bezeichnung && bisher?.farbe === jetzt?.farbe;
   }
 
   // Eigenes 200: Kopf und Abschnitt zeigen den bestätigten Wert, die Karte auf dem Board wird nachgelesen (ADR-0048 Festlegung 7).

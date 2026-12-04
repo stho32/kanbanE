@@ -168,6 +168,10 @@
       vollnummerDomElement.textContent = aufgabe.nummer.anzeige;
     }
 
+    zeigeTitelUndKlasse(aufgabe);
+  }
+
+  function zeigeTitelUndKlasse(aufgabe) {
     titeltextDomElement.textContent = aufgabe.titel;
     zeigeKopfklasse(aufgabe.klasse);
   }
@@ -601,6 +605,7 @@
   // Ein neuer Stand geht an alle Abschnitte und an die gezeichneten Ansichten; eine erst später gewählte Ansicht zeichnet mit ihm.
   function gibDenStandWeiter(aufgabe) {
     gezeigteAufgabe = aufgabe;
+    zeigeTitelUndKlasse(aufgabe);
     abschnitte.forEach(function (abschnitt) {
       if (abschnitt.beiNeuemStand) {
         abschnitt.beiNeuemStand(aufgabe);
@@ -778,12 +783,8 @@
     return kopfplatzDomElement;
   }
 
-  function setzeTitel(titel) {
-    titeltextDomElement.textContent = titel;
-  }
-
   ansicht({ name: INHALT, titel: "Inhalt", zeige: zeigeInhalt });
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand,
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand,
     liesNachNichtGefunden: liesNachNichtGefunden, bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
 }());
