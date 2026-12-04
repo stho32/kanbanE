@@ -3,9 +3,7 @@ using System.Text;
 
 namespace KanbanE.BL.Fremdtext;
 
-// Die eine Zeichenregel für einzeilige Namen, Titel und Bezeichnungen (R00061, ADR-0052 Teil 2). Geprüft wird der gesendete Text
-// samt Rand, gespeichert in NFC und getrimmt. Einzige Ausnahme: ZWJ und ZWNJ unmittelbar zwischen zwei tragenden Zeichen
-// (Emoji-Folgen, persische und indische Schriften). Länge, Eindeutigkeit und Fehlercode gehören der Feldregel.
+// Vor NFC und Trim prüfen: Randzeichen dürfen nicht darüber entscheiden, ob ein Nachbar als Träger gilt.
 internal static class Einzeiler
 {
     private const char Nichtzeichen = '\uFFFE';
@@ -31,7 +29,8 @@ internal static class Einzeiler
             return null;
         }
 
-        var speicherform = NachNfc(roh).Trim();
+        var normalisiert = NachNfc(roh);
+        var speicherform = OhneRandLeerraumUndFueller(normalisiert);
         var hatSichtbaresZeichen = speicherform.EnumerateRunes().Any(Zeichenklasse.IstSichtbar);
         if (!hatSichtbaresZeichen)
         {
@@ -58,6 +57,30 @@ internal static class Einzeiler
         return string.Join(Nichtzeichen, text.Split(Nichtzeichen).Select(stueck => stueck.Normalize(NormalizationForm.FormC)));
     }
 
+    private static string OhneRandLeerraumUndFueller(string text)
+    {
+        var rest = text.AsSpan();
+        while (Rune.DecodeFromUtf16(rest, out var links, out var linkeBreite) == OperationStatus.Done && IstAmRandEntfernbar(links))
+        {
+            rest = rest[linkeBreite..];
+        }
+
+        while (Rune.DecodeLastFromUtf16(rest, out var rechts, out var rechteBreite) == OperationStatus.Done && IstAmRandEntfernbar(rechts))
+        {
+            rest = rest[..^rechteBreite];
+        }
+
+        var randIstUnveraendert = rest.Length == text.Length;
+        if (randIstUnveraendert)
+        {
+            return text;
+        }
+
+        return rest.ToString();
+    }
+
+    private static bool IstAmRandEntfernbar(Rune zeichen) => Rune.IsWhiteSpace(zeichen) || Zeichenklasse.IstFuellzeichen(zeichen);
+
     // Nie EnumerateRunes auf dem Rohtext: es ersetzt ein einzelnes Surrogat still durch U+FFFD.
     private static List<Rune>? ZeichenAus(string roh)
     {
@@ -83,14 +106,25 @@ internal static class Einzeiler
     {
         for (var stelle = 0; stelle < zeichen.Count; stelle++)
         {
-            var istErlaubt = !Zeichenklasse.IstVerboten(zeichen[stelle]) || IstVerbinderZwischenTraegern(zeichen, stelle);
-            if (!istErlaubt)
+            var istAnDerStelleUnzulaessig = !IstAnDerStelleErlaubt(zeichen, stelle);
+            if (istAnDerStelleUnzulaessig)
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private static bool IstAnDerStelleErlaubt(List<Rune> zeichen, int stelle)
+    {
+        var brauchtTraeger = Zeichenklasse.IstTraegergebundenesKombinationszeichen(zeichen[stelle]);
+        if (brauchtTraeger)
+        {
+            return stelle > 0 && IstTraeger(zeichen[stelle - 1]);
+        }
+
+        return !Zeichenklasse.IstVerboten(zeichen[stelle]) || IstVerbinderZwischenTraegern(zeichen, stelle);
     }
 
     private static bool IstVerbinderZwischenTraegern(List<Rune> zeichen, int stelle)
@@ -102,10 +136,19 @@ internal static class Einzeiler
             return false;
         }
 
-        return IstTraeger(zeichen[stelle - 1]) && IstTraeger(zeichen[stelle + 1]);
+        var links = zeichen[stelle - 1];
+        var rechts = zeichen[stelle + 1];
+        var linksEndetMitKombinationszeichen = Zeichenklasse.IstTraegergebundenesKombinationszeichen(links);
+        if (linksEndetMitKombinationszeichen)
+        {
+            return stelle > 1 && IstTraeger(zeichen[stelle - 2]) && Zeichenklasse.IstSichtbar(rechts);
+        }
+
+        return IstTraeger(links) && IstTraeger(rechts);
     }
 
     private static bool IstVerbinder(Rune zeichen) => zeichen == Nullbreitenverbinder || zeichen == Nullbreitennichtverbinder;
 
-    private static bool IstTraeger(Rune zeichen) => !Rune.IsWhiteSpace(zeichen) && !Zeichenklasse.IstVerboten(zeichen);
+    private static bool IstTraeger(Rune zeichen) => !IstAmRandEntfernbar(zeichen) && !Zeichenklasse.IstVerboten(zeichen)
+        && !Zeichenklasse.IstTraegergebundenesKombinationszeichen(zeichen);
 }

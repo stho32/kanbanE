@@ -10,6 +10,19 @@ public sealed class EinzeilerregelAufgabenTests
 {
     private const string ZuErledigen = "Zu erledigen";
 
+    [TestCase(" \u3164Termin abstimmen\u3164 ", "Termin abstimmen")]
+    [TestCase("\u2801\u2800\u2803 Blindenschrift", "\u2801\u2800\u2803 Blindenschrift")]
+    public async Task Wenn_mi_einen_Titel_mit_Fuellzeichen_anlegt_dann_bleiben_sie_nur_in_der_Mitte(string titel, string speicherform)
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var mi = await fall.MiAsync();
+        var koerper = JsonSerializer.Serialize(new { titel, board = "entwicklung" });
+
+        var antwort = await fall.WennEinClientDenRumpfSendetAsync(mi, koerper);
+
+        AufgabeAnlegen.DannIstAngelegt(antwort, "entwicklung#1", speicherform, ZuErledigen);
+    }
+
     [Test]
     public async Task Wenn_mi_eine_Aufgabe_mit_LRM_oder_Nullbreite_anlegt_dann_400_titel_ungueltig_und_eine_Emoji_Folge_mit_ZWJ_entsteht_unveraendert()
     {

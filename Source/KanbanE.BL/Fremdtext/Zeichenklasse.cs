@@ -33,8 +33,14 @@ internal static class Zeichenklasse
         return true;
     }
 
-    // Sichtbar ist ein Buchstabe, eine Ziffer, ein Satzzeichen oder ein Symbol; Leer-, Format- und Kombinationszeichen wirken leer.
-    public static bool IstSichtbar(Rune zeichen) => Rune.GetUnicodeCategory(zeichen) is
+    public static bool IstFuellzeichen(Rune zeichen) =>
+        zeichen.Value is 0x115F or 0x1160 or 0x3164 or 0xFFA0 or 0x2800;
+
+    public static bool IstTraegergebundenesKombinationszeichen(Rune zeichen) => zeichen.Value is
+        0x034F or 0x17B4 or 0x17B5 or (>= 0x180B and <= 0x180D) or 0x180F
+        or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF);
+
+    public static bool IstSichtbar(Rune zeichen) => !IstFuellzeichen(zeichen) && Rune.GetUnicodeCategory(zeichen) is
         UnicodeCategory.UppercaseLetter or UnicodeCategory.LowercaseLetter or UnicodeCategory.TitlecaseLetter or UnicodeCategory.ModifierLetter
         or UnicodeCategory.OtherLetter or UnicodeCategory.DecimalDigitNumber or UnicodeCategory.LetterNumber or UnicodeCategory.OtherNumber
         or UnicodeCategory.ConnectorPunctuation or UnicodeCategory.DashPunctuation or UnicodeCategory.OpenPunctuation
