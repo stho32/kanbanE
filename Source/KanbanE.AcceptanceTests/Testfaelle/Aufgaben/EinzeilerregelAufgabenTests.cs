@@ -1,5 +1,6 @@
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 
@@ -20,7 +21,13 @@ public sealed class EinzeilerregelAufgabenTests
 
         var antwort = await fall.WennEinClientDenRumpfSendetAsync(mi, koerper);
 
-        AufgabeAnlegen.DannIstAngelegt(antwort, "entwicklung#1", speicherform, ZuErledigen);
+        var angelegt = AufgabeAnlegen.DannIstAngelegt(antwort, "entwicklung#1", speicherform, ZuErledigen);
+
+        // Rücklesen der neu vergebenen Kennung aus der Einzelsicht: gespeichert ist die Speicherform, nicht nur die Antwort darauf.
+        var gelesen = await fall.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/aufgaben/" + angelegt.Id, Cookie: mi));
+        Assert.That(gelesen.Status, Is.EqualTo(200), gelesen.Inhalt);
+        using var dokument = JsonDocument.Parse(gelesen.Inhalt);
+        Assert.That(dokument.RootElement.GetProperty("titel").GetString(), Is.EqualTo(speicherform));
     }
 
     [Test]

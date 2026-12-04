@@ -65,6 +65,45 @@ internal sealed class Fuellzeichenwelt(AufgabeAnlegen welt) : IAsyncDisposable
         return JsonDocument.Parse(antwort.Inhalt).RootElement.Clone();
     }
 
+    // Alle Textwerte eines Felds in der Lesesicht eines Wegs, in beliebiger Tiefe — der Rücklesebeleg „gespeichert wie erwartet“.
+    public async Task<string[]> WerteAsync(string? cookie, string pfad, string feld)
+    {
+        var wurzel = await LeseAsync(cookie, pfad);
+        var werte = new List<string>();
+        SammleWerte(wurzel, feld, werte);
+        return werte.ToArray();
+    }
+
+    // Ein Textfeld auf oberster Ebene der Einzelsicht (die Aufgabe trägt unter „board“ einen eigenen Titel).
+    public async Task<string[]> WurzelwertAsync(string? cookie, string pfad, string feld) =>
+        [(await LeseAsync(cookie, pfad)).GetProperty(feld).GetString()!];
+
+    private static void SammleWerte(JsonElement element, string feld, List<string> werte)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+                foreach (var eigenschaft in element.EnumerateObject())
+                {
+                    if (eigenschaft.Name == feld && eigenschaft.Value.ValueKind == JsonValueKind.String)
+                    {
+                        werte.Add(eigenschaft.Value.GetString()!);
+                    }
+
+                    SammleWerte(eigenschaft.Value, feld, werte);
+                }
+
+                break;
+            case JsonValueKind.Array:
+                foreach (var eintrag in element.EnumerateArray())
+                {
+                    SammleWerte(eintrag, feld, werte);
+                }
+
+                break;
+        }
+    }
+
     // Die Lesesicht eines Wegs als eine Zeichenkette, um „nichts hat sich verändert“ Byte für Byte zu belegen.
     public async Task<string> SichtAsync(string? cookie, string pfad)
     {

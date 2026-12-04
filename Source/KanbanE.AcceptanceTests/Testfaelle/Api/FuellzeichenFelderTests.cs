@@ -39,14 +39,14 @@ public sealed class FuellzeichenFelderTests
         new("E9 Anwendung ändern", "SA", "PUT", _ => Anwendungenweg + "/probe", w => Fuellzeichenwelt.Koerper(("name", w)), "anwendung.name-ungueltig")
     ];
 
-    private static async Task<Fuellzeichenwelt> GegebenMitProbeeintraegenAsync()
+    private static async Task<Fuellzeichenwelt> GegebenMitProbeeintraegenAsync(string bezeichnung = "Probe")
     {
         var fall = await GegebenAsync();
         try
         {
-            Assert.That((await fall.SendeAsync(fall.Superadmin, "POST", Klassenweg, Fuellzeichenwelt.Koerper(("schluessel", "probe"), ("bezeichnung", "Probe"), ("farbe", "amber")))).Status, Is.EqualTo(201));
-            Assert.That((await fall.SendeAsync(fall.Superadmin, "POST", Signaleweg, Fuellzeichenwelt.Koerper(("schluessel", "probe"), ("bezeichnung", "Probe"), ("farbe", "amber")))).Status, Is.EqualTo(201));
-            Assert.That((await fall.SendeAsync(fall.Superadmin, "POST", Anwendungenweg, Fuellzeichenwelt.Koerper(("kuerzel", "probe"), ("name", "Probe")))).Status, Is.EqualTo(201));
+            Assert.That((await fall.SendeAsync(fall.Superadmin, "POST", Klassenweg, Fuellzeichenwelt.Koerper(("schluessel", "probe"), ("bezeichnung", bezeichnung), ("farbe", "amber")))).Status, Is.EqualTo(201));
+            Assert.That((await fall.SendeAsync(fall.Superadmin, "POST", Signaleweg, Fuellzeichenwelt.Koerper(("schluessel", "probe"), ("bezeichnung", bezeichnung), ("farbe", "amber")))).Status, Is.EqualTo(201));
+            Assert.That((await fall.SendeAsync(fall.Superadmin, "POST", Anwendungenweg, Fuellzeichenwelt.Koerper(("kuerzel", "probe"), ("name", bezeichnung)))).Status, Is.EqualTo(201));
             return fall;
         }
         catch
@@ -94,6 +94,49 @@ public sealed class FuellzeichenFelderTests
         Assert.That(fall.Instanz.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen"), Is.Zero, "kein 5xx");
     }
 
+    public static IEnumerable<TestCaseData> Kontrollwege() =>
+        Wege().Select((weg, index) => new TestCaseData(index).SetName($"E_Kontrolle_{weg.Name.Replace(' ', '_')}_{weg.Akteur}"));
+
+    // E1–E9 Kontrollpaar (K2): derselbe Akteur, derselbe Weg, aber der gültige Wert „Probe“ in frischen Testdaten → 2xx und der Wert steht gespeichert,
+    // aus einer eigenen Lesesicht gelesen. Ohne das Paar bewiese die Abweisung oben nur, dass der Weg immer abweist.
+    [TestCaseSource(nameof(Kontrollwege))]
+    public async Task E_Kontrolle_Wenn_der_gleiche_Akteur_am_gleichen_Weg_den_gueltigen_Wert_Probe_sendet_dann_2xx_und_der_Wert_steht_gespeichert(int index)
+    {
+        var weg = Wege()[index];
+        await using var fall = await GegebenMitProbeeintraegenAsync("Vorher");
+        var cookie = weg.Akteur == "SA" ? fall.Superadmin : await fall.MiAsync();
+        var aufgabe = await fall.AufgabeEinsAsync();
+
+        var antwort = await fall.SendeAsync(cookie, weg.Methode, weg.Pfad(aufgabe), weg.Koerper("Probe"));
+
+        Assert.That(antwort.Status, Is.EqualTo(weg.Methode == "POST" ? 201 : 200), $"{weg.Name} {weg.Akteur}: {antwort.Inhalt}");
+        var gespeichert = await LiesGespeichertAsync(fall, weg, cookie, antwort, aufgabe);
+        Assert.That(gespeichert, Does.Contain("Probe"), $"{weg.Name} {weg.Akteur}: gespeichert ist {string.Join("|", gespeichert)}");
+        if (weg.Methode != "POST")
+        {
+            Assert.That(gespeichert, Does.Not.Contain("Vorher").And.Not.Contain("Login reparieren"), $"{weg.Name} {weg.Akteur}: der Altwert ist ersetzt");
+        }
+    }
+
+    // Die Lesesicht je Weg, getrennt von der Schreibantwort: Liste oder Einzelsicht des Eintrags, der vom Weg betroffen ist.
+    private static Task<string[]> LiesGespeichertAsync(Fuellzeichenwelt fall, Weg weg, string cookie, Apiantwort antwort, Guid aufgabe) => weg.Name switch
+    {
+        "E1 Person" => fall.WerteAsync(cookie, Personenweg + "?q=pz", "name"),
+        "E2 Benutzer" => fall.WerteAsync(fall.Superadmin, Benutzerweg, "name"),
+        "E3 Key" => fall.WerteAsync(cookie, Keysweg, "name"),
+        "E4 Boardtitel" => fall.WerteAsync(cookie, Boardsweg + "/" + Text(antwort, "slug"), "titel"),
+        "E5 Aufgabentitel neu" => fall.WurzelwertAsync(cookie, Aufgabenweg + "/" + Text(antwort, "id"), "titel"),
+        "E5 Aufgabentitel ändern" => fall.WurzelwertAsync(cookie, Aufgabenweg + "/" + aufgabe, "titel"),
+        "E6 Label" => LiesLabelsAsync(fall, cookie, aufgabe),
+        "E7 Klasse neu" or "E7 Klasse ändern" => fall.WerteAsync(cookie, Klassenweg, "bezeichnung"),
+        "E8 Signal neu" or "E8 Signal ändern" => fall.WerteAsync(cookie, Signaleweg, "bezeichnung"),
+        "E9 Anwendung neu" or "E9 Anwendung ändern" => fall.WerteAsync(cookie, Anwendungenweg, "name"),
+        _ => throw new InvalidOperationException($"Weg ohne Lesesicht: {weg.Name}")
+    };
+
+    private static async Task<string[]> LiesLabelsAsync(Fuellzeichenwelt fall, string cookie, Guid aufgabe) =>
+        (await fall.LeseAsync(cookie, Aufgabenweg + "/" + aufgabe)).GetProperty("labels").EnumerateArray().Select(eintrag => eintrag.GetString()!).ToArray();
+
     // E10 (K3, PO Zeile 168): „repository“ ist ein Verweis ohne Anzeige und die benannte Ausnahme: Füllzeichen bleiben stehen, nichts wird gekürzt.
     [Test]
     public async Task E10_Wenn_ein_Repository_nur_Fuellzeichen_traegt_dann_wird_es_wie_gesendet_gespeichert_und_Steuerzeichen_bleiben_abgewiesen()
@@ -137,6 +180,13 @@ public sealed class FuellzeichenFelderTests
         Assert.That(labels.Status, Is.EqualTo(200), labels.Inhalt);
         using var dokument = JsonDocument.Parse(labels.Inhalt);
         Assert.That(dokument.RootElement.GetProperty("labels").EnumerateArray().Select(eintrag => eintrag.GetString()), Is.EqualTo(new[] { "ui" }));
+
+        // Rücklesen aus eigener Lesesicht: die Schreibantwort allein bewiese nicht, was gespeichert ist.
+        Assert.That(await fall.WerteAsync(fall.Superadmin, Personenweg + "?q=pa", "name"), Is.EqualTo(new[] { "Alpha" }), "Person Alpha gespeichert");
+        Assert.That(await fall.WerteAsync(mi, Personenweg + "?q=pb", "name"), Is.EqualTo(new[] { "Beta" }), "Person Beta gespeichert");
+        Assert.That(await fall.WurzelwertAsync(mi, Aufgabenweg + "/" + Text(titel, "id"), "titel"), Is.EqualTo(new[] { "Login reparieren" }), "neu angelegter Titel gespeichert");
+        Assert.That(await fall.WurzelwertAsync(mi, Aufgabenweg + "/" + aufgabe, "titel"), Is.EqualTo(new[] { "Login reparieren" }), "geänderter Titel gespeichert");
+        Assert.That(await LiesLabelsAsync(fall, mi, aufgabe), Is.EqualTo(new[] { "ui" }), "genau ein Label „ui“ gespeichert");
     }
 
     // K6 und Kontrollpaar: die Mitte bleibt, sichtbare Zeichen anderer Schriften gehen durch.
@@ -158,6 +208,7 @@ public sealed class FuellzeichenFelderTests
         Assert.That((Text(koreanisch, "bezeichnung"), Text(braille, "bezeichnung")), Is.EqualTo(("\uAC00\uB098", "\u2801\u2803")));
         var klassen = KlassenApi.LiesZeilen(await fall.SendeAsync(fall.Superadmin, "GET", Klassenweg)).Select(zeile => zeile.Bezeichnung).ToArray();
         Assert.That(klassen, Does.Contain("Alpha").And.Contain("Al\u3164pha"), "beide Klassen stehen in der Lesesicht");
+        Assert.That(await fall.WurzelwertAsync(mi, Aufgabenweg + "/" + Text(blinden, "id"), "titel"), Is.EqualTo(new[] { "\u2801\u2800\u2803 Blindenschrift" }), "Titel mit Braille-Leerzeichen in der Mitte gespeichert");
         Assert.That(await fall.ZaehleAsync("SELECT COUNT(*) FROM dbo.Klassenvorgabe WHERE Bezeichnung IN (N'Alpha', N'Al' + NCHAR(0x3164) + N'pha');"), Is.EqualTo(2));
     }
 
