@@ -67,6 +67,7 @@ public sealed class KuerzelAendern
     {
         if (mitSperre)
         {
+            await _haken.WarteVorDerSperreAsync();
             await _personen.SperreAnlagenAsync(tx, ct);
         }
 
