@@ -111,7 +111,6 @@
     laufendeKennung += 1;
     const kennung = laufendeKennung;
     const titel = titelDomElement.value;
-    titelDomElement.focus();
     leereFehler();
     zeigeLaufendeAnfrage(true);
     const antwort = await fordereBoardAn(titel);
@@ -134,10 +133,7 @@
 
   function zeigeLaufendeAnfrage(laeuft) {
     anfrageLaeuft = laeuft;
-    formularDomElement.setAttribute("aria-busy", String(laeuft));
-    titelDomElement.readOnly = laeuft;
-    absendenDomElement.disabled = laeuft;
-    abbrechenDomElement.disabled = laeuft;
+    kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, laeuft);
     if (laeuft) {
       absendenDomElement.textContent = "Wird angelegt …";
       ansageDomElement.textContent = "Board wird angelegt …";

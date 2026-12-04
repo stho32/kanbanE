@@ -15,7 +15,7 @@
 #board-anlegen .meldung.neutral{border-color:var(--kd-status-neutral);background:var(--kd-status-neutral-bg);color:var(--kd-status-neutral-ink)}
 .board-aktionen{display:flex;flex-wrap:wrap;gap:var(--kd-s3)}
 .board-aktionen .board-abbrechen{border-color:transparent;background:transparent}
-.board-aktionen .board-abbrechen:hover:not(:disabled){background:var(--kd-sunken)}
+.board-aktionen .board-abbrechen:hover:not(:disabled,[aria-disabled="true"]){background:var(--kd-sunken)}
 .board-popover :is(button,input):focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .board-popover .board-eintrag:focus-visible{outline-offset:-2px}
 #board-fehler:focus{outline:2px solid var(--kd-status-error-ink);outline-offset:2px}

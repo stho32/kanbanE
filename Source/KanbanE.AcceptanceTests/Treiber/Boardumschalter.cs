@@ -456,7 +456,11 @@ internal sealed class Boardumschalter(IPage seite)
         }
         else if (weg == Verlassen.Tab)
         {
-            await seite.Keyboard.PressAsync("Tab");
+            // Titel, Anlegen und Abbrechen bleiben während der Anfrage in der Tab-Reihenfolge.
+            for (var schritt = 0; schritt < 3; schritt++)
+            {
+                await seite.Keyboard.PressAsync("Tab");
+            }
             await Assertions.Expect(NaechstesKopfelement()).ToBeFocusedAsync();
         }
         else

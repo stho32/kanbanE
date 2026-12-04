@@ -251,12 +251,7 @@
   }
 
   function zeigeSenden(sendet) {
-    formularDomElement.setAttribute("aria-busy", String(sendet));
-    titelDomElement.readOnly = sendet;
-    zustaendigeDomElement.readOnly = sendet;
-    [anlegenDomElement, naechsteDomElement, abbrechenDomElement].forEach(function (knopfDomElement) {
-      knopfDomElement.disabled = sendet;
-    });
+    kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, sendet);
     if (sendet) {
       leereAusgang();
       anlegenDomElement.textContent = "Wird angelegt …";
