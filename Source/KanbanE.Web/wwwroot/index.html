@@ -597,7 +597,14 @@
 </div>
 <dialog class="aufgabe-dialog" id="aufgabe-fenster" aria-labelledby="aufgabe-fenster-titel">
 <header class="aufgabe-kopf">
-<div class="aufgabe-kopftitel"><h2 class="aufgabe-titel" id="aufgabe-fenster-titel"><span class="aufgabe-nr mono" id="aufgabe-fenster-nr"></span> <bdi id="aufgabe-fenster-titeltext"></bdi></h2><div class="aufgabe-kopfplatz" id="aufgabe-fenster-kopfplatz"></div></div>
+<div class="aufgabe-kopftitel">
+<h2 class="aufgabe-titel" id="aufgabe-fenster-titel">
+<span class="nur-screen" id="aufgabe-fenster-vollnummer"></span><span class="aufgabe-nr mono" id="aufgabe-fenster-nr" aria-hidden="true"></span>
+<span class="klassenkopf-chip" id="aufgabe-fenster-klasse" hidden><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true" hidden></span><bdi></bdi></span>
+<bdi id="aufgabe-fenster-titeltext"></bdi>
+</h2>
+<div class="aufgabe-kopfplatz" id="aufgabe-fenster-kopfplatz"></div>
+</div>
 <div class="aufgabe-knopfleiste">
 <div class="aufgabe-aktionen">
 <button type="button" class="aufgabe-knopf" id="aufgabe-fenster-aktionen" aria-haspopup="menu" aria-expanded="false" aria-controls="aufgabe-fenster-menue" hidden>Aktionen <span aria-hidden="true">▾</span></button>

@@ -1,14 +1,21 @@
 /* Aufgabenfenster (Artboard D0011, M3: Dialog und Full-screen dialog): ab 600 px über dem Board, darunter Vollbild. */
 .aufgabe-dialog{width:min(980px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 48px));max-height:none;margin:24px auto auto;padding:0;
-  background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow-mod);overflow:hidden}
+  background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);
+  border-top:4px solid var(--klasse-linie,var(--kd-line-strong));box-shadow:var(--kd-shadow-mod);overflow:hidden}
 .aufgabe-dialog[open]{display:flex;flex-direction:column}
 .aufgabe-dialog::backdrop{background:var(--kd-scrim)}
 .aufgabe-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;
-  padding:8px 12px 8px 16px;background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
+  padding:8px 12px 8px 16px;background:var(--klasse-grund,var(--kd-sunken));border-bottom:1px solid var(--kd-line)}
 .aufgabe-titel{margin:0;align-self:center;font-size:15px;line-height:1.35;font-weight:600;overflow-wrap:anywhere;min-width:0}
 .aufgabe-titel bdi{unicode-bidi:isolate}
 .aufgabe-nr{color:var(--kd-muted);margin-right:4px;white-space:nowrap}
 .aufgabe-nr:empty{display:none}
+.klassenkopf-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;
+  margin-inline-end:4px;color:var(--kd-text);font-size:11px;vertical-align:baseline;overflow-wrap:anywhere}
+.klassenkopf-farbfeld{flex:none;box-sizing:border-box;inline-size:10px;block-size:10px;
+  background:var(--klasse-linie);border:1px solid var(--kd-text)}
+.klassenkopf-chip[hidden],.klassenkopf-farbfeld[hidden]{display:none}
+.klassenkopf-fremd{padding-inline:5px;border:1px dashed var(--kd-line-strong);font-family:var(--kd-mono)}
 .aufgabe-knopfleiste{display:flex;gap:4px}
 .aufgabe-knopf{display:inline-flex;align-items:center;justify-content:center;gap:6px;
   border:1px solid transparent;background:none;color:var(--kd-text);font:inherit;font-weight:500;
@@ -58,7 +65,7 @@
 .aufgabe-fehler{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink)}
 .aufgabe-meldung .aufgabe-fehler{padding:8px 12px}
 @media (max-width:599px){
-  .aufgabe-dialog{width:100vw;height:100dvh;margin:0;border:0;box-shadow:none}
+  .aufgabe-dialog{width:100vw;height:100dvh;margin:0;border-inline:0;border-bottom:0;box-shadow:none}
   .aufgabe-kopf{position:relative;padding:4px 8px 10px 12px}
   .aufgabe-titel{grid-column:1 / -1;grid-row:2}
   .aufgabe-knopfleiste{grid-column:2;grid-row:1}

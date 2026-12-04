@@ -164,7 +164,7 @@ public sealed class AufgabenfensterImBrowserTests
         await fenster.HebeDieUmleitungAufAsync();
         await fenster.KlickeErneutVersuchenAsync();
         await fenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
-        await fenster.GenauEinSichtbarerDialogHeisstAsync("#2 Rechnung prüfen");
+        await fenster.GenauEinSichtbarerDialogHeisstAsync("entwicklung#2 Rechnung prüfen");
     }
 
     [Test]

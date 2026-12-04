@@ -10,6 +10,10 @@
   const NICHT_MEHR_VERFUEGBAR = "Die Aufgabe ist nicht mehr verfügbar.";
   const fensterDomElement = document.getElementById("aufgabe-fenster");
   const nummerDomElement = document.getElementById("aufgabe-fenster-nr");
+  const vollnummerDomElement = document.getElementById("aufgabe-fenster-vollnummer");
+  const klasseDomElement = document.getElementById("aufgabe-fenster-klasse");
+  const klassenfarbfeldDomElement = klasseDomElement.querySelector(".klassenkopf-farbfeld");
+  const klassentextDomElement = klasseDomElement.querySelector("bdi");
   const titeltextDomElement = document.getElementById("aufgabe-fenster-titeltext");
   const kopfplatzDomElement = document.getElementById("aufgabe-fenster-kopfplatz");
   const aktionenDomElement = document.getElementById("aufgabe-fenster-aktionen");
@@ -127,6 +131,8 @@
     aktionenDomElement.setAttribute("aria-expanded", "false");
     aktionenDomElement.hidden = true;
     nummerDomElement.textContent = "";
+    vollnummerDomElement.textContent = "";
+    leereKopfklasse();
     titeltextDomElement.textContent = ERSATZTITEL;
     kopfplatzDomElement.replaceChildren();
     zustandDomElement.textContent = "";
@@ -159,9 +165,44 @@
     const hatNummer = aufgabe.nummer !== null && typeof aufgabe.nummer === "object";
     if (hatNummer) {
       nummerDomElement.textContent = kanbanE.boardsicht.nummerAlsText(aufgabe.nummer, slug);
+      vollnummerDomElement.textContent = aufgabe.nummer.anzeige;
     }
 
     titeltextDomElement.textContent = aufgabe.titel;
+    zeigeKopfklasse(aufgabe.klasse);
+  }
+
+  function zeigeKopfklasse(klasse) {
+    if (klasse === null || typeof klasse !== "object") {
+      leereKopfklasse();
+      return;
+    }
+
+    loescheKopffarbe();
+    const istGefuehrt = typeof klasse.bezeichnung === "string";
+    if (istGefuehrt) {
+      klassentextDomElement.textContent = klasse.bezeichnung;
+      kanbanE.klassen.setzeFarbe(fensterDomElement, klasse.farbe);
+    } else {
+      klassentextDomElement.textContent = klasse.schluessel;
+    }
+
+    klasseDomElement.classList.toggle("klassenkopf-fremd", !istGefuehrt);
+    klassenfarbfeldDomElement.hidden = !istGefuehrt;
+    klasseDomElement.hidden = false;
+  }
+
+  function leereKopfklasse() {
+    klasseDomElement.hidden = true;
+    klassenfarbfeldDomElement.hidden = true;
+    klassentextDomElement.textContent = "";
+    klasseDomElement.classList.remove("klassenkopf-fremd");
+    loescheKopffarbe();
+  }
+
+  function loescheKopffarbe() {
+    fensterDomElement.style.removeProperty("--klasse-grund");
+    fensterDomElement.style.removeProperty("--klasse-linie");
   }
 
   // Der Server nennt die Ansichten der Aufgabe; gezeigt wird nur, wofür ein Modul angemeldet ist, Inhalt immer zuerst.
