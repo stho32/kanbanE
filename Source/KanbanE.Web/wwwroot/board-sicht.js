@@ -811,7 +811,22 @@
       return Promise.resolve(true);
     }
 
-    return liesSpalte(board, spalteId, { zeichnen: true, nachAnlage });
+    if (nachAnlage) {
+      return liesNachAnlage(board, spalteId);
+    }
+
+    return liesSpalte(board, spalteId, { zeichnen: true });
+  }
+
+  // Jede Anlage liest für sich: zwei Anlagen in einer Spalte lesen gleichzeitig, ihre Antworten dürfen in jeder Reihenfolge ankommen,
+  // und nur die jüngste Lesung zeichnet (Nacharbeit I0094). Ein bestätigter eigener Zug, der dazwischen kam, verlangt eine neue Lesung.
+  async function liesNachAnlage(board, spalteId) {
+    let ausgang;
+    do {
+      ausgang = await liesSpalteNeu(spalteId, { zeichnen: true, nachAnlage: true });
+    } while (ausgang === LESUNG_VERALTET && gezeigtesBoard === board);
+
+    return ausgang !== LESUNG_GESCHEITERT;
   }
 
   function beiAufgabenaenderung(kennung) {
