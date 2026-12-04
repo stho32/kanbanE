@@ -186,9 +186,7 @@
 
   function zeigeSendet(laeuft) {
     sendet = laeuft;
-    formular.setAttribute("aria-busy", String(laeuft));
-    felder.forEach(feld => { feld.readOnly = laeuft; });
-    formular.querySelectorAll("button").forEach(knopf => { knopf.disabled = laeuft; });
+    kanbanE.maskenbausteine.sperreBeimSenden(formular, laeuft);
     const knopf = document.getElementById("pflicht-knopf");
     const ansage = document.getElementById("pflicht-sendeansage");
     if (laeuft) {

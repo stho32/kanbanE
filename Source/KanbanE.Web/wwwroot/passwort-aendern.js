@@ -155,9 +155,7 @@
 
   function zeigeSendet(laeuft) {
     sendet = laeuft;
-    formular.setAttribute("aria-busy", String(laeuft));
-    felder.forEach(feld => { feld.readOnly = laeuft; });
-    formular.querySelectorAll("button").forEach(knopf => { knopf.disabled = laeuft; });
+    kanbanE.maskenbausteine.sperreBeimSenden(formular, laeuft);
     const knopf = document.getElementById("passwort-aendern-knopf");
     const ansage = document.getElementById("passwort-sendeansage");
     if (laeuft) {
