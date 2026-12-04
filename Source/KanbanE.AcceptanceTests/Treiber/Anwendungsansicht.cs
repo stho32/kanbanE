@@ -292,6 +292,23 @@ internal sealed class Anwendungsansicht(IPage seite)
         await Expect(Zeile(jetzt)).ToBeVisibleAsync();
     }
 
+    // Der Server meldet 412 mit dem Code des Namensraums der Personen: der Dialog der Anwendungen sagt nichts über ein Ziel,
+    // nur die allgemeine Abweisung (Angriffsmatrix I0201 G32); der Zielsatz kommt aus dem Auftrag je Ziel, nie aus dem Baustein.
+    public async Task PruefeAllgemeineAbweisungBeiCodeDerPersonenAsync(Anwendungszeile anwendung, string neu)
+    {
+        var dialog = new Kuerzeldialog(seite);
+        await dialog.MeldeAusgetauschtesZielAsync("person.ausgetauscht");
+        await Kuerzelaktion(anwendung).ClickAsync();
+        await dialog.PruefeFolgenAsync(neu);
+        await dialog.Bestaetigung.CheckAsync();
+        await dialog.KuerzelAendern.ClickAsync();
+
+        await Expect(dialog.Dialogmeldung).ToHaveTextAsync("Die Änderung konnte nicht bestätigt werden. Lade die Liste neu, bevor du es erneut versuchst.");
+        await Expect(dialog.Dialogmeldung).Not.ToContainTextAsync("Person");
+        await Expect(dialog.ListeNeuLaden).ToBeVisibleAsync();
+        await Expect(dialog.KuerzelAendern).ToBeHiddenAsync();
+    }
+
     // UX-M1: im Neuladezustand (404 oder unbestätigter Wechsel) sendet Enter im schreibgeschützten Feld nichts: keine Anfrage,
     // keine neue Warnung, die Meldung bleibt, „Liste neu laden“ bleibt der einzige Weg.
     public async Task PruefeEnterImNeuladezustandAsync(Anwendungszeile anwendung, Neuladezustand zustand, Func<Task> aendereHinterDemRuecken)

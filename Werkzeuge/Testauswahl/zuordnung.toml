@@ -134,12 +134,12 @@ muster = "Source/KanbanE.Web/wwwroot/kuerzel-aendern.js"
 wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
-direkt = ["KuerzelAendernImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests", "AnwendungskuerzelBrowserTests"]
+direkt = ["KuerzelAendernImBrowserTests", "KuerzelBindungImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests", "AnwendungskuerzelBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Kuerzel*"
 wirkung = "thema"
 thema = "Personen"
-direkt = ["KuerzelAendernImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests", "KuerzelAendernApiTests"]
+direkt = ["KuerzelAendernImBrowserTests", "KuerzelBindungImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests", "KuerzelAendernApiTests", "KuerzelAendernStandApiTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Kuerzel.cs"
 wirkung = "thema"

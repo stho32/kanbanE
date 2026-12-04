@@ -221,6 +221,19 @@ public sealed class AnwendungskuerzelBrowserTests
         await register.ErwarteAnzahlAbgeloesterKuerzelAsync(0);
     }
 
+    [Test]
+    public async Task G32_Wenn_der_Server_den_Code_der_Personen_meldet_dann_zeigt_der_Dialog_der_Anwendungen_die_allgemeine_Abweisung()
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        await register.TrageEinAsync(KanbanD);
+        await using var browser = await register.MeldeImBrowserAnAsync(false, 1120);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+
+        await browser.Anwendungen.PruefeAllgemeineAbweisungBeiCodeDerPersonenAsync(KanbanD, "kx");
+
+        await register.ErwarteRegisterAsync(KanbanD);
+    }
+
     [TestCase(Neuladezustand.Unbekannt)]
     [TestCase(Neuladezustand.Netzabbruch)]
     public async Task UX_M1_Wenn_der_Dialog_nur_noch_Liste_neu_laden_anbietet_dann_sendet_Enter_im_Feld_nichts(Neuladezustand zustand)
