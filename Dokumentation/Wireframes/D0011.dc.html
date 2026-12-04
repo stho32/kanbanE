@@ -347,6 +347,117 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .signale-bild .aufgabe-raster{grid-template-areas:"frei" "daten"}
   .signale-bild .aufgabe-daten{border-block-start:1px solid var(--kd-line)}
 }
+/* Palettenrollen aus kd-tokens.css, auf den Nachtrag begrenzt. */
+#kopf-mit-klasse [data-theme="light"] {
+  --kd-klasse-anteil:14%;
+  --kd-c-yellow:oklch(0.97 0.06 98);
+  --kd-c-yellow-line:oklch(0.8 0.14 95);
+  --kd-c-amber:oklch(0.955 0.05 80);
+  --kd-c-amber-line:oklch(0.72 0.14 70);
+  --kd-c-orange:oklch(0.95 0.045 55);
+  --kd-c-orange-line:oklch(0.66 0.16 50);
+  --kd-c-red:oklch(0.95 0.04 25);
+  --kd-c-red-line:oklch(0.58 0.19 27);
+  --kd-c-rose:oklch(0.95 0.035 5);
+  --kd-c-rose-line:oklch(0.6 0.17 5);
+  --kd-c-pink:oklch(0.95 0.035 345);
+  --kd-c-pink-line:oklch(0.64 0.18 345);
+  --kd-c-magenta:oklch(0.95 0.035 325);
+  --kd-c-magenta-line:oklch(0.56 0.18 325);
+  --kd-c-violet:oklch(0.95 0.03 300);
+  --kd-c-violet-line:oklch(0.54 0.15 300);
+  --kd-c-indigo:oklch(0.95 0.03 275);
+  --kd-c-indigo-line:oklch(0.5 0.15 275);
+  --kd-c-blue:oklch(0.95 0.03 250);
+  --kd-c-blue-line:oklch(0.56 0.14 250);
+  --kd-c-sky:oklch(0.955 0.03 230);
+  --kd-c-sky-line:oklch(0.66 0.12 230);
+  --kd-c-cyan:oklch(0.955 0.03 205);
+  --kd-c-cyan-line:oklch(0.66 0.11 205);
+  --kd-c-teal:oklch(0.955 0.03 180);
+  --kd-c-teal-line:oklch(0.6 0.1 180);
+  --kd-c-green:oklch(0.955 0.04 150);
+  --kd-c-green-line:oklch(0.6 0.13 150);
+  --kd-c-lime:oklch(0.96 0.05 125);
+  --kd-c-lime-line:oklch(0.7 0.16 125);
+  --kd-c-grey:oklch(0.935 0.006 250);
+  --kd-c-grey-line:oklch(0.58 0.012 250);
+}
+#kopf-mit-klasse [data-theme="dark"] {
+  --kd-klasse-anteil:30%;
+  --kd-c-yellow:oklch(0.31 0.045 98);
+  --kd-c-yellow-line:oklch(0.72 0.14 98);
+  --kd-c-amber:oklch(0.31 0.045 75);
+  --kd-c-amber-line:oklch(0.72 0.14 75);
+  --kd-c-orange:oklch(0.31 0.045 52);
+  --kd-c-orange-line:oklch(0.72 0.14 52);
+  --kd-c-red:oklch(0.31 0.045 27);
+  --kd-c-red-line:oklch(0.72 0.14 27);
+  --kd-c-rose:oklch(0.31 0.045 5);
+  --kd-c-rose-line:oklch(0.72 0.14 5);
+  --kd-c-pink:oklch(0.31 0.045 345);
+  --kd-c-pink-line:oklch(0.72 0.14 345);
+  --kd-c-magenta:oklch(0.31 0.045 325);
+  --kd-c-magenta-line:oklch(0.72 0.14 325);
+  --kd-c-violet:oklch(0.31 0.045 300);
+  --kd-c-violet-line:oklch(0.72 0.14 300);
+  --kd-c-indigo:oklch(0.31 0.045 275);
+  --kd-c-indigo-line:oklch(0.72 0.14 275);
+  --kd-c-blue:oklch(0.31 0.045 250);
+  --kd-c-blue-line:oklch(0.72 0.14 250);
+  --kd-c-sky:oklch(0.31 0.045 230);
+  --kd-c-sky-line:oklch(0.72 0.14 230);
+  --kd-c-cyan:oklch(0.31 0.045 205);
+  --kd-c-cyan-line:oklch(0.72 0.14 205);
+  --kd-c-teal:oklch(0.31 0.045 180);
+  --kd-c-teal-line:oklch(0.72 0.14 180);
+  --kd-c-green:oklch(0.31 0.045 150);
+  --kd-c-green-line:oklch(0.72 0.14 150);
+  --kd-c-lime:oklch(0.31 0.045 125);
+  --kd-c-lime-line:oklch(0.72 0.14 125);
+  --kd-c-grey:oklch(0.3 0.006 250);
+  --kd-c-grey-line:oklch(0.66 0.012 250);
+}
+/* #231 · Gemeinsamer Kopf über Reiterleiste und scrollendem Inhalt. */
+#kopf-mit-klasse .fall{width:100%}
+.bild.fensterbild.klassenkopf-bild{height:540px}
+.bild.fensterbild.klassenkopf-bild.s360{height:720px}
+.klassenkopf-bild .schleier{grid-template-rows:minmax(0,1fr)}
+.klassenkopf-bild .aufgabe-dialog{grid-template: auto auto minmax(0,1fr) / minmax(0,1fr);
+  border-block-start:4px solid var(--klasse-linie,var(--kd-line-strong))}
+.klassenkopf-bild .aufgabe-kopf{grid-template-columns:minmax(0,1fr) auto;
+  background:var(--klasse-grund,var(--kd-sunken));align-items:center}
+.klassenkopf-bild .aufgabe-nr{color:var(--kd-text);margin:0}
+.klassenkopf-bild .aufgabe-titel{min-width:0}
+.klassenkopf-bild .aufgabe-nr,.klassenkopf-bild .aufgabe-titel .klassenkopf-chip{margin-inline-end:8px}
+.klassenkopf-titeltext{min-width:0}
+.klassenkopf-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;
+  min-width:0;color:var(--kd-text);font-size:11px;overflow-wrap:anywhere}
+.klassenkopf-farbfeld{flex:none;inline-size:10px;block-size:10px;
+  background:var(--klasse-linie);border:1px solid var(--kd-text)}
+.klassenkopf-chip.fremd{padding:0 5px;border:1px dashed var(--kd-line-strong);font-family:var(--kd-mono)}
+.klassenkopf-bild .aufgabe-knopfleiste{grid-column:2;grid-row:1}
+.klassenkopf-stift{flex:none}
+.klassenkopf-bild .aufgabe-kopf .aufgabe-knopf:is(:focus-visible,.fokus){outline-offset:1px}
+.klassenkopf-editor{grid-column:1 / -1;min-width:0}
+.klassenkopf-bild .aufgabe-kopf input:is(:focus-visible,.fokus){outline-offset:1px}
+.klassenkopf-bild .felder-klasse{color:var(--kd-text);background:var(--klasse-grund,var(--kd-sunken));
+  border:1px solid var(--kd-line);border-inline-start:3px solid var(--klasse-linie,var(--kd-line))}
+.klassenkopf-tabelle{max-width:100%;overflow-x:auto;background:var(--kd-surface)}
+.klassenkopf-tabelle table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.klassenkopf-tabelle :is(th,td){border:1px solid var(--kd-line-strong);padding:4px 8px;text-align:start}
+@container (width < 600px){
+  .klassenkopf-bild .aufgabe-kopf{align-items:start;grid-template-columns:minmax(0,1fr) auto auto}
+  .klassenkopf-bild .felder-titelzeile{display:contents}
+  .klassenkopf-stift{grid-column:2;grid-row:1}
+  .klassenkopf-bild .aufgabe-knopfleiste{grid-column:3}
+  .klassenkopf-bild .aufgabe-titel{grid-area:1 / 1 / 2 / -1;display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+  .klassenkopf-bild .aufgabe-nr{display:flex;align-items:center;min-height:var(--kd-ziel)}
+  .klassenkopf-bild .aufgabe-nr,.klassenkopf-bild .aufgabe-titel .klassenkopf-chip{margin-inline-end:0}
+  .klassenkopf-chip{justify-self:start}
+  .klassenkopf-bild .ansichten-reiterliste{width:100%;padding-inline:0}
+  .klassenkopf-bild .ansichten-reiter{flex:1 1 0;min-width:0;padding-inline:var(--kd-s3)}
+}
 </style>
 </helmet>
 </head>
@@ -373,6 +484,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     <li><a href="#beschreibung">Beschreibung lesen und bearbeiten</a></li>
     <li><a href="#felder">Felder der Aufgabe bearbeiten</a></li>
     <li><a href="#ansichten-uebersicht">Ansichten des Fensters</a></li>
+    <li><a href="#kopf-mit-klasse">Kopf mit Klasse (#231)</a></li>
   </ol>
   <p class="unter" style="margin-top:12px">Herkunft · I0108 · R00047</p>
   <ol class="verz" aria-label="Herkunft">
@@ -25171,6 +25283,1902 @@ Weitere Prüfschritte folgen. …</textarea>
       <code>--kd-text</code> gemischt. Keine neuen Tokens oder Hexwerte.
       Keine Illustration: Name und Meldung sind die Orientierung.</li>
   </ul>
+</section>
+<section class="bst" id="kopf-mit-klasse">
+  <div class="bst-kopf">
+    <h2>Kopf mit Klasse <span class="id">I0101 · #231 · R00083</span></h2>
+    <p>Der Nachtrag legt den gemeinsamen Kopf für alle Reiter fest. Die übrigen Teile der älteren Zeichnungen bleiben maßgeblich.</p>
+  </div>
+  <ul class="verz" aria-label="Kopf mit Klasse">
+    <li><a href="#klassenkopf-bekannt">Bekannte Klasse · Inhalt</a></li>
+    <li><a href="#klassenkopf-zeiten">Bekannte Klasse · Zeiten</a></li>
+    <li><a href="#klassenkopf-ohne">Keine Klasse</a></li>
+    <li><a href="#klassenkopf-fremd">Fremde Klasse</a></li>
+    <li><a href="#klassenkopf-lesend">Nur lesen</a></li>
+    <li><a href="#klassenkopf-wahl">Eigene Wahl bestätigt</a></li>
+    <li><a href="#klassenkopf-live">Fremde Änderung bei offenem Titel-Entwurf</a></li>
+    <li><a href="#klassenkopf-lang">Langer Titel und lange Klassenbezeichnung</a></li>
+    <li><a href="#klassenkopf-kontrast">Kontrast</a></li>
+  </ul>
+  <ul class="notiz">
+    <li><b>Gemeinsamer Rahmen:</b> 4 px oben in <code>--klasse-linie</code>, Kopf auf <code>--klasse-grund</code>.
+      Ohne bekannte Klasse: Streifen in <code>--kd-line-strong</code>, Kopf auf <code>--kd-sunken</code>.</li>
+    <li><b>Überschrift:</b> Nummer, Klasse, Titel. Die Nummer hat den vollen Textton <code>--kd-text</code>.
+      Das 10-px-Farbfeld in Linienfarbe ist dekorativ; sein 1-px-Rand in <code>--kd-text</code> zeichnet die Kontur.
+      Die Überschrift benennt das Fenster; Hilfstechnik liest „Klasse: Fehler“. Der Chip ist kein Bedienelement.
+      Bei 360 px: Nummer und Aktionen zuerst, Chip in eigener Zeile, Titel in voller Breite darunter.</li>
+    <li><b>Dieselben Farben:</b> Im Bau <code>kanbanE.klassen.setzeFarbe</code> wie bei
+      <a href="D0007.dc.html#aufgabe-kartenmetadaten">der Karte in D0007</a> und
+      <a href="D0004.dc.html#klassen-liste">der Kartenvorschau in D0004</a> verwenden. Die
+      <a href="#felder-gesetzt">Felder-Zeile</a> bleibt bestehen und richtet sich weiter nach dem Bearbeitungsrecht.
+      Bezeichnung und Schlüssel sind Text, nie Markup.</li>
+    <li><b>Neuer Stand:</b> Kopf und Felder wechseln gemeinsam; kein zweiter Chip und kein leerer Zwischenzustand.
+      Statusmeldungen stehen unter dem Kopf, verändern dessen Lage nicht. Der Titel-Entwurf bleibt stehen.</li>
+  </ul>
+  <section class="bst" id="klassenkopf-bekannt">
+    <div class="bst-kopf"><h3>Bekannte Klasse · Inhalt</h3><p>„Fehler“ steht hinter der Nummer, bevor der Titel beginnt.</p></div>
+    <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="light" data-zustand="klassenkopf-bekannt-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-bekannt-hell-1120-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-bekannt-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift fokus" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-hell-1120-reiter-0" aria-controls="klassenkopf-bekannt-hell-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-hell-1120-reiter-1" aria-controls="klassenkopf-bekannt-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-hell-1120-reiter-2" aria-controls="klassenkopf-bekannt-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-hell-1120-reiter-3" aria-controls="klassenkopf-bekannt-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-hell-1120-bereich-0" aria-labelledby="klassenkopf-bekannt-hell-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-bekannt-hell-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-bekannt-hell-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-bekannt-hell-1120-felder">
+                <h4 id="klassenkopf-bekannt-hell-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-bekannt-hell-1120-klasse"><span class="felder-name" id="klassenkopf-bekannt-hell-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Fehler" aria-expanded="false"><span class="felder-klasse"><bdi>Fehler</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-bekannt-hell-1120-bereich-1" aria-labelledby="klassenkopf-bekannt-hell-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-hell-1120-bereich-2" aria-labelledby="klassenkopf-bekannt-hell-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-hell-1120-bereich-3" aria-labelledby="klassenkopf-bekannt-hell-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="dark" data-zustand="klassenkopf-bekannt-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-bekannt-dunkel-1120-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-bekannt-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift fokus" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-dunkel-1120-reiter-0" aria-controls="klassenkopf-bekannt-dunkel-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-dunkel-1120-reiter-1" aria-controls="klassenkopf-bekannt-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-dunkel-1120-reiter-2" aria-controls="klassenkopf-bekannt-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-dunkel-1120-reiter-3" aria-controls="klassenkopf-bekannt-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-dunkel-1120-bereich-0" aria-labelledby="klassenkopf-bekannt-dunkel-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-bekannt-dunkel-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-bekannt-dunkel-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-bekannt-dunkel-1120-felder">
+                <h4 id="klassenkopf-bekannt-dunkel-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-bekannt-dunkel-1120-klasse"><span class="felder-name" id="klassenkopf-bekannt-dunkel-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Fehler" aria-expanded="false"><span class="felder-klasse"><bdi>Fehler</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-bekannt-dunkel-1120-bereich-1" aria-labelledby="klassenkopf-bekannt-dunkel-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-dunkel-1120-bereich-2" aria-labelledby="klassenkopf-bekannt-dunkel-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-dunkel-1120-bereich-3" aria-labelledby="klassenkopf-bekannt-dunkel-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="light" data-zustand="klassenkopf-bekannt-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-bekannt-hell-360-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-bekannt-hell-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift fokus" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-hell-360-reiter-0" aria-controls="klassenkopf-bekannt-hell-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-hell-360-reiter-1" aria-controls="klassenkopf-bekannt-hell-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-hell-360-reiter-2" aria-controls="klassenkopf-bekannt-hell-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-hell-360-reiter-3" aria-controls="klassenkopf-bekannt-hell-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-hell-360-bereich-0" aria-labelledby="klassenkopf-bekannt-hell-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-bekannt-hell-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-bekannt-hell-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-bekannt-hell-360-felder">
+                <h4 id="klassenkopf-bekannt-hell-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-bekannt-hell-360-klasse"><span class="felder-name" id="klassenkopf-bekannt-hell-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Fehler" aria-expanded="false"><span class="felder-klasse"><bdi>Fehler</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-bekannt-hell-360-bereich-1" aria-labelledby="klassenkopf-bekannt-hell-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-hell-360-bereich-2" aria-labelledby="klassenkopf-bekannt-hell-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-hell-360-bereich-3" aria-labelledby="klassenkopf-bekannt-hell-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="dark" data-zustand="klassenkopf-bekannt-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-bekannt-dunkel-360-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-bekannt-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift fokus" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-dunkel-360-reiter-0" aria-controls="klassenkopf-bekannt-dunkel-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-dunkel-360-reiter-1" aria-controls="klassenkopf-bekannt-dunkel-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-dunkel-360-reiter-2" aria-controls="klassenkopf-bekannt-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-bekannt-dunkel-360-reiter-3" aria-controls="klassenkopf-bekannt-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-dunkel-360-bereich-0" aria-labelledby="klassenkopf-bekannt-dunkel-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-bekannt-dunkel-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-bekannt-dunkel-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-bekannt-dunkel-360-felder">
+                <h4 id="klassenkopf-bekannt-dunkel-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-bekannt-dunkel-360-klasse"><span class="felder-name" id="klassenkopf-bekannt-dunkel-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Fehler" aria-expanded="false"><span class="felder-klasse"><bdi>Fehler</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-bekannt-dunkel-360-bereich-1" aria-labelledby="klassenkopf-bekannt-dunkel-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-dunkel-360-bereich-2" aria-labelledby="klassenkopf-bekannt-dunkel-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-bekannt-dunkel-360-bereich-3" aria-labelledby="klassenkopf-bekannt-dunkel-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    </div>
+  </section>
+  <section class="bst" id="klassenkopf-zeiten">
+    <div class="bst-kopf"><h3>Bekannte Klasse · Zeiten</h3><p>Derselbe Kopf bleibt auf „Zeiten“ stehen, unabhängig vom Scrollbereich darunter.</p></div>
+    <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="light" data-zustand="klassenkopf-zeiten-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-zeiten-hell-1120-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-zeiten-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf fokus" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-hell-1120-reiter-0" aria-controls="klassenkopf-zeiten-hell-1120-bereich-0" aria-selected="false" tabindex="-1">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-hell-1120-reiter-1" aria-controls="klassenkopf-zeiten-hell-1120-bereich-1" aria-selected="true" tabindex="0">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-hell-1120-reiter-2" aria-controls="klassenkopf-zeiten-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-hell-1120-reiter-3" aria-controls="klassenkopf-zeiten-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-hell-1120-bereich-0" aria-labelledby="klassenkopf-zeiten-hell-1120-reiter-0" hidden></div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-zeiten-hell-1120-bereich-1" aria-labelledby="klassenkopf-zeiten-hell-1120-reiter-1" tabindex="0">
+            <p>Noch keine Zeiten erfasst.</p>
+          </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-hell-1120-bereich-2" aria-labelledby="klassenkopf-zeiten-hell-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-hell-1120-bereich-3" aria-labelledby="klassenkopf-zeiten-hell-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="dark" data-zustand="klassenkopf-zeiten-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-zeiten-dunkel-1120-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-zeiten-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf fokus" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-dunkel-1120-reiter-0" aria-controls="klassenkopf-zeiten-dunkel-1120-bereich-0" aria-selected="false" tabindex="-1">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-dunkel-1120-reiter-1" aria-controls="klassenkopf-zeiten-dunkel-1120-bereich-1" aria-selected="true" tabindex="0">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-dunkel-1120-reiter-2" aria-controls="klassenkopf-zeiten-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-dunkel-1120-reiter-3" aria-controls="klassenkopf-zeiten-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-dunkel-1120-bereich-0" aria-labelledby="klassenkopf-zeiten-dunkel-1120-reiter-0" hidden></div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-zeiten-dunkel-1120-bereich-1" aria-labelledby="klassenkopf-zeiten-dunkel-1120-reiter-1" tabindex="0">
+            <p>Noch keine Zeiten erfasst.</p>
+          </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-dunkel-1120-bereich-2" aria-labelledby="klassenkopf-zeiten-dunkel-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-dunkel-1120-bereich-3" aria-labelledby="klassenkopf-zeiten-dunkel-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="light" data-zustand="klassenkopf-zeiten-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-zeiten-hell-360-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-zeiten-hell-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf fokus" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-hell-360-reiter-0" aria-controls="klassenkopf-zeiten-hell-360-bereich-0" aria-selected="false" tabindex="-1">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-hell-360-reiter-1" aria-controls="klassenkopf-zeiten-hell-360-bereich-1" aria-selected="true" tabindex="0">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-hell-360-reiter-2" aria-controls="klassenkopf-zeiten-hell-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-hell-360-reiter-3" aria-controls="klassenkopf-zeiten-hell-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-hell-360-bereich-0" aria-labelledby="klassenkopf-zeiten-hell-360-reiter-0" hidden></div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-zeiten-hell-360-bereich-1" aria-labelledby="klassenkopf-zeiten-hell-360-reiter-1" tabindex="0">
+            <p>Noch keine Zeiten erfasst.</p>
+          </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-hell-360-bereich-2" aria-labelledby="klassenkopf-zeiten-hell-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-hell-360-bereich-3" aria-labelledby="klassenkopf-zeiten-hell-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="dark" data-zustand="klassenkopf-zeiten-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-zeiten-dunkel-360-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-zeiten-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf fokus" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-dunkel-360-reiter-0" aria-controls="klassenkopf-zeiten-dunkel-360-bereich-0" aria-selected="false" tabindex="-1">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-dunkel-360-reiter-1" aria-controls="klassenkopf-zeiten-dunkel-360-bereich-1" aria-selected="true" tabindex="0">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-dunkel-360-reiter-2" aria-controls="klassenkopf-zeiten-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-zeiten-dunkel-360-reiter-3" aria-controls="klassenkopf-zeiten-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-dunkel-360-bereich-0" aria-labelledby="klassenkopf-zeiten-dunkel-360-reiter-0" hidden></div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-zeiten-dunkel-360-bereich-1" aria-labelledby="klassenkopf-zeiten-dunkel-360-reiter-1" tabindex="0">
+            <p>Noch keine Zeiten erfasst.</p>
+          </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-dunkel-360-bereich-2" aria-labelledby="klassenkopf-zeiten-dunkel-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-zeiten-dunkel-360-bereich-3" aria-labelledby="klassenkopf-zeiten-dunkel-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    </div>
+  </section>
+  <section class="bst" id="klassenkopf-ohne">
+    <div class="bst-kopf"><h3>Keine Klasse</h3><p>Aufgabe #2: neutraler Kopf ohne Chip. Die Felder-Zeile nennt „Keine Klasse“. Auch nach einem Aufgabenwechsel bleibt keine alte Farbe stehen.</p></div>
+    <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="light" data-zustand="klassenkopf-ohne-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-ohne-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-ohne-hell-1120-titel"><span class="aufgabe-nr mono">#2</span> <bdi class="klassenkopf-titeltext">Logo tauschen</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-hell-1120-reiter-0" aria-controls="klassenkopf-ohne-hell-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-hell-1120-reiter-1" aria-controls="klassenkopf-ohne-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-hell-1120-reiter-2" aria-controls="klassenkopf-ohne-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-hell-1120-reiter-3" aria-controls="klassenkopf-ohne-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-hell-1120-bereich-0" aria-labelledby="klassenkopf-ohne-hell-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-ohne-hell-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-ohne-hell-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Das neue Logo im Anmeldefenster einsetzen.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-ohne-hell-1120-felder">
+                <h4 id="klassenkopf-ohne-hell-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-ohne-hell-1120-klasse"><span class="felder-name" id="klassenkopf-ohne-hell-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Keine Klasse" aria-expanded="false"><span>Keine Klasse</span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-ohne-hell-1120-bereich-1" aria-labelledby="klassenkopf-ohne-hell-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-hell-1120-bereich-2" aria-labelledby="klassenkopf-ohne-hell-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-hell-1120-bereich-3" aria-labelledby="klassenkopf-ohne-hell-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="dark" data-zustand="klassenkopf-ohne-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-ohne-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-ohne-dunkel-1120-titel"><span class="aufgabe-nr mono">#2</span> <bdi class="klassenkopf-titeltext">Logo tauschen</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-dunkel-1120-reiter-0" aria-controls="klassenkopf-ohne-dunkel-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-dunkel-1120-reiter-1" aria-controls="klassenkopf-ohne-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-dunkel-1120-reiter-2" aria-controls="klassenkopf-ohne-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-dunkel-1120-reiter-3" aria-controls="klassenkopf-ohne-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-dunkel-1120-bereich-0" aria-labelledby="klassenkopf-ohne-dunkel-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-ohne-dunkel-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-ohne-dunkel-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Das neue Logo im Anmeldefenster einsetzen.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-ohne-dunkel-1120-felder">
+                <h4 id="klassenkopf-ohne-dunkel-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-ohne-dunkel-1120-klasse"><span class="felder-name" id="klassenkopf-ohne-dunkel-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Keine Klasse" aria-expanded="false"><span>Keine Klasse</span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-ohne-dunkel-1120-bereich-1" aria-labelledby="klassenkopf-ohne-dunkel-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-dunkel-1120-bereich-2" aria-labelledby="klassenkopf-ohne-dunkel-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-dunkel-1120-bereich-3" aria-labelledby="klassenkopf-ohne-dunkel-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="light" data-zustand="klassenkopf-ohne-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-ohne-hell-360-titel">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-ohne-hell-360-titel"><span class="aufgabe-nr mono">#2</span> <bdi class="klassenkopf-titeltext">Logo tauschen</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-hell-360-reiter-0" aria-controls="klassenkopf-ohne-hell-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-hell-360-reiter-1" aria-controls="klassenkopf-ohne-hell-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-hell-360-reiter-2" aria-controls="klassenkopf-ohne-hell-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-hell-360-reiter-3" aria-controls="klassenkopf-ohne-hell-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-hell-360-bereich-0" aria-labelledby="klassenkopf-ohne-hell-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-ohne-hell-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-ohne-hell-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Das neue Logo im Anmeldefenster einsetzen.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-ohne-hell-360-felder">
+                <h4 id="klassenkopf-ohne-hell-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-ohne-hell-360-klasse"><span class="felder-name" id="klassenkopf-ohne-hell-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Keine Klasse" aria-expanded="false"><span>Keine Klasse</span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-ohne-hell-360-bereich-1" aria-labelledby="klassenkopf-ohne-hell-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-hell-360-bereich-2" aria-labelledby="klassenkopf-ohne-hell-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-hell-360-bereich-3" aria-labelledby="klassenkopf-ohne-hell-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="dark" data-zustand="klassenkopf-ohne-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-ohne-dunkel-360-titel">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-ohne-dunkel-360-titel"><span class="aufgabe-nr mono">#2</span> <bdi class="klassenkopf-titeltext">Logo tauschen</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-dunkel-360-reiter-0" aria-controls="klassenkopf-ohne-dunkel-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-dunkel-360-reiter-1" aria-controls="klassenkopf-ohne-dunkel-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-dunkel-360-reiter-2" aria-controls="klassenkopf-ohne-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-ohne-dunkel-360-reiter-3" aria-controls="klassenkopf-ohne-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-dunkel-360-bereich-0" aria-labelledby="klassenkopf-ohne-dunkel-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-ohne-dunkel-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-ohne-dunkel-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Das neue Logo im Anmeldefenster einsetzen.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-ohne-dunkel-360-felder">
+                <h4 id="klassenkopf-ohne-dunkel-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-ohne-dunkel-360-klasse"><span class="felder-name" id="klassenkopf-ohne-dunkel-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Keine Klasse" aria-expanded="false"><span>Keine Klasse</span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-ohne-dunkel-360-bereich-1" aria-labelledby="klassenkopf-ohne-dunkel-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-dunkel-360-bereich-2" aria-labelledby="klassenkopf-ohne-dunkel-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-ohne-dunkel-360-bereich-3" aria-labelledby="klassenkopf-ohne-dunkel-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    </div>
+  </section>
+  <section class="bst" id="klassenkopf-fremd">
+    <div class="bst-kopf"><h3>Fremde Klasse</h3><p>Der Schlüssel „bug“ steht in Festschrift, gestrichelt und ohne Farbfeld. Kopf und Streifen bleiben neutral.</p></div>
+    <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="light" data-zustand="klassenkopf-fremd-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-fremd-hell-1120-titel">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-fremd-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip fremd"><span class="nur-screen">Klasse: </span><bdi>bug</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-hell-1120-reiter-0" aria-controls="klassenkopf-fremd-hell-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-hell-1120-reiter-1" aria-controls="klassenkopf-fremd-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-hell-1120-reiter-2" aria-controls="klassenkopf-fremd-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-hell-1120-reiter-3" aria-controls="klassenkopf-fremd-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-hell-1120-bereich-0" aria-labelledby="klassenkopf-fremd-hell-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-fremd-hell-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-fremd-hell-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-fremd-hell-1120-felder">
+                <h4 id="klassenkopf-fremd-hell-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-fremd-hell-1120-klasse"><span class="felder-name" id="klassenkopf-fremd-hell-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: bug" aria-expanded="false"><span class="felder-klasse felder-klasse-alt"><bdi>bug</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-fremd-hell-1120-bereich-1" aria-labelledby="klassenkopf-fremd-hell-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-hell-1120-bereich-2" aria-labelledby="klassenkopf-fremd-hell-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-hell-1120-bereich-3" aria-labelledby="klassenkopf-fremd-hell-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="dark" data-zustand="klassenkopf-fremd-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-fremd-dunkel-1120-titel">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-fremd-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip fremd"><span class="nur-screen">Klasse: </span><bdi>bug</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-dunkel-1120-reiter-0" aria-controls="klassenkopf-fremd-dunkel-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-dunkel-1120-reiter-1" aria-controls="klassenkopf-fremd-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-dunkel-1120-reiter-2" aria-controls="klassenkopf-fremd-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-dunkel-1120-reiter-3" aria-controls="klassenkopf-fremd-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-dunkel-1120-bereich-0" aria-labelledby="klassenkopf-fremd-dunkel-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-fremd-dunkel-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-fremd-dunkel-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-fremd-dunkel-1120-felder">
+                <h4 id="klassenkopf-fremd-dunkel-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-fremd-dunkel-1120-klasse"><span class="felder-name" id="klassenkopf-fremd-dunkel-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: bug" aria-expanded="false"><span class="felder-klasse felder-klasse-alt"><bdi>bug</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-fremd-dunkel-1120-bereich-1" aria-labelledby="klassenkopf-fremd-dunkel-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-dunkel-1120-bereich-2" aria-labelledby="klassenkopf-fremd-dunkel-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-dunkel-1120-bereich-3" aria-labelledby="klassenkopf-fremd-dunkel-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="light" data-zustand="klassenkopf-fremd-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-fremd-hell-360-titel">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-fremd-hell-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip fremd"><span class="nur-screen">Klasse: </span><bdi>bug</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-hell-360-reiter-0" aria-controls="klassenkopf-fremd-hell-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-hell-360-reiter-1" aria-controls="klassenkopf-fremd-hell-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-hell-360-reiter-2" aria-controls="klassenkopf-fremd-hell-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-hell-360-reiter-3" aria-controls="klassenkopf-fremd-hell-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-hell-360-bereich-0" aria-labelledby="klassenkopf-fremd-hell-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-fremd-hell-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-fremd-hell-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-fremd-hell-360-felder">
+                <h4 id="klassenkopf-fremd-hell-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-fremd-hell-360-klasse"><span class="felder-name" id="klassenkopf-fremd-hell-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: bug" aria-expanded="false"><span class="felder-klasse felder-klasse-alt"><bdi>bug</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-fremd-hell-360-bereich-1" aria-labelledby="klassenkopf-fremd-hell-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-hell-360-bereich-2" aria-labelledby="klassenkopf-fremd-hell-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-hell-360-bereich-3" aria-labelledby="klassenkopf-fremd-hell-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="dark" data-zustand="klassenkopf-fremd-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-fremd-dunkel-360-titel">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-fremd-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip fremd"><span class="nur-screen">Klasse: </span><bdi>bug</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-dunkel-360-reiter-0" aria-controls="klassenkopf-fremd-dunkel-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-dunkel-360-reiter-1" aria-controls="klassenkopf-fremd-dunkel-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-dunkel-360-reiter-2" aria-controls="klassenkopf-fremd-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-fremd-dunkel-360-reiter-3" aria-controls="klassenkopf-fremd-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-dunkel-360-bereich-0" aria-labelledby="klassenkopf-fremd-dunkel-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-fremd-dunkel-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-fremd-dunkel-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-fremd-dunkel-360-felder">
+                <h4 id="klassenkopf-fremd-dunkel-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-fremd-dunkel-360-klasse"><span class="felder-name" id="klassenkopf-fremd-dunkel-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: bug" aria-expanded="false"><span class="felder-klasse felder-klasse-alt"><bdi>bug</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-fremd-dunkel-360-bereich-1" aria-labelledby="klassenkopf-fremd-dunkel-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-dunkel-360-bereich-2" aria-labelledby="klassenkopf-fremd-dunkel-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-fremd-dunkel-360-bereich-3" aria-labelledby="klassenkopf-fremd-dunkel-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    </div>
+  </section>
+  <section class="bst" id="klassenkopf-lesend">
+    <div class="bst-kopf"><h3>Nur lesen</h3><p>Für Jonas Bauer bleibt die Klassenanzeige identisch. Nur die Bearbeitungsaktionen und die Feldbedienung entfallen.</p></div>
+    <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="light" data-zustand="klassenkopf-lesend-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>jb</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-lesend-hell-1120-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-lesend-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3></div>
+
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-hell-1120-reiter-0" aria-controls="klassenkopf-lesend-hell-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-hell-1120-reiter-1" aria-controls="klassenkopf-lesend-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-hell-1120-reiter-2" aria-controls="klassenkopf-lesend-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-hell-1120-reiter-3" aria-controls="klassenkopf-lesend-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-hell-1120-bereich-0" aria-labelledby="klassenkopf-lesend-hell-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-lesend-hell-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-lesend-hell-1120-beschreibung">Beschreibung</h4></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-lesend-hell-1120-felder">
+                <h4 id="klassenkopf-lesend-hell-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-lesend-hell-1120-klasse"><span class="felder-name" id="klassenkopf-lesend-hell-1120-klasse">Klasse</span><div><span class="felder-klasse"><bdi>Fehler</bdi></span></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-lesend-hell-1120-bereich-1" aria-labelledby="klassenkopf-lesend-hell-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-hell-1120-bereich-2" aria-labelledby="klassenkopf-lesend-hell-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-hell-1120-bereich-3" aria-labelledby="klassenkopf-lesend-hell-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="dark" data-zustand="klassenkopf-lesend-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>jb</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-lesend-dunkel-1120-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-lesend-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3></div>
+
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-dunkel-1120-reiter-0" aria-controls="klassenkopf-lesend-dunkel-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-dunkel-1120-reiter-1" aria-controls="klassenkopf-lesend-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-dunkel-1120-reiter-2" aria-controls="klassenkopf-lesend-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-dunkel-1120-reiter-3" aria-controls="klassenkopf-lesend-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-dunkel-1120-bereich-0" aria-labelledby="klassenkopf-lesend-dunkel-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-lesend-dunkel-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-lesend-dunkel-1120-beschreibung">Beschreibung</h4></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-lesend-dunkel-1120-felder">
+                <h4 id="klassenkopf-lesend-dunkel-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-lesend-dunkel-1120-klasse"><span class="felder-name" id="klassenkopf-lesend-dunkel-1120-klasse">Klasse</span><div><span class="felder-klasse"><bdi>Fehler</bdi></span></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-lesend-dunkel-1120-bereich-1" aria-labelledby="klassenkopf-lesend-dunkel-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-dunkel-1120-bereich-2" aria-labelledby="klassenkopf-lesend-dunkel-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-dunkel-1120-bereich-3" aria-labelledby="klassenkopf-lesend-dunkel-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="light" data-zustand="klassenkopf-lesend-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>jb</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-lesend-hell-360-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-lesend-hell-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3></div>
+
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-hell-360-reiter-0" aria-controls="klassenkopf-lesend-hell-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-hell-360-reiter-1" aria-controls="klassenkopf-lesend-hell-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-hell-360-reiter-2" aria-controls="klassenkopf-lesend-hell-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-hell-360-reiter-3" aria-controls="klassenkopf-lesend-hell-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-hell-360-bereich-0" aria-labelledby="klassenkopf-lesend-hell-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-lesend-hell-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-lesend-hell-360-beschreibung">Beschreibung</h4></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-lesend-hell-360-felder">
+                <h4 id="klassenkopf-lesend-hell-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-lesend-hell-360-klasse"><span class="felder-name" id="klassenkopf-lesend-hell-360-klasse">Klasse</span><div><span class="felder-klasse"><bdi>Fehler</bdi></span></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-lesend-hell-360-bereich-1" aria-labelledby="klassenkopf-lesend-hell-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-hell-360-bereich-2" aria-labelledby="klassenkopf-lesend-hell-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-hell-360-bereich-3" aria-labelledby="klassenkopf-lesend-hell-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="dark" data-zustand="klassenkopf-lesend-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>jb</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-lesend-dunkel-360-titel" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-lesend-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Fehler</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3></div>
+
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-dunkel-360-reiter-0" aria-controls="klassenkopf-lesend-dunkel-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-dunkel-360-reiter-1" aria-controls="klassenkopf-lesend-dunkel-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-dunkel-360-reiter-2" aria-controls="klassenkopf-lesend-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lesend-dunkel-360-reiter-3" aria-controls="klassenkopf-lesend-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-dunkel-360-bereich-0" aria-labelledby="klassenkopf-lesend-dunkel-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-lesend-dunkel-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-lesend-dunkel-360-beschreibung">Beschreibung</h4></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-lesend-dunkel-360-felder">
+                <h4 id="klassenkopf-lesend-dunkel-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-lesend-dunkel-360-klasse"><span class="felder-name" id="klassenkopf-lesend-dunkel-360-klasse">Klasse</span><div><span class="felder-klasse"><bdi>Fehler</bdi></span></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-lesend-dunkel-360-bereich-1" aria-labelledby="klassenkopf-lesend-dunkel-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-dunkel-360-bereich-2" aria-labelledby="klassenkopf-lesend-dunkel-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lesend-dunkel-360-bereich-3" aria-labelledby="klassenkopf-lesend-dunkel-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    </div>
+  </section>
+  <section class="bst" id="klassenkopf-wahl">
+    <div class="bst-kopf"><h3>Eigene Wahl bestätigt</h3><p>Bis zur Antwort bleibt „Fehler“ sichtbar. Danach wechseln Kopf und Felder gemeinsam auf „Funktion“; die Statusmeldung steht separat.</p></div>
+    <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="light" data-zustand="klassenkopf-wahl-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-wahl-hell-1120-titel" style="--klasse-grund:var(--kd-c-green);--klasse-linie:var(--kd-c-green-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-wahl-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Funktion</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-hell-1120-reiter-0" aria-controls="klassenkopf-wahl-hell-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-hell-1120-reiter-1" aria-controls="klassenkopf-wahl-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-hell-1120-reiter-2" aria-controls="klassenkopf-wahl-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-hell-1120-reiter-3" aria-controls="klassenkopf-wahl-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-hell-1120-bereich-0" aria-labelledby="klassenkopf-wahl-hell-1120-reiter-0" tabindex="0">
+            <p class="felder-meldung aufgabe-ok" role="status">Klasse geändert.</p>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-wahl-hell-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-wahl-hell-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-wahl-hell-1120-felder">
+                <h4 id="klassenkopf-wahl-hell-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-wahl-hell-1120-klasse"><span class="felder-name" id="klassenkopf-wahl-hell-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Funktion" aria-expanded="false"><span class="felder-klasse"><bdi>Funktion</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-wahl-hell-1120-bereich-1" aria-labelledby="klassenkopf-wahl-hell-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-hell-1120-bereich-2" aria-labelledby="klassenkopf-wahl-hell-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-hell-1120-bereich-3" aria-labelledby="klassenkopf-wahl-hell-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="dark" data-zustand="klassenkopf-wahl-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-wahl-dunkel-1120-titel" style="--klasse-grund:var(--kd-c-green);--klasse-linie:var(--kd-c-green-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-wahl-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Funktion</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-dunkel-1120-reiter-0" aria-controls="klassenkopf-wahl-dunkel-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-dunkel-1120-reiter-1" aria-controls="klassenkopf-wahl-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-dunkel-1120-reiter-2" aria-controls="klassenkopf-wahl-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-dunkel-1120-reiter-3" aria-controls="klassenkopf-wahl-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-dunkel-1120-bereich-0" aria-labelledby="klassenkopf-wahl-dunkel-1120-reiter-0" tabindex="0">
+            <p class="felder-meldung aufgabe-ok" role="status">Klasse geändert.</p>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-wahl-dunkel-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-wahl-dunkel-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-wahl-dunkel-1120-felder">
+                <h4 id="klassenkopf-wahl-dunkel-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-wahl-dunkel-1120-klasse"><span class="felder-name" id="klassenkopf-wahl-dunkel-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Funktion" aria-expanded="false"><span class="felder-klasse"><bdi>Funktion</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-wahl-dunkel-1120-bereich-1" aria-labelledby="klassenkopf-wahl-dunkel-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-dunkel-1120-bereich-2" aria-labelledby="klassenkopf-wahl-dunkel-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-dunkel-1120-bereich-3" aria-labelledby="klassenkopf-wahl-dunkel-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="light" data-zustand="klassenkopf-wahl-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-wahl-hell-360-titel" style="--klasse-grund:var(--kd-c-green);--klasse-linie:var(--kd-c-green-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-wahl-hell-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Funktion</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-hell-360-reiter-0" aria-controls="klassenkopf-wahl-hell-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-hell-360-reiter-1" aria-controls="klassenkopf-wahl-hell-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-hell-360-reiter-2" aria-controls="klassenkopf-wahl-hell-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-hell-360-reiter-3" aria-controls="klassenkopf-wahl-hell-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-hell-360-bereich-0" aria-labelledby="klassenkopf-wahl-hell-360-reiter-0" tabindex="0">
+            <p class="felder-meldung aufgabe-ok" role="status">Klasse geändert.</p>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-wahl-hell-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-wahl-hell-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-wahl-hell-360-felder">
+                <h4 id="klassenkopf-wahl-hell-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-wahl-hell-360-klasse"><span class="felder-name" id="klassenkopf-wahl-hell-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Funktion" aria-expanded="false"><span class="felder-klasse"><bdi>Funktion</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-wahl-hell-360-bereich-1" aria-labelledby="klassenkopf-wahl-hell-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-hell-360-bereich-2" aria-labelledby="klassenkopf-wahl-hell-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-hell-360-bereich-3" aria-labelledby="klassenkopf-wahl-hell-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="dark" data-zustand="klassenkopf-wahl-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-wahl-dunkel-360-titel" style="--klasse-grund:var(--kd-c-green);--klasse-linie:var(--kd-c-green-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-wahl-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Funktion</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-dunkel-360-reiter-0" aria-controls="klassenkopf-wahl-dunkel-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-dunkel-360-reiter-1" aria-controls="klassenkopf-wahl-dunkel-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-dunkel-360-reiter-2" aria-controls="klassenkopf-wahl-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-wahl-dunkel-360-reiter-3" aria-controls="klassenkopf-wahl-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-dunkel-360-bereich-0" aria-labelledby="klassenkopf-wahl-dunkel-360-reiter-0" tabindex="0">
+            <p class="felder-meldung aufgabe-ok" role="status">Klasse geändert.</p>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-wahl-dunkel-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-wahl-dunkel-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-wahl-dunkel-360-felder">
+                <h4 id="klassenkopf-wahl-dunkel-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-wahl-dunkel-360-klasse"><span class="felder-name" id="klassenkopf-wahl-dunkel-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Funktion" aria-expanded="false"><span class="felder-klasse"><bdi>Funktion</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-wahl-dunkel-360-bereich-1" aria-labelledby="klassenkopf-wahl-dunkel-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-dunkel-360-bereich-2" aria-labelledby="klassenkopf-wahl-dunkel-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-wahl-dunkel-360-bereich-3" aria-labelledby="klassenkopf-wahl-dunkel-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    </div>
+  </section>
+  <section class="bst" id="klassenkopf-live">
+    <div class="bst-kopf"><h3>Fremde Änderung bei offenem Titel-Entwurf</h3><p>Kopf und Felder zeigen „Funktion“. „Login absichern“ bleibt als ungespeicherter Entwurf mit unverändertem Fokus und Cursor erhalten.</p></div>
+    <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="light" data-zustand="klassenkopf-live-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-live-hell-1120-titel" style="--klasse-grund:var(--kd-c-green);--klasse-linie:var(--kd-c-green-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-live-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Funktion</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3></div>
+
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+              <div class="felder-editor klassenkopf-editor">
+              <label for="klassenkopf-live-hell-1120-entwurf">Titel</label>
+              <input id="klassenkopf-live-hell-1120-entwurf" class="fokus" value="Login absichern" aria-describedby="klassenkopf-live-hell-1120-titelhilfe">
+              <p class="felder-hilfe" id="klassenkopf-live-hell-1120-titelhilfe">Enter speichert · Esc verwirft.</p>
+              <div class="beschr-aktionen felder-aktionen"><button type="button" class="aufgabe-knopf">Verwerfen</button><button type="button" class="aufgabe-knopf beschr-haupt">Speichern</button></div>
+            </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-hell-1120-reiter-0" aria-controls="klassenkopf-live-hell-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-hell-1120-reiter-1" aria-controls="klassenkopf-live-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-hell-1120-reiter-2" aria-controls="klassenkopf-live-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-hell-1120-reiter-3" aria-controls="klassenkopf-live-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-hell-1120-bereich-0" aria-labelledby="klassenkopf-live-hell-1120-reiter-0" tabindex="0">
+            <p class="felder-meldung herkunft-hinweis" role="status">Die Aufgabe wurde inzwischen geändert. Dein Entwurf bleibt erhalten.</p>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-live-hell-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-live-hell-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-live-hell-1120-felder">
+                <h4 id="klassenkopf-live-hell-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-live-hell-1120-klasse"><span class="felder-name" id="klassenkopf-live-hell-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Funktion" aria-expanded="false"><span class="felder-klasse"><bdi>Funktion</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-live-hell-1120-bereich-1" aria-labelledby="klassenkopf-live-hell-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-hell-1120-bereich-2" aria-labelledby="klassenkopf-live-hell-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-hell-1120-bereich-3" aria-labelledby="klassenkopf-live-hell-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="dark" data-zustand="klassenkopf-live-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-live-dunkel-1120-titel" style="--klasse-grund:var(--kd-c-green);--klasse-linie:var(--kd-c-green-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-live-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Funktion</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3></div>
+
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+              <div class="felder-editor klassenkopf-editor">
+              <label for="klassenkopf-live-dunkel-1120-entwurf">Titel</label>
+              <input id="klassenkopf-live-dunkel-1120-entwurf" class="fokus" value="Login absichern" aria-describedby="klassenkopf-live-dunkel-1120-titelhilfe">
+              <p class="felder-hilfe" id="klassenkopf-live-dunkel-1120-titelhilfe">Enter speichert · Esc verwirft.</p>
+              <div class="beschr-aktionen felder-aktionen"><button type="button" class="aufgabe-knopf">Verwerfen</button><button type="button" class="aufgabe-knopf beschr-haupt">Speichern</button></div>
+            </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-dunkel-1120-reiter-0" aria-controls="klassenkopf-live-dunkel-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-dunkel-1120-reiter-1" aria-controls="klassenkopf-live-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-dunkel-1120-reiter-2" aria-controls="klassenkopf-live-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-dunkel-1120-reiter-3" aria-controls="klassenkopf-live-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-dunkel-1120-bereich-0" aria-labelledby="klassenkopf-live-dunkel-1120-reiter-0" tabindex="0">
+            <p class="felder-meldung herkunft-hinweis" role="status">Die Aufgabe wurde inzwischen geändert. Dein Entwurf bleibt erhalten.</p>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-live-dunkel-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-live-dunkel-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-live-dunkel-1120-felder">
+                <h4 id="klassenkopf-live-dunkel-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-live-dunkel-1120-klasse"><span class="felder-name" id="klassenkopf-live-dunkel-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Funktion" aria-expanded="false"><span class="felder-klasse"><bdi>Funktion</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-live-dunkel-1120-bereich-1" aria-labelledby="klassenkopf-live-dunkel-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-dunkel-1120-bereich-2" aria-labelledby="klassenkopf-live-dunkel-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-dunkel-1120-bereich-3" aria-labelledby="klassenkopf-live-dunkel-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="light" data-zustand="klassenkopf-live-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-live-hell-360-titel" style="--klasse-grund:var(--kd-c-green);--klasse-linie:var(--kd-c-green-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-live-hell-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Funktion</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3></div>
+
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+              <div class="felder-editor klassenkopf-editor">
+              <label for="klassenkopf-live-hell-360-entwurf">Titel</label>
+              <input id="klassenkopf-live-hell-360-entwurf" class="fokus" value="Login absichern" aria-describedby="klassenkopf-live-hell-360-titelhilfe">
+              <p class="felder-hilfe" id="klassenkopf-live-hell-360-titelhilfe">Enter speichert · Esc verwirft.</p>
+              <div class="beschr-aktionen felder-aktionen"><button type="button" class="aufgabe-knopf">Verwerfen</button><button type="button" class="aufgabe-knopf beschr-haupt">Speichern</button></div>
+            </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-hell-360-reiter-0" aria-controls="klassenkopf-live-hell-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-hell-360-reiter-1" aria-controls="klassenkopf-live-hell-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-hell-360-reiter-2" aria-controls="klassenkopf-live-hell-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-hell-360-reiter-3" aria-controls="klassenkopf-live-hell-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-hell-360-bereich-0" aria-labelledby="klassenkopf-live-hell-360-reiter-0" tabindex="0">
+            <p class="felder-meldung herkunft-hinweis" role="status">Die Aufgabe wurde inzwischen geändert. Dein Entwurf bleibt erhalten.</p>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-live-hell-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-live-hell-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-live-hell-360-felder">
+                <h4 id="klassenkopf-live-hell-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-live-hell-360-klasse"><span class="felder-name" id="klassenkopf-live-hell-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Funktion" aria-expanded="false"><span class="felder-klasse"><bdi>Funktion</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-live-hell-360-bereich-1" aria-labelledby="klassenkopf-live-hell-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-hell-360-bereich-2" aria-labelledby="klassenkopf-live-hell-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-hell-360-bereich-3" aria-labelledby="klassenkopf-live-hell-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="dark" data-zustand="klassenkopf-live-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-live-dunkel-360-titel" style="--klasse-grund:var(--kd-c-green);--klasse-linie:var(--kd-c-green-line)">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-live-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>Funktion</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren</bdi></h3></div>
+
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+              <div class="felder-editor klassenkopf-editor">
+              <label for="klassenkopf-live-dunkel-360-entwurf">Titel</label>
+              <input id="klassenkopf-live-dunkel-360-entwurf" class="fokus" value="Login absichern" aria-describedby="klassenkopf-live-dunkel-360-titelhilfe">
+              <p class="felder-hilfe" id="klassenkopf-live-dunkel-360-titelhilfe">Enter speichert · Esc verwirft.</p>
+              <div class="beschr-aktionen felder-aktionen"><button type="button" class="aufgabe-knopf">Verwerfen</button><button type="button" class="aufgabe-knopf beschr-haupt">Speichern</button></div>
+            </div>
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-dunkel-360-reiter-0" aria-controls="klassenkopf-live-dunkel-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-dunkel-360-reiter-1" aria-controls="klassenkopf-live-dunkel-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-dunkel-360-reiter-2" aria-controls="klassenkopf-live-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-live-dunkel-360-reiter-3" aria-controls="klassenkopf-live-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-dunkel-360-bereich-0" aria-labelledby="klassenkopf-live-dunkel-360-reiter-0" tabindex="0">
+            <p class="felder-meldung herkunft-hinweis" role="status">Die Aufgabe wurde inzwischen geändert. Dein Entwurf bleibt erhalten.</p>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-live-dunkel-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-live-dunkel-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-live-dunkel-360-felder">
+                <h4 id="klassenkopf-live-dunkel-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-live-dunkel-360-klasse"><span class="felder-name" id="klassenkopf-live-dunkel-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: Funktion" aria-expanded="false"><span class="felder-klasse"><bdi>Funktion</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-live-dunkel-360-bereich-1" aria-labelledby="klassenkopf-live-dunkel-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-dunkel-360-bereich-2" aria-labelledby="klassenkopf-live-dunkel-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-live-dunkel-360-bereich-3" aria-labelledby="klassenkopf-live-dunkel-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    </div>
+  </section>
+  <section class="bst" id="klassenkopf-lang">
+    <div class="bst-kopf"><h3>Langer Titel und lange Klassenbezeichnung</h3><p>Die ungetrennte Bezeichnung mit 40 Zeichen und der Titel dürfen umbrechen. Bei 360 px hat der Titel die ganze Kopfbreite.</p></div>
+    <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="light" data-zustand="klassenkopf-lang-hell-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-lang-hell-1120-titel" style="--klasse-grund:color-mix(in srgb, #ffffff var(--kd-klasse-anteil), var(--kd-surface));--klasse-linie:#ffffff">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-lang-hell-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>FunktionsanforderungFunktionsanforderung</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren, damit die Anmeldung auch nach einem Wechsel des Passworts und nach einer längeren Unterbrechung wieder zuverlässig funktioniert</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x fokus" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-hell-1120-reiter-0" aria-controls="klassenkopf-lang-hell-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-hell-1120-reiter-1" aria-controls="klassenkopf-lang-hell-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-hell-1120-reiter-2" aria-controls="klassenkopf-lang-hell-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-hell-1120-reiter-3" aria-controls="klassenkopf-lang-hell-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-hell-1120-bereich-0" aria-labelledby="klassenkopf-lang-hell-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-lang-hell-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-lang-hell-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-lang-hell-1120-felder">
+                <h4 id="klassenkopf-lang-hell-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-lang-hell-1120-klasse"><span class="felder-name" id="klassenkopf-lang-hell-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: FunktionsanforderungFunktionsanforderung" aria-expanded="false"><span class="felder-klasse"><bdi>FunktionsanforderungFunktionsanforderung</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-lang-hell-1120-bereich-1" aria-labelledby="klassenkopf-lang-hell-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-hell-1120-bereich-2" aria-labelledby="klassenkopf-lang-hell-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-hell-1120-bereich-3" aria-labelledby="klassenkopf-lang-hell-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild" data-theme="dark" data-zustand="klassenkopf-lang-dunkel-1120">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-lang-dunkel-1120-titel" style="--klasse-grund:color-mix(in srgb, #ffffff var(--kd-klasse-anteil), var(--kd-surface));--klasse-linie:#ffffff">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-lang-dunkel-1120-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>FunktionsanforderungFunktionsanforderung</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren, damit die Anmeldung auch nach einem Wechsel des Passworts und nach einer längeren Unterbrechung wieder zuverlässig funktioniert</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x fokus" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-dunkel-1120-reiter-0" aria-controls="klassenkopf-lang-dunkel-1120-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-dunkel-1120-reiter-1" aria-controls="klassenkopf-lang-dunkel-1120-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-dunkel-1120-reiter-2" aria-controls="klassenkopf-lang-dunkel-1120-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-dunkel-1120-reiter-3" aria-controls="klassenkopf-lang-dunkel-1120-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-dunkel-1120-bereich-0" aria-labelledby="klassenkopf-lang-dunkel-1120-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-lang-dunkel-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-lang-dunkel-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-lang-dunkel-1120-felder">
+                <h4 id="klassenkopf-lang-dunkel-1120-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-lang-dunkel-1120-klasse"><span class="felder-name" id="klassenkopf-lang-dunkel-1120-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: FunktionsanforderungFunktionsanforderung" aria-expanded="false"><span class="felder-klasse"><bdi>FunktionsanforderungFunktionsanforderung</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-lang-dunkel-1120-bereich-1" aria-labelledby="klassenkopf-lang-dunkel-1120-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-dunkel-1120-bereich-2" aria-labelledby="klassenkopf-lang-dunkel-1120-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-dunkel-1120-bereich-3" aria-labelledby="klassenkopf-lang-dunkel-1120-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="light" data-zustand="klassenkopf-lang-hell-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-lang-hell-360-titel" style="--klasse-grund:color-mix(in srgb, #ffffff var(--kd-klasse-anteil), var(--kd-surface));--klasse-linie:#ffffff">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-lang-hell-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>FunktionsanforderungFunktionsanforderung</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren, damit die Anmeldung auch nach einem Wechsel des Passworts und nach einer längeren Unterbrechung wieder zuverlässig funktioniert</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x fokus" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-hell-360-reiter-0" aria-controls="klassenkopf-lang-hell-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-hell-360-reiter-1" aria-controls="klassenkopf-lang-hell-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-hell-360-reiter-2" aria-controls="klassenkopf-lang-hell-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-hell-360-reiter-3" aria-controls="klassenkopf-lang-hell-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-hell-360-bereich-0" aria-labelledby="klassenkopf-lang-hell-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-lang-hell-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-lang-hell-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-lang-hell-360-felder">
+                <h4 id="klassenkopf-lang-hell-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-lang-hell-360-klasse"><span class="felder-name" id="klassenkopf-lang-hell-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: FunktionsanforderungFunktionsanforderung" aria-expanded="false"><span class="felder-klasse"><bdi>FunktionsanforderungFunktionsanforderung</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-lang-hell-360-bereich-1" aria-labelledby="klassenkopf-lang-hell-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-hell-360-bereich-2" aria-labelledby="klassenkopf-lang-hell-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-hell-360-bereich-3" aria-labelledby="klassenkopf-lang-hell-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild fensterbild felder-bild klassenkopf-bild s360 touch" data-theme="dark" data-zustand="klassenkopf-lang-dunkel-360">
+        <div class="kulisse" inert aria-hidden="true">
+          <header class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung ▾</span><span>Board</span><span>mi</span></header>
+          <div class="kulisse-board">
+            <h3>Entwicklung</h3>
+            <div class="kulisse-bahnen">
+              <div class="kulisse-spalte"><b>Zu erledigen</b><p>#1 Login reparieren</p><p>#2 Logo tauschen</p></div>
+              <div class="kulisse-spalte"><b>In Arbeit</b></div><div class="kulisse-spalte"><b>Erledigt</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="schleier">
+          <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="klassenkopf-lang-dunkel-360-titel" style="--klasse-grund:color-mix(in srgb, #ffffff var(--kd-klasse-anteil), var(--kd-surface));--klasse-linie:#ffffff">
+            <header class="aufgabe-kopf">
+              <div class="felder-titelzeile"><h3 class="aufgabe-titel" id="klassenkopf-lang-dunkel-360-titel"><span class="aufgabe-nr mono">#1</span> <span class="klassenkopf-chip"><span class="nur-screen">Klasse: </span><span class="klassenkopf-farbfeld" aria-hidden="true"></span><bdi>FunktionsanforderungFunktionsanforderung</bdi></span> <bdi class="klassenkopf-titeltext">Login reparieren, damit die Anmeldung auch nach einem Wechsel des Passworts und nach einer längeren Unterbrechung wieder zuverlässig funktioniert</bdi></h3><button type="button" class="aufgabe-knopf klassenkopf-stift" aria-label="Titel bearbeiten" title="Titel bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+              <div class="aufgabe-knopfleiste">
+                <button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button>
+                <button type="button" class="aufgabe-knopf aufgabe-x fokus" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+              </div>
+
+            </header>
+            <div class="ansichten-band">
+              <div class="ansichten-reiterliste" role="tablist" aria-label="Ansichten">
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-dunkel-360-reiter-0" aria-controls="klassenkopf-lang-dunkel-360-bereich-0" aria-selected="true" tabindex="0">Inhalt</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-dunkel-360-reiter-1" aria-controls="klassenkopf-lang-dunkel-360-bereich-1" aria-selected="false" tabindex="-1">Zeiten</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-dunkel-360-reiter-2" aria-controls="klassenkopf-lang-dunkel-360-bereich-2" aria-selected="false" tabindex="-1">Details</button>
+              <button type="button" class="ansichten-reiter" role="tab" id="klassenkopf-lang-dunkel-360-reiter-3" aria-controls="klassenkopf-lang-dunkel-360-bereich-3" aria-selected="false" tabindex="-1">Verlauf</button>
+              </div>
+            </div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-dunkel-360-bereich-0" aria-labelledby="klassenkopf-lang-dunkel-360-reiter-0" tabindex="0">
+
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="klassenkopf-lang-dunkel-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="klassenkopf-lang-dunkel-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf beschr-stift" aria-label="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen und die Schritte zum Nachstellen festhalten.</p></div>
+                </section>
+              </div>
+              <section class="aufgabe-daten" aria-labelledby="klassenkopf-lang-dunkel-360-felder">
+                <h4 id="klassenkopf-lang-dunkel-360-felder">Felder</h4>
+                <div class="felder-gruppe"><span class="felder-name">Spalte · Entwicklung</span><p>Zu erledigen</p></div>
+                <div class="felder-gruppe" role="group" aria-labelledby="klassenkopf-lang-dunkel-360-klasse"><span class="felder-name" id="klassenkopf-lang-dunkel-360-klasse">Klasse</span><div><button type="button" class="aufgabe-knopf felder-wahl" aria-label="Klasse: FunktionsanforderungFunktionsanforderung" aria-expanded="false"><span class="felder-klasse"><bdi>FunktionsanforderungFunktionsanforderung</bdi></span><span aria-hidden="true">▾</span></button></div></div>
+                <div class="felder-gruppe"><span class="felder-name">Labels</span><ul class="felder-liste"><li class="felder-chip">ui</li><li class="felder-chip">Team Web</li></ul></div>
+                <div class="felder-gruppe"><span class="felder-name">Fälligkeit</span><p><time datetime="2026-12-24">Do 24.12.2026</time></p></div>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+          <div class="aufgabe-rolle aufgabe-meldung" role="tabpanel" id="klassenkopf-lang-dunkel-360-bereich-1" aria-labelledby="klassenkopf-lang-dunkel-360-reiter-1" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-dunkel-360-bereich-2" aria-labelledby="klassenkopf-lang-dunkel-360-reiter-2" hidden></div>
+          <div class="aufgabe-rolle" role="tabpanel" id="klassenkopf-lang-dunkel-360-bereich-3" aria-labelledby="klassenkopf-lang-dunkel-360-reiter-3" hidden></div>
+          </dialog>
+        </div>
+      </div>
+    </figure>
+    </div>
+  </section>
+  <section class="bst" id="klassenkopf-kontrast">
+    <div class="bst-kopf"><h3>Kontrast auf dem Kopfgrund</h3>
+      <p>WCAG-Kontrastverhältnis gegen den berechneten Kopfgrund: Text und Farbfeldrand in <code>--kd-text</code>,
+        Fokusring in <code>--kd-accent-ink</code>. Der Ring liegt außen auf dem Kopfgrund.</p></div>
+    <div class="klassenkopf-tabelle" role="region" aria-label="Kontrasttabelle" tabindex="0">
+      <table>
+        <caption>Kontrast in Hell und Dunkel (x:1)</caption>
+        <thead>
+          <tr><th scope="col" rowspan="2">Farbe</th><th scope="colgroup" colspan="3">Hell</th><th scope="colgroup" colspan="3">Dunkel</th></tr>
+          <tr><th scope="col">Text ≥ 4,5</th><th scope="col">Fokus ≥ 3</th><th scope="col">Rand ≥ 3</th><th scope="col">Text ≥ 4,5</th><th scope="col">Fokus ≥ 3</th><th scope="col">Rand ≥ 3</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>yellow</code></th><td>15,13</td><td>9,30</td><td>15,13</td><td>10,37</td><td>8,05</td><td>10,37</td></tr>
+          <tr><th scope="row"><code>amber</code></th><td>14,29</td><td>8,78</td><td>14,29</td><td>10,46</td><td>8,12</td><td>10,46</td></tr>
+          <tr><th scope="row"><code>orange</code></th><td>13,82</td><td>8,50</td><td>13,82</td><td>10,53</td><td>8,18</td><td>10,53</td></tr>
+          <tr><th scope="row"><code>red</code></th><td>13,73</td><td>8,44</td><td>13,73</td><td>10,59</td><td>8,22</td><td>10,59</td></tr>
+          <tr><th scope="row"><code>rose</code></th><td>13,86</td><td>8,52</td><td>13,86</td><td>10,62</td><td>8,24</td><td>10,62</td></tr>
+          <tr><th scope="row"><code>pink</code></th><td>13,96</td><td>8,58</td><td>13,96</td><td>10,62</td><td>8,24</td><td>10,62</td></tr>
+          <tr><th scope="row"><code>magenta</code></th><td>14,04</td><td>8,63</td><td>14,04</td><td>10,60</td><td>8,23</td><td>10,60</td></tr>
+          <tr><th scope="row"><code>violet</code></th><td>14,10</td><td>8,67</td><td>14,10</td><td>10,55</td><td>8,19</td><td>10,55</td></tr>
+          <tr><th scope="row"><code>indigo</code></th><td>14,13</td><td>8,68</td><td>14,13</td><td>10,47</td><td>8,13</td><td>10,47</td></tr>
+          <tr><th scope="row"><code>blue</code></th><td>14,21</td><td>8,74</td><td>14,21</td><td>10,37</td><td>8,05</td><td>10,37</td></tr>
+          <tr><th scope="row"><code>sky</code></th><td>14,49</td><td>8,91</td><td>14,49</td><td>10,30</td><td>7,99</td><td>10,30</td></tr>
+          <tr><th scope="row"><code>cyan</code></th><td>14,57</td><td>8,96</td><td>14,57</td><td>10,22</td><td>7,94</td><td>10,22</td></tr>
+          <tr><th scope="row"><code>teal</code></th><td>14,59</td><td>8,97</td><td>14,59</td><td>10,19</td><td>7,91</td><td>10,19</td></tr>
+          <tr><th scope="row"><code>green</code></th><td>14,62</td><td>8,99</td><td>14,62</td><td>10,21</td><td>7,93</td><td>10,21</td></tr>
+          <tr><th scope="row"><code>lime</code></th><td>14,81</td><td>9,11</td><td>14,81</td><td>10,28</td><td>7,98</td><td>10,28</td></tr>
+          <tr><th scope="row"><code>grey</code></th><td>13,59</td><td>8,35</td><td>13,59</td><td>10,77</td><td>8,36</td><td>10,77</td></tr>
+          <tr><th scope="row"><code>#000000</code></th><td>11,75</td><td>7,22</td><td>11,75</td><td>14,10</td><td>10,95</td><td>14,10</td></tr>
+          <tr><th scope="row"><code>#ffffff</code></th><td>16,25</td><td>9,99</td><td>16,25</td><td>4,68</td><td>3,63</td><td>4,68</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Palettenfarben verwenden den jeweiligen Grund-Token, eigene Farben die sRGB-Mischung mit <code>--kd-surface</code>
+      (14 % Klassenfarbe in Hell, 30 % in Dunkel). Die Farbfeldfüllung selbst muss keine Information allein tragen.</p>
+  </section>
 </section>
 </main>
 </body>
