@@ -1,7 +1,4 @@
 /* Abschnitt „Felder“ im Aufgabenfenster (Artboard D0011 #felder-*, R00045); Material 3 nur als Lesart (PO #101). */
-.aufgabe-kopftitel{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
-.aufgabe-kopftitel .aufgabe-titel{min-width:0}
-.aufgabe-kopfplatz{display:contents}
 .felder-titeleditor{flex-basis:100%}
 .felder{min-width:0;display:grid;align-content:start;gap:12px;overflow-wrap:anywhere}
 .felder h3{margin:0;font-size:13px;font-weight:600}
