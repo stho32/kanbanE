@@ -705,15 +705,7 @@
 
     // Ein nach dem Laden des Boards eingerichtetes Signal kennt die Karte nur durch die Aufgabe: Bezeichnung und Farbe gehen mit.
     kanbanE.boardsicht.uebernimmSignale(liesSignale(aufgabe.signale));
-    if (!Array.isArray(aufgabe.boards)) {
-      return;
-    }
-
-    const platz = aufgabe.boards.find(eintrag => eintrag !== null && eintrag.slug === board.slug);
-    const hatSpalte = platz !== undefined && platz.spalte !== null && Number.isInteger(platz.spalte.id);
-    if (hatSpalte) {
-      kanbanE.boardsicht.aktualisiereSpalte(platz.spalte.id);
-    }
+    kanbanE.boardsicht.liesKarteNach(aufgabe);
   }
 
   // 400 signal.unbekannt heißt: inzwischen entfernt — das Angebot wird nachgeladen. 403 und 404 klären über das Nachlesen; bei 5xx,

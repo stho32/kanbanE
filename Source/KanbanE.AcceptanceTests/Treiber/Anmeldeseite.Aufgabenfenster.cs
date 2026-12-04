@@ -9,6 +9,8 @@ internal sealed partial class Anmeldeseite
 
     public Aufgabenfenster Aufgabenfenster => new(_seite, _kontext);
 
+    public LiveKarte LiveKarte => new(_seite);
+
     public Beschreibungsabschnitt Beschreibung => _beschreibung ??= new Beschreibungsabschnitt(_seite);
 
     public Felderabschnitt Felder => _felder ??= new Felderabschnitt(_seite);

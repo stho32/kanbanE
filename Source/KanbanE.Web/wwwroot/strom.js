@@ -38,7 +38,7 @@
         return;
       }
 
-      if (typeof daten.aufgabe === "string") {
+      if (typeof daten?.aufgabe === "string") {
         weitere.beiAufgabe(daten.aufgabe);
       }
     });

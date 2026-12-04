@@ -30,6 +30,7 @@
   const fehlgeschlageneSpalten = new Map();
   const bewegungsfehlerDomElement = document.getElementById("board-bewegungsfehler");
   const zugketten = new Map();
+  let zugende = null;
   let gewollteBewegungsmeldung = null;
   let zugriffVerlorenFuerDieStartseite = false;
   const rechteLinkDomElement = document.getElementById("rechte-link");
@@ -340,14 +341,14 @@
     titelDomElement.textContent = board.titel;
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
-    gezeigtesBoard = { ...board, offeneZuege: [] };
+    gezeigtesBoard = { ...board, offeneZuege: [], kartennachlesungen: new Map() };
     slugDesGezeigtenBoards = board.slug;
     bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
       return baueBahn(spalte, board.slug, darfAnlegen);
     }));
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
     kanbanE.tasten.setzeOrt("board");
-    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, istSchlussrahmen => beiZugriffsende(board.slug, istSchlussrahmen));
+    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, istSchlussrahmen => beiZugriffsende(board.slug, istSchlussrahmen), beiAufgabenaenderung);
     zeigeRechteeintrag(board);
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
@@ -803,6 +804,20 @@
     return liesSpalteNeu(spalteId, true);
   }
 
+  function beiAufgabenaenderung(kennung) {
+    const board = aktuellesBoard();
+    if (board === null) return;
+
+    const spalte = spalteDerGezeigtenKarte(board, kennung);
+    if (spalte !== undefined) liesKartenspalteGebuendelt(board, spalte.id);
+  }
+
+  function spalteDerGezeigtenKarte(board, kennung) {
+    let spalten = board.spalten;
+    if (board.offeneZuege.length > 0) spalten = projiziereSpalten(board);
+    return spalten.find(spalte => spalte.karten.some(karte => karte.aufgabe === kennung));
+  }
+
   function liesKarteNach(aufgabe) {
     const board = aktuellesBoard();
     if (board === null || !Array.isArray(aufgabe.boards)) {
@@ -811,11 +826,31 @@
 
     const platz = aufgabe.boards.find(eintrag => eintrag?.slug === board.slug);
     if (Number.isInteger(platz?.spalte?.id)) {
-      aktualisiereSpalte(platz.spalte.id);
+      liesKartenspalteGebuendelt(board, platz.spalte.id);
     }
   }
 
-  async function liesSpalteNeu(spalteId, sollZeichnen) {
+  async function liesKartenspalteGebuendelt(board, spalteId) {
+    const nachlesungen = board.kartennachlesungen;
+    const lauf = nachlesungen.get(spalteId);
+    if (lauf !== undefined) {
+      lauf.nochmals = true;
+      return;
+    }
+
+    const lesung = { nochmals: false };
+    nachlesungen.set(spalteId, lesung);
+    try {
+      do {
+        lesung.nochmals = false;
+        await liesSpalteNeu(spalteId, true, true);
+      } while (lesung.nochmals && gezeigtesBoard === board);
+    } finally {
+      nachlesungen.delete(spalteId);
+    }
+  }
+
+  async function liesSpalteNeu(spalteId, sollZeichnen, wartetAufZugende = false) {
     if (gezeigtesBoard === null) {
       return true;
     }
@@ -826,6 +861,9 @@
     juengsteSpaltenlesung.set(spalteId, nummer);
     const adresse = "/api/boards/" + encodeURIComponent(slug) + "/spalten/" + spalteId + "/karten?limit=50";
     const antwort = await seite.frage(adresse, undefined, FRIST_IN_MILLISEKUNDEN);
+    while (wartetAufZugende && kennung === laufendeKennung && ziehen.haeltZug()) {
+      await warteBisZugende();
+    }
     const istNochDieseSicht = kennung === laufendeKennung && gezeigtesBoard !== null;
     const istDasJuengsteLesen = juengsteSpaltenlesung.get(spalteId) === nummer;
     if (!istNochDieseSicht || !istDasJuengsteLesen) {
@@ -857,6 +895,22 @@
     }
     vergissSpaltenfehler(spalteId);
     return true;
+  }
+
+  function warteBisZugende() {
+    if (zugende === null) {
+      let meldeEnde;
+      const erreicht = new Promise(fertig => { meldeEnde = fertig; });
+      zugende = { erreicht, meldeEnde };
+    }
+    return zugende.erreicht;
+  }
+
+  function beimZugende() {
+    zeichneBewegungsfehler();
+    if (zugende === null) return;
+    zugende.meldeEnde();
+    zugende = null;
   }
 
   // Die neue Bahn ersetzt die alte samt ihren Knöpfen: wer den Fokus in der Bahn hatte (Spaltenknopf, Kartenliste), behält ihn am gleichen Platz der neuen.
@@ -1228,19 +1282,29 @@
   }
 
   function wendeZugAn(spalten, zug) {
-    const von = spalten.find(spalte => spalte.karten.some(karte => karte.aufgabe === zug.karte.aufgabe));
+    const istGezogeneKarte = karte => karte.aufgabe === zug.karte.aufgabe;
+    const enthaeltKarte = spalte => spalte.karten.some(istGezogeneKarte);
+    const von = spalten.find(spalte => spalte.id === zug.von && enthaeltKarte(spalte)) || spalten.find(enthaeltKarte);
     const nach = spalten.find(spalte => spalte.id === zug.nach);
     if (von === undefined || nach === undefined) {
       return;
     }
 
-    von.karten = von.karten.filter(karte => karte.aufgabe !== zug.karte.aufgabe);
-    nach.karten.splice(zug.index, 0, zug.karte);
-    von.anzahl -= 1;
+    const karteImZiel = nach.karten.find(istGezogeneKarte);
+    const karte = karteImZiel || von.karten.find(istGezogeneKarte);
+    entferneGezogeneKarte(von, istGezogeneKarte);
+    // Nach einer Live-Lesung kann das Ziel den Zug schon kennen, bevor seine Antwort ankommt.
+    if (von !== nach && karteImZiel !== undefined) entferneGezogeneKarte(nach, istGezogeneKarte);
+    nach.karten.splice(zug.index, 0, karte);
     nach.anzahl += 1;
   }
 
-  const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, zeichneBewegungsfehler);
+  function entferneGezogeneKarte(spalte, istGezogeneKarte) {
+    spalte.karten = spalte.karten.filter(karte => !istGezogeneKarte(karte));
+    spalte.anzahl -= 1;
+  }
+
+  const ziehen = kanbanE.karteZiehen.bindeSicht(bahnenDomElement, bereichDomElement, ansageDomElement, bewegeKarte, beimZugende);
   window.addEventListener("hashchange", beiAdresswechsel);
   erneutDomElement.addEventListener("click", function () {
     folgeDerAdresse(true);

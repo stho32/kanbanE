@@ -24,7 +24,7 @@
   const GROESSENSCHRITT = 20;
   let sicht = null;
 
-  function oeffne(slug, darfBearbeiten, beiZugriffsende) {
+  function oeffne(slug, darfBearbeiten, beiZugriffsende, beiAufgabenaenderung) {
     schliesse();
     const kontext = {
       slug, darfBearbeiten, lage: kanbanE.infolage.lade(slug), stand: null,
@@ -35,8 +35,19 @@
     zeichneLage();
     zeichneLesestand(kontext);
     const lies = () => liesStandAsync(kontext);
-    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, { beiZugriffsende, beiAufgabe: kennung => kanbanE.aufgabenfenster.beiAenderung(kennung),
-      beiKommentar: kennung => kanbanE.aufgabenfenster.beiKommentar(kennung) });
+    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, {
+      beiZugriffsende,
+      beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, beiAufgabenaenderung),
+      beiKommentar: kennung => kanbanE.aufgabenfenster.beiKommentar(kennung)
+    });
+  }
+
+  function verteileAufgabenaenderung(kontext, roh, beiAufgabenaenderung) {
+    if (sicht !== kontext) return;
+    const kennung = kanbanE.aufgabenfenster.pruefeKennung(roh);
+    if (kennung === "") return;
+    kanbanE.aufgabenfenster.beiAenderung(kennung);
+    beiAufgabenaenderung(kennung);
   }
 
   function schliesse() {

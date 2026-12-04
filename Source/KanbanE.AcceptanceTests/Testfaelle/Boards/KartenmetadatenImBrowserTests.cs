@@ -112,7 +112,7 @@ public sealed class KartenmetadatenImBrowserTests
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
         await fall.GegebenDieVorgabeBugUndFeatureAsync();
-        await using var seite = await fall.GegebenMiImBrowserAsync();
+        await using var seite = await fall.GegebenMiImBrowserOhneStromAsync();
         var board = seite.Boardsicht;
         var lesungen = board.ZaehleSpaltenlesungen();
         var boardlesungen = seite.Leseanfragen;
@@ -161,7 +161,7 @@ public sealed class KartenmetadatenImBrowserTests
         await fall.GegebenDieAnwendungAsync("kd", "kanbanD");
         await fall.GegebenDieAnwendungAsync("gw", "gitreviewA");
         await fall.GegebenDieHerkuenfteAsync(fall.Login, "kd", ["I0007", "R00014"]);
-        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login));
+        await using var seite = await fall.GegebenMiImBrowserOhneStromAsync(AufgabeLesen.Fensteradresse(fall.Login));
         var board = seite.Boardsicht;
         var lesungen = board.ZaehleSpaltenlesungen();
         var herkunft = seite.Herkunft;
@@ -188,7 +188,8 @@ public sealed class KartenmetadatenImBrowserTests
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
         await fall.GegebenDieVorgabeBugUndFeatureAsync();
         await fall.WennDerSuperadminDieFelderSetztAsync(fall.Login, new { klasse = "bug" });
-        await using var seite = await fall.GegebenMiImBrowserAsync();
+        // Der fremde Schreiber stellt den Konflikt her. Hier zählt nur die Reaktion auf die eigene 409-Antwort.
+        await using var seite = await fall.GegebenMiImBrowserOhneStromAsync();
         var board = seite.Boardsicht;
         var ablauf = board.ProtokolliereAenderungenUndSpaltenlesungen();
         await board.OeffneKarteAsync(fall.Login);
@@ -218,7 +219,7 @@ public sealed class KartenmetadatenImBrowserTests
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
         await fall.GegebenDieVorgabeBugUndFeatureAsync();
-        await using var seite = await fall.GegebenMiImBrowserAsync();
+        await using var seite = await fall.GegebenMiImBrowserOhneStromAsync();
         var board = seite.Boardsicht;
         var ablauf = board.ProtokolliereAenderungenUndSpaltenlesungen();
         await board.OeffneKarteAsync(fall.Login);
