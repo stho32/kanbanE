@@ -91,13 +91,19 @@ public sealed class KlasseImAufgabenfensterTests
         await using var fall = await AufgabeLesen.GegebenEinFensterMitKlasseAsync();
         await using var mi = await fall.WennMiDasFensterOeffnetAsync(fall.Login);
         await mi.Aufgabenfenster.ZeigtBekannteKlasseAsync("Fehler");
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
         await mi.Aufgabenfenster.BeobachteDenKlassenwechselAsync();
-        await mi.Aufgabenfenster.UnterbindeLiveNachlesenAsync();
-        await mi.Felder.VerzoegereDasSpeichernAsync(2000);
+        var antwort = await mi.Aufgabenfenster.HalteDieNaechsteAntwortZurueckAsync("PATCH");
 
-        await mi.Felder.WaehleAsync("klasse", "Funktion");
+        // Der Server speichert und meldet die Änderung über den offenen Ereignisstrom; nur die Antwort auf die Wahl bleibt unterwegs.
+        await mi.Aufgabenfenster.WarteAufDasLiveNachlesenAsync(() => mi.Felder.WaehleAsync("klasse", "Funktion"));
+        await antwort.Gehalten;
         await mi.Felder.ZeigtStatusAsync("klasse", "Klasse wird gespeichert …");
         await mi.Aufgabenfenster.ZeigtBekannteKlasseAsync("Fehler");
+        Assert.That(await mi.Aufgabenfenster.KlassenchipsImKopfAsync(), Is.EqualTo(1));
+        Assert.That(await mi.Aufgabenfenster.KlassenchipsInDenFeldernAsync(), Is.EqualTo(1));
+
+        antwort.GibFrei();
         await mi.Felder.ZeigtStatusAsync("klasse", "Klasse gespeichert.");
         await mi.Aufgabenfenster.ZeigtBekannteKlasseAsync("Funktion");
         Assert.That(await mi.Aufgabenfenster.BeobachteteKlassenpaareAsync(), Is.EqualTo(new[] { "Fehler|Fehler", "Funktion|Funktion" }));

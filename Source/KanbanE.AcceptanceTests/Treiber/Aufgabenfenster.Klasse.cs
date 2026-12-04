@@ -127,6 +127,80 @@ internal sealed partial class Aufgabenfenster
         }
         """);
 
+    // Hält die Antwort der nächsten Anfrage mit dieser Methode zurück: die Anfrage selbst läuft zum Server, nur ihre Zustellung an die Seite wartet.
+    public async Task<ZurueckgehalteneAntwort> HalteDieNaechsteAntwortZurueckAsync(string methode)
+    {
+        var halter = new ZurueckgehalteneAntwort();
+        await seite.RouteAsync(Leseweg, async route =>
+        {
+            if (route.Request.Method != methode || !halter.Belege())
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            try
+            {
+                // Die Anfrage geht über einen eigenen Kontext mit denselben Cookies zum Server (selbstsigniertes Zertifikat der Testinstanz).
+                using var playwright = await Playwright.CreateAsync();
+                await using var anfragen = await playwright.APIRequest.NewContextAsync(new() { IgnoreHTTPSErrors = true, StorageState = await kontext.StorageStateAsync() });
+                var ausgelassen = new[] { "host", "content-length", "cookie", "accept-encoding" };
+                var kopfzeilen = route.Request.Headers.Where(zeile => !ausgelassen.Contains(zeile.Key, StringComparer.OrdinalIgnoreCase));
+                var antwort = await anfragen.FetchAsync(route.Request.Url, new() { Method = methode, Headers = kopfzeilen, DataByte = route.Request.PostDataBuffer });
+                var koerper = await antwort.BodyAsync();
+                halter.MeldeGehalten();
+                await halter.Freigabe;
+                var antwortzeilen = antwort.Headers.Where(zeile => !new[] { "content-encoding", "content-length", "transfer-encoding" }.Contains(zeile.Key, StringComparer.OrdinalIgnoreCase));
+                await route.FulfillAsync(new() { Status = antwort.Status, Headers = antwortzeilen, BodyBytes = koerper });
+            }
+            catch (PlaywrightException fehler)
+            {
+                halter.MeldeFehler(fehler);
+            }
+        });
+        return halter;
+    }
+
+    // Wartet, bis eine Leseantwort der Aufgabe bei der Seite angekommen und verarbeitet ist.
+    public async Task WarteAufDasLiveNachlesenAsync(Func<Task> ausloeser)
+    {
+        var gelesen = seite.WaitForResponseAsync(antwort => antwort.Request.Method == "GET" && antwort.Url.Contains("/api/aufgaben/", StringComparison.Ordinal));
+        await ausloeser();
+        var antwort = await gelesen;
+        await antwort.FinishedAsync();
+        await seite.EvaluateAsync("() => new Promise(fertig => requestAnimationFrame(() => requestAnimationFrame(fertig)))");
+    }
+
+    public Task<int> KlassenchipsImKopfAsync() => Kopfklasse.CountAsync();
+
+    public Task<int> KlassenchipsInDenFeldernAsync() => Fenster.Locator(".felder-gruppe[data-feld=klasse] .felder-klasse").CountAsync();
+
+    // Der Hilfetext des Titeleditors, die Beschriftung und die Knöpfe stehen auf dem Kopfgrund: jeder Text gegen den tatsächlichen Hintergrund.
+    public async Task<Dictionary<string, double>> KontrasteImTiteleditorAsync()
+    {
+        return await Kopf.EvaluateAsync<Dictionary<string, double>>("""
+            kopf => {
+              const kontrast = KONTRAST;
+              const grund = element => {
+                for (let stelle = element; stelle !== null; stelle = stelle.parentElement) {
+                  const farbe = getComputedStyle(stelle).backgroundColor;
+                  if (farbe !== 'rgba(0, 0, 0, 0)' && farbe !== 'transparent') return farbe;
+                }
+                return getComputedStyle(document.body).backgroundColor;
+              };
+              const editor = kopf.querySelector('.felder-titeleditor');
+              const texte = {
+                'Hilfetext': editor.querySelector('.felder-hilfe'),
+                'Beschriftung': editor.querySelector('label'),
+                'Verwerfen': editor.querySelector('#aufgabe-felder-titel-verwerfen'),
+                'Speichern': editor.querySelector('#aufgabe-felder-titel-speichern')
+              };
+              return Object.fromEntries(Object.entries(texte).map(([name, element]) =>
+                [name, kontrast(getComputedStyle(element).color, grund(element))]));
+            }
+            """.Replace("KONTRAST", Kontrast, StringComparison.Ordinal));
+    }
+
     public Task<string[]> BeobachteteKlassenpaareAsync() => seite.EvaluateAsync<string[]>("() => window.klassenpaare");
 
     public Task<string[]> PalettenfarbenAsync() => seite.EvaluateAsync<string[]>("""
@@ -210,4 +284,24 @@ internal sealed partial class Aufgabenfenster
             """);
         Assert.That(eigeneZeile, Is.True, "Klasse zwischen Nummer und Titel; Titel über die ganze Kopf-Innenbreite");
     }
+}
+
+// Eine zurückgehaltene Antwort: `Gehalten` endet, sobald der Server geantwortet hat; `GibFrei` stellt sie der Seite zu.
+internal sealed class ZurueckgehalteneAntwort
+{
+    private readonly TaskCompletionSource _gehalten = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _frei = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private int _belegt;
+
+    public Task Gehalten => _gehalten.Task.WaitAsync(TimeSpan.FromSeconds(20));
+
+    internal Task Freigabe => _frei.Task;
+
+    public void GibFrei() => _frei.TrySetResult();
+
+    internal bool Belege() => Interlocked.Exchange(ref _belegt, 1) == 0;
+
+    internal void MeldeGehalten() => _gehalten.TrySetResult();
+
+    internal void MeldeFehler(Exception fehler) => _gehalten.TrySetException(fehler);
 }
