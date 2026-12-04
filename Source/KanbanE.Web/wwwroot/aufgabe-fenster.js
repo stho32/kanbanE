@@ -31,6 +31,7 @@
   const abschnitte = [];
   let offen = null;
   let gezeigteAufgabe = null;
+  let zurueckgehalten = null;
   let menue = [];
   let gewaehlteAnsicht = INHALT;
   let laufnummer = 0;
@@ -132,6 +133,7 @@
     aktionenDomElement.hidden = true;
     nummerDomElement.textContent = "";
     vollnummerDomElement.textContent = "";
+    zurueckgehalten = null;
     leereKopfklasse();
     titeltextDomElement.textContent = ERSATZTITEL;
     kopfplatzDomElement.replaceChildren();
@@ -547,6 +549,11 @@
       return;
     }
 
+    if (haeltEinAbschnittDenStandZurueck()) {
+      zurueckgehalten = antwort.inhalt;
+      return;
+    }
+
     gibDenStandWeiter(antwort.inhalt);
   }
 
@@ -600,10 +607,39 @@
     }
 
     gibDenStandWeiter(aufgabe);
+    gibDenZurueckgehaltenenStandFrei();
+  }
+
+  // Solange ein Abschnitt die Antwort auf eine eigene Änderung erwartet, zeichnet das Nachlesen nichts: Kopf und Felder wechseln erst mit der
+  // Antwort gemeinsam. Der zurückgehaltene Stand geht danach durch denselben Versionsvergleich wie jeder andere.
+  function haeltEinAbschnittDenStandZurueck() {
+    return abschnitte.some(function (abschnitt) {
+      return Boolean(abschnitt.haeltStandZurueck) && abschnitt.haeltStandZurueck();
+    });
+  }
+
+  function gibDenZurueckgehaltenenStandFrei() {
+    const stand = zurueckgehalten;
+    if (stand === null || haeltEinAbschnittDenStandZurueck()) {
+      return;
+    }
+
+    zurueckgehalten = null;
+    gibDenStandWeiter(stand);
+  }
+
+  // Der jüngste Stand gewinnt: eine Antwort mit kleinerer Version als der gezeigten ist verspätet und zeichnet weder Kopf noch Abschnitte.
+  function istVeraltet(aufgabe) {
+    const kennenwirDieVersion = gezeigteAufgabe !== null && gezeigteAufgabe.id === aufgabe.id && Number.isInteger(gezeigteAufgabe.version);
+    return kennenwirDieVersion && Number.isInteger(aufgabe.version) && aufgabe.version < gezeigteAufgabe.version;
   }
 
   // Ein neuer Stand geht an alle Abschnitte und an die gezeichneten Ansichten; eine erst später gewählte Ansicht zeichnet mit ihm.
   function gibDenStandWeiter(aufgabe) {
+    if (istVeraltet(aufgabe)) {
+      return;
+    }
+
     gezeigteAufgabe = aufgabe;
     zeigeTitelUndKlasse(aufgabe);
     abschnitte.forEach(function (abschnitt) {
@@ -632,7 +668,7 @@
 
     abschnitte.push({ name: eintrag.name, ort: ort, kopf: eintrag.kopf === true, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige,
       vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc, haeltAuf: eintrag.haeltAuf, beiNeuemStand: eintrag.beiNeuemStand,
-      beiKommentar: eintrag.beiKommentar });
+      haeltStandZurueck: eintrag.haeltStandZurueck, beiKommentar: eintrag.beiKommentar });
     abschnitte.sort(function (links, rechts) {
       return links.reihenfolge - rechts.reihenfolge;
     });
@@ -785,6 +821,6 @@
 
   ansicht({ name: INHALT, titel: "Inhalt", zeige: zeigeInhalt });
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand,
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand, gibDenStandFrei: gibDenZurueckgehaltenenStandFrei,
     liesNachNichtGefunden: liesNachNichtGefunden, bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
 }());

@@ -12,6 +12,8 @@
 .aufgabe-titel bdi{unicode-bidi:isolate}
 .aufgabe-nr{color:var(--kd-text);margin-inline-end:4px;white-space:nowrap}
 .aufgabe-nr:empty{display:none}
+/* Auf dem Klassengrund trägt jeder Text des Kopfs die Textfarbe (wie auf der Board-Karte): nur sie ist gegen alle zulässigen Klassenfarben geprüft. */
+.aufgabe-kopf .felder-hilfe{color:var(--kd-text)}
 .klassenkopf-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;
   margin-inline-end:4px;color:var(--kd-text);font-size:11px;vertical-align:baseline;overflow-wrap:anywhere}
 .klassenkopf-farbfeld{flex:none;box-sizing:border-box;inline-size:10px;block-size:10px;

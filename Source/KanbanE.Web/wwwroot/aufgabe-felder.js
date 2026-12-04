@@ -976,6 +976,7 @@
 
   function weiseWahlAb(wahl, meldung) {
     wahl.sendet = false;
+    kanbanE.aufgabenfenster.gibDenStandFrei();
     const istGetippterDatumstext = typeof wahl.datumstext === "string" && !wahl.konflikt;
     if (istGetippterDatumstext) {
       oeffneDatumstextWieder(wahl, meldung);
@@ -1678,6 +1679,11 @@
     return false;
   }
 
+  // Klasse und Fälligkeit zeigen die eigene Wahl erst mit der Antwort: bis dahin zeichnet das Nachlesen des Fensters nichts (Kopf und Felder gemeinsam).
+  function haeltStandZurueck() {
+    return zustand !== null && sendetEineWahl() && zustand.wahl.feld !== "spalte";
+  }
+
   // Meldung „aufgabe.geaendert“: die Felder ohne Entwurf zeigen den neuen Stand, ein Entwurf bleibt Zeichen für Zeichen mit Hinweis.
   function beiNeuemStand(aufgabe) {
     if (zustand === null) {
@@ -1771,7 +1777,12 @@
     ziel.focus();
   }
 
+  // Eine Antwort mit kleinerer Version als der Stand der Felder kam verspätet an und zeichnet nichts (der jüngste Stand gewinnt).
   function uebernimmStandOhneEntwurf(aufgabe) {
+    if (aufgabe.version < zustand.aufgabe.version) {
+      return;
+    }
+
     const klasseHatSichGeaendert = !istDieselbeKlasse(zustand.aufgabe.klasse, aufgabe.klasse);
     zustand.aufgabe = aufgabe;
     if (klasseHatSichGeaendert) {
@@ -1835,7 +1846,8 @@
       return;
     }
 
-    beiNeuemStand(neu);
+    // Über das Fenster, damit Kopf und Felder denselben Stand aus derselben Antwort zeichnen.
+    kanbanE.aufgabenfenster.uebernimmStand(neu);
   }
 
   function warnVorDemVerlassen(ereignis) {
@@ -1848,6 +1860,6 @@
   window.addEventListener("beforeunload", warnVorDemVerlassen);
   // `kopf`: der Titeleditor steht im Kopfplatz des Fensters; Esc dort gehört diesem Abschnitt.
   kanbanE.aufgabenfenster.abschnitt({ name: "felder", ort: "daten", kopf: true, reihenfolge: 10, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc,
-    haeltAuf: haeltAuf, beiNeuemStand: beiNeuemStand });
+    haeltAuf: haeltAuf, beiNeuemStand: beiNeuemStand, haeltStandZurueck: haeltStandZurueck });
   kanbanE.aufgabeFelder = { tagAusDeutsch: tagAusDeutsch, anzeigeDerFaelligkeit: anzeigeDerFaelligkeit, deutschAusIso: deutschAusIso };
 }());
