@@ -1,0 +1,52 @@
+namespace KanbanE.BL.Personen.Zustand;
+
+// Reihenfolge der Antworten: Recht vor Benutzerstand vor Zustand (R00054). Wer nicht darf, erfährt am Ausgang nichts über Benutzer und Zustand.
+// Eine Person mit Benutzer wird hier nie gesetzt, auch ein Agent mit Benutzer nicht (Angriffsmatrix I0134 E4, fail-closed).
+public static class Zustandsregel
+{
+    private const string Stillgelegt = "stillgelegt";
+    private const string Aktiv = "aktiv";
+
+    public static Personenzustand? LiesZiel(string? text)
+    {
+        if (text == Stillgelegt)
+        {
+            return Personenzustand.Stillgelegt;
+        }
+
+        if (text == Aktiv)
+        {
+            return Personenzustand.Aktiv;
+        }
+
+        return null;
+    }
+
+    public static Zustandsentscheid Entscheide(bool aufruferIstSuperadmin, Personenmerkmale person, Personenzustand ziel)
+    {
+        var istMensch = person.Art == Personenart.Mensch;
+        var darfNichtStilllegen = istMensch && !aufruferIstSuperadmin;
+        if (darfNichtStilllegen)
+        {
+            return Zustandsentscheid.KeinRecht;
+        }
+
+        if (person.Benutzer == Benutzerstand.Aktiv)
+        {
+            return Zustandsentscheid.HatBenutzer;
+        }
+
+        if (person.Benutzer == Benutzerstand.Geloescht)
+        {
+            return Zustandsentscheid.BenutzerGeloescht;
+        }
+
+        var hatDenZielzustandSchon = person.Zustand == ziel;
+        if (hatDenZielzustandSchon)
+        {
+            return Zustandsentscheid.Unveraendert;
+        }
+
+        return Zustandsentscheid.Setzen;
+    }
+}
