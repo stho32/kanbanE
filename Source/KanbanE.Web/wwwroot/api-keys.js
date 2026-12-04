@@ -360,9 +360,7 @@
 
   function setzeSendend(laeuft) {
     sendet = laeuft;
-    formularDomElement.setAttribute("aria-busy", String(laeuft));
-    namensfeldDomElement.disabled = laeuft;
-    element("keys-anlegen").disabled = laeuft;
+    bausteine.sperreBeimSenden(formularDomElement, laeuft);
     if (laeuft) {
       element("keys-anlegen").textContent = "Legt an …";
       element("keys-sendestatus").textContent = "API-Key wird angelegt …";
