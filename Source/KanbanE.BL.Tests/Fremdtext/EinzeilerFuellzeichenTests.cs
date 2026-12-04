@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text;
 using KanbanE.BL.Fremdtext;
@@ -12,13 +13,13 @@ public sealed class EinzeilerFuellzeichenTests
     private const string Zwj = "\u200D";
     private const string Zwnj = "\u200C";
 
-    public static string[] Fuellzeichen { get; } = ["\u115F", "\u1160", "\u3164", "\uFFA0", "\u2800"];
+    public static ImmutableArray<string> Fuellzeichen { get; } = ["\u115F", "\u1160", "\u3164", "\uFFA0", "\u2800"];
 
-    public static string[] Verbinder { get; } = [Zwj, Zwnj];
+    public static ImmutableArray<string> Verbinder { get; } = [Zwj, Zwnj];
 
     // Die feste Liste ignorierbarer Kombinationszeichen (R00081): U+034F, U+17B4/17B5, U+180B–180D, U+180F, U+FE00–FE0F, U+E0100–E01EF.
-    public static string[] Kombinationszeichen { get; } = Folge(0x034F, 0x034F).Concat(Folge(0x17B4, 0x17B5)).Concat(Folge(0x180B, 0x180D))
-        .Concat(Folge(0x180F, 0x180F)).Concat(Folge(0xFE00, 0xFE0F)).Concat(Folge(0xE0100, 0xE01EF)).ToArray();
+    public static ImmutableArray<string> Kombinationszeichen { get; } = Folge(0x034F, 0x034F).Concat(Folge(0x17B4, 0x17B5)).Concat(Folge(0x180B, 0x180D))
+        .Concat(Folge(0x180F, 0x180F)).Concat(Folge(0xFE00, 0xFE0F)).Concat(Folge(0xE0100, 0xE01EF)).ToImmutableArray();
 
     private static IEnumerable<string> Folge(int von, int bis) => Enumerable.Range(von, bis - von + 1).Select(char.ConvertFromUtf32);
 
