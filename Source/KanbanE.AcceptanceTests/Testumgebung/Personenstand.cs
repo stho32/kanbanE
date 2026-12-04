@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testumgebung;
@@ -5,7 +6,7 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 // Zustand der Tabellen, die ein Kürzelwechsel berührt oder nie berühren darf: Zeilenzahl und Prüfsumme je Tabelle (Angriffsmatrix I0199, „Zustand unverändert“).
 internal static class Personenstand
 {
-    private static readonly string[] Tabellen = ["Person", "Kuerzelregister", "BenutzerEreignis", "AufgabeZustaendige", "Benutzer"];
+    private static readonly ImmutableArray<string> Tabellen = ["Person", "Kuerzelregister", "BenutzerEreignis", "AufgabeZustaendige", "Benutzer"];
 
     public static async Task<IReadOnlyDictionary<string, string>> LiesAsync(string verbindungszeichenfolge)
     {

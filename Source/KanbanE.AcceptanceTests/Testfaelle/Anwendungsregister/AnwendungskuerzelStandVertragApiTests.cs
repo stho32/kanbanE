@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 using KanbanE.AcceptanceTests.Testsprache.Anwendungsregister;
 using KanbanE.AcceptanceTests.Testsprache.Personen;
@@ -273,7 +274,7 @@ public sealed class AnwendungskuerzelStandVertragApiTests
         Assert.That(zeilen.Any(zeile => zeile.Contains("anwendung.kuerzel-geaendert", StringComparison.Ordinal) && zeile.Contains("anwendungId=", StringComparison.Ordinal)), Is.True);
     }
 
-    private static readonly string[] Kuerzel = ["gw", "5", "kd", "kdabcdef"];
+    private static readonly ImmutableArray<string> Kuerzel = ["gw", "5", "kd", "kdabcdef"];
 
     private static async Task<Registerpflege> GegebenVierAnwendungenAsync()
     {

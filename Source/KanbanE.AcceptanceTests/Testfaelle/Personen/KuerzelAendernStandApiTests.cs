@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Testsprache.Personen;
@@ -12,7 +13,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 public sealed partial class KuerzelAendernStandApiTests
 {
     private const string Ausgetauscht = """{"fehler":"person.ausgetauscht"}""";
-    private static readonly string[] Agenten = ["pk", "entw", "ab", "7", "ax"];
+    private static readonly ImmutableArray<string> Agenten = ["pk", "entw", "ab", "7", "ax"];
 
     [Test]
     public async Task G1_G3_Wenn_Folgen_und_Wechsel_antworten_dann_nennt_nur_die_Folgen_mit_200_den_Stand_der_Person_und_nie_ein_Rumpf()
