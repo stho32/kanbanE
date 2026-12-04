@@ -86,7 +86,10 @@
       return;
     }
 
-    if (document.activeElement === rechteLinkDomElement) {
+    const aktivesDomElement = document.activeElement;
+    const infoKnopfDomElement = document.getElementById("info-knopf");
+    const fokusLiegtAufVerschwindendemKopfelement = aktivesDomElement === rechteLinkDomElement || aktivesDomElement === infoKnopfDomElement;
+    if (fokusLiegtAufVerschwindendemKopfelement) {
       document.getElementById("board-umschalter").focus({ preventScroll: true });
     }
 
