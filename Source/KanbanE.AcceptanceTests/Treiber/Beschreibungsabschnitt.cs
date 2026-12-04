@@ -19,7 +19,9 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
     private ILocator Verwerfen => Abschnitt.Locator("#aufgabe-beschreibung-verwerfen");
 
     public async Task ZeigtStandAsync(int version) =>
-        await Assertions.Expect(Abschnitt).ToHaveAttributeAsync("data-version", version.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        await Assertions.Expect(Abschnitt).ToHaveAttributeAsync("data-version",
+            version.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            new() { Timeout = BrowserLesefrist.AufgabeUndBoardInMillisekunden });
 
     public async Task ZeigtLeerzustandAsync(bool mitStift)
     {
@@ -87,7 +89,8 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
         await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Alert)).ToHaveTextAsync(text);
 
     public async Task ZeigtStatusAsync(string text) =>
-        await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Status).Filter(new() { HasText = text })).ToHaveCountAsync(1);
+        await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Status).Filter(new() { HasText = text }))
+            .ToHaveCountAsync(1, new() { Timeout = BrowserLesefrist.AufgabeUndBoardInMillisekunden });
 
     public async Task ZeigtAbschnittsfehlerAsync(string abschnitt) =>
         await Assertions.Expect(seite.Locator($"#aufgabe-fenster section[data-abschnitt='{abschnitt}'] [role=alert]"))
