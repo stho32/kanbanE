@@ -91,6 +91,11 @@ zieht = ["Api"]
 
 # Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
 [[regeln]]
+muster = "Source/KanbanE.BL/Fremdtext/Einzeiler*.cs"
+wirkung = "thema"
+thema = "Fremdtext"
+direkt = ["FuellzeichenFelderTests", "FuellzeichenEindeutigkeitTests", "FuellzeichenAltwerteTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/anwendungen.*"
 wirkung = "thema"
 thema = "Anwendungsregister"
