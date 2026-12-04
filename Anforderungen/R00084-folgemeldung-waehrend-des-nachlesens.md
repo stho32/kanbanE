@@ -1,12 +1,12 @@
 ---
-id: R00083
+id: R00084
 status: Neu
 datum: 2026-12-04
 ursprung: Bug-Report
 ursprungslauf: R00043
 ---
 
-# R00083: Behebung von „Meldung während des Nachlesens geht verloren, das Aufgabenfenster bleibt auf einem alten Stand“
+# R00084: Behebung von „Meldung während des Nachlesens geht verloren, das Aufgabenfenster bleibt auf einem alten Stand“
 
 ## Beschreibung
 
