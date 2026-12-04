@@ -1,6 +1,6 @@
 ---
 id: R00082
-status: Neu
+status: Erledigt
 datum: 2026-12-03
 ursprung: Bug-Report
 ursprungslauf: R00006
@@ -87,12 +87,12 @@ Keine; die Regel ist eine Fallunterscheidung am Wechselort der Board-Sicht.
 - Bestehende Tests zu R00013 (Wählen im Umschalter: Fokus auf dem Boardtitel) und R00072 bleiben grün.
 
 ## Akzeptanzkriterien
-- [ ] Der Reproduktionstest ist ohne Fix rot und mit Fix grün
-- [ ] Der ursprüngliche Fehler tritt im Szenario von US-1 nicht mehr auf
-- [ ] Keine neuen Fehler: alle Tests aller Ebenen grün
-- [ ] Gegeben `mi` bzw. der Superadmin auf „Entwicklung“ legt „Planung“ an, die Antwort ist angehalten, und der Fokus wurde mit Tab aus dem Popover auf „Rechte“ gesetzt, wenn die Antwort `201` freigegeben wird, dann liegt der Fokus sofort danach, während das neue Board 2 s lädt und nachdem es geladen ist, auf dem Board-Umschalter (per Tastatur sichtbar markiert), an keinem Messpunkt auf `BODY`; Umschalter, Adresse und Ansage nennen „Planung“. (Browser-E2E: Fokus und Tastatur; Abtastung 2 Rollen × 3 Messpunkte = 6 Prüfungen; heute rot nach dem Laden, geprobt in 206-entwicklertester-2, die beiden früheren Messpunkte begründet aus dem Code)
-- [ ] Gegeben derselbe Ablauf, aber das Popover wird über den Kontoknopf, durch Klick daneben oder mit Esc verlassen, wenn die Antwort `201` eintrifft, dann gilt das heutige Verhalten: Fokus im Kontomenü, kein zurückgeholter Fokus nach dem Klick, Fokus am Umschalter nach Esc. (Browser-E2E, im bestehenden Kreuzprodukt)
-- [ ] Gegeben `mi` hat erst „Entwicklung“, dann „Planung“ geöffnet, ist Administratorin beider Boards und hat den Fokus per Tab auf „Rechte“ bzw. auf „Info“ gesetzt, wenn sie Browser-Zurück wählt, dann zeigt die Oberfläche „Entwicklung“, und der Fokus liegt auf dem Board-Umschalter, nie auf `BODY`; mit dem Fokus auf dem Kontoknopf bleibt er dort. (Browser-E2E; heute rot für „Rechte“ und „Info“, begründet aus dem Code)
+- [x] Der Reproduktionstest ist ohne Fix rot und mit Fix grün — Beleg: `BoardAnlegenImBrowserTests` messen in `85b7c299` statt des erwarteten Umschalters `BODY` an allen drei Messpunkten; nach dem Fix sind beide Rollen grün.
+- [x] Der ursprüngliche Fehler tritt im Szenario von US-1 nicht mehr auf — Beleg: `Wenn_das_neue_Board_zwei_Sekunden_laedt_dann_bleibt_der_Fokus_ab_dem_Wechsel_sichtbar`, beide Rollen einschließlich Neuladen grün.
+- [x] Keine neuen Fehler: alle Tests aller Ebenen grün — Beleg im beauftragten schlanken Worktree-Gate: Warnungsbuild, 1774 Unit-, 105 ausgewählte Akzeptanz- und 34 Testauswahl-Tests grün (226-entwickler-1); die breite Auswahl folgt im Merge-Gate.
+- [x] Gegeben `mi` bzw. der Superadmin auf „Entwicklung“ legt „Planung“ an, die Antwort ist angehalten, und der Fokus wurde mit Tab aus dem Popover auf „Rechte“ gesetzt, wenn die Antwort `201` freigegeben wird, dann liegt der Fokus sofort danach, während das neue Board 2 s lädt und nachdem es geladen ist, auf dem Board-Umschalter (per Tastatur sichtbar markiert), an keinem Messpunkt auf `BODY`; Umschalter, Adresse und Ansage nennen „Planung“. (Browser-E2E: Fokus und Tastatur; Abtastung 2 Rollen × 3 Messpunkte = 6 Prüfungen; heute rot nach dem Laden, geprobt in 206-entwicklertester-2, die beiden früheren Messpunkte begründet aus dem Code) — Beleg: beide Varianten von `Wenn_das_neue_Board_zwei_Sekunden_laedt_…`; verspätete Fokusübergabe wird am ersten Messpunkt rot.
+- [x] Gegeben derselbe Ablauf, aber das Popover wird über den Kontoknopf, durch Klick daneben oder mit Esc verlassen, wenn die Antwort `201` eintrifft, dann gilt das heutige Verhalten: Fokus im Kontomenü, kein zurückgeholter Fokus nach dem Klick, Fokus am Umschalter nach Esc. (Browser-E2E, im bestehenden Kreuzprodukt) — Beleg: `Wenn_das_Popover_waehrend_der_Anfrage_verlassen_wird_…` 40/40 grün, davon 38 unveränderte Fälle.
+- [x] Gegeben `mi` hat erst „Entwicklung“, dann „Planung“ geöffnet, ist Administratorin beider Boards und hat den Fokus per Tab auf „Rechte“ bzw. auf „Info“ gesetzt, wenn sie Browser-Zurück wählt, dann zeigt die Oberfläche „Entwicklung“, und der Fokus liegt auf dem Board-Umschalter, nie auf `BODY`; mit dem Fokus auf dem Kontoknopf bleibt er dort. (Browser-E2E; heute rot für „Rechte“ und „Info“, begründet aus dem Code) — Beleg: `Wenn_mi_im_Boardverlauf_zurueck_und_vor_geht_dann_bleibt_der_Fokus_im_Kopf` (3/3 grün, je Zurück und Vor).
 
 ## Implementierungshinweise
 - Kein Artboard nötig: nur der Fokus ändert sich, kein Zustand, keine Darstellung.
