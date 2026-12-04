@@ -99,9 +99,10 @@ public sealed class KarteLiveImBrowserTests
         Assert.That(await jb.LiveKarte.AnsageAsync(), Is.EqualTo(ansage));
     }
 
-    [Test]
+    [TestCase(3)]
+    [TestCase(10)]
     [CancelAfter(120_000)]
-    public async Task K3_Wenn_zehn_Weckrufe_waehrend_einer_Lesung_ankommen_dann_folgt_genau_eine_Lesung()
+    public async Task K3_Wenn_Weckrufe_waehrend_einer_Lesung_ankommen_dann_folgt_genau_eine_Lesung(int weckrufe)
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
         await using var jb = await fall.GegebenJbImBrowserAsync();
@@ -113,17 +114,17 @@ public sealed class KarteLiveImBrowserTests
         {
             await fall.WennDerSuperadminDieFelderSetztAsync(fall.Login, new { titel = "Zwischenstand" });
             await lesungen.WarteAufAsync(1);
-            for (var nummer = 1; nummer <= 10; nummer++)
+            for (var nummer = 1; nummer <= weckrufe; nummer++)
             {
                 await fall.WennDerSuperadminDieFelderSetztAsync(fall.Login, new { titel = $"Login {nummer}" });
             }
 
-            await jb.LiveKarte.WarteAufWeckrufeAsync(11);
+            await jb.LiveKarte.WarteAufWeckrufeAsync(weckrufe + 1);
             Assert.That(zaehler(), Has.Length.EqualTo(1));
             await lesungen.GibFreiAsync(0);
             await lesungen.WarteAufAsync(2);
             await lesungen.GibFreiAsync(1);
-            await jb.LiveKarte.KartenlinkHeisstAsync(fall.Login, "#1 Login 10");
+            await jb.LiveKarte.KartenlinkHeisstAsync(fall.Login, $"#1 Login {weckrufe}");
             Assert.That(zaehler(), Has.Length.EqualTo(2));
             Assert.That(await jb.LiveKarte.AnzahlStroemeAsync(), Is.EqualTo(1));
         }
@@ -177,26 +178,30 @@ public sealed class KarteLiveImBrowserTests
     public async Task B0834_Wenn_eine_Kennung_nicht_geladen_ist_dann_wird_nur_fuer_sichtbare_Karten_gelesen()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var ersteKarteAufDerSeite = await fall.GegebenFuenfzigNeuereAufgabenAsync();
         await using var jb = await fall.GegebenJbImBrowserAsync();
         await jb.LiveKarte.BeobachteStroemeNachNeuladenAsync();
         await jb.Beschreibung.WarteBisDerStromOffenIstAsync();
         var leseSpalte = jb.LiveKarte.ZaehleLesungen();
 
+        await jb.LiveKarte.KarteWirdNichtAngezeigtAsync(fall.Login);
         await jb.LiveKarte.MeldeAufgabeAsync(0, fall.Gehalt);
+        await jb.LiveKarte.MeldeAufgabeAsync(0, fall.Login);
         Assert.That(leseSpalte(), Is.Empty);
         var zuErledigen = await fall.SpalteAsync("entwicklung", "Zu erledigen");
         var inArbeit = await fall.SpalteAsync("entwicklung", "In Arbeit");
         var erste = jb.LiveKarte.WarteAufSpaltenantwortAsync("entwicklung", zuErledigen);
         var zweite = jb.LiveKarte.WarteAufSpaltenantwortAsync("entwicklung", inArbeit);
         await jb.LiveKarte.MeldeAufgabeAsync(0, fall.Rechnung);
-        await jb.LiveKarte.MeldeAufgabeAsync(0, fall.Login);
+        await jb.LiveKarte.MeldeAufgabeAsync(0, ersteKarteAufDerSeite);
         await Task.WhenAll(erste, zweite);
         Assert.That(leseSpalte(), Is.EquivalentTo(new[] { new Uri((await erste).Url).AbsolutePath, new Uri((await zweite).Url).AbsolutePath }));
     }
 
-    [Test]
+    [TestCase(false)]
+    [TestCase(true)]
     [CancelAfter(120_000)]
-    public async Task B0834_Wenn_ein_eigener_Zug_offen_ist_dann_wird_die_projizierte_Spalte_gelesen()
+    public async Task B0834_Wenn_ein_eigener_Zug_offen_ist_dann_wird_die_projizierte_Spalte_gelesen(bool schonGespeichert)
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
         await using var mi = await fall.GegebenMiImBrowserAsync();
@@ -210,10 +215,20 @@ public sealed class KarteLiveImBrowserTests
             await zug.Angefragt.WaitAsync(TimeSpan.FromSeconds(10));
             await mi.Boardsicht.ZeigtKartenAsync(1, "Rechnung prüfen", "Login reparieren");
 
+            if (schonGespeichert)
+            {
+                await fall.GegebenRechnungIstAufDemServerVerschobenAsync(ziel);
+            }
+
             var antwort = mi.LiveKarte.WarteAufSpaltenantwortAsync("entwicklung", ziel);
             await fall.WennDerSuperadminDieFelderSetztAsync(fall.Rechnung, new { titel = "Rechnung freigeben" });
             var gelesen = await antwort;
             Assert.That(lesungen(), Is.EqualTo(new[] { new Uri(gelesen.Url).AbsolutePath }));
+            if (schonGespeichert)
+            {
+                await mi.Boardsicht.ZeigtKartenAsync(1, "Rechnung freigeben", "Login reparieren");
+                await mi.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "2"), ("Erledigt", "0"));
+            }
         }
         finally
         {

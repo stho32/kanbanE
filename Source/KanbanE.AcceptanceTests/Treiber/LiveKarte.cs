@@ -52,6 +52,8 @@ internal sealed class LiveKarte(IPage seite)
     public Task KartenlinkHeisstAsync(Guid aufgabe, string name) =>
         Expect(Kartenlink(aufgabe)).ToHaveAccessibleNameAsync(name);
 
+    public Task KarteWirdNichtAngezeigtAsync(Guid aufgabe) => Expect(Kartenlink(aufgabe)).ToHaveCountAsync(0);
+
     public async Task GreifeKarteAsync(Guid aufgabe)
     {
         var karte = Karte(aufgabe);

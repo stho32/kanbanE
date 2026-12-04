@@ -14,6 +14,24 @@ internal sealed partial class AufgabeLesen
         ImBrowserAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, pfad, "board",
             vorDerAnmeldung: mi => mi.LiveKarte.LasseStromUnerreichbarAsync());
 
+    public async Task<Guid> GegebenFuenfzigNeuereAufgabenAsync()
+    {
+        var mi = await MiAsync();
+        var zuletzt = Guid.Empty;
+        for (var nummer = 1; nummer <= 50; nummer++)
+        {
+            zuletzt = await LegeAnAsync(mi, $"Prüfkarte {nummer}", AufgabeAnlegen.Board, "In Arbeit");
+        }
+
+        return zuletzt;
+    }
+
+    public async Task GegebenRechnungIstAufDemServerVerschobenAsync(int spalte)
+    {
+        var antwort = await _welt.WennEinClientBewegtAsync(Superadmin, AufgabeAnlegen.Board, Rechnung, spalte, platz: 1);
+        Assert.That(antwort.Status, Is.EqualTo(200));
+    }
+
     public async Task<Anmeldeseite> GegebenKaAufPersonalImBrowserAsync()
     {
         const string ka = "ka";
