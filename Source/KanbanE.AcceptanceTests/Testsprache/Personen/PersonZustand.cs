@@ -149,6 +149,23 @@ internal sealed class PersonZustand : IAsyncDisposable
         return PersonenApi.Treffer(antwort).Select(treffer => treffer["kuerzel"].GetString() ?? "").ToList();
     }
 
+    public async Task<(IReadOnlyList<string> Kuerzel, bool Mehr)> SucheMitMehrAsync(string text)
+    {
+        var antwort = await _instanz.SendeAsync(PersonenApi.Suche($"?q={Uri.EscapeDataString(text)}", Mi));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var kuerzel = PersonenApi.Treffer(antwort).Select(treffer => treffer["kuerzel"].GetString() ?? "").ToList();
+        return (kuerzel, dokument.RootElement.GetProperty("mehr").GetBoolean());
+    }
+
+    public async Task GegebenEntscheiderAsync(int anzahl)
+    {
+        for (var nummer = 1; nummer <= anzahl; nummer++)
+        {
+            await GegebenEinePersonAsync($"es{nummer}", $"Entscheider {nummer:00}", "agent");
+        }
+    }
+
     public Task<IReadOnlyDictionary<string, string>> StandAsync() => Zustandsbestand.LiesAsync(Verbindung);
 
     public Task<string> EreignisseAsync() => Zustandsbestand.EreignisseAsync(Verbindung);

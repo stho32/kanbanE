@@ -72,6 +72,29 @@ public sealed class PersonZustandApiTests
     }
 
     [Test]
+    public async Task L3_US2_Wenn_25_Personen_zu_ent_passen_und_5_stillgelegt_sind_dann_nennt_die_Suche_20_ohne_Stillgelegte_und_mehr_ist_falsch()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        await welt.GegebenEntscheiderAsync(24);
+        var vorher = await welt.SucheMitMehrAsync("ent");
+
+        foreach (var kuerzel in new[] { "entw", "es1", "es2", "es3", "es4" })
+        {
+            Assert.That((await welt.LegeStillAsync(welt.Mi, kuerzel)).Status, Is.EqualTo(200));
+        }
+
+        var nachher = await welt.SucheMitMehrAsync("ent");
+        await welt.HoleZurueckAsync(welt.Mi, "entw");
+        var zurueck = await welt.SucheMitMehrAsync("ent");
+
+        Assert.That((vorher.Kuerzel.Count, vorher.Mehr), Is.EqualTo((20, true)), "Positivkontrolle: 25 passen, 20 werden genannt, es gibt mehr");
+        Assert.That(nachher.Kuerzel, Has.Count.EqualTo(20), "25 − 5 = 20");
+        Assert.That(nachher.Mehr, Is.False);
+        Assert.That(nachher.Kuerzel, Does.Not.Contain("entw").And.Not.Contain("es1").And.Not.Contain("es4"));
+        Assert.That(zurueck.Kuerzel, Does.Contain("entw"), "nach dem Zurückholen findet die Suche entw wieder");
+    }
+
+    [Test]
     public async Task K4_L4_L5_L6_L7_Wenn_Stillgelegte_neu_zustaendig_werden_sollen_dann_400_mit_genau_den_gesendeten_Kuerzeln_und_nichts_wird_geschrieben()
     {
         await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
