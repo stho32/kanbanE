@@ -132,6 +132,29 @@ internal sealed class EreignisRepository
         return nummern.Single();
     }
 
+    // Teilaufgaben stehen immer per Kennung der Teilaufgabe, nie per Position (ADR-0049, Angriffsmatrix I0104 H1, O6); serialisiert, nie verkettet.
+    public async Task<long> AufgabeTeilaufgabeAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        string art, object? alterWert, object? neuerWert, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", art), new("@AufgabeId", aufgabeId), new("@BoardId", DBNull.Value),
+            new("@AlterWert", Wert(alterWert)), new("@NeuerWert", Wert(neuerWert)), new("@PersonId", OptionaleId(benutzer.PersonId))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);
+        return nummern.Single();
+    }
+
+    private static object Wert(object? wert)
+    {
+        if (wert is null)
+        {
+            return DBNull.Value;
+        }
+
+        return JsonSerializer.Serialize(wert);
+    }
+
     // Gesetzt steht das Signal im neuen Wert, zurückgenommen im alten — per Id der Identität, nie per Schlüssel (ADR-0049 Festlegung 5,
     // Angriffsmatrix I0110 H1); serialisiert, nie verkettet.
     public async Task<long> AufgabeSignalAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,

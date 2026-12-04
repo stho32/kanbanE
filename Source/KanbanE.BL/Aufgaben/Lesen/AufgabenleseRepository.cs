@@ -56,6 +56,14 @@ internal sealed class AufgabenleseRepository
          ORDER BY an.Kuerzel, h.Verweis;
         """;
 
+    // Eine Abfrage für alle Teilaufgaben in ihrer Reihenfolge, gleich teuer bei 0, 1 und 100 (R00051); die Obergrenze steht im Schreibweg.
+    private const string LiesTeilaufgabenInReihenfolge = """
+        SELECT t.Id, t.Text, t.Erledigt, t.Version
+          FROM dbo.AufgabeTeilaufgabe t
+         WHERE t.AufgabeId = @AufgabeId
+         ORDER BY t.Position;
+        """;
+
     // Eingerichtete in Anlegereihenfolge, entfernte (ohne Einrichtung) danach binär nach Schlüssel; „Fällig“ ist kein getragenes Signal.
     private const string LiesSignaleMitEinrichtung = """
         SELECT s.Schluessel, e.Bezeichnung, e.Farbe
@@ -128,6 +136,14 @@ internal sealed class AufgabenleseRepository
         Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
         var eintraege = await sql.LiesAsync(LiesHerkunftMitKuerzel, parameter, leser => new Herkunftseintrag(leser.GetString(0), leser.GetString(1)), ct);
         return new Herkunftsliste(eintraege);
+    }
+
+    public async Task<Teilaufgabenliste> LiesTeilaufgabenAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
+        var eintraege = await sql.LiesAsync(LiesTeilaufgabenInReihenfolge, parameter,
+            leser => new Teilaufgabeneintrag(leser.GetGuid(0), leser.GetString(1), leser.GetBoolean(2), leser.GetInt32(3)), ct);
+        return new Teilaufgabenliste(eintraege);
     }
 
     public async Task<Aufgabensignalliste> LiesSignaleAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)

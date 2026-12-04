@@ -50,7 +50,7 @@ public sealed class AufgabensignaleLesenTests
         var ergebnis = await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString());
 
         Assert.That(Signale(Aufgabenlesewelt.Gelesen(ergebnis)), Has.Length.EqualTo(anzahl));
-        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(6), "Sichtbarkeit, Kopf, Zuständige, Felder, Herkunft, Signale");
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(7), "Sichtbarkeit, Kopf, Zuständige, Felder, Herkunft, Signale, Teilaufgaben (R00051)");
     }
 
     private static async Task GibSignaleAsync(Aufgabenlesewelt welt, Guid aufgabe, params string[] schluessel)

@@ -4,6 +4,7 @@ using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Lesen;
+using KanbanE.BL.Aufgaben.Teilaufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Benutzer.Anlegen;
@@ -68,6 +69,15 @@ public sealed class EreignisinhalteTests
         var signal = new AufgabensignalAendern(verbindung, welt.Uhr, verteiler);
         var signalGesetzt = await signal.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "fragen", Aufgabensignalrichtung.Setzen);
         var signalZurueck = await signal.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "fragen", Aufgabensignalrichtung.Zuruecknehmen);
+        var teilaufgaben = new TeilaufgabeAnlegen(verbindung, welt.Uhr, verteiler);
+        var teilaufgabeAngelegt = await teilaufgaben.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenanlage(null, "Plan prüfen"));
+        var teilaufgabe = ((Teilaufgabenergebnis.Angelegt)teilaufgabeAngelegt).Teilaufgabe.Id;
+        var zweiteAngelegt = await teilaufgaben.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenanlage(null, "Zweite"));
+        var zweiteTeilaufgabe = ((Teilaufgabenergebnis.Angelegt)zweiteAngelegt).Teilaufgabe.Id;
+        var teilaufgabeAendern = new TeilaufgabeAendern(verbindung, welt.Uhr, verteiler);
+        await teilaufgabeAendern.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenkennung(zweiteTeilaufgabe), new Teilaufgabenaenderung(null, null, new Teilaufgabennach(null), null));
+        await teilaufgabeAendern.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenkennung(teilaufgabe), new Teilaufgabenaenderung("Plan prüfen 2", true, null, null));
+        await teilaufgabeAendern.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenkennung(teilaufgabe), new Teilaufgabenaenderung(null, false, null, null));
         var ab = await new BenutzerAnlegen(repository, new GestelltesPasswortverfahren(), welt.Uhr)
             .AnlegenAsync(welt.Sa, new Benutzerrohangaben("anmeldung-ab2", "ab2", "Anna Berg", "Marke-7f3a-Passwort"));
         var setzen = new RechtSetzen(verbindung, welt.Uhr, verteiler);
@@ -97,7 +107,7 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
             "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
-            "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt"
+            "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
             Is.EquivalentTo(new[] { Beschreibung, "Login reparieren", "Login absichern", "2026-12-24" }), "Text unverändert, Beschreibung ohne alten Wert");
@@ -117,6 +127,8 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Where(wert => wert.Art == "aufgabe.herkunft").Select(wert => wert.Json),
             Is.EqualTo(new[] { $"{{\"anwendungId\":{kdId},\"verweis\":\"I0007\"}}", $"{{\"anwendungId\":{kdId},\"verweis\":\"I0007\"}}" }),
             "gesetzt (neuer Wert) und entfernt (alter Wert) per Id der Anwendung");
+        Assert.That(werte.Where(wert => wert.Art.StartsWith("teilaufgabe.", StringComparison.Ordinal)).Select(wert => wert.Json), Has.All.Matches<string>(wert => wert.Contains($"\"teilaufgabeId\":\"{teilaufgabe}\"") || wert.Contains($"\"teilaufgabeId\":\"{zweiteTeilaufgabe}\"")),
+            "Teilaufgaben stehen per Kennung der Teilaufgabe, nie per Position");
         Assert.That(werte.Where(wert => wert.Art == "aufgabe.signal").Select(wert => wert.Json),
             Is.EqualTo(new[] { $"{{\"signalId\":{fragen}}}", $"{{\"signalId\":{fragen}}}" }), "gesetzt und zurückgenommen per Id der Identität");
     }

@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Aufgaben/Teilaufgaben/Textregelfaelle.json" Link="Textregelfaelle.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../KanbanE.Web/wwwroot/kd-tokens.css" Link="kd-tokens.css" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

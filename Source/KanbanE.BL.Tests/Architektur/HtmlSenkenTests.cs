@@ -26,8 +26,20 @@ public sealed partial class HtmlSenkenTests
             ("board-rechte.js", """window.location.hash = "#/";"""),
             ("board-anlegen.js", "window.location.hash = ziel;"),
             ("board-sicht.js", "window.location.hash = gewuenscht;"),
-            ("markdown-senke.js", "zielDomElement.innerHTML = window.markdownHtml(text, ueberschriftstufe);")
+            ("markdown-senke.js", "zielDomElement.innerHTML = window.markdownHtml(text, ueberschriftstufe);"),
+            ("markdown-senke.js", "zielDomElement.innerHTML = window.markdownInline(text);")
         }));
+    }
+
+    // Das Teilaufgabenmodul ruft nur die Senke mit Rohtext (R00051, Angriffsmatrix I0104 G2): nie den Renderer selbst, nie HTML bauen.
+    [Test]
+    public void R9b_das_Teilaufgabenmodul_ruft_den_Renderer_nie_selbst()
+    {
+        var wurzel = Quelltext.Finde().Wurzel.FullName;
+        var modul = File.ReadAllText(Path.Combine(wurzel, "KanbanE.Web", "wwwroot", "aufgabe-teilaufgaben.js"));
+
+        Assert.That(modul, Does.Contain("markdownSenke.zeigeZeile(").And.Contain("markdownSenke.klartext("), "Positivkontrolle: das Modul nutzt die Senke");
+        Assert.That(modul, Does.Not.Contain("markdownInline").And.Not.Contain("markdownHtml").And.Not.Contain("markdownOhneMarken"));
     }
 
     [GeneratedRegex("""

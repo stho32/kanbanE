@@ -162,6 +162,7 @@ public class ArchitekturTests
             Path.Combine("Aufgaben", "AufgabeAnlegen.cs"),
             Path.Combine("Aufgaben", "Aufgabenherkunft", "AufgabenherkunftTransaktion.cs"),
             Path.Combine("Aufgaben", "Aufgabensignale", "AufgabensignalTransaktion.cs"),
+            Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortaenderung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortsetzung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.cs"),

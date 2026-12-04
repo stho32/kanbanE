@@ -45,7 +45,8 @@ public sealed class AufgabeLesen(string verbindung)
         var felder = await _aufgaben.LiesFelderAsync(sql, kennung, ct);
         var herkunft = await _aufgaben.LiesHerkunftAsync(sql, kennung, ct);
         var signale = await _aufgaben.LiesSignaleAsync(sql, kennung, ct);
-        var bild = new Aufgabenbild(kopf, zustaendige, herkunft, signale, boards, Ansichtenliste.Rechne(), Bearbeitungsrecht.Gilt(benutzer, boards), felder);
+        var teilaufgaben = await _aufgaben.LiesTeilaufgabenAsync(sql, kennung, ct);
+        var bild = new Aufgabenbild(kopf, zustaendige, herkunft, signale, boards, Ansichtenliste.Rechne(), Bearbeitungsrecht.Gilt(benutzer, boards), felder, teilaufgaben);
         return new Aufgabenleseergebnis.AufgabeGelesen(bild, Lesemass(sql));
     }
 
