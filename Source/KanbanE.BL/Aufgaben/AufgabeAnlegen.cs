@@ -23,11 +23,13 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
     public async Task<Aufgabenanlageergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenanfrage anfrage, CancellationToken ct = default)
     {
         var geprueft = PruefeEingabe(anfrage);
-        if (geprueft.Abweisung is not null)
+        var hatBoard = !string.IsNullOrEmpty(anfrage.Board);
+        if (!hatBoard)
         {
-            return geprueft.Abweisung;
+            return geprueft.Abweisung!;
         }
 
+        // Recht vor Wert (Angriffsmatrix F0020 F3): wer das Board nicht sehen oder nicht bearbeiten darf, bekommt über den Titel kein Urteil.
         var board = await _rechte.FindeSichtbaresAsync(benutzer, anfrage.Board!, ct);
         if (board is null)
         {
@@ -38,6 +40,11 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         if (!darfBearbeiten)
         {
             return new Aufgabenanlageergebnis.OhneBearbeitungsrecht(board.Id);
+        }
+
+        if (geprueft.Abweisung is not null)
+        {
+            return geprueft.Abweisung;
         }
 
         var gespeichert = await _sql.MitVerbindungAsync(verbindung,

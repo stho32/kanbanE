@@ -30,6 +30,7 @@ internal sealed partial class Beschreibungspruefung
         var proben = new Koerperproben(_api, instanz);
         await proben.PruefeAsync(dokument, proben.TasteDieEinzeilerAbAsync);
         proben.DannWurdeJedesEinzeiligeFeldAbgetastet();
+        proben.DannStehtJedeEinzeilerAbweisungOhneFehlschlagImProtokoll();
     }
 
     // R00060 K4, Angriffsmatrix I0207 E3: die Feldart je Zeichenkettenfeld jedes Körperschemas.
@@ -188,17 +189,26 @@ internal sealed partial class Beschreibungspruefung
             var weg = $"{beispiel.Weg.Methode} {pfad}";
             var vorher = await LesesichtAsync(dokument);
             var vorlage = JsonNode.Parse(vollstaendig)?.AsObject() ?? throw new InvalidOperationException("Beispielkörper fehlt.");
-            string[] verstoesse = [@"Al\u202Epha", @"Alpha\u200B", @"Al\u2028pha", @"Al\u0007pha"];
             var einzeilig = beispiel.Feldarten.Where(eintrag => eintrag.Art == Einzeilig).Select(eintrag => eintrag.Feld).ToHashSet();
             var felder = Zeichenkettenfelder(dokument, KoerperschemasAus(dokument)[beispiel.Weg]).Where(feld => einzeilig.Contains(feld.Name));
             foreach (var feld in felder)
             {
-                _einzeiligeFelder.Add($"{beispiel.Weg.Methode} {beispiel.Weg.Pfad} {feld.Name}");
+                var feldname = $"{beispiel.Weg.Methode} {beispiel.Weg.Pfad} {feld.Name}";
+                _einzeiligeFelder.Add(feldname);
+                var istVerweis = feld.Name == Repository;
+                if (istVerweis)
+                {
+                    _ausnahmen.Add(feldname);
+                }
+
+                // R00081 K3/K8: Füllzeichen und Kombinationszeichen ohne Träger gelten in jedem einzeiligen Feld, außer im Verweis „repository“.
+                var verstoesse = istVerweis ? VerstoesseGegenDenVerweis : VerstoesseGegenJedesFeld;
                 foreach (var verstoss in verstoesse)
                 {
                     var antwort = await api.SendeBytesAsync(beispiel.Weg.Methode, pfad, MitWert(vorlage, feld, verstoss), Sitzung(beispiel.Anonym));
                     var fall = $"{weg} {feld.Name} = {verstoss}: {antwort.Status} {antwort.Inhalt}";
                     Assert.That(antwort.Status, Is.EqualTo(400), fall);
+                    _einzeilerProben++;
                     var code = BeschreibungApi.LiesJson(antwort).GetProperty("fehler").GetString() ?? "";
                     var istCodeDesFelds = code.EndsWith("ungueltig", StringComparison.Ordinal) && code != "anfrage.ungueltig"
                         && code.Contains(feld.Name, StringComparison.Ordinal);
@@ -209,8 +219,23 @@ internal sealed partial class Beschreibungspruefung
             Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
         }
 
+        // Verweis, keine Anzeige (PO Zeile 168): „repository“ nimmt Füllzeichen an und wird nicht gekürzt; das prüft FuellzeichenFelderTests (E10).
+        private const string Repository = "repository";
+
+        private static readonly string[] VerstoesseGegenDenVerweis = [@"Al\u202Epha", @"Alpha\u200B", @"Al\u2028pha", @"Al\u0007pha"];
+
+        private static readonly string[] VerstoesseGegenJedesFeld =
+        [
+            ..VerstoesseGegenDenVerweis, @"\u3164", @"\u2800", @"\uFFA0", @"\u115F\u1160", @"Alpha\u3164\u034F", @"\u17B4\u3164Alpha"
+        ];
+
+        private readonly List<string> _ausnahmen = [];
+        private int _einzeilerProben;
+
         public void DannWurdeJedesEinzeiligeFeldAbgetastet()
         {
+            Assert.That(_ausnahmen, Is.EquivalentTo(new[] { "POST /api/anwendungen repository", "PUT /api/anwendungen/{kuerzel} repository" }),
+                "die benannte Ausnahme „repository“ steht mit Grund im Mitschnitt der Abtastung");
             var erwartet = Beispiele(this)
                 .SelectMany(beispiel => beispiel.Feldarten.Where(eintrag => eintrag.Art == Einzeilig)
                     .Select(eintrag => $"{beispiel.Weg.Methode} {beispiel.Weg.Pfad} {eintrag.Feld}"));
@@ -228,6 +253,17 @@ internal sealed partial class Beschreibungspruefung
 
             koerper[feld.Name] = wert;
             return Koerper.Text(koerper.ToJsonString().Replace("__einzeiler__", maskiert, StringComparison.Ordinal));
+        }
+
+        // H2: je Probe eine Abweisung mit dem Code des Felds im Mitschnitt (Positivkontrolle), nie ein Fehlschlag (kein 5xx).
+        public void DannStehtJedeEinzeilerAbweisungOhneFehlschlagImProtokoll()
+        {
+            var protokoll = instanz.Konsolenprotokoll();
+            var abweisungen = protokoll.Count(zeile => zeile.Ereignis == "anfrage.abgewiesen"
+                && (zeile.Text("grund") ?? "").EndsWith("ungueltig", StringComparison.Ordinal) && zeile.Text("grund") != "anfrage.ungueltig");
+            Assert.That(_einzeilerProben, Is.GreaterThan(0));
+            Assert.That(abweisungen, Is.GreaterThanOrEqualTo(_einzeilerProben), "Positivkontrolle: je Probe eine Abweisung mit dem Code des Felds");
+            Assert.That(protokoll.Where(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen").Select(zeile => zeile.Roh), Is.Empty);
         }
 
         public void DannStehtJedeAbweisungOhneFehlschlagImProtokoll()

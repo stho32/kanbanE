@@ -56,6 +56,47 @@ public sealed class KlassenpflegeBrowserTests
         Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[] { new Klassenzeile("alt", "Altwert", "blue") }));
     }
 
+    // R00081 K7 (B0803): ein Altwert mit Füllzeichen bleibt lesbar; wer nur die Farbe ändert, sieht den Fehler am Feld „Bezeichnung“, die Farbe bleibt.
+    [TestCase(false, 1120)]
+    [TestCase(true, 360)]
+    public async Task Wenn_Altwerte_mit_Fuellzeichen_nur_in_der_Farbe_geaendert_werden_dann_zeigt_die_Maske_den_Fehler_am_Feld_und_die_Farbe_bleibt(bool dunkel, int breite)
+    {
+        const string vergeben = "Die Bezeichnung ist schon vergeben. Groß- und Kleinschreibung zählt nicht.";
+        const string ungueltig = "Die Bezeichnung braucht 1 bis 60 Zeichen ohne Steuer- und Zeilenumbruchzeichen.";
+        await using var pflege = await Klassenpflege.GegebenEingerichteteInstanzAsync();
+        foreach (var klasse in new[] { new Klassenzeile("alpha", "Alpha", "amber"), new Klassenzeile("alt", "Alt", "amber"), new Klassenzeile("leer", "Leer", "amber") })
+        {
+            Assert.That((await pflege.LegeAnAsync(klasse)).Status, Is.EqualTo(201));
+        }
+
+        await pflege.GegebenDieBezeichnungAusDerVorversionAsync("alt", "Alpha\u3164");
+        await pflege.GegebenDieBezeichnungAusDerVorversionAsync("leer", "\u3164");
+        Assert.That(await pflege.LiesAsync(), Is.EqualTo(new[]
+        {
+            new Klassenzeile("alpha", "Alpha", "amber"), new Klassenzeile("alt", "Alpha\u3164", "amber"), new Klassenzeile("leer", "\u3164", "amber")
+        }), "Lesen: Zeichen für Zeichen unverändert");
+        await using var browser = await pflege.MeldeImBrowserAnAsync(dunkel, breite);
+        var klassen = browser.Klassen;
+        await klassen.OeffneUeberKontoAsync();
+        await klassen.PruefeTextAsync("Alpha\u3164");
+
+        await klassen.AendereNurDieFarbeAsync("Alpha\u3164", "Blau");
+
+        await klassen.PruefeBezeichnungsfehlerAmFeldAsync("Alpha\u3164", vergeben);
+        Assert.That((await pflege.LiesAsync()).Single(zeile => zeile.Schluessel == "alt"), Is.EqualTo(new Klassenzeile("alt", "Alpha\u3164", "amber")), "die Farbe bleibt amber");
+        await klassen.SpeichereDieBezeichnungAsync("Alpha alt");
+        Assert.That((await pflege.LiesAsync()).Single(zeile => zeile.Schluessel == "alt"), Is.EqualTo(new Klassenzeile("alt", "Alpha alt", "blue")));
+
+        await browser.NeuLadenAsync();
+        await klassen.OeffneUeberKontoAsync();
+        await klassen.AendereNurDieFarbeAsync("\u3164", "Blau");
+
+        await klassen.PruefeBezeichnungsfehlerAmFeldAsync("\u3164", ungueltig);
+        Assert.That((await pflege.LiesAsync()).Single(zeile => zeile.Schluessel == "leer"), Is.EqualTo(new Klassenzeile("leer", "\u3164", "amber")));
+        await klassen.SpeichereDieBezeichnungAsync("Leer");
+        Assert.That((await pflege.LiesAsync()).Single(zeile => zeile.Schluessel == "leer"), Is.EqualTo(new Klassenzeile("leer", "Leer", "blue")));
+    }
+
     // Muss 2 des UX-Reviews #193: die Feldmeldung wird als Alert angesagt (WCAG 4.1.3); Fokus und Entwurf bleiben im Feld.
     [TestCase(false, 1120)]
     [TestCase(true, 360)]

@@ -192,10 +192,12 @@ internal sealed class Klassenansicht(IPage seite)
         await Formulardialog.GetByRole(AriaRole.Button, new() { Name = "Änderung speichern", Exact = true }).ClickAsync();
     }
 
-    public async Task PruefeBezeichnungsfehlerAmFeldAsync(string bezeichnung)
+    public Task PruefeBezeichnungsfehlerAmFeldAsync(string bezeichnung) =>
+        PruefeBezeichnungsfehlerAmFeldAsync(bezeichnung, "Die Bezeichnung braucht 1 bis 60 Zeichen ohne Steuer- und Zeilenumbruchzeichen.");
+
+    public async Task PruefeBezeichnungsfehlerAmFeldAsync(string bezeichnung, string text)
     {
         var feld = Formulardialog.GetByLabel("Bezeichnung", new() { Exact = true });
-        const string text = "Die Bezeichnung braucht 1 bis 60 Zeichen ohne Steuer- und Zeilenumbruchzeichen.";
         await Expect(seite.Locator("#klasse-bezeichnung-fehler")).ToHaveTextAsync(text);
         await Expect(seite.GetByRole(AriaRole.Alert), "genau ein sichtbarer Alert, dem Feld zugeordnet (WCAG 4.1.3)").ToHaveCountAsync(1);
         await Expect(seite.GetByRole(AriaRole.Alert)).ToHaveTextAsync(text);
