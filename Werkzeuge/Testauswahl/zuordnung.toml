@@ -214,6 +214,14 @@ muster = "Source/KanbanE.AcceptanceTests/Treiber/Signal*"
 wirkung = "thema"
 thema = "Signale"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/info-bereich.js"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+# info-bereich.js verteilt die Aufgabenmeldungen an die Karten (I0070): KarteLiveImBrowserTests läuft mit.
+direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "KarteLiveImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/info-*"
 wirkung = "thema"
 thema = "Boards"
@@ -246,7 +254,7 @@ muster = "Source/KanbanE.Web/wwwroot/strom.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "KarteLiveImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/favicon.svg"
 wirkung = "stichprobe"
@@ -268,7 +276,7 @@ muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests"]
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests", "KarteLiveImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-*"
 wirkung = "thema"

@@ -196,3 +196,22 @@ name = "Treiber des Abschnitts Beschreibung"
 pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Beschreibungsabschnitt.cs"]
 direkt = ["BeschreibungImBrowserTests"]
 ausgang = 10
+
+# I0070/F0022: Das Live-Neuzeichnen der Karten hängt an diesen drei Dateien; bei einer reinen Einzeländerung fehlte die Klasse in der Auswahl.
+[[fall]]
+name = "I0070 – board-sicht.js zeichnet Karten live neu"
+pfade = ["Source/KanbanE.Web/wwwroot/board-sicht.js"]
+direkt = ["KarteLiveImBrowserTests"]
+ausgang = 10
+
+[[fall]]
+name = "I0070 – strom.js liefert die Aufgabenmeldungen der Karten"
+pfade = ["Source/KanbanE.Web/wwwroot/strom.js"]
+direkt = ["KarteLiveImBrowserTests"]
+ausgang = 10
+
+[[fall]]
+name = "I0070 – info-bereich.js verteilt die Aufgabenmeldungen an die Karten"
+pfade = ["Source/KanbanE.Web/wwwroot/info-bereich.js"]
+direkt = ["KarteLiveImBrowserTests"]
+ausgang = 10
