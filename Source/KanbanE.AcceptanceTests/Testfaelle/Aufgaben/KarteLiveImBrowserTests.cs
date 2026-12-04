@@ -1,4 +1,5 @@
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 
@@ -305,6 +306,30 @@ public sealed class KarteLiveImBrowserTests
         await antwort;
         await mi.WarteEinenZeichenschrittAsync();
         Assert.That(zaehler().Length, Is.InRange(1, 2));
+    }
+
+    // „Fremden Titel ändern; Spaltenlesung mit Timeout oder 503 beantworten. Keine Anlagebehauptung, Karte und Fokus bleiben erhalten.“
+    [TestCase(Ladeausfall.KeineAntwort)]
+    [TestCase(Ladeausfall.Serverfehler)]
+    [CancelAfter(120_000)]
+    public async Task B3_Wenn_das_Live_Nachlesen_scheitert_dann_behauptet_die_Sicht_keine_Anlage_und_Karte_und_Fokus_bleiben(Ladeausfall ausfall)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var jb = await fall.GegebenJbImBrowserAsync();
+        await jb.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await jb.LiveKarte.FokussiereAsync(fall.Login);
+        await jb.Boardsicht.LasseSpaltenlesenScheiternAsync("entwicklung", ausfall);
+
+        await fall.WennDerSuperadminDieFelderSetztAsync(fall.Login, new { titel = "Login absichern" });
+
+        await jb.LiveKarte.ZeigtSpaltenfehlerOhneAnlagebehauptungAsync("In Arbeit");
+        await jb.LiveKarte.KartenlinkHeisstAsync(fall.Login, "#1 Login reparieren");
+        await jb.LiveKarte.IstFokussiertAsync(fall.Login);
+
+        await jb.Boardsicht.HebeAbfangenAufAsync();
+        await jb.LiveKarte.LadeDieSpalteNeuAsync();
+        await jb.LiveKarte.KartenlinkHeisstAsync(fall.Login, "#1 Login absichern");
+        await jb.LiveKarte.ZeigtKeinenSpaltenfehlerAsync();
     }
 
     private static async Task SpeichereUndPruefeEigenesFeldAsync(Treiber.Anmeldeseite mi, Guid karte, string feld)

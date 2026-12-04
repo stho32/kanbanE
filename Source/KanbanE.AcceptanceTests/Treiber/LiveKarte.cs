@@ -167,6 +167,125 @@ internal sealed class LiveKarte(IPage seite)
         return lesungen.ToArray;
     }
 
+    // Zählt, wie oft der Knoten einer Bahn ersetzt wurde: dasselbe Neuzeichnen zweimal ist an der Zahl ablesbar, nicht am Endstand.
+    public Task BeobachteBahnersetzungenAsync() => seite.EvaluateAsync("""
+        () => {
+          window.bahnersetzungen = {};
+          const zaehle = eintraege => eintraege.forEach(eintrag => eintrag.removedNodes.forEach(knoten => {
+            if (knoten.classList?.contains("bahn")) {
+              window.bahnersetzungen[knoten.dataset.spalte] = (window.bahnersetzungen[knoten.dataset.spalte] || 0) + 1;
+            }
+          }));
+          window.bahnbeobachter?.disconnect();
+          window.bahnbeobachter = new MutationObserver(zaehle);
+          window.bahnbeobachter.observe(document.getElementById("bahnen"), { childList: true });
+          window.zaehleBahnersetzungen = () => zaehle(window.bahnbeobachter.takeRecords());
+        }
+        """);
+
+    public async Task<int> BahnersetzungenAsync(int spalte) => await seite.EvaluateAsync<int>(
+        "spalte => { window.zaehleBahnersetzungen(); return window.bahnersetzungen[spalte] || 0; }", spalte);
+
+    // Die Antwort auf die nächste Änderung einer Aufgabe kommt erst nach der Freigabe: der Server hat sie dann längst gespeichert.
+    // Die Seite sendet selbst (mit Sitzung und dem Schlüssel-Pin des Browsers) und hält, was der Server antwortet.
+    public async Task<(Task Angefragt, Action Freigeben)> HalteDieAntwortDerNaechstenAenderungAnAsync()
+    {
+        var angefragt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await seite.RouteAsync(new Regex("/api/aufgaben/[0-9a-f-]{36}$"), async route =>
+        {
+            if (route.Request.Method != "PATCH" || route.Request.Headers.ContainsKey("x-aenderungsprobe") || angefragt.Task.IsCompleted)
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            var antwort = await seite.EvaluateAsync<System.Text.Json.JsonElement>(
+                """
+                async ([url, body]) => {
+                  const r = await fetch(url, { method: 'PATCH', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'x-aenderungsprobe': '1' }, body });
+                  return { status: r.status, body: await r.text() };
+                }
+                """, new object?[] { route.Request.Url, route.Request.PostData });
+            angefragt.TrySetResult();
+            await freigabe.Task;
+            await route.FulfillAsync(new() { Status = antwort.GetProperty("status").GetInt32(), ContentType = "application/json",
+                Body = antwort.GetProperty("body").GetString() });
+        });
+        return (angefragt.Task, () => freigabe.TrySetResult());
+    }
+
+    public Task WarteAufBestaetigtenZugAsync() =>
+        Expect(seite.Locator("#board-ansage")).ToContainTextAsync("liegt jetzt in", new() { Timeout = 10_000 });
+
+    public Task SetzeFenstergroesseAsync(int breite, int hoehe) => seite.SetViewportSizeAsync(breite, hoehe);
+
+    public async Task<(string Name, string? Linie, bool Farbig)> SignalzeichenAsync(Guid aufgabe)
+    {
+        var zeichen = Karte(aufgabe).Locator(".signal-zeichen");
+        await Expect(zeichen).ToHaveCountAsync(1);
+        return (await zeichen.GetAttributeAsync("aria-label") ?? "",
+            await zeichen.EvaluateAsync<string?>("zeichen => zeichen.style.getPropertyValue('--signal-linie') || null"),
+            await zeichen.EvaluateAsync<bool>("zeichen => zeichen.classList.contains('signal-farbig')"));
+    }
+
+    public Task WarteAufSignalnamenAsync(Guid aufgabe, string name) =>
+        Expect(Karte(aufgabe).Locator(".signal-zeichen")).ToHaveAttributeAsync("aria-label", $"Signal: {name}");
+
+    public Task ZeigtSpaltenfehlerOhneAnlagebehauptungAsync(string spaltenname)
+    {
+        var meldung = seite.Locator("#board-spalte-fehler");
+        return Task.WhenAll(
+            Expect(meldung).ToBeVisibleAsync(),
+            Expect(meldung).ToContainTextAsync($"Die Spalte „{spaltenname}“ konnte nicht neu geladen werden."),
+            Expect(meldung).Not.ToContainTextAsync("angelegt"));
+    }
+
+    public Task ZeigtKeinenSpaltenfehlerAsync() => Expect(seite.Locator("#board-spalte-fehler")).ToBeHiddenAsync();
+
+    public Task LadeDieSpalteNeuAsync() => seite.Locator("#board-spalte-neu").ClickAsync();
+
+    public async Task<Guid[]> KartenDerSpalteAsync(int spalte) =>
+        (await seite.Locator($".bahn[data-spalte='{spalte}'] a.karte-link").EvaluateAllAsync<string[]>(
+            "links => links.map(link => link.dataset.aufgabeLink)")).Select(Guid.Parse).ToArray();
+
+    // Setzt die Spalte auf eine Scrollhöhe und meldet, was danach noch gilt; der Zeichenschritt davor lässt eine Verschiebung sichtbar werden.
+    public async Task ScrolleDieSpalteAsync(int spalte, int scrollTop)
+    {
+        await seite.Locator($".bahn[data-spalte='{spalte}'] .karten").EvaluateAsync("(liste, oben) => { liste.scrollTop = oben; }", scrollTop);
+        await seite.EvaluateAsync("() => new Promise(fertig => requestAnimationFrame(() => requestAnimationFrame(fertig)))");
+    }
+
+    public Task<double> ScrollhoeheAsync(int spalte) =>
+        seite.Locator($".bahn[data-spalte='{spalte}'] .karten").EvaluateAsync<double>("liste => liste.scrollHeight");
+
+    public Task<double> ScrollTopAsync(int spalte) =>
+        seite.Locator($".bahn[data-spalte='{spalte}'] .karten").EvaluateAsync<double>("liste => liste.scrollTop");
+
+    // Abstand der Karte zur Oberkante der Liste: bleibt er gleich, bleibt die Karte für das Auge am Platz.
+    public Task<double> AbstandZurListeAsync(int spalte, Guid aufgabe) =>
+        seite.EvaluateAsync<double>("""
+            ([spalte, aufgabe]) => {
+              const liste = document.querySelector(`.bahn[data-spalte='${spalte}'] .karten`);
+              const karte = liste.querySelector(`a.karte-link[data-aufgabe-link='${aufgabe}']`).closest("li");
+              return karte.getBoundingClientRect().top - liste.getBoundingClientRect().top;
+            }
+            """, new object[] { spalte, aufgabe });
+
+    // Die erste Karte, die in der Liste (teilweise) sichtbar ist, von oben gezählt.
+    public async Task<Guid> ErsteSichtbareKarteAsync(int spalte) =>
+        Guid.Parse(await seite.EvaluateAsync<string>("""
+            spalte => {
+              const liste = document.querySelector(`.bahn[data-spalte='${spalte}'] .karten`);
+              const oben = liste.getBoundingClientRect().top;
+              const link = Array.from(liste.querySelectorAll("a.karte-link")).find(eintrag => eintrag.closest("li").getBoundingClientRect().bottom > oben + 1);
+              return link.dataset.aufgabeLink;
+            }
+            """, spalte));
+
+    public Task WarteAufKartentitelAsync(Guid aufgabe, string titel) =>
+        Expect(Karte(aufgabe).Locator(".titel")).ToHaveTextAsync(titel);
+
     private ILocator Kartenlink(Guid aufgabe) => seite.Locator($"a.karte-link[data-aufgabe-link='{aufgabe}']");
 
     private ILocator Karte(Guid aufgabe) => Kartenlink(aufgabe).Locator("..");

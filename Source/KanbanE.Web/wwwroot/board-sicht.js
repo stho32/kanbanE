@@ -11,6 +11,7 @@
   const neueAufgabeDomElement = document.getElementById("aufgabe-neu-knopf");
   const spaltenfehlerDomElement = document.getElementById("board-spalte-fehler");
   const spaltenfehlerTextDomElement = document.getElementById("board-spalte-fehler-text");
+  const spaltenfehlerAnlageDomElement = document.getElementById("board-spalte-fehler-anlage");
   const spaltenNeuDomElement = document.getElementById("board-spalte-neu");
   const FRIST_IN_MILLISEKUNDEN = 15000;
   const TIPP_ABSTAND_IN_PIXELN = 5;
@@ -798,10 +799,11 @@
     zeichneProjektion(gezeigtesBoard, betroffene);
   }
 
-  // Nach dem Anlegen wird nur die betroffene Spalte einmal neu gelesen; Fokus und Ansagen der Sicht bleiben.
+  // Nach dem Anlegen (nachAnlage) wird nur die betroffene Spalte einmal neu gelesen; Fokus und Ansagen der Sicht bleiben. Nur dann darf ein
+  // gescheitertes Lesen sagen, die Aufgabe sei angelegt.
   // Antwortet true, wenn die Sicht stimmt (gezeichnet oder von einem jüngeren Nachlesen überholt), false, wenn das Lesen scheiterte.
-  function aktualisiereSpalte(spalteId) {
-    return liesSpalteNeu(spalteId, true);
+  function aktualisiereSpalte(spalteId, nachAnlage = false) {
+    return liesSpalteNeu(spalteId, { zeichnen: true, nachAnlage });
   }
 
   function beiAufgabenaenderung(kennung) {
@@ -843,14 +845,14 @@
     try {
       do {
         lesung.nochmals = false;
-        await liesSpalteNeu(spalteId, true, true);
+        await liesSpalteNeu(spalteId, { zeichnen: true, wartetAufZugende: true });
       } while (lesung.nochmals && gezeigtesBoard === board);
     } finally {
       nachlesungen.delete(spalteId);
     }
   }
 
-  async function liesSpalteNeu(spalteId, sollZeichnen, wartetAufZugende = false) {
+  async function liesSpalteNeu(spalteId, { zeichnen, wartetAufZugende = false, nachAnlage = false }) {
     if (gezeigtesBoard === null) {
       return true;
     }
@@ -885,12 +887,12 @@
 
     const istListe = antwort.status === 200 && Array.isArray(antwort.inhalt.karten);
     if (!istListe) {
-      zeigeSpaltenfehler(spalteId, spalte.name);
+      zeigeSpaltenfehler(spalteId, spalte.name, nachAnlage);
       return false;
     }
 
     Object.assign(spalte, { anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten, weiter: antwort.inhalt.weiter });
-    if (sollZeichnen) {
+    if (zeichnen) {
       zeichneProjektion(gezeigtesBoard, [spalteId]);
     }
     vergissSpaltenfehler(spalteId);
@@ -966,11 +968,14 @@
     }
   }
 
-  // Die Anlage ist bestätigt, die Spalte zeigt sie aber noch nicht: der Mensch sieht es und kann das Nachlesen ohne neue Anlage wiederholen.
-  function zeigeSpaltenfehler(spalteId, name) {
-    fehlgeschlageneSpalten.set(spalteId, name);
-    const namen = Array.from(fehlgeschlageneSpalten.values()).map(function (eintrag) {
-      return "„" + eintrag + "“";
+  // Nach einer Anlage ist diese bestätigt, die Spalte zeigt sie aber noch nicht: der Mensch sieht es und kann das Nachlesen ohne neue
+  // Anlage wiederholen. Scheitert ein anderes Nachlesen (fremde Änderung, eigenes Feld), steht nur, dass die Spalte nicht neu geladen wurde.
+  function zeigeSpaltenfehler(spalteId, name, nachAnlage) {
+    fehlgeschlageneSpalten.set(spalteId, { name, nachAnlage: nachAnlage || fehlgeschlageneSpalten.get(spalteId)?.nachAnlage === true });
+    const eintraege = Array.from(fehlgeschlageneSpalten.values());
+    spaltenfehlerAnlageDomElement.textContent = eintraege.some(eintrag => eintrag.nachAnlage) ? "Die Aufgabe ist angelegt." : "";
+    const namen = eintraege.map(function (eintrag) {
+      return "„" + eintrag.name + "“";
     });
     if (namen.length === 1) {
       spaltenfehlerTextDomElement.textContent = "Die Spalte " + namen[0] + " konnte nicht neu geladen werden.";
@@ -987,7 +992,8 @@
     }
 
     if (fehlgeschlageneSpalten.size > 0) {
-      zeigeSpaltenfehler(Array.from(fehlgeschlageneSpalten.keys())[0], Array.from(fehlgeschlageneSpalten.values())[0]);
+      const [erste, eintrag] = Array.from(fehlgeschlageneSpalten)[0];
+      zeigeSpaltenfehler(erste, eintrag.name, eintrag.nachAnlage);
       return;
     }
 
@@ -1004,7 +1010,7 @@
   }
 
   function ladeFehlgeschlageneSpaltenNeu() {
-    Array.from(fehlgeschlageneSpalten.keys()).forEach(aktualisiereSpalte);
+    Array.from(fehlgeschlageneSpalten).forEach(([spalteId, eintrag]) => aktualisiereSpalte(spalteId, eintrag.nachAnlage));
   }
 
   // Der Server datiert die Verarbeitung, nicht die Anzeige: Merk-Anfragen gehen nacheinander in Anzeige-Reihenfolge
@@ -1186,7 +1192,7 @@
     }
 
     if (istBestaetigt || antwort.status === 0) {
-      await Promise.all(Array.from(betroffeneSpalten, id => liesSpalteNeu(id, false)));
+      await Promise.all(Array.from(betroffeneSpalten, id => liesSpalteNeu(id, { zeichnen: false })));
       if (gezeigtesBoard === board) {
         zeichneProjektion(board, betroffeneSpalten);
       }

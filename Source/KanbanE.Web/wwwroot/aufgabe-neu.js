@@ -191,7 +191,7 @@
   }
 
   function zeigeAngelegt(aufgabe, offenLassen) {
-    const gelesen = kanbanE.boardsicht.aktualisiereSpalte(spalteDerAntwort(aufgabe));
+    const gelesen = kanbanE.boardsicht.aktualisiereSpalte(spalteDerAntwort(aufgabe), true);
     if (!offenLassen) {
       schliesse();
       return;
