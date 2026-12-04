@@ -212,7 +212,7 @@ public class ArchitekturTests
 
     private static Regex UmgehungDerHistorie()
     {
-        const string historie = @"(?:AufgabeEreignis|Spaltenwechsel|BoardEreignis|BenutzerEreignis)(?:_Unveraenderlich)?\b";
+        const string historie = @"(?:AufgabeEreignis|Spaltenwechsel|BoardEreignis|BenutzerEreignis|PersonEreignis)(?:_Unveraenderlich)?\b";
         const string umgehung = @"\b(?:TRUNCATE\s+TABLE|DISABLE\s+TRIGGER|DROP\s+TRIGGER|ALTER\s+TRIGGER|SWITCH|sp_rename|DROP\s+TABLE|(?<!\bINSERT\s+)INTO)\b";
         return new Regex($@"{umgehung}[^;]*?{historie}|{historie}[^;]*?\b(?:DISABLE\s+TRIGGER|SWITCH)\b",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

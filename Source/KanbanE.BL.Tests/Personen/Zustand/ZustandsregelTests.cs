@@ -8,6 +8,7 @@ namespace KanbanE.BL.Tests.Personen.Zustand;
 public sealed class ZustandsregelTests
 {
     private const int PersonId = 4;
+    private const string Name = "Entwickler";
 
     // Je Zeile: Aufrufer ist Superadmin, Art, Benutzer der Person → Ausgang, wenn die Rechte- und Benutzerfrage keinen Wechsel verbietet.
     // Der Ausgang „Weiter“ heißt: der Zustand entscheidet zwischen Setzen und Unveraendert.
@@ -47,7 +48,7 @@ public sealed class ZustandsregelTests
                     ausgang = verboten;
                 }
 
-                var merkmale = new Personenmerkmale(PersonId, rechtezeile.Art, rechtezeile.Benutzer, zustandszeile.Heute);
+                var merkmale = new Personenmerkmale(PersonId, Name, rechtezeile.Art, rechtezeile.Benutzer, zustandszeile.Heute);
                 yield return new TestCaseData(rechtezeile.Superadmin, merkmale, zustandszeile.Ziel, ausgang)
                     .SetName($"Superadmin={rechtezeile.Superadmin} {rechtezeile.Art} Benutzer={rechtezeile.Benutzer} {zustandszeile.Heute}->{zustandszeile.Ziel}");
             }
@@ -70,7 +71,7 @@ public sealed class ZustandsregelTests
     [Test]
     public void Wenn_der_Aufrufer_keinen_Menschen_stilllegen_darf_dann_haengt_die_Antwort_nicht_am_Zustand_des_Menschen()
     {
-        var aktiv = new Personenmerkmale(PersonId, Personenart.Mensch, Benutzerstand.Keiner, Personenzustand.Aktiv);
+        var aktiv = new Personenmerkmale(PersonId, Name, Personenart.Mensch, Benutzerstand.Keiner, Personenzustand.Aktiv);
         var still = aktiv with { Zustand = Personenzustand.Stillgelegt };
 
         foreach (var ziel in new[] { Personenzustand.Aktiv, Personenzustand.Stillgelegt })

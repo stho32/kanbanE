@@ -4,7 +4,7 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Personen;
 
-public sealed class PersonenRepository
+public sealed partial class PersonenRepository
 {
     private const int Obergrenze = 1000;
     private const string SchluesselDesKuerzels = "UQ_Person_Kuerzel";
