@@ -13,6 +13,8 @@ internal sealed partial class Benutzermaske
             ausloeser = Feld("name");
         }
 
+        var kuerzelabweisung = seite.WaitForResponseAsync(antwort => antwort.Request.Method == "POST"
+            && new Uri(antwort.Url).AbsolutePath == "/api/benutzer", new() { Timeout = 8000 });
         var anfragen = await SammleGesendeteKoerperAsync(async () =>
         {
             if (mitEnter)
@@ -39,6 +41,7 @@ internal sealed partial class Benutzermaske
 
             await WarteBisAsync(messung, 1200);
             await Expect(ausloeser).ToBeFocusedAsync(new() { Timeout = 150 });
+            Assert.That((await kuerzelabweisung).Status, Is.EqualTo((int)System.Net.HttpStatusCode.Conflict));
             await Expect(Feldfehler("kuerzel")).ToBeVisibleAsync();
             await Expect(Feld("kuerzel")).ToBeFocusedAsync();
         });
