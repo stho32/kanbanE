@@ -121,7 +121,7 @@ public sealed class EinzeilerFuellzeichenTests
     [Test]
     public void A10_Wenn_hinter_einem_Fuellzeichen_nur_ein_Kombinationszeichen_steht_dann_ist_der_Text_ungueltig([ValueSource(nameof(Fuellzeichen))] string x)
     {
-        string[] faelle = [x + "\u0301", " " + x + "\u0301 ", "\u0301", "\u0301" + x];
+        string[] faelle = [x + "\u0301", " " + x + "\u0301 ", "\u0301", "\u0301" + x, "\u0301" + x + "\u0301"];
 
         var urteile = faelle.Select(Einzeiler.Pruefe).ToArray();
 
