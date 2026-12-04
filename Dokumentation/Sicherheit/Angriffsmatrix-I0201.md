@@ -2,6 +2,7 @@
 
 **Karte**: #212 (I0201 B0773–B0780) · **Anforderung**: [R00078](../../Anforderungen/R00078-kuerzel-einer-anwendung-aendern.md) (K1–K6) · **Grundlage**: ADR-0049 (Herkunft per `AnwendungId`), ADR-0040 (Anwendungskürzel eigener Namensraum), [Angriffsmatrix-I0199](Angriffsmatrix-I0199.md) (Vorbild Personen: Recht, Orakel, Register, Wettlauf — hier nur, was die Anwendung anders macht), [Angriffsmatrix-I0108](Angriffsmatrix-I0108.md) (Herkunft: Element im Pfad, Sperrreihenfolge E6, binärer Vergleich E8), PO `AI-Team/po-entscheidungen.md` Z. 165–167 (abgelöstes Kürzel für immer gesperrt, aktuelles einer entfernten Anwendung wird frei; Zählung Titel/Beschreibung je Aufgabe einmal, Info-Bereich, Herkunft je Aufgabe einmal, keine Kommentare), Berichte `212-planer-1`, `212-product-owner-1`, `202-security-reviewer-2` (Härtung: Zählung ohne Schreibsperren)
 **Stand**: `karte/212` @ `45623e1` (vor dem Bau) · **Verfasst**: security-reviewer, Lauf 212-security-reviewer-1, 2026-12-03
+**Nachtrag #228**: Abschnitt G (Bestätigung an die Anwendung binden: Vertrag `ETag`/`If-Match` als Regression, Austausch im Fenster zwischen Vorprüfung und Registersperre, B0828) · `karte/228` @ `3dcb61f8` · security-reviewer, Lauf 228-security-reviewer-1, 2026-12-04
 **Zweck**: Abnahme für den Bau. Jede **Muss**-Zeile baut der entwickler als Test zuerst (jede war einmal rot, am heutigen Stand oder als Mutant); „je Variante“ heißt: die ganze Aufzählung ist **ein** Testfall aus einer Tabelle (Allquantor). **Sollte** hält nichts auf. Muss ist, was die Grenze „nur Superadmin mit Sitzung“ umgeht oder ein Orakel über fremde Boards öffnet, ein abgelöstes Kürzel wieder frei macht oder an einem Eingang auflöst, Personen- und Anwendungskürzel vermengt, ohne Bestätigung schreibt, das Entfernen einer Anwendung bricht, einen Teilstand oder einen 500 hinterlässt oder ein Kriterium von R00078 wörtlich verletzt.
 
 ## Schutzziel
@@ -155,7 +156,78 @@ Kestrel (geprobt in #108): `%2F` bleibt kodiert, alles andere wird **einmal** de
 | O4 | Doppelklick, verzögerter Server | SA (B) | „Kürzel ändern“ zweimal, Server 2 s verzögert | genau ein `PUT`; späte Antwort einer verworfenen Eingabe überschreibt nichts | B | Muss | — |
 | O5 | Offenes Fenster mit altem Kürzel | MI (B) | Fenster „Login reparieren“ vor K2 offen, `kd:I0007` entfernen | ein `DELETE` mit `kd%3AI0007` → 400, Meldung in Worten im Abschnitt „Herkunft“, danach Neulesen zeigt `kx:I0007`; **kein** zweites `DELETE` mit `kx:I0007` ohne Zutun (nie stilles Umleiten im Browser) | B | Muss | Fenster liest nach einer 400 neu (Planer) |
 
-## Mutanten-Vorschläge (je einzeln, Suite muss rot werden; danach `git checkout HEAD -- <pfad>` + `touch`, erzwungener Neubau)
+## G — Bestätigung an die Anwendung binden: Stand und Austausch im Fenster (Nachtrag #228, B0828 unter I0201; Gegenstück I0227 B0824–B0827)
+
+**Stand des Vertrags** (gebaut in #212 auf `main`, hier bisher nur im Bericht `212-entwickler-5`): `GET …/kuerzel-folgen` nennt `ETag: "anwendung-<AnwendungId>"`; `PUT …/kuerzel` mit `If-Match` weist einen Stand ab, der nicht die Anwendung unter dem Kürzel meint, mit **412 `anwendung.ausgetauscht`**, nichts geschrieben; ohne `If-Match` bleibt es beim Kürzel im Pfad. **Lücke (CR-M1 aus `212-code-reviewer-2`)**: der Stand wird nur in der **Vorprüfung** verglichen (`AnwendungskuerzelAendern.cs:34–38`, ungesperrte Lesung); unter der Registersperre prüft `WechsleUnterSperreAsync` nur noch „besteht die Anwendung mit dieser Id noch unter dem Kürzel“ (`AnwendungskuerzelRepository.cs:91–97`) und meldet sonst `anwendung.unbekannt` → **404 statt 412**. Der Browser sagt dann fälschlich, die Anwendung sei „nicht mehr verfügbar“, obwohl `kd` existiert. **B0828**: der erwartete Stand reicht bis in `WechsleUnterSperreAsync`; ist die Id dort eine andere, gilt **412**; gibt es das Kürzel gar nicht mehr, bleibt es bei **404**. Geschrieben wird in keinem der Fälle an der Ersatzanwendung (die Id-Prüfung bleibt, auch **ohne** `If-Match`).
+
+**Einordnung**: kein Angriffsweg über die Anwendung (Austausch ist ein regulärer Weg des Superadmin: entfernen, neu anlegen), sondern eine falsche Auskunft im Wettlauf; der Schutz vor dem Fehlschreiben hält heute. Die Zeilen G20–G29 sind deshalb **Muss**, wo das Kriterium „412 statt 404“ der Abnahme-Probe verletzt wird oder die Ersatzanwendung geschrieben würde; das Übrige ist Regression oder Sollte.
+
+**Heute** (am Code `3dcb61f8` und im Bericht `212-code-reviewer-2`, dort mit eigener SQL-Probe geprobt: **404 `anwendung.unbekannt`**, Ersatzanwendung bleibt `kd`; hier nicht neu gefahren, Rechnerlast nahe der Grenze, kein Build). Tests des Vertrags liegen vor: `AnwendungskuerzelStandApiTests` (fremder Stand, `*`, leer, `"anwendung-0"`, `"anwendung-x"`, ungequotet, `W/…`, ohne Kopf, unbekannte Anwendung), `AnwendungskuerzelAendernTests` (Interactor).
+
+**Testwelt**: wie oben (`gw` Id 1, `5` Id 2, `kd` Id 3, `kdabcdef` Id 4); Ersatz „Andere Anwendung“ unter `kd` bekommt eine neue Id (5, Identity). Stände: `"anwendung-1"` … `"anwendung-4"`.
+
+### Kontrollpaar-Nachtrag (zuerst grün)
+
+| # | Variante | Akteur | Aufruf | erwartet | Linie | heute |
+|---|---|---|---|---|---|---|
+| KG1 | Folgen mit Stand | SA | `GET /api/anwendungen/kd/kuerzel-folgen?neu=kx` | 200, genau ein `ETag: "anwendung-3"`, Rumpf nur die drei Zahlen | L1, L2 | grün |
+| KG2 | Wechsel mit richtigem Stand | SA | `PUT kd/kuerzel` `If-Match: "anwendung-3"` `{"neu":"kx","bestaetigt":true}` | 200 wie K2 | L1, L2 | grün |
+| KG3 | Ohne `If-Match` | SA | wie K2 | 200 wie heute | L1, L2 | grün |
+
+### G1–G9 Vertrag (Regression, Klasse wie I0199 G1–G19 mit Präfix `anwendung-`)
+
+Ein gemeinsamer Tabellentest über **beide** Ziele (Anwendung, Person) mit dem Präfix je Ziel, damit der Vertrag nicht auseinanderläuft; die Varianten stehen in Angriffsmatrix-I0199 G11–G16 und gelten hier mit den Ids und Kürzeln dieser Welt.
+
+| # | Variante | Akteur | Aufruf | erwartet (danach) | Linie | M/S | heute |
+|---|---|---|---|---|---|---|---|
+| G1 | Stand je Anwendung | SA | Folgen für `gw`, `5`, `kd`, `kdabcdef` | je `"anwendung-<Id>"` mit der **Id** (nicht Kürzel, Name, Repository, `neu`); verschieden; nach K2 derselbe Stand für `kx` | L1, L2 | Muss | grün |
+| G2 | Fremder Stand, Kreuzprodukt | SA | `PUT {z}/kuerzel` für jedes `z` ∈ {`gw`, `5`, `kd`, `kdabcdef`} mit dem Stand jeder anderen Anwendung (4 × 3 Paare) | 412 `anwendung.ausgetauscht`, Zustand unverändert (`Anwendung`, Register, `AufgabeHerkunft`, `AufgabeEreignis`, `Kuerzelregister` der Personen) | L1, L2 | Muss | grün (zwei Paare getestet) |
+| G3 | Falsch geformt (Allquantor) | SA | `*`, leer, `"anwendung-0"`, `"anwendung-x"`, `anwendung-3`, `W/"anwendung-3"` (**vorhanden**); neu: `"anwendung-03"`, `"anwendung-+3"`, `"anwendung-3 "`, `"anwendung-99999999999"`, `"Anwendung-3"`, arabisch-indische und Vollbreite-Ziffern, `"person-3"` (**Namensraum**: Person 3 und Anwendung 3), `"3"` | je 412, nie 500, nichts geschrieben; Mutanten „`int.Parse`“, „`StartsWith`“, „`Trim()`“ → rot | L1, L2 roh | Muss | die sechs vorhandenen grün; die neuen grün **am Code** (`!=` auf der Zeichenkette, `AnwendungskuerzelAendern.cs:35`), Tests fehlen |
+| G4 | Mehrere Angaben, Köpfe, Länge | SA | `"anwendung-3", "anwendung-3"`; zwei Köpfe; `If-Match:` ohne Wert (rohe Verbindung); Kopfname klein; 16 KiB und 40 KiB | Liste, zwei Köpfe, leer: 412 (strikt, E7/E8 der Matrix I0199); Kopfname beliebig: 200; Länge: 412 bzw. 431, nie 500 | L2 roh | Muss | grün am Code (`Headers.IfMatch.ToString()`), Tests fehlen |
+| G5 | ETag nur an der 200 der Folgen | SA, MI, A0 | alle Antworten außer „Folgen 200“ (GET 400/403/404/409, PUT 200/400/403/404/409/412/413/415) | kein `ETag`, im Rumpf nirgends `anwendung-`; Mutant „Kopf vor der Prüfung“ → rot | L1, L2 | Muss | grün (am Code `MitStand`) |
+| G6 | Reihenfolge (Allquantor) | A0, PW, SK, MI, SA | `PUT` mit fremdem Stand und je einem zweiten Fehler: ohne Anmeldung, Passwortpflicht, Key, `mi`, fremde `Origin`, `Content-Type`, 1-MiB-Körper, `{"neu":5}`, Pfad `zz`/`KD`/`kd%20`/abgelöstes `kd`, `neu` `KX`/`kd`/vergeben (`gw`), `bestaetigt` fehlt | 401/403 **vor** allem · 415 · 413 · 400 `anfrage.ungueltig` · **404 `anwendung.unbekannt`** · **412** vor `anwendung.kuerzel-ungueltig`, `kuerzel.unveraendert`, 409 und `kuerzel.unbestaetigt`; mit **richtigem** Stand dieselben Zeilen wie A5/N | L1, L2 | Muss | grün am Code (`AnwendungskuerzelAendern.cs:20–44`), Test der Reihenfolge fehlt |
+| G7 | Stand verrät Nicht-Superadmin nichts | MI, JB, SK, AG | `PUT kd/kuerzel` mit richtigem, fremdem und ohne Stand | alle drei byte-gleich 403 (A1/A2), Abfragezähler 0; kein `ETag` an `GET` (G5) | L1, L2 | Muss | grün (Regression) |
+| G8 | Gestalt der 412 | SA | alle Ursachen (G2–G4, G20–G23) | Rumpf **genau** `{"fehler":"anwendung.ausgetauscht"}`; kein `ETag`; `Cache-Control: no-store`, `nosniff`; **byte-gleich** über alle Ursachen (kein Orakel, ob fremd, unlesbar oder ausgetauscht); kein Echo von Kürzel, Name, Repository, Stand | L2 | Muss | grün am Code (`Abweisen`), Test auf Gleichheit fehlt |
+| G9 | Äquivalenz mit richtigem Stand (Allquantor) | SA | jede Zeile der Tabellen A, P, N, F, R, Z, H dieser Matrix mit Wechsel, doppelt: ohne `If-Match` und mit richtigem Stand | Status, Rumpf, Zähler gleich; Mutant „Stand pflichtig“ → rot | L1, L2 | Muss | grün |
+
+### G20–G29 Austausch im Fenster (B0828) — Schwerpunkt
+
+Neuer Haken `vorDerRegistersperre` im `AnwendungskuerzelRepository` (Vorbild `vorDemSchreiben`, Standard ohne Wirkung): er hält den `PUT` **nach der Vorprüfung** und **vor** `ZaehleUnterSperreAsync` — das heutige `vorDemSchreiben` sitzt dahinter und kann das Fenster nicht öffnen. Alle Zeilen: echte Datenbank, RCSI, L1 mit Haken; der Austausch geschieht über die Wege der Anwendung (`DELETE /api/anwendungen/kd` ohne Herkunft, dann `POST` „Andere Anwendung“ unter `kd`), nicht über SQL.
+
+| # | Variante | Akteur | Aufruf | erwartet (danach) | Linie | M/S | heute |
+|---|---|---|---|---|---|---|---|
+| G20 | **Abnahme-Probe wörtlich** | SA | Gegeben `kd` „kanbanD“ und der Stand der Warnung; `PUT kd→kx` mit gültigem `If-Match` **anhalten** nach der Vorprüfung, vor der Registersperre; `kd` regulär entfernen, als „Andere Anwendung“ neu anlegen; `PUT` freigeben | **412 `anwendung.ausgetauscht`**; die Ersatzanwendung heißt weiter `kd` und bleibt „Andere Anwendung“; kein Registereintrag als abgelöst (Zähler 0); `Anwendung`, Register, Herkunft, Ereignisse bis auf Entfernen und Neuanlegen unverändert | L1 (Haken) | Muss | **rot: 404 `anwendung.unbekannt`** (Code-Review, geprobt dort; am Code `AnwendungskuerzelRepository.cs:96`) |
+| G21 | Nur entfernen | SA | wie G20, aber `kd` nur entfernen, nicht neu anlegen | **404 `anwendung.unbekannt`** (nicht 412: es gibt kein Kürzel mehr, das ausgetauscht sein könnte); nichts geschrieben | L1 (Haken) | Muss | grün |
+| G22 | Nichts austauschen | SA | wie G20 ohne Eingriff | 200; 1 Anwendung geändert, 1 abgelöstes Kürzel | L1 (Haken) | Muss | grün |
+| G23 | **Ohne `If-Match` im Fenster** | SA | wie G20 ohne Kopf | **404 `anwendung.unbekannt`**; die Ersatzanwendung wird **nie** umbenannt (`Anwendung` Zeile der Ersatz unverändert, Register unverändert) — die Id-Prüfung unter der Sperre bleibt unabhängig vom Stand; Mutant „`zielBestehtNoch` entfernt“ → 200 und die Ersatz heißt `kx` → rot | L1 (Haken) | Muss | grün (404) |
+| G24 | Mehrfacher Austausch | SA | wie G20, im Fenster zweimal entfernen und neu anlegen (Ids 5, 6) | 412; Ersatz (Id 6) unverändert | L1 (Haken) | Sollte | rot (404) |
+| G25 | Umbenennung statt Austausch im Fenster | SA | im Fenster `kd→kx` committet (dieselbe Anwendung, Id 3) | **404** `anwendung.unbekannt` (das Kürzel `kd` gibt es nicht mehr; die Anwendung ist nicht ausgetauscht — 412 wäre die falsche Auskunft); abgelöst genau `kd`; Regression F7 | L1 (Haken) | Muss | grün |
+| G26 | Stand vor Vergabe im Fenster | SA | wie G20, im Fenster zusätzlich `neu` (`kx`) durch Anlegen vergeben | **412** (der Stand wird unter der Sperre vor der Vergabe geprüft, wie in der Vorprüfung), nicht 409 | L1 (Haken) | Sollte | rot (404) |
+| G27 | Stand der künftigen Ersatz | SA | `PUT kd/kuerzel` mit `"anwendung-5"` (der Id, die die Ersatz bekommen wird), angehalten wie G20; Austausch im Fenster; freigeben | 412 (der Pfad löste in der Vorprüfung auf Id 3 auf, der Stand nennt 5; der spätere Austausch ändert daran nichts); nie 200, Ersatz unverändert | L1 (Haken) | Muss | grün (Vorprüfung) |
+| G28 | Vergleich unter derselben Sperre | SA, OP | Haken `vorDemSchreiben` halten; aus zweiter Verbindung `DELETE`/`UPDATE` an `dbo.Anwendung` mit `SET LOCK_TIMEOUT 0` | 1222 (die Tabellensperre aus E2 hält über Vergleich **und** Schreiben); Mutanten: Vergleich nur in der Vorprüfung (Zustand heute), Sperre vor dem Vergleich losgelassen → G20 rot | L1 (Haken) | Muss | Sperre vorhanden; Vergleich unter der Sperre **fehlt** |
+| G29 | **Invariante ohne Haken** | SA ×2 | 20 Läufe: `PUT kd/kuerzel` mit Stand gegen `DELETE kd` + `POST` „Andere Anwendung“ parallel, Reihenfolge abwechselnd | Ausgang ∈ {200, 404, 412}, **nie 500**, nie Verklemmungsopfer 1205 als 500; bei 404/412 heißt die Ersatz `kd` und ist unverändert; bei 200 trägt die **ursprüngliche** Anwendung (Id 3) `kx`; Positivkontrolle: mindestens je ein Lauf mit 200 und mit 404/412 in den 20 (sonst misst die Probe nichts) | L1 | Muss | — |
+
+### G30–G39 Protokoll, Oberfläche
+
+| # | Variante | Akteur | Aufruf | erwartet (danach) | Linie | M/S | heute |
+|---|---|---|---|---|---|---|---|
+| G30 | Protokoll | SA | Marke `Marke228x` als `If-Match`-Wert, als `neu`, als Pfad; über 200, 400, 403, 404, 409, 412 | `anwendung.kuerzel-geaendert anwendungId=… benutzerId=…` bei 200; bei Abweisungen nur der Grund (H1 gilt); **nie** Marke, Stand, Kürzel, Name; Positivkontrolle: Marke im gesendeten Request | L2 (Protokolldatei) | Muss | grün (H1) — Stand nicht geprüft |
+| G31 | Meldung bei 412 im Fenster | SA (B) | Dialog für `kd`; im Fenster Austausch wie G20 (Route hält den `PUT`); freigeben | der Dialog sagt den Anwendungssatz („…eine andere Anwendung…“), bietet nur „Liste neu laden“, genau ein `PUT`; **nicht** „nicht mehr verfügbar“ (der Satz zu `anwendung.unbekannt`); nach dem Neuladen zeigt die Liste `kd` „Andere Anwendung“ | B | Muss (Abnahme-Probe) | rot (Satz „nicht mehr verfügbar“) |
+| G32 | Satz zieht in den Auftrag (B0827) | SA (B) | Anwendungen, Personen, Benutzerverwaltung je mit dem Code des **eigenen** und des **anderen** Namensraums per Route | Anwendungen: nur der Anwendungssatz; Personen und Benutzerverwaltung: nur der Personensatz (I0199 G52); die Browser-Proben aus #212 (`PruefeAusgetauschteAnwendungNachWarnungAsync`, `UX_M1…`) bleiben unverändert grün; Mutant „Satz fehlt im Auftrag der Anwendungen“ → allgemeine Abweisung statt Satz → rot | B | Muss (Regression des Umbaus) | grün |
+
+## Mutanten-Vorschläge zu G (je einzeln, Suite muss rot werden; danach `git checkout HEAD -- <pfad>` + `touch`, erzwungener Neubau)
+
+| Wächter | Mutant | fängt |
+|---|---|---|
+| Stand unter der Sperre | erwarteter Stand wird nicht bis `WechsleUnterSperreAsync` durchgereicht (Zustand heute); Vergleich nach dem Schreiben; `aktuell is null` auch als „ausgetauscht“ gemeldet (G21 → 412 statt 404) | G20, G21, G26, G28 |
+| Id-Prüfung | `zielBestehtNoch` entfernt (Ersatz würde umbenannt, auch ohne `If-Match`) | G23, G29 |
+| Haken | Haken **hinter** der Registersperre eingebaut (öffnet das Fenster nicht) | G20 bleibt grün, der Test misst nichts: Kontrolle G22/G25 mit Haken an der Sollstelle |
+| Stand bilden/lesen | Parsen statt Zeichenkette; `*`/`W/` akzeptiert; Stand aus Kürzel/Name; gemeinsamer Präfix | G1, G3, G4 |
+| Antwort | `ETag` an der 412; Stand im Rumpf; unterschiedliche Rümpfe je Ursache | G5, G8 |
+| Reihenfolge | Stand nach dem neuen Kürzel oder vor dem Recht | G6, G7 |
+| Oberfläche | Satz im Baustein statt im Auftrag; `anwendung.unbekannt` statt `anwendung.ausgetauscht` | G31, G32 |
+
+## Mutanten-Vorschläge zu A–Z (je einzeln, Suite muss rot werden; danach `git checkout HEAD -- <pfad>` + `touch`, erzwungener Neubau)
 
 | Wächter | Mutant | fängt |
 |---|---|---|
@@ -177,6 +249,13 @@ Kestrel (geprobt in #108): `%2F` bleibt kodiert, alles andere wird **einmal** de
 - **E4 — Erwähnungsregel an den Rändern.** **Empfehlung**: wie bei Personen `LOWER(text) COLLATE Latin1_General_100_BIN2` mit `kd:%` und `%[^a-z0-9]kd:%` — `ＫＤ:` und `kd：` zählen nicht, `ékd:` zählt; eine Regel für Personen, Anwendungen und später I0066/I0095. Nicht sicherheitsrelevant (nur Zahl für den Superadmin).
 - **E5 — Herkunft im Wettlauf mit dem Wechsel.** Die Herkunft wird vor der Transaktion aufgelöst; eine Anfrage mit `kd:…`, die vor dem Wechsel aufgelöst und danach geschrieben wird, landet an derselben Anwendung. **Empfehlung**: so lassen — linearisiert am Zeitpunkt der Auflösung, und weil `kd` nie wieder vergeben wird, kann sie nie eine andere Anwendung treffen; F10 hält das als Sollte fest.
 
+### Entscheidungen zu G (mit Empfehlung)
+
+- **E6 — 412 nur, wenn die Id eine andere ist.** Wird die Anwendung im Fenster **umbenannt** (G25) oder **entfernt** (G21), gibt es das Kürzel nicht mehr: 404 `anwendung.unbekannt`, kein 412 — „ausgetauscht“ sagt, dass unter dem Kürzel jetzt eine andere Anwendung steht. **Empfehlung**: so (Abnahme-Probe aus `212-code-reviewer-2`: „Nur entfernen → 404; nichts austauschen → 200“). *Zur Kenntnis.*
+- **E7 — Die Id-Prüfung unter der Sperre bleibt unabhängig vom Stand** (G23): ohne `If-Match` im Fenster 404, nie ein Schreiben an der Ersatz. **Empfehlung**: der erwartete Stand ist nur die zusätzliche Auskunft; die Prüfung `aktuell.Id == ziel.Id` bleibt. *Zur Kenntnis.*
+- **E8 — Haken statt Rennen.** Das Fenster liegt zwischen Vorprüfung und Registersperre; ohne Haken ist es nicht reproduzierbar. **Empfehlung**: neuer Parameter `vorDerRegistersperre` (Standard `null`), nur in den Integrationstests gesetzt; G29 deckt das echte Rennen als Invariante ab (ohne Haken). *An den entwickler.*
+- **E9 — Beide Verträge gleich.** Strikte Zeichenkette, Reihenfolge, Gestalt der 412 und Protokoll sind für Anwendungen und Personen dieselbe Klasse (Matrix I0199 G, E7–E11). **Empfehlung**: ein gemeinsamer Tabellentest über beide Ziele (G1–G9), damit der Vertrag nicht auseinanderläuft. *An den entwickler.*
+
 ## Nicht abgedeckt
 
 - **L3 Proxy**: keiner im Projekt.
@@ -189,9 +268,22 @@ Kestrel (geprobt in #108): `%2F` bleibt kodiert, alles andere wird **einmal** de
 
 R00078 (K1–K6, Technische Überlegungen); WBS I0201 B0773–B0780; `AI-Team/po-entscheidungen.md` Z. 165–167; ADR-0040, ADR-0049; Berichte `212-planer-1`, `212-product-owner-1`, `202-security-reviewer-2`; Angriffsmatrix-I0199, -I0108; R00057 (`karte/203`, K1); Code `45623e1`: `Migrationen/0013_anwendung.sql`, `0018_verweise_per_primaerschluessel.sql`, `0021_aufgabe_herkunft.sql`, `0023_kuerzel_aenderbar.sql`, `Anwendungsregister/AnwendungRepository.cs`, `AnwendungsregisterPflegen.cs`, `Wertregeln.cs`, `Anwendungsauskunft.cs`, `Benutzer/Instanzrecht.cs`, `Aufgaben/Aufgabenherkunft/AufgabenherkunftAendern.cs`, `Aufgabenherkunftspruefung.cs`, `AufgabenherkunftTransaktion.cs`, `Ereignisse/EreignisRepository.cs`, `Personen/Kuerzelwechsel/KuerzelwechselRepository.cs`, `KanbanE.Web/Anwendungsregister/Anwendungsendpunkt.cs`, `Personen/Kuerzelendpunkt.cs`, `Protokoll/Pfadfeld.cs`, `Start/Webanwendung.cs`, `wwwroot/anwendungen.js`, `wwwroot/kuerzel-aendern.js`; OWASP ASVS 4.0.3 V4.1/V4.2 (Zugriff), V5.1 (Eingabe), V11.1.6 (Nebenläufigkeit); CWE-367 (TOCTOU), CWE-178, CWE-1289, CWE-203 (Orakel), CWE-176 (Unicode-Umwandlung).
 
+### Nicht abgedeckt (Nachtrag #228)
+
+- **Zeitverhalten des Vergleichs**: der Stand ist kein Geheimnis; keine Zeitprobe.
+- **Wiederverwendete Ids** (RESEED, IDENTITY_INSERT, Sicherung zurückspielen): kein Weg der Anwendung; die Proben vermeiden sie.
+- **Körperübertragung und Kopfgrenzen im Proxy**: kein Proxy im Projekt; Länge des Kopfes in G4.
+- **Herkunft setzen im Fenster** (F10) und **Personenweg** (I0199 G): eigene Zeilen dort.
+- **Demo-Instanz**: nicht geprobt (Auftrag); „heute“ am Code `3dcb61f8` und aus dem Bericht `212-code-reviewer-2`.
+
+### Quellen (Nachtrag #228)
+
+R00078 (K5, Technische Überlegungen: Austausch-Zusage nur in den Notizen), R00085 (Abhängigkeiten: Abnahme-Probe wörtlich); WBS `Dokumentation/Planung/kanbane.md` I0201 B0828, I0227; `.factory/laeufe/228-planer-1.md`, `212-entwickler-5.md`, `212-code-reviewer-2.md` (CR-M1); Code `3dcb61f8`: `KanbanE.BL/Anwendungsregister/Kuerzelwechsel/AnwendungskuerzelAendern.cs`, `AnwendungskuerzelRepository.cs:76–114`, `KanbanE.Web/Anwendungsregister/Anwendungskuerzelendpunkt.cs`, `wwwroot/kuerzel-aendern.js:14–18`, `anwendungen.js:181`; Tests `AnwendungskuerzelStandApiTests`, `AnwendungskuerzelAendernTests`; Angriffsmatrix-I0199 (Abschnitt G); RFC 9110 §13.1.1, §15.5.13; OWASP ASVS 4.0.3 V11.1.6; CWE-367 (TOCTOU).
+
 ## Änderungshistorie
 
 | Datum | Änderung | Grund |
 |---|---|---|
 | 2026-12-03 | Verfasst (Lauf 212-security-reviewer-1) | Abnahme für den Bau von #212 |
 | 2026-12-03 | N1 nach ADR-0052: einzelnes Surrogat im JSON-Körper (`"\ud800"`) aus N1 gestrichen; N1 gilt nur für dekodierbare, fachlich ungültige Werte (neu: `U+FFFD`, in der Abfrage auch `%ED%A0%80`, weil ASP.NET ungültiges UTF-8 zu U+FFFD dekodiert). Ungültiges Unicode im Körper steht unter N3 mit `400 anfrage.ungueltig`, ohne Feldcode | Widerspruch N1/N3 aus Lauf 212-entwickler-3: die gemeinsame JSON-Tür (ADR-0052, Qualitätsziel 1, „Code: immer `400 anfrage.ungueltig`, Ausnahmen: keine“) weist den Körper vor jedem Feldzugriff ab; beide Codes für dieselbe Antwort sind unmöglich. ADR bindet (Lauf 212-security-reviewer-2) |
+| 2026-12-04 | Nachtrag Abschnitt G (G1–G9 Vertrag als Regression, G20–G29 Austausch im Fenster mit Haken `vorDerRegistersperre`, G30–G32 Protokoll und Oberfläche, KG1–KG3, E6–E9, Mutanten zu G) (Lauf 228-security-reviewer-1) | B0828 unter I0201 (#228): Austausch zwischen Vorprüfung und Registersperre als 412 `anwendung.ausgetauscht` statt 404; Abnahme-Probe aus `212-code-reviewer-2` (CR-M1) wörtlich |
