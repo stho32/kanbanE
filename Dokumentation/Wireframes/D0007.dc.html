@@ -382,15 +382,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   outline:2px solid var(--kd-accent-ink);outline-offset:2px}
 .aufgabe-board .aufgabe-meta{font-size:11px;color:var(--kd-muted);overflow-wrap:anywhere}
 .aufgabe-board .aufgabe-chip{padding:0 5px;border:1px solid var(--kd-line);background:var(--kd-sunken)}
-.aufgabe-board .aufgabe-klasse-farbig{color:var(--kd-text);background:var(--kd-c-red);border-color:var(--kd-c-red-line)}
-.aufgabe-board .aufgabe-klasse-text{color:var(--kd-text);font-family:var(--kd-mono)}
-.aufgabe-board[data-theme="light"]{--kd-c-red:oklch(0.95 0.04 25);--kd-c-red-line:oklch(0.58 0.19 27);}
-.aufgabe-board[data-theme="dark"]{--kd-c-red:oklch(0.31 0.045 27);--kd-c-red-line:oklch(0.72 0.14 27);}
+.aufgabe-board .ka.aufgabe-karte-mit-klasse{background:var(--klasse-grund);border-inline-start:3px solid var(--klasse-linie)}
+.aufgabe-board .aufgabe-klasse-farbig{display:inline-flex;align-items:center;gap:4px;color:var(--kd-text)}
+.aufgabe-board .aufgabe-klasse-farbfeld{flex:none;inline-size:10px;block-size:10px;
+  background:var(--klasse-linie);border:1px solid var(--kd-text)}
+.aufgabe-board .aufgabe-klasse-text{padding:0 5px;color:var(--kd-text);font-family:var(--kd-mono);
+  border:1px dashed var(--kd-line-strong)}
+#aufgabe-kartenmetadaten [data-theme="light"]{--kd-c-red:oklch(0.95 0.04 25);--kd-c-red-line:oklch(0.58 0.19 27)}
+#aufgabe-kartenmetadaten [data-theme="dark"]{--kd-c-red:oklch(0.31 0.045 27);--kd-c-red-line:oklch(0.72 0.14 27)}
 
 
 /* I0110 · Palettenwerte unverändert aus kd-tokens.css; Kontrastmischung nur mit --kd-text. */
-.signale-bild,.signal-board{--kd-c-violet-line:oklch(0.54 0.15 300);--kd-c-grey-line:oklch(0.58 0.012 250)}
-:is(.signale-bild,.signal-board)[data-theme="dark"]{--kd-c-violet-line:oklch(0.72 0.14 300);--kd-c-grey-line:oklch(0.66 0.012 250)}
+.signale-bild,.signal-board,.kartenmetadaten-grenzfall{--kd-c-violet-line:oklch(0.54 0.15 300);--kd-c-grey-line:oklch(0.58 0.012 250)}
+:is(.signale-bild,.signal-board,.kartenmetadaten-grenzfall)[data-theme="dark"]{--kd-c-violet-line:oklch(0.72 0.14 300);--kd-c-grey-line:oklch(0.66 0.012 250)}
 .signal-violett{color:color-mix(in oklab,var(--kd-c-violet-line) 45%,var(--kd-text))}
 .signal-grau{color:color-mix(in oklab,var(--kd-c-grey-line) 45%,var(--kd-text))}
 #signale-karte .fall{min-width:0;max-width:100%}
@@ -449,17 +453,15 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   .kopf206-leiste .kopf206-rechts{flex:none;gap:0;padding:0}
   .kopf206-leiste .kopf206-konto{justify-content:center}
 }
-/* I0052: schmaler Ausschnitt einer Spalte; die Karte wächst mit ihrem Inhalt. */
-.aufgabe-board.kartenmetadaten-grenzfall .bahnen{height:auto}
+/* I0052: Die Ausschnitte wachsen mit den Karten. */
+#aufgabe-kartenmetadaten .bahnen{height:auto}
 .kartenmetadaten-grenzfall .bahn{flex:0 1 272px}
 .kartenmetadaten-grenzfall .aufgabe-meta>*{min-width:0;max-width:100%}
-/* Signalzeile aus I0110; die Palettenwerte entsprechen kd-tokens.css. */
-.kartenmetadaten-grenzfall[data-theme="light"]{--kd-c-violet-line:oklch(0.54 0.15 300)}
-.kartenmetadaten-grenzfall[data-theme="dark"]{--kd-c-violet-line:oklch(0.72 0.14 300)}
-.kartenmetadaten-grenzfall .signal-zeichen{display:flex;align-items:flex-start;gap:4px;margin:0;
-  font:inherit;overflow-wrap:anywhere;color:color-mix(in oklab,var(--kd-c-violet-line) 45%,var(--kd-text))}
-.kartenmetadaten-grenzfall .signal-zeichen svg{flex:none}
-.kartenmetadaten-grenzfall .signal-zeichen bdi{color:var(--kd-text)}
+#aufgabe-kartenmetadaten .kontrast-tabelle{max-width:100%;overflow-x:auto}
+#aufgabe-kartenmetadaten table{border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--kd-surface)}
+#aufgabe-kartenmetadaten caption{text-align:start;font-weight:600}
+#aufgabe-kartenmetadaten :is(th,td){padding:4px 8px;border:1px solid var(--kd-line)}
+#aufgabe-kartenmetadaten td{text-align:end}
 
 </style>
 </helmet>
@@ -5803,28 +5805,39 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <h3 class="bordtitel">Entwicklung</h3>
           <div class="bahnen">
             <section class="bahn">
-              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <h4 class="bahn-kopf">In Arbeit <span class="n">3</span></h4>
               <ol class="karten" aria-label="In Arbeit">
+                <li class="ka aufgabe-karte-mit-klasse" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+                  <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span><span class="aufgabe-klasse-farbfeld" aria-hidden="true"></span>Fehler</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
+                  </div>
+                </li>
                 <li class="ka">
-                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
-                <div class="r1 aufgabe-meta">
-                  <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
-                  <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
-                </div>
-                <div class="r1 aufgabe-meta">
-                  <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
-                  <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
-                </div>
-              </li>
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
+                  </div>
+                </li>
                 <li class="ka">
-                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
-                <div class="r1 aufgabe-meta">
-                  <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
-                </div>
-              </li>
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000003"><span class="nr">#3</span><span class="titel">Ohne Klasse</span></a>
+                </li>
               </ol>
             </section>
             <section class="bahn">
@@ -5848,28 +5861,39 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <h3 class="bordtitel">Entwicklung</h3>
           <div class="bahnen">
             <section class="bahn">
-              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <h4 class="bahn-kopf">In Arbeit <span class="n">3</span></h4>
               <ol class="karten" aria-label="In Arbeit">
+                <li class="ka aufgabe-karte-mit-klasse" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+                  <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span><span class="aufgabe-klasse-farbfeld" aria-hidden="true"></span>Fehler</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
+                  </div>
+                </li>
                 <li class="ka">
-                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
-                <div class="r1 aufgabe-meta">
-                  <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
-                  <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
-                </div>
-                <div class="r1 aufgabe-meta">
-                  <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
-                  <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
-                </div>
-              </li>
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
+                  </div>
+                </li>
                 <li class="ka">
-                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
-                <div class="r1 aufgabe-meta">
-                  <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
-                </div>
-              </li>
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000003"><span class="nr">#3</span><span class="titel">Ohne Klasse</span></a>
+                </li>
               </ol>
             </section>
             <section class="bahn">
@@ -5893,28 +5917,39 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <h3 class="bordtitel">Entwicklung</h3>
           <div class="bahnen">
             <section class="bahn">
-              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <h4 class="bahn-kopf">In Arbeit <span class="n">3</span></h4>
               <ol class="karten" aria-label="In Arbeit">
+                <li class="ka aufgabe-karte-mit-klasse" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+                  <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span><span class="aufgabe-klasse-farbfeld" aria-hidden="true"></span>Fehler</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
+                  </div>
+                </li>
                 <li class="ka">
-                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
-                <div class="r1 aufgabe-meta">
-                  <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
-                  <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
-                </div>
-                <div class="r1 aufgabe-meta">
-                  <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
-                  <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
-                </div>
-              </li>
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
+                  </div>
+                </li>
                 <li class="ka">
-                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
-                <div class="r1 aufgabe-meta">
-                  <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
-                </div>
-              </li>
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000003"><span class="nr">#3</span><span class="titel">Ohne Klasse</span></a>
+                </li>
               </ol>
             </section>
             <section class="bahn">
@@ -5938,28 +5973,39 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
           <h3 class="bordtitel">Entwicklung</h3>
           <div class="bahnen">
             <section class="bahn">
-              <h4 class="bahn-kopf">In Arbeit <span class="n">2</span></h4>
+              <h4 class="bahn-kopf">In Arbeit <span class="n">3</span></h4>
               <ol class="karten" aria-label="In Arbeit">
+                <li class="ka aufgabe-karte-mit-klasse" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
+                  <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span><span class="aufgabe-klasse-farbfeld" aria-hidden="true"></span>Fehler</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
+                  </div>
+                </li>
                 <li class="ka">
-                <a class="aufgabe-link zeigt-fokus" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
-                <div class="r1 aufgabe-meta">
-                  <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
-                  <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>ui</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>team:web</span>
-                </div>
-                <div class="r1 aufgabe-meta">
-                  <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
-                  <span class="mono"><span class="nur-screen">Herkunft: </span>kd:I0007</span>
-                </div>
-              </li>
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
+                    <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
+                  </div>
+                </li>
                 <li class="ka">
-                <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000002"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
-                <div class="r1 aufgabe-meta">
-                  <span class="aufgabe-klasse-text"><span class="nur-screen">Klasse: </span>feature</span>
-                  <span class="aufgabe-chip"><span class="nur-screen">Label: </span>backend</span>
-                </div>
-              </li>
+                  <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000003"><span class="nr">#3</span><span class="titel">Ohne Klasse</span></a>
+                </li>
               </ol>
             </section>
             <section class="bahn">
@@ -5973,7 +6019,7 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   </div>
   <h3 id="aufgabe-kartenmetadaten-ueberlaenge">Überlänge und gemeinsame Zeilenfolge mit I0110</h3>
   <p>Eine Spalte im Ausschnitt: 20 Labels mit je 50 Zeichen und ein Herkunftsverweis mit 100 Zeichen ohne Leerzeichen.
-    Die ruhende Fackel ist nur zum Abgleich mit <code>#signale-karte</code> dargestellt; sie bleibt Teil von I0110.</p>
+    Die ruhende Fackel ist nur zum Abgleich mit <a href="#signale-karte">dem Signalentwurf</a> dargestellt; sie bleibt Teil von I0110.</p>
   <div class="buehne">
     <figure class="fall" style="width:360px">
       <figcaption class="fall-titel">Überlänge · Hell · 360 px</figcaption>
@@ -5984,15 +6030,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
             <section class="bahn">
               <h4 class="bahn-kopf">In Arbeit <span class="n">1</span></h4>
               <ol class="karten" aria-label="In Arbeit">
-                <li class="ka">
+                <li class="ka aufgabe-karte-mit-klasse" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
                   <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="kartenmetadaten-signal-hell-360"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
-                  <p class="signal-zeichen" id="kartenmetadaten-signal-hell-360" role="img" aria-label="Signal: Ich habe Fragen">
+                  <p class="signal-zeichen signal-violett" id="kartenmetadaten-signal-hell-360" role="img" aria-label="Signal: Ich habe Fragen">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
                     <bdi>Ich habe Fragen</bdi>
                   </p>
                   <div class="r1 aufgabe-meta">
-                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span><span class="aufgabe-klasse-farbfeld" aria-hidden="true"></span>Fehler</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>01AnmeldungsintegrationOberflaechenregressionWebUI</span>
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>02AnmeldungsintegrationOberflaechenregressionWebUI</span>
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>03AnmeldungsintegrationOberflaechenregressionWebUI</span>
@@ -6016,6 +6066,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
                   </div>
                   <div class="r1 aufgabe-meta">
                     <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="mono"><span class="nur-screen">Herkunft: </span>kd:<bdi>QualitaetssicherungOberflaechenKompatibilitaetTestBoardOberflaecheAnmeldungKompatibilitaetRegression</bdi></span>
                   </div>
                 </li>
@@ -6034,15 +6086,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
             <section class="bahn">
               <h4 class="bahn-kopf">In Arbeit <span class="n">1</span></h4>
               <ol class="karten" aria-label="In Arbeit">
-                <li class="ka">
+                <li class="ka aufgabe-karte-mit-klasse" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
                   <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="kartenmetadaten-signal-dunkel-360"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
-                  <p class="signal-zeichen" id="kartenmetadaten-signal-dunkel-360" role="img" aria-label="Signal: Ich habe Fragen">
+                  <p class="signal-zeichen signal-violett" id="kartenmetadaten-signal-dunkel-360" role="img" aria-label="Signal: Ich habe Fragen">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
                     <bdi>Ich habe Fragen</bdi>
                   </p>
                   <div class="r1 aufgabe-meta">
-                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span><span class="aufgabe-klasse-farbfeld" aria-hidden="true"></span>Fehler</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>01AnmeldungsintegrationOberflaechenregressionWebUI</span>
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>02AnmeldungsintegrationOberflaechenregressionWebUI</span>
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>03AnmeldungsintegrationOberflaechenregressionWebUI</span>
@@ -6066,6 +6122,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
                   </div>
                   <div class="r1 aufgabe-meta">
                     <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="mono"><span class="nur-screen">Herkunft: </span>kd:<bdi>QualitaetssicherungOberflaechenKompatibilitaetTestBoardOberflaecheAnmeldungKompatibilitaetRegression</bdi></span>
                   </div>
                 </li>
@@ -6084,15 +6142,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
             <section class="bahn">
               <h4 class="bahn-kopf">In Arbeit <span class="n">1</span></h4>
               <ol class="karten" aria-label="In Arbeit">
-                <li class="ka">
+                <li class="ka aufgabe-karte-mit-klasse" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
                   <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="kartenmetadaten-signal-hell-320"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
-                  <p class="signal-zeichen" id="kartenmetadaten-signal-hell-320" role="img" aria-label="Signal: Ich habe Fragen">
+                  <p class="signal-zeichen signal-violett" id="kartenmetadaten-signal-hell-320" role="img" aria-label="Signal: Ich habe Fragen">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
                     <bdi>Ich habe Fragen</bdi>
                   </p>
                   <div class="r1 aufgabe-meta">
-                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span><span class="aufgabe-klasse-farbfeld" aria-hidden="true"></span>Fehler</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>01AnmeldungsintegrationOberflaechenregressionWebUI</span>
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>02AnmeldungsintegrationOberflaechenregressionWebUI</span>
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>03AnmeldungsintegrationOberflaechenregressionWebUI</span>
@@ -6116,6 +6178,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
                   </div>
                   <div class="r1 aufgabe-meta">
                     <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="mono"><span class="nur-screen">Herkunft: </span>kd:<bdi>QualitaetssicherungOberflaechenKompatibilitaetTestBoardOberflaecheAnmeldungKompatibilitaetRegression</bdi></span>
                   </div>
                 </li>
@@ -6134,15 +6198,19 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
             <section class="bahn">
               <h4 class="bahn-kopf">In Arbeit <span class="n">1</span></h4>
               <ol class="karten" aria-label="In Arbeit">
-                <li class="ka">
+                <li class="ka aufgabe-karte-mit-klasse" style="--klasse-grund:var(--kd-c-red);--klasse-linie:var(--kd-c-red-line)">
                   <a class="aufgabe-link" href="#/board/entwicklung/aufgabe/00000000-0000-4000-8000-000000000001" aria-describedby="kartenmetadaten-signal-dunkel-320"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
-                  <p class="signal-zeichen" id="kartenmetadaten-signal-dunkel-320" role="img" aria-label="Signal: Ich habe Fragen">
+                  <p class="signal-zeichen signal-violett" id="kartenmetadaten-signal-dunkel-320" role="img" aria-label="Signal: Ich habe Fragen">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2 2.5 2 4"/></svg>
                     <bdi>Ich habe Fragen</bdi>
                   </p>
                   <div class="r1 aufgabe-meta">
-                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span>bug</span>
+                    <span class="aufgabe-chip aufgabe-klasse-farbig"><span class="nur-screen">Klasse: </span><span class="aufgabe-klasse-farbfeld" aria-hidden="true"></span>Fehler</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="zust"><span class="nur-screen">Zuständig: </span>mi</span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>01AnmeldungsintegrationOberflaechenregressionWebUI</span>
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>02AnmeldungsintegrationOberflaechenregressionWebUI</span>
                     <span class="aufgabe-chip"><span class="nur-screen">Label: </span>03AnmeldungsintegrationOberflaechenregressionWebUI</span>
@@ -6166,6 +6234,8 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
                   </div>
                   <div class="r1 aufgabe-meta">
                     <span>Fällig: <time datetime="2026-12-24">24.12.2026</time></span>
+                  </div>
+                  <div class="r1 aufgabe-meta">
                     <span class="mono"><span class="nur-screen">Herkunft: </span>kd:<bdi>QualitaetssicherungOberflaechenKompatibilitaetTestBoardOberflaecheAnmeldungKompatibilitaetRegression</bdi></span>
                   </div>
                 </li>
@@ -6177,16 +6247,60 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
     </figure>
   </div>
   <ul>
-    <li>Eine bekannte Klasse (<code>bug</code>) trägt den Klassenfarbton des Boards.
-      Ein Klassenschlüssel, den das Board nicht führt (<code>feature</code>), bleibt als ungefärbter Text lesbar.
-      Labels und Herkunft sind Text, keine zusätzlichen Links; die Fälligkeit steht im deutschen Datumsformat.</li>
+    <li><b>Bekannte Klasse:</b> Karte auf <code>--klasse-grund</code>, Startkante 3 px in <code>--klasse-linie</code>,
+      übriger Rand 1 px in <code>--kd-line</code>. Der Chip zeigt „Fehler“ statt <code>bug</code>,
+      davor ein 10-px-Farbfeld in Linienfarbe mit 1 px Rand in <code>--kd-text</code>.
+      Hilfstechnik liest „Klasse: Fehler“, das Farbfeld ist dekorativ. Im Bau dieselbe Farbregel
+      <code>kanbanE.klassen.setzeFarbe</code> wie für die <a href="D0004.dc.html#klassen-liste">Kartenvorschau in D0004</a> verwenden.</li>
+    <li><b>Fremde oder keine Klasse:</b> Beide Karten liegen auf <code>--kd-surface</code> ohne Klassenkante.
+      Eine fremde Klasse zeigt nur ihren Schlüssel (<code>feature</code>) in Festschrift, mit
+      gestricheltem 1-px-Rand in <code>--kd-line-strong</code>, ohne Farbfeld oder Chipfüllung.
+      Ohne Klasse entfällt die Zeile.</li>
     <li><b>Gemeinsame Reihenfolge:</b> Nummer und Titel als ein Link → Signalzeile direkt darunter (nur I0110) →
-      Klasse, Zuständige und Labels in dieser Reihenfolge → Fälligkeit und Herkunft in dieser Reihenfolge.
-      Fehlende Angaben erzeugen keine Leerzeile.</li>
-    <li><b>Empfehlung zur Freigabe:</b> Alle Labels in Aufgabenreihenfolge anzeigen. Die Marken fließen in neue
+      Klasse → Zuständige → Labels → Fälligkeit → Herkunft. Fehlende Angaben erzeugen keine Leerzeile;
+      das Signal färbt die Karte nicht. Labels und Herkunft sind Text, keine zusätzlichen Links;
+      die Fälligkeit steht im deutschen Datumsformat.</li>
+    <li><b>Alle Labels</b> stehen in Aufgabenreihenfolge. Die Marken fließen in neue
       Zeilen; einzelne lange Labels und Verweise brechen bei Bedarf innerhalb des Worts um. Die Karte wächst
       nach unten; es wird nichts abgeschnitten, ausgeblendet oder seitlich gescrollt.</li>
   </ul>
+  <h3 id="kartenmetadaten-kontrast">Kontrast auf dem Klassengrund</h3>
+  <p>Alle Werte sind Kontrastverhältnisse zum Klassengrund (Mindestwert 3:1):
+    Farbfeldrand <code>--kd-text</code>, Ring des Kartenlinks <code>--kd-accent-ink</code>,
+    Signalzeichen als <code>color-mix(in oklab, var(--signal-linie) 45%, var(--kd-text))</code>.
+    Beim Signal steht je Zeile der kleinste Wert über alle 16 Signalfarben.
+    Der Farbfeldrand erreicht auf dem neutralen Chipgrund zusätzlich 13,82:1 (hell) und 15,07:1 (dunkel).</p>
+  <p>Gemessen im Browser mit den Projekt-Tokens aus <code>kd-tokens.css</code> und
+    <code>klassen.setzeFarbe</code> (Hexfarbe: 14&nbsp;% hell, 30&nbsp;% dunkel mit <code>--kd-surface</code>
+    in sRGB gemischt); aus gerendertem sRGB nach WCAG berechnet und auf zwei Nachkommastellen gerundet.</p>
+  <div class="kontrast-tabelle" tabindex="0" role="region" aria-labelledby="kartenmetadaten-kontrast">
+    <table>
+      <caption>Kontrastverhältnisse (:1) je Klasse und Thema</caption>
+      <thead>
+        <tr><th scope="col">Klassenfarbe</th><th scope="col">Rand hell</th><th scope="col">Fokus hell</th><th scope="col">Signal hell</th>
+          <th scope="col">Rand dunkel</th><th scope="col">Fokus dunkel</th><th scope="col">Signal dunkel</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">yellow</th><td>15,05</td><td>9,29</td><td>5,66</td><td>10,33</td><td>8,05</td><td>7,06</td></tr>
+        <tr><th scope="row">amber</th><td>14,24</td><td>8,79</td><td>5,35</td><td>10,43</td><td>8,13</td><td>7,13</td></tr>
+        <tr><th scope="row">orange</th><td>13,77</td><td>8,50</td><td>5,18</td><td>10,52</td><td>8,20</td><td>7,19</td></tr>
+        <tr><th scope="row">red</th><td>13,71</td><td>8,46</td><td>5,15</td><td>10,63</td><td>8,29</td><td>7,27</td></tr>
+        <tr><th scope="row">rose</th><td>13,80</td><td>8,51</td><td>5,19</td><td>10,63</td><td>8,29</td><td>7,27</td></tr>
+        <tr><th scope="row">pink</th><td>13,97</td><td>8,62</td><td>5,25</td><td>10,60</td><td>8,26</td><td>7,24</td></tr>
+        <tr><th scope="row">magenta</th><td>14,01</td><td>8,65</td><td>5,27</td><td>10,62</td><td>8,28</td><td>7,26</td></tr>
+        <tr><th scope="row">violet</th><td>14,03</td><td>8,66</td><td>5,27</td><td>10,54</td><td>8,21</td><td>7,20</td></tr>
+        <tr><th scope="row">indigo</th><td>14,05</td><td>8,67</td><td>5,28</td><td>10,50</td><td>8,19</td><td>7,18</td></tr>
+        <tr><th scope="row">blue</th><td>14,22</td><td>8,77</td><td>5,34</td><td>10,37</td><td>8,09</td><td>7,09</td></tr>
+        <tr><th scope="row">sky</th><td>14,52</td><td>8,96</td><td>5,46</td><td>10,35</td><td>8,07</td><td>7,07</td></tr>
+        <tr><th scope="row">cyan</th><td>14,49</td><td>8,94</td><td>5,45</td><td>10,20</td><td>7,95</td><td>6,97</td></tr>
+        <tr><th scope="row">teal</th><td>14,55</td><td>8,98</td><td>5,47</td><td>10,16</td><td>7,92</td><td>6,94</td></tr>
+        <tr><th scope="row">green</th><td>14,56</td><td>8,98</td><td>5,47</td><td>10,18</td><td>7,94</td><td>6,96</td></tr>
+        <tr><th scope="row">lime</th><td>14,75</td><td>9,10</td><td>5,54</td><td>10,32</td><td>8,04</td><td>7,05</td></tr>
+        <tr><th scope="row">grey</th><td>13,56</td><td>8,37</td><td>5,10</td><td>10,76</td><td>8,39</td><td>7,36</td></tr>
+        <tr><th scope="row">#b04a8c</th><td>13,37</td><td>8,25</td><td>5,03</td><td>9,42</td><td>7,34</td><td>6,44</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section class="bst" id="signale-karte">
