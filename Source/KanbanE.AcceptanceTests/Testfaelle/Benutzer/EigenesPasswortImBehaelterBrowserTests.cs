@@ -74,7 +74,14 @@ public class EigenesPasswortImBehaelterBrowserTests
         if (fokusSollImKopfBleiben)
         {
             await seite.PruefeFokusBleibtAmKopfAsync();
-            await seite.PruefeAusgangAngesagtAsync(text);
+            if (ausgang is Passwortausgang.BisherigesFalsch or Passwortausgang.RegelverstossAmServer)
+            {
+                await seite.PruefePasswortfeldansageAsync(text, fokusAmFeld: false);
+            }
+            else
+            {
+                await seite.PruefeAusgangAngesagtAsync(text);
+            }
         }
         else
         {

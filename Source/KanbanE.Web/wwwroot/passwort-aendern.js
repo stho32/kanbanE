@@ -180,7 +180,9 @@
     feld.setAttribute("aria-describedby", beschreibung);
     feld.setAttribute("aria-invalid", "true");
     seite.setzeZustand(fehler.replace(".", "-"));
-    setzeAusgangsfokus(feld, text);
+    if (!fokusLiegtImKopf()) {
+      feld.focus();
+    }
   }
 
   function loescheFehlermeldungen() {
