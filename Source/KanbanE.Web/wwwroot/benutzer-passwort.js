@@ -178,8 +178,7 @@
 
   function setzeSendend(laeuft) {
     sendet = laeuft;
-    formularDomElement.setAttribute("aria-busy", String(laeuft));
-    element("benutzer-neusetzen-senden").disabled = laeuft;
+    bausteine.sperreBeimSenden(formularDomElement, laeuft);
     passwortfeld.sperre(laeuft);
     if (laeuft) {
       element("benutzer-neusetzen-sendestatus").textContent = "Passwort wird gesetzt …";

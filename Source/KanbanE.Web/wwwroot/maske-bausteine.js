@@ -67,6 +67,63 @@
     });
   }
 
+  const sendesperren = new WeakMap();
+
+  function sperreBeimSenden(formularDomElement, istGesperrt) {
+    formularDomElement.setAttribute("aria-busy", String(istGesperrt));
+    const sperre = sendesperren.get(formularDomElement);
+    if (!istGesperrt) {
+      if (sperre) {
+        sperre.wachen.abort();
+        sperre.freigaben.forEach(gibFrei => gibFrei());
+        sendesperren.delete(formularDomElement);
+      }
+      return;
+    }
+
+    if (!sperre) {
+      sendesperren.set(formularDomElement, richteSendesperreEin(formularDomElement));
+    }
+  }
+
+  function richteSendesperreEin(formularDomElement) {
+    const wachen = new AbortController();
+    const auswahl = "button,input:is([type=radio],[type=checkbox],[type=color]),select";
+    const textfelder = "textarea,input:not([type]),input:is([type=text],[type=password],[type=search],[type=email],[type=url],[type=tel],[type=number])";
+    const freigaben = Array.from(formularDomElement.querySelectorAll(auswahl), kennzeichneAlsNichtVerfuegbar);
+    formularDomElement.querySelectorAll(textfelder).forEach(feldDomElement => {
+      if (!feldDomElement.readOnly) {
+        feldDomElement.readOnly = true;
+        freigaben.push(() => { feldDomElement.readOnly = false; });
+      }
+    });
+    for (const typ of ["pointerdown", "click", "keydown", "change", "submit"]) {
+      formularDomElement.addEventListener(typ, verhindereBedienungBeimSenden, { capture: true, signal: wachen.signal });
+    }
+    return { wachen, freigaben };
+  }
+
+  function kennzeichneAlsNichtVerfuegbar(elementDomElement) {
+    const vorher = elementDomElement.getAttribute("aria-disabled");
+    elementDomElement.setAttribute("aria-disabled", "true");
+    return () => {
+      if (vorher === null) {
+        elementDomElement.removeAttribute("aria-disabled");
+      } else {
+        elementDomElement.setAttribute("aria-disabled", vorher);
+      }
+    };
+  }
+
+  function verhindereBedienungBeimSenden(ereignis) {
+    // Der bestehende Schließweg des Board-Popovers über Tab/Escape bleibt erreichbar.
+    if (ereignis.type === "keydown" && ["Tab", "Escape"].includes(ereignis.key)) {
+      return;
+    }
+    ereignis.preventDefault();
+    ereignis.stopImmediatePropagation();
+  }
+
   function bildeFehlermeldung(meldungen, code, allgemeinerText) {
     const bekannt = meldungen.get(code);
     if (bekannt) {
@@ -128,9 +185,6 @@
 
     function sperre(gesperrt) {
       istGesperrt = gesperrt;
-      feldDomElement.readOnly = gesperrt;
-      erzeugenDomElement.disabled = gesperrt;
-      kopierenDomElement.disabled = gesperrt;
     }
 
     function erzeugeVorschlag() {
@@ -176,5 +230,5 @@
     return { verdecke, leere, sperre };
   }
 
-  kanbanE.maskenbausteine = { baueSeitenwaehler, oeffneDialog, schliesseDialog, halteFokusImDialog, bildeFehlermeldung, baueVorschlagsfeld };
+  kanbanE.maskenbausteine = { baueSeitenwaehler, oeffneDialog, schliesseDialog, halteFokusImDialog, bildeFehlermeldung, baueVorschlagsfeld, sperreBeimSenden };
 }());

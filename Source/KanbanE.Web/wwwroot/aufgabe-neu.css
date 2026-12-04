@@ -16,7 +16,7 @@
 .textknopf{height:var(--kd-row);min-block-size:var(--kd-ziel);padding:0 8px;border:1px solid transparent;background:none;color:var(--kd-accent-ink);font:inherit;font-weight:500;cursor:pointer}
 .textknopf:hover{background:var(--kd-accent-weak)}
 .textknopf:focus-visible{outline:2px solid var(--kd-accent);outline-offset:-2px}
-.textknopf:disabled{color:var(--kd-muted);cursor:default;background:none}
+.textknopf:disabled,.textknopf[aria-disabled="true"]{color:var(--kd-muted);cursor:default;background:none}
 kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background:var(--kd-sunken);color:var(--kd-text);padding:1px 4px}
 .btn kbd{margin-left:8px;padding:1px 4px;border-color:currentColor;background:none;color:inherit;font-size:10.5px}
 @media (pointer:coarse){.btn kbd,.tastenzeile{display:none}}
