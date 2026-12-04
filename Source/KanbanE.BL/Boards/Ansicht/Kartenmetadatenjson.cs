@@ -1,21 +1,23 @@
+using System.Data.Common;
 using System.Text.Json;
 
 namespace KanbanE.BL.Boards.Ansicht;
 
 internal static class Kartenmetadatenjson
 {
-    public static Kartenlabels Labels(string? json) => new(LiesListe(json, zeile => Text(zeile, "label")));
+    public static Kartenlabels Labels(DbDataReader leser, int feld) => new(LiesListe(leser, feld, zeile => Text(zeile, "label")));
 
-    public static Kartenherkuenfte Herkunft(string? json) =>
-        new(LiesListe(json, zeile => new Kartenherkunft(Text(zeile, "anwendung"), Text(zeile, "verweis"))));
+    public static Kartenherkuenfte Herkunft(DbDataReader leser, int feld) =>
+        new(LiesListe(leser, feld, zeile => new Kartenherkunft(Text(zeile, "anwendung"), Text(zeile, "verweis"))));
 
-    private static T[] LiesListe<T>(string? json, Func<JsonElement, T> liesEintrag)
+    private static T[] LiesListe<T>(DbDataReader leser, int feld, Func<JsonElement, T> liesEintrag)
     {
-        if (json is null)
+        if (leser.IsDBNull(feld))
         {
             return [];
         }
 
+        var json = leser.GetString(feld);
         using var dokument = JsonDocument.Parse(json);
         return dokument.RootElement.EnumerateArray().Select(liesEintrag).ToArray();
     }

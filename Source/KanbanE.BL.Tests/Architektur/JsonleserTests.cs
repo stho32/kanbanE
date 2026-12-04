@@ -12,6 +12,7 @@ public sealed partial class JsonleserTests
         ("KanbanE.BL", Path.Combine("Fremdtext", "Jsonkoerper.cs"), "die Tür selbst: Prüfdurchlauf und Parsen mit denselben Leseoptionen"),
         ("KanbanE.Web", "ApiBeschreibung.cs", "liest das eigene OpenAPI-Dokument, keinen Fremdtext"),
         ("KanbanE.BL", Path.Combine("Aufgaben", "Lesen", "Feldjson.cs"), "liest JSON aus der eigenen Datenbank"),
+        ("KanbanE.BL", Path.Combine("Boards", "Ansicht", "Kartenmetadatenjson.cs"), "liest ausschließlich SQL-Projektionen per DbDataReader"),
         ("KanbanE.BL", Path.Combine("Benutzerverwaltung", "Verlauf", "Verlaufszusatz.cs"), "liest JSON aus der eigenen Datenbank"),
         ("KanbanE.BL", Path.Combine("Boards", "Rechte", "Verwaltung", "Stufeneingabe.cs"),
             "eigener Utf8JsonReader; der Rechte-Endpunkt ruft vorher Jsonanfrage.IstTextgueltig")

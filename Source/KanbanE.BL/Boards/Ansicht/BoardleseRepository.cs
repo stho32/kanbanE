@@ -203,7 +203,7 @@ internal sealed class BoardleseRepository(string verbindung)
         var zustaendige = TextOderNichts(leser, erstesFeld + 5);
         var signale = TextOderNichts(leser, erstesFeld + 6);
         var klasse = TextOderNichts(leser, erstesFeld + 7);
-        var labels = Kartenmetadatenjson.Labels(TextOderNichts(leser, erstesFeld + 8));
+        var labels = Kartenmetadatenjson.Labels(leser, erstesFeld + 8);
         DateOnly? faellig = null;
         var hatFaelligkeit = !leser.IsDBNull(erstesFeld + 9);
         if (hatFaelligkeit)
@@ -211,7 +211,7 @@ internal sealed class BoardleseRepository(string verbindung)
             faellig = leser.GetFieldValue<DateOnly>(erstesFeld + 9);
         }
 
-        var herkunft = Kartenmetadatenjson.Herkunft(TextOderNichts(leser, erstesFeld + 10));
+        var herkunft = Kartenmetadatenjson.Herkunft(leser, erstesFeld + 10);
         return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), kreis, nummer, zustaendige,
             signale, klasse, labels, faellig, herkunft);
     }
