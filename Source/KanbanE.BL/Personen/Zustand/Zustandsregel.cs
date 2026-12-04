@@ -38,14 +38,10 @@ public static class Zustandsregel
             return Zustandsentscheid.KeinRecht;
         }
 
-        if (person.Benutzer == Benutzerstand.Aktiv)
+        var abweisungWegenBenutzer = EntscheideNachBenutzer(person.Benutzer);
+        if (abweisungWegenBenutzer is Zustandsentscheid abweisung)
         {
-            return Zustandsentscheid.HatBenutzer;
-        }
-
-        if (person.Benutzer == Benutzerstand.Geloescht)
-        {
-            return Zustandsentscheid.BenutzerGeloescht;
+            return abweisung;
         }
 
         var hatDenZielzustandSchon = person.Zustand == ziel;
@@ -56,4 +52,12 @@ public static class Zustandsregel
 
         return Zustandsentscheid.Setzen;
     }
+
+    private static Zustandsentscheid? EntscheideNachBenutzer(Benutzerstand benutzer) => benutzer switch
+    {
+        Benutzerstand.Aktiv => Zustandsentscheid.HatBenutzer,
+        Benutzerstand.Geloescht => Zustandsentscheid.BenutzerGeloescht,
+        Benutzerstand.Keiner => null,
+        _ => throw new ArgumentOutOfRangeException(nameof(benutzer), benutzer, "Unbekannter Benutzerstand einer Person.")
+    };
 }

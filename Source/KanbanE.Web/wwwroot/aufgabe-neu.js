@@ -230,9 +230,13 @@
 
   // Die Kürzel kommen aus der Antwort und stehen nur als Text, in Festbreite; Einzahl und Mehrzahl nach R00054 (PO #134).
   function stillgelegteMeldung(kuerzel) {
-    const liste = Array.isArray(kuerzel) ? kuerzel.filter(function (eintrag) {
-      return typeof eintrag === "string" && eintrag !== "";
-    }) : [];
+    let liste = [];
+    if (Array.isArray(kuerzel)) {
+      liste = kuerzel.filter(function (eintrag) {
+        return typeof eintrag === "string" && eintrag !== "";
+      });
+    }
+
     if (liste.length === 0) {
       return "Mindestens eine Person ist stillgelegt und kann nicht zuständig werden. Entferne ihr Kürzel oder wähle eine andere Person.";
     }

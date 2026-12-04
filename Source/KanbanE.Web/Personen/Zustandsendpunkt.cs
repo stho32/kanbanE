@@ -30,7 +30,6 @@ internal sealed class Zustandsendpunkt(PersonZustandSetzen zustandSetzen)
 
     private async Task<IResult> SetzeAsync(HttpContext kontext, string kuerzel)
     {
-        var aufrufer = Anmeldepflicht.BenutzerAus(kontext);
         var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
         if (!istJson)
         {
@@ -49,6 +48,7 @@ internal sealed class Zustandsendpunkt(PersonZustandSetzen zustandSetzen)
             return Abweisen(kontext, StatusCodes.Status400BadRequest, "anfrage.ungueltig", "ungueltig");
         }
 
+        var aufrufer = Anmeldepflicht.BenutzerAus(kontext);
         var ergebnis = await zustandSetzen.AusfuehrenAsync(aufrufer, kuerzel, eingabe.Zustand, kontext.RequestAborted);
         return Beantworte(kontext, kuerzel, ergebnis);
     }
