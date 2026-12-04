@@ -16,6 +16,9 @@ public static class Instanzrecht
     public static bool DarfKuerzelAendern(AngemeldeterBenutzer benutzer) =>
         benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 
+    // Stilllegen und Zurückholen: nur mit Sitzung, nie mit einem Key, auch nicht mit dem des Superadmins (R00054, bis I0031 anders entscheidet).
+    public static bool DarfPersonenzustandAendern(AngemeldeterBenutzer benutzer) => benutzer.Zugang == Zugangsart.Sitzung;
+
     public static bool DarfKlassenvorgabePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
 
     public static bool DarfAnwendungsregisterPflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
