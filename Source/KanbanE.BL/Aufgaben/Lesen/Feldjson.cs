@@ -40,5 +40,22 @@ internal static class Feldjson
         return new Klassenliste(klassen);
     }
 
+    public static Herkunftsliste Herkunft(string? json)
+    {
+        var herkunft = new List<Herkunftseintrag>();
+        if (json is null)
+        {
+            return new Herkunftsliste(herkunft);
+        }
+
+        using var dokument = JsonDocument.Parse(json);
+        foreach (var zeile in dokument.RootElement.EnumerateArray())
+        {
+            herkunft.Add(new Herkunftseintrag(Text(zeile, "anwendung"), Text(zeile, "verweis")));
+        }
+
+        return new Herkunftsliste(herkunft);
+    }
+
     private static string Text(JsonElement zeile, string feld) => zeile.GetProperty(feld).GetString()!;
 }

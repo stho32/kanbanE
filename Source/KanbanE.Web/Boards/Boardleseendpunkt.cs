@@ -15,6 +15,7 @@ internal static class Boardleseendpunkt
 {
     private const string Pfad = "/api/boards";
     private const string GrundNichtGefunden = "board.nicht-gefunden";
+    private const string Kartenmetadaten = " Karten nennen klasse, labels, faellig und herkunft.";
 
     public static void Bilde(IEndpointRouteBuilder app, SichtbareBoardsLesen sammlung, BoardAnsehen ansehen, KartenSeiteLesen seiten,
         BoardAlsBenutztMerken merken, KlassenAuskunft klassen, SignalAuskunft signale)
@@ -30,10 +31,10 @@ internal static class Boardleseendpunkt
             .Abfragezahl("proSeite", "1 bis 100 Boards je Seite (Vorgabe 40).")
             .Produces<Boardauswahlantwort>()
             .Fehler(400, "lesen.sortierung-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig | lesen.suche-ungueltig | lesen.sortierung-mit-suche");
-        app.MapGet(Pfad + "/{slug}", liesBoard).Beschreibe("Liest das sichtbare Board mit Spalten und erster Kartenseite je Spalte.")
+        app.MapGet(Pfad + "/{slug}", liesBoard).Beschreibe("Liest das sichtbare Board mit Spalten und erster Kartenseite je Spalte." + Kartenmetadaten)
             .Abfragezahl("kartenProSpalte", "0 bis 200 Karten je Spalte (Vorgabe 50).")
             .Produces<Boardsichtantwort>().Fehler(400, "lesen.karten-pro-spalte-ungueltig").Fehler(404, GrundNichtGefunden);
-        app.MapGet(Pfad + "/{slug}/spalten/{id:int}/karten", liesSeite).Beschreibe("Liest eine Kartenseite innerhalb der angegebenen Spalte.")
+        app.MapGet(Pfad + "/{slug}/spalten/{id:int}/karten", liesSeite).Beschreibe("Liest eine Kartenseite innerhalb der angegebenen Spalte." + Kartenmetadaten)
             .Abfrage("nach", "Optionaler Cursor aus „weiter“ einer vorigen Seite derselben Spalte.")
             .Abfragezahl("limit", "Kartenzahl je Seite: 1 <= limit <= 200 (Vorgabe 50).")
             .Produces<Kartenseitenantwort>().Fehler(400, "lesen.limit-ungueltig | lesen.cursor-ungueltig").Fehler(404, GrundNichtGefunden);

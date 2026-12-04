@@ -1,3 +1,4 @@
+using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Datenzugriff;
 using Microsoft.Data.SqlClient;
 
@@ -5,24 +6,11 @@ namespace KanbanE.BL.Boards.Ansicht;
 
 internal sealed class BoardleseRepository(string verbindung)
 {
-    private const string LiesSpaltenMitErsterSeite = """
-        SELECT s.Id, s.Name,
-               CASE
-                   WHEN s.Position = MAX(s.Position) OVER ()
-                   THEN CAST(1 AS BIT)
-                   ELSE CAST(0 AS BIT)
-               END AS IstAbschluss,
-               z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale
-          FROM dbo.Spalte s
-         CROSS APPLY
-               (
-                   SELECT COUNT(*) AS Anzahl
-                     FROM dbo.Platz p
-                    WHERE p.BoardId = s.BoardId
-                      AND p.SpalteId = s.Id
-               ) z
-         OUTER APPLY
-               (
+    private const string Kartenspalten = """
+        k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale, k.Klasse, k.Labels, k.Faellig, k.Herkunft
+        """;
+
+    private const string Kartenprojektion = """
                    SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
                           (
                               SELECT STRING_AGG(zp.Kuerzel, ',') WITHIN GROUP (ORDER BY zp.Kuerzel)
@@ -42,10 +30,49 @@ internal sealed class BoardleseRepository(string verbindung)
                                 JOIN dbo.Signal                 sg ON sg.Id = asg.SignalId
                                 LEFT JOIN dbo.Signaleinrichtung se ON se.SignalId = sg.Id
                                WHERE asg.AufgabeId = p.AufgabeId
-                          ) AS Signale
-                     FROM dbo.Platz p
-                     JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
+                          ) AS Signale,
+                          kl.Schluessel AS Klasse,
+                          (
+                              SELECT l.Label AS label
+                                FROM dbo.AufgabeLabel l
+                               WHERE l.AufgabeId = p.AufgabeId
+                               ORDER BY l.Position
+                                 FOR JSON PATH
+                          ) AS Labels,
+                          a.Faellig,
+                          (
+                              SELECT an.Kuerzel AS anwendung, h.Verweis AS verweis
+                                FROM dbo.AufgabeHerkunft h
+                                JOIN dbo.Anwendung       an ON an.Id = h.AnwendungId
+                               WHERE h.AufgabeId = p.AufgabeId
+                               ORDER BY an.Kuerzel, h.Verweis
+                                 FOR JSON PATH
+                          ) AS Herkunft
+                     FROM dbo.Platz           p
+                     JOIN dbo.Aufgabe         a ON a.Id = p.AufgabeId
                      LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
+                     LEFT JOIN dbo.Klasse      kl ON kl.Id = a.KlasseId
+        """;
+
+    private const string LiesSpaltenMitErsterSeite = $"""
+        SELECT s.Id, s.Name,
+               CASE
+                   WHEN s.Position = MAX(s.Position) OVER ()
+                   THEN CAST(1 AS BIT)
+                   ELSE CAST(0 AS BIT)
+               END AS IstAbschluss,
+               z.Anzahl, {Kartenspalten}
+          FROM dbo.Spalte s
+         CROSS APPLY
+               (
+                   SELECT COUNT(*) AS Anzahl
+                     FROM dbo.Platz p
+                    WHERE p.BoardId = s.BoardId
+                      AND p.SpalteId = s.Id
+               ) z
+         OUTER APPLY
+               (
+        {Kartenprojektion}
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                     ORDER BY p.Position
@@ -55,8 +82,8 @@ internal sealed class BoardleseRepository(string verbindung)
          ORDER BY s.Position, k.Position;
         """;
 
-    private const string LiesErsteSeite = """
-        SELECT z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale
+    private const string LiesErsteSeite = $"""
+        SELECT z.Anzahl, {Kartenspalten}
           FROM dbo.Spalte s
          CROSS APPLY
                (
@@ -67,29 +94,7 @@ internal sealed class BoardleseRepository(string verbindung)
                ) z
          OUTER APPLY
                (
-                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
-                          (
-                              SELECT STRING_AGG(zp.Kuerzel, ',') WITHIN GROUP (ORDER BY zp.Kuerzel)
-                                FROM dbo.AufgabeZustaendige z
-                                JOIN dbo.Person             zp ON zp.Id = z.PersonId
-                               WHERE z.AufgabeId = p.AufgabeId
-                          ) AS Zustaendige,
-                          (
-                              SELECT STRING_AGG(sg.Schluessel, ',')
-                                     WITHIN GROUP (ORDER BY CASE
-                                                                WHEN se.SignalId IS NULL
-                                                                THEN 1
-                                                                ELSE 0
-                                                            END,
-                                                            se.Position, sg.Schluessel)
-                                FROM dbo.AufgabeSignal          asg
-                                JOIN dbo.Signal                 sg ON sg.Id = asg.SignalId
-                                LEFT JOIN dbo.Signaleinrichtung se ON se.SignalId = sg.Id
-                               WHERE asg.AufgabeId = p.AufgabeId
-                          ) AS Signale
-                     FROM dbo.Platz p
-                     JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
-                     LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
+        {Kartenprojektion}
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                     ORDER BY p.Position
@@ -100,8 +105,8 @@ internal sealed class BoardleseRepository(string verbindung)
          ORDER BY k.Position;
         """;
 
-    private const string LiesSeiteNachCursor = """
-        SELECT z.Anzahl, k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale
+    private const string LiesSeiteNachCursor = $"""
+        SELECT z.Anzahl, {Kartenspalten}
           FROM dbo.Spalte s
          CROSS APPLY
                (
@@ -112,29 +117,7 @@ internal sealed class BoardleseRepository(string verbindung)
                ) z
          OUTER APPLY
                (
-                   SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
-                          (
-                              SELECT STRING_AGG(zp.Kuerzel, ',') WITHIN GROUP (ORDER BY zp.Kuerzel)
-                                FROM dbo.AufgabeZustaendige z
-                                JOIN dbo.Person             zp ON zp.Id = z.PersonId
-                               WHERE z.AufgabeId = p.AufgabeId
-                          ) AS Zustaendige,
-                          (
-                              SELECT STRING_AGG(sg.Schluessel, ',')
-                                     WITHIN GROUP (ORDER BY CASE
-                                                                WHEN se.SignalId IS NULL
-                                                                THEN 1
-                                                                ELSE 0
-                                                            END,
-                                                            se.Position, sg.Schluessel)
-                                FROM dbo.AufgabeSignal          asg
-                                JOIN dbo.Signal                 sg ON sg.Id = asg.SignalId
-                                LEFT JOIN dbo.Signaleinrichtung se ON se.SignalId = sg.Id
-                               WHERE asg.AufgabeId = p.AufgabeId
-                          ) AS Signale
-                     FROM dbo.Platz p
-                     JOIN dbo.Aufgabe a ON a.Id = p.AufgabeId
-                     LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
+        {Kartenprojektion}
                     WHERE p.BoardId = s.BoardId
                       AND p.SpalteId = s.Id
                       AND p.Position > @Nach
@@ -220,8 +203,18 @@ internal sealed class BoardleseRepository(string verbindung)
 
         var zustaendige = TextOderNichts(leser, erstesFeld + 5);
         var signale = TextOderNichts(leser, erstesFeld + 6);
+        var klasse = TextOderNichts(leser, erstesFeld + 7);
+        var labels = Feldjson.Labels(TextOderNichts(leser, erstesFeld + 8));
+        DateOnly? faellig = null;
+        var hatFaelligkeit = !leser.IsDBNull(erstesFeld + 9);
+        if (hatFaelligkeit)
+        {
+            faellig = leser.GetFieldValue<DateOnly>(erstesFeld + 9);
+        }
+
+        var herkunft = Feldjson.Herkunft(TextOderNichts(leser, erstesFeld + 10));
         return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), kreis, nummer, zustaendige,
-            signale);
+            signale, klasse, labels, faellig, herkunft);
     }
 
     private static string? TextOderNichts(SqlDataReader leser, int feld)

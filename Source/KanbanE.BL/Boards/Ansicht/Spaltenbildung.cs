@@ -63,6 +63,7 @@ internal static class Spaltenbildung
             signale = platz.Signale.Split(',');
         }
 
-        return new Karte(platz.Aufgabe, nummer, platz.Titel, new Kartenzustaendige(kuerzel), new Kartensignale(signale));
+        return new Karte(platz.Aufgabe, nummer, platz.Titel, new Kartenzustaendige(kuerzel), new Kartensignale(signale),
+            platz.Klasse, platz.Labels, platz.Faellig, platz.Herkunft);
     }
 }
