@@ -268,7 +268,7 @@ public sealed class TeilaufgabenNacharbeitImBrowserTests
         await teilaufgaben.DrueckeAsync("Alt+ArrowDown");
         await teilaufgaben.KlickeKaestchenAsync("A");
         await WarteBisAsync(() => teilaufgaben.Abgeschlossen == 2);
-        await teilaufgaben.ZeigtMeldungAnZeileAsync("A", "Das Verschieben wurde nicht gesendet");
+        await teilaufgaben.ZeigtMeldungAnZeileAsync("A", "Das Verschieben wurde nicht gesendet, weil die Zeile, hinter die sie verschoben werden sollte, abgewiesen wurde.");
         await Task.Delay(800);
 
         var koerper = teilaufgaben.Schreibkoerper();
@@ -498,6 +498,7 @@ public sealed class TeilaufgabenNacharbeitImBrowserTests
         await using var seite = await fall.GegebenMiPerTouchImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung));
         await seite.SetzeBreiteAsync(breite);
         var teilaufgaben = seite.Teilaufgaben;
+        await teilaufgaben.ZeigtOrdnenhilfeAsync("Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.");
         await teilaufgaben.ZeigtAnzahlAsync(3);
         await teilaufgaben.BeobachteAsync(0);
 

@@ -15,7 +15,7 @@
     leer: "Noch keine Teilaufgaben.",
     neu: "Neue Teilaufgabe",
     neuHilfe: "Teilaufgabe, Enter legt die nächste an.",
-    ordnenHilfe: "Am Griff ziehen oder Alt+↑ / Alt+↓ drücken.",
+    ordnenHilfe: "Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.",
     wirdGespeichert: "Wird gespeichert …",
     wartet: "Wartet",
     unbestaetigt: "Das Speichern konnte nicht bestätigt werden. Die Sendereihe ist angehalten.",
@@ -51,7 +51,7 @@
     linkzusatz: "(öffnet in einem neuen Tab)",
     anlegen: "Anlegen",
     abgewiesenVerwerfen: "Verwerfen",
-    verschiebenEntfaellt: "Das Verschieben wurde nicht gesendet, weil die Zeile davor abgewiesen wurde.",
+    verschiebenEntfaellt: "Das Verschieben wurde nicht gesendet, weil die Zeile, hinter die sie verschoben werden sollte, abgewiesen wurde.",
     nachOben: "nach oben",
     nachUnten: "nach unten"
   };

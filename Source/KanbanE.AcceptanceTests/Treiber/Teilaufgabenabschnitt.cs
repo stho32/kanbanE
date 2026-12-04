@@ -333,6 +333,9 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
     public async Task ZeigtMeldungAnZeileAsync(string zeile, string meldung) =>
         await Assertions.Expect(ZeileMit(zeile).Locator("[role=alert]").Filter(new() { HasText = meldung })).ToBeVisibleAsync();
 
+    public async Task ZeigtOrdnenhilfeAsync(string wortlaut) =>
+        await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-ordnenhilfe")).ToHaveTextAsync(wortlaut);
+
     public async Task EingabemeldungIstVerborgenAsync() => await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-eingabemeldung")).ToBeHiddenAsync();
 
     public IReadOnlyList<string> Schreibkoerper() =>
