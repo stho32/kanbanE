@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.RegularExpressions;
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 using KanbanE.AcceptanceTests.Treiber;
@@ -344,7 +345,8 @@ public sealed class EigeneApiKeysImBrowserTests
         }
 
         await maske.Namensfeld.FillAsync("  factory  ");
-        await maske.AnlegenKnopf.ClickAsync();
+        var antwortstatus = await maske.SendeAnlageUndLiesAntwortstatusAsync();
+        Assert.That(antwortstatus, Is.EqualTo((int)HttpStatusCode.Conflict), "Status am Antwortobjekt der Anlage");
         await Expect(maske.Feldfehler).ToHaveTextAsync(Namensdoppel);
         await Expect(maske.Namensfeld).ToBeFocusedAsync();
         Assert.That(await maske.Namensfeld.InputValueAsync(), Is.EqualTo("  factory  "));

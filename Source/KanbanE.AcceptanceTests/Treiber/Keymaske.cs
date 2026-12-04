@@ -76,6 +76,14 @@ internal sealed class Keymaske(IPage seite)
         await AnlegenKnopf.ClickAsync();
     }
 
+    public async Task<int> SendeAnlageUndLiesAntwortstatusAsync()
+    {
+        var antwort = await seite.RunAndWaitForResponseAsync(
+            () => AnlegenKnopf.ClickAsync(),
+            antwort => antwort.Request.Method == "POST" && new Uri(antwort.Url).AbsolutePath == Keypfad);
+        return antwort.Status;
+    }
+
     public Task DrueckeAsync(string taste) => seite.Keyboard.PressAsync(taste);
 
     public Task<string> FokusIdAsync() => seite.EvaluateAsync<string>("() => document.activeElement ? document.activeElement.id : ''");
