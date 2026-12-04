@@ -29,6 +29,8 @@
 @media (pointer:coarse){.ka .karte-link{min-height:var(--kd-ziel);align-items:center}}
 .ka .r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .ka.karte-mit-klasse{background:var(--klasse-grund,var(--kd-surface));border-inline-start:3px solid var(--klasse-linie,var(--kd-line))}
+/* Auf dem Klassengrund trägt jeder Text die Textfarbe: nur sie ist gegen alle zulässigen Klassenfarben geprüft (Kontrastprobe, ≥ 4,5:1). */
+.ka.karte-mit-klasse .nr,.ka.karte-mit-klasse .karte-link,.ka.karte-mit-klasse .karte-metadaten{color:var(--kd-text)}
 .karte-metadaten{font-size:11px;color:var(--kd-muted);overflow-wrap:anywhere}
 .karte-metadaten>*{min-inline-size:0;max-inline-size:100%}
 .karte-chip{padding:0 5px;border:1px solid var(--kd-line);background:var(--kd-sunken)}

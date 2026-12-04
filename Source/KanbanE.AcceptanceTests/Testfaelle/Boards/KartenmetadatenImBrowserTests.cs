@@ -49,6 +49,65 @@ public sealed class KartenmetadatenImBrowserTests
         Assert.That(mitSignal, Is.EqualTo(await admin.Klassen.VorschaufarbenAsync("Fehler", dunkel)));
     }
 
+    private static readonly string[] Palette =
+    [
+        "yellow", "amber", "orange", "red", "rose", "pink", "magenta", "violet", "indigo", "blue", "sky", "cyan", "teal", "green", "lime", "grey",
+        "#000000", "#ffffff", "#b04a8c"
+    ];
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_mi_das_Board_ansieht_dann_erreichen_Nummer_Titel_Faelligkeit_und_Herkunft_auf_jedem_Klassengrund_4_5_zu_1(bool dunkel)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDieAnwendungAsync("kd", "kanbanD");
+        var karten = new Dictionary<string, Guid>();
+        for (var index = 0; index < Palette.Length; index++)
+        {
+            var schluessel = $"k{index:00}";
+            await fall.GegebenDerSuperadminLegtDieKlasseWiederAnAsync(schluessel, $"Klasse {index}", Palette[index]);
+            var aufgabe = await fall.GegebenEineAufgabeAsync($"Karte {index}");
+            await fall.WennDerSuperadminDieFelderSetztAsync(aufgabe, new { klasse = schluessel, faellig = "2026-01-05" });
+            await fall.GegebenDieHerkuenfteAsync(aufgabe, "kd", ["I0007"]);
+            karten[Palette[index]] = aufgabe;
+        }
+
+        await using var seite = dunkel
+            ? await fall.GegebenMiImDunklenBrowserAsync(AufgabeLesen.Brett)
+            : await fall.GegebenMiImBrowserAsync();
+
+        foreach (var (farbe, aufgabe) in karten)
+        {
+            var kontraste = await seite.Boardsicht.TextkontrasteAsync(aufgabe);
+            foreach (var (text, verhaeltnis) in kontraste)
+            {
+                Assert.That(verhaeltnis, Is.GreaterThanOrEqualTo(4.5), $"{text} auf {farbe} im {(dunkel ? "dunklen" : "hellen")} Thema");
+            }
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_ein_Bildschirmleser_die_Linkliste_liest_dann_nennt_der_Kartenlink_Nummer_Titel_und_Klasse(bool dunkel)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDerSuperadminLegtDieKlasseWiederAnAsync("bug", "Fehler", "red");
+        await fall.GegebenDerSuperadminLegtDieKlasseWiederAnAsync("feature", "Funktion", "blue");
+        await fall.WennDerSuperadminDieFelderSetztAsync(fall.Login, new { klasse = "bug" });
+        await fall.WennDerSuperadminDieFelderSetztAsync(fall.Rechnung, new { klasse = "feature" });
+        await fall.GegebenDerSuperadminEntferntDieKlasseAsync("feature");
+        var neutral = await fall.GegebenEineAufgabeAsync("Neutral");
+
+        await using var seite = dunkel
+            ? await fall.GegebenMiImDunklenBrowserAsync(AufgabeLesen.Brett)
+            : await fall.GegebenMiImBrowserAsync();
+
+        var board = seite.Boardsicht;
+        await board.KartenlinkHeisstAsync(fall.Login, "#1 Login reparieren, Klasse: Fehler");
+        await board.KartenlinkHeisstAsync(fall.Rechnung, "#2 Rechnung prüfen, Klasse: feature");
+        await board.KartenlinkHeisstAsync(neutral, "#3 Neutral");
+    }
+
     [Test]
     public async Task Wenn_mi_Felder_speichert_dann_liest_die_Karte_je_Erfolg_einmal_nach_und_behaelt_den_Fokus()
     {

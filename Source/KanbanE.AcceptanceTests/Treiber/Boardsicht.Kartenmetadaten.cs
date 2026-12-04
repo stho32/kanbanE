@@ -94,6 +94,37 @@ internal sealed partial class Boardsicht
             """), Is.True);
     }
 
+    public async Task KartenlinkHeisstAsync(Guid aufgabe, string name) =>
+        await Assertions.Expect(KarteMit(aufgabe).Locator(".karte-link")).ToHaveAccessibleNameAsync(new Regex("^" + Regex.Escape(name) + "$"));
+
+    // Kontrast von Nummer, Titel, Fälligkeit und Herkunft gegen den Grund der Karte, gemessen an den berechneten Farben der Produktionsstile.
+    public Task<Dictionary<string, double>> TextkontrasteAsync(Guid aufgabe) => KarteMit(aufgabe).EvaluateAsync<Dictionary<string, double>>("""
+        karte => {
+            const leinwand = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+            const kanaele = farbe => {
+                leinwand.clearRect(0, 0, 1, 1);
+                leinwand.fillStyle = "#000000";
+                leinwand.fillStyle = farbe;
+                leinwand.fillRect(0, 0, 1, 1);
+                return Array.from(leinwand.getImageData(0, 0, 1, 1).data.slice(0, 3));
+            };
+            const linear = kanal => { const wert = kanal / 255; return wert <= 0.04045 ? wert / 12.92 : Math.pow((wert + 0.055) / 1.055, 2.4); };
+            const leuchtdichte = farbe => { const [r, g, b] = kanaele(farbe); return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b); };
+            const grund = leuchtdichte(getComputedStyle(karte).backgroundColor);
+            const verhaeltnis = element => {
+                const text = leuchtdichte(getComputedStyle(element).color);
+                return (Math.max(grund, text) + 0.05) / (Math.min(grund, text) + 0.05);
+            };
+            const messung = {};
+            for (const [name, selektor] of [["Nummer", ".nr"], ["Titel", ".titel"], ["Fälligkeit", ".karte-faellig"], ["Herkunft", ".karte-herkunft"]]) {
+                const element = karte.querySelector(selektor);
+                if (element === null) throw new Error("Die Karte zeigt keine " + name);
+                messung[name] = verhaeltnis(element);
+            }
+            return messung;
+        }
+        """);
+
     public async Task KartenlinkHatFokusAsync(Guid aufgabe) =>
         await Assertions.Expect(KarteMit(aufgabe).Locator(".karte-link")).ToBeFocusedAsync();
 

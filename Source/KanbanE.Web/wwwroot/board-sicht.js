@@ -457,12 +457,25 @@
     }
 
     fuegeKlasseAn(karteDomElement, karte.klasse);
+    nenneDieKlasseImLinknamen(kopfzeileDomElement, karte.klasse);
     if (Array.isArray(karte.zustaendige) && karte.zustaendige.length > 0) {
       karteDomElement.append(baueZustaendige(karte.zustaendige));
     }
 
     fuegeMetadatenAn(karteDomElement, karte);
     return karteDomElement;
+  }
+
+  // Der Kartenlink heißt Nummer, Titel und Klasse: bekannt mit ihrer Bezeichnung, fremd mit ihrem Schlüssel, ohne Klasse bleibt der Name wie er ist.
+  function nenneDieKlasseImLinknamen(kopfzeileDomElement, schluessel) {
+    if (!kopfzeileDomElement.matches("a") || typeof schluessel !== "string" || schluessel === "") {
+      return;
+    }
+
+    const bekannt = (gezeigtesBoard?.klassen || []).find(klasse => klasse.schluessel === schluessel);
+    const klassenname = bekannt === undefined ? schluessel : bekannt.bezeichnung;
+    const textteile = Array.from(kopfzeileDomElement.children, teil => teil.textContent);
+    kopfzeileDomElement.setAttribute("aria-label", textteile.join(" ") + ", Klasse: " + klassenname);
   }
 
   function fuegeKlasseAn(karteDomElement, schluessel) {
