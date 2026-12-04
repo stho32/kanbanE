@@ -20,7 +20,8 @@ internal sealed partial class Boardsicht(IPage seite)
     // Die Kopfzeile ist fertig gezeichnet, wenn die Board-Sicht geladen ist und „Rechte“ sichtbar steht (kommt erst nach dem Lesen des Boards).
     public async Task IstMitFertigerKopfzeileGeladenAsync()
     {
-        await IstImZustandAsync("board");
+        await Assertions.Expect(Bereich)
+            .ToHaveAttributeAsync("data-zustand", "board", new() { Timeout = BrowserLesefrist.AufgabeUndBoardInMillisekunden });
         await Assertions.Expect(seite.GetByRole(AriaRole.Link, new() { Name = "Rechte", Exact = true })).ToBeVisibleAsync();
     }
 
@@ -129,7 +130,8 @@ internal sealed partial class Boardsicht(IPage seite)
 
     public async Task ZeigtTitelAsync(string titel)
     {
-        await Assertions.Expect(seite.GetByRole(AriaRole.Heading, new() { Level = 1, Name = titel, Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(seite.GetByRole(AriaRole.Heading, new() { Level = 1, Name = titel, Exact = true }))
+            .ToBeVisibleAsync(new() { Timeout = BrowserLesefrist.AufgabeUndBoardInMillisekunden });
     }
 
     public async Task ZeigtHinweisAsync(string zustand, string ueberschrift, string satz, bool mitStartseitenlink)

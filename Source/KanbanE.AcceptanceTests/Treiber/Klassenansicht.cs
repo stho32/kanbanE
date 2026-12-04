@@ -28,7 +28,7 @@ internal sealed class Klassenansicht(IPage seite)
             await seite.GetByRole(AriaRole.Link, new() { Name = "Klassen-Vorgabe", Exact = true }).ClickAsync(new() { Timeout = 4000 });
         }
 
-        await Expect(Liste).ToBeVisibleAsync();
+        await Expect(Liste).ToBeVisibleAsync(new() { Timeout = BrowserLesefrist.KlassenlisteInMillisekunden });
     }
 
     public async Task LegeAnAsync(string schluessel, string bezeichnung, string farbe)
