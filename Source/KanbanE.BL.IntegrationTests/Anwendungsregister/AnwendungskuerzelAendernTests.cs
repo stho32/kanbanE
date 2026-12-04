@@ -1,4 +1,5 @@
 using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
+using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.IntegrationTests.Aufgaben.Lesen;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -10,6 +11,28 @@ namespace KanbanE.BL.IntegrationTests.Anwendungsregister;
 [TestFixture]
 public sealed class AnwendungskuerzelAendernTests
 {
+    [TestCase(true, true, "anwendung.ausgetauscht")]
+    [TestCase(true, false, "anwendung.unbekannt")]
+    [TestCase(false, true, "anwendung.unbekannt")]
+    public async Task B0828_Wenn_die_gesperrte_Identitaet_vom_gelesenen_Ziel_abweicht_dann_bleibt_das_Register_unveraendert(
+        bool istGebunden, bool zielExistiert, string fehler)
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var id = await welt.RegistriereAsync("kd", "Aktuelle Anwendung");
+        var repository = new AnwendungskuerzelRepository(welt.Welt.Verbindung);
+        var kuerzel = zielExistiert ? "kd" : "zz";
+        var vorherGelesen = new AnwendungskuerzelZiel(id + 1, new Anwendung(kuerzel, "Frühere Anwendung", null));
+        int? bestaetigteAnwendungId = istGebunden ? vorherGelesen.Id : null;
+
+        var ergebnis = await repository.WechsleAsync(vorherGelesen, "kx", welt.Welt.Superadmin.Id,
+            welt.Welt.Uhr.GetUtcNow(), default, bestaetigteAnwendungId);
+
+        Assert.That(ergebnis, Is.EqualTo(new AnwendungskuerzelErgebnis.Abgewiesen(fehler)));
+        Assert.That(await repository.LiesZielAsync("kd", default),
+            Is.EqualTo(new AnwendungskuerzelZiel(id, new Anwendung("kd", "Aktuelle Anwendung", null))));
+        Assert.That(await repository.IstVergebenAsync("kx", default), Is.False);
+    }
+
     [Test]
     public async Task Wenn_Herkunft_und_Erwaehnungen_auf_mehreren_Boards_vorkommen_dann_zaehlt_jede_Aufgabe_nur_einmal()
     {

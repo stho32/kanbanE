@@ -72,12 +72,12 @@ internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge
     }
 
     internal async Task<AnwendungskuerzelErgebnis> WechsleAsync(AnwendungskuerzelZiel ziel, string neu,
-        int benutzerId, DateTimeOffset zeit, CancellationToken ct)
+        int benutzerId, DateTimeOffset zeit, CancellationToken ct, int? bestaetigteAnwendungId = null)
     {
         try
         {
             return await _zugriff.MitVerbindungAsync(verbindungszeichenfolge, verbindung =>
-                verbindung.InTransaktionAsync(tx => WechsleUnterSperreAsync(tx, ziel, neu, benutzerId, zeit, ct), ct), ct);
+                verbindung.InTransaktionAsync(tx => WechsleUnterSperreAsync(tx, ziel, neu, benutzerId, zeit, bestaetigteAnwendungId, ct), ct), ct);
         }
         catch (SqlException fehler) when (fehler.Number == 2627)
         {
@@ -86,12 +86,23 @@ internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge
     }
 
     private async Task<AnwendungskuerzelErgebnis> WechsleUnterSperreAsync(SqlTransaktion tx, AnwendungskuerzelZiel ziel,
-        string neu, int benutzerId, DateTimeOffset zeit, CancellationToken ct)
+        string neu, int benutzerId, DateTimeOffset zeit, int? bestaetigteAnwendungId, CancellationToken ct)
     {
         await AnwendungRepository.ZaehleUnterSperreAsync(tx, ct);
         var zeilen = await tx.LiesAsync(LiesZiel, [new("@Kuerzel", ziel.Anwendung.Kuerzel)], LiesZielzeile, ct);
         var aktuell = zeilen.SingleOrDefault();
-        var zielBestehtNoch = aktuell?.Id == ziel.Id;
+        if (aktuell is null)
+        {
+            return new AnwendungskuerzelErgebnis.Abgewiesen("anwendung.unbekannt");
+        }
+
+        var bestaetigteAnwendungWurdeAusgetauscht = bestaetigteAnwendungId.HasValue && bestaetigteAnwendungId.Value != aktuell.Id;
+        if (bestaetigteAnwendungWurdeAusgetauscht)
+        {
+            return new AnwendungskuerzelErgebnis.Abgewiesen("anwendung.ausgetauscht");
+        }
+
+        var zielBestehtNoch = aktuell.Id == ziel.Id;
         if (!zielBestehtNoch)
         {
             return new AnwendungskuerzelErgebnis.Abgewiesen("anwendung.unbekannt");
@@ -111,7 +122,7 @@ internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge
 
         Abfrageparameter[] parameter = [new("@Neu", neu), new("@Id", ziel.Id), new("@Zeit", zeit), new("@BenutzerId", benutzerId)];
         await tx.FuehreAusAsync(Wechsle, parameter, ct);
-        return new AnwendungskuerzelErgebnis.Gewechselt(aktuell!.Anwendung with { Kuerzel = neu }, ziel.Id);
+        return new AnwendungskuerzelErgebnis.Gewechselt(aktuell.Anwendung with { Kuerzel = neu }, ziel.Id);
     }
 
     private static int LeseZahl(SqlDataReader leser) => leser.GetInt32(0);

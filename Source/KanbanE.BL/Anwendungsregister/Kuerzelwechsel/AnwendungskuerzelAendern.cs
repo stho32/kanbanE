@@ -17,7 +17,8 @@ public sealed class AnwendungskuerzelAendern(string verbindungszeichenfolge, Tim
     // erwarteterStand: der Stand aus der Warnung; null heißt, der Aufrufer bindet die Bestätigung nicht an eine Anwendung.
     public Task<AnwendungskuerzelErgebnis> AendereAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu, bool bestaetigt,
         string? erwarteterStand, CancellationToken ct) =>
-        MitGeprueftemZielAsync(benutzer, kuerzel, neu, erwarteterStand, ziel => WechsleBestaetigtAsync(benutzer.Id, ziel, neu, bestaetigt, ct), ct);
+        MitGeprueftemZielAsync(benutzer, kuerzel, neu, erwarteterStand,
+            ziel => WechsleBestaetigtAsync(benutzer.Id, ziel, neu, bestaetigt, erwarteterStand, ct), ct);
 
     private async Task<AnwendungskuerzelErgebnis> MitGeprueftemZielAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu,
         string? erwarteterStand, Func<AnwendungskuerzelZiel, Task<AnwendungskuerzelErgebnis>> aktion, CancellationToken ct)
@@ -84,14 +85,20 @@ public sealed class AnwendungskuerzelAendern(string verbindungszeichenfolge, Tim
     }
 
     private async Task<AnwendungskuerzelErgebnis> WechsleBestaetigtAsync(int benutzerId, AnwendungskuerzelZiel ziel, string neu,
-        bool bestaetigt, CancellationToken ct)
+        bool bestaetigt, string? erwarteterStand, CancellationToken ct)
     {
         if (!bestaetigt)
         {
             return new AnwendungskuerzelErgebnis.Abgewiesen("kuerzel.unbestaetigt");
         }
 
-        var ergebnis = await _repository.WechsleAsync(ziel, neu, benutzerId, uhr.GetUtcNow(), ct);
+        int? bestaetigteAnwendungId = null;
+        if (erwarteterStand is not null)
+        {
+            bestaetigteAnwendungId = ziel.Id;
+        }
+
+        var ergebnis = await _repository.WechsleAsync(ziel, neu, benutzerId, uhr.GetUtcNow(), ct, bestaetigteAnwendungId);
         if (ergebnis is AnwendungskuerzelErgebnis.Gewechselt gewechselt)
         {
             protokoll.Information("anwendung.kuerzel-geaendert anwendungId={AnwendungId} benutzerId={BenutzerId}", gewechselt.AnwendungId, benutzerId);
