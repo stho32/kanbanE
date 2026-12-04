@@ -470,6 +470,8 @@
     zustand.entwurf = null;
     zeichneLesen();
     fokussiereStift();
+    // Die eigene Antwort geht durch die Eingangstür des Fensters: eine ältere Lesung, die danach eintrifft, kann sie nicht zurückdrehen.
+    kanbanE.aufgabenfenster.uebernimmStand(aufgabe);
   }
 
   // Nach 409 liest das Fenster nach; ist die Beschreibung seit Beginn des Entwurfs unverändert, sendet es still erneut.
@@ -489,6 +491,7 @@
 
     zustand.version = neu.version;
     zustand.text = neu.beschreibung;
+    kanbanE.aufgabenfenster.uebernimmStand(neu);
     const istTextUnveraendert = neu.beschreibung === entwurf.basisText;
     if (istTextUnveraendert) {
       entwurf.basisVersion = neu.version;
@@ -525,7 +528,7 @@
 
   // Meldung „aufgabe.geaendert“: ohne Entwurf zeigt der Abschnitt den neuen Text, mit Entwurf nur den Hinweis.
   function beiNeuemStand(aufgabe) {
-    if (zustand === null || aufgabe.version <= zustand.version) {
+    if (zustand === null || aufgabe.version === zustand.version) {
       return;
     }
 

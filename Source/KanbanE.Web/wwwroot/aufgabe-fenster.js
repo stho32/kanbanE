@@ -645,7 +645,9 @@
     gibDenStandWeiter(stand);
   }
 
-  // Der jüngste Stand gewinnt: eine Antwort mit kleinerer Version als der gezeigten ist verspätet und zeichnet weder Kopf noch Abschnitte.
+  // Eingangstür für jeden nachgelesenen Stand, einziger Ort dieser Prüfung: eine Antwort mit kleinerer Version als der gezeigten ist verspätet und
+  // zeichnet weder Kopf noch Abschnitte; eine Lesung, die vor einer eigenen Schreibantwort begann (Zähler, für Änderungen ohne Versionssprung
+  // wie Teilaufgaben), wird in beiAenderung vor dieser Tür verworfen. Die Abschnitte prüfen nur noch „gleiche Version“.
   function istVeraltet(aufgabe) {
     const kennenwirDieVersion = gezeigteAufgabe !== null && gezeigteAufgabe.id === aufgabe.id && Number.isInteger(gezeigteAufgabe.version);
     return kennenwirDieVersion && Number.isInteger(aufgabe.version) && aufgabe.version < gezeigteAufgabe.version;
@@ -845,7 +847,7 @@
 
   ansicht({ name: INHALT, titel: "Inhalt", zeige: zeigeInhalt });
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand,
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand,
     gibDenStandFrei: gibDenZurueckgehaltenenStandFrei, liesNachNichtGefunden: liesNachNichtGefunden, meldeEigenenStand: meldeEigenenStand,
     bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
 }());
