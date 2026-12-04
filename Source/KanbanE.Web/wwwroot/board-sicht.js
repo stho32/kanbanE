@@ -766,7 +766,7 @@
 
   // Die Karten kennen Bezeichnung und Farbe eines Signals aus der Antwort beim Laden des Boards. Wurde ein Signal danach eingerichtet und
   // trägt eine Aufgabe es jetzt, kommt es mit den Signaldaten der Aufgabe hinzu; die Bahnen mit dieser Karte zeichnen sich neu.
-  function uebernimmSignale(signale) {
+  function uebernimmSignale(signale, ausserSpalte = null) {
     if (gezeigtesBoard === null || !Array.isArray(signale)) {
       return;
     }
@@ -794,7 +794,7 @@
     }
 
     gezeigtesBoard.signale = bekannte;
-    const betroffene = gezeigtesBoard.spalten.filter(spalte => spalte.karten.some(karte => Array.isArray(karte.signale) &&
+    const betroffene = gezeigtesBoard.spalten.filter(spalte => spalte.id !== ausserSpalte && spalte.karten.some(karte => Array.isArray(karte.signale) &&
       karte.signale.some(schluessel => geaenderte.has(schluessel)))).map(spalte => spalte.id);
     zeichneProjektion(gezeigtesBoard, betroffene);
   }
@@ -891,12 +891,39 @@
       return false;
     }
 
+    await ladeUnbekannteSignale(spalteId, antwort.inhalt.karten);
+    const istNochDieselbeLesung = kennung === laufendeKennung && gezeigtesBoard !== null && juengsteSpaltenlesung.get(spalteId) === nummer;
+    if (!istNochDieselbeLesung) {
+      return true;
+    }
+
     Object.assign(spalte, { anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten, weiter: antwort.inhalt.weiter });
     if (zeichnen) {
       zeichneProjektion(gezeigtesBoard, [spalteId]);
     }
     vergissSpaltenfehler(spalteId);
     return true;
+  }
+
+  // Eine Karte kann ein Signal tragen, das nach dem Laden des Boards eingerichtet wurde: Bezeichnung und Farbe kommen dann von der Instanz,
+  // bevor die Spalte zeichnet, damit die Karte gleich so aussieht wie nach F5. Scheitert das Lesen, zeichnet die Karte mit dem Schlüssel.
+  async function ladeUnbekannteSignale(spalteId, karten) {
+    const board = gezeigtesBoard;
+    const bekannte = new Set(Array.from(eingerichteteSignale().keys()));
+    const traegtUnbekanntes = karten.some(karte => Array.isArray(karte.signale) &&
+      karte.signale.some(schluessel => typeof schluessel === "string" && !bekannte.has(schluessel)));
+    if (!traegtUnbekanntes) {
+      return;
+    }
+
+    const antwort = await seite.frage("/api/signale", { cache: "no-cache" }, FRIST_IN_MILLISEKUNDEN);
+    if (gezeigtesBoard !== board || antwort.status !== 200 || !Array.isArray(antwort.inhalt.signale)) {
+      return;
+    }
+
+    const eingerichtete = antwort.inhalt.signale.filter(signal => signal !== null && signal.eingebaut !== true &&
+      typeof signal.schluessel === "string" && typeof signal.bezeichnung === "string" && typeof signal.farbe === "string");
+    uebernimmSignale(eingerichtete, spalteId);
   }
 
   function warteBisZugende() {

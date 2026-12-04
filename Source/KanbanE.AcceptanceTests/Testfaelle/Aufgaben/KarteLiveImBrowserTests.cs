@@ -308,6 +308,29 @@ public sealed class KarteLiveImBrowserTests
         Assert.That(zaehler().Length, Is.InRange(1, 2));
     }
 
+    // „Board offen halten, dann `fragen` als „Ich habe Fragen“ in Violett einrichten und per API setzen. Name und Farbe müssen ohne
+    // Neuladen dem Stand nach F5 entsprechen.“
+    [Test]
+    [CancelAfter(120_000)]
+    public async Task B2_Wenn_ein_Signal_nach_dem_Laden_eingerichtet_wird_dann_zeigt_die_Karte_Name_und_Farbe_wie_nach_F5()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var jb = await fall.GegebenJbImBrowserAsync();
+        await jb.Beschreibung.WarteBisDerStromOffenIstAsync();
+
+        await fall.GegebenDasSignalAsync("fragen", "Ich habe Fragen", "violet");
+        var gesetzt = await fall.WennSignalGesetztWirdAsync(fall.Superadmin, fall.Login, "fragen");
+        Assert.That(gesetzt.Status, Is.EqualTo(200));
+
+        await jb.LiveKarte.WarteAufSignalnamenAsync(fall.Login, "Ich habe Fragen");
+        var live = await jb.LiveKarte.SignalzeichenAsync(fall.Login);
+        await jb.LiveKarte.LadeNeuAsync();
+        var nachF5 = await jb.LiveKarte.SignalzeichenAsync(fall.Login);
+
+        Assert.That(nachF5.Farbig, Is.True);
+        Assert.That(live, Is.EqualTo(nachF5));
+    }
+
     // „Fremden Titel ändern; Spaltenlesung mit Timeout oder 503 beantworten. Keine Anlagebehauptung, Karte und Fokus bleiben erhalten.“
     [TestCase(Ladeausfall.KeineAntwort)]
     [TestCase(Ladeausfall.Serverfehler)]
