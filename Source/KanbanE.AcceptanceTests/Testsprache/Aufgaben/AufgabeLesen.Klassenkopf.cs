@@ -25,7 +25,8 @@ internal sealed partial class AufgabeLesen
 
     public Task<Anmeldeseite> WennJbDasFensterOeffnetAsync(Guid aufgabe) => GegebenJbImBrowserAsync(Fensteradresse(aufgabe));
 
-    public Task WennDasFensterWechseltAsync(Anmeldeseite seite, Guid aufgabe) => seite.OeffneHashAsync(Fensteradresse(aufgabe)[1..]);
+    public Task WennDasFensterWechseltAsync(Anmeldeseite seite, Guid aufgabe) =>
+        seite.Aufgabenfenster.WechsleZurGelesenenAufgabeAsync(Fensteradresse(aufgabe)[1..], aufgabe);
 
     public async Task<Guid> GegebenEineAufgabeMitFarbeAsync(string farbe)
     {

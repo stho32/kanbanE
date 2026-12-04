@@ -93,6 +93,16 @@ internal sealed partial class Aufgabenfenster
         Assert.That(gescrollt, Is.GreaterThan(0));
     }
 
+    public async Task WechsleZurGelesenenAufgabeAsync(string hash, Guid aufgabe)
+    {
+        var lesen = seite.WaitForResponseAsync(antwort =>
+            antwort.Request.Method == "GET" && antwort.Url.EndsWith($"/api/aufgaben/{aufgabe}", StringComparison.Ordinal));
+        await seite.EvaluateAsync("hash => { window.location.hash = hash; }", hash);
+        var antwort = await lesen;
+        await antwort.FinishedAsync();
+        Assert.That(antwort.Ok, Is.True, "Die Zielaufgabe ist gelesen.");
+    }
+
     public Task UnterbindeLiveNachlesenAsync() => seite.RouteAsync(Leseweg, route =>
     {
         if (route.Request.Method == "GET")

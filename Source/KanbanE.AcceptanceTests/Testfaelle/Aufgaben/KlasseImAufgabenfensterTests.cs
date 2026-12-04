@@ -151,6 +151,7 @@ public sealed class KlasseImAufgabenfensterTests
         await fall.WennDasFensterWechseltAsync(mi, fall.Rechnung);
         await antwort;
         await mi.WarteEinenZeichenschrittAsync();
+        await mi.Aufgabenfenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
         await mi.Aufgabenfenster.ZeigtNeutralenKopfAsync();
         await fall.WennDasFensterWechseltAsync(mi, fall.Login);
         await mi.Aufgabenfenster.ZeigtBekannteKlasseAsync("Funktion");
