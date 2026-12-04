@@ -128,23 +128,43 @@ public sealed class TeilaufgabenAnlegenTests
     }
 
     [Test]
-    public async Task S1_Wenn_die_Sperre_erst_nach_dem_Zaehlen_kaeme_dann_laeuft_die_zweite_Anlage_hinter_der_ersten_her_und_zaehlt_neu()
+    public async Task S1_Wenn_die_zweite_Anlage_die_Sperre_betritt_dann_haengt_sie_belegt_an_ihr_bis_die_erste_committet_und_zaehlt_neu()
     {
         await using var welt = await Teilaufgabenwelt.AnlegenAsync();
         await welt.FuelleAsync(welt.Login, 99);
         var zweite = Task.FromResult<Teilaufgabenergebnis?>(null);
-        var haken = new Teilaufgabenhaken(VorDemSchreiben: async _ =>
+        var haken = new Teilaufgabenhaken(NachDemSperren: async _ =>
         {
             zweite = Task.Run<Teilaufgabenergebnis?>(async () => await welt.LegeAnAsync(welt.Mi, welt.Login, "zweite"));
-            await Task.Delay(300);
-            Assert.That(zweite.IsCompleted, Is.False, "die zweite wartet auf die Sperre der Aufgabe, bis die erste committet");
+            await welt.WarteBisEinZugriffAnDerSperreHaengtAsync();
+            Assert.That(zweite.IsCompleted, Is.False, "die zweite hängt belegt an der Sperre der Aufgabe, bis die erste committet");
         });
 
         var erste = await welt.LegeAnAsync(welt.Mi, welt.Login, "erste", haken: haken);
 
         Assert.That(erste, Is.TypeOf<Teilaufgabenergebnis.Angelegt>());
-        Assert.That(await zweite, Is.TypeOf<Teilaufgabenergebnis.ZuVieleTeilaufgaben>());
+        Assert.That(await zweite, Is.TypeOf<Teilaufgabenergebnis.ZuVieleTeilaufgaben>(), "nach der ersten zählt die zweite neu: 100 sind voll");
         Assert.That((await welt.ZeilenAsync(welt.Login)).Length, Is.EqualTo(100));
+    }
+
+    // H3, Gegenprobe: die Aufgabe stand auch auf einem inzwischen gelöschten Board; gemeldet wird nur an den beiden bestehenden.
+    [Test]
+    public async Task H3_Wenn_die_Aufgabe_auch_auf_einem_geloeschten_Board_stand_dann_meldet_die_Anlage_nur_an_Entwicklung_und_Personal()
+    {
+        await using var welt = await Teilaufgabenwelt.AnlegenAsync();
+        var archiv = await Aufgabenlesewelt.LegeBoardAnAsync(welt.Lese.Welt, "Archiv");
+        await welt.Lese.Welt.GewaehreAsync(archiv, welt.Mi, 2);
+        await welt.Lese.LegeAuchAufAsync(archiv, "Erledigt", welt.Login);
+        await welt.Lese.Welt.LoescheBoardAsync(archiv);
+        welt.Verteiler.Meldungen.Clear();
+
+        var ergebnis = await welt.LegeAnAsync(welt.Mi, welt.Login, "A");
+
+        Assert.That(ergebnis, Is.TypeOf<Teilaufgabenergebnis.Angelegt>());
+        var boards = welt.Verteiler.Meldungen.Select(meldung => meldung.Ereignis.BoardId).Order().ToArray();
+        Assert.That(boards, Is.EqualTo(new[] { welt.Lese.Entwicklung.Id, welt.Lese.Personal.Id }.Order().ToArray()), "genau eine Meldung je bestehendem Board, keine an Archiv");
+        Assert.That(boards, Does.Not.Contain(archiv.Id));
+        Assert.That(welt.Meldungen(), Is.All.EndsWith("|sichtbar"));
     }
 
     [Test]

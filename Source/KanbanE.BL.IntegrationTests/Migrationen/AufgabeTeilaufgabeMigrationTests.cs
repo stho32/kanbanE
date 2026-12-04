@@ -9,6 +9,7 @@ namespace KanbanE.BL.IntegrationTests.Migrationen;
 [TestFixture]
 public sealed class AufgabeTeilaufgabeMigrationTests
 {
+    private const string MigrationTeilaufgabe = "0026_aufgabe_teilaufgabe.sql";
     private static readonly DateTimeOffset EingespieltAm = new(2026, 12, 4, 9, 0, 0, TimeSpan.Zero);
 
     private const string MiMitZweiAufgaben = """
@@ -57,11 +58,51 @@ public sealed class AufgabeTeilaufgabeMigrationTests
         Assert.That(doppelt!.Message, Does.Contain("UQ_AufgabeTeilaufgabe_Position"));
         Assert.That(await Datenbank.LiesWertAsync(verbindung,
             "SELECT STRING_AGG(Text, ',') WITHIN GROUP (ORDER BY Position) FROM dbo.AufgabeTeilaufgabe;"), Is.EqualTo("B,A"));
-        Assert.That(await Datenbank.ZaehleAsync(verbindung, """
-            SELECT COUNT(*)
-              FROM dbo.AufgabeTeilaufgabe t
-              JOIN dbo.AufgabeTeilaufgabe u ON u.Position = t.Position AND u.AufgabeId <> t.AufgabeId;
-            """), Is.GreaterThanOrEqualTo(0), "dieselbe Position an einer anderen Aufgabe ist erlaubt");
+    }
+
+    [Test]
+    public async Task O2_Wenn_zwei_verschiedene_Aufgaben_Position_1_haben_wollen_dann_gelingt_beides_und_nur_die_doppelte_Position_derselben_Aufgabe_scheitert()
+    {
+        await using var datenbank = await EingespielteWeltAsync();
+        var verbindung = datenbank.Verbindungszeichenfolge;
+
+        await FuegeEinAsync(verbindung, "Erste Aufgabe", 1, "Erste");
+        await FuegeEinAsync(verbindung, "Zweite Aufgabe", 1, "Zweite");
+        var doppelt = Assert.ThrowsAsync<SqlException>(() => FuegeEinAsync(verbindung, "noch eine", 1, "Zweite"));
+
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.AufgabeTeilaufgabe WHERE Position = 1;"), Is.EqualTo(2),
+            "dieselbe Position an zwei Aufgaben ist erlaubt");
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(DISTINCT AufgabeId) FROM dbo.AufgabeTeilaufgabe;"), Is.EqualTo(2));
+        Assert.That(doppelt!.Message, Does.Contain("UQ_AufgabeTeilaufgabe_Position"), "die doppelte Position derselben Aufgabe trifft die Eindeutigkeit");
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.AufgabeTeilaufgabe;"), Is.EqualTo(2), "der abgewiesene Platz hinterlässt nichts");
+    }
+
+    [Test]
+    public async Task B0596_Wenn_die_Migration_0026_abbricht_dann_bleiben_weder_Tabelle_noch_Journaleintrag()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var verbindung = datenbank.Verbindungszeichenfolge;
+        var alle = new List<Migration>();
+        foreach (var migration in new MigrationenAusRessourcen().Lesen())
+        {
+            var istDieTeilaufgabenmigration = migration.Name.EndsWith(MigrationTeilaufgabe, StringComparison.Ordinal);
+            if (istDieTeilaufgabenmigration)
+            {
+                alle.Add(migration with { Sql = migration.Sql + "\nTHROW 50001, 'Abbruchmarke', 1;" });
+                break;
+            }
+
+            alle.Add(migration);
+        }
+
+        var fehler = Assert.CatchAsync(async () =>
+            await new MigrationenEinspielen(new KanbanE.BL.Migrationen.Migrationen(alle)).EinspielenAsync(verbindung, EingespieltAm));
+
+        Assert.That(fehler!.Message, Does.Contain("Abbruchmarke"), "die Migration 0026 selbst scheitert, nicht eine frühere");
+        Assert.That(fehler.Message, Does.Contain(MigrationTeilaufgabe));
+        Assert.That(await Datenbank.LiesWertAsync(verbindung, "SELECT OBJECT_ID(N'dbo.AufgabeTeilaufgabe', N'U');"), Is.EqualTo(DBNull.Value));
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.Schemamigration WHERE Id = 26;"), Is.Zero);
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.Schemamigration;"), Is.EqualTo(alle.Count - 1), "frühere Migrationen bleiben eingespielt");
     }
 
     [Test]
@@ -94,8 +135,8 @@ public sealed class AufgabeTeilaufgabeMigrationTests
         return datenbank;
     }
 
-    // Immer an der ersten Aufgabe (nach Titel), damit eine doppelte Position derselben Aufgabe möglich ist.
-    private static async Task FuegeEinAsync(string verbindung, string text, int position)
+    // Standardmäßig an der ersten Aufgabe (nach Titel), damit eine doppelte Position derselben Aufgabe möglich ist.
+    private static async Task FuegeEinAsync(string verbindung, string text, int position, string aufgabe = "Erste")
     {
         await using var sql = new SqlConnection(verbindung);
         await sql.OpenAsync();
@@ -106,9 +147,10 @@ public sealed class AufgabeTeilaufgabeMigrationTests
                  SELECT NEWID(), a.Id, @Position, @Text, SYSDATETIMEOFFSET(), b.Id, b.PersonId, SYSDATETIMEOFFSET(), b.Id, b.PersonId
                    FROM dbo.Aufgabe a
                   CROSS JOIN dbo.Benutzer b
-                  WHERE a.Titel = N'Erste';
+                  WHERE a.Titel = @Aufgabe;
             """;
         befehl.Parameters.AddWithValue("@Position", position);
+        befehl.Parameters.AddWithValue("@Aufgabe", aufgabe);
         befehl.Parameters.Add(new SqlParameter("@Text", System.Data.SqlDbType.NVarChar, -1) { Value = text });
         await befehl.ExecuteNonQueryAsync();
     }

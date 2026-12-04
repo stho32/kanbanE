@@ -132,6 +132,30 @@ internal sealed class Teilaufgabenwelt : IAsyncDisposable
         return zeilen.Split('~');
     }
 
+    // Wartet, bis eine zweite Sitzung dieser Datenbank an einer Sperre hängt (belegter Eintritt in die Sperre der Aufgabe), statt eine Zeit zu raten.
+    public async Task WarteBisEinZugriffAnDerSperreHaengtAsync()
+    {
+        var frist = DateTime.UtcNow.AddSeconds(30);
+        while (DateTime.UtcNow < frist)
+        {
+            var wartende = await Datenbank.ZaehleAsync(Verbindung, """
+                SELECT COUNT(*)
+                  FROM sys.dm_exec_requests
+                 WHERE database_id = DB_ID()
+                   AND blocking_session_id <> 0
+                   AND wait_type LIKE N'LCK[_]M[_]%';
+                """);
+            if (wartende > 0)
+            {
+                return;
+            }
+
+            await Task.Delay(25);
+        }
+
+        Assert.Fail("Kein Zugriff hängte innerhalb von 30 Sekunden an der Sperre der Aufgabe.");
+    }
+
     public Task<int> AnzahlAsync() => Datenbank.ZaehleAsync(Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeTeilaufgabe;");
 
     public async Task<string[]> HistorieAsync(Guid aufgabe)

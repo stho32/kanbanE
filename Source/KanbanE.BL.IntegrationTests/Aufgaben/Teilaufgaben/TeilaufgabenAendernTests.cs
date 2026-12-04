@@ -32,6 +32,7 @@ public sealed class TeilaufgabenAendernTests
             "teilaufgabe.angelegt", "teilaufgabe.angelegt", "teilaufgabe.angelegt", "teilaufgabe.erledigt", "teilaufgabe.text", "teilaufgabe.verschoben"
         }));
         Assert.That(welt.Meldungen(), Has.Length.EqualTo(12), "sechs Änderungen × zwei Boards; das zweite Abhaken schweigt");
+        Assert.That(welt.Meldungen(), Is.All.EndsWith("|sichtbar"), "jede Meldung geht erst nach dem Commit: eine getrennte Verbindung sieht die Historienzeile schon");
         var beschreibung = await new AufgabeAendern(welt.Verbindung, welt.Lese.Welt.Uhr, welt.Verteiler)
             .AusfuehrenAsync(welt.Mi, new Aufgabenkennung(welt.Login), new Aenderungsanfrage("Plan", 1));
         Assert.That(beschreibung, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>(), "ein Speichern der Beschreibung mit Stand 1 gelingt danach");
@@ -80,6 +81,27 @@ public sealed class TeilaufgabenAendernTests
         Assert.That(wettlauf.Count(ergebnis => ergebnis is Teilaufgabenergebnis.Geaendert), Is.EqualTo(1));
         Assert.That(wettlauf.Count(ergebnis => ergebnis is Teilaufgabenergebnis.StandVeraltet), Is.EqualTo(1));
         Assert.That((await welt.ZeilenAsync(welt.Login))[0], Does.StartWith($"1|{a}|").And.EndsWith("|0|4"));
+    }
+
+    [Test]
+    public async Task S4_Wenn_die_zweite_Aenderung_mit_Stand_1_die_Sperre_betritt_dann_haengt_sie_belegt_an_ihr_und_wird_nach_der_ersten_als_veraltet_abgewiesen()
+    {
+        await using var welt = await Teilaufgabenwelt.AnlegenAsync();
+        var a = await welt.LegeAnUndLiesAsync(welt.Mi, welt.Login, "A");
+        var zweite = Task.FromResult<Teilaufgabenergebnis?>(null);
+        var haken = new Teilaufgabenhaken(NachDemSperren: async _ =>
+        {
+            zweite = Task.Run<Teilaufgabenergebnis?>(async () => await welt.AendereAsync(welt.Superadmin, welt.Login, a, new Teilaufgabenaenderung("Y", null, null, 1)));
+            await welt.WarteBisEinZugriffAnDerSperreHaengtAsync();
+            Assert.That(zweite.IsCompleted, Is.False, "die zweite hängt belegt an der Sperre der Aufgabe, bis die erste committet");
+        });
+
+        var erste = await welt.AendereAsync(welt.Mi, welt.Login, a, new Teilaufgabenaenderung("X", null, null, 1), haken);
+
+        Assert.That(erste, Is.TypeOf<Teilaufgabenergebnis.Geaendert>());
+        Assert.That(await zweite, Is.EqualTo(new Teilaufgabenergebnis.StandVeraltet(new Aufgabenkennung(welt.Login))));
+        Assert.That(await welt.ZeilenAsync(welt.Login), Is.EqualTo(new[] { $"1|{a}|X|0|2" }));
+        Assert.That(welt.Meldungen(), Has.Length.EqualTo(4), "Anlage und eine Änderung × zwei Boards; die veraltete schweigt");
     }
 
     [Test]

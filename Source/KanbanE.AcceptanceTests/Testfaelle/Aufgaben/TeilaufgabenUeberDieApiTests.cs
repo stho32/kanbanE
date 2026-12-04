@@ -279,7 +279,7 @@ public sealed class TeilaufgabenUeberDieApiTests
         var kennungsformen = new[]
         {
             "abc", "{" + a + "}", "(" + a + ")", a.Replace("-", ""), a + "x", a + "%20", "%20" + a, a + "%0A", a + ".json", a + ";x", "00000000-0000-0000-0000-000000000000",
-            "%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90-0000-0000-0000-000000000000", a + "%2D", a.Replace("-", "%252D"), a.Replace("a", "%2541")
+            "%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90%EF%BC%90-0000-0000-0000-000000000000", a + "%2D", a.Replace("-", "%252D"), a.Replace(a[0].ToString(), "%25" + ((int)a[0]).ToString("X2"))
         };
         var formantworten = new List<Rohantwort>();
         foreach (var form in kennungsformen)
@@ -334,6 +334,29 @@ public sealed class TeilaufgabenUeberDieApiTests
         Assert.That(nachher, Is.EqualTo($"1|{g}|G|0|1"), "G bleibt unverändert");
         Assert.That((await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung)).Split('~').Length, Is.EqualTo(2), "nur A und die große Anlage");
         Assert.That(bestand, Is.Not.EqualTo(await fall.TeilaufgabenbestandAllerAsync()), "Positivkontrolle: die große Anlage hat geschrieben");
+    }
+
+    // Angriffsmatrix I0104 (Herkunftsprüfung): die globale Regel schützt auch den Änderungsweg; die eigene Herkunft und keine Herkunft gelingen (Gegenprobe).
+    [Test]
+    public async Task H_Herkunft_Wenn_eine_fremde_Herkunft_aendert_dann_403_ohne_Wirkung_und_die_eigene_oder_keine_Herkunft_gelingt()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var rechnung = fall.Rechnung.ToString();
+        var a = AufgabeLesen.KennungAus(AufgabeLesen.DannIstDieTeilaufgabe(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Rechnung, "A"), 201, "A", false, 1));
+        var bestand = await fall.TeilaufgabenbestandAllerAsync();
+
+        foreach (var herkunft in new[] { "https://boese.example", "null" })
+        {
+            var fremd = await fall.WennRohTeilaufgabeGeaendertWirdAsync(mi, rechnung, a, "{\"erledigt\":true}", herkunft: herkunft);
+            Assert.That((fremd.Status, fremd.Inhalt), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")), herkunft);
+        }
+
+        Assert.That(await fall.TeilaufgabenbestandAllerAsync(), Is.EqualTo(bestand), "nichts geschrieben, kein Stand bewegt");
+        var eigene = await fall.WennRohTeilaufgabeGeaendertWirdAsync(mi, rechnung, a, "{\"erledigt\":true}", herkunft: fall.Ursprung);
+        var ohne = await fall.WennRohTeilaufgabeGeaendertWirdAsync(mi, rechnung, a, "{\"erledigt\":false}");
+        Assert.That((eigene.Status, ohne.Status), Is.EqualTo((200, 200)), "Gegenprobe: eigene Herkunft und keine Herkunft werden angenommen");
+        Assert.That(await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung), Does.Contain("|A|0|3"));
     }
 
     [Test]
