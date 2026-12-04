@@ -110,8 +110,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task<Rohantwort> SendeRohAsync(string pfad, params string[] kopfzeilen) =>
         _apiTreiber.SendeRohAsync(new Uri(Adresse), pfad, kopfzeilen);
 
-    public Task<Rohantwort> SendeRohMitMethodeAsync(string methode, string ziel, IReadOnlyList<string> kopfzeilen, string? rumpf = null) =>
-        _apiTreiber.SendeRohMitMethodeAsync(new Uri(Adresse), methode, ziel, kopfzeilen, rumpf);
+    public Task<Rohantwort> SendeRohMitMethodeAsync(string methode, string ziel, IReadOnlyList<string> kopfzeilen, string? rumpf = null,
+        bool kopfAlsUtf8 = false) =>
+        _apiTreiber.SendeRohMitMethodeAsync(new Uri(Adresse), methode, ziel, kopfzeilen, rumpf, kopfAlsUtf8);
 
     public async Task<string> RufeEinrichtungszustandAsync()
     {

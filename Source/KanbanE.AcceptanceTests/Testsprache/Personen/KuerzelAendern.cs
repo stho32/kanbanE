@@ -188,6 +188,32 @@ internal sealed class KuerzelAendern : IAsyncDisposable
         return _instanz.SendeRohMitMethodeAsync(methode, ziel, kopfzeilen, rumpf);
     }
 
+    // Roh mit eigenen Kopfzeilen (If-Match in allen Formen, Authorization): Der Treiber kodiert den Kopf auf Wunsch als UTF-8.
+    public Task<Rohantwort> SendeRohMitKoepfenAsync(string methode, string ziel, string? cookie, string? rumpf, bool kopfAlsUtf8 = false,
+        params string[] kopfzeilen)
+    {
+        var alle = new List<string> { "Accept: application/json" };
+        if (cookie is not null)
+        {
+            alle.Add($"Cookie: {cookie}");
+        }
+
+        var nenntInhaltstyp = kopfzeilen.Any(zeile => zeile.StartsWith("Content-Type:", StringComparison.OrdinalIgnoreCase));
+        if (rumpf is not null && !nenntInhaltstyp)
+        {
+            alle.Add("Content-Type: application/json");
+        }
+
+        alle.AddRange(kopfzeilen);
+        return _instanz.SendeRohMitMethodeAsync(methode, ziel, alle, rumpf, kopfAlsUtf8);
+    }
+
+    public Task<IReadOnlyDictionary<string, string>> ZustandAsync() => Personenstand.LiesAsync(_datenbank.Verbindungszeichenfolge);
+
+    public Task<int> ZaehleAbgeloesteAsync() => Personenstand.ZaehleAbgeloesteAsync(_datenbank.Verbindungszeichenfolge);
+
+    public Task<Apiantwort> LoescheBenutzerAsync(string kuerzel) => _instanz.SendeAsync(BenutzerverwaltungApi.Loeschen(kuerzel, Superadmin));
+
     // Ein über die Anwendung angelegter Benutzer steht bis zum eigenen Passwort unter der Passwortpflicht (R00039).
     public async Task<string> SitzungUnterPasswortpflichtAsync(string kuerzel)
     {
