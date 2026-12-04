@@ -269,13 +269,29 @@ internal sealed class ApiTreiber
             laenge = $"Content-Length: {rumpfbytes.Length}\r\n";
         }
 
-        var kopf = $"{methode} {ziel} HTTP/1.1\r\nHost: {adresse.Authority}\r\n{string.Concat(kopfzeilen.Select(zeile => zeile + "\r\n"))}{laenge}Connection: close\r\n\r\n";
-        await tls.WriteAsync((kopfAlsUtf8 ? Encoding.UTF8 : Encoding.ASCII).GetBytes(kopf), ende.Token);
+        await tls.WriteAsync(Anfragekopf(adresse.Authority, methode, ziel, kopfzeilen, laenge, kopfAlsUtf8), ende.Token);
         await tls.WriteAsync(rumpfbytes, ende.Token);
         await tls.FlushAsync(ende.Token);
         using var puffer = new MemoryStream();
         await tls.CopyToAsync(puffer, ende.Token);
         return Rohantwort.Lies(puffer.ToArray());
+    }
+
+    // Die Bytes des Kopfes, wie sie hinausgehen: Anfragezeile, Host und Rahmen sind immer ASCII; nur die Kopfzeilen des Aufrufers gehen auf Wunsch als
+    // UTF-8, jedes Zeichen mit seinen eigenen Bytes (é als C3 A9, nie als zweimal kodiertes Latin-1).
+    internal static byte[] Anfragekopf(string authority, string methode, string ziel, IReadOnlyList<string> kopfzeilen, string laenge, bool kopfAlsUtf8)
+    {
+        var kopfzeilenkodierung = kopfAlsUtf8 ? Encoding.UTF8 : Encoding.ASCII;
+        var bytes = new List<byte>();
+        bytes.AddRange(Encoding.ASCII.GetBytes($"{methode} {ziel} HTTP/1.1\r\nHost: {authority}\r\n"));
+        foreach (var zeile in kopfzeilen)
+        {
+            bytes.AddRange(kopfzeilenkodierung.GetBytes(zeile));
+            bytes.AddRange("\r\n"u8.ToArray());
+        }
+
+        bytes.AddRange(Encoding.ASCII.GetBytes($"{laenge}Connection: close\r\n\r\n"));
+        return [.. bytes];
     }
 
     private async Task<SslStream> VerbindeTlsAsync(TcpClient tcp, Uri adresse, CancellationToken ct)

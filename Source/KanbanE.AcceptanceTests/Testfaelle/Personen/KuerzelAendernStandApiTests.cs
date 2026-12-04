@@ -104,20 +104,11 @@ public sealed partial class KuerzelAendernStandApiTests
         {
             var antwort = await WechselRohAsync(welt, "pk", Bestaetigt("pko"), welt.Superadmin, $"If-Match: {angabe}", kopfAlsUtf8: true);
 
-            var istAscii = angabe.All(zeichen => zeichen < 128);
             Assert.That(antwort.Status, Is.Not.EqualTo(500).And.Not.EqualTo(200), $"If-Match: {Kurz(angabe)}");
-            if (istAscii)
-            {
-                Assert.That(antwort.Status, Is.EqualTo(412), $"If-Match: {Kurz(angabe)}");
-            }
-
+            Assert.That(Standvertrag.ErlaubteStatus(angabe), Does.Contain(antwort.Status), $"If-Match: {Kurz(angabe)} ({angabe.Length} Zeichen)");
             if (antwort.Status == 412)
             {
                 antworten.Add(antwort);
-            }
-            else
-            {
-                Assert.That(antwort.Status, Is.AnyOf(400, 431), $"nur Kestrel darf vor dem Programm abweisen: If-Match: {Kurz(angabe)}");
             }
         }
 

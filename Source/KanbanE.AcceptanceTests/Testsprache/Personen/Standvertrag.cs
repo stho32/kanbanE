@@ -6,6 +6,8 @@ namespace KanbanE.AcceptanceTests.Testsprache.Personen;
 // eine Quelle für die Angaben, die nie das Ziel meinen, damit die beiden Wege nicht auseinanderlaufen.
 internal static class Standvertrag
 {
+    private const int UeberlangAb = 32 * 1024;
+
     // Ein Kopf If-Match je Angabe.
     public static IReadOnlyList<string> UnlesbareAngaben(string namensraum, int id, string fremderNamensraum) =>
     [
@@ -32,8 +34,23 @@ internal static class Standvertrag
         $"\"{fremderNamensraum}-{id}\"",
         $"\"{namensraum}-{id}\" ",
         $"\"{namensraum}-{id}\" ​",
-        $"\"{namensraum}-{id}\"Ã©"
+        $"\"{namensraum}-{id}\"\u00e9"
     ];
+
+    // Was ein Wechsel mit dieser Angabe antworten darf (G12–G16, I0201 G4): alles Lesbare ohne Nicht-ASCII ist 412; Bytes oberhalb von ASCII lässt Kestrel
+    // vor dem Programm abweisen (400) oder das Programm weist sie ab (412); eine Kopfzeile über der Grenze der Kopfgröße 431 oder 412 — nie 500, nie 200.
+    public static IReadOnlyList<int> ErlaubteStatus(string angabe)
+    {
+        if (angabe.Length > UeberlangAb)
+        {
+            return [412, 431];
+        }
+
+        return angabe.All(zeichen => zeichen < 128) ? [412] : [400, 412];
+    }
+
+    // Eine Kopfzeile, die Kestrels Grenze für alle Köpfe (32 KiB) übersteigt: 412 oder 431 (I0201 G4, 40 KiB).
+    public static string UeberlangeAngabe(string namensraum) => "\"" + namensraum + "-" + new string('1', 40 * 1024) + "\"";
 
     // Mehrere Angaben in einer Zeile: nur die genaue Zeichenkette zählt (E7).
     public static IReadOnlyList<string> Listen(string namensraum, int id, int andereId) =>
