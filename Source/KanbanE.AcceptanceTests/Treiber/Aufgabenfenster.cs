@@ -84,7 +84,8 @@ internal sealed partial class Aufgabenfenster(IPage seite, IBrowserContext konte
 
     public async Task ZeigtKopfAsync(string nummer, string titel)
     {
-        await Assertions.Expect(Fenster.Locator("#aufgabe-fenster-nr")).ToHaveTextAsync(nummer);
+        await Assertions.Expect(Fenster.Locator("#aufgabe-fenster-nr"))
+            .ToHaveTextAsync(nummer, new() { Timeout = BrowserLesefrist.AufgabeUndBoardInMillisekunden });
         await Assertions.Expect(Fenster.Locator("#aufgabe-fenster-titeltext")).ToHaveTextAsync(titel);
     }
 
