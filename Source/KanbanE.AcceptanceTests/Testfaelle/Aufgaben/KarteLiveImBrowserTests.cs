@@ -525,6 +525,27 @@ public sealed class KarteLiveImBrowserTests
         }
     }
 
+    // Dasselbe waagerecht: liegt die Spalte mit dem Fokus nicht im Bild, holt das Neuzeichnen sie nicht zurück.
+    [Test]
+    [CancelAfter(120_000)]
+    public async Task S3_Wenn_ein_Live_Neuzeichnen_eine_ausserhalb_liegende_Spalte_trifft_dann_scrollen_die_Bahnen_nicht()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var mi = await fall.GegebenMiImBrowserAsync();
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await mi.LiveKarte.SetzeFenstergroesseAsync(360, 700);
+        await mi.LiveKarte.FokussiereAsync(fall.Rechnung);
+        var vorher = await mi.LiveKarte.ScrolleDieBahnenNachRechtsAsync(fall.Rechnung);
+        Assert.That(vorher, Is.GreaterThan(0));
+
+        await fall.WennDerSuperadminDieFelderSetztAsync(fall.Rechnung, new { titel = "Rechnung freigeben" });
+        await mi.LiveKarte.WarteAufKartentitelAsync(fall.Rechnung, "Rechnung freigeben");
+        await mi.WarteEinenZeichenschrittAsync();
+
+        Assert.That(await mi.LiveKarte.ScrollLinksAsync(), Is.EqualTo(vorher).Within(0.5));
+        await mi.LiveKarte.IstFokussiertAsync(fall.Rechnung);
+    }
+
     private static async Task SpeichereUndPruefeEigenesFeldAsync(Treiber.Anmeldeseite mi, Guid karte, string feld)
     {
         switch (feld)

@@ -259,6 +259,24 @@ internal sealed class LiveKarte(IPage seite)
     public Task<double> ScrollhoeheAsync(int spalte) =>
         seite.Locator($".bahn[data-spalte='{spalte}'] .karten").EvaluateAsync<double>("liste => liste.scrollHeight");
 
+    // Scrollt die Bahnen waagerecht ganz nach rechts und meldet die Karte als „außerhalb“, wenn sie dann nicht mehr im Sichtbereich liegt.
+    public async Task<double> ScrolleDieBahnenNachRechtsAsync(Guid verlassene)
+    {
+        await seite.Locator("#bahnen").EvaluateAsync("bahnen => { bahnen.scrollLeft = bahnen.scrollWidth; }");
+        await seite.EvaluateAsync("() => new Promise(fertig => requestAnimationFrame(() => requestAnimationFrame(fertig)))");
+        var liegtAusserhalb = await seite.EvaluateAsync<bool>("""
+            kennung => {
+              const bahnen = document.getElementById("bahnen").getBoundingClientRect();
+              const karte = document.querySelector(`a.karte-link[data-aufgabe-link='${kennung}']`).getBoundingClientRect();
+              return karte.right <= bahnen.left || karte.left >= bahnen.right;
+            }
+            """, verlassene);
+        Assert.That(liegtAusserhalb, Is.True, "die fokussierte Karte liegt waagerecht außerhalb des Sichtbereichs");
+        return await seite.Locator("#bahnen").EvaluateAsync<double>("bahnen => bahnen.scrollLeft");
+    }
+
+    public Task<double> ScrollLinksAsync() => seite.Locator("#bahnen").EvaluateAsync<double>("bahnen => bahnen.scrollLeft");
+
     public Task<double> ScrollTopAsync(int spalte) =>
         seite.Locator($".bahn[data-spalte='{spalte}'] .karten").EvaluateAsync<double>("liste => liste.scrollTop");
 
