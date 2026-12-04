@@ -141,6 +141,11 @@ wirkung = "thema"
 thema = "Personen"
 direkt = ["KuerzelAendernImBrowserTests", "KuerzelBindungImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests", "KuerzelAendernApiTests", "KuerzelAendernStandApiTests"]
 [[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Personen/Stand*.cs"
+wirkung = "thema"
+thema = "Personen"
+direkt = ["KuerzelAendernStandApiTests", "AnwendungskuerzelStandVertragApiTests", "StandvertragKopfbytesTests"]
+[[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Kuerzel.cs"
 wirkung = "thema"
 thema = "Personen"
