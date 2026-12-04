@@ -31,6 +31,9 @@
   const fehlgeschlageneSpalten = new Map();
   const bewegungsfehlerDomElement = document.getElementById("board-bewegungsfehler");
   const zugketten = new Map();
+  const LESUNG_GELESEN = "gelesen";
+  const LESUNG_GESCHEITERT = "gescheitert";
+  const LESUNG_VERALTET = "veraltet";
   let zugende = null;
   let gewollteBewegungsmeldung = null;
   let zugriffVerlorenFuerDieStartseite = false;
@@ -342,7 +345,7 @@
     titelDomElement.textContent = board.titel;
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
-    gezeigtesBoard = { ...board, offeneZuege: [], kartennachlesungen: new Map() };
+    gezeigtesBoard = { ...board, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map() };
     slugDesGezeigtenBoards = board.slug;
     bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
       return baueBahn(spalte, board.slug, darfAnlegen);
@@ -803,7 +806,12 @@
   // gescheitertes Lesen sagen, die Aufgabe sei angelegt.
   // Antwortet true, wenn die Sicht stimmt (gezeichnet oder von einem jüngeren Nachlesen überholt), false, wenn das Lesen scheiterte.
   function aktualisiereSpalte(spalteId, nachAnlage = false) {
-    return liesSpalteNeu(spalteId, { zeichnen: true, nachAnlage });
+    const board = aktuellesBoard();
+    if (board === null) {
+      return Promise.resolve(true);
+    }
+
+    return liesSpalte(board, spalteId, { zeichnen: true, nachAnlage });
   }
 
   function beiAufgabenaenderung(kennung) {
@@ -811,7 +819,7 @@
     if (board === null) return;
 
     const spalte = spalteDerGezeigtenKarte(board, kennung);
-    if (spalte !== undefined) liesKartenspalteGebuendelt(board, spalte.id);
+    if (spalte !== undefined) liesSpalte(board, spalte.id, { zeichnen: true, wartetAufZugende: true });
   }
 
   function spalteDerGezeigtenKarte(board, kennung) {
@@ -828,81 +836,127 @@
 
     const platz = aufgabe.boards.find(eintrag => eintrag?.slug === board.slug);
     if (Number.isInteger(platz?.spalte?.id)) {
-      liesKartenspalteGebuendelt(board, platz.spalte.id);
+      liesSpalte(board, platz.spalte.id, { zeichnen: true, wartetAufZugende: true });
     }
   }
 
-  async function liesKartenspalteGebuendelt(board, spalteId) {
-    const nachlesungen = board.kartennachlesungen;
-    const lauf = nachlesungen.get(spalteId);
+  // Je Spalte läuft höchstens eine Lesung, gleich wer sie wünscht (Weckruf, eigenes Feld, Anlage, eigener Zug). Wer währenddessen liest,
+  // bekommt nach dem Ende genau eine weitere, deren Stand jünger ist als sein Wunsch; seine Antwort ist das Ergebnis der letzten Lesung.
+  function liesSpalte(board, spalteId, wunsch) {
+    const laeufe = board.spaltenlaeufe;
+    const lauf = laeufe.get(spalteId);
     if (lauf !== undefined) {
       lauf.nochmals = true;
-      return;
+      lauf.wunsch = vereinigeWuensche(lauf.wunsch, wunsch);
+      return lauf.ergebnis;
     }
 
-    const lesung = { nochmals: false };
-    nachlesungen.set(spalteId, lesung);
+    const neuerLauf = { nochmals: false, wunsch, ergebnis: null };
+    laeufe.set(spalteId, neuerLauf);
+    neuerLauf.ergebnis = fuehreLesungenAus(board, spalteId, neuerLauf);
+    return neuerLauf.ergebnis;
+  }
+
+  function vereinigeWuensche(bisher, neu) {
+    return {
+      zeichnen: bisher.zeichnen === true || neu.zeichnen === true,
+      wartetAufZugende: bisher.wartetAufZugende === true || neu.wartetAufZugende === true,
+      nachAnlage: bisher.nachAnlage === true || neu.nachAnlage === true
+    };
+  }
+
+  async function fuehreLesungenAus(board, spalteId, lauf) {
+    let gelungen = true;
     try {
       do {
-        lesung.nochmals = false;
-        await liesSpalteNeu(spalteId, { zeichnen: true, wartetAufZugende: true });
-      } while (lesung.nochmals && gezeigtesBoard === board);
+        lauf.nochmals = false;
+        const wunsch = lauf.wunsch;
+        const ausgang = await liesSpalteNeu(spalteId, wunsch);
+        gelungen = ausgang !== LESUNG_GESCHEITERT;
+        if (ausgang === LESUNG_VERALTET) {
+          lauf.nochmals = true;
+        }
+      } while (lauf.nochmals && gezeigtesBoard === board);
     } finally {
-      nachlesungen.delete(spalteId);
+      board.spaltenlaeufe.delete(spalteId);
     }
+
+    return gelungen;
   }
 
   async function liesSpalteNeu(spalteId, { zeichnen, wartetAufZugende = false, nachAnlage = false }) {
     if (gezeigtesBoard === null) {
-      return true;
+      return LESUNG_GELESEN;
     }
 
-    const slug = gezeigtesBoard.slug;
+    const board = gezeigtesBoard;
+    const slug = board.slug;
     const kennung = laufendeKennung;
+    const stand = board.eigeneZuege;
     const nummer = (juengsteSpaltenlesung.get(spalteId) || 0) + 1;
     juengsteSpaltenlesung.set(spalteId, nummer);
     const adresse = "/api/boards/" + encodeURIComponent(slug) + "/spalten/" + spalteId + "/karten?limit=50";
     const antwort = await seite.frage(adresse, undefined, FRIST_IN_MILLISEKUNDEN);
+    const istListe = antwort.status === 200 && Array.isArray(antwort.inhalt.karten);
+    if (istListe) {
+      await ladeUnbekannteSignale(spalteId, antwort.inhalt.karten);
+    }
+
     while (wartetAufZugende && kennung === laufendeKennung && ziehen.haeltZug()) {
       await warteBisZugende();
     }
-    const istNochDieseSicht = kennung === laufendeKennung && gezeigtesBoard !== null;
+    const istNochDieseSicht = kennung === laufendeKennung && gezeigtesBoard === board;
     const istDasJuengsteLesen = juengsteSpaltenlesung.get(spalteId) === nummer;
     if (!istNochDieseSicht || !istDasJuengsteLesen) {
-      return true;
+      return LESUNG_GELESEN;
     }
 
     if (antwort.status === 401) {
       kanbanE.anmeldung.zeigeAnmeldeseite();
-      return true;
+      return LESUNG_GELESEN;
+    }
+
+    // Ein bestätigter eigener Zug ist neuer als diese Lesung, die vor ihm begann: ihr Stand zeichnet die Karte nicht an ihren alten Platz.
+    if (board.eigeneZuege !== stand) {
+      return LESUNG_VERALTET;
     }
 
     const bahnDomElement = bahnenDomElement.querySelector('section.bahn[data-spalte="' + spalteId + '"]');
-    const spalte = gezeigtesBoard.spalten.find(function (eintrag) {
+    const spalte = board.spalten.find(function (eintrag) {
       return eintrag.id === spalteId;
     });
     if (bahnDomElement === null || spalte === undefined) {
+      return LESUNG_GELESEN;
+    }
+
+    if (!istListe) {
+      zeigeSpaltenfehler(spalteId, spalte.name, nachAnlage);
+      return LESUNG_GESCHEITERT;
+    }
+
+    const gelesen = { anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten, weiter: antwort.inhalt.weiter };
+    const aendertDieSpalte = !gleicherInhalt(gelesen, { anzahl: spalte.anzahl, karten: spalte.karten, weiter: spalte.weiter });
+    Object.assign(spalte, gelesen);
+    // Derselbe Stand, den die Bahn schon zeigt (etwa die zweite Lesung nach eigener Antwort und Weckruf), ersetzt sie nicht noch einmal.
+    if (zeichnen && aendertDieSpalte) {
+      zeichneProjektion(board, [spalteId]);
+    }
+    vergissSpaltenfehler(spalteId);
+    return LESUNG_GELESEN;
+  }
+
+  function gleicherInhalt(a, b) {
+    if (a === b) {
       return true;
     }
 
-    const istListe = antwort.status === 200 && Array.isArray(antwort.inhalt.karten);
-    if (!istListe) {
-      zeigeSpaltenfehler(spalteId, spalte.name, nachAnlage);
+    const sindObjekte = a !== null && b !== null && typeof a === "object" && typeof b === "object";
+    if (!sindObjekte || Array.isArray(a) !== Array.isArray(b)) {
       return false;
     }
 
-    await ladeUnbekannteSignale(spalteId, antwort.inhalt.karten);
-    const istNochDieselbeLesung = kennung === laufendeKennung && gezeigtesBoard !== null && juengsteSpaltenlesung.get(spalteId) === nummer;
-    if (!istNochDieselbeLesung) {
-      return true;
-    }
-
-    Object.assign(spalte, { anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten, weiter: antwort.inhalt.weiter });
-    if (zeichnen) {
-      zeichneProjektion(gezeigtesBoard, [spalteId]);
-    }
-    vergissSpaltenfehler(spalteId);
-    return true;
+    const schluesselA = Object.keys(a);
+    return schluesselA.length === Object.keys(b).length && schluesselA.every(schluessel => gleicherInhalt(a[schluessel], b[schluessel]));
   }
 
   // Eine Karte kann ein Signal tragen, das nach dem Laden des Boards eingerichtet wurde: Bezeichnung und Farbe kommen dann von der Instanz,
@@ -1206,6 +1260,7 @@
     const istBestaetigt = antwort.status === 200 && typeof antwort.inhalt.bewegt === "boolean" && Number.isInteger(antwort.inhalt.von?.id);
     if (istBestaetigt) {
       wendeZugAn(board.spalten, zug);
+      board.eigeneZuege += 1;
       betroffeneSpalten.add(antwort.inhalt.von.id);
       setzeBewegungsfehler(null);
       meldeBewegung(zug, antwort.inhalt.bewegt);
@@ -1219,7 +1274,7 @@
     }
 
     if (istBestaetigt || antwort.status === 0) {
-      await Promise.all(Array.from(betroffeneSpalten, id => liesSpalteNeu(id, { zeichnen: false })));
+      await Promise.all(Array.from(betroffeneSpalten, id => liesSpalte(board, id, { zeichnen: false })));
       if (gezeigtesBoard === board) {
         zeichneProjektion(board, betroffeneSpalten);
       }

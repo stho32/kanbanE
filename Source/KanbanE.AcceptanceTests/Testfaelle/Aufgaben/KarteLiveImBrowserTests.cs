@@ -308,6 +308,59 @@ public sealed class KarteLiveImBrowserTests
         Assert.That(zaehler().Length, Is.InRange(1, 2));
     }
 
+    // „Klasse speichern, 200 und Strommeldung in beiden Reihenfolgen zustellen, identische Leseantworten getrennt freigeben.
+    // Erwartet: höchstens zwei GETs, aber nur eine DOM-Ersetzung.“
+    [TestCase(false)]
+    [TestCase(true)]
+    [CancelAfter(120_000)]
+    public async Task B1_Wenn_mi_selbst_die_Klasse_speichert_dann_ersetzt_derselbe_Stand_die_Bahn_nur_einmal(bool stromVorAntwort)
+    {
+        await using var fall = await AufgabeLesen.GegebenEinFensterMitKlasseAsync();
+        await using var mi = await fall.WennMiDasFensterOeffnetAsync(fall.Login);
+        await mi.LiveKarte.BeobachteStroemeNachNeuladenAsync();
+        await mi.Felder.IstGeladenAsync();
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var spalte = await fall.SpalteAsync("entwicklung", "In Arbeit");
+        await mi.LiveKarte.BeobachteBahnersetzungenAsync();
+        var lesungen = mi.LiveKarte.ZaehleLesungen();
+        var gehalten = await mi.Boardsicht.HalteSpaltenlesungenAnAsync("entwicklung");
+        var antwort = await mi.LiveKarte.HalteDieAntwortDerNaechstenAenderungAnAsync();
+        try
+        {
+            await mi.Felder.WaehleAsync("klasse", "Funktion");
+            if (stromVorAntwort)
+            {
+                await antwort.Angefragt.WaitAsync(TimeSpan.FromSeconds(10));
+                await mi.LiveKarte.WarteAufWeckrufeAsync(1);
+                await gehalten.WarteAufAsync(1);
+                antwort.Freigeben();
+                await mi.Felder.ZeigtStatusAsync("klasse", "Klasse gespeichert.");
+            }
+            else
+            {
+                antwort.Freigeben();
+                await mi.Felder.ZeigtStatusAsync("klasse", "Klasse gespeichert.");
+                await gehalten.WarteAufAsync(1);
+                await mi.LiveKarte.MeldeAufgabeAsync(0, fall.Login);
+            }
+
+            await gehalten.GibFreiAsync(0);
+            await mi.LiveKarte.ZeigtKartenklasseAsync(fall.Login, "Funktion");
+            await gehalten.WarteAufAsync(2);
+            await gehalten.GibFreiAsync(1);
+            await mi.WarteEinenZeichenschrittAsync();
+
+            Assert.That(lesungen(), Has.Length.LessThanOrEqualTo(2));
+            Assert.That(await mi.LiveKarte.BahnersetzungenAsync(spalte), Is.EqualTo(1), "derselbe Stand ersetzt die Bahn nur einmal");
+            await mi.LiveKarte.ZeigtKartenklasseAsync(fall.Login, "Funktion");
+        }
+        finally
+        {
+            antwort.Freigeben();
+            gehalten.GibAllesFrei();
+        }
+    }
+
     // „Board offen halten, dann `fragen` als „Ich habe Fragen“ in Violett einrichten und per API setzen. Name und Farbe müssen ohne
     // Neuladen dem Stand nach F5 entsprechen.“
     [Test]
@@ -353,6 +406,56 @@ public sealed class KarteLiveImBrowserTests
         await jb.LiveKarte.LadeDieSpalteNeuAsync();
         await jb.LiveKarte.KartenlinkHeisstAsync(fall.Login, "#1 Login absichern");
         await jb.LiveKarte.ZeigtKeinenSpaltenfehlerAsync();
+    }
+
+    // „Live-GET für Spalte A zurückhalten, dann einen eigenen Zug aus oder nach A bestätigen. Erwartet: höchstens ein laufender GET je
+    // Spalte“ — und die Antwort, die vor dem Zug gelesen wurde, zeichnet den alten Stand nicht wieder.
+    [TestCase(true)]
+    [TestCase(false)]
+    [CancelAfter(120_000)]
+    public async Task B4_Wenn_ein_Live_Nachlesen_haengt_und_ein_eigener_Zug_bestaetigt_wird_dann_liest_hoechstens_eine_Lesung_je_Spalte(bool liveAufQuellspalte)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var mi = await fall.GegebenMiImBrowserAsync();
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var quelle = await fall.SpalteAsync("entwicklung", "Zu erledigen");
+        var ziel = await fall.SpalteAsync("entwicklung", "In Arbeit");
+        var live = liveAufQuellspalte ? quelle : ziel;
+        var lesungen = mi.LiveKarte.ZaehleLesungen();
+        var gehalten = await mi.Boardsicht.HalteSpaltenlesungenAnAsync("entwicklung");
+        try
+        {
+            await fall.WennDerSuperadminDieFelderSetztAsync(liveAufQuellspalte ? fall.Rechnung : fall.Login,
+                new { titel = liveAufQuellspalte ? "Rechnung freigeben" : "Login absichern" });
+            await gehalten.WarteAufAsync(1);
+
+            await mi.LiveKarte.ZieheInSpalteAsync(fall.Rechnung, ziel);
+            await mi.LiveKarte.WarteAufBestaetigtenZugAsync();
+            await gehalten.WarteAufAsync(2);
+            await mi.WarteEinenZeichenschrittAsync();
+            Assert.That(lesungen().Count(pfad => pfad.EndsWith($"/spalten/{live}/karten", StringComparison.Ordinal)), Is.EqualTo(1),
+                "je Spalte höchstens ein laufender GET");
+
+            await gehalten.GibFreiAsync(0);
+            await mi.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "2"), ("Erledigt", "0"));
+            await gehalten.WarteAufAsync(3);
+            await gehalten.GibFreiAsync(1);
+            await gehalten.GibFreiAsync(2);
+            if (liveAufQuellspalte)
+            {
+                await mi.Boardsicht.ZeigtKartenAsync(1, "Rechnung freigeben", "Login reparieren");
+            }
+            else
+            {
+                await mi.Boardsicht.ZeigtKartenAsync(1, "Rechnung prüfen", "Login absichern");
+            }
+
+            await mi.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "2"), ("Erledigt", "0"));
+        }
+        finally
+        {
+            gehalten.GibAllesFrei();
+        }
     }
 
     private static async Task SpeichereUndPruefeEigenesFeldAsync(Treiber.Anmeldeseite mi, Guid karte, string feld)
