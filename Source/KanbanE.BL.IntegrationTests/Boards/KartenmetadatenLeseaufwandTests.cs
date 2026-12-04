@@ -31,6 +31,86 @@ public sealed class KartenmetadatenLeseaufwandTests
         PruefeKarten(folge.Seite!, anzahl);
     }
 
+    [Test]
+    public async Task Wenn_der_Cursor_der_ersten_Seite_gelesen_wird_dann_zeigt_jede_Folgekarte_ihre_eigenen_Angaben_aus_einer_Abfrage()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var board = await welt.MiLegtAnAsync("Entwicklung");
+        var karten = await welt.PlatziereVieleAsync(board, "Zu erledigen", 3);
+        await BelegeEigeneAngabenJeKarteAsync(welt.Verbindung, karten);
+        var spalte = Boardwelt.Spalte(board, "Zu erledigen").Id;
+        var repository = new BoardleseRepository(welt.Verbindung);
+
+        var sicht = await repository.LiesSpaltenAsync(board.Id, new Boardleseform(1), default);
+        var erste = await repository.LiesSeiteAsync(board.Id, spalte, new Kartenseitenform(null, 1), default);
+        var zweite = await repository.LiesSeiteAsync(board.Id, spalte, new Kartenseitenform(erste.Seite!.Weiter, 1), default);
+        var dritte = await repository.LiesSeiteAsync(board.Id, spalte, new Kartenseitenform(zweite.Seite!.Weiter, 1), default);
+        var ueberZweiten = await repository.LiesSeiteAsync(board.Id, spalte, new Kartenseitenform(erste.Seite.Weiter, 50), default);
+
+        Assert.That((sicht.Abfragen, erste.Abfragen, zweite.Abfragen, dritte.Abfragen, ueberZweiten.Abfragen), Is.EqualTo((1L, 1L, 1L, 1L, 1L)));
+        Assert.That((erste.GelieferteZeilen, zweite.GelieferteZeilen, dritte.GelieferteZeilen, ueberZweiten.GelieferteZeilen),
+            Is.EqualTo((2L, 2L, 1L, 2L)), "je Seite Limit + 1 Karten gelesen, nie mehr");
+        Assert.That(dritte.Seite!.Weiter, Is.Null);
+        Assert.That(zweite.Seite.Weiter, Is.Not.Null);
+        PruefeErsteKarte(sicht.Spalten.Erste.Seite.Karten[0], karten[0]);
+        PruefeErsteKarte(erste.Seite.Karten[0], karten[0]);
+        PruefeZweiteKarte(zweite.Seite.Karten[0], karten[1]);
+        PruefeKarteOhneAngaben(dritte.Seite.Karten[0], karten[2]);
+        Assert.That(ueberZweiten.Seite!.Karten.Kartenanzahl, Is.EqualTo(2));
+        PruefeZweiteKarte(ueberZweiten.Seite.Karten[0], karten[1]);
+        PruefeKarteOhneAngaben(ueberZweiten.Seite.Karten[1], karten[2]);
+    }
+
+    private static List<string> Auflisten(Kartenlabels labels)
+    {
+        var liste = new List<string>();
+        foreach (var label in labels)
+        {
+            liste.Add(label);
+        }
+
+        return liste;
+    }
+
+    private static List<Kartenherkunft> Auflisten(Kartenherkuenfte herkuenfte)
+    {
+        var liste = new List<Kartenherkunft>();
+        foreach (var herkunft in herkuenfte)
+        {
+            liste.Add(herkunft);
+        }
+
+        return liste;
+    }
+
+    private static void PruefeErsteKarte(Karte karte, Guid aufgabe)
+    {
+        Assert.That(karte.Aufgabe, Is.EqualTo(aufgabe));
+        Assert.That(karte.Klasse, Is.EqualTo("bug"));
+        Assert.That(Auflisten(karte.Labels), Is.EqualTo(new[] { "zeta" }));
+        Assert.That(karte.Faellig, Is.EqualTo(new DateOnly(2026, 1, 1)));
+        Assert.That(Auflisten(karte.Herkunft), Is.EqualTo(new[] { new Kartenherkunft("kx", "A1") }));
+    }
+
+    private static void PruefeZweiteKarte(Karte karte, Guid aufgabe)
+    {
+        Assert.That(karte.Aufgabe, Is.EqualTo(aufgabe));
+        Assert.That(karte.Klasse, Is.EqualTo("feature"));
+        Assert.That(Auflisten(karte.Labels), Is.EqualTo(new[] { "alpha", "beta" }), "nach Position, nicht nach Einfügereihenfolge");
+        Assert.That(karte.Faellig, Is.EqualTo(new DateOnly(2026, 2, 3)));
+        Assert.That(Auflisten(karte.Herkunft), Is.EqualTo(new[] { new Kartenherkunft("gw", "7"), new Kartenherkunft("kx", "I9") }),
+            "Herkunft nach aktuellem Anwendungskürzel sortiert, kd wurde zu kx umbenannt");
+    }
+
+    private static void PruefeKarteOhneAngaben(Karte karte, Guid aufgabe)
+    {
+        Assert.That(karte.Aufgabe, Is.EqualTo(aufgabe));
+        Assert.That(karte.Klasse, Is.Null);
+        Assert.That(karte.Labels.Labelanzahl, Is.Zero);
+        Assert.That(karte.Faellig, Is.Null);
+        Assert.That(karte.Herkunft.Herkunftsanzahl, Is.Zero);
+    }
+
     private static void PruefeKarten(Kartenseite seite, int anzahl)
     {
         Assert.That(seite.Karten.Kartenanzahl, Is.EqualTo(anzahl));
@@ -39,6 +119,45 @@ public sealed class KartenmetadatenLeseaufwandTests
             Assert.That((karte.Labels.Labelanzahl, karte.Herkunft.Herkunftsanzahl), Is.EqualTo((20, 20)));
         }
     }
+
+    private static Task BelegeEigeneAngabenJeKarteAsync(string verbindung, IReadOnlyList<Guid> karten) =>
+        Datenbank.FuehreAusAsync(verbindung, $"""
+            INSERT INTO dbo.Anwendung (Kuerzel, Name, GeaendertAm, GeaendertVonBenutzerId)
+                 SELECT k.Kuerzel, k.Name, SYSDATETIMEOFFSET(), MIN(b.Id)
+                   FROM (VALUES ('kd', N'kanbanD'), ('gw', N'gitreviewA')) k (Kuerzel, Name)
+                  CROSS JOIN dbo.Benutzer b
+                  GROUP BY k.Kuerzel, k.Name;
+
+            INSERT INTO dbo.Klasse (Schluessel)
+                 VALUES ('bug'), ('feature');
+
+            UPDATE dbo.Aufgabe
+               SET KlasseId = (SELECT Id FROM dbo.Klasse WHERE Schluessel = 'bug'), Faellig = '2026-01-01'
+             WHERE Id = '{karten[0]}';
+
+            UPDATE dbo.Aufgabe
+               SET KlasseId = (SELECT Id FROM dbo.Klasse WHERE Schluessel = 'feature'), Faellig = '2026-02-03'
+             WHERE Id = '{karten[1]}';
+
+            INSERT INTO dbo.AufgabeLabel (AufgabeId, Position, Label, Faltschluessel)
+                 VALUES ('{karten[0]}', 1, N'zeta', N'ZETA'),
+                        ('{karten[1]}', 2, N'beta', N'BETA'),
+                        ('{karten[1]}', 1, N'alpha', N'ALPHA');
+
+            INSERT INTO dbo.AufgabeHerkunft (AufgabeId, AnwendungId, Verweis)
+                 SELECT '{karten[0]}', an.Id, N'A1'
+                   FROM dbo.Anwendung an
+                  WHERE an.Kuerzel = 'kd';
+
+            INSERT INTO dbo.AufgabeHerkunft (AufgabeId, AnwendungId, Verweis)
+                 SELECT '{karten[1]}', an.Id, v.Verweis
+                   FROM dbo.Anwendung an
+                   JOIN (VALUES ('kd', N'I9'), ('gw', N'7')) v (Kuerzel, Verweis) ON v.Kuerzel = an.Kuerzel;
+
+            UPDATE dbo.Anwendung
+               SET Kuerzel = 'kx'
+             WHERE Kuerzel = 'kd';
+            """);
 
     private static Task BelegeMetadatenAsync(string verbindung) =>
         Datenbank.FuehreAusAsync(verbindung, """
@@ -58,3 +177,4 @@ public sealed class KartenmetadatenLeseaufwandTests
                   CROSS JOIN GENERATE_SERIES(1, 20) n;
             """);
 }
+
