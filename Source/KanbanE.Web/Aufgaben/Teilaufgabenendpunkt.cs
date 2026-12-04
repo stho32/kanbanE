@@ -187,7 +187,7 @@ internal static class Teilaufgabenendpunkt
         public static Koerperlesung Abgewiesen(IResult abweisung) => new(null, abweisung);
     }
 
-    private sealed record Teilaufgabenanlageeingabe(string? Id, string Text);
+    private sealed record Teilaufgabenanlageeingabe(string Text, string? Id = null);
 
     private sealed record Teilaufgabenaenderungseingabe(string? Text = null, bool? Erledigt = null, string? Nach = null, int? Version = null);
 }

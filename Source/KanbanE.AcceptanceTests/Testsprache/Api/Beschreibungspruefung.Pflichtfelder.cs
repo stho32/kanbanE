@@ -184,6 +184,9 @@ internal sealed partial class Beschreibungspruefung
             Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
         }
 
+        private static bool IstTeilaufgabentext(Koerperbeispiel beispiel, string feld) =>
+            feld == "text" && beispiel.Weg.Pfad.Contains("/teilaufgaben", StringComparison.Ordinal);
+
         // (d) je einzeiligem Feld vier Verstöße einzeln; die Antwort trägt den Code dieses Felds, nie 2xx, nie 5xx.
         public async Task TasteDieEinzeilerAbAsync(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
         {
@@ -211,8 +214,9 @@ internal sealed partial class Beschreibungspruefung
                     Assert.That(antwort.Status, Is.EqualTo(400), fall);
                     _einzeilerProben++;
                     var code = BeschreibungApi.LiesJson(antwort).GetProperty("fehler").GetString() ?? "";
+                    // Der Text einer Teilaufgabe heißt im Körper „text“, sein Code laut R00051 „teilaufgabe.ungueltig“: die Abweichung ist ausdrücklich genannt.
                     var istCodeDesFelds = code.EndsWith("ungueltig", StringComparison.Ordinal) && code != "anfrage.ungueltig"
-                        && code.Contains(feld.Name, StringComparison.Ordinal);
+                        && (code.Contains(feld.Name, StringComparison.Ordinal) || (IstTeilaufgabentext(beispiel, feld.Name) && code == "teilaufgabe.ungueltig"));
                     Assert.That(istCodeDesFelds, Is.True, fall);
                 }
             }
@@ -387,6 +391,13 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("POST", "/api/aufgaben/{guid}/kommentare"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/kommentare", """{"text":"Probe"}"""),
                 [("text", Mehrzeilig)]);
+            yield return new(("POST", "/api/aufgaben/{guid}/teilaufgaben"),
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/teilaufgaben", """{"text":"Probe"}"""),
+                [("id", Form), ("text", Einzeilig)]);
+            yield return new(("PATCH", "/api/aufgaben/{guid}/teilaufgaben/{id}"),
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/teilaufgaben/"
+                    + Text(proben._antworten[("POST", "/api/aufgaben/{guid}/teilaufgaben")], "id"), """{"text":"Geänderte Probe"}"""),
+                [("text", Einzeilig), ("nach", Form)]);
             yield return new(("POST", BeschreibungApi.Bewegungsroute), () => proben.Bewegung(), [("aufgabe", Form)]);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""),
                 [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);

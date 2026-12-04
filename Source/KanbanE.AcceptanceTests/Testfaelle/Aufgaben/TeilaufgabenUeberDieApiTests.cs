@@ -221,6 +221,9 @@ public sealed class TeilaufgabenUeberDieApiTests
             Assert.That(AufgabeLesen.Koerper(antwort), Is.EqualTo(AufgabeLesen.Koerper(vergeben[0])), "kein Text-Orakel (I1, I2)");
         }
 
+        var alsSuperadmin = new KeyValuePair<string, string>[] { new("X-KanbanE-Wer", "sa"), new("X-Forwarded-User", "sa") };
+        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeGeaendertWirdAsync(mi, fall.Gehalt.ToString(), g, "{\"erledigt\":true}", zusatzkoepfe: alsSuperadmin), 404, "aufgabe.nicht-gefunden");
+        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeAngelegtWirdAsync(jb, rechnung, "{\"text\":\"x\"}", zusatzkoepfe: alsSuperadmin), 403, "recht.fehlt");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennTeilaufgabeAngelegtWirdAsync(null, fall.Rechnung, "x"), 401, "anmeldung.erforderlich");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeGeaendertWirdAsync(null, rechnung, a, "{}", autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeAngelegtWirdAsync(null, rechnung, "{\"text\":\"x\"}", autorisierung: key), 403, "anmeldung.sitzung-erforderlich");

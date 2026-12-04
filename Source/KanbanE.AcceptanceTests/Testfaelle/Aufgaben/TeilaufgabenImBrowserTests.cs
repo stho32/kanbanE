@@ -42,6 +42,7 @@ public sealed class TeilaufgabenImBrowserTests
         var reihenfolge = teilaufgaben.SchreibendeAnfragen().Select(anfrage => anfrage[..anfrage.IndexOf(' ')]).ToArray();
         Assert.That(reihenfolge, Is.EqualTo(new[] { "POST", "POST", "POST", "PATCH", "PATCH" }), "fünf Aktionen in Bedienreihenfolge, je genau einmal");
         Assert.That(teilaufgaben.HoechstensGleichzeitig, Is.EqualTo(1), "nie zwei Anfragen gleichzeitig");
+        Assert.That(teilaufgaben.SchreibendeAnfragen(), Has.All.Matches(TeilaufgabenwegPattern()), "F1: der Text steht nie in der Adresse, nur geprüfte Kennungen");
         Assert.That(ids.Split('~').Select(zeile => zeile.Split('|')[2]), Is.EqualTo(new[] { "A", "B", "C" }));
         await teilaufgaben.ZaehlerZeigtAsync("2/3");
         await seite.NeuLadenAsync();
@@ -329,6 +330,30 @@ public sealed class TeilaufgabenImBrowserTests
     }
 
     [Test]
+    public async Task G8_F6_Wenn_waehrend_ausstehender_Aktionen_zur_anderen_Aufgabe_gewechselt_wird_dann_zeigt_die_andere_nie_Zeilen_der_ersten_und_spaete_Antworten_zeichnen_nichts()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        AufgabeLesen.DannIstDieTeilaufgabe(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Login, "Eigene Zeile des Logins"), 201, "Eigene Zeile des Logins", false, 1);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var teilaufgaben = seite.Teilaufgaben;
+        await teilaufgaben.ZeigtLeerzustandAsync();
+        await teilaufgaben.BeobachteAsync(1500);
+        await teilaufgaben.LegeAnAsync("Marke-nur-an-der-Rechnung");
+        await teilaufgaben.ZeigtAnzahlAsync(1);
+
+        await seite.OeffneHashAsync($"#/board/entwicklung/aufgabe/{fall.Login}");
+        await teilaufgaben.ZeigtRueckfrageAsync("Ungesendete Änderungen gehen verloren.");
+        await teilaufgaben.KlickeAsync("Entwurf verwerfen");
+
+        await WarteBisAsync(async () => (await teilaufgaben.TexteAsync()).SequenceEqual(["Eigene Zeile des Logins"]));
+        await Task.Delay(2500);
+        Assert.That(await teilaufgaben.TexteAsync(), Is.EqualTo(new[] { "Eigene Zeile des Logins" }), "eine späte Antwort zeichnet nichts");
+        Assert.That(await seite.Aufgabenfenster.FenstertextAsync(), Does.Not.Contain("Marke-nur-an-der-Rechnung"));
+        Assert.That(teilaufgaben.SchreibendeAnfragen().Count, Is.LessThanOrEqualTo(1), "nach dem Verwerfen geht nichts mehr an den Server");
+    }
+
+    [Test]
     public async Task F8_Wenn_der_Server_die_Rechte_verweigert_dann_steht_der_Wortlaut_an_der_Zeile_und_danach_die_Lesefassung()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
@@ -370,6 +395,9 @@ public sealed class TeilaufgabenImBrowserTests
         Assert.That(abweichungen, Is.Empty, "Zeilen, in denen der Browser anders entscheidet als die Tabelle");
         Assert.That((await fall.WennTeilaufgabeAngelegtWirdAsync(await fall.MiAsync(), fall.Rechnung, "a")).Status, Is.EqualTo(201), "Positivkontrolle am Server");
     }
+
+    private static System.Text.RegularExpressions.Regex TeilaufgabenwegPattern() => new(
+        "^(POST|PATCH) /api/aufgaben/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/teilaufgaben(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})?$");
 
     private static async Task WarteBisAsync(Func<bool> bedingung) => await WarteBisAsync(() => Task.FromResult(bedingung()));
 
