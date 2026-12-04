@@ -367,9 +367,12 @@
     kanbanE.kuerzelAendern.oeffne({
       ...auftrag,
       pfad: "/api/personen",
-      codes: { form: "kuerzel.ungueltig", vergeben: "person.kuerzel-vergeben", unbekannt: "person.unbekannt" },
-      neuLadenBei: [],
-      unbekannt: "Diese Person ist unter dem bisherigen Kürzel nicht mehr verfügbar.",
+      codes: { form: "kuerzel.ungueltig", vergeben: "person.kuerzel-vergeben" },
+      neuLadenBei: ["person.ausgetauscht"],
+      zielmeldungen: new Map([
+        ["person.unbekannt", "Diese Person ist unter dem bisherigen Kürzel nicht mehr verfügbar."],
+        ["person.ausgetauscht", "Unter diesem Kürzel gibt es jetzt eine andere Person. Lade die Liste neu, bevor du ein Kürzel änderst."]
+      ]),
       saetze: personenkuerzelfolgen,
       nachErfolg: (kuerzel, name) => {
         kanbanE.anmeldung.liesKuerzelNeu();

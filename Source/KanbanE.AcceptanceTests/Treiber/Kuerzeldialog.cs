@@ -8,6 +8,7 @@ internal sealed partial class Kuerzeldialog(IPage seite)
 {
     private int _pruefanfragen;
     private int _wechselanfragen;
+    private string? _standDerLetztenBestaetigung;
 
     public ILocator Dialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Kürzel ändern" });
     public ILocator NeuesKuerzel => Dialog.GetByLabel("Neues Kürzel", new() { Exact = true });
@@ -26,6 +27,8 @@ internal sealed partial class Kuerzeldialog(IPage seite)
     public int Pruefanfragen => Volatile.Read(ref _pruefanfragen);
 
     public int Wechselanfragen => Volatile.Read(ref _wechselanfragen);
+
+    public string? StandDerLetztenBestaetigung => Volatile.Read(ref _standDerLetztenBestaetigung);
 
     public ILocator Folgen => seite.Locator("#kuerzel-folgen");
 
@@ -95,6 +98,8 @@ internal sealed partial class Kuerzeldialog(IPage seite)
 
             if (istWechsel)
             {
+                anfrage.Headers.TryGetValue("if-match", out var stand);
+                Volatile.Write(ref _standDerLetztenBestaetigung, stand);
                 Interlocked.Increment(ref _wechselanfragen);
             }
         };
@@ -143,6 +148,14 @@ internal sealed partial class Kuerzeldialog(IPage seite)
     }
 
     public Task BrichWechselAbAsync() => seite.RouteAsync(Wechselweg(), route => route.AbortAsync());
+
+    public Task MeldeAusgetauschtesZielAsync(string code) =>
+        seite.RouteAsync(Wechselweg(), route => route.FulfillAsync(new()
+        {
+            Status = 412,
+            ContentType = "application/json",
+            Body = System.Text.Json.JsonSerializer.Serialize(new { fehler = code })
+        }));
 
     public async Task PruefeFolgenAsync(string neu)
     {

@@ -12,6 +12,35 @@ public sealed class KuerzelAendernImBrowserTests
 {
     private const string Fremdtext = "<img src=x onerror=\"window.__x=1\">";
 
+    [TestCase("person.ausgetauscht", "Unter diesem Kürzel gibt es jetzt eine andere Person. Lade die Liste neu, bevor du ein Kürzel änderst.")]
+    [TestCase("anwendung.ausgetauscht", "Die Änderung konnte nicht bestätigt werden. Lade die Liste neu, bevor du es erneut versuchst.")]
+    public async Task R00085_Wenn_der_Wechsel_abgewiesen_wird_dann_zeigt_der_Dialog_die_Meldung_seines_Ziels(string code, string meldung)
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
+        var stand = await welt.StandDerFolgenAsync("pk", "pko");
+        await using var browser = await welt.ImBrowserAsync(true);
+        var dialog = browser.Kuerzel;
+        await browser.Personen.OeffneUeberKontomenueAsync();
+        await dialog.MeldeAusgetauschtesZielAsync(code);
+
+        await dialog.Zeilenaktion("Prüfagent").ClickAsync();
+        await dialog.PruefeFolgenAsync("pko");
+        await dialog.Bestaetigung.CheckAsync();
+        await dialog.KuerzelAendern.ClickAsync();
+
+        await Expect(dialog.Dialogmeldung).ToHaveTextAsync(meldung);
+        await Expect(dialog.KuerzelAendern).ToBeHiddenAsync();
+        await Expect(dialog.FolgenPruefen).ToBeHiddenAsync();
+        await Expect(dialog.Dialogmeldung).ToBeFocusedAsync();
+        await Expect(dialog.ListeNeuLaden).ToBeEnabledAsync();
+        await dialog.ListeNeuLaden.ClickAsync();
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+        await Expect(dialog.ZeilenaktionDerPerson("pk")).ToBeVisibleAsync();
+        Assert.That(dialog.Wechselanfragen, Is.EqualTo(1));
+        Assert.That(dialog.StandDerLetztenBestaetigung, Is.EqualTo(stand));
+    }
+
     [TestCase(false, 1120)]
     [TestCase(true, 360)]
     public async Task K1_K2_Wenn_der_Superadmin_pk_nach_der_Warnung_bestaetigt_in_pko_aendert_dann_meldet_die_Statuszeile_und_der_Fokus_steht_auf_der_Zeile(

@@ -10,6 +10,32 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Benutzerverwaltung;
 [Category("Akzeptanz")]
 public sealed class KuerzelInDerBenutzerverwaltungImBrowserTests
 {
+    [Test]
+    public async Task R00085_Wenn_die_Bestaetigung_abgewiesen_wird_dann_meldet_auch_die_Benutzerverwaltung_eine_andere_Person()
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        var stand = await welt.StandDerFolgenAsync("jb", "jbx");
+        await using var browser = await welt.ImBrowserAsync(true);
+        var benutzer = browser.Benutzer;
+        var dialog = browser.Kuerzel;
+        await benutzer.OeffneUeberKontoUndNavigationAsync();
+        await dialog.MeldeAusgetauschtesZielAsync("person.ausgetauscht");
+
+        await benutzer.ZeileVon("jb").Locator("button[data-aktion=kuerzel]").ClickAsync();
+        await dialog.PruefeFolgenAsync("jbx");
+        await dialog.Bestaetigung.CheckAsync();
+        await dialog.KuerzelAendern.ClickAsync();
+
+        await Expect(dialog.Dialogmeldung).ToHaveTextAsync("Unter diesem Kürzel gibt es jetzt eine andere Person. Lade die Liste neu, bevor du ein Kürzel änderst.");
+        await Expect(dialog.Dialogmeldung).ToBeFocusedAsync();
+        await Expect(dialog.ListeNeuLaden).ToBeEnabledAsync();
+        await dialog.ListeNeuLaden.ClickAsync();
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+        await Expect(benutzer.ZeileVon("jb")).ToBeVisibleAsync();
+        Assert.That(dialog.Wechselanfragen, Is.EqualTo(1));
+        Assert.That(dialog.StandDerLetztenBestaetigung, Is.EqualTo(stand));
+    }
+
     [TestCase(false, 1120)]
     [TestCase(true, 360)]
     public async Task K6_Wenn_sa_root_heisst_dann_bietet_root_weder_Passwort_noch_Loeschen_und_jb_wechselt_ueber_den_Dialog_mit_Verlauf(bool dunkel, int breite)

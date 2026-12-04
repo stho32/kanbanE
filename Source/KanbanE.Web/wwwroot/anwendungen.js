@@ -177,9 +177,12 @@
       name: anwendung.name,
       ausloeserDomElement,
       saetze: anwendungskuerzelfolgen,
-      codes: { form: "anwendung.kuerzel-ungueltig", vergeben: "anwendung.kuerzel-vergeben", unbekannt: "anwendung.unbekannt" },
+      codes: { form: "anwendung.kuerzel-ungueltig", vergeben: "anwendung.kuerzel-vergeben" },
       neuLadenBei: ["anwendung.unbekannt", "kuerzel.unbestaetigt", "anwendung.ausgetauscht"],
-      unbekannt: "Diese Anwendung ist unter dem bisherigen Kürzel nicht mehr verfügbar.",
+      zielmeldungen: new Map([
+        ["anwendung.unbekannt", "Diese Anwendung ist unter dem bisherigen Kürzel nicht mehr verfügbar."],
+        ["anwendung.ausgetauscht", "Unter diesem Kürzel gibt es jetzt eine andere Anwendung. Lade die Liste neu, bevor du ein Kürzel änderst."]
+      ]),
       nachErfolg: (kuerzel, name) => {
         zeigeKuerzelwechselErfolg(kuerzel, name);
         ladeNachKuerzelwechsel(kuerzel);

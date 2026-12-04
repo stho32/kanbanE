@@ -2,8 +2,7 @@
   "use strict";
 
   // Baustein „Kürzel ändern“ (R00052, D0015 und D0004): zwei Schritte — Folgen prüfen, dann bestätigt ändern.
-  // Die Warnung gilt genau dem geprüften Kürzel und, wenn der Server es nennt (ETag der Folgenantwort), genau der Anwendung von damals:
-  // die Bestätigung sendet diesen Stand als If-Match mit. Jede Änderung am Feld verwirft die Warnung samt Haken.
+  // Die Bestätigung gilt dem gewarnten Ziel, nicht einem späteren Eintrag unter demselben Kürzel.
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
   const bausteine = kanbanE.maskenbausteine;
@@ -14,8 +13,7 @@
   const dialogmeldungen = new Map([
     ["recht.fehlt", "Du darfst dieses Kürzel nicht ändern."],
     ["anmeldung.sitzung-erforderlich", "Du darfst dieses Kürzel nicht ändern."],
-    ["kuerzel.unbestaetigt", "Bestätige die Folgen, bevor du das Kürzel änderst."],
-    ["anwendung.ausgetauscht", "Unter diesem Kürzel gibt es jetzt eine andere Anwendung. Lade die Liste neu, bevor du ein Kürzel änderst."]
+    ["kuerzel.unbestaetigt", "Bestätige die Folgen, bevor du das Kürzel änderst."]
   ]);
   const pruefungFehlgeschlagen = "Die Folgen konnten nicht geprüft werden. Versuche es erneut.";
   const aenderungUnbestaetigt = "Die Änderung konnte nicht bestätigt werden. Lade die Liste neu, bevor du es erneut versuchst.";
@@ -210,9 +208,10 @@
       return;
     }
 
-    if (code === auftrag.codes.unbekannt) {
+    const meldungZumZiel = auftrag.zielmeldungen.get(code);
+    if (meldungZumZiel) {
       zeigeEingabe();
-      zeigeDialogmeldung(auftrag.unbekannt);
+      zeigeDialogmeldung(meldungZumZiel);
       if (auftrag.neuLadenBei.includes(code)) {
         zeigeNurNeuLaden();
       }
