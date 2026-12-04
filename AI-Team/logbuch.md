@@ -910,3 +910,15 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-03 | #206 | Kennzahlen | — | — | 18 h 13 min | Läufe 6 (abgebrochen 1, befund 1, bestanden 4) · Rollenzeit 5 h 29 min · Wartezeit 14 min · Nacharbeiten 1 · Kosten 6,65 $ · Durchlauf 18 h 13 min |
 | 2026-12-03 | #212 | Entwicklung | entwickler | befund | 40 min | opencode · openai/gpt-6.2-sol · Lauf 212-entwickler-3 · 1,64 $ · Karte gesamt 5,94 $ |
 | 2026-12-03 | #212 | Entwicklung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 212-security-reviewer-2 |
+| 2026-12-03 | #110 | Kennzahlen | — | — | 23 h 48 min | Läufe 16 (abgebrochen 1, befund 3, bestanden 12) · Rollenzeit 11 h 27 min · Wartezeit 4 min · Nacharbeiten 2 · Kosten 4,42 $ · Durchlauf 23 h 48 min |
+| 2026-12-03 | #227 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 227-product-owner-1 |
+| 2026-12-03 | #227 | Kennzahlen | — | — | 8 min | Läufe 1 (bestanden 1) · Rollenzeit 54 s · Wartezeit 0 s · Nacharbeiten 0 · Kosten 0,00 $ · Durchlauf 8 min |
+| 2026-12-04 | #212 | Entwicklung | entwickler | bestanden | 1 h 21 min | claude · sonnet · Lauf 212-entwickler-4 |
+| 2026-12-04 | #212 | Auto-Reviews | security-reviewer | bestanden | 20 min | claude · sonnet · Lauf 212-security-reviewer-3 |
+| 2026-12-04 | #219 | Entwicklung | entwickler | bestanden | 46 min | opencode · openai/gpt-6.2-sol · Lauf 219-entwickler-1 · 2,59 $ · Karte gesamt 2,59 $ |
+| 2026-12-04 | #219 | Auto-Reviews | code-reviewer | befund | 5 min | opencode · openai/gpt-6.2-sol · Lauf 219-code-reviewer-1 · 0,69 $ · Karte gesamt 3,28 $ |
+| 2026-12-04 | #212 | Nacharbeit | entwickler | bestanden | 44 min | claude · sonnet · Lauf 212-entwickler-5 |
+| 2026-12-04 | #212 | Auto-Reviews | code-reviewer | befund | 1 h 31 min | opencode · openai/gpt-6.2-sol · Lauf 212-code-reviewer-1 · 1,00 $ · Karte gesamt 6,94 $ |
+| 2026-12-04 | #212 | Auto-Reviews | ux-reviewer | befund | 1 h 10 min | opencode · openai/gpt-6.2-sol · Lauf 212-ux-reviewer-1 · 1,24 $ · Karte gesamt 8,18 $ |
+| 2026-12-04 | #212 | Auto-Reviews | code-reviewer | befund | 15 min | opencode · openai/gpt-6.2-sol · Lauf 212-code-reviewer-2 · 0,96 $ · Karte gesamt 9,14 $ |
+| 2026-12-04 | #212 | Entwicklertest | entwicklertester | bestanden | 18 min | opencode · openai/gpt-6.2-sol · Lauf 212-entwicklertester-1 · 1,30 $ · Karte gesamt 10,44 $ |
