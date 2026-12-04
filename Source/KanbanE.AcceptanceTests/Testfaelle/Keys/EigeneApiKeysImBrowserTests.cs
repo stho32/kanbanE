@@ -290,7 +290,8 @@ public sealed class EigeneApiKeysImBrowserTests
             await Expect(maske.Sendestatus).ToHaveTextAsync("API-Key wird angelegt …");
             await Expect(maske.AnlegenKnopf).ToBeDisabledAsync();
             await Expect(maske.AnlegenKnopf).ToHaveTextAsync("Legt an …");
-            await Expect(maske.Namensfeld).ToBeDisabledAsync();
+            await Expect(maske.Namensfeld).ToBeEnabledAsync();
+            await Expect(maske.Namensfeld).Not.ToBeEditableAsync();
             Assert.That(await maske.Namensfeld.InputValueAsync(), Is.EqualTo("factory"), "die Eingabe bleibt sichtbar");
             await maske.DrueckeAsync("Escape");
             await Expect(maske.Dialog).ToBeVisibleAsync();
