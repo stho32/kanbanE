@@ -58,7 +58,7 @@
 
   function verwirf() {
     anfrageKennung += 1;
-    sendet = false;
+    setzeSendend(false, "");
     bausteine.schliesseDialog(dialogDomElement, null);
     ziel = null;
   }
@@ -103,7 +103,7 @@
   }
 
   function gibAendernFrei() {
-    element("kuerzel-aendern").disabled = !hakenDomElement.checked || sendet;
+    element("kuerzel-aendern").disabled = !hakenDomElement.checked;
   }
 
   async function pruefeFolgen(ereignis) {
@@ -302,16 +302,8 @@
 
   function setzeSendend(laeuft, status) {
     sendet = laeuft;
-    formularDomElement.setAttribute("aria-busy", String(laeuft));
-    neuDomElement.readOnly = laeuft;
-    element("kuerzel-pruefen").disabled = laeuft;
-    element("kuerzel-abbrechen").disabled = laeuft;
-    hakenDomElement.disabled = laeuft;
-    element("kuerzel-aendern").disabled = laeuft || !hakenDomElement.checked;
+    bausteine.sperreBeimSenden(formularDomElement, laeuft);
     element("kuerzel-status").textContent = status;
-    if (laeuft) {
-      element("kuerzel-status").focus();
-    }
   }
 
   function zeigeFeldfehler(meldung) {
