@@ -929,3 +929,9 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-04 | #222 | Entwicklung | entwickler | blockiert | 18 min | opencode · openai/gpt-6.2-sol · Lauf 222-entwickler-1 · 1,18 $ · Karte gesamt 1,18 $ |
 | 2026-12-04 | #222 | Entwicklung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 222-product-owner-4 |
 | 2026-12-04 | #222 | Entwicklung | planer | bestanden | 2 min | claude · opus · Lauf 222-planer-3 |
+| 2026-12-04 | #221 | Kennzahlen | — | — | 8 h 11 min | Läufe 3 (bestanden 3) · Rollenzeit 52 min · Wartezeit 2 min · Nacharbeiten 0 · Kosten 1,87 $ · Durchlauf 8 h 11 min |
+| 2026-12-04 | #226 | Entwicklung | entwickler | bestanden | 36 min | opencode · openai/gpt-6.2-sol · Lauf 226-entwickler-1 · 1,60 $ · Karte gesamt 1,60 $ |
+| 2026-12-04 | #226 | Auto-Reviews | code-reviewer | bestanden | 13 min | opencode · openai/gpt-6.2-sol · Lauf 226-code-reviewer-1 · 1,16 $ · Karte gesamt 2,76 $ |
+| 2026-12-04 | #226 | Auto-Reviews | ux-reviewer | bestanden | 15 min | opencode · openai/gpt-6.2-sol · Lauf 226-ux-reviewer-1 · 1,05 $ · Karte gesamt 3,81 $ |
+| 2026-12-04 | #222 | Entwicklung | entwickler | befund | 18 min | opencode · openai/gpt-6.2-sol · Lauf 222-entwickler-2 · 1,27 $ · Karte gesamt 2,45 $ |
+| 2026-12-04 | #226 | Entwicklertest | entwicklertester | bestanden | 14 min | opencode · openai/gpt-6.2-sol · Lauf 226-entwicklertester-1 · 1,60 $ · Karte gesamt 5,41 $ |
