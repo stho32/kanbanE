@@ -128,7 +128,7 @@ muster = "Source/KanbanE.Web/wwwroot/maske-bausteine.js"
 wirkung = "thema"
 thema = "Benutzerverwaltung"
 flaeche = "browser"
-direkt = ["PersonenImBrowserTests"]
+direkt = ["PersonenImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/kuerzel-aendern.js"
 wirkung = "thema"
@@ -352,7 +352,7 @@ wirkung = "stichprobe"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/index.html"
 wirkung = "stichprobe"
-direkt = ["LizenzverweisTests", "RueckwegImBrowserTests"]
+direkt = ["LizenzverweisTests", "RueckwegImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/fonts/**"
 wirkung = "stichprobe"
