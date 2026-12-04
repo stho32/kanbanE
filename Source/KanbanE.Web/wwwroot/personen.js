@@ -28,6 +28,9 @@
   let suchzeitgeber = 0;
   let letzteSeite = 1;
   let darfKuerzelAendern = false;
+  let darfMenschenStilllegen = false;
+  let werFrage = Promise.resolve();
+  let werKennung = 0;
   let fokusNachDemLaden = null;
 
   function init() {
@@ -35,6 +38,7 @@
     element("personen-suchfeld").addEventListener("input", beiSuchEingabe);
     element("personen-neu").addEventListener("click", oeffneAnlegen);
     element("personen-zur-letzten").addEventListener("click", wechsleZurLetztenSeite);
+    element("personen-zustand-neu").addEventListener("click", ladeNachUnbestaetigtemZustand);
     element("personen-abbrechen").addEventListener("click", brichAb);
     for (const knopfDomElement of document.querySelectorAll("#personen-artfilter button")) {
       knopfDomElement.addEventListener("click", beiArtfilter);
@@ -58,8 +62,22 @@
     seite.setzeTitel("Personen");
     seite.setzeZustand("angemeldet");
     element("personen-status").textContent = "";
+    leereZustandsmeldungen();
+    fragePersonenrecht();
     fokussiereTitel();
     ladeListe(true);
+  }
+
+  // Das Recht zum Stilllegen eines abgebildeten Menschen nennt der Server (GET /api/wer), nie das Kürzel (Angriffsmatrix I0134 A8, O1).
+  // Fehlt die Antwort, bleibt es beim Recht ohne Menschen; entscheiden tut der Server bei jedem Aufruf.
+  function fragePersonenrecht() {
+    const kennung = ++werKennung;
+    darfMenschenStilllegen = false;
+    werFrage = seite.frage("/api/wer", { cache: "no-store" }).then(antwort => {
+      if (kennung === werKennung && antwort.status === 200) {
+        darfMenschenStilllegen = antwort.inhalt.darfMenschenStilllegen === true;
+      }
+    });
   }
 
   function fokussiereTitel() {
@@ -75,6 +93,10 @@
     leseKennung += 1;
     fokusNachDemLaden = null;
     kanbanE.kuerzelAendern.verwirf();
+    kanbanE.personenZustand.verwirf();
+    werKennung += 1;
+    darfMenschenStilllegen = false;
+    leereZustandsmeldungen();
     gezeigteAdresse = "";
     window.clearTimeout(suchzeitgeber);
     leereDialog();
@@ -240,6 +262,7 @@
     }
 
     const antwort = await seite.frage(`${pfad}?${werte}`, { cache: "no-store" });
+    await werFrage;
     if (kennung !== leseKennung || !istRoute()) {
       return;
     }
@@ -280,7 +303,7 @@
       return;
     }
 
-    element("personen-aktionen-kopf").hidden = !darfKuerzelAendern;
+    element("personen-aktionen-kopf").hidden = !(darfKuerzelAendern || liste.eintraege.some(hatZustandsaktion));
     element("personen-zeilen").replaceChildren(...liste.eintraege.map(baueZeile));
     const seitenstand = { seite: stand.seitennummer, proSeite: proSeite, gesamt: liste.gesamt, einheit: "Personen" };
     bausteine.baueSeitenwaehler(element("personen-seiten"), seitenstand,
@@ -325,25 +348,148 @@
     avatarDomElement.setAttribute("aria-hidden", "true");
     personDomElement.append(avatarDomElement, neuesElement("bdi", "personen-name", String(eintrag.name)));
     zeileDomElement.append(personDomElement, zelle("personen-kuerzel", "Kürzel", neuesElement("bdi", "mono", String(eintrag.kuerzel))),
-      zelle("", "Art", neuesElement("span", "personen-chip " + chip.klasse, chip.text)));
-    if (darfKuerzelAendern) {
-      zeileDomElement.append(kuerzelaktion(eintrag));
+      zelle("personen-merkmale", "Art und Zustand", ...merkmale(eintrag, chip)));
+    const aktionen = zeilenaktionen(eintrag);
+    if (aktionen.length > 0) {
+      zeileDomElement.append(aktionszelle(aktionen));
     }
 
     return zeileDomElement;
   }
 
-  function kuerzelaktion(eintrag) {
+  function merkmale(eintrag, artchip) {
+    const chips = [neuesElement("span", "personen-chip " + artchip.klasse, artchip.text)];
+    if (eintrag.zustand === "stillgelegt") {
+      chips.push(neuesElement("span", "personen-chip personen-still", "stillgelegt"));
+    }
+
+    return chips;
+  }
+
+  // Aktion nur mit Recht: ein Agent ohne Benutzer für jeden, ein abgebildeter Mensch nur für den Superadmin, eine Person mit Benutzer nie.
+  function hatZustandsaktion(eintrag) {
+    const kenntDenZustand = eintrag.zustand === "aktiv" || eintrag.zustand === "stillgelegt";
+    const hatBenutzer = eintrag.mitBenutzer !== false;
+    const istAgent = eintrag.art === "agent";
+    const istAbgebildeterMensch = eintrag.art === "human" && darfMenschenStilllegen;
+    return kenntDenZustand && !hatBenutzer && (istAgent || istAbgebildeterMensch);
+  }
+
+  function zeilenaktionen(eintrag) {
+    const aktionen = [];
+    if (darfKuerzelAendern) {
+      aktionen.push(kuerzelaktion(eintrag));
+    }
+
+    if (hatZustandsaktion(eintrag)) {
+      aktionen.push(zustandsaktion(eintrag));
+    }
+
+    return aktionen;
+  }
+
+  function aktionszelle(aktionen) {
     const zelleDomElement = neuesElement("span", "personen-aktion");
     zelleDomElement.setAttribute("role", "cell");
+    zelleDomElement.append(...aktionen);
+    return zelleDomElement;
+  }
+
+  function kuerzelaktion(eintrag) {
     // Der Name steht nur als vorgelesener Text im Knopf, nie in einem Attribut (Fremdtext bleibt Text).
     const knopfDomElement = neuesElement("button", "btn", "Kürzel ändern");
     knopfDomElement.type = "button";
     knopfDomElement.dataset.kuerzel = String(eintrag.kuerzel);
+    knopfDomElement.dataset.aktion = "kuerzel";
     knopfDomElement.append(neuesElement("span", "personen-vorgelesen", ` · ${String(eintrag.name)}`));
     knopfDomElement.addEventListener("click", ereignis => oeffneKuerzelAendern(eintrag, ereignis.currentTarget));
-    zelleDomElement.append(knopfDomElement);
-    return zelleDomElement;
+    return knopfDomElement;
+  }
+
+  function zustandsaktion(eintrag) {
+    const istStillgelegt = eintrag.zustand === "stillgelegt";
+    let beschriftung = "Stilllegen";
+    if (istStillgelegt) {
+      beschriftung = "Zurückholen";
+    }
+
+    const knopfDomElement = neuesElement("button", "btn", beschriftung);
+    knopfDomElement.type = "button";
+    knopfDomElement.dataset.kuerzel = String(eintrag.kuerzel);
+    knopfDomElement.dataset.aktion = "zustand";
+    knopfDomElement.append(neuesElement("span", "personen-vorgelesen", ` · ${String(eintrag.name)}`));
+    if (!istStillgelegt) {
+      knopfDomElement.setAttribute("aria-haspopup", "dialog");
+    }
+
+    knopfDomElement.addEventListener("click", ereignis => wechsleZustand(eintrag, ereignis.currentTarget));
+    return knopfDomElement;
+  }
+
+  function wechsleZustand(eintrag, knopfDomElement) {
+    if (kanbanE.personenZustand.laeuft()) {
+      return;
+    }
+
+    leereZustandsmeldungen();
+    element("personen-status").textContent = "";
+    const auftrag = {
+      kuerzel: String(eintrag.kuerzel),
+      name: String(eintrag.name),
+      ausloeserDomElement: knopfDomElement,
+      zeigeStatus: text => {
+        element("personen-status").textContent = text;
+      },
+      nachErfolg: text => {
+        element("personen-status").textContent = text;
+        ladeNachZustand(String(eintrag.kuerzel));
+      },
+      nachAbweisung: text => zeigeZustandsmeldung(text),
+      nachUnbestaetigt: text => zeigeUnbestaetigtenZustand(text),
+      nachNeuLaden: () => ladeListe(false),
+      nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
+    };
+    if (eintrag.zustand === "stillgelegt") {
+      kanbanE.personenZustand.zurueckholen(auftrag);
+      return;
+    }
+
+    kanbanE.personenZustand.stilllegen(auftrag);
+  }
+
+  function leereZustandsmeldungen() {
+    element("personen-zustand-meldung").hidden = true;
+    element("personen-zustand-unbestaetigt").hidden = true;
+  }
+
+  function zeigeZustandsmeldung(text) {
+    const meldungDomElement = element("personen-zustand-meldung");
+    element("personen-status").textContent = "";
+    meldungDomElement.textContent = text;
+    meldungDomElement.hidden = false;
+    meldungDomElement.focus();
+  }
+
+  // Kein Erfolg behauptet: zuerst die Liste neu laden, nicht erneut senden.
+  function zeigeUnbestaetigtenZustand(text) {
+    element("personen-status").textContent = "";
+    element("personen-zustand-unbestaetigt-text").textContent = text;
+    element("personen-zustand-unbestaetigt").hidden = false;
+    element("personen-zustand-neu").focus();
+  }
+
+  function ladeNachUnbestaetigtemZustand() {
+    leereZustandsmeldungen();
+    fokusNachDemLaden = null;
+    fokussiereTitel();
+    ladeListe(false);
+  }
+
+  // Nach dem Wechsel liegt der Fokus auf der Zeilenaktion derselben Person; solange die Liste lädt, wartet er auf der Überschrift.
+  function ladeNachZustand(kuerzel) {
+    fokusNachDemLaden = { kuerzel: kuerzel, aktion: "zustand" };
+    fokussiereTitel();
+    ladeListe(false);
   }
 
   function oeffneKuerzelAendern(eintrag, knopfDomElement) {
@@ -422,7 +568,7 @@
 
   // Der Dialog ist zu, die Liste lädt: der Fokus wartet auf der Überschrift, nie auf BODY (WCAG 2.4.3).
   function ladeNachWechsel(kuerzel) {
-    fokusNachDemLaden = kuerzel;
+    fokusNachDemLaden = { kuerzel: kuerzel, aktion: "kuerzel" };
     fokussiereTitel();
     ladeListe(false);
   }
@@ -430,14 +576,14 @@
   // Nach einem Wechsel steht der Fokus auf der Zeilenaktion derselben Person. Fehlt sie, weil die Suche sie ausblendet oder die Liste leer
   // ist, steht er im Suchfeld; fehlt sie nur auf dieser Seite, auf dem Titel.
   function fokussiereNachDemLaden(stand, hatZeilen) {
-    const gesuchtesKuerzel = fokusNachDemLaden;
+    const gesuchteAktion = fokusNachDemLaden;
     fokusNachDemLaden = null;
-    if (gesuchtesKuerzel === null) {
+    if (gesuchteAktion === null) {
       return;
     }
 
     const knopfDomElement = Array.from(element("personen-zeilen").querySelectorAll("button[data-kuerzel]"))
-      .find(knopf => knopf.dataset.kuerzel === gesuchtesKuerzel);
+      .find(knopf => knopf.dataset.kuerzel === gesuchteAktion.kuerzel && knopf.dataset.aktion === gesuchteAktion.aktion);
     if (hatZeilen && knopfDomElement !== undefined) {
       knopfDomElement.focus();
       return;
@@ -476,12 +622,12 @@
     return zeichen[0].toLocaleUpperCase("de-DE");
   }
 
-  function zelle(klasse, feldname, wertDomElement) {
+  function zelle(klasse, feldname, ...werteDomElement) {
     const zelleDomElement = neuesElement("span", klasse);
     zelleDomElement.setAttribute("role", "cell");
     const feldnameDomElement = neuesElement("span", "personen-feldname", feldname);
     feldnameDomElement.setAttribute("aria-hidden", "true");
-    zelleDomElement.append(feldnameDomElement, wertDomElement);
+    zelleDomElement.append(feldnameDomElement, ...werteDomElement);
     return zelleDomElement;
   }
 

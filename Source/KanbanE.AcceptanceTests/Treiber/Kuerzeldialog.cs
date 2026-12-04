@@ -34,9 +34,9 @@ internal sealed partial class Kuerzeldialog(IPage seite)
 
     public ILocator Zeilenaktion(string name) => seite.GetByRole(AriaRole.Button, new() { Name = $"Kürzel ändern · {name}", Exact = true });
 
-    public ILocator ZeilenaktionDerPerson(string kuerzel) => seite.Locator($"#personen-zeilen button[data-kuerzel='{kuerzel}']");
+    public ILocator ZeilenaktionDerPerson(string kuerzel) => seite.Locator($"#personen-zeilen button[data-kuerzel='{kuerzel}'][data-aktion=kuerzel]");
 
-    public ILocator AlleZeilenaktionen => seite.Locator("#personen-zeilen button[data-kuerzel]");
+    public ILocator AlleZeilenaktionen => seite.Locator("#personen-zeilen button[data-kuerzel][data-aktion=kuerzel]");
 
     public ILocator Aktionsspaltenkopf => seite.Locator("#personen-aktionen-kopf");
 

@@ -55,7 +55,7 @@ public sealed class PersonZustandSetzen
             return new Zustandssetzung.Unbekannt();
         }
 
-        var entscheid = Zustandsregel.Entscheide(aufrufer.IstSuperadmin, person, ziel);
+        var entscheid = Zustandsregel.Entscheide(Instanzrecht.DarfMenschenStilllegen(aufrufer), person, ziel);
         if (entscheid == Zustandsentscheid.Setzen)
         {
             return await WechsleAsync(tx, aufrufer.Id, person, ziel, ct);

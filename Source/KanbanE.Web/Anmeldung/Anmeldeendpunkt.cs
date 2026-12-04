@@ -12,8 +12,8 @@ internal static class Anmeldeendpunkt
             var benutzer = Anmeldepflicht.BenutzerAus(kontext);
             var zugang = Anmeldepflicht.Zugangstext(benutzer.Zugang);
             return Results.Ok(new Werantwort(benutzer.Anmeldename, benutzer.Kuerzel, Instanzrecht.DarfSignalePflegen(benutzer),
-                Instanzrecht.DarfKuerzelAendern(benutzer), zugang,
+                Instanzrecht.DarfKuerzelAendern(benutzer), Instanzrecht.DarfMenschenStilllegen(benutzer), zugang,
                 benutzer.MussPasswortAendern));
-        }).AuchMitKey().AuchBeiPasswortpflicht().Beschreibe("Nennt Anmeldename, Kürzel, Recht zur Signalpflege, Recht zum Ändern von Kürzeln, Zugang und Passwortpflicht des angemeldeten Benutzers.").Produces<Werantwort>();
+        }).AuchMitKey().AuchBeiPasswortpflicht().Beschreibe("Nennt Anmeldename, Kürzel, Recht zur Signalpflege, Recht zum Ändern von Kürzeln, Recht zum Stilllegen von Menschen, Zugang und Passwortpflicht des angemeldeten Benutzers.").Produces<Werantwort>();
     }
 }

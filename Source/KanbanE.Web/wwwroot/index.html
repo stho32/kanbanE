@@ -288,6 +288,8 @@
 </div>
 </div>
 <p id="personen-status" class="personen-erfolg" role="status"></p>
+<p id="personen-zustand-meldung" class="meldung personen-zustandsmeldung" role="alert" tabindex="-1" hidden></p>
+<div id="personen-zustand-unbestaetigt" class="meldung personen-zustandsmeldung" hidden><p id="personen-zustand-unbestaetigt-text" role="alert"></p><button id="personen-zustand-neu" class="btn" type="button">Liste neu laden</button></div>
 <p id="personen-laedt" class="personen-hinweis" role="status" aria-busy="true" hidden>Personen werden geladen …</p>
 <p id="personen-leer" class="personen-hinweis" role="status" hidden>Keine Personen gefunden. Ändere den Filter oder den Suchtext.</p>
 <div id="personen-ausserhalb" hidden>
@@ -300,7 +302,7 @@
 </div>
 <div id="personen-liste" hidden>
 <div class="personen-tabelle" role="table" aria-label="Personen der Instanz">
-<div role="rowgroup"><div role="row" class="personen-zeile personen-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader" id="personen-aktionen-kopf" hidden>Aktionen</span></div></div>
+<div role="rowgroup"><div role="row" class="personen-zeile personen-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" id="personen-aktionen-kopf" hidden>Aktionen</span></div></div>
 <div role="rowgroup" id="personen-zeilen"></div>
 </div>
 <nav id="personen-seiten" class="personen-seiten" aria-label="Seiten der Personenliste"></nav>
@@ -884,6 +886,20 @@
 </div>
 </form>
 </dialog>
+<dialog id="person-still-dialog" class="signal-dialog" role="alertdialog" aria-labelledby="person-still-titel" aria-describedby="person-still-folgen">
+<h2 id="person-still-titel"></h2>
+<p class="benutzer-sendestatus" role="status" id="person-still-sendestatus"></p>
+<form class="signal-steuerung" novalidate>
+<div id="person-still-folgen">
+<p>Die Person bleibt in der Liste und an ihren bisherigen Aufgaben sichtbar.</p>
+<p>Sie fehlt in der Auswahl für neue Zuständigkeiten. Du kannst sie hier zurückholen.</p>
+</div>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="person-still-abbrechen">Abbrechen</button>
+<button class="btn btn-haupt" type="submit" id="person-still-senden">Stilllegen</button>
+</div>
+</form>
+</dialog>
 <dialog id="benutzer-loeschen-dialog" class="signal-dialog" role="alertdialog" aria-labelledby="benutzer-loeschen-titel" aria-describedby="benutzer-loeschen-wirkung benutzer-loeschen-folgen">
 <h2 id="benutzer-loeschen-titel"></h2>
 <p class="benutzer-sendestatus" role="status" id="benutzer-loeschen-sendestatus"></p>
@@ -1020,6 +1036,7 @@
 <script src="/aufgabe-ansichten.js"></script>
 <script src="/aufgabe-kommentare.js"></script>
 <script src="/board-sicht.js"></script>
+<script src="/personen-zustand.js"></script>
 <script src="/personen.js"></script>
 <script src="/passwort-aendern.js"></script>
 <script src="/passwortpflicht.js"></script>

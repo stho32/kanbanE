@@ -205,7 +205,9 @@ public sealed class KuerzelAendernImBrowserTests
         await Expect(mi.Personen.Zeilen).ToHaveCountAsync(4);
 
         await Expect(mi.Personen.Seite.GetByText("Kürzel ändern")).ToHaveCountAsync(0);
-        await Expect(mi.Kuerzel.Aktionsspaltenkopf).ToBeHiddenAsync();
+        await Expect(mi.Kuerzel.AlleZeilenaktionen).ToHaveCountAsync(0);
+        await Expect(mi.Kuerzel.Aktionsspaltenkopf).ToBeVisibleAsync();
+        await Expect(mi.Zustand.AlleZustandsaktionen).ToHaveCountAsync(1);
         Assert.That(mi.Kuerzel.Pruefanfragen, Is.Zero);
 
         await using var superadmin = await welt.ImBrowserAsync(true);

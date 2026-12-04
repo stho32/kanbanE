@@ -163,6 +163,42 @@ internal sealed class PersonZustand : IAsyncDisposable
         return _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToList();
     }
 
+    public async Task GegebenFuellagentenAsync(int anzahl)
+    {
+        for (var nummer = 1; nummer <= anzahl; nummer++)
+        {
+            await GegebenEinePersonAsync($"zf{nummer}", $"Zeitfüller {nummer:00}", "agent");
+        }
+    }
+
+    // Der Superadmin meldet sich mit dem Passwort der Einrichtung an, mi mit dem selbst gesetzten (PersonenApi).
+    public async Task<Anmeldeseite> ImBrowserAsync(bool alsSuperadmin, bool dunkel = false, int breite = 1120)
+    {
+        var seite = await _instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        try
+        {
+            await seite.Personen.StellBreiteEinAsync(breite);
+            await seite.Zustand.ZaehleAnfragenAsync();
+            await seite.OeffneAsync("/");
+            if (alsSuperadmin)
+            {
+                await seite.MeldeAnAsync("superadmin", SuperadminFestlegen.Beispielpasswort);
+            }
+            else
+            {
+                await seite.MeldeAnAsync("mi", PersonenApi.EigenesPasswort);
+            }
+
+            await seite.Personen.OeffneUeberKontomenueAsync();
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
     public async Task<string> KeyAsync(string cookie, string name)
     {
         var antwort = await new ApiKeyApi(_instanz).LegeAnAsync(name, cookie);
@@ -208,6 +244,8 @@ internal sealed class PersonZustand : IAsyncDisposable
         await GegebenEinePersonAsync("arch", "Architekt", "agent");
         await GegebenEinePersonAsync("hk", "Hanna Kurz", "human");
         await LegeGeloeschtenBenutzerTkAnAsync();
+        await Personenverzeichnisbestand.BenenneAsync(Verbindung, "tk", "Tom Klein");
+        await Personenverzeichnisbestand.BenenneAsync(Verbindung, "jb", "Jonas Bauer");
         await GegebenEinePersonAsync("fuell", "Füllperson", "agent");
         await GegebenEinePersonAsync("7", "Sieben", "agent");
         var karte = await LegeAufgabeAnAsync(Mi, Karte, "entw", "hk");
