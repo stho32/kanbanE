@@ -86,6 +86,10 @@
       return;
     }
 
+    if (document.activeElement === rechteLinkDomElement) {
+      document.getElementById("board-umschalter").focus({ preventScroll: true });
+    }
+
     vergissDasFenster();
     slugDesGezeigtenBoards = "";
     kanbanE.infoBereich.schliesse();
