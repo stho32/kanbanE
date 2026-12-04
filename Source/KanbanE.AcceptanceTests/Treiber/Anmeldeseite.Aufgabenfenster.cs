@@ -18,6 +18,8 @@ internal sealed partial class Anmeldeseite
 
     public Teilaufgabenabschnitt Teilaufgaben => _teilaufgaben ??= new Teilaufgabenabschnitt(_seite);
 
+    public Task<Lesehalter> SteuereDieLeseantwortenAsync(bool haelt = true, int? fehlerstatus = null) => Lesehalter.StarteAsync(_seite, haelt, fehlerstatus);
+
     // Wechselt nur das Fragment der Adresse, ohne die Seite neu zu laden (wie ein Link innerhalb der Anwendung).
     public async Task OeffneHashAsync(string hash) => await _seite.EvaluateAsync("hash => { window.location.hash = hash; }", hash);
 

@@ -839,7 +839,7 @@
 
   // Meldung „aufgabe.geaendert“ oder Antwort eines anderen Abschnitts: Liste und Stand neu, ein offenes Menü bleibt offen.
   function beiNeuemStand(aufgabe) {
-    if (zustand === null || aufgabe.version === zustand.version || zustand.sendet !== null) {
+    if (zustand === null || aufgabe.version <= zustand.version || zustand.sendet !== null) {
       return;
     }
 

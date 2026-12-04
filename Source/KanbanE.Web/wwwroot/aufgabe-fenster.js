@@ -549,12 +549,18 @@
 
     auftrag.liestNach = true;
     const lauf = auftrag.lauf;
+    const stand = auftrag.eigenerStand || 0;
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
     auftrag.liestNach = false;
-    const warVorgemerkt = auftrag.liestNochmal === true;
+    let warVorgemerkt = auftrag.liestNochmal === true;
     auftrag.liestNochmal = false;
     const istNochDieselbeAnsicht = offen === auftrag && auftrag.lauf === lauf;
-    if (istNochDieselbeAnsicht && antwort.status === 200 && istAufgabe(antwort.inhalt)) {
+    // Eine Lesung, die vor einer inzwischen übernommenen eigenen Schreibantwort begann, kann älter sein als diese: sie wird nicht weitergegeben,
+    // die neue Lesung folgt (Code-Review #104 B1; sonst dreht sie in jedem Abschnitt den eigenen Stand zurück).
+    const istUeberholt = (auftrag.eigenerStand || 0) !== stand;
+    if (istNochDieselbeAnsicht && istUeberholt) {
+      warVorgemerkt = true;
+    } else if (istNochDieselbeAnsicht && antwort.status === 200 && istAufgabe(antwort.inhalt)) {
       if (haeltEinAbschnittDenStandZurueck()) {
         zurueckgehalten = antwort.inhalt;
       } else {
@@ -616,6 +622,7 @@
       return;
     }
 
+    meldeEigenenStand();
     gibDenStandWeiter(aufgabe);
     gibDenZurueckgehaltenenStandFrei();
   }
@@ -642,6 +649,13 @@
   function istVeraltet(aufgabe) {
     const kennenwirDieVersion = gezeigteAufgabe !== null && gezeigteAufgabe.id === aufgabe.id && Number.isInteger(gezeigteAufgabe.version);
     return kennenwirDieVersion && Number.isInteger(aufgabe.version) && aufgabe.version < gezeigteAufgabe.version;
+  }
+
+  // Ein Abschnitt hat eine eigene Schreibantwort übernommen: eine gerade laufende Lesung kann älter sein und wird verworfen (beiAenderung).
+  function meldeEigenenStand() {
+    if (offen !== null) {
+      offen.eigenerStand = (offen.eigenerStand || 0) + 1;
+    }
   }
 
   // Ein neuer Stand geht an alle Abschnitte und an die gezeichneten Ansichten; eine erst später gewählte Ansicht zeichnet mit ihm.
@@ -831,6 +845,7 @@
 
   ansicht({ name: INHALT, titel: "Inhalt", zeige: zeigeInhalt });
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand, gibDenStandFrei: gibDenZurueckgehaltenenStandFrei,
-    liesNachNichtGefunden: liesNachNichtGefunden, bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, setzeTitel: setzeTitel, uebernimmStand: uebernimmStand,
+    gibDenStandFrei: gibDenZurueckgehaltenenStandFrei, liesNachNichtGefunden: liesNachNichtGefunden, meldeEigenenStand: meldeEigenenStand,
+    bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
 }());

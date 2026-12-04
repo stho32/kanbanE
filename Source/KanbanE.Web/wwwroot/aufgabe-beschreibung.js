@@ -525,7 +525,7 @@
 
   // Meldung „aufgabe.geaendert“: ohne Entwurf zeigt der Abschnitt den neuen Text, mit Entwurf nur den Hinweis.
   function beiNeuemStand(aufgabe) {
-    if (zustand === null || aufgabe.version === zustand.version) {
+    if (zustand === null || aufgabe.version <= zustand.version) {
       return;
     }
 

@@ -340,10 +340,10 @@ public sealed class TeilaufgabenImBrowserTests
         await teilaufgaben.LegeAnAsync("B");
         await teilaufgaben.KlickeKaestchenAsync("A");
         await teilaufgaben.ZeigtMeldungAsync("Höchstens 100 Teilaufgaben. Die Liste ist voll.");
-        await WarteBisAsync(async () => (await teilaufgaben.TexteAsync()).SequenceEqual(["B"]));
+        await WarteBisAsync(async () => (await teilaufgaben.TexteAsync()).SequenceEqual(["B", "A"]));
         await WarteBisAsync(() => teilaufgaben.SchreibendeAnfragen().Count == 2);
         Assert.That(teilaufgaben.SchreibendeAnfragen(), Is.EqualTo(new[] { $"POST /api/aufgaben/{fall.Rechnung}/teilaufgaben", $"POST /api/aufgaben/{fall.Rechnung}/teilaufgaben" }),
-            "der Haken der verworfenen Anlage entfällt ohne Anfrage, die unabhängige B läuft");
+            "der Haken der abgewiesenen Anlage entfällt ohne Anfrage, die unabhängige B läuft; A bleibt als abgewiesene Zeile mit Meldung stehen");
 
         await teilaufgaben.LegeAnAsync("C");
         await teilaufgaben.LegeAnAsync("D");

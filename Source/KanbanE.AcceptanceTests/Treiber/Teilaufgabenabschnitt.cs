@@ -9,6 +9,7 @@ namespace KanbanE.AcceptanceTests.Treiber;
 public enum Teilaufgabenausgang
 {
     Serverfehler,
+    Konflikt,
     Abbruch,
     ZuViele,
     RechtFehlt,
@@ -24,6 +25,7 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
     private readonly ConcurrentQueue<(string Methode, string Pfad, string? Koerper)> _anfragen = new();
     private int _gleichzeitig;
     private int _hoechstensGleichzeitig;
+    private int _beantwortet;
     private readonly ConcurrentQueue<string> _antworten = new();
 
     private ILocator Abschnitt => seite.Locator("#aufgabe-fenster section[data-abschnitt='teilaufgaben']");
@@ -38,6 +40,9 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
     public IReadOnlyList<string> Antworten => _antworten.ToArray();
 
     public int Abgeschlossen => _antworten.Count;
+
+    // Schreibende Anfragen, die der Treiber beantwortet hat (auch abgebrochene und gestellte).
+    public int Beantwortet => Volatile.Read(ref _beantwortet);
 
     // Die Zeile, deren Text genau so lautet (der Zeilenstand „Wartet“ gehört nicht zum Text).
     public ILocator ZeileMit(string text) => Zeilen.Filter(new() { Has = seite.Locator(".teilaufgaben-text", new() { HasTextRegex = new Regex("^" + Regex.Escape(text) + "$") }) });
@@ -208,6 +213,7 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
             finally
             {
                 Interlocked.Decrement(ref _gleichzeitig);
+                Interlocked.Increment(ref _beantwortet);
             }
         });
     }
@@ -221,6 +227,9 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
                 return;
             case Teilaufgabenausgang.Abbruch:
                 await route.AbortAsync();
+                return;
+            case Teilaufgabenausgang.Konflikt:
+                await route.FulfillAsync(new() { Status = 409, ContentType = "application/json", Body = "{\"fehler\":\"kennung.vergeben\"}" });
                 return;
             case Teilaufgabenausgang.Serverfehler:
                 await route.FulfillAsync(new() { Status = 500, ContentType = "application/json", Body = "{}" });
@@ -252,6 +261,90 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
             }
         }
         while (Interlocked.CompareExchange(ref ziel, wert, aktuell) != aktuell);
+    }
+
+    // Wo der Fokus liegt: „<Rolle>@<Text der Zeile>“ (Rolle = Kennung ohne Zeilenkennung), „BODY“, wenn er auf der Seite liegt.
+    public async Task<string> FokusAsync() => await seite.EvaluateAsync<string>("""
+        () => {
+          const a = document.activeElement;
+          if (!a || a === document.body) return "BODY";
+          const li = a.closest("li.teilaufgaben-zeile");
+          const text = li === null ? "" : li.querySelector(".teilaufgaben-text").textContent;
+          const rolle = a.id ? a.id.replace(/^aufgabe-teilaufgabe-[0-9a-f-]{36}-/, "") : a.tagName.toLowerCase();
+          return rolle + "@" + text;
+        }
+        """);
+
+    public async Task FokusIstAsync(string erwartet)
+    {
+        var frist = DateTime.UtcNow.AddSeconds(10);
+        var ist = await FokusAsync();
+        while (ist != erwartet && DateTime.UtcNow < frist)
+        {
+            await Task.Delay(50);
+            ist = await FokusAsync();
+        }
+
+        Assert.That(ist, Is.EqualTo(erwartet), "Fokus");
+    }
+
+    public Task FokussiereKnopfAsync(string name) => Abschnitt.GetByRole(AriaRole.Button, new() { Name = name, Exact = true }).FocusAsync();
+
+    public Task FokussiereLinkAsync(string linktext) => Abschnitt.GetByRole(AriaRole.Link, new() { Name = linktext }).First.FocusAsync();
+
+    public Task FokussiereStiftAsync(string text) => ZeileMit(text).Locator(".teilaufgaben-stift").FocusAsync();
+
+    public async Task KeinKnopfAsync(string name) =>
+        await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })).ToHaveCountAsync(0);
+
+    public async Task<string> SendeansageAsync() => await Abschnitt.Locator("#aufgabe-teilaufgaben-sendeansage").TextContentAsync() ?? "";
+
+    public async Task SendeansageIstLiveRegionAsync() =>
+        await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-sendeansage[role=status][aria-atomic=false]")).ToHaveCountAsync(1);
+
+    // Das Fenster des Kästchens einer Zeile in CSS-Pixeln.
+    public async Task<(float Breite, float Hoehe)> KaestchenMassAsync(string text)
+    {
+        var box = await ZeileMit(text).Locator("input[type=checkbox]").BoundingBoxAsync();
+        return (box!.Width, box.Height);
+    }
+
+    // Klickt das Kästchen 1 px innerhalb seiner linken oberen Ecke: nur die ganze Fläche trifft.
+    public Task KlickeKaestchenAmRandAsync(string text) => ZeileMit(text).Locator("input[type=checkbox]").ClickAsync(new() { Position = new Position { X = 1, Y = 1 } });
+
+    public async Task<(float Breite, float Hoehe, float Rand)> KnopfMassAsync(string name)
+    {
+        var knopf = Abschnitt.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+        var box = await knopf.BoundingBoxAsync();
+        var breite = await seite.EvaluateAsync<int>("() => document.documentElement.clientWidth");
+        return (box!.Width, box.Height, breite - (box.X + box.Width));
+    }
+
+    public Task TippeKnopfAsync(string name) => Abschnitt.GetByRole(AriaRole.Button, new() { Name = name, Exact = true }).TapAsync();
+
+    public Task KlickeGriffAsync(string text) => ZeileMit(text).Locator(".teilaufgaben-griff").ClickAsync();
+
+    public Task TippeGriffAsync(string text) => ZeileMit(text).Locator(".teilaufgaben-griff").TapAsync();
+
+    public async Task SchreibeInsEingabefeldAsync(string text) => await Eingabe.FillAsync(text);
+
+    public async Task<string> ZeilentextAsync(string text) => await ZeileMit(text).TextContentAsync() ?? "";
+
+    public async Task ZeigtMeldungAnZeileAsync(string zeile, string meldung) =>
+        await Assertions.Expect(ZeileMit(zeile).Locator("[role=alert]").Filter(new() { HasText = meldung })).ToBeVisibleAsync();
+
+    public async Task EingabemeldungIstVerborgenAsync() => await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-eingabemeldung")).ToBeHiddenAsync();
+
+    public IReadOnlyList<string> Schreibkoerper() =>
+        _anfragen.Where(anfrage => anfrage.Methode is "POST" or "PATCH").Select(anfrage => $"{anfrage.Methode} {anfrage.Koerper}").ToArray();
+
+    // Lässt die Ereignisschleife der Seite zweimal durchlaufen: was eine Antwort sofort auslöst (Zeichnen, nächster Aufruf), ist danach geschehen.
+    public async Task LasseDieSeiteLeerlaufenAsync()
+    {
+        for (var runde = 0; runde < 2; runde++)
+        {
+            await seite.EvaluateAsync("() => new Promise(fertig => setTimeout(fertig, 0))");
+        }
     }
 
     public IReadOnlyList<string> SchreibendeAnfragen() =>

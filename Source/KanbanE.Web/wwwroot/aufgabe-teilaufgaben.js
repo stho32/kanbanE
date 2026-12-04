@@ -48,7 +48,12 @@
     rueckfrageAktion: "Ungesendete Änderungen gehen verloren.",
     weiter: "Weiter bearbeiten",
     entwurfVerwerfen: "Entwurf verwerfen",
-    linkzusatz: "(öffnet in einem neuen Tab)"
+    linkzusatz: "(öffnet in einem neuen Tab)",
+    anlegen: "Anlegen",
+    abgewiesenVerwerfen: "Verwerfen",
+    verschiebenEntfaellt: "Das Verschieben wurde nicht gesendet, weil die Zeile davor abgewiesen wurde.",
+    nachOben: "nach oben",
+    nachUnten: "nach unten"
   };
   // Verbotene Zeichen und Füllzeichen wie die Einzeilerregel des Servers (Einzeiler, Zeichenklasse); eine Eingabetabelle prüft beide Seiten.
   const VERBOTEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
@@ -148,6 +153,12 @@
       darfBearbeiten: aufgabe.darfBearbeiten === true,
       zeilen: liesZeilen(aufgabe),
       reihe: [],
+      bestaetigt: 0,
+      angehaltenAktion: null,
+      abgewiesene: [],
+      imFlug: null,
+      ordnenId: null,
+      zogGerade: false,
       laeuft: false,
       angehalten: false,
       entwurf: null,
@@ -206,7 +217,15 @@
     ansageDomElement.className = "nur-ansage";
     ansageDomElement.id = "aufgabe-teilaufgaben-ansage";
     ansageDomElement.setAttribute("role", "status");
-    platz.replaceChildren(kopfDomElement, hinweisDomElement, rueckfrageplatzDomElement, listeplatzDomElement, hilfeDomElement, ansageDomElement);
+    // Sendestatus mit Zeilenbezug: einzelne Einträge kommen und gehen, nur Neues wird angesagt (aria-atomic=false), UX #104.
+    const sendeansageDomElement = document.createElement("div");
+    sendeansageDomElement.className = "nur-ansage";
+    sendeansageDomElement.id = "aufgabe-teilaufgaben-sendeansage";
+    sendeansageDomElement.setAttribute("role", "status");
+    sendeansageDomElement.setAttribute("aria-atomic", "false");
+    platz.replaceChildren(kopfDomElement, hinweisDomElement, rueckfrageplatzDomElement, listeplatzDomElement, hilfeDomElement, ansageDomElement,
+      sendeansageDomElement);
+    platz.tabIndex = -1;
     if (zustand.darfBearbeiten) {
       platz.append(baueEingabe());
     }
@@ -243,7 +262,12 @@
     meldungDomElement.className = "teilaufgaben-fehler";
     meldungDomElement.id = "aufgabe-teilaufgaben-eingabemeldung";
     meldungDomElement.hidden = true;
-    formDomElement.append(labelDomElement, eingabeDomElement, hilfeDomElement, meldungDomElement);
+    const eingabezeileDomElement = document.createElement("div");
+    eingabezeileDomElement.className = "teilaufgaben-eingabezeile";
+    const anlegenDomElement = baueTextknopf("aufgabe-teilaufgaben-anlegen", WORTLAUT.anlegen, () => legeAn(eingabeDomElement.value));
+    anlegenDomElement.classList.add("teilaufgaben-anlegen");
+    eingabezeileDomElement.append(eingabeDomElement, anlegenDomElement);
+    formDomElement.append(labelDomElement, eingabezeileDomElement, hilfeDomElement, meldungDomElement);
     return formDomElement;
   }
 
@@ -303,9 +327,39 @@
 
     hilfeDomElement.hidden = hilfeDomElement.textContent === "";
     teil("aufgabe-teilaufgaben-ansage").textContent = zustand.ansage;
+    zeichneSendeansage();
     zeichneEingabemeldung();
     zeichneGrenze();
     setzeFokus(ziel);
+  }
+
+  // Eine Meldung je Zeile mit Sendestatus („A: Wartet“); vorhandene Einträge bleiben stehen, damit nur Neues angesagt wird.
+  function zeichneSendeansage() {
+    const regionDomElement = teil("aufgabe-teilaufgaben-sendeansage");
+    const soll = new Map();
+    zustand.zeilen.forEach(function (zeile) {
+      const stand = standDe(zeile);
+      if (stand !== "") {
+        soll.set(zeile.id, kanbanE.markdownSenke.klartext(zeile.text) + ": " + stand);
+      }
+    });
+    Array.from(regionDomElement.children).forEach(function (eintragDomElement) {
+      if (!soll.has(eintragDomElement.dataset.teilaufgabe)) {
+        eintragDomElement.remove();
+      }
+    });
+    soll.forEach(function (text, id) {
+      let eintragDomElement = Array.from(regionDomElement.children).find(kind => kind.dataset.teilaufgabe === id);
+      if (eintragDomElement === undefined) {
+        eintragDomElement = document.createElement("p");
+        eintragDomElement.dataset.teilaufgabe = id;
+        regionDomElement.append(eintragDomElement);
+      }
+
+      if (eintragDomElement.textContent !== text) {
+        eintragDomElement.textContent = text;
+      }
+    });
   }
 
   function zeichneGrenze() {
@@ -316,6 +370,13 @@
 
     const istVoll = zustand.zeilen.length >= HOECHSTENS;
     eingabeDomElement.readOnly = istVoll;
+    const anlegenDomElement = teil("aufgabe-teilaufgaben-anlegen");
+    if (istVoll) {
+      anlegenDomElement.setAttribute("aria-disabled", "true");
+    } else {
+      anlegenDomElement.removeAttribute("aria-disabled");
+    }
+
     if (istVoll && zustand.feldMeldung === "") {
       zustand.feldMeldung = WORTLAUT.grenze;
       zustand.grenzeAktiv = true;
@@ -329,7 +390,7 @@
 
   function baueListe() {
     const huelleDomElement = document.createElement("div");
-    if (zustand.zeilen.length === 0) {
+    if (zustand.zeilen.length === 0 && zustand.abgewiesene.length === 0) {
       const leerDomElement = document.createElement("p");
       leerDomElement.className = "teilaufgaben-leer";
       leerDomElement.textContent = WORTLAUT.leer;
@@ -342,8 +403,36 @@
     zustand.zeilen.forEach(function (zeile, index) {
       listeDomElement.append(baueZeile(zeile, index));
     });
+    zustand.abgewiesene.forEach(function (eintrag) {
+      listeDomElement.append(baueAbgewieseneZeile(eintrag));
+    });
     huelleDomElement.append(listeDomElement);
     return huelleDomElement;
+  }
+
+  // Eine vom Server abgewiesene Anlage bleibt mit ihrem Text und der Meldung an ihrer Zeile stehen; sie ist nicht angelegt und lässt sich nur verwerfen.
+  function baueAbgewieseneZeile(eintrag) {
+    const eintragDomElement = document.createElement("li");
+    eintragDomElement.className = "teilaufgaben-zeile ist-abgewiesen";
+    eintragDomElement.dataset.teilaufgabe = eintrag.id;
+    const textDomElement = baueText(eintrag, kanbanE.markdownSenke.klartext(eintrag.text));
+    const meldungDomElement = document.createElement("div");
+    meldungDomElement.className = "teilaufgaben-meldung";
+    const fehlerDomElement = document.createElement("p");
+    fehlerDomElement.className = "teilaufgaben-fehler";
+    fehlerDomElement.id = idDe(eintrag, "meldung");
+    fehlerDomElement.setAttribute("role", "alert");
+    fehlerDomElement.textContent = eintrag.meldung;
+    const verwerfenDomElement = baueTextknopf(idDe(eintrag, "abgewiesen"), WORTLAUT.abgewiesenVerwerfen, () => verwirfAbgewiesene(eintrag.id));
+    verwerfenDomElement.setAttribute("aria-label", "Abgewiesene Teilaufgabe " + kanbanE.markdownSenke.klartext(eintrag.text) + " verwerfen");
+    meldungDomElement.append(fehlerDomElement, verwerfenDomElement);
+    eintragDomElement.append(textDomElement, meldungDomElement);
+    return eintragDomElement;
+  }
+
+  function verwirfAbgewiesene(id) {
+    zustand.abgewiesene = zustand.abgewiesene.filter(eintrag => eintrag.id !== id);
+    zeichne({ art: "eingabe" });
   }
 
   function idDe(zeile, rolle) {
@@ -370,12 +459,18 @@
         eintragDomElement.append(baueZeilenmeldung(zeile));
       }
 
+      // Nach entzogenem Recht bleibt ein ungespeicherter Entwurf mit seiner Meldung lesbar stehen (kein Speichern mehr).
+      if (zustand.entwurf !== null && zustand.entwurf.id === zeile.id) {
+        eintragDomElement.append(baueEditor(zeile));
+      }
+
       return eintragDomElement;
     }
 
     const griffDomElement = baueKnopf("griff", "⠿", "Teilaufgabe " + klartext + " verschieben", zeile);
     griffDomElement.addEventListener("keydown", ereignis => beiGriffTaste(ereignis, zeile));
     griffDomElement.addEventListener("pointerdown", ereignis => beginneZiehen(ereignis, zeile, eintragDomElement));
+    griffDomElement.addEventListener("click", () => beiGriffKlick(zeile));
     const kaestchenDomElement = document.createElement("input");
     kaestchenDomElement.type = "checkbox";
     kaestchenDomElement.id = idDe(zeile, "kaestchen");
@@ -388,11 +483,48 @@
     textDomElement.addEventListener("click", ereignis => beiTextKlick(ereignis, zeile));
     eintragDomElement.append(griffDomElement, kaestchenDomElement, textDomElement, stiftDomElement);
     ergaenzeZeilenstand(eintragDomElement, zeile);
+    if (zustand.ordnenId === zeile.id) {
+      eintragDomElement.append(baueOrdnenmenue(zeile, index));
+    }
+
     if (zustand.entwurf !== null && zustand.entwurf.id === zeile.id) {
       eintragDomElement.append(baueEditor(zeile));
     }
 
     return eintragDomElement;
+  }
+
+  // Ordnen ohne Ziehen (WCAG 2.5.7): ein Tipp oder Enter am Griff zeigt „nach oben“ und „nach unten“ für diese Zeile.
+  function baueOrdnenmenue(zeile, index) {
+    const klartext = kanbanE.markdownSenke.klartext(zeile.text);
+    const menueDomElement = document.createElement("div");
+    menueDomElement.className = "teilaufgaben-ordnen";
+    menueDomElement.setAttribute("role", "group");
+    menueDomElement.setAttribute("aria-label", "Teilaufgabe " + klartext + " ordnen");
+    const hochDomElement = baueTextknopf(idDe(zeile, "hoch"), "↑ " + WORTLAUT.nachOben, () => verschiebeAn(aktuell(zeile), index - 1, { art: "hoch", id: zeile.id }));
+    hochDomElement.setAttribute("aria-label", "Teilaufgabe " + klartext + " " + WORTLAUT.nachOben + " verschieben");
+    const runterDomElement = baueTextknopf(idDe(zeile, "runter"), "↓ " + WORTLAUT.nachUnten, () => verschiebeAn(aktuell(zeile), index + 1, { art: "runter", id: zeile.id }));
+    runterDomElement.setAttribute("aria-label", "Teilaufgabe " + klartext + " " + WORTLAUT.nachUnten + " verschieben");
+    if (index === 0) {
+      hochDomElement.setAttribute("aria-disabled", "true");
+    }
+
+    if (index === zustand.zeilen.length - 1) {
+      runterDomElement.setAttribute("aria-disabled", "true");
+    }
+
+    menueDomElement.append(hochDomElement, runterDomElement);
+    return menueDomElement;
+  }
+
+  function beiGriffKlick(zeile) {
+    if (zustand.zogGerade) {
+      zustand.zogGerade = false;
+      return;
+    }
+
+    zustand.ordnenId = zustand.ordnenId === zeile.id ? null : zeile.id;
+    zeichne({ art: "griff", id: zeile.id });
   }
 
   function baueText(zeile, klartext) {
@@ -426,17 +558,23 @@
     return knopfDomElement;
   }
 
-  function ergaenzeZeilenstand(eintragDomElement, zeile) {
+  function standDe(zeile) {
     const aktion = zustand.reihe.find(eintrag => eintrag.id === zeile.id);
-    const standDomElement = document.createElement("span");
-    standDomElement.className = "teilaufgaben-stand";
-    if (zeile.ausstehend && aktion !== undefined) {
-      standDomElement.textContent = WORTLAUT.wartet;
-      if (aktion === zustand.reihe[0] && zustand.laeuft) {
-        standDomElement.textContent = WORTLAUT.wirdGespeichert;
-      }
+    if (!zeile.ausstehend || aktion === undefined) {
+      return "";
     }
 
+    if (aktion === zustand.reihe[0] && zustand.laeuft) {
+      return WORTLAUT.wirdGespeichert;
+    }
+
+    return WORTLAUT.wartet;
+  }
+
+  function ergaenzeZeilenstand(eintragDomElement, zeile) {
+    const standDomElement = document.createElement("span");
+    standDomElement.className = "teilaufgaben-stand";
+    standDomElement.textContent = standDe(zeile);
     eintragDomElement.append(standDomElement);
     if (zeile.meldung) {
       eintragDomElement.append(baueZeilenmeldung(zeile));
@@ -528,21 +666,36 @@
     const lauf = auftrag.lauf;
     while (auftrag.reihe.length > 0) {
       const aktion = auftrag.reihe[0];
+      if (istVerworfen(auftrag, aktion)) {
+        auftrag.reihe.shift();
+        continue;
+      }
+
       zeichne(null);
+      auftrag.imFlug = aktion;
       const antwort = await sende(auftrag, aktion);
       if (zustand !== auftrag || auftrag.lauf !== lauf) {
         return;
       }
 
+      auftrag.imFlug = null;
       const unbestaetigt = antwort.status === 0 || antwort.status >= 500 || antwort.status === 408;
       if (unbestaetigt) {
         haltAn(auftrag, aktion);
         return;
       }
 
-      auftrag.reihe.shift();
+      const stelle = auftrag.reihe.indexOf(aktion);
+      if (stelle >= 0) {
+        auftrag.reihe.splice(stelle, 1);
+      }
+
       await verarbeite(auftrag, aktion, antwort);
       if (zustand !== auftrag || auftrag.lauf !== lauf) {
+        return;
+      }
+
+      if (auftrag.angehalten) {
         return;
       }
     }
@@ -574,9 +727,15 @@
     return seite.frage(weg(auftrag.kennung, aktion.id), optionen, 15000);
   }
 
+  // Eine Textaktion gehört zu ihrem Entwurf: wurde er verworfen (oder ein neuer für dieselbe Zeile geöffnet), geht sie nie hinaus.
+  function istVerworfen(auftrag, aktion) {
+    return aktion.art === "text" && aktion.entwurf !== auftrag.entwurf;
+  }
+
   function haltAn(auftrag, aktion) {
     auftrag.laeuft = false;
     auftrag.angehalten = true;
+    auftrag.angehaltenAktion = aktion;
     const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
     if (zeile !== undefined) {
       zeile.meldung = WORTLAUT.unbestaetigt;
@@ -586,14 +745,31 @@
     zeichne(null);
   }
 
-  function versucheErneut() {
+  function loescheHaltmarken() {
     zustand.angehalten = false;
+    zustand.angehaltenAktion = null;
     zustand.zeilen.forEach(function (zeile) {
       delete zeile.meldung;
       delete zeile.angehaltenHier;
     });
+  }
+
+  function versucheErneut() {
+    loescheHaltmarken();
     zeichne({ art: "zeile-oder-stift", id: zustand.reihe.length > 0 ? zustand.reihe[0].id : null });
     arbeiteAb();
+  }
+
+  // Fiel die angehaltene Aktion weg (Entwurf verworfen), hält die Reihe an der nächsten wartenden an; ohne Rest ist nichts mehr unbestätigt.
+  function ordneHaltNeu() {
+    if (!zustand.angehalten || zustand.reihe.includes(zustand.angehaltenAktion)) {
+      return;
+    }
+
+    loescheHaltmarken();
+    if (zustand.reihe.length > 0) {
+      haltAn(zustand, zustand.reihe[0]);
+    }
   }
 
   async function verarbeite(auftrag, aktion, antwort) {
@@ -626,12 +802,17 @@
       return;
     }
 
+    auftrag.bestaetigt += 1;
+    kanbanE.aufgabenfenster.meldeEigenenStand();
     zeile.version = inhalt.version;
     zeile.ausstehend = false;
     if (aktion.art === "text") {
       zeile.text = inhalt.text;
       zeile.erledigt = inhalt.erledigt;
-      beendeEntwurf(zeile.id);
+      if (aktion.entwurf === auftrag.entwurf) {
+        beendeEntwurf(zeile.id);
+      }
+
       return;
     }
 
@@ -652,12 +833,9 @@
   function weiseAb(auftrag, aktion, zeile, antwort) {
     const code = antwort.inhalt && antwort.inhalt.fehler;
     const meldung = abweisungswortlaut(antwort.status, code);
-    const mitEntwurf = aktion.art === "text" && auftrag.entwurf !== null && auftrag.entwurf.id === aktion.id;
+    const mitEntwurf = aktion.art === "text" && aktion.entwurf === auftrag.entwurf;
     if (aktion.art === "anlegen") {
-      auftrag.zeilen = auftrag.zeilen.filter(eintrag => eintrag.id !== aktion.id);
-      auftrag.reihe = auftrag.reihe.filter(eintrag => eintrag.id !== aktion.id);
-      auftrag.verworfeneAnlage = { text: aktion.text, meldung: meldung };
-      zeigeMeldungAmFeld(meldung, aktion.text);
+      verwirfAnlage(auftrag, aktion, meldung);
     } else if (mitEntwurf) {
       auftrag.entwurf.sendet = false;
       auftrag.entwurf.meldung = meldung + WORTLAUT.entwurfBleibt2;
@@ -680,12 +858,22 @@
     zeichne(null);
   }
 
-  function zeigeMeldungAmFeld(meldung, text) {
-    zustand.feldMeldung = meldung;
-    zustand.grenzeAktiv = false;
-    const eingabeDomElement = teil("aufgabe-teilaufgaben-eingabe");
-    if (eingabeDomElement !== null && eingabeDomElement.value === "") {
-      eingabeDomElement.value = text;
+  // Die abgewiesene Anlage bleibt mit Text und Meldung an ihrer Zeile; was an ihr hing (Haken, Text) oder hinter sie verschoben wurde, entfällt
+  // (Code-Review #104 B5), die betroffene Zeile meldet das Entfallene.
+  function verwirfAnlage(auftrag, aktion, meldung) {
+    auftrag.zeilen = auftrag.zeilen.filter(eintrag => eintrag.id !== aktion.id);
+    const abhaengige = auftrag.reihe.filter(eintrag => eintrag.id === aktion.id || (eintrag.art === "verschieben" && eintrag.nach === aktion.id));
+    auftrag.reihe = auftrag.reihe.filter(eintrag => !abhaengige.includes(eintrag));
+    const bewegungen = abhaengige.filter(eintrag => eintrag.art === "verschieben" && eintrag.id !== aktion.id);
+    bewegungen.forEach(function (bewegung) {
+      const betroffene = auftrag.zeilen.find(eintrag => eintrag.id === bewegung.id);
+      if (betroffene !== undefined) {
+        betroffene.meldung = WORTLAUT.verschiebenEntfaellt;
+      }
+    });
+    auftrag.abgewiesene.push({ id: aktion.id, text: aktion.text, meldung: meldung });
+    if (bewegungen.length > 0) {
+      liesNach();
     }
   }
 
@@ -716,7 +904,13 @@
   // Eine Wiederholung mit derselben Kennung, die als vergeben gilt, ist bestätigt, wenn die Kennung an dieser Aufgabe steht (E10).
   async function klaereVergebeneKennung(auftrag, aktion) {
     const stand = await ladeStand();
-    if (zustand !== auftrag || stand === null) {
+    if (zustand !== auftrag) {
+      return;
+    }
+
+    if (stand === null) {
+      auftrag.reihe.unshift(aktion);
+      haltAn(auftrag, aktion);
       return;
     }
 
@@ -772,7 +966,7 @@
     feldDomElement.id = idDe(zeile, "entwurf");
     feldDomElement.autocomplete = "off";
     feldDomElement.value = entwurf.text;
-    feldDomElement.readOnly = entwurf.sendet || entwurf.konflikt !== null;
+    feldDomElement.readOnly = entwurf.sendet || entwurf.konflikt !== null || !zustand.darfBearbeiten;
     feldDomElement.setAttribute("aria-describedby", idDe(zeile, "editorhilfe") + " " + idDe(zeile, "editormeldung"));
     feldDomElement.addEventListener("input", function () {
       entwurf.text = feldDomElement.value;
@@ -798,6 +992,14 @@
     }
 
     editorDomElement.append(labelDomElement, feldDomElement, hilfeDomElement, meldungDomElement);
+    if (!zustand.darfBearbeiten) {
+      const verwerfenAllein = document.createElement("div");
+      verwerfenAllein.className = "teilaufgaben-editoraktionen";
+      verwerfenAllein.append(baueTextknopf(idDe(zeile, "verwerfen"), WORTLAUT.verwerfen, () => verwirfEntwurf()));
+      editorDomElement.append(verwerfenAllein);
+      return editorDomElement;
+    }
+
     if (entwurf.sendet) {
       editorDomElement.append(baueSendehinweis());
     }
@@ -846,7 +1048,7 @@
 
   function speichereEntwurf() {
     const entwurf = zustand.entwurf;
-    if (entwurf === null || entwurf.sendet) {
+    if (entwurf === null || entwurf.sendet || !zustand.darfBearbeiten) {
       return;
     }
 
@@ -865,18 +1067,20 @@
 
     entwurf.meldung = "";
     entwurf.sendet = true;
-    zustand.reihe.push({ art: "text", id: zeile.id, text: text, version: entwurf.version });
-    zeichne({ art: "entwurf" });
+    zustand.reihe.push({ art: "text", id: zeile.id, text: text, version: entwurf.version, entwurf: entwurf });
+    zeichne(null);
     arbeiteAb();
   }
 
+  // Verworfen wird alles, was zu diesem Entwurf noch nicht hinausging; nur ein tatsächlich laufender Aufruf lässt sich nicht zurückholen.
   function verwirfEntwurf() {
     const entwurf = zustand.entwurf;
     if (entwurf === null) {
       return;
     }
 
-    zustand.reihe = zustand.reihe.filter(aktion => !(aktion.art === "text" && aktion.id === entwurf.id && aktion !== zustand.reihe[0]));
+    zustand.reihe = zustand.reihe.filter(aktion => !(aktion.art === "text" && aktion.entwurf === entwurf && aktion !== zustand.imFlug));
+    ordneHaltNeu();
     beendeEntwurf(entwurf.id);
   }
 
@@ -884,13 +1088,20 @@
   // sonst bleibt der Entwurf mit der Konfliktwahl (Konflikt-Linie wie D0011 „Felder“, R00045).
   async function loeseTextkonflikt(auftrag, aktion) {
     const stand = await ladeStand();
-    if (zustand !== auftrag || stand === null) {
+    if (zustand !== auftrag || istVerworfen(auftrag, aktion)) {
+      return;
+    }
+
+    if (stand === null) {
+      auftrag.reihe.unshift(aktion);
+      haltAn(auftrag, aktion);
       return;
     }
 
     const serverZeile = stand.find(eintrag => eintrag.id === aktion.id);
     const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
-    if (serverZeile === undefined || zeile === undefined || auftrag.entwurf === null) {
+    if (serverZeile === undefined || zeile === undefined) {
+      weiseAb(auftrag, aktion, zeile, { status: 404, inhalt: { fehler: "teilaufgabe.nicht-gefunden" } });
       return;
     }
 
@@ -898,7 +1109,7 @@
     zeile.erledigt = serverZeile.erledigt;
     const istTextUnveraendert = serverZeile.text === auftrag.entwurf.original;
     if (istTextUnveraendert) {
-      auftrag.reihe.unshift({ art: "text", id: aktion.id, text: aktion.text, version: serverZeile.version });
+      auftrag.reihe.unshift({ art: "text", id: aktion.id, text: aktion.text, version: serverZeile.version, entwurf: aktion.entwurf });
       return;
     }
 
@@ -943,7 +1154,7 @@
     entwurf.konflikt = null;
     entwurf.sendet = true;
     zeile.version = version;
-    zustand.reihe.push({ art: "text", id: zeile.id, text: pruefeText(entwurf.text), version: version });
+    zustand.reihe.push({ art: "text", id: zeile.id, text: pruefeText(entwurf.text), version: version, entwurf: entwurf });
     zeichne({ art: "entwurf" });
     arbeiteAb();
   }
@@ -1049,6 +1260,16 @@
     const ziehen = zustand.ziehen;
     zustand.ziehen = null;
     const ziel = ziehen === null ? null : ziehen.ziel;
+    if (ziehen !== null && !ziehen.aktiv) {
+      return;
+    }
+
+    zustand.zogGerade = ziehen !== null && ziehen.aktiv;
+    setTimeout(function () {
+      if (zustand !== null) {
+        zustand.zogGerade = false;
+      }
+    }, 0);
     if (istAbgelegt && ziehen !== null && ziehen.aktiv && ziel !== null) {
       const zielZeile = zustand.zeilen.find(eintrag => eintrag.id === ziel.id);
       const ohne = zustand.zeilen.filter(eintrag => eintrag !== zeile);
@@ -1087,7 +1308,7 @@
     const neu = server.map(function (eintrag) {
       const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
       const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
-      if (lokal !== undefined && hatAktion) {
+      if (lokal !== undefined && (hatAktion || eintrag.version < lokal.version)) {
         return lokal;
       }
 
@@ -1115,8 +1336,14 @@
 
   async function liesNach() {
     const auftrag = zustand;
+    const bestaetigt = auftrag.bestaetigt;
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
     if (zustand !== auftrag || antwort.status !== 200) {
+      return;
+    }
+
+    if (auftrag.bestaetigt !== bestaetigt) {
+      liesNach();
       return;
     }
 
@@ -1125,6 +1352,8 @@
 
   // ---------- Fokus ----------
 
+  // Merkt das Ziel des Fokus so, dass es nach dem Neuzeichnen wieder gefunden wird: Eingabefeld und Entwurf mit Auswahl, Links nach ihrer Stelle im Text,
+  // jedes andere Element mit Kennung (Kästchen, Griff, Stift, Knöpfe) nach dieser Kennung samt Zeile — nie fällt der Fokus auf BODY.
   function merkeFokus() {
     const aktivDomElement = document.activeElement;
     if (aktivDomElement === null || !zustand.platz.contains(aktivDomElement)) {
@@ -1136,30 +1365,52 @@
     }
 
     const zeilenDomElement = aktivDomElement.closest("[data-teilaufgabe]");
-    if (zeilenDomElement === null) {
-      return null;
-    }
-
-    const id = zeilenDomElement.dataset.teilaufgabe;
+    const id = zeilenDomElement === null ? null : zeilenDomElement.dataset.teilaufgabe;
     const hatEditor = aktivDomElement.closest(".teilaufgaben-editor") !== null;
     if (hatEditor && aktivDomElement.tagName === "INPUT") {
       return { art: "entwurf", id: id, auswahl: [aktivDomElement.selectionStart, aktivDomElement.selectionEnd] };
     }
 
-    const rolle = Array.from(aktivDomElement.classList).find(klasse => klasse.startsWith("teilaufgaben-"));
-    if (rolle === "teilaufgaben-griff") {
-      return { art: "griff", id: id };
+    if (aktivDomElement.tagName === "A" && zeilenDomElement !== null) {
+      const links = Array.from(zeilenDomElement.querySelectorAll("a"));
+      return { art: "link", id: id, index: links.indexOf(aktivDomElement) };
     }
 
-    if (rolle === "teilaufgaben-stift") {
-      return { art: "stift", id: id };
-    }
-
-    if (rolle === "teilaufgaben-kaestchen") {
-      return { art: "kaestchen", id: id };
+    if (aktivDomElement.id !== "") {
+      return { art: "element", kennung: aktivDomElement.id, id: id };
     }
 
     return null;
+  }
+
+  function findeFokusziel(ziel) {
+    const platz = zustand.platz;
+    const zeileDomElement = ziel.id ? platz.querySelector('li[data-teilaufgabe="' + ziel.id + '"]') : null;
+    let domElement = null;
+    if (ziel.art === "eingabe") {
+      domElement = teil("aufgabe-teilaufgaben-eingabe");
+    } else if (ziel.art === "entwurf") {
+      domElement = platz.querySelector(".teilaufgaben-editor input[type=text]");
+    } else if (ziel.art === "konflikt") {
+      domElement = platz.querySelector(".teilaufgaben-konflikt [role=alert]");
+    } else if (ziel.art === "link") {
+      domElement = zeileDomElement === null ? null : zeileDomElement.querySelectorAll("a")[ziel.index] || null;
+    } else if (ziel.art === "element") {
+      domElement = teil(ziel.kennung);
+    } else if (ziel.art === "zeile-oder-stift") {
+      domElement = zeileDomElement === null ? null : zeileDomElement.querySelector(".teilaufgaben-erneut") || zeileDomElement.querySelector(".teilaufgaben-stift")
+        || zeileDomElement.querySelector(".teilaufgaben-kaestchen");
+    } else if (ziel.id) {
+      domElement = teil(idDe({ id: ziel.id }, ziel.art));
+    }
+
+    if (domElement === null && zeileDomElement !== null) {
+      domElement = zeileDomElement.querySelector(".teilaufgaben-stift") || zeileDomElement.querySelector(".teilaufgaben-editor input")
+        || zeileDomElement.querySelector(".teilaufgaben-kaestchen") || zeileDomElement.querySelector(".teilaufgaben-griff")
+        || zeileDomElement.querySelector("button, a");
+    }
+
+    return domElement;
   }
 
   function setzeFokus(ziel) {
@@ -1167,32 +1418,11 @@
       return;
     }
 
-    let domElement = null;
-    if (ziel.art === "eingabe") {
-      domElement = teil("aufgabe-teilaufgaben-eingabe");
-    } else if (ziel.art === "entwurf") {
-      domElement = zustand.platz.querySelector(".teilaufgaben-editor input[type=text]");
-    } else if (ziel.art === "konflikt") {
-      domElement = zustand.platz.querySelector(".teilaufgaben-konflikt [role=alert]");
-    } else if (ziel.art === "zeile-oder-stift") {
-      domElement = zustand.platz.querySelector(".teilaufgaben-erneut, .teilaufgaben-stift, .teilaufgaben-kaestchen");
-    } else {
-      domElement = zustand.platz.querySelector("#" + idDe({ id: ziel.id }, ziel.art));
-    }
-
-    if (domElement === null && ziel.id) {
-      domElement = zustand.platz.querySelector("#" + idDe({ id: ziel.id }, "stift"));
-    }
-
-    if (domElement === null) {
-      domElement = teil("aufgabe-teilaufgaben-eingabe");
-    }
-
-    if (domElement !== null) {
-      domElement.focus({ preventScroll: true });
-      if (ziel.auswahl && typeof domElement.setSelectionRange === "function") {
-        domElement.setSelectionRange(ziel.auswahl[0], ziel.auswahl[1]);
-      }
+    const platz = zustand.platz;
+    const domElement = findeFokusziel(ziel) || teil("aufgabe-teilaufgaben-eingabe") || platz.querySelector("button, a, input") || platz;
+    domElement.focus({ preventScroll: true });
+    if (ziel.auswahl && typeof domElement.setSelectionRange === "function") {
+      domElement.setSelectionRange(ziel.auswahl[0], ziel.auswahl[1]);
     }
   }
 
@@ -1217,6 +1447,13 @@
     if (zustand.ziehen !== null) {
       zustand.ziehen = null;
       zeichne(null);
+      return true;
+    }
+
+    if (zustand.ordnenId !== null && aktivDomElement.closest(".teilaufgaben-ordnen, .teilaufgaben-griff") !== null) {
+      const id = zustand.ordnenId;
+      zustand.ordnenId = null;
+      zeichne({ art: "griff", id: id });
       return true;
     }
 

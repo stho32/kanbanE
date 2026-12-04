@@ -769,7 +769,7 @@
 
   // Meldung „aufgabe.geaendert“ oder Antwort eines anderen Abschnitts: Liste und Stand neu, Entwurf und Hinweis bleiben.
   function beiNeuemStand(aufgabe) {
-    if (zustand === null || aufgabe.version === zustand.version || zustand.sendet !== null) {
+    if (zustand === null || aufgabe.version <= zustand.version || zustand.sendet !== null) {
       return;
     }
 
