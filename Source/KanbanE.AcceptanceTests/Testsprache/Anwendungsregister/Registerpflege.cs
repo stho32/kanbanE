@@ -100,6 +100,29 @@ internal sealed class Registerpflege(BenutzerAnlegen instanz) : IAsyncDisposable
             Is.EqualTo((400, """{"fehler":"anwendung.kuerzel-ungueltig"}""")));
     }
 
+    public string CookieDesSuperadmins => Superadmin;
+
+    public Task<string> HoleKeyAsync() => _api.HoleKeyAsync(Superadmin);
+
+    // Roh mit eigenen Kopfzeilen (If-Match in allen Formen): der Treiber kodiert den Kopf auf Wunsch als UTF-8.
+    public Task<Rohantwort> SendeRohAsync(string methode, string pfad, string? cookie, string? rumpf, bool kopfAlsUtf8, params string[] kopfzeilen)
+    {
+        var alle = new List<string> { "Accept: application/json" };
+        if (cookie is not null)
+        {
+            alle.Add($"Cookie: {cookie}");
+        }
+
+        var nenntInhaltstyp = kopfzeilen.Any(zeile => zeile.StartsWith("Content-Type:", StringComparison.OrdinalIgnoreCase));
+        if (rumpf is not null && !nenntInhaltstyp)
+        {
+            alle.Add("Content-Type: application/json");
+        }
+
+        alle.AddRange(kopfzeilen);
+        return instanz.Instanz.SendeRohMitMethodeAsync(methode, pfad, alle, rumpf, kopfAlsUtf8);
+    }
+
     public IReadOnlyList<string> Konsolenausgabe() => instanz.Konsolenausgabe();
 
     public async Task<bool> ProtokollenthaeltAbweisungenAsync(int mindestens)
