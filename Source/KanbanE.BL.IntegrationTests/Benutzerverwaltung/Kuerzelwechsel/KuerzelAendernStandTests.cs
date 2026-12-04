@@ -43,6 +43,11 @@ public sealed class KuerzelAendernStandTests
 
             Assert.That(eigen, Is.TypeOf<Kuerzelaenderung.Gewechselt>(), $"Kontrolle: {ziel} mit dem eigenen Stand");
         }
+
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Kuerzelregister WHERE AbgeloestAm IS NOT NULL"), Is.EqualTo(kuerzel.Length),
+            "je Wechsel genau ein abgelöstes Kürzel");
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.BenutzerEreignis WHERE Art = N'benutzer.kuerzel-geaendert'"), Is.EqualTo(1),
+            "nur der Benutzer mi bekommt einen Verlaufseintrag, die Agenten keinen");
     }
 
     [Test]

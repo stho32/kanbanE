@@ -321,6 +321,36 @@ public sealed partial class KuerzelAendernStandApiTests
     }
 
     [Test]
+    public async Task G4_Wenn_ein_Aufrufer_ohne_Recht_die_Folgen_liest_dann_antwortet_jedes_Ziel_byte_gleich_und_ohne_Stand()
+    {
+        await using var welt = await GegebenDieSechsPersonenAsync();
+        var key = await welt.KeyDesSuperadminAsync();
+        var pflicht = await welt.SitzungUnterPasswortpflichtAsync("pw");
+        Assert.That((await welt.WechselAsync("ab", KuerzelApi.Bestaetigt("abx"), welt.Superadmin)).Status, Is.EqualTo(200));
+        var vorher = await welt.ZustandAsync();
+
+        foreach (var (name, cookie, koepfe, status) in new (string, string?, string[], int)[]
+        {
+            ("mi", welt.Mi, [], 403), ("jb", welt.Jb, [], 403), ("Key", null, [$"Authorization: {key}"], 403), ("ohne Anmeldung", null, [], 401),
+            ("Passwortpflicht", pflicht, [], 403)
+        })
+        {
+            var antworten = new List<Rohantwort>();
+            foreach (var ziel in new[] { "pk", "zz", "PK", "ab" })
+            {
+                antworten.Add(await welt.SendeRohMitKoepfenAsync("GET", $"/api/personen/{ziel}/kuerzel-folgen?neu=x1", cookie, null, false, koepfe));
+            }
+
+            Assert.That(antworten.Select(antwort => antwort.Status), Has.All.EqualTo(status), name);
+            Assert.That(antworten.SelectMany(antwort => antwort.Kopfzeilen), Has.None.StartWith("etag:"), name);
+            Assert.That(antworten.Select(antwort => $"{antwort.Status}\n{string.Join('\n', antwort.VergleichbareKopfzeilen)}\n{Convert.ToHexString(antwort.Koerper)}").Distinct().Count(),
+                Is.EqualTo(1), $"{name}: kein Ziel verrät sich durch die Antwort");
+        }
+
+        Assert.That(await welt.ZustandAsync(), Is.EqualTo(vorher));
+    }
+
+    [Test]
     public async Task G24_Wenn_ein_Nicht_Superadmin_den_Stand_der_Superadmin_Person_nennt_dann_weist_ein_Stand_nichts_aus()
     {
         await using var welt = await GegebenDieSechsPersonenAsync();
