@@ -140,6 +140,13 @@ internal sealed partial class Beschreibungspruefung
             {
                 Assert.That(pflichtfelder, Is.Empty, $"{methode} {pfad}: eine Teiländerung hat keine Pflichtfelder");
                 var leer = await SendeAsync(methode, pfad, "{}", beispiel.Anonym);
+                if (IstTeilaufgabenaenderung(beispiel))
+                {
+                    // R00051 K2 und Angriffsmatrix I0104 T5, E6: an einer Teilaufgabe nennt eine Änderung mindestens ein Feld; „nichts genannt“ ist ein Fehler der Anfrage.
+                    Assert.That((leer.Status, leer.Inhalt), Is.EqualTo((400, """{"fehler":"anfrage.ungueltig"}""")), $"{methode} {pfad} mit {{}}: keine Änderung genannt");
+                    return;
+                }
+
                 Assert.That(leer.Status, Is.EqualTo(200), $"{methode} {pfad} mit {{}}: nichts genannt, nichts geändert");
                 return;
             }
@@ -183,6 +190,9 @@ internal sealed partial class Beschreibungspruefung
 
             Assert.That(await LesesichtAsync(dokument), Is.EqualTo(vorher), $"{weg}: die Lesesicht bleibt unverändert");
         }
+
+        private static bool IstTeilaufgabenaenderung(Koerperbeispiel beispiel) =>
+            beispiel.Weg.Methode == "PATCH" && beispiel.Weg.Pfad == "/api/aufgaben/{guid}/teilaufgaben/{id}";
 
         private static bool IstTeilaufgabentext(Koerperbeispiel beispiel, string feld) =>
             feld == "text" && beispiel.Weg.Pfad.Contains("/teilaufgaben", StringComparison.Ordinal);
