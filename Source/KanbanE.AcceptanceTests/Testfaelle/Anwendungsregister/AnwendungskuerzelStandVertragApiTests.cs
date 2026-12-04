@@ -107,26 +107,17 @@ public sealed class AnwendungskuerzelStandVertragApiTests
         var vorher = await register.StandAsync();
         var antworten = new List<Rohantwort>();
         var angaben = Standvertrag.UnlesbareAngaben("anwendung", id, "person").Concat(Standvertrag.Listen("anwendung", id, andereId))
-            .Concat(["\"anwendung-" + new string('1', 1000) + "\"", "\"anwendung-" + new string('1', 16 * 1024) + "\""]).ToArray();
+            .Concat(["\"anwendung-" + new string('1', 1000) + "\"", "\"anwendung-" + new string('1', 16 * 1024) + "\"", Standvertrag.UeberlangeAngabe("anwendung")]).ToArray();
 
         foreach (var angabe in angaben)
         {
             var antwort = await register.SendeRohAsync("PUT", "/api/anwendungen/kd/kuerzel", register.CookieDesSuperadmins, Bestaetigt("kx"), true, $"If-Match: {angabe}");
 
-            var istAscii = angabe.All(zeichen => zeichen < 128);
             Assert.That(antwort.Status, Is.Not.EqualTo(500).And.Not.EqualTo(200), $"If-Match: {Kurz(angabe)}");
-            if (istAscii)
-            {
-                Assert.That(antwort.Status, Is.EqualTo(412), $"If-Match: {Kurz(angabe)}");
-            }
-
+            Assert.That(Standvertrag.ErlaubteStatus(angabe), Does.Contain(antwort.Status), $"If-Match: {Kurz(angabe)} ({angabe.Length} Zeichen)");
             if (antwort.Status == 412)
             {
                 antworten.Add(antwort);
-            }
-            else
-            {
-                Assert.That(antwort.Status, Is.AnyOf(400, 431), $"nur Kestrel darf vor dem Programm abweisen: If-Match: {Kurz(angabe)}");
             }
         }
 
@@ -255,6 +246,17 @@ public sealed class AnwendungskuerzelStandVertragApiTests
     }
 
     [Test]
+    public async Task G9_Wenn_jede_Matrixzeile_in_zwei_gleichen_Welten_ohne_und_mit_eigenem_Stand_gesendet_wird_dann_sind_Status_Rumpf_und_Zustand_gleich()
+    {
+        await using var registerOhne = await GegebenVierAnwendungenAsync();
+        await using var registerMit = await GegebenVierAnwendungenAsync();
+        var ohne = await Anwendungswelt.GegebenAsync(registerOhne);
+        var mit = await Anwendungswelt.GegebenAsync(registerMit);
+
+        await Standaequivalenz.PruefeAsync(ohne, mit, ZeilenDerMatrix());
+    }
+
+    [Test]
     public async Task G30_Wenn_eine_Marke_als_Stand_gesendet_wird_dann_steht_weder_Marke_noch_Stand_im_Protokoll()
     {
         const string marke = "Marke228x";
@@ -272,6 +274,101 @@ public sealed class AnwendungskuerzelStandVertragApiTests
         Assert.That(zeilen.Where(zeile => zeile.Contains(marke, StringComparison.Ordinal)), Is.Empty, "weder Marke noch Stand im Protokoll");
         Assert.That(zeilen.Any(zeile => zeile.Contains("anwendung-", StringComparison.Ordinal)), Is.False);
         Assert.That(zeilen.Any(zeile => zeile.Contains("anwendung.kuerzel-geaendert", StringComparison.Ordinal) && zeile.Contains("anwendungId=", StringComparison.Ordinal)), Is.True);
+    }
+
+    // Angriffsmatrix I0201 G9: die Zeilen der Tabellen A, P, N, F, R und Z mit Wechsel, dazu die Erfolgsfälle desselben Ziels.
+    private static List<Wechselzeile> ZeilenDerMatrix()
+    {
+        var zeilen = Standaequivalenz.GemeinsameZeilen("kd", "kx", "kx", "gw", "zz");
+
+        void Fuege(string name, string ziel, string pfad, string koerper, int status) =>
+            zeilen.Add(new Wechselzeile(name, ziel, pfad, koerper, Wechselakteur.Superadmin, [], status));
+
+        Fuege("P7: die Id der Anwendung als Pfad", "kd", "3", Bestaetigt("kx"), 404);
+        Fuege("P7: die Id einer anderen Anwendung als Pfad", "kd", "2", Bestaetigt("kx"), 404);
+        foreach (var zusatz in new[] { "\"name\":\"X\"", "\"repository\":\"y\"", "\"id\":1", "\"kuerzel\":\"gw\"" })
+        {
+            Fuege($"N6: Massenzuweisung {zusatz}", "kd", "kd", "{\"neu\":\"kx\",\"bestaetigt\":true," + zusatz + "}", 400);
+        }
+
+        Fuege("Wechsel gelingt", "kd", "kd", Bestaetigt("kx"), 200);
+        Fuege("F1: eine andere Anwendung nimmt das abgelöste Kürzel", "gw", "gw", Bestaetigt("kd"), 409);
+        Fuege("F2: Rückkehr zum abgelösten Kürzel", "kd", "kx", Bestaetigt("kd"), 409);
+        Fuege("P8: das abgelöste Kürzel im Pfad", "kd", "kd", Bestaetigt("ky"), 404);
+        Fuege("zweiter Wechsel derselben Anwendung", "kd", "kx", Bestaetigt("ky"), 200);
+        Fuege("F2: Rückkehr zum ersten abgelösten Kürzel", "kd", "ky", Bestaetigt("kd"), 409);
+        Fuege("F2: Rückkehr zum zweiten abgelösten Kürzel", "kd", "ky", Bestaetigt("kx"), 409);
+        Fuege("Ziffernkürzel gelingt", "5", "5", Bestaetigt("fu"), 200);
+        Fuege("langes Kürzel gelingt", "kdabcdef", "kdabcdef", Bestaetigt("lang2"), 200);
+        return zeilen;
+    }
+
+    private sealed class Anwendungswelt : IWechselwelt
+    {
+        private readonly Registerpflege _register;
+        private readonly string _mi;
+        private readonly string _key;
+        private readonly ImmutableDictionary<string, string> _staende;
+
+        private Anwendungswelt(Registerpflege register, string mi, string key, ImmutableDictionary<string, string> staende)
+        {
+            _register = register;
+            _mi = mi;
+            _key = key;
+            _staende = staende;
+        }
+
+        public static async Task<Anwendungswelt> GegebenAsync(Registerpflege register)
+        {
+            var mi = await register.MeldeMiAnAsync();
+            var key = await register.HoleKeyAsync();
+            var staende = ImmutableDictionary.CreateBuilder<string, string>();
+            foreach (var kuerzel in Kuerzel)
+            {
+                staende[kuerzel] = await register.LiesStandDerWarnungAsync(kuerzel, "x1");
+            }
+
+            return new Anwendungswelt(register, mi, key, staende.ToImmutable());
+        }
+
+        public string StandVon(string ziel) => _staende[ziel];
+
+        public Task<Rohantwort> WechselAsync(Wechselzeile zeile, string? stand)
+        {
+            var koepfe = new List<string>(zeile.Koepfe);
+            if (stand is not null)
+            {
+                koepfe.Add($"If-Match: {stand}");
+            }
+
+            string? cookie = zeile.Akteur switch
+            {
+                Wechselakteur.Superadmin => _register.CookieDesSuperadmins,
+                Wechselakteur.Mi => _mi,
+                _ => null
+            };
+            if (zeile.Akteur == Wechselakteur.Key)
+            {
+                koepfe.Add($"Authorization: {_key}");
+            }
+
+            return _register.SendeRohAsync("PUT", $"/api/anwendungen/{zeile.Pfad}/kuerzel", cookie, zeile.Koerper, false, [.. koepfe]);
+        }
+
+        public async Task<string> GestaltAsync()
+        {
+            var register = string.Join(';', (await _register.RegisterzeilenAsync()).Select(zeile => $"{zeile.Kuerzel}:{zeile.AnwendungId}:{zeile.IstAbgeloest}"));
+            var zeilenzahlen = string.Join(';', (await _register.StandAsync()).Select(tabelle => $"{tabelle.Key}={ZeilenzahlAus(tabelle.Value)}"));
+            return $"{register}\n{zeilenzahlen}";
+        }
+
+        public async Task<string> ExakterZustandAsync() => string.Join(';', (await _register.StandAsync()).Select(tabelle => $"{tabelle.Key}={tabelle.Value}"));
+
+        private static int ZeilenzahlAus(string json)
+        {
+            using var dokument = System.Text.Json.JsonDocument.Parse(json);
+            return dokument.RootElement.GetArrayLength();
+        }
     }
 
     private static readonly ImmutableArray<string> Kuerzel = ["gw", "5", "kd", "kdabcdef"];
