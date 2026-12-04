@@ -149,6 +149,28 @@ internal sealed partial class Kuerzeldialog(IPage seite)
 
     public Task BrichWechselAbAsync() => seite.RouteAsync(Wechselweg(), route => route.AbortAsync());
 
+    // Die Antwort auf die Warnung bleibt die echte, nur ihr Stand (ETag) gehört danach einer anderen Person: der Server weist den Wechsel selbst ab.
+    // Im Browser statt über route.FetchAsync: der Abruf des Treibers kennt die lokale Zertifizierungsstelle der Testinstanz nicht.
+    public Task SchreibeStandDerWarnungUmAsync(string stand) => seite.EvaluateAsync("""
+        stand => {
+          const abrufen = window.fetch;
+          window.kanbanEEchtesFetch = window.kanbanEEchtesFetch ?? abrufen;
+          window.fetch = async (...teile) => {
+            const antwort = await abrufen(...teile);
+            const pfad = new URL(typeof teile[0] === "string" ? teile[0] : teile[0].url, location.href).pathname;
+            if (!/^\/api\/(personen|anwendungen)\/[^/]+\/kuerzel-folgen$/.test(pfad) || antwort.status !== 200) {
+              return antwort;
+            }
+            const koepfe = new Headers(antwort.headers);
+            koepfe.set("ETag", stand);
+            return new Response(await antwort.blob(), { status: 200, headers: koepfe });
+          };
+        }
+        """, stand);
+
+    public Task LasseStandDerWarnungUnveraendertAsync() => seite.EvaluateAsync("() => { window.fetch = window.kanbanEEchtesFetch ?? window.fetch; }");
+
+    // Der Server antwortet auf den Wechsel mit 412 und dem genannten Code (auch mit dem eines fremden Namensraums).
     public Task MeldeAusgetauschtesZielAsync(string code) =>
         seite.RouteAsync(Wechselweg(), route => route.FulfillAsync(new()
         {
@@ -175,7 +197,7 @@ internal sealed partial class Kuerzeldialog(IPage seite)
 
     public Task<object?> FremdtextAusgefuehrtAsync() => seite.EvaluateAsync<object?>("() => window.__x");
 
-    [GeneratedRegex(@"/api/personen/[^/?]+/kuerzel$")]
+    [GeneratedRegex(@"/api/(personen|anwendungen)/[^/?]+/kuerzel$")]
     private static partial Regex Wechselweg();
 
     [GeneratedRegex(@"/api/(personen|benutzer)\?")]
