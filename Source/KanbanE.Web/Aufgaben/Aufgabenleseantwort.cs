@@ -9,7 +9,8 @@ namespace KanbanE.Web.Aufgaben;
 internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, string Titel, ReadOnlyCollection<Aufgabenleseantwort.Zustaendigenangabe> Zustaendige,
     ReadOnlyCollection<Aufgabenleseantwort.Herkunftsangabe> Herkunft, ReadOnlyCollection<Aufgabenleseantwort.Signalangabe> Signale,
     ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten,
-    Aufgabenleseantwort.Klassenangabe? Klasse, ReadOnlyCollection<string> Labels, string? Faellig, ReadOnlyCollection<Aufgabenleseantwort.Klassenangabe> Klassen)
+    Aufgabenleseantwort.Klassenangabe? Klasse, ReadOnlyCollection<string> Labels, string? Faellig, ReadOnlyCollection<Aufgabenleseantwort.Klassenangabe> Klassen,
+    ReadOnlyCollection<Teilaufgabenantwort> Teilaufgaben)
 {
     public static Aufgabenleseantwort Aus(Aufgabenbild bild)
     {
@@ -24,7 +25,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
             SignaleAus(bild.Signale),
             BoardsAus(bild), AnsichtenAus(bild.Ansichten),
             kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten, KlasseAus(bild.Felder.Klasse), LabelsAus(bild.Felder.Labels), FaelligkeitAus(bild.Felder.Faellig),
-            KlassenAus(bild.Felder.Waehlbar));
+            KlassenAus(bild.Felder.Waehlbar), TeilaufgabenAus(bild.Teilaufgaben));
     }
 
     private static Klassenangabe? KlasseAus(Aufgabenklasse? klasse)
@@ -100,6 +101,17 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         }
 
         return signale.AsReadOnly();
+    }
+
+    private static ReadOnlyCollection<Teilaufgabenantwort> TeilaufgabenAus(Teilaufgabenliste liste)
+    {
+        var teilaufgaben = new List<Teilaufgabenantwort>(liste.Teilaufgabenanzahl);
+        foreach (var teilaufgabe in liste)
+        {
+            teilaufgaben.Add(Teilaufgabenantwort.Aus(teilaufgabe));
+        }
+
+        return teilaufgaben.AsReadOnly();
     }
 
     private static ReadOnlyCollection<Boardangabe> BoardsAus(Aufgabenbild bild)

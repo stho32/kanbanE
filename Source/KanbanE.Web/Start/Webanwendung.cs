@@ -6,6 +6,7 @@ using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Kommentare;
 using KanbanE.BL.Aufgaben.Lesen;
+using KanbanE.BL.Aufgaben.Teilaufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Benutzerverwaltung;
@@ -151,6 +152,8 @@ internal static class Webanwendung
         Aufgabensignalendpunkt.Bilde(app, new AufgabensignalAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Kommentarendpunkt.Bilde(app, new Kommentieren(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new KommentareLesen(konfiguration.Datenbank));
+        Teilaufgabenendpunkt.Bilde(app, new TeilaufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler),
+            new TeilaufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         var verzeichnis = new BenutzerverzeichnisRepository(konfiguration.Datenbank);

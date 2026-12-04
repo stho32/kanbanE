@@ -1,0 +1,39 @@
+using KanbanE.AcceptanceTests.Testsprache;
+
+namespace KanbanE.AcceptanceTests.Treiber;
+
+// Die Teilaufgabenwege (R00051): POST /api/aufgaben/{guid}/teilaufgaben und PATCH …/teilaufgaben/{id}; roh über die TLS-Verbindung für
+// Pfade, Methoden und Körper, die HttpClient zusammenfasst (Angriffsmatrix I0104 „L2 roh“).
+internal sealed class TeilaufgabeApi(Testinstanz instanz)
+{
+    public static string Weg(string kennung) => $"/api/aufgaben/{kennung}/teilaufgaben";
+
+    public static string Weg(string kennung, string teilaufgabe) => $"/api/aufgaben/{kennung}/teilaufgaben/{teilaufgabe}";
+
+    public Task<Apiantwort> LegeAnAsync(string? cookie, string kennung, string koerper, string inhaltstyp = "application/json", string? autorisierung = null,
+        string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool gestueckelt = false) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Weg(kennung), koerper, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
+            Autorisierung: autorisierung, KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe));
+
+    public Task<Apiantwort> AendereAsync(string? cookie, string kennung, string teilaufgabe, string koerper, string inhaltstyp = "application/json",
+        string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, Weg(kennung, teilaufgabe), koerper, inhaltstyp, cookie, herkunft, Autorisierung: autorisierung,
+            KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe));
+
+    public Task<Rohantwort> RufeRohAsync(string methode, string? cookie, string ziel, IReadOnlyList<string>? kopfzeilen = null, string? rumpf = null)
+    {
+        var zeilen = new List<string>(kopfzeilen ?? []);
+        if (cookie is not null)
+        {
+            zeilen.Add("Cookie: " + cookie);
+        }
+
+        return instanz.SendeRohMitMethodeAsync(methode, ziel, zeilen, rumpf);
+    }
+
+    public Task<string?> KuendigeKoerperAnAsync(string cookie, string ziel, int inhaltslaenge, string methode) =>
+        instanz.SendeNurKopfAsync(ziel, cookie, inhaltslaenge, methode);
+
+    public Task<string?> SendeUnendlichenChunkAsync(string cookie, string ziel, int laenge, string methode) =>
+        instanz.SendeOffenenChunkAsync(ziel, cookie, new string(' ', laenge), methode);
+}

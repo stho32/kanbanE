@@ -1,0 +1,77 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+
+// Bausteine der Testfälle „Teilaufgaben über die API pflegen“ (R00051 K1–K3, B0604) in der Testwelt aus R00042: Login nur auf „Entwicklung“,
+// Rechnung auch auf „Personal“, Gehalt nur auf „Personal“.
+internal sealed partial class AufgabeLesen
+{
+    private TeilaufgabeApi Teilaufgaben => new(_welt.Instanz);
+
+    public Task<Apiantwort> WennTeilaufgabeAngelegtWirdAsync(string? cookie, Guid aufgabe, string text, Guid? id = null)
+    {
+        if (id is Guid kennung)
+        {
+            return Teilaufgaben.LegeAnAsync(cookie, aufgabe.ToString(), JsonSerializer.Serialize(new { id = kennung, text }));
+        }
+
+        return Teilaufgaben.LegeAnAsync(cookie, aufgabe.ToString(), JsonSerializer.Serialize(new { text }));
+    }
+
+    public Task<Apiantwort> WennRohTeilaufgabeAngelegtWirdAsync(string? cookie, string kennung, string koerper, string inhaltstyp = "application/json",
+        string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool gestueckelt = false) =>
+        Teilaufgaben.LegeAnAsync(cookie, kennung, koerper, inhaltstyp, autorisierung, herkunft, zusatzkoepfe, gestueckelt);
+
+    public Task<Apiantwort> WennTeilaufgabeGeaendertWirdAsync(string? cookie, Guid aufgabe, string teilaufgabe, string koerper) =>
+        Teilaufgaben.AendereAsync(cookie, aufgabe.ToString(), teilaufgabe, koerper);
+
+    public Task<Apiantwort> WennRohTeilaufgabeGeaendertWirdAsync(string? cookie, string kennung, string teilaufgabe, string koerper,
+        string inhaltstyp = "application/json", string? autorisierung = null, string? herkunft = null,
+        IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
+        Teilaufgaben.AendereAsync(cookie, kennung, teilaufgabe, koerper, inhaltstyp, autorisierung, herkunft, zusatzkoepfe);
+
+    public Task<Rohantwort> WennDerTeilaufgabenwegRohGerufenWirdAsync(string methode, string? cookie, string ziel, IReadOnlyList<string>? kopfzeilen = null,
+        string? rumpf = null) =>
+        Teilaufgaben.RufeRohAsync(methode, cookie, ziel, kopfzeilen, rumpf);
+
+    public Task<string?> WennEinTeilaufgabenkoerperAngekuendigtWirdAsync(string cookie, string ziel, int inhaltslaenge, string methode) =>
+        Teilaufgaben.KuendigeKoerperAnAsync(cookie, ziel, inhaltslaenge, methode);
+
+    public Task<string?> WennEinUnendlicherTeilaufgabenChunkKommtAsync(string cookie, string ziel, int laenge, string methode) =>
+        Teilaufgaben.SendeUnendlichenChunkAsync(cookie, ziel, laenge, methode);
+
+    public Task GegebenDieTeilaufgabenAsync(Guid aufgabe, string anmeldename, string praefix, int anzahl) =>
+        Teilaufgabenbestand.GibAsync(_welt.Testdatenbank, aufgabe, anmeldename, praefix, anzahl);
+
+    public Task<string> TeilaufgabenzeilenVonAsync(Guid aufgabe) => Teilaufgabenbestand.ZeilenAsync(_welt.Testdatenbank, aufgabe);
+
+    public Task<string> TeilaufgabenbestandAllerAsync() => Teilaufgabenbestand.AllesAsync(_welt.Testdatenbank);
+
+    public async Task<IReadOnlyList<Protokollzeile>> TeilaufgabenzeilenImProtokollAsync(Func<IReadOnlyList<Protokollzeile>, bool> genug)
+    {
+        await _welt.ProtokollEnthaeltAsync(_ => genug(TeilaufgabenzeilenImProtokoll()));
+        return TeilaufgabenzeilenImProtokoll();
+    }
+
+    private IReadOnlyList<Protokollzeile> TeilaufgabenzeilenImProtokoll() =>
+        _welt.Konsolenprotokoll().Where(zeile => zeile.Ereignis.StartsWith("teilaufgabe.", StringComparison.Ordinal)).ToList();
+
+    // Die Antwort ist genau die eine Teilaufgabe (Angriffsmatrix I0104 A7, B8): id, text, erledigt, version.
+    public static JsonElement DannIstDieTeilaufgabe(Apiantwort antwort, int status, string text, bool erledigt, int version)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
+        DannIstNichtZwischengespeichert(antwort);
+        Assert.That(antwort.Kopfzeilen, Has.None.StartsWith("location:"));
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        var teilaufgabe = json.RootElement.Clone();
+        Assert.That(Felder(teilaufgabe), Is.EqualTo(new[] { "erledigt", "id", "text", "version" }));
+        Assert.That((teilaufgabe.GetProperty("text").GetString(), teilaufgabe.GetProperty("erledigt").GetBoolean(), teilaufgabe.GetProperty("version").GetInt32()),
+            Is.EqualTo((text, erledigt, version)));
+        Assert.That(teilaufgabe.GetProperty("id").GetString(), Does.Match("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"));
+        return teilaufgabe;
+    }
+
+    public static string KennungAus(JsonElement teilaufgabe) => teilaufgabe.GetProperty("id").GetString()!;
+}
