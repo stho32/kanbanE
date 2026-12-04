@@ -1,0 +1,291 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Personen;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
+
+// R00054 über das echte Programm (B0643, B0647; Angriffsmatrix I0134 K1–K3, A1–A13, P1–P9, K5–K8, H1, H3, H4): jede Abweisung mit
+// Positivkontrolle desselben Wegs und der Prüfung „Zustand unverändert“ (Zeilenzahl und Prüfsumme je Tabelle).
+[TestFixture]
+[Category("Akzeptanz")]
+public sealed class PersonZustandApiTests
+{
+    [Test]
+    public async Task K1_K3_A2_A12_Wenn_mi_entw_stilllegt_und_jb_ihn_zurueckholt_dann_antwortet_der_Weg_ohne_Id_und_jeder_Wechsel_hinterlaesst_ein_Ereignis()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+
+        var still = await welt.LegeStillAsync(welt.Mi, "entw");
+        var standNachStilllegen = await welt.StandAsync();
+        var zustaendigeNachStilllegen = await welt.ZustaendigeDerKarteAsync(PersonZustand.Karte);
+        var nochmal = await welt.LegeStillAsync(welt.Mi, "entw");
+        var standNachWiederholung = await welt.StandAsync();
+        var zurueck = await welt.HoleZurueckAsync(welt.Jb, "entw");
+
+        Assert.That(still.Status, Is.EqualTo(200), still.Inhalt);
+        var felder = ZustandApi.Felder(still);
+        Assert.That(felder.Keys, Is.EquivalentTo(new[] { "kuerzel", "name", "art", "zustand" }), "keine Id in der Antwort");
+        Assert.That((felder["kuerzel"].GetString(), felder["name"].GetString(), felder["art"].GetString(), felder["zustand"].GetString()),
+            Is.EqualTo(("entw", "Entwickler", "agent", "stillgelegt")));
+        Assert.That(zustaendigeNachStilllegen, Is.EquivalentTo(new[] { "entw", "hk" }), "die Karte nennt entw weiter als zuständig");
+        Assert.That(nochmal.Status, Is.EqualTo(200), "ein zweites Stilllegen antwortet wie ein Erfolg");
+        Assert.That(nochmal.Inhalt, Is.EqualTo(still.Inhalt));
+        Assert.That(standNachWiederholung, Is.EqualTo(standNachStilllegen), "das zweite Stilllegen ändert keine Tabelle");
+        Assert.That(zurueck.Status, Is.EqualTo(200), "jb ist nur eingeladen und holt trotzdem einen Agenten zurück: kein Board-Recht nötig");
+        Assert.That(ZustandApi.Felder(zurueck)["zustand"].GetString(), Is.EqualTo("aktiv"));
+        Assert.That(await welt.EreignisseAsync(), Is.EqualTo("entw|person.stillgelegt|mi;entw|person.zurueckgeholt|jb"));
+        Assert.That(await welt.ZustandDerPersonAsync("entw"), Is.EqualTo("entw|Entwickler|2|aktiv"));
+        PruefeKoepfe(still);
+        PruefeKoepfe(zurueck);
+    }
+
+    [Test]
+    public async Task K2_A1_A3_A10_Wenn_Recht_und_Benutzerstand_geprueft_werden_dann_gilt_Agent_jeder_Mensch_nur_der_Superadmin_und_Person_mit_Benutzer_niemand()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        var vorher = await welt.StandAsync();
+
+        var ohneRecht = new List<Apiantwort>();
+        foreach (var cookie in new[] { welt.Mi, welt.Jb })
+        {
+            foreach (var ziel in new[] { "hk", "jb", "tk", "sa", "mi" })
+            {
+                foreach (var zustand in new[] { ZustandApi.Stillgelegt, ZustandApi.Aktiv })
+                {
+                    ohneRecht.Add(await welt.SetzeAsync(ziel, zustand, cookie));
+                }
+            }
+        }
+
+        Assert.That(ohneRecht.Select(antwort => antwort.Status), Is.All.EqualTo(403));
+        Assert.That(ohneRecht.Select(antwort => antwort.Inhalt).Distinct().ToArray(), Is.EqualTo(new[] { """{"fehler":"recht.fehlt"}""" }),
+            "jeder Mensch, jeder Zielzustand, jeder Benutzerstand: dieselbe Antwort, kein Orakel");
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher));
+
+        var mitBenutzer = new List<(string Ziel, string Zustand, Apiantwort Antwort)>();
+        foreach (var ziel in new[] { "jb", "sa", "mi", "tk" })
+        {
+            foreach (var zustand in new[] { ZustandApi.Stillgelegt, ZustandApi.Aktiv })
+            {
+                mitBenutzer.Add((ziel, zustand, await welt.SetzeAsync(ziel, zustand, welt.Superadmin)));
+            }
+        }
+
+        foreach (var (ziel, zustand, antwort) in mitBenutzer)
+        {
+            var erwartet = "person.hat-benutzer";
+            if (ziel == "tk")
+            {
+                erwartet = "person.benutzer-geloescht";
+            }
+
+            PersonZustand.PruefeAbgewiesen(antwort, 409, erwartet);
+            PruefeKoepfe(antwort);
+            Assert.That(zustand, Is.Not.Empty);
+        }
+
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher), "keine Änderung und kein Ereignis, auch nicht bei gleichem Zustand");
+        var agentDurchMi = await welt.LegeStillAsync(welt.Mi, "arch");
+        var mensch = await welt.LegeStillAsync(welt.Superadmin, "hk");
+        var menschWieder = await welt.HoleZurueckAsync(welt.Superadmin, "hk");
+        Assert.That((agentDurchMi.Status, mensch.Status, menschWieder.Status), Is.EqualTo((200, 200, 200)), "Positivkontrolle: derselbe Weg gelingt");
+        Assert.That(await welt.EreignisseAsync(), Is.EqualTo("arch|person.stillgelegt|mi;hk|person.stillgelegt|sa;hk|person.zurueckgeholt|sa"));
+    }
+
+    [Test]
+    public async Task A8_P9_Wenn_der_Superadmin_umbenannt_wird_dann_haengt_das_Recht_an_ihm_und_nicht_am_Kuerzel_sa_und_ein_abgeloestes_Kuerzel_ist_unbekannt()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        var umbenennung = await welt.SendeAsync(KuerzelApi.Wechsel("sa", KuerzelApi.Bestaetigt("root"), welt.Superadmin));
+        Assert.That(umbenennung.Status, Is.EqualTo(200), umbenennung.Inhalt);
+
+        var durchRoot = await welt.LegeStillAsync(welt.Superadmin, "hk");
+        var durchMiMitSaImKopf = await welt.SendeAsync(ZustandApi.Setze("hk", ZustandApi.Aktiv, welt.Mi) with
+        {
+            Zusatzkoepfe = [new("X-KanbanE-Wer", "sa"), new("X-Forwarded-User", "sa")]
+        });
+        var durchMiMitSaImKoerper = await welt.SendeAsync(ZustandApi.Sende("hk", """{"zustand":"aktiv","kuerzel":"sa","istSuperadmin":true}""", welt.Mi));
+
+        Assert.That(durchRoot.Status, Is.EqualTo(200), durchRoot.Inhalt);
+        PersonZustand.PruefeAbgewiesen(durchMiMitSaImKopf, 403, "recht.fehlt");
+        PersonZustand.PruefeAbgewiesen(durchMiMitSaImKoerper, 400, "anfrage.ungueltig");
+        Assert.That(await welt.ZustandDerPersonAsync("hk"), Is.EqualTo("hk|Hanna Kurz|1|stillgelegt"));
+
+        var entwUmbenannt = await welt.SendeAsync(KuerzelApi.Wechsel("entw", KuerzelApi.Bestaetigt("entx"), welt.Superadmin));
+        var altesKuerzel = await welt.LegeStillAsync(welt.Mi, "entw");
+        var neuesKuerzel = await welt.LegeStillAsync(welt.Mi, "entx");
+        Assert.That(entwUmbenannt.Status, Is.EqualTo(200), entwUmbenannt.Inhalt);
+        PersonZustand.PruefeAbgewiesen(altesKuerzel, 404, "person.unbekannt");
+        Assert.That(neuesKuerzel.Status, Is.EqualTo(200), "Positivkontrolle: das neue Kürzel trifft dieselbe Person");
+    }
+
+    [Test]
+    public async Task A4_A5_A6_Wenn_Key_Pflicht_fremde_Herkunft_oder_keine_Anmeldung_kommen_dann_401_oder_403_vor_Koerper_und_Datenbank()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        var keyDesSuperadmins = await welt.KeyAsync(welt.Superadmin, "zustandsprobe");
+        var keyVonMi = await welt.KeyAsync(welt.Mi, "zustandsprobe-mi");
+        var pflicht = await welt.SitzungUnterPasswortpflichtAsync("pw");
+        var vorher = await welt.StandAsync();
+
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("entw", ZustandApi.Stillgelegt, null), 401, "anmeldung.erforderlich");
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("entw", ZustandApi.Stillgelegt, null, keyDesSuperadmins), 403, "anmeldung.sitzung-erforderlich");
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("hk", ZustandApi.Stillgelegt, null, keyDesSuperadmins), 403, "anmeldung.sitzung-erforderlich");
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("entw", ZustandApi.Stillgelegt, null, keyVonMi), 403, "anmeldung.sitzung-erforderlich");
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("entw", ZustandApi.Stillgelegt, pflicht), 403, "passwort.wechsel-erforderlich");
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("entw", ZustandApi.Stillgelegt, welt.Mi, herkunft: "https://boese.example"), 403, "herkunft.unzulaessig");
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("entw", ZustandApi.Stillgelegt, welt.Mi, herkunft: "null"), 403, "herkunft.unzulaessig");
+        var ohneOrigin = await welt.SendeRohAsync("PUT", "/api/personen/entw/zustand", welt.Mi, ZustandApi.Koerper("stillgelegt"), "Sec-Fetch-Site: cross-site");
+        Assert.That(ohneOrigin.Status, Is.EqualTo(403));
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher), "keine Abweisung schreibt");
+
+        var kontrolle = await welt.SetzeAsync("entw", ZustandApi.Stillgelegt, welt.Mi);
+        Assert.That(kontrolle.Status, Is.EqualTo(200), "Positivkontrolle: derselbe Weg mit Sitzung und eigener Herkunft");
+        var eigeneHerkunft = await welt.SetzeAsync("entw", ZustandApi.Aktiv, welt.Mi, herkunft: welt.Instanz.Adresse);
+        Assert.That(eigeneHerkunft.Status, Is.EqualTo(200), "Positivkontrolle: Origin der eigenen Instanz");
+    }
+
+    [Test]
+    public async Task A9_K5_K6_K7_K8_Wenn_der_Koerper_nicht_genau_ein_gueltiges_zustand_Feld_ist_dann_400_415_oder_413_und_die_Reihenfolge_gilt()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        var vorher = await welt.StandAsync();
+
+        var zustandsfehler = new[]
+        {
+            "\"Stillgelegt\"", "\"STILLGELEGT\"", "\"stillgelegt \"", "\"inaktiv\"", "\"geloescht\"", "\"\"", "\"Aktiv\"", "\"stillgelegt\\n\"", "\"stillgelegt\\u200b\""
+        };
+        foreach (var wert in zustandsfehler)
+        {
+            PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("entw", $$"""{"zustand":{{wert}}}""", welt.Mi)), 400, "zustand.ungueltig");
+        }
+
+        var typfehler = new[] { "null", "1", "true", "[\"stillgelegt\"]", "{}" };
+        foreach (var wert in typfehler)
+        {
+            PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("entw", $$"""{"zustand":{{wert}}}""", welt.Mi)), 400, "anfrage.ungueltig");
+        }
+
+        var weitereFelder = new[]
+        {
+            """{"zustand":"aktiv","art":"human"}""", """{"zustand":"aktiv","art":"agent"}""", """{"zustand":"aktiv","kuerzel":"x"}""",
+            """{"zustand":"aktiv","name":"X"}""", """{"zustand":"aktiv","personId":1}""", """{"zustand":"aktiv","stillgelegtAm":"2000-01-01"}""",
+            """{"zustand":"aktiv","istSuperadmin":true}""", """{"zustand":"aktiv","zustand":"stillgelegt"}""", """{"zustand":"stillgelegt","zustand":"aktiv"}""",
+            """{"Zustand":"aktiv"}""", "{}", "[]", "kein json", "", "\"aktiv\"", "5"
+        };
+        foreach (var koerper in weitereFelder)
+        {
+            PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("entw", koerper, welt.Mi)), 400, "anfrage.ungueltig");
+        }
+
+        PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("entw", ZustandApi.Koerper("aktiv"), welt.Mi, inhaltstyp: "text/plain")), 415, "anfrage.kein-json");
+        PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("entw", new string(' ', 16 * 1024 + 1), welt.Mi)), 413, "anfrage.zu-gross");
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher), "jede Körperabweisung lässt alles stehen");
+
+        var zuGross = new string(' ', 1024 * 1024);
+        PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("HK%20", zuGross, null)), 401, "anmeldung.erforderlich");
+        PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("HK%20", zuGross, welt.Mi, inhaltstyp: "text/plain")), 415, "anfrage.kein-json");
+        PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("HK%20", zuGross, welt.Mi)), 413, "anfrage.zu-gross");
+        PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("HK%20", """{"zustand":"x"}""", welt.Mi)), 400, "zustand.ungueltig");
+        PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("HK%20", """{"zustand":"stillgelegt","art":"agent"}""", welt.Mi)), 400, "anfrage.ungueltig");
+        PersonZustand.PruefeAbgewiesen(await welt.SendeAsync(ZustandApi.Sende("HK%20", ZustandApi.Koerper("stillgelegt"), welt.Mi)), 404, "person.unbekannt");
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("hk", ZustandApi.Stillgelegt, welt.Mi), 403, "recht.fehlt");
+        PersonZustand.PruefeAbgewiesen(await welt.SetzeAsync("tk", ZustandApi.Aktiv, welt.Superadmin), 409, "person.benutzer-geloescht");
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher));
+        Assert.That((await welt.SetzeAsync("hk", ZustandApi.Stillgelegt, welt.Superadmin)).Status, Is.EqualTo(200), "Positivkontrolle");
+    }
+
+    [Test]
+    public async Task P1_P7_A10_A13_Wenn_das_Kuerzel_im_Pfad_abgewandelt_wird_dann_trifft_es_nie_eine_andere_Person_und_nur_PUT_schreibt()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        var vorher = await welt.StandAsync();
+        var unbekannt = await Roh(welt, "PUT", "zz/zustand");
+        Assert.That(unbekannt.Status, Is.EqualTo(404));
+        Assert.That(unbekannt.Rumpf, Is.EqualTo("""{"fehler":"person.unbekannt"}"""));
+
+        var abwandlungen = new[]
+        {
+            "ENTW", "Entw", "%45ntw", "entw%20", "%20entw", "entw+", "entw%09", "entw%0A", "entw%C2%A0", "entw%E2%80%8B",
+            "%EF%BD%85%EF%BD%8E%EF%BD%94%EF%BD%97", "%D0%B5ntw", "entw%CC%82", "ent%2577", "entw%2F", "abcdefghi", new string('a', 1000),
+            "4", "9", "8", "7%20", "07"
+        };
+        foreach (var kuerzel in abwandlungen)
+        {
+            var antwort = await Roh(welt, "PUT", $"{kuerzel}/zustand");
+            Assert.That(antwort.Status, Is.EqualTo(404), kuerzel);
+            Assert.That(antwort.Rumpf, Is.EqualTo(unbekannt.Rumpf), $"{kuerzel}: jede nicht auflösbare Form antwortet byte-gleich");
+        }
+
+        var nullbyte = await Roh(welt, "PUT", "entw%00/zustand");
+        Assert.That(nullbyte.Status, Is.AnyOf(400, 404));
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher), "keine Abwandlung traf eine Person");
+
+        var ziffernKuerzel = await welt.LegeStillAsync(welt.Mi, "7");
+        Assert.That(ziffernKuerzel.Status, Is.EqualTo(200), "Positivkontrolle: das Kürzel 7 trifft den Agenten Sieben, nicht die Person mit Id 7");
+        Assert.That(await welt.ZustandDerPersonAsync("7"), Is.EqualTo("7|Agent Sieben|2|stillgelegt"));
+        Assert.That(await welt.ZustandDerPersonAsync("tk"), Does.EndWith("|stillgelegt"));
+        Assert.That(await welt.EreignisseAsync(), Is.EqualTo("7|person.stillgelegt|mi"), "nur der benannte Agent wechselte");
+
+        foreach (var methode in new[] { "GET", "HEAD", "POST", "PATCH", "DELETE" })
+        {
+            var antwort = await welt.SendeRohAsync(methode, "/api/personen/entw/zustand", welt.Mi, ZustandApi.Koerper("stillgelegt"));
+            Assert.That(antwort.Status, Is.AnyOf(404, 405), methode);
+        }
+
+        var ueberschrieben = await welt.SendeRohAsync("POST", "/api/personen/entw/zustand", welt.Mi, ZustandApi.Koerper("stillgelegt"), "X-HTTP-Method-Override: PUT");
+        Assert.That(ueberschrieben.Status, Is.AnyOf(404, 405));
+        var lesendMitAbfrage = await welt.SendeRohAsync("GET", "/api/personen/entw/zustand?zustand=stillgelegt", welt.Mi);
+        Assert.That(lesendMitAbfrage.Status, Is.AnyOf(404, 405));
+        var entfernen = await welt.SendeRohAsync("DELETE", "/api/personen/entw", welt.Mi);
+        Assert.That(entfernen.Status, Is.AnyOf(404, 405));
+        Assert.That(await welt.ZustandDerPersonAsync("entw"), Is.EqualTo("entw|Entwickler|2|aktiv"));
+        Assert.That(await welt.EreignisseAsync(), Is.EqualTo("7|person.stillgelegt|mi"), "kein anderes Verb schreibt");
+    }
+
+    [Test]
+    public async Task H1_H3_H4_Wenn_alle_Ausgaenge_durchlaufen_werden_dann_steht_im_Protokoll_nie_Name_oder_Kuerzel_und_das_Ereignis_hat_nur_Ids()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        const string marke = "Marke134x";
+        await welt.GegebenEinePersonAsync("mk134", $"{marke}-<img src=x onerror=\"window.__x=1\">", "agent");
+
+        var gesendet = new[]
+        {
+            await welt.LegeStillAsync(welt.Mi, "mk134"), await welt.LegeStillAsync(welt.Mi, "mk134"), await welt.SetzeAsync("MK134", ZustandApi.Aktiv, welt.Mi),
+            await welt.SetzeAsync("hk", ZustandApi.Stillgelegt, welt.Mi), await welt.SetzeAsync("jb", ZustandApi.Stillgelegt, welt.Superadmin),
+            await welt.SetzeAsync("tk", ZustandApi.Aktiv, welt.Superadmin), await welt.SendeAsync(ZustandApi.Sende("mk134", "{}", welt.Mi)),
+            await welt.HoleZurueckAsync(welt.Mi, "mk134")
+        };
+
+        Assert.That(gesendet.Select(antwort => antwort.Status), Is.EqualTo(new[] { 200, 200, 404, 403, 409, 409, 400, 200 }));
+        var spalten = await welt.SpaltenDerEreignistabelleAsync();
+        Assert.That(spalten, Is.EqualTo("Nr:bigint,PersonId:int,Art:varchar,Zeitpunkt:datetimeoffset,BenutzerId:int"), "nur Ids, Art und Zeit");
+        var ereignisse = await welt.EreignisseAsync();
+        Assert.That(ereignisse, Is.EqualTo("mk134|person.stillgelegt|mi;mk134|person.zurueckgeholt|mi"), "ein Wechsel, ein Ereignis; Wiederholung und Abweisungen keines");
+        var protokoll = await welt.ProtokollNachDemBeendenAsync();
+
+        var ohneAnlegen = protokoll.Where(zeile => !zeile.Contains("person.angelegt", StringComparison.Ordinal)).ToList();
+        Assert.That(protokoll.Count(zeile => zeile.Contains("mk134", StringComparison.Ordinal)), Is.GreaterThan(0), "Positivkontrolle: das Anlegen nennt das Kürzel schon heute");
+        Assert.That(ohneAnlegen.Where(zeile => zeile.Contains("arke134x", StringComparison.Ordinal) || zeile.Contains("mk134", StringComparison.OrdinalIgnoreCase)), Is.Empty);
+        Assert.That(protokoll.Count(zeile => zeile.Contains("person.stillgelegt personId", StringComparison.Ordinal) || zeile.Contains("\"ereignis\":\"person.stillgelegt\"", StringComparison.Ordinal)),
+            Is.GreaterThanOrEqualTo(1), "Positivkontrolle: das Protokoll nennt den Wechsel mit Id und Art");
+        Assert.That(protokoll.Any(zeile => zeile.Contains("person.zustand-abgewiesen", StringComparison.Ordinal)), Is.True);
+        Assert.That(protokoll.Any(zeile => zeile.Contains("person.zustand-unveraendert", StringComparison.Ordinal)), Is.True);
+    }
+
+    private static async Task<(int Status, string Rumpf)> Roh(PersonZustand welt, string methode, string kuerzelUndRest)
+    {
+        var antwort = await welt.SendeRohAsync(methode, $"/api/personen/{kuerzelUndRest}", welt.Mi, ZustandApi.Koerper("stillgelegt"));
+        return (antwort.Status, System.Text.Encoding.UTF8.GetString(antwort.Koerper));
+    }
+
+    private static void PruefeKoepfe(Apiantwort antwort)
+    {
+        Assert.That(antwort.Kopfzeilen, Has.Some.StartWith("cache-control: no-store"));
+        Assert.That(antwort.Kopfzeilen, Has.Some.StartWith("content-type: application/json"));
+        Assert.That(antwort.Kopfzeilen, Has.Some.EqualTo("x-content-type-options: nosniff"));
+        Assert.That(antwort.Kopfzeilen, Has.None.StartWith("access-control-allow"));
+        Assert.That(antwort.Kopfzeilen, Has.None.StartWith("location:"));
+    }
+}

@@ -34,6 +34,7 @@ using KanbanE.BL.Konfiguration;
 using KanbanE.BL.Signale;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
+using KanbanE.BL.Personen.Zustand;
 using KanbanE.BL.Start;
 using KanbanE.BL.Zertifikate;
 using KanbanE.Web.Ablage;
@@ -168,6 +169,7 @@ internal static class Webanwendung
         Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System), new PersonenLesen(personenverzeichnis),
             new Personensuche(personenverzeichnis));
         new Kuerzelendpunkt(new KuerzelAendern(konfiguration.Datenbank, TimeProvider.System)).Bilde(app);
+        new Zustandsendpunkt(new PersonZustandSetzen(konfiguration.Datenbank, TimeProvider.System)).Bilde(app);
         var klassen = new KlassenRepository(konfiguration.Datenbank);
         var klassenauskunft = new KlassenAuskunft(klassen);
         new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);

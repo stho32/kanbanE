@@ -390,6 +390,7 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("POST", BeschreibungApi.Personenweg),
                 () => (BeschreibungApi.Personenweg, """{"kuerzel":"entw","name":"Entwickler","art":"agent"}"""),
                 [("kuerzel", Form), ("name", Einzeilig), ("art", Form)]);
+            yield return new(("PUT", ZustandApi.Route), () => (ZustandApi.Weg("entw"), ZustandApi.Koerper("stillgelegt")), [("zustand", Form)]);
             yield return new(("PUT", KuerzelApi.Wechselroute), () => (KuerzelApi.Wechselweg("entw"), KuerzelApi.Bestaetigt("entw2")),
                 [("neu", Form)]);
             yield return new(("POST", BeschreibungApi.Aufgabenweg),
