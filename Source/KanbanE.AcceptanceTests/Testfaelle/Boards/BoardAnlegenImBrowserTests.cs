@@ -169,21 +169,46 @@ public sealed class BoardAnlegenImBrowserTests
         Anlegeausgang ausgang, Verlassen weg, bool superadmin) =>
         PruefeVerlassenWaehrendDerAnfrageAsync(ausgang, weg, superadmin, TimeSpan.Zero);
 
-    // Kontrollpaar: ein langsames Lesen des Boards darf den Ausgang nicht ändern, weil der Fall auf die geladene Board-Sicht wartet statt auf Zeit.
     [TestCase(false)]
     [TestCase(true)]
-    public Task Wenn_das_Lesen_des_Boards_zwei_Sekunden_dauert_dann_wartet_der_Fall_auf_die_geladene_Sicht(bool superadmin) =>
+    public Task Wenn_das_neue_Board_zwei_Sekunden_laedt_dann_bleibt_der_Fokus_ab_dem_Wechsel_sichtbar(bool superadmin) =>
         PruefeVerlassenWaehrendDerAnfrageAsync(Anlegeausgang.Angelegt, Verlassen.Tab, superadmin, TimeSpan.FromSeconds(2));
+
+    [TestCase(Kopfziel.Rechte)]
+    [TestCase(Kopfziel.Info)]
+    [TestCase(Kopfziel.Konto)]
+    public async Task Wenn_mi_im_Boardverlauf_zurueck_und_vor_geht_dann_bleibt_der_Fokus_im_Kopf(Kopfziel kopfziel)
+    {
+        await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync();
+        var boards = seite.Boardumschalter;
+        await fall.WennMiImUmschalterAnlegtAsync(boards, "Entwicklung");
+        await seite.Boardsicht.ZeigtTitelAsync("Entwicklung");
+        await fall.WennMiImUmschalterAnlegtAsync(boards, "Planung");
+        await seite.Boardsicht.ZeigtTitelAsync("Planung");
+
+        await boards.SetzeTastaturfokusImKopfAsync(kopfziel);
+        await boards.WechsleImVerlaufAsync(zurueck: true);
+        await PruefeVerlaufszielAsync(seite, kopfziel, "Entwicklung", "entwicklung");
+
+        await boards.SetzeTastaturfokusImKopfAsync(kopfziel);
+        await boards.WechsleImVerlaufAsync(zurueck: false);
+        await PruefeVerlaufszielAsync(seite, kopfziel, "Planung", "planung");
+    }
+
+    private static async Task PruefeVerlaufszielAsync(Anmeldeseite seite, Kopfziel kopfziel, string titel, string slug)
+    {
+        await seite.Boardumschalter.AdresseIstAsync(slug);
+        await seite.Boardsicht.ZeigtTitelAsync(titel);
+        await seite.Boardsicht.IstMitFertigerKopfzeileGeladenAsync();
+        await seite.Boardumschalter.PruefeFokusNachVerlaufswechselAsync(kopfziel);
+    }
 
     private static async Task PruefeVerlassenWaehrendDerAnfrageAsync(Anlegeausgang ausgang, Verlassen weg, bool superadmin, TimeSpan leseVerzoegerung)
     {
         await using var fall = await BoardAnlegen.GegebenMiOhneBoardAsync();
         await using var seite = superadmin ? await fall.GegebenDerSuperadminImBrowserAsync() : await fall.GegebenMiImBrowserAsync();
         var boards = seite.Boardumschalter;
-        if (leseVerzoegerung > TimeSpan.Zero)
-        {
-            await seite.Boardsicht.VerzoegereLesenUmAsync("entwicklung", leseVerzoegerung);
-        }
 
         if (weg == Verlassen.Kontoknopf)
         {
@@ -196,12 +221,36 @@ public sealed class BoardAnlegenImBrowserTests
         var titel = TitelFuer(ausgang);
         await boards.OeffneAnlegenAsync(titel);
 
-        await boards.SendeUndVerlasseDasPopoverAsync(weg, ausgang);
+        var prueftFokusuebergabe = ausgang == Anlegeausgang.Angelegt && weg == Verlassen.Tab;
+        var prueftLadephase = leseVerzoegerung > TimeSpan.Zero;
+        if (prueftFokusuebergabe)
+        {
+            if (prueftLadephase)
+            {
+                await seite.Boardsicht.VerzoegereLesenUmAsync("planung", leseVerzoegerung);
+            }
+
+            await boards.SendeErfolgreichUndVerlasseMitTabAsync();
+            await seite.Boardsicht.ZeigtTitelAsync(titel);
+            await seite.Boardsicht.IstMitFertigerKopfzeileGeladenAsync();
+            await boards.PruefeFokusNachAnlegenAsync(prueftLadephase);
+        }
+        else
+        {
+            await boards.SendeUndVerlasseDasPopoverAsync(weg, ausgang);
+        }
 
         var eigeneRechte = superadmin ? 0 : 1;
         if (ausgang == Anlegeausgang.Angelegt)
         {
             await PruefeAngelegtAsync(fall, boards, weg, eigeneRechte);
+            if (prueftLadephase)
+            {
+                await seite.NeuLadenAsync();
+                await seite.Boardsicht.ZeigtTitelAsync(titel);
+                await boards.AdresseIstAsync("planung");
+            }
+
             return;
         }
 
@@ -260,9 +309,8 @@ public sealed class BoardAnlegenImBrowserTests
 
     private static async Task PruefeAngelegtAsync(BoardAnlegen fall, Boardumschalter boards, Verlassen weg, int eigeneRechte)
     {
-        if (weg == Verlassen.Escape)
+        if (weg is Verlassen.Escape or Verlassen.Tab)
         {
-            // Escape wirkt während der Anfrage nicht; das Anlegen schließt das Popover und gibt den Fokus an den Umschalter.
             await boards.ZeigtAngelegtAsync("Planung");
         }
         else

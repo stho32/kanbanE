@@ -22,6 +22,16 @@ public enum Anlegeausgang
 internal sealed class Boardumschalter(IPage seite)
 {
     private const string Pfad = "**/api/boards";
+    private const string LiesKopffokus = """
+        () => {
+            const aktiv = document.activeElement;
+            const stil = getComputedStyle(aktiv);
+            if (aktiv.matches(":focus-visible") && stil.outlineStyle !== "none" && parseFloat(stil.outlineWidth) >= 2) {
+                return aktiv.id + ":sichtbar";
+            }
+            return aktiv.id || aktiv.tagName;
+        }
+        """;
     private ILocator Umschalter => seite.Locator("#board-umschalter");
     private ILocator Titel => seite.Locator("#board-titel");
     private ILocator Meldung => seite.Locator("#board-fehler");
@@ -55,6 +65,127 @@ internal sealed class Boardumschalter(IPage seite)
     public Task TitelIstAsync(string titel) => Assertions.Expect(Titel).ToHaveValueAsync(titel);
 
     public Task SendeAsync() => Titel.PressAsync("Enter");
+
+    public async Task SendeErfolgreichUndVerlasseMitTabAsync()
+    {
+        await BeobachteKopfwechselAsync(Kopfselektor(Kopfziel.Rechte));
+        var antwort = await seite.RunAndWaitForResponseAsync(
+            () => SendeUndVerlasseDasPopoverAsync(Verlassen.Tab, Anlegeausgang.Angelegt, PruefeTastaturfokusAufRechteAsync),
+            antwort => antwort.Request.Method == "POST" && new Uri(antwort.Url).AbsolutePath == "/api/boards");
+        Assert.That(antwort.Status, Is.EqualTo((int)System.Net.HttpStatusCode.Created));
+    }
+
+    private Task PruefeTastaturfokusAufRechteAsync() => PruefeSichtbarenKopffokusAsync(Kopfselektor(Kopfziel.Rechte));
+
+    public async Task PruefeFokusNachAnlegenAsync(bool prueftLadephase)
+    {
+        var messung = await seite.EvaluateAsync<string[]>("""
+            () => [window.kopfwechsel.sofort, window.kopfwechsel.imLadebild, window.kopfwechsel.uebergabe]
+            """);
+        var geladen = await SichtbarerKopffokusAsync();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(messung[0], Is.EqualTo("board-umschalter:sichtbar"), "Sofort nach dem Wechsel durch 201");
+            if (prueftLadephase)
+            {
+                Assert.That(messung[1], Is.EqualTo("laedt:board-umschalter:sichtbar"), "Im verzögerten Ladebild");
+            }
+
+            Assert.That(geladen, Is.EqualTo("board-umschalter:sichtbar"), "Nach geladener Sicht");
+            Assert.That(messung[2], Is.EqualTo("board-umschalter"), "Direkte Übergabe vor dem Ausblenden");
+        }
+    }
+
+    public async Task SetzeTastaturfokusImKopfAsync(Kopfziel kopfziel)
+    {
+        await OeffneBoardsMitDemUmschalterAsync();
+        await seite.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(Umschalter).ToBeFocusedAsync();
+        var tabSchritte = kopfziel switch
+        {
+            Kopfziel.Rechte => 1,
+            Kopfziel.Konto => 2,
+            Kopfziel.Info => 3,
+            _ => throw new ArgumentOutOfRangeException(nameof(kopfziel))
+        };
+        for (var schritt = 0; schritt < tabSchritte; schritt++)
+        {
+            await seite.Keyboard.PressAsync("Tab");
+        }
+
+        var selektor = Kopfselektor(kopfziel);
+        await PruefeSichtbarenKopffokusAsync(selektor);
+        await BeobachteKopfwechselAsync(selektor);
+    }
+
+    public Task WechsleImVerlaufAsync(bool zurueck)
+    {
+        if (zurueck)
+        {
+            return seite.GoBackAsync();
+        }
+
+        return seite.GoForwardAsync();
+    }
+
+    public async Task PruefeFokusNachVerlaufswechselAsync(Kopfziel kopfziel)
+    {
+        var ziel = "#board-umschalter";
+        if (kopfziel == Kopfziel.Konto)
+        {
+            ziel = Kopfselektor(kopfziel);
+        }
+
+        var sofort = await seite.EvaluateAsync<string>("() => window.kopfwechsel.sofort");
+        Assert.That(sofort, Is.EqualTo($"{ziel[1..]}:sichtbar"), "Sofort beim Verlaufswechsel");
+        await PruefeSichtbarenKopffokusAsync(ziel);
+        if (kopfziel != Kopfziel.Konto)
+        {
+            var uebergabe = await seite.EvaluateAsync<string>("() => window.kopfwechsel.uebergabe");
+            Assert.That(uebergabe, Is.EqualTo(ziel[1..]), "Direkte Übergabe vor dem Ausblenden");
+        }
+    }
+
+    private static string Kopfselektor(Kopfziel ziel) => ziel switch
+    {
+        Kopfziel.Rechte => "#rechte-link",
+        Kopfziel.Konto => "#kontoknopf",
+        Kopfziel.Info => "#info-knopf",
+        _ => throw new ArgumentOutOfRangeException(nameof(ziel))
+    };
+
+    private async Task PruefeSichtbarenKopffokusAsync(string selektor)
+    {
+        var fokus = await SichtbarerKopffokusAsync();
+        Assert.That(fokus, Is.EqualTo($"{selektor[1..]}:sichtbar"));
+    }
+
+    private Task<string> SichtbarerKopffokusAsync() => seite.EvaluateAsync<string>(LiesKopffokus);
+
+    private Task BeobachteKopfwechselAsync(string selektor) => seite.EvaluateAsync(
+        $$"""
+        kopfziel => {
+            const liesKopffokus = {{LiesKopffokus}};
+            const messung = { sofort: "", imLadebild: "", uebergabe: "" };
+            window.kopfwechsel = messung;
+            const quelle = document.querySelector(kopfziel);
+            const merkeUebergabe = ereignis => {
+                if (ereignis.target === quelle) {
+                    messung.uebergabe = ereignis.relatedTarget?.id || "kein Ziel";
+                    quelle.removeEventListener("focusout", merkeUebergabe);
+                }
+            };
+            quelle.addEventListener("focusout", merkeUebergabe);
+            window.addEventListener("hashchange", () => {
+                messung.sofort = liesKopffokus();
+                quelle.removeEventListener("focusout", merkeUebergabe);
+                requestAnimationFrame(() => {
+                    const ladezustand = document.getElementById("board-bereich").dataset.zustand;
+                    messung.imLadebild = ladezustand + ":" + liesKopffokus();
+                });
+            }, { once: true });
+        }
+        """, selektor);
 
     public async Task AdresseIstAsync(string slug)
     {
@@ -239,7 +370,7 @@ internal sealed class Boardumschalter(IPage seite)
         }
     }
 
-    public async Task SendeUndVerlasseDasPopoverAsync(Verlassen weg, Anlegeausgang ausgang)
+    public async Task SendeUndVerlasseDasPopoverAsync(Verlassen weg, Anlegeausgang ausgang, Func<Task>? vorFreigabe = null)
     {
         var gestartet = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var frei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -265,6 +396,11 @@ internal sealed class Boardumschalter(IPage seite)
             await SendeAsync();
             await gestartet.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await VerlasseDasPopoverAsync(weg);
+            if (vorFreigabe is not null)
+            {
+                await vorFreigabe();
+            }
+
             if (ausgang == Anlegeausgang.Fristablauf)
             {
                 await seite.Clock.RunForAsync(15000);
