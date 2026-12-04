@@ -313,6 +313,9 @@
       return;
     }
 
+    if (aktion.sendet) {
+      setzeSendend(aktion, false);
+    }
     offeneAktion = null;
     aktion.dialogDomElement.close();
     if (fokusZurueck) {
@@ -361,15 +364,7 @@
   function setzeSendend(aktion, sendet) {
     aktion.sendet = sendet;
     const aktionsformularDomElement = aktion.dialogDomElement.querySelector("form");
-    aktionsformularDomElement.setAttribute("aria-busy", String(sendet));
-    aktionsformularDomElement.querySelectorAll("button,input[type=radio],input[type=color]").forEach(bedienelementDomElement => {
-      bedienelementDomElement.disabled = sendet;
-    });
-    if (aktion.art !== "entfernen") {
-      element("klasse-schluessel").readOnly = sendet || aktion.art === "aendern";
-      element("klasse-bezeichnung").readOnly = sendet;
-      hexDomElement.readOnly = sendet;
-    }
+    kanbanE.maskenbausteine.sperreBeimSenden(aktionsformularDomElement, sendet);
 
     const vorgang = vorgaenge[aktion.art];
     const knopfDomElement = aktionsformularDomElement.querySelector("[type=submit]");

@@ -299,6 +299,9 @@
       return;
     }
 
+    if (aktion.sendet) {
+      zeigeSendend(aktion, false);
+    }
     offeneAktion = null;
     aktion.dialog.close();
     if (fokusZurueck) {
@@ -363,14 +366,7 @@
   function zeigeSendend(aktion, sendet) {
     aktion.sendet = sendet;
     const formular = aktion.dialog.querySelector("form");
-    formular.setAttribute("aria-busy", String(sendet));
-    formular.querySelectorAll("button,input[type=radio]").forEach(bedienelement => {
-      bedienelement.disabled = sendet;
-    });
-    if (aktion.art !== "entfernen") {
-      element("signal-schluessel").readOnly = sendet || aktion.art === "aendern";
-      element("signal-bezeichnung").readOnly = sendet;
-    }
+    kanbanE.maskenbausteine.sperreBeimSenden(formular, sendet);
 
     const vorgang = vorgaenge[aktion.art];
     const ansage = aktion.dialog.querySelector("[data-signal-sendestatus]");

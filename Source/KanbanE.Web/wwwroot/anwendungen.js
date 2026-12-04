@@ -251,6 +251,7 @@
     eingabeDialog.querySelector("form").reset();
     leereFeldfehler();
     const kuerzel = element("anwendung-kuerzel");
+    kuerzel.readOnly = Boolean(anwendung);
     const name = element("anwendung-name");
     const hilfe = element("anwendung-kuerzel-hilfe");
     if (anwendung) {
@@ -301,6 +302,9 @@
       return;
     }
 
+    if (aktion.sendet) {
+      setzeSendend(aktion, false);
+    }
     offeneAktion = null;
     aktion.dialog.close();
     if (fokusZurueck) {
@@ -348,13 +352,7 @@
   function setzeSendend(aktion, sendet) {
     aktion.sendet = sendet;
     const formular = aktion.dialog.querySelector("form");
-    formular.setAttribute("aria-busy", String(sendet));
-    formular.querySelectorAll("button").forEach(knopf => { knopf.disabled = sendet; });
-    if (aktion.art !== "entfernen") {
-      element("anwendung-kuerzel").readOnly = sendet || aktion.art === "aendern";
-      element("anwendung-name").readOnly = sendet;
-      element("anwendung-repository").readOnly = sendet;
-    }
+    kanbanE.maskenbausteine.sperreBeimSenden(formular, sendet);
 
     const vorgang = vorgaenge[aktion.art];
     const knopf = formular.querySelector("[type=submit]");
