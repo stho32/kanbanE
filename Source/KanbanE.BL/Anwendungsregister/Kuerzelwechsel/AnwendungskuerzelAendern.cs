@@ -7,6 +7,14 @@ public sealed class AnwendungskuerzelAendern(string verbindungszeichenfolge, Tim
 {
     private readonly AnwendungskuerzelRepository _repository = new(verbindungszeichenfolge);
 
+    // Für Wettlaufproben: die Haken des Repositorys (vor der Registersperre, vor dem Schreiben).
+    internal AnwendungskuerzelAendern(string verbindungszeichenfolge, TimeProvider uhr, ILogger protokoll,
+        Func<CancellationToken, Task>? vorDemSchreiben, Func<CancellationToken, Task>? vorDerRegistersperre)
+        : this(verbindungszeichenfolge, uhr, protokoll)
+    {
+        _repository = new AnwendungskuerzelRepository(verbindungszeichenfolge, vorDemSchreiben, vorDerRegistersperre);
+    }
+
     // Der Stand benennt die Anwendung, nicht ihr Kürzel: eine entfernte und unter demselben Kürzel neu angelegte Anwendung hat einen anderen.
     public static string StandVon(int anwendungId) => $"\"anwendung-{anwendungId}\"";
 

@@ -3,7 +3,10 @@ using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
 
-internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge, Func<CancellationToken, Task>? vorDemSchreiben = null)
+// Haken für Wettlaufproben: vorDerRegistersperre hält den Wechsel nach der Vorprüfung, bevor er die Sperre nimmt (Angriffsmatrix I0201 G20);
+// vorDemSchreiben hält ihn unter der Sperre nach dem Vergleich (G28).
+internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge, Func<CancellationToken, Task>? vorDemSchreiben = null,
+    Func<CancellationToken, Task>? vorDerRegistersperre = null)
 {
     private const string LiesZiel = """
         SELECT Id, Kuerzel, Name, Repository
@@ -88,6 +91,11 @@ internal sealed class AnwendungskuerzelRepository(string verbindungszeichenfolge
     private async Task<AnwendungskuerzelErgebnis> WechsleUnterSperreAsync(SqlTransaktion tx, AnwendungskuerzelZiel ziel,
         string neu, int benutzerId, DateTimeOffset zeit, int? bestaetigteAnwendungId, CancellationToken ct)
     {
+        if (vorDerRegistersperre is not null)
+        {
+            await vorDerRegistersperre(ct);
+        }
+
         await AnwendungRepository.ZaehleUnterSperreAsync(tx, ct);
         var zeilen = await tx.LiesAsync(LiesZiel, [new("@Kuerzel", ziel.Anwendung.Kuerzel)], LiesZielzeile, ct);
         var aktuell = zeilen.SingleOrDefault();
