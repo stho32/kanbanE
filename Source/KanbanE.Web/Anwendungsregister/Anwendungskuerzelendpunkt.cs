@@ -14,22 +14,23 @@ internal sealed class Anwendungskuerzelendpunkt(AnwendungskuerzelAendern interac
     private const string FeldNeu = Kuerzelwechseleingabe.FeldNeu;
     private const string Unbekannt = "anwendung.unbekannt";
     private const string Vergeben = "anwendung.kuerzel-vergeben";
+    private const string Ausgetauscht = "anwendung.ausgetauscht";
     private const string KeinRecht = "recht.fehlt";
     private const string Eingabefehler = "anfrage.ungueltig | anwendung.kuerzel-ungueltig | kuerzel.unveraendert";
 
     public void Bilde(IEndpointRouteBuilder app)
     {
         app.MapGet(Einzelpfad + "/kuerzel-folgen", (Func<HttpContext, string, Task<IResult>>)LiesFolgenAsync)
-            .Beschreibe("Zählt als Superadmin die betroffenen Herkünfte und Erwähnungen in allen Boards; ändert nichts.")
+            .Beschreibe("Zählt als Superadmin die betroffenen Herkünfte und Erwähnungen in allen Boards; ändert nichts. Der Kopf ETag der Antwort nennt die Anwendung, die die Zahlen meinen.")
             .Abfrage(FeldNeu, "Pflicht: neues Kürzel mit 1 bis 8 Kleinbuchstaben oder Ziffern.")
             .Produces<Anwendungskuerzelfolgen>()
             .Fehler(400, Eingabefehler).Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich")
             .Fehler(404, Unbekannt).Fehler(409, Vergeben);
         app.MapPut(Einzelpfad + "/kuerzel", (Func<HttpContext, string, Task<IResult>>)WechsleAsync)
-            .Beschreibe("Ändert als Superadmin das Kürzel einer Anwendung mit bestaetigt: true; das bisherige Kürzel wird nie wieder frei.")
+            .Beschreibe("Ändert als Superadmin das Kürzel einer Anwendung mit bestaetigt: true; das bisherige Kürzel wird nie wieder frei. Der Kopf If-Match mit dem ETag der Folgenantwort bindet die Bestätigung an diese Anwendung; steht das Kürzel inzwischen für eine andere, antwortet der Weg mit 412 und schreibt nichts.")
             .BeschreibeKoerper<Kuerzelwechseleingabe>().Produces<Anwendung>()
             .Fehler(400, Eingabefehler + " | kuerzel.unbestaetigt").Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich")
-            .Fehler(404, Unbekannt).Fehler(409, Vergeben).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+            .Fehler(404, Unbekannt).Fehler(409, Vergeben).Fehler(412, Ausgetauscht).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private async Task<IResult> LiesFolgenAsync(HttpContext kontext, string kuerzel)
@@ -78,23 +79,37 @@ internal sealed class Anwendungskuerzelendpunkt(AnwendungskuerzelAendern interac
             return Abweisen(kontext, 400, "anfrage.ungueltig");
         }
 
-        var ergebnis = await interactor.AendereAsync(benutzer, kuerzel, eingabe.Neu, eingabe.Bestaetigt, kontext.RequestAborted);
+        string? erwarteterStand = null;
+        var nenntStand = kontext.Request.Headers.IfMatch.Count > 0;
+        if (nenntStand)
+        {
+            erwarteterStand = kontext.Request.Headers.IfMatch.ToString();
+        }
+
+        var ergebnis = await interactor.AendereAsync(benutzer, kuerzel, eingabe.Neu, eingabe.Bestaetigt, erwarteterStand, kontext.RequestAborted);
         return Beantworte(kontext, ergebnis);
     }
 
     private static IResult Beantworte(HttpContext kontext, AnwendungskuerzelErgebnis ergebnis) => ergebnis switch
     {
-        AnwendungskuerzelErgebnis.Gezaehlt gezaehlt => Results.Ok(gezaehlt.Folgen),
+        AnwendungskuerzelErgebnis.Gezaehlt gezaehlt => MitStand(kontext, gezaehlt),
         AnwendungskuerzelErgebnis.Gewechselt gewechselt => Results.Ok(gewechselt.Anwendung),
         AnwendungskuerzelErgebnis.Abgewiesen abgewiesen => Abweisen(kontext, StatusFuer(abgewiesen.Fehler), abgewiesen.Fehler),
         _ => throw new InvalidOperationException("Unbekannter Ausgang des Anwendungskürzelwechsels.")
     };
+
+    private static IResult MitStand(HttpContext kontext, AnwendungskuerzelErgebnis.Gezaehlt gezaehlt)
+    {
+        kontext.Response.Headers.ETag = gezaehlt.Stand;
+        return Results.Ok(gezaehlt.Folgen);
+    }
 
     private static int StatusFuer(string fehler) => fehler switch
     {
         KeinRecht => 403,
         Unbekannt => 404,
         Vergeben => 409,
+        Ausgetauscht => 412,
         "anwendung.kuerzel-ungueltig" or "kuerzel.unveraendert" or "kuerzel.unbestaetigt" => 400,
         _ => throw new ArgumentOutOfRangeException(nameof(fehler), fehler, "Kein HTTP-Status für diese Abweisung.")
     };

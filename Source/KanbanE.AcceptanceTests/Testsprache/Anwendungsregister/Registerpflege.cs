@@ -36,6 +36,26 @@ internal sealed class Registerpflege(BenutzerAnlegen instanz) : IAsyncDisposable
     public async Task WechsleKuerzelAsync(Anwendungszeile vorher, string neu) =>
         ErwarteGespeichert(await _api.WechsleKuerzelAsync(Superadmin, vorher.Kuerzel, neu, "true"), 200, vorher with { Kuerzel = neu });
 
+    // Die Warnung merkt sich, welche Anwendung sie meint: der Stand kommt mit der Folgenantwort und ist nie Teil des Antworttextes.
+    public async Task<string> LiesStandDerWarnungAsync(string bisher, string neu)
+    {
+        var folgen = await _api.LiesKuerzelfolgenAsync(Superadmin, bisher, neu);
+        Assert.That(folgen.Status, Is.EqualTo(200), folgen.Inhalt);
+        var stand = LiesStand(folgen);
+        Assert.That(stand, Is.Not.Null.And.Not.Empty, "die Warnung nennt ihren Stand als ETag");
+        return stand!;
+    }
+
+    public async Task ErwarteWechselMitStandAsync(string bisher, string neu, string? stand, int status, string? code)
+    {
+        var antwort = await _api.WechsleKuerzelMitStandAsync(Superadmin, bisher, neu, stand);
+        Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
+        if (code is not null)
+        {
+            Assert.That(BenutzerAnlegen.FehlercodeAus(antwort), Is.EqualTo(code));
+        }
+    }
+
     public async Task ErwarteAbgeloestesKuerzelGesperrtAsync(string kuerzel) =>
         ErwarteAbweisung(await _api.LegeAnAsync(Superadmin, new(kuerzel, "Früheres Kürzel", null)), 409, "anwendung.kuerzel-vergeben");
 

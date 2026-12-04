@@ -42,6 +42,22 @@ internal sealed class AnwendungsregisterApi(Testinstanz instanz)
         return SendeKuerzelwechselAsync(cookie, bisher, inhalt, autorisierung: autorisierung, bestaetigungNurInAbfrage: bestaetigungNurInAbfrage);
     }
 
+    // Der Stand der Warnung (ETag der Folgenantwort) gehört zur Identität der Anwendung; „If-Match“ bindet die Bestätigung daran.
+    public Task<Apiantwort> WechsleKuerzelMitStandAsync(string cookie, string bisher, string neu, string? stand)
+    {
+        IReadOnlyList<KeyValuePair<string, string>>? koepfe = null;
+        if (stand is not null)
+        {
+            koepfe = [new("If-Match", stand)];
+        }
+
+        return instanz.SendeAsync(new(HttpMethod.Put, $"{Einzelpfad(bisher)}/kuerzel", $$"""{"neu":{{JsonSerializer.Serialize(neu)}},"bestaetigt":true}""",
+            "application/json", cookie, Zusatzkoepfe: koepfe));
+    }
+
+    public static string? LiesStand(Apiantwort antwort) =>
+        antwort.Kopfzeilen.Where(zeile => zeile.StartsWith("etag: ", StringComparison.Ordinal)).Select(zeile => zeile["etag: ".Length..]).SingleOrDefault();
+
     public Task<Apiantwort> SendeKuerzelwechselAsync(string? cookie, string bisher, string inhalt, string typ = "application/json",
         string? autorisierung = null, bool bestaetigungNurInAbfrage = false)
     {

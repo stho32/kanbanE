@@ -26,25 +26,45 @@ public sealed class AnwendungskuerzelAendernTests
         await welt.LegeAnAsync(welt.Entwicklung, "ckd:I0001 prüfen", "Zu erledigen");
         await welt.LegeAnAsync(welt.Entwicklung, "kd I0007 nachziehen", "Zu erledigen");
         await SetzeBoardinfoAsync(welt);
-        await welt.RegistriereAsync("gw", "gitreviewA");
+        var gw = await welt.RegistriereAsync("gw", "gitreviewA");
 
         var superadmin = welt.Welt.Superadmin;
         var folgen = await interactor.LiesFolgenAsync(superadmin, "kd", "kx", default);
         var leer = await interactor.LiesFolgenAsync(superadmin, "gw", "gx", default);
-        Assert.That(folgen, Is.EqualTo(new AnwendungskuerzelErgebnis.Gezaehlt(new(2, 2, 1))));
-        Assert.That(leer, Is.EqualTo(new AnwendungskuerzelErgebnis.Gezaehlt(new(0, 0, 0))));
+        Assert.That(folgen, Is.EqualTo(new AnwendungskuerzelErgebnis.Gezaehlt(new(2, 2, 1), AnwendungskuerzelAendern.StandVon(id))));
+        Assert.That(leer, Is.EqualTo(new AnwendungskuerzelErgebnis.Gezaehlt(new(0, 0, 0), AnwendungskuerzelAendern.StandVon(gw))));
 
         var geheim = await welt.LegeAnAsync(welt.Personal, "Geheim kd:I0099", "Zu erledigen");
         await welt.GibHerkunftAsync(geheim, id, "I0050");
         var alleBoards = await interactor.LiesFolgenAsync(superadmin, "kd", "kx", default);
-        Assert.That(alleBoards, Is.EqualTo(new AnwendungskuerzelErgebnis.Gezaehlt(new(3, 3, 1))));
+        Assert.That(alleBoards, Is.EqualTo(new AnwendungskuerzelErgebnis.Gezaehlt(new(3, 3, 1), AnwendungskuerzelAendern.StandVon(id))));
 
         var vorher = await HerkunftAsync(welt.Welt.Verbindung);
-        var gewechselt = await interactor.AendereAsync(superadmin, "kd", "kx", true, default);
+        var gewechselt = await interactor.AendereAsync(superadmin, "kd", "kx", true, null, default);
         Assert.That(gewechselt, Is.EqualTo(new AnwendungskuerzelErgebnis.Gewechselt(new("kx", "kanbanD", null), id)));
         Assert.That(await HerkunftAsync(welt.Welt.Verbindung), Is.EqualTo(vorher));
         var neueFolgen = await interactor.LiesFolgenAsync(superadmin, "kx", "ky", default);
-        Assert.That(neueFolgen, Is.EqualTo(new AnwendungskuerzelErgebnis.Gezaehlt(new(3, 0, 0))));
+        Assert.That(neueFolgen, Is.EqualTo(new AnwendungskuerzelErgebnis.Gezaehlt(new(3, 0, 0), AnwendungskuerzelAendern.StandVon(id))));
+    }
+
+    [Test]
+    public async Task Wenn_der_Stand_nicht_zur_Anwendung_im_Pfad_gehoert_dann_wird_abgewiesen_und_nichts_geschrieben()
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        using var protokoll = new LoggerConfiguration().CreateLogger();
+        var interactor = new AnwendungskuerzelAendern(welt.Welt.Verbindung, welt.Welt.Uhr, protokoll);
+        var kd = await welt.RegistriereAsync("kd", "kanbanD");
+        var gw = await welt.RegistriereAsync("gw", "gitreviewA");
+        var superadmin = welt.Welt.Superadmin;
+
+        var fremd = await interactor.AendereAsync(superadmin, "kd", "kx", true, AnwendungskuerzelAendern.StandVon(gw), default);
+        var frei = await interactor.AendereAsync(superadmin, "kd", "kx", true, "*", default);
+        var gebunden = await interactor.AendereAsync(superadmin, "kd", "kx", true, AnwendungskuerzelAendern.StandVon(kd), default);
+
+        var ausgetauscht = new AnwendungskuerzelErgebnis.Abgewiesen("anwendung.ausgetauscht");
+        Assert.That(fremd, Is.EqualTo(ausgetauscht));
+        Assert.That(frei, Is.EqualTo(ausgetauscht));
+        Assert.That(gebunden, Is.EqualTo(new AnwendungskuerzelErgebnis.Gewechselt(new("kx", "kanbanD", null), kd)));
     }
 
     [TestCase(true, Zugangsart.Key)]
@@ -57,7 +77,7 @@ public sealed class AnwendungskuerzelAendernTests
         var interactor = new AnwendungskuerzelAendern("keine Verbindungszeichenfolge", TimeProvider.System, protokoll);
 
         var folgen = await interactor.LiesFolgenAsync(benutzer, "kd", "kx", default);
-        var wechsel = await interactor.AendereAsync(benutzer, "kd", "kx", true, default);
+        var wechsel = await interactor.AendereAsync(benutzer, "kd", "kx", true, null, default);
 
         var abgewiesen = new AnwendungskuerzelErgebnis.Abgewiesen("recht.fehlt");
         Assert.That(folgen, Is.EqualTo(abgewiesen));

@@ -7,16 +7,20 @@ public sealed class AnwendungskuerzelAendern(string verbindungszeichenfolge, Tim
 {
     private readonly AnwendungskuerzelRepository _repository = new(verbindungszeichenfolge);
 
-    public Task<AnwendungskuerzelErgebnis> LiesFolgenAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu, CancellationToken ct) =>
-        MitGeprueftemZielAsync(benutzer, kuerzel, neu, async ziel =>
-            new AnwendungskuerzelErgebnis.Gezaehlt(await _repository.ZaehleFolgenAsync(ziel, ct)), ct);
+    // Der Stand benennt die Anwendung, nicht ihr Kürzel: eine entfernte und unter demselben Kürzel neu angelegte Anwendung hat einen anderen.
+    public static string StandVon(int anwendungId) => $"\"anwendung-{anwendungId}\"";
 
+    public Task<AnwendungskuerzelErgebnis> LiesFolgenAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu, CancellationToken ct) =>
+        MitGeprueftemZielAsync(benutzer, kuerzel, neu, null, async ziel =>
+            new AnwendungskuerzelErgebnis.Gezaehlt(await _repository.ZaehleFolgenAsync(ziel, ct), StandVon(ziel.Id)), ct);
+
+    // erwarteterStand: der Stand aus der Warnung; null heißt, der Aufrufer bindet die Bestätigung nicht an eine Anwendung.
     public Task<AnwendungskuerzelErgebnis> AendereAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu, bool bestaetigt,
-        CancellationToken ct) =>
-        MitGeprueftemZielAsync(benutzer, kuerzel, neu, ziel => WechsleBestaetigtAsync(benutzer.Id, ziel, neu, bestaetigt, ct), ct);
+        string? erwarteterStand, CancellationToken ct) =>
+        MitGeprueftemZielAsync(benutzer, kuerzel, neu, erwarteterStand, ziel => WechsleBestaetigtAsync(benutzer.Id, ziel, neu, bestaetigt, ct), ct);
 
     private async Task<AnwendungskuerzelErgebnis> MitGeprueftemZielAsync(AngemeldeterBenutzer benutzer, string kuerzel, string neu,
-        Func<AnwendungskuerzelZiel, Task<AnwendungskuerzelErgebnis>> aktion, CancellationToken ct)
+        string? erwarteterStand, Func<AnwendungskuerzelZiel, Task<AnwendungskuerzelErgebnis>> aktion, CancellationToken ct)
     {
         var darfKuerzelAendern = Instanzrecht.DarfKuerzelAendern(benutzer);
         if (!darfKuerzelAendern)
@@ -28,6 +32,12 @@ public sealed class AnwendungskuerzelAendern(string verbindungszeichenfolge, Tim
         if (ziel is null)
         {
             return new AnwendungskuerzelErgebnis.Abgewiesen("anwendung.unbekannt");
+        }
+
+        var istAusgetauscht = erwarteterStand is not null && erwarteterStand != StandVon(ziel.Id);
+        if (istAusgetauscht)
+        {
+            return new AnwendungskuerzelErgebnis.Abgewiesen("anwendung.ausgetauscht");
         }
 
         var fehler = await PruefeNeuesKuerzelAsync(ziel, neu, ct);
