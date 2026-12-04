@@ -458,6 +458,73 @@ public sealed class KarteLiveImBrowserTests
         }
     }
 
+    // „Live-Neuzeichnen ändert `scrollTop` der Spalte nicht (Fokus mit `preventScroll`).“ Eine obere Karte hat den Fokus, die Spalte
+    // ist weggescrollt, die zweite Sitzung ändert den Titel der fokussierten oder einer Nachbarkarte ohne Höhenänderung.
+    [TestCase(true)]
+    [TestCase(false)]
+    [CancelAfter(120_000)]
+    public async Task S1_Wenn_ein_Live_Neuzeichnen_die_gescrollte_Spalte_trifft_dann_bleibt_scrollTop_und_Fokus(bool fokussierteKarteAendertSich)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenFuenfzigNeuereAufgabenAsync();
+        await using var mi = await fall.GegebenMiImBrowserAsync();
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await mi.LiveKarte.SetzeFenstergroesseAsync(1280, 500);
+        var spalte = await fall.SpalteAsync("entwicklung", "In Arbeit");
+        var karten = await mi.LiveKarte.KartenDerSpalteAsync(spalte);
+        await mi.LiveKarte.FokussiereAsync(karten[0]);
+        await mi.LiveKarte.ScrolleDieSpalteAsync(spalte, 440);
+        var vorher = await mi.LiveKarte.ScrollTopAsync(spalte);
+        Assert.That(vorher, Is.GreaterThan(300));
+
+        var geaenderte = karten[fokussierteKarteAendertSich ? 0 : 1];
+        await fall.WennDerSuperadminDieFelderSetztAsync(geaenderte, new { titel = "Zuerst geändert" });
+        await mi.LiveKarte.WarteAufKartentitelAsync(geaenderte, "Zuerst geändert");
+        await mi.WarteEinenZeichenschrittAsync();
+
+        Assert.That(await mi.LiveKarte.ScrollTopAsync(spalte), Is.EqualTo(vorher).Within(0.5));
+        await mi.LiveKarte.IstFokussiertAsync(karten[0]);
+    }
+
+    // „Bei Höhenänderung bleibt der sichtbare Anker am Platz“: wächst eine obere Karte, rutscht die sichtbare Karte (mit Fokus oder,
+    // ohne Fokus, die erste sichtbare) nicht nach unten.
+    [TestCase(true)]
+    [TestCase(false)]
+    [CancelAfter(120_000)]
+    public async Task S2_Wenn_eine_obere_Karte_waechst_dann_bleibt_die_sichtbare_Karte_am_Platz(bool mitFokus)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenFuenfzigNeuereAufgabenAsync();
+        await using var mi = await fall.GegebenMiImBrowserAsync();
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await mi.LiveKarte.SetzeFenstergroesseAsync(1280, 500);
+        var spalte = await fall.SpalteAsync("entwicklung", "In Arbeit");
+        var karten = await mi.LiveKarte.KartenDerSpalteAsync(spalte);
+        await mi.LiveKarte.ScrolleDieSpalteAsync(spalte, 440);
+        var anker = await mi.LiveKarte.ErsteSichtbareKarteAsync(spalte);
+        if (mitFokus)
+        {
+            anker = karten[Array.IndexOf(karten, anker) + 1];
+            await mi.LiveKarte.FokussiereAsync(anker);
+            await mi.LiveKarte.ScrolleDieSpalteAsync(spalte, 440);
+        }
+
+        var abstandVorher = await mi.LiveKarte.AbstandZurListeAsync(spalte, anker);
+        var hoeheVorher = await mi.LiveKarte.ScrollhoeheAsync(spalte);
+
+        await fall.WennDerSuperadminDieFelderSetztAsync(karten[0],
+            new { titel = "Ein so langer Titel, dass die Karte in mehrere Zeilen umbricht und die Spalte darunter nach unten rutschen würde" });
+        await mi.LiveKarte.WarteAufKartentitelAsync(karten[0], "Ein so langer Titel, dass die Karte in mehrere Zeilen umbricht und die Spalte darunter nach unten rutschen würde");
+        await mi.WarteEinenZeichenschrittAsync();
+
+        Assert.That(await mi.LiveKarte.ScrollhoeheAsync(spalte), Is.GreaterThan(hoeheVorher), "die obere Karte ist gewachsen");
+        Assert.That(await mi.LiveKarte.AbstandZurListeAsync(spalte, anker), Is.EqualTo(abstandVorher).Within(1));
+        if (mitFokus)
+        {
+            await mi.LiveKarte.IstFokussiertAsync(anker);
+        }
+    }
+
     private static async Task SpeichereUndPruefeEigenesFeldAsync(Treiber.Anmeldeseite mi, Guid karte, string feld)
     {
         switch (feld)

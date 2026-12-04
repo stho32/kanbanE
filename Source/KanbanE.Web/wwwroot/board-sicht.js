@@ -227,7 +227,7 @@
   }
 
   // Der Fokus kehrt zum Kartenlink der Aufgabe zurück; der Vergleich läuft über die geprüfte Kennung, nie über einen Selektor aus der Adresse.
-  function fokussiereKarteDerAufgabe(aufgabe) {
+  function fokussiereKarteDerAufgabe(aufgabe, fokusoptionen = {}) {
     const kartenlinks = Array.from(bahnenDomElement.querySelectorAll("a.karte-link"));
     const kartenlinkDomElement = kartenlinks.find(function (linkDomElement) {
       return linkDomElement.dataset.aufgabeLink === aufgabe;
@@ -237,7 +237,7 @@
       return;
     }
 
-    kartenlinkDomElement.focus();
+    kartenlinkDomElement.focus(fokusoptionen);
   }
 
   async function oeffneZuletztBenutztes(kennung) {
@@ -1015,8 +1015,9 @@
       return;
     }
 
+    // Die Bahn zeichnet sich neu, ohne dass der Mensch gescrollt hat: der Fokus kehrt zurück, die Spalte bleibt, wo sie ist.
     if (stelle.aufgabe !== undefined) {
-      fokussiereKarteDerAufgabe(stelle.aufgabe);
+      fokussiereKarteDerAufgabe(stelle.aufgabe, { preventScroll: true });
       return;
     }
 
@@ -1356,11 +1357,50 @@
 
   function ersetzeBahn(board, spalte, alteBahnDomElement) {
     const fokusUndStelle = merkeFokusInDerBahn(alteBahnDomElement);
-    const zuletztOben = alteBahnDomElement.querySelector(".karten").scrollTop;
+    const alteListeDomElement = alteBahnDomElement.querySelector(".karten");
+    const zuletztOben = alteListeDomElement.scrollTop;
+    const anker = merkeAnkerkarte(alteListeDomElement, fokusUndStelle);
     const neueBahnDomElement = baueBahn(spalte, board.slug, board.recht !== "eingeladen");
     alteBahnDomElement.replaceWith(neueBahnDomElement);
-    neueBahnDomElement.querySelector(".karten").scrollTop = zuletztOben;
+    const neueListeDomElement = neueBahnDomElement.querySelector(".karten");
+    neueListeDomElement.scrollTop = zuletztOben;
     stelleFokusWiederHer(neueBahnDomElement, fokusUndStelle);
+    haltAnkerkarteAmPlatz(neueListeDomElement, anker);
+  }
+
+  // Wächst oder schrumpft eine Karte über der gezeigten, soll die gezeigte nicht wandern: die Karte mit dem Fokus, sonst die oberste sichtbare,
+  // hält ihren Abstand zur Oberkante der Liste. Ganz oben gescrollt bleibt es beim Platz oben, dort darf Neues über allem erscheinen.
+  function merkeAnkerkarte(listeDomElement, fokusUndStelle) {
+    if (listeDomElement.scrollTop === 0) {
+      return null;
+    }
+
+    const listenOben = listeDomElement.getBoundingClientRect().top;
+    const listenUnten = listeDomElement.getBoundingClientRect().bottom;
+    const istSichtbar = karteDomElement => karteDomElement.getBoundingClientRect().bottom > listenOben + 1 &&
+      karteDomElement.getBoundingClientRect().top < listenUnten;
+    const karten = Array.from(listeDomElement.querySelectorAll("a.karte-link")).map(linkDomElement => linkDomElement.closest("li"));
+    const mitFokus = karten.find(karteDomElement => karteDomElement.contains(document.activeElement));
+    const ankerDomElement = mitFokus !== undefined && istSichtbar(mitFokus) ? mitFokus : karten.find(istSichtbar);
+    if (ankerDomElement === undefined) {
+      return null;
+    }
+
+    return { aufgabe: ankerDomElement.querySelector("a.karte-link").dataset.aufgabeLink, abstand: ankerDomElement.getBoundingClientRect().top - listenOben };
+  }
+
+  function haltAnkerkarteAmPlatz(listeDomElement, anker) {
+    if (anker === null) {
+      return;
+    }
+
+    const linkDomElement = Array.from(listeDomElement.querySelectorAll("a.karte-link")).find(eintrag => eintrag.dataset.aufgabeLink === anker.aufgabe);
+    if (linkDomElement === undefined) {
+      return;
+    }
+
+    const abstandJetzt = linkDomElement.closest("li").getBoundingClientRect().top - listeDomElement.getBoundingClientRect().top;
+    listeDomElement.scrollTop += abstandJetzt - anker.abstand;
   }
 
   function projiziereSpalten(board) {
