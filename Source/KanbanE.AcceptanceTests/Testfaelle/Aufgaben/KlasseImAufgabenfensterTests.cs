@@ -53,11 +53,14 @@ public sealed class KlasseImAufgabenfensterTests
         await mi.Aufgabenfenster.ZeigtNeutralenKopfAsync();
     }
 
-    [Test]
-    public async Task K3_Wenn_die_Vorgabe_die_Klasse_nicht_mehr_fuehrt_dann_steht_beim_naechsten_Oeffnen_ihr_Schluessel_im_Kopf()
+    [TestCase(0)]
+    [TestCase(1500)]
+    public async Task K3_Wenn_die_Vorgabe_die_Klasse_nicht_mehr_fuehrt_dann_steht_beim_naechsten_Oeffnen_ihr_Schluessel_im_Kopf(int leseverzoegerung)
     {
         await using var fall = await AufgabeLesen.GegebenEinFensterMitKlasseAsync();
-        await using var mi = await fall.WennMiDasFensterOeffnetAsync(fall.Login);
+        await using var mi = await fall.WennMiDasFensterMitSpaeterLeseantwortOeffnetAsync(fall.Login, leseverzoegerung);
+        // Gegeben gilt erst, wenn der geöffnete Kopf „Fehler“ zeigt: vorher kann das erste Lesen noch ausstehen und läse die Vorgabe ohne die Klasse.
+        await mi.Aufgabenfenster.ZeigtBekannteKlasseAsync("Fehler");
         await fall.GegebenDerSuperadminEntferntDieKlasseAsync("bug");
 
         await mi.Aufgabenfenster.ZeigtBekannteKlasseAsync("Fehler");

@@ -16,17 +16,28 @@ internal sealed partial class AufgabeLesen
     public Task<Anmeldeseite> GegebenMiImBrowserAsync(string pfad = Brett, string zustand = "board") =>
         ImBrowserAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, pfad, zustand);
 
+    // Die Antwort auf das erste Lesen der Aufgabe kommt erst nach der Verzögerung: wer den Kopf vorher als Gegeben nimmt, ohne ihn zu sehen, liest einen späteren Stand.
+    public Task<Anmeldeseite> WennMiDasFensterMitSpaeterLeseantwortOeffnetAsync(Guid aufgabe, int millisekunden) =>
+        ImBrowserAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, Fensteradresse(aufgabe), "board",
+            vorDerAnmeldung: seite => seite.Aufgabenfenster.VerzoegereDasLesenAsync(aufgabe.ToString(), millisekunden));
+
     public Task<Anmeldeseite> GegebenJbImBrowserAsync(string pfad = Brett, string zustand = "board") =>
         ImBrowserAsync(AufgabeAnlegen.Jb, AufgabeAnlegen.PasswortVonJb, pfad, zustand);
 
     public Task<Anmeldeseite> GegebenMiPerTouchImBrowserAsync(string pfad) =>
         ImBrowserAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, pfad, "board", new Darstellung(IstTouch: true, IstDunkel: false));
 
-    public async Task<Anmeldeseite> ImBrowserAsync(string anmeldename, string passwort, string pfad, string zustand, Darstellung? darstellung = null)
+    public async Task<Anmeldeseite> ImBrowserAsync(string anmeldename, string passwort, string pfad, string zustand, Darstellung? darstellung = null,
+        Func<Anmeldeseite, Task>? vorDerAnmeldung = null)
     {
         var seite = await _welt.Anmeldung.WennEinMenschDieOberflaecheOeffnetAsync(pfad, darstellung);
         try
         {
+            if (vorDerAnmeldung is not null)
+            {
+                await vorDerAnmeldung(seite);
+            }
+
             await seite.MeldeAnAsync(anmeldename, passwort);
             await seite.Boardsicht.IstImZustandAsync(zustand);
             return seite;
