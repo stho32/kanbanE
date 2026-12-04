@@ -1,0 +1,38 @@
+/* Abschnitt „Teilaufgaben“ im Aufgabenfenster (Artboard D0011 #teilaufgaben-*, PO #104): je Zeile Griff, Kästchen, Text, Stift; ohne waagerechtes
+   Scrollen auch mit langer Adresse; erledigt ist nicht nur über die Farbe erkennbar (Haken im Kästchen, Text durchgestrichen). */
+.teilaufgaben-modul{display:grid;min-width:0;gap:8px;margin-block:16px 0;overflow-wrap:anywhere}
+.teilaufgaben-modul p{margin:0}
+.teilaufgaben-modul [hidden]{display:none}
+.teilaufgaben-kopf{display:flex;align-items:baseline;gap:8px;padding-block-end:6px;border-bottom:1px solid var(--kd-line)}
+.teilaufgaben-kopf h3{margin:0}
+.teilaufgaben-zaehler{color:var(--kd-muted);font-variant-numeric:tabular-nums}
+.teilaufgaben-hinweis{padding:4px 8px;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.teilaufgaben-leise{font-size:12px;color:var(--kd-muted)}
+.teilaufgaben-fehler{padding:4px 0;color:var(--kd-status-error)}
+.teilaufgaben-liste{list-style:none;margin:0;padding:0;min-width:0}
+.teilaufgaben-zeile{position:relative;display:grid;grid-template-columns:var(--kd-ziel) var(--kd-ziel) minmax(0,1fr) var(--kd-ziel);align-items:center;gap:4px;
+  min-width:0;min-height:max(var(--kd-ziel),var(--kd-row));padding:2px 0;border-bottom:1px solid var(--kd-line)}
+.teilaufgaben-zeile .teilaufgaben-stand,.teilaufgaben-zeile .teilaufgaben-meldung,.teilaufgaben-zeile .teilaufgaben-editor{grid-column:1 / -1}
+.teilaufgaben-zeile .teilaufgaben-stand:empty{display:none}
+.teilaufgaben-zeile .teilaufgaben-stand{font-size:12px;color:var(--kd-muted);padding-inline-start:calc(var(--kd-ziel) * 2 + 8px)}
+.teilaufgaben-zeile.ist-erledigt .teilaufgaben-text{text-decoration:line-through;color:var(--kd-muted)}
+.teilaufgaben-zeile.ist-gegriffen{background:var(--kd-accent-weak);outline:2px dashed var(--kd-accent-ink)}
+.teilaufgaben-zeile.ziel-davor{box-shadow:0 -3px 0 var(--kd-accent-ink)}
+.teilaufgaben-zeile.ziel-dahinter{box-shadow:0 3px 0 var(--kd-accent-ink)}
+.teilaufgaben-text{min-width:0;padding-block:4px;overflow-wrap:anywhere;user-select:text;unicode-bidi:isolate;cursor:text}
+.teilaufgaben-text a{color:var(--kd-accent-ink);text-decoration:underline}
+.teilaufgaben-kaestchen{width:20px;height:20px;margin:auto;accent-color:var(--kd-accent-ink)}
+.teilaufgaben-griff{cursor:grab;touch-action:none}
+.teilaufgaben-griff,.teilaufgaben-stift{padding:0}
+.teilaufgaben-lesemarke{grid-column:1 / 3;color:var(--kd-muted);font-size:12px}
+.teilaufgaben-neu{display:grid;gap:4px;max-width:480px;min-width:0}
+.teilaufgaben-neu label,.teilaufgaben-editor label{font-weight:600}
+.teilaufgaben-neu input[type=text],.teilaufgaben-editor input[type=text]{width:100%;min-width:0;min-height:max(var(--kd-ziel),var(--kd-row));
+  border:1px solid var(--kd-line-strong);background:var(--kd-surface);color:var(--kd-text);font-size:inherit;padding:4px 8px}
+.teilaufgaben-neu [aria-invalid=true],.teilaufgaben-editor [aria-invalid=true]{border-color:var(--kd-status-error)}
+.teilaufgaben-editor,.teilaufgaben-konflikt{display:grid;gap:4px;min-width:0;padding-block:4px}
+.teilaufgaben-editoraktionen{display:flex;flex-wrap:wrap;gap:8px}
+.teilaufgaben-editor button[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.teilaufgaben-entscheidung{display:grid;gap:8px;padding:8px;border:1px solid var(--kd-line-strong)}
+.teilaufgaben-entscheidung h4{margin:0}
+@media (pointer:coarse){.teilaufgaben-zeile{grid-template-columns:48px 48px minmax(0,1fr) 48px}.teilaufgaben-zeile .teilaufgaben-stand{padding-inline-start:104px}}

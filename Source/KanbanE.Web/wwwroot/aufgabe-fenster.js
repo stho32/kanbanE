@@ -536,7 +536,14 @@
   async function beiAenderung(kennung) {
     const auftrag = offen;
     const betrifftDieOffeneAufgabe = auftrag !== null && auftrag.kennung === pruefeKennung(kennung);
-    if (!betrifftDieOffeneAufgabe || auftrag.liestNach) {
+    if (!betrifftDieOffeneAufgabe) {
+      return;
+    }
+
+    // Eine Meldung während eines Nachlesens wird vorgemerkt, nicht verworfen: das laufende Lesen kann den Stand vor ihr gesehen haben
+    // (R00051 K6: zwei schnelle Änderungen einer zweiten Sitzung, Angriffsmatrix I0104 F7).
+    if (auftrag.liestNach) {
+      auftrag.liestNochmal = true;
       return;
     }
 
@@ -544,17 +551,20 @@
     const lauf = auftrag.lauf;
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
     auftrag.liestNach = false;
+    const warVorgemerkt = auftrag.liestNochmal === true;
+    auftrag.liestNochmal = false;
     const istNochDieselbeAnsicht = offen === auftrag && auftrag.lauf === lauf;
-    if (!istNochDieselbeAnsicht || antwort.status !== 200 || !istAufgabe(antwort.inhalt)) {
-      return;
+    if (istNochDieselbeAnsicht && antwort.status === 200 && istAufgabe(antwort.inhalt)) {
+      if (haeltEinAbschnittDenStandZurueck()) {
+        zurueckgehalten = antwort.inhalt;
+      } else {
+        gibDenStandWeiter(antwort.inhalt);
+      }
     }
 
-    if (haeltEinAbschnittDenStandZurueck()) {
-      zurueckgehalten = antwort.inhalt;
-      return;
+    if (istNochDieselbeAnsicht && warVorgemerkt) {
+      await beiAenderung(kennung);
     }
-
-    gibDenStandWeiter(antwort.inhalt);
   }
 
   // Eine Meldung „aufgabe.kommentiert“ zur offenen Aufgabe: nur die Abschnitte mit Kommentaren lesen nach, der Stand bleibt.

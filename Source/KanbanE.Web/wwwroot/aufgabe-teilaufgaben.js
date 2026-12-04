@@ -1,0 +1,1277 @@
+(function () {
+  "use strict";
+
+  // Abschnitt „Teilaufgaben“ im Aufgabenfenster (R00051, Artboard D0011 #teilaufgaben-*, PO #104): schnell anlegen, abhaken, Text bearbeiten
+  // und ordnen. Alle schreibenden Aktionen eines Fensters gehen strikt nacheinander in Bedienreihenfolge an den Server (Sendereihe);
+  // die Zeile steht sofort da. Fremdtext nur über die eine Senke (Zeilenform) und textContent/Attribute; beide Kennungen im Pfad
+  // sind geprüfte GUIDs, der Text steht nie in einer Adresse (Angriffsmatrix I0104 G1–G6, F1–F6).
+  const kanbanE = window.kanbanE;
+  const seite = kanbanE.seite;
+  const HOECHSTENS = 100;
+  const HOECHSTENS_CODEPUNKTE = 500;
+  const KENNUNG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const WORTLAUT = {
+    titel: "Teilaufgaben",
+    leer: "Noch keine Teilaufgaben.",
+    neu: "Neue Teilaufgabe",
+    neuHilfe: "Teilaufgabe, Enter legt die nächste an.",
+    ordnenHilfe: "Am Griff ziehen oder Alt+↑ / Alt+↓ drücken.",
+    wirdGespeichert: "Wird gespeichert …",
+    wartet: "Wartet",
+    unbestaetigt: "Das Speichern konnte nicht bestätigt werden. Die Sendereihe ist angehalten.",
+    erneut: "Erneut versuchen",
+    editorHilfe: "Enter speichert · Esc verwirft",
+    verwerfen: "Verwerfen",
+    speichern: "Speichern",
+    textSendet: "Text wird gespeichert …",
+    entwurfBleibt: "Der Entwurf bleibt bis zur Antwort sichtbar.",
+    abgewiesen: "Gib eine Zeile mit 1 bis 500 Zeichen ohne Steuer- oder Richtungszeichen ein.",
+    konflikt: "Der Text dieser Teilaufgabe wurde inzwischen geändert. Wenn du deine Fassung speicherst, ersetzt sie den neueren Text.",
+    aktuell: "Aktuell: ",
+    deinEntwurf: "Dein Entwurf (Markdown)",
+    waehle: "Wähle, welche Fassung du behalten möchtest.",
+    neuLaden: "Neu laden",
+    meineFassung: "Meine Fassung speichern",
+    gegriffen: "Gegriffen",
+    grenze: "Höchstens 100 Teilaufgaben. Die Liste ist voll.",
+    nurLesen: "Nur lesen",
+    offen: "Offen",
+    erledigt: "Erledigt",
+    ohneRecht: "Du darfst Teilaufgaben dieser Aufgabe nicht mehr ändern.",
+    aufgabeWeg: "Die Aufgabe ist nicht mehr verfügbar.",
+    teilaufgabeWeg: "Diese Teilaufgabe gibt es nicht mehr.",
+    anfrageUngueltig: "Die Anfrage war ungültig. Bitte versuche es erneut.",
+    entwurfBleibt2: " Dein Entwurf bleibt erhalten.",
+    geaendert: "Die Teilaufgaben wurden inzwischen geändert. Dein Entwurf bleibt erhalten.",
+    rueckfrage: "Entwurf verwerfen?",
+    rueckfrageEntwurf: "Deine Änderungen sind noch nicht gespeichert.",
+    rueckfrageAktion: "Ungesendete Änderungen gehen verloren.",
+    weiter: "Weiter bearbeiten",
+    entwurfVerwerfen: "Entwurf verwerfen",
+    linkzusatz: "(öffnet in einem neuen Tab)"
+  };
+  // Verbotene Zeichen und Füllzeichen wie die Einzeilerregel des Servers (Einzeiler, Zeichenklasse); eine Eingabetabelle prüft beide Seiten.
+  const VERBOTEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+  const FUELLZEICHEN = /[ᅟᅠㅤﾠ⠀]/u;
+  const RAND = /^(?:\p{White_Space}|[ᅟᅠㅤﾠ⠀])+|(?:\p{White_Space}|[ᅟᅠㅤﾠ⠀])+$/gu;
+  const SICHTBAR = /[\p{L}\p{N}\p{P}\p{S}]/u;
+  const KOMBINATIONSZEICHEN = /[͏឴឵᠋-᠍᠏︀-️\u{E0100}-\u{E01EF}]/u;
+  let zustand = null;
+
+  // Die Regel in zwei Sprachen: null heißt ungültig, sonst die Speicherform (NFC, getrimmt). Gezählt wird in Codepunkten.
+  function pruefeText(roh) {
+    if (typeof roh !== "string" || !roh.isWellFormed()) {
+      return null;
+    }
+
+    const zeichen = Array.from(roh);
+    const traeger = z => !/^\p{White_Space}$/u.test(z) && !FUELLZEICHEN.test(z) && !VERBOTEN.test(z) && !KOMBINATIONSZEICHEN.test(z);
+    for (let stelle = 0; stelle < zeichen.length; stelle += 1) {
+      const aktuell = zeichen[stelle];
+      if (KOMBINATIONSZEICHEN.test(aktuell)) {
+        if (stelle === 0 || !traeger(zeichen[stelle - 1])) {
+          return null;
+        }
+      } else if (VERBOTEN.test(aktuell) && !istVerbinderZwischenTraegern(zeichen, stelle, traeger)) {
+        return null;
+      }
+    }
+
+    const text = roh.normalize("NFC").replace(RAND, "");
+    if (!SICHTBAR.test(Array.from(text).filter(z => !FUELLZEICHEN.test(z)).join("")) || Array.from(text).length > HOECHSTENS_CODEPUNKTE) {
+      return null;
+    }
+
+    return text;
+  }
+
+  function istVerbinderZwischenTraegern(zeichen, stelle, traeger) {
+    const istVerbinder = zeichen[stelle] === "‍" || zeichen[stelle] === "‌";
+    if (!istVerbinder || stelle === 0 || stelle === zeichen.length - 1) {
+      return false;
+    }
+
+    const links = zeichen[stelle - 1];
+    const rechts = zeichen[stelle + 1];
+    if (KOMBINATIONSZEICHEN.test(links)) {
+      return stelle > 1 && traeger(zeichen[stelle - 2]) && SICHTBAR.test(rechts);
+    }
+
+    return traeger(links) && traeger(rechts);
+  }
+
+  function neueKennung() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+      return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+    }
+
+    return null;
+  }
+
+  function weg(kennung, id) {
+    let pfad = "/api/aufgaben/" + kennung + "/teilaufgaben";
+    if (id) {
+      pfad += "/" + id;
+    }
+
+    return pfad;
+  }
+
+  function liesZeilen(aufgabe) {
+    if (!Array.isArray(aufgabe.teilaufgaben)) {
+      return [];
+    }
+
+    return aufgabe.teilaufgaben.filter(istZeile).map(function (eintrag) {
+      return { id: eintrag.id, text: eintrag.text, erledigt: eintrag.erledigt, version: eintrag.version, ausstehend: false };
+    });
+  }
+
+  function istZeile(eintrag) {
+    return eintrag !== null && typeof eintrag === "object" && typeof eintrag.id === "string" && KENNUNG.test(eintrag.id)
+      && typeof eintrag.text === "string" && typeof eintrag.erledigt === "boolean" && Number.isInteger(eintrag.version);
+  }
+
+  function zeige(platzDomElement, aufgabe) {
+    vergiss();
+    zustand = {
+      kennung: kanbanE.aufgabenfenster.pruefeKennung(aufgabe.id),
+      platz: platzDomElement,
+      darfBearbeiten: aufgabe.darfBearbeiten === true,
+      zeilen: liesZeilen(aufgabe),
+      reihe: [],
+      laeuft: false,
+      angehalten: false,
+      entwurf: null,
+      rueckfrage: null,
+      ziehen: null,
+      geaendertHinweis: false,
+      grenzeAktiv: false,
+      feldMeldung: "",
+      ansage: "",
+      lauf: 0
+    };
+    platzDomElement.className = "teilaufgaben-modul";
+    platzDomElement.setAttribute("aria-labelledby", "aufgabe-teilaufgaben-titel");
+    baueGeruest();
+    zeichne(null);
+  }
+
+  function vergiss() {
+    if (zustand !== null) {
+      zustand.lauf += 1;
+      zustand.reihe = [];
+    }
+
+    zustand = null;
+  }
+
+  function baueGeruest() {
+    const platz = zustand.platz;
+    const kopfDomElement = document.createElement("div");
+    kopfDomElement.className = "teilaufgaben-kopf";
+    const titelDomElement = document.createElement("h3");
+    titelDomElement.id = "aufgabe-teilaufgaben-titel";
+    titelDomElement.textContent = WORTLAUT.titel;
+    const zaehlerDomElement = document.createElement("span");
+    zaehlerDomElement.className = "teilaufgaben-zaehler";
+    zaehlerDomElement.id = "aufgabe-teilaufgaben-zaehler";
+    kopfDomElement.append(titelDomElement, zaehlerDomElement);
+    const hinweisDomElement = document.createElement("p");
+    hinweisDomElement.className = "teilaufgaben-hinweis";
+    hinweisDomElement.id = "aufgabe-teilaufgaben-hinweis";
+    hinweisDomElement.setAttribute("role", "status");
+    const rueckfrageplatzDomElement = document.createElement("div");
+    rueckfrageplatzDomElement.id = "aufgabe-teilaufgaben-rueckfrageplatz";
+    const listeplatzDomElement = document.createElement("div");
+    listeplatzDomElement.id = "aufgabe-teilaufgaben-listenplatz";
+    const hilfeDomElement = document.createElement("p");
+    hilfeDomElement.className = "teilaufgaben-leise";
+    hilfeDomElement.id = "aufgabe-teilaufgaben-ordnenhilfe";
+    const ansageDomElement = document.createElement("p");
+    ansageDomElement.className = "nur-ansage";
+    ansageDomElement.id = "aufgabe-teilaufgaben-ansage";
+    ansageDomElement.setAttribute("role", "status");
+    platz.replaceChildren(kopfDomElement, hinweisDomElement, rueckfrageplatzDomElement, listeplatzDomElement, hilfeDomElement, ansageDomElement);
+    if (zustand.darfBearbeiten) {
+      platz.append(baueEingabe());
+    }
+  }
+
+  function baueEingabe() {
+    const formDomElement = document.createElement("div");
+    formDomElement.className = "teilaufgaben-neu";
+    const labelDomElement = document.createElement("label");
+    labelDomElement.htmlFor = "aufgabe-teilaufgaben-eingabe";
+    labelDomElement.textContent = WORTLAUT.neu;
+    const eingabeDomElement = document.createElement("input");
+    eingabeDomElement.type = "text";
+    eingabeDomElement.id = "aufgabe-teilaufgaben-eingabe";
+    eingabeDomElement.autocomplete = "off";
+    eingabeDomElement.setAttribute("aria-describedby", "aufgabe-teilaufgaben-eingabehilfe aufgabe-teilaufgaben-eingabemeldung");
+    eingabeDomElement.addEventListener("keydown", function (ereignis) {
+      if (ereignis.key === "Enter" && !ereignis.isComposing) {
+        ereignis.preventDefault();
+        legeAn(eingabeDomElement.value);
+      }
+    });
+    eingabeDomElement.addEventListener("input", function () {
+      if (zustand !== null && zustand.feldMeldung !== "") {
+        zustand.feldMeldung = "";
+        zeichneEingabemeldung();
+      }
+    });
+    const hilfeDomElement = document.createElement("p");
+    hilfeDomElement.className = "teilaufgaben-leise";
+    hilfeDomElement.id = "aufgabe-teilaufgaben-eingabehilfe";
+    hilfeDomElement.textContent = WORTLAUT.neuHilfe;
+    const meldungDomElement = document.createElement("p");
+    meldungDomElement.className = "teilaufgaben-fehler";
+    meldungDomElement.id = "aufgabe-teilaufgaben-eingabemeldung";
+    meldungDomElement.hidden = true;
+    formDomElement.append(labelDomElement, eingabeDomElement, hilfeDomElement, meldungDomElement);
+    return formDomElement;
+  }
+
+  function teil(id) {
+    return zustand.platz.querySelector("#" + id);
+  }
+
+  function zeichneEingabemeldung() {
+    const meldungDomElement = teil("aufgabe-teilaufgaben-eingabemeldung");
+    const eingabeDomElement = teil("aufgabe-teilaufgaben-eingabe");
+    if (meldungDomElement === null || eingabeDomElement === null) {
+      return;
+    }
+
+    meldungDomElement.textContent = zustand.feldMeldung;
+    meldungDomElement.hidden = zustand.feldMeldung === "";
+    if (zustand.feldMeldung === "") {
+      meldungDomElement.removeAttribute("role");
+      eingabeDomElement.removeAttribute("aria-invalid");
+      return;
+    }
+
+    meldungDomElement.setAttribute("role", "alert");
+    eingabeDomElement.setAttribute("aria-invalid", "true");
+  }
+
+  // Zeichnet Zähler, Hinweis, Liste und Hilfe neu; der Fokus bleibt am beschriebenen Ziel (nie auf BODY, PO #101).
+  function zeichne(fokusziel) {
+    if (zustand === null) {
+      return;
+    }
+
+    const ziel = fokusziel || merkeFokus();
+    if (!zustand.darfBearbeiten) {
+      const eingabeplatzDomElement = zustand.platz.querySelector(".teilaufgaben-neu");
+      if (eingabeplatzDomElement !== null) {
+        eingabeplatzDomElement.remove();
+      }
+    }
+
+    const erledigte = zustand.zeilen.filter(zeile => zeile.erledigt).length;
+    teil("aufgabe-teilaufgaben-zaehler").textContent = erledigte + "/" + zustand.zeilen.length;
+    const hinweisDomElement = teil("aufgabe-teilaufgaben-hinweis");
+    hinweisDomElement.textContent = "";
+    if (zustand.geaendertHinweis && zustand.entwurf !== null) {
+      hinweisDomElement.textContent = WORTLAUT.geaendert;
+    }
+
+    hinweisDomElement.hidden = hinweisDomElement.textContent === "";
+    const listeplatzDomElement = teil("aufgabe-teilaufgaben-listenplatz");
+    listeplatzDomElement.replaceChildren(baueListe());
+    const hilfeDomElement = teil("aufgabe-teilaufgaben-ordnenhilfe");
+    hilfeDomElement.textContent = "";
+    if (zustand.darfBearbeiten && zustand.zeilen.length > 0) {
+      hilfeDomElement.textContent = WORTLAUT.ordnenHilfe;
+    }
+
+    hilfeDomElement.hidden = hilfeDomElement.textContent === "";
+    teil("aufgabe-teilaufgaben-ansage").textContent = zustand.ansage;
+    zeichneEingabemeldung();
+    zeichneGrenze();
+    setzeFokus(ziel);
+  }
+
+  function zeichneGrenze() {
+    const eingabeDomElement = teil("aufgabe-teilaufgaben-eingabe");
+    if (eingabeDomElement === null) {
+      return;
+    }
+
+    const istVoll = zustand.zeilen.length >= HOECHSTENS;
+    eingabeDomElement.readOnly = istVoll;
+    if (istVoll && zustand.feldMeldung === "") {
+      zustand.feldMeldung = WORTLAUT.grenze;
+      zustand.grenzeAktiv = true;
+      zeichneEingabemeldung();
+    } else if (!istVoll && zustand.grenzeAktiv) {
+      zustand.feldMeldung = "";
+      zustand.grenzeAktiv = false;
+      zeichneEingabemeldung();
+    }
+  }
+
+  function baueListe() {
+    const huelleDomElement = document.createElement("div");
+    if (zustand.zeilen.length === 0) {
+      const leerDomElement = document.createElement("p");
+      leerDomElement.className = "teilaufgaben-leer";
+      leerDomElement.textContent = WORTLAUT.leer;
+      huelleDomElement.append(leerDomElement);
+      return huelleDomElement;
+    }
+
+    const listeDomElement = document.createElement("ul");
+    listeDomElement.className = "teilaufgaben-liste";
+    zustand.zeilen.forEach(function (zeile, index) {
+      listeDomElement.append(baueZeile(zeile, index));
+    });
+    huelleDomElement.append(listeDomElement);
+    return huelleDomElement;
+  }
+
+  function idDe(zeile, rolle) {
+    return "aufgabe-teilaufgabe-" + zeile.id + "-" + rolle;
+  }
+
+  function baueZeile(zeile, index) {
+    const eintragDomElement = document.createElement("li");
+    eintragDomElement.className = "teilaufgaben-zeile";
+    eintragDomElement.dataset.teilaufgabe = zeile.id;
+    if (zeile.erledigt) {
+      eintragDomElement.classList.add("ist-erledigt");
+    }
+
+    if (zustand.ziehen !== null && zustand.ziehen.id === zeile.id) {
+      eintragDomElement.classList.add("ist-gegriffen");
+    }
+
+    const klartext = kanbanE.markdownSenke.klartext(zeile.text);
+    const textDomElement = baueText(zeile, klartext);
+    if (!zustand.darfBearbeiten) {
+      eintragDomElement.append(baueLesemarke(zeile), textDomElement);
+      if (zeile.meldung) {
+        eintragDomElement.append(baueZeilenmeldung(zeile));
+      }
+
+      return eintragDomElement;
+    }
+
+    const griffDomElement = baueKnopf("griff", "⠿", "Teilaufgabe " + klartext + " verschieben", zeile);
+    griffDomElement.addEventListener("keydown", ereignis => beiGriffTaste(ereignis, zeile));
+    griffDomElement.addEventListener("pointerdown", ereignis => beginneZiehen(ereignis, zeile, eintragDomElement));
+    const kaestchenDomElement = document.createElement("input");
+    kaestchenDomElement.type = "checkbox";
+    kaestchenDomElement.id = idDe(zeile, "kaestchen");
+    kaestchenDomElement.className = "teilaufgaben-kaestchen";
+    kaestchenDomElement.checked = zeile.erledigt;
+    kaestchenDomElement.setAttribute("aria-label", klartext);
+    kaestchenDomElement.addEventListener("change", () => hake(zeile, kaestchenDomElement.checked));
+    const stiftDomElement = baueKnopf("stift", "✎", "Teilaufgabe " + klartext + " bearbeiten", zeile);
+    stiftDomElement.addEventListener("click", () => oeffneEditor(zeile));
+    textDomElement.addEventListener("click", ereignis => beiTextKlick(ereignis, zeile));
+    eintragDomElement.append(griffDomElement, kaestchenDomElement, textDomElement, stiftDomElement);
+    ergaenzeZeilenstand(eintragDomElement, zeile);
+    if (zustand.entwurf !== null && zustand.entwurf.id === zeile.id) {
+      eintragDomElement.append(baueEditor(zeile));
+    }
+
+    return eintragDomElement;
+  }
+
+  function baueText(zeile, klartext) {
+    const textDomElement = document.createElement("span");
+    textDomElement.className = "teilaufgaben-text";
+    textDomElement.id = idDe(zeile, "text");
+    textDomElement.dataset.teilaufgabe = zeile.id;
+    kanbanE.markdownSenke.zeigeZeile(textDomElement, zeile.text);
+    if (klartext === "") {
+      textDomElement.title = "";
+    }
+
+    return textDomElement;
+  }
+
+  function baueLesemarke(zeile) {
+    const markeDomElement = document.createElement("span");
+    markeDomElement.className = "teilaufgaben-lesemarke";
+    markeDomElement.textContent = zeile.erledigt ? WORTLAUT.erledigt : WORTLAUT.offen;
+    return markeDomElement;
+  }
+
+  function baueKnopf(rolle, zeichen, name, zeile) {
+    const knopfDomElement = document.createElement("button");
+    knopfDomElement.type = "button";
+    knopfDomElement.className = "aufgabe-knopf teilaufgaben-" + rolle;
+    knopfDomElement.id = idDe(zeile, rolle);
+    knopfDomElement.dataset.teilaufgabe = zeile.id;
+    knopfDomElement.textContent = zeichen;
+    knopfDomElement.setAttribute("aria-label", name);
+    return knopfDomElement;
+  }
+
+  function ergaenzeZeilenstand(eintragDomElement, zeile) {
+    const aktion = zustand.reihe.find(eintrag => eintrag.id === zeile.id);
+    const standDomElement = document.createElement("span");
+    standDomElement.className = "teilaufgaben-stand";
+    if (zeile.ausstehend && aktion !== undefined) {
+      standDomElement.textContent = WORTLAUT.wartet;
+      if (aktion === zustand.reihe[0] && zustand.laeuft) {
+        standDomElement.textContent = WORTLAUT.wirdGespeichert;
+      }
+    }
+
+    eintragDomElement.append(standDomElement);
+    if (zeile.meldung) {
+      eintragDomElement.append(baueZeilenmeldung(zeile));
+    }
+  }
+
+  function baueZeilenmeldung(zeile) {
+    const meldungDomElement = document.createElement("div");
+    meldungDomElement.className = "teilaufgaben-meldung";
+    const textDomElement = document.createElement("p");
+    textDomElement.className = "teilaufgaben-fehler";
+    textDomElement.id = idDe(zeile, "meldung");
+    textDomElement.setAttribute("role", "alert");
+    textDomElement.textContent = zeile.meldung;
+    meldungDomElement.append(textDomElement);
+    if (zustand.angehalten && zeile.angehaltenHier) {
+      const erneutDomElement = document.createElement("button");
+      erneutDomElement.type = "button";
+      erneutDomElement.className = "aufgabe-knopf teilaufgaben-erneut";
+      erneutDomElement.id = idDe(zeile, "erneut");
+      erneutDomElement.textContent = WORTLAUT.erneut;
+      erneutDomElement.addEventListener("click", versucheErneut);
+      meldungDomElement.append(erneutDomElement);
+    }
+
+    return meldungDomElement;
+  }
+
+  function beiTextKlick(ereignis, zeile) {
+    const trifftEinenLink = ereignis.target instanceof Element && ereignis.target.closest("a") !== null;
+    if (trifftEinenLink) {
+      return;
+    }
+
+    oeffneEditor(zeile);
+  }
+
+  // ---------- Anlegen ----------
+
+  function legeAn(roh) {
+    if (zustand === null || !zustand.darfBearbeiten || roh.trim() === "") {
+      return;
+    }
+
+    const text = pruefeText(roh);
+    if (text === null) {
+      zustand.feldMeldung = WORTLAUT.abgewiesen;
+      zeichneEingabemeldung();
+      return;
+    }
+
+    const istVoll = zustand.zeilen.length >= HOECHSTENS;
+    if (istVoll) {
+      zeichneGrenze();
+      return;
+    }
+
+    const id = neueKennung();
+    const zeile = { id: id, text: text, erledigt: false, version: 1, ausstehend: true };
+    zustand.zeilen.push(zeile);
+    zustand.reihe.push({ art: "anlegen", id: id, text: text });
+    teil("aufgabe-teilaufgaben-eingabe").value = "";
+    zeichne({ art: "eingabe" });
+    arbeiteAb();
+  }
+
+  // Die Zeile, die das Ereignis meint, ist die heutige dieses Namens: ein Nachlesen ersetzt die Objekte, nie die Kennung.
+  function aktuell(zeile) {
+    return zustand.zeilen.find(eintrag => eintrag.id === zeile.id) || zeile;
+  }
+
+  function hake(alteZeile, erledigt) {
+    const zeile = aktuell(alteZeile);
+    zeile.erledigt = erledigt;
+    zustand.reihe.push({ art: "haken", id: zeile.id, erledigt: erledigt });
+    zeichne({ art: "kaestchen", id: zeile.id });
+    arbeiteAb();
+  }
+
+  // ---------- Sendereihe ----------
+
+  async function arbeiteAb() {
+    const auftrag = zustand;
+    if (auftrag.laeuft || auftrag.angehalten) {
+      return;
+    }
+
+    auftrag.laeuft = true;
+    const lauf = auftrag.lauf;
+    while (auftrag.reihe.length > 0) {
+      const aktion = auftrag.reihe[0];
+      zeichne(null);
+      const antwort = await sende(auftrag, aktion);
+      if (zustand !== auftrag || auftrag.lauf !== lauf) {
+        return;
+      }
+
+      const unbestaetigt = antwort.status === 0 || antwort.status >= 500 || antwort.status === 408;
+      if (unbestaetigt) {
+        haltAn(auftrag, aktion);
+        return;
+      }
+
+      auftrag.reihe.shift();
+      await verarbeite(auftrag, aktion, antwort);
+      if (zustand !== auftrag || auftrag.lauf !== lauf) {
+        return;
+      }
+    }
+
+    auftrag.laeuft = false;
+    zeichne(null);
+  }
+
+  function sende(auftrag, aktion) {
+    const optionen = { headers: { Accept: "application/json", "Content-Type": "application/json" } };
+    if (aktion.art === "anlegen") {
+      optionen.method = "POST";
+      optionen.body = JSON.stringify({ id: aktion.id, text: aktion.text });
+      return seite.frage(weg(auftrag.kennung), optionen, 15000);
+    }
+
+    optionen.method = "PATCH";
+    const koerper = {};
+    if (aktion.art === "haken") {
+      koerper.erledigt = aktion.erledigt;
+    } else if (aktion.art === "text") {
+      koerper.text = aktion.text;
+      koerper.version = aktion.version;
+    } else {
+      koerper.nach = aktion.nach;
+    }
+
+    optionen.body = JSON.stringify(koerper);
+    return seite.frage(weg(auftrag.kennung, aktion.id), optionen, 15000);
+  }
+
+  function haltAn(auftrag, aktion) {
+    auftrag.laeuft = false;
+    auftrag.angehalten = true;
+    const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
+    if (zeile !== undefined) {
+      zeile.meldung = WORTLAUT.unbestaetigt;
+      zeile.angehaltenHier = true;
+    }
+
+    zeichne(null);
+  }
+
+  function versucheErneut() {
+    zustand.angehalten = false;
+    zustand.zeilen.forEach(function (zeile) {
+      delete zeile.meldung;
+      delete zeile.angehaltenHier;
+    });
+    zeichne({ art: "zeile-oder-stift", id: zustand.reihe.length > 0 ? zustand.reihe[0].id : null });
+    arbeiteAb();
+  }
+
+  async function verarbeite(auftrag, aktion, antwort) {
+    const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
+    if (antwort.status === 200 || antwort.status === 201) {
+      uebernimmAntwort(auftrag, aktion, zeile, antwort.inhalt);
+      return;
+    }
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    if (antwort.status === 409 && aktion.art === "text") {
+      await loeseTextkonflikt(auftrag, aktion);
+      return;
+    }
+
+    if (antwort.status === 409 && aktion.art === "anlegen") {
+      await klaereVergebeneKennung(auftrag, aktion);
+      return;
+    }
+
+    weiseAb(auftrag, aktion, zeile, antwort);
+  }
+
+  function uebernimmAntwort(auftrag, aktion, zeile, inhalt) {
+    if (zeile === undefined || !istZeile(inhalt)) {
+      return;
+    }
+
+    zeile.version = inhalt.version;
+    zeile.ausstehend = false;
+    if (aktion.art === "text") {
+      zeile.text = inhalt.text;
+      zeile.erledigt = inhalt.erledigt;
+      beendeEntwurf(zeile.id);
+      return;
+    }
+
+    if (aktion.art === "anlegen") {
+      zeile.text = inhalt.text;
+    }
+  }
+
+  function beendeEntwurf(id) {
+    if (zustand.entwurf !== null && zustand.entwurf.id === id) {
+      zustand.entwurf = null;
+      zustand.geaendertHinweis = false;
+      zeichne({ art: "stift", id: id });
+    }
+  }
+
+  // 400, 403 und 404 nehmen nur diese Aktion aus der Reihe und melden an ihrer Zeile; abhängige Aktionen einer verworfenen Anlage entfallen.
+  function weiseAb(auftrag, aktion, zeile, antwort) {
+    const code = antwort.inhalt && antwort.inhalt.fehler;
+    const meldung = abweisungswortlaut(antwort.status, code);
+    const mitEntwurf = aktion.art === "text" && auftrag.entwurf !== null && auftrag.entwurf.id === aktion.id;
+    if (aktion.art === "anlegen") {
+      auftrag.zeilen = auftrag.zeilen.filter(eintrag => eintrag.id !== aktion.id);
+      auftrag.reihe = auftrag.reihe.filter(eintrag => eintrag.id !== aktion.id);
+      auftrag.verworfeneAnlage = { text: aktion.text, meldung: meldung };
+      zeigeMeldungAmFeld(meldung, aktion.text);
+    } else if (mitEntwurf) {
+      auftrag.entwurf.sendet = false;
+      auftrag.entwurf.meldung = meldung + WORTLAUT.entwurfBleibt2;
+      if (antwort.status === 400) {
+        auftrag.entwurf.meldung = WORTLAUT.abgewiesen;
+      }
+    } else if (zeile !== undefined) {
+      zeile.meldung = meldung;
+      liesNach();
+    }
+
+    if (antwort.status === 403) {
+      auftrag.darfBearbeiten = false;
+    }
+
+    if (antwort.status === 404 && code === "aufgabe.nicht-gefunden") {
+      kanbanE.aufgabenfenster.liesNachNichtGefunden();
+    }
+
+    zeichne(null);
+  }
+
+  function zeigeMeldungAmFeld(meldung, text) {
+    zustand.feldMeldung = meldung;
+    zustand.grenzeAktiv = false;
+    const eingabeDomElement = teil("aufgabe-teilaufgaben-eingabe");
+    if (eingabeDomElement !== null && eingabeDomElement.value === "") {
+      eingabeDomElement.value = text;
+    }
+  }
+
+  function abweisungswortlaut(status, code) {
+    if (status === 403) {
+      return WORTLAUT.ohneRecht;
+    }
+
+    if (status === 404 && code === "teilaufgabe.nicht-gefunden") {
+      return WORTLAUT.teilaufgabeWeg;
+    }
+
+    if (status === 404) {
+      return WORTLAUT.aufgabeWeg;
+    }
+
+    if (code === "teilaufgabe.ungueltig") {
+      return WORTLAUT.abgewiesen;
+    }
+
+    if (code === "teilaufgabe.zu-viele") {
+      return WORTLAUT.grenze;
+    }
+
+    return WORTLAUT.anfrageUngueltig;
+  }
+
+  // Eine Wiederholung mit derselben Kennung, die als vergeben gilt, ist bestätigt, wenn die Kennung an dieser Aufgabe steht (E10).
+  async function klaereVergebeneKennung(auftrag, aktion) {
+    const stand = await ladeStand();
+    if (zustand !== auftrag || stand === null) {
+      return;
+    }
+
+    const serverZeile = stand.find(eintrag => eintrag.id === aktion.id);
+    if (serverZeile !== undefined) {
+      uebernimmAntwort(auftrag, aktion, auftrag.zeilen.find(eintrag => eintrag.id === aktion.id), serverZeile);
+      return;
+    }
+
+    weiseAb(auftrag, aktion, auftrag.zeilen.find(eintrag => eintrag.id === aktion.id), { status: 409, inhalt: {} });
+  }
+
+  async function ladeStand() {
+    const auftrag = zustand;
+    const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+    if (zustand !== auftrag || antwort.status !== 200 || !Array.isArray(antwort.inhalt.teilaufgaben)) {
+      return null;
+    }
+
+    return liesZeilen(antwort.inhalt);
+  }
+
+  // ---------- Text bearbeiten ----------
+
+  function oeffneEditor(alteZeile) {
+    if (zustand === null || !zustand.darfBearbeiten) {
+      return;
+    }
+
+    const zeile = aktuell(alteZeile);
+
+    const hatSchonEinenEntwurf = zustand.entwurf !== null;
+    if (hatSchonEinenEntwurf) {
+      zeichne({ art: "entwurf" });
+      return;
+    }
+
+    zustand.entwurf = { id: zeile.id, original: zeile.text, text: zeile.text, version: zeile.version, sendet: false, meldung: "", konflikt: null };
+    zeichne({ art: "entwurf" });
+  }
+
+  function baueEditor(zeile) {
+    const entwurf = zustand.entwurf;
+    const editorDomElement = document.createElement("div");
+    editorDomElement.className = "teilaufgaben-editor";
+    editorDomElement.dataset.teilaufgabe = zeile.id;
+    const buchstabe = String.fromCharCode(65 + (zustand.zeilen.indexOf(zeile) % 26));
+    const labelDomElement = document.createElement("label");
+    labelDomElement.htmlFor = idDe(zeile, "entwurf");
+    labelDomElement.textContent = "Teilaufgabe " + buchstabe + " (Markdown)";
+    const feldDomElement = document.createElement("input");
+    feldDomElement.type = "text";
+    feldDomElement.id = idDe(zeile, "entwurf");
+    feldDomElement.autocomplete = "off";
+    feldDomElement.value = entwurf.text;
+    feldDomElement.readOnly = entwurf.sendet || entwurf.konflikt !== null;
+    feldDomElement.setAttribute("aria-describedby", idDe(zeile, "editorhilfe") + " " + idDe(zeile, "editormeldung"));
+    feldDomElement.addEventListener("input", function () {
+      entwurf.text = feldDomElement.value;
+    });
+    feldDomElement.addEventListener("keydown", function (ereignis) {
+      if (ereignis.key === "Enter" && !ereignis.isComposing && entwurf.konflikt === null) {
+        ereignis.preventDefault();
+        speichereEntwurf();
+      }
+    });
+    const hilfeDomElement = document.createElement("p");
+    hilfeDomElement.className = "teilaufgaben-leise";
+    hilfeDomElement.id = idDe(zeile, "editorhilfe");
+    hilfeDomElement.textContent = WORTLAUT.editorHilfe;
+    const meldungDomElement = document.createElement("p");
+    meldungDomElement.className = "teilaufgaben-fehler";
+    meldungDomElement.id = idDe(zeile, "editormeldung");
+    meldungDomElement.textContent = entwurf.meldung;
+    meldungDomElement.hidden = entwurf.meldung === "";
+    if (entwurf.meldung !== "") {
+      meldungDomElement.setAttribute("role", "alert");
+      feldDomElement.setAttribute("aria-invalid", "true");
+    }
+
+    editorDomElement.append(labelDomElement, feldDomElement, hilfeDomElement, meldungDomElement);
+    if (entwurf.sendet) {
+      editorDomElement.append(baueSendehinweis());
+    }
+
+    if (entwurf.konflikt !== null) {
+      editorDomElement.append(baueKonflikt(zeile, entwurf));
+      return editorDomElement;
+    }
+
+    const aktionenDomElement = document.createElement("div");
+    aktionenDomElement.className = "teilaufgaben-editoraktionen";
+    const verwerfenDomElement = baueTextknopf(idDe(zeile, "verwerfen"), WORTLAUT.verwerfen, () => verwirfEntwurf());
+    const speichernDomElement = baueTextknopf(idDe(zeile, "speichern"), WORTLAUT.speichern, () => speichereEntwurf());
+    if (entwurf.sendet) {
+      speichernDomElement.setAttribute("aria-disabled", "true");
+    }
+
+    aktionenDomElement.append(verwerfenDomElement, speichernDomElement);
+    editorDomElement.append(aktionenDomElement);
+    return editorDomElement;
+  }
+
+  function baueSendehinweis() {
+    const sendetDomElement = document.createElement("p");
+    sendetDomElement.className = "teilaufgaben-leise";
+    sendetDomElement.setAttribute("role", "status");
+    sendetDomElement.textContent = WORTLAUT.textSendet + " " + WORTLAUT.entwurfBleibt;
+    return sendetDomElement;
+  }
+
+  function baueTextknopf(id, text, beiKlick) {
+    const knopfDomElement = document.createElement("button");
+    knopfDomElement.type = "button";
+    knopfDomElement.className = "aufgabe-knopf";
+    knopfDomElement.id = id;
+    knopfDomElement.textContent = text;
+    knopfDomElement.addEventListener("click", function () {
+      if (knopfDomElement.getAttribute("aria-disabled") === "true") {
+        return;
+      }
+
+      beiKlick();
+    });
+    return knopfDomElement;
+  }
+
+  function speichereEntwurf() {
+    const entwurf = zustand.entwurf;
+    if (entwurf === null || entwurf.sendet) {
+      return;
+    }
+
+    const text = pruefeText(entwurf.text);
+    const zeile = zustand.zeilen.find(eintrag => eintrag.id === entwurf.id);
+    if (text === null) {
+      entwurf.meldung = WORTLAUT.abgewiesen;
+      zeichne({ art: "entwurf" });
+      return;
+    }
+
+    if (text === zeile.text) {
+      beendeEntwurf(entwurf.id);
+      return;
+    }
+
+    entwurf.meldung = "";
+    entwurf.sendet = true;
+    zustand.reihe.push({ art: "text", id: zeile.id, text: text, version: entwurf.version });
+    zeichne({ art: "entwurf" });
+    arbeiteAb();
+  }
+
+  function verwirfEntwurf() {
+    const entwurf = zustand.entwurf;
+    if (entwurf === null) {
+      return;
+    }
+
+    zustand.reihe = zustand.reihe.filter(aktion => !(aktion.art === "text" && aktion.id === entwurf.id && aktion !== zustand.reihe[0]));
+    beendeEntwurf(entwurf.id);
+  }
+
+  // 409: nachlesen; hat sich der Text dieser Teilaufgabe seit Beginn des Entwurfs nicht geändert, sendet das Fenster ohne Rückfrage erneut,
+  // sonst bleibt der Entwurf mit der Konfliktwahl (Konflikt-Linie wie D0011 „Felder“, R00045).
+  async function loeseTextkonflikt(auftrag, aktion) {
+    const stand = await ladeStand();
+    if (zustand !== auftrag || stand === null) {
+      return;
+    }
+
+    const serverZeile = stand.find(eintrag => eintrag.id === aktion.id);
+    const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
+    if (serverZeile === undefined || zeile === undefined || auftrag.entwurf === null) {
+      return;
+    }
+
+    zeile.version = serverZeile.version;
+    zeile.erledigt = serverZeile.erledigt;
+    const istTextUnveraendert = serverZeile.text === auftrag.entwurf.original;
+    if (istTextUnveraendert) {
+      auftrag.reihe.unshift({ art: "text", id: aktion.id, text: aktion.text, version: serverZeile.version });
+      return;
+    }
+
+    zeile.aktuellerText = serverZeile.text;
+    auftrag.entwurf.sendet = false;
+    auftrag.entwurf.konflikt = { aktuell: serverZeile.text, version: serverZeile.version };
+    zeichne({ art: "konflikt" });
+  }
+
+  function baueKonflikt(zeile, entwurf) {
+    const konfliktDomElement = document.createElement("div");
+    konfliktDomElement.className = "teilaufgaben-konflikt";
+    konfliktDomElement.setAttribute("role", "group");
+    konfliktDomElement.setAttribute("aria-labelledby", idDe(zeile, "konfliktmeldung"));
+    const meldungDomElement = document.createElement("p");
+    meldungDomElement.id = idDe(zeile, "konfliktmeldung");
+    meldungDomElement.tabIndex = -1;
+    meldungDomElement.setAttribute("role", "alert");
+    meldungDomElement.textContent = WORTLAUT.konflikt;
+    const aktuellDomElement = document.createElement("p");
+    aktuellDomElement.className = "teilaufgaben-aktuell";
+    aktuellDomElement.textContent = WORTLAUT.aktuell + entwurf.konflikt.aktuell;
+    const entwurfDomElement = document.createElement("p");
+    entwurfDomElement.className = "teilaufgaben-leise";
+    entwurfDomElement.textContent = WORTLAUT.deinEntwurf + ": " + entwurf.text;
+    const waehleDomElement = document.createElement("p");
+    waehleDomElement.textContent = WORTLAUT.waehle;
+    const neuLadenDomElement = baueTextknopf(idDe(zeile, "neuladen"), WORTLAUT.neuLaden, () => ladeNeu(zeile, entwurf));
+    const meineDomElement = baueTextknopf(idDe(zeile, "meinefassung"), WORTLAUT.meineFassung, () => speichereMeineFassung(zeile, entwurf));
+    konfliktDomElement.append(meldungDomElement, aktuellDomElement, entwurfDomElement, waehleDomElement, neuLadenDomElement, meineDomElement);
+    return konfliktDomElement;
+  }
+
+  function ladeNeu(zeile, entwurf) {
+    zeile.text = entwurf.konflikt.aktuell;
+    zeile.version = entwurf.konflikt.version;
+    beendeEntwurf(zeile.id);
+  }
+
+  function speichereMeineFassung(zeile, entwurf) {
+    const version = entwurf.konflikt.version;
+    entwurf.konflikt = null;
+    entwurf.sendet = true;
+    zeile.version = version;
+    zustand.reihe.push({ art: "text", id: zeile.id, text: pruefeText(entwurf.text), version: version });
+    zeichne({ art: "entwurf" });
+    arbeiteAb();
+  }
+
+  // ---------- Ordnen ----------
+
+  function beiGriffTaste(ereignis, alteZeile) {
+    const richtung = { ArrowUp: -1, ArrowDown: 1 }[ereignis.key];
+    if (!ereignis.altKey || richtung === undefined) {
+      return;
+    }
+
+    ereignis.preventDefault();
+    const zeile = aktuell(alteZeile);
+    const von = zustand.zeilen.indexOf(zeile);
+    verschiebeAn(zeile, von + richtung, { art: "griff", id: zeile.id });
+  }
+
+  // Ziel ist die Stelle (0-basiert) in der Liste nach dem Verschieben; dieselbe Stelle und Stellen außerhalb senden nichts.
+  function verschiebeAn(zeile, nach, fokus) {
+    const von = zustand.zeilen.indexOf(zeile);
+    const istGueltig = nach >= 0 && nach < zustand.zeilen.length && nach !== von;
+    if (!istGueltig) {
+      return;
+    }
+
+    const ohne = zustand.zeilen.filter(eintrag => eintrag !== zeile);
+    ohne.splice(nach, 0, zeile);
+    const vorgaenger = nach === 0 ? null : ohne[nach - 1].id;
+    zustand.zeilen = ohne;
+    zustand.reihe.push({ art: "verschieben", id: zeile.id, nach: vorgaenger });
+    zustand.ansage = kanbanE.markdownSenke.klartext(zeile.text) + " an Stelle " + (nach + 1) + " von " + ohne.length;
+    zeichne(fokus);
+    arbeiteAb();
+  }
+
+  function beginneZiehen(ereignis, zeile, zeileDomElement) {
+    if (ereignis.button !== 0 || zustand.ziehen !== null) {
+      return;
+    }
+
+    const griffDomElement = ereignis.currentTarget;
+    const start = { x: ereignis.clientX, y: ereignis.clientY };
+    zustand.ziehen = { id: zeile.id, aktiv: false, ziel: null };
+    griffDomElement.setPointerCapture(ereignis.pointerId);
+    const bewege = function (bewegung) {
+      if (zustand === null || zustand.ziehen === null) {
+        return;
+      }
+
+      const istZug = Math.abs(bewegung.clientY - start.y) > 4 || Math.abs(bewegung.clientX - start.x) > 4;
+      if (!istZug && !zustand.ziehen.aktiv) {
+        return;
+      }
+
+      zustand.ziehen.aktiv = true;
+      zeileDomElement.classList.add("ist-gegriffen");
+      zeigeZiel(bewegung.clientY, zeile);
+    };
+    const beende = function (ende) {
+      griffDomElement.removeEventListener("pointermove", bewege);
+      griffDomElement.removeEventListener("pointerup", beende);
+      griffDomElement.removeEventListener("pointercancel", abbrechen);
+      schliesseZiehen(zeile, ende.type === "pointerup");
+    };
+    const abbrechen = function () {
+      griffDomElement.removeEventListener("pointermove", bewege);
+      griffDomElement.removeEventListener("pointerup", beende);
+      griffDomElement.removeEventListener("pointercancel", abbrechen);
+      schliesseZiehen(zeile, false);
+    };
+    griffDomElement.addEventListener("pointermove", bewege);
+    griffDomElement.addEventListener("pointerup", beende);
+    griffDomElement.addEventListener("pointercancel", abbrechen);
+  }
+
+  // Obere Hälfte einer Zeile heißt davor, untere dahinter; eine Einfügemarke zeigt die Zielstelle.
+  function zeigeZiel(y, gezogene) {
+    zustand.platz.querySelectorAll(".ziel-davor, .ziel-dahinter").forEach(el => el.classList.remove("ziel-davor", "ziel-dahinter"));
+    zustand.ziehen.ziel = null;
+    const zeilenDomElemente = Array.from(zustand.platz.querySelectorAll(".teilaufgaben-zeile"));
+    for (const zeileDomElement of zeilenDomElemente) {
+      const rechteck = zeileDomElement.getBoundingClientRect();
+      const liegtDrin = y >= rechteck.top && y <= rechteck.bottom;
+      if (!liegtDrin || zeileDomElement.dataset.teilaufgabe === gezogene.id) {
+        continue;
+      }
+
+      const davor = y < rechteck.top + rechteck.height / 2;
+      zeileDomElement.classList.add(davor ? "ziel-davor" : "ziel-dahinter");
+      zustand.ziehen.ziel = { id: zeileDomElement.dataset.teilaufgabe, davor: davor };
+      return;
+    }
+  }
+
+  function schliesseZiehen(alteZeile, istAbgelegt) {
+    const zeile = aktuell(alteZeile);
+    const ziehen = zustand.ziehen;
+    zustand.ziehen = null;
+    const ziel = ziehen === null ? null : ziehen.ziel;
+    if (istAbgelegt && ziehen !== null && ziehen.aktiv && ziel !== null) {
+      const zielZeile = zustand.zeilen.find(eintrag => eintrag.id === ziel.id);
+      const ohne = zustand.zeilen.filter(eintrag => eintrag !== zeile);
+      let stelle = ohne.indexOf(zielZeile);
+      if (!ziel.davor) {
+        stelle += 1;
+      }
+
+      verschiebeAn(zeile, stelle, { art: "griff", id: zeile.id });
+      return;
+    }
+
+    zeichne({ art: "griff", id: zeile.id });
+  }
+
+  // ---------- Zustand von außen ----------
+
+  function beiNeuemStand(aufgabe) {
+    if (zustand === null || kanbanE.aufgabenfenster.pruefeKennung(aufgabe.id) !== zustand.kennung) {
+      return;
+    }
+
+    zustand.darfBearbeiten = zustand.darfBearbeiten && aufgabe.darfBearbeiten === true;
+    const server = liesZeilen(aufgabe);
+    const hatReihe = zustand.reihe.length > 0;
+    const istFremd = server.some(function (eintrag) {
+      const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
+      if (lokal === undefined) {
+        return true;
+      }
+
+      const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
+      return !hatAktion && !lokal.ausstehend && eintrag.version > lokal.version;
+    });
+    const behalteReihenfolge = zustand.reihe.some(aktion => aktion.art === "verschieben") || zustand.ziehen !== null;
+    const neu = server.map(function (eintrag) {
+      const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
+      const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
+      if (lokal !== undefined && hatAktion) {
+        return lokal;
+      }
+
+      return Object.assign({}, lokal, eintrag);
+    });
+    const ausstehende = zustand.zeilen.filter(zeile => zeile.ausstehend && !server.some(eintrag => eintrag.id === zeile.id));
+    let reihenfolge = neu.concat(ausstehende);
+    if (behalteReihenfolge) {
+      const bekannte = zustand.zeilen.filter(zeile => reihenfolge.some(eintrag => eintrag.id === zeile.id)).map(zeile => reihenfolge.find(eintrag => eintrag.id === zeile.id));
+      const neuHinzu = reihenfolge.filter(eintrag => !bekannte.includes(eintrag));
+      reihenfolge = bekannte.concat(neuHinzu);
+    }
+
+    zustand.zeilen = reihenfolge;
+    if (istFremd && zustand.entwurf !== null) {
+      zustand.geaendertHinweis = true;
+    }
+
+    if (hatReihe && zustand.angehalten) {
+      zustand.geaendertHinweis = zustand.geaendertHinweis && zustand.entwurf !== null;
+    }
+
+    zeichne(null);
+  }
+
+  async function liesNach() {
+    const auftrag = zustand;
+    const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+    if (zustand !== auftrag || antwort.status !== 200) {
+      return;
+    }
+
+    beiNeuemStand(antwort.inhalt);
+  }
+
+  // ---------- Fokus ----------
+
+  function merkeFokus() {
+    const aktivDomElement = document.activeElement;
+    if (aktivDomElement === null || !zustand.platz.contains(aktivDomElement)) {
+      return null;
+    }
+
+    if (aktivDomElement.id === "aufgabe-teilaufgaben-eingabe") {
+      return { art: "eingabe", auswahl: [aktivDomElement.selectionStart, aktivDomElement.selectionEnd] };
+    }
+
+    const zeilenDomElement = aktivDomElement.closest("[data-teilaufgabe]");
+    if (zeilenDomElement === null) {
+      return null;
+    }
+
+    const id = zeilenDomElement.dataset.teilaufgabe;
+    const hatEditor = aktivDomElement.closest(".teilaufgaben-editor") !== null;
+    if (hatEditor && aktivDomElement.tagName === "INPUT") {
+      return { art: "entwurf", id: id, auswahl: [aktivDomElement.selectionStart, aktivDomElement.selectionEnd] };
+    }
+
+    const rolle = Array.from(aktivDomElement.classList).find(klasse => klasse.startsWith("teilaufgaben-"));
+    if (rolle === "teilaufgaben-griff") {
+      return { art: "griff", id: id };
+    }
+
+    if (rolle === "teilaufgaben-stift") {
+      return { art: "stift", id: id };
+    }
+
+    if (rolle === "teilaufgaben-kaestchen") {
+      return { art: "kaestchen", id: id };
+    }
+
+    return null;
+  }
+
+  function setzeFokus(ziel) {
+    if (ziel === null || ziel === undefined) {
+      return;
+    }
+
+    let domElement = null;
+    if (ziel.art === "eingabe") {
+      domElement = teil("aufgabe-teilaufgaben-eingabe");
+    } else if (ziel.art === "entwurf") {
+      domElement = zustand.platz.querySelector(".teilaufgaben-editor input[type=text]");
+    } else if (ziel.art === "konflikt") {
+      domElement = zustand.platz.querySelector(".teilaufgaben-konflikt [role=alert]");
+    } else if (ziel.art === "zeile-oder-stift") {
+      domElement = zustand.platz.querySelector(".teilaufgaben-erneut, .teilaufgaben-stift, .teilaufgaben-kaestchen");
+    } else {
+      domElement = zustand.platz.querySelector("#" + idDe({ id: ziel.id }, ziel.art));
+    }
+
+    if (domElement === null && ziel.id) {
+      domElement = zustand.platz.querySelector("#" + idDe({ id: ziel.id }, "stift"));
+    }
+
+    if (domElement === null) {
+      domElement = teil("aufgabe-teilaufgaben-eingabe");
+    }
+
+    if (domElement !== null) {
+      domElement.focus({ preventScroll: true });
+      if (ziel.auswahl && typeof domElement.setSelectionRange === "function") {
+        domElement.setSelectionRange(ziel.auswahl[0], ziel.auswahl[1]);
+      }
+    }
+  }
+
+  // ---------- Esc, Schließen ----------
+
+  function beiEsc() {
+    if (zustand === null) {
+      return false;
+    }
+
+    const aktivDomElement = document.activeElement;
+    const liegtImAbschnitt = aktivDomElement !== null && zustand.platz.contains(aktivDomElement);
+    if (!liegtImAbschnitt) {
+      return false;
+    }
+
+    if (zustand.rueckfrage !== null) {
+      bearbeiteWeiter();
+      return true;
+    }
+
+    if (zustand.ziehen !== null) {
+      zustand.ziehen = null;
+      zeichne(null);
+      return true;
+    }
+
+    const imEditor = aktivDomElement.closest(".teilaufgaben-editor") !== null;
+    if (imEditor && zustand.entwurf !== null) {
+      if (zustand.entwurf.konflikt !== null) {
+        ladeNeu(zustand.zeilen.find(zeile => zeile.id === zustand.entwurf.id), zustand.entwurf);
+        return true;
+      }
+
+      verwirfEntwurf();
+      return true;
+    }
+
+    return false;
+  }
+
+  function hatUngesendetes() {
+    return zustand !== null && zustand.reihe.length > 0;
+  }
+
+  // ✕, Zurück-Taste und Aufgabenwechsel: ein Entwurf oder ungesendete Aktionen halten das Fenster mit „Entwurf verwerfen?“ auf.
+  function haeltAuf(weiter) {
+    if (zustand === null) {
+      return false;
+    }
+
+    const hatEntwurf = zustand.entwurf !== null && (zustand.entwurf.text !== zustand.entwurf.original || zustand.entwurf.sendet);
+    if (!hatEntwurf && !hatUngesendetes()) {
+      return false;
+    }
+
+    zustand.rueckfrage = weiter;
+    const entscheidungDomElement = document.createElement("div");
+    entscheidungDomElement.className = "beschr-entscheidung teilaufgaben-entscheidung";
+    entscheidungDomElement.setAttribute("role", "group");
+    entscheidungDomElement.setAttribute("aria-labelledby", "aufgabe-teilaufgaben-rueckfrage");
+    const frageDomElement = document.createElement("h4");
+    frageDomElement.id = "aufgabe-teilaufgaben-rueckfrage";
+    frageDomElement.textContent = WORTLAUT.rueckfrage;
+    const textDomElement = document.createElement("p");
+    textDomElement.textContent = hatUngesendetes() ? WORTLAUT.rueckfrageAktion : WORTLAUT.rueckfrageEntwurf;
+    const weiterDomElement = baueTextknopf("aufgabe-teilaufgaben-weiter", WORTLAUT.weiter, bearbeiteWeiter);
+    const verwerfenDomElement = baueTextknopf("aufgabe-teilaufgaben-verwerfen", WORTLAUT.entwurfVerwerfen, fuehreWunschAus);
+    entscheidungDomElement.append(frageDomElement, textDomElement, weiterDomElement, verwerfenDomElement);
+    teil("aufgabe-teilaufgaben-rueckfrageplatz").replaceChildren(entscheidungDomElement);
+    weiterDomElement.focus();
+    return true;
+  }
+
+  function bearbeiteWeiter() {
+    zustand.rueckfrage = null;
+    teil("aufgabe-teilaufgaben-rueckfrageplatz").replaceChildren();
+    setzeFokus(zustand.entwurf !== null ? { art: "entwurf" } : { art: "eingabe" });
+  }
+
+  function fuehreWunschAus() {
+    const weiter = zustand.rueckfrage;
+    zustand.lauf += 1;
+    zustand.reihe = [];
+    zustand.entwurf = null;
+    zustand.rueckfrage = null;
+    weiter();
+  }
+
+  kanbanE.aufgabenfenster.abschnitt({ name: "teilaufgaben", reihenfolge: 20, zeige: zeige, vergiss: vergiss, beiEsc: beiEsc, haeltAuf: haeltAuf,
+    beiNeuemStand: beiNeuemStand });
+  kanbanE.aufgabeTeilaufgaben = { pruefeText: pruefeText };
+}());

@@ -229,14 +229,14 @@ muster = "Source/KanbanE.Web/wwwroot/markdown.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "KommentareImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "KommentareImBrowserTests", "TeilaufgabenImBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/markdown-info.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/markdown-senke.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "TeilaufgabenImBrowserTests"]
 [[regeln]]
 muster = "Werkzeuge/Tests/markdown-info.test.cjs"
 wirkung = "kern"
