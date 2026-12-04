@@ -11,7 +11,7 @@ public enum Leseausfall
 }
 
 // Browser-Treiber des Aufgabenfensters (R00042, Artboard D0011): kennt als einziger Selektoren, Rollen und den Pfad des Lesewegs.
-internal sealed class Aufgabenfenster(IPage seite, IBrowserContext kontext)
+internal sealed partial class Aufgabenfenster(IPage seite, IBrowserContext kontext)
 {
     private const string Leseweg = "**/api/aufgaben/*";
 
