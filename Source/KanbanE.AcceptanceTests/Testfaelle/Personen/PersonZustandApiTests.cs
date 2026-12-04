@@ -72,6 +72,40 @@ public sealed class PersonZustandApiTests
     }
 
     [Test]
+    public async Task K4_L4_L5_L6_L7_Wenn_Stillgelegte_neu_zustaendig_werden_sollen_dann_400_mit_genau_den_gesendeten_Kuerzeln_und_nichts_wird_geschrieben()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        await welt.LegeStillAsync(welt.Mi, "entw");
+        await welt.LegeStillAsync(welt.Superadmin, "hk");
+        var vorher = await welt.StandAsync();
+
+        var eine = await welt.LegeAufgabeAnAsync(welt.Mi, "Testfall schreiben", "mi", "entw");
+        var zwei = await welt.LegeAufgabeAnAsync(welt.Mi, "Zwei", "mi", "entw", "hk");
+        var reihenfolge = await welt.LegeAufgabeAnAsync(welt.Mi, "Reihenfolge", "hk", "arch", "entw", "hk");
+        var geloeschterBenutzer = await welt.LegeAufgabeAnAsync(welt.Mi, "Benutzer weg", "mi", "tk");
+        var unbekanntVorStillgelegt = await welt.LegeAufgabeAnAsync(welt.Mi, "Gemischt", "zz", "entw");
+        var ohneRecht = await welt.LegeAufgabeAnAsync(welt.Jb, "Ohne Recht", "entw");
+
+        Assert.That((eine.Status, eine.Inhalt), Is.EqualTo((400, """{"fehler":"zustaendige.stillgelegt","kuerzel":["entw"]}""")));
+        Assert.That((zwei.Status, zwei.Inhalt), Is.EqualTo((400, """{"fehler":"zustaendige.stillgelegt","kuerzel":["entw","hk"]}""")));
+        Assert.That(reihenfolge.Inhalt, Is.EqualTo("""{"fehler":"zustaendige.stillgelegt","kuerzel":["hk","entw"]}"""), "Eingabereihenfolge, ohne Dublette");
+        Assert.That(geloeschterBenutzer.Inhalt, Is.EqualTo("""{"fehler":"zustaendige.stillgelegt","kuerzel":["tk"]}"""), "die Person eines gelöschten Benutzers ist stillgelegt");
+        PersonZustand.PruefeAbgewiesen(unbekanntVorStillgelegt, 400, "zustaendige.unbekannt");
+        PersonZustand.PruefeAbgewiesen(ohneRecht, 403, "recht.fehlt");
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher), "keine Aufgabe, keine Zuständigkeit, keine verbrauchte Nummer");
+        PruefeKoepfe(eine);
+
+        await welt.HoleZurueckAsync(welt.Mi, "entw");
+        var kontrolle = await welt.LegeAufgabeAnAsync(welt.Mi, "Testfall schreiben", "mi", "entw");
+        Assert.That(kontrolle.Status, Is.EqualTo(201), "Positivkontrolle: nach dem Zurückholen gelingt derselbe Aufruf");
+
+        var karte = await welt.AendereTitelAsync(welt.Mi, PersonZustand.Karte, "Login repariert");
+        await welt.LegeStillAsync(welt.Mi, "arch");
+        Assert.That(karte.Status, Is.EqualTo(200), karte.Inhalt);
+        Assert.That(await welt.ZustaendigeDerKarteAsync(PersonZustand.Karte), Is.EquivalentTo(new[] { "entw", "hk" }), "die bestehende Zuständigkeit bleibt bei jeder Änderung");
+    }
+
+    [Test]
     public async Task K2_A1_A3_A10_Wenn_Recht_und_Benutzerstand_geprueft_werden_dann_gilt_Agent_jeder_Mensch_nur_der_Superadmin_und_Person_mit_Benutzer_niemand()
     {
         await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();

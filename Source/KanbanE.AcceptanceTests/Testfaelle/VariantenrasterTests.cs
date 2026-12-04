@@ -14,7 +14,7 @@ public sealed class VariantenrasterTests
     {
         Assert.That(EigenesPasswortImBehaelterBrowserTests.Faelle().Count(), Is.EqualTo(56), "Passwort");
         Assert.That(BoardWechselnImBrowserTests.SuchausgaengeUndSchliesswege.Count(), Is.EqualTo(37), "Boardwechsel");
-        Assert.That(AufgabeAnlegenImBrowserTests.AusgangMalSchliessversuchMalRolle().Count(), Is.EqualTo(27), "Aufgabe");
+        Assert.That(AufgabeAnlegenImBrowserTests.AusgangMalSchliessversuchMalRolle().Count(), Is.EqualTo(28), "Aufgabe: 27 und das Mitglied „stillgelegt“ der Klasse Zuständige");
     }
 
     [Test]
@@ -44,6 +44,7 @@ public sealed class VariantenrasterTests
                 Achsenwert<Aufgabenausgang>(fall, 0)),
             [""], new[] { false, true },
             (Aufgabenausgang.ZustaendigeUnbekannt, Aufgabenausgang.ZustaendigeUngueltig),
+            (Aufgabenausgang.ZustaendigeUnbekannt, Aufgabenausgang.ZustaendigeStillgelegt),
             (Aufgabenausgang.Netzabbruch, Aufgabenausgang.Fristablauf));
     }
 

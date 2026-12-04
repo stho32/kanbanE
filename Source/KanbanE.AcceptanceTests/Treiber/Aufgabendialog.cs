@@ -11,14 +11,15 @@ public enum Aufgabenausgang
     ZustaendigeUngueltig,
     Serverfehler,
     Netzabbruch,
-    Fristablauf
+    Fristablauf,
+    ZustaendigeStillgelegt
 }
 
 internal static class Aufgabenausgangsklasse
 {
     public static Aufgabenausgang Fuer(Aufgabenausgang ausgang) => ausgang switch
     {
-        Aufgabenausgang.ZustaendigeUnbekannt or Aufgabenausgang.ZustaendigeUngueltig
+        Aufgabenausgang.ZustaendigeUnbekannt or Aufgabenausgang.ZustaendigeUngueltig or Aufgabenausgang.ZustaendigeStillgelegt
             => Aufgabenausgang.ZustaendigeUnbekannt,
         Aufgabenausgang.Netzabbruch or Aufgabenausgang.Fristablauf => Aufgabenausgang.Netzabbruch,
         Aufgabenausgang.Angelegt or Aufgabenausgang.TitelUngueltig or Aufgabenausgang.Serverfehler => ausgang,
@@ -214,6 +215,25 @@ internal sealed class Aufgabendialog(IPage seite)
         await Assertions.Expect(Zustaendige).ToHaveValueAsync(kuerzel);
         await Assertions.Expect(Zustaendige).ToBeFocusedAsync();
     }
+
+    // Die Kürzel stehen einzeln in Festbreite (bdi.mono), in der Reihenfolge der Antwort; der Rest der Meldung ist Text.
+    public async Task ZeigtStillgelegteAsync(string[] kuerzel, string text, string titel, string zustaendige)
+    {
+        await ZeigtZustaendigenfehlerAsync(text, zustaendige);
+        var festbreite = seite.Locator("#aufgabe-zustaendige-fehler bdi.mono");
+        await Assertions.Expect(festbreite).ToHaveCountAsync(kuerzel.Length);
+        Assert.That(await festbreite.AllTextContentsAsync(), Is.EqualTo(kuerzel));
+        Assert.That(await festbreite.First.EvaluateAsync<string>("element => getComputedStyle(element).fontFamily"), Does.Contain("Mono"));
+        await Assertions.Expect(Titel).ToHaveValueAsync(titel);
+        await Assertions.Expect(Anlegen).ToBeEnabledAsync();
+    }
+
+    public Task<bool> MarkeGesetztAsync() => seite.EvaluateAsync<bool>("() => window.__x !== undefined");
+
+    public Task<int> ElementeAusDerMeldungAsync() => seite.Locator("#aufgabe-zustaendige-fehler *").CountAsync();
+
+    public Task AntworteAufAnlegenMitAsync(int status, string json) => seite.RouteAsync(Pfad, route =>
+        route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = json }));
 
     public async Task ZeigtFehlschlagAsync(string text, string titel)
     {

@@ -60,6 +60,21 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
         }
     }
 
+    // Ausgangszustand über die Wege der Anwendung: Agent anlegen, dann stilllegen (R00054).
+    public async Task GegebenEinStillgelegterAgentAsync(string kuerzel, string name)
+    {
+        var angelegt = await new PersonenApi(Instanz, Superadmin).SendeAsync(JsonSerializer.Serialize(new { kuerzel, name, art = "agent" }), Superadmin);
+        PersonenApi.PruefeAngelegt(angelegt, kuerzel, name, "agent");
+        var still = await Instanz.SendeAsync(ZustandApi.Setze(kuerzel, ZustandApi.Stillgelegt, Superadmin));
+        Assert.That(still.Status, Is.EqualTo(200), still.Inhalt);
+    }
+
+    public async Task GegebenDerAgentIstZurueckgeholtAsync(string kuerzel)
+    {
+        var zurueck = await Instanz.SendeAsync(ZustandApi.Setze(kuerzel, ZustandApi.Aktiv, Superadmin));
+        Assert.That(zurueck.Status, Is.EqualTo(200), zurueck.Inhalt);
+    }
+
     public async Task<string> MiAsync() => await AngemeldetAsync(_anmeldenameVonMi, AnmeldenUndAbmelden.PasswortVonMi);
 
     public async Task<string> JbAsync() => await AngemeldetAsync(Jb, PasswortVonJb);

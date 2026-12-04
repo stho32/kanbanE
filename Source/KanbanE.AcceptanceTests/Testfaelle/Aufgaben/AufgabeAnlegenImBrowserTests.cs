@@ -11,6 +11,8 @@ public sealed class AufgabeAnlegenImBrowserTests
 {
     private const string ZuErledigen = "Zu erledigen";
     private const string Fehlgeschlagen = "Die Aufgabe konnte nicht angelegt werden.";
+    private const string EinzahlMeldung = "entw ist stillgelegt und kann nicht zuständig werden. Entferne das Kürzel oder wähle eine andere Person.";
+    private const string MehrzahlMeldung = "entw, hk sind stillgelegt und können nicht zuständig werden. Entferne die Kürzel oder wähle andere Personen.";
     private const string Unbestaetigt = "Die Aufgabe konnte nicht bestätigt werden. Sie kann trotzdem angelegt worden sein.";
 
     // Derselbe Testfall gegen den Browser- und den API-Treiber (Leitplanke 10).
@@ -265,6 +267,58 @@ public sealed class AufgabeAnlegenImBrowserTests
         Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero);
     }
 
+    [Test]
+    public async Task Wenn_entw_und_hk_stillgelegt_sind_dann_steht_am_Feld_Zustaendige_die_Meldung_in_Einzahl_und_Mehrzahl_und_Titel_und_Kuerzel_bleiben()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await fall.GegebenEinStillgelegterAgentAsync("entw", "Entwickler");
+        await fall.GegebenEinStillgelegterAgentAsync("hk", "Hanna Kurz");
+        await using var seite = await fall.GegebenMiImBrowserAufEntwicklungAsync();
+        var dialog = seite.Aufgabendialog;
+        await dialog.ZaehleAnlegeanfragenAsync();
+        await dialog.OeffneMitNAsync();
+        await dialog.TippeTitelAsync("Testfall schreiben");
+
+        await dialog.SetzeZustaendigeAsync("mi, entw");
+        await dialog.LegeAnAsync();
+        await dialog.ZeigtStillgelegteAsync(["entw"], EinzahlMeldung, "Testfall schreiben", "mi, entw");
+        await dialog.SetzeZustaendigeAsync("mi, entw, hk");
+        await dialog.LegeAnUndLasseOffenAsync();
+        await dialog.ZeigtStillgelegteAsync(["entw", "hk"], MehrzahlMeldung, "Testfall schreiben", "mi, entw, hk");
+
+        Assert.That(await fall.AnzahlImKopfAsync(ZuErledigen), Is.Zero, "es entstand keine Aufgabe");
+        Assert.That(dialog.Anlegeanfragen, Is.EqualTo(2));
+        await fall.GegebenDerAgentIstZurueckgeholtAsync("entw");
+        await fall.GegebenDerAgentIstZurueckgeholtAsync("hk");
+        await dialog.SetzeZustaendigeAsync("mi, entw");
+        await dialog.LegeAnAsync();
+        await dialog.IstZuAsync();
+        await seite.Boardsicht.ZeigtAufgabenAsync(0, ("#1", "Testfall schreiben", "entw mi"));
+    }
+
+    [Test]
+    public async Task Wenn_die_Antwort_Kuerzel_mit_Markup_nennt_dann_stehen_sie_nur_als_Text_in_der_Meldung()
+    {
+        await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var seite = await fall.GegebenMiImBrowserAufEntwicklungAsync();
+        var dialog = seite.Aufgabendialog;
+        await dialog.AntworteAufAnlegenMitAsync(400, """{"fehler":"zustaendige.stillgelegt","kuerzel":["<img src=x onerror=window.__x=1>","k2",7,null,""]}""");
+        await dialog.OeffneMitNAsync();
+        await dialog.TippeTitelAsync("Login reparieren");
+
+        await dialog.LegeAnAsync();
+
+        await dialog.ZeigtStillgelegteAsync(["<img src=x onerror=window.__x=1>", "k2"],
+            "<img src=x onerror=window.__x=1>, k2 sind stillgelegt und können nicht zuständig werden. Entferne die Kürzel oder wähle andere Personen.",
+            "Login reparieren", "mi");
+        Assert.That(await dialog.MarkeGesetztAsync(), Is.False);
+        Assert.That(await dialog.ElementeAusDerMeldungAsync(), Is.EqualTo(2), "nur die zwei bdi-Elemente, kein Element aus dem Text der Antwort");
+        await dialog.HebeAbfangenAufAsync();
+        await dialog.AntworteAufAnlegenMitAsync(400, """{"fehler":"zustaendige.stillgelegt"}""");
+        await dialog.LegeAnAsync();
+        await dialog.ZeigtZustaendigenfehlerAsync("Mindestens eine Person ist stillgelegt und kann nicht zuständig werden. Entferne ihr Kürzel oder wähle eine andere Person.", "mi");
+    }
+
     private enum Sichtbar
     {
         Mi,
@@ -281,6 +335,11 @@ public sealed class AufgabeAnlegenImBrowserTests
         Aufgabenausgang ausgang, Schliessversuch versuch, bool superadmin)
     {
         await using var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        if (ausgang == Aufgabenausgang.ZustaendigeStillgelegt)
+        {
+            await fall.GegebenEinStillgelegterAgentAsync("entw", "Entwickler");
+        }
+
         await using var seite = await OeffneAsync(fall, superadmin);
         var dialog = seite.Aufgabendialog;
         var kuerzel = "mi";
@@ -362,6 +421,9 @@ public sealed class AufgabeAnlegenImBrowserTests
             case Aufgabenausgang.ZustaendigeUngueltig:
                 await dialog.ZeigtZustaendigenfehlerAsync("Höchstens 20 Kürzel.", ZustaendigeFuer(ausgang, kuerzel));
                 break;
+            case Aufgabenausgang.ZustaendigeStillgelegt:
+                await dialog.ZeigtStillgelegteAsync(["entw"], EinzahlMeldung, titel, ZustaendigeFuer(ausgang, kuerzel));
+                break;
             case Aufgabenausgang.Serverfehler:
                 await dialog.ZeigtFehlschlagAsync(Fehlgeschlagen, titel);
                 await dialog.FokusIstAsync("#aufgabe-erneut");
@@ -396,6 +458,7 @@ public sealed class AufgabeAnlegenImBrowserTests
     {
         Aufgabenausgang.ZustaendigeUnbekannt => kuerzel + ", xy",
         Aufgabenausgang.ZustaendigeUngueltig => string.Join(", ", Enumerable.Range(1, 21).Select(nummer => $"k{nummer}")),
+        Aufgabenausgang.ZustaendigeStillgelegt => kuerzel + ", entw",
         _ => kuerzel
     };
 

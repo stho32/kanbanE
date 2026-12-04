@@ -1,7 +1,10 @@
+using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.IntegrationTests.Benutzer;
 using KanbanE.BL.Boards;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse;
+using KanbanE.BL.IntegrationTests.Boards;
 using KanbanE.BL.IntegrationTests.Aufgaben.Lesen;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 
@@ -66,6 +69,21 @@ internal sealed class Zustandswelt : IAsyncDisposable
 
     public Task<Guid> LegeAufgabeAnAsync(string titel, params string[] zustaendige) =>
         _aufgaben.LegeAnAsync(Entwicklung, titel, Spalte, zustaendige);
+
+    public async Task<Aufgabenanlageergebnis> VersucheAufgabeAsync(AngemeldeterBenutzer anleger, string titel, params string[] zustaendige)
+    {
+        var anfrage = new Aufgabenanfrage(titel, Entwicklung.Slug, zustaendige, Boardwelt.Spalte(Entwicklung, Spalte).Id);
+        return await NeuerAnleger().AusfuehrenAsync(anleger, anfrage);
+    }
+
+    public AufgabeAnlegen NeuerAnleger() => new(Verbindung, Uhr, new LeererEreignisverteiler(), Guid.NewGuid);
+
+    // Aufgaben, Nummernzähler und Aufgabenereignisse: was ein abgewiesenes Anlegen nie berühren darf.
+    public async Task<string> AnlagestandAsync() =>
+        (string?)await Datenbank.LiesWertAsync(Verbindung, """
+            SELECT CONCAT((SELECT COUNT(*) FROM dbo.Aufgabe), '|', (SELECT COUNT(*) FROM dbo.AufgabeZustaendige), '|',
+                          (SELECT ISNULL(SUM(Letzte), 0) FROM dbo.Nummernkreis), '|', (SELECT COUNT(*) FROM dbo.AufgabeEreignis));
+            """) ?? "";
 
     public Task<T> InTransaktionAsync<T>(Func<SqlTransaktion, Task<T>> aktion) =>
         new SqlZugriff().MitVerbindungAsync(Verbindung, sql => sql.InTransaktionAsync(aktion, default));

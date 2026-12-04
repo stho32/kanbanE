@@ -10,4 +10,5 @@ public abstract record Aufgabenanlageergebnis
     public sealed record OhneBearbeitungsrecht(int BoardId) : Aufgabenanlageergebnis;
     public sealed record UnzulaessigeSpalte(int BoardId) : Aufgabenanlageergebnis;
     public sealed record UnbekannteZustaendige(int BoardId, Kuerzelliste Kuerzel) : Aufgabenanlageergebnis;
+    public sealed record StillgelegteZustaendige(int BoardId, Kuerzelliste Kuerzel) : Aufgabenanlageergebnis;
 }

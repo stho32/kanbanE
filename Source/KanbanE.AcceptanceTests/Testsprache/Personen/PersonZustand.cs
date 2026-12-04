@@ -108,6 +108,9 @@ internal sealed class PersonZustand : IAsyncDisposable
     public Task<Apiantwort> LegeAufgabeAnAsync(string cookie, string titel, params string[] zustaendige) =>
         _aufgaben.LegeAnAsync(cookie, titel, Board, zustaendige);
 
+    public Task<Apiantwort> AendereTitelAsync(string cookie, string titel, string neuerTitel) =>
+        _instanz.SendeAsync(new Apianfrage(HttpMethod.Patch, $"/api/aufgaben/{_aufgabenJeTitel[titel]:D}", JsonSerializer.Serialize(new { titel = neuerTitel }), Json, cookie));
+
     public async Task<IReadOnlyList<string>> ZustaendigeDerKarteAsync(string titel)
     {
         var antwort = await _aufgaben.LiesAsync(Mi, _aufgabenJeTitel[titel].ToString("D"));

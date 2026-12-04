@@ -9,6 +9,7 @@
 .dlg .meldung:focus{outline:2px solid var(--kd-text);outline-offset:2px}
 .inp.mono-in{font-family:var(--kd-mono);font-size:12px}
 .fehler-text{margin:-8px 0 0;font-size:12px;color:var(--kd-status-error-ink)}
+.fehler-text .mono{font-family:var(--kd-mono);unicode-bidi:isolate;overflow-wrap:anywhere}
 .status-zeile{margin:0;padding:6px 8px;border:1px solid var(--kd-line);background:var(--kd-sunken);font-size:12px}
 .tastenzeile{margin:0;font-size:11px;line-height:1.9;color:var(--kd-muted)}
 .dlg-fuss{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--kd-line);background:var(--kd-sunken)}

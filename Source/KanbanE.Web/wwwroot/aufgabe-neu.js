@@ -177,6 +177,11 @@
       return;
     }
 
+    if (antwort.status === 400 && fehler === "zustaendige.stillgelegt") {
+      zeigeFeldfehler(zustaendigeDomElement, "aufgabe-zustaendige-fehler", stillgelegteMeldung(antwort.inhalt.kuerzel));
+      return;
+    }
+
     if (antwort.status === 400 && fehler === "zustaendige.ungueltig") {
       zeigeFeldfehler(zustaendigeDomElement, "aufgabe-zustaendige-fehler", "Höchstens 20 Kürzel.");
       return;
@@ -223,9 +228,39 @@
     return kanbanE.boardsicht.nummerAlsText(aufgabe.nummer, anlegeort.slug);
   }
 
+  // Die Kürzel kommen aus der Antwort und stehen nur als Text, in Festbreite; Einzahl und Mehrzahl nach R00054 (PO #134).
+  function stillgelegteMeldung(kuerzel) {
+    const liste = Array.isArray(kuerzel) ? kuerzel.filter(function (eintrag) {
+      return typeof eintrag === "string" && eintrag !== "";
+    }) : [];
+    if (liste.length === 0) {
+      return "Mindestens eine Person ist stillgelegt und kann nicht zuständig werden. Entferne ihr Kürzel oder wähle eine andere Person.";
+    }
+
+    const knoten = [];
+    liste.forEach(function (eintrag, stelle) {
+      if (stelle > 0) {
+        knoten.push(", ");
+      }
+
+      const kuerzelDomElement = document.createElement("bdi");
+      kuerzelDomElement.className = "mono";
+      kuerzelDomElement.textContent = eintrag;
+      knoten.push(kuerzelDomElement);
+    });
+    if (liste.length === 1) {
+      knoten.push(" ist stillgelegt und kann nicht zuständig werden. Entferne das Kürzel oder wähle eine andere Person.");
+    } else {
+      knoten.push(" sind stillgelegt und können nicht zuständig werden. Entferne die Kürzel oder wähle andere Personen.");
+    }
+
+    return knoten;
+  }
+
+  // Der Text ist eine Zeichenkette oder eine Liste aus Text und Elementen (nie HTML).
   function zeigeFeldfehler(feldDomElement, fehlerId, text) {
     const fehlerDomElement = document.getElementById(fehlerId);
-    fehlerDomElement.textContent = text;
+    fehlerDomElement.replaceChildren(...[].concat(text));
     fehlerDomElement.hidden = false;
     feldDomElement.setAttribute("aria-invalid", "true");
     feldDomElement.setAttribute("aria-describedby", fehlerId);

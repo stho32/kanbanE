@@ -20,6 +20,9 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
     private readonly EreignisRepository _ereignisse = new();
     private readonly NummernkreisRepository _nummernkreise = new();
 
+    // Haltepunkt für Wettlaufproben: nach der Auflösung der Zuständigen, vor dem Schreiben ihrer Zuständigkeit (Angriffsmatrix I0134 W1).
+    internal Func<Task> NachDerAufloesung { get; init; } = () => Task.CompletedTask;
+
     public async Task<Aufgabenanlageergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Aufgabenanfrage anfrage, CancellationToken ct = default)
     {
         var geprueft = PruefeEingabe(anfrage);
@@ -89,10 +92,17 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         }
 
         var zustaendige = await _personen.LoeseKuerzelAufAsync(tx, eingabe.Zustaendige.AlsListe(), ct);
+        await NachDerAufloesung();
         var sindUnbekannteDabei = zustaendige.Unbekannte.Count > 0;
         if (sindUnbekannteDabei)
         {
             return new Gespeichert(new Aufgabenanlageergebnis.UnbekannteZustaendige(boardId, new Kuerzelliste(zustaendige.Unbekannte)), null);
+        }
+
+        var sindStillgelegteDabei = zustaendige.Stillgelegte.Count > 0;
+        if (sindStillgelegteDabei)
+        {
+            return new Gespeichert(new Aufgabenanlageergebnis.StillgelegteZustaendige(boardId, new Kuerzelliste(zustaendige.Stillgelegte)), null);
         }
 
         var id = neueKennung();

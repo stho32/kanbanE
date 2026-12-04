@@ -49,11 +49,18 @@ public sealed partial class PersonenRepository
 
     // Kürzel bestehen nur aus Kleinbuchstaben und Ziffern; der Binärvergleich unterscheidet Groß- und Kleinschreibung.
     // SQL Server füllt beim Vergleich mit Leerzeichen auf, auch unter BIN2: erst die gleiche Länge macht „mi “ zu einem fremden Kürzel.
+    // HOLDLOCK hält die gelesenen Personen bis zum Ende der Transaktion: unter RCSI sieht ein Lesen ohne Sperre ein Stilllegen nicht,
+    // das zwischen Auflösung und Schreiben der Zuständigkeit committet (Angriffsmatrix I0134 W1). Das Stilllegen wartet stattdessen.
     private const string LiesPersonenZuKuerzeln = """
-        SELECT CAST(j.[key] AS INT), p.Id
+        SELECT CAST(j.[key] AS INT), p.Id,
+               CASE
+                   WHEN p.StillgelegtAm IS NULL
+                   THEN 0
+                   ELSE 1
+               END AS Stillgelegt
           FROM OPENJSON(@Kuerzel) j
-          JOIN dbo.Person         p ON p.Kuerzel COLLATE Latin1_General_100_BIN2 = j.value COLLATE Latin1_General_100_BIN2
-                                   AND DATALENGTH(p.Kuerzel) = DATALENGTH(j.value);
+          JOIN dbo.Person         p WITH (HOLDLOCK) ON p.Kuerzel COLLATE Latin1_General_100_BIN2 = j.value COLLATE Latin1_General_100_BIN2
+                                                   AND DATALENGTH(p.Kuerzel) = DATALENGTH(j.value);
         """;
 
     // Die einzige Auflösung Kürzel → Person: Zuständigkeiten und Ereignis verwenden dieselben Ids.
@@ -61,28 +68,33 @@ public sealed partial class PersonenRepository
     {
         if (kuerzel.Count == 0)
         {
-            return new Kuerzelaufloesung([], []);
+            return new Kuerzelaufloesung([], [], []);
         }
 
         Abfrageparameter[] parameter = [new("@Kuerzel", JsonSerializer.Serialize(kuerzel))];
-        var treffer = await transaktion.LiesAsync(LiesPersonenZuKuerzeln, parameter, leser => (Stelle: leser.GetInt32(0), PersonId: leser.GetInt32(1)), ct);
-        var personIdJeStelle = treffer.ToDictionary(eintrag => eintrag.Stelle, eintrag => eintrag.PersonId);
+        var treffer = await transaktion.LiesAsync(LiesPersonenZuKuerzeln, parameter,
+            leser => (Stelle: leser.GetInt32(0), PersonId: leser.GetInt32(1), IstStillgelegt: leser.GetInt32(2) == 1), ct);
+        var trefferJeStelle = treffer.ToDictionary(eintrag => eintrag.Stelle);
         var personIds = new List<int>();
         var unbekannte = new List<string>();
+        var stillgelegte = new List<string>();
         for (var stelle = 0; stelle < kuerzel.Count; stelle++)
         {
-            var istBekannt = personIdJeStelle.TryGetValue(stelle, out var personId);
-            if (istBekannt)
-            {
-                personIds.Add(personId);
-            }
-            else
+            var istBekannt = trefferJeStelle.TryGetValue(stelle, out var person);
+            if (!istBekannt)
             {
                 unbekannte.Add(kuerzel[stelle]);
+                continue;
+            }
+
+            personIds.Add(person.PersonId);
+            if (person.IstStillgelegt)
+            {
+                stillgelegte.Add(kuerzel[stelle]);
             }
         }
 
-        return new Kuerzelaufloesung(personIds, unbekannte);
+        return new Kuerzelaufloesung(personIds, unbekannte, stillgelegte);
     }
 
     // Vergeben ist jedes Kürzel, das je eine Person trug (Register, B0614): aktuell, abgelöst oder früher das eigene.

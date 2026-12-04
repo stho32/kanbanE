@@ -24,7 +24,7 @@ internal static class Aufgabenendpunkt
         Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, aufgabeAnlegen);
         app.MapPost(Pfad, handler).Beschreibe("Legt eine Aufgabe in einem bearbeitbaren Board an.")
             .BeschreibeKoerper<Aufgabeneingabe>().Produces<Aufgabenantwort>(201)
-            .Fehler(400, "anfrage.ungueltig | titel.ungueltig | board.fehlt | spalte.ungueltig | zustaendige.ungueltig | zustaendige.unbekannt")
+            .Fehler(400, "anfrage.ungueltig | titel.ungueltig | board.fehlt | spalte.ungueltig | zustaendige.ungueltig | zustaendige.unbekannt | zustaendige.stillgelegt")
             .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
@@ -132,6 +132,7 @@ internal static class Aufgabenendpunkt
         Aufgabenanlageergebnis.OhneBoard => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "board.fehlt"),
         Aufgabenanlageergebnis.UnzulaessigeSpalte spalte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "spalte.ungueltig", spalte.BoardId),
         Aufgabenanlageergebnis.UnbekannteZustaendige unbekannte => Weise(kontext, benutzer, StatusCodes.Status400BadRequest, "zustaendige.unbekannt", unbekannte.BoardId),
+        Aufgabenanlageergebnis.StillgelegteZustaendige stillgelegte => WeiseStillgelegteAb(kontext, benutzer, stillgelegte),
         Aufgabenanlageergebnis.OhneBearbeitungsrecht ohneRecht => Weise(kontext, benutzer, StatusCodes.Status403Forbidden, "recht.fehlt", ohneRecht.BoardId),
         Aufgabenanlageergebnis.OhneSichtbaresBoard => Weise(kontext, benutzer, StatusCodes.Status404NotFound, "board.nicht-gefunden"),
         _ => throw new InvalidOperationException("Der Ausgang des Anlegens einer Aufgabe ist unbekannt.")
@@ -148,6 +149,12 @@ internal static class Aufgabenendpunkt
     // Eine übergroße Anfrage ist wie bei den anderen Endpunkten eine Warnung, jede andere Abweisung Information.
     private static IResult Weise(HttpContext kontext, AngemeldeterBenutzer benutzer, int status, string grund, int? boardId = null)
     {
+        ProtokolliereAbweisung(benutzer, status, grund, boardId);
+        return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
+    }
+
+    private static void ProtokolliereAbweisung(AngemeldeterBenutzer benutzer, int status, string grund, int? boardId)
+    {
         object board = KeinBoard;
         if (boardId is int bekannt)
         {
@@ -161,8 +168,24 @@ internal static class Aufgabenendpunkt
         }
 
         Log.Write(stufe, Abgewiesen, benutzer.Id, grund, board, KeineAufgabe);
-        return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
+
+    // Die Antwort nennt genau die gesendeten, formgeprüften Kürzel in Eingabereihenfolge: kein Name, keine Id, kein Zustand anderer Personen.
+    private static IResult WeiseStillgelegteAb(HttpContext kontext, AngemeldeterBenutzer benutzer, Aufgabenanlageergebnis.StillgelegteZustaendige stillgelegte)
+    {
+        const string grund = "zustaendige.stillgelegt";
+        ProtokolliereAbweisung(benutzer, StatusCodes.Status400BadRequest, grund, stillgelegte.BoardId);
+        Abweisung.Merke(kontext, grund);
+        var kuerzel = new List<string>(stillgelegte.Kuerzel.Kuerzelanzahl);
+        foreach (var eintrag in stillgelegte.Kuerzel)
+        {
+            kuerzel.Add(eintrag);
+        }
+
+        return Results.Json(new Stillgelegtenantwort(grund, kuerzel), statusCode: StatusCodes.Status400BadRequest);
+    }
+
+    private sealed record Stillgelegtenantwort(string Fehler, IReadOnlyList<string> Kuerzel);
 
     private sealed record Aufgabeneingabe([property: JsonRequired] string Titel, [property: JsonRequired] string Board,
         IReadOnlyList<string>? Zustaendige = null, int? Spalte = null);
