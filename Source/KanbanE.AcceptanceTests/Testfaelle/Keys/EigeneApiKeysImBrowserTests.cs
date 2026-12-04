@@ -351,7 +351,10 @@ public sealed class EigeneApiKeysImBrowserTests
         await Expect(maske.Namensfeld).ToBeFocusedAsync();
         Assert.That(await maske.Namensfeld.InputValueAsync(), Is.EqualTo("  factory  "));
         await Expect(maske.Dialogmeldung).ToBeHiddenAsync();
-        Assert.That(await Alltext(maske), Does.Not.Contain("key.name-vergeben").And.Not.Contain("name.ungueltig").And.Not.Contain("409"));
+        var dialogtext = await maske.Dialog.InnerTextAsync();
+        Assert.That(dialogtext, Does.Not.Contain("key.name-vergeben")
+            .And.Not.Contain("name.ungueltig")
+            .And.Not.Match(@"\b[1-5][0-9][0-9]\b"));
 
         await maske.Namensfeld.FillAsync("sensor");
         await maske.AnlegenKnopf.ClickAsync();
