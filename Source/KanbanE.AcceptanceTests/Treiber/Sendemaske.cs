@@ -20,7 +20,7 @@ internal sealed partial class Sendemaske(IPage seite)
     private sealed record Weg(string Name, string Route, string Dialog, string Knopf, string Pfad, string Methode,
         string? Eingabetaste = null, string? Feld = null);
 
-    private static readonly Weg[] Wege =
+    private static Weg[] Wege =>
     [
         new("Benutzer anlegen", "instanz/benutzer", "#benutzer-anlegen-dialog", "#benutzer-anlegen", "/api/benutzer", "POST", Enter, "#benutzer-name"),
         new("Passwort neu setzen", "instanz/benutzer", "#benutzer-neusetzen-dialog", "#benutzer-neusetzen-senden", "/api/benutzer/jb/passwort", "PUT", Enter, "#benutzer-neues-passwort"),
