@@ -66,21 +66,23 @@ In Klammern steht die vorgeschlagene Testebene, die endgültige nennt der entwic
 
 ### Unabhängig vom Testport
 
-- [ ] **K1 Port mit „409“** (Browser-E2E; Probe in einer Kopie)
+- [x] **K1 Port mit „409“** (Browser-E2E; Probe in einer Kopie)
   - Gegeben `mi` hat den Key „factory“ und die Testinstanz läuft auf Port 22409 (in der Kopie `FreierPort.Ermittle` mit den Kandidaten `[22409]` statt der Mischung), wenn `mi` „  factory  “ anlegt, dann ist der Testfall grün.
   - Heute rot (Probe des planer 2026-12-03, Variante V1): `Expected: … not String containing "409"`, `But was: "kanbanE⏎127.0.0.1:22409⏎…"`. Auf zufälligem Port heute grün (V0). Mit der Probe-Fassung unten grün auf 22409 (V4) und auf zufälligem Port (V7).
   - Zählung: 20 der 10 000 Testports 20000–29999 enthalten „409“ (22409, 24090–24099, …), also wird heute etwa jeder 500. Lauf dieses Testfalls zufällig rot. Gezählt, nicht gemessen.
 
 ### Rot bei falschem Status oder sichtbarem Code
 
-- [ ] **K2 Status am Antwortobjekt** (Browser-E2E; Mutant in einer Kopie)
+- [x] **K2 Status am Antwortobjekt** (Browser-E2E; Mutant in einer Kopie)
   - Gegeben die Kopie mit dem Mutanten „`Keyanlegeausgang.NameVergeben` → `Status400BadRequest`“ in `Keyendpunkt.cs`, wenn der Testfall läuft, dann ist er rot, auf zufälligem Port und auf Port 22409.
   - Fehlfall: Antwortet der Server mit 409, aber einem anderen Code, bleibt das Sache der Feldmeldung (die Oberfläche zeigt dann „Das Anlegen konnte nicht bestätigt werden …“), K2 deckt den Status.
   - Heute: der Mutant ist auf zufälligem Port schon rot, aber nur über die Feldmeldung (V2). K2 verlangt die Prüfung am Antwortobjekt zusätzlich. Mit der Probe-Fassung auf 22409 rot am Antwortobjekt: `Expected: 409`, `But was: 400` (V5).
-- [ ] **K3 Codefreiheit im Dialog** (Browser-E2E; Mutant in einer Kopie)
+- [x] **K3 Codefreiheit im Dialog** (Browser-E2E; Mutant in einer Kopie)
   - Gegeben die Kopie mit dem Mutanten „nach dem vergebenen Namen hängt der Dialogtitel ‚ (409)‘ an“ in `api-keys.js`, wenn der Testfall läuft, dann ist er rot, auf zufälligem Port und auf Port 22409.
   - Grenze: der Dialog enthält „1 bis 64 Zeichen“; zwei Ziffern und 64 sind kein Statuscode, der Testfall bleibt grün.
   - Heute rot über den Seitentext (V3), aber aus dem falschen Grund mitgeprüft. Mit der Probe-Fassung auf 22409 rot am Dialog: `But was: "Key anlegen (409)…` (V6).
+
+**Baubeleg (2026-12-04):** `EigeneApiKeysImBrowserTests.Wenn_der_name_ungueltig_oder_vergeben_ist_dann_steht_die_meldung_am_feld_und_die_eingabe_bleibt`, gezielt mit `dotnet test --filter` in einer Kopie ausgeführt. V1 (`edc04cca`) scheitert am Seitentext mit `127.0.0.1:22409`. Auf `8d3be4ff` sind V4 (22409, mit Positivkontrolle der weiterhin sichtbaren Instanzadresse) und V7 (zufälliger Port) grün, Exit 0. M1 ist bei beiden Portvarianten rot (V5/V8: `Expected: 409`, `But was: 400`); M2 ist bei beiden rot (V6/V9: `But was: "Key anlegen (409)…`). Alle Mutanten lieferten Exit 1.
 
 ## Proben des planer
 
