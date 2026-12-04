@@ -922,3 +922,10 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-04 | #212 | Auto-Reviews | ux-reviewer | befund | 1 h 10 min | opencode · openai/gpt-6.2-sol · Lauf 212-ux-reviewer-1 · 1,24 $ · Karte gesamt 8,18 $ |
 | 2026-12-04 | #212 | Auto-Reviews | code-reviewer | befund | 15 min | opencode · openai/gpt-6.2-sol · Lauf 212-code-reviewer-2 · 0,96 $ · Karte gesamt 9,14 $ |
 | 2026-12-04 | #212 | Entwicklertest | entwicklertester | bestanden | 18 min | opencode · openai/gpt-6.2-sol · Lauf 212-entwicklertester-1 · 1,30 $ · Karte gesamt 10,44 $ |
+| 2026-12-04 | #212 | Kennzahlen | — | — | 9 h 12 min | Läufe 15 (befund 5, bestanden 9, blockiert 1) · Rollenzeit 8 h 29 min · Wartezeit 25 min · Nacharbeiten 1 · Kosten 10,44 $ · Durchlauf 9 h 12 min |
+| 2026-12-04 | #219 | Nacharbeit | entwickler | befund | 1 h 11 min | claude · sonnet · Lauf 219-entwickler-2 |
+| 2026-12-04 | #221 | Entwicklung | entwickler | bestanden | 20 min | opencode · openai/gpt-6.2-sol · Lauf 221-entwickler-1 · 0,55 $ · Karte gesamt 0,55 $ |
+| 2026-12-04 | #221 | Auto-Reviews | code-reviewer | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 221-code-reviewer-1 · 1,31 $ · Karte gesamt 1,86 $ |
+| 2026-12-04 | #222 | Entwicklung | entwickler | blockiert | 18 min | opencode · openai/gpt-6.2-sol · Lauf 222-entwickler-1 · 1,18 $ · Karte gesamt 1,18 $ |
+| 2026-12-04 | #222 | Entwicklung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 222-product-owner-4 |
+| 2026-12-04 | #222 | Entwicklung | planer | bestanden | 2 min | claude · opus · Lauf 222-planer-3 |
