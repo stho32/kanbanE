@@ -263,7 +263,7 @@ muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests"]
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-*"
 wirkung = "thema"
@@ -276,6 +276,19 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests"]
+# aufgabe-felder.js und aufgabe-herkunft.js lösen das Nachlesen der Karte aus (I0052): KartenmetadatenImBrowserTests läuft mit.
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/aufgabe-felder.js"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["KartenmetadatenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/aufgabe-herkunft.js"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["KartenmetadatenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/aufgabe-*"
 wirkung = "thema"
