@@ -185,6 +185,12 @@
     zaehlerDomElement.className = "teilaufgaben-zaehler";
     zaehlerDomElement.id = "aufgabe-teilaufgaben-zaehler";
     kopfDomElement.append(titelDomElement, zaehlerDomElement);
+    if (!zustand.darfBearbeiten) {
+      const nurLesenDomElement = document.createElement("span");
+      nurLesenDomElement.className = "teilaufgaben-leise teilaufgaben-nurlesen";
+      nurLesenDomElement.textContent = WORTLAUT.nurLesen;
+      kopfDomElement.append(nurLesenDomElement);
+    }
     const hinweisDomElement = document.createElement("p");
     hinweisDomElement.className = "teilaufgaben-hinweis";
     hinweisDomElement.id = "aufgabe-teilaufgaben-hinweis";
@@ -995,6 +1001,11 @@
 
       zustand.ziehen.aktiv = true;
       zeileDomElement.classList.add("ist-gegriffen");
+      const standDomElement = zeileDomElement.querySelector(".teilaufgaben-stand");
+      if (standDomElement !== null) {
+        standDomElement.textContent = WORTLAUT.gegriffen;
+      }
+
       zeigeZiel(bewegung.clientY, zeile);
     };
     const beende = function (ende) {

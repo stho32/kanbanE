@@ -155,6 +155,20 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
         await seite.Mouse.UpAsync();
     }
 
+    public async Task HalteGriffUndZieheAsync(string von, string auf)
+    {
+        var griff = await ZeileMit(von).Locator(".teilaufgaben-griff").BoundingBoxAsync();
+        var ziel = await ZeileMit(auf).BoundingBoxAsync();
+        await seite.Mouse.MoveAsync(griff!.X + griff.Width / 2, griff.Y + griff.Height / 2);
+        await seite.Mouse.DownAsync();
+        await seite.Mouse.MoveAsync(griff.X + griff.Width / 2, ziel!.Y + ziel.Height * 0.25f, new() { Steps = 6 });
+    }
+
+    public Task LasseDieMausLosAsync() => seite.Mouse.UpAsync();
+
+    public async Task ZeigtZeilenstandAsync(string text, string stand) =>
+        await Assertions.Expect(ZeileMit(text).Locator(".teilaufgaben-stand")).ToHaveTextAsync(stand);
+
     // Zählt alle Anfragen an die Teilaufgabenwege und die gleichzeitig laufenden; `ausgang` je Anfrage stellt der Aufrufer (null = echt).
     public async Task BeobachteAsync(int verzoegerungInMillisekunden, Func<string, int, string?, Task<Teilaufgabenausgang?>>? ausgang = null)
     {

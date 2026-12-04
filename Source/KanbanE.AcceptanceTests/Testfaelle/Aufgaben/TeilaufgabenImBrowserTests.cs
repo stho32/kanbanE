@@ -75,6 +75,7 @@ public sealed class TeilaufgabenImBrowserTests
         await seite.Teilaufgaben.HatKeineBedienelementeAsync();
         Assert.That(await seite.Teilaufgaben.PruefeImAbschnittAsync<string>("a => a.querySelector('.teilaufgaben-liste').textContent"), Does.Contain("Offen").And.Contain("Erledigt"),
             "Zustand als Text in der Lesefassung");
+        Assert.That(await seite.Teilaufgaben.PruefeImAbschnittAsync<string>("a => a.textContent"), Does.Contain("Nur lesen"));
     }
 
     [Test]
@@ -187,6 +188,32 @@ public sealed class TeilaufgabenImBrowserTests
         await teilaufgaben.ZeigtAnzahlAsync(3);
         Assert.That(await teilaufgaben.TexteAsync(), Is.EqualTo(new[] { "C", "B", "A" }), string.Join(",", teilaufgaben.Antworten) + " " + await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung));
         Assert.That(await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung), Does.StartWith("1|").And.Contain("|C|0|2~2|").And.Contain("|B|0|2~3|"));
+    }
+
+    [Test]
+    public async Task K6_Wenn_am_Griff_gezogen_wird_dann_steht_Gegriffen_und_Esc_bricht_ohne_Aufruf_ab()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        foreach (var text in new[] { "A", "B", "C" })
+        {
+            AufgabeLesen.DannIstDieTeilaufgabe(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Rechnung, text), 201, text, false, 1);
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var teilaufgaben = seite.Teilaufgaben;
+        await teilaufgaben.ZeigtAnzahlAsync(3);
+        await teilaufgaben.BeobachteAsync(0);
+
+        await teilaufgaben.HalteGriffUndZieheAsync("C", "A");
+        await teilaufgaben.ZeigtZeilenstandAsync("C", "Gegriffen");
+        await teilaufgaben.DrueckeAsync("Escape");
+        await teilaufgaben.LasseDieMausLosAsync();
+
+        await Task.Delay(500);
+        Assert.That(await teilaufgaben.TexteAsync(), Is.EqualTo(new[] { "A", "B", "C" }));
+        Assert.That(teilaufgaben.SchreibendeAnfragen(), Is.Empty, "Esc während des Ziehens bricht ohne Aufruf ab");
+        await seite.Aufgabenfenster.IstOffenAsync();
     }
 
     [Test]
