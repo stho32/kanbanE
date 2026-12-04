@@ -10,7 +10,8 @@ internal static class FreierPort
     private const int ErsterPort = 20000;
     private const int LetzterPort = 29999;
     private const int LinuxEwouldblock = 11;
-    private static readonly ConcurrentDictionary<int, byte> ReserviertePorts = new();
+    private static readonly string GemeinsamerSperrordner = Path.Combine(Path.GetTempPath(), "kanbanE-testports");
+    private static readonly ConcurrentDictionary<(string Ordner, int Port), byte> ReserviertePorts = new();
 
     public static Portreservierung Ermittle(IReadOnlyCollection<int>? ausgeschlossenePorts = null)
     {
@@ -28,8 +29,9 @@ internal static class FreierPort
         return Reserviere(kurzlebigerBereich, unversuchtePorts);
     }
 
-    internal static Portreservierung Reserviere((int Anfang, int Ende) kurzlebig, IEnumerable<int> kandidaten)
+    internal static Portreservierung Reserviere((int Anfang, int Ende) kurzlebig, IEnumerable<int> kandidaten, string? sperrordner = null)
     {
+        var ordner = sperrordner ?? GemeinsamerSperrordner;
         var bereicheUeberlappen = kurzlebig.Anfang <= LetzterPort && kurzlebig.Ende >= ErsterPort;
         if (bereicheUeberlappen)
         {
@@ -45,7 +47,7 @@ internal static class FreierPort
                 throw new ArgumentOutOfRangeException(nameof(kandidaten), port, "Port liegt außerhalb des Testbereichs.");
             }
 
-            var istNeuReserviert = ReserviertePorts.TryAdd(port, 0);
+            var istNeuReserviert = ReserviertePorts.TryAdd((ordner, port), 0);
             if (!istNeuReserviert)
             {
                 continue;
@@ -53,25 +55,25 @@ internal static class FreierPort
 
             try
             {
-                var sperre = VersuchePortZuSperren(port);
+                var sperre = VersuchePortZuSperren(port, ordner);
                 if (sperre is not null)
                 {
-                    return new Portreservierung(port, sperre);
+                    return new Portreservierung(ordner, port, sperre);
                 }
             }
             catch
             {
-                ReserviertePorts.TryRemove(port, out _);
+                ReserviertePorts.TryRemove((ordner, port), out _);
                 throw;
             }
 
-            ReserviertePorts.TryRemove(port, out _);
+            ReserviertePorts.TryRemove((ordner, port), out _);
         }
 
         throw new InvalidOperationException($"Kein freier Testport in {ErsterPort}–{LetzterPort}.");
     }
 
-    private static FileStream? VersuchePortZuSperren(int port)
+    private static FileStream? VersuchePortZuSperren(int port, string sperrordner)
     {
         var kannBinden = KannBinden(port);
         if (!kannBinden)
@@ -79,7 +81,7 @@ internal static class FreierPort
             return null;
         }
 
-        var ordner = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "kanbanE-testports"));
+        var ordner = Directory.CreateDirectory(sperrordner);
         var dateiname = port.ToString(CultureInfo.InvariantCulture) + ".lock";
         var pfad = Path.Combine(ordner.FullName, dateiname);
         try
@@ -121,7 +123,7 @@ internal static class FreierPort
         }
     }
 
-    internal sealed class Portreservierung(int port, FileStream sperre) : IDisposable
+    internal sealed class Portreservierung(string ordner, int port, FileStream sperre) : IDisposable
     {
         private FileStream? _sperre = sperre;
 
@@ -142,7 +144,7 @@ internal static class FreierPort
             }
             finally
             {
-                ReserviertePorts.TryRemove(Nummer, out _);
+                ReserviertePorts.TryRemove((ordner, Nummer), out _);
             }
         }
     }

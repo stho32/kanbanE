@@ -55,9 +55,13 @@ public sealed class FreierPortTests
     [Test]
     public async Task Wenn_ein_zweiter_Prozess_den_ersten_Port_reserviert_dann_wird_bis_zu_seinem_Ende_der_zweite_Port_vergeben()
     {
-        const int erster = 25000;
-        const int zweiter = 25001;
-        var ordner = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "kanbanE-testports"));
+        // Eigenes Sperrverzeichnis: parallele Läufe halten im gemeinsamen Verzeichnis beliebige Ports und stören die Vergabe hier nicht.
+        // Die beiden Ports kommen aus dem gemeinsamen Pool und bleiben dort für die Testdauer reserviert.
+        using var ersterPort = FreierPort.Ermittle();
+        using var zweiterPort = FreierPort.Ermittle();
+        var erster = ersterPort.Nummer;
+        var zweiter = zweiterPort.Nummer;
+        var ordner = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"kanbanE-testports-{Guid.NewGuid():N}"));
         var sperrdatei = Path.Combine(ordner.FullName, $"{erster}.lock");
         using var halter = HalteSperreInZweitemProzess(sperrdatei);
         using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(15));
@@ -66,7 +70,7 @@ public sealed class FreierPortTests
             var meldung = await halter.StandardOutput.ReadLineAsync(frist.Token);
             Assert.That(meldung, Is.EqualTo("gesperrt"), "Der zweite Prozess hält die Sperre vor der Vergabe");
 
-            using var waehrenddessen = FreierPort.Reserviere(KurzlebigePorts, [erster, zweiter]);
+            using var waehrenddessen = FreierPort.Reserviere(KurzlebigePorts, [erster, zweiter], ordner.FullName);
             Assert.That(waehrenddessen.Nummer, Is.EqualTo(zweiter));
         }
         finally
@@ -75,9 +79,16 @@ public sealed class FreierPortTests
             await halter.WaitForExitAsync(frist.Token);
         }
 
-        Assert.That(halter.ExitCode, Is.Zero);
-        using var nachProzessende = FreierPort.Reserviere(KurzlebigePorts, [erster]);
-        Assert.That(nachProzessende.Nummer, Is.EqualTo(erster));
+        try
+        {
+            Assert.That(halter.ExitCode, Is.Zero);
+            using var nachProzessende = FreierPort.Reserviere(KurzlebigePorts, [erster], ordner.FullName);
+            Assert.That(nachProzessende.Nummer, Is.EqualTo(erster));
+        }
+        finally
+        {
+            ordner.Delete(recursive: true);
+        }
     }
 
     private static Process HalteSperreInZweitemProzess(string sperrdatei)
