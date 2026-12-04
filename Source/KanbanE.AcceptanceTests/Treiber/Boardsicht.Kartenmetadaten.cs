@@ -5,7 +5,7 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed partial class Boardsicht
 {
-    private static readonly Regex Kartenlesepfad = new(@"/api/boards/entwicklung/spalten/\d+/karten(?:\?|$)");
+    private static Regex Kartenlesepfad(string board) => new($@"/api/boards/{Regex.Escape(board)}/spalten/\d+/karten(?:\?|$)");
 
     private ILocator KarteMit(Guid aufgabe) => seite.Locator($".ka[data-aufgabe='{aufgabe}']");
 
@@ -128,11 +128,11 @@ internal sealed partial class Boardsicht
     public async Task KartenlinkHatFokusAsync(Guid aufgabe) =>
         await Assertions.Expect(KarteMit(aufgabe).Locator(".karte-link")).ToBeFocusedAsync();
 
-    public async Task<(Task Angefragt, Action Freigeben)> HalteDieNaechsteSpaltenlesungAnAsync()
+    public async Task<(Task Angefragt, Action Freigeben)> HalteDieNaechsteSpaltenlesungAnAsync(string board = "entwicklung")
     {
         var angefragt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await seite.RouteAsync(Kartenlesepfad, async route =>
+        await seite.RouteAsync(Kartenlesepfad(board), async route =>
         {
             angefragt.TrySetResult();
             await freigabe.Task;
@@ -141,16 +141,64 @@ internal sealed partial class Boardsicht
         return (angefragt.Task, () => freigabe.TrySetResult());
     }
 
-    public Func<int> ZaehleSpaltenlesungen()
+    public Func<int> ZaehleSpaltenlesungen(string board = "entwicklung")
     {
         var anzahl = 0;
+        var lesepfad = Kartenlesepfad(board);
         seite.Request += (_, anfrage) =>
         {
-            if (anfrage.Method == "GET" && Kartenlesepfad.IsMatch(anfrage.Url))
+            if (anfrage.Method == "GET" && lesepfad.IsMatch(anfrage.Url))
             {
                 Interlocked.Increment(ref anzahl);
             }
         };
         return () => Volatile.Read(ref anzahl);
     }
+
+    // Die nächste Leseantwort der Aufgabe selbst (das Fenster liest nach): Wer danach noch eine Spaltenlesung sucht, wartet nicht mehr vergeblich.
+    public Task BeobachteDasNachlesenDerAufgabeAsync(Guid aufgabe) => seite.WaitForResponseAsync(
+        antwort => antwort.Request.Method == "GET" && antwort.Url.EndsWith($"/api/aufgaben/{aufgabe}", StringComparison.Ordinal), new() { Timeout = 10_000 });
+
+    // Die Reihenfolge der Änderungsantworten („PATCH 409“) und der Spaltenlesungen („SPALTE“) des Boards, wie die Seite sie erlebt.
+    public Func<string[]> ProtokolliereAenderungenUndSpaltenlesungen()
+    {
+        var ereignisse = new List<string>();
+        var lesepfad = Kartenlesepfad("entwicklung");
+        seite.Request += (_, anfrage) =>
+        {
+            if (anfrage.Method == "GET" && lesepfad.IsMatch(anfrage.Url))
+            {
+                lock (ereignisse)
+                {
+                    ereignisse.Add("SPALTE");
+                }
+            }
+        };
+        seite.Response += (_, antwort) =>
+        {
+            if (antwort.Request.Method == "PATCH")
+            {
+                lock (ereignisse)
+                {
+                    ereignisse.Add($"PATCH {antwort.Status}");
+                }
+            }
+        };
+        return () =>
+        {
+            lock (ereignisse)
+            {
+                return ereignisse.ToArray();
+            }
+        };
+    }
+
+    // Was der Mensch vom Board sieht und wo sein Fokus liegt; zwei gleiche Werte heißen: nichts hat sich gezeichnet oder bewegt.
+    public async Task<string> SichtUndFokusAsync() => await seite.EvaluateAsync<string>("""
+        () => {
+            const aktiv = document.activeElement;
+            const fokus = aktiv.tagName + "|" + aktiv.id + "|" + aktiv.className + "|" + (aktiv.getAttribute("aria-label") || aktiv.textContent || "").trim().slice(0, 60);
+            return document.querySelector(".bahnen").outerHTML + "\n" + fokus;
+        }
+        """);
 }

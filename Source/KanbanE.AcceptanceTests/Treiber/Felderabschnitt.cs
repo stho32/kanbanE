@@ -201,6 +201,8 @@ internal sealed class Felderabschnitt(IPage seite)
 
     public async Task ZeigtMeldungAsync(string feld, string text) => await Assertions.Expect(Gruppe(feld).GetByRole(AriaRole.Alert)).ToHaveTextAsync(text);
 
+    public async Task ZeigtMeldungMitAsync(string feld, string text) => await Assertions.Expect(Gruppe(feld).GetByRole(AriaRole.Alert)).ToContainTextAsync(text);
+
     public async Task ZeigtStatusAsync(string feld, string text) =>
         await Assertions.Expect(Gruppe(feld).GetByRole(AriaRole.Status).Filter(new() { HasText = text })).ToHaveCountAsync(1);
 
@@ -241,6 +243,23 @@ internal sealed class Felderabschnitt(IPage seite)
 
         await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = koerper });
     });
+
+    // Die erste Änderung kommt beim Server an: erst ändert „der andere“ seinen Stand, dann bekommt das Fenster das 409; weitere Änderungen laufen echt.
+    public async Task BeantworteDieErsteAenderungMit409NachAsync(Func<Task> derAndereAendert)
+    {
+        var gesehen = 0;
+        await seite.RouteAsync(Aenderungsweg, async route =>
+        {
+            if (route.Request.Method != "PATCH" || Interlocked.Exchange(ref gesehen, 1) == 1)
+            {
+                await route.FallbackAsync();
+                return;
+            }
+
+            await derAndereAendert();
+            await route.FulfillAsync(new() { Status = 409, ContentType = "application/json", Body = """{"fehler":"aufgabe.veraltet"}""" });
+        });
+    }
 
     // Leseantwort gefälscht: darfBearbeiten wahr (Angriffsmatrix I0101 B5) — der Server entscheidet trotzdem.
     public async Task FaelscheDasBearbeitungsrechtAsync(string echteLeseantwort)
