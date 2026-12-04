@@ -105,6 +105,26 @@ internal sealed class KuerzelAendern : IAsyncDisposable
     public Task<Apiantwort> WechselAsync(string kuerzel, string koerper, string? cookie, string? autorisierung = null) =>
         _instanz.SendeAsync(KuerzelApi.Wechsel(kuerzel, koerper, cookie, autorisierung));
 
+    public async Task<string> StandDerFolgenAsync(string kuerzel, string neu)
+    {
+        var antwort = await FolgenAsync(kuerzel, neu, Superadmin);
+        Assert.That(antwort.Status, Is.EqualTo(200));
+        var koepfe = Standkoepfe(antwort);
+        Assert.That(koepfe, Has.Length.EqualTo(1));
+        var stand = koepfe.Single()["ETag:".Length..].TrimStart();
+        Assert.That(stand, Does.Match("^\"person-[1-9][0-9]*\"$"));
+        return stand;
+    }
+
+    public static string[] Standkoepfe(Apiantwort antwort) =>
+        antwort.Kopfzeilen.Where(kopf => kopf.StartsWith("ETag:", StringComparison.OrdinalIgnoreCase)).ToArray();
+
+    public Task<Apiantwort> BestaetigeMitStandAsync(string kuerzel, string neu, string cookie, string stand)
+    {
+        var anfrage = KuerzelApi.Wechsel(kuerzel, KuerzelApi.Bestaetigt(neu), cookie);
+        return _instanz.SendeAsync(anfrage with { Zusatzkoepfe = [new("If-Match", stand)] });
+    }
+
     public async Task WennDerSuperadminAendertUndBestaetigtAsync(string alt, string neu, string name)
     {
         var antwort = await WechselAsync(alt, KuerzelApi.Bestaetigt(neu), Superadmin);

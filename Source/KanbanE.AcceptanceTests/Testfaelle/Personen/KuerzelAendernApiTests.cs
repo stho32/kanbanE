@@ -1,5 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Personen;
 using KanbanE.AcceptanceTests.Treiber;
+using System.Text.Json;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 
@@ -8,6 +9,86 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 [Category("Akzeptanz")]
 public sealed class KuerzelAendernApiTests
 {
+    [Test]
+    public async Task R00085_Wenn_Folgen_gelesen_werden_dann_traegt_nur_der_Erfolg_einen_stabilen_Personenstand()
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
+        await welt.GegebenEinAgentAsync(welt.Superadmin, "entw", "Entwickler");
+
+        var standPk = await welt.StandDerFolgenAsync("pk", "pko");
+        var standEntw = await welt.StandDerFolgenAsync("entw", "entw2");
+        Assert.That(standPk, Is.Not.EqualTo(standEntw));
+        Assert.That(await welt.StandDerFolgenAsync("pk", "pkx"), Is.EqualTo(standPk));
+
+        foreach (var (ziel, neu, cookie, status) in new[]
+        {
+            ("pk", "PKO", welt.Superadmin, 400), ("pk", "pko", welt.Mi, 403),
+            ("zz", "pko", welt.Superadmin, 404), ("pk", "entw", welt.Superadmin, 409)
+        })
+        {
+            var antwort = await welt.FolgenAsync(ziel, neu, cookie);
+            Assert.That(antwort.Status, Is.EqualTo(status));
+            Assert.That(KuerzelAendern.Standkoepfe(antwort), Is.Empty);
+        }
+
+        var wechsel = await welt.BestaetigeMitStandAsync("pk", "pko", welt.Superadmin, standPk);
+        Assert.That(wechsel.Status, Is.EqualTo(200));
+        Assert.That(KuerzelAendern.Standkoepfe(wechsel), Is.Empty);
+        Assert.That(await welt.StandDerFolgenAsync("pko", "pkx"), Is.EqualTo(standPk));
+    }
+
+    [Test]
+    public async Task R00085_Wenn_die_Bestaetigung_nicht_zur_Person_passt_dann_bleibt_die_Liste_unveraendert()
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
+        await welt.GegebenEinAgentAsync(welt.Superadmin, "entw", "Entwickler");
+
+        var listeVorher = await welt.PersonenlisteAsync();
+        var eigenerStand = await welt.StandDerFolgenAsync("pk", "pko");
+        var fremderStand = await welt.StandDerFolgenAsync("entw", "entw2");
+        var angaben = new[] { fremderStand, "\"person-0\"", "*", "W/" + eigenerStand, $"{eigenerStand}, {eigenerStand}", "" };
+        foreach (var angabe in angaben)
+        {
+            var antwort = await welt.BestaetigeMitStandAsync("pk", "pko", welt.Superadmin, angabe);
+            Assert.That(antwort.Status, Is.EqualTo(412));
+            Assert.That(antwort.Inhalt, Is.EqualTo("""{"fehler":"person.ausgetauscht"}"""));
+            Assert.That(KuerzelAendern.Standkoepfe(antwort), Is.Empty);
+            Assert.That(antwort.Kopfzeilen, Has.Some.EqualTo("Cache-Control: no-store").IgnoreCase);
+        }
+
+        Assert.That(await welt.PersonenlisteAsync(), Is.EquivalentTo(listeVorher));
+        await welt.WennDerSuperadminAendertUndBestaetigtAsync("pk", "pko", "Prüfagent");
+        var eintraege = await welt.ProtokollNachDemBeendenAsync();
+        var abweisungen = eintraege.Where(zeile =>
+            zeile.Contains("\"ereignis\":\"person.kuerzel-abgewiesen\"", StringComparison.Ordinal) &&
+            zeile.Contains("\"grund\":\"ausgetauscht\"", StringComparison.Ordinal));
+        var abgewieseneAnfragen = abweisungen.Select(Anfragekennung).ToHashSet(StringComparer.Ordinal);
+        Assert.That(abgewieseneAnfragen, Has.Count.EqualTo(angaben.Length));
+        Assert.That(eintraege.Any(zeile => zeile.Contains("person-0", StringComparison.Ordinal)), Is.False);
+    }
+
+    private static string Anfragekennung(string protokollzeile)
+    {
+        using var dokument = JsonDocument.Parse(protokollzeile);
+        return dokument.RootElement.GetProperty("anfrage").GetString()!;
+    }
+
+    [Test]
+    public async Task R00085_Wenn_weitere_Pruefungen_fehlschlagen_dann_gilt_die_Reihenfolge_Recht_Person_Stand_neues_Kuerzel()
+    {
+        await using var welt = await KuerzelAendern.GegebenEingerichtetMitMiJbUndBoardAsync();
+        await welt.GegebenEinAgentAsync(welt.Superadmin, "pk", "Prüfagent");
+        const string stand = "\"person-0\"";
+
+        var eigenerStand = await welt.StandDerFolgenAsync("pk", "pko");
+        KuerzelAendern.PruefeAbgewiesen(await welt.BestaetigeMitStandAsync("pk", "pko", welt.Mi, eigenerStand), 403, "recht.fehlt");
+        KuerzelAendern.PruefeAbgewiesen(await welt.BestaetigeMitStandAsync("zz", "PKO", welt.Superadmin, stand), 404, "person.unbekannt");
+        KuerzelAendern.PruefeAbgewiesen(await welt.BestaetigeMitStandAsync("pk", "PKO", welt.Superadmin, stand), 412, "person.ausgetauscht");
+        KuerzelAendern.PruefeAbgewiesen(await welt.BestaetigeMitStandAsync("pk", "PKO", welt.Superadmin, eigenerStand), 400, "kuerzel.ungueltig");
+    }
+
     [Test]
     public async Task K1_Wenn_der_Superadmin_pk_in_pko_aendert_und_bestaetigt_dann_zeigen_beide_Karten_pko_und_pk_laeuft_ins_Leere()
     {

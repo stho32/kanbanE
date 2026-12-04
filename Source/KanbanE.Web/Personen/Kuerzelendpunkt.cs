@@ -17,13 +17,14 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
     public const string Wechselpfad = "/api/personen/{kuerzel}/kuerzel";
     private const string Abgewiesen = "person.kuerzel-abgewiesen grund={Grund}";
     private const string FeldNeu = Kuerzelwechseleingabe.FeldNeu;
+    private const string Ausgetauscht = "person.ausgetauscht";
 
     public void Bilde(IEndpointRouteBuilder app)
     {
         Func<HttpContext, string, Task<IResult>> liesFolgen = LiesFolgenAsync;
         app.MapGet(Folgenpfad, liesFolgen)
             .Beschreibe("Zählt als Superadmin, was ein Wechsel des Kürzels berührt: Zuständigkeiten, die folgen, und Erwähnungen in Aufgaben und " +
-                "Info-Bereichen aller Boards, die als Text stehen bleiben; nur Zahlen, ändert nichts.")
+                "Info-Bereichen aller Boards, die als Text stehen bleiben; ändert nichts. Der Antwortkopf ETag nennt den Stand der Person.")
             .Abfrage(FeldNeu, "Pflicht: das neue Kürzel, 1 bis 8 Kleinbuchstaben oder Ziffern; ein früheres Kürzel ist vergeben.")
             .Produces<Kuerzelfolgenantwort>()
             .Fehler(400, "anfrage.ungueltig | kuerzel.ungueltig | kuerzel.unveraendert")
@@ -31,11 +32,12 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
         Func<HttpContext, string, Task<IResult>> wechsle = WechsleAsync;
         app.MapPut(Wechselpfad, wechsle)
             .Beschreibe("Ändert als Superadmin das Kürzel einer Person, nur mit bestaetigt: true; Zuständigkeiten, Rechte, Keys und Verlauf folgen, " +
-                "das bisherige Kürzel wird nie wieder frei.")
+                "das bisherige Kürzel wird nie wieder frei. If-Match bindet die Bestätigung an den ETag der Folgenantwort. " +
+                "Nur genau dieser Wert passt; ein abweichender Stand ergibt 412. Ohne If-Match ändert sich das Verhalten nicht.")
             .BeschreibeKoerper<Kuerzelwechseleingabe>().Produces<Kuerzelwechselantwort>()
             .Fehler(400, "anfrage.ungueltig | kuerzel.ungueltig | kuerzel.unveraendert | kuerzel.unbestaetigt")
             .Fehler(403, "recht.fehlt | anmeldung.sitzung-erforderlich").Fehler(404, "person.unbekannt").Fehler(409, "person.kuerzel-vergeben")
-            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+            .Fehler(412, Ausgetauscht).Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private async Task<IResult> LiesFolgenAsync(HttpContext kontext, string kuerzel)
@@ -85,22 +87,36 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
             return Abweisen(kontext, StatusCodes.Status400BadRequest, "anfrage.ungueltig", "ungueltig");
         }
 
-        var ergebnis = await kuerzelAendern.AendereAsync(aufrufer, kuerzel, eingabe.Neu, eingabe.Bestaetigt, kontext.RequestAborted);
+        string? erwarteterStand = null;
+        var nenntStand = kontext.Request.Headers.IfMatch.Count > 0;
+        if (nenntStand)
+        {
+            erwarteterStand = kontext.Request.Headers.IfMatch.ToString();
+        }
+
+        var ergebnis = await kuerzelAendern.AendereAsync(aufrufer, kuerzel, eingabe.Neu, eingabe.Bestaetigt, kontext.RequestAborted, erwarteterStand);
         return Beantworte(kontext, ergebnis);
     }
 
     private static IResult Beantworte(HttpContext kontext, Kuerzelaenderung ergebnis) => ergebnis switch
     {
-        Kuerzelaenderung.FolgenGezaehlt gezaehlt => Results.Ok(Kuerzelfolgenantwort.Aus(gezaehlt.Folgen)),
+        Kuerzelaenderung.FolgenGezaehlt gezaehlt => AntworteMitStand(kontext, gezaehlt),
         Kuerzelaenderung.Gewechselt gewechselt => BestaetigeWechsel(gewechselt),
         Kuerzelaenderung.OhneKuerzelrecht => Abweisen(kontext, StatusCodes.Status403Forbidden, "recht.fehlt", "kein-recht"),
         Kuerzelaenderung.PersonUnbekannt => Abweisen(kontext, StatusCodes.Status404NotFound, "person.unbekannt", "unbekannt"),
+        Kuerzelaenderung.Ausgetauscht => Abweisen(kontext, StatusCodes.Status412PreconditionFailed, Ausgetauscht, "ausgetauscht"),
         Kuerzelaenderung.NeuesUngueltig => Abweisen(kontext, StatusCodes.Status400BadRequest, "kuerzel.ungueltig", "ungueltig"),
         Kuerzelaenderung.NeuesGleichAltes => Abweisen(kontext, StatusCodes.Status400BadRequest, "kuerzel.unveraendert", "unveraendert"),
         Kuerzelaenderung.NeuesVergeben => Abweisen(kontext, StatusCodes.Status409Conflict, "person.kuerzel-vergeben", "vergeben"),
         Kuerzelaenderung.Unbestaetigt => Abweisen(kontext, StatusCodes.Status400BadRequest, "kuerzel.unbestaetigt", "unbestaetigt"),
         _ => throw new InvalidOperationException("Unbekannter Ausgang des Kürzelwechsels.")
     };
+
+    private static IResult AntworteMitStand(HttpContext kontext, Kuerzelaenderung.FolgenGezaehlt gezaehlt)
+    {
+        kontext.Response.Headers.ETag = gezaehlt.Stand;
+        return Results.Ok(Kuerzelfolgenantwort.Aus(gezaehlt.Folgen));
+    }
 
     private static IResult BestaetigeWechsel(Kuerzelaenderung.Gewechselt gewechselt)
     {

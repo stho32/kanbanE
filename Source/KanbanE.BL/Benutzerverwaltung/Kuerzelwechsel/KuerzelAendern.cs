@@ -5,7 +5,7 @@ using KanbanE.BL.Personen.Kuerzelwechsel;
 
 namespace KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
 
-// Reihenfolge (Angriffsmatrix I0199 A5): Recht vor jeder Abfrage, dann Person, neues Kürzel, Vergabe, Bestätigung, Schreiben.
+// Reihenfolge: Recht vor jeder Abfrage, dann Person, Stand, neues Kürzel, Vergabe, Bestätigung, Schreiben.
 public sealed class KuerzelAendern
 {
     private readonly string _verbindung;
@@ -29,13 +29,15 @@ public sealed class KuerzelAendern
 
     // Zählen schreibt nichts: ohne Schreibsperre, damit kein Anlegen darauf wartet; die Sperre nimmt erst der Wechsel.
     public Task<Kuerzelaenderung> LiesFolgenAsync(AngemeldeterBenutzer aufrufer, string kuerzel, string neu, CancellationToken ct) =>
-        FuehreAusAsync(aufrufer, kuerzel, neu, mitSperre: false, (tx, ziel) => ZaehleAsync(tx, ziel, ct), ct);
+        FuehreAusAsync(aufrufer, kuerzel, neu, mitSperre: false, null, (tx, ziel) => ZaehleAsync(tx, ziel, ct), ct);
 
-    public Task<Kuerzelaenderung> AendereAsync(AngemeldeterBenutzer aufrufer, string kuerzel, string neu, bool bestaetigt, CancellationToken ct) =>
-        FuehreAusAsync(aufrufer, kuerzel, neu, mitSperre: true, (tx, ziel) => WechsleBestaetigtAsync(tx, ziel, neu, bestaetigt, aufrufer.Id, ct), ct);
+    public Task<Kuerzelaenderung> AendereAsync(AngemeldeterBenutzer aufrufer, string kuerzel, string neu, bool bestaetigt,
+        CancellationToken ct, string? erwarteterStand = null) =>
+        FuehreAusAsync(aufrufer, kuerzel, neu, mitSperre: true, erwarteterStand,
+            (tx, ziel) => WechsleBestaetigtAsync(tx, ziel, neu, bestaetigt, aufrufer.Id, ct), ct);
 
     private async Task<Kuerzelaenderung> FuehreAusAsync(AngemeldeterBenutzer aufrufer, string kuerzel, string neu, bool mitSperre,
-        Func<SqlTransaktion, Kuerzelziel, Task<Kuerzelaenderung>> schritt, CancellationToken ct)
+        string? erwarteterStand, Func<SqlTransaktion, Kuerzelziel, Task<Kuerzelaenderung>> schritt, CancellationToken ct)
     {
         var darfKuerzelAendern = Instanzrecht.DarfKuerzelAendern(aufrufer);
         if (!darfKuerzelAendern)
@@ -52,7 +54,7 @@ public sealed class KuerzelAendern
         try
         {
             return await _sql.MitVerbindungAsync(_verbindung,
-                sql => sql.InTransaktionAsync(tx => PruefeAsync(tx, kuerzel, neu, pruefung, mitSperre, schritt, ct), ct), ct);
+                sql => sql.InTransaktionAsync(tx => PruefeAsync(tx, kuerzel, neu, pruefung, mitSperre, erwarteterStand, schritt, ct), ct), ct);
         }
         catch (SchluesselBereitsVergebenException)
         {
@@ -61,7 +63,7 @@ public sealed class KuerzelAendern
     }
 
     private async Task<Kuerzelaenderung> PruefeAsync(SqlTransaktion tx, string kuerzel, string neu, Kuerzelwechselpruefung pruefung, bool mitSperre,
-        Func<SqlTransaktion, Kuerzelziel, Task<Kuerzelaenderung>> schritt, CancellationToken ct)
+        string? erwarteterStand, Func<SqlTransaktion, Kuerzelziel, Task<Kuerzelaenderung>> schritt, CancellationToken ct)
     {
         if (mitSperre)
         {
@@ -72,6 +74,12 @@ public sealed class KuerzelAendern
         if (ziel is null)
         {
             return new Kuerzelaenderung.PersonUnbekannt();
+        }
+
+        var hatAnderenStand = erwarteterStand is not null && erwarteterStand != StandVon(ziel.PersonId);
+        if (hatAnderenStand)
+        {
+            return new Kuerzelaenderung.Ausgetauscht();
         }
 
         var abweisung = AbweisungDesNeuen(pruefung);
@@ -101,8 +109,10 @@ public sealed class KuerzelAendern
     {
         await _haken.WarteVorDemZaehlenAsync();
         var folgen = await _wechsel.ZaehleFolgenAsync(tx, ziel, ct);
-        return new Kuerzelaenderung.FolgenGezaehlt(folgen);
+        return new Kuerzelaenderung.FolgenGezaehlt(folgen, StandVon(ziel.PersonId));
     }
+
+    private static string StandVon(int personId) => FormattableString.Invariant($"\"person-{personId}\"");
 
     private async Task<Kuerzelaenderung> WechsleBestaetigtAsync(SqlTransaktion tx, Kuerzelziel ziel, string neu, bool bestaetigt, int handelnderBenutzerId,
         CancellationToken ct)

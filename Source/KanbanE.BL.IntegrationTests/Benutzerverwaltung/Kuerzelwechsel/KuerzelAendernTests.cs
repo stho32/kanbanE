@@ -14,6 +14,35 @@ public sealed class KuerzelAendernTests
     private const string UnerreichbareDatenbank = "Server=127.0.0.1,1;Database=keine;User Id=niemand;Password=keins;Connect Timeout=1;TrustServerCertificate=true";
 
     [Test]
+    public async Task R00085_Wenn_Folgen_zu_einer_anderen_Person_gehoeren_dann_schreibt_nur_der_eigene_Stand()
+    {
+        await using var welt = await Kuerzelwelt.MitPkUndEntwAsync();
+        var interactor = new KuerzelAendern(welt.Verbindung, welt.Uhr);
+        var entwId = await welt.PersonIdAsync("entw");
+        var pkId = await welt.PersonIdAsync("pk");
+        var vorher = await StandAsync(welt);
+        var superadmin = welt.Superadmin;
+
+        var folgtEntw = await interactor.LiesFolgenAsync(superadmin, "entw", "entw2", default);
+        var folgtPk = await interactor.LiesFolgenAsync(superadmin, "pk", "pko", default);
+        var standEntw = ((Kuerzelaenderung.FolgenGezaehlt)folgtEntw).Stand;
+        var standPk = ((Kuerzelaenderung.FolgenGezaehlt)folgtPk).Stand;
+        Assert.That(standEntw, Is.EqualTo($"\"person-{entwId}\""));
+        Assert.That(standPk, Is.EqualTo($"\"person-{pkId}\""));
+        foreach (var stand in new[] { standEntw, "*", "W/" + standPk, $"{standPk}, {standPk}", standPk.Replace("person-", "anwendung-", StringComparison.Ordinal) })
+        {
+            var wechsel = await interactor.AendereAsync(superadmin, "pk", "pko", true, default, stand);
+            Assert.That(wechsel, Is.TypeOf<Kuerzelaenderung.Ausgetauscht>());
+        }
+
+        Assert.That(await StandAsync(welt), Is.EqualTo(vorher));
+        var bestaetigt = await interactor.AendereAsync(superadmin, "pk", "pko", true, default, standPk);
+        Assert.That(bestaetigt, Is.EqualTo(new Kuerzelaenderung.Gewechselt("pko", "Prüfagent", pkId, null)));
+        Assert.That(await welt.PersonIdAsync("pko"), Is.EqualTo(pkId));
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Kuerzelregister WHERE AbgeloestAm IS NOT NULL"), Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task K1_Wenn_der_Superadmin_pk_in_pko_aendert_und_bestaetigt_dann_heisst_Pruefagent_pko_und_pk_ist_unbekannt()
     {
         await using var welt = await Kuerzelwelt.MitPkUndEntwAsync();
@@ -25,7 +54,7 @@ public sealed class KuerzelAendernTests
         var gewechselt = await interactor.AendereAsync(welt.Superadmin, "pk", "pko", true, default);
         var nochmal = await interactor.AendereAsync(welt.Superadmin, "pk", "pq", true, default);
 
-        Assert.That(folgen, Is.EqualTo(new Kuerzelaenderung.FolgenGezaehlt(new Kuerzelfolgen(2, 2, 1, Personenart.Agent, false))));
+        Assert.That(folgen, Is.EqualTo(new Kuerzelaenderung.FolgenGezaehlt(new Kuerzelfolgen(2, 2, 1, Personenart.Agent, false), $"\"person-{pk}\"")));
         Assert.That(gewechselt, Is.EqualTo(new Kuerzelaenderung.Gewechselt("pko", "Prüfagent", pk, null)));
         Assert.That(nochmal, Is.EqualTo(new Kuerzelaenderung.PersonUnbekannt()), "ein abgelöstes Kürzel löst nie auf");
         Assert.That(await welt.PersonIdAsync("pko"), Is.EqualTo(pk));
