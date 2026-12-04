@@ -87,7 +87,7 @@
       antwort = await fetch(pfad, anfrage);
       inhalt = await liesInhalt(antwort);
     } catch (fehler) {
-      return { status: 0, inhalt: {} };
+      return { status: 0, inhalt: {}, kopf: new Headers() };
     } finally {
       window.clearTimeout(frist);
     }
@@ -101,7 +101,7 @@
       return new Promise(function () {});
     }
 
-    return { status: antwort.status, inhalt: inhalt };
+    return { status: antwort.status, inhalt: inhalt, kopf: antwort.headers };
   }
 
   async function liesInhalt(antwort) {

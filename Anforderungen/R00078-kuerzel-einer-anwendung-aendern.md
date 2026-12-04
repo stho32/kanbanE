@@ -250,7 +250,7 @@ Auslöser ist die Regel des Betreibers: Kürzel sind änderbar, der Benutzer ent
 - Die Regel der Erwähnung `kd:` stammt aus dieser Anforderung, nicht aus dem Auftrag; die Schnelleingabe (I0095) und der Filter `origin:` (I0066) sollten dieselbe Regel nutzen.
 
 ## Notizen
-- **Teilbelege #212:** K3 — `AnwendungskuerzelApiTests.N5_*`, `AnwendungskuerzelBrowserTests` (Esc, danach unverändertes Register, positiver Wechsel). K5 — `AnwendungskuerzelApiTests.A1_*`, `A2_A3_*` und `Wenn_der_Superadmin_bestaetigt_*`. Die Muss-Matrix ist noch nicht vollständig belegt.
+- **Teilbelege #212:** K3 — `AnwendungskuerzelApiTests.N5_*`, `AnwendungskuerzelBrowserTests` (Esc, danach unverändertes Register, positiver Wechsel). K5 — `AnwendungskuerzelApiTests.A1_*`, `A2_A3_*` und `Wenn_der_Superadmin_bestaetigt_*`. Die Muss-Matrix ist noch nicht vollständig belegt. Nacharbeit Lauf 5: K3 auch bei ausgetauschter Anwendung — `AnwendungskuerzelStandApiTests` (412 `anwendung.ausgetauscht`, Stand als ETag/`If-Match`), `AnwendungskuerzelBrowserTests.CR_M1_*`.
 - **Umfang**: I0201 Kürzel einer Anwendung ändern: 8 Bubbles · 3 klar (Aufwand 2, Richtwert ungemessen) · 5 unklar (Bandbreite 2–4 h je Bubble) — gezählt in der WBS.
 - **Verworfene Alternativen**:
   - *Alte Herkunftstexte umleiten (`kd:` → `kx:`)*: ein still weiterlaufender Agent unter neuem Kürzel fällt weniger auf als ein Fehler; gleiche Entscheidung wie bei Personen (ADR-0049).

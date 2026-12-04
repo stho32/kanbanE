@@ -200,4 +200,52 @@ public sealed class AnwendungskuerzelBrowserTests
         await register.ErwarteRegisterAsync(KanbanD with { Kuerzel = "kx" });
         await register.ErwarteAnzahlAbgeloesterKuerzelAsync(1);
     }
+
+    [Test]
+    public async Task CR_M1_Wenn_das_Kuerzel_nach_der_Warnung_einer_anderen_Anwendung_gehoert_dann_meldet_der_Dialog_es_und_nichts_wird_umbenannt()
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        await register.TrageEinAsync(KanbanD);
+        await register.TrageEinAsync(Gitreview);
+        await using var browser = await register.MeldeImBrowserAnAsync(false, 1120);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        var andere = new Anwendungszeile("kd", "Andere Anwendung", null);
+
+        await browser.Anwendungen.PruefeAusgetauschteAnwendungNachWarnungAsync(KanbanD, "kx", async () =>
+        {
+            await register.EntferneAsync("kd");
+            await register.TrageEinAsync(andere);
+        }, andere);
+
+        await register.ErwarteRegisterAsync(Gitreview, andere);
+        await register.ErwarteAnzahlAbgeloesterKuerzelAsync(0);
+    }
+
+    [TestCase(Neuladezustand.Unbekannt)]
+    [TestCase(Neuladezustand.Netzabbruch)]
+    public async Task UX_M1_Wenn_der_Dialog_nur_noch_Liste_neu_laden_anbietet_dann_sendet_Enter_im_Feld_nichts(Neuladezustand zustand)
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        await register.TrageEinAsync(KanbanD);
+        await using var browser = await register.MeldeImBrowserAnAsync(false, 1120);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+
+        await browser.Anwendungen.PruefeEnterImNeuladezustandAsync(KanbanD, zustand, () => register.WechsleKuerzelAsync(KanbanD, "kx"));
+    }
+
+    [TestCase(600)]
+    [TestCase(640)]
+    [TestCase(660)]
+    [TestCase(720)]
+    [TestCase(768)]
+    public async Task UX_M2_Wenn_die_Liste_eng_ist_dann_bleiben_Namen_lesbar_und_alle_drei_Aktionen_erreichbar(int breite)
+    {
+        await using var register = await GegebenEingerichteteInstanzAsync();
+        await register.TrageEinAsync(KanbanD);
+        await register.TrageEinAsync(Gitreview);
+        await using var browser = await register.MeldeImBrowserAnAsync(false, breite);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+
+        await browser.Anwendungen.ErwarteLesbareZeilenMitErreichbarenAktionenAsync(KanbanD, Gitreview);
+    }
 }

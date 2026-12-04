@@ -265,8 +265,102 @@ internal sealed class Anwendungsansicht(IPage seite)
         await dialog.ListeNeuLaden.ClickAsync();
         await Expect(dialog.Dialog).ToBeHiddenAsync();
         await Expect(Zeile(jetzt)).ToBeVisibleAsync();
+        await Expect(seite.Locator("#anwendungen-titel")).ToBeFocusedAsync();
         await Expect(Zeile(anwendung)).ToHaveCountAsync(0);
         Assert.That(schreibanfragen().Where(anfrage => anfrage.StartsWith("PUT", StringComparison.Ordinal)), Is.Empty);
+    }
+
+    // CR-M1: die Warnung meint die Anwendung von damals. Steht das Kürzel beim Bestätigen für eine andere, bleibt alles stehen:
+    // eine Meldung in Worten, nur „Liste neu laden“, genau eine (abgewiesene) Schreibanfrage.
+    public async Task PruefeAusgetauschteAnwendungNachWarnungAsync(Anwendungszeile anwendung, string neu, Func<Task> tausche, Anwendungszeile jetzt)
+    {
+        var dialog = await PruefeFolgenAsync(anwendung, neu);
+        await dialog.Bestaetigung.CheckAsync();
+        await tausche();
+        var kuerzelwege = BeobachteKuerzelwege();
+
+        await dialog.KuerzelAendern.ClickAsync();
+
+        await Expect(dialog.Dialogmeldung).ToHaveTextAsync("Unter diesem Kürzel gibt es jetzt eine andere Anwendung. Lade die Liste neu, bevor du ein Kürzel änderst.");
+        await Expect(dialog.ListeNeuLaden).ToBeVisibleAsync();
+        await Expect(dialog.KuerzelAendern).ToBeHiddenAsync();
+        await Expect(dialog.FolgenPruefen).ToBeHiddenAsync();
+        await Expect(dialog.Folgen).ToBeHiddenAsync();
+        Assert.That(kuerzelwege().Select(anfrage => anfrage.Split(' ')[0]), Is.EqualTo(new[] { "PUT" }), "genau die eine abgewiesene Schreibanfrage");
+        await dialog.ListeNeuLaden.ClickAsync();
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+        await Expect(Zeile(jetzt)).ToBeVisibleAsync();
+    }
+
+    // UX-M1: im Neuladezustand (404 oder unbestätigter Wechsel) sendet Enter im schreibgeschützten Feld nichts: keine Anfrage,
+    // keine neue Warnung, die Meldung bleibt, „Liste neu laden“ bleibt der einzige Weg.
+    public async Task PruefeEnterImNeuladezustandAsync(Anwendungszeile anwendung, Neuladezustand zustand, Func<Task> aendereHinterDemRuecken)
+    {
+        var dialog = new Kuerzeldialog(seite);
+        string meldung;
+        if (zustand == Neuladezustand.Unbekannt)
+        {
+            await Kuerzelaktion(anwendung).ClickAsync();
+            await Expect(dialog.NeuesKuerzel).ToBeFocusedAsync();
+            await aendereHinterDemRuecken();
+            await dialog.PruefeFolgenAsync("kz");
+            meldung = "Diese Anwendung ist unter dem bisherigen Kürzel nicht mehr verfügbar.";
+        }
+        else
+        {
+            await seite.RouteAsync("**/api/anwendungen/*/kuerzel", route => route.AbortAsync());
+            await PruefeFolgenAsync(anwendung, "kz");
+            await dialog.Bestaetigung.CheckAsync();
+            await dialog.KuerzelAendern.ClickAsync();
+            meldung = "Die Änderung konnte nicht bestätigt werden. Lade die Liste neu, bevor du es erneut versuchst.";
+        }
+
+        await Expect(dialog.Dialogmeldung).ToHaveTextAsync(meldung);
+        await Expect(dialog.ListeNeuLaden).ToBeVisibleAsync();
+        var kuerzelwege = BeobachteKuerzelwege();
+
+        await dialog.NeuesKuerzel.FocusAsync();
+        await seite.Keyboard.PressAsync("Enter");
+        await seite.WaitForTimeoutAsync(400);
+
+        Assert.That(kuerzelwege(), Is.Empty, $"{zustand}: Enter sendet nichts");
+        await Expect(dialog.Dialogmeldung).ToHaveTextAsync(meldung);
+        await Expect(dialog.ListeNeuLaden).ToBeVisibleAsync();
+        await Expect(dialog.Folgen).ToBeHiddenAsync();
+        await Expect(dialog.KuerzelAendern).ToBeHiddenAsync();
+        await Expect(dialog.FolgenPruefen).ToBeHiddenAsync();
+    }
+
+    // UX-M2: bei den engen Breiten bleibt der Name lesbar (höchstens zwei Zeilen), jede der drei Aktionen sichtbar und
+    // anklickbar (das Element in der Mitte des Knopfes ist der Knopf), und die Seite läuft nicht waagerecht über.
+    public async Task ErwarteLesbareZeilenMitErreichbarenAktionenAsync(params Anwendungszeile[] anwendungen)
+    {
+        foreach (var anwendung in anwendungen)
+        {
+            var zeile = Zeile(anwendung);
+            await Expect(zeile).ToBeVisibleAsync();
+            var messung = await zeile.EvaluateAsync<System.Text.Json.JsonElement>("""
+                zeile => {
+                  const bereich = document.createRange();
+                  bereich.selectNodeContents(zeile.querySelector('strong'));
+                  const zeilen = new Set([...bereich.getClientRects()].map(r => Math.round(r.top)));
+                  const knoepfe = [...zeile.querySelectorAll('button')].map(knopf => {
+                    const r = knopf.getBoundingClientRect();
+                    const treffer = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                    return { sichtbar: r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= window.innerWidth,
+                             erreichbar: treffer === knopf || knopf.contains(treffer) };
+                  });
+                  const wurzel = document.documentElement;
+                  return { namenszeilen: zeilen.size, knoepfe, ueberlauf: wurzel.scrollWidth - wurzel.clientWidth };
+                }
+                """);
+            Assert.That(messung.GetProperty("namenszeilen").GetInt32(), Is.InRange(1, 2), $"{anwendung.Name}: Name höchstens zweizeilig");
+            var knoepfe = messung.GetProperty("knoepfe").EnumerateArray().ToArray();
+            Assert.That(knoepfe, Has.Length.EqualTo(3), $"{anwendung.Name}: drei Aktionen");
+            Assert.That(knoepfe.Select(knopf => knopf.GetProperty("sichtbar").GetBoolean()), Is.All.True, $"{anwendung.Name}: Aktionen sichtbar");
+            Assert.That(knoepfe.Select(knopf => knopf.GetProperty("erreichbar").GetBoolean()), Is.All.True, $"{anwendung.Name}: Aktionen erreichbar");
+            Assert.That(messung.GetProperty("ueberlauf").GetInt32(), Is.LessThanOrEqualTo(0), "kein waagerechter Überlauf der Seite");
+        }
     }
 
     public async Task BestaetigeKuerzelwechselAsync(Anwendungszeile anwendung, string neu)
@@ -549,6 +643,12 @@ internal sealed class Anwendungsansicht(IPage seite)
 
     private ILocator Zeile(Anwendungszeile anwendung) => Liste.GetByRole(AriaRole.Listitem)
         .Filter(new() { Has = seite.GetByText(anwendung.Kuerzel, new() { Exact = true }) });
+}
+
+public enum Neuladezustand
+{
+    Unbekannt,
+    Netzabbruch
 }
 
 internal enum Dialogzustand

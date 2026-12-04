@@ -2,7 +2,8 @@
   "use strict";
 
   // Baustein „Kürzel ändern“ (R00052, D0015 und D0004): zwei Schritte — Folgen prüfen, dann bestätigt ändern.
-  // Die Warnung gilt genau dem geprüften Kürzel; jede Änderung am Feld verwirft sie samt Haken.
+  // Die Warnung gilt genau dem geprüften Kürzel und, wenn der Server es nennt (ETag der Folgenantwort), genau der Anwendung von damals:
+  // die Bestätigung sendet diesen Stand als If-Match mit. Jede Änderung am Feld verwirft die Warnung samt Haken.
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
   const bausteine = kanbanE.maskenbausteine;
@@ -13,7 +14,8 @@
   const dialogmeldungen = new Map([
     ["recht.fehlt", "Du darfst dieses Kürzel nicht ändern."],
     ["anmeldung.sitzung-erforderlich", "Du darfst dieses Kürzel nicht ändern."],
-    ["kuerzel.unbestaetigt", "Bestätige die Folgen, bevor du das Kürzel änderst."]
+    ["kuerzel.unbestaetigt", "Bestätige die Folgen, bevor du das Kürzel änderst."],
+    ["anwendung.ausgetauscht", "Unter diesem Kürzel gibt es jetzt eine andere Anwendung. Lade die Liste neu, bevor du ein Kürzel änderst."]
   ]);
   const pruefungFehlgeschlagen = "Die Folgen konnten nicht geprüft werden. Versuche es erneut.";
   const aenderungUnbestaetigt = "Die Änderung konnte nicht bestätigt werden. Lade die Liste neu, bevor du es erneut versuchst.";
@@ -26,6 +28,8 @@
   let anfrageKennung = 0;
   let sendet = false;
   let geprueftesKuerzel = null;
+  let geprueftesStand = null;
+  let nurNeuLaden = false;
 
   function init() {
     formularDomElement.addEventListener("submit", pruefeFolgen);
@@ -72,7 +76,9 @@
 
   function zeigeEingabe() {
     sendet = false;
+    nurNeuLaden = false;
     geprueftesKuerzel = null;
+    geprueftesStand = null;
     neuDomElement.readOnly = false;
     leereMeldungen();
     element("kuerzel-status").textContent = "";
@@ -102,7 +108,7 @@
 
   async function pruefeFolgen(ereignis) {
     ereignis.preventDefault();
-    if (sendet || ziel === null) {
+    if (sendet || ziel === null || nurNeuLaden) {
       return;
     }
 
@@ -121,7 +127,7 @@
 
     setzeSendend(false, "");
     if (antwort.status === 200) {
-      zeigeWarnung(antwort.inhalt, auftrag, neu);
+      zeigeWarnung(antwort.inhalt, auftrag, neu, antwort.kopf.get("ETag"));
       return;
     }
 
@@ -136,12 +142,17 @@
 
     const auftrag = ziel;
     const neu = geprueftesKuerzel;
+    const kopf = { "Content-Type": "application/json", Accept: "application/json" };
+    if (geprueftesStand !== null) {
+      kopf["If-Match"] = geprueftesStand;
+    }
+
     const kennung = ++anfrageKennung;
     leereMeldungen();
     setzeSendend(true, "Kürzel wird geändert …");
     const antwort = await seite.frage(`${einzelpfad(auftrag)}/kuerzel`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: kopf,
       body: JSON.stringify({ neu, bestaetigt: true })
     });
     const istVeraltet = kennung !== anfrageKennung || !dialogDomElement.open;
@@ -223,6 +234,7 @@
   }
 
   function zeigeNurNeuLaden() {
+    nurNeuLaden = true;
     neuDomElement.readOnly = true;
     element("kuerzel-folgen").hidden = true;
     element("kuerzel-bestaetigung").hidden = true;
@@ -239,8 +251,9 @@
     auftrag.nachNeuLaden();
   }
 
-  function zeigeWarnung(folgen, auftrag, neu) {
+  function zeigeWarnung(folgen, auftrag, neu, stand) {
     geprueftesKuerzel = neu;
+    geprueftesStand = stand;
     const alt = String(auftrag.kuerzel);
     const listeDomElement = element("kuerzel-folgen-liste");
     const saetze = auftrag.saetze(folgen, alt);

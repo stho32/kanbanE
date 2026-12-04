@@ -128,6 +128,8 @@
       }
 
       zeile.focus();
+    } else if (fokusAktion) {
+      element("anwendungen-titel").focus();
     } else if (darfPflegen) {
       element("anwendung-neu").focus();
     }
@@ -176,7 +178,7 @@
       ausloeserDomElement,
       saetze: anwendungskuerzelfolgen,
       codes: { form: "anwendung.kuerzel-ungueltig", vergeben: "anwendung.kuerzel-vergeben", unbekannt: "anwendung.unbekannt" },
-      neuLadenBei: ["anwendung.unbekannt", "kuerzel.unbestaetigt"],
+      neuLadenBei: ["anwendung.unbekannt", "kuerzel.unbestaetigt", "anwendung.ausgetauscht"],
       unbekannt: "Diese Anwendung ist unter dem bisherigen Kürzel nicht mehr verfügbar.",
       nachErfolg: (kuerzel, name) => {
         zeigeKuerzelwechselErfolg(kuerzel, name);

@@ -36,11 +36,19 @@
   border-color: var(--kd-status-error);
 }
 
-@media (width < 600px) {
+/* Neben Navigation und drei Aktionen bleibt dem Namen unter 720 px zu wenig Breite: die Aktionen wandern unter den Namen. */
+@media (width < 720px) {
   #anwendung-zeilen .anwendung-zeile {
     grid-template-columns: 56px minmax(0, 1fr);
   }
 
+  #anwendung-zeilen .signal-zeile-aktionen {
+    grid-column: 2 / -1;
+    flex-wrap: wrap;
+  }
+}
+
+@media (width < 600px) {
   .anwendung-dialog {
     inline-size: 100%;
     max-inline-size: 100%;

@@ -129,7 +129,7 @@ muster = "Source/KanbanE.Web/wwwroot/kuerzel-aendern.js"
 wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
-direkt = ["KuerzelAendernImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests"]
+direkt = ["KuerzelAendernImBrowserTests", "KuerzelInDerBenutzerverwaltungImBrowserTests", "AnwendungskuerzelBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Kuerzel*"
 wirkung = "thema"
