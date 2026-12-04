@@ -12,6 +12,22 @@ public class BenutzerverwaltungBrowserTests
 {
     private const string Passwortmarke = "Marke-7f3a-Passwort";
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_das_Kuerzel_vergeben_ist_dann_bleibt_der_Fokus_beim_Senden_am_Ausloeser_und_landet_danach_im_Kuerzelfeld(bool mitEnter)
+    {
+        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        Assert.That((await verwaltung.WennDerSuperadminJbAnlegtAsync()).Status, Is.EqualTo(201));
+        await using var browser = await verwaltung.MeldeImBrowserAnAsync(true);
+        var maske = browser.Benutzer;
+        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
+        await maske.OeffneAnlegenAsync();
+        await maske.FuelleAusAsync("jb2", "jb", "Jonas Bauer", Verwaltung.PasswortVonJb);
+
+        await maske.PruefeFokusBisZurKuerzelabweisungAsync(mitEnter);
+        Assert.That(await verwaltung.BenutzerMitAnmeldenameAsync("jb2"), Is.Empty);
+    }
+
     [TestCase(false, 1120)]
     [TestCase(true, 360)]
     public async Task Wenn_der_superadmin_die_liste_oeffnet_blaettert_neu_laedt_zurueckgeht_anlegt_und_sucht_dann_folgt_die_maske_der_adresse(bool dunkel, int breite)
