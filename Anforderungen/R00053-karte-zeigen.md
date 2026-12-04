@@ -8,7 +8,7 @@ datum: 2026-12-03
 
 ## Beschreibung
 
-Wer ein Board ansieht, erkennt an jeder Karte ohne Öffnen, worum es geht und wie dringend es ist: Neben Nummer, Titel und Zuständigen (heute schon da) stehen die Klasse in ihrer Farbe, die Labels, die Fälligkeit und die Herkunft der Aufgabe (Auftrag „Karte“). Eine Klasse, die das Board nicht führt, steht als Text ohne Farbe (Auftrag „Klassen“). Ändert jemand diese Angaben im Aufgabenfenster, zeigt die Karte darunter sofort den neuen Stand. Diese Anforderung deckt Karte #52 (I0052) ab, mit zwei Slices: F0017 (Klasse, Labels, Fälligkeit — sofort baubar) und F0018 (Herkunft — erst nach I0108).
+Wer ein Board ansieht, erkennt an jeder Karte ohne Öffnen, worum es geht und wie dringend es ist: Neben Nummer, Titel und Zuständigen (heute schon da) stehen die Klasse in ihrer Farbe, die Labels, die Fälligkeit und die Herkunft der Aufgabe (Auftrag „Karte“). Die Klasse ist die Fläche der Karte: eine Karte mit bekannter Klasse liegt auf dem Grund ihrer Farbe, trägt an der Startkante die Linienfarbe und nennt die Bezeichnung der Klasse in einem Chip — wie in kanbanD, dazu der Text, weil Farbe allein die Klasse nicht trägt (PO 2026-12-04). Eine Klasse, die das Board nicht führt, steht als Schlüssel ohne Farbe und ohne Fläche (Auftrag „Klassen“). Ändert jemand diese Angaben im Aufgabenfenster, zeigt die Karte darunter sofort den neuen Stand. Diese Anforderung deckt Karte #52 (I0052) ab, mit zwei Slices: F0017 (Klasse, Labels, Fälligkeit — sofort baubar) und F0018 (Herkunft — erst nach I0108).
 
 Nicht Teil (Zielknoten in der WBS): Signalzeichen (I0110, B0594), Pulsieren, `due` und Überfälligkeit (I0069), erste Teilaufgabe (I0053), Σ-Zeit und Alter (I0054), Kosten und geschätzte Zeit (I0055), Bedienen an der Karte (I0056), Kontextmenü (I0057), Schloss (I0074), „wartet auf“ (I0109), eigene Klassen eines Boards (I0077), Filter nach Klasse, Label und Herkunft (I0066, I0067), Änderungen live in anderen offenen Sichten (I0070), DOM-Obergrenze großer Spalten (I0061), Kürzel ändern mit Folgenwarnung (#202), Name der Zuständigen (bleibt im Fenster, I0099).
 
@@ -33,7 +33,7 @@ Als Mitarbeiterin `mi` möchte ich auf dem Board an jeder Karte Klasse, Labels u
 **Szenario: Alle Angaben**
 - **Gegeben** `entwicklung#1` hat die Klasse `bug`, die Labels `ui` und `team:web` und die Fälligkeit 24.12.2026
 - **Wenn** `mi` das Board „Entwicklung“ ansieht
-- **Dann** zeigt die Karte `#1`, „Login reparieren“, `bug` in der Farbe der Klasse, `mi`, `ui`, `team:web` und „24.12.2026“
+- **Dann** zeigt die Karte `#1`, „Login reparieren“, „Fehler“ (die Bezeichnung der Klasse `bug`) in der Farbe der Klasse, `mi`, `ui`, `team:web` und „24.12.2026“
 
 **Szenario: Klasse, die das Board nicht führt**
 - **Gegeben** `entwicklung#2` „Rechnung prüfen“ hat die Klasse `feature`, und der Superadmin nimmt `feature` aus der Vorgabe
@@ -54,7 +54,7 @@ Als Mitarbeiterin `mi` möchte ich, dass die Karte unter dem Aufgabenfenster zei
 **Szenario: Klasse im Fenster gesetzt**
 - **Gegeben** das Fenster von `entwicklung#1` ohne Klasse ist über dem Board offen
 - **Wenn** `mi` dort die Klasse `bug` wählt und das Fenster schließt
-- **Dann** trägt die Karte `#1` `bug` in der Farbe der Klasse, und der Fokus liegt auf der Karte
+- **Dann** trägt die Karte `#1` „Fehler“ in der Farbe der Klasse, und der Fokus liegt auf der Karte
 
 ### US-3
 
@@ -77,16 +77,16 @@ Als Mitarbeiterin `mi` möchte ich an der Karte sehen, aus welcher Anforderung d
 
 - Board-Antwort und Kartenseite nennen je Karte `klasse` (Schlüssel oder `null`), `labels` (Liste, Reihenfolge der Aufgabe), `faellig` (`JJJJ-MM-TT` oder `null`) und `herkunft` (Liste `{anwendung, verweis}` in der Form und Reihenfolge der Leseantwort der Aufgabe).
 - Die Klasse wird über die Identität der Klasse gelesen (`KlasseId`), die Herkunft über den Primärschlüssel der Anwendung, die Zuständigen über `PersonId` — nie über einen Schlüssel oder ein Kürzel (Betreiber-Regel 2026-12-02); die Karte nennt immer das heutige Kürzel.
-- Die Farbe der Klasse kommt aus `klassen` der Board-Antwort über die eine Farbregel der Klassen (Palettenname oder geprüfter Hexwert); nennt `klassen` den Schlüssel nicht, steht er als Text ohne Farbe.
+- Die Farbe der Klasse kommt aus `klassen` der Board-Antwort über die eine Farbregel der Klassen `kanbanE.klassen.setzeFarbe` (Palettenname oder geprüfter Hexwert → `--klasse-grund`, `--klasse-linie`), dieselbe wie Kartenvorschau (D0004) und Aufgabenfenster (D0011); kein zweiter Farbweg. Eine Karte mit bekannter Klasse liegt auf `--klasse-grund`, trägt an der Startkante 3 px `--klasse-linie` (Rand sonst 1 px `--kd-line`) und zeigt in der Zeile der Klasse den Klassenchip: Farbfeld 10 px in `--klasse-linie` mit 1 px Rand `--kd-text`, daneben die **Bezeichnung** als Text (nie der Schlüssel). Nennt `klassen` den Schlüssel nicht (fremde Klasse), steht der Schlüssel in `--kd-mono` mit gestricheltem 1 px Rand `--kd-line-strong`, ohne Farbfeld und ohne getönte Fläche; die Karte liegt dann wie eine Karte ohne Klasse auf `--kd-surface`. Ohne Klasse: `--kd-surface`, kein Chip, keine Startkante. Ein Signal (I0110) färbt die Fläche nicht; sie gehört der Klasse allein (PO 2026-12-04).
 - Die Fälligkeit steht als `TT.MM.JJJJ`, gerechnet aus den Ziffern, unabhängig von der Zeitzone des Browsers.
-- Labels und Herkunft stehen als Text, nie als Link oder Markup; jede Angabe hat einen zugänglichen Vorspann („Klasse:“, „Label:“, „Fällig:“, „Herkunft:“), Folge nach Artboard D0007.
+- Labels und Herkunft stehen als Text, nie als Link oder Markup; jede Angabe hat einen zugänglichen Vorspann („Klasse:“, „Label:“, „Fällig:“, „Herkunft:“), Folge nach Artboard D0007; der Klassenchip heißt damit „Klasse: Fehler“ bzw. bei fremder Klasse „Klasse: feature“, das Farbfeld ist für Hilfstechnik verborgen.
 - Nach jedem eigenen gespeicherten Ändern von Klasse, Labels, Fälligkeit oder Herkunft im Fenster liest die Board-Sicht die Spalte der Karte einmal nach.
 
 ## Nicht-funktionale Anforderungen
 
 - Arbeit begrenzt: je Lesen eine Abfrage, gleich bei 1 und 50 Karten mit je 20 Labels und 20 Herkünften (Zähler an der Lesestelle, kein N+1). Die Antwortzeit (Board unter 1 s, Leitplanke 12) gehört der Lastmessung, nicht dem Gate.
 - Sicherheit: keine neue Zugriffsgrenze und kein neuer Schreibweg; neue Senke für Fremdtext auf der Karte (Labels, Herkunft, Klassenschlüssel) nur über `textContent`.
-- Darstellung: hell und dunkel, 360 und 320 px ohne waagerechtes Scrollen, auch mit 20 Labels zu je 50 Zeichen und einem Verweis aus 100 Zeichen; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Fokus nach Schließen, veraltete Antworten, Fremdtext); Gestalt nach Artboard D0007 `#aufgabe-kartenmetadaten`, Material 3 nur als Lesart. Labels, Klasse, Fälligkeit und Herkunft stehen vollständig und brechen um, ohne Kürzung und ohne „+n“; höchstens das Signalzeichen (I0110) ist auf zwei Zeilen begrenzt. Reihenfolge der Zeilen: Nummer und Titel als ein Link, Signalzeile, Klasse, Zuständige, Labels, Fälligkeit, Herkunft; fehlende Angaben erzeugen keine Leerzeile (PO 2026-12-03, `AI-Team/po-entscheidungen.md`).
+- Darstellung: hell und dunkel, 360 und 320 px ohne waagerechtes Scrollen, auch mit 20 Labels zu je 50 Zeichen und einem Verweis aus 100 Zeichen; Prüfliste Oberfläche aus `AI-Team/entwickler.md` (Fokus nach Schließen, veraltete Antworten, Fremdtext); Gestalt nach Artboard D0007 `#aufgabe-kartenmetadaten` in der an kanbanD angeglichenen Fassung (PO 2026-12-04: Fläche, Startkante, Chip mit Bezeichnung, gestrichelte fremde Klasse), Material 3 nur als Lesart (Assist chip: Bezeichnung als Text, Farbfeld als führendes Symbol). Kontrast: Kartentext auf dem Klassengrund ≥ 4,5:1 (Kontrastprobe I0023), Farbfeld mit Rand gegen den Klassengrund ≥ 3:1, Fokusring der Karte und Signalzeichen auf dem Klassengrund ≥ 3:1 für die 16 Palettenfarben und eine Hexfarbe in hell und dunkel — Nachweis als Tabelle im Artboard (gestalter). Labels, Klasse, Fälligkeit und Herkunft stehen vollständig und brechen um, ohne Kürzung und ohne „+n“; höchstens das Signalzeichen (I0110) ist auf zwei Zeilen begrenzt. Reihenfolge der Zeilen: Nummer und Titel als ein Link, Signalzeile, Klasse, Zuständige, Labels, Fälligkeit, Herkunft; fehlende Angaben erzeugen keine Leerzeile (PO 2026-12-03, `AI-Team/po-entscheidungen.md`).
 
 ## Akzeptanzkriterien
 
@@ -95,8 +95,8 @@ In Klammern steht die vorgeschlagene Testebene; die endgültige nennt der entwic
 ### Klasse, Labels und Fälligkeit (F0017)
 
 - [ ] **K1** Gegeben `entwicklung#1` mit Klasse `bug`, den Labels `ui`, `team:web` und `a,b` und Fälligkeit 2026-12-24 und `entwicklung#2` ohne Angaben, wenn ein Skript das Board „Entwicklung“ und die Kartenseite von „In Arbeit“ liest, dann nennt `#1` `klasse` `bug`, `labels` `[ui, team:web, a,b]` (drei Labels, `a,b` eines) und `faellig` `2026-12-24`, `#2` `null`, `[]`, `null`; nimmt der Superadmin `bug` aus der Vorgabe, nennt `#1` weiter `bug`; die Zahl der Abfragen je Lesen ist bei 1 und bei 50 Karten mit je 20 Labels dieselbe (1 = 1). (Integrationstest mit Zähler; Akzeptanztest über den API-Treiber)
-- [ ] **K2** Gegeben dieselben Aufgaben und `entwicklung#3` mit der Klasse `feature`, die nicht mehr in der Vorgabe steht, wenn `mi` das Board ansieht, dann zeigt `#1` `bug` in der Farbe der Klasse, `mi`, `ui`, `team:web`, `a,b` und „24.12.2026“, `#3` `feature` ohne Farbe und `#2` keine leere Zeile; ein Label `<img src=x onerror="window.__x=1">` steht als Text, `window.__x` bleibt ungesetzt; die Fälligkeit 2026-01-05 steht als „05.01.2026“ auch in den Zeitzonen `Pacific/Honolulu` und `Pacific/Kiritimati`; mit 20 Labels zu je 50 Zeichen scrollt das Board bei 320 px nicht waagerecht, und alle 20 Labels zu je 50 Zeichen sowie ein Verweis aus 100 Zeichen stehen vollständig, umbrochen und ohne waagerechtes Scrollen bei 320 und 360 px, ohne Kürzung (Zähler: sichtbare Labelelemente = 20). (Browser: Darstellung und DOM-Sicherheit)
-- [ ] **K3** Gegeben das Fenster von `entwicklung#1` ohne Klasse über dem Board bei `mi` und ein Server, der 2 s braucht, wenn `mi` die Klasse `bug`, das Label `ui` und die Fälligkeit 24.12.2026 speichert und das Fenster schließt, dann zeigt die Karte `#1` alle drei ohne Neuladen des Boards, je gespeichertem Feld wurde die Spalte genau einmal nachgelesen (3 Felder → 3 Lesungen), nach einer Abweisung (400) keine, und der Fokus liegt sichtbar auf der Karte. (Browser mit verzögertem Server)
+- [ ] **K2** Gegeben dieselben Aufgaben, die Klasse `bug` mit der Bezeichnung „Fehler“ und der Farbe `red`, und `entwicklung#3` mit der Klasse `feature`, die nicht mehr in der Vorgabe steht, wenn `mi` das Board ansieht, dann liegt `#1` auf dem Klassengrund von `red` mit 3 px Startkante in der Linienfarbe von `red` — berechnete Hintergrund- und Startkantenfarbe gleich der Kartenvorschau der Klassenpflege (D0004) für `red`, und ebenso gleich der Vorschau, wenn `bug` stattdessen die Hexfarbe `#b04a8c` trägt —, zeigt den Klassenchip „Fehler“ mit Farbfeld (Rand 1 px in Textfarbe) und dem zugänglichen Namen „Klasse: Fehler“, nicht den Schlüssel `bug`, dazu `mi`, `ui`, `team:web`, `a,b` und „24.12.2026“; `#3` liegt auf der Fläche einer Karte ohne Klasse (keine Startkante) und zeigt `feature` in fester Schrift mit gestricheltem Rand, ohne Farbfeld, zugänglicher Name „Klasse: feature“; `#2` liegt wie heute auf `--kd-surface`, ohne Chip und ohne leere Zeile; trägt `#1` zusätzlich das Signal `fragen`, sind Fläche und Startkante dieselben wie ohne Signal; ein Label `<img src=x onerror="window.__x=1">` steht als Text, `window.__x` bleibt ungesetzt; die Fälligkeit 2026-01-05 steht als „05.01.2026“ auch in den Zeitzonen `Pacific/Honolulu` und `Pacific/Kiritimati`; mit 20 Labels zu je 50 Zeichen scrollt das Board bei 320 px nicht waagerecht, und alle 20 Labels zu je 50 Zeichen sowie ein Verweis aus 100 Zeichen stehen vollständig, umbrochen und ohne waagerechtes Scrollen bei 320 und 360 px, ohne Kürzung (Zähler: sichtbare Labelelemente = 20); alles in hell und dunkel. (Browser: Darstellung und DOM-Sicherheit)
+- [ ] **K3** Gegeben das Fenster von `entwicklung#1` ohne Klasse über dem Board bei `mi` und ein Server, der 2 s braucht, wenn `mi` die Klasse `bug`, das Label `ui` und die Fälligkeit 24.12.2026 speichert und das Fenster schließt, dann liegt die Karte `#1` ohne Neuladen des Boards auf dem Klassengrund mit Startkante und zeigt den Chip „Fehler“, `ui` und „24.12.2026“; wählt `mi` danach „Keine Klasse“, liegt die Karte wieder ohne Klassengrund, ohne Startkante und ohne Chip, und es steht nie mehr als ein Chip auf der Karte; je gespeichertem Feld wurde die Spalte genau einmal nachgelesen (3 Felder + „Keine Klasse“ → 4 Lesungen), nach einer Abweisung (400) keine, und der Fokus liegt sichtbar auf der Karte. (Browser mit verzögertem Server)
 
 ### Herkunft (F0018, nach I0108)
 
@@ -110,7 +110,7 @@ In Klammern steht die vorgeschlagene Testebene; die endgültige nennt der entwic
 - Host: `Source/KanbanE.Web/Boards/Kartenseitenantwort.cs` (Board-Antwort und Kartenseite), API-Beschreibung und `/api/endpunkte`.
 - Oberfläche: `Source/KanbanE.Web/wwwroot/board-sicht.js` (`baueKarte`) und `board-sicht.css`; `aufgabe-felder.js` (Nachlesen nach Klasse, Labels, Fälligkeit); `aufgabe-herkunft.js` aus #108 (Nachlesen nach Herkunft).
 - Tests: `Source/KanbanE.BL.IntegrationTests/Boards/`, `Source/KanbanE.AcceptanceTests/Testfaelle/` (Boards, Oberfläche) samt Testsprache und Treibern.
-- Wireframe: [D0007](../Dokumentation/Wireframes/D0007.dc.html), Abschnitt `#aufgabe-kartenmetadaten` (freigegeben mit #99, PO 2026-12-02) — Folge und Gestalt der Angaben, bekannte und unbekannte Klasse; Ergänzung Überlänge beim gestalter.
+- Wireframe: [D0007](../Dokumentation/Wireframes/D0007.dc.html), Abschnitt `#aufgabe-kartenmetadaten` (freigegeben mit #99, PO 2026-12-02; Klasse angeglichen an kanbanD nach PO 2026-12-04, Nachzeichnung beim gestalter) — Folge und Gestalt der Angaben, bekannte und unbekannte Klasse, Überlänge.
 
 ## Technische Überlegungen
 
@@ -121,7 +121,7 @@ Vorplanung aus der WBS (F0017: B0627–B0631, F0018: B0632–B0636); welche Bubb
 1. **Klasse, Labels und Fälligkeit** (F0017)
    - 1.1 Kartenzeile lesen: Join `dbo.Klasse` über `Aufgabe.KlasseId`, Labels per `FOR JSON PATH` wie `AufgabenleseRepository.LiesFelder` (B0627)
    - 1.2 Kartenantwort um `klasse`, `labels`, `faellig` (B0628)
-   - 1.3 Karte zeigt die Angaben, Farbe über `kanbanE.klassen.setzeFarbe` (B0629)
+   - 1.3 Karte zeigt die Angaben: Klassengrund, Startkante und Klassenchip mit Bezeichnung über `kanbanE.klassen.setzeFarbe` und `klassen` der Board-Antwort, fremde Klasse gestrichelt ohne Fläche (B0629)
    - 1.4 Nachlesen nach eigenem Speichern im Fenster (B0630); Testfälle K1–K3 (B0631)
 2. **Herkunft** (F0018, nach dem Merge von #108)
    - 2.1 Kartenzeile um die Herkunft, Join per `AnwendungId` (B0632); Kartenantwort (B0633)
@@ -156,6 +156,7 @@ Nach Skill `test-pyramide`: Integration gegen SQL Server für die drei Lesewege 
 ## Offene Fragen
 
 - Entschieden (PO 2026-12-03, `AI-Team/po-entscheidungen.md`): Die Karte zeigt alle bis zu 20 Labels vollständig und umbrochen, ohne „+n“; D0007 `#aufgabe-kartenmetadaten` mit Überlänge und Zeilenfolge ist freigegeben (Commit cc4d9e8).
+- Entschieden (PO 2026-12-04 nach Betreiber, Referenz kanbanD; Zeilen „#52 I0052 (Karte, D0007)“ und „#52 I0052 / #231 I0101“): Klasse als Fläche mit Startkante und Chip mit Bezeichnung, fremde Klasse gestrichelter Schlüssel ohne Fläche, Signal färbt die Fläche nicht; US-1, US-2, K2, K3 und die Funktionalen Anforderungen sind danach berichtigt (vor dem Bau). Bis D0007 nachgezeichnet und vom PO freigegeben ist, gilt für die Klasse diese Anforderung, nicht die alte Zeichnung.
 - **fachspezialist**: Glossareinträge „Klasse“, „Label“, „Fälligkeit“, „Herkunft“, „Anwendung“ (offen seit R00045 und R00047).
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
@@ -169,6 +170,10 @@ Heute zeigt eine Karte nur Nummer, Titel und Zuständige, obwohl Klasse, Labels 
 ## Notizen
 
 **Verworfene Alternativen** (Optionen nach Skill `optionen-vor-entscheidung`):
+
+- *Klasse nur als kleiner Chip mit blassem Grund* (D0007 bis 2026-12-03): verworfen vom PO 2026-12-04 — unter 20 Labels zu leise; die Kontrastprobe (I0023) und die Vorschau in D0004 setzen die Fläche schon voraus.
+- *Schlüssel statt Bezeichnung bei bekannter Klasse*: verworfen — der Schlüssel ist ein Kennzeichen für Skripte und Filter (`class:bug`), die Bezeichnung die Anzeige für Menschen.
+- *Signal mischt die Fläche wie in kanbanD*: verworfen — die Fläche gehört der Klasse; das Signal bleibt ein Zeichen in der Signalzeile (I0110).
 
 - *Herkunft an #108 anhängen*: verworfen — #108 ist in Nacharbeit; neuer Umfang brächte neue Prüfungen in eine fast fertige Karte, und die Karte ändert andere Stellen (Board-Leseweg) als #108 (Leseantwort, Fenster).
 - *Herkunft auf der Karte erst mit einer eigenen späteren Karte*: verworfen — das Fertig-Kriterium von I0052 nennt die Herkunft; zwei Features in einer Anforderung lassen F0017 sofort bauen und F0018 nach #108 folgen.
