@@ -49,27 +49,26 @@ public sealed class KartenmetadatenImBrowserTests
         Assert.That(mitSignal, Is.EqualTo(await admin.Klassen.VorschaufarbenAsync("Fehler", dunkel)));
     }
 
-    private static readonly string[] Palette =
-    [
-        "yellow", "amber", "orange", "red", "rose", "pink", "magenta", "violet", "indigo", "blue", "sky", "cyan", "teal", "green", "lime", "grey",
-        "#000000", "#ffffff", "#b04a8c"
-    ];
-
     [TestCase(false)]
     [TestCase(true)]
     public async Task Wenn_mi_das_Board_ansieht_dann_erreichen_Nummer_Titel_Faelligkeit_und_Herkunft_auf_jedem_Klassengrund_4_5_zu_1(bool dunkel)
     {
+        string[] palette =
+        [
+            "yellow", "amber", "orange", "red", "rose", "pink", "magenta", "violet", "indigo", "blue", "sky", "cyan", "teal", "green", "lime", "grey",
+            "#000000", "#ffffff", "#b04a8c"
+        ];
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
         await fall.GegebenDieAnwendungAsync("kd", "kanbanD");
         var karten = new Dictionary<string, Guid>();
-        for (var index = 0; index < Palette.Length; index++)
+        for (var index = 0; index < palette.Length; index++)
         {
             var schluessel = $"k{index:00}";
-            await fall.GegebenDerSuperadminLegtDieKlasseWiederAnAsync(schluessel, $"Klasse {index}", Palette[index]);
+            await fall.GegebenDerSuperadminLegtDieKlasseWiederAnAsync(schluessel, $"Klasse {index}", palette[index]);
             var aufgabe = await fall.GegebenEineAufgabeAsync($"Karte {index}");
             await fall.WennDerSuperadminDieFelderSetztAsync(aufgabe, new { klasse = schluessel, faellig = "2026-01-05" });
             await fall.GegebenDieHerkuenfteAsync(aufgabe, "kd", ["I0007"]);
-            karten[Palette[index]] = aufgabe;
+            karten[palette[index]] = aufgabe;
         }
 
         await using var seite = dunkel
