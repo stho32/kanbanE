@@ -67,6 +67,10 @@ internal sealed partial class Sendemaske
 
         await WarteBisAsync(messung, ZweiterSendeversuchMs);
         await VersucheErneutZuSendenAsync(ausloesung, absenden);
+        if (!weg.TabVerlaesstErlaubt)
+        {
+            await VersucheDenFokusZuVerlassenAsync(ausloesung);
+        }
         if (nebenbedienung is not null)
         {
             await nebenbedienung();
@@ -103,7 +107,8 @@ internal sealed partial class Sendemaske
         Assert.That(await knopf.EvaluateAsync<bool>("knopf => knopf.disabled"), Is.False);
         if (ausloesung.MitTaste)
         {
-            Assert.That(await ausloesung.Ausloeser.EvaluateAsync<bool>("feld => feld.readOnly"), Is.True);
+            // Ein Knopf als Auslöser (Enter auf „Erneut versuchen“) hat kein Schreibschutzmerkmal; er trägt die Sperre als aria-disabled.
+            Assert.That(await ausloesung.Ausloeser.EvaluateAsync<bool>("feld => feld.localName === 'button' || feld.readOnly"), Is.True);
         }
     }
 
@@ -121,10 +126,23 @@ internal sealed partial class Sendemaske
         await KlickeTrotzSperreAsync(ausloesung.Knopf);
     }
 
-    private static async Task PruefeFokusSofortAsync(ILocator ausloeser, int millisekunden)
+    // Während des Sendens hält der Baustein den Fokus am Auslöser; nur das nichtmodale Board-Popover darf mit Tab verlassen werden (PO #226).
+    private async Task VersucheDenFokusZuVerlassenAsync(Ausloesung ausloesung)
+    {
+        foreach (var taste in new[] { "Tab", "Shift+Tab", "Tab", "Tab" })
+        {
+            await seite.Keyboard.PressAsync(taste);
+            await PruefeFokusSofortAsync(ausloesung.Ausloeser, taste);
+        }
+    }
+
+    private static Task PruefeFokusSofortAsync(ILocator ausloeser, int millisekunden) =>
+        PruefeFokusSofortAsync(ausloeser, $"{millisekunden} ms");
+
+    private static async Task PruefeFokusSofortAsync(ILocator ausloeser, string zeitpunkt)
     {
         var fremderFokus = await ausloeser.EvaluateAsync<string?>("e => e === document.activeElement ? null : document.activeElement.id || document.activeElement.tagName");
-        Assert.That(fremderFokus, Is.Null, $"Fokus am Auslöser nach {millisekunden} ms");
+        Assert.That(fremderFokus, Is.Null, $"Fokus am Auslöser nach {zeitpunkt}");
     }
 
     private static Task WarteBisAsync(Stopwatch messung, int millisekunden) =>

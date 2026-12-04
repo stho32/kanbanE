@@ -133,7 +133,7 @@
 
   function zeigeLaufendeAnfrage(laeuft) {
     anfrageLaeuft = laeuft;
-    kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, laeuft);
+    kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, laeuft, true);
     if (laeuft) {
       absendenDomElement.textContent = "Wird angelegt …";
       ansageDomElement.textContent = "Board wird angelegt …";

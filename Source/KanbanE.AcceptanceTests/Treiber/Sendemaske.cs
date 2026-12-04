@@ -18,7 +18,7 @@ internal sealed partial class Sendemaske(IPage seite)
     private const string NeuerName = "Neue Probe";
 
     private sealed record Weg(string Name, string Route, string Dialog, string Knopf, string Pfad, string Methode,
-        string? Eingabetaste = null, string? Feld = null);
+        string? Eingabetaste = null, string? Feld = null, bool TabVerlaesstErlaubt = false);
 
     private static Weg[] Wege =>
     [
@@ -29,7 +29,7 @@ internal sealed partial class Sendemaske(IPage seite)
         ..Pflegewege("Klasse", "klassen", "#klasse-formulardialog", "#klasse-entfernen-dialog", "#klasse-bezeichnung"),
         ..Pflegewege("Signal", "signale", "#signal-formulardialog", "#signal-entfernen-dialog", "#signal-bezeichnung"),
         ..Pflegewege("Anwendung", "anwendungen", "#anwendung-eingabedialog", "#anwendung-entfernendialog", "#anwendung-name"),
-        new("Board anlegen", "board/entwicklung", "#board-anlegen", "#board-absenden", "/api/boards", "POST", Enter, "#board-titel"),
+        new("Board anlegen", "board/entwicklung", "#board-anlegen", "#board-absenden", "/api/boards", "POST", Enter, "#board-titel", true),
         new("Neue Aufgabe", "board/entwicklung", "#aufgabe-neu-formular", "#aufgabe-anlegen", "/api/aufgaben", "POST", StrgEnter, "#aufgabe-titel"),
         new("Passwort ändern", "konto/passwort", "#passwort-aendern-formular", "#passwort-aendern-knopf", "/api/wer/passwort", "PUT", Enter, "#passwort-wiederholung"),
         new("Passwortpflicht", "", "#passwortpflicht-formular", "#pflicht-knopf", "/api/wer/passwort", "PUT", Enter, "#pflicht-wiederholung"),
@@ -67,6 +67,20 @@ internal sealed partial class Sendemaske(IPage seite)
     private static TestCaseData Fall(Weg weg, string ausloeser) =>
         new TestCaseData(weg.Name, ausloeser).SetArgDisplayNames(weg.Name, ausloeser);
 
+    internal static IEnumerable<TestCaseData> Tabfaelle()
+    {
+        foreach (var name in new[] { "Neue Aufgabe", "Klasse ändern" })
+        {
+            foreach (var breite in new[] { 360, 1120 })
+            {
+                foreach (var dunkel in new[] { false, true })
+                {
+                    yield return new TestCaseData(name, Klick, breite, dunkel).SetArgDisplayNames(name, Klick, $"{breite} px", dunkel ? "dunkel" : "hell");
+                }
+            }
+        }
+    }
+
     internal async Task PruefeFehlerantwortAsync(string name, string absenden, Func<Apianfrage, Task<Apiantwort>> sende)
     {
         var weg = Wege.Single(weg => weg.Name == name);
@@ -101,7 +115,8 @@ internal sealed partial class Sendemaske(IPage seite)
 
     private async Task BereiteMaskeVorAsync(Weg weg, Func<Apianfrage, Task<Apiantwort>> sende)
     {
-        if (weg.Route.StartsWith("instanz/", StringComparison.Ordinal) && weg.Route != "instanz/benutzer")
+        var istPflegeregister = weg.Route.StartsWith("instanz/", StringComparison.Ordinal) && weg.Route != "instanz/benutzer";
+        if (istPflegeregister)
         {
             await OeffnePflegeAsync(weg, sende);
             return;
@@ -183,12 +198,14 @@ internal sealed partial class Sendemaske(IPage seite)
             "anwendungen" => ("Anwendung", "anwendung", """{"kuerzel":"probe","name":"Probe"}"""),
             _ => throw new ArgumentOutOfRangeException(nameof(weg))
         };
-        if (weg.Methode == "POST")
+        var legtAn = weg.Methode == "POST";
+        if (legtAn)
         {
             await OeffneRouteAsync(weg.Route);
             await KlickeAsync($"#{praefix}-neu");
             await FuelleAsync($"#{praefix}-schluessel, #{praefix}-kuerzel", "neu");
-            if (register != "anwendungen")
+            var waehltFarbe = register != "anwendungen";
+            if (waehltFarbe)
             {
                 await seite.Locator($"#{praefix}-farben [value=green]").CheckAsync(new() { Timeout = 6000 });
             }
@@ -199,7 +216,8 @@ internal sealed partial class Sendemaske(IPage seite)
             Assert.That(antwort.Status, Is.EqualTo(201));
             await OeffneRouteAsync(weg.Route);
             var aktion = "ändern";
-            if (weg.Methode == "DELETE")
+            var entfernt = weg.Methode == "DELETE";
+            if (entfernt)
             {
                 aktion = "entfernen";
             }

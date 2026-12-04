@@ -69,7 +69,9 @@
 
   const sendesperren = new WeakMap();
 
-  function sperreBeimSenden(formularDomElement, istGesperrt) {
+  // Während des Sendens bleibt der Fokus am Auslöser: Tab und Umschalt+Tab bewegen ihn nicht weg, denn alles Übrige im Formular ist gesperrt.
+  // `tabVerlaesstErlaubt` nimmt das nichtmodale Board-Popover aus, das der Mensch mit Tab verlassen darf (PO #226).
+  function sperreBeimSenden(formularDomElement, istGesperrt, tabVerlaesstErlaubt = false) {
     formularDomElement.setAttribute("aria-busy", String(istGesperrt));
     const sperre = sendesperren.get(formularDomElement);
     if (!istGesperrt) {
@@ -82,11 +84,11 @@
     }
 
     if (!sperre) {
-      sendesperren.set(formularDomElement, richteSendesperreEin(formularDomElement));
+      sendesperren.set(formularDomElement, richteSendesperreEin(formularDomElement, tabVerlaesstErlaubt));
     }
   }
 
-  function richteSendesperreEin(formularDomElement) {
+  function richteSendesperreEin(formularDomElement, tabVerlaesstErlaubt) {
     const wachen = new AbortController();
     const auswahl = "button,input:is([type=radio],[type=checkbox],[type=color]),select";
     const textfelder = "textarea,input:not([type]),input:is([type=text],[type=password],[type=search],[type=email],[type=url],[type=tel],[type=number])";
@@ -98,7 +100,7 @@
       }
     });
     for (const typ of ["pointerdown", "click", "keydown", "change", "submit"]) {
-      formularDomElement.addEventListener(typ, verhindereBedienungBeimSenden, { capture: true, signal: wachen.signal });
+      formularDomElement.addEventListener(typ, ereignis => verhindereBedienungBeimSenden(ereignis, tabVerlaesstErlaubt), { capture: true, signal: wachen.signal });
     }
     return { wachen, freigaben };
   }
@@ -115,9 +117,11 @@
     };
   }
 
-  function verhindereBedienungBeimSenden(ereignis) {
-    // Der bestehende Schließweg des Board-Popovers über Tab/Escape bleibt erreichbar.
-    if (ereignis.type === "keydown" && ["Tab", "Escape"].includes(ereignis.key)) {
+  function verhindereBedienungBeimSenden(ereignis, tabVerlaesstErlaubt) {
+    // Escape bleibt frei: jede Maske entscheidet selbst, ob es während des Sendens schließt (die Dialoge verhindern es, das Popover schließt).
+    const istEscape = ereignis.type === "keydown" && ereignis.key === "Escape";
+    const istErlaubtesTab = ereignis.type === "keydown" && ereignis.key === "Tab" && tabVerlaesstErlaubt;
+    if (istEscape || istErlaubtesTab) {
       return;
     }
     ereignis.preventDefault();

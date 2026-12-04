@@ -239,10 +239,14 @@
     fokusDomElement.focus();
   }
 
+  // Beim erneuten Senden bleibt die Meldung stehen, solange sie den Fokus trägt („Erneut versuchen“); sonst fiele der Fokus auf BODY.
   function leereAusgang() {
     statusDomElement.textContent = "";
     statusDomElement.hidden = true;
-    meldungDomElement.hidden = true;
+    const meldungBleibtFuerDenFokus = laeuft && meldungDomElement.contains(document.activeElement);
+    if (!meldungBleibtFuerDenFokus) {
+      meldungDomElement.hidden = true;
+    }
     [["aufgabe-titel-fehler", titelDomElement, "aufgabe-titel-hilfe"], ["aufgabe-zustaendige-fehler", zustaendigeDomElement, "aufgabe-zustaendige-hilfe"]].forEach(function (paar) {
       document.getElementById(paar[0]).hidden = true;
       paar[1].removeAttribute("aria-invalid");
@@ -263,6 +267,8 @@
     anlegenDomElement.textContent = "Anlegen";
     statusDomElement.textContent = "";
     statusDomElement.hidden = true;
+    // Die Antwort zeigt gleich ihren eigenen Ausgang mit eigenem Fokusziel; die gehaltene Meldung des Vorversuchs weicht ihm.
+    meldungDomElement.hidden = true;
   }
 
   // Das Nachlesen ersetzt den Spaltenknopf, der das Fenster geöffnet hat; der Browser gibt den Fokus an den alten Knopf zurück, der dann nicht mehr

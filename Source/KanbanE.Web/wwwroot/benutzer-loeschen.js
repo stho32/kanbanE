@@ -136,13 +136,11 @@
     meldungDomElement.focus();
   }
 
-  // Gesperrt über aria-disabled statt disabled: ein deaktivierter Knopf verlöre den Fokus an den Seitenkörper (WCAG 2.4.3);
+  // Gesperrt über den Baustein (aria-disabled statt disabled, Fokus und Tab am Auslöser, WCAG 2.4.3);
   // die Sperre selbst hält „sendet“ in sende und brichAb.
   function setzeSendend(laeuft) {
     sendet = laeuft;
-    formularDomElement.setAttribute("aria-busy", String(laeuft));
-    element("benutzer-loeschen-senden").setAttribute("aria-disabled", String(laeuft));
-    element("benutzer-loeschen-abbrechen").setAttribute("aria-disabled", String(laeuft));
+    bausteine.sperreBeimSenden(formularDomElement, laeuft);
     if (laeuft) {
       element("benutzer-loeschen-sendestatus").textContent = "Benutzer wird gelöscht …";
       return;

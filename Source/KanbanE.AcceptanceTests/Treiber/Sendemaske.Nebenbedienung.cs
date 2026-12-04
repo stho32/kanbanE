@@ -5,6 +5,17 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed partial class Sendemaske
 {
+    internal async Task PruefeErneutVersuchenAsync(string absenden)
+    {
+        var aufgabe = Wege.Single(weg => weg.Name == "Neue Aufgabe");
+        await BereiteMaskeVorAsync(aufgabe, _ => throw new InvalidOperationException("Neue Aufgabe braucht keine Vorbereitung über die API"));
+        var erneut = seite.Locator("#aufgabe-erneut");
+        await PruefeAnfrageAsync(aufgabe, Klick, 500);
+        await Expect(erneut).ToBeFocusedAsync();
+        await PruefeAnfrageAsync(aufgabe with { Knopf = "#aufgabe-erneut", Feld = "#aufgabe-erneut" }, absenden, 500);
+        await Expect(erneut).ToBeFocusedAsync();
+    }
+
     internal async Task PruefeKlassenbedienungAsync()
     {
         await seite.EvaluateAsync("() => location.hash = '/instanz/klassen'");
