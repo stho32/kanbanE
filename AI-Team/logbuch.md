@@ -951,3 +951,19 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-04 | #231 | Detailplanung | gestalter | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 231-gestalter-1 · 0,92 $ · Karte gesamt 0,92 $ |
 | 2026-12-04 | #231 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 231-product-owner-2 |
 | 2026-12-04 | #222 | Entwicklertest | entwicklertester | bestanden | 17 min | opencode · openai/gpt-6.2-sol · Lauf 222-entwicklertester-1 · 1,04 $ · Karte gesamt 4,55 $ |
+| 2026-12-04 | #222 | Kennzahlen | — | — | 11 h 55 min | Läufe 15 (abgebrochen 1, befund 2, bestanden 11, blockiert 1) · Rollenzeit 4 h 28 min · Wartezeit 18 min · Nacharbeiten 1 · Kosten 4,55 $ · Durchlauf 11 h 55 min |
+| 2026-12-04 | #52 | Entwicklung | entwickler | bestanden | 59 min | opencode · openai/gpt-6.2-sol · Lauf 52-entwickler-1 · 2,62 $ · Karte gesamt 3,96 $ |
+| 2026-12-04 | #223 | Entwicklung | entwickler | bestanden | 3 h 7 min | opencode · openai/gpt-6.2-sol · Lauf 223-entwickler-1 · 3,53 $ · Karte gesamt 3,53 $ |
+| 2026-12-04 | #104 | Entwicklung | entwickler | blockiert | 1 min | opencode · openai/gpt-6.2-sol · Lauf 104-entwickler-2 · 0,31 $ · Karte gesamt 1,83 $ |
+| 2026-12-04 | #52 | Auto-Reviews | code-reviewer | befund | 11 min | opencode · openai/gpt-6.2-sol · Lauf 52-code-reviewer-1 · 1,01 $ · Karte gesamt 4,97 $ |
+| 2026-12-04 | #52 | Auto-Reviews | ux-reviewer | befund | 18 min | opencode · openai/gpt-6.2-sol · Lauf 52-ux-reviewer-1 · 1,05 $ · Karte gesamt 6,02 $ |
+| 2026-12-04 | #223 | Auto-Reviews | code-reviewer | befund | 28 min | opencode · openai/gpt-6.2-sol · Lauf 223-code-reviewer-1 · 1,72 $ · Karte gesamt 5,25 $ |
+| 2026-12-04 | #223 | Auto-Reviews | ux-reviewer | befund | 12 min | opencode · openai/gpt-6.2-sol · Lauf 223-ux-reviewer-1 · 1,01 $ · Karte gesamt 6,26 $ |
+| 2026-12-04 | #228 | Detailplanung | planer | bestanden | 8 min | claude · opus · Lauf 228-planer-1 |
+| 2026-12-04 | #228 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 228-product-owner-1 |
+| 2026-12-04 | #228 | Detailplanung | security-reviewer | bestanden | 9 min | claude · sonnet · Lauf 228-security-reviewer-1 |
+| 2026-12-04 | #231 | Entwicklung | entwickler | bestanden | 1 h 16 min | opencode · openai/gpt-6.2-sol · Lauf 231-entwickler-1 · 3,44 $ · Karte gesamt 4,36 $ |
+| 2026-12-04 | #231 | Auto-Reviews | code-reviewer | befund | 16 min | opencode · openai/gpt-6.2-sol · Lauf 231-code-reviewer-1 · 0,95 $ · Karte gesamt 5,31 $ |
+| 2026-12-04 | #231 | Auto-Reviews | ux-reviewer | befund | 34 min | opencode · openai/gpt-6.2-sol · Lauf 231-ux-reviewer-1 · 1,10 $ · Karte gesamt 6,41 $ |
+| 2026-12-04 | #52 | Nacharbeit | entwickler | bestanden | 35 min | claude · sonnet · Lauf 52-entwickler-2 |
+| 2026-12-04 | #52 | Entwicklertest | entwicklertester | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 52-entwicklertester-1 · 1,08 $ · Karte gesamt 7,10 $ |
