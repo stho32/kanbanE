@@ -5,6 +5,18 @@ using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
+// Was die Messung in der Seite sah: schreibende Teilaufgabenanfragen, Zahl der Lesezugriffe, Anfragen, die der Schalter auslöste, und Strommeldungen.
+public sealed class Messung(IReadOnlyList<string> schreibanfragen, int lesen, IReadOnlyList<string> vomSchalter, int strommeldungen)
+{
+    public IReadOnlyList<string> Schreibanfragen { get; } = schreibanfragen;
+
+    public int Lesen { get; } = lesen;
+
+    public IReadOnlyList<string> VomSchalter { get; } = vomSchalter;
+
+    public int Strommeldungen { get; } = strommeldungen;
+}
+
 // Wie der Server auf eine Aktion an Teilaufgaben antwortet (R00051 K6): je Ausgang eine Antwort, die der Treiber stellt.
 public enum Teilaufgabenausgang
 {
@@ -100,19 +112,68 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
             }
             """);
 
-    public Task ZaehleFetchAufrufeAsync() =>
-        seite.EvaluateAsync("""
-            () => {
-              window.teilaufgabenFetchAnzahl = 0;
-              const fetch = window.fetch;
-              window.fetch = (...argumente) => {
-                window.teilaufgabenFetchAnzahl += 1;
-                return fetch(...argumente);
+    // Die Messung läuft in der Seite selbst und ordnet jede Anfrage ihrer Ursache zu: „vom Schalter“ heißt, sie begann im Klick auf den Schalter oder
+    // im Einblenden-Knopf (bis zum nächsten Zeitgeberdurchlauf); alles andere ist Hintergrund. Sie muss vor dem Laden der Seite stehen.
+    public Task InstalliereMessungAsync() =>
+        seite.AddInitScriptAsync("""
+            (() => {
+              const messung = { anfragen: [], strommeldungen: 0, schalter: false };
+              window.teilaufgabenMessung = messung;
+              const original = window.fetch;
+              window.fetch = function (eingabe, optionen) {
+                const url = typeof eingabe === "string" ? eingabe : eingabe.url;
+                const methode = (optionen && optionen.method) || (typeof eingabe === "string" ? "GET" : eingabe.method);
+                messung.anfragen.push({ methode: methode.toUpperCase(), url: new URL(url, location.href).pathname, vomSchalter: messung.schalter });
+                return original.apply(this, arguments);
               };
-            }
+              const Strom = window.EventSource;
+              window.EventSource = class extends Strom {
+                constructor(...argumente) {
+                  super(...argumente);
+                  this.addEventListener("aufgabe.geaendert", () => { messung.strommeldungen += 1; });
+                }
+              };
+              document.addEventListener("click", ereignis => {
+                const trifftSchalter = ereignis.target instanceof Element
+                  && ereignis.target.closest("#aufgabe-teilaufgaben-ausblenden, #aufgabe-teilaufgaben-einblenden") !== null;
+                if (trifftSchalter) {
+                  messung.schalter = true;
+                  setTimeout(() => { messung.schalter = false; }, 0);
+                }
+              }, true);
+            })();
             """);
 
-    public Task<int> FetchAufrufeAsync() => seite.EvaluateAsync<int>("() => window.teilaufgabenFetchAnzahl");
+    public async Task<Messung> MessungAsync()
+    {
+        var roh = await seite.EvaluateAsync<JsonElement>("() => window.teilaufgabenMessung");
+        var schreibanfragen = new List<string>();
+        var vomSchalter = new List<string>();
+        var lesen = 0;
+        foreach (var anfrage in roh.GetProperty("anfragen").EnumerateArray())
+        {
+            var methode = anfrage.GetProperty("methode").GetString()!;
+            var beschreibung = $"{methode} {anfrage.GetProperty("url").GetString()}";
+            if (methode == "GET")
+            {
+                lesen++;
+            }
+            else if (beschreibung.Contains("/teilaufgaben", StringComparison.Ordinal))
+            {
+                schreibanfragen.Add(beschreibung);
+            }
+
+            if (anfrage.GetProperty("vomSchalter").GetBoolean())
+            {
+                vomSchalter.Add(beschreibung);
+            }
+        }
+
+        return new Messung(schreibanfragen, lesen, vomSchalter, roh.GetProperty("strommeldungen").GetInt32());
+    }
+
+    public async Task WarteAufMessungAsync(int strommeldungen) =>
+        await Assert.ThatAsync(async () => (await MessungAsync()).Strommeldungen, Is.GreaterThanOrEqualTo(strommeldungen).After(10000, 50));
 
     public IReadOnlyList<(string Methode, string Pfad, string? Koerper)> Anfragen => _anfragen.ToArray();
 

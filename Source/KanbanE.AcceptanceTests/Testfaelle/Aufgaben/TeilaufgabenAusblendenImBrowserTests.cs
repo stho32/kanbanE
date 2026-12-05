@@ -21,7 +21,6 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         var liste = seite.Teilaufgaben;
         await liste.ZeigtZeilenAsync("A", "B", "C");
         await liste.ZeigtAusgeblendetAsync(0);
-        await liste.ZaehleFetchAufrufeAsync();
 
         await liste.SchalteAusblendenAsync();
         await liste.AusblendenIstAsync(true);
@@ -29,7 +28,6 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtZeilenAsync("A");
         await liste.ZaehlerZeigtAsync("2/3");
         await liste.ZeigtAusgeblendetAsync(2);
-        Assert.That(await liste.FetchAufrufeAsync(), Is.Zero);
         await liste.ZeigtAnsageAsync("");
 
         await seite.NeuLadenAsync();
@@ -50,6 +48,45 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtZeilenAsync("A", "B", "C");
         await liste.ZeigtAusgeblendetAsync(0);
         Assert.That(await liste.GespeicherteAusblendlageAsync(), Is.Empty);
+    }
+
+    [Test]
+    public async Task K1_Wenn_mi_den_Schalter_umlegt_dann_loest_er_weder_eine_Anfrage_noch_eine_Strommeldung_aus()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "A");
+        var b = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B", erledigt: true);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.InstalliereMessungAsync();
+        await seite.NeuLadenAsync();
+        await liste.ZeigtZeilenAsync("A", "B");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+
+        // Positivkontrolle: ein Haken ist genau ein PATCH und genau eine Strommeldung, und die Messung ordnet ihn nicht dem Schalter zu.
+        await liste.DrueckeLeertasteAmKaestchenAsync("A");
+        await liste.WarteAufMessungAsync(strommeldungen: 1);
+        await liste.LasseDieSeiteLeerlaufenAsync();
+        var nachHaken = await liste.MessungAsync();
+        Assert.That(nachHaken.Schreibanfragen, Has.Count.EqualTo(1).And.All.StartsWith("PATCH "));
+        Assert.That(nachHaken.Strommeldungen, Is.EqualTo(1));
+        Assert.That(nachHaken.VomSchalter, Is.Empty);
+        var lesenVorher = nachHaken.Lesen;
+
+        // Zwischen den Umschaltungen kommt eine fremde Änderung: ihr Hintergrund-GET und ihre Strommeldung sind getrennt erkennbar.
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtZeilenAsync();
+        await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, b, """{"erledigt":false}""");
+        await liste.ZeigtZeilenAsync("B");
+        await liste.BlendeEinAsync();
+        await liste.ZeigtZeilenAsync("A", "B");
+        await liste.LasseDieSeiteLeerlaufenAsync();
+
+        var nachSchalter = await liste.MessungAsync();
+        Assert.That(nachSchalter.VomSchalter, Is.Empty, "Der Schalter löst keine eigene Anfrage aus.");
+        Assert.That(nachSchalter.Schreibanfragen, Has.Count.EqualTo(1), "Kein weiteres Schreiben seit dem Haken.");
+        Assert.That(nachSchalter.Strommeldungen, Is.EqualTo(2), "Nur die fremde Änderung meldet sich im Strom, nicht der Schalter.");
+        Assert.That(nachSchalter.Lesen, Is.GreaterThan(lesenVorher), "Der Hintergrund-GET der fremden Änderung ist als solcher erkennbar.");
     }
 
     [Test]
@@ -120,6 +157,25 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
     }
 
     [Test]
+    public async Task K2_Wenn_die_gespeicherte_Lage_als_gueltiges_JSON_zu_lang_ist_dann_bleibt_sie_ungelesen_und_nichts_ausgeblendet()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B", erledigt: true);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+
+        // Gültig (eine Kennung, die aktuelle Aufgabe) und nur durch Leerraum über der Längengrenze: Ohne Längenwächter würde sie gelesen und B verschwände.
+        var ueberlang = $"[{new string(' ', 8000)}\"{fall.Rechnung}\"]";
+        Assert.That(JsonSerializer.Deserialize<Guid[]>(ueberlang), Is.EqualTo(new[] { fall.Rechnung }), "Der Rohwert ist ein gültiges JSON.");
+        await liste.SetzeAusblendlageRohAsync(ueberlang);
+        await seite.NeuLadenAsync();
+
+        await liste.ZeigtZeilenAsync("B");
+        await liste.AusblendenIstAsync(false);
+        await liste.ZeigtAusgeblendetAsync(0);
+    }
+
+    [Test]
     public async Task K3_Wenn_mi_abhakt_dann_verschwindet_die_Zeile_sofort_mit_Fokus_auf_Nachfolger_Vorgaenger_oder_Schalter()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
@@ -133,7 +189,6 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtZeilenAsync("A", "B", "C");
         await liste.SchalteAusblendenAsync();
         await liste.ZeigtAusgeblendetAsync(0);
-        await liste.ZaehleFetchAufrufeAsync();
         using var antwortFreigeben = new SemaphoreSlim(0);
         await liste.BeobachteAsync(0, async (_, _, _) =>
         {
@@ -148,7 +203,6 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZaehlerZeigtAsync("1/3");
         await liste.ZeigtAusgeblendetAsync(1);
         Assert.That(liste.Abgeschlossen, Is.Zero, "Die Anzeige wartet nicht auf den Server.");
-        Assert.That(await liste.FetchAufrufeAsync(), Is.EqualTo(1), "Positivkontrolle für den Fetch-Zähler.");
         await liste.DrueckeLeertasteAmKaestchenAsync("C");
         await liste.KaestchenIstFokussiertAsync("A");
         await liste.DrueckeLeertasteAmKaestchenAsync("A");
