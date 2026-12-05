@@ -215,3 +215,10 @@ name = "I0070 – info-bereich.js verteilt die Aufgabenmeldungen an die Karten"
 pfade = ["Source/KanbanE.Web/wwwroot/info-bereich.js"]
 direkt = ["KarteLiveImBrowserTests"]
 ausgang = 10
+
+[[fall]]
+name = "Lesefristen der Browser-Treiber"
+pfade = ["Source/KanbanE.AcceptanceTests/Treiber/BrowserLesefrist.cs"]
+# Die Fristen stehen in Assertions von fünf Klassen (I0226); isoliert geändert müssen alle fünf laufen, auch bei einem Worker ohne Kappung.
+ohne_kappung = true
+direkt = ["AufgabenfensterImBrowserTests", "BeschreibungImBrowserTests", "BoardAnlegenImBrowserTests", "KartenmetadatenImBrowserTests", "KlassenpflegeBrowserTests"]

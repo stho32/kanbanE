@@ -467,6 +467,13 @@ thema = "Aufgaben"
 flaeche = "browser"
 direkt = ["HerkunftImBrowserTests"]
 [[regeln]]
+# Die Lesefristen stehen in sechs Assertions dieser fünf Klassen (I0226): eine Änderung der Fristen wählt sie alle.
+muster = "Source/KanbanE.AcceptanceTests/Treiber/BrowserLesefrist.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["AufgabenfensterImBrowserTests", "BeschreibungImBrowserTests", "BoardAnlegenImBrowserTests", "KartenmetadatenImBrowserTests", "KlassenpflegeBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/**"
 wirkung = "stichprobe"
 [[regeln]]
