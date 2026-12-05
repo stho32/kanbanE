@@ -165,7 +165,7 @@ public sealed class PersonZustandImBrowserTests
     [TestCase(403, """{"fehler":"recht.fehlt"}""", "Du darfst den Zustand dieser Person nicht ändern.")]
     [TestCase(409, """{"fehler":"person.hat-benutzer"}""", "Diese Person hat einen Benutzer. Sie wird nur stillgelegt, wenn ihr Benutzer in den Einstellungen der Instanz gelöscht wird.")]
     [TestCase(409, """{"fehler":"person.benutzer-geloescht"}""", "Der Benutzer dieser Person wurde gelöscht. Die Person kann nicht zurückgeholt werden.")]
-    [TestCase(404, """{"fehler":"person.unbekannt"}""", "Diese Person gibt es nicht mehr. Die Liste wurde neu geladen.")]
+    [TestCase(404, """{"fehler":"person.unbekannt"}""", "Unter dem Kürzel „entw“ gibt es keine Person mehr. Die Liste wurde neu geladen.")]
     public async Task Wenn_der_Server_abweist_dann_steht_die_Meldung_in_Worten_der_Fokus_darauf_und_die_Liste_ist_neu_geladen(int status, string antwort, string meldung)
     {
         await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
@@ -185,6 +185,132 @@ public sealed class PersonZustandImBrowserTests
         await Expect(zustand.StillChipDerZeile("Entwickler")).ToHaveCountAsync(0);
         await Expect(zustand.Statuszeile).ToHaveTextAsync("");
         Assert.That(await welt.ZustandDerPersonAsync("entw"), Is.EqualTo("entw|Entwickler|2|aktiv"), "Zeile unverändert");
+    }
+
+    [Test]
+    public async Task Wenn_das_Kuerzel_nach_dem_Oeffnen_der_Rueckfrage_geaendert_wurde_dann_nennt_der_404_das_alte_Kuerzel_in_Festbreite_und_die_Person_steht_unter_dem_neuen()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        await using var browser = await welt.ImBrowserAsync(false);
+        var zustand = browser.Zustand;
+        await zustand.Aktion("Entwickler", "Stilllegen").ClickAsync();
+        await Expect(zustand.Rueckfrage).ToBeVisibleAsync();
+        await welt.WennDasKuerzelGeaendertWirdAsync("entw", "devux");
+
+        await zustand.Stilllegen.ClickAsync();
+
+        await Expect(zustand.Meldung).ToHaveTextAsync("Unter dem Kürzel „entw“ gibt es keine Person mehr. Die Liste wurde neu geladen.");
+        await Expect(zustand.Meldung.Locator("bdi.mono")).ToHaveTextAsync("entw");
+        await Expect(zustand.Meldung).ToHaveAttributeAsync("role", "alert");
+        await Expect(zustand.Meldung).ToBeFocusedAsync();
+        await Expect(zustand.ZustandsaktionDerPerson("devux")).ToBeVisibleAsync();
+        Assert.That(await welt.ZustandDerPersonAsync("devux"), Is.EqualTo("devux|Entwickler|2|aktiv"), "die Person unter dem neuen Kürzel wurde nicht angefasst");
+        await Expect(zustand.Meldung.Locator("bdi.mono")).ToHaveCSSAsync("unicode-bidi", "isolate");
+    }
+
+    [TestCase("stillgelegt")]
+    [TestCase("zurueckgeholt")]
+    public async Task B1_Wenn_ein_Zustandswechsel_nicht_bestaetigt_wurde_dann_sendet_kein_weiterer_Klick_bis_die_Liste_neu_geladen_ist(string richtung)
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        await welt.LegeStillAsync(welt.Mi, "arch");
+        await using var browser = await welt.ImBrowserAsync(false);
+        var zustand = browser.Zustand;
+        await zustand.BrichAbAsync();
+        if (richtung == "stillgelegt")
+        {
+            await zustand.Aktion("Entwickler", "Stilllegen").ClickAsync();
+            await zustand.Stilllegen.ClickAsync();
+        }
+        else
+        {
+            await zustand.Aktion("Architekt", "Zurückholen").ClickAsync();
+        }
+
+        await Expect(zustand.Unbestaetigt).ToBeVisibleAsync();
+        Assert.That(zustand.Zustandsanfragen, Is.EqualTo(1));
+
+        await zustand.Aktion("Entwickler", "Stilllegen").ClickAsync(new() { Force = true });
+        await zustand.Aktion("Architekt", "Zurückholen").ClickAsync(new() { Force = true });
+        await zustand.Aktion("Entwickler", "Stilllegen").FocusAsync();
+        await zustand.DrueckeAsync("Enter");
+        await browser.Personen.WarteAsync(400);
+
+        Assert.That(zustand.Zustandsanfragen, Is.EqualTo(1), "bis zum Neuladen sendet kein weiterer Klick");
+        await Expect(zustand.Rueckfrage).ToBeHiddenAsync();
+        await Expect(zustand.Unbestaetigt).ToBeVisibleAsync();
+        await Expect(zustand.Aktion("Entwickler", "Stilllegen")).ToHaveAttributeAsync("aria-disabled", "true");
+
+        await zustand.HebeAbfangenAufAsync();
+        await zustand.ListeNeuLaden.ClickAsync();
+        await Expect(zustand.Unbestaetigt).ToBeHiddenAsync();
+        await Expect(zustand.Aktion("Entwickler", "Stilllegen")).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await zustand.Aktion("Entwickler", "Stilllegen").ClickAsync();
+        await Expect(zustand.Rueckfrage).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task B2_Wenn_das_Zurueckholen_auf_die_Antwort_wartet_dann_oeffnen_Kuerzel_aendern_und_Person_anlegen_nichts_und_der_Fokus_liegt_danach_auf_Stilllegen()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        await welt.LegeStillAsync(welt.Superadmin, "arch");
+        await using var browser = await welt.ImBrowserAsync(true);
+        var zustand = browser.Zustand;
+        await zustand.VerzoegereAntwortAsync(1500);
+        await zustand.Aktion("Architekt", "Zurückholen").ClickAsync();
+        await Expect(zustand.Statuszeile).ToHaveTextAsync("Architekt (arch) wird zurückgeholt …");
+
+        await zustand.Kuerzelaktion("arch").ClickAsync(new() { Force = true });
+        await zustand.Kuerzelaktion("entw").ClickAsync(new() { Force = true });
+        await zustand.NeuePerson.ClickAsync(new() { Force = true });
+        await browser.Personen.WarteAsync(300);
+
+        await Expect(zustand.Kuerzeldialog).ToBeHiddenAsync();
+        await Expect(zustand.Anlegedialog).ToBeHiddenAsync();
+        await Expect(zustand.Kuerzelaktion("arch")).ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(zustand.NeuePerson).ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(zustand.Statuszeile).ToHaveTextAsync("Architekt (arch) ist wieder aktiv.", new() { Timeout = 15000 });
+        await Expect(zustand.Aktion("Architekt", "Stilllegen")).ToBeFocusedAsync();
+        await Expect(zustand.Kuerzelaktion("arch")).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(zustand.NeuePerson).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        Assert.That(zustand.Zustandsanfragen, Is.EqualTo(1));
+    }
+
+    [TestCase(false, 1120)]
+    [TestCase(true, 1120)]
+    [TestCase(false, 320)]
+    [TestCase(true, 320)]
+    public async Task UX1_Wenn_per_Tastatur_stillgelegt_und_zurueckgeholt_wird_dann_stehen_beide_Ansageregionen_schon_vor_dem_Text_im_Barrierefreiheitsbaum(bool dunkel, int breite)
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        await welt.LegeStillAsync(welt.Mi, "arch");
+        await using var browser = await welt.ImBrowserAsync(false, dunkel, breite);
+        var zustand = browser.Zustand;
+        await Expect(zustand.Zeilen.First).ToBeVisibleAsync();
+        await Expect(zustand.ListenRegion).ToHaveCountAsync(1);
+        await Expect(zustand.ListenRegion).ToHaveTextAsync("");
+        await zustand.VerzoegereAntwortAsync(800);
+
+        await zustand.Aktion("Entwickler", "Stilllegen").FocusAsync();
+        await zustand.DrueckeAsync("Enter");
+        await Expect(zustand.Rueckfrage).ToBeVisibleAsync();
+        await Expect(zustand.DialogRegion).ToHaveCountAsync(1);
+        await Expect(zustand.DialogRegion).ToHaveTextAsync("");
+        await zustand.DrueckeAsync("Tab");
+        await Expect(zustand.Stilllegen).ToBeFocusedAsync();
+        await zustand.DrueckeAsync("Enter");
+
+        await Expect(zustand.DialogRegion).ToHaveTextAsync("Entwickler (entw) wird stillgelegt …");
+        Assert.That(await zustand.FokusBeschreibungAsync(), Is.Not.EqualTo("person-still-sendestatus"), "die Ansage lenkt den Fokus nicht auf die Meldung");
+        await Expect(zustand.ListenRegion).ToHaveTextAsync("Entwickler (entw) ist stillgelegt.", new() { Timeout = 15000 });
+        await Expect(zustand.ListenRegion).ToHaveCountAsync(1);
+        await Expect(zustand.Aktion("Entwickler", "Zurückholen")).ToBeFocusedAsync();
+
+        await zustand.Aktion("Architekt", "Zurückholen").FocusAsync();
+        await zustand.DrueckeAsync("Enter");
+        await Expect(zustand.ListenRegion).ToHaveTextAsync("Architekt (arch) wird zurückgeholt …");
+        Assert.That(await zustand.FokusBeschreibungAsync(), Is.EqualTo("arch:zustand"), "der Fokus bleibt auf der Aktion, nicht auf der Meldung");
+        await Expect(zustand.ListenRegion).ToHaveTextAsync("Architekt (arch) ist wieder aktiv.", new() { Timeout = 15000 });
     }
 
     [TestCase(0, "stillgelegt")]

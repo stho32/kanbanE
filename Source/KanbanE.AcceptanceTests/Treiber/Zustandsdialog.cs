@@ -17,6 +17,14 @@ internal sealed class Zustandsdialog(IPage seite)
     public ILocator Stilllegen => seite.Locator("#person-still-senden");
     public ILocator Sendestatus => seite.Locator("#person-still-sendestatus");
     public ILocator Statuszeile => seite.Locator("#personen-status");
+
+    // Die Ansageregionen im Barrierefreiheitsbaum: die Rollensuche überspringt verborgene Elemente (display:none), eine leere Region ohne Anzeige zählt hier nicht.
+    public ILocator DialogRegion => seite.Locator("#person-still-sendestatus").And(seite.GetByRole(AriaRole.Status));
+    public ILocator ListenRegion => seite.Locator("#personen-status").And(seite.GetByRole(AriaRole.Status));
+    public ILocator NeuePerson => seite.Locator("#personen-neu");
+    public ILocator Kuerzelaktion(string kuerzel) => seite.Locator($"#personen-zeilen button[data-kuerzel='{kuerzel}'][data-aktion=kuerzel]");
+    public ILocator Kuerzeldialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Kürzel ändern" });
+    public ILocator Anlegedialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Person anlegen" });
     public ILocator Meldung => seite.Locator("#personen-zustand-meldung");
     public ILocator Unbestaetigt => seite.Locator("#personen-zustand-unbestaetigt");
     public ILocator UnbestaetigtText => seite.Locator("#personen-zustand-unbestaetigt-text");

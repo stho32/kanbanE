@@ -32,6 +32,8 @@
   let werFrage = Promise.resolve();
   let werKennung = 0;
   let fokusNachDemLaden = null;
+  // Nach einem unbestätigten Zustandswechsel sendet kein Klick mehr, bis eine neu gelesene Liste den Zustand zeigt (R00054, Code-Review B1).
+  let zustandGesperrt = false;
 
   function init() {
     element("personen-erneut").addEventListener("click", () => ladeListe(true));
@@ -94,6 +96,8 @@
     fokusNachDemLaden = null;
     kanbanE.kuerzelAendern.verwirf();
     kanbanE.personenZustand.verwirf();
+    zustandGesperrt = false;
+    sperreAndereAktionen(false);
     werKennung += 1;
     darfMenschenStilllegen = false;
     leereZustandsmeldungen();
@@ -252,6 +256,7 @@
     zeigeArtfilter(stand.art);
     zeigeListenbereich("personen-laedt");
     const kennung = ++leseKennung;
+    const warGesperrt = zustandGesperrt;
     const werte = new URLSearchParams({ seite: String(stand.seitennummer), proSeite: String(proSeite) });
     if (stand.art !== "") {
       werte.set("art", stand.art);
@@ -267,7 +272,7 @@
       return;
     }
 
-    wendeListenantwortAn(antwort, stand);
+    wendeListenantwortAn(antwort, stand, warGesperrt);
   }
 
   function zeigeArtfilter(art) {
@@ -276,7 +281,8 @@
     }
   }
 
-  function wendeListenantwortAn(antwort, stand) {
+  // warGesperrt: die Anfrage begann nach dem unbestätigten Wechsel — erst ihre gültige Antwort hebt die Sperre auf.
+  function wendeListenantwortAn(antwort, stand, warGesperrt) {
     if (antwort.status === 401) {
       kanbanE.anmeldung.zeigeSitzungAbgelaufen();
       return;
@@ -286,6 +292,10 @@
     if (!istListe) {
       zeigeListenbereich("personen-ladefehler");
       return;
+    }
+
+    if (warGesperrt) {
+      zustandGesperrt = false;
     }
 
     zeigeEintraege(antwort.inhalt, stand);
@@ -422,12 +432,16 @@
       knopfDomElement.setAttribute("aria-haspopup", "dialog");
     }
 
+    if (zustandGesperrt) {
+      knopfDomElement.setAttribute("aria-disabled", "true");
+    }
+
     knopfDomElement.addEventListener("click", ereignis => wechsleZustand(eintrag, ereignis.currentTarget));
     return knopfDomElement;
   }
 
   function wechsleZustand(eintrag, knopfDomElement) {
-    if (kanbanE.personenZustand.laeuft()) {
+    if (kanbanE.personenZustand.laeuft() || zustandGesperrt) {
       return;
     }
 
@@ -444,7 +458,8 @@
         element("personen-status").textContent = text;
         ladeNachZustand(String(eintrag.kuerzel));
       },
-      nachAbweisung: text => zeigeZustandsmeldung(text),
+      sperreSeite: sperreAndereAktionen,
+      nachAbweisung: teile => zeigeZustandsmeldung(teile),
       nachUnbestaetigt: text => zeigeUnbestaetigtenZustand(text),
       nachNeuLaden: () => ladeListe(false),
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
@@ -457,21 +472,39 @@
     kanbanE.personenZustand.stilllegen(auftrag);
   }
 
+  // Solange ein Zustandsauftrag in der Luft ist, öffnet weder „Kürzel ändern“ noch „+ Person“ einen Dialog (Code-Review B2).
+  function sperreAndereAktionen(istGesperrt) {
+    const knoepfe = [element("personen-neu"), ...document.querySelectorAll("#personen-zeilen button[data-aktion=kuerzel]")];
+    for (const knopfDomElement of knoepfe) {
+      if (istGesperrt) {
+        knopfDomElement.setAttribute("aria-disabled", "true");
+      } else {
+        knopfDomElement.removeAttribute("aria-disabled");
+      }
+    }
+  }
+
   function leereZustandsmeldungen() {
     element("personen-zustand-meldung").hidden = true;
     element("personen-zustand-unbestaetigt").hidden = true;
   }
 
-  function zeigeZustandsmeldung(text) {
+  // teile: Text und Elemente der Meldung, nie Markup aus Fremdtext.
+  function zeigeZustandsmeldung(teile) {
     const meldungDomElement = element("personen-zustand-meldung");
     element("personen-status").textContent = "";
-    meldungDomElement.textContent = text;
+    meldungDomElement.replaceChildren(...teile);
     meldungDomElement.hidden = false;
     meldungDomElement.focus();
   }
 
   // Kein Erfolg behauptet: zuerst die Liste neu laden, nicht erneut senden.
   function zeigeUnbestaetigtenZustand(text) {
+    zustandGesperrt = true;
+    for (const knopfDomElement of document.querySelectorAll("#personen-zeilen button[data-aktion=zustand]")) {
+      knopfDomElement.setAttribute("aria-disabled", "true");
+    }
+
     element("personen-status").textContent = "";
     element("personen-zustand-unbestaetigt-text").textContent = text;
     element("personen-zustand-unbestaetigt").hidden = false;
@@ -493,6 +526,10 @@
   }
 
   function oeffneKuerzelAendern(eintrag, knopfDomElement) {
+    if (kanbanE.personenZustand.laeuft()) {
+      return;
+    }
+
     element("personen-status").textContent = "";
     oeffnePersonenkuerzel({
       kuerzel: String(eintrag.kuerzel),
@@ -632,7 +669,7 @@
   }
 
   function oeffneAnlegen() {
-    if (dialogDomElement.open) {
+    if (dialogDomElement.open || kanbanE.personenZustand.laeuft()) {
       return;
     }
 

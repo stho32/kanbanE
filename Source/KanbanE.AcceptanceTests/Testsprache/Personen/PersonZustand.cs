@@ -78,6 +78,13 @@ internal sealed class PersonZustand : IAsyncDisposable
         PersonenApi.PruefeAngelegt(antwort, kuerzel, name, art);
     }
 
+    // Der Superadmin ändert das Kürzel über den Weg der Anwendung (R00052); die Folgen sind bestätigt.
+    public async Task WennDasKuerzelGeaendertWirdAsync(string alt, string neu)
+    {
+        var antwort = await _instanz.SendeAsync(KuerzelApi.Wechsel(alt, KuerzelApi.Bestaetigt(neu), Superadmin));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
     public Task<Apiantwort> SendeAsync(Apianfrage anfrage) => _instanz.SendeAsync(anfrage);
 
     public Task<Apiantwort> SetzeAsync(string kuerzelImPfad, string zustand, string? cookie, string? autorisierung = null, string? herkunft = null) =>

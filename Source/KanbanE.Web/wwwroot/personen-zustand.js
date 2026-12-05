@@ -5,11 +5,12 @@
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
   const bausteine = kanbanE.maskenbausteine;
+  // Je Code die Teile der Meldung (Text und Elemente); das Kürzel der bedienten Zeile steht in Festbreite (PO #134, 404).
   const abweisungen = new Map([
-    ["recht.fehlt", "Du darfst den Zustand dieser Person nicht ändern."],
-    ["person.hat-benutzer", "Diese Person hat einen Benutzer. Sie wird nur stillgelegt, wenn ihr Benutzer in den Einstellungen der Instanz gelöscht wird."],
-    ["person.benutzer-geloescht", "Der Benutzer dieser Person wurde gelöscht. Die Person kann nicht zurückgeholt werden."],
-    ["person.unbekannt", "Diese Person gibt es nicht mehr. Die Liste wurde neu geladen."]
+    ["recht.fehlt", () => ["Du darfst den Zustand dieser Person nicht ändern."]],
+    ["person.hat-benutzer", () => ["Diese Person hat einen Benutzer. Sie wird nur stillgelegt, wenn ihr Benutzer in den Einstellungen der Instanz gelöscht wird."]],
+    ["person.benutzer-geloescht", () => ["Der Benutzer dieser Person wurde gelöscht. Die Person kann nicht zurückgeholt werden."]],
+    ["person.unbekannt", aktuell => ["Unter dem Kürzel „", baueKuerzel(aktuell.kuerzel), "“ gibt es keine Person mehr. Die Liste wurde neu geladen."]]
   ]);
   const element = id => document.getElementById(id);
   const dialogDomElement = element("person-still-dialog");
@@ -25,7 +26,7 @@
     bausteine.halteFokusImDialog(dialogDomElement);
   }
 
-  // auftrag: { kuerzel, name, ausloeserDomElement, zeigeStatus(text), nachErfolg(text), nachAbweisung(text), nachUnbestaetigt(text),
+  // auftrag: { kuerzel, name, ausloeserDomElement, zeigeStatus(text), sperreSeite(istGesperrt), nachErfolg(text), nachAbweisung(text), nachUnbestaetigt(text),
   //            nachNeuLaden(), nachAbgelaufenerSitzung() }
   function stilllegen(neuerAuftrag) {
     if (sendet || dialogDomElement.open) {
@@ -57,10 +58,14 @@
 
   // Der Name steht nur als Text; das Kürzel in Festbreite wie auf dem Artboard.
   function setzeTitel(neuerAuftrag) {
+    element("person-still-titel").replaceChildren(`${String(neuerAuftrag.name)} (`, baueKuerzel(neuerAuftrag.kuerzel), ") stilllegen?");
+  }
+
+  function baueKuerzel(kuerzel) {
     const kuerzelDomElement = document.createElement("bdi");
     kuerzelDomElement.className = "mono";
-    kuerzelDomElement.textContent = String(neuerAuftrag.kuerzel);
-    element("person-still-titel").replaceChildren(`${String(neuerAuftrag.name)} (`, kuerzelDomElement, ") stilllegen?");
+    kuerzelDomElement.textContent = String(kuerzel);
+    return kuerzelDomElement;
   }
 
   function leereDialog() {
@@ -109,6 +114,7 @@
 
   function zeigeSendend(aktuell, zustand) {
     sendet = true;
+    aktuell.sperreSeite(true);
     const name = `${String(aktuell.name)} (${String(aktuell.kuerzel)})`;
     if (zustand === "stillgelegt") {
       bausteine.sperreBeimSenden(formularDomElement, true);
@@ -125,6 +131,7 @@
     element("person-still-sendestatus").textContent = "";
     bausteine.sperreBeimSenden(formularDomElement, false);
     aktuell.ausloeserDomElement.removeAttribute("aria-disabled");
+    aktuell.sperreSeite(false);
   }
 
   function wendeAntwortAn(antwort, aktuell, zustand) {
@@ -143,7 +150,7 @@
     const code = antwort.inhalt.fehler;
     const istBekannteAbweisung = [403, 404, 409].includes(antwort.status) && typeof code === "string" && abweisungen.has(code);
     if (istBekannteAbweisung) {
-      aktuell.nachAbweisung(abweisungen.get(code));
+      aktuell.nachAbweisung(abweisungen.get(code)(aktuell));
       aktuell.nachNeuLaden();
       return;
     }
