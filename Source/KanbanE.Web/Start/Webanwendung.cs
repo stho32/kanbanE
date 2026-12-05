@@ -155,7 +155,9 @@ internal static class Webanwendung
         Kommentarendpunkt.Bilde(app, new Kommentieren(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new KommentareLesen(konfiguration.Datenbank));
         Teilaufgabenendpunkt.Bilde(app, new TeilaufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler),
-            new TeilaufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
+            new TeilaufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler),
+            new TeilaufgabenEntfernen(konfiguration.Datenbank, TimeProvider.System, verteiler),
+            new TeilaufgabenWiederherstellen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         var verzeichnis = new BenutzerverzeichnisRepository(konfiguration.Datenbank);

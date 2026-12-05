@@ -263,7 +263,9 @@ public sealed class TeilaufgabenUeberDieApiTests
         var methoden = new List<Rohantwort>();
         foreach (var ziel in new[] { TeilaufgabeApi.Weg(rechnung), TeilaufgabeApi.Weg(rechnung, a) })
         {
-            foreach (var methode in new[] { "GET", "HEAD", "PUT", "DELETE", "OPTIONS" })
+            // `DELETE …/{id}` entfernt seit I0198 (eigene Testklasse TeilaufgabenEntfernenUeberDieApiTests); ohne Kennung bleibt DELETE ein 405.
+            var methodenDiesesWegs = ziel == TeilaufgabeApi.Weg(rechnung) ? new[] { "GET", "HEAD", "PUT", "DELETE", "OPTIONS" } : new[] { "GET", "HEAD", "PUT", "OPTIONS" };
+            foreach (var methode in methodenDiesesWegs)
             {
                 methoden.Add(await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync(methode, mi, ziel, json, "{\"text\":\"x\"}"));
             }
@@ -318,7 +320,7 @@ public sealed class TeilaufgabenUeberDieApiTests
         };
         var gross = await fall.WennRohTeilaufgabeAngelegtWirdAsync(mi, rechnung, $"{{\"text\":\"{string.Concat(Enumerable.Repeat("\\ud83d\\ude00", 500))}\"}}");
 
-        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.AnyOf(404, 405), "kein Weg liest oder löscht, DELETE ist 405 bis I0198 (A3)");
+        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.AnyOf(404, 405), "kein Weg liest, und DELETE ohne Kennung bleibt 405 (A3)");
         Assert.That(ueberschrieben.Select(antwort => (antwort.Status, AufgabeLesen.Text(antwort))), Is.All.EqualTo((400, "{\"fehler\":\"teilaufgabe.ungueltig\"}")), "ein Override macht aus POST kein Löschen");
         Assert.That(formantworten.Select(antwort => antwort.Status), Is.All.AnyOf(400, 404), "P1, P2: keine Form wird angenommen");
         Assert.That(formantworten.Where(antwort => antwort.Status == 400).Select(antwort => AufgabeLesen.Text(antwort)),
