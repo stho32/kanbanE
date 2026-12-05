@@ -31,7 +31,7 @@ internal sealed partial class Teilaufgabentransaktion
         await RufeHakenAsync(haken.VorDemSchreiben, ct);
         var nummer = await EntferneSchrittAsync(tx, benutzer, kennung, plan, jetzt, ct);
         var eintraege = plan.Entfernungen.Select(entfernung => entfernung.Zeile.Eintrag).ToArray();
-        return await MitMengenmeldungenAsync(tx, kennung, Teilaufgabenausgang.Entfernt, eintraege, nummer, jetzt, ct);
+        return await MitMengenmeldungenAsync(tx, kennung, Teilaufgabenausgang.Entfernt, eintraege, eintraege.Length, nummer, jetzt, ct);
     }
 
     // Der Entfernen-Schritt: löscht die Zeilen des Plans, verdichtet die Stellen und schreibt je Teilaufgabe eine Zeile `teilaufgabe.entfernt` in der Reihenfolge der
@@ -67,10 +67,10 @@ internal sealed partial class Teilaufgabentransaktion
     }
 
     private async Task<Mengenschreibung> MitMengenmeldungenAsync(SqlTransaktion tx, Aufgabenkennung kennung, Teilaufgabenausgang ausgang,
-        IReadOnlyList<Teilaufgabeneintrag> eintraege, long nummer, DateTimeOffset jetzt, CancellationToken ct)
+        IReadOnlyList<Teilaufgabeneintrag> eintraege, int geschriebene, long nummer, DateTimeOffset jetzt, CancellationToken ct)
     {
         var boards = await _plaetze.LiesBoardsDerAufgabeAsync(tx, kennung.Wert, ct);
         var meldungen = boards.Select(board => new Ereignisse.GeschriebenesEreignis(nummer, board, Meldungsart, jetzt, kennung.Wert));
-        return new Mengenschreibung(ausgang, eintraege, new Aufgaben.Aendern.Aenderungsmeldungen(meldungen));
+        return new Mengenschreibung(ausgang, eintraege, new Aufgaben.Aendern.Aenderungsmeldungen(meldungen), geschriebene);
     }
 }

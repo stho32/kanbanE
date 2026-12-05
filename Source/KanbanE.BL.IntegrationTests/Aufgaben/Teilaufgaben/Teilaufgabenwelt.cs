@@ -1,6 +1,8 @@
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Aufgaben.Teilaufgaben;
 using KanbanE.BL.Benutzer;
+using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse;
 using KanbanE.BL.IntegrationTests.Aufgaben.Lesen;
 using KanbanE.BL.IntegrationTests.Ereignisse;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -86,6 +88,11 @@ internal sealed class Teilaufgabenwelt : IAsyncDisposable
             .AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), kennungen.Select(id => new Teilaufgabenkennung(id)).ToArray());
 
     public static Entfernungswunsch Wunsch(Guid id, int? version = null) => new(new Teilaufgabenkennung(id), version);
+
+    // Schreibt ein Ereignis der Testumgebung in den Verlauf (etwa einen alten Text, den die heutige Regel abweist).
+    public Task<long> SchreibeEreignisAsync(Guid aufgabe, string art, object? alterWert, object? neuerWert = null) =>
+        new SqlZugriff().MitVerbindungAsync(Verbindung, sql => sql.InTransaktionAsync(
+            tx => new EreignisRepository().AufgabeTeilaufgabeAnhaengenAsync(tx, aufgabe, Mi, art, alterWert, neuerWert, Zehn, CancellationToken.None), CancellationToken.None));
 
     // Alles, was „unverändert“ heißt: alle Teilaufgaben aller Aufgaben, die Zahl der Teilaufgabenereignisse und der Stand der Aufgaben.
     public async Task<string> GesamtstandAsync() =>

@@ -59,7 +59,7 @@ internal sealed partial class Teilaufgabentransaktion
         await _teilaufgaben.SetzeReihenfolgeAsync(tx, kennung.Wert, plan.Reihenfolge, ct);
         await RufeHakenAsync(haken.NachDemSchreiben, ct);
         var nummer = await SchreibeWiederhergestelltAsync(tx, benutzer, kennung, plan, jetzt, ct);
-        return await MitMengenmeldungenAsync(tx, kennung, Teilaufgabenausgang.Wiederhergestellt, plan.Ergebnis, nummer, jetzt, ct);
+        return await MitMengenmeldungenAsync(tx, kennung, Teilaufgabenausgang.Wiederhergestellt, plan.Ergebnis, plan.Einfuegungen.Count, nummer, jetzt, ct);
     }
 
     // Die Zeilen entstehen vorläufig hinter allen anderen; die endgültige Stelle setzt danach eine Anweisung.

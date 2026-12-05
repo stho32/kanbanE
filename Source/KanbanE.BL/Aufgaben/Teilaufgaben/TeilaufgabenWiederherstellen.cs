@@ -37,7 +37,7 @@ public sealed class TeilaufgabenWiederherstellen
 
     private static Teilaufgabenergebnis Beantworte(Aufgabenkennung kennung, Mengenschreibung schreibung) => schreibung.Ausgang switch
     {
-        Teilaufgabenausgang.Wiederhergestellt => new Teilaufgabenergebnis.Wiederhergestellt(kennung, schreibung.Teilaufgaben, schreibung.Meldungen.Meldungsanzahl == 0 ? 0 : schreibung.Teilaufgaben.Count),
+        Teilaufgabenausgang.Wiederhergestellt => new Teilaufgabenergebnis.Wiederhergestellt(kennung, schreibung.Teilaufgaben, schreibung.Geschriebene),
         Teilaufgabenausgang.Unveraendert => new Teilaufgabenergebnis.Wiederhergestellt(kennung, schreibung.Teilaufgaben, 0),
         Teilaufgabenausgang.KennungVergeben => new Teilaufgabenergebnis.KennungVergeben(kennung),
         Teilaufgabenausgang.TeilaufgabeNichtGefunden => new Teilaufgabenergebnis.TeilaufgabeNichtGefunden(kennung),
