@@ -119,6 +119,89 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         Assert.That(seite.Konsolenfehler, Is.Empty);
     }
 
+    [Test]
+    public async Task K3_Wenn_mi_abhakt_dann_verschwindet_die_Zeile_sofort_mit_Fokus_auf_Nachfolger_Vorgaenger_oder_Schalter()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        foreach (var text in new[] { "A", "B", "C" })
+        {
+            await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, text);
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtAusgeblendetAsync(0);
+        await liste.ZaehleFetchAufrufeAsync();
+        using var antwortFreigeben = new SemaphoreSlim(0);
+        await liste.BeobachteAsync(0, async (_, _, _) =>
+        {
+            await antwortFreigeben.WaitAsync(TimeSpan.FromSeconds(15));
+            return null;
+        });
+
+        await liste.DrueckeLeertasteAmKaestchenAsync("B");
+        await liste.ZeigtZeilenAsync("A", "C");
+        await liste.KaestchenIstFokussiertAsync("C");
+        await liste.ZeigtAnsageAsync("B erledigt, ausgeblendet");
+        await liste.ZaehlerZeigtAsync("1/3");
+        await liste.ZeigtAusgeblendetAsync(1);
+        Assert.That(liste.Abgeschlossen, Is.Zero, "Die Anzeige wartet nicht auf den Server.");
+        Assert.That(await liste.FetchAufrufeAsync(), Is.EqualTo(1), "Positivkontrolle für den Fetch-Zähler.");
+        await liste.DrueckeLeertasteAmKaestchenAsync("C");
+        await liste.KaestchenIstFokussiertAsync("A");
+        await liste.DrueckeLeertasteAmKaestchenAsync("A");
+        await liste.AusblendschalterHatFokusAsync();
+        await liste.ZeigtAusgeblendetAsync(3);
+        await liste.ZeigtZeilenAsync();
+        await liste.KlickeInsFeldAsync();
+        antwortFreigeben.Release(3);
+        await WarteAufSchreibungenAsync(liste, 3);
+        Assert.That(liste.SchreibendeAnfragen(), Has.Count.EqualTo(3).And.All.StartsWith("PATCH"));
+        await liste.BlendeEinAsync();
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        await liste.DrueckeLeertasteAmKaestchenAsync("B");
+        antwortFreigeben.Release();
+        await WarteAufSchreibungenAsync(liste, 4);
+        await liste.ZaehlerZeigtAsync("2/3");
+    }
+
+    [Test]
+    public async Task K3_Wenn_der_Haken_abgewiesen_wird_dann_erscheint_die_offene_Zeile_mit_Meldung_wieder()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SchalteAusblendenAsync();
+        await liste.BeobachteAsync(0, (_, _, _) => Task.FromResult<Teilaufgabenausgang?>(Teilaufgabenausgang.RechtFehlt));
+
+        await liste.DrueckeLeertasteAmKaestchenAsync("B");
+        await liste.ZeigtMeldungAsync("Du darfst Teilaufgaben dieser Aufgabe nicht mehr ändern.");
+        await liste.ZeigtZeilenAsync("B");
+        await liste.ZaehlerZeigtAsync("0/1");
+        await liste.ZeigtAusgeblendetAsync(0);
+    }
+
+    [Test]
+    public async Task Wenn_nur_abgewiesene_und_erledigte_Zeilen_da_sind_dann_bleibt_die_abgewiesene_sichtbar()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B", erledigt: true);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SchalteAusblendenAsync();
+        await liste.BeobachteAsync(0, (_, _, _) => Task.FromResult<Teilaufgabenausgang?>(Teilaufgabenausgang.ZuViele));
+
+        await liste.LegeAnAsync("Abgewiesener Entwurf");
+
+        await liste.ZeigtMeldungAsync("Höchstens 100 Teilaufgaben. Die Liste ist voll.");
+        await liste.ZeigtZeilenAsync("Abgewiesener Entwurf");
+        await liste.ZaehlerZeigtAsync("1/1");
+        await liste.ZeigtAusgeblendetAsync(1);
+    }
+
     private static async Task<string> LegeTeilaufgabeAnAsync(AufgabeLesen fall, Guid aufgabe, string text, bool erledigt = false)
     {
         var mi = await fall.MiAsync();

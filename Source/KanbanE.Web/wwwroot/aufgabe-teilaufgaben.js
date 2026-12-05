@@ -329,7 +329,7 @@
     }
 
     const sichtbare = sichtbareZeilen();
-    const ziel = fokusziel || merkeFokus();
+    const ziel = fokusNachAusblenden(fokusziel || merkeFokus(), sichtbare);
     if (!zustand.darfBearbeiten) {
       const eingabeplatzDomElement = zustand.platz.querySelector(".teilaufgaben-neu");
       if (eingabeplatzDomElement !== null) {
@@ -356,7 +356,11 @@
     }
 
     hilfeDomElement.hidden = hilfeDomElement.textContent === "";
-    teil("aufgabe-teilaufgaben-ansage").textContent = zustand.ansage;
+    const ansageDomElement = teil("aufgabe-teilaufgaben-ansage");
+    if (ansageDomElement.textContent !== zustand.ansage) {
+      ansageDomElement.textContent = zustand.ansage;
+    }
+
     zeichneSendeansage();
     zeichneEingabemeldung();
     zeichneGrenze();
@@ -499,6 +503,7 @@
     const eintragDomElement = document.createElement("li");
     eintragDomElement.className = "teilaufgaben-zeile";
     eintragDomElement.dataset.teilaufgabe = zeile.id;
+    eintragDomElement.tabIndex = -1;
     if (zeile.erledigt) {
       eintragDomElement.classList.add("ist-erledigt");
     }
@@ -704,10 +709,19 @@
 
   function hake(alteZeile, erledigt) {
     const zeile = aktuell(alteZeile);
+    const bisherErledigt = zeile.erledigt;
     zeile.erledigt = erledigt;
-    zustand.reihe.push({ art: "haken", id: zeile.id, erledigt: erledigt });
+    zustand.reihe.push({ art: "haken", id: zeile.id, erledigt: erledigt, bisherErledigt: bisherErledigt });
+    if (wirdAusgeblendet(zeile)) {
+      sageTeilaufgabenaktionAn(zeile, " erledigt, ausgeblendet");
+    }
+
     zeichne({ art: "kaestchen", id: zeile.id });
     arbeiteAb();
+  }
+
+  function sageTeilaufgabenaktionAn(zeile, aktion) {
+    zustand.ansage = kanbanE.markdownSenke.klartext(zeile.text) + aktion;
   }
 
   // ---------- Sendereihe ----------
@@ -899,6 +913,7 @@
         auftrag.entwurf.meldung = WORTLAUT.abgewiesen;
       }
     } else if (zeile !== undefined) {
+      stelleAbgewiesenenHakenZurueck(auftrag, aktion, zeile);
       zeile.meldung = meldung;
       liesNach();
     }
@@ -912,6 +927,19 @@
     }
 
     zeichne(null);
+  }
+
+  function stelleAbgewiesenenHakenZurueck(auftrag, aktion, zeile) {
+    if (aktion.art !== "haken") {
+      return;
+    }
+
+    const folgehaken = auftrag.reihe.find(eintrag => eintrag.art === "haken" && eintrag.id === zeile.id);
+    if (folgehaken) {
+      folgehaken.bisherErledigt = aktion.bisherErledigt;
+    } else {
+      zeile.erledigt = aktion.bisherErledigt;
+    }
   }
 
   // Die abgewiesene Anlage bleibt mit Text und Meldung an ihrer Zeile; was an ihr hing (Haken, Text) oder hinter sie verschoben wurde, entfällt
@@ -1408,6 +1436,29 @@
 
   // ---------- Fokus ----------
 
+  function fokusNachAusblenden(ziel, sichtbare) {
+    if (ziel?.kennung === EINBLENDEN && zustand.zeilen.length === sichtbare.length) {
+      return { art: "element", kennung: AUSBLENDSCHALTER };
+    }
+
+    if (!ziel?.id) {
+      return ziel;
+    }
+
+    const stelle = zustand.zeilen.findIndex(zeile => zeile.id === ziel.id);
+    if (stelle === -1 || sichtbare.includes(zustand.zeilen[stelle])) {
+      return ziel;
+    }
+
+    const nachbarn = zustand.zeilen.slice(stelle + 1).concat(zustand.zeilen.slice(0, stelle).reverse());
+    const nachbar = nachbarn.find(zeile => sichtbare.includes(zeile));
+    if (nachbar) {
+      return { art: "kaestchen-oder-zeile", id: nachbar.id };
+    }
+
+    return { art: "element", kennung: AUSBLENDSCHALTER };
+  }
+
   // Merkt das Ziel des Fokus so, dass es nach dem Neuzeichnen wieder gefunden wird: Eingabefeld und Entwurf mit Auswahl, Links nach ihrer Stelle im Text,
   // jedes andere Element mit Kennung (Kästchen, Griff, Stift, Knöpfe) nach dieser Kennung samt Zeile — nie fällt der Fokus auf BODY.
   function merkeFokus() {
@@ -1436,6 +1487,10 @@
       return { art: "element", kennung: aktivDomElement.id, id: id };
     }
 
+    if (aktivDomElement.matches("li[data-teilaufgabe]")) {
+      return { art: "kaestchen-oder-zeile", id: id };
+    }
+
     return null;
   }
 
@@ -1453,6 +1508,8 @@
       domElement = zeileDomElement === null ? null : zeileDomElement.querySelectorAll("a")[ziel.index] || null;
     } else if (ziel.art === "element") {
       domElement = teil(ziel.kennung);
+    } else if (ziel.art === "kaestchen-oder-zeile" && zeileDomElement !== null) {
+      domElement = zeileDomElement.querySelector(".teilaufgaben-kaestchen") || zeileDomElement;
     } else if (ziel.art === "zeile-oder-stift") {
       domElement = zeileDomElement === null ? null : zeileDomElement.querySelector(".teilaufgaben-erneut") || zeileDomElement.querySelector(".teilaufgaben-stift")
         || zeileDomElement.querySelector(".teilaufgaben-kaestchen");
