@@ -110,13 +110,17 @@ internal sealed class ZustaendigeWaehlen(AufgabeAnlegen aufgaben, Anmeldeseite s
     public Task GegebenDieSucheFaelltAusAsync(int status) => _auswahl.LenkeSucheUmAsync(status);
     public Task GegebenDieSucheLiefertKeinMitBenutzerAsync() =>
         _auswahl.LiefereSucheAsync("""{"treffer":[{"kuerzel":"ma","name":"Alex Beispiel","art":"human"}],"mehr":false}""");
-    public Task GegebenDieSucheNachEWirdAufgehaltenAsync() => _auswahl.HalteAntwortZuEAnAsync();
+    public Task GegebenDieSucheNachEWirdAufgehaltenAsync() => _auswahl.HalteAntwortZuAnAsync("e");
+    public Task GegebenDieSucheNachCkWirdAufgehaltenAsync() => _auswahl.HalteAntwortZuAnAsync("ck");
     public Task WennMiDenErstenTrefferAktiviertUndEnterHaeltAsync(int wiederholungen) => _auswahl.AktiviereErstenUndHalteEnterAsync(wiederholungen);
     public Task WennMiEscapeHaeltAsync(int wiederholungen) => _auswahl.HalteEscapeAsync(wiederholungen);
     public Task GegebenDasAnlegenWartetAufFreigabeAsync() => Dialog.HalteAnlegenAnAsync(Aufgabenausgang.Angelegt, _anlegenUnterwegs, _anlegenFreigabe);
     public Task GegebenAnlegeanfragenWerdenGezaehltAsync() => Dialog.ZaehleAnlegeanfragenAsync();
     public Task DannIstDieSucheNachEUnterwegsAsync() => _auswahl.WarteAufAlteSucheAsync();
+    public Task DannIstDieSucheNachCkUnterwegsAsync() => _auswahl.WarteAufAlteSucheAsync();
     public Task WennDieAntwortZuEAnkommtAsync() => _auswahl.GibAlteAntwortFreiAsync();
+    public Task WennDieAntwortZuCkAnkommtAsync() => _auswahl.GibAlteAntwortFreiAsync();
+    public Task DannBleibtDieAuswahlLeerAsync() => _auswahl.IstLeerAsync();
     public Task DannIstNochKeinTrefferAktivAsync() => _auswahl.KeinAktiverTrefferAsync();
     public Task DannIstDerDialogGeschlossenAsync() => Dialog.IstZuAsync();
     public Task DannIstDieAnmeldeseiteSichtbarAsync() => Dialog.AnmeldeseiteIstSichtbarAsync();
@@ -131,6 +135,12 @@ internal sealed class ZustaendigeWaehlen(AufgabeAnlegen aufgaben, Anmeldeseite s
     {
         await _auswahl.ZeigtTrefferAsync("Entwickler · entw · Agent", "Clara Kentner · ck · Mensch", "Vincent Lohr · vl · Mensch");
         await _auswahl.ZeigtAnsageAsync("3 Treffer.");
+    }
+
+    public async Task DannErscheinenDieZweiTrefferZuCkAsync()
+    {
+        await _auswahl.ZeigtTrefferAsync("Clara Kentner · ck · Mensch", "Entwickler · entw · Agent");
+        await _auswahl.ZeigtAnsageAsync("2 Treffer.");
     }
 
     public async Task DannIstDasKuerzelUnbekanntAsync(string feldtext)

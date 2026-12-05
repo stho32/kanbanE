@@ -138,14 +138,14 @@ internal sealed class Zustaendigenauswahl(IPage seite)
     public Task LiefereSucheAsync(string json) => seite.RouteAsync(Suche, route =>
         route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = json }));
 
-    public Task HalteAntwortZuEAnAsync() => seite.EvaluateAsync("""
-        () => {
+    public Task HalteAntwortZuAnAsync(string suchtext) => seite.EvaluateAsync("""
+        suchtext => {
           const seite = window.kanbanE.seite;
           const frage = seite.frage;
           const freigabe = new Promise(gibFrei => { window.gibAltePersonensucheFrei = gibFrei; });
           seite.frage = async (...argumente) => {
             const antwort = await frage(...argumente);
-            if (argumente[0] === "/api/personen-suche?q=e") {
+            if (argumente[0] === "/api/personen-suche?q=" + encodeURIComponent(suchtext)) {
               window.altePersonensucheWartet = true;
               await freigabe;
               setTimeout(() => { window.altePersonensucheBeantwortet = true; }, 0);
@@ -153,7 +153,7 @@ internal sealed class Zustaendigenauswahl(IPage seite)
             return antwort;
           };
         }
-        """);
+        """, suchtext);
 
     public Task WarteAufAlteSucheAsync() => seite.WaitForFunctionAsync("() => window.altePersonensucheWartet === true", null, new() { Timeout = 5000 });
 

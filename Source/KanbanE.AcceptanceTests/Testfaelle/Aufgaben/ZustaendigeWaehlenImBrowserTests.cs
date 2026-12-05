@@ -93,6 +93,32 @@ public sealed class ZustaendigeWaehlenImBrowserTests
         await fall.DannNenntDieAuswahlEinenMenschenAsync();
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_mi_bei_laufender_Suche_ohne_Aenderung_des_Feldes_sendet_dann_erscheint_die_Antwort_nicht_und_es_wird_einmal_gesendet(bool sendet)
+    {
+        await using var fall = await ZustaendigeWaehlen.GegebenMiMitKollegenAsync();
+        await fall.GegebenDasAnlegenWartetAufFreigabeAsync();
+        await fall.GegebenDieSucheNachCkWirdAufgehaltenAsync();
+        await fall.WennMiDasSuchstueckAnhaengtAsync("ck");
+        await fall.DannIstDieSucheNachCkUnterwegsAsync();
+
+        if (!sendet)
+        {
+            await fall.WennDieAntwortZuCkAnkommtAsync();
+            await fall.DannErscheinenDieZweiTrefferZuCkAsync();
+            return;
+        }
+
+        await fall.WennMiAnlegtUndOffenLaesstAsync();
+        await fall.DannIstDieAuswahlBeimSendenSchonGeschlossenAsync();
+        await fall.WennDieAntwortZuCkAnkommtAsync();
+        await fall.DannBleibtDieAuswahlLeerAsync();
+        await fall.WennDasAnlegenWeiterlaeuftAsync();
+        await fall.DannTraegtDieKarteAsync("ck mi");
+        fall.DannWurdeGenauEinmalGesendet();
+    }
+
     [TestCase("ent", "Clara Kentner, ck, Mensch", "mi, ck, ")]
     [TestCase("JB", "Jonas Bauer, jb, Mensch", "mi, jb, ")]
     public async Task Wenn_mi_einen_Treffer_anklickt_dann_wird_das_Kuerzel_uebernommen(string suchstueck, string person, string feldtext)
