@@ -1,0 +1,223 @@
+(function () {
+  "use strict";
+
+  const kanbanE = window.kanbanE;
+
+  function binde({ feldDomElement, listeDomElement, statusDomElement, escHinweisDomElement, beiAbmeldung, beiWahl }) {
+    const suche = kanbanE.personenAuswahlsuche.binde(zeigeSuchantwort);
+    let suchtImFeld = false;
+    let suchstueck = null;
+    let treffer = [];
+    let aktiverTreffer = -1;
+
+    feldDomElement.addEventListener("input", function (ereignis) {
+      suchtImFeld = !ereignis.isComposing;
+      sucheAmCursor();
+    });
+    feldDomElement.addEventListener("compositionend", function () {
+      suchtImFeld = true;
+      sucheAmCursor();
+    });
+    feldDomElement.addEventListener("selectionchange", sucheAmCursor);
+    feldDomElement.addEventListener("blur", setzeZurueck);
+    feldDomElement.addEventListener("keydown", beiTaste);
+    listeDomElement.addEventListener("mousedown", function (ereignis) {
+      if (ereignis.target.closest("[role=option]") !== null) {
+        ereignis.preventDefault();
+      }
+    });
+    listeDomElement.addEventListener("click", function (ereignis) {
+      const optionDomElement = ereignis.target.closest("[role=option]");
+      if (optionDomElement !== null) {
+        waehle(Number(optionDomElement.dataset.treffer));
+      }
+    });
+
+    function setzeZurueck() {
+      suchtImFeld = false;
+      suchstueck = null;
+      suche.verwirf();
+      leereAuswahl();
+    }
+
+    function istOffen() {
+      return !listeDomElement.hidden;
+    }
+
+    function sucheAmCursor() {
+      const stueck = liesSuchstueck();
+      if (istDasselbeStueck(suchstueck, stueck)) {
+        return;
+      }
+      suche.verwirf();
+      leereAuswahl();
+      suchstueck = stueck;
+      if (stueck !== null) {
+        suche.plane(stueck.text);
+      }
+    }
+
+    function liesSuchstueck() {
+      const istSchreibbar = !feldDomElement.readOnly && document.activeElement === feldDomElement;
+      const cursor = feldDomElement.selectionStart;
+      if (!suchtImFeld || !istSchreibbar || cursor !== feldDomElement.selectionEnd) {
+        return null;
+      }
+      return kanbanE.kuerzelstueck.amCursor(feldDomElement.value, cursor);
+    }
+
+    function zeigeSuchantwort(antwort) {
+      if (suchstueck === null || !istDasselbeStueck(suchstueck, liesSuchstueck())) {
+        return;
+      }
+      if (antwort.status === 401) {
+        setzeZurueck();
+        beiAbmeldung();
+        return;
+      }
+      if (antwort.status !== 200 || !Array.isArray(antwort.inhalt.treffer)) {
+        statusDomElement.textContent = "Die Suche ist gerade nicht erreichbar. Du kannst bekannte Kürzel trotzdem eingeben.";
+        return;
+      }
+
+      treffer = antwort.inhalt.treffer;
+      listeDomElement.replaceChildren(...treffer.map(function (person, stelle) {
+        return baueOption(listeDomElement.id, person, stelle);
+      }));
+      setzeListeSichtbar(treffer.length > 0);
+      statusDomElement.textContent = suchstatus(treffer.length, antwort.inhalt.mehr);
+    }
+
+    function beiTaste(ereignis) {
+      if (ereignis.key === "Tab") {
+        setzeZurueck();
+        return;
+      }
+      const hatModifikator = ereignis.ctrlKey || ereignis.metaKey || ereignis.altKey || ereignis.shiftKey;
+      if (!istOffen() || hatModifikator || ereignis.isComposing) {
+        return;
+      }
+
+      switch (ereignis.key) {
+        case "ArrowDown":
+          ereignis.preventDefault();
+          aktiviere(Math.min(aktiverTreffer + 1, treffer.length - 1));
+          return;
+        case "ArrowUp":
+          ereignis.preventDefault();
+          aktiviere(Math.max(aktiverTreffer - 1, -1));
+          return;
+        case "Enter":
+          if (aktiverTreffer >= 0) {
+            ereignis.preventDefault();
+            waehle(aktiverTreffer);
+          }
+          return;
+        default:
+          return;
+      }
+    }
+
+    function aktiviere(stelle) {
+      if (aktiverTreffer >= 0) {
+        listeDomElement.children.item(aktiverTreffer).setAttribute("aria-selected", "false");
+      }
+      aktiverTreffer = stelle;
+      if (stelle < 0) {
+        feldDomElement.removeAttribute("aria-activedescendant");
+        return;
+      }
+
+      const optionDomElement = listeDomElement.children.item(stelle);
+      optionDomElement.setAttribute("aria-selected", "true");
+      feldDomElement.setAttribute("aria-activedescendant", optionDomElement.id);
+      optionDomElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function waehle(stelle) {
+      if (suchstueck === null || !istDasselbeStueck(suchstueck, liesSuchstueck())) {
+        sucheAmCursor();
+        return;
+      }
+
+      const wahl = kanbanE.kuerzelstueck.ersetze(feldDomElement.value, suchstueck, treffer[stelle].kuerzel);
+      setzeZurueck();
+      feldDomElement.value = wahl.text;
+      feldDomElement.setSelectionRange(wahl.cursor, wahl.cursor);
+      beiWahl();
+      feldDomElement.focus();
+    }
+
+    function leereAuswahl() {
+      treffer = [];
+      aktiverTreffer = -1;
+      listeDomElement.replaceChildren();
+      statusDomElement.textContent = "";
+      feldDomElement.removeAttribute("aria-activedescendant");
+      setzeListeSichtbar(false);
+    }
+
+    function setzeListeSichtbar(sichtbar) {
+      listeDomElement.hidden = !sichtbar;
+      escHinweisDomElement.hidden = !sichtbar;
+      feldDomElement.setAttribute("aria-expanded", String(sichtbar));
+    }
+
+    return { setzeZurueck: setzeZurueck, istOffen: istOffen };
+  }
+
+  function istDasselbeStueck(links, rechts) {
+    if (links === null || rechts === null) {
+      return links === rechts;
+    }
+    return links.anfang === rechts.anfang && links.ende === rechts.ende && links.text === rechts.text;
+  }
+
+  function suchstatus(anzahl, mehr) {
+    if (mehr) {
+      return "Mehr als 20 Treffer. Die ersten 20 werden angezeigt. Grenze die Suche ein.";
+    }
+    if (anzahl === 0) {
+      return "Keine Person gefunden. Versuche es mit einem anderen Kürzel oder Namen.";
+    }
+    return anzahl + " Treffer.";
+  }
+
+  function baueOption(listeId, person, stelle) {
+    const art = lesbareArt(person.art);
+    const optionDomElement = document.createElement("li");
+    optionDomElement.id = listeId + "-" + stelle;
+    optionDomElement.dataset.treffer = String(stelle);
+    optionDomElement.setAttribute("role", "option");
+    optionDomElement.setAttribute("aria-selected", "false");
+    optionDomElement.setAttribute("aria-label", [person.name, person.kuerzel, art].join(", "));
+    optionDomElement.append(
+      baueOptionsteil("bdi", "", person.name),
+      baueOptionsteil("span", "", " · "),
+      baueOptionsteil("bdi", "personen-auswahl-kuerzel", person.kuerzel),
+      baueOptionsteil("span", "", " · "),
+      baueOptionsteil("span", "personen-auswahl-art", art)
+    );
+    return optionDomElement;
+  }
+
+  function baueOptionsteil(tag, klasse, text) {
+    const teilDomElement = document.createElement(tag);
+    teilDomElement.className = klasse;
+    teilDomElement.textContent = text;
+    return teilDomElement;
+  }
+
+  function lesbareArt(art) {
+    switch (art) {
+      case "agent":
+        return "Agent";
+      case "human":
+        return "Mensch";
+      default:
+        return "";
+    }
+  }
+
+  kanbanE.personenAuswahl = { binde: binde };
+}());
