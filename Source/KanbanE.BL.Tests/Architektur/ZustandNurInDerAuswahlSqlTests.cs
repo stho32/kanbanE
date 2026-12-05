@@ -13,6 +13,7 @@ public class ZustandNurInDerAuswahlSqlTests
         AuswahlMitFilter,
         AuswahlLiefertStillgelegteAlsListe,
         NenntNurDenZustand,
+        ListenfilterNachWahl,
         SchreibtDenZustand
     }
 
@@ -22,6 +23,8 @@ public class ZustandNurInDerAuswahlSqlTests
         ["PersonenRepository.cs/LiesPersonenZuKuerzeln"] = Verwendung.AuswahlLiefertStillgelegteAlsListe,
         ["PersonenverzeichnisRepository.cs/LiesListenseite"] = Verwendung.NenntNurDenZustand,
         ["PersonenRepository.Zustand.cs/SperrePersonNachKuerzel"] = Verwendung.NenntNurDenZustand,
+        // Die Seite „Benutzer“ (R00093): die vier Filter zerlegen die Liste nur, wenn der Nutzer einen wählt; „Alle“ (@Filter = 0) zeigt auch Stillgelegte.
+        ["PersonenverzeichnisRepository.cs/Filter"] = Verwendung.ListenfilterNachWahl,
         ["PersonenRepository.cs/LegeNochAktiveStill"] = Verwendung.SchreibtDenZustand,
         ["PersonenRepository.Zustand.cs/LegeNochStillgelegteZurueck"] = Verwendung.SchreibtDenZustand
     };
@@ -32,7 +35,7 @@ public class ZustandNurInDerAuswahlSqlTests
         var gefunden = SqlTexteUeberStillgelegtAm().Select(text => text.Schluessel).ToList();
 
         Assert.That(gefunden, Is.EquivalentTo(Fundstellen.Keys), "neuer Text über StillgelegtAm ohne Eintrag, oder Eintrag ohne Text");
-        Assert.That(gefunden, Has.Count.EqualTo(6), "Positivkontrolle: die Abtastung findet die bekannten Fundstellen");
+        Assert.That(gefunden, Has.Count.EqualTo(7), "Positivkontrolle: die Abtastung findet die bekannten Fundstellen");
     }
 
     [Test]
@@ -42,7 +45,13 @@ public class ZustandNurInDerAuswahlSqlTests
         {
             var verwendung = Fundstellen[schluessel];
             var filtertAufAktive = FiltertAufAktive(sql);
-            Assert.That(filtertAufAktive, Is.EqualTo(verwendung == Verwendung.AuswahlMitFilter), $"{schluessel}: {verwendung}");
+            var darfAufAktiveFiltern = verwendung is Verwendung.AuswahlMitFilter or Verwendung.ListenfilterNachWahl;
+            Assert.That(filtertAufAktive, Is.EqualTo(darfAufAktiveFiltern), $"{schluessel}: {verwendung}");
+            if (verwendung == Verwendung.ListenfilterNachWahl)
+            {
+                Assert.That(sql, Does.Contain("@Filter = 0"), $"{schluessel}: ohne gewählten Filter bleiben Stillgelegte in der Liste");
+            }
+
             if (verwendung == Verwendung.AuswahlLiefertStillgelegteAlsListe)
             {
                 Assert.That(sql, Does.Contain("StillgelegtAm"), $"{schluessel}: die Auflösung liefert den Zustand mit, damit der Aufrufer abweist");

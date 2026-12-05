@@ -32,6 +32,75 @@ public class PersonenverzeichnisRepositoryTests
         Assert.That(alle.Single(zeile => zeile.Kuerzel == "p1"), Is.EqualTo(new Personenzeile("p1", "Person 01", Personenart.Mensch, false, Personenzustand.Aktiv)));
     }
 
+    [TestCase(Personenfilter.Alle, new[] { "al", "entw", "jb", "mi", "pk", "sa" })]
+    [TestCase(Personenfilter.MitAnmeldung, new[] { "jb", "mi", "sa" })]
+    [TestCase(Personenfilter.OhneAnmeldung, new[] { "pk" })]
+    [TestCase(Personenfilter.Agenten, new[] { "entw" })]
+    [TestCase(Personenfilter.Stillgelegte, new[] { "al" })]
+    public async Task Wenn_nach_dem_filter_gelesen_wird_dann_kommen_genau_die_personen_des_filters_und_gesamt_stimmt(Personenfilter filter, string[] erwartet)
+    {
+        await using var datenbank = await Personenbestand.MitDenSechsPersonenAsync();
+        var repository = new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        var seite = await repository.LiesSeiteAsync(Form(filter: filter, proSeite: 100), CancellationToken.None);
+
+        Assert.That(Kuerzel(seite).Order(), Is.EqualTo(erwartet));
+        Assert.That(seite.Gesamt, Is.EqualTo(erwartet.Length));
+    }
+
+    [Test]
+    public async Task Wenn_die_vier_filter_gelesen_werden_dann_ergeben_sie_zusammen_alle_sechs_personen_je_genau_einmal()
+    {
+        await using var datenbank = await Personenbestand.MitDenSechsPersonenAsync();
+        var repository = new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        var zerlegung = new List<string>();
+        foreach (var filter in new[] { Personenfilter.MitAnmeldung, Personenfilter.OhneAnmeldung, Personenfilter.Agenten, Personenfilter.Stillgelegte })
+        {
+            zerlegung.AddRange(Kuerzel(await repository.LiesSeiteAsync(Form(filter: filter, proSeite: 100), CancellationToken.None)));
+        }
+
+        var alle = await repository.LiesSeiteAsync(Form(proSeite: 100), CancellationToken.None);
+        Assert.That(zerlegung, Has.Count.EqualTo(6).And.Unique, "6 = 3 + 1 + 1 + 1, keine Person doppelt");
+        Assert.That(zerlegung.Order(), Is.EqualTo(Kuerzel(alle).Order()));
+    }
+
+    [Test]
+    public async Task Wenn_ein_filter_mit_suchtext_und_seiten_gelesen_wird_dann_filtert_der_server_vor_dem_blaettern()
+    {
+        await using var datenbank = await Personenbestand.MitDenSechsPersonenAsync();
+        await Personenbestand.LegeAnAsync(datenbank, [new Bestandsperson("a2", "Agent Zwei", Personenbestand.Agent),
+            new Bestandsperson("a3", "Agent Drei", Personenbestand.Agent), new Bestandsperson("a4", "Agent Vier", Personenbestand.Agent)]);
+        var repository = new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        var erste = await repository.LiesSeiteAsync(Form(filter: Personenfilter.Agenten, proSeite: 2), CancellationToken.None);
+        var zweite = await repository.LiesSeiteAsync(Form(filter: Personenfilter.Agenten, seite: 2, proSeite: 2), CancellationToken.None);
+        var gesucht = await repository.LiesSeiteAsync(Form(suchtext: "agent", filter: Personenfilter.Agenten, proSeite: 100), CancellationToken.None);
+        var andererFilter = await repository.LiesSeiteAsync(Form(suchtext: "agent", filter: Personenfilter.MitAnmeldung, proSeite: 100), CancellationToken.None);
+
+        Assert.That((erste.Gesamt, zweite.Gesamt), Is.EqualTo((4, 4)));
+        Assert.That(Kuerzel(erste), Is.EqualTo(new[] { "a3", "a4" }), "Agent Drei, Agent Vier");
+        Assert.That(Kuerzel(zweite), Is.EqualTo(new[] { "a2", "entw" }), "Agent Zwei, Entwickler");
+        Assert.That(Kuerzel(gesucht).Order(), Is.EqualTo(new[] { "a2", "a3", "a4" }));
+        Assert.That(andererFilter.Gesamt, Is.Zero);
+    }
+
+    [TestCase(1)]
+    [TestCase(40)]
+    [TestCase(100)]
+    public async Task Wenn_mit_filter_gelesen_wird_dann_kostet_das_hoechstens_zwei_abfragen_unabhaengig_von_der_seitengroesse(int proSeite)
+    {
+        await using var datenbank = await Personenbestand.MitDenSechsPersonenAsync();
+        var repository = new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        foreach (var filter in Enum.GetValues<Personenfilter>())
+        {
+            var seite = await repository.LiesSeiteAsync(Form(suchtext: "a", filter: filter, proSeite: proSeite), CancellationToken.None);
+
+            Assert.That(seite.Lesezaehlung.Abfragen, Is.EqualTo(2), filter.ToString());
+        }
+    }
+
     [Test]
     public async Task Wenn_zwei_personen_gleich_heissen_dann_entscheidet_das_kuerzel_und_die_seiten_ueberlappen_nicht()
     {
@@ -172,8 +241,9 @@ public class PersonenverzeichnisRepositoryTests
         new("pfad", "C:\\Weg", Personenbestand.Agent)
     ];
 
-    private static Personenlistenform Form(string suchtext = "", Personenart? art = null, int seite = 1, int proSeite = 40) =>
-        new(suchtext, art, seite, proSeite);
+    private static Personenlistenform Form(string suchtext = "", Personenart? art = null, int seite = 1, int proSeite = 40,
+        Personenfilter filter = Personenfilter.Alle) =>
+        new(suchtext, art, seite, proSeite, filter);
 
     private static List<Personenzeile> Zeilen(Personenseite seite)
     {

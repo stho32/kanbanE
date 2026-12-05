@@ -32,6 +32,36 @@ internal static class Personenbestand
         return datenbank;
     }
 
+    // Die sechs Personen von R00093: `sa`, `mi`, `jb` mit Anmeldung, `pk` ohne, `entw` als Agent und `al`, deren Benutzer gelöscht ist (ihre Person ist stillgelegt).
+    public static async Task<Testdatenbank> MitDenSechsPersonenAsync()
+    {
+        var datenbank = await MitSaUndMiAsync();
+        await LegeAnAsync(datenbank, [new Bestandsperson("jb", "Jonas Bauer", Mensch, "jbauer"), new Bestandsperson("pk", "Paula Koch", Mensch),
+            new Bestandsperson("entw", "Entwickler", Agent), new Bestandsperson("al", "Alma Lind", Mensch, "alind")]);
+        await LoescheBenutzerAsync(datenbank, "al");
+        return datenbank;
+    }
+
+    public static async Task LoescheBenutzerAsync(Testdatenbank datenbank, string kuerzel)
+    {
+        await using var verbindung = new SqlConnection(datenbank.Verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            UPDATE b
+               SET b.GeloeschtAm = SYSDATETIMEOFFSET()
+              FROM dbo.Benutzer b
+              JOIN dbo.Person   p ON p.Id = b.PersonId
+             WHERE p.Kuerzel = @Kuerzel;
+
+            UPDATE dbo.Person
+               SET StillgelegtAm = SYSDATETIMEOFFSET()
+             WHERE Kuerzel = @Kuerzel;
+            """;
+        befehl.Parameters.AddWithValue("@Kuerzel", kuerzel);
+        await befehl.ExecuteNonQueryAsync();
+    }
+
     public static async Task<Testdatenbank> Mit45PersonenAsync()
     {
         var datenbank = await MitSaUndMiAsync();
