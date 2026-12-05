@@ -60,6 +60,44 @@ public sealed class FremdeZuegeNachlesenUndFokusImBrowserTests
         }
     }
 
+    // M1/I0094: zwei eigene Anlagen derselben Spalte bei laufender Strom-Lesung lesen je für sich, erst nach deren Ende und nie parallel zu ihr.
+    [Test]
+    [CancelAfter(180_000)]
+    public async Task M1_Wenn_zwei_Anlagen_bei_gehaltener_Strommeldung_bestaetigt_werden_dann_liest_jede_fuer_sich_nach_dem_Ende_der_Strom_Lesung()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var mi = await fall.GegebenMiImBrowserOhneStromAsync();
+        await mi.LiveKarte.BeobachteStroemeNachNeuladenAsync();
+        await mi.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "1"), ("In Arbeit", "1"), ("Erledigt", "0"));
+        var eZu = await fall.SpalteAsync("entwicklung", "Zu erledigen");
+        var lesungen = await mi.Boardsicht.HalteSpaltenlesungenAnAsync("entwicklung");
+        try
+        {
+            await SendeDieMeldungDerAnlageAsync(mi, fall, eZu);
+            await lesungen.WarteAufAsync(1);
+            await LegeEigeneAufgabeAnAsync(mi, "Erste Anlage");
+            await LegeEigeneAufgabeAnAsync(mi, "Zweite Anlage");
+
+            await mi.WarteEinenZeichenschrittAsync();
+            Assert.That(lesungen.Anzahl(), Is.EqualTo(1), "keine Anlage liest parallel zur Strom-Lesung");
+
+            await lesungen.GibFreiAsync(0);
+            await lesungen.WarteAufAsync(3);
+            await mi.WarteEinenZeichenschrittAsync();
+            Assert.That(lesungen.Anzahl(), Is.EqualTo(3), "jede Anlage liest für sich: Strom-Lesung plus zwei Anlage-Lesungen");
+            await lesungen.GibFreiAsync(1);
+            await lesungen.GibFreiAsync(2);
+            await mi.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "3"), ("In Arbeit", "1"), ("Erledigt", "0"));
+            await mi.Boardsicht.ZeigtKartenAsync(0, "Zweite Anlage", "Erste Anlage", "Rechnung prüfen");
+            await mi.Boardsicht.ZeigtKeinenSpaltenfehlerAsync();
+            Assert.That(await mi.LiveKarte.AnzahlKartenImBoardAsync(), Is.EqualTo(4), "jede Karte steht genau einmal da");
+        }
+        finally
+        {
+            lesungen.GibAllesFrei();
+        }
+    }
+
     // M1: scheitern beide Lesungen, sagt die Sicht trotzdem, dass die Aufgabe angelegt ist, und „Neu laden“ holt die Karte ohne zweite Anlage.
     [TestCase(true)]
     [TestCase(false)]
@@ -212,6 +250,12 @@ public sealed class FremdeZuegeNachlesenUndFokusImBrowserTests
             await Task.Delay(300);
         }
 
+        await using var sa = await fall.GegebenSuperadminImBrowserAsync();
+        await sa.OeffneHashAsync("#/board/personal");
+        await sa.Boardsicht.AdresseEndetAufAsync("/board/personal");
+        await sa.Boardsicht.ZeigtKartenAsync(1, "Rechnung prüfen");
+        await sa.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var personalLesungen = sa.LiveKarte.ZaehleLesungen();
         var lesungen = jb.LiveKarte.ZaehleLesungen();
         var erwartet = new Dictionary<string, int>();
         switch (art)
@@ -238,6 +282,7 @@ public sealed class FremdeZuegeNachlesenUndFokusImBrowserTests
         await Task.Delay(300);
         var gelesen = lesungen().GroupBy(pfad => pfad).ToDictionary(gruppe => gruppe.Key, gruppe => gruppe.Count());
         Assert.That(gelesen, Is.EquivalentTo(erwartet), $"{art}: Lesungen je Spalte (unbeteiligte Spalten und „Personal“ je 0)");
+        Assert.That(personalLesungen(), Is.Empty, $"{art}: der offene Browser auf „Personal“ liest für die fremde Meldung nichts");
     }
 
     // M5 (K6): kommen die Antworten der Quell- und der Zielspalte in jeder Reihenfolge an, hat der Fokus nie `body`, und am Ende steht genau eine
@@ -351,6 +396,46 @@ public sealed class FremdeZuegeNachlesenUndFokusImBrowserTests
         }
     }
 
+    // UX: kehrt die Karte in die Bahn zurück, aus der sie kam, und zeichnet diese Bahn wieder, holt der Fokus-Nachzug die Spalte nicht ins Bild —
+    // wer inzwischen waagerecht weggescrollt hat, bleibt dort (A → B, A zeichnet, B hält, wegscrollen, B → A, A zeichnet).
+    [Test]
+    [CancelAfter(180_000)]
+    public async Task U2_Wenn_die_fokussierte_Karte_in_ihre_alte_Bahn_zurueckkehrt_dann_scrollt_der_Fokus_nichts()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var st = await fall.GegebenEinAgentAufEntwicklungAsync();
+        await using var mi = await fall.GegebenMiImBrowserAsync();
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var eIn = await fall.SpalteAsync("entwicklung", "In Arbeit");
+        var eErledigt = await fall.SpalteAsync("entwicklung", "Erledigt");
+        var live = mi.LiveKarte;
+        await live.SetzeFenstergroesseAsync(375, 700);
+        await live.ScrolleDieBahnenZurKarteAsync(fall.Login);
+        await live.FokussiereAsync(fall.Login);
+        var lesungen = await mi.Boardsicht.HalteSpaltenlesungenAnAsync("entwicklung");
+        try
+        {
+            Assert.That((await fall.WennBewegtWirdAsync(st, "entwicklung", fall.Login, eErledigt)).Status, Is.EqualTo(200));
+            await lesungen.WarteAufAsync(2);
+            await lesungen.GibFreiAsync(lesungen.NummerDerLesungVon(eIn));
+            await live.FokusStehtNichtAufBodyAsync();
+            await live.ScrolleDieBahnenZurKarteAsync(fall.Rechnung);
+            var vorher = await live.ScrollLinksAsync();
+
+            Assert.That((await fall.WennBewegtWirdAsync(st, "entwicklung", fall.Login, eIn)).Status, Is.EqualTo(200));
+            await lesungen.WarteAufAsync(3);
+            await lesungen.GibFreiAsync(2);
+            await mi.Boardsicht.ZeigtKartenAsync(1, "Login reparieren");
+            await mi.WarteEinenZeichenschrittAsync();
+            await live.FokusStehtNichtAufBodyAsync();
+            Assert.That(await live.ScrollLinksAsync(), Is.EqualTo(vorher), "die Karte kehrt in ihre Bahn zurück: keine Scrollbewegung");
+        }
+        finally
+        {
+            lesungen.GibAllesFrei();
+        }
+    }
+
     private static string Pfad(int spalte) => $"/api/boards/entwicklung/spalten/{spalte}/karten";
 
     private static async Task<double[]> LiesDieScrollpositionenAsync(LiveKarte live, int spalte) =>
@@ -360,10 +445,10 @@ public sealed class FremdeZuegeNachlesenUndFokusImBrowserTests
     private static Task SendeDieMeldungDerAnlageAsync(Anmeldeseite sicht, AufgabeLesen fall, int spalte) =>
         sicht.LiveKarte.SendeRahmenAsync(0, "aufgabe.angelegt", $$"""{"aufgabe":"{{fall.Rechnung}}","spalte":{{spalte}}}""");
 
-    private static async Task LegeEigeneAufgabeAnAsync(Anmeldeseite mi)
+    private static async Task LegeEigeneAufgabeAnAsync(Anmeldeseite mi, string titel = "Eigene Anlage")
     {
         await mi.Aufgabendialog.OeffneMitNAsync();
-        await mi.Aufgabendialog.WennMiAnlegtAsync("Eigene Anlage");
+        await mi.Aufgabendialog.WennMiAnlegtAsync(titel);
     }
 
     private static string TrageEinUnbekanntesSignalEin(string antwort)

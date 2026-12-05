@@ -828,16 +828,16 @@
 
   // Jede Anlage liest für sich: zwei Anlagen in einer Spalte lesen gleichzeitig, ihre Antworten dürfen in jeder Reihenfolge ankommen,
   // und nur die jüngste Lesung zeichnet (Nacharbeit I0094). Ein bestätigter eigener Zug, der dazwischen kam, verlangt eine neue Lesung.
-  // Mit jeder anderen Lesung derselben Spalte (Strommeldung, eigener Zug) liest sie nie zugleich: läuft eine, schließt sich die Anlage
-  // ihr an und bekommt die weitere Lesung danach; läuft eine Anlagelesung, wartet die andere Lesung auf deren Ende.
+  // Mit jeder anderen Lesung derselben Spalte (Strommeldung, eigener Zug) liest sie nie zugleich: läuft deren Lesung, wartet die Anlage auf
+  // ihr Ende und liest dann für sich (eine nochmals gewünschte Lesung der anderen wartet wiederum auf die Anlagen).
   async function liesNachAnlage(board, spalteId) {
-    const lauf = board.spaltenlaeufe.get(spalteId);
-    if (lauf !== undefined && !lauf.wartetAufAnlagen) {
-      return liesSpalte(board, spalteId, { zeichnen: true, nachAnlage: true });
-    }
-
     beginneAnlagelesung(board, spalteId);
     try {
+      const lauf = board.spaltenlaeufe.get(spalteId);
+      if (lauf !== undefined && lauf.aktuelleLesung !== null) {
+        await lauf.aktuelleLesung.then(() => {}, () => {});
+      }
+
       let ausgang;
       do {
         ausgang = await liesSpalteNeu(spalteId, { zeichnen: true, nachAnlage: true });
@@ -867,17 +867,6 @@
     if (gruppe.anzahl === 0) {
       board.anlagelesungen.delete(spalteId);
       gruppe.meldeEnde();
-    }
-  }
-
-  async function warteAufDieAnlagelesungen(board, spalteId, lauf) {
-    lauf.wartetAufAnlagen = true;
-    try {
-      while (board.anlagelesungen.has(spalteId)) {
-        await board.anlagelesungen.get(spalteId).ende;
-      }
-    } finally {
-      lauf.wartetAufAnlagen = false;
     }
   }
 
@@ -936,7 +925,7 @@
       return lauf.ergebnis;
     }
 
-    const neuerLauf = { nochmals: false, wunsch, ergebnis: null, wartetAufAnlagen: false };
+    const neuerLauf = { nochmals: false, wunsch, ergebnis: null, aktuelleLesung: null };
     laeufe.set(spalteId, neuerLauf);
     neuerLauf.ergebnis = fuehreLesungenAus(board, spalteId, neuerLauf);
     return neuerLauf.ergebnis;
@@ -954,20 +943,25 @@
     let gelungen = true;
     try {
       do {
-        await warteAufDieAnlagelesungen(board, spalteId, lauf);
+        // Ohne Atempause zwischen dem letzten Blick auf die Anlagen und dem Start der Lesung: eine Anlage, die danach kommt, sieht sie laufen.
+        while (board.anlagelesungen.has(spalteId)) {
+          await board.anlagelesungen.get(spalteId).ende;
+        }
+
         if (gezeigtesBoard !== board) {
           break;
         }
 
         lauf.nochmals = false;
-        const wunsch = lauf.wunsch;
-        const ausgang = await liesSpalteNeu(spalteId, wunsch);
+        lauf.aktuelleLesung = liesSpalteNeu(spalteId, lauf.wunsch);
+        const ausgang = await lauf.aktuelleLesung;
         gelungen = ausgang !== LESUNG_GESCHEITERT;
         if (ausgang === LESUNG_VERALTET) {
           lauf.nochmals = true;
         }
       } while (lauf.nochmals && gezeigtesBoard === board);
     } finally {
+      lauf.aktuelleLesung = null;
       board.spaltenlaeufe.delete(spalteId);
     }
 
@@ -1143,7 +1137,10 @@
     const stehtNochAufDerListe = aktiv === null || aktiv === document.body ||
       (aktiv.classList.contains("karten") && aktiv.closest("section.bahn")?.dataset.spalte === folgenderFokus.spalte);
     if (stehtNochAufDerListe) {
-      fokussiereKarteDerAufgabe(folgenderFokus.aufgabe, { preventScroll: true }, true);
+      // Kommt die Karte in die Bahn zurück, deren Liste den Fokus hielt, bleibt die Spalte, wo sie ist; nur ein Bahnwechsel holt sie ins Bild.
+      const kartenlink = bahnenDomElement.querySelector('a.karte-link[data-aufgabe-link="' + folgenderFokus.aufgabe + '"]');
+      const bahnWechselt = kartenlink.closest("section.bahn")?.dataset.spalte !== folgenderFokus.spalte;
+      fokussiereKarteDerAufgabe(folgenderFokus.aufgabe, { preventScroll: true }, bahnWechselt);
     }
 
     folgenderFokus = null;
