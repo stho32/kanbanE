@@ -71,6 +71,39 @@ public sealed class TeilaufgabenEntfernenUeberDieApiTests
     }
 
     [Test]
+    public async Task B3_K2_Wenn_das_Programm_zwischen_Entfernen_und_Wiederherstellen_neu_startet_dann_kommen_C_einzeln_und_dann_B_mit_Kennung_Stand_und_Historie_zurueck()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var a = Kennung(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Rechnung, "A"));
+        var b = Kennung(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Rechnung, "B"));
+        var c = Kennung(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Rechnung, "C"));
+        var d = Kennung(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Rechnung, "D"));
+        AufgabeLesen.DannSindEntfernt(await fall.WennTeilaufgabenEntferntWerdenAsync(mi, fall.Rechnung, (b, 1), (c, 1)), "B", "C");
+        var vorDemNeustart = await fall.TeilaufgabenbestandAllerAsync();
+
+        await fall.StarteDasProgrammNeuAsync();
+
+        Assert.That(await fall.TeilaufgabenbestandAllerAsync(), Is.EqualTo(vorDemNeustart), "der Neustart ändert nichts");
+        var nurC = await fall.WennTeilaufgabenWiederhergestelltWerdenAsync(mi, fall.Rechnung, c);
+        Assert.That(AufgabeLesen.DannSindWiederhergestellt(nurC, "C").Single().GetProperty("version").GetInt32(), Is.EqualTo(2));
+        Assert.That((await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung)).Split('~').Select(zeile => zeile.Split('|')[2]), Is.EqualTo(new[] { "A", "C", "D" }),
+            "C steht hinter A, nicht am Ende");
+        var dannB = await fall.WennTeilaufgabenWiederhergestelltWerdenAsync(mi, fall.Rechnung, b);
+        Assert.That(AufgabeLesen.DannSindWiederhergestellt(dannB, "B").Single().GetProperty("version").GetInt32(), Is.EqualTo(2));
+
+        var zeilen = (await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung)).Split('~').Select(zeile => zeile.Split('|')).ToArray();
+        Assert.That(zeilen.Select(zeile => (zeile[0], zeile[1], zeile[2], zeile[4])), Is.EqualTo(new[]
+        {
+            ("1", a, "A", "1"), ("2", b, "B", "2"), ("3", c, "C", "2"), ("4", d, "D", "1")
+        }), "Reihenfolge, Kennungen und Stände wie vor dem Entfernen (Stand der Wiederhergestellten alt + 1)");
+        var historie = (await fall.TeilaufgabenhistorieVonAsync(fall.Rechnung)).Split('~').Select(zeile => zeile.Split('|')[0]).Skip(4).ToArray();
+        Assert.That(historie, Is.EqualTo(new[] { "teilaufgabe.entfernt", "teilaufgabe.entfernt", "teilaufgabe.wiederhergestellt", "teilaufgabe.wiederhergestellt" }));
+        Assert.That((await fall.TeilaufgabenhistorieVonAsync(fall.Rechnung)).Split('~').Last(),
+            Does.StartWith($"teilaufgabe.wiederhergestellt|-|{{\"teilaufgabeId\":\"{b}\",\"text\":\"B\",\"erledigt\":false,\"version\":2,\"nach\":\"{a}\"}}"));
+    }
+
+    [Test]
     public async Task K4_B3_Wenn_Kennung_und_Stand_zusammenkommen_dann_gilt_404_vor_409_und_nichts_wird_geschrieben()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();

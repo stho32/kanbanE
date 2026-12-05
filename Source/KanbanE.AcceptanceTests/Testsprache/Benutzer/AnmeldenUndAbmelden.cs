@@ -14,7 +14,7 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
 
     private readonly Testdatenbank _datenbank;
     private readonly Testkonfiguration _konfiguration;
-    private readonly Testinstanz _instanz;
+    private Testinstanz _instanz;
     private readonly string _cookieDesSuperadmins;
     private readonly List<Apiantwort> _antworten = [];
     private readonly List<string> _gesendeteInhalte = [];
@@ -116,6 +116,19 @@ internal sealed class AnmeldenUndAbmelden : IAsyncDisposable
         }
 
         return cookie;
+    }
+
+    // Beendet das Programm geordnet und startet es mit derselben Datenbank, Konfiguration und demselben Port neu; Sitzungen und Zustand liegen in der Datenbank.
+    internal async Task StarteNeuAsync()
+    {
+        var port = _instanz.Port;
+        if (!OperatingSystem.IsWindows())
+        {
+            await _instanz.BeendeGeordnetAsync();
+        }
+
+        await _instanz.DisposeAsync();
+        _instanz = await Testinstanz.StarteAsync(_konfiguration, port, null, null);
     }
 
     internal Task LegeBenutzerAnAsync(string name, string passwort, string? kuerzel = null) =>

@@ -53,6 +53,8 @@ internal sealed partial class AufgabeLesen
         string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool gestueckelt = false) =>
         Teilaufgaben.StelleWiederHerAsync(cookie, kennung, koerper, inhaltstyp, autorisierung, herkunft, zusatzkoepfe, gestueckelt);
 
+    public Task StarteDasProgrammNeuAsync() => _welt.Anmeldung.StarteNeuAsync();
+
     public Task<string> TeilaufgabenhistorieVonAsync(Guid aufgabe) => Teilaufgabenbestand.HistorieAsync(_welt.Testdatenbank, aufgabe);
 
     // Die Antwort des Entfernens: genau `entfernt`, je Eintrag id, text, erledigt, version.
