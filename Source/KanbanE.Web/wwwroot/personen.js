@@ -839,6 +839,6 @@
     return domElement;
   }
 
-  kanbanE.personen = { istRoute, zeige, verwirf, fokussiereTitel, setzeKuerzelrecht, oeffnePersonenkuerzel };
+  kanbanE.personen = { istRoute, zeige, verwirf, fokussiereTitel, setzeKuerzelrecht, oeffnePersonenkuerzel, chipFuer };
   init();
 }());

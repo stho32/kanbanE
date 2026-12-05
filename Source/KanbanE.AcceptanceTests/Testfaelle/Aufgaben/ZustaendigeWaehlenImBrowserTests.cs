@@ -41,6 +41,27 @@ public sealed class ZustaendigeWaehlenImBrowserTests
         await fall.DannIstNochKeineAufgabeAngelegtAsync();
     }
 
+    [Test]
+    public async Task Wenn_mi_nach_drei_gleichnamigen_Personen_sucht_dann_nennen_Anzeige_und_Optionsname_abgebildet_Mensch_und_Agent()
+    {
+        await using var fall = await ZustaendigeWaehlen.GegebenMiMitDreiGleichnamigenAsync();
+
+        await fall.WennMiDasSuchstueckAnhaengtAsync("Alex");
+
+        await fall.DannNennenAnzeigeUndOptionsnameDieArtenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_Suchantwort_kein_mitBenutzer_nennt_dann_bleibt_es_bei_Mensch()
+    {
+        await using var fall = await ZustaendigeWaehlen.GegebenMiMitDreiGleichnamigenAsync();
+        await fall.GegebenDieSucheLiefertKeinMitBenutzerAsync();
+
+        await fall.WennMiDasSuchstueckAnhaengtAsync("Alex");
+
+        await fall.DannNenntDieAuswahlEinenMenschenAsync();
+    }
+
     [TestCase("ent", "Clara Kentner, ck, Mensch", "mi, ck, ")]
     [TestCase("JB", "Jonas Bauer, jb, Mensch", "mi, jb, ")]
     public async Task Wenn_mi_einen_Treffer_anklickt_dann_wird_das_Kuerzel_uebernommen(string suchstueck, string person, string feldtext)

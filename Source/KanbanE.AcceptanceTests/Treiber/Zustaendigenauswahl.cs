@@ -64,6 +64,16 @@ internal sealed class Zustaendigenauswahl(IPage seite)
 
     public Task ZeigtAnsageAsync(string text) => Assertions.Expect(Status).ToHaveTextAsync(text);
 
+    public async Task ZeigtOptionenMitNamenAsync(params string[] namen)
+    {
+        foreach (var name in namen)
+        {
+            await Assertions.Expect(Liste.GetByRole(AriaRole.Option, new() { Name = name, Exact = true })).ToHaveCountAsync(1);
+        }
+
+        await Assertions.Expect(Liste.GetByRole(AriaRole.Option)).ToHaveCountAsync(namen.Length);
+    }
+
     public async Task NameIstKeinMarkupAsync(string treffer)
     {
         await ZeigtTrefferAsync(treffer);
@@ -104,6 +114,9 @@ internal sealed class Zustaendigenauswahl(IPage seite)
 
         return route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = "{}" });
     });
+
+    public Task LiefereSucheAsync(string json) => seite.RouteAsync(Suche, route =>
+        route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = json }));
 
     public Task HalteAntwortZuEAnAsync() => seite.EvaluateAsync("""
         () => {

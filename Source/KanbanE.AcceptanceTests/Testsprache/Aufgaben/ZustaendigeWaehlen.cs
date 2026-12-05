@@ -24,6 +24,14 @@ internal sealed class ZustaendigeWaehlen(AufgabeAnlegen aufgaben, Anmeldeseite s
 
     public static Task<ZustaendigeWaehlen> GegebenMiMitKollegenAsync() => GegebenMiImDialogAsync(LegeKollegenAnAsync);
 
+    public static Task<ZustaendigeWaehlen> GegebenMiMitDreiGleichnamigenAsync() =>
+        GegebenMiImDialogAsync(aufgaben => Personenverzeichnisbestand.LegeAnAsync(aufgaben.Testdatenbank,
+        [
+            new("ma", "Alex Beispiel", "human"),
+            new("mb", "Alex Beispiel", "human", "alex.beispiel"),
+            new("mc", "Alex Beispiel", "agent")
+        ]));
+
     public static Task<ZustaendigeWaehlen> GegebenMiMitStillgelegtemAgentenAsync() =>
         GegebenMiImDialogAsync(aufgaben => aufgaben.GegebenEinStillgelegterAgentAsync("alt", "Alter Agent"));
 
@@ -100,6 +108,8 @@ internal sealed class ZustaendigeWaehlen(AufgabeAnlegen aufgaben, Anmeldeseite s
     public Task WennMiAnlegtUndOffenLaesstAsync() => Dialog.LegeAnUndLasseOffenAsync();
     public Task WennMiDenTrefferAnklicktAsync(string person) => _auswahl.KlickeAsync(person);
     public Task GegebenDieSucheFaelltAusAsync(int status) => _auswahl.LenkeSucheUmAsync(status);
+    public Task GegebenDieSucheLiefertKeinMitBenutzerAsync() =>
+        _auswahl.LiefereSucheAsync("""{"treffer":[{"kuerzel":"ma","name":"Alex Beispiel","art":"human"}],"mehr":false}""");
     public Task GegebenDieSucheNachEWirdAufgehaltenAsync() => _auswahl.HalteAntwortZuEAnAsync();
     public Task GegebenDasAnlegenWartetAufFreigabeAsync() => Dialog.HalteAnlegenAnAsync(Aufgabenausgang.Angelegt, _anlegenUnterwegs, _anlegenFreigabe);
     public Task GegebenAnlegeanfragenWerdenGezaehltAsync() => Dialog.ZaehleAnlegeanfragenAsync();
@@ -134,6 +144,18 @@ internal sealed class ZustaendigeWaehlen(AufgabeAnlegen aufgaben, Anmeldeseite s
     {
         var karten = await aufgaben.KartenAsync(Spalte);
         Assert.That(karten, Is.Empty);
+    }
+
+    public async Task DannNennenAnzeigeUndOptionsnameDieArtenAsync()
+    {
+        await _auswahl.ZeigtTrefferAsync("Alex Beispiel · ma · abgebildet", "Alex Beispiel · mb · Mensch", "Alex Beispiel · mc · Agent");
+        await _auswahl.ZeigtOptionenMitNamenAsync("Alex Beispiel, ma, abgebildet", "Alex Beispiel, mb, Mensch", "Alex Beispiel, mc, Agent");
+    }
+
+    public async Task DannNenntDieAuswahlEinenMenschenAsync()
+    {
+        await _auswahl.ZeigtTrefferAsync("Alex Beispiel · ma · Mensch");
+        await _auswahl.ZeigtOptionenMitNamenAsync("Alex Beispiel, ma, Mensch");
     }
 
     public async Task DannIstDieAuswahlBeimSendenSchonGeschlossenAsync()

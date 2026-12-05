@@ -184,7 +184,7 @@
   }
 
   function baueOption(listeId, person, stelle) {
-    const art = lesbareArt(person.art);
+    const art = lesbareArt(person);
     const optionDomElement = document.createElement("li");
     optionDomElement.id = listeId + "-" + stelle;
     optionDomElement.dataset.treffer = String(stelle);
@@ -208,15 +208,11 @@
     return teilDomElement;
   }
 
-  function lesbareArt(art) {
-    switch (art) {
-      case "agent":
-        return "Agent";
-      case "human":
-        return "Mensch";
-      default:
-        return "";
-    }
+  // Dieselbe Regel wie der Chip der Seite „Personen“. Nur ein ausdrücklich falsches mitBenutzer macht einen Menschen zum abgebildeten;
+  // fehlt das Merkmal in der Antwort, bleibt es bei „Mensch“.
+  function lesbareArt(person) {
+    const mitBenutzer = person.mitBenutzer !== false;
+    return kanbanE.personen.chipFuer(person.art, mitBenutzer).text;
   }
 
   kanbanE.personenAuswahl = { binde: binde };
