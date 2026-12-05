@@ -102,6 +102,56 @@ public sealed class AbfragenzaehlerTests
         Assert.That(await GibtEsSitzungAsync(datenbank.Name), Is.False);
     }
 
+    [Test]
+    public async Task Wenn_die_verwaiste_Sitzung_schon_von_einem_anderen_geraeumt_ist_dann_ist_das_Loeschen_kein_Fehler()
+    {
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        var zaehler = await Abfragenzaehler.StarteAsync(datenbank.Verbindungszeichenfolge);
+        await datenbank.LoeschenAsync();
+        await LoescheSitzungDirektAsync(datenbank.Name);
+
+        Assert.That(async () => await zaehler.DisposeAsync(), Throws.Nothing, "B war zuerst, A löscht eine nicht mehr vorhandene Sitzung");
+        Assert.That(await GibtEsSitzungAsync(datenbank.Name), Is.False);
+    }
+
+    [Test]
+    public async Task Wenn_Entsorgen_und_fremder_Start_zeitgleich_dieselbe_verwaiste_Sitzung_raeumen_dann_gibt_es_keinen_Fehler()
+    {
+        for (var lauf = 0; lauf < 10; lauf++)
+        {
+            var verwaist = await Testdatenbank.AnlegenAsync();
+            var zaehler = await Abfragenzaehler.StarteAsync(verwaist.Verbindungszeichenfolge);
+            await verwaist.LoeschenAsync();
+            var anderer = await Testdatenbank.AnlegenAsync();
+
+            var entsorgen = Task.Run(async () => await zaehler.DisposeAsync());
+            var starten = Task.Run(async () => await (await Abfragenzaehler.StarteAsync(anderer.Verbindungszeichenfolge)).DisposeAsync());
+
+            Assert.That(async () => await Task.WhenAll(entsorgen, starten), Throws.Nothing, $"Lauf {lauf}");
+            Assert.That(await GibtEsSitzungAsync(verwaist.Name), Is.False, $"Lauf {lauf}");
+            await anderer.DisposeAsync();
+        }
+    }
+
+    [Test]
+    public async Task Wenn_das_Loeschen_der_Sitzung_aus_anderem_Grund_scheitert_dann_bleibt_es_ein_Fehler()
+    {
+        await using var verbindung = new SqlConnection(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank());
+        await verbindung.OpenAsync();
+        await verbindung.CloseAsync();
+
+        Assert.That(async () => await Abfragenzaehler.LoescheSitzungAsync(verbindung, "egal"), Throws.InvalidOperationException);
+    }
+
+    private static async Task LoescheSitzungDirektAsync(string name)
+    {
+        await using var verbindung = new SqlConnection(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank());
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = $"DROP EVENT SESSION [{name}] ON SERVER;";
+        await befehl.ExecuteNonQueryAsync();
+    }
+
     private static async Task<Testdatenbank> LegeDatenbankMitAufgabenTabelleAnAsync()
     {
         var datenbank = await Testdatenbank.AnlegenAsync();

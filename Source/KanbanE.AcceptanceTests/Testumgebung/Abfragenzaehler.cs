@@ -69,9 +69,7 @@ internal sealed class Abfragenzaehler : IAsyncDisposable
     {
         await using var verbindung = new SqlConnection(SqlServerZugang.VerbindungszeichenfolgeOhneDatenbank());
         await verbindung.OpenAsync();
-        await using var befehl = verbindung.CreateCommand();
-        befehl.CommandText = LoeschSql(_sitzung);
-        await befehl.ExecuteNonQueryAsync();
+        await LoescheSitzungAsync(verbindung, _sitzung);
     }
 
     private async Task<(bool Marke, long Anzahl)> LiesAsync(string marke)
@@ -145,13 +143,24 @@ internal sealed class Abfragenzaehler : IAsyncDisposable
 
         foreach (var name in verwaist)
         {
-            await using var loeschen = verbindung.CreateCommand();
-            loeschen.CommandText = LoeschSql(name);
-            await loeschen.ExecuteNonQueryAsync();
+            await LoescheSitzungAsync(verbindung, name);
         }
     }
 
-    private static string LoeschSql(string sitzung) =>
-        $"IF EXISTS (SELECT 1 FROM sys.server_event_sessions WHERE name = N'{sitzung.Replace("'", "''", StringComparison.Ordinal)}') "
-        + $"DROP EVENT SESSION [{sitzung.Replace("]", "]]", StringComparison.Ordinal)}] ON SERVER;";
+    // Eigener Dispose und fremder Start können dieselbe Sitzung gleichzeitig löschen: Wer zu spät kommt, bekommt 15151 („Sitzung existiert nicht“) — die
+    // Sitzung ist dann weg, das Ziel erreicht (Code-Review B6). Jeder andere Fehler bleibt ein Fehler.
+    internal static async Task LoescheSitzungAsync(SqlConnection verbindung, string sitzung)
+    {
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = $"DROP EVENT SESSION [{sitzung.Replace("]", "]]", StringComparison.Ordinal)}] ON SERVER;";
+        try
+        {
+            await befehl.ExecuteNonQueryAsync();
+        }
+        catch (SqlException fehler) when (fehler.Number == SitzungExistiertNicht)
+        {
+        }
+    }
+
+    private const int SitzungExistiertNicht = 15151;
 }
