@@ -227,5 +227,9 @@ direkt = ["AufgabenfensterImBrowserTests", "BeschreibungImBrowserTests", "BoardA
 name = "Fremdtext im Browser zieht die Avatar-Verträge ohne geänderte Testdatei"
 pfade = ["Source/KanbanE.Web/wwwroot/fremdtext.js"]
 direkt = ["AvatarImBrowserTests", "FremdtextImBrowserTests", "TeilaufgabenImBrowserTests"]
-muss = ["FuellzeichenImClientTests"]
 ohne_kappung = true
+
+[[fall]]
+name = "Zeichenklasse zieht den Laufzeitvergleich der Füllzeichen im Browser"
+pfade = ["Source/KanbanE.BL/Fremdtext/Zeichenklasse.cs"]
+direkt = ["FremdtextImBrowserTests", "FuellzeichenFelderTests"]

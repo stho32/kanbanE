@@ -1,4 +1,6 @@
+using System.Text;
 using KanbanE.AcceptanceTests.Testsprache.Api;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 
@@ -40,4 +42,21 @@ public sealed class FremdtextImBrowserTests
 
         Assert.That(codepunkte, Is.EqualTo(new[] { "\U0001F525", "e", "\uAE40", "j", "" }));
     }
+
+    [Test, Description("R00090 K6")]
+    public async Task Wenn_Der_Browser_Fuellzeichen_erkennt_dann_entspricht_die_wirksame_Menge_genau_der_des_Servers()
+    {
+        var server = Enumerable.Range(0, 0x110000)
+            .Where(codepunkt => Rune.TryCreate(codepunkt, out var zeichen) && Zeichenklasse.IstFuellzeichen(zeichen))
+            .ToArray();
+        await using var welt = await Fuellzeichenwelt.GegebenAsync();
+        await using var browser = await welt.Instanz.StarteAnmeldeseiteAsync();
+        await browser.OeffneAsync("/");
+
+        var client = await browser.WirksameFuellzeichenAsync();
+
+        Assert.That(client.Select(Hex), Is.EqualTo(server.Select(Hex)), "Client-Menge (links) und Server-Menge (rechts) müssen gleich sein.");
+    }
+
+    private static string Hex(int codepunkt) => $"U+{codepunkt:X4}";
 }

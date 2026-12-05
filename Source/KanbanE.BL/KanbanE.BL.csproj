@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="KanbanE.BL.Tests" />
+    <InternalsVisibleTo Include="KanbanE.AcceptanceTests" />
   </ItemGroup>
 
 </Project>
