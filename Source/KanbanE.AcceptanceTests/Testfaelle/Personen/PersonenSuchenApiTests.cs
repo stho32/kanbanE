@@ -10,7 +10,7 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 public class PersonenSuchenApiTests
 {
     [Test]
-    public async Task Wenn_mi_oder_der_superadmin_nach_j_ma_und_JB_suchen_dann_kuerzel_gleich_kuerzel_anfang_name_mit_genau_drei_feldern()
+    public async Task Wenn_mi_oder_der_superadmin_nach_j_ma_und_JB_suchen_dann_kuerzel_gleich_kuerzel_anfang_name_mit_genau_vier_feldern()
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
         await verzeichnis.GegebenDieKollegenAsync();
@@ -25,8 +25,9 @@ public class PersonenSuchenApiTests
 
         Assert.That((j.Status, jAlsSuperadmin.Status), Is.EqualTo((200, 200)), j.Inhalt);
         Assert.That(PersonenApi.Feldnamen(j), Is.EqualTo(new[] { "treffer", "mehr" }));
-        Assert.That(PersonenApi.Treffer(j).Select(treffer => (Text(treffer, "kuerzel"), Text(treffer, "name"), Text(treffer, "art"))),
-            Is.EqualTo(new[] { ("jb", "Jonas Bauer", "human"), ("jk", "Julia Kern", "human"), ("ma", "Maja Roth", "human") }));
+        Assert.That(PersonenApi.Treffer(j).Select(treffer => (Text(treffer, "kuerzel"), Text(treffer, "name"), Text(treffer, "art"), treffer["mitBenutzer"].GetBoolean())),
+            Is.EqualTo(new[] { ("jb", "Jonas Bauer", "human", true), ("jk", "Julia Kern", "human", false), ("ma", "Maja Roth", "human", false) }));
+        Assert.That(PersonenApi.Treffer(j).Select(treffer => treffer["mitBenutzer"].ValueKind), Is.All.EqualTo(JsonValueKind.True).Or.EqualTo(JsonValueKind.False));
         Assert.That(PersonenApi.ArtDesFelds(j, "mehr"), Is.EqualTo(JsonValueKind.False));
         Assert.That(jAlsSuperadmin.Inhalt, Is.EqualTo(j.Inhalt));
         Assert.That((jbGross.Inhalt, getrimmt.Inhalt), Is.EqualTo((jb.Inhalt, j.Inhalt)));
@@ -60,16 +61,24 @@ public class PersonenSuchenApiTests
         var alleTreffer = antworten.SelectMany(PersonenApi.Treffer).ToList();
         Assert.That(antworten.Select(antwort => antwort.Status), Is.All.EqualTo(200));
         Assert.That(alleTreffer, Has.Count.GreaterThan(0), "Positivkontrolle: mindestens ein Treffer");
-        Assert.That(alleTreffer.Where(treffer => !treffer.Keys.Order().SequenceEqual(new[] { "art", "kuerzel", "name" })), Is.Empty);
+        Assert.That(alleTreffer.Where(treffer => !treffer.Keys.Order().SequenceEqual(new[] { "art", "kuerzel", "mitBenutzer", "name" })), Is.Empty);
         Assert.That(antworten.Select(antwort => PersonenApi.ArtDesFelds(antwort, "mehr")), Is.All.EqualTo(JsonValueKind.True).Or.EqualTo(JsonValueKind.False));
         Assert.That(antworten.Select(antwort => PersonenApi.Treffer(antwort).Count), Is.All.LessThanOrEqualTo(20));
         Assert.That(PersonenApi.ArtDesFelds(antworten["abcdefghijklmnopqrstuvwxyz".IndexOf('n')], "mehr"), Is.EqualTo(JsonValueKind.True),
             "Positivkontrolle: 25 Nutzer passen zu n");
         Assert.That(geheim.Select(antwort => (antwort.Status, PersonenApi.Treffer(antwort).Count)), Is.All.EqualTo((200, 0)));
         Assert.That(Kuerzel(gerda), Is.EqualTo(new[] { "gh" }), "Positivkontrolle: Gerda ist über den Namen auffindbar");
+        Assert.That(PersonenApi.Treffer(gerda).Select(treffer => treffer["mitBenutzer"].GetBoolean()), Is.EqualTo(new[] { true }),
+            "Gerda hat einen Benutzer: das Merkmal ist wahr, der Anmeldename bleibt unsichtbar");
+        Assert.That(alleTreffer.Where(treffer => Text(treffer, "kuerzel").StartsWith('n')).Select(treffer => treffer["mitBenutzer"].GetBoolean()), Is.All.False,
+            "Agenten ohne Benutzer: falsch");
         var rumpfe = antworten.Concat(geheim).Append(gerda).Select(antwort => antwort.Inhalt).ToList();
-        Assert.That(rumpfe.Where(rumpf => rumpf.Contains("geheim", StringComparison.Ordinal) || rumpf.Contains("mitBenutzer", StringComparison.Ordinal)
-            || rumpf.Contains("anmeldename", StringComparison.Ordinal) || rumpf.Contains("\"id\"", StringComparison.Ordinal)), Is.Empty);
+        Assert.That(rumpfe.Where(rumpf => rumpf.Contains("geheim", StringComparison.Ordinal) || rumpf.Contains("anmeldename", StringComparison.Ordinal)
+            || rumpf.Contains("\"id\"", StringComparison.Ordinal)), Is.Empty);
+        var gesuchtImProtokoll = (await verzeichnis.RoheProtokollzeilenNachDemBeendenAsync()).Where(zeile => zeile.Contains("personen.gesucht", StringComparison.Ordinal)).ToList();
+        Assert.That(gesuchtImProtokoll, Is.Not.Empty, "Positivkontrolle: die Suchen stehen im Protokoll");
+        Assert.That(gesuchtImProtokoll.Where(zeile => zeile.Contains("geheim", StringComparison.Ordinal) || zeile.Contains("anmeldename", StringComparison.OrdinalIgnoreCase)),
+            Is.Empty, "weder der Anmeldename noch ein Feld dieses Namens steht im Protokoll der Suche");
     }
 
     [Test]

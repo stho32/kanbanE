@@ -47,8 +47,14 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
     // Kürzel bestehen nur aus Kleinbuchstaben und Ziffern: der Anfang wird binär mit dem invariant kleingeschriebenen Suchtext verglichen.
     private const string SucheKuerzelOderName = """
         SELECT TOP (@Hoechstens)
-               p.Kuerzel, p.Name, p.Art
+               p.Kuerzel, p.Name, p.Art,
+               CAST(CASE
+                        WHEN b.Id IS NULL
+                        THEN 0
+                        ELSE 1
+                    END AS BIT) AS MitBenutzer
           FROM dbo.Person p
+          LEFT JOIN dbo.Benutzer b ON b.PersonId = p.Id
          WHERE p.StillgelegtAm IS NULL
            AND (CHARINDEX(@Kuerzelanfang, p.Kuerzel COLLATE Latin1_General_100_BIN2) = 1
             OR CHARINDEX(@Suchtext,      p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0)
@@ -115,5 +121,5 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
         new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2), leser.GetBoolean(3), (Personenzustand)leser.GetInt32(4));
 
     private static Personentreffer LiesPersonentreffer(SqlDataReader leser) =>
-        new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2));
+        new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2), leser.GetBoolean(3));
 }

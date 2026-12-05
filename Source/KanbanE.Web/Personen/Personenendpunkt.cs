@@ -114,7 +114,7 @@ internal static class Personenendpunkt
         var treffer = new List<Personensuchantwort.Suchtreffer>(gefunden.Trefferanzahl);
         foreach (var zeile in gefunden)
         {
-            treffer.Add(new Personensuchantwort.Suchtreffer(zeile.Kuerzel, zeile.Name, Personenangabenregel.ArtAlsText(zeile.Art)));
+            treffer.Add(new Personensuchantwort.Suchtreffer(zeile.Kuerzel, zeile.Name, Personenangabenregel.ArtAlsText(zeile.Art), zeile.MitBenutzer));
         }
 
         return Results.Ok(new Personensuchantwort(treffer.AsReadOnly(), gesucht.Mehr));

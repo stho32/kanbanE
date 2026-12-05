@@ -28,7 +28,7 @@ internal sealed class ZaehlendesPersonenverzeichnis : IPersonenverzeichnis
     {
         Lesezugriffe++;
         LetzteSuchfrage = (suchtext, hoechstensZeilen);
-        var gelieferte = _zeilen.Take(hoechstensZeilen).Select(zeile => new Personentreffer(zeile.Kuerzel, zeile.Name, zeile.Art)).ToArray();
+        var gelieferte = _zeilen.Take(hoechstensZeilen).Select(zeile => new Personentreffer(zeile.Kuerzel, zeile.Name, zeile.Art, zeile.MitBenutzer)).ToArray();
         return Task.FromResult(new Personensuchzeilen(gelieferte, new Lesezaehlung(1, gelieferte.Length)));
     }
 }

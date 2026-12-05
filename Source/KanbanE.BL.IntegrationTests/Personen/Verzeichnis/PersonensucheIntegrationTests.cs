@@ -22,8 +22,8 @@ public class PersonensucheIntegrationTests
 
         Assert.That(Treffer(j.Treffer), Is.EqualTo(new[]
         {
-            new Personentreffer("jb", "Jonas Bauer", Personenart.Mensch), new Personentreffer("jk", "Julia Kern", Personenart.Mensch),
-            new Personentreffer("ma", "Maja Roth", Personenart.Mensch)
+            new Personentreffer("jb", "Jonas Bauer", Personenart.Mensch, true), new Personentreffer("jk", "Julia Kern", Personenart.Mensch, false),
+            new Personentreffer("ma", "Maja Roth", Personenart.Mensch, false)
         }));
         Assert.That(j.Mehr, Is.False);
         Assert.That(Kuerzel(jbGross), Is.EqualTo(new[] { "jb" }));
@@ -31,6 +31,24 @@ public class PersonensucheIntegrationTests
         Assert.That(Kuerzel(jb), Is.EqualTo(new[] { "jb" }));
         Assert.That(Kuerzel(ma), Is.EqualTo(new[] { "ma", "am" }), "Kürzel gleich zuerst, obwohl „Amara Hoff“ alphabetisch vorn liegt");
         Assert.That(Kuerzel(maGross), Is.EqualTo(new[] { "ma", "am" }));
+    }
+
+    [Test]
+    public async Task Wenn_drei_gleichnamige_personen_gesucht_werden_dann_nennt_mitBenutzer_falsch_wahr_falsch_in_einer_abfrage()
+    {
+        await using var datenbank = await Personenbestand.MitSaUndMiAsync();
+        await Personenbestand.LegeAnAsync(datenbank, [new Bestandsperson("ma", "Alex Beispiel", Personenbestand.Mensch),
+            new Bestandsperson("mb", "Alex Beispiel", Personenbestand.Mensch, "alex.beispiel"), new Bestandsperson("mc", "Alex Beispiel", Personenbestand.Agent)]);
+        var suche = new Personensuche(new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge));
+
+        var ergebnis = await SucheAsync(suche, "Alex");
+
+        Assert.That(Treffer(ergebnis.Treffer), Is.EqualTo(new[]
+        {
+            new Personentreffer("ma", "Alex Beispiel", Personenart.Mensch, false), new Personentreffer("mb", "Alex Beispiel", Personenart.Mensch, true),
+            new Personentreffer("mc", "Alex Beispiel", Personenart.Agent, false)
+        }));
+        Assert.That(ergebnis.Treffer.Lesezaehlung, Is.EqualTo(new Lesezaehlung(1, 3)), "das Merkmal kommt aus derselben Abfrage, keine zweite");
     }
 
     [Test]
