@@ -116,6 +116,7 @@
     element("personen-seiten").replaceChildren();
     element("personen-suchfeld").value = "";
     element("personen-status").textContent = "";
+    sageAn("");
     element("personen").hidden = true;
   }
 
@@ -293,6 +294,7 @@
 
     zeigeFilter(stand.filter);
     zeigeListenbereich("personen-laedt");
+    sageAn("Benutzer werden geladen …");
     const kennung = ++leseKennung;
     const warGesperrt = zustandGesperrt;
     const werte = new URLSearchParams({ seite: String(stand.seitennummer), proSeite: String(proSeite) });
@@ -322,12 +324,15 @@
   // warGesperrt: die Anfrage begann nach dem unbestätigten Wechsel — erst ihre gültige Antwort hebt die Sperre auf.
   function wendeListenantwortAn(antwort, stand, warGesperrt) {
     if (antwort.status === 401) {
+      sageAn("");
       kanbanE.anmeldung.zeigeSitzungAbgelaufen();
       return;
     }
 
     const istListe = antwort.status === 200 && Array.isArray(antwort.inhalt.eintraege) && Number.isInteger(antwort.inhalt.gesamt);
     if (!istListe) {
+      // Der Fehler sagt sich selbst als Alarm an; die Region wird leer, damit der nächste Ladehinweis wieder als Änderung gilt.
+      sageAn("");
       zeigeListenbereich("personen-ladefehler");
       fokussiereErneutLaden();
       return;
@@ -357,6 +362,7 @@
 
     if (liste.gesamt === 0) {
       zeigeListenbereich("personen-leer");
+      sageAn(element("personen-leer").textContent);
       fokussiereNachDemLaden(stand, false);
       return;
     }
@@ -367,7 +373,21 @@
     bausteine.baueSeitenwaehler(element("personen-seiten"), seitenstand,
       neueSeite => wechsleAdresse({ suchtext: stand.suchtext, filter: stand.filter, seitennummer: neueSeite }, true, false));
     zeigeListenbereich("personen-liste");
+    sageAn(trefferzahlText(liste.gesamt));
     fokussiereNachDemLaden(stand, true);
+  }
+
+  function trefferzahlText(gesamt) {
+    if (gesamt === 1) {
+      return "1 Person gefunden.";
+    }
+
+    return `${gesamt} Personen gefunden.`;
+  }
+
+  // Die Ansageregion steht von Anfang an im Dokument (WCAG 4.1.3); die sichtbaren Hinweise erscheinen und verschwinden, ohne selbst anzusagen.
+  function sageAn(text) {
+    element("personen-ansage").textContent = text;
   }
 
   function zeigeHinterDerLetztenSeite(liste, stand) {
@@ -379,6 +399,7 @@
 
     element("personen-ausserhalb-text").textContent = `Seite ${stand.seitennummer} gibt es nicht. Es gibt ${letzteSeite} ${seitenwort}.`;
     zeigeListenbereich("personen-ausserhalb");
+    sageAn(element("personen-ausserhalb-text").textContent);
     fokussiereNachDemLaden(stand, false);
   }
 
@@ -391,8 +412,6 @@
     for (const id of ["personen-laedt", "personen-leer", "personen-ausserhalb", "personen-ladefehler", "personen-liste"]) {
       element(id).hidden = id !== sichtbar;
     }
-
-    element("personen-laedt").setAttribute("aria-busy", String(sichtbar === "personen-laedt"));
   }
 
   // Name, Kürzel und Art kommen vom Server und werden nur als Text eingesetzt; Klassen entstehen aus festen Werten.

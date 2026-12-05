@@ -22,6 +22,7 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator Leer => seite.Locator("#personen-leer");
     public ILocator Ausserhalb => seite.Locator("#personen-ausserhalb-text");
     public ILocator ZurLetztenSeite => seite.GetByRole(AriaRole.Button, new() { Name = "Zur letzten Seite", Exact = true });
+    public ILocator Ansage => seite.Locator("#personen-ansage");
     public ILocator Ladefehler => seite.Locator("#personen-ladefehler");
     public ILocator Status => seite.Locator("#personen-status");
     public ILocator Dialogmeldung => seite.Locator("#personen-dialogmeldung");
@@ -85,6 +86,18 @@ internal sealed class Personenmaske(IPage seite)
     }
 
     public Task ErwarteFenstertitelAsync(string titel) => Expect(seite).ToHaveTitleAsync(titel);
+
+    // Zeichnet jeden nicht leeren Text auf, den die Ansageregion annimmt — in der Reihenfolge, in der eine Hilfstechnik ihn sähe.
+    public Task BeobachteAnsagenAsync() => seite.EvaluateAsync("""
+        () => {
+          window.__ansagen = [];
+          const region = document.getElementById('personen-ansage');
+          new MutationObserver(() => { if (region.textContent !== '') { window.__ansagen.push(region.textContent); } })
+            .observe(region, { childList: true, characterData: true, subtree: true });
+        }
+        """);
+
+    public Task<string[]> AnsagenAsync() => seite.EvaluateAsync<string[]>("() => window.__ansagen");
 
     public async Task<float> BreiteDerKopfzeileAsync() => (await Kopfzeile.BoundingBoxAsync())?.Width ?? 0;
 

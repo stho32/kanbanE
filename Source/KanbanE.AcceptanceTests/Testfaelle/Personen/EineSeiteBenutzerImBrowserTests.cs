@@ -287,6 +287,35 @@ public class EineSeiteBenutzerImBrowserTests
         }
     }
 
+    [Test]
+    public async Task Wenn_die_liste_laedt_dann_sagt_die_bestehende_ansageregion_den_ladehinweis_und_danach_einmal_trefferzahl_oder_leertext_ohne_den_fokus_zu_bewegen()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        await Expect(maske.Ansage).ToHaveAttributeAsync("role", "status");
+        await Expect(maske.Ansage).ToHaveTextAsync("6 Personen gefunden.");
+        await maske.BeobachteAnsagenAsync();
+
+        await maske.VerzoegereListeAsync(1500);
+        await maske.Filter("Agenten").ClickAsync();
+        await Expect(maske.Ansage).ToHaveTextAsync("Benutzer werden geladen …");
+        await Expect(maske.Ansage).ToHaveTextAsync("1 Person gefunden.");
+        await Expect(maske.Filter("Agenten")).ToBeFocusedAsync();
+        await maske.HebeAbfangenAufAsync();
+
+        await maske.SucheAsync("zzz");
+        await Expect(maske.Ansage).ToHaveTextAsync("Keine Personen gefunden.");
+        await Expect(maske.Filter("Agenten")).Not.ToBeFocusedAsync();
+        Assert.That(await maske.AnsagenAsync(), Is.EqualTo(new[]
+        {
+            "Benutzer werden geladen …", "1 Person gefunden.", "Benutzer werden geladen …", "Keine Personen gefunden."
+        }), "jede Ladung wird genau einmal angekündigt und einmal aufgelöst");
+        await Expect(maske.Suchfeld).ToBeFocusedAsync();
+    }
+
     private static async Task AssertZusammenAsync(Personenmaske maske, string suchtext, string filter, string adresse)
     {
         await Expect(maske.Suchfeld).ToHaveValueAsync(suchtext);
