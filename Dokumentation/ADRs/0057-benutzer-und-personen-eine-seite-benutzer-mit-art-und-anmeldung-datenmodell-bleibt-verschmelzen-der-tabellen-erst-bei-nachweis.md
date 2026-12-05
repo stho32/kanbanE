@@ -1,6 +1,6 @@
 # ADR-0057: Benutzer und Personen zusammenlegen — eine Seite „Benutzer“ mit Art und Anmeldung, Datenmodell bleibt, Verschmelzen der Tabellen erst bei Nachweis
 
-**Status**: Vorgeschlagen (wartet auf die Entscheidung des Betreibers, Karte #238)
+**Status**: Angenommen (Betreiber 2026-12-05, Karte #238: Variante A; siehe „Entscheidung“)
 **Datum**: 2026-12-05
 **Entscheider**: Betreiber (Entscheidungsfrage im Bericht); Entwurf Claude (architekt, Lauf 238-architekt-1)
 **Kontext-Anforderung**: — (Karte #238, Auftrag des Betreibers 2026-12-05)
@@ -36,7 +36,9 @@ Qualitätsszenarien, die den Schnitt treiben:
 
 Lesart (nicht geprüft, `vermutet`): Betriebssysteme führen Konten ohne Anmeldung (`nologin`) in derselben Liste; Atlassian und Slack führen Menschen ohne Zugang und Bots als Zeilen mit Zustand neben den Anmeldenden; GitHub trennt Konto und Berechtigungsträger (App, Token) — alle drei zeigen eine Liste mit Zustand, keine nennt die Zeile ohne Anmeldung anders als die mit.
 
-## Entscheidung (Vorschlag)
+## Entscheidung
+
+**Angenommen durch den Betreiber am 2026-12-05 (Karte #238, Kommentar des Directors 13:39: „Betreiber wählt Variante A (eine Seite „Benutzer“ mit Art und Anmeldung, Datenmodell bleibt)“).** Umsetzung geplant als I0232–I0236 (R00093, R00094).
 
 **Variante A.** Eine Seite `#/benutzer` für alle Arten, das Modell bleibt, die Anmeldung ist eine Eigenschaft der Zeile.
 
