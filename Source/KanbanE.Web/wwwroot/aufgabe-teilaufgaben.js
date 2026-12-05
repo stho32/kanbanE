@@ -55,6 +55,7 @@
     anlegen: "Anlegen",
     abgewiesenVerwerfen: "Verwerfen",
     verschiebenEntfaellt: "Das Verschieben wurde nicht gesendet, weil die Zeile, hinter die sie verschoben werden sollte, abgewiesen wurde.",
+    zielWeg: "Das Verschieben wurde nicht gesendet, weil die Zeile, neben die sie verschoben werden sollte, nicht mehr da ist.",
     nachOben: "nach oben",
     nachUnten: "nach unten"
   };
@@ -169,6 +170,8 @@
       entwurf: null,
       rueckfrage: null,
       ziehen: null,
+      standNachDemZiehen: null,
+      zugBestaetigt: false,
       geaendertHinweis: false,
       grenzeAktiv: false,
       feldMeldung: "",
@@ -330,6 +333,12 @@
   // Zeichnet Zähler, Hinweis, Liste und Hilfe neu; der Fokus bleibt am beschriebenen Ziel (nie auf BODY, PO #101).
   function zeichne(fokusziel) {
     if (zustand === null) {
+      return;
+    }
+
+    // Während einer aktiven Ziehgeste bleibt die Liste stehen: ein Neuzeichnen würde den Griff samt Zeigerfang austauschen und das Ziel unter dem Zeiger verschieben.
+    // Jedes Ende der Geste (Ablegen, Abbrechen) zeichnet selbst neu.
+    if (zustand.ziehen !== null && zustand.ziehen.aktiv) {
       return;
     }
 
@@ -761,7 +770,7 @@
 
       zeichne(null);
       auftrag.imFlug = aktion;
-      const antwort = await sende(auftrag, aktion);
+      const antwort = await sende(auftrag, aktion, lauf);
       if (zustand !== auftrag || auftrag.lauf !== lauf) {
         return;
       }
@@ -790,9 +799,16 @@
 
     auftrag.laeuft = false;
     zeichne(null);
+    // Nach bestätigten Zügen gilt die Reihenfolge des Servers, nicht die Vorschau: ein Nachlesen am Ende der Sendereihe.
+    if (auftrag.zugBestaetigt) {
+      auftrag.zugBestaetigt = false;
+      liesNach();
+    }
   }
 
-  function sende(auftrag, aktion) {
+  // Ein Ordnen-Zug trägt nur den gewählten sichtbaren Nachbarn (Kennung, davor/dahinter). Sein Vorgänger (`nach`) wird erst hier, am Kopf der Sendereihe,
+  // aus der zuletzt bestätigten vollen Liste des Servers bestimmt: weder die Vorschau noch ein früherer Stand gehen in den PATCH ein.
+  async function sende(auftrag, aktion, lauf) {
     const optionen = { headers: { Accept: "application/json", "Content-Type": "application/json" } };
     if (aktion.art === "anlegen") {
       optionen.method = "POST";
@@ -802,17 +818,45 @@
 
     optionen.method = "PATCH";
     const koerper = {};
+    if (aktion.art === "verschieben") {
+      const stand = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+      if (zustand !== auftrag || auftrag.lauf !== lauf || stand.status !== 200) {
+        return stand;
+      }
+
+      if (!Array.isArray(stand.inhalt?.teilaufgaben)) {
+        return { status: 502, inhalt: null };
+      }
+
+      const nach = bestimmeVorgaenger(liesZeilen(stand.inhalt), aktion);
+      if (nach === undefined) {
+        return { status: 200, inhalt: null, zielWeg: true };
+      }
+
+      koerper.nach = nach;
+    }
+
     if (aktion.art === "haken") {
       koerper.erledigt = aktion.erledigt;
     } else if (aktion.art === "text") {
       koerper.text = aktion.text;
       koerper.version = aktion.version;
-    } else {
-      koerper.nach = aktion.nach;
     }
 
     optionen.body = JSON.stringify(koerper);
     return seite.frage(weg(auftrag.kennung, aktion.id), optionen, 15000);
+  }
+
+  // Der Vorgänger, hinter den der Server die Zeile setzen muss, damit sie unmittelbar vor/hinter dem gewählten Nachbarn steht; `undefined`, wenn der Nachbar fehlt.
+  function bestimmeVorgaenger(zeilen, zug) {
+    const ohne = zeilen.filter(eintrag => eintrag.id !== zug.id);
+    const nachbar = ohne.findIndex(eintrag => eintrag.id === zug.anker.id);
+    if (nachbar === -1) {
+      return undefined;
+    }
+
+    const stelle = zug.anker.davor ? nachbar : nachbar + 1;
+    return stelle > 0 ? ohne[stelle - 1].id : null;
   }
 
   // Eine Textaktion gehört zu ihrem Entwurf: wurde er verworfen (oder ein neuer für dieselbe Zeile geöffnet), geht sie nie hinaus.
@@ -862,6 +906,20 @@
 
   async function verarbeite(auftrag, aktion, antwort) {
     const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
+    if (antwort.zielWeg) {
+      if (zeile !== undefined) {
+        zeile.meldung = WORTLAUT.zielWeg;
+      }
+
+      liesNach();
+      zeichne(null);
+      return;
+    }
+
+    if ((antwort.status === 200 || antwort.status === 201) && aktion.art === "verschieben") {
+      auftrag.zugBestaetigt = true;
+    }
+
     if (antwort.status === 200 || antwort.status === 201) {
       uebernimmAntwort(auftrag, aktion, zeile, antwort.inhalt);
       return;
@@ -964,7 +1022,7 @@
   // (Code-Review #104 B5), die betroffene Zeile meldet das Entfallene.
   function verwirfAnlage(auftrag, aktion, meldung) {
     auftrag.zeilen = auftrag.zeilen.filter(eintrag => eintrag.id !== aktion.id);
-    const abhaengige = auftrag.reihe.filter(eintrag => eintrag.id === aktion.id || (eintrag.art === "verschieben" && eintrag.nach === aktion.id));
+    const abhaengige = auftrag.reihe.filter(eintrag => eintrag.id === aktion.id || (eintrag.art === "verschieben" && eintrag.anker.id === aktion.id));
     auftrag.reihe = auftrag.reihe.filter(eintrag => !abhaengige.includes(eintrag));
     const bewegungen = abhaengige.filter(eintrag => eintrag.art === "verschieben" && eintrag.id !== aktion.id);
     bewegungen.forEach(function (bewegung) {
@@ -1303,14 +1361,9 @@
       return;
     }
 
-    let vorgaenger = null;
-    if (nach > 0) {
-      vorgaenger = ohne[nach - 1].id;
-    }
-
     ohne.splice(nach, 0, zeile);
     zustand.zeilen = ohne;
-    zustand.reihe.push({ art: "verschieben", id: zeile.id, nach: vorgaenger, anker: { id: nachbarId, davor: davor } });
+    zustand.reihe.push({ art: "verschieben", id: zeile.id, anker: { id: nachbarId, davor: davor } });
     const sichtbare = sichtbareZeilen();
     const stelle = sichtbare.indexOf(zeile) + 1;
     sageTeilaufgabenaktionAn(zeile, " an Stelle " + stelle + " von " + sichtbare.length);
@@ -1388,6 +1441,7 @@
     zustand.ziehen = null;
     const ziel = ziehen === null ? null : ziehen.ziel;
     if (ziehen !== null && !ziehen.aktiv) {
+      uebernimmStandNachDemZiehen();
       return;
     }
 
@@ -1399,10 +1453,21 @@
     }, 0);
     if (istAbgelegt && ziehen !== null && ziehen.aktiv && ziel !== null) {
       verschiebeNeben(zeile, ziel.id, ziel.davor, { art: "griff", id: zeile.id });
+      uebernimmStandNachDemZiehen();
       return;
     }
 
+    uebernimmStandNachDemZiehen();
     zeichne({ art: "griff", id: zeile.id });
+  }
+
+  // Ein bestätigter Fremdstand, der während der Geste ankam, verschob das Zeigerziel nicht; nach pointerup/pointercancel gilt er.
+  function uebernimmStandNachDemZiehen() {
+    const stand = zustand.standNachDemZiehen;
+    zustand.standNachDemZiehen = null;
+    if (stand !== null) {
+      beiNeuemStand(stand);
+    }
   }
 
   // ---------- Zustand von außen ----------
@@ -1425,7 +1490,11 @@
       return !hatAktion && !lokal.ausstehend && eintrag.version > lokal.version;
     });
     const hatZug = zustand.reihe.some(aktion => aktion.art === "verschieben");
-    const behalteReihenfolge = zustand.ziehen !== null;
+    if (zustand.ziehen !== null) {
+      zustand.standNachDemZiehen = aufgabe;
+    }
+
+    const behalteReihenfolge = hatZug || zustand.ziehen !== null;
     const neu = server.map(function (eintrag) {
       const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
       const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
@@ -1437,9 +1506,7 @@
     });
     const ausstehende = zustand.zeilen.filter(zeile => zeile.ausstehend && !server.some(eintrag => eintrag.id === zeile.id));
     let reihenfolge = neu.concat(ausstehende);
-    if (hatZug) {
-      reihenfolge = legeZuegeAuf(reihenfolge);
-    } else if (behalteReihenfolge) {
+    if (behalteReihenfolge) {
       const bekannte = zustand.zeilen.filter(zeile => reihenfolge.some(eintrag => eintrag.id === zeile.id)).map(zeile => reihenfolge.find(eintrag => eintrag.id === zeile.id));
       const neuHinzu = reihenfolge.filter(eintrag => !bekannte.includes(eintrag));
       reihenfolge = bekannte.concat(neuHinzu);
@@ -1455,34 +1522,6 @@
     }
 
     zeichne(null);
-  }
-
-  // Die wartenden Züge meinen „vor/hinter diesen sichtbaren Nachbarn“. Sie werden in ihrer Reihenfolge auf die Reihenfolge des Servers gelegt;
-  // der Vorgänger, den jeder beim Senden trägt, folgt dem Stand, den der Server dann haben wird (auch nach einem Fremdzug einer ausgeblendeten Zeile).
-  function legeZuegeAuf(zeilen) {
-    const liste = zeilen.slice();
-    zustand.reihe.filter(aktion => aktion.art === "verschieben").forEach(function (zug) {
-      const von = liste.findIndex(zeile => zeile.id === zug.id);
-      if (von === -1) {
-        return;
-      }
-
-      const gezogene = liste.splice(von, 1)[0];
-      const nachbar = liste.findIndex(zeile => zeile.id === zug.anker.id);
-      if (nachbar === -1) {
-        liste.splice(von, 0, gezogene);
-        return;
-      }
-
-      let nach = nachbar;
-      if (!zug.anker.davor) {
-        nach += 1;
-      }
-
-      liste.splice(nach, 0, gezogene);
-      zug.nach = nach > 0 ? liste[nach - 1].id : null;
-    });
-    return liste;
   }
 
   async function liesNach() {

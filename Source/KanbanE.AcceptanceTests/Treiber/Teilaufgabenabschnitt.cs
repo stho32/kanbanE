@@ -5,16 +5,21 @@ using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
-// Was die Messung in der Seite sah: schreibende Teilaufgabenanfragen, Zahl der Lesezugriffe, Anfragen, die der Schalter auslöste, und Strommeldungen.
-public sealed class Messung(IReadOnlyList<string> schreibanfragen, int lesen, IReadOnlyList<string> vomSchalter, int strommeldungen)
+// Was die Messung sah: alle Anfragen des Browsers (Transport), alle Aufrufe der Seite (fetch, XHR, sendBeacon), Strommeldungen und noch offene Lesungen.
+public sealed class Messung(IReadOnlyList<string> anfragen, IReadOnlyList<string> aufrufe, int strommeldungen, int offeneLesungen)
 {
-    public IReadOnlyList<string> Schreibanfragen { get; } = schreibanfragen;
+    public IReadOnlyList<string> Anfragen { get; } = anfragen;
 
-    public int Lesen { get; } = lesen;
-
-    public IReadOnlyList<string> VomSchalter { get; } = vomSchalter;
+    public IReadOnlyList<string> Aufrufe { get; } = aufrufe;
 
     public int Strommeldungen { get; } = strommeldungen;
+
+    public int OffeneLesungen { get; } = offeneLesungen;
+
+    public int Lesen => Anfragen.Count(anfrage => anfrage.StartsWith("GET /api/aufgaben/", StringComparison.Ordinal));
+
+    public IReadOnlyList<string> Schreibanfragen =>
+        Anfragen.Where(anfrage => !anfrage.StartsWith("GET ", StringComparison.Ordinal) && anfrage.Contains("/teilaufgaben", StringComparison.Ordinal)).ToArray();
 }
 
 // Wie der Server auf eine Aktion an Teilaufgaben antwortet (R00051 K6): je Ausgang eine Antwort, die der Treiber stellt.
@@ -39,6 +44,7 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
     private int _hoechstensGleichzeitig;
     private int _beantwortet;
     private readonly ConcurrentQueue<string> _antworten = new();
+    private readonly ConcurrentQueue<string> _browseranfragen = new();
 
     private ILocator Abschnitt => seite.Locator("#aufgabe-fenster section[data-abschnitt='teilaufgaben']");
     private ILocator Eingabe => Abschnitt.Locator("#aufgabe-teilaufgaben-eingabe");
@@ -159,20 +165,34 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
             }
             """);
 
-    // Die Messung läuft in der Seite selbst und ordnet jede Anfrage ihrer Ursache zu: „vom Schalter“ heißt, sie begann im Klick auf den Schalter oder
-    // im Einblenden-Knopf (bis zum nächsten Zeitgeberdurchlauf); alles andere ist Hintergrund. Sie muss vor dem Laden der Seite stehen.
-    public Task InstalliereMessungAsync() =>
-        seite.AddInitScriptAsync("""
+    // Die Messung zählt zweifach: am Transport des Browsers jede Anfrage (auch Bilder, Strom, Navigation) und in der Seite jeden Aufruf von fetch, XHR und sendBeacon
+    // (sofort, ohne auf das Netz zu warten). Sie muss vor dem Laden der Seite stehen.
+    public async Task InstalliereMessungAsync()
+    {
+        seite.Request += (_, anfrage) => _browseranfragen.Enqueue($"{anfrage.Method} {new Uri(anfrage.Url).AbsolutePath}");
+        await seite.AddInitScriptAsync("""
             (() => {
-              const messung = { anfragen: [], strommeldungen: 0, schalter: false };
+              const messung = { aufrufe: [], strommeldungen: 0, offeneLesungen: 0 };
               window.teilaufgabenMessung = messung;
-              const original = window.fetch;
+              const merke = (methode, url) => messung.aufrufe.push(String(methode || "GET").toUpperCase() + " " + new URL(url, location.href).pathname);
+              const holen = window.fetch;
               window.fetch = function (eingabe, optionen) {
                 const url = typeof eingabe === "string" ? eingabe : eingabe.url;
                 const methode = (optionen && optionen.method) || (typeof eingabe === "string" ? "GET" : eingabe.method);
-                messung.anfragen.push({ methode: methode.toUpperCase(), url: new URL(url, location.href).pathname, vomSchalter: messung.schalter });
-                return original.apply(this, arguments);
+                merke(methode, url);
+                const istLesen = String(methode || "GET").toUpperCase() === "GET";
+                const ergebnis = holen.apply(this, arguments);
+                if (istLesen) {
+                  messung.offeneLesungen += 1;
+                  const fertig = () => { messung.offeneLesungen -= 1; };
+                  ergebnis.then(fertig, fertig);
+                }
+                return ergebnis;
               };
+              const oeffnen = XMLHttpRequest.prototype.open;
+              XMLHttpRequest.prototype.open = function (methode, url) { merke(methode, url); return oeffnen.apply(this, arguments); };
+              const senden = navigator.sendBeacon.bind(navigator);
+              navigator.sendBeacon = function (url) { merke("POST", url); return senden.apply(null, arguments); };
               const Strom = window.EventSource;
               window.EventSource = class extends Strom {
                 constructor(...argumente) {
@@ -180,47 +200,34 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
                   this.addEventListener("aufgabe.geaendert", () => { messung.strommeldungen += 1; });
                 }
               };
-              document.addEventListener("click", ereignis => {
-                const trifftSchalter = ereignis.target instanceof Element
-                  && ereignis.target.closest("#aufgabe-teilaufgaben-ausblenden, #aufgabe-teilaufgaben-einblenden") !== null;
-                if (trifftSchalter) {
-                  messung.schalter = true;
-                  setTimeout(() => { messung.schalter = false; }, 0);
-                }
-              }, true);
             })();
             """);
+    }
 
     public async Task<Messung> MessungAsync()
     {
         var roh = await seite.EvaluateAsync<JsonElement>("() => window.teilaufgabenMessung");
-        var schreibanfragen = new List<string>();
-        var vomSchalter = new List<string>();
-        var lesen = 0;
-        foreach (var anfrage in roh.GetProperty("anfragen").EnumerateArray())
-        {
-            var methode = anfrage.GetProperty("methode").GetString()!;
-            var beschreibung = $"{methode} {anfrage.GetProperty("url").GetString()}";
-            if (methode == "GET")
-            {
-                lesen++;
-            }
-            else if (beschreibung.Contains("/teilaufgaben", StringComparison.Ordinal))
-            {
-                schreibanfragen.Add(beschreibung);
-            }
-
-            if (anfrage.GetProperty("vomSchalter").GetBoolean())
-            {
-                vomSchalter.Add(beschreibung);
-            }
-        }
-
-        return new Messung(schreibanfragen, lesen, vomSchalter, roh.GetProperty("strommeldungen").GetInt32());
+        var aufrufe = roh.GetProperty("aufrufe").EnumerateArray().Select(aufruf => aufruf.GetString()!).ToArray();
+        return new Messung(_browseranfragen.ToArray(), aufrufe, roh.GetProperty("strommeldungen").GetInt32(), roh.GetProperty("offeneLesungen").GetInt32());
     }
 
     public async Task WarteAufMessungAsync(int strommeldungen) =>
         await Assert.ThatAsync(async () => (await MessungAsync()).Strommeldungen, Is.GreaterThanOrEqualTo(strommeldungen).After(10000, 50));
+
+    // Der Stand einer fremden Änderung ist angekommen: ihre Meldung kam im Strom, und keine Lesung der Aufgabe läuft mehr.
+    public async Task WarteBisDieFremdeAenderungGelesenIstAsync(int strommeldungen)
+    {
+        await WarteAufMessungAsync(strommeldungen);
+        await LasseDieSeiteLeerlaufenAsync();
+        await Assert.ThatAsync(async () => (await MessungAsync()).OffeneLesungen, Is.Zero.After(10000, 50));
+    }
+
+    // Die Uhr der Seite wird erst in der stabilen Ansicht virtuell: danach feuert kein neuer Zeitgeber, bis `LasseDieUhrLaufenAsync` sie weiterstellt (auch ineinander verschachtelte).
+    public Task InstalliereUhrAsync() => seite.Clock.InstallAsync();
+
+    public Task HalteDieUhrAnAsync() => seite.Clock.PauseAtAsync(DateTime.UtcNow.AddSeconds(5));
+
+    public Task LasseDieUhrLaufenAsync(int millisekunden) => seite.Clock.RunForAsync(millisekunden);
 
     public IReadOnlyList<(string Methode, string Pfad, string? Koerper)> Anfragen => _anfragen.ToArray();
 
@@ -387,11 +394,18 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
 
     public Task LasseDieMausLosAsync() => seite.Mouse.UpAsync();
 
+    // Der Browser bricht die Geste ab (Systemgeste, Fensterwechsel): `pointercancel` am Griff.
+    public Task BrichDieGesteAbAsync(string text) =>
+        ZeileMit(text).Locator(".teilaufgaben-griff").DispatchEventAsync("pointercancel", new { pointerId = 1, bubbles = true });
+
     public async Task ZeigtZeilenstandAsync(string text, string stand) =>
         await Assertions.Expect(ZeileMit(text).Locator(".teilaufgaben-stand")).ToHaveTextAsync(stand);
 
     // Zählt alle Anfragen an die Teilaufgabenwege und die gleichzeitig laufenden; `ausgang` je Anfrage stellt der Aufrufer (null = echt).
-    public async Task BeobachteAsync(int verzoegerungInMillisekunden, Func<string, int, string?, Task<Teilaufgabenausgang?>>? ausgang = null)
+    // `speichereUndHalte` führt eine schreibende Anfrage selbst am Server aus (der Browser-Transport kann das Testzertifikat nicht prüfen) und gibt die Antwort erst
+    // zurück, wenn der Aufrufer sie freigibt: der Server hat gespeichert, die Anfrage gilt dem Browser als unbeantwortet.
+    public async Task BeobachteAsync(int verzoegerungInMillisekunden, Func<string, int, string?, Task<Teilaufgabenausgang?>>? ausgang = null,
+        Func<int, string, string?, Task<(int Status, string Inhalt)>>? speichereUndHalte = null)
     {
         var zaehler = 0;
         seite.Response += (_, antwort) =>
@@ -422,6 +436,13 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
                 if (ausgang is not null)
                 {
                     gewaehlt = await ausgang(anfrage.Method, nummer, anfrage.PostData);
+                }
+
+                if (gewaehlt is null && speichereUndHalte is not null)
+                {
+                    var (status, inhalt) = await speichereUndHalte(nummer, pfad, anfrage.PostData);
+                    await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = inhalt });
+                    return;
                 }
 
                 await AntworteAsync(route, gewaehlt);

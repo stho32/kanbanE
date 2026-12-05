@@ -51,7 +51,7 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
     }
 
     [Test]
-    public async Task K1_Wenn_mi_den_Schalter_umlegt_dann_loest_er_weder_eine_Anfrage_noch_eine_Strommeldung_aus()
+    public async Task K1_Wenn_mi_den_Schalter_umlegt_dann_loest_er_in_stabiler_Ansicht_auch_nach_allen_Zeitgebern_keine_Anfrage_aus()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
         await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "A");
@@ -63,30 +63,39 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtZeilenAsync("A", "B");
         await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
 
-        // Positivkontrolle: ein Haken ist genau ein PATCH und genau eine Strommeldung, und die Messung ordnet ihn nicht dem Schalter zu.
+        // Positivkontrolle Haken: genau ein PATCH und genau eine Strommeldung.
         await liste.DrueckeLeertasteAmKaestchenAsync("A");
-        await liste.WarteAufMessungAsync(strommeldungen: 1);
-        await liste.LasseDieSeiteLeerlaufenAsync();
+        await liste.WarteBisDieFremdeAenderungGelesenIstAsync(strommeldungen: 1);
         var nachHaken = await liste.MessungAsync();
         Assert.That(nachHaken.Schreibanfragen, Has.Count.EqualTo(1).And.All.StartsWith("PATCH "));
         Assert.That(nachHaken.Strommeldungen, Is.EqualTo(1));
-        Assert.That(nachHaken.VomSchalter, Is.Empty);
-        var lesenVorher = nachHaken.Lesen;
 
-        // Zwischen den Umschaltungen kommt eine fremde Änderung: ihr Hintergrund-GET und ihre Strommeldung sind getrennt erkennbar.
-        await liste.SchalteAusblendenAsync();
-        await liste.ZeigtZeilenAsync();
+        // Positivkontrolle fremde Änderung: ihre Strommeldung löst eine Lesung aus, und die Messung sieht sie.
+        var lesenVorher = nachHaken.Lesen;
         await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, b, """{"erledigt":false}""");
+        await liste.WarteBisDieFremdeAenderungGelesenIstAsync(strommeldungen: 2);
+        var nachFremdem = await liste.MessungAsync();
+        Assert.That(nachFremdem.Lesen, Is.GreaterThan(lesenVorher), "Die Lesung der fremden Änderung ist als solche sichtbar.");
+        Assert.That(nachFremdem.Aufrufe, Has.Some.StartsWith("GET /api/aufgaben/"));
+
+        // Stabile Ansicht, virtuelle Uhr angehalten: ab hier zählt jede Anfrage des Browsers, die der Schalter verursacht, auch die verspätete.
+        await liste.InstalliereUhrAsync();
+        await liste.HalteDieUhrAnAsync();
+        var vorher = await liste.MessungAsync();
+        await liste.SchalteAusblendenAsync();
         await liste.ZeigtZeilenAsync("B");
         await liste.BlendeEinAsync();
         await liste.ZeigtZeilenAsync("A", "B");
-        await liste.LasseDieSeiteLeerlaufenAsync();
+        await liste.SchalteAusblendenPerLeertasteAsync();
+        await liste.ZeigtZeilenAsync("B");
+        await liste.LasseDieUhrLaufenAsync(10_000);
+        await liste.LasseDieUhrLaufenAsync(1);
+        await Task.Delay(300); // nur für die Ereignisse des Browser-Transports; die Aufrufe der Seite sind schon gezählt
 
-        var nachSchalter = await liste.MessungAsync();
-        Assert.That(nachSchalter.VomSchalter, Is.Empty, "Der Schalter löst keine eigene Anfrage aus.");
-        Assert.That(nachSchalter.Schreibanfragen, Has.Count.EqualTo(1), "Kein weiteres Schreiben seit dem Haken.");
-        Assert.That(nachSchalter.Strommeldungen, Is.EqualTo(2), "Nur die fremde Änderung meldet sich im Strom, nicht der Schalter.");
-        Assert.That(nachSchalter.Lesen, Is.GreaterThan(lesenVorher), "Der Hintergrund-GET der fremden Änderung ist als solcher erkennbar.");
+        var nachher = await liste.MessungAsync();
+        Assert.That(nachher.Anfragen.Skip(vorher.Anfragen.Count), Is.Empty, "Der Schalter löst keine Anfrage des Browsers aus, auch keine verspätete.");
+        Assert.That(nachher.Aufrufe.Skip(vorher.Aufrufe.Count), Is.Empty, "Die Seite ruft nach dem Schalter weder fetch noch XHR noch sendBeacon.");
+        Assert.That(nachher.Strommeldungen, Is.EqualTo(vorher.Strommeldungen), "Der Schalter löst keine Strommeldung aus.");
     }
 
     [Test]
@@ -538,6 +547,173 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtZeilenAsync("A", "C");
         await liste.ZeigtAusgeblendetAsync(1);
     }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task K3_Wenn_ein_Zug_schon_gespeichert_ist_dann_bestimmt_der_naechste_sein_nach_aus_dem_bestaetigten_Stand(bool serverHatDenZugSchonGespeichert)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var texte = new[] { "A", "B", "C", "D", "E" };
+        var kennungen = new Dictionary<string, string>();
+        foreach (var text in texte)
+        {
+            kennungen[text] = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, text);
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.InstalliereMessungAsync();
+        await seite.NeuLadenAsync();
+        await liste.ZeigtZeilenAsync(texte);
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        using var antwortFreigeben = new SemaphoreSlim(0);
+        if (serverHatDenZugSchonGespeichert)
+        {
+            var mi = await fall.MiAsync();
+            await liste.BeobachteAsync(0, speichereUndHalte: async (nummer, pfad, koerper) =>
+            {
+                var teile = pfad.Split('/');
+                var antwort = await fall.WennTeilaufgabeGeaendertWirdAsync(mi, Guid.Parse(teile[3]), teile[5], koerper!);
+                if (nummer == 1)
+                {
+                    await antwortFreigeben.WaitAsync(TimeSpan.FromSeconds(20));
+                }
+
+                return (antwort.Status, antwort.Inhalt);
+            });
+        }
+        else
+        {
+            await liste.BeobachteAsync(0, async (_, nummer, _) =>
+            {
+                if (nummer == 1)
+                {
+                    await antwortFreigeben.WaitAsync(TimeSpan.FromSeconds(20));
+                }
+
+                return null;
+            });
+        }
+
+        await liste.FokussiereGriffAsync("C");
+        await liste.DrueckeAsync("Alt+ArrowUp");
+        await liste.ZeigtZeilenAsync("A", "C", "B", "D", "E");
+        if (serverHatDenZugSchonGespeichert)
+        {
+            await Assert.ThatAsync(async () => await ServerReihenfolgeAsync(fall), Is.EqualTo("A,C,B,D,E").After(10000, 50));
+        }
+
+        await liste.ZieheAsync("E", "C", davor: true);
+        await liste.ZeigtZeilenAsync("A", "E", "C", "B", "D");
+        await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, kennungen["B"], $$"""{"nach":"{{kennungen["D"]}}"}""");
+        await liste.WarteBisDieFremdeAenderungGelesenIstAsync(strommeldungen: 1);
+        antwortFreigeben.Release();
+        await WarteAufSchreibungenAsync(liste, 2);
+
+        var nachwerte = liste.Koerper().Select(koerper => koerper.GetProperty("nach").GetString()).ToArray();
+        Assert.That(nachwerte, Is.EqualTo(new[] { kennungen["A"], kennungen["A"] }), "C steht hinter A, E vor C (also ebenfalls hinter A): beide aus dem bestätigten Stand.");
+        await Assert.ThatAsync(async () => await ServerReihenfolgeAsync(fall), Is.EqualTo("A,E,C,D,B").After(10000, 50));
+        await liste.ZeigtZeilenAsync("A", "E", "C", "D", "B");
+    }
+
+    [TestCase("pointerup")]
+    [TestCase("pointercancel")]
+    public async Task K3_Wenn_mi_eine_Ziehgeste_haelt_dann_bleibt_das_Zeigerziel_trotz_bestaetigtem_Fremdzug_bis_zum_Loslassen(string ende)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = new Dictionary<string, string>();
+        foreach (var text in new[] { "A", "B", "C", "D", "E" })
+        {
+            kennungen[text] = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, text);
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.InstalliereMessungAsync();
+        await seite.NeuLadenAsync();
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D", "E");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        using var antwortFreigeben = new SemaphoreSlim(0);
+        await liste.BeobachteAsync(0, async (_, nummer, _) =>
+        {
+            if (nummer == 1)
+            {
+                await antwortFreigeben.WaitAsync(TimeSpan.FromSeconds(20));
+            }
+
+            return null;
+        });
+
+        // Der Haken von A hält die Sendereihe; C wartet vor B; E wird über C gehalten.
+        await liste.DrueckeLeertasteAmKaestchenAsync("A");
+        await liste.FokussiereGriffAsync("C");
+        await liste.DrueckeAsync("Alt+ArrowUp");
+        await liste.ZeigtZeilenAsync("A", "C", "B", "D", "E");
+        await liste.HalteGriffUndZieheAsync("E", "C");
+
+        // Eine zweite Sitzung schiebt D hinter A; der bestätigte Stand ist angekommen, die Geste hält noch.
+        await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, kennungen["D"], $$"""{"nach":"{{kennungen["A"]}}"}""");
+        await liste.WarteBisDieFremdeAenderungGelesenIstAsync(strommeldungen: 1);
+        await liste.ZeigtZeilenAsync("A", "C", "B", "D", "E");
+        await liste.LasseDieSeiteLeerlaufenAsync();
+        await liste.ZeigtZeilenAsync("A", "C", "B", "D", "E");
+
+        if (ende == "pointerup")
+        {
+            await liste.LasseDieMausLosAsync();
+        }
+        else
+        {
+            await liste.BrichDieGesteAbAsync("E");
+            await liste.LasseDieMausLosAsync();
+        }
+
+        antwortFreigeben.Release();
+        var erwartet = new[] { "A", "D", "E", "C", "B" };
+        var schreibungen = 3;
+        if (ende == "pointercancel")
+        {
+            erwartet = ["A", "D", "C", "B", "E"];
+            schreibungen = 2;
+        }
+
+        await WarteAufSchreibungenAsync(liste, schreibungen);
+        await liste.ZeigtZeilenAsync(erwartet);
+        await Assert.ThatAsync(async () => await ServerReihenfolgeAsync(fall), Is.EqualTo(string.Join(",", erwartet)).After(10000, 50));
+    }
+
+    [Test]
+    public async Task K3_Wenn_mi_die_Geste_ohne_wartende_Zuege_abbricht_dann_gilt_der_Serverstand_ohne_Neuladen()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = new Dictionary<string, string>();
+        foreach (var text in new[] { "A", "B", "C", "D", "E" })
+        {
+            kennungen[text] = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, text);
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.InstalliereMessungAsync();
+        await seite.NeuLadenAsync();
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D", "E");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await liste.BeobachteAsync(0);
+
+        await liste.HalteGriffUndZieheAsync("E", "C");
+        await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, kennungen["D"], $$"""{"nach":"{{kennungen["A"]}}"}""");
+        await liste.WarteBisDieFremdeAenderungGelesenIstAsync(strommeldungen: 1);
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D", "E");
+
+        await liste.BrichDieGesteAbAsync("E");
+        await liste.LasseDieMausLosAsync();
+
+        await liste.ZeigtZeilenAsync("A", "D", "B", "C", "E");
+        Assert.That(liste.SchreibendeAnfragen(), Is.Empty, "Ein Abbruch schreibt nichts.");
+    }
+
+    private static async Task<string> ServerReihenfolgeAsync(AufgabeLesen fall) =>
+        string.Join(",", (await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung)).Split('~').Select(zeile => zeile.Split('|')[2]));
 
     private static async Task<string> LegeTeilaufgabeAnAsync(AufgabeLesen fall, Guid aufgabe, string text, bool erledigt = false)
     {
