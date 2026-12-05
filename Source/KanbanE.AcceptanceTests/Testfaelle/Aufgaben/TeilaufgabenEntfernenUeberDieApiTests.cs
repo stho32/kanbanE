@@ -104,6 +104,64 @@ public sealed class TeilaufgabenEntfernenUeberDieApiTests
     }
 
     [Test]
+    public async Task B4_Q5_Wenn_die_Anfrage_abgewiesen_wird_dann_laufen_keine_fachlichen_Abfragen_und_der_DELETE_liest_nie_ein_Byte_des_Koerpers()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var rechnung = fall.Rechnung.ToString();
+        var a = Kennung(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Rechnung, "A"));
+        var unbekannt = Guid.NewGuid().ToString();
+        var muster = $"{{\"teilaufgaben\":[{{\"id\":\"{a}\",\"version\":1}}]}}";
+        (string Name, Func<Task<Apiantwort>> Aufruf, int Status)[] vorDerDatenbank =
+        [
+            ("Körper ist kein Objekt", () => fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, rechnung, "[]"), 400),
+            ("Körper ohne Einträge", () => fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, rechnung, "{\"teilaufgaben\":[]}"), 400),
+            ("Stand unlesbar", () => fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, rechnung, $"{{\"teilaufgaben\":[{{\"id\":\"{a}\",\"version\":0}}]}}"), 400),
+            ("Kennung unlesbar", () => fall.WennRohTeilaufgabenWiederhergestelltWerdenAsync(mi, rechnung, "{\"teilaufgaben\":[\"abc\"]}"), 400),
+            ("Doppelte beim Wiederherstellen", () => fall.WennRohTeilaufgabenWiederhergestelltWerdenAsync(mi, rechnung, $"{{\"teilaufgaben\":[\"{a}\",\"{a}\"]}}"), 400),
+            ("falscher Inhaltstyp beim Entfernen", () => fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, rechnung, muster, "text/plain"), 415),
+            ("falscher Inhaltstyp beim Wiederherstellen", () => fall.WennRohTeilaufgabenWiederhergestelltWerdenAsync(mi, rechnung, $"{{\"teilaufgaben\":[\"{a}\"]}}", "text/plain"), 415),
+            ("Aufgabenkennung unlesbar", () => fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, "abc", muster), 400),
+            ("Teilaufgabenkennung unlesbar am DELETE", () => fall.WennRohTeilaufgabeEntferntWirdAsync(mi, rechnung, "abc"), 400),
+            ("Stand in der Adresse unlesbar am DELETE", () => fall.WennRohTeilaufgabeEntferntWirdAsync(mi, rechnung, a, "?version=0"), 400),
+            ("Körper zu groß", () => fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, rechnung, new string(' ', 16_385)), 413)
+        ];
+
+        foreach (var (name, aufruf, status) in vorDerDatenbank)
+        {
+            var vorher = await fall.FachlicheAbfragenAsync();
+            var antwort = await aufruf();
+            var nachher = await fall.FachlicheAbfragenAsync();
+            Assert.That(antwort.Status, Is.EqualTo(status), name);
+            Assert.That(nachher - vorher, Is.Zero, $"{name}: die Abweisung kommt vor jedem Lesen der Aufgabentabellen");
+        }
+
+        // Positivkontrolle: dieselbe Messung sieht die Abfragen eines Aufrufs, der bis zur Datenbank kommt (unbekannte Teilaufgabe → 404)
+        var davor = await fall.FachlicheAbfragenAsync();
+        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeEntferntWirdAsync(mi, rechnung, unbekannt), 404, "teilaufgabe.nicht-gefunden");
+        Assert.That(await fall.FachlicheAbfragenAsync() - davor, Is.GreaterThan(0), "Positivkontrolle: Aufgabe und Verlauf werden gelesen");
+
+        // Der DELETE kündigt 1 MB an und schickt kein Byte: er antwortet trotzdem sofort, liest also keinen Körper.
+        var delete = await fall.WennEinTeilaufgabenkoerperAngekuendigtWirdAsync(mi, TeilaufgabeApi.Weg(rechnung, unbekannt) + "?version=1", 1_000_000, "DELETE");
+        Assert.That(delete, Does.StartWith("HTTP/1.1 404 "), "normale Antwort, ohne auf den angekündigten Körper zu warten");
+
+        // Positivkontrolle: derselbe Aufruf an einem Weg, der den Körper liest, wartet auf ihn (keine Antwort in der Frist oder 408)
+        string? antwortzeile = null;
+        var wartetAufKoerper = false;
+        try
+        {
+            antwortzeile = await fall.WennEinTeilaufgabenkoerperAngekuendigtWirdAsync(mi, TeilaufgabeApi.EntfernenWeg(rechnung), 100, "POST");
+            wartetAufKoerper = antwortzeile is null || antwortzeile.StartsWith("HTTP/1.1 408 ", StringComparison.Ordinal);
+        }
+        catch (OperationCanceledException)
+        {
+            wartetAufKoerper = true;
+        }
+
+        Assert.That(wartetAufKoerper, Is.True, $"Positivkontrolle: der Mengenweg liest den Körper (Antwort: {antwortzeile})");
+    }
+
+    [Test]
     public async Task K4_B3_Wenn_Kennung_und_Stand_zusammenkommen_dann_gilt_404_vor_409_und_nichts_wird_geschrieben()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();

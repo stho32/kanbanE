@@ -55,6 +55,8 @@ internal sealed partial class AufgabeLesen
 
     public Task StarteDasProgrammNeuAsync() => _welt.Anmeldung.StarteNeuAsync();
 
+    public Task<long> FachlicheAbfragenAsync() => Teilaufgabenbestand.FachlicheAbfragenAsync(_welt.Testdatenbank);
+
     public Task<string> TeilaufgabenhistorieVonAsync(Guid aufgabe) => Teilaufgabenbestand.HistorieAsync(_welt.Testdatenbank, aufgabe);
 
     // Die Antwort des Entfernens: genau `entfernt`, je Eintrag id, text, erledigt, version.
