@@ -25,6 +25,7 @@ public class EineSeiteBenutzerImBrowserTests
         await maske.OeffneUeberKontomenueAsync();
 
         await Expect(maske.Ueberschrift).ToHaveTextAsync("Benutzer");
+        await maske.ErwarteFenstertitelAsync("kanbanE – Benutzer");
         Assert.That(maske.Adresse, Does.EndWith("#/benutzer"));
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         if (breite >= 600)
@@ -114,6 +115,7 @@ public class EineSeiteBenutzerImBrowserTests
         await maske.OeffneAdresseAsync("#/personen?art=agent");
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
+        await maske.ErwarteFenstertitelAsync("kanbanE – Benutzer");
         await Expect(maske.Filter("Agenten")).ToHaveAttributeAsync("aria-pressed", "true");
         Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=agenten"));
         Assert.That(await maske.VerlaufslaengeAsync(), Is.EqualTo(verlauf + 1), "genau ein Eintrag für den Hashwechsel, keiner für die Weiterleitung");

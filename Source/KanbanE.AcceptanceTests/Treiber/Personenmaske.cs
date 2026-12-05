@@ -76,6 +76,8 @@ internal sealed class Personenmaske(IPage seite)
         await Expect(Liste).ToBeVisibleAsync();
     }
 
+    public Task ErwarteFenstertitelAsync(string titel) => Expect(seite).ToHaveTitleAsync(titel);
+
     public Task OeffneKontomenueAsync() => seite.Locator("#kontoknopf").ClickAsync();
 
     public Task OeffneAdresseAsync(string hash) => seite.EvaluateAsync("hash => location.hash = hash", hash);
