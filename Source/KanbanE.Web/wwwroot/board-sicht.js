@@ -347,7 +347,7 @@
     titelDomElement.textContent = board.titel;
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
-    gezeigtesBoard = { ...board, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map() };
+    gezeigtesBoard = { ...board, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map(), anlagelesungen: new Map() };
     slugDesGezeigtenBoards = board.slug;
     bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
       return baueBahn(spalte, board.slug, darfAnlegen);
@@ -824,13 +824,57 @@
 
   // Jede Anlage liest für sich: zwei Anlagen in einer Spalte lesen gleichzeitig, ihre Antworten dürfen in jeder Reihenfolge ankommen,
   // und nur die jüngste Lesung zeichnet (Nacharbeit I0094). Ein bestätigter eigener Zug, der dazwischen kam, verlangt eine neue Lesung.
+  // Mit jeder anderen Lesung derselben Spalte (Strommeldung, eigener Zug) liest sie nie zugleich: läuft eine, schließt sich die Anlage
+  // ihr an und bekommt die weitere Lesung danach; läuft eine Anlagelesung, wartet die andere Lesung auf deren Ende.
   async function liesNachAnlage(board, spalteId) {
-    let ausgang;
-    do {
-      ausgang = await liesSpalteNeu(spalteId, { zeichnen: true, nachAnlage: true });
-    } while (ausgang === LESUNG_VERALTET && gezeigtesBoard === board);
+    const lauf = board.spaltenlaeufe.get(spalteId);
+    if (lauf !== undefined && !lauf.wartetAufAnlagen) {
+      return liesSpalte(board, spalteId, { zeichnen: true, nachAnlage: true });
+    }
 
-    return ausgang !== LESUNG_GESCHEITERT;
+    beginneAnlagelesung(board, spalteId);
+    try {
+      let ausgang;
+      do {
+        ausgang = await liesSpalteNeu(spalteId, { zeichnen: true, nachAnlage: true });
+      } while (ausgang === LESUNG_VERALTET && gezeigtesBoard === board);
+
+      return ausgang !== LESUNG_GESCHEITERT;
+    } finally {
+      beendeAnlagelesung(board, spalteId);
+    }
+  }
+
+  function beginneAnlagelesung(board, spalteId) {
+    let gruppe = board.anlagelesungen.get(spalteId);
+    if (gruppe === undefined) {
+      let meldeEnde;
+      const ende = new Promise(fertig => { meldeEnde = fertig; });
+      gruppe = { anzahl: 0, ende, meldeEnde };
+      board.anlagelesungen.set(spalteId, gruppe);
+    }
+
+    gruppe.anzahl += 1;
+  }
+
+  function beendeAnlagelesung(board, spalteId) {
+    const gruppe = board.anlagelesungen.get(spalteId);
+    gruppe.anzahl -= 1;
+    if (gruppe.anzahl === 0) {
+      board.anlagelesungen.delete(spalteId);
+      gruppe.meldeEnde();
+    }
+  }
+
+  async function warteAufDieAnlagelesungen(board, spalteId, lauf) {
+    lauf.wartetAufAnlagen = true;
+    try {
+      while (board.anlagelesungen.has(spalteId)) {
+        await board.anlagelesungen.get(spalteId).ende;
+      }
+    } finally {
+      lauf.wartetAufAnlagen = false;
+    }
   }
 
   function beiAufgabenaenderung(kennung) {
@@ -888,7 +932,7 @@
       return lauf.ergebnis;
     }
 
-    const neuerLauf = { nochmals: false, wunsch, ergebnis: null };
+    const neuerLauf = { nochmals: false, wunsch, ergebnis: null, wartetAufAnlagen: false };
     laeufe.set(spalteId, neuerLauf);
     neuerLauf.ergebnis = fuehreLesungenAus(board, spalteId, neuerLauf);
     return neuerLauf.ergebnis;
@@ -906,6 +950,11 @@
     let gelungen = true;
     try {
       do {
+        await warteAufDieAnlagelesungen(board, spalteId, lauf);
+        if (gezeigtesBoard !== board) {
+          break;
+        }
+
         lauf.nochmals = false;
         const wunsch = lauf.wunsch;
         const ausgang = await liesSpalteNeu(spalteId, wunsch);
