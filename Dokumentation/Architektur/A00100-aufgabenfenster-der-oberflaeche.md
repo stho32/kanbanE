@@ -16,6 +16,7 @@ verwandt:
   - A00084
   - A00098
   - A00099
+  - A00103
 domaene: []
 ---
 
@@ -40,6 +41,7 @@ Das Fenster stellt eine Aufgabe als bearbeitbaren Dialog über dem Board dar.
 ## Entscheidungen
 
 - [ADR-0048: Aufgabenfenster](../ADRs/0048-aufgabenfenster-dialog-ueber-dem-board-eine-leseantwort-je-aufgabe-patch-mit-freiwilliger-version-verweise-per-primaerschluessel-und-meldung-je-board.md) — Akzeptiert, 2026-12-02 (Entscheidungen 1, 4, 6, 7; Festlegungen 1, 8, 9)
+- [ADR-0055: Teilaufgaben entfernen](../ADRs/0055-teilaufgaben-entfernen-als-mengenoperation-in-einer-transaktion-wiederherstellen-aus-der-historie-ausblenden-erledigter-als-betrachterzustand.md) — Vorgeschlagen, 2026-12-05 (Entscheidung 1: Ausblenden erledigter Teilaufgaben als Betrachterzustand im Browser; Baustein [A00103](A00103-teilaufgaben-entfernen.md))
 
 ## Offene Fragen
 
