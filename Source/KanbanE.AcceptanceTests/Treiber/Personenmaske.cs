@@ -6,7 +6,7 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed class Personenmaske(IPage seite)
 {
-    public const string Route = "#/personen";
+    public const string Route = "#/benutzer";
 
     public ILocator Seite => seite.Locator("#personen");
     public ILocator Zeilen => seite.Locator("#personen-zeilen [role=row]");
@@ -15,7 +15,7 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator Chips => seite.Locator("#personen-zeilen .personen-chip");
     public ILocator Dialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Person anlegen" });
     public ILocator NeuKnopf => seite.GetByRole(AriaRole.Button, new() { Name = "+ Person", Exact = true });
-    public ILocator Suchfeld => seite.GetByLabel("Personen suchen", new() { Exact = true });
+    public ILocator Suchfeld => seite.GetByRole(AriaRole.Searchbox, new() { Name = "Benutzer suchen", Exact = true });
     public ILocator Liste => seite.Locator("#personen-liste");
     public ILocator Anmeldeseite => seite.Locator("#anmelden");
     public ILocator Laedt => seite.Locator("#personen-laedt");
@@ -33,7 +33,7 @@ internal sealed class Personenmaske(IPage seite)
     public string Adresse => seite.Url;
 
     public ILocator Filter(string text) =>
-        seite.GetByRole(AriaRole.Group, new() { Name = "Art" }).GetByRole(AriaRole.Button, new() { Name = text, Exact = true });
+        seite.GetByRole(AriaRole.Group, new() { Name = "Filter" }).GetByRole(AriaRole.Button, new() { Name = text, Exact = true });
 
     public ILocator ZeileMitName(string name) =>
         Zeilen.Filter(new() { Has = seite.Locator(".personen-name", new() { HasTextRegex = new Regex("^" + Regex.Escape(name) + "$") }) });
@@ -50,6 +50,18 @@ internal sealed class Personenmaske(IPage seite)
             await zeile.Locator(".personen-chip").TextContentAsync(),
             await avatar.GetAttributeAsync("aria-hidden"));
     }
+    public ILocator Spaltenkoepfe => seite.Locator("#personen-liste [role=columnheader]:not([hidden])");
+
+    public ILocator Ueberschrift => seite.Locator("#personen-titel");
+
+    public ILocator Erneutladen => seite.GetByRole(AriaRole.Button, new() { Name = "Erneut laden", Exact = true });
+
+    public ILocator ZeileMitKuerzel(string kuerzel) =>
+        Zeilen.Filter(new() { Has = seite.Locator(".personen-kuerzel bdi", new() { HasTextRegex = new Regex("^" + Regex.Escape(kuerzel) + "$") }) });
+
+    public ILocator ArtDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-merkmale .personen-chip");
+
+    public ILocator AnmeldungDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-anmeldung");
 
     public ILocator Feldfehler(string feld) => seite.Locator($"#personen-{feld}-fehler");
 
@@ -58,7 +70,7 @@ internal sealed class Personenmaske(IPage seite)
     public async Task OeffneUeberKontomenueAsync()
     {
         await seite.Locator("#kontoknopf").ClickAsync();
-        var eintrag = seite.GetByRole(AriaRole.Menuitem, new() { Name = "Personen", Exact = true });
+        var eintrag = seite.GetByRole(AriaRole.Menuitem, new() { Name = "Benutzer", Exact = true });
         await Expect(eintrag).ToHaveAttributeAsync("href", Route);
         await eintrag.ClickAsync();
         await Expect(Liste).ToBeVisibleAsync();
@@ -97,6 +109,10 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator AnlegenKnopf => Dialog.GetByRole(AriaRole.Button, new() { Name = "Anlegen", Exact = true });
 
     public Task DrueckeAsync(string taste) => seite.Keyboard.PressAsync(taste);
+
+    public Task ErwarteAdresseMitEndeAsync(string ende) => Expect(seite).ToHaveURLAsync(new Regex(Regex.Escape(ende) + "$"));
+
+    public Task<string> SichtbarerSeitentextAsync() => seite.EvaluateAsync<string>("() => document.getElementById('personen').innerText");
 
     public Task<string> FokusIdAsync() => seite.EvaluateAsync<string>("() => document.activeElement ? document.activeElement.id : ''");
 

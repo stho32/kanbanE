@@ -53,7 +53,7 @@ public sealed class PersonZustandImBrowserTests
             }
 
             var erwartet = "";
-            if (teile[1] is "Agent" or "abgebildet")
+            if (teile[1] is "Agent" || teile[4] == "ohne")
             {
                 erwartet = beschriftung;
             }
@@ -61,10 +61,10 @@ public sealed class PersonZustandImBrowserTests
             Assert.That(teile[3], Is.EqualTo(erwartet), $"Superadmin: {zeile}");
         }
 
-        Assert.That(alsSuperadmin.Single(zeile => zeile.StartsWith("Hanna Kurz|", StringComparison.Ordinal)), Is.EqualTo("Hanna Kurz|abgebildet|aktiv|Stilllegen"));
-        Assert.That(alsMi.Single(zeile => zeile.StartsWith("Hanna Kurz|", StringComparison.Ordinal)), Is.EqualTo("Hanna Kurz|abgebildet|aktiv|"));
-        Assert.That(alsMi.Single(zeile => zeile.StartsWith("Tom Klein|", StringComparison.Ordinal)), Is.EqualTo("Tom Klein|Mensch|stillgelegt|"));
-        Assert.That(alsMi.Single(zeile => zeile.StartsWith("Entwickler|", StringComparison.Ordinal)), Is.EqualTo("Entwickler|Agent|stillgelegt|Zurückholen"));
+        Assert.That(alsSuperadmin.Single(zeile => zeile.StartsWith("Hanna Kurz|", StringComparison.Ordinal)), Is.EqualTo("Hanna Kurz|Mensch|aktiv|Stilllegen|ohne"));
+        Assert.That(alsMi.Single(zeile => zeile.StartsWith("Hanna Kurz|", StringComparison.Ordinal)), Is.EqualTo("Hanna Kurz|Mensch|aktiv||ohne"));
+        Assert.That(alsMi.Single(zeile => zeile.StartsWith("Tom Klein|", StringComparison.Ordinal)), Is.EqualTo("Tom Klein|Mensch|stillgelegt||gelöscht"));
+        Assert.That(alsMi.Single(zeile => zeile.StartsWith("Entwickler|", StringComparison.Ordinal)), Is.EqualTo("Entwickler|Agent|stillgelegt|Zurückholen|—"));
     }
 
     [Test]
@@ -73,8 +73,8 @@ public sealed class PersonZustandImBrowserTests
         await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
         await using var mi = await welt.ImBrowserAsync(false);
 
-        await mi.Personen.Filter("Menschen").ClickAsync();
-        await Expect(mi.Zustand.Zeilen).ToHaveCountAsync(5);
+        await mi.Personen.Filter("Mit Anmeldung").ClickAsync();
+        await Expect(mi.Zustand.Zeilen).ToHaveCountAsync(3);
         await Expect(mi.Zustand.Aktionskopf).ToBeHiddenAsync();
         Assert.That(await mi.Zustand.AlleZustandsaktionen.CountAsync(), Is.Zero);
 

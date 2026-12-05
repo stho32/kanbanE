@@ -60,7 +60,7 @@ internal sealed class Zustandsdialog(IPage seite)
 
     public ILocator AlleZustandsaktionen => seite.Locator("#personen-zeilen button[data-aktion=zustand]");
 
-    // Je Zeile: Name und die Beschriftungen ihrer Zustandsaktion (ohne den vorgelesenen Namen) — die Abtastung der Rechte.
+    // Je Zeile: Name, Art, Zustand, die Beschriftungen ihrer Zustandsaktion (ohne den vorgelesenen Namen) und der sichtbare Wert der Anmeldung — die Abtastung der Rechte.
     public Task<string[]> AktionenJeZeileAsync() => seite.EvaluateAsync<string[]>("""
         () => Array.from(document.querySelectorAll('#personen-zeilen [role=row]')).map(zeile => {
           const name = zeile.querySelector('.personen-name').textContent;
@@ -68,7 +68,10 @@ internal sealed class Zustandsdialog(IPage seite)
           const still = zeile.querySelector('.personen-still') !== null ? 'stillgelegt' : 'aktiv';
           const aktionen = Array.from(zeile.querySelectorAll('button[data-aktion=zustand]'))
             .map(knopf => knopf.firstChild.textContent).join('+');
-          return [name, art, still, aktionen].join('|');
+          const anmeldung = Array.from(zeile.querySelector('.personen-anmeldung').childNodes)
+            .filter(knoten => !(knoten.classList && (knoten.classList.contains('personen-feldname') || knoten.classList.contains('personen-vorgelesen'))))
+            .map(knoten => knoten.textContent).join('');
+          return [name, art, still, aktionen, anmeldung].join('|');
         })
         """);
 

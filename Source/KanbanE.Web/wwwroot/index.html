@@ -76,7 +76,7 @@
 <div class="kontomenue" id="kontomenue" role="menu" hidden>
 <div class="konto-name" id="kontomenue-name" role="presentation"></div>
 <a class="konto-eintrag" id="passwort-aendern-link" href="#/konto/passwort" role="menuitem">Passwort ändern</a>
-<a class="konto-eintrag" id="personen-link" href="#/personen" role="menuitem">Personen</a>
+<a class="konto-eintrag" id="personen-link" href="#/benutzer" role="menuitem">Benutzer</a>
 <a class="konto-eintrag" id="signale-kontoeintrag" href="#/instanz/signale" role="menuitem" hidden>Einstellungen der Instanz</a>
 <a class="konto-eintrag" id="keys-link" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
 <button class="konto-eintrag" id="abmelden" type="button" role="menuitem">Abmelden</button>
@@ -273,40 +273,40 @@
 </section>
 <section id="personen" class="personen-seite" aria-labelledby="personen-titel" hidden>
 <div class="personen-kopf">
-<h1 id="personen-titel" tabindex="-1">Personen</h1>
+<h1 id="personen-titel" tabindex="-1">Benutzer</h1>
 <button id="personen-neu" class="btn btn-haupt" type="button">+ Person</button>
 </div>
 <div class="personen-werkzeuge">
 <div class="feld">
-<span class="personen-filtertitel" id="personen-filtertitel">Art</span>
-<div class="personen-seg" id="personen-artfilter" role="group" aria-labelledby="personen-filtertitel">
-<button class="btn" type="button" data-art="" aria-pressed="true">Alle</button><button class="btn" type="button" data-art="human" aria-pressed="false">Menschen</button><button class="btn" type="button" data-art="agent" aria-pressed="false">Agenten</button>
+<span class="personen-filtertitel" id="personen-filtertitel">Filter</span>
+<div class="personen-seg" id="personen-filter" role="group" aria-labelledby="personen-filtertitel">
+<button class="btn" type="button" data-filter="" aria-pressed="true">Alle</button><button class="btn" type="button" data-filter="mit-anmeldung" aria-pressed="false">Mit Anmeldung</button><button class="btn" type="button" data-filter="ohne-anmeldung" aria-pressed="false">Ohne Anmeldung</button><button class="btn" type="button" data-filter="agenten" aria-pressed="false">Agenten</button><button class="btn" type="button" data-filter="stillgelegte" aria-pressed="false">Stillgelegte</button>
 </div>
 </div>
-<div class="feld personen-suche" role="search" aria-label="Personen filtern">
-<label for="personen-suchfeld">Personen suchen</label>
+<div class="feld personen-suche" role="search" aria-label="Benutzer filtern">
+<label for="personen-suchfeld">Benutzer suchen</label>
 <input id="personen-suchfeld" class="inp" type="search" maxlength="64" placeholder="Name oder Kürzel" autocomplete="off" spellcheck="false">
 </div>
 </div>
 <p id="personen-status" class="personen-erfolg" role="status"></p>
 <p id="personen-zustand-meldung" class="meldung personen-zustandsmeldung" role="alert" tabindex="-1" hidden></p>
 <div id="personen-zustand-unbestaetigt" class="meldung personen-zustandsmeldung" hidden><p id="personen-zustand-unbestaetigt-text" role="alert"></p><button id="personen-zustand-neu" class="btn" type="button">Liste neu laden</button></div>
-<p id="personen-laedt" class="personen-hinweis" role="status" aria-busy="true" hidden>Personen werden geladen …</p>
-<p id="personen-leer" class="personen-hinweis" role="status" hidden>Keine Personen gefunden. Ändere den Filter oder den Suchtext.</p>
+<p id="personen-laedt" class="personen-hinweis" role="status" aria-busy="true" hidden>Benutzer werden geladen …</p>
+<p id="personen-leer" class="personen-hinweis" role="status" hidden>Keine Personen gefunden.</p>
 <div id="personen-ausserhalb" hidden>
 <p id="personen-ausserhalb-text" class="personen-hinweis" role="status"></p>
 <div><button id="personen-zur-letzten" class="btn" type="button">Zur letzten Seite</button></div>
 </div>
 <div id="personen-ladefehler" class="meldung personen-ladefehler" role="alert" hidden>
-<p>Die Personen konnten nicht geladen werden.</p>
+<p>Die Benutzerliste konnte nicht geladen werden.</p>
 <div><button id="personen-erneut" class="btn" type="button">Erneut laden</button></div>
 </div>
 <div id="personen-liste" hidden>
-<div class="personen-tabelle" role="table" aria-label="Personen der Instanz">
-<div role="rowgroup"><div role="row" class="personen-zeile personen-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" id="personen-aktionen-kopf" hidden>Aktionen</span></div></div>
+<div class="personen-tabelle" role="table" aria-label="Benutzer der Instanz">
+<div role="rowgroup"><div role="row" class="personen-zeile personen-spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art</span><span role="columnheader">Anmeldung</span><span role="columnheader" id="personen-aktionen-kopf" hidden>Aktionen</span></div></div>
 <div role="rowgroup" id="personen-zeilen"></div>
 </div>
-<nav id="personen-seiten" class="personen-seiten" aria-label="Seiten der Personenliste"></nav>
+<nav id="personen-seiten" class="personen-seiten" aria-label="Seiten der Benutzerliste"></nav>
 </div>
 </section>
 <section id="keys" class="keys-seite" aria-labelledby="keys-titel" hidden>

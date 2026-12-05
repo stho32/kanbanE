@@ -4,9 +4,12 @@
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
   const bausteine = kanbanE.maskenbausteine;
-  const route = "#/personen";
+  const route = "#/benutzer";
+  // Die alte Adresse der Seite „Personen“ führt weiter hierher (R00093): `art=agent` wird der Filter „Agenten“, `art=human` „Alle“, die Seitenzahl entfällt.
+  const alteRoute = "#/personen";
   const pfad = "/api/personen";
   const proSeite = 40;
+  const filterwerte = ["mit-anmeldung", "ohne-anmeldung", "agenten", "stillgelegte"];
   const fehlgeschlagen = "Das Anlegen ist fehlgeschlagen. Prüfe bei einem Verbindungsabbruch zuerst, ob die Person schon in der Liste steht.";
   const meldungen = new Map([
     ["kuerzel.ungueltig", ["kuerzel", "Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9)."]],
@@ -42,8 +45,8 @@
     element("personen-zur-letzten").addEventListener("click", wechsleZurLetztenSeite);
     element("personen-zustand-neu").addEventListener("click", ladeNachUnbestaetigtemZustand);
     element("personen-abbrechen").addEventListener("click", brichAb);
-    for (const knopfDomElement of document.querySelectorAll("#personen-artfilter button")) {
-      knopfDomElement.addEventListener("click", beiArtfilter);
+    for (const knopfDomElement of document.querySelectorAll("#personen-filter button")) {
+      knopfDomElement.addEventListener("click", beiFilter);
     }
 
     artDomElement.addEventListener("keydown", sendeMitEnter);
@@ -54,14 +57,18 @@
   }
 
   function istRoute() {
+    return istAdresseVon(route) || istAdresseVon(alteRoute);
+  }
+
+  function istAdresseVon(adresse) {
     const hash = window.location.hash;
-    return hash === route || hash.startsWith(route + "?");
+    return hash === adresse || hash.startsWith(adresse + "?");
   }
 
   function zeige() {
     seite.zeigeNur([]);
     element("personen").hidden = false;
-    seite.setzeTitel("Personen");
+    seite.setzeTitel("Benutzer");
     seite.setzeZustand("angemeldet");
     element("personen-status").textContent = "";
     leereZustandsmeldungen();
@@ -128,10 +135,15 @@
 
   // Die Adresse kommt von außen: jeder Wert wird einzeln geprüft, ungültige fallen auf die Vorgabe zurück.
   function liesAdresse() {
+    if (istAdresseVon(alteRoute)) {
+      const alteWerte = liesAbfrageteil(window.location.hash.slice(alteRoute.length + 1));
+      return { suchtext: gueltigerSuchtext(alteWerte.get("q")), filter: filterAusAlterArt(alteWerte.get("art")), seitennummer: 1 };
+    }
+
     const werte = liesAbfrageteil(window.location.hash.slice(route.length + 1));
     return {
       suchtext: gueltigerSuchtext(werte.get("q")),
-      art: gueltigeArt(werte.get("art")),
+      filter: gueltigerFilter(werte.get("filter")),
       seitennummer: gueltigeSeite(werte.get("seite"))
     };
   }
@@ -177,13 +189,22 @@
     return suchtexte[0];
   }
 
-  function gueltigeArt(arten) {
-    const istZulaessig = Array.isArray(arten) && arten.length === 1 && (arten[0] === "human" || arten[0] === "agent");
+  function gueltigerFilter(filter) {
+    const istZulaessig = Array.isArray(filter) && filter.length === 1 && filterwerte.includes(filter[0]);
     if (!istZulaessig) {
       return "";
     }
 
-    return arten[0];
+    return filter[0];
+  }
+
+  function filterAusAlterArt(arten) {
+    const istAgent = Array.isArray(arten) && arten.length === 1 && arten[0] === "agent";
+    if (!istAgent) {
+      return "";
+    }
+
+    return "agenten";
   }
 
   function gueltigeSeite(seiten) {
@@ -197,8 +218,8 @@
 
   function bildeAdresse(stand) {
     const teile = [];
-    if (stand.art !== "") {
-      teile.push("art=" + stand.art);
+    if (stand.filter !== "") {
+      teile.push("filter=" + stand.filter);
     }
 
     if (stand.suchtext !== "") {
@@ -232,13 +253,13 @@
     window.clearTimeout(suchzeitgeber);
     suchzeitgeber = window.setTimeout(() => {
       const stand = liesAdresse();
-      wechsleAdresse({ suchtext: suchtext.slice(0, 64), art: stand.art, seitennummer: 1 }, false, true);
+      wechsleAdresse({ suchtext: suchtext.slice(0, 64), filter: stand.filter, seitennummer: 1 }, false, true);
     }, 250);
   }
 
-  function beiArtfilter(ereignis) {
+  function beiFilter(ereignis) {
     const stand = liesAdresse();
-    wechsleAdresse({ suchtext: stand.suchtext, art: ereignis.currentTarget.dataset.art, seitennummer: 1 }, true, false);
+    wechsleAdresse({ suchtext: stand.suchtext, filter: ereignis.currentTarget.dataset.filter, seitennummer: 1 }, true, false);
   }
 
   async function ladeListe(suchfeldSetzen) {
@@ -253,13 +274,13 @@
       element("personen-suchfeld").value = stand.suchtext;
     }
 
-    zeigeArtfilter(stand.art);
+    zeigeFilter(stand.filter);
     zeigeListenbereich("personen-laedt");
     const kennung = ++leseKennung;
     const warGesperrt = zustandGesperrt;
     const werte = new URLSearchParams({ seite: String(stand.seitennummer), proSeite: String(proSeite) });
-    if (stand.art !== "") {
-      werte.set("art", stand.art);
+    if (stand.filter !== "") {
+      werte.set("filter", stand.filter);
     }
 
     if (stand.suchtext.trim() !== "") {
@@ -275,9 +296,9 @@
     wendeListenantwortAn(antwort, stand, warGesperrt);
   }
 
-  function zeigeArtfilter(art) {
-    for (const knopfDomElement of document.querySelectorAll("#personen-artfilter button")) {
-      knopfDomElement.setAttribute("aria-pressed", String(knopfDomElement.dataset.art === art));
+  function zeigeFilter(filter) {
+    for (const knopfDomElement of document.querySelectorAll("#personen-filter button")) {
+      knopfDomElement.setAttribute("aria-pressed", String(knopfDomElement.dataset.filter === filter));
     }
   }
 
@@ -291,6 +312,7 @@
     const istListe = antwort.status === 200 && Array.isArray(antwort.inhalt.eintraege) && Number.isInteger(antwort.inhalt.gesamt);
     if (!istListe) {
       zeigeListenbereich("personen-ladefehler");
+      fokussiereErneutLaden();
       return;
     }
 
@@ -299,6 +321,15 @@
     }
 
     zeigeEintraege(antwort.inhalt, stand);
+  }
+
+  // „Erneut laden“ ist das Fokusziel des Ladefehlers, solange der Fokus nicht in Filter oder Suche liegt (dort bleibt er, auch beim Tippen).
+  function fokussiereErneutLaden() {
+    const fokus = document.activeElement;
+    const liegtInDenWerkzeugen = fokus !== null && fokus.closest(".personen-werkzeuge") !== null;
+    if (!liegtInDenWerkzeugen) {
+      element("personen-erneut").focus();
+    }
   }
 
   function zeigeEintraege(liste, stand) {
@@ -317,7 +348,7 @@
     element("personen-zeilen").replaceChildren(...liste.eintraege.map(baueZeile));
     const seitenstand = { seite: stand.seitennummer, proSeite: proSeite, gesamt: liste.gesamt, einheit: "Personen" };
     bausteine.baueSeitenwaehler(element("personen-seiten"), seitenstand,
-      neueSeite => wechsleAdresse({ suchtext: stand.suchtext, art: stand.art, seitennummer: neueSeite }, true, false));
+      neueSeite => wechsleAdresse({ suchtext: stand.suchtext, filter: stand.filter, seitennummer: neueSeite }, true, false));
     zeigeListenbereich("personen-liste");
     fokussiereNachDemLaden(stand, true);
   }
@@ -336,7 +367,7 @@
 
   function wechsleZurLetztenSeite() {
     const stand = liesAdresse();
-    wechsleAdresse({ suchtext: stand.suchtext, art: stand.art, seitennummer: letzteSeite }, false, false);
+    wechsleAdresse({ suchtext: stand.suchtext, filter: stand.filter, seitennummer: letzteSeite }, false, false);
   }
 
   function zeigeListenbereich(sichtbar) {
@@ -349,16 +380,23 @@
 
   // Name, Kürzel und Art kommen vom Server und werden nur als Text eingesetzt; Klassen entstehen aus festen Werten.
   function baueZeile(eintrag) {
-    const chip = chipFuer(eintrag.art, eintrag.mitBenutzer);
+    const chip = artchipFuer(eintrag.art);
     const zeileDomElement = neuesElement("div", "personen-zeile " + chip.klasse);
     zeileDomElement.setAttribute("role", "row");
     const personDomElement = neuesElement("span", "personen-person");
     personDomElement.setAttribute("role", "cell");
     const avatarDomElement = neuesElement("span", "personen-avatar", anfangsbuchstabe(eintrag.name));
     avatarDomElement.setAttribute("aria-hidden", "true");
-    personDomElement.append(avatarDomElement, neuesElement("bdi", "personen-name", String(eintrag.name)));
+    const nameDomElement = neuesElement("span", "personen-namenszeile", "");
+    nameDomElement.append(neuesElement("bdi", "personen-name", String(eintrag.name)));
+    if (eintrag.zustand === "stillgelegt") {
+      nameDomElement.append(" ", neuesElement("span", "personen-chip personen-still", "stillgelegt"));
+    }
+
+    personDomElement.append(avatarDomElement, nameDomElement);
     zeileDomElement.append(personDomElement, zelle("personen-kuerzel", "Kürzel", neuesElement("bdi", "mono", String(eintrag.kuerzel))),
-      zelle("personen-merkmale", "Art und Zustand", ...merkmale(eintrag, chip)));
+      zelle("personen-merkmale", "Art", neuesElement("span", "personen-chip " + chip.klasse, chip.text)),
+      zelle("personen-anmeldung", "Anmeldung", ...anmeldung(eintrag)));
     const aktionen = zeilenaktionen(eintrag);
     if (aktionen.length > 0) {
       zeileDomElement.append(aktionszelle(aktionen));
@@ -367,13 +405,29 @@
     return zeileDomElement;
   }
 
-  function merkmale(eintrag, artchip) {
-    const chips = [neuesElement("span", "personen-chip " + artchip.klasse, artchip.text)];
-    if (eintrag.zustand === "stillgelegt") {
-      chips.push(neuesElement("span", "personen-chip personen-still", "stillgelegt"));
+  // Anmeldung: „mit“ (Benutzer, Person aktiv), „gelöscht“ (Benutzer da, Person stillgelegt — ein Benutzer wird nur durch Löschen stillgelegt), „ohne“;
+  // beim Agenten ein Gedankenstrich, für Hilfsmittel „Nicht anwendbar für Agenten“ — kein vierter Wert (Artboard D0015, PO #238).
+  function anmeldung(eintrag) {
+    if (eintrag.art !== "human") {
+      const hilfstext = neuesElement("span", "personen-vorgelesen", "Nicht anwendbar für Agenten");
+      if (eintrag.art !== "agent") {
+        hilfstext.textContent = "Kein Wert";
+      }
+
+      const strich = neuesElement("span", "", "—");
+      strich.setAttribute("aria-hidden", "true");
+      return [strich, hilfstext];
     }
 
-    return chips;
+    if (eintrag.mitBenutzer !== true) {
+      return ["ohne"];
+    }
+
+    if (eintrag.zustand === "stillgelegt") {
+      return ["gelöscht"];
+    }
+
+    return ["mit"];
   }
 
   // Aktion nur mit Recht: ein Agent ohne Benutzer für jeden, ein abgebildeter Mensch nur für den Superadmin, eine Person mit Benutzer nie.
@@ -632,6 +686,19 @@
     }
 
     fokussiereTitel();
+  }
+
+  // Art der Zeile: Mensch oder Agent; die Anmeldung steht in ihrer eigenen Spalte.
+  function artchipFuer(art) {
+    if (art === "agent") {
+      return { klasse: "personen-agent", text: "Agent" };
+    }
+
+    if (art === "human") {
+      return { klasse: "personen-mensch", text: "Mensch" };
+    }
+
+    return { klasse: "personen-unbekannt", text: String(art) };
   }
 
   function chipFuer(art, mitBenutzer) {

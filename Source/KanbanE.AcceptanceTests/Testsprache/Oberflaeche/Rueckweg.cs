@@ -17,7 +17,7 @@ internal sealed class Rueckweg(AnmeldenUndAbmelden anmeldung) : IAsyncDisposable
     public const string Entwicklung = "entwicklung";
     public const string Personal = "personal";
     public const string Keys = "Eigene API-Keys";
-    public const string Personen = "Personen";
+    public const string Personen = "Benutzer";
     public const string Passwort = "Passwort ändern";
     public const string PasswortVonJb = "jb-passwort-4711";
 

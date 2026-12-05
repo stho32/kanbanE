@@ -1,0 +1,190 @@
+using KanbanE.AcceptanceTests.Testsprache.Personen;
+using KanbanE.AcceptanceTests.Treiber;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
+
+// R00093 K3 und K4 im Browser (Artboard D0015, Abschnitt „Benutzer“, Wortlaute bindend): eine Seite für alle, Filter und Adresse, alte Adressen führen weiter.
+[TestFixture]
+[Category("Akzeptanz")]
+public class EineSeiteBenutzerImBrowserTests
+{
+    [TestCase(false, 1120)]
+    [TestCase(true, 360)]
+    public async Task Wenn_mi_im_kontomenue_benutzer_waehlt_dann_zeigt_die_seite_alle_sechs_mit_art_und_anmeldung_und_die_filter_zerlegen_sie(bool dunkel, int breite)
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync(false, dunkel, breite);
+        var maske = browser.Personen;
+
+        await maske.OeffneKontomenueAsync();
+        await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Benutzer" })).ToHaveCountAsync(1);
+        await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Personen" })).ToHaveCountAsync(0);
+        await maske.OeffneKontomenueAsync();
+        await maske.OeffneUeberKontomenueAsync();
+
+        await Expect(maske.Ueberschrift).ToHaveTextAsync("Benutzer");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer"));
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        if (breite >= 600)
+        {
+            await Expect(maske.Spaltenkoepfe).ToHaveTextAsync(["Name", "Kürzel", "Art", "Anmeldung", "Aktionen"]);
+        }
+
+        foreach (var (kuerzel, art, anmeldung) in new[]
+        {
+            ("sa", "Mensch", "mit"), ("mi", "Mensch", "mit"), ("jb", "Mensch", "mit"), ("pk", "Mensch", "ohne"), ("entw", "Agent", "Nicht anwendbar für Agenten"),
+            ("al", "Mensch", "gelöscht")
+        })
+        {
+            await Expect(maske.ArtDerZeile(kuerzel)).ToHaveTextAsync(art);
+            await Expect(maske.AnmeldungDerZeile(kuerzel)).ToContainTextAsync(anmeldung);
+        }
+
+        await Expect(maske.ZeileMitKuerzel("al").Locator(".personen-still")).ToHaveTextAsync("stillgelegt");
+        var sichtbar = await maske.SichtbarerSeitentextAsync();
+        Assert.That(sichtbar, Does.Not.Contain("jbauer").And.Not.Contain("alind").And.Not.Contain("Anlegedatum").And.Not.Contain("muss Passwort ändern"),
+            "für mi steht keine Anmeldeangabe auf der Seite");
+
+        foreach (var (filter, adresse, erwartet) in new[]
+        {
+            ("Mit Anmeldung", "#/benutzer?filter=mit-anmeldung", new[] { "jb", "mi", "sa" }), ("Ohne Anmeldung", "#/benutzer?filter=ohne-anmeldung", new[] { "pk" }),
+            ("Agenten", "#/benutzer?filter=agenten", new[] { "entw" }), ("Stillgelegte", "#/benutzer?filter=stillgelegte", new[] { "al" })
+        })
+        {
+            await maske.Filter(filter).ClickAsync();
+            await Expect(maske.Filter(filter)).ToHaveAttributeAsync("aria-pressed", "true");
+            await Expect(maske.KuerzelDerZeilen).ToHaveTextAsync(erwartet);
+            await Expect(maske.Filter(filter)).ToBeFocusedAsync();
+            await maske.ErwarteAdresseMitEndeAsync(adresse);
+        }
+
+        await maske.Filter("Alle").ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer"));
+        foreach (var schmal in new[] { 360, 320 })
+        {
+            await maske.StellBreiteEinAsync(schmal);
+            Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False, $"{schmal} px");
+        }
+
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_mi_agenten_und_suchtext_setzt_und_neu_laedt_dann_steht_dieselbe_ansicht_da_und_zurueck_stellt_sie_her()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+        await maske.Filter("Agenten").ClickAsync();
+        await maske.Suchfeld.PressSequentiallyAsync("ent", new() { Delay = 120 });
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?filter=agenten&q=ent");
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
+        await browser.NeuLadenAsync();
+
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
+        await Expect(maske.Filter("Agenten")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("ent");
+        await maske.Filter("Alle").ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?q=ent");
+        await browser.ZurueckAsync();
+        await Expect(maske.Filter("Agenten")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
+    }
+
+    [Test]
+    public async Task Wenn_mi_ein_altes_lesezeichen_oeffnet_dann_fuehrt_es_ohne_neuen_verlaufseintrag_auf_die_seite_benutzer_mit_dem_passenden_filter()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+        var verlauf = await maske.VerlaufslaengeAsync();
+        await maske.OeffneAdresseAsync("#/personen?art=agent");
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
+        await Expect(maske.Filter("Agenten")).ToHaveAttributeAsync("aria-pressed", "true");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=agenten"));
+        Assert.That(await maske.VerlaufslaengeAsync(), Is.EqualTo(verlauf + 1), "genau ein Eintrag für den Hashwechsel, keiner für die Weiterleitung");
+
+        await maske.OeffneAdresseAsync("#/personen?art=agent&q=ent&seite=3");
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=agenten&q=ent"), "der Suchtext bleibt, die Seitenzahl entfällt");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("ent");
+
+        await maske.OeffneAdresseAsync("#/personen?art=human");
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        await Expect(maske.Filter("Alle")).ToHaveAttributeAsync("aria-pressed", "true");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer"), "„human“ hat kein Gegenstück und wird „Alle“");
+
+        await maske.OeffneAdresseAsync("#/personen?q=a%26filter%3Dstillgelegte&seite=2&next=//boese.example&art=agent&art=human");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("a&filter=stillgelegte");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?q=a%26filter%3Dstillgelegte"), "die Adresse wird aus erlaubten Teilen neu gebaut, ein Fremdwert wirkt nie als Filter");
+        Assert.That(maske.Adresse, Does.Not.Contain("boese"));
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_der_superadmin_die_seite_oeffnet_dann_sieht_er_in_dieser_stufe_dieselben_spalten_wie_mi()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
+        var maske = browser.Personen;
+
+        await maske.OeffneUeberKontomenueAsync();
+
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        await Expect(maske.AnmeldungDerZeile("al")).ToContainTextAsync("gelöscht");
+        await Expect(maske.AnmeldungDerZeile("pk")).ToContainTextAsync("ohne");
+        await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Benutzer" })).ToHaveCountAsync(1);
+    }
+
+    [Test]
+    public async Task Wenn_die_liste_laedt_leer_ist_oder_scheitert_dann_stehen_die_wortlaute_des_artboards_und_erneut_laden_traegt_den_fokus()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+        await maske.VerzoegereListeAsync(1500);
+        await maske.Filter("Agenten").ClickAsync();
+        await Expect(maske.Laedt).ToHaveTextAsync("Benutzer werden geladen …");
+        await Expect(maske.Liste).ToBeHiddenAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await maske.HebeAbfangenAufAsync();
+
+        await maske.SucheAsync("zzz");
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
+        await Expect(maske.Liste).ToBeHiddenAsync();
+        await maske.SucheAsync("");
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+
+        await maske.BeantworteListeAsync(500, "{}");
+        await maske.Filter("Stillgelegte").ClickAsync();
+        await Expect(maske.Ladefehler).ToContainTextAsync("Die Benutzerliste konnte nicht geladen werden.");
+        await Expect(maske.Filter("Stillgelegte")).ToBeFocusedAsync();
+        await maske.HebeAbfangenAufAsync();
+        await maske.Erneutladen.ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+
+        await maske.BeantworteListeAsync(500, "{}");
+        await browser.NeuLadenAsync();
+        await Expect(maske.Ladefehler).ToBeVisibleAsync();
+        await Expect(maske.Erneutladen).ToBeFocusedAsync();
+        Assert.That(await maske.SichtbarerSeitentextAsync(), Does.Not.Contain("jbauer"));
+    }
+}

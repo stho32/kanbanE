@@ -23,19 +23,19 @@ public class PersonenImBrowserTests
         var maske = browser.Personen;
 
         await maske.OeffneKontomenueAsync();
-        await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Personen" })).ToHaveCountAsync(1);
+        await Expect(maske.Kontoeintraege.Filter(new() { HasText = "Benutzer" })).ToHaveCountAsync(1);
         await maske.OeffneKontomenueAsync();
         await maske.OeffneUeberKontomenueAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await Expect(maske.Namen.First).ToHaveTextAsync("Architekt");
         await Expect(maske.ZeileMitName("Mira Imhof").Locator(".personen-chip")).ToHaveTextAsync("Mensch");
         await Expect(maske.ZeileMitName("Entwickler").Locator(".personen-chip")).ToHaveTextAsync("Agent");
-        await Expect(maske.ZeileMitName("Person 01").Locator(".personen-chip")).ToHaveTextAsync("abgebildet");
+        await Expect(maske.ZeileMitName("Person 01").Locator(".personen-chip")).ToHaveTextAsync("Mensch");
         await Expect(maske.Seitenangabe).ToHaveTextAsync("Seite 1 von 2 · 1–40 von 45 Personen");
 
         await maske.BlaettereWeiterAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(5);
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?seite=2"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?seite=2"));
         await browser.NeuLadenAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(5);
         await Expect(maske.Namen.Last).ToHaveTextAsync("Superadmin");
@@ -45,35 +45,35 @@ public class PersonenImBrowserTests
         await maske.Filter("Agenten").ClickAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(3);
         await Expect(maske.Filter("Agenten")).ToHaveAttributeAsync("aria-pressed", "true");
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?art=agent"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=agenten"));
         await maske.Filter("Alle").ClickAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
         var verlaufVorDemTippen = await maske.VerlaufslaengeAsync();
         await maske.Suchfeld.PressSequentiallyAsync("imhof", new() { Delay = 120 });
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Mira Imhof");
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?q=imhof"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?q=imhof"));
         Assert.That(await maske.VerlaufslaengeAsync(), Is.EqualTo(verlaufVorDemTippen), "Tippen ersetzt den Verlaufseintrag");
         await browser.NeuLadenAsync();
         await Expect(maske.Suchfeld).ToHaveValueAsync("imhof");
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await maske.SucheAsync("zzz");
-        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden. Ändere den Filter oder den Suchtext.");
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
         await Expect(maske.Liste).ToBeHiddenAsync();
 
         var abrufe = await maske.SammleListenabrufeAsync(async () =>
         {
-            foreach (var adresse in new[] { "#/personen?seite=0", "#/personen?art=xyz", "#/personen?q=" + new string('q', 65),
-                         "#/personen?q=%E0%A4%A", "#/personen?art=agent&art=human", "#/personen?seite=1e9&q=a%00b" })
+            foreach (var adresse in new[] { "#/benutzer?seite=0", "#/benutzer?filter=xyz", "#/benutzer?q=" + new string('q', 65),
+                         "#/benutzer?q=%E0%A4%A", "#/benutzer?filter=agenten&filter=ohne-anmeldung", "#/benutzer?seite=1e9&q=a%00b" })
             {
                 await maske.OeffneAdresseAsync(adresse);
                 await Expect(maske.Zeilen).ToHaveCountAsync(40);
                 await Expect(maske.Suchfeld).ToHaveValueAsync("");
                 await Expect(maske.Filter("Alle")).ToHaveAttributeAsync("aria-pressed", "true");
-                Assert.That(maske.Adresse, Does.EndWith("#/personen"), adresse);
+                Assert.That(maske.Adresse, Does.EndWith("#/benutzer"), adresse);
             }
         });
-        Assert.That(abrufe.Where(abruf => abruf.Contains("seite=0", StringComparison.Ordinal) || abruf.Contains("art=xyz", StringComparison.Ordinal)
+        Assert.That(abrufe.Where(abruf => abruf.Contains("seite=0", StringComparison.Ordinal) || abruf.Contains("filter=xyz", StringComparison.Ordinal)
             || abruf.Contains("seite=1e9", StringComparison.Ordinal) || abruf.Contains("qqq", StringComparison.Ordinal)), Is.Empty,
             "kein Aufruf mit einem ungültigen Wert");
         Assert.That(abrufe, Is.Not.Empty, "Positivkontrolle: die Liste wurde abgerufen");
@@ -88,11 +88,11 @@ public class PersonenImBrowserTests
         await verzeichnis.GegebenNummeriertePersonenAsync("Person", "p", 45, "human");
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
-        await maske.OeffneAdresseAsync("#/personen?art=human&q=Person");
+        await maske.OeffneAdresseAsync("#/benutzer?filter=ohne-anmeldung&q=Person");
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await maske.BlaettereWeiterAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(5);
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?art=human&q=Person&seite=2"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=ohne-anmeldung&q=Person&seite=2"));
 
         var abrufe = await maske.SammleListenabrufeAsync(async () =>
         {
@@ -103,7 +103,7 @@ public class PersonenImBrowserTests
             await maske.WarteAsync(700);
         });
 
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?art=human&q=Person"), "die ausstehende Suche überschreibt den Stand nicht");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=ohne-anmeldung&q=Person"), "die ausstehende Suche überschreibt den Stand nicht");
         await Expect(maske.Suchfeld).ToHaveValueAsync("Person");
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await Expect(maske.Seitenangabe).ToHaveTextAsync("Seite 1 von 2 · 1–40 von 45 Personen");
@@ -137,7 +137,7 @@ public class PersonenImBrowserTests
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Mira Imhof");
         await Expect(maske.Suchfeld).ToHaveValueAsync("imhof");
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?q=imhof"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?q=imhof"));
     }
 
     [Test]
@@ -148,7 +148,7 @@ public class PersonenImBrowserTests
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
         var maske = browser.Personen;
 
-        await maske.OeffneAdresseAsync("#/personen?seite=9");
+        await maske.OeffneAdresseAsync("#/benutzer?seite=9");
         await Expect(maske.Ausserhalb).ToHaveTextAsync("Seite 9 gibt es nicht. Es gibt 2 Seiten.");
         await Expect(maske.Liste).ToBeHiddenAsync();
         await Expect(maske.Leer).ToBeHiddenAsync();
@@ -156,14 +156,14 @@ public class PersonenImBrowserTests
         await maske.ZurLetztenSeite.ClickAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(5);
         await Expect(maske.Seitenangabe).ToHaveTextAsync("Seite 2 von 2 · 41–45 von 45 Personen");
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?seite=2"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?seite=2"));
 
-        await maske.OeffneAdresseAsync("#/personen?art=agent&seite=3");
+        await maske.OeffneAdresseAsync("#/benutzer?filter=agenten&seite=3");
         await Expect(maske.Ausserhalb).ToHaveTextAsync("Seite 3 gibt es nicht. Es gibt 1 Seite.");
         await maske.ZurLetztenSeite.ClickAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(3);
         await Expect(maske.Ausserhalb).ToBeHiddenAsync();
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?art=agent"), "der Filter bleibt, Seite 1 steht nicht in der Adresse");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=agenten"), "der Filter bleibt, Seite 1 steht nicht in der Adresse");
         Assert.That(browser.Konsolenfehler, Is.Empty);
     }
 
@@ -201,14 +201,14 @@ public class PersonenImBrowserTests
             """);
         await maske.SucheAsync("robo");
         await Expect(maske.Zeilen).ToHaveCountAsync(4);
-        Assert.That(await maske.Chips.AllTextContentsAsync(), Is.EqualTo(new[] { "\"><img src=x onerror=window.__x=1>", "robot", "", "abgebildet" }));
+        Assert.That(await maske.Chips.AllTextContentsAsync(), Is.EqualTo(new[] { "\"><img src=x onerror=window.__x=1>", "robot", "", "Mensch" }));
         Assert.That(await maske.ElementeAusServertextAsync(), Is.EqualTo(0));
         Assert.That(await maske.AttributeMitMarkeAsync("onerror"), Is.Empty, "art steht nie in class, id oder einem anderen Attribut");
         Assert.That(await maske.AttributeMitMarkeAsync("robot"), Is.Empty);
         Assert.That(await maske.MarkeGesetztAsync(), Is.False);
 
         await maske.HebeAbfangenAufAsync();
-        await maske.OeffneAdresseAsync("#/personen?q=" + Uri.EscapeDataString("<img src=x onerror=window.__x=1>"));
+        await maske.OeffneAdresseAsync("#/benutzer?q=" + Uri.EscapeDataString("<img src=x onerror=window.__x=1>"));
         await Expect(maske.Suchfeld).ToHaveValueAsync("<img src=x onerror=window.__x=1>");
         await Expect(maske.Leer).ToBeVisibleAsync();
         Assert.That(await maske.MarkeGesetztAsync(), Is.False);
@@ -226,7 +226,7 @@ public class PersonenImBrowserTests
 
         await maske.VerzoegereListeAsync(1500);
         await maske.Filter("Agenten").ClickAsync();
-        await Expect(maske.Laedt).ToHaveTextAsync("Personen werden geladen …");
+        await Expect(maske.Laedt).ToHaveTextAsync("Benutzer werden geladen …");
         await Expect(maske.Liste).ToBeHiddenAsync();
         await Expect(maske.Leer).ToBeHiddenAsync();
         await browser.NeuLadenAsync();
@@ -236,14 +236,14 @@ public class PersonenImBrowserTests
         await maske.HebeAbfangenAufAsync();
 
         await maske.BeantworteListeAsync(500, "{}");
-        await maske.Filter("Menschen").ClickAsync();
-        await Expect(maske.Ladefehler).ToContainTextAsync("Die Personen konnten nicht geladen werden.");
+        await maske.Filter("Ohne Anmeldung").ClickAsync();
+        await Expect(maske.Ladefehler).ToContainTextAsync("Die Benutzerliste konnte nicht geladen werden.");
         await Expect(maske.Leer).ToBeHiddenAsync();
         await Expect(maske.Liste).ToBeHiddenAsync();
         await maske.HebeAbfangenAufAsync();
         await maske.Ladefehler.GetByRole(AriaRole.Button, new() { Name = "Erneut laden" }).ClickAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
-        Assert.That(maske.Adresse, Does.EndWith("#/personen?art=human"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=ohne-anmeldung"));
 
         await maske.BeantworteListeAsync(403, "{\"fehler\":\"recht.fehlt\"}");
         await maske.SucheAsync("p");
@@ -285,7 +285,7 @@ public class PersonenImBrowserTests
         await maske.FuelleAusAsync("pk", "Petra Klein", "human");
         await maske.Feld("name").PressAsync("Enter");
         await Expect(maske.Dialog).ToBeHiddenAsync();
-        await Expect(maske.ZeileMitName("Petra Klein").Locator(".personen-chip")).ToHaveTextAsync("abgebildet");
+        await Expect(maske.ZeileMitName("Petra Klein").Locator(".personen-chip")).ToHaveTextAsync("Mensch");
         await browser.NeuLadenAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(4);
         Assert.That((await verzeichnis.PersonenMitKuerzelAsync("entw")).Select(person => person.Art), Is.EqualTo(new byte[] { 2 }));
