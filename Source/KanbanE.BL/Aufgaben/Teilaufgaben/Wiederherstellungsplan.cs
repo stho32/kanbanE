@@ -54,9 +54,21 @@ internal sealed record Wiederherstellungsplan(IReadOnlyList<Einfuegung> Einfuegu
         }
 
         var reihenfolge = geordnet.Select(zeile => zeile.Eintrag.Id).ToList();
+        Guid? ersteAmEnde = null;
         foreach (var einfuegung in einfuegungen)
         {
-            reihenfolge.Insert(StelleHinter(reihenfolge, einfuegung.Spur.Nach), einfuegung.Spur.Id);
+            var nach = einfuegung.Spur.Nach;
+            var hatVorgaenger = nach is Guid vorgaenger && reihenfolge.Contains(vorgaenger);
+            if (hatVorgaenger || nach is null)
+            {
+                reihenfolge.Insert(StelleHinter(reihenfolge, nach), einfuegung.Spur.Id);
+                continue;
+            }
+
+            // Der Vorgänger steht nicht mehr in der Reihe: ans Ende, und weil absteigend eingefügt wird, vor die schon am Ende eingefügten (alte Reihenfolge).
+            var stelle = ersteAmEnde is Guid erste ? reihenfolge.IndexOf(erste) : reihenfolge.Count;
+            reihenfolge.Insert(stelle, einfuegung.Spur.Id);
+            ersteAmEnde = einfuegung.Spur.Id;
         }
 
         var eintraege = geordnet.Select(zeile => zeile.Eintrag).Concat(einfuegungen.Select(einfuegung => einfuegung.Eintrag)).ToDictionary(eintrag => eintrag.Id);
@@ -65,7 +77,7 @@ internal sealed record Wiederherstellungsplan(IReadOnlyList<Einfuegung> Einfuegu
         return new Wiederherstellungsplan(einfuegungen, reihenfolge, ergebnis, null);
     }
 
-    // Hinter der Kennung `nach`; leer heißt an den Anfang, eine Kennung, die nicht mehr in der Reihe steht, ans Ende.
+    // Hinter der Kennung `nach`; leer heißt an den Anfang.
     private static int StelleHinter(List<Guid> reihenfolge, Guid? nach)
     {
         if (nach is null)
@@ -73,13 +85,7 @@ internal sealed record Wiederherstellungsplan(IReadOnlyList<Einfuegung> Einfuegu
             return 0;
         }
 
-        var index = reihenfolge.IndexOf(nach.Value);
-        if (index < 0)
-        {
-            return reihenfolge.Count;
-        }
-
-        return index + 1;
+        return reihenfolge.IndexOf(nach.Value) + 1;
     }
 
     private static Wiederherstellungsplan Abgewiesen(Teilaufgabenausgang ausgang) => new([], [], [], ausgang);

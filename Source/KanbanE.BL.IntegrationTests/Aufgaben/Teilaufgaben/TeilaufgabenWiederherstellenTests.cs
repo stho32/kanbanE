@@ -65,6 +65,26 @@ public sealed class TeilaufgabenWiederherstellenTests
         Assert.That(welt.Meldungen(), Has.Length.EqualTo(4), "zwei wirksame Anfragen × zwei Boards");
     }
 
+    [TestCase("BC")]
+    [TestCase("CB")]
+    public async Task B1_Wenn_B_und_C_hinter_A_und_danach_A_entfernt_wurden_dann_ergibt_jede_Anfragereihenfolge_D_B_C(string reihenfolge)
+    {
+        await using var welt = await Teilaufgabenwelt.AnlegenAsync();
+        var a = await welt.LegeAnUndLiesAsync(welt.Mi, welt.Login, "A");
+        var b = await welt.LegeAnUndLiesAsync(welt.Mi, welt.Login, "B");
+        var c = await welt.LegeAnUndLiesAsync(welt.Mi, welt.Login, "C");
+        await welt.LegeAnUndLiesAsync(welt.Mi, welt.Login, "D");
+        await welt.EntferneAsync(welt.Mi, welt.Login, [Teilaufgabenwelt.Wunsch(b), Teilaufgabenwelt.Wunsch(c)]);
+        await welt.EntferneAsync(welt.Mi, welt.Login, [Teilaufgabenwelt.Wunsch(a)]);
+        Guid[] kennungen = reihenfolge == "BC" ? [b, c] : [c, b];
+
+        var ergebnis = await welt.StelleWiederHerAsync(welt.Mi, welt.Login, kennungen);
+
+        Assert.That(((Teilaufgabenergebnis.Wiederhergestellt)ergebnis).Wiederhergestellte, Is.EqualTo(2));
+        Assert.That(await welt.ReihenfolgeAsync(welt.Login), Is.EqualTo(new[] { "D", "B", "C" }), "ohne gemeinsamen Vorgänger bleibt die alte Reihenfolge");
+        Assert.That((await welt.ZeilenAsync(welt.Login)).Select(zeile => zeile.Split('|')[0]), Is.EqualTo(new[] { "1", "2", "3" }));
+    }
+
     [Test]
     public async Task K3_W9_Wenn_alle_hundert_in_umgekehrter_Reihenfolge_entfernt_und_in_beliebiger_Reihenfolge_wiederhergestellt_werden_dann_kehrt_die_alte_Reihenfolge_zurueck()
     {

@@ -43,6 +43,39 @@ public sealed class WiederherstellungsplanTests
     }
 
     [Test]
+    public void B1_Wenn_B_und_C_hinter_A_und_danach_A_entfernt_wurden_dann_ergibt_jede_Anfragereihenfolge_D_B_C()
+    {
+        var spuren = Spuren(Spur(10, B, "B", false, 1, A), Spur(11, C, "C", false, 1, A), Spur(12, A, "A", false, 1, null));
+
+        var bc = Plane([B, C], Bestand(D), spuren);
+        var cb = Plane([C, B], Bestand(D), spuren);
+
+        Assert.That(bc.Reihenfolge, Is.EqualTo(new[] { D, B, C }));
+        Assert.That(cb.Reihenfolge, Is.EqualTo(new[] { D, B, C }));
+        Assert.That(bc.Ergebnis.Select(eintrag => eintrag.Id), Is.EqualTo(new[] { B, C }));
+    }
+
+    [Test]
+    public void B1_Wenn_drei_hinter_demselben_entfernten_Vorgaenger_standen_dann_kommen_sie_in_der_alten_Reihenfolge_vor_den_Rest()
+    {
+        var spuren = Spuren(Spur(10, B, "B", false, 1, A), Spur(11, C, "C", false, 1, A), Spur(12, D, "D", false, 1, A), Spur(13, A, "A", false, 1, null));
+
+        var plan = Plane([D, B, C], Bestand(Z), spuren);
+
+        Assert.That(plan.Reihenfolge, Is.EqualTo(new[] { Z, B, C, D }));
+    }
+
+    [Test]
+    public void B1_Wenn_C_hinter_B_und_B_hinter_dem_entfernten_A_stand_dann_folgt_C_auf_B_am_Ende()
+    {
+        var spuren = Spuren(Spur(10, C, "C", false, 1, B), Spur(11, B, "B", false, 1, A), Spur(12, A, "A", false, 1, null));
+
+        var plan = Plane([C, B], Bestand(D), spuren);
+
+        Assert.That(plan.Reihenfolge, Is.EqualTo(new[] { D, B, C }));
+    }
+
+    [Test]
     public void Wenn_nach_leer_ist_dann_steht_die_Teilaufgabe_am_Anfang()
     {
         var plan = Plane([A], Bestand(B, C), Spuren(Spur(10, A, "A", false, 1, null)));
