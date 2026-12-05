@@ -33,6 +33,13 @@ internal static class Teilaufgabenbestand
                    ));
         """;
 
+    private const string LiesHistorie = """
+        SELECT STRING_AGG(CAST(CONCAT(e.Art, N'|', ISNULL(e.AlterWert, N'-'), N'|', ISNULL(e.NeuerWert, N'-')) AS NVARCHAR(MAX)), N'~') WITHIN GROUP (ORDER BY e.Nr)
+          FROM dbo.AufgabeEreignis e
+         WHERE e.AufgabeId = @AufgabeId
+           AND e.Art LIKE N'teilaufgabe.%';
+        """;
+
     private const string Gib = """
         INSERT INTO dbo.AufgabeTeilaufgabe (Id, AufgabeId, Position, Text, AngelegtAm, AngelegtVonBenutzerId, AngelegtVonPersonId,
                                             GeaendertAm, GeaendertVonBenutzerId, GeaendertVonPersonId)
@@ -48,6 +55,10 @@ internal static class Teilaufgabenbestand
 
     public static async Task<string> ZeilenAsync(string verbindungszeichenfolge, Guid aufgabe) =>
         (await LiesAsync(verbindungszeichenfolge, LiesZeilen, aufgabe)) as string ?? "";
+
+    // Art|alter Wert|neuer Wert je Teilaufgabenereignis der Aufgabe in der Reihenfolge der Nummern.
+    public static async Task<string> HistorieAsync(string verbindungszeichenfolge, Guid aufgabe) =>
+        (await LiesAsync(verbindungszeichenfolge, LiesHistorie, aufgabe)) as string ?? "";
 
     public static async Task<string> AllesAsync(string verbindungszeichenfolge) =>
         (await LiesAsync(verbindungszeichenfolge, LiesAlles, null)) as string ?? "";

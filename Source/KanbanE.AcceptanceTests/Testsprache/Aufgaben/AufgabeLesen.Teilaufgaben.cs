@@ -32,6 +32,55 @@ internal sealed partial class AufgabeLesen
         IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
         Teilaufgaben.AendereAsync(cookie, kennung, teilaufgabe, koerper, inhaltstyp, autorisierung, herkunft, zusatzkoepfe);
 
+    public Task<Apiantwort> WennTeilaufgabeEntferntWirdAsync(string? cookie, Guid aufgabe, string teilaufgabe, int? version = null) =>
+        Teilaufgaben.EntferneAsync(cookie, aufgabe.ToString(), teilaufgabe, version is int stand ? $"?version={stand}" : "");
+
+    public Task<Apiantwort> WennRohTeilaufgabeEntferntWirdAsync(string? cookie, string kennung, string teilaufgabe, string abfrage = "", string? autorisierung = null,
+        string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
+        Teilaufgaben.EntferneAsync(cookie, kennung, teilaufgabe, abfrage, autorisierung, herkunft, zusatzkoepfe);
+
+    public Task<Apiantwort> WennTeilaufgabenEntferntWerdenAsync(string? cookie, Guid aufgabe, params (string Id, int Version)[] eintraege) =>
+        Teilaufgaben.EntferneMengeAsync(cookie, aufgabe.ToString(), JsonSerializer.Serialize(new { teilaufgaben = eintraege.Select(eintrag => new { id = eintrag.Id, version = eintrag.Version }) }));
+
+    public Task<Apiantwort> WennRohTeilaufgabenEntferntWerdenAsync(string? cookie, string kennung, string koerper, string inhaltstyp = "application/json",
+        string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool gestueckelt = false) =>
+        Teilaufgaben.EntferneMengeAsync(cookie, kennung, koerper, inhaltstyp, autorisierung, herkunft, zusatzkoepfe, gestueckelt);
+
+    public Task<Apiantwort> WennTeilaufgabenWiederhergestelltWerdenAsync(string? cookie, Guid aufgabe, params string[] kennungen) =>
+        Teilaufgaben.StelleWiederHerAsync(cookie, aufgabe.ToString(), JsonSerializer.Serialize(new { teilaufgaben = kennungen }));
+
+    public Task<Apiantwort> WennRohTeilaufgabenWiederhergestelltWerdenAsync(string? cookie, string kennung, string koerper, string inhaltstyp = "application/json",
+        string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool gestueckelt = false) =>
+        Teilaufgaben.StelleWiederHerAsync(cookie, kennung, koerper, inhaltstyp, autorisierung, herkunft, zusatzkoepfe, gestueckelt);
+
+    public Task<string> TeilaufgabenhistorieVonAsync(Guid aufgabe) => Teilaufgabenbestand.HistorieAsync(_welt.Testdatenbank, aufgabe);
+
+    // Die Antwort des Entfernens: genau `entfernt`, je Eintrag id, text, erledigt, version.
+    public static JsonElement[] DannSindEntfernt(Apiantwort antwort, params string[] texte)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        DannIstNichtZwischengespeichert(antwort);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(Felder(json.RootElement), Is.EqualTo(new[] { "entfernt" }));
+        var eintraege = json.RootElement.GetProperty("entfernt").EnumerateArray().Select(eintrag => eintrag.Clone()).ToArray();
+        Assert.That(eintraege.Select(eintrag => eintrag.GetProperty("text").GetString()), Is.EqualTo(texte));
+        Assert.That(eintraege.Select(Felder), Is.All.EqualTo(new[] { "erledigt", "id", "text", "version" }));
+        return eintraege;
+    }
+
+    // Die Antwort des Wiederherstellens: genau `teilaufgaben`, je Eintrag id, text, erledigt, version, in der Reihenfolge der Aufgabe.
+    public static JsonElement[] DannSindWiederhergestellt(Apiantwort antwort, params string[] texte)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        DannIstNichtZwischengespeichert(antwort);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(Felder(json.RootElement), Is.EqualTo(new[] { "teilaufgaben" }));
+        var eintraege = json.RootElement.GetProperty("teilaufgaben").EnumerateArray().Select(eintrag => eintrag.Clone()).ToArray();
+        Assert.That(eintraege.Select(eintrag => eintrag.GetProperty("text").GetString()), Is.EqualTo(texte));
+        Assert.That(eintraege.Select(Felder), Is.All.EqualTo(new[] { "erledigt", "id", "text", "version" }));
+        return eintraege;
+    }
+
     public Task<Rohantwort> WennDerTeilaufgabenwegRohGerufenWirdAsync(string methode, string? cookie, string ziel, IReadOnlyList<string>? kopfzeilen = null,
         string? rumpf = null) =>
         Teilaufgaben.RufeRohAsync(methode, cookie, ziel, kopfzeilen, rumpf);

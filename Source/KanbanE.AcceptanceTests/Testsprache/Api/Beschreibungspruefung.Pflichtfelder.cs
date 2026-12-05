@@ -303,14 +303,64 @@ internal sealed partial class Beschreibungspruefung
             return Koerper.Text(koerper.ToJsonString().Replace(Platzhalter, Ersatzzeichen, StringComparison.Ordinal));
         }
 
+        // Der erste Text eines Feldes der obersten Ebene; hat der Körper keinen (die Mengenwege tragen ihre Texte in einer Liste), der erste Text in der Tiefe.
         private static byte[] ErsterTextRoh(JsonObject vorlage, string weg)
         {
             var koerper = vorlage.DeepClone().AsObject();
             var erster = koerper.FirstOrDefault(feld => feld.Value?.GetValueKind() == JsonValueKind.String).Key;
-            Assert.That(erster, Is.Not.Null, $"{weg}: das Beispiel trägt keinen Text");
-            koerper[erster] = "__ersatzzeichen__";
+            if (erster is not null)
+            {
+                koerper[erster] = "__ersatzzeichen__";
+            }
+            else
+            {
+                var istErsetzt = ErsetzeErstenTextInDerTiefe(koerper);
+                Assert.That(istErsetzt, Is.True, $"{weg}: das Beispiel trägt keinen Text");
+            }
+
             var teile = koerper.ToJsonString().Split("__ersatzzeichen__");
             return Koerper.MitRohenBytes(teile[0], "ED A0 80", teile[1]);
+        }
+
+        private static bool ErsetzeErstenTextInDerTiefe(JsonNode knoten)
+        {
+            if (knoten is JsonArray liste)
+            {
+                for (var index = 0; index < liste.Count; index++)
+                {
+                    if (liste[index]?.GetValueKind() == JsonValueKind.String)
+                    {
+                        liste[index] = "__ersatzzeichen__";
+                        return true;
+                    }
+
+                    if (liste[index] is JsonNode kind && ErsetzeErstenTextInDerTiefe(kind))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            if (knoten is JsonObject objekt)
+            {
+                foreach (var feld in objekt.ToArray())
+                {
+                    if (feld.Value?.GetValueKind() == JsonValueKind.String)
+                    {
+                        objekt[feld.Key] = "__ersatzzeichen__";
+                        return true;
+                    }
+
+                    if (feld.Value is JsonNode kind && ErsetzeErstenTextInDerTiefe(kind))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         // Alle Lesewege ohne offene Pfadangabe, die zweimal hintereinander dasselbe liefern; der Ereignisstrom endet nie.
@@ -409,6 +459,15 @@ internal sealed partial class Beschreibungspruefung
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/teilaufgaben/"
                     + Text(proben._antworten[("POST", "/api/aufgaben/{guid}/teilaufgaben")], "id"), """{"text":"Geänderte Probe"}"""),
                 [("text", Einzeilig), ("nach", Form)]);
+            // I0198: nach dem PATCH steht die Teilaufgabe in Stand 2; erst wird sie entfernt, dann aus der Historie wiederhergestellt.
+            yield return new(("POST", "/api/aufgaben/{guid}/teilaufgaben/entfernen"),
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/teilaufgaben/entfernen",
+                    "{\"teilaufgaben\":[{\"id\":\"" + Text(proben._antworten[("POST", "/api/aufgaben/{guid}/teilaufgaben")], "id") + "\",\"version\":2}]}"),
+                []);
+            yield return new(("POST", "/api/aufgaben/{guid}/teilaufgaben/wiederherstellen"),
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/teilaufgaben/wiederherstellen",
+                    "{\"teilaufgaben\":[\"" + Text(proben._antworten[("POST", "/api/aufgaben/{guid}/teilaufgaben")], "id") + "\"]}"),
+                [("teilaufgaben", Form)]);
             yield return new(("POST", BeschreibungApi.Bewegungsroute), () => proben.Bewegung(), [("aufgabe", Form)]);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""),
                 [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);
