@@ -338,13 +338,7 @@
 
     const erledigte = zustand.zeilen.filter(zeile => zeile.erledigt).length;
     teil("aufgabe-teilaufgaben-zaehler").textContent = erledigte + "/" + zustand.zeilen.length;
-    const hinweisDomElement = teil("aufgabe-teilaufgaben-hinweis");
-    hinweisDomElement.textContent = "";
-    if (zustand.geaendertHinweis && zustand.entwurf !== null) {
-      hinweisDomElement.textContent = WORTLAUT.geaendert;
-    }
-
-    hinweisDomElement.hidden = hinweisDomElement.textContent === "";
+    zeichneEntwurfshinweis();
     zeichneAusblendung(zustand.zeilen.length - sichtbare.length);
     const listeplatzDomElement = teil("aufgabe-teilaufgaben-listenplatz");
     listeplatzDomElement.replaceChildren(baueListe(sichtbare));
@@ -367,6 +361,27 @@
 
   function wirdAusgeblendet(zeile) {
     return zustand.blendetErledigteAus && zeile.erledigt && zustand.entwurf?.id !== zeile.id;
+  }
+
+  function zeichneEntwurfshinweis() {
+    const hinweisDomElement = teil("aufgabe-teilaufgaben-hinweis");
+    if (zustand.blendetErledigteAus) {
+      hinweisDomElement.setAttribute("aria-live", "off");
+    } else {
+      hinweisDomElement.removeAttribute("aria-live");
+    }
+
+    const zeigtHinweis = zustand.geaendertHinweis && zustand.entwurf !== null;
+    let text = "";
+    if (zeigtHinweis) {
+      text = WORTLAUT.geaendert;
+    }
+
+    if (hinweisDomElement.textContent !== text) {
+      hinweisDomElement.textContent = text;
+    }
+
+    hinweisDomElement.hidden = !zeigtHinweis;
   }
 
   function zeichneAusblendung(anzahl) {

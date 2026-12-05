@@ -272,6 +272,52 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtZeilenAsync("A", "X", "C", "B");
     }
 
+    [TestCase(null)]
+    [TestCase("Escape")]
+    [TestCase("Enter")]
+    public async Task K3_Wenn_eine_fremde_Sitzung_abhakt_dann_wandert_der_Fokus_erst_wenn_die_Zeile_wirklich_verschwindet(string? entwurfBeenden)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "A");
+        var b = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B");
+        var c = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "C", erledigt: true);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtZeilenAsync("A", "B");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await liste.FokussiereKaestchenAsync("B");
+        if (entwurfBeenden is not null)
+        {
+            await liste.KlickeStiftAsync("B");
+            await liste.SchreibeInsEditorfeldAsync("B bleibt: ä und  ß");
+        }
+
+        await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, b, """{"erledigt":true}""");
+        await liste.ZaehlerZeigtAsync("2/3");
+        if (entwurfBeenden is not null)
+        {
+            await liste.ZeigtZeilenAsync("A", "B");
+            await liste.ZeigtAusgeblendetAsync(1);
+            await liste.ZeigtStummenHinweisAsync("Die Teilaufgaben wurden inzwischen geändert. Dein Entwurf bleibt erhalten.");
+            await liste.EditorfeldIstFokussiertAsync();
+            Assert.That(await liste.EditorwertAsync(), Is.EqualTo("B bleibt: ä und  ß"));
+            await liste.DrueckeAsync(entwurfBeenden);
+        }
+
+        await liste.ZeigtZeilenAsync("A");
+        await liste.KaestchenIstFokussiertAsync("A");
+        await liste.ZeigtAnsageAsync("");
+        if (entwurfBeenden == "Enter")
+        {
+            Assert.That(await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung), Does.Contain("|B bleibt: ä und  ß|1|3"));
+        }
+
+        await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, c, """{"erledigt":false}""");
+        await liste.ZeigtZeilenAsync("A", "C");
+        await liste.ZeigtAusgeblendetAsync(1);
+    }
+
     private static async Task<string> LegeTeilaufgabeAnAsync(AufgabeLesen fall, Guid aufgabe, string text, bool erledigt = false)
     {
         var mi = await fall.MiAsync();
