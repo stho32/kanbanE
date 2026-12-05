@@ -39,7 +39,7 @@
   let zustandGesperrt = false;
 
   function init() {
-    element("personen-erneut").addEventListener("click", () => ladeListe(true));
+    element("personen-erneut").addEventListener("click", ladeErneut);
     element("personen-suchfeld").addEventListener("input", beiSuchEingabe);
     element("personen-neu").addEventListener("click", oeffneAnlegen);
     element("personen-zur-letzten").addEventListener("click", wechsleZurLetztenSeite);
@@ -54,6 +54,13 @@
     formularDomElement.addEventListener("submit", sende);
     bausteine.halteFokusImDialog(dialogDomElement);
     window.addEventListener("hashchange", folgeDerAdresse);
+  }
+
+  // Der Knopf verschwindet mit dem Fehler: der Fokus wartet auf der Überschrift, bis die Liste da ist (scheitert sie, zieht er auf „Erneut laden“ zurück).
+  function ladeErneut() {
+    fokusNachDemLaden = null;
+    fokussiereTitel();
+    ladeListe(true);
   }
 
   function istRoute() {

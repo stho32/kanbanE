@@ -316,6 +316,25 @@ public class EineSeiteBenutzerImBrowserTests
         await Expect(maske.Suchfeld).ToBeFocusedAsync();
     }
 
+    [Test]
+    public async Task Wenn_erneut_laden_die_liste_holt_dann_wartet_der_fokus_auf_der_ueberschrift_und_nie_auf_body()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        await maske.BeantworteListeAsync(500, "{}");
+        await maske.Filter("Agenten").ClickAsync();
+        await Expect(maske.Ladefehler).ToBeVisibleAsync();
+        await maske.HebeAbfangenAufAsync();
+
+        await maske.Erneutladen.ClickAsync();
+
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        Assert.That(await maske.FokusIdAsync(), Is.EqualTo("personen-titel"));
+    }
+
     private static async Task AssertZusammenAsync(Personenmaske maske, string suchtext, string filter, string adresse)
     {
         await Expect(maske.Suchfeld).ToHaveValueAsync(suchtext);
