@@ -148,11 +148,16 @@ internal sealed partial class AufgabeLesen : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        if (_abfragenzaehler is not null)
+        try
         {
-            await _abfragenzaehler.DisposeAsync();
+            if (_abfragenzaehler is not null)
+            {
+                await _abfragenzaehler.DisposeAsync();
+            }
         }
-
-        await _welt.DisposeAsync();
+        finally
+        {
+            await _welt.DisposeAsync();
+        }
     }
 }

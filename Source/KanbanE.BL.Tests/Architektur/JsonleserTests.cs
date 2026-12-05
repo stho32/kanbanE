@@ -9,7 +9,6 @@ public sealed partial class JsonleserTests
     private static readonly (string Projekt, string Datei, string Grund)[] BenannteLeser =
     [
         ("KanbanE.Web", "Jsonanfrage.cs", "die Tür der Wege: liest den Körper begrenzt und gibt ihn an Jsonkoerper"),
-        ("KanbanE.Web", Path.Combine("Protokoll", "Anfragekontext.cs"), "reicht den Körper unverändert durch und zählt nur die Bytes für das Feld koerper_gelesen, deutet nie"),
         ("KanbanE.BL", Path.Combine("Fremdtext", "Jsonkoerper.cs"), "die Tür selbst: Prüfdurchlauf und Parsen mit denselben Leseoptionen"),
         ("KanbanE.Web", "ApiBeschreibung.cs", "liest das eigene OpenAPI-Dokument, keinen Fremdtext"),
         ("KanbanE.BL", Path.Combine("Aufgaben", "Lesen", "Feldjson.cs"), "liest JSON aus der eigenen Datenbank"),
@@ -17,6 +16,14 @@ public sealed partial class JsonleserTests
         ("KanbanE.BL", Path.Combine("Benutzerverwaltung", "Verlauf", "Verlaufszusatz.cs"), "liest JSON aus der eigenen Datenbank"),
         ("KanbanE.BL", Path.Combine("Boards", "Rechte", "Verwaltung", "Stufeneingabe.cs"),
             "eigener Utf8JsonReader; der Rechte-Endpunkt ruft vorher Jsonanfrage.IstTextgueltig")
+    ];
+
+    // Nur diese beiden Zeilen: der Anfragekontext reicht den Körper unverändert durch und zählt die Bytes für das Feld koerper_gelesen, deutet ihn nie.
+    // Jede weitere Körperstelle in derselben Datei fiele auf.
+    private static readonly (string Projekt, string Datei, string Text)[] BenannteStreamzugriffe =
+    [
+        ("KanbanE.Web", Path.Combine("Protokoll", "Anfragekontext.cs"), "var koerper = new Koerperzaehler(kontext.Request.Body);"),
+        ("KanbanE.Web", Path.Combine("Protokoll", "Anfragekontext.cs"), "kontext.Request.Body = koerper;")
     ];
 
     [Test]
@@ -28,6 +35,7 @@ public sealed partial class JsonleserTests
         var abseits = new[] { "KanbanE.Web", "KanbanE.BL" }
             .SelectMany(projekt => quelle.Fundstellen(projekt, Koerperleser()).Select(fund => (Projekt: projekt, Fund: fund)))
             .Where(eintrag => !benannt.Contains((eintrag.Projekt, eintrag.Fund.Datei)))
+            .Where(eintrag => !BenannteStreamzugriffe.Contains((eintrag.Projekt, eintrag.Fund.Datei, eintrag.Fund.Text)))
             .Select(eintrag => $"{eintrag.Projekt}/{eintrag.Fund.Datei}:{eintrag.Fund.Zeile}: {eintrag.Fund.Text}");
 
         Assert.That(abseits, Is.Empty, "Körper nur über Jsonanfrage.LiesObjekt bzw. Jsonanfrage.IstTextgueltig lesen");
@@ -42,7 +50,11 @@ public sealed partial class JsonleserTests
             .Where(leser => !quelle.Fundstellen(leser.Projekt, Koerperleser()).Any(fund => fund.Datei == leser.Datei))
             .Select(leser => $"{leser.Projekt}/{leser.Datei} ({leser.Grund})");
 
-        Assert.That(ohneFundstelle, Is.Empty, "eine Ausnahme ohne Fundstelle gehört aus der Liste");
+        var zeilenOhneFundstelle = BenannteStreamzugriffe
+            .Where(zugriff => !quelle.Fundstellen(zugriff.Projekt, Koerperleser()).Any(fund => fund.Datei == zugriff.Datei && fund.Text == zugriff.Text))
+            .Select(zugriff => $"{zugriff.Projekt}/{zugriff.Datei}: {zugriff.Text}");
+
+        Assert.That(ohneFundstelle.Concat(zeilenOhneFundstelle), Is.Empty, "eine Ausnahme ohne Fundstelle gehört aus der Liste");
     }
 
     [TestCase("using var dokument = JsonDocument.Parse(inhalt);")]

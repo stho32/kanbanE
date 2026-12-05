@@ -72,19 +72,34 @@ public sealed class AbfragenzaehlerTests
         Assert.That(await GibtEsSitzungAsync(datenbank.Name), Is.False);
     }
 
+    // Geprüft wird nur der Endzustand: Ob die Sitzung zwischen Löschen der Datenbank und der Prüfung noch da ist, hängt davon ab, ob ein anderer, parallel
+    // startender Lauf sie schon als verwaiste Sitzung geräumt hat (Code-Review B5) — das ist erlaubt und darf den Test nie rot machen.
     [Test]
     public async Task Wenn_ein_abgestuerzter_Lauf_eine_Sitzung_ohne_Datenbank_hinterliess_dann_raeumt_der_naechste_Start_sie_weg()
     {
         var verwaist = await Testdatenbank.AnlegenAsync();
         _ = await Abfragenzaehler.StarteAsync(verwaist.Verbindungszeichenfolge);
+        Assert.That(await GibtEsSitzungAsync(verwaist.Name), Is.True, "Positivkontrolle: solange die Datenbank da ist, gibt es die Sitzung");
         await verwaist.LoeschenAsync();
-        Assert.That(await GibtEsSitzungAsync(verwaist.Name), Is.True, "Positivkontrolle: die Sitzung überlebt die Datenbank");
 
         await using var datenbank = await LegeDatenbankMitAufgabenTabelleAnAsync();
         await using var zaehler = await Abfragenzaehler.StarteAsync(datenbank.Verbindungszeichenfolge);
 
         Assert.That(await GibtEsSitzungAsync(verwaist.Name), Is.False);
         Assert.That(await GibtEsSitzungAsync(datenbank.Name), Is.True, "die eigene Sitzung bleibt");
+    }
+
+    [Test]
+    public async Task Wenn_die_Datenbank_vor_dem_Entsorgen_des_Zaehlers_geloescht_wird_dann_raeumt_der_Zaehler_seine_Sitzung_selbst()
+    {
+        var datenbank = await Testdatenbank.AnlegenAsync();
+        var zaehler = await Abfragenzaehler.StarteAsync(datenbank.Verbindungszeichenfolge);
+        Assert.That(await GibtEsSitzungAsync(datenbank.Name), Is.True, "Positivkontrolle: während der Messung gibt es sie");
+        await datenbank.LoeschenAsync();
+
+        await zaehler.DisposeAsync();
+
+        Assert.That(await GibtEsSitzungAsync(datenbank.Name), Is.False);
     }
 
     private static async Task<Testdatenbank> LegeDatenbankMitAufgabenTabelleAnAsync()
