@@ -40,7 +40,7 @@ public sealed partial class PersonenRepository
 
     private const string FuegePersonenereignisAn = """
         INSERT INTO dbo.PersonEreignis (PersonId, Art, Zeitpunkt, BenutzerId)
-             VALUES (@PersonId, @Art, @Zeitpunkt, @BenutzerId);
+        VALUES (@PersonId, @Art, @Zeitpunkt, @BenutzerId);
         """;
 
     internal async Task<Personenmerkmale?> SperreNachKuerzelAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)

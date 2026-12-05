@@ -128,7 +128,7 @@ muster = "Source/KanbanE.Web/wwwroot/maske-bausteine.js"
 wirkung = "thema"
 thema = "Benutzerverwaltung"
 flaeche = "browser"
-direkt = ["PersonenImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests"]
+direkt = ["PersonenImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests", "PersonZustandImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/kuerzel-aendern.js"
 wirkung = "thema"
