@@ -92,6 +92,34 @@ public class EineSeiteBenutzerApiTests
         Assert.That(gelesen.Count(zeile => zeile.Ereignis == "personen.gelesen"), Is.EqualTo(1), "jede Abweisung liest nichts; nur das gültige Lesen steht im Protokoll");
     }
 
+    [Test]
+    public async Task Wenn_mi_zwei_weitere_stillgelegte_hat_dann_stehen_sie_nur_unter_stillgelegte_und_acht_ist_3_plus_1_plus_1_plus_3()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenMitZweiStillgelegtenAsync();
+
+        var alle = await verzeichnis.WennMiDieListeLiestAsync();
+        var jeFilter = new List<(string Filter, Apiantwort Antwort)>();
+        foreach (var (filter, _) in Zerlegung)
+        {
+            jeFilter.Add((filter, await verzeichnis.WennMiDieListeLiestAsync("?filter=" + filter)));
+        }
+
+        Assert.That(PersonenApi.Zahl(alle, "gesamt"), Is.EqualTo(8));
+        var erwartet = new Dictionary<string, string[]>
+        {
+            ["mit-anmeldung"] = ["jb", "mi", "sa"], ["ohne-anmeldung"] = ["pk"], ["agenten"] = ["entw"], ["stillgelegte"] = ["agalt", "al", "pkalt"]
+        };
+        foreach (var (filter, antwort) in jeFilter)
+        {
+            Assert.That(Kuerzel(antwort).Order(), Is.EqualTo(erwartet[filter]), filter);
+            Assert.That(PersonenApi.Zahl(antwort, "gesamt"), Is.EqualTo(erwartet[filter].Length), filter + ": gesamt stimmt mit den Zeilen");
+        }
+
+        var summe = jeFilter.SelectMany(eintrag => Kuerzel(eintrag.Antwort)).ToList();
+        Assert.That(summe, Has.Count.EqualTo(8).And.Unique, "8 = 3 + 1 + 1 + 3: jede Person in genau einem Filter");
+        Assert.That(summe.Order(), Is.EqualTo(Kuerzel(alle).Order()));
+    }
+
     [TestCase("")]
     [TestCase("?filter=")]
     [TestCase("?filter=alle")]

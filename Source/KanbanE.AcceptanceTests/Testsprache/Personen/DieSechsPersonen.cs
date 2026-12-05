@@ -7,6 +7,24 @@ namespace KanbanE.AcceptanceTests.Testsprache.Personen;
 // Die Anmeldenamen `jbauer` und `alind` stecken in keinem Namen und Kürzel — nur so beweist eine Suche nach ihnen etwas.
 internal static class DieSechsPersonen
 {
+    // Dazu zwei weitere stillgelegte Personen ohne Benutzer, ein Agent und ein Mensch: sie dürfen nur unter „Stillgelegte“ stehen (8 = 3 + 1 + 1 + 3).
+    public static async Task<Personenverzeichnis> GegebenMitZweiStillgelegtenAsync()
+    {
+        var verzeichnis = await GegebenAsync();
+        try
+        {
+            await verzeichnis.GegebenDiePersonenUeberDieAnwendungAsync(new("agalt", "Alter Agent", "agent"), new("pkalt", "Paul Alt", "human"));
+            await verzeichnis.GegebenStillgelegtAsync("agalt");
+            await verzeichnis.GegebenStillgelegtAsync("pkalt");
+            return verzeichnis;
+        }
+        catch
+        {
+            await verzeichnis.DisposeAsync();
+            throw;
+        }
+    }
+
     public static async Task<Personenverzeichnis> GegebenAsync()
     {
         var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();

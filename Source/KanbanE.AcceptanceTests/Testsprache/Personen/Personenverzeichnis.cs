@@ -77,6 +77,12 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
         }
     }
 
+    public async Task GegebenStillgelegtAsync(string kuerzel)
+    {
+        var antwort = await SendeAsync(ZustandApi.Setze(kuerzel, ZustandApi.Stillgelegt, CookieDesSuperadmins));
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
     public Task BenenneAsync(string kuerzel, string name) =>
         Personenverzeichnisbestand.BenenneAsync(_datenbank.Verbindungszeichenfolge, kuerzel, name);
 

@@ -42,6 +42,30 @@ internal static class Personenbestand
         return datenbank;
     }
 
+    // Dazu zwei stillgelegte Personen ohne Benutzer: der Agent `agalt` und der Mensch `pkalt`; beide gehören nur zu „Stillgelegte“ (8 = 3 + 1 + 1 + 3).
+    public static async Task<Testdatenbank> MitDenAchtPersonenAsync()
+    {
+        var datenbank = await MitDenSechsPersonenAsync();
+        await LegeAnAsync(datenbank, [new Bestandsperson("agalt", "Alter Agent", Agent), new Bestandsperson("pkalt", "Paul Alt", Mensch)]);
+        await LegeStillAsync(datenbank, "agalt");
+        await LegeStillAsync(datenbank, "pkalt");
+        return datenbank;
+    }
+
+    public static async Task LegeStillAsync(Testdatenbank datenbank, string kuerzel)
+    {
+        await using var verbindung = new SqlConnection(datenbank.Verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            UPDATE dbo.Person
+               SET StillgelegtAm = SYSDATETIMEOFFSET()
+             WHERE Kuerzel = @Kuerzel;
+            """;
+        befehl.Parameters.AddWithValue("@Kuerzel", kuerzel);
+        await befehl.ExecuteNonQueryAsync();
+    }
+
     public static async Task LoescheBenutzerAsync(Testdatenbank datenbank, string kuerzel)
     {
         await using var verbindung = new SqlConnection(datenbank.Verbindungszeichenfolge);

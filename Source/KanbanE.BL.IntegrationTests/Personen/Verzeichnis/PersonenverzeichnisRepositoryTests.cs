@@ -85,6 +85,44 @@ public class PersonenverzeichnisRepositoryTests
         Assert.That(andererFilter.Gesamt, Is.Zero);
     }
 
+    [TestCase(Personenfilter.Alle, new[] { "agalt", "al", "entw", "jb", "mi", "pk", "pkalt", "sa" })]
+    [TestCase(Personenfilter.MitAnmeldung, new[] { "jb", "mi", "sa" })]
+    [TestCase(Personenfilter.OhneAnmeldung, new[] { "pk" })]
+    [TestCase(Personenfilter.Agenten, new[] { "entw" })]
+    [TestCase(Personenfilter.Stillgelegte, new[] { "agalt", "al", "pkalt" })]
+    public async Task Wenn_zwei_stillgelegte_ohne_benutzer_dazukommen_dann_stehen_sie_nur_unter_stillgelegte_und_gesamt_stimmt(Personenfilter filter,
+        string[] erwartet)
+    {
+        await using var datenbank = await Personenbestand.MitDenAchtPersonenAsync();
+        var repository = new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        var seite = await repository.LiesSeiteAsync(Form(filter: filter, proSeite: 100), CancellationToken.None);
+
+        Assert.That(Kuerzel(seite).Order(), Is.EqualTo(erwartet));
+        Assert.That(seite.Gesamt, Is.EqualTo(erwartet.Length));
+    }
+
+    [Test]
+    public async Task Wenn_die_vier_filter_acht_personen_zerlegen_dann_ergibt_sich_3_plus_1_plus_1_plus_3_je_genau_einmal()
+    {
+        await using var datenbank = await Personenbestand.MitDenAchtPersonenAsync();
+        var repository = new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        var zerlegung = new List<string>();
+        var summeGesamt = 0;
+        foreach (var filter in new[] { Personenfilter.MitAnmeldung, Personenfilter.OhneAnmeldung, Personenfilter.Agenten, Personenfilter.Stillgelegte })
+        {
+            var seite = await repository.LiesSeiteAsync(Form(filter: filter, proSeite: 100), CancellationToken.None);
+            zerlegung.AddRange(Kuerzel(seite));
+            summeGesamt += seite.Gesamt;
+        }
+
+        var alle = await repository.LiesSeiteAsync(Form(proSeite: 100), CancellationToken.None);
+        Assert.That(zerlegung, Has.Count.EqualTo(8).And.Unique, "8 = 3 + 1 + 1 + 3, keine Person doppelt");
+        Assert.That(summeGesamt, Is.EqualTo(alle.Gesamt));
+        Assert.That(zerlegung.Order(), Is.EqualTo(Kuerzel(alle).Order()));
+    }
+
     [TestCase(1)]
     [TestCase(40)]
     [TestCase(100)]
