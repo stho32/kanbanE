@@ -351,6 +351,7 @@ wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
 direkt = ["ZustaendigeWaehlenImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/aufgabe-teilaufgaben*"
 wirkung = "thema"
 thema = "Aufgaben"
