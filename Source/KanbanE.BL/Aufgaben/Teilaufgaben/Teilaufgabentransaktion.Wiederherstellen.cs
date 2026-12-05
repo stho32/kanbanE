@@ -86,7 +86,8 @@ internal sealed partial class Teilaufgabentransaktion
     {
         long nummer = 0;
         var istErstes = true;
-        foreach (var einfuegung in plan.Einfuegungen.OrderBy(einfuegung => plan.Reihenfolge.ToList().IndexOf(einfuegung.Spur.Id)))
+        var reihenfolge = plan.Reihenfolge.ToList();
+        foreach (var einfuegung in plan.Einfuegungen.OrderBy(einfuegung => reihenfolge.IndexOf(einfuegung.Spur.Id)))
         {
             var ereignis = einfuegung.Ereignis;
             nummer = await _ereignisse.AufgabeTeilaufgabeAnhaengenAsync(tx, kennung.Wert, benutzer, ereignis.Art, ereignis.AlterWert, ereignis.NeuerWert, jetzt, ct);
