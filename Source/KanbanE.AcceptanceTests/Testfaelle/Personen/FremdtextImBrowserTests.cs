@@ -15,6 +15,7 @@ public sealed class FremdtextImBrowserTests
             ("\u3164e\u0301mile", "e\u0301"), ("\u3164\U0001F1E9\U0001F1EA Team", "\U0001F1E9\U0001F1EA"),
             ("\u115F\uAE40\uBBFC\uC218", "\uAE40"), ("\u3164\u0301Mira", "M"),
             ("\u115F\u1160", ""), ("\u3164 \u2800", ""), ("\u0301Mira", "M"), ("\u200BMira", "M"),
+            ("\u200B7Mira", "7"), ("\u0301!Mira", "!"), ("\u3164\u200B42", "4"), ("\u2800(Team)", "("),
             ("Jonas Bauer", "J"), ("mira Imhof", "m"), ("Ömer Kaya", "Ö"), (" jb", "j"), ("", ""), ("   ", "")
         ];
         await using var welt = await Fuellzeichenwelt.GegebenAsync();
