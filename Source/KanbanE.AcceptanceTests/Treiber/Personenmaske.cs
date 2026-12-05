@@ -38,6 +38,19 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator ZeileMitName(string name) =>
         Zeilen.Filter(new() { Has = seite.Locator(".personen-name", new() { HasTextRegex = new Regex("^" + Regex.Escape(name) + "$") }) });
 
+    public async Task<(string? Avatar, string? Name, string? Kuerzel, string? Chip, string? AriaHidden)> LiesPersonAsync(string kuerzel)
+    {
+        var kuerzelzelle = seite.Locator(".personen-kuerzel").GetByText(kuerzel, new() { Exact = true });
+        var zeile = Zeilen.Filter(new() { Has = kuerzelzelle });
+        await Expect(zeile).ToBeVisibleAsync();
+        var avatar = zeile.Locator(".personen-avatar");
+        return (await avatar.TextContentAsync(),
+            await zeile.Locator(".personen-name").TextContentAsync(),
+            await zeile.Locator(".personen-kuerzel bdi").TextContentAsync(),
+            await zeile.Locator(".personen-chip").TextContentAsync(),
+            await avatar.GetAttributeAsync("aria-hidden"));
+    }
+
     public ILocator Feldfehler(string feld) => seite.Locator($"#personen-{feld}-fehler");
 
     public ILocator Feld(string feld) => seite.Locator($"#personen-{feld}");

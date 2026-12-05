@@ -1,6 +1,6 @@
 ---
 id: R00090
-status: Neu
+status: Erledigt
 datum: 2026-12-05
 ---
 
@@ -79,20 +79,20 @@ Rechenregel für alle Beispiele: führende Codepunkte überspringen, solange ein
 Heute: K1–K4 rot (der Avatar zeigt das führende Füllzeichen bzw. das Kombinationszeichen; Probe mit der heutigen Funktion `anfangsbuchstabe` unter node 20, nicht im Browser), K5 grün und bleibt grün, K6 rot (`fremdtext.js` fehlt). Ebene: K1–K5 Browser — reine Darstellung ohne Server-Bau und ohne Interactor (Browser-Eigenes nach `gemeinsam/regeln.md`), die Regeltabelle zusätzlich als Browser-Einheitstest über die Client-Funktion; K6 Architekturtest.
 
 ### Füllzeichen am Anfang
-- [ ] **K1** Gegeben je eine Person mit dem Altwert-Namen `\u115FMira Imhof`, `\u1160Mira Imhof`, `\u3164Mira Imhof`, `\uFFA0Mira Imhof` und `\u2800Mira Imhof`, wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar jeder dieser fünf Personen „M“, und ihr Name steht Zeichen für Zeichen wie gespeichert.
-- [ ] **K2** Gegeben die Personen `\u3164\u2800\uFFA0Kai Lenz` und `\u3164 \u200B\u2800Kai Lenz` (Füllzeichen, Leerzeichen und Formatzeichen gemischt), wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar beider Personen „K“.
+- [x] **K1** Gegeben je eine Person mit dem Altwert-Namen `\u115FMira Imhof`, `\u1160Mira Imhof`, `\u3164Mira Imhof`, `\uFFA0Mira Imhof` und `\u2800Mira Imhof`, wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar jeder dieser fünf Personen „M“, und ihr Name steht Zeichen für Zeichen wie gespeichert.
+- [x] **K2** Gegeben die Personen `\u3164\u2800\uFFA0Kai Lenz` und `\u3164 \u200B\u2800Kai Lenz` (Füllzeichen, Leerzeichen und Formatzeichen gemischt), wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar beider Personen „K“.
 
 ### Graphem
-- [ ] **K3** Gegeben die Personen `\u3164e\u0301mile Roth`, `\u3164\u{1F1E9}\u{1F1EA} Team`, `\u115F\u{AE40}\u{BBFC}\u{C218}` und `\u3164\u0301Mira Imhof`, wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar `E\u0301` (ein Graphem aus zwei Codepunkten), `\u{1F1E9}\u{1F1EA}` (beide Regionalzeichen), `\u{AE40}` (die Silbe ohne den Füller) und „M“ (Kombinationszeichen ohne Träger übersprungen).
+- [x] **K3** Gegeben die Personen `\u3164e\u0301mile Roth`, `\u3164\u{1F1E9}\u{1F1EA} Team`, `\u115F\u{AE40}\u{BBFC}\u{C218}` und `\u3164\u0301Mira Imhof`, wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar `E\u0301` (ein Graphem aus zwei Codepunkten), `\u{1F1E9}\u{1F1EA}` (beide Regionalzeichen), `\u{AE40}` (die Silbe ohne den Füller) und „M“ (Kombinationszeichen ohne Träger übersprungen).
 
 ### Kein sichtbares Zeichen
-- [ ] **K4** Gegeben die Personen `\u115F\u1160` und `\u3164 \u2800`, wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar beider Personen „?“, und die Zeile steht mit Kürzel und Chip wie jede andere.
+- [x] **K4** Gegeben die Personen `\u115F\u1160` und `\u3164 \u2800`, wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar beider Personen „?“, und die Zeile steht mit Kürzel und Chip wie jede andere.
 
 ### Normale Namen
-- [ ] **K5** Gegeben die Personen „Jonas Bauer“, „mira Imhof“ und „Ömer Kaya“, wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar „J“, „M“ und „Ö“ wie heute.
+- [x] **K5** Gegeben die Personen „Jonas Bauer“, „mira Imhof“ und „Ömer Kaya“, wenn ein angemeldeter Benutzer die Personen auflistet, dann zeigt der Avatar „J“, „M“ und „Ö“ wie heute.
 
 ### Eine Liste im Client
-- [ ] **K6** Gegeben die Füllzeichenliste der Zeichenregel mit den fünf Zeichen U+115F, U+1160, U+3164, U+FFA0, U+2800, wenn die Liste im Client oder im Server um ein Zeichen geändert wird, ohne die andere mitzuändern (U+2800 im Client entfernt, U+200B im Client ergänzt, U+3164 im Server entfernt), dann wird der Architekturtest rot; mit gleichen Listen ist er grün, und die Füllzeichen stehen in den Oberflächendateien (`wwwroot/*.js`) nur in `fremdtext.js`.
+- [x] **K6** Gegeben die Füllzeichenliste der Zeichenregel mit den fünf Zeichen U+115F, U+1160, U+3164, U+FFA0, U+2800, wenn die Liste im Client oder im Server um ein Zeichen geändert wird, ohne die andere mitzuändern (U+2800 im Client entfernt, U+200B im Client ergänzt, U+3164 im Server entfernt), dann wird der Architekturtest rot; mit gleichen Listen ist er grün, und die Füllzeichen stehen in den Oberflächendateien (`wwwroot/*.js`) nur in `fremdtext.js`.
 
 ## Betroffene Verzeichnisstruktur
 - Oberfläche: neue Datei `Source/KanbanE.Web/wwwroot/fremdtext.js` (Topic Fremdtext im Client), Aufruf in `wwwroot/personen.js`, Ladereihenfolge in `wwwroot/index.html`.

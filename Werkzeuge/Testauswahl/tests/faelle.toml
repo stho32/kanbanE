@@ -226,6 +226,6 @@ direkt = ["AufgabenfensterImBrowserTests", "BeschreibungImBrowserTests", "BoardA
 [[fall]]
 name = "Fremdtext im Browser zieht die Avatar-Verträge ohne geänderte Testdatei"
 pfade = ["Source/KanbanE.Web/wwwroot/fremdtext.js"]
-direkt = ["FremdtextImBrowserTests", "TeilaufgabenImBrowserTests"]
+direkt = ["AvatarImBrowserTests", "FremdtextImBrowserTests", "TeilaufgabenImBrowserTests"]
 muss = ["FuellzeichenImClientTests"]
 ohne_kappung = true
