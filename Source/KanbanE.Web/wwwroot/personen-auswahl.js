@@ -9,6 +9,27 @@
     let suchstueck = null;
     let treffer = [];
     let aktiverTreffer = -1;
+    let verbrauchteTaste = null;
+    const listentasten = new Map([
+      ["ArrowDown", function (ereignis) {
+        ereignis.preventDefault();
+        aktiviere(Math.min(aktiverTreffer + 1, treffer.length - 1));
+      }],
+      ["ArrowUp", function (ereignis) {
+        ereignis.preventDefault();
+        aktiviere(Math.max(aktiverTreffer - 1, -1));
+      }],
+      ["Enter", function (ereignis) {
+        if (aktiverTreffer >= 0) {
+          ereignis.preventDefault();
+          verbrauchteTaste = ereignis.key;
+          waehle(aktiverTreffer);
+        }
+      }],
+      ["Escape", function (ereignis) {
+        verbrauchteTaste = ereignis.key;
+      }]
+    ]);
 
     feldDomElement.addEventListener("input", function (ereignis) {
       suchtImFeld = !ereignis.isComposing;
@@ -93,29 +114,35 @@
         setzeZurueck();
         return;
       }
-      const hatModifikator = ereignis.ctrlKey || ereignis.metaKey || ereignis.altKey || ereignis.shiftKey;
-      if (!istOffen() || hatModifikator || ereignis.isComposing) {
+
+      vergissDieVerbrauchteTasteBeiNeuemTastendruck(ereignis);
+      if (wiederholtDieVerbrauchteTaste(ereignis)) {
+        ereignis.preventDefault();
         return;
       }
 
-      switch (ereignis.key) {
-        case "ArrowDown":
-          ereignis.preventDefault();
-          aktiviere(Math.min(aktiverTreffer + 1, treffer.length - 1));
-          return;
-        case "ArrowUp":
-          ereignis.preventDefault();
-          aktiviere(Math.max(aktiverTreffer - 1, -1));
-          return;
-        case "Enter":
-          if (aktiverTreffer >= 0) {
-            ereignis.preventDefault();
-            waehle(aktiverTreffer);
-          }
-          return;
-        default:
-          return;
+      bedieneDieListe(ereignis);
+    }
+
+    function bedieneDieListe(ereignis) {
+      const hatModifikator = ereignis.ctrlKey || ereignis.metaKey || ereignis.altKey || ereignis.shiftKey;
+      const bedientDieListe = istOffen() && !hatModifikator && !ereignis.isComposing;
+      const listentaste = listentasten.get(ereignis.key);
+      if (bedientDieListe && listentaste !== undefined) {
+        listentaste(ereignis);
       }
+    }
+
+    // Eine Taste, die die Liste bedient hat (Enter wählt, Esc schließt), wirkt nur einmal: ihre Wiederholungen beim Halten
+    // erreichen nach dem Schließen weder das Senden noch das Schließen des Dialogs. Erst ein neuer Tastendruck gilt wieder.
+    function vergissDieVerbrauchteTasteBeiNeuemTastendruck(ereignis) {
+      if (!ereignis.repeat) {
+        verbrauchteTaste = null;
+      }
+    }
+
+    function wiederholtDieVerbrauchteTaste(ereignis) {
+      return ereignis.repeat && ereignis.key === verbrauchteTaste;
     }
 
     function aktiviere(stelle) {

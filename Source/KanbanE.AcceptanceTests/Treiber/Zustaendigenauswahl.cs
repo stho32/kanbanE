@@ -14,6 +14,7 @@ internal sealed class Zustaendigenauswahl(IPage seite)
     public Task EscapeAsync() => seite.Keyboard.PressAsync("Escape");
     public Task TabAsync() => seite.Keyboard.PressAsync("Tab");
     public Task EnterAsync() => seite.Keyboard.PressAsync("Enter");
+    public Task HalteEscapeAsync(int wiederholungen) => HalteTasteAsync("Escape", wiederholungen);
     public Task KlickeAsync(string option) => Liste.GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
     public Task SetzeBreiteAsync(int breite) => seite.SetViewportSizeAsync(breite, 640);
 
@@ -46,6 +47,25 @@ internal sealed class Zustaendigenauswahl(IPage seite)
         await KeinAktiverTrefferAsync();
         await Feld.PressAsync("ArrowDown");
         await Feld.PressAsync("Enter");
+    }
+
+    public async Task AktiviereErstenUndHalteEnterAsync(int wiederholungen)
+    {
+        await Feld.PressAsync("ArrowDown");
+        await Assertions.Expect(Liste.GetByRole(AriaRole.Option).First).ToHaveAttributeAsync("aria-selected", "true");
+        await HalteTasteAsync("Enter", wiederholungen);
+    }
+
+    // Playwright setzt „repeat“ ab dem zweiten Niederdrücken derselben Taste, wie das Halten einer Taste es tut.
+    private async Task HalteTasteAsync(string taste, int wiederholungen)
+    {
+        for (var druck = 0; druck < wiederholungen; druck++)
+        {
+            await seite.Keyboard.DownAsync(taste);
+        }
+
+        await seite.Keyboard.UpAsync(taste);
+        await seite.EvaluateAsync("() => new Promise(fertig => setTimeout(fertig, 150))");
     }
 
     public Task KeinAktiverTrefferAsync() => Assertions.Expect(Feld).Not.ToHaveAttributeAsync("aria-activedescendant", new System.Text.RegularExpressions.Regex(".+"));

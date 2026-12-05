@@ -111,6 +111,8 @@ internal sealed class ZustaendigeWaehlen(AufgabeAnlegen aufgaben, Anmeldeseite s
     public Task GegebenDieSucheLiefertKeinMitBenutzerAsync() =>
         _auswahl.LiefereSucheAsync("""{"treffer":[{"kuerzel":"ma","name":"Alex Beispiel","art":"human"}],"mehr":false}""");
     public Task GegebenDieSucheNachEWirdAufgehaltenAsync() => _auswahl.HalteAntwortZuEAnAsync();
+    public Task WennMiDenErstenTrefferAktiviertUndEnterHaeltAsync(int wiederholungen) => _auswahl.AktiviereErstenUndHalteEnterAsync(wiederholungen);
+    public Task WennMiEscapeHaeltAsync(int wiederholungen) => _auswahl.HalteEscapeAsync(wiederholungen);
     public Task GegebenDasAnlegenWartetAufFreigabeAsync() => Dialog.HalteAnlegenAnAsync(Aufgabenausgang.Angelegt, _anlegenUnterwegs, _anlegenFreigabe);
     public Task GegebenAnlegeanfragenWerdenGezaehltAsync() => Dialog.ZaehleAnlegeanfragenAsync();
     public Task DannIstDieSucheNachEUnterwegsAsync() => _auswahl.WarteAufAlteSucheAsync();

@@ -42,6 +42,37 @@ public sealed class ZustaendigeWaehlenImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_mi_nach_der_Wahl_Enter_gedrueckt_haelt_dann_bleibt_der_Dialog_offen_und_erst_Strg_Enter_sendet()
+    {
+        await using var fall = await ZustaendigeWaehlen.GegebenMiMitKollegenAsync();
+        await fall.GegebenAnlegeanfragenWerdenGezaehltAsync();
+        await fall.WennMiHinterIhrKuerzelTipptAsync(", ent");
+        await fall.DannErscheinenDieDreiTrefferAsync();
+
+        await fall.WennMiDenErstenTrefferAktiviertUndEnterHaeltAsync(4);
+
+        await fall.DannIstDieAuswahlGeschlossenAsync("mi, entw, ");
+        fall.DannWurdeNochNichtGesendet();
+        await fall.WennMiAnlegtAsync();
+        await fall.DannTraegtDieKarteAsync("entw mi");
+        fall.DannWurdeGenauEinmalGesendet();
+    }
+
+    [Test]
+    public async Task Wenn_mi_Esc_gedrueckt_haelt_dann_schliesst_nur_die_Auswahl_und_erst_ein_neuer_Druck_den_Dialog()
+    {
+        await using var fall = await ZustaendigeWaehlen.GegebenMiMitKollegenAsync();
+        await fall.WennMiDasSuchstueckAnhaengtAsync("ent");
+        await fall.DannErscheinenDieDreiTrefferAsync();
+
+        await fall.WennMiEscapeHaeltAsync(4);
+
+        await fall.DannIstDieAuswahlGeschlossenAsync("mi, ent");
+        await fall.WennMiEscapeDruecktAsync();
+        await fall.DannIstDerDialogGeschlossenAsync();
+    }
+
+    [Test]
     public async Task Wenn_mi_nach_drei_gleichnamigen_Personen_sucht_dann_nennen_Anzeige_und_Optionsname_abgebildet_Mensch_und_Agent()
     {
         await using var fall = await ZustaendigeWaehlen.GegebenMiMitDreiGleichnamigenAsync();
