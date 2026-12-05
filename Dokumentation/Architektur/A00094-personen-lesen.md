@@ -30,8 +30,8 @@ Die Integrationen `PersonenLesen` und `Personensuche` geben jedem angemeldeten A
 ## Schnittstellen
 
 - eingehend: `GET /api/personen?q=&art=&seite=&proSeite=` → `PersonenLesen.AusfuehrenAsync(form, ct)` → `Gelesen(seite) | Ungueltig(grund)`; 200 `{eintraege: [{kuerzel, name, art, mitBenutzer}], seite, proSeite, gesamt}`, 400 `lesen.suche-ungueltig | lesen.art-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig`; Reihenfolge 401, 400, **kein 403** ([ADR-0044](../ADRs/0044-personen-im-browser-liste-und-suche-fuer-jeden-angemeldeten-als-zwei-wege-im-topic-personen-maske-plus-person-auf-der-seite-personen.md))
-- eingehend: `GET /api/personen-suche?q=` → `Personensuche.AusfuehrenAsync(q, ct)` → `Treffer(treffer, mehr) | Ungueltig`; 200 `{treffer: [{kuerzel, name, art}], mehr}`, höchstens 20, `q` Pflicht (1–64), nie "alle"; Sitzung oder Key
-- ausgehend: `PersonenRepository` ([A00052](A00052-personen.md)): Lesefrage seitenweise mit Zählung, Lesefrage der Suche (`TOP 21`), je eine Abfrage; Merkmal `mitBenutzer` über `LEFT JOIN dbo.Benutzer` (nur Lesen, mit `GeloeschtAm IS NULL` ab I0021)
+- eingehend: `GET /api/personen-suche?q=` → `Personensuche.AusfuehrenAsync(q, ct)` → `Treffer(treffer, mehr) | Ungueltig`; 200 `{treffer: [{kuerzel, name, art, mitBenutzer}], mehr}` (`mitBenutzer` additiv seit ADR-0044, Berichtigung 2026-12-05; nie Anmeldename), höchstens 20, `q` Pflicht (1–64), nie "alle"; Sitzung oder Key
+- ausgehend: `PersonenRepository` ([A00052](A00052-personen.md)): Lesefrage seitenweise mit Zählung, Lesefrage der Suche (`TOP 21`), je eine Abfrage; Merkmal `mitBenutzer` in beiden über `LEFT JOIN dbo.Benutzer` (Suche: ein Index-Seek je Treffer über `UQ_Benutzer_Person`) (nur Lesen, mit `GeloeschtAm IS NULL` ab I0021)
 - ausgehend: `Kuerzelregel` und Suchtextregel (rein; LIKE-Zeichen maskieren)
 
 ## Abhaengigkeiten
