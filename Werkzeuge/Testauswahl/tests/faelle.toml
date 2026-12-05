@@ -214,8 +214,13 @@ ausgang = 10
 [[fall]]
 name = "I0070 – strom.js prüft die Rahmenwerte von Zug und Anlage"
 pfade = ["Source/KanbanE.Web/wwwroot/strom.js"]
-direkt = ["FremdeZuegeImBrowserTests", "ZugUndAnlageImStromTests"]
+direkt = ["FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "ZugUndAnlageImStromTests"]
 ausgang = 10
+
+[[fall]]
+name = "I0070 – der Strom-Endpunkt baut die Meldungen von Zug und Anlage"
+pfade = ["Source/KanbanE.Web/Strom/EreignisstromEndpunkt.cs"]
+direkt = ["ZugUndAnlageImStromTests"]
 
 [[fall]]
 name = "I0070 – karte-ziehen.js beendet den gehaltenen Zug"

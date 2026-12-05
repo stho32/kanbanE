@@ -261,7 +261,7 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 # info-bereich.js verteilt die Aufgabenmeldungen an die Karten (I0070): KarteLiveImBrowserTests läuft mit.
-direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/info-*"
@@ -291,12 +291,19 @@ direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "BeschreibungImBrowserTe
 muster = "Werkzeuge/Tests/markdown-info.test.cjs"
 wirkung = "kern"
 zusatz = ["node --test Werkzeuge/Tests/markdown-info.test.cjs"]
+# Der Strom-Endpunkt und die Meldungsbildung bauen die Rahmen von Zug und Anlage (I0070): ZugUndAnlageImStromTests liest sie am offenen Strom.
+[[regeln]]
+muster = "Source/KanbanE.Web/Strom/EreignisstromEndpunkt.cs"
+wirkung = "thema"
+thema = "Ereignisse"
+flaeche = "api"
+direkt = ["ZugUndAnlageImStromTests", "BoardInfostromTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/strom.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "ZugUndAnlageImStromTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "ZugUndAnlageImStromTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/favicon.svg"
 wirkung = "stichprobe"
@@ -318,7 +325,7 @@ muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests"]
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-*"
 wirkung = "thema"
@@ -331,7 +338,7 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 # karte-ziehen.js beendet den gehaltenen Zug (auch bei visibilitychange): FremdeZuegeImBrowserTests O6 läuft mit.
-direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "FremdeZuegeImBrowserTests"]
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests"]
 # aufgabe-felder.js und aufgabe-herkunft.js lösen das Nachlesen der Karte aus (I0052): KartenmetadatenImBrowserTests läuft mit.
 # aufgabe-felder.js zeigt nach einem fremden Zug die neue Spalte (I0070 F0024): FremdeZuegeImBrowserTests läuft mit.
 [[regeln]]
@@ -339,7 +346,7 @@ muster = "Source/KanbanE.Web/wwwroot/aufgabe-felder.js"
 wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
-direkt = ["KartenmetadatenImBrowserTests", "FremdeZuegeImBrowserTests"]
+direkt = ["KartenmetadatenImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/aufgabe-herkunft.js"
 wirkung = "thema"
