@@ -1058,3 +1058,28 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-05 | #236 | Auto-Reviews | code-reviewer | befund | 19 min | opencode · openai/gpt-6.2-sol · Lauf 236-code-reviewer-3 · 1,28 $ · Karte gesamt 10,71 $ |
 | 2026-12-05 | #194 | Auto-Reviews | code-reviewer | bestanden | 7 min | opencode · openai/gpt-6.2-sol · Lauf 194-code-reviewer-3 · 0,72 $ · Karte gesamt 10,20 $ |
 | 2026-12-05 | #194 | Entwicklertest | entwicklertester | bestanden | 19 min | opencode · openai/gpt-6.2-sol · Lauf 194-entwicklertester-1 · 1,66 $ · Karte gesamt 11,86 $ |
+| 2026-12-05 | #194 | Kennzahlen | — | — | 53 h 16 min | Läufe 16 (befund 3, bestanden 13) · Rollenzeit 3 h 6 min · Wartezeit 0 s · Nacharbeiten 2 · Kosten 11,86 $ · Durchlauf 53 h 16 min |
+| 2026-12-05 | #236 | Nacharbeit | entwickler | bestanden | 40 min | claude · sonnet · Lauf 236-entwickler-4 |
+| 2026-12-05 | #224 | Architektur | architekt | bestanden | 6 min | claude · sonnet · Lauf 224-architekt-1 |
+| 2026-12-05 | #224 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 224-product-owner-1 |
+| 2026-12-05 | #236 | Auto-Reviews | code-reviewer | befund | 12 min | opencode · openai/gpt-6.2-sol · Lauf 236-code-reviewer-4 · 1,07 $ · Karte gesamt 11,78 $ |
+| 2026-12-05 | #224 | Detailplanung | planer | bestanden | 41 min | claude · opus · Lauf 224-planer-1 |
+| 2026-12-05 | #211 | Entwicklung | entwickler | bestanden | 1 h 54 min | claude · sonnet · Lauf 211-entwickler-1 |
+| 2026-12-05 | #238 | Architektur | architekt | bestanden | 3 min | claude · sonnet · Lauf 238-architekt-1 |
+| 2026-12-05 | #211 | Auto-Reviews | security-reviewer | bestanden | 5 h 5 min | claude · sonnet · Lauf 211-security-reviewer-2 |
+| 2026-12-05 | #211 | Auto-Reviews | code-reviewer | befund | 5 h 5 min | opencode · openai/gpt-6.2-sol · Lauf 211-code-reviewer-1 · 2,94 $ · Karte gesamt 2,94 $ |
+| 2026-12-05 | #232 | Entwicklung | entwickler | bestanden | 5 h 57 min | claude · sonnet · Lauf 232-entwickler-1 |
+| 2026-12-05 | #236 | Nacharbeit | entwickler | bestanden | 5 h 5 min | claude · sonnet · Lauf 236-entwickler-5 |
+| 2026-12-05 | #236 | Auto-Reviews | code-reviewer | befund | 7 min | opencode · openai/gpt-6.2-sol · Lauf 236-code-reviewer-5 · 0,82 $ · Karte gesamt 12,60 $ |
+| 2026-12-05 | #238 | Detailplanung | planer | bestanden | 10 min | claude · opus · Lauf 238-planer-1 |
+| 2026-12-05 | #238 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 238-product-owner-1 |
+| 2026-12-05 | #238 | Detailplanung | gestalter | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 238-gestalter-1 · 1,28 $ · Karte gesamt 1,28 $ |
+| 2026-12-05 | #236 | Entwicklertest | entwicklertester | bestanden | 18 min | opencode · openai/gpt-6.2-sol · Lauf 236-entwicklertester-1 · 1,21 $ · Karte gesamt 13,81 $ |
+| 2026-12-05 | #232 | Auto-Reviews | code-reviewer | befund | 27 min | opencode · openai/gpt-6.2-sol · Lauf 232-code-reviewer-1 · 2,15 $ · Karte gesamt 2,15 $ |
+| 2026-12-05 | #232 | Auto-Reviews | security-reviewer | bestanden | 29 min | claude · sonnet · Lauf 232-security-reviewer-2 |
+| 2026-12-05 | #238 | Detailplanung | product-owner | bestanden | 2 min | claude · sonnet · Lauf 238-product-owner-2 |
+| 2026-12-05 | #230 | Entwicklung | entwickler | bestanden | 38 min | opencode · openai/gpt-6.2-sol · Lauf 230-entwickler-1 · 4,35 $ · Karte gesamt 4,35 $ |
+| 2026-12-05 | #238 | Detailplanung | security-reviewer | bestanden | 7 min | claude · sonnet · Lauf 238-security-reviewer-1 |
+| 2026-12-05 | #232 | Auto-Reviews | ux-reviewer | befund | 14 min | opencode · openai/gpt-6.2-sol · Lauf 232-ux-reviewer-1 · 2,10 $ · Karte gesamt 4,25 $ |
+| 2026-12-05 | #230 | Auto-Reviews | code-reviewer | befund | 14 min | opencode · openai/gpt-6.2-sol · Lauf 230-code-reviewer-1 · 1,26 $ · Karte gesamt 5,61 $ |
+| 2026-12-05 | #211 | Nacharbeit | entwickler | bestanden | 57 min | claude · sonnet · Lauf 211-entwickler-2 |
