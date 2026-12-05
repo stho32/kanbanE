@@ -113,6 +113,35 @@ public sealed class FremdeZuegeImBrowserTests
         Assert.That(await jb.LiveKarte.AnsageAsync(), Is.EqualTo(ansage));
     }
 
+    // D1: Fremdtext in Titel und Label erscheint nach dem Live-Nachlesen als Text — über Anlage, Änderung und Zug —, nie als Markup.
+    [Test]
+    [CancelAfter(180_000)]
+    public async Task D1_Wenn_ein_Agent_Markup_als_Titel_und_Label_setzt_dann_zeigen_alle_Live_Wege_es_als_Text()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var st = await fall.GegebenEinAgentAufEntwicklungAsync();
+        await using var jb = await fall.GegebenJbImBrowserAsync();
+        await jb.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var eZu = await fall.SpalteAsync("entwicklung", "Zu erledigen");
+        var eIn = await fall.SpalteAsync("entwicklung", "In Arbeit");
+
+        const string markeImLabel = "<b onclick=\"window.__x=2\">Zebrafink-232</b>";
+        var angelegt = await fall.WennAngelegtWirdAsync(st, Marken, "entwicklung", eZu);
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+        var aufgabe = System.Text.Json.JsonDocument.Parse(angelegt.Inhalt).RootElement.GetProperty("id").GetGuid();
+        await jb.Boardsicht.ZeigtKartenAsync(0, Marken, "Rechnung prüfen");
+        await fall.WennDerAgentDieFelderSetztAsync(st, aufgabe, new { labels = new[] { markeImLabel } });
+        await jb.LiveKarte.ZeigtMetadatumAsync(aufgabe, markeImLabel);
+        Assert.That((await fall.WennBewegtWirdAsync(st, "entwicklung", aufgabe, eIn)).Status, Is.EqualTo(200));
+        await jb.Boardsicht.ZeigtKartenAsync(1, Marken, "Login reparieren");
+        await jb.LiveKarte.ZeigtMetadatumAsync(aufgabe, markeImLabel);
+
+        Assert.That(await jb.LiveKarte.MarkenCodeLiefAsync(), Is.False);
+        Assert.That(await jb.LiveKarte.AnzahlElementeAsync("img[src='x'], script"), Is.Zero);
+        Assert.That(await jb.LiveKarte.AnzahlElementeAsync("[onclick]"), Is.Zero);
+        Assert.That(jb.Konsolenfehler, Is.Empty);
+    }
+
     // K6: unter dem Zeiger von mi ändert sich nichts, bis sie loslässt; danach zeigen alle Spalten den Serverstand mit beiden Karten, und der
     // Fokus von jb liegt auf der fremd bewegten Karte in ihrer neuen Spalte.
     [Test]

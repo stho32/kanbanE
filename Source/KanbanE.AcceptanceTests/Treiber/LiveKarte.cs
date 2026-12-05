@@ -162,6 +162,8 @@ internal sealed class LiveKarte(IPage seite)
     public Task<bool> SeitentextUndMarkupEnthaeltAsync(string text) =>
         seite.EvaluateAsync<bool>("text => document.documentElement.outerHTML.includes(text)", text);
 
+    public Task<int> AnzahlElementeAsync(string selektor) => seite.Locator("#board-bereich").Locator(selektor).CountAsync();
+
     public Task<bool> MarkenCodeLiefAsync() => seite.EvaluateAsync<bool>("() => window.__x !== undefined");
 
     public Task MeldeAufgabeAsync(int strom, Guid aufgabe) => SendeWeckrufAsync(strom, $$"""{"aufgabe":"{{aufgabe}}"}""");

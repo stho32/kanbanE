@@ -11,6 +11,12 @@ internal sealed partial class AufgabeLesen
     public Task<Apiantwort> WennAngelegtWirdAsync(string cookie, string titel, string board, int spalte) =>
         _welt.WennEinClientAnlegtAsync(cookie, titel, board, null, spalte);
 
+    public async Task WennDerAgentDieFelderSetztAsync(string sitzung, Guid aufgabe, object felder)
+    {
+        var antwort = await WennFelderGesendetWerdenAsync(sitzung, aufgabe, felder);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+    }
+
     public Task<Apiantwort> WennDieSpalteGelesenWirdAsync(string? cookie, string board, string spalte) =>
         _welt.Instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{board}/spalten/{spalte}/karten?limit=50", Cookie: cookie));
 
