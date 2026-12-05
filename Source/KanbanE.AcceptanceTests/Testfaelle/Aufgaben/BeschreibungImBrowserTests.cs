@@ -408,6 +408,118 @@ public sealed class BeschreibungImBrowserTests
         Assert.That(await beschreibung.LesetextAsync(), Is.EqualTo("Ohne Entwurf von sa"));
     }
 
+    // R00084 K1, K2, K5: die Überlappung wird erzwungen, nicht über die Uhr: die Antwort zu Stand 6 bleibt gehalten, bis die Folgemeldungen
+    // in der Seite angekommen sind (Zähler am Eingang des Fensters). Dann liest das Fenster genau zweimal und zeigt den letzten Stand.
+    [TestCase(1, 200, TestName = "R00084_K2_Eine_Folgemeldung_waehrend_des_Nachlesens_dann_zwei_Lesungen_und_Stand_7")]
+    [TestCase(3, 200, TestName = "R00084_K2_Drei_Folgemeldungen_waehrend_des_Nachlesens_dann_zwei_Lesungen_und_Stand_9")]
+    [TestCase(1, 500, TestName = "R00084_K5_Antwortet_die_erste_Lesung_500_dann_liest_das_Fenster_trotzdem_nach_und_zeigt_Stand_7")]
+    public async Task R00084_Wenn_Meldungen_waehrend_des_Nachlesens_eintreffen_dann_liest_das_Fenster_genau_zweimal_und_zeigt_den_letzten_Stand(
+        int folgemeldungen, int ersteAntwort)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        for (var stand = 2; stand <= 5; stand++)
+        {
+            await fall.GegebenDieBeschreibungAsync(fall.Login, $"Vorbereitung {stand}");
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var beschreibung = seite.Beschreibung;
+        await beschreibung.ZeigtStandAsync(5);
+        await beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.BeobachteAufgabenmeldungenAsync(fall.Login);
+        var halter = await seite.SteuereDieLeseantwortenDerAufgabeAsync(fall.Login);
+        try
+        {
+            await fall.WennDerSuperadminSpeichertAsync(fall.Login, "Stand sechs von sa");
+            await halter.WarteAufAsync(1);
+            for (var index = 1; index <= folgemeldungen; index++)
+            {
+                await fall.WennDerSuperadminSpeichertAsync(fall.Login, $"Folge {index} von sa");
+                await seite.WarteAufAufgabenmeldungenAsync(index + 1);
+            }
+
+            Assert.That(halter.Lesungen, Is.EqualTo(1), "Keine zweite Lesung, solange die erste noch läuft");
+            Assert.That(halter.Wartend, Is.EqualTo(1));
+            halter.Gib(ersteAntwort);
+            await halter.WarteAufAsync(1);
+            halter.Gib();
+            await seite.WarteAufDasEndeDesNachlesensAsync();
+            await beschreibung.ZeigtStandAsync(6 + folgemeldungen);
+            Assert.That(await beschreibung.LesetextAsync(), Is.EqualTo($"Folge {folgemeldungen} von sa"));
+            Assert.That(halter.Lesungen, Is.EqualTo(2), "Ein Nachlesen für alle Folgemeldungen, nicht eins je Meldung");
+        }
+        finally
+        {
+            halter.LasseAbJetztDurch();
+        }
+    }
+
+    // R00084 K4: das Vorgemerkte gehört zur Ansicht; wechselt mi vor der Antwort zu #2, liest das Fenster #1 nicht mehr nach.
+    [Test]
+    public async Task R00084_K4_Wenn_mi_vor_der_Leseantwort_zu_Aufgabe_2_wechselt_dann_liest_das_Fenster_Aufgabe_1_nicht_mehr_nach()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        await seite.Aufgabenfenster.ZeigtKopfAsync("#1", "Login reparieren");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.BeobachteAufgabenmeldungenAsync(fall.Login);
+        var halter = await seite.SteuereDieLeseantwortenDerAufgabeAsync(fall.Login);
+        try
+        {
+            await fall.WennDerSuperadminSpeichertAsync(fall.Login, "Erste Änderung von sa");
+            await halter.WarteAufAsync(1);
+            await fall.WennDerSuperadminSpeichertAsync(fall.Login, "Zweite Änderung von sa");
+            await seite.WarteAufAufgabenmeldungenAsync(2);
+            await seite.OeffneHashAsync(AufgabeLesen.Fensteradresse(fall.Rechnung)[1..]);
+            await seite.Aufgabenfenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
+
+            halter.LasseAbJetztDurch();
+            await seite.WarteAufDasEndeDesNachlesensAsync();
+            Assert.That(halter.Lesungen, Is.EqualTo(1), "Das Vorgemerkte für #1 ist mit dem Wechsel verfallen");
+            await seite.Aufgabenfenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
+        }
+        finally
+        {
+            halter.LasseAbJetztDurch();
+        }
+    }
+
+    // R00084 K3: ein eigener Entwurf überlebt das Vorgemerkte: Hinweis „geändert“, Feldwert Zeichen für Zeichen unverändert.
+    [Test]
+    public async Task R00084_K3_Wenn_sa_waehrend_der_Lesung_nach_der_eigenen_Speicherung_speichert_dann_Hinweis_und_der_Entwurf_von_mi_bleibt()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDieBeschreibungAsync(fall.Login, "## Plan");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var beschreibung = seite.Beschreibung;
+        await beschreibung.ZeigtStandAsync(2);
+        await beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.BeobachteAufgabenmeldungenAsync(fall.Login);
+        var halter = await seite.SteuereDieLeseantwortenDerAufgabeAsync(fall.Login);
+        try
+        {
+            await beschreibung.WaehleDenStiftAsync();
+            await beschreibung.FuegeEinAsync("Fassung von mi");
+            await beschreibung.DrueckeAsync("Control+Enter");
+            await beschreibung.ZeigtStandAsync(3);
+            await halter.WarteAufAsync(1);
+
+            await beschreibung.WaehleDenStiftAsync();
+            await beschreibung.FuegeEinAsync("Zweiter Entwurf");
+            await fall.WennDerSuperadminSpeichertAsync(fall.Login, "Neu von sa");
+            await seite.WarteAufAufgabenmeldungenAsync(2);
+            halter.LasseAbJetztDurch();
+            await seite.WarteAufDasEndeDesNachlesensAsync();
+        }
+        finally
+        {
+            halter.LasseAbJetztDurch();
+        }
+
+        await beschreibung.ZeigtStatusAsync("Die Beschreibung wurde inzwischen geändert. Dein Entwurf bleibt erhalten.");
+        Assert.That(await beschreibung.FeldwertAsync(), Is.EqualTo("Zweiter Entwurf"));
+    }
+
     public enum Linkaenderung
     {
         AbsatzDavor,

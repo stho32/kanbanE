@@ -8,9 +8,10 @@ namespace KanbanE.AcceptanceTests.Treiber;
 internal sealed class Lesehalter
 {
     private readonly object _sperre = new();
-    private readonly List<TaskCompletionSource> _wartend = [];
+    private readonly List<TaskCompletionSource<int>> _wartend = [];
     private bool _haelt = true;
     private int? _fehlerstatus;
+    private int _lesungen;
 
     private IPage _seite = null!;
 
@@ -18,12 +19,21 @@ internal sealed class Lesehalter
     {
     }
 
-    public static async Task<Lesehalter> StarteAsync(IPage seite, bool haelt = true, int? fehlerstatus = null)
+    public static async Task<Lesehalter> StarteAsync(IPage seite, bool haelt = true, int? fehlerstatus = null, Guid? aufgabe = null)
     {
         var halter = new Lesehalter { _seite = seite, _haelt = haelt, _fehlerstatus = fehlerstatus };
-        await seite.RouteAsync(new Regex("/api/aufgaben/[0-9a-f-]{36}$"), halter.BehandleAsync);
+        var kennung = "[0-9a-f-]{36}";
+        if (aufgabe is Guid gewaehlte)
+        {
+            kennung = gewaehlte.ToString();
+        }
+
+        await seite.RouteAsync(new Regex($"/api/aufgaben/{kennung}$"), halter.BehandleAsync);
         return halter;
     }
+
+    // Alle Lesungen, die der Halter gesehen hat (auch die schon zugestellten), ohne die Lesungen des Treibers selbst.
+    public int Lesungen => Volatile.Read(ref _lesungen);
 
     public int Wartend
     {
@@ -52,12 +62,12 @@ internal sealed class Lesehalter
         Assert.Fail($"Es warteten nicht {anzahl} Leseantworten innerhalb von 30 Sekunden (es waren {Wartend}).");
     }
 
-    // Stellt die älteste wartende Antwort zu.
-    public void Gib()
+    // Stellt die älteste wartende Antwort zu, mit dem gelesenen Stand (200) oder mit einem Fehlerstatus.
+    public void Gib(int status = 200)
     {
         lock (_sperre)
         {
-            _wartend[0].SetResult();
+            _wartend[0].SetResult(status);
             _wartend.RemoveAt(0);
         }
     }
@@ -68,7 +78,7 @@ internal sealed class Lesehalter
         {
             _haelt = false;
             _fehlerstatus = null;
-            _wartend.ForEach(wartend => wartend.SetResult());
+            _wartend.ForEach(wartend => wartend.SetResult(200));
             _wartend.Clear();
         }
     }
@@ -90,6 +100,7 @@ internal sealed class Lesehalter
             return;
         }
 
+        Interlocked.Increment(ref _lesungen);
         int? fehlerstatus;
         bool haelt;
         lock (_sperre)
@@ -117,13 +128,18 @@ internal sealed class Lesehalter
               return await antwort.text();
             }
             """, route.Request.Url);
-        var warte = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var warte = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (_sperre)
         {
             _wartend.Add(warte);
         }
 
-        await warte.Task;
-        await route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = koerper });
+        var zustellstatus = await warte.Task;
+        if (zustellstatus != 200)
+        {
+            koerper = "{}";
+        }
+
+        await route.FulfillAsync(new() { Status = zustellstatus, ContentType = "application/json", Body = koerper });
     }
 }
