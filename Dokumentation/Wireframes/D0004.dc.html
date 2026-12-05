@@ -610,6 +610,9 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
     <h2>Rückweg <span class="id">#rueckweg</span></h2>
     <p>I0197 · R00046. Gilt in allen fünf Bereichen der Instanz. Die Leiste steht direkt unter der Kopfzeile,
       vor der Bereichsnavigation. Kein Link zu den Einstellungen: Der Superadmin ist bereits dort.</p>
+    <p id="benutzer-gemeinsame-navigation">I0236 · „Benutzer“ führt in Seitennavigation und Bereichswähler
+      auf <code>#/benutzer</code>. Die <a href="D0015.dc.html#benutzer-superadmin">gemeinsame Benutzerliste</a>
+      liegt nicht mehr in den Einstellungen; die bisherigen Benutzer-Zustände in diesem Artboard bleiben Referenz.</p>
     <p><label><input id="rueckweg-dunkel" type="checkbox"> Dunkel</label> ·
       <label><input id="rueckweg-360" type="checkbox"> 360 px (Touch), sonst 1120 px</label></p>
   </div>
@@ -629,7 +632,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
     <div class="rahmen">
       <nav class="seite" aria-label="Instanz">
         <div class="seite-titel">INSTANZ</div>
-        <a href="#benutzer-liste">Benutzer</a>
+        <a href="#/benutzer">Benutzer</a>
         <a href="#ablage-anzeige">Ablageordner</a>
         <a href="#klassen-liste">Klassen-Vorgabe</a>
         <a class="an" href="#signale-liste" aria-current="page">Signale</a>
@@ -637,7 +640,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
       </nav>
       <div class="rueckweg-auswahl">
         <label for="rueckweg-bereich">Instanz</label>
-        <select id="rueckweg-bereich"><option>Benutzer</option><option>Ablageordner</option>
+        <select id="rueckweg-bereich"><option value="#/benutzer">Benutzer</option><option>Ablageordner</option>
           <option>Klassen-Vorgabe</option><option selected>Signale</option><option>Anwendungen</option></select>
       </div>
       <main class="inhalt">

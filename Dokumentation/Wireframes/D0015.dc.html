@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
-<title>D0015 Personen — kanbanE</title>
+<title>D0015 Benutzer — kanbanE</title>
 <helmet>
 <style>
 /* IBM Plex aus dem Host (SIL OFL; siehe wwwroot/fonts/LICENSE-OFL.txt). */
@@ -241,13 +241,42 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   .still-aktionen{grid-column:1/-1}
   .still-aktionen:empty{display:none}
 }
+/* #238 · Gemeinsame Seite Benutzer; dieselben Komponenten wie Personen. */
+.benutzer-bild .seg{flex-wrap:wrap;gap:4px;width:auto}
+.benutzer-bild .seg .btn+.btn{border-left:1px solid var(--umriss)}
+.benutzer-bild .zeile{grid-template-columns:minmax(0,1.3fr) 64px 76px 86px minmax(0,1.6fr)}
+.benutzer-bild .admin .zeile{grid-template-columns:minmax(0,1fr) 64px 65px 76px minmax(0,.8fr) minmax(0,1fr) 88px minmax(0,2fr)}
+.benutzer-bild .chip.still-chip{background:var(--kd-still);color:var(--kd-on-still)}
+.benutzer-bild .aktionen{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.benutzer-bild .aktionen .btn{padding-inline:8px;white-space:normal}
+.benutzer-bild .sr-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.benutzer-bild .zeile{position:relative}
+.benutzer-bild .artwahl{margin:0;padding:0;border:0;min-width:0}
+.benutzer-bild .artwahl legend{padding:0;font-weight:600}
+.benutzer-bild .artwahl label{display:flex;align-items:center;gap:8px;min-height:max(var(--kd-ziel),var(--kd-row));cursor:pointer}
+.benutzer-bild .artwahl input{margin:0;accent-color:var(--kd-accent-ink)}
+.benutzer-bild .artwahl input:focus-visible{outline-offset:3px}
+.benutzer-bild .btn-haupt{background:var(--kd-accent-ink);color:var(--kd-surface);border-color:var(--kd-accent-ink)}
+@container (max-width:799px){
+  .benutzer-bild .bild-inner{--kd-ziel:48px}
+  .benutzer-bild .z1 .mono,.benutzer-bild .kz-nav{display:none}
+  .benutzer-bild .liste{display:grid;gap:8px;border:0;background:none}
+  .benutzer-bild .spalten{position:absolute;display:grid;width:1px;height:1px;min-height:0;
+    padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .benutzer-bild .zeile:not(.spalten){grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;
+    gap:6px 8px;padding:8px 12px;border:1px solid var(--kd-line-strong);background:var(--kd-surface)}
+  .benutzer-bild .person,.benutzer-bild .aktionen{grid-column:1/-1}
+  .benutzer-bild .aktionen:empty{display:none}
+  .benutzer-bild .feldname{display:block;color:var(--kd-muted);font-size:11px}
+}
 </style>
 </helmet>
 </head>
 <body>
 <main class="blatt">
 <header class="kopf">
-  <h1 class="art">D0015 · Personen</h1>
+  <h1 class="art">D0015 · Benutzer</h1>
+  <p class="unter">Karte #238 · Gemeinsame Seite <code>#/benutzer</code> (R00093/R00094). Die bisherigen Personen-Zustände bleiben als Referenz.</p>
   <p class="unter">R00038 · Karte #189 · I0190 Personen auflisten und I0192 Person anlegen. Statisches Artboard
     der Seite <code>#/personen</code>, nach „Personen.html“ und D0004 „Benutzer“.</p>
   <div class="vorschau">
@@ -261,7 +290,23 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
       <label><input id="breite-320" type="radio" name="breite"> 320 px</label>
     </div>
   </div>
-  <nav aria-label="Zustände des Artboards"><ul class="verz">
+  <nav aria-label="Gemeinsame Seite Benutzer"><ul class="verz">
+    <li><a href="#benutzer-kontomenue">Benutzer · Einstieg</a></li>
+    <li><a href="#benutzer">Benutzer</a></li>
+    <li><a href="#benutzer-superadmin">Benutzer · Superadmin</a></li>
+    <li><a href="#benutzer-suche">Benutzer · Suche nach Anmeldename</a></li>
+    <li><a href="#benutzer-stillgelegte">Benutzer · Stillgelegte</a></li>
+    <li><a href="#benutzer-laedt">Benutzer · Lädt</a></li>
+    <li><a href="#benutzer-leer">Benutzer · Keine Treffer</a></li>
+    <li><a href="#benutzer-ladefehler">Benutzer · Ladefehler</a></li>
+    <li><a href="#benutzer-anlegen">Benutzer anlegen</a></li>
+    <li><a href="#benutzer-anlegen-mi">Benutzer anlegen · mi</a></li>
+    <li><a href="#benutzer-anlegen-agent">Benutzer anlegen · Agent</a></li>
+    <li><a href="#benutzer-anlegen-kuerzel-vergeben">Benutzer anlegen · Kürzel vergeben</a></li>
+    <li><a href="#benutzer-anlegen-anmeldename-vergeben">Benutzer anlegen · Anmeldename vergeben</a></li>
+    <li><a href="#benutzer-notiz">Benutzer · Notiz für den Bau</a></li>
+  </ul></nav>
+  <nav aria-label="Bisherige Zustände der Seite Personen"><ul class="verz">
 <li><a href="#personen-kontomenue">Einstieg im Kontomenü</a></li>
 <li><a href="#rueckweg">Rückweg</a></li>
 <li><a href="#personen-laedt">Personen werden geladen</a></li>
@@ -317,6 +362,1071 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 <li><a href="#stilllegen-notiz">Notiz · Stilllegen und Zurückholen</a></li>
   </ul></nav>
 </header>
+
+<section class="bst" id="benutzer-kontomenue">
+  <header class="bst-kopf"><h2>Benutzer · Einstieg</h2><p>„Benutzer“ ersetzt „Personen“ im Kontomenü; die Zieladresse lautet <code>#/benutzer</code>.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von Mira Imhof" aria-expanded="true" aria-controls="benutzer-kontomenue-aktionen">Mira Imhof</button>
+    <div class="konto" id="benutzer-kontomenue-aktionen">
+      <a class="konto-eintrag zeigt-fokus" href="#/benutzer" aria-current="page">Benutzer</a>
+      <button class="konto-eintrag" type="button">Passwort ändern</button>
+      <button class="konto-eintrag" type="button">Abmelden</button>
+    </div></div>
+</header>
+<div class="inhalt" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-kontomenue-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-kontomenue-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-kontomenue-suche">Benutzer suchen</label>
+      <input id="benutzer-kontomenue-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>ohne</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer">
+  <header class="bst-kopf"><h2>Benutzer</h2><p>Sicht von Mira Imhof (mi). Die Filter teilen die sechs Zeilen in 3 + 1 + 1 + 1; „Alle“ zeigt alle.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von Mira Imhof" aria-expanded="false">Mira Imhof</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-liste-suchfeld">Benutzer suchen</label>
+      <input id="benutzer-liste-suchfeld" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>ohne</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-superadmin">
+  <header class="bst-kopf"><h2>Benutzer · Superadmin</h2><p>Dieselbe Liste mit Anmeldename, Zustand und Anlegedatum für den Superadmin mit Sitzung.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von superadmin" aria-expanded="false">superadmin</button></div>
+</header>
+<div class="inhalt admin" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-superadmin-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-superadmin-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-superadmin-suche">Benutzer suchen</label>
+      <input id="benutzer-superadmin-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi> <span class="chip">Superadmin</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Superadmin" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">mira</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Mira Imhof" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Mira Imhof" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Mira Imhof" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jbauer</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>muss Passwort ändern</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>02.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Jonas Bauer" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Jonas Bauer" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Jonas Bauer" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>ohne</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-suche">
+  <header class="bst-kopf"><h2>Benutzer · Suche nach Anmeldename</h2><p>Nur in der Superadmin-Sitzung findet „jbauer“ den Benutzer Jonas Bauer.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von superadmin" aria-expanded="false">superadmin</button></div>
+</header>
+<div class="inhalt admin" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-suche-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-suche-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-suche-suche">Benutzer suchen</label>
+      <input id="benutzer-suche-suche" class="inp" type="search" value="jbauer" placeholder="Name, Kürzel oder Anmeldename">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jbauer</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>muss Passwort ändern</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>02.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Jonas Bauer" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Jonas Bauer" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Jonas Bauer" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+</div>
+<p class="hilfe" role="status">1 Person</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-stillgelegte">
+  <header class="bst-kopf"><h2>Benutzer · Stillgelegte</h2><p>Nach dem Stilllegen des Agenten: „Zurückholen“ bei Entwickler, keine Zustandsaktion bei Alma Lind mit gelöschter Anmeldung.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von Mira Imhof" aria-expanded="false">Mira Imhof</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-stillgelegte-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-stillgelegte-filter"><button type="button" class="btn" aria-pressed="false">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="true">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-stillgelegte-suche">Benutzer suchen</label>
+      <input id="benutzer-stillgelegte-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Zurückholen · Entwickler">Zurückholen</button></span>
+  </div>
+</div>
+<p class="hilfe" role="status">2 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-laedt">
+  <header class="bst-kopf"><h2>Benutzer · Lädt</h2><p>Die Ladeanzeige belegt den Ergebnisbereich; keine alten Zeilen unter neuem Filter.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von Mira Imhof" aria-expanded="false">Mira Imhof</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-laedt-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-laedt-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-laedt-suche">Benutzer suchen</label>
+      <input id="benutzer-laedt-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="lade" role="status">Benutzer werden geladen …</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-leer">
+  <header class="bst-kopf"><h2>Benutzer · Keine Treffer</h2><p>Filter und Suchtext bleiben sichtbar. Die Suche nach „jbauer“ findet bei mi niemanden.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von Mira Imhof" aria-expanded="false">Mira Imhof</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-leer-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-leer-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-leer-suche">Benutzer suchen</label>
+      <input id="benutzer-leer-suche" class="inp" type="search" value="jbauer" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <p class="leer" role="status">Keine Personen gefunden.</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-ladefehler">
+  <header class="bst-kopf"><h2>Benutzer · Ladefehler</h2><p>„Erneut laden“ wiederholt das Lesen mit unverändertem Filter und Suchtext.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<div class="hintergrund">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von Mira Imhof" aria-expanded="false">Mira Imhof</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-ladefehler-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-ladefehler-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-ladefehler-suche">Benutzer suchen</label>
+      <input id="benutzer-ladefehler-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="meldung"><p role="alert">Die Benutzerliste konnte nicht geladen werden.</p><button type="button" class="btn zeigt-fokus">Erneut laden</button></div>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-anlegen">
+  <header class="bst-kopf"><h2>Benutzer anlegen</h2><p>Superadmin: alle drei Arten; gewählt ist „Mensch mit Anmeldung“.</p></header>
+<div class="buehne"><div class="bild benutzer-bild dialogbild">
+<div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von superadmin" aria-expanded="false">superadmin</button></div>
+</header>
+<div class="inhalt admin" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-anlegen-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-anlegen-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-anlegen-suche">Benutzer suchen</label>
+      <input id="benutzer-anlegen-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi> <span class="chip">Superadmin</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Superadmin" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">mira</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Mira Imhof" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Mira Imhof" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Mira Imhof" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jbauer</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>muss Passwort ändern</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>02.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Jonas Bauer" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Jonas Bauer" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Jonas Bauer" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>ohne</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-anlegen-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-anlegen-titel">Benutzer anlegen</h3></div>
+    <div class="dlg-inhalt">
+      <fieldset class="artwahl"><legend>Art</legend>
+        <label><input type="radio" name="benutzer-anlegen-art" checked> Mensch mit Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-art"> Mensch ohne Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-art"> Agent</label>
+      </fieldset>
+      <div class="feld">
+        <label for="benutzer-anlegen-kuerzel">Kürzel</label>
+        <input id="benutzer-anlegen-kuerzel" class="inp" type="text" value="" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-name">Name</label>
+        <input id="benutzer-anlegen-name" class="inp" type="text" value="" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-anmeldename">Anmeldename</label>
+        <input id="benutzer-anlegen-anmeldename" class="inp" type="text" value="" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-passwort">Erstpasswort</label>
+        <input id="benutzer-anlegen-passwort" class="inp" type="password" value="" autocomplete="new-password" aria-describedby="benutzer-anlegen-passwort-hilfe">
+        <p id="benutzer-anlegen-passwort-hilfe" class="hilfe">12 bis 128 Zeichen. Beim ersten Anmelden muss der Benutzer das Passwort ändern.</p>
+        <div class="aktionen"><button type="button" class="btn">Vorschlag erzeugen</button></div>
+      </div>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn btn-haupt">Anlegen</button></div>
+  </div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-anlegen-mi">
+  <header class="bst-kopf"><h2>Benutzer anlegen · mi</h2><p>Nur zwei Arten. Beim Menschen ohne Anmeldung gibt es keine Anmeldefelder.</p></header>
+<div class="buehne"><div class="bild benutzer-bild dialogbild">
+<div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von Mira Imhof" aria-expanded="false">Mira Imhof</button></div>
+</header>
+<div class="inhalt" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-anlegen-mi-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-anlegen-mi-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-anlegen-mi-suche">Benutzer suchen</label>
+      <input id="benutzer-anlegen-mi-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>ohne</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell" class="aktionen"></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-anlegen-mi-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-anlegen-mi-titel">Benutzer anlegen</h3></div>
+    <div class="dlg-inhalt">
+      <fieldset class="artwahl"><legend>Art</legend>
+        <label><input type="radio" name="benutzer-anlegen-mi-art" checked> Mensch ohne Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-mi-art"> Agent</label>
+      </fieldset>
+      <div class="feld">
+        <label for="benutzer-anlegen-mi-kuerzel">Kürzel</label>
+        <input id="benutzer-anlegen-mi-kuerzel" class="inp" type="text" value="" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-mi-name">Name</label>
+        <input id="benutzer-anlegen-mi-name" class="inp" type="text" value="" autocomplete="off">
+      </div>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn btn-haupt">Anlegen</button></div>
+  </div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-anlegen-agent">
+  <header class="bst-kopf"><h2>Benutzer anlegen · Agent</h2><p>Wie beim Menschen ohne Anmeldung nur Kürzel und Name; hier in der Sicht des Superadmins.</p></header>
+<div class="buehne"><div class="bild benutzer-bild dialogbild">
+<div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von superadmin" aria-expanded="false">superadmin</button></div>
+</header>
+<div class="inhalt admin" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-anlegen-agent-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-anlegen-agent-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-anlegen-agent-suche">Benutzer suchen</label>
+      <input id="benutzer-anlegen-agent-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi> <span class="chip">Superadmin</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Superadmin" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">mira</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Mira Imhof" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Mira Imhof" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Mira Imhof" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jbauer</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>muss Passwort ändern</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>02.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Jonas Bauer" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Jonas Bauer" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Jonas Bauer" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>ohne</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-anlegen-agent-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-anlegen-agent-titel">Benutzer anlegen</h3></div>
+    <div class="dlg-inhalt">
+      <fieldset class="artwahl"><legend>Art</legend>
+        <label><input type="radio" name="benutzer-anlegen-agent-art"> Mensch mit Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-agent-art"> Mensch ohne Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-agent-art" checked> Agent</label>
+        <p class="hilfe">Agenten handeln mit dem Key eines Benutzers.</p>
+      </fieldset>
+      <div class="feld">
+        <label for="benutzer-anlegen-agent-kuerzel">Kürzel</label>
+        <input id="benutzer-anlegen-agent-kuerzel" class="inp" type="text" value="" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-agent-name">Name</label>
+        <input id="benutzer-anlegen-agent-name" class="inp" type="text" value="" autocomplete="off">
+      </div>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn btn-haupt">Anlegen</button></div>
+  </div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-anlegen-kuerzel-vergeben">
+  <header class="bst-kopf"><h2>Benutzer anlegen · Kürzel vergeben</h2><p>Fokus am Kürzel. Name und Anmeldename bleiben erhalten.</p></header>
+<div class="buehne"><div class="bild benutzer-bild dialogbild">
+<div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von superadmin" aria-expanded="false">superadmin</button></div>
+</header>
+<div class="inhalt admin" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-anlegen-kuerzel-vergeben-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-anlegen-kuerzel-vergeben-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-anlegen-kuerzel-vergeben-suche">Benutzer suchen</label>
+      <input id="benutzer-anlegen-kuerzel-vergeben-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi> <span class="chip">Superadmin</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Superadmin" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">mira</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Mira Imhof" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Mira Imhof" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Mira Imhof" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jbauer</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>muss Passwort ändern</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>02.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Jonas Bauer" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Jonas Bauer" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Jonas Bauer" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>ohne</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-anlegen-kuerzel-vergeben-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-anlegen-kuerzel-vergeben-titel">Benutzer anlegen</h3></div>
+    <div class="dlg-inhalt">
+      <fieldset class="artwahl"><legend>Art</legend>
+        <label><input type="radio" name="benutzer-anlegen-kuerzel-vergeben-art" checked> Mensch mit Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-kuerzel-vergeben-art"> Mensch ohne Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-kuerzel-vergeben-art"> Agent</label>
+      </fieldset>
+      <div class="feld">
+        <label for="benutzer-anlegen-kuerzel-vergeben-kuerzel">Kürzel</label>
+        <input id="benutzer-anlegen-kuerzel-vergeben-kuerzel" class="inp zeigt-fokus" type="text" value="pk" autocomplete="off" aria-invalid="true" aria-describedby="benutzer-anlegen-kuerzel-vergeben-kuerzel-fehler">
+        <p id="benutzer-anlegen-kuerzel-vergeben-kuerzel-fehler" class="feldfehler" role="alert">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.</p>
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-kuerzel-vergeben-name">Name</label>
+        <input id="benutzer-anlegen-kuerzel-vergeben-name" class="inp" type="text" value="Paul Kurz" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-kuerzel-vergeben-anmeldename">Anmeldename</label>
+        <input id="benutzer-anlegen-kuerzel-vergeben-anmeldename" class="inp" type="text" value="pkurz" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-kuerzel-vergeben-passwort">Erstpasswort</label>
+        <input id="benutzer-anlegen-kuerzel-vergeben-passwort" class="inp" type="password" value="" autocomplete="new-password" aria-describedby="benutzer-anlegen-kuerzel-vergeben-passwort-hilfe">
+        <p id="benutzer-anlegen-kuerzel-vergeben-passwort-hilfe" class="hilfe">12 bis 128 Zeichen. Beim ersten Anmelden muss der Benutzer das Passwort ändern.</p>
+        <div class="aktionen"><button type="button" class="btn">Vorschlag erzeugen</button></div>
+      </div>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn btn-haupt">Anlegen</button></div>
+  </div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst" id="benutzer-anlegen-anmeldename-vergeben">
+  <header class="bst-kopf"><h2>Benutzer anlegen · Anmeldename vergeben</h2><p>Fokus am Anmeldenamen. Kürzel und Name bleiben erhalten.</p></header>
+<div class="buehne"><div class="bild benutzer-bild dialogbild">
+<div class="bild-inner">
+<div class="hintergrund" inert>
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von superadmin" aria-expanded="false">superadmin</button></div>
+</header>
+<div class="inhalt admin" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-anlegen-anmeldename-vergeben-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-anlegen-anmeldename-vergeben-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-anlegen-anmeldename-vergeben-suche">Benutzer suchen</label>
+      <input id="benutzer-anlegen-anmeldename-vergeben-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi> <span class="chip">Superadmin</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Superadmin" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">mira</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Mira Imhof" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Mira Imhof" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Mira Imhof" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jbauer</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>muss Passwort ändern</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>02.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Jonas Bauer" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Jonas Bauer" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Jonas Bauer" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>ohne</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+<div class="over">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="benutzer-anlegen-anmeldename-vergeben-titel">
+    <div class="dlg-kopf"><h3 id="benutzer-anlegen-anmeldename-vergeben-titel">Benutzer anlegen</h3></div>
+    <div class="dlg-inhalt">
+      <fieldset class="artwahl"><legend>Art</legend>
+        <label><input type="radio" name="benutzer-anlegen-anmeldename-vergeben-art" checked> Mensch mit Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-anmeldename-vergeben-art"> Mensch ohne Anmeldung</label>
+        <label><input type="radio" name="benutzer-anlegen-anmeldename-vergeben-art"> Agent</label>
+      </fieldset>
+      <div class="feld">
+        <label for="benutzer-anlegen-anmeldename-vergeben-kuerzel">Kürzel</label>
+        <input id="benutzer-anlegen-anmeldename-vergeben-kuerzel" class="inp" type="text" value="pkz" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-anmeldename-vergeben-name">Name</label>
+        <input id="benutzer-anlegen-anmeldename-vergeben-name" class="inp" type="text" value="Paul Kurz" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-anmeldename-vergeben-anmeldename">Anmeldename</label>
+        <input id="benutzer-anlegen-anmeldename-vergeben-anmeldename" class="inp zeigt-fokus" type="text" value="jbauer" autocomplete="off" aria-invalid="true" aria-describedby="benutzer-anlegen-anmeldename-vergeben-anmeldename-fehler">
+        <p id="benutzer-anlegen-anmeldename-vergeben-anmeldename-fehler" class="feldfehler" role="alert">Dieser Anmeldename ist bereits vergeben. Auch gelöschte Anmeldenamen bleiben vergeben.</p>
+      </div>
+      <div class="feld">
+        <label for="benutzer-anlegen-anmeldename-vergeben-passwort">Erstpasswort</label>
+        <input id="benutzer-anlegen-anmeldename-vergeben-passwort" class="inp" type="password" value="" autocomplete="new-password" aria-describedby="benutzer-anlegen-anmeldename-vergeben-passwort-hilfe">
+        <p id="benutzer-anlegen-anmeldename-vergeben-passwort-hilfe" class="hilfe">12 bis 128 Zeichen. Beim ersten Anmelden muss der Benutzer das Passwort ändern.</p>
+        <div class="aktionen"><button type="button" class="btn">Vorschlag erzeugen</button></div>
+      </div>
+    </div>
+    <div class="dlg-fuss"><button type="button" class="btn">Abbrechen</button> <button type="button" class="btn btn-haupt">Anlegen</button></div>
+  </div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="bst notiz" id="benutzer-notiz">
+  <h2>Benutzer · Notiz für den Bau</h2>
+  <ul>
+    <li><b>Filter und Adresse:</b> „Alle“ ist die Vorgabe. Ein aktiver Mensch mit Anmeldung zählt nur zu „Mit Anmeldung“, ein aktiver Mensch ohne Anmeldung nur zu „Ohne Anmeldung“, ein aktiver Agent nur zu „Agenten“. Stillgelegte Personen (einschließlich Menschen mit gelöschter Anmeldung) zählen nur zu „Stillgelegte“. Filtern vor dem Blättern. Filter, Suche und Seite stehen in der Adresse. Neuer Filter oder Suchtext setzt auf Seite 1. Alte Adressen leiten ohne zusätzlichen Verlaufseintrag weiter: Suchtext bleibt, Seitenzahl entfällt; <code>art=agent</code> wird „Agenten“, <code>art=human</code> wird „Alle“.</li>
+    <li><b>Anmeldung:</b> „mit“, „ohne“, „gelöscht“ gelten für Menschen. Beim Agenten steht ein Gedankenstrich mit dem Hilfstext „Nicht anwendbar für Agenten“, kein vierter Wert. „Stillgelegt“ beschreibt die Person, „gelöscht“ die Anmeldung. Die drei Zusatzspalten und der Suchhinweis auf den Anmeldenamen fehlen außerhalb der Superadmin-Sitzung ganz.</li>
+    <li><b>Aktionen der Person:</b> Nur der Superadmin kann „Kürzel ändern“ (mit <a href="#kuerzel-warnung">Folgen und Bestätigung</a>). Jeder Angemeldete kann Agenten ohne Anmeldung stilllegen und zurückholen; der Superadmin auch Menschen ohne Anmeldung. Die Aktion wechselt bei Stillgelegten zu „Zurückholen“. Menschen mit offener oder gelöschter Anmeldung haben keine dieser beiden Zustandsaktionen. <a href="#stilllegen-superadmin">Bestehende Zustandsdialoge</a> bleiben.</li>
+    <li><b>Aktionen der Anmeldung:</b> Nur der Superadmin mit Sitzung sieht „Verlauf“ bei vorhandener oder gelöschter Anmeldung. „Passwort setzen“ und „Löschen“ entfallen beim Superadmin und bei gelöschten Anmeldungen. Die Dialoge <a href="D0004.dc.html#benutzer-passwort-setzen">Passwort setzen</a>, <a href="D0004.dc.html#benutzer-verlauf-benutzer">Verlauf</a> und <a href="D0004.dc.html#benutzer-loeschen">Löschen</a> bleiben unverändert. Nach einer Änderung Liste neu laden, Fokus zurück zum Auslöser, sonst zur Zeile oder, wenn diese fehlt, zur Suche. Die Aktionszelle bei „Paula Koch“ lässt Platz für „Anmeldung einrichten“ (#199); bis dahin kein Knopf und kein Platzhaltertext.</li>
+    <li><b>Liste:</b> „Benutzer werden geladen …“ und „Keine Personen gefunden.“ im Ergebnisbereich ansagen. Bei vorhandenem Filtertreffergebnis jenseits der letzten Seite „Zurück“ anbieten (Seitenwähler wie <a href="#personen-liste">bisher</a>). Ladefehler: „Die Benutzerliste konnte nicht geladen werden.“ mit „Erneut laden“ als Fokusziel. Beim Filtern und Suchen Fokus im bedienten Element lassen.</li>
+    <li><b>Anlegen:</b> „+ Benutzer“ öffnet „Benutzer anlegen“. Vorschlag: „Mensch ohne Anmeldung“ ist für beide Sichten vorausgewählt, Fokus auf die gewählte Art. Beim Wechsel bleiben Kürzel und Name erhalten; nicht anwendbare Anmeldefelder entfallen. Tab bleibt im Dialog, Escape und „Abbrechen“ geben den Fokus an „+ Benutzer“ zurück. Ein Versand, währenddessen „Wird angelegt …“ und kein zweiter Versand. Nach Erfolg Liste aktualisieren, „Benutzer angelegt.“ ansagen und Fokus zum Auslöser.</li>
+    <li><b>Fehler beim Anlegen:</b> Feldmeldung (Text, Fehlerrand, <code>aria-invalid</code>, <code>aria-describedby</code>) am betreffenden Feld, dorthin den Fokus. Gemeinsam bleiben Kürzel und Name bei Abweisung erhalten, bei Anmeldung auch der Anmeldename. Weitere Feld- und allgemeine Meldungen übernehmen <a href="#personen-notiz">Personen anlegen</a> und <a href="D0004.dc.html#benutzer-notiz">Benutzer anlegen</a>; Passwortfeld und Vorschlag nach den bisherigen Regeln leeren.</li>
+    <li><b>Navigation der Einstellungen:</b> <a href="D0004.dc.html#benutzer-gemeinsame-navigation">D0004</a> zeigt für I0236 nur den Wechsel zur gemeinsamen Seite. Die früheren Zustände bleiben als Referenz für bestehende Dialoge dokumentiert, nicht als zweiter Einstieg im Zielstand.</li>
+  </ul>
+</section>
 
 <section class="bst" id="personen-kontomenue">
 <header class="bst-kopf"><h2>Einstieg im Kontomenü <code class="id">#personen-kontomenue</code></h2><p>Ein Link „Personen“ neben „Passwort ändern“, auch für Mira ohne Superadmin-Recht.</p></header>
