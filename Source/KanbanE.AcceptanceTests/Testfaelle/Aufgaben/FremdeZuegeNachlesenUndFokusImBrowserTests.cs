@@ -130,6 +130,108 @@ public sealed class FremdeZuegeNachlesenUndFokusImBrowserTests
         Assert.That(await mi.LiveKarte.AnzahlKartenImBoardAsync(), Is.EqualTo(3), "keine Karte steht doppelt");
     }
 
+    // Nacharbeit 3 (eine Wache für jede Folgelesung): die wartende Anlage-Lesung gehört der Sicht, in der sie bestätigt wurde. Wechselt die Sicht,
+    // während sie auf die Strom-Lesung wartet, verwirft sie sich selbst: kein Spalten-GET an das neue Board.
+    [Test]
+    [CancelAfter(180_000)]
+    public async Task W1_Wenn_waehrend_der_Wartezeit_der_Anlage_das_Board_wechselt_dann_liest_die_Anlage_im_neuen_Board_nichts()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var sa = await fall.GegebenSuperadminImBrowserAsync();
+        await sa.LiveKarte.BeobachteStroemeNachNeuladenAsync();
+        await sa.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var eZu = await fall.SpalteAsync("entwicklung", "Zu erledigen");
+        var lesungen = await sa.Boardsicht.HalteSpaltenlesungenAnAsync("entwicklung");
+        try
+        {
+            await SendeDieMeldungDerAnlageAsync(sa, fall, eZu);
+            await lesungen.WarteAufAsync(1);
+            await LegeEigeneAufgabeAnAsync(sa);
+            await sa.OeffneHashAsync("#/board/personal");
+            await sa.Boardsicht.AdresseEndetAufAsync("/board/personal");
+            await sa.Boardsicht.ZeigtKartenAsync(1, "Rechnung prüfen");
+            var fremdeLesungen = sa.LiveKarte.ZaehleLesungen();
+
+            await lesungen.GibFreiAsync(0);
+            await sa.WarteEinenZeichenschrittAsync();
+            await Task.Delay(300);
+            Assert.That(fremdeLesungen(), Is.Empty, "die Anlage der verlassenen Sicht liest im neuen Board nichts");
+            Assert.That(lesungen.Anzahl(), Is.EqualTo(1), "und auch im alten Board keine weitere Lesung");
+            await sa.Boardsicht.ZeigtKartenAsync(1, "Rechnung prüfen");
+        }
+        finally
+        {
+            lesungen.GibAllesFrei();
+        }
+    }
+
+    // Dieselbe Wache bei der Rückkehr: die Fortsetzung der verlassenen Sicht verdrängt die gültige Strom-Antwort der neuen Sicht desselben Boards nicht.
+    [Test]
+    [CancelAfter(180_000)]
+    public async Task W1_Wenn_das_Board_gewechselt_und_wieder_gezeigt_wird_dann_verdraengt_die_alte_Anlage_keine_gueltige_Antwort()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var sa = await fall.GegebenSuperadminImBrowserAsync();
+        await sa.LiveKarte.BeobachteStroemeNachNeuladenAsync();
+        await sa.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var eZu = await fall.SpalteAsync("entwicklung", "Zu erledigen");
+        var lesungen = await sa.Boardsicht.HalteSpaltenlesungenAnAsync("entwicklung");
+        try
+        {
+            await SendeDieMeldungDerAnlageAsync(sa, fall, eZu);
+            await lesungen.WarteAufAsync(1);
+            await LegeEigeneAufgabeAnAsync(sa);
+            await sa.OeffneHashAsync("#/board/personal");
+            await sa.Boardsicht.AdresseEndetAufAsync("/board/personal");
+            await sa.Boardsicht.ZeigtKartenAsync(1, "Rechnung prüfen");
+            await sa.OeffneHashAsync("#/board/entwicklung");
+            await sa.Boardsicht.AdresseEndetAufAsync("/board/entwicklung");
+            await sa.Boardsicht.ZeigtKartenAsync(0, "Eigene Anlage", "Rechnung prüfen");
+
+            await lesungen.GibFreiAsync(0);
+            await sa.WarteEinenZeichenschrittAsync();
+            await Task.Delay(300);
+            Assert.That(lesungen.Anzahl(), Is.EqualTo(1), "die verworfene Anlage der alten Sicht liest nicht noch einmal");
+            await sa.Boardsicht.ZeigtKartenAsync(0, "Eigene Anlage", "Rechnung prüfen");
+            await sa.Boardsicht.ZeigtKeinenSpaltenfehlerAsync();
+        }
+        finally
+        {
+            lesungen.GibAllesFrei();
+        }
+    }
+
+    // Nacharbeit 3: auch die Folgelesung der Anlage zeichnet keine Bahn, solange eine Karte gehalten wird; nach dem Loslassen kommt sie an.
+    [Test]
+    [CancelAfter(180_000)]
+    public async Task W2_Wenn_die_Anlage_waehrend_einer_Ziehgeste_antwortet_dann_zeichnet_keine_Bahn_bis_zum_Loslassen()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var mi = await fall.GegebenMiImBrowserAsync();
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var eZu = await fall.SpalteAsync("entwicklung", "Zu erledigen");
+        var lesungen = await mi.Boardsicht.HalteSpaltenlesungenAnAsync("entwicklung");
+        try
+        {
+            await LegeEigeneAufgabeAnAsync(mi);
+            await lesungen.WarteAufAsync(1);
+            await mi.LiveKarte.BeobachteBahnersetzungenAsync();
+            await mi.LiveKarte.GreifeKarteAsync(fall.Rechnung);
+
+            await lesungen.GibFreiAsync(0);
+            await mi.WarteEinenZeichenschrittAsync();
+            Assert.That(await mi.LiveKarte.BahnersetzungenAsync(eZu), Is.Zero, "unter dem Zeiger ändert sich keine Bahn, auch nicht durch die Anlage");
+
+            await mi.LiveKarte.BeendeDenZugAsync("Escape");
+            await mi.Boardsicht.ZeigtKartenAsync(0, "Eigene Anlage", "Rechnung prüfen");
+            await mi.Boardsicht.ZeigtKeinenSpaltenfehlerAsync();
+        }
+        finally
+        {
+            lesungen.GibAllesFrei();
+        }
+    }
+
     // M2: ein Signal, das eine Lesung nachlädt, ändert die Bahnen anderer Spalten nicht vor dem Ende des gehaltenen Zugs.
     [Test]
     [CancelAfter(180_000)]
@@ -255,6 +357,13 @@ public sealed class FremdeZuegeNachlesenUndFokusImBrowserTests
         await sa.Boardsicht.AdresseEndetAufAsync("/board/personal");
         await sa.Boardsicht.ZeigtKartenAsync(1, "Rechnung prüfen");
         await sa.Beschreibung.WarteBisDerStromOffenIstAsync();
+        // Der Strom von „Personal“ ist offen, wenn eine frische Info live ankommt: das Signal an einer Karte beider Boards erscheint ohne Neuladen.
+        await fall.GegebenDasSignalAsync("fragen", "Ich habe Fragen", "violet");
+        await fall.GegebenDasSignalAnDerAufgabeAsync(fall.Rechnung, "fragen");
+        await sa.LiveKarte.ZeigtSignalAsync(fall.Rechnung, "Ich habe Fragen");
+        await jb.LiveKarte.ZeigtSignalAsync(fall.Rechnung, "Ich habe Fragen");
+        await jb.WarteEinenZeichenschrittAsync();
+        await Task.Delay(300);
         var personalLesungen = sa.LiveKarte.ZaehleLesungen();
         var lesungen = jb.LiveKarte.ZaehleLesungen();
         var erwartet = new Dictionary<string, int>();
@@ -427,7 +536,7 @@ public sealed class FremdeZuegeNachlesenUndFokusImBrowserTests
             await lesungen.GibFreiAsync(2);
             await mi.Boardsicht.ZeigtKartenAsync(1, "Login reparieren");
             await mi.WarteEinenZeichenschrittAsync();
-            await live.FokusStehtNichtAufBodyAsync();
+            await live.IstGenauEinmalVorhandenUndFokussiertAsync(fall.Login);
             Assert.That(await live.ScrollLinksAsync(), Is.EqualTo(vorher), "die Karte kehrt in ihre Bahn zurück: keine Scrollbewegung");
         }
         finally

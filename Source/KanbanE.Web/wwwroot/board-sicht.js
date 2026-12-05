@@ -351,7 +351,7 @@
     titelDomElement.textContent = board.titel;
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
-    gezeigtesBoard = { ...board, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map(), anlagelesungen: new Map() };
+    gezeigtesBoard = { ...board, kennung: laufendeKennung, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map(), anlagelesungen: new Map() };
     slugDesGezeigtenBoards = board.slug;
     bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
       return baueBahn(spalte, board.slug, darfAnlegen);
@@ -775,6 +775,21 @@
     return gezeigtesBoard;
   }
 
+  // Die eine Wache jeder Fortsetzung einer Lesung (Strom, Anlage, Signale, eigene Felder): `board` ist die Sicht, die gelesen hat. Sie gilt, solange
+  // genau diese Sicht gezeigt wird; wer sie verlassen hat, verwirft sich und berührt weder ihren noch den Zustand der neuen Sicht.
+  function sichtGilt(board) {
+    return gezeigtesBoard === board && board.kennung === laufendeKennung;
+  }
+
+  // Vor jedem Zeichnen einer Lesung: bis zum Loslassen einer gehaltenen Karte tauscht keine Bahn aus. Antwortet, ob die Sicht danach noch gilt.
+  async function warteAufRuheDerSicht(board) {
+    while (sichtGilt(board) && ziehen.haeltZug()) {
+      await warteBisZugende();
+    }
+
+    return sichtGilt(board);
+  }
+
   // Die Karten kennen Bezeichnung und Farbe eines Signals aus der Antwort beim Laden des Boards. Wurde ein Signal danach eingerichtet und
   // trägt eine Aufgabe es jetzt, kommt es mit den Signaldaten der Aufgabe hinzu; die Bahnen mit dieser Karte zeichnen sich neu.
   function uebernimmSignale(signale, ausserSpalte = null) {
@@ -840,8 +855,8 @@
 
       let ausgang;
       do {
-        ausgang = await liesSpalteNeu(spalteId, { zeichnen: true, nachAnlage: true });
-      } while (ausgang === LESUNG_VERALTET && gezeigtesBoard === board);
+        ausgang = await liesSpalteNeu(board, spalteId, { zeichnen: true, nachAnlage: true });
+      } while (ausgang === LESUNG_VERALTET && sichtGilt(board));
 
       return ausgang !== LESUNG_GESCHEITERT;
     } finally {
@@ -875,7 +890,7 @@
     if (board === null) return;
 
     const spalte = spalteDerGezeigtenKarte(board, kennung);
-    if (spalte !== undefined) liesSpalte(board, spalte.id, { zeichnen: true, wartetAufZugende: true });
+    if (spalte !== undefined) liesSpalte(board, spalte.id, { zeichnen: true });
   }
 
   // Ein fremder Zug (Spaltenwechsel oder Umsortieren) nennt Nach- und Von-Spalte: gelesen werden nur die, die diese Sicht zeigt (Matrix N4);
@@ -893,7 +908,7 @@
     if (board === null) return;
 
     const gezeigte = new Set(spaltenIds.filter(id => board.spalten.some(spalte => spalte.id === id)));
-    gezeigte.forEach(id => liesSpalte(board, id, { zeichnen: true, wartetAufZugende: true }));
+    gezeigte.forEach(id => liesSpalte(board, id, { zeichnen: true }));
   }
 
   function spalteDerGezeigtenKarte(board, kennung) {
@@ -910,7 +925,7 @@
 
     const platz = aufgabe.boards.find(eintrag => eintrag?.slug === board.slug);
     if (Number.isInteger(platz?.spalte?.id)) {
-      liesSpalte(board, platz.spalte.id, { zeichnen: true, wartetAufZugende: true });
+      liesSpalte(board, platz.spalte.id, { zeichnen: true });
     }
   }
 
@@ -934,7 +949,6 @@
   function vereinigeWuensche(bisher, neu) {
     return {
       zeichnen: bisher.zeichnen === true || neu.zeichnen === true,
-      wartetAufZugende: bisher.wartetAufZugende === true || neu.wartetAufZugende === true,
       nachAnlage: bisher.nachAnlage === true || neu.nachAnlage === true
     };
   }
@@ -948,18 +962,18 @@
           await board.anlagelesungen.get(spalteId).ende;
         }
 
-        if (gezeigtesBoard !== board) {
+        if (!sichtGilt(board)) {
           break;
         }
 
         lauf.nochmals = false;
-        lauf.aktuelleLesung = liesSpalteNeu(spalteId, lauf.wunsch);
+        lauf.aktuelleLesung = liesSpalteNeu(board, spalteId, lauf.wunsch);
         const ausgang = await lauf.aktuelleLesung;
         gelungen = ausgang !== LESUNG_GESCHEITERT;
         if (ausgang === LESUNG_VERALTET) {
           lauf.nochmals = true;
         }
-      } while (lauf.nochmals && gezeigtesBoard === board);
+      } while (lauf.nochmals && sichtGilt(board));
     } finally {
       lauf.aktuelleLesung = null;
       board.spaltenlaeufe.delete(spalteId);
@@ -968,14 +982,12 @@
     return gelungen;
   }
 
-  async function liesSpalteNeu(spalteId, { zeichnen, wartetAufZugende = false, nachAnlage = false }) {
-    if (gezeigtesBoard === null) {
+  async function liesSpalteNeu(board, spalteId, { zeichnen, nachAnlage = false }) {
+    if (!sichtGilt(board)) {
       return LESUNG_GELESEN;
     }
 
-    const board = gezeigtesBoard;
     const slug = board.slug;
-    const kennung = laufendeKennung;
     const stand = board.eigeneZuege;
     const nummer = (juengsteSpaltenlesung.get(spalteId) || 0) + 1;
     juengsteSpaltenlesung.set(spalteId, nummer);
@@ -987,10 +999,7 @@
       nachgeladeneSignale = await holeUnbekannteSignale(board, antwort.inhalt.karten);
     }
 
-    while (wartetAufZugende && kennung === laufendeKennung && ziehen.haeltZug()) {
-      await warteBisZugende();
-    }
-    const istNochDieseSicht = kennung === laufendeKennung && gezeigtesBoard === board;
+    const istNochDieseSicht = zeichnen ? await warteAufRuheDerSicht(board) : sichtGilt(board);
     const istDasJuengsteLesen = juengsteSpaltenlesung.get(spalteId) === nummer;
     if (!istNochDieseSicht || !istDasJuengsteLesen) {
       return LESUNG_GELESEN;
@@ -1053,12 +1062,12 @@
     const bekannte = new Set(Array.from(eingerichteteSignale().keys()));
     const traegtUnbekanntes = karten.some(karte => Array.isArray(karte.signale) &&
       karte.signale.some(schluessel => typeof schluessel === "string" && !bekannte.has(schluessel)));
-    if (!traegtUnbekanntes || gezeigtesBoard !== board) {
+    if (!traegtUnbekanntes || !sichtGilt(board)) {
       return [];
     }
 
     const antwort = await seite.frage("/api/signale", { cache: "no-cache" }, FRIST_IN_MILLISEKUNDEN);
-    if (gezeigtesBoard !== board || antwort.status !== 200 || !Array.isArray(antwort.inhalt.signale)) {
+    if (!sichtGilt(board) || antwort.status !== 200 || !Array.isArray(antwort.inhalt.signale)) {
       return [];
     }
 
@@ -1362,7 +1371,7 @@
     const inhalt = { aufgabe: zug.karte.aufgabe, spalte: zug.nach, index: zug.index };
     // keepalive: Lädt die Seite neu, solange die Antwort aussteht, bricht der Browser eine gewöhnliche Anfrage ab, und der Zug ginge verloren.
     const antwort = await seite.frage(adresse, { ...jsonPost(inhalt), keepalive: true }, FRIST_IN_MILLISEKUNDEN);
-    if (gezeigtesBoard !== board) {
+    if (!sichtGilt(board)) {
       return;
     }
 
@@ -1395,7 +1404,7 @@
 
     if (istBestaetigt || antwort.status === 0) {
       await Promise.all(Array.from(betroffeneSpalten, id => liesSpalte(board, id, { zeichnen: false })));
-      if (gezeigtesBoard === board) {
+      if (sichtGilt(board)) {
         zeichneProjektion(board, betroffeneSpalten);
       }
     }
