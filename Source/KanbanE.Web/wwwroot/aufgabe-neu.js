@@ -16,6 +16,17 @@
   const abbrechenDomElement = document.getElementById("aufgabe-abbrechen");
   const statusDomElement = document.getElementById("aufgabe-status");
   const meldungDomElement = document.getElementById("aufgabe-meldung");
+  const personenAuswahl = kanbanE.personenAuswahl.binde({
+    feldDomElement: zustaendigeDomElement,
+    listeDomElement: document.getElementById("aufgabe-zustaendige-treffer"),
+    statusDomElement: document.getElementById("aufgabe-zustaendige-suchstatus"),
+    escHinweisDomElement: document.getElementById("aufgabe-zustaendige-esc"),
+    beiAbmeldung: function () {
+      schliesse();
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+    },
+    beiWahl: markiereZustaendigeBeruehrt
+  });
   let anlegeort = null;
   let ausloeser = null;
   let laeuft = false;
@@ -36,6 +47,7 @@
     document.getElementById("aufgabe-neu-ort").textContent = board.titel + " · " + anlegeort.spaltenname;
     titelDomElement.value = "";
     zustaendigeDomElement.value = "";
+    personenAuswahl.setzeZurueck();
     leereAusgang();
     belegeZustaendigeVor();
     fensterDomElement.showModal();
@@ -296,6 +308,7 @@
   function zeigeSenden(sendet) {
     kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, sendet);
     if (sendet) {
+      personenAuswahl.setzeZurueck();
       leereAusgang();
       anlegenDomElement.textContent = "Wird angelegt …";
       statusDomElement.textContent = "Aufgabe wird angelegt …";
@@ -323,6 +336,7 @@
   }
 
   function schliesse() {
+    personenAuswahl.setzeZurueck();
     if (fensterDomElement.open) {
       fensterDomElement.close();
     }
@@ -330,9 +344,10 @@
 
   function bindeFenster() {
     fensterDomElement.addEventListener("cancel", function (ereignis) {
-      if (laeuft) {
+      if (laeuft || personenAuswahl.istOffen()) {
         ereignis.preventDefault();
       }
+      personenAuswahl.setzeZurueck();
     });
     // Das close-Ereignis kommt als eigene Aufgabe nach close(): wurde das Fenster inzwischen wieder geöffnet, gehört das Register dem neuen Öffnen.
     fensterDomElement.addEventListener("close", function () {
@@ -340,6 +355,7 @@
         return;
       }
 
+      personenAuswahl.setzeZurueck();
       tasten.schliesseFenster();
       gibDenFokusZurueck();
     });
@@ -354,9 +370,11 @@
     document.getElementById("aufgabe-erneut").addEventListener("click", function () {
       sende(letzterWunschIstOffenLassen);
     });
-    zustaendigeDomElement.addEventListener("input", function () {
-      zustaendigeDomElement.dataset.beruehrt = "ja";
-    });
+    zustaendigeDomElement.addEventListener("input", markiereZustaendigeBeruehrt);
+  }
+
+  function markiereZustaendigeBeruehrt() {
+    zustaendigeDomElement.dataset.beruehrt = "ja";
   }
 
   function registriereTasten() {

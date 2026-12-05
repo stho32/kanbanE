@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/board-wechsel.css">
 <link rel="stylesheet" href="/board-sicht.css">
 <link rel="stylesheet" href="/aufgabe-neu.css">
+<link rel="stylesheet" href="/personen-auswahl.css">
 <link rel="stylesheet" href="/aufgabe-fenster.css">
 <link rel="stylesheet" href="/aufgabe-beschreibung.css">
 <link rel="stylesheet" href="/aufgabe-felder.css">
@@ -635,8 +636,15 @@
 <div class="feld"><label for="aufgabe-titel">Titel</label><input class="inp" id="aufgabe-titel" name="titel" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-titel-hilfe"></div>
 <p class="hilfe" id="aufgabe-titel-hilfe">1 bis 200 Zeichen.</p>
 <p class="fehler-text" id="aufgabe-titel-fehler" role="alert" hidden></p>
-<div class="feld"><label for="aufgabe-zustaendige">Zuständige</label><input class="inp mono-in" id="aufgabe-zustaendige" name="zustaendige" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-zustaendige-hilfe"></div>
-<p class="hilfe" id="aufgabe-zustaendige-hilfe">Kürzel, mit Komma getrennt. Leer lassen für niemanden.</p>
+<div class="feld"><label for="aufgabe-zustaendige">Zuständige</label>
+<input class="inp mono-in" id="aufgabe-zustaendige" name="zustaendige" type="text" autocomplete="off" spellcheck="false" aria-describedby="aufgabe-zustaendige-hilfe" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="aufgabe-zustaendige-treffer">
+<div>
+<ul class="personen-auswahl-liste" id="aufgabe-zustaendige-treffer" role="listbox" aria-label="Personentreffer" hidden></ul>
+<p class="personen-auswahl-status" id="aufgabe-zustaendige-suchstatus" role="status"></p>
+</div>
+<small class="personen-auswahl-esc" id="aufgabe-zustaendige-esc" hidden>Esc schließt die Auswahl zuerst</small>
+</div>
+<p class="hilfe" id="aufgabe-zustaendige-hilfe">Kürzel oder Name tippen. Kürzel mit Komma trennen. Leer lassen für niemanden.</p>
 <p class="fehler-text" id="aufgabe-zustaendige-fehler" role="alert" hidden></p>
 <p class="tastenzeile"><kbd>Strg</kbd>+<kbd>Enter</kbd> legt an · <kbd>Umschalt</kbd>+<kbd>Strg</kbd>+<kbd>Enter</kbd> legt an und lässt das Fenster offen · <kbd>Esc</kbd> schließt</p>
 </div>
@@ -1040,6 +1048,9 @@
 <script src="/personen.js"></script>
 <script src="/passwort-aendern.js"></script>
 <script src="/passwortpflicht.js"></script>
+<script src="/kuerzelstueck.js"></script>
+<script src="/personen-auswahlsuche.js"></script>
+<script src="/personen-auswahl.js"></script>
 <script src="/aufgabe-neu.js"></script>
 <footer class="fuss"><a href="/LIZENZEN.md" target="_blank" rel="noopener">Lizenzen<span class="nur-screen"> (öffnet in einem neuen Tab)</span></a></footer>
 </body>
