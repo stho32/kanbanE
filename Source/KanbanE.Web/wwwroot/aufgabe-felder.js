@@ -1690,7 +1690,9 @@
       return;
     }
 
-    const standIstUnveraendert = aufgabe.version === zustand.aufgabe.version && istDieselbeKlasse(zustand.aufgabe.klasse, aufgabe.klasse);
+    // Ein Zug ändert die Version nicht, wohl aber die Spalte: auch sie gehört zum Stand (R00086 F0024).
+    const standIstUnveraendert = aufgabe.version === zustand.aufgabe.version && istDieselbeKlasse(zustand.aufgabe.klasse, aufgabe.klasse)
+      && sindDieselbenPlaetze(zustand.aufgabe.boards, aufgabe.boards);
     if (standIstUnveraendert) {
       return;
     }
@@ -1792,6 +1794,11 @@
     }
 
     kanbanE.aufgabenfenster.uebernimmStand(aufgabe);
+  }
+
+  function sindDieselbenPlaetze(bisher, jetzt) {
+    const schluessel = boards => JSON.stringify(boards.map(board => [board.slug, board.spalte?.id, board.spalte?.name]));
+    return schluessel(bisher) === schluessel(jetzt);
   }
 
   function istDieselbeKlasse(bisher, jetzt) {

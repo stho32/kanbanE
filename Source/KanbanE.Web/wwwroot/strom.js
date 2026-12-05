@@ -2,6 +2,46 @@
   "use strict";
 
   const RECHTEEREIGNISSE = ["recht.gewaehrt", "recht.geaendert", "recht.entzogen"];
+  const KENNUNGSFORM = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  const GROESSTE_SPALTENID = 2147483647;
+
+  // Die Tür für Rahmenwerte (Angriffsmatrix I0070 N3): ein Rahmen ist ein Weckruf, seine Werte sind Form und nie Text, den die Sicht einsetzt.
+  // Erst was hier besteht, darf Adresse, Selektor oder Vergleich erreichen.
+  function pruefeKennung(roh) {
+    return typeof roh === "string" && KENNUNGSFORM.test(roh) ? roh.toLowerCase() : "";
+  }
+
+  function istSpaltenId(roh) {
+    return typeof roh === "number" && Number.isInteger(roh) && roh >= 1 && roh <= GROESSTE_SPALTENID;
+  }
+
+  function leseRahmen(ereignis) {
+    try {
+      const daten = JSON.parse(ereignis.data);
+      return daten !== null && typeof daten === "object" && !Array.isArray(daten) ? daten : null;
+    } catch (fehler) {
+      return null;
+    }
+  }
+
+  // Ein Zug nennt Aufgabe und Spalte(n); jedes vorhandene Feld muss gültig sein, sonst ist der ganze Rahmen verworfen (still, ohne Ausnahme).
+  // Alle anderen Felder des Rahmens (Art, Board, Zeit, Unbekanntes) bleiben ungelesen.
+  function leseZug(ereignis) {
+    const daten = leseRahmen(ereignis);
+    if (daten === null) {
+      return null;
+    }
+
+    const aufgabe = pruefeKennung(daten.aufgabe);
+    const hatVonSpalte = Object.hasOwn(daten, "vonSpalte");
+    const vonSpalteIstGueltig = !hatVonSpalte || istSpaltenId(daten.vonSpalte);
+    const istGueltig = aufgabe !== "" && istSpaltenId(daten.spalte) && vonSpalteIstGueltig;
+    if (!istGueltig) {
+      return null;
+    }
+
+    return { art: ereignis.type, aufgabe, spalte: daten.spalte, vonSpalte: hatVonSpalte ? daten.vonSpalte : null };
+  }
 
   // weitere.beiRechten: ein Rechteereignis des Boards; weitere.beiZugriffsende: der Schlussrahmen „zugriff.beendet“
   // oder ein endgültig geschlossener Strom nach erfolgreicher Öffnung (etwa 404 beim Wiederverbinden).
@@ -42,6 +82,20 @@
         weitere.beiAufgabe(daten.aufgabe);
       }
     });
+    for (const art of ["aufgabe.bewegt", "aufgabe.umgeordnet"]) {
+      strom.addEventListener(art, function (ereignis) {
+        const zug = weitere.beiZug ? leseZug(ereignis) : null;
+        if (zug !== null) {
+          weitere.beiZug(zug);
+        }
+      });
+    }
+    strom.addEventListener("aufgabe.angelegt", function (ereignis) {
+      const anlage = weitere.beiAnlage ? leseZug(ereignis) : null;
+      if (anlage !== null) {
+        weitere.beiAnlage({ aufgabe: anlage.aufgabe, spalte: anlage.spalte });
+      }
+    });
     strom.addEventListener("aufgabe.kommentiert", function (ereignis) {
       if (!weitere.beiKommentar) {
         return;
@@ -75,5 +129,5 @@
     return () => strom.close();
   }
 
-  window.kanbanE.strom = { oeffne };
+  window.kanbanE.strom = { oeffne, pruefeKennung, istSpaltenId };
 }());

@@ -35,6 +35,8 @@
   const LESUNG_GESCHEITERT = "gescheitert";
   const LESUNG_VERALTET = "veraltet";
   let zugende = null;
+  // Verlässt die Karte mit dem Fokus ihre Bahn (fremder Zug), steht der Fokus bis zur Zeichnung ihrer neuen Bahn auf der Liste und folgt ihr dann.
+  let folgenderFokus = null;
   let gewollteBewegungsmeldung = null;
   let zugriffVerlorenFuerDieStartseite = false;
   const rechteLinkDomElement = document.getElementById("rechte-link");
@@ -352,7 +354,9 @@
     }));
     zeigeZustand("board", ["board-titelzeile", "bahnen"]);
     kanbanE.tasten.setzeOrt("board");
-    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, istSchlussrahmen => beiZugriffsende(board.slug, istSchlussrahmen), beiAufgabenaenderung);
+    folgenderFokus = null;
+    kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, istSchlussrahmen => beiZugriffsende(board.slug, istSchlussrahmen),
+      { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage });
     zeigeRechteeintrag(board);
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
@@ -837,6 +841,24 @@
     if (spalte !== undefined) liesSpalte(board, spalte.id, { zeichnen: true, wartetAufZugende: true });
   }
 
+  // Ein fremder Zug (Spaltenwechsel oder Umsortieren) nennt Nach- und Von-Spalte: gelesen werden nur die, die diese Sicht zeigt (Matrix N4);
+  // die Werte sind schon an der Tür des Stroms geprüft (`kanbanE.strom`) und erreichen Adresse und Selektor nur über die Spalte des Modells.
+  function beiFremdemZug(zug) {
+    liesGezeigteSpalten(zug.spalte, zug.vonSpalte);
+  }
+
+  function beiFremderAnlage(anlage) {
+    liesGezeigteSpalten(anlage.spalte);
+  }
+
+  function liesGezeigteSpalten(...spaltenIds) {
+    const board = aktuellesBoard();
+    if (board === null) return;
+
+    const gezeigte = new Set(spaltenIds.filter(id => board.spalten.some(spalte => spalte.id === id)));
+    gezeigte.forEach(id => liesSpalte(board, id, { zeichnen: true, wartetAufZugende: true }));
+  }
+
   function spalteDerGezeigtenKarte(board, kennung) {
     let spalten = board.spalten;
     if (board.offeneZuege.length > 0) spalten = projiziereSpalten(board);
@@ -1032,7 +1054,14 @@
 
     // Die Bahn zeichnet sich neu, ohne dass der Mensch gescrollt hat: der Fokus kehrt zurück, die Spalte bleibt, wo sie ist.
     if (stelle.aufgabe !== undefined) {
-      fokussiereKarteDerAufgabe(stelle.aufgabe, { preventScroll: true });
+      if (zeigtEineBahnDieKarte(stelle.aufgabe)) {
+        fokussiereKarteDerAufgabe(stelle.aufgabe, { preventScroll: true });
+        return;
+      }
+
+      // Die Karte hat die Bahn verlassen und ist noch nicht in ihrer neuen gezeichnet: bis dahin hält die Liste den Fokus, nie `body`.
+      folgenderFokus = stelle.aufgabe;
+      bahnDomElement.querySelector(".karten").focus({ preventScroll: true });
       return;
     }
 
@@ -1040,6 +1069,25 @@
     if (ziel !== null) {
       ziel.focus({ preventScroll: true });
     }
+  }
+
+  function zeigtEineBahnDieKarte(aufgabe) {
+    return Array.from(bahnenDomElement.querySelectorAll("a.karte-link")).some(link => link.dataset.aufgabeLink === aufgabe);
+  }
+
+  // Der Fokus folgt der Karte, solange er noch auf der Liste steht, die ihn übernommen hat; hat der Mensch ihn inzwischen anderswohin gesetzt, bleibt er dort.
+  function folgeDerKarteMitDemFokus() {
+    if (folgenderFokus === null || !zeigtEineBahnDieKarte(folgenderFokus)) {
+      return;
+    }
+
+    const aktiv = document.activeElement;
+    const stehtNochAufDerListe = aktiv === null || aktiv === document.body || aktiv.classList.contains("karten");
+    if (stehtNochAufDerListe) {
+      fokussiereKarteDerAufgabe(folgenderFokus, { preventScroll: true });
+    }
+
+    folgenderFokus = null;
   }
 
   function fokussiereKartenliste(spalteId) {
@@ -1381,6 +1429,7 @@
     neueListeDomElement.scrollTop = zuletztOben;
     stelleFokusWiederHer(neueBahnDomElement, fokusUndStelle);
     haltAnkerkarteAmPlatz(neueListeDomElement, anker);
+    folgeDerKarteMitDemFokus();
   }
 
   // Wächst oder schrumpft eine Karte über der gezeigten, soll die gezeigte nicht wandern: die Karte mit dem Fokus, sonst die oberste sichtbare,

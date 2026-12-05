@@ -215,6 +215,11 @@
     bahnenDomElement.addEventListener("lostpointercapture", zeigerVerloren);
     window.addEventListener("pointercancel", zeigerVerloren);
     window.addEventListener("blur", brichAb);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") {
+        brichAb();
+      }
+    });
     bahnenDomElement.addEventListener("touchmove", verhindereScrollen, { passive: false });
     bahnenDomElement.addEventListener("contextmenu", function (ereignis) {
       if (geste?.istTouch) {

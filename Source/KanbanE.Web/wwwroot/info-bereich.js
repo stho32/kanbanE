@@ -24,7 +24,7 @@
   const GROESSENSCHRITT = 20;
   let sicht = null;
 
-  function oeffne(slug, darfBearbeiten, beiZugriffsende, beiAufgabenaenderung) {
+  function oeffne(slug, darfBearbeiten, beiZugriffsende, boardMeldungen) {
     schliesse();
     const kontext = {
       slug, darfBearbeiten, lage: kanbanE.infolage.lade(slug), stand: null,
@@ -37,7 +37,9 @@
     const lies = () => liesStandAsync(kontext);
     kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, {
       beiZugriffsende,
-      beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, beiAufgabenaenderung),
+      beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, boardMeldungen.beiAufgabe),
+      beiZug: zug => verteileZug(kontext, zug, boardMeldungen.beiZug),
+      beiAnlage: anlage => verteileAnlage(kontext, anlage, boardMeldungen.beiAnlage),
       beiKommentar: kennung => kanbanE.aufgabenfenster.beiKommentar(kennung)
     });
   }
@@ -48,6 +50,19 @@
     if (kennung === "") return;
     kanbanE.aufgabenfenster.beiAenderung(kennung);
     beiAufgabenaenderung(kennung);
+  }
+
+  // Ein Zug nennt die Aufgabe: das Fenster liest nur nach, wenn es genau sie zeigt, und nur beim Spaltenwechsel — ein Umsortieren ändert
+  // nichts, was das Fenster zeigt (R00086 K7). Die Board-Sicht liest die genannten Spalten nach.
+  function verteileZug(kontext, zug, beiZug) {
+    if (sicht !== kontext) return;
+    if (zug.art === "aufgabe.bewegt") kanbanE.aufgabenfenster.beiAenderung(zug.aufgabe);
+    beiZug(zug);
+  }
+
+  function verteileAnlage(kontext, anlage, beiAnlage) {
+    if (sicht !== kontext) return;
+    beiAnlage(anlage);
   }
 
   function schliesse() {

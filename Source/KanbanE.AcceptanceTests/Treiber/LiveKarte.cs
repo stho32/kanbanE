@@ -127,6 +127,37 @@ internal sealed class LiveKarte(IPage seite)
         seite.EvaluateAsync("([strom, data]) => window.stromprobe[strom].dispatchEvent(new MessageEvent('aufgabe.geaendert', { data }))",
             new object[] { strom, daten });
 
+    // Ein gestellter Rahmen der Art `art` am n-ten Strom der Seite: der Server baut nur gültige Rahmen, feindliche gibt es nur so (Matrix I0070 N3).
+    public Task SendeRahmenAsync(int strom, string art, string daten) =>
+        seite.EvaluateAsync("([strom, art, data]) => window.stromprobe[strom].dispatchEvent(new MessageEvent(art, { data }))",
+            new object[] { strom, art, daten });
+
+    public Task<int> OffeneStroemeAsync() =>
+        seite.EvaluateAsync<int>("() => window.stromprobe.filter(strom => strom.readyState !== EventSource.CLOSED).length");
+
+    // Beendet die gehaltene Geste auf einem der Wege, die der Browser kennt (Matrix I0070 O6).
+    public Task BeendeDenZugAsync(string weg) => weg switch
+    {
+        "Escape" => seite.Keyboard.PressAsync("Escape"),
+        "blur" => seite.EvaluateAsync("() => window.dispatchEvent(new Event('blur'))"),
+        "visibilitychange" => seite.EvaluateAsync("""
+            () => {
+              Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+              document.dispatchEvent(new Event('visibilitychange'));
+            }
+            """),
+        "pointercancel" => seite.EvaluateAsync("() => window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 }))"),
+        "pointerup" => seite.Mouse.UpAsync(),
+        _ => throw new ArgumentOutOfRangeException(nameof(weg), weg, "unbekannter Weg")
+    };
+
+    public Task<int> AnzahlKartenImBoardAsync() => seite.Locator("a.karte-link").CountAsync();
+
+    public Task<bool> SeitentextUndMarkupEnthaeltAsync(string text) =>
+        seite.EvaluateAsync<bool>("text => document.documentElement.outerHTML.includes(text)", text);
+
+    public Task<bool> MarkenCodeLiefAsync() => seite.EvaluateAsync<bool>("() => window.__x !== undefined");
+
     public Task MeldeAufgabeAsync(int strom, Guid aufgabe) => SendeWeckrufAsync(strom, $$"""{"aufgabe":"{{aufgabe}}"}""");
 
     public async Task<IResponse> WarteAufSpaltenantwortAsync(string board, int? spalte = null)
