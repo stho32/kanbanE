@@ -80,6 +80,8 @@ internal sealed partial class Teilaufgabentransaktion(string verbindung, Teilauf
         return await MitMeldungenAsync(tx, kennung, Teilaufgabenausgang.Angelegt, eintrag, nummer, jetzt, ct);
     }
 
+    // Eine entfernte Kennung bleibt vergeben, sobald der Verlauf dieser Aufgabe (nie der einer fremden) ihre Entfernung nennt; zurück kommt sie nur über das
+    // Wiederherstellen (ADR-0055 Entscheidung 3, Änderung 4).
     // Eine Kennung, die es gibt: an dieser Aufgabe mit demselben Text ist es die Wiederholung (unverändert, heutiger Zustand), sonst ist sie
     // vergeben — an einer fremden Aufgabe unabhängig vom Text, byte-gleich (E3, kein Text-Orakel). Der Vergleich ist ordinal auf dem geprüften Text.
     private async Task<Teilaufgabenschreibung?> WiederholungAsync(SqlTransaktion tx, Aufgabenkennung kennung, Guid id, bool istVomClient, string text,
@@ -93,6 +95,12 @@ internal sealed partial class Teilaufgabentransaktion(string verbindung, Teilauf
         var bestehende = await _teilaufgaben.LiesNachKennungAsync(tx, id, ct);
         if (bestehende is null)
         {
+            var istEntfernt = await _teilaufgaben.WurdeEntferntAsync(tx, kennung.Wert, id, ct);
+            if (istEntfernt)
+            {
+                return Teilaufgabenschreibung.Ohne(Teilaufgabenausgang.KennungVergeben);
+            }
+
             return null;
         }
 
