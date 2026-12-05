@@ -191,6 +191,9 @@ internal sealed partial class Boardsicht(IPage seite)
         await Assertions.Expect(seite.GetByRole(AriaRole.Heading, new() { Level = 1, Name = titel, Exact = true })).ToBeFocusedAsync();
     }
 
+    public Task KartenlisteIstFokussiertAsync(int spalte) =>
+        Assertions.Expect(Spalten.Nth(spalte).GetByRole(AriaRole.List)).ToBeFocusedAsync();
+
     public async Task FokussiereDieKartenlisteAsync(int spalte)
     {
         var liste = Spalten.Nth(spalte).GetByRole(AriaRole.List);
@@ -333,10 +336,10 @@ internal sealed partial class Boardsicht(IPage seite)
     }
 
     // Die Leseantworten einer Spalte (nach dem Anlegen) halten, bis der Test sie freigibt.
-    public async Task<Spaltenlesungen> HalteSpaltenlesungenAnAsync(string slug)
+    public async Task<Spaltenlesungen> HalteSpaltenlesungenAnAsync(string slug, Func<string, string>? umformer = null)
     {
         var adresse = SpaltenAdresse(slug);
-        var lesungen = new Spaltenlesungen(seite, adresse);
+        var lesungen = new Spaltenlesungen(seite, adresse, umformer);
         await seite.RouteAsync(adresse, lesungen.BehandleAsync);
         return lesungen;
     }

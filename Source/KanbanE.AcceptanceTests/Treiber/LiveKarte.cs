@@ -157,6 +157,45 @@ internal sealed class LiveKarte(IPage seite)
         _ => throw new ArgumentOutOfRangeException(nameof(weg), weg, "unbekannter Weg")
     };
 
+    // Genau eine Kopie der Karte steht im Board, und sie hat den Fokus (nach einem fremden Zug sind zwischendurch zwei Kopien oder keine zulässig).
+    public async Task IstGenauEinmalVorhandenUndFokussiertAsync(Guid aufgabe)
+    {
+        await Expect(Kartenlink(aufgabe)).ToHaveCountAsync(1);
+        await Expect(Kartenlink(aufgabe)).ToBeFocusedAsync();
+    }
+
+    // Der Fokus steht nie auf `body`: ein Mensch mit Tastatur verlöre sonst seinen Platz (WCAG 2.4.3).
+    public async Task FokusStehtNichtAufBodyAsync()
+    {
+        var ziel = await seite.EvaluateAsync<string>("() => document.activeElement?.tagName ?? 'keiner'");
+        Assert.That(ziel, Is.Not.EqualTo("BODY").And.Not.EqualTo("keiner"), "der Fokus ging verloren");
+    }
+
+    public Task KartenlisteIstFokussiertAsync(int spalte) =>
+        Expect(seite.Locator($".bahn[data-spalte='{spalte}'] .karten")).ToBeFocusedAsync();
+
+    // Der Kartenlink liegt ganz in den Ausschnitten von Bahnen, Kartenliste und Fenster: sein Fokusring ist zu sehen (WCAG 2.4.7, 2.4.11).
+    // Die Antwort nennt bei Misserfolg die Lage (Link, Bahnen, Liste, Fenster), damit der Test sie im Befund zeigt.
+    public async Task<string> KartenlinkLageAsync(Guid aufgabe)
+    {
+        var lage = await seite.EvaluateAsync<string>("""
+            kennung => {
+              const link = document.querySelector(`a.karte-link[data-aufgabe-link='${kennung}']`);
+              if (link === null) return "fehlt";
+              const runde = a => ({ links: Math.round(a.left), oben: Math.round(a.top), rechts: Math.round(a.right), unten: Math.round(a.bottom) });
+              const r = link.getBoundingClientRect();
+              const ausschnitte = { bahnen: document.getElementById("bahnen").getBoundingClientRect(), liste: link.closest(".karten").getBoundingClientRect(),
+                fenster: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight } };
+              const innen = Object.values(ausschnitte).every(a => r.left >= a.left && r.right <= a.right && r.top >= a.top && r.bottom <= a.bottom);
+              return (innen ? "sichtbar" : "verdeckt") + " " + JSON.stringify({ link: runde(r), bahnen: runde(ausschnitte.bahnen),
+                liste: runde(ausschnitte.liste), fenster: runde(ausschnitte.fenster) });
+            }
+            """, aufgabe.ToString());
+        return lage;
+    }
+
+    public Task<double[]> SeitenscrollAsync() => seite.EvaluateAsync<double[]>("() => [window.scrollX, window.scrollY]");
+
     public Task<int> AnzahlKartenImBoardAsync() => seite.Locator("a.karte-link").CountAsync();
 
     public Task<bool> SeitentextUndMarkupEnthaeltAsync(string text) =>
@@ -174,6 +213,14 @@ internal sealed class LiveKarte(IPage seite)
         var pfad = new Regex($@"/api/boards/{Regex.Escape(board)}/spalten/{spaltenmuster}/karten\?");
         var antwort = await seite.WaitForResponseAsync(
             antwort => antwort.Request.Method == "GET" && pfad.IsMatch(antwort.Url), new() { Timeout = 10_000 });
+        await antwort.FinishedAsync();
+        return antwort;
+    }
+
+    public async Task<IResponse> WarteAufSignalantwortAsync()
+    {
+        var antwort = await seite.WaitForResponseAsync(
+            antwort => antwort.Request.Method == "GET" && new Uri(antwort.Url).AbsolutePath == "/api/signale", new() { Timeout = 10_000 });
         await antwort.FinishedAsync();
         return antwort;
     }
@@ -312,6 +359,19 @@ internal sealed class LiveKarte(IPage seite)
             """, verlassene);
         Assert.That(liegtAusserhalb, Is.True, "die fokussierte Karte liegt waagerecht außerhalb des Sichtbereichs");
         return await seite.Locator("#bahnen").EvaluateAsync<double>("bahnen => bahnen.scrollLeft");
+    }
+
+    // Die Bahnen so scrollen, dass die Karte ganz am linken Rand zu sehen ist (der Browser holt eine fokussierte Karte nicht immer von selbst ins Bild).
+    public async Task ScrolleDieBahnenZurKarteAsync(Guid aufgabe)
+    {
+        await seite.EvaluateAsync("""
+            kennung => {
+              const bahnen = document.getElementById("bahnen");
+              const link = document.querySelector(`a.karte-link[data-aufgabe-link='${kennung}']`);
+              bahnen.scrollLeft += link.getBoundingClientRect().left - bahnen.getBoundingClientRect().left - 8;
+            }
+            """, aufgabe.ToString());
+        await seite.EvaluateAsync("() => new Promise(fertig => requestAnimationFrame(() => requestAnimationFrame(fertig)))");
     }
 
     public Task<double> ScrollLinksAsync() => seite.Locator("#bahnen").EvaluateAsync<double>("bahnen => bahnen.scrollLeft");

@@ -23,4 +23,16 @@ internal sealed partial class AufgabeLesen
     // Über die API der Rechte, damit das Rechteereignis den offenen Strom von jb beendet (nicht erst der Herzschlag).
     public Task<Apiantwort> WennMiJbDasRechtEntziehtAsync(string mi) =>
         _welt.Instanz.SendeAsync(RechteApi.Entziehe(AufgabeAnlegen.Board, AufgabeAnlegen.Jb, mi));
+
+    public async Task GegebenDasSignalAnDerAufgabeAsync(Guid aufgabe, string schluessel)
+    {
+        var gesetzt = await WennSignalGesetztWirdAsync(Superadmin, aufgabe, schluessel);
+        Assert.That(gesetzt.Status, Is.EqualTo(200));
+    }
+
+    public async Task WennDasSignalUmbenanntWirdAsync(string schluessel, string bezeichnung, string farbe)
+    {
+        var geaendert = await new SignalApi(_welt.Instanz).AendernAsync(Superadmin, schluessel, bezeichnung, farbe);
+        Assert.That(geaendert.Status, Is.EqualTo(200), geaendert.Inhalt);
+    }
 }

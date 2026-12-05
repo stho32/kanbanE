@@ -163,7 +163,7 @@ public sealed class FremdeZuegeImBrowserTests
         Assert.That((await fall.WennBewegtWirdAsync(st, "entwicklung", fall.Login, eErledigt)).Status, Is.EqualTo(200));
         await antwort;
         await jb.Boardsicht.ZeigtKartenAsync(2, "Login reparieren");
-        await jb.LiveKarte.IstFokussiertAsync(fall.Login);
+        await jb.LiveKarte.IstGenauEinmalVorhandenUndFokussiertAsync(fall.Login);
         await mi.WarteEinenZeichenschrittAsync();
         Assert.That(await mi.LiveKarte.BahnersetzungenAsync(eErledigt), Is.Zero, "unter dem Zeiger ändert sich nichts");
         await mi.LiveKarte.KarteWirdGehaltenAsync();
@@ -175,7 +175,7 @@ public sealed class FremdeZuegeImBrowserTests
             await sicht.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "2"));
         }
 
-        await jb.LiveKarte.IstFokussiertAsync(fall.Login);
+        await jb.LiveKarte.IstGenauEinmalVorhandenUndFokussiertAsync(fall.Login);
     }
 
     // N3, N4, D2: feindliche und fremde Rahmenwerte lösen keine Lesung aus und setzen nichts ein; der nächste gültige Rahmen wirkt.
