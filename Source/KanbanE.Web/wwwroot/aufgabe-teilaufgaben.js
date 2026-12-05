@@ -7,6 +7,7 @@
   // sind geprüfte GUIDs, der Text steht nie in einer Adresse (Angriffsmatrix I0104 G1–G6, F1–F6).
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
+  const fremdtext = kanbanE.fremdtext;
   const HOECHSTENS = 100;
   const HOECHSTENS_CODEPUNKTE = 500;
   const KENNUNG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -61,10 +62,8 @@
   };
   // Verbotene Zeichen und Füllzeichen wie die Einzeilerregel des Servers (Einzeiler, Zeichenklasse); eine Eingabetabelle prüft beide Seiten.
   const VERBOTEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
-  const FUELLZEICHEN = /[ᅟᅠㅤﾠ⠀]/u;
-  const RAND = /^(?:\p{White_Space}|[ᅟᅠㅤﾠ⠀])+|(?:\p{White_Space}|[ᅟᅠㅤﾠ⠀])+$/gu;
   const SICHTBAR = /[\p{L}\p{N}\p{P}\p{S}]/u;
-  const KOMBINATIONSZEICHEN = /[͏឴឵᠋-᠍᠏︀-️\u{E0100}-\u{E01EF}]/u;
+  const KOMBINATIONSZEICHEN = /[\u034F\u17B4\u17B5\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
   let zustand = null;
 
   // Die Regel in zwei Sprachen: null heißt ungültig, sonst die Speicherform (NFC, getrimmt). Gezählt wird in Codepunkten.
@@ -74,7 +73,7 @@
     }
 
     const zeichen = Array.from(roh);
-    const traeger = z => !/^\p{White_Space}$/u.test(z) && !FUELLZEICHEN.test(z) && !VERBOTEN.test(z) && !KOMBINATIONSZEICHEN.test(z);
+    const traeger = z => !/^\p{White_Space}$/u.test(z) && !fremdtext.istFuellzeichen(z) && !VERBOTEN.test(z) && !KOMBINATIONSZEICHEN.test(z);
     for (let stelle = 0; stelle < zeichen.length; stelle += 1) {
       const aktuell = zeichen[stelle];
       if (KOMBINATIONSZEICHEN.test(aktuell)) {
@@ -86,8 +85,8 @@
       }
     }
 
-    const text = roh.normalize("NFC").replace(RAND, "");
-    if (!SICHTBAR.test(Array.from(text).filter(z => !FUELLZEICHEN.test(z)).join("")) || Array.from(text).length > HOECHSTENS_CODEPUNKTE) {
+    const text = fremdtext.entferneFuellrand(roh.normalize("NFC"));
+    if (!SICHTBAR.test(Array.from(text).filter(z => !fremdtext.istFuellzeichen(z)).join("")) || Array.from(text).length > HOECHSTENS_CODEPUNKTE) {
       return null;
     }
 
@@ -95,7 +94,7 @@
   }
 
   function istVerbinderZwischenTraegern(zeichen, stelle, traeger) {
-    const istVerbinder = zeichen[stelle] === "‍" || zeichen[stelle] === "‌";
+    const istVerbinder = zeichen[stelle] === "\u200D" || zeichen[stelle] === "\u200C";
     if (!istVerbinder || stelle === 0 || stelle === zeichen.length - 1) {
       return false;
     }
