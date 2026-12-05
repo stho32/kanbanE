@@ -675,6 +675,69 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await Assert.ThatAsync(async () => await ServerReihenfolgeAsync(fall), Is.EqualTo("A,C,B,D").After(10000, 50));
     }
 
+    [TestCase(1, 10)]
+    [TestCase(3, 30)]
+    public async Task K3_Wenn_fremde_Titelaenderungen_dauernd_uebernommen_werden_dann_laufen_keine_Schlusslesungen_nach(int schlusslesungen, int titelaenderungen)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var texte = new[] { "A", "B", "C" };
+        foreach (var text in texte)
+        {
+            await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, text);
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.InstalliereMessungAsync();
+        await seite.NeuLadenAsync();
+        await liste.ZeigtZeilenAsync(texte);
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await liste.BeobachteAsync(0, (methode, _, _) => Task.FromResult<Teilaufgabenausgang?>(methode == "PATCH" ? Teilaufgabenausgang.TeilaufgabeWeg : null));
+        var lesungen = await liste.HalteDieLesungenAnAsync(fall.Rechnung);
+
+        // Der Server weist `schlusslesungen` Haken ab; jede Abweisung verlangt eine Lesung am Ende. Diese Lesungen warten mit dem Stand A,B,C.
+        foreach (var text in texte.Take(schlusslesungen))
+        {
+            await liste.DrueckeLeertasteAmKaestchenAsync(text);
+        }
+
+        await Assert.ThatAsync(() => Task.FromResult(liste.SchreibendeAnfragen().Count), Is.EqualTo(schlusslesungen).After(10000, 50));
+        await lesungen.WarteAufAsync(1);
+        await liste.LasseDieSeiteLeerlaufenAsync();
+        var vorDerFlut = lesungen.Lesungen;
+        var zugestellt = lesungen.Lesungen - lesungen.Wartend;
+
+        // Fremde Titeländerungen derselben Aufgabe: jede wird vom Fenster gelesen und übernommen, bevor die ältere Antwort des Abschnitts ankommt.
+        for (var nummer = 1; nummer <= titelaenderungen; nummer++)
+        {
+            // Jede begonnene Lesung steht an, bevor die nächste Änderung kommt (das Anhalten der Antwort braucht einen Weg durch die Seite).
+            Assert.That(await lesungen.WartetBisAsync(lesungen.Lesungen - zugestellt, TimeSpan.FromSeconds(10)), Is.True, "angehaltene Lesungen vor Titeländerung " + nummer);
+            var vorher = lesungen.Lesungen;
+            var antwort = await fall.WennGeaendertWirdAsync(fall.Superadmin, fall.Rechnung.ToString(), $$"""{"titel":"Fremder Titel {{nummer}}"}""");
+            Assert.That(antwort.Status, Is.EqualTo(200), "Titeländerung " + nummer);
+            await Assert.ThatAsync(() => Task.FromResult(lesungen.Lesungen), Is.GreaterThan(vorher).After(10000, 50), "Lesung des Fensters zu Titeländerung " + nummer);
+            Assert.That(await lesungen.WartetBisAsync(lesungen.Lesungen - zugestellt, TimeSpan.FromSeconds(10)), Is.True, "Lesung des Fensters angehalten, Titeländerung " + nummer);
+            lesungen.GibDieJuengste();
+            zugestellt++;
+            await liste.LasseDieSeiteLeerlaufenAsync();
+            if (lesungen.Wartend > 0)
+            {
+                lesungen.Gib();
+                zugestellt++;
+                await liste.LasseDieSeiteLeerlaufenAsync();
+            }
+        }
+
+        await liste.LasseDieSeiteLeerlaufenAsync();
+        await Task.Delay(500);
+        var zusaetzlich = lesungen.Lesungen - vorDerFlut;
+        lesungen.LasseAbJetztDurch();
+        Assert.That(zusaetzlich, Is.LessThanOrEqualTo(titelaenderungen + 1),
+            "Je Titeländerung liest nur das Fenster einmal; eine Titeländerung betrifft die Teilaufgaben nicht und löst keine fortlaufenden Lesungen des Abschnitts aus"
+            + " (höchstens eine vorgemerkte Folgelesung für die angeforderten Lesungen).");
+        await liste.ZeigtZeilenAsync(texte);
+    }
+
     [TestCase("pointerup")]
     [TestCase("pointercancel")]
     public async Task K3_Wenn_mi_eine_Ziehgeste_haelt_dann_bleibt_das_Zeigerziel_trotz_bestaetigtem_Fremdzug_bis_zum_Loslassen(string ende)

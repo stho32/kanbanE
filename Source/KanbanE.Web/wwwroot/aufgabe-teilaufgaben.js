@@ -144,6 +144,11 @@
     });
   }
 
+  // Was die Teilaufgaben eines Standes ausmacht (Kennung, Text, Haken, Version, Reihenfolge); der Titel und alles andere der Aufgabe gehört nicht dazu.
+  function lageVon(zeilen) {
+    return JSON.stringify(zeilen.map(zeile => [zeile.id, zeile.text, zeile.erledigt, zeile.version]));
+  }
+
   function istZeile(eintrag) {
     return eintrag !== null && typeof eintrag === "object" && typeof eintrag.id === "string" && KENNUNG.test(eintrag.id)
       && typeof eintrag.text === "string" && typeof eintrag.erledigt === "boolean" && Number.isInteger(eintrag.version);
@@ -161,6 +166,9 @@
       reihe: [],
       bestaetigt: 0,
       uebernommeneStaende: 0,
+      uebernommeneLage: lageVon(liesZeilen(aufgabe)),
+      liestNach: false,
+      liestNochmal: false,
       angehaltenAktion: null,
       abgewiesene: [],
       imFlug: null,
@@ -1478,9 +1486,18 @@
       return;
     }
 
-    zustand.uebernommeneStaende += 1;
     zustand.darfBearbeiten = zustand.darfBearbeiten && aufgabe.darfBearbeiten === true;
     const server = liesZeilen(aufgabe);
+    // Nur ein Stand, der die Teilaufgaben ändert, überholt eine laufende Lesung und merkt eine Folgelesung vor (eine reine Titeländerung nicht).
+    const lage = lageVon(server);
+    if (lage !== zustand.uebernommeneLage) {
+      zustand.uebernommeneLage = lage;
+      zustand.uebernommeneStaende += 1;
+      if (zustand.liestNach) {
+        zustand.liestNochmal = true;
+      }
+    }
+
     const hatReihe = zustand.reihe.length > 0;
     const istFremd = server.some(function (eintrag) {
       const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
@@ -1527,22 +1544,34 @@
   }
 
   // Nachlesen nach dem Muster des Aufgabenfensters (R00084/#104): eine Lesung überschreibt nie einen Stand, der während ihres Wegs übernommen wurde
-  // (Fremdmeldung des Fensters, jüngere Lesung) oder eine bestätigte Antwort überholt hat — dann wird sofort nochmals gelesen; nur diese jüngste zeichnet.
+  // (Fremdmeldung des Fensters, jüngere Lesung) oder eine bestätigte Antwort überholt hat. Während sie läuft, merkt jede weitere Anforderung und jeder
+  // Stand mit anderen Teilaufgaben nur vor; danach folgt höchstens eine weitere Lesung, nie eine je überholter Antwort.
   async function liesNach() {
     const auftrag = zustand;
+    if (auftrag.liestNach) {
+      auftrag.liestNochmal = true;
+      return;
+    }
+
+    auftrag.liestNach = true;
     const bestaetigt = auftrag.bestaetigt;
     const uebernommen = auftrag.uebernommeneStaende;
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+    auftrag.liestNach = false;
+    const warVorgemerkt = auftrag.liestNochmal;
+    auftrag.liestNochmal = false;
     if (zustand !== auftrag || antwort.status !== 200) {
       return;
     }
 
-    if (auftrag.bestaetigt !== bestaetigt || auftrag.uebernommeneStaende !== uebernommen) {
-      liesNach();
-      return;
+    const istUeberholt = auftrag.bestaetigt !== bestaetigt || auftrag.uebernommeneStaende !== uebernommen;
+    if (!istUeberholt) {
+      beiNeuemStand(antwort.inhalt);
     }
 
-    beiNeuemStand(antwort.inhalt);
+    if (istUeberholt || warVorgemerkt) {
+      liesNach();
+    }
   }
 
   // ---------- Fokus ----------
