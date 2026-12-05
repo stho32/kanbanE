@@ -125,8 +125,7 @@
     }
 
     function bedieneDieListe(ereignis) {
-      const hatModifikator = ereignis.ctrlKey || ereignis.metaKey || ereignis.altKey || ereignis.shiftKey;
-      const bedientDieListe = istOffen() && !hatModifikator && !ereignis.isComposing;
+      const bedientDieListe = istOffen() && !hatModifikator(ereignis) && !ereignis.isComposing;
       const listentaste = listentasten.get(ereignis.key);
       if (bedientDieListe && listentaste !== undefined) {
         listentaste(ereignis);
@@ -191,6 +190,10 @@
     }
 
     return { setzeZurueck: setzeZurueck, istOffen: istOffen };
+  }
+
+  function hatModifikator(ereignis) {
+    return ereignis.ctrlKey || ereignis.metaKey || ereignis.altKey || ereignis.shiftKey;
   }
 
   function istDasselbeStueck(links, rechts) {
