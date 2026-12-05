@@ -984,8 +984,9 @@
     const adresse = "/api/boards/" + encodeURIComponent(slug) + "/spalten/" + spalteId + "/karten?limit=50";
     const antwort = await seite.frage(adresse, undefined, FRIST_IN_MILLISEKUNDEN);
     const istListe = antwort.status === 200 && Array.isArray(antwort.inhalt.karten);
+    let nachgeladeneSignale = [];
     if (istListe) {
-      await ladeUnbekannteSignale(spalteId, antwort.inhalt.karten);
+      nachgeladeneSignale = await holeUnbekannteSignale(board, antwort.inhalt.karten);
     }
 
     while (wartetAufZugende && kennung === laufendeKennung && ziehen.haeltZug()) {
@@ -1020,6 +1021,8 @@
       return LESUNG_GESCHEITERT;
     }
 
+    // Die Signale kommen erst jetzt in die Sicht: dieselben Prüfungen wie für die Bahn (Zugende, jüngste Lesung, dieselbe Sicht) gelten auch für sie.
+    uebernimmSignale(nachgeladeneSignale, spalteId);
     const gelesen = { anzahl: antwort.inhalt.anzahl, karten: antwort.inhalt.karten, weiter: antwort.inhalt.weiter };
     const aendertDieSpalte = !gleicherInhalt(gelesen, { anzahl: spalte.anzahl, karten: spalte.karten, weiter: spalte.weiter });
     Object.assign(spalte, gelesen);
@@ -1047,23 +1050,22 @@
 
   // Eine Karte kann ein Signal tragen, das nach dem Laden des Boards eingerichtet wurde: Bezeichnung und Farbe kommen dann von der Instanz,
   // bevor die Spalte zeichnet, damit die Karte gleich so aussieht wie nach F5. Scheitert das Lesen, zeichnet die Karte mit dem Schlüssel.
-  async function ladeUnbekannteSignale(spalteId, karten) {
-    const board = gezeigtesBoard;
+  // Geholt wird hier nur; übernommen (und gezeichnet) wird erst, wenn die Lesung selbst zeichnen darf. `board` ist die Sicht, die gelesen hat.
+  async function holeUnbekannteSignale(board, karten) {
     const bekannte = new Set(Array.from(eingerichteteSignale().keys()));
     const traegtUnbekanntes = karten.some(karte => Array.isArray(karte.signale) &&
       karte.signale.some(schluessel => typeof schluessel === "string" && !bekannte.has(schluessel)));
-    if (!traegtUnbekanntes) {
-      return;
+    if (!traegtUnbekanntes || gezeigtesBoard !== board) {
+      return [];
     }
 
     const antwort = await seite.frage("/api/signale", { cache: "no-cache" }, FRIST_IN_MILLISEKUNDEN);
     if (gezeigtesBoard !== board || antwort.status !== 200 || !Array.isArray(antwort.inhalt.signale)) {
-      return;
+      return [];
     }
 
-    const eingerichtete = antwort.inhalt.signale.filter(signal => signal !== null && signal.eingebaut !== true &&
+    return antwort.inhalt.signale.filter(signal => signal !== null && signal.eingebaut !== true &&
       typeof signal.schluessel === "string" && typeof signal.bezeichnung === "string" && typeof signal.farbe === "string");
-    uebernimmSignale(eingerichtete, spalteId);
   }
 
   function warteBisZugende() {
