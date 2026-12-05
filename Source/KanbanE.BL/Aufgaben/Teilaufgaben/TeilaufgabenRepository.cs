@@ -99,8 +99,14 @@ internal sealed class TeilaufgabenRepository
 
     // Nur Zeilen dieser Aufgabe und Art. Zuerst wird je Zeile nur die Kennung gelesen und die jüngste je Kennung gewählt; erst für diese höchstens 100 Zeilen
     // liest OPENJSON die Felder, der Text ungekürzt (NVARCHAR(MAX), nie JSON_VALUE: dessen Grenze liegt bei 4000 Zeichen). Ein Wert, der kein JSON ist, zählt nicht
-    // (Angriffsmatrix I0198 W12).
+    // (Angriffsmatrix I0198 W12). Die gesuchten Kennungen stehen vorher in einer Tabellenvariablen: ein OPENJSON je Verlaufszeile kostete bei 25 000 Entfernungen Sekunden.
     private const string LiesJuengsteEntfernungen = """
+        DECLARE @Gesucht TABLE (Kennung NVARCHAR(36) NOT NULL PRIMARY KEY);
+
+        INSERT INTO @Gesucht (Kennung)
+             SELECT DISTINCT k.value
+               FROM OPENJSON(@Ids) k;
+
         SELECT s.Nr, j.Kennung, j.Text, j.Erledigt, j.Version, j.Nach
           FROM
                (
@@ -114,7 +120,7 @@ internal sealed class TeilaufgabenRepository
                                  AND e.Art       = N'teilaufgabe.entfernt'
                                  AND ISJSON(e.AlterWert) = 1
                           ) q
-                    WHERE q.Kennung IN (SELECT k.value FROM OPENJSON(@Ids) k)
+                    WHERE q.Kennung IN (SELECT g.Kennung FROM @Gesucht g)
                ) s
          CROSS APPLY OPENJSON(s.AlterWert) WITH (Kennung  NVARCHAR(36)  '$.teilaufgabeId',
                                                  Text     NVARCHAR(MAX) '$.text',

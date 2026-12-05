@@ -10,7 +10,7 @@ namespace KanbanE.BL.Aufgaben.Teilaufgaben;
 // Eine Transaktion je Anlage oder Änderung (Angriffsmatrix I0104 E1): Sperre der Aufgabe vor jedem Lesen (unter RCSI läse ein Zählen ohne
 // Sperre den alten Stand), dann Sichtbarkeit vor Recht (geteilt mit dem Ändern der Aufgabe), dann der Weg. Stand und „zuletzt geändert“ der
 // Aufgabe bleiben (ADR-0048 Festlegung 4); die Meldung geht erst nach dem Commit und trägt nur die Aufgabe.
-internal sealed class Teilaufgabentransaktion(string verbindung, Teilaufgabenhaken haken)
+internal sealed partial class Teilaufgabentransaktion(string verbindung, Teilaufgabenhaken haken)
 {
     public const int HoechstensTeilaufgaben = 100;
     private const string Meldungsart = "aufgabe.geaendert";

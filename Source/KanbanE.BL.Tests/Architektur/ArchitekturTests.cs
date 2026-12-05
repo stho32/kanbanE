@@ -163,6 +163,8 @@ public class ArchitekturTests
             Path.Combine("Aufgaben", "Aufgabenherkunft", "AufgabenherkunftTransaktion.cs"),
             Path.Combine("Aufgaben", "Aufgabensignale", "AufgabensignalTransaktion.cs"),
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.cs"),
+            Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs"),
+            Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Wiederherstellen.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortaenderung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortsetzung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.cs"),
@@ -176,6 +178,33 @@ public class ArchitekturTests
             Path.Combine("Personen", "Kuerzelwechsel", "KuerzelwechselRepository.cs")
         ];
         Assert.That(schreibstellen, Is.EquivalentTo(bekannte));
+    }
+
+    // Angriffsmatrix I0198 B8: Recht und Sicht stehen an der einen Stelle SperreUndPruefeAsync; der Entfernen-Schritt (auch für das Ausgliedern aus einer fremden
+    // Transaktion) hat keine Prüfung und darf darum nur dort gerufen werden, wo sie vorher lief. Kein Interactor spricht das Repository an.
+    [Test]
+    public void R4_der_Entfernen_Schritt_wird_nur_nach_Sperre_und_Recht_in_der_Teilaufgabentransaktion_gerufen()
+    {
+        var aufrufer = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("EntferneSchrittAsync(", StringComparison.Ordinal));
+
+        Assert.That(aufrufer, Is.EquivalentTo(new[] { Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs") }));
+        var rumpf = File.ReadAllText(Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs"));
+        var ersteSperre = rumpf.IndexOf("await SperreUndPruefeAsync(", StringComparison.Ordinal);
+        var ersterAufruf = rumpf.IndexOf("await EntferneSchrittAsync(", StringComparison.Ordinal);
+        Assert.That(ersteSperre, Is.GreaterThanOrEqualTo(0));
+        Assert.That(ersterAufruf, Is.GreaterThan(ersteSperre), "der Schritt steht nach der Prüfung im selben Rumpf");
+        Assert.That(rumpf, Does.Contain("internal async Task<long> EntferneSchrittAsync("), "nicht öffentlich");
+    }
+
+    [Test]
+    public void R4_nur_die_Teilaufgabentransaktion_und_das_Repository_selbst_sprechen_das_TeilaufgabenRepository_an()
+    {
+        var nutzer = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("TeilaufgabenRepository", StringComparison.Ordinal));
+
+        Assert.That(nutzer.Select(pfad => Path.GetFileName(pfad)), Is.EquivalentTo(new[]
+        {
+            "TeilaufgabenRepository.cs", "Teilaufgabentransaktion.cs"
+        }), "Interactoren gehen durch die Transaktion (deren Teile das Feld halten), die Sperre und Recht an einer Stelle prüft");
     }
 
     // Die Historie wird nur ergänzt (ADR-0014): keine Migration umgeht die Auslöser einer Historientabelle (Angriffsmatrix I0196 C3).

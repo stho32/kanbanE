@@ -77,6 +77,26 @@ internal sealed class Teilaufgabenwelt : IAsyncDisposable
     public Task<Teilaufgabenergebnis> VerschiebeAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, Guid teilaufgabe, Guid? hinter) =>
         AendereAsync(benutzer, aufgabe, teilaufgabe, new Teilaufgabenaenderung(null, null, new Teilaufgabennach(KennungOderNull(hinter)), null));
 
+    public Task<Teilaufgabenergebnis> EntferneAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, IReadOnlyList<Entfernungswunsch> wuensche,
+        Teilaufgabenhaken? haken = null) =>
+        new TeilaufgabenEntfernen(Verbindung, Lese.Welt.Uhr, Verteiler, haken ?? Teilaufgabenhaken.Keine).AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), wuensche);
+
+    public Task<Teilaufgabenergebnis> StelleWiederHerAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, IReadOnlyList<Guid> kennungen, Teilaufgabenhaken? haken = null) =>
+        new TeilaufgabenWiederherstellen(Verbindung, Lese.Welt.Uhr, Verteiler, haken ?? Teilaufgabenhaken.Keine)
+            .AusfuehrenAsync(benutzer, new Aufgabenkennung(aufgabe), kennungen.Select(id => new Teilaufgabenkennung(id)).ToArray());
+
+    public static Entfernungswunsch Wunsch(Guid id, int? version = null) => new(new Teilaufgabenkennung(id), version);
+
+    // Alles, was „unverändert“ heißt: alle Teilaufgaben aller Aufgaben, die Zahl der Teilaufgabenereignisse und der Stand der Aufgaben.
+    public async Task<string> GesamtstandAsync() =>
+        (string)(await Datenbank.LiesWertAsync(Verbindung, """
+            SELECT CONCAT(
+                       (SELECT STRING_AGG(CAST(CONCAT(t.AufgabeId, N'|', t.Id, N'|', t.Position, N'|', t.Text, N'|', t.Erledigt, N'|', t.Version) AS NVARCHAR(MAX)), N'~')
+                               WITHIN GROUP (ORDER BY t.Id) FROM dbo.AufgabeTeilaufgabe t), N'#',
+                       (SELECT COUNT(*) FROM dbo.AufgabeEreignis e WHERE e.Art LIKE N'teilaufgabe.%'), N'#',
+                       (SELECT STRING_AGG(CAST(CONCAT(a.Id, N'|', a.Version, N'|', FORMAT(a.GeaendertAm, 'O')) AS NVARCHAR(MAX)), N'~') WITHIN GROUP (ORDER BY a.Id) FROM dbo.Aufgabe a));
+            """))!;
+
     // Legt an und liefert die Kennung; jedes andere Ergebnis ist ein Fehler der Probe.
     public async Task<Guid> LegeAnUndLiesAsync(AngemeldeterBenutzer benutzer, Guid aufgabe, string text)
     {
