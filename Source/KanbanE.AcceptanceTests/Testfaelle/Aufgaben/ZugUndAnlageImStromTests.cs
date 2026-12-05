@@ -134,6 +134,35 @@ public sealed class ZugUndAnlageImStromTests
         }
     }
 
+    // V2: der Strom liefert nichts nach, auch mit `Last-Event-ID` in jeder Form; die Nummern der neuen Rahmen steigen.
+    [Test]
+    public async Task V2_Wenn_ein_Strom_mit_Last_Event_ID_beginnt_dann_kommt_kein_alter_Rahmen_nach()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var jb = await fall.JbAsync();
+        var eIn = await fall.SpalteAsync("entwicklung", "In Arbeit");
+        var eZu = await fall.SpalteAsync("entwicklung", "Zu erledigen");
+        Assert.That((await fall.WennBewegtWirdAsync(mi, "entwicklung", fall.Rechnung, eIn)).Status, Is.EqualTo(200));
+        Assert.That((await fall.WennAngelegtWirdAsync(mi, "Alt", "entwicklung", eZu)).Status, Is.EqualTo(201));
+        var nummern = new List<long>();
+
+        foreach (var letzteId in new[] { "0", "1", "999999999999", "-1", "abc", "" })
+        {
+            await fall.LiesStromAsync(jb, "entwicklung", async lies =>
+            {
+                var ziel = nummern.Count % 2 == 0 ? eZu : eIn;
+                Assert.That((await fall.WennBewegtWirdAsync(mi, "entwicklung", fall.Rechnung, ziel)).Status, Is.EqualTo(200));
+                var rahmen = Nimm(await lies());
+                Assert.That(rahmen.Daten.GetProperty("aufgabe").GetGuid(), Is.EqualTo(fall.Rechnung), $"Last-Event-ID {letzteId}: der erste Rahmen ist der neue");
+                Assert.That(rahmen.Daten.GetProperty("spalte").GetInt32(), Is.EqualTo(ziel));
+                nummern.Add(rahmen.Daten.GetProperty("id").GetInt64());
+            }, letzteId);
+        }
+
+        Assert.That(nummern, Is.Ordered.Ascending.And.Unique);
+    }
+
     // K9: nach dem Entzug kommt kein Rahmen `aufgabe.bewegt` mehr; der Strom endet mit dem Schlussrahmen.
     [Test]
     public async Task K9_V3_Wenn_jb_das_Recht_verliert_dann_bekommt_sein_Strom_nach_dem_Schlussrahmen_keinen_Zug_mehr()
@@ -160,6 +189,11 @@ public sealed class ZugUndAnlageImStromTests
         });
 
         Assert.That(rahmen, Is.EqualTo(new[] { "zugriff.beendet" }), "der Schlussrahmen, danach kein Zug mehr");
+
+        // N1: das Nachlesen prüft das Recht frisch — auch mit einer Spalte, die jb eben noch gelesen hat, ist die Antwort 404 ohne Inhalt.
+        var nachlesen = await fall.WennDieSpalteGelesenWirdAsync(jb, "entwicklung", eIn.ToString());
+        Assert.That(nachlesen.Status, Is.EqualTo(404));
+        Assert.That(nachlesen.Inhalt, Does.Not.Contain("Rechnung").And.Not.Contain("Login"));
     }
 
     private static (string? Art, JsonElement Daten) Nimm(Stromrahmen? rahmen)

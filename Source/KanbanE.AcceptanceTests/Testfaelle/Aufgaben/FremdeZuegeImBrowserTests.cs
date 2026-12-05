@@ -113,6 +113,42 @@ public sealed class FremdeZuegeImBrowserTests
         Assert.That(await jb.LiveKarte.AnsageAsync(), Is.EqualTo(ansage));
     }
 
+    // K6: unter dem Zeiger von mi ändert sich nichts, bis sie loslässt; danach zeigen alle Spalten den Serverstand mit beiden Karten, und der
+    // Fokus von jb liegt auf der fremd bewegten Karte in ihrer neuen Spalte.
+    [Test]
+    [CancelAfter(180_000)]
+    public async Task K6_Wenn_mi_eine_Karte_haelt_und_ein_Agent_eine_andere_bewegt_dann_zeichnet_die_Sicht_erst_nach_dem_Loslassen()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var st = await fall.GegebenEinAgentAufEntwicklungAsync();
+        await using var mi = await fall.GegebenMiImBrowserAsync();
+        await using var jb = await fall.GegebenJbImBrowserAsync();
+        await mi.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await jb.Beschreibung.WarteBisDerStromOffenIstAsync();
+        var eErledigt = await fall.SpalteAsync("entwicklung", "Erledigt");
+        await jb.LiveKarte.FokussiereAsync(fall.Login);
+        await mi.LiveKarte.BeobachteBahnersetzungenAsync();
+        await mi.LiveKarte.GreifeKarteAsync(fall.Rechnung);
+
+        var antwort = mi.LiveKarte.WarteAufSpaltenantwortAsync("entwicklung", eErledigt);
+        Assert.That((await fall.WennBewegtWirdAsync(st, "entwicklung", fall.Login, eErledigt)).Status, Is.EqualTo(200));
+        await antwort;
+        await jb.Boardsicht.ZeigtKartenAsync(2, "Login reparieren");
+        await jb.LiveKarte.IstFokussiertAsync(fall.Login);
+        await mi.WarteEinenZeichenschrittAsync();
+        Assert.That(await mi.LiveKarte.BahnersetzungenAsync(eErledigt), Is.Zero, "unter dem Zeiger ändert sich nichts");
+        await mi.LiveKarte.KarteWirdGehaltenAsync();
+
+        await mi.LiveKarte.LasseAufSpalteFallenAsync(eErledigt);
+        foreach (var sicht in new[] { mi, jb })
+        {
+            await sicht.Boardsicht.ZeigtKartenAsync(2, "Rechnung prüfen", "Login reparieren");
+            await sicht.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "0"), ("Erledigt", "2"));
+        }
+
+        await jb.LiveKarte.IstFokussiertAsync(fall.Login);
+    }
+
     // N3, N4, D2: feindliche und fremde Rahmenwerte lösen keine Lesung aus und setzen nichts ein; der nächste gültige Rahmen wirkt.
     [Test]
     [CancelAfter(240_000)]

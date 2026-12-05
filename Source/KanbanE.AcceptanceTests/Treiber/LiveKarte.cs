@@ -75,6 +75,12 @@ internal sealed class LiveKarte(IPage seite)
     public async Task ZieheInSpalteAsync(Guid aufgabe, int ziel)
     {
         await GreifeKarteAsync(aufgabe);
+        await LasseAufSpalteFallenAsync(ziel);
+    }
+
+    // Die gehaltene Karte oben in die Zielspalte legen und loslassen.
+    public async Task LasseAufSpalteFallenAsync(int ziel)
+    {
         var liste = seite.Locator($".bahn[data-spalte='{ziel}'] .karten");
         var rect = await liste.BoundingBoxAsync() ?? throw new InvalidOperationException("Die Zielspalte fehlt.");
         await seite.Mouse.MoveAsync(rect.X + rect.Width / 2, rect.Y + 12, new() { Steps = 8 });

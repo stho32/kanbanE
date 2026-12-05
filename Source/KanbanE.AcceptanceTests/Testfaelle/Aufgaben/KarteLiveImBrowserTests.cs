@@ -216,15 +216,22 @@ public sealed class KarteLiveImBrowserTests
             await zug.Angefragt.WaitAsync(TimeSpan.FromSeconds(10));
             await mi.Boardsicht.ZeigtKartenAsync(1, "Rechnung prüfen", "Login reparieren");
 
+            var davor = 0;
             if (schonGespeichert)
             {
+                // Der fremde Zug meldet sich selbst (R00086 F0023): seine Lesungen von Quell- und Zielspalte sind hier nicht der Gegenstand.
+                var quelle = mi.LiveKarte.WarteAufSpaltenantwortAsync("entwicklung", await fall.SpalteAsync("entwicklung", "Zu erledigen"));
+                var nachZug = mi.LiveKarte.WarteAufSpaltenantwortAsync("entwicklung", ziel);
                 await fall.GegebenRechnungIstAufDemServerVerschobenAsync(ziel);
+                await Task.WhenAll(quelle, nachZug);
+                await mi.WarteEinenZeichenschrittAsync();
+                davor = lesungen().Length;
             }
 
             var antwort = mi.LiveKarte.WarteAufSpaltenantwortAsync("entwicklung", ziel);
             await fall.WennDerSuperadminDieFelderSetztAsync(fall.Rechnung, new { titel = "Rechnung freigeben" });
             var gelesen = await antwort;
-            Assert.That(lesungen(), Is.EqualTo(new[] { new Uri(gelesen.Url).AbsolutePath }));
+            Assert.That(lesungen().Skip(davor), Is.EqualTo(new[] { new Uri(gelesen.Url).AbsolutePath }));
             if (schonGespeichert)
             {
                 await mi.Boardsicht.ZeigtKartenAsync(1, "Rechnung freigeben", "Login reparieren");
@@ -440,7 +447,8 @@ public sealed class KarteLiveImBrowserTests
             await mi.Boardsicht.ZeigtSpaltenAsync(("Zu erledigen", "0"), ("In Arbeit", "2"), ("Erledigt", "0"));
             await gehalten.WarteAufAsync(3);
             await gehalten.GibFreiAsync(1);
-            await gehalten.GibFreiAsync(2);
+            // Der eigene Zug meldet sich selbst über den Strom (R00086 F0023): weitere Lesungen dieser Meldung kommen frei.
+            gehalten.GibAllesFrei();
             if (liveAufQuellspalte)
             {
                 await mi.Boardsicht.ZeigtKartenAsync(1, "Rechnung freigeben", "Login reparieren");

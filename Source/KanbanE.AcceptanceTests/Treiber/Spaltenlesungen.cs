@@ -11,6 +11,7 @@ internal sealed class Spaltenlesungen(IPage seite, Regex adresse)
     private const string Probekopf = "x-spaltenprobe";
 
     private readonly object _sperre = new();
+    private bool _allesFrei;
     private readonly List<(TaskCompletionSource Angekommen, TaskCompletionSource Freigabe)> _lesungen = [];
 
     public async Task BehandleAsync(IRoute route)
@@ -26,6 +27,10 @@ internal sealed class Spaltenlesungen(IPage seite, Regex adresse)
         lock (_sperre)
         {
             _lesungen.Add((angekommen, freigabe));
+            if (_allesFrei)
+            {
+                freigabe.TrySetResult();
+            }
         }
 
         // Die Seite fragt selbst (mit Sitzung und dem Schlüssel-Pin des Browsers) und hält, was der Server jetzt antwortet.
@@ -59,10 +64,12 @@ internal sealed class Spaltenlesungen(IPage seite, Regex adresse)
         await seite.EvaluateAsync("async () => { await fetch('/api/instanz'); }");
     }
 
+    // Gibt auch alle Lesungen frei, die erst danach ankommen (etwa die Meldung der eigenen Aktion).
     public void GibAllesFrei()
     {
         lock (_sperre)
         {
+            _allesFrei = true;
             _lesungen.ForEach(lesung => lesung.Freigabe.TrySetResult());
         }
     }

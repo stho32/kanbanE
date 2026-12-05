@@ -28,8 +28,8 @@ internal sealed partial class AufgabeLesen
 
     public Task<string> HistorieVonAsync(Guid aufgabe) => Beschreibungsbestand.HistorieAsync(_welt.Testdatenbank, aufgabe);
 
-    public Task LiesStromAsync(string cookie, string board, Func<Func<Task<Stromrahmen?>>, Task> pruefe) =>
-        _welt.Instanz.LiesStromrahmenAsync($"/api/ereignisse?board={board}", cookie, pruefe, 20);
+    public Task LiesStromAsync(string cookie, string board, Func<Func<Task<Stromrahmen?>>, Task> pruefe, string? letzteId = null) =>
+        _welt.Instanz.LiesStromrahmenAsync($"/api/ereignisse?board={board}", cookie, pruefe, 20, letzteId);
 
     public async Task<IReadOnlyList<Protokollzeile>> AenderungszeilenAsync(int erfolgreiche)
     {

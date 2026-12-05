@@ -117,7 +117,7 @@ internal sealed class ApiTreiber
 
     // Wie LiesStromAsync, liefert aber je Rahmen Art und Daten; am Ende des Stroms null statt einer Ausnahme.
     public async Task LiesStromrahmenAsync(string adresse, string pfad, string cookie, Func<Func<Task<Stromrahmen?>>, Task> pruefe,
-        int fristInSekunden)
+        int fristInSekunden, string? letzteId = null)
     {
         using var frist = new CancellationTokenSource(TimeSpan.FromSeconds(fristInSekunden));
         using var client = ErzeugeClient();
@@ -127,6 +127,11 @@ internal sealed class ApiTreiber
             VersionPolicy = HttpVersionPolicy.RequestVersionExact
         };
         anfrage.Headers.TryAddWithoutValidation("Cookie", cookie);
+        if (letzteId is not null)
+        {
+            anfrage.Headers.TryAddWithoutValidation("Last-Event-ID", letzteId);
+        }
+
         using var antwort = await client.SendAsync(anfrage, HttpCompletionOption.ResponseHeadersRead, frist.Token);
         Assert.That((int)antwort.StatusCode, Is.EqualTo(200));
         using var strom = new StreamReader(await antwort.Content.ReadAsStreamAsync(frist.Token));

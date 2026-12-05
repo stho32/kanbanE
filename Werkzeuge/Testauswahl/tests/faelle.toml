@@ -210,6 +210,19 @@ pfade = ["Source/KanbanE.Web/wwwroot/strom.js"]
 direkt = ["KarteLiveImBrowserTests"]
 ausgang = 10
 
+# I0070/F0023–F0025: Zug, Umsortieren und Anlage kommen über denselben Strom; die Tür der Rahmenwerte (Matrix N3) liegt in strom.js.
+[[fall]]
+name = "I0070 – strom.js prüft die Rahmenwerte von Zug und Anlage"
+pfade = ["Source/KanbanE.Web/wwwroot/strom.js"]
+direkt = ["FremdeZuegeImBrowserTests", "ZugUndAnlageImStromTests"]
+ausgang = 10
+
+[[fall]]
+name = "I0070 – karte-ziehen.js beendet den gehaltenen Zug"
+pfade = ["Source/KanbanE.Web/wwwroot/karte-ziehen.js"]
+direkt = ["FremdeZuegeImBrowserTests"]
+ausgang = 10
+
 [[fall]]
 name = "I0070 – info-bereich.js verteilt die Aufgabenmeldungen an die Karten"
 pfade = ["Source/KanbanE.Web/wwwroot/info-bereich.js"]
