@@ -110,6 +110,7 @@ Auslöser war der Wackler `K7_I6_…` aus dem Gate #226 und der Folgefehler in d
 ## Notizen
 
 - 2026-12-04, #229: durch #104 erledigt. Auf `main` (`c13da0e0`) bestehen K7_I6 mit erzwungener Überlappung und vier Varianten zu Folgemeldungen, Fehlerantwort und Aufgabenwechsel (Browser-Probe `r00084-main`, Lauf 229-entwickler-1). Die Probe hält die erste Antwort bis zur Zustellung der Folgemeldungen zurück, statt die Überlappung über die Uhr herzustellen. Für B0812 ist kein zweiter Produktfix nötig.
+- 2026-12-05, #229 Nacharbeit 1: Code-Review B1 — die Browser-Proben waren nicht eingecheckt (K7_I6 erzwang die Überlappung nicht). Jetzt bestehen `R00084_K2_…` (3 Fälle: eine/drei Folgemeldungen, erste Antwort 500), `R00084_K4_…` (Wechsel zu #2) und `R00084_K3_…` (eigener Entwurf) in `BeschreibungImBrowserTests.cs`; Mutant „Vormerken entfernt“ (`liestNochmal = true` gelöscht) → 4 von 5 rot. K4 prüft das Verfallen beim Wechsel und wird vom Mutanten „Vormerken entfernt“ nicht rot, weil dann nichts vorgemerkt ist.
 - Priorität: Hoch — trifft jede gemeinsam bearbeitete Aufgabe bei zwei Änderungen kurz nacheinander (Mensch und Agent), und der Test `K7_I6_…` bleibt ohne den Fix ein Wackler.
 - Betroffene Nutzer/Systeme: alle, die ein Aufgabenfenster offen haben, während andere (auch Agenten über die API) die Aufgabe ändern.
 - Workaround: Fenster schließen und neu öffnen oder die Seite neu laden.
