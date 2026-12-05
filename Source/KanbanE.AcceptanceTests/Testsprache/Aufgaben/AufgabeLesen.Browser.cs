@@ -51,6 +51,9 @@ internal sealed partial class AufgabeLesen
 
     public Task MeldeMiImBrowserWiederAnAsync(Anmeldeseite seite) => seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
 
+    public Task MeldeSuperadminImSelbenBrowserAnAsync(Anmeldeseite seite) =>
+        seite.MeldeAnAsync(BenutzerAnlegen.Superadmin, SuperadminFestlegen.Beispielpasswort);
+
     public Task GegebenMiStehtUnterPasswortpflichtAsync() =>
         Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(_welt.Testdatenbank, AnmeldenUndAbmelden.Mi);
 

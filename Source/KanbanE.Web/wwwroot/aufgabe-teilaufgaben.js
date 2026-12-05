@@ -10,6 +10,9 @@
   const HOECHSTENS = 100;
   const HOECHSTENS_CODEPUNKTE = 500;
   const KENNUNG = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const AUSBLENDSCHALTER = "aufgabe-teilaufgaben-ausblenden";
+  const AUSBLENDHINWEIS = "aufgabe-teilaufgaben-ausblendhinweis";
+  const EINBLENDEN = "aufgabe-teilaufgaben-einblenden";
   const WORTLAUT = {
     titel: "Teilaufgaben",
     leer: "Noch keine Teilaufgaben.",
@@ -147,8 +150,10 @@
 
   function zeige(platzDomElement, aufgabe) {
     vergiss();
+    const kennung = kanbanE.aufgabenfenster.pruefeKennung(aufgabe.id);
     zustand = {
-      kennung: kanbanE.aufgabenfenster.pruefeKennung(aufgabe.id),
+      kennung: kennung,
+      blendetErledigteAus: kanbanE.teilaufgabenlage.lade(kennung),
       platz: platzDomElement,
       darfBearbeiten: aufgabe.darfBearbeiten === true,
       zeilen: liesZeilen(aufgabe),
@@ -223,12 +228,35 @@
     sendeansageDomElement.id = "aufgabe-teilaufgaben-sendeansage";
     sendeansageDomElement.setAttribute("role", "status");
     sendeansageDomElement.setAttribute("aria-atomic", "false");
-    platz.replaceChildren(kopfDomElement, hinweisDomElement, rueckfrageplatzDomElement, listeplatzDomElement, hilfeDomElement, ansageDomElement,
-      sendeansageDomElement);
+    platz.replaceChildren(kopfDomElement, hinweisDomElement, rueckfrageplatzDomElement, ...baueAusblendung(), listeplatzDomElement,
+      hilfeDomElement, ansageDomElement, sendeansageDomElement);
     platz.tabIndex = -1;
     if (zustand.darfBearbeiten) {
       platz.append(baueEingabe());
     }
+  }
+
+  function baueAusblendung() {
+    const werkzeugeDomElement = document.createElement("div");
+    const schalterDomElement = baueTextknopf(AUSBLENDSCHALTER, "Erledigte ausblenden", () => aendereAusblendung(!zustand.blendetErledigteAus));
+    schalterDomElement.classList.add("teilaufgaben-ausblendschalter");
+    schalterDomElement.setAttribute("role", "switch");
+    const spurDomElement = document.createElement("span");
+    spurDomElement.className = "teilaufgaben-ausblendspur";
+    spurDomElement.setAttribute("aria-hidden", "true");
+    schalterDomElement.prepend(spurDomElement);
+    werkzeugeDomElement.append(schalterDomElement);
+
+    const hinweisDomElement = document.createElement("div");
+    hinweisDomElement.id = AUSBLENDHINWEIS;
+    hinweisDomElement.className = "teilaufgaben-ausblendhinweis";
+    return [werkzeugeDomElement, hinweisDomElement];
+  }
+
+  function aendereAusblendung(istAusgeblendet) {
+    zustand.blendetErledigteAus = istAusgeblendet;
+    kanbanE.teilaufgabenlage.speichere(zustand.kennung, istAusgeblendet);
+    zeichne({ art: "element", kennung: AUSBLENDSCHALTER });
   }
 
   function baueEingabe() {
@@ -300,6 +328,7 @@
       return;
     }
 
+    const sichtbare = sichtbareZeilen();
     const ziel = fokusziel || merkeFokus();
     if (!zustand.darfBearbeiten) {
       const eingabeplatzDomElement = zustand.platz.querySelector(".teilaufgaben-neu");
@@ -317,11 +346,12 @@
     }
 
     hinweisDomElement.hidden = hinweisDomElement.textContent === "";
+    zeichneAusblendung(zustand.zeilen.length - sichtbare.length);
     const listeplatzDomElement = teil("aufgabe-teilaufgaben-listenplatz");
-    listeplatzDomElement.replaceChildren(baueListe());
+    listeplatzDomElement.replaceChildren(baueListe(sichtbare));
     const hilfeDomElement = teil("aufgabe-teilaufgaben-ordnenhilfe");
     hilfeDomElement.textContent = "";
-    if (zustand.darfBearbeiten && zustand.zeilen.length > 0) {
+    if (zustand.darfBearbeiten && sichtbare.length > 0) {
       hilfeDomElement.textContent = WORTLAUT.ordnenHilfe;
     }
 
@@ -331,6 +361,32 @@
     zeichneEingabemeldung();
     zeichneGrenze();
     setzeFokus(ziel);
+  }
+
+  function sichtbareZeilen() {
+    return zustand.zeilen.filter(zeile => !wirdAusgeblendet(zeile));
+  }
+
+  function wirdAusgeblendet(zeile) {
+    return zustand.blendetErledigteAus && zeile.erledigt && zustand.entwurf?.id !== zeile.id;
+  }
+
+  function zeichneAusblendung(anzahl) {
+    teil(AUSBLENDSCHALTER).setAttribute("aria-checked", String(zustand.blendetErledigteAus));
+    const hinweisDomElement = teil(AUSBLENDHINWEIS);
+    hinweisDomElement.hidden = anzahl === 0;
+    if (anzahl === 0) {
+      hinweisDomElement.replaceChildren();
+      return;
+    }
+
+    if (hinweisDomElement.firstElementChild === null) {
+      const anzahlDomElement = document.createElement("p");
+      const einblendenDomElement = baueTextknopf(EINBLENDEN, "Einblenden", () => aendereAusblendung(false));
+      hinweisDomElement.append(anzahlDomElement, einblendenDomElement);
+    }
+
+    hinweisDomElement.firstElementChild.textContent = anzahl + " erledigte ausgeblendet";
   }
 
   // Eine Meldung je Zeile mit Sendestatus („A: Wartet“); vorhandene Einträge bleiben stehen, damit nur Neues angesagt wird.
@@ -388,7 +444,7 @@
     }
   }
 
-  function baueListe() {
+  function baueListe(sichtbare) {
     const huelleDomElement = document.createElement("div");
     if (zustand.zeilen.length === 0 && zustand.abgewiesene.length === 0) {
       const leerDomElement = document.createElement("p");
@@ -400,8 +456,8 @@
 
     const listeDomElement = document.createElement("ul");
     listeDomElement.className = "teilaufgaben-liste";
-    zustand.zeilen.forEach(function (zeile, index) {
-      listeDomElement.append(baueZeile(zeile, index));
+    sichtbare.forEach(function (zeile) {
+      listeDomElement.append(baueZeile(zeile, zustand.zeilen.indexOf(zeile)));
     });
     zustand.abgewiesene.forEach(function (eintrag) {
       listeDomElement.append(baueAbgewieseneZeile(eintrag));

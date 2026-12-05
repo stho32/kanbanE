@@ -6,6 +6,13 @@
 .teilaufgaben-kopf{display:flex;align-items:baseline;gap:8px;padding-block-end:6px;border-bottom:1px solid var(--kd-line)}
 .teilaufgaben-kopf h3{margin:0}
 .teilaufgaben-zaehler{color:var(--kd-muted);font-variant-numeric:tabular-nums}
+.teilaufgaben-ausblendschalter,.teilaufgaben-ausblendhinweis .aufgabe-knopf{border-color:var(--kd-line-strong)}
+.teilaufgaben-ausblendschalter[aria-checked=true]{color:var(--kd-accent-ink);background:var(--kd-accent-weak);border-color:currentColor}
+.teilaufgaben-ausblendspur{display:flex;flex:none;align-items:center;width:30px;height:16px;padding:2px;border:1px solid currentColor}
+.teilaufgaben-ausblendspur::before{content:"";width:10px;height:10px;background:currentColor}
+.teilaufgaben-ausblendschalter[aria-checked=true] .teilaufgaben-ausblendspur{justify-content:flex-end}
+.teilaufgaben-ausblendhinweis{display:flex;flex-wrap:wrap;align-items:center;gap:var(--kd-s2) var(--kd-s3);
+  padding:var(--kd-s2) var(--kd-s3);background:var(--kd-sunken)}
 .teilaufgaben-hinweis{padding:4px 8px;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
 .teilaufgaben-leise{font-size:12px;color:var(--kd-muted)}
 .teilaufgaben-fehler{padding:4px 0;color:var(--kd-status-error)}

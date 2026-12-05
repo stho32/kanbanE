@@ -31,6 +31,88 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
     private ILocator Abschnitt => seite.Locator("#aufgabe-fenster section[data-abschnitt='teilaufgaben']");
     private ILocator Eingabe => Abschnitt.Locator("#aufgabe-teilaufgaben-eingabe");
     private ILocator Zeilen => Abschnitt.Locator("li.teilaufgaben-zeile");
+    private ILocator Ausblendschalter => Abschnitt.GetByRole(AriaRole.Switch, new() { Name = "Erledigte ausblenden", Exact = true });
+    private ILocator Einblenden => Abschnitt.GetByRole(AriaRole.Button, new() { Name = "Einblenden", Exact = true });
+
+    public async Task SchalteAusblendenAsync()
+    {
+        await Assertions.Expect(Ausblendschalter).ToBeVisibleAsync();
+        await Ausblendschalter.ClickAsync();
+    }
+
+    public async Task SchalteAusblendenPerLeertasteAsync()
+    {
+        await Assertions.Expect(Ausblendschalter).ToBeVisibleAsync();
+        await Ausblendschalter.PressAsync("Space");
+    }
+
+    public async Task TippeAusblendschalterAsync()
+    {
+        var ziel = await Ausblendschalter.BoundingBoxAsync();
+        Assert.That(ziel, Is.Not.Null);
+        Assert.That(ziel!.Width, Is.GreaterThanOrEqualTo(44));
+        Assert.That(ziel.Height, Is.GreaterThanOrEqualTo(44));
+        await Ausblendschalter.TapAsync();
+    }
+
+    public Task BlendeEinAsync() => Einblenden.ClickAsync();
+
+    public async Task AusblendschalterHatFokusAsync() => await Assertions.Expect(Ausblendschalter).ToBeFocusedAsync();
+
+    public async Task AusblendenIstAsync(bool an) =>
+        await Assertions.Expect(Ausblendschalter).ToHaveAttributeAsync("aria-checked", an.ToString().ToLowerInvariant());
+
+    public async Task ZeigtAusgeblendetAsync(int anzahl)
+    {
+        if (anzahl == 0)
+        {
+            await Assertions.Expect(Einblenden).ToHaveCountAsync(0);
+            await Assertions.Expect(Abschnitt.GetByText(new Regex(@"^\d+ erledigte ausgeblendet$"))).ToHaveCountAsync(0);
+            return;
+        }
+
+        await ZeigtTextAsync($"{anzahl} erledigte ausgeblendet");
+        await Assertions.Expect(Einblenden).ToBeVisibleAsync();
+    }
+
+    public async Task ZeigtZeilenAsync(params string[] texte) =>
+        await Assertions.Expect(Zeilen.Locator(".teilaufgaben-text")).ToHaveTextAsync(texte);
+
+    public Task FokussiereKaestchenAsync(string text) => ZeileMit(text).Locator("input[type=checkbox]").FocusAsync();
+
+    public async Task KaestchenIstFokussiertAsync(string text) =>
+        await Assertions.Expect(ZeileMit(text).Locator("input[type=checkbox]")).ToBeFocusedAsync();
+
+    public Task SetzeAusblendlageRohAsync(string roh) =>
+        seite.EvaluateAsync("(roh) => localStorage.setItem('kanbanE.teilaufgaben.ausgeblendet', roh)", roh);
+
+    public Task<Guid[]> GespeicherteAusblendlageAsync() =>
+        seite.EvaluateAsync<Guid[]>("() => JSON.parse(localStorage.getItem('kanbanE.teilaufgaben.ausgeblendet'))");
+
+    public Task VerweigereAusblendspeicherAsync() =>
+        seite.EvaluateAsync("""
+            () => {
+              const speichere = Storage.prototype.setItem;
+              Storage.prototype.setItem = function (schluessel, wert) {
+                if (schluessel === 'kanbanE.teilaufgaben.ausgeblendet') throw new DOMException('Kein Speicher');
+                return speichere.call(this, schluessel, wert);
+              };
+            }
+            """);
+
+    public Task ZaehleFetchAufrufeAsync() =>
+        seite.EvaluateAsync("""
+            () => {
+              window.teilaufgabenFetchAnzahl = 0;
+              const fetch = window.fetch;
+              window.fetch = (...argumente) => {
+                window.teilaufgabenFetchAnzahl += 1;
+                return fetch(...argumente);
+              };
+            }
+            """);
+
+    public Task<int> FetchAufrufeAsync() => seite.EvaluateAsync<int>("() => window.teilaufgabenFetchAnzahl");
 
     public IReadOnlyList<(string Methode, string Pfad, string? Koerper)> Anfragen => _anfragen.ToArray();
 
@@ -53,6 +135,18 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
 
     public async Task<string[]> TexteAsync() => await Zeilen.Locator(".teilaufgaben-text").EvaluateAllAsync<string[]>("e => e.map(x => x.textContent)");
 
+    public async Task VerschiebeMitMenueAsync(string text, bool nachOben)
+    {
+        await ZeileMit(text).Locator(".teilaufgaben-griff").ClickAsync();
+        var richtung = "nach unten";
+        if (nachOben)
+        {
+            richtung = "nach oben";
+        }
+
+        await KlickeAsync($"Teilaufgabe {text} {richtung} verschieben");
+    }
+
     public async Task<bool[]> ErledigtAsync() => await Zeilen.Locator("input[type=checkbox]").EvaluateAllAsync<bool[]>("e => e.map(x => x.checked)");
 
     public async Task ZaehlerZeigtAsync(string text) => await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-zaehler")).ToHaveTextAsync(text);
@@ -62,7 +156,7 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
     public async Task HatKeineBedienelementeAsync()
     {
         await Assertions.Expect(Abschnitt).ToBeVisibleAsync();
-        await Assertions.Expect(Abschnitt.Locator("input, button, textarea, [role=button], [role=checkbox]")).ToHaveCountAsync(0);
+        await Assertions.Expect(Abschnitt.Locator("input, button:not([role=switch]), textarea, [role=button], [role=checkbox]")).ToHaveCountAsync(0);
     }
 
     public Task KlickeInsFeldAsync() => Eingabe.ClickAsync();
@@ -118,6 +212,12 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
     public async Task ZeigtMeldungAsync(string text) => await Assertions.Expect(Abschnitt.Locator("[role=alert]").Filter(new() { HasText = text })).ToBeVisibleAsync();
 
     public async Task ZeigtHinweisAsync(string text) => await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-hinweis")).ToHaveTextAsync(text);
+
+    public async Task ZeigtStummenHinweisAsync(string text)
+    {
+        await ZeigtHinweisAsync(text);
+        await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-hinweis")).ToHaveAttributeAsync("aria-live", "off");
+    }
 
     public async Task ZeigtKeinenHinweisAsync() => await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-hinweis")).ToBeHiddenAsync();
 
