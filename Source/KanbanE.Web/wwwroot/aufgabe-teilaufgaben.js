@@ -172,7 +172,6 @@
       geaendertHinweis: false,
       grenzeAktiv: false,
       feldMeldung: "",
-      ansage: "",
       lauf: 0
     };
     platzDomElement.className = "teilaufgaben-modul";
@@ -356,11 +355,6 @@
     }
 
     hilfeDomElement.hidden = hilfeDomElement.textContent === "";
-    const ansageDomElement = teil("aufgabe-teilaufgaben-ansage");
-    if (ansageDomElement.textContent !== zustand.ansage) {
-      ansageDomElement.textContent = zustand.ansage;
-    }
-
     zeichneSendeansage();
     zeichneEingabemeldung();
     zeichneGrenze();
@@ -460,8 +454,8 @@
 
     const listeDomElement = document.createElement("ul");
     listeDomElement.className = "teilaufgaben-liste";
-    sichtbare.forEach(function (zeile) {
-      listeDomElement.append(baueZeile(zeile, zustand.zeilen.indexOf(zeile)));
+    sichtbare.forEach(function (zeile, index) {
+      listeDomElement.append(baueZeile(zeile, index, sichtbare.length));
     });
     zustand.abgewiesene.forEach(function (eintrag) {
       listeDomElement.append(baueAbgewieseneZeile(eintrag));
@@ -499,7 +493,7 @@
     return "aufgabe-teilaufgabe-" + zeile.id + "-" + rolle;
   }
 
-  function baueZeile(zeile, index) {
+  function baueZeile(zeile, index, sichtbareAnzahl) {
     const eintragDomElement = document.createElement("li");
     eintragDomElement.className = "teilaufgaben-zeile";
     eintragDomElement.dataset.teilaufgabe = zeile.id;
@@ -545,7 +539,7 @@
     eintragDomElement.append(griffDomElement, kaestchenDomElement, textDomElement, stiftDomElement);
     ergaenzeZeilenstand(eintragDomElement, zeile);
     if (zustand.ordnenId === zeile.id) {
-      eintragDomElement.append(baueOrdnenmenue(zeile, index));
+      eintragDomElement.append(baueOrdnenmenue(zeile, index, sichtbareAnzahl));
     }
 
     if (zustand.entwurf !== null && zustand.entwurf.id === zeile.id) {
@@ -556,21 +550,21 @@
   }
 
   // Ordnen ohne Ziehen (WCAG 2.5.7): ein Tipp oder Enter am Griff zeigt „nach oben“ und „nach unten“ für diese Zeile.
-  function baueOrdnenmenue(zeile, index) {
+  function baueOrdnenmenue(zeile, index, sichtbareAnzahl) {
     const klartext = kanbanE.markdownSenke.klartext(zeile.text);
     const menueDomElement = document.createElement("div");
     menueDomElement.className = "teilaufgaben-ordnen";
     menueDomElement.setAttribute("role", "group");
     menueDomElement.setAttribute("aria-label", "Teilaufgabe " + klartext + " ordnen");
-    const hochDomElement = baueTextknopf(idDe(zeile, "hoch"), "↑ " + WORTLAUT.nachOben, () => verschiebeAn(aktuell(zeile), index - 1, { art: "hoch", id: zeile.id }));
+    const hochDomElement = baueTextknopf(idDe(zeile, "hoch"), "↑ " + WORTLAUT.nachOben, () => verschiebeInRichtung(zeile, -1, "hoch"));
     hochDomElement.setAttribute("aria-label", "Teilaufgabe " + klartext + " " + WORTLAUT.nachOben + " verschieben");
-    const runterDomElement = baueTextknopf(idDe(zeile, "runter"), "↓ " + WORTLAUT.nachUnten, () => verschiebeAn(aktuell(zeile), index + 1, { art: "runter", id: zeile.id }));
+    const runterDomElement = baueTextknopf(idDe(zeile, "runter"), "↓ " + WORTLAUT.nachUnten, () => verschiebeInRichtung(zeile, 1, "runter"));
     runterDomElement.setAttribute("aria-label", "Teilaufgabe " + klartext + " " + WORTLAUT.nachUnten + " verschieben");
     if (index === 0) {
       hochDomElement.setAttribute("aria-disabled", "true");
     }
 
-    if (index === zustand.zeilen.length - 1) {
+    if (index === sichtbareAnzahl - 1) {
       runterDomElement.setAttribute("aria-disabled", "true");
     }
 
@@ -721,7 +715,7 @@
   }
 
   function sageTeilaufgabenaktionAn(zeile, aktion) {
-    zustand.ansage = kanbanE.markdownSenke.klartext(zeile.text) + aktion;
+    teil("aufgabe-teilaufgaben-ansage").textContent = kanbanE.markdownSenke.klartext(zeile.text) + aktion;
   }
 
   // ---------- Sendereihe ----------
@@ -1252,25 +1246,50 @@
     }
 
     ereignis.preventDefault();
-    const zeile = aktuell(alteZeile);
-    const von = zustand.zeilen.indexOf(zeile);
-    verschiebeAn(zeile, von + richtung, { art: "griff", id: zeile.id });
+    verschiebeInRichtung(alteZeile, richtung, "griff");
   }
 
-  // Ziel ist die Stelle (0-basiert) in der Liste nach dem Verschieben; dieselbe Stelle und Stellen außerhalb senden nichts.
-  function verschiebeAn(zeile, nach, fokus) {
-    const von = zustand.zeilen.indexOf(zeile);
-    const istGueltig = nach >= 0 && nach < zustand.zeilen.length && nach !== von;
-    if (!istGueltig) {
+  function verschiebeInRichtung(alteZeile, richtung, fokusart) {
+    const zeile = aktuell(alteZeile);
+    const sichtbare = sichtbareZeilen();
+    const von = sichtbare.indexOf(zeile);
+    const nachbar = sichtbare[von + richtung];
+    if (von === -1 || nachbar === undefined) {
       return;
     }
 
+    verschiebeNeben(zeile, nachbar.id, richtung < 0, { art: fokusart, id: zeile.id });
+  }
+
+  function verschiebeNeben(zeile, nachbarId, davor, fokus) {
     const ohne = zustand.zeilen.filter(eintrag => eintrag !== zeile);
+    const nachbar = ohne.findIndex(eintrag => eintrag.id === nachbarId && !wirdAusgeblendet(eintrag));
+    if (nachbar === -1) {
+      zeichne(fokus);
+      return;
+    }
+
+    let nach = nachbar;
+    if (!davor) {
+      nach += 1;
+    }
+
+    if (nach === zustand.zeilen.indexOf(zeile)) {
+      zeichne(fokus);
+      return;
+    }
+
+    let vorgaenger = null;
+    if (nach > 0) {
+      vorgaenger = ohne[nach - 1].id;
+    }
+
     ohne.splice(nach, 0, zeile);
-    const vorgaenger = nach === 0 ? null : ohne[nach - 1].id;
     zustand.zeilen = ohne;
     zustand.reihe.push({ art: "verschieben", id: zeile.id, nach: vorgaenger });
-    zustand.ansage = kanbanE.markdownSenke.klartext(zeile.text) + " an Stelle " + (nach + 1) + " von " + ohne.length;
+    const sichtbare = sichtbareZeilen();
+    const stelle = sichtbare.indexOf(zeile) + 1;
+    sageTeilaufgabenaktionAn(zeile, " an Stelle " + stelle + " von " + sichtbare.length);
     zeichne(fokus);
     arbeiteAb();
   }
@@ -1324,7 +1343,7 @@
   function zeigeZiel(y, gezogene) {
     zustand.platz.querySelectorAll(".ziel-davor, .ziel-dahinter").forEach(el => el.classList.remove("ziel-davor", "ziel-dahinter"));
     zustand.ziehen.ziel = null;
-    const zeilenDomElemente = Array.from(zustand.platz.querySelectorAll(".teilaufgaben-zeile"));
+    const zeilenDomElemente = zustand.platz.querySelectorAll(".teilaufgaben-zeile:not(.ist-abgewiesen)");
     for (const zeileDomElement of zeilenDomElemente) {
       const rechteck = zeileDomElement.getBoundingClientRect();
       const liegtDrin = y >= rechteck.top && y <= rechteck.bottom;
@@ -1355,14 +1374,7 @@
       }
     }, 0);
     if (istAbgelegt && ziehen !== null && ziehen.aktiv && ziel !== null) {
-      const zielZeile = zustand.zeilen.find(eintrag => eintrag.id === ziel.id);
-      const ohne = zustand.zeilen.filter(eintrag => eintrag !== zeile);
-      let stelle = ohne.indexOf(zielZeile);
-      if (!ziel.davor) {
-        stelle += 1;
-      }
-
-      verschiebeAn(zeile, stelle, { art: "griff", id: zeile.id });
+      verschiebeNeben(zeile, ziel.id, ziel.davor, { art: "griff", id: zeile.id });
       return;
     }
 

@@ -202,6 +202,76 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtAusgeblendetAsync(1);
     }
 
+    [TestCase(true, "Tastatur")]
+    [TestCase(false, "Tastatur")]
+    [TestCase(false, "Menü")]
+    [TestCase(true, "Ziehen")]
+    public async Task K3_Wenn_mi_ueber_verdeckte_Zeilen_ordnet_dann_zaehlt_der_sichtbare_Nachbar(bool nachOben, string weg)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "A");
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "X", erledigt: true);
+        var b = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtZeilenAsync("A", "B");
+        await liste.BeobachteAsync(0);
+        var (zeile, nachbar, taste, stelle, erwartet, vorgaenger) = ("A", "B", "Alt+ArrowDown", 2, new[] { "X", "B", "A" }, (string?)b);
+        if (nachOben)
+        {
+            (zeile, nachbar, taste, stelle, erwartet, vorgaenger) = ("B", "A", "Alt+ArrowUp", 1, ["B", "A", "X"], null);
+        }
+
+        switch (weg)
+        {
+            case "Tastatur":
+                await liste.FokussiereGriffAsync(zeile);
+                await liste.DrueckeAsync(taste);
+                await liste.DrueckeAsync(taste);
+                break;
+            case "Menü":
+                await liste.VerschiebeMitMenueAsync(zeile, nachOben);
+                break;
+            case "Ziehen":
+                await liste.ZieheAsync(zeile, nachbar, davor: nachOben);
+                break;
+            default:
+                Assert.Fail($"Unbekannter Bedienweg: {weg}");
+                break;
+        }
+        await liste.ZeigtZeilenAsync("B", "A");
+        await liste.ZeigtAnsageAsync($"{zeile} an Stelle {stelle} von 2");
+        await liste.BlendeEinAsync();
+        await liste.ZeigtZeilenAsync(erwartet);
+        await WarteAufSchreibungenAsync(liste, 1);
+        Assert.That(liste.Koerper().Single().GetProperty("nach").GetString(), Is.EqualTo(vorgaenger));
+    }
+
+    [Test]
+    public async Task K3_Wenn_mi_vor_einen_sichtbaren_Nachbarn_ordnet_dann_kann_dessen_Vorgaenger_ausgeblendet_sein()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "A");
+        var x = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "X", erledigt: true);
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B");
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "C");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        await liste.BeobachteAsync(0);
+
+        await liste.FokussiereGriffAsync("C");
+        await liste.DrueckeAsync("Alt+ArrowUp");
+        await liste.ZeigtZeilenAsync("A", "C", "B");
+        await liste.ZeigtAnsageAsync("C an Stelle 2 von 3");
+        await WarteAufSchreibungenAsync(liste, 1);
+        Assert.That(liste.Koerper().Single().GetProperty("nach").GetString(), Is.EqualTo(x));
+        await liste.BlendeEinAsync();
+        await liste.ZeigtZeilenAsync("A", "X", "C", "B");
+    }
+
     private static async Task<string> LegeTeilaufgabeAnAsync(AufgabeLesen fall, Guid aufgabe, string text, bool erledigt = false)
     {
         var mi = await fall.MiAsync();
