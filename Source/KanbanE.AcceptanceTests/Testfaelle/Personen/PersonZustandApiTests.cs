@@ -53,6 +53,9 @@ public sealed class PersonZustandApiTests
         var keyVonMi = await welt.KeyAsync(welt.Mi, "listenprobe");
         var listeMitKey = await welt.ListeAsync(null, keyVonMi);
         var sucheNachher = await welt.SucheAsync("ent");
+        var karteStill = await welt.KarteGelesenAsync(PersonZustand.Karte);
+        var boardStill = await welt.BoardGelesenAsync();
+        var zustaendigeStill = await welt.ZustaendigeDerKarteAsync(PersonZustand.Karte);
         await welt.HoleZurueckAsync(welt.Mi, "entw");
         var sucheZurueck = await welt.SucheAsync("ent");
         var listeZurueck = await welt.ListeAsync(welt.Mi);
@@ -66,9 +69,13 @@ public sealed class PersonZustandApiTests
         Assert.That(listeNachher.Where(eintrag => eintrag.Zustand == "stillgelegt").Select(eintrag => eintrag.Kuerzel).Order(), Is.EqualTo(new[] { "entw", "tk" }));
         Assert.That(listeMitKey, Is.EqualTo(listeNachher), "die Liste ist auch mit Key lesbar und nennt dort denselben Zustand");
         Assert.That(listeZurueck, Is.EqualTo(listeVorher));
-        Assert.That(await welt.KarteGelesenAsync(PersonZustand.Karte), Is.EqualTo(karteVorher), "kein Leseweg filtert nach dem Zustand");
-        Assert.That(await welt.BoardGelesenAsync(), Is.EqualTo(boardVorher));
         Assert.That(karteVorher, Does.Contain("\"entw\""), "Positivkontrolle: die Karte nennt entw");
+        Assert.That(boardVorher, Does.Contain("\"entw\""), "Positivkontrolle: das Board nennt entw");
+        Assert.That(karteStill, Is.EqualTo(karteVorher), "solange entw stillgelegt ist, filtert kein Leseweg: die Karte nennt entw weiter");
+        Assert.That(boardStill, Is.EqualTo(boardVorher), "solange entw stillgelegt ist, nennt das Board entw weiter");
+        Assert.That(zustaendigeStill, Is.EquivalentTo(new[] { "entw", "hk" }));
+        Assert.That(await welt.KarteGelesenAsync(PersonZustand.Karte), Is.EqualTo(karteVorher), "auch nach dem Zurückholen unverändert");
+        Assert.That(await welt.BoardGelesenAsync(), Is.EqualTo(boardVorher));
     }
 
     [Test]
@@ -88,10 +95,36 @@ public sealed class PersonZustandApiTests
         var zurueck = await welt.SucheMitMehrAsync("ent");
 
         Assert.That((vorher.Kuerzel.Count, vorher.Mehr), Is.EqualTo((20, true)), "Positivkontrolle: 25 passen, 20 werden genannt, es gibt mehr");
-        Assert.That(nachher.Kuerzel, Has.Count.EqualTo(20), "25 − 5 = 20");
+        var erwartetAktive = Enumerable.Range(5, 20).Select(nummer => $"es{nummer}").ToList();
+        Assert.That(nachher.Kuerzel, Is.EquivalentTo(erwartetAktive), "25 − 5: genau die 20 aktiven Treffer es5 bis es24, kein Stillgelegter darunter");
         Assert.That(nachher.Mehr, Is.False);
-        Assert.That(nachher.Kuerzel, Does.Not.Contain("entw").And.Not.Contain("es1").And.Not.Contain("es4"));
         Assert.That(zurueck.Kuerzel, Does.Contain("entw"), "nach dem Zurückholen findet die Suche entw wieder");
+    }
+
+    [Test]
+    public async Task P8_Wenn_ein_Agent_das_Kuerzel_suche_traegt_dann_wechselt_nur_er_ueber_den_Zustandsweg_und_der_Suchweg_bleibt_lesbar()
+    {
+        await using var welt = await PersonZustand.GegebenDieWeltMitAgentenMenschenUndBenutzernAsync();
+        await welt.GegebenEinePersonAsync("suche", "Sucher", "agent");
+        var vorher = await welt.StandAsync();
+        var suchtrefferVorher = await welt.SucheAsync("such");
+
+        var still = await welt.LegeStillAsync(welt.Mi, "suche");
+
+        Assert.That(suchtrefferVorher, Is.EqualTo(new[] { "suche" }), "Positivkontrolle: der Suchweg findet den Agenten vor dem Stilllegen");
+        Assert.That(still.Status, Is.EqualTo(200), still.Inhalt);
+        var felder = ZustandApi.Felder(still);
+        Assert.That((felder["kuerzel"].GetString(), felder["zustand"].GetString()), Is.EqualTo(("suche", "stillgelegt")));
+        Assert.That(await welt.ZustandDerPersonAsync("suche"), Does.EndWith("|stillgelegt").And.StartWith("suche|Sucher|2|"));
+        Assert.That(await welt.ZustandDerPersonAsync("entw"), Is.EqualTo("entw|Entwickler|2|aktiv"), "kein anderer Agent wechselte");
+        Assert.That(await welt.EreignisseAsync(), Is.EqualTo("suche|person.stillgelegt|mi"));
+        Assert.That(await welt.SucheAsync("ent"), Is.EqualTo(new[] { "entw" }), "der Suchweg bleibt lesbar und nennt weiter die aktiven Treffer");
+        Assert.That(await welt.SucheAsync("such"), Is.Empty, "der stillgelegte Agent steht nicht mehr in der Auswahl");
+        Assert.That(await welt.StandAsync(), Is.Not.EqualTo(vorher), "Positivkontrolle: der Wechsel hat geschrieben");
+
+        var zurueck = await welt.HoleZurueckAsync(welt.Mi, "suche");
+        Assert.That(zurueck.Status, Is.EqualTo(200), zurueck.Inhalt);
+        Assert.That(await welt.SucheAsync("such"), Is.EqualTo(new[] { "suche" }));
     }
 
     [Test]

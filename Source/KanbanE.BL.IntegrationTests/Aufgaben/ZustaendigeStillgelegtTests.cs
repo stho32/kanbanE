@@ -127,18 +127,27 @@ public sealed class ZustaendigeStillgelegtTests
             """);
         var interactor = new PersonZustandSetzen(welt.Verbindung, welt.Uhr);
 
+        var aufgabenVorher = await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Aufgabe;");
+        var angelegt = 0;
+        var abgewiesen = 0;
+        var anlegenZuerst = 0;
+        var stillZuerst = 0;
         for (var lauf = 1; lauf <= 20; lauf++)
         {
             var kuerzel = $"r{lauf}";
-            var anlegen = Task.Run(() => welt.VersucheAufgabeAsync(welt.Mi, $"Lauf {lauf}", kuerzel));
-            var stilllegen = Task.Run(() => interactor.AusfuehrenAsync(welt.Mi, kuerzel, "stillgelegt", default));
+            Task<Aufgabenanlageergebnis> anlegen;
+            Task<Zustandssetzung> stilllegen;
             if (lauf % 2 == 0)
             {
-                anlegen = Task.Run(async () =>
-                {
-                    await Task.Delay(1);
-                    return await welt.VersucheAufgabeAsync(welt.Mi, $"Lauf {lauf}", kuerzel);
-                });
+                stilllegen = Task.Run(() => interactor.AusfuehrenAsync(welt.Mi, kuerzel, "stillgelegt", default));
+                anlegen = Task.Run(() => welt.VersucheAufgabeAsync(welt.Mi, $"Lauf {lauf}", kuerzel));
+                stillZuerst++;
+            }
+            else
+            {
+                anlegen = Task.Run(() => welt.VersucheAufgabeAsync(welt.Mi, $"Lauf {lauf}", kuerzel));
+                stilllegen = Task.Run(() => interactor.AusfuehrenAsync(welt.Mi, kuerzel, "stillgelegt", default));
+                anlegenZuerst++;
             }
 
             var ergebnis = await anlegen;
@@ -146,8 +155,20 @@ public sealed class ZustaendigeStillgelegtTests
 
             Assert.That(gesetzt, Is.TypeOf<Zustandssetzung.Gesetzt>(), $"Lauf {lauf}");
             Assert.That(ergebnis, Is.TypeOf<Aufgabenanlageergebnis.AufgabeAngelegt>().Or.TypeOf<Aufgabenanlageergebnis.StillgelegteZustaendige>(), $"Lauf {lauf}");
+            if (ergebnis is Aufgabenanlageergebnis.AufgabeAngelegt)
+            {
+                angelegt++;
+            }
+            else
+            {
+                abgewiesen++;
+            }
         }
 
+        Assert.That((anlegenZuerst, stillZuerst), Is.EqualTo((10, 10)), "beide Reihenfolgen laufen je zehnmal");
+        Assert.That(angelegt + abgewiesen, Is.EqualTo(20), "je Lauf genau eine Anlage, ausgewertet");
+        Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.Aufgabe;"), Is.EqualTo(aufgabenVorher + angelegt),
+            "genau die angelegten Aufgaben stehen in der Datenbank, keine für eine Abgewiesene");
         Assert.That(await welt.AnzahlEreignisseAsync(), Is.EqualTo(20), "ein Wechsel je Person");
     }
 
