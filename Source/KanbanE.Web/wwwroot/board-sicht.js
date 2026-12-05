@@ -229,7 +229,8 @@
   }
 
   // Der Fokus kehrt zum Kartenlink der Aufgabe zurück; der Vergleich läuft über die geprüfte Kennung, nie über einen Selektor aus der Adresse.
-  function fokussiereKarteDerAufgabe(aufgabe, fokusoptionen = {}) {
+  // `sichtbarMachen`: der Fokus ist in eine andere Bahn gewandert; der Kartenlink kommt dort ins Bild, aber nur so weit wie nötig (WCAG 2.4.7, 2.4.11).
+  function fokussiereKarteDerAufgabe(aufgabe, fokusoptionen = {}, sichtbarMachen = false) {
     const kartenlinks = Array.from(bahnenDomElement.querySelectorAll("a.karte-link"));
     const kartenlinkDomElement = kartenlinks.find(function (linkDomElement) {
       return linkDomElement.dataset.aufgabeLink === aufgabe;
@@ -240,6 +241,9 @@
     }
 
     kartenlinkDomElement.focus(fokusoptionen);
+    if (sichtbarMachen) {
+      kartenlinkDomElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   }
 
   async function oeffneZuletztBenutztes(kennung) {
@@ -1106,12 +1110,14 @@
     // Die Bahn zeichnet sich neu, ohne dass der Mensch gescrollt hat: der Fokus kehrt zurück, die Spalte bleibt, wo sie ist.
     if (stelle.aufgabe !== undefined) {
       if (zeigtEineBahnDieKarte(stelle.aufgabe)) {
-        fokussiereKarteDerAufgabe(stelle.aufgabe, { preventScroll: true });
+        // Bleibt die Karte in dieser Bahn, bleibt die Spalte, wo sie ist; wandert der Fokus in eine andere Bahn, kommt sie dort ins Bild.
+        const bleibtInDerBahn = bahnDomElement.querySelector('a.karte-link[data-aufgabe-link="' + stelle.aufgabe + '"]') !== null;
+        fokussiereKarteDerAufgabe(stelle.aufgabe, { preventScroll: true }, !bleibtInDerBahn);
         return;
       }
 
       // Die Karte hat die Bahn verlassen und ist noch nicht in ihrer neuen gezeichnet: bis dahin hält die Liste den Fokus, nie `body`.
-      folgenderFokus = stelle.aufgabe;
+      folgenderFokus = { aufgabe: stelle.aufgabe, spalte: bahnDomElement.dataset.spalte };
       bahnDomElement.querySelector(".karten").focus({ preventScroll: true });
       return;
     }
@@ -1126,16 +1132,18 @@
     return Array.from(bahnenDomElement.querySelectorAll("a.karte-link")).some(link => link.dataset.aufgabeLink === aufgabe);
   }
 
-  // Der Fokus folgt der Karte, solange er noch auf der Liste steht, die ihn übernommen hat; hat der Mensch ihn inzwischen anderswohin gesetzt, bleibt er dort.
+  // Der Fokus folgt der Karte, solange er noch auf der Liste steht, die ihn übernommen hat; hat der Mensch ihn inzwischen anderswohin gesetzt
+  // (auch auf die Liste einer anderen Spalte), bleibt er dort.
   function folgeDerKarteMitDemFokus() {
-    if (folgenderFokus === null || !zeigtEineBahnDieKarte(folgenderFokus)) {
+    if (folgenderFokus === null || !zeigtEineBahnDieKarte(folgenderFokus.aufgabe)) {
       return;
     }
 
     const aktiv = document.activeElement;
-    const stehtNochAufDerListe = aktiv === null || aktiv === document.body || aktiv.classList.contains("karten");
+    const stehtNochAufDerListe = aktiv === null || aktiv === document.body ||
+      (aktiv.classList.contains("karten") && aktiv.closest("section.bahn")?.dataset.spalte === folgenderFokus.spalte);
     if (stehtNochAufDerListe) {
-      fokussiereKarteDerAufgabe(folgenderFokus, { preventScroll: true });
+      fokussiereKarteDerAufgabe(folgenderFokus.aufgabe, { preventScroll: true }, true);
     }
 
     folgenderFokus = null;

@@ -23,7 +23,8 @@
 .ka .r0{display:flex;align-items:baseline;gap:6px;min-width:0}
 .ka .nr{flex:none;font-family:var(--kd-mono);font-size:12px;color:var(--kd-muted)}
 .ka .titel{min-width:0;font-weight:500;overflow-wrap:anywhere}
-.ka .karte-link{color:var(--kd-accent-ink);text-decoration:none;-webkit-user-drag:none}
+/* scroll-margin: wandert der Fokus zu einer fremd bewegten Karte, kommt sie samt Fokusring (2 px Abstand, 2 px Linie) ins Bild. */
+.ka .karte-link{color:var(--kd-accent-ink);text-decoration:none;-webkit-user-drag:none;scroll-margin:6px}
 .ka .karte-link .titel{text-decoration:underline;text-underline-offset:2px}
 .ka .karte-link:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
 @media (pointer:coarse){.ka .karte-link{min-height:var(--kd-ziel);align-items:center}}
