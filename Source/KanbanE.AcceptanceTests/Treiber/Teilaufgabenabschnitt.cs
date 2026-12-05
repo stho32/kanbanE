@@ -90,6 +90,53 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
     public async Task ZeigtZeilenAsync(params string[] texte) =>
         await Assertions.Expect(Zeilen.Locator(".teilaufgaben-text")).ToHaveTextAsync(texte);
 
+    // Scrollt den Bereich des Fensters so, dass das Kästchen der Zeile bündig am Rand liegt, an dem es nach dem Tab-Sprung dorthin läge:
+    // am unteren bei Tab vorwärts, am oberen (unter der Reiterleiste) bei Umschalt+Tab rückwärts.
+    public Task RueckeKaestchenAnDenRandAsync(string text, bool anDenOberenRand)
+    {
+        var ausrichtung = "end";
+        if (anDenOberenRand)
+        {
+            ausrichtung = "start";
+        }
+
+        return ZeileMit(text).Locator("input[type=checkbox]").EvaluateAsync("(kaestchen, block) => kaestchen.scrollIntoView({ block })", ausrichtung);
+    }
+
+    public Task FokussiereKaestchenOhneScrollenAsync(string text) =>
+        ZeileMit(text).Locator("input[type=checkbox]").EvaluateAsync("kaestchen => kaestchen.focus({ preventScroll: true })");
+
+    // Das fokussierte Element liegt im scrollenden Bereich des Fensters unterhalb der haftenden Reiterleiste und ist an seinem Mittelpunkt
+    // das oberste Element (nichts verdeckt es); seine Ränder liegen im Bereich (WCAG 2.4.7 und 2.4.11).
+    public async Task FokusZielIstSichtbarAsync(string wann)
+    {
+        var lage = await seite.EvaluateAsync<JsonElement>("""
+            () => {
+              const ziel = document.activeElement;
+              const bereich = ziel.closest(".aufgabe-rolle").getBoundingClientRect();
+              const band = document.querySelector(".ansichten-band");
+              const obergrenze = Math.max(0, bereich.top, band === null ? 0 : band.getBoundingClientRect().bottom);
+              const rechteck = ziel.getBoundingClientRect();
+              const oben = document.elementFromPoint(rechteck.left + rechteck.width / 2, rechteck.top + rechteck.height / 2);
+              return {
+                kennung: ziel.id || ziel.tagName,
+                band: band === null ? null : [band.getBoundingClientRect().top, band.getBoundingClientRect().bottom],
+                bereich: [bereich.top, bereich.bottom],
+                oben: rechteck.top, unten: rechteck.bottom, obergrenze: obergrenze, untergrenze: Math.min(bereich.bottom, window.innerHeight),
+                zuoberst: oben === ziel
+              };
+            }
+            """);
+        var oben = lage.GetProperty("oben").GetDouble();
+        var unten = lage.GetProperty("unten").GetDouble();
+        var obergrenze = lage.GetProperty("obergrenze").GetDouble();
+        var untergrenze = lage.GetProperty("untergrenze").GetDouble();
+        var beschreibung = $"{wann}: Ziel {oben:F0}…{unten:F0}, sichtbarer Bereich {obergrenze:F0}…{untergrenze:F0} (Fenster {lage.GetProperty("bereich")}, Leiste {lage.GetProperty("band")})";
+        Assert.That(oben, Is.GreaterThanOrEqualTo(obergrenze), beschreibung + " (Ziel liegt unter der Reiterleiste)");
+        Assert.That(unten, Is.LessThanOrEqualTo(untergrenze), beschreibung + " (Ziel liegt unter dem Fensterrand)");
+        Assert.That(lage.GetProperty("zuoberst").GetBoolean(), Is.True, beschreibung + " (Mittelpunkt verdeckt)");
+    }
+
     public Task FokussiereKaestchenAsync(string text) => ZeileMit(text).Locator("input[type=checkbox]").FocusAsync();
 
     public async Task KaestchenIstFokussiertAsync(string text) =>
@@ -210,7 +257,15 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
 
     public async Task<bool[]> ErledigtAsync() => await Zeilen.Locator("input[type=checkbox]").EvaluateAllAsync<bool[]>("e => e.map(x => x.checked)");
 
-    public async Task ZaehlerZeigtAsync(string text) => await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-zaehler")).ToHaveTextAsync(text);
+    public async Task ZaehlerZeigtAsync(string text) =>
+        await Assertions.Expect(Abschnitt.Locator("#aufgabe-teilaufgaben-zaehler [aria-hidden=true]")).ToHaveTextAsync(text);
+
+    // Was der Barrierefreiheitsbaum vom Zähler liefert: die ausgeschriebene Fassung, nicht „2/4“.
+    public async Task ZaehlerHatDenZugaenglichenNamenAsync(string name)
+    {
+        var zaehler = Abschnitt.Locator("#aufgabe-teilaufgaben-zaehler");
+        await Assertions.Expect(zaehler).ToMatchAriaSnapshotAsync($"- text: {name}");
+    }
 
     public async Task ZeigtLeerzustandAsync() => await Assertions.Expect(Abschnitt.Locator(".teilaufgaben-leer")).ToHaveTextAsync("Noch keine Teilaufgaben.");
 

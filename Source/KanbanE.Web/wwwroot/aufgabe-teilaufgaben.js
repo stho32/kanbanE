@@ -196,9 +196,15 @@
     const titelDomElement = document.createElement("h3");
     titelDomElement.id = "aufgabe-teilaufgaben-titel";
     titelDomElement.textContent = WORTLAUT.titel;
+    // Sichtbar „2/4“, im Barrierefreiheitsbaum „2 von 4 erledigt“.
     const zaehlerDomElement = document.createElement("span");
     zaehlerDomElement.className = "teilaufgaben-zaehler";
     zaehlerDomElement.id = "aufgabe-teilaufgaben-zaehler";
+    const zaehlerKurzDomElement = document.createElement("span");
+    zaehlerKurzDomElement.setAttribute("aria-hidden", "true");
+    const zaehlerLangDomElement = document.createElement("span");
+    zaehlerLangDomElement.className = "nur-ansage";
+    zaehlerDomElement.append(zaehlerKurzDomElement, zaehlerLangDomElement);
     kopfDomElement.append(titelDomElement, zaehlerDomElement);
     if (!zustand.darfBearbeiten) {
       const nurLesenDomElement = document.createElement("span");
@@ -337,7 +343,9 @@
     }
 
     const erledigte = zustand.zeilen.filter(zeile => zeile.erledigt).length;
-    teil("aufgabe-teilaufgaben-zaehler").textContent = erledigte + "/" + zustand.zeilen.length;
+    const zaehlerDomElement = teil("aufgabe-teilaufgaben-zaehler");
+    zaehlerDomElement.firstElementChild.textContent = erledigte + "/" + zustand.zeilen.length;
+    zaehlerDomElement.lastElementChild.textContent = erledigte + " von " + zustand.zeilen.length + " erledigt";
     zeichneEntwurfshinweis();
     zeichneAusblendung(zustand.zeilen.length - sichtbare.length);
     const listeplatzDomElement = teil("aufgabe-teilaufgaben-listenplatz");
@@ -359,6 +367,7 @@
     return zustand.zeilen.filter(zeile => !wirdAusgeblendet(zeile));
   }
 
+  // Eine Zeile mit Meldung (nicht bestätigtes Abhaken) bleibt stehen: nur an ihr sind Meldung und „Erneut versuchen“ erreichbar.
   function wirdAusgeblendet(zeile) {
     return zustand.blendetErledigteAus && zeile.erledigt && zustand.entwurf?.id !== zeile.id && !zeile.meldung;
   }
@@ -367,7 +376,6 @@
     const hinweisDomElement = teil("aufgabe-teilaufgaben-hinweis");
     if (zustand.blendetErledigteAus) {
       hinweisDomElement.setAttribute("aria-live", "off");
-  // Eine Zeile mit Meldung (nicht bestätigtes Abhaken) bleibt stehen: nur an ihr sind Meldung und „Erneut versuchen“ erreichbar.
     } else {
       hinweisDomElement.removeAttribute("aria-live");
     }
@@ -1449,14 +1457,6 @@
     zeichne(null);
   }
 
-  async function liesNach() {
-    const auftrag = zustand;
-    const bestaetigt = auftrag.bestaetigt;
-    const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
-    if (zustand !== auftrag || antwort.status !== 200) {
-      return;
-    }
-
   // Die wartenden Züge meinen „vor/hinter diesen sichtbaren Nachbarn“. Sie werden in ihrer Reihenfolge auf die Reihenfolge des Servers gelegt;
   // der Vorgänger, den jeder beim Senden trägt, folgt dem Stand, den der Server dann haben wird (auch nach einem Fremdzug einer ausgeblendeten Zeile).
   function legeZuegeAuf(zeilen) {
@@ -1485,6 +1485,14 @@
     return liste;
   }
 
+  async function liesNach() {
+    const auftrag = zustand;
+    const bestaetigt = auftrag.bestaetigt;
+    const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+    if (zustand !== auftrag || antwort.status !== 200) {
+      return;
+    }
+
     if (auftrag.bestaetigt !== bestaetigt) {
       liesNach();
       return;
@@ -1512,10 +1520,10 @@
     const nachbarn = zustand.zeilen.slice(stelle + 1).concat(zustand.zeilen.slice(0, stelle).reverse());
     const nachbar = nachbarn.find(zeile => sichtbare.includes(zeile));
     if (nachbar) {
-      return { art: "kaestchen-oder-zeile", id: nachbar.id };
+      return { art: "kaestchen-oder-zeile", id: nachbar.id, sichtbarMachen: true };
     }
 
-    return { art: "element", kennung: AUSBLENDSCHALTER };
+    return { art: "element", kennung: AUSBLENDSCHALTER, sichtbarMachen: true };
   }
 
   // Merkt das Ziel des Fokus so, dass es nach dem Neuzeichnen wieder gefunden wird: Eingabefeld und Entwurf mit Auswahl, Links nach ihrer Stelle im Text,
@@ -1593,6 +1601,12 @@
     const platz = zustand.platz;
     const domElement = findeFokusziel(ziel) || teil("aufgabe-teilaufgaben-eingabe") || platz.querySelector("button, a, input") || platz;
     domElement.focus({ preventScroll: true });
+    if (ziel.sichtbarMachen) {
+      // Ein Fokus, der wegen einer verschwundenen Zeile wandert, muss sichtbar unter der haftenden Reiterleiste ankommen (WCAG 2.4.7, 2.4.11);
+      // der scrollende Bereich hält dafür scroll-padding-top in der Höhe der Leiste.
+      domElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
     if (ziel.auswahl && typeof domElement.setSelectionRange === "function") {
       domElement.setSelectionRange(ziel.auswahl[0], ziel.auswahl[1]);
     }

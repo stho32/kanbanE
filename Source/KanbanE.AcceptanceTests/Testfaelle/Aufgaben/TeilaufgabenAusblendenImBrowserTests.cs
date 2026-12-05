@@ -409,6 +409,90 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         Assert.That(liste.SchreibendeAnfragen(), Has.Count.EqualTo(2));
     }
 
+    // Ein Mensch hakt mit der Tastatur die kurze Zeile ab, deren Kästchen am Rand des Fensters liegt (unten bei Tab vorwärts, oben bei Tab rückwärts). Das Ziel des Fokus muss danach
+    // sichtbar unter der haftenden Reiterleiste liegen und darf nicht verdeckt sein: vor der Serverantwort und danach (WCAG 2.4.7, 2.4.11).
+    [TestCase(360, true, false)]
+    [TestCase(360, false, true)]
+    [TestCase(320, true, true)]
+    [TestCase(320, false, false)]
+    public async Task K3_Wenn_mi_neben_einer_langen_Zeile_abhakt_dann_ist_das_Fokusziel_sichtbar_und_unverdeckt(int breite, bool langeZeileDavor, bool dunkel)
+    {
+        var lang = new string('W', 480);
+        var texte = new[] { "kurz", lang };
+        if (langeZeileDavor)
+        {
+            texte = [lang, "kurz"];
+        }
+
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        foreach (var text in texte)
+        {
+            await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, text);
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board",
+            new Darstellung(IstTouch: true, IstDunkel: dunkel));
+        var liste = seite.Teilaufgaben;
+        await seite.Aufgabenfenster.SetzeBreiteAsync(breite, 640);
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtAnzahlAsync(2);
+        using var antwortFreigeben = new SemaphoreSlim(0);
+        await liste.BeobachteAsync(0, async (_, _, _) =>
+        {
+            await antwortFreigeben.WaitAsync(TimeSpan.FromSeconds(15));
+            return null;
+        });
+
+        await liste.RueckeKaestchenAnDenRandAsync("kurz", anDenOberenRand: langeZeileDavor);
+        await liste.FokussiereKaestchenOhneScrollenAsync("kurz");
+        await liste.DrueckeAsync("Space");
+
+        await liste.ZeigtZeilenAsync(lang);
+        await liste.KaestchenIstFokussiertAsync(lang);
+        await liste.FokusZielIstSichtbarAsync("vor der Serverantwort");
+        antwortFreigeben.Release();
+        await WarteAufSchreibungenAsync(liste, 1);
+        await liste.FokusZielIstSichtbarAsync("nach der Serverantwort");
+    }
+
+    [Test]
+    public async Task K3_Wenn_mi_die_letzte_offene_Zeile_abhakt_dann_ist_der_Schalter_das_sichtbare_Fokusziel()
+    {
+        var lang = new string('W', 480);
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, lang, erledigt: true);
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "kurz");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board",
+            new Darstellung(IstTouch: true, IstDunkel: false));
+        var liste = seite.Teilaufgaben;
+        await seite.Aufgabenfenster.SetzeBreiteAsync(360, 640);
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtZeilenAsync("kurz");
+
+        await liste.RueckeKaestchenAnDenRandAsync("kurz", anDenOberenRand: false);
+        await liste.FokussiereKaestchenOhneScrollenAsync("kurz");
+        await liste.DrueckeAsync("Space");
+
+        await liste.ZeigtZeilenAsync();
+        await liste.AusblendschalterHatFokusAsync();
+        await liste.FokusZielIstSichtbarAsync("Schalter");
+    }
+
+    [Test]
+    public async Task K3_Wenn_Teilaufgaben_erledigt_sind_dann_nennt_der_Zaehler_sie_im_Barrierefreiheitsbaum_ausgeschrieben()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "A", erledigt: true);
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B", erledigt: true);
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "C");
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "D");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+
+        await liste.ZaehlerZeigtAsync("2/4");
+        await liste.ZaehlerHatDenZugaenglichenNamenAsync("2 von 4 erledigt");
+    }
+
     [TestCase(null)]
     [TestCase("Escape")]
     [TestCase("Enter")]

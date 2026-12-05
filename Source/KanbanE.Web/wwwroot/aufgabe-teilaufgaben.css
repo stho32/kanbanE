@@ -30,6 +30,7 @@
 .teilaufgaben-text a{color:var(--kd-accent-ink);text-decoration:underline}
 .teilaufgaben-kaestchen{width:var(--kd-ziel);height:var(--kd-ziel);margin:0;accent-color:var(--kd-accent-ink);cursor:pointer}
 .teilaufgaben-griff{cursor:grab;touch-action:none}
+.teilaufgaben-kaestchen,.teilaufgaben-ausblendschalter{scroll-margin:4px}
 .teilaufgaben-griff,.teilaufgaben-stift{padding:0}
 .teilaufgaben-lesemarke{grid-column:1 / 3;color:var(--kd-muted);font-size:12px}
 .teilaufgaben-neu{display:grid;gap:4px;max-width:480px;min-width:0}

@@ -13,8 +13,8 @@ internal sealed partial class AufgabeLesen
 
     public static string Fensteradresse(Guid aufgabe) => $"{Brett}/aufgabe/{aufgabe}";
 
-    public Task<Anmeldeseite> GegebenMiImBrowserAsync(string pfad = Brett, string zustand = "board") =>
-        ImBrowserAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, pfad, zustand);
+    public Task<Anmeldeseite> GegebenMiImBrowserAsync(string pfad = Brett, string zustand = "board", Darstellung? darstellung = null) =>
+        ImBrowserAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi, pfad, zustand, darstellung);
 
     // Die Antwort auf das erste Lesen der Aufgabe kommt erst nach der Verzögerung: wer den Kopf vorher als Gegeben nimmt, ohne ihn zu sehen, liest einen späteren Stand.
     public Task<Anmeldeseite> WennMiDasFensterMitSpaeterLeseantwortOeffnetAsync(Guid aufgabe, int millisekunden) =>
