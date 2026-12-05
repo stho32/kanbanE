@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using KanbanE.BL.Aufgaben.Teilaufgaben;
 
 namespace KanbanE.Web.Aufgaben;
@@ -6,7 +7,7 @@ namespace KanbanE.Web.Aufgaben;
 // Liest die Körper der Teilaufgabenwege mit drei Zuständen je Feld und ohne Jsonanfrage.Textfeld (Angriffsmatrix I0104 T1, T4, T5): fehlt = bleibt;
 // gesendet, aber ohne Lesart = der Code des Felds. Doppelte und unbekannte Felder sind keine Lesart; ungültiges Unicode lehnt die eine
 // JSON-Tür ab (ADR-0052), bevor ein Feld gelesen wird. Die Kennung ist eine Form, kein Text (P1, I5).
-internal static class Teilaufgabenanfrageleser
+internal static partial class Teilaufgabenanfrageleser
 {
     private const string Kennungsfeld = "id";
     private const string Textfeld = "text";
@@ -66,6 +67,137 @@ internal static class Teilaufgabenanfrageleser
         return new GelesenerKoerper<Teilaufgabenaenderung>(new Teilaufgabenaenderung(text.Wert, erledigt.Wert, nach.Wert, version.Wert), null);
     }
 
+    public const int HoechstensEintraege = 100;
+    private const string Listenfeld = "teilaufgaben";
+
+    // `{teilaufgaben: [{id, version}]}`: 1 bis 100 Einträge, jede Kennung in der Form 8-4-4-4-12, jeder Stand eine ganze Zahl ab 1 (im Mengenweg Pflicht), keine Doppelten
+    // (verglichen wird die Kennung, nicht ihr Text). Ein Eintrag, der nicht lesbar ist, weist die ganze Anfrage ab, bevor die Datenbank gefragt wird.
+    public static GelesenerKoerper<IReadOnlyList<Entfernungswunsch>> LiesEntfernen(byte[] koerper)
+    {
+        var eintraege = LiesListe(koerper);
+        if (eintraege is null)
+        {
+            return GelesenerKoerper<IReadOnlyList<Entfernungswunsch>>.Abgewiesen("anfrage.ungueltig");
+        }
+
+        var istJederEintragEinObjekt = eintraege.All(eintrag => eintrag.ValueKind == JsonValueKind.Object);
+        if (!istJederEintragEinObjekt)
+        {
+            return GelesenerKoerper<IReadOnlyList<Entfernungswunsch>>.Abgewiesen("anfrage.ungueltig");
+        }
+
+        var wuensche = new List<Entfernungswunsch>();
+        foreach (var eintrag in eintraege)
+        {
+            var felder = LiesObjektfelder(eintrag, [Kennungsfeld, Versionsfeld]);
+            if (felder is null)
+            {
+                return GelesenerKoerper<IReadOnlyList<Entfernungswunsch>>.Abgewiesen("anfrage.ungueltig");
+            }
+
+            var kennung = LiesKennung(felder);
+            if (!kennung.IstGesendet || kennung.IstUngueltig)
+            {
+                return GelesenerKoerper<IReadOnlyList<Entfernungswunsch>>.Abgewiesen("teilaufgabe.kennung-ungueltig");
+            }
+
+            var version = LiesVersion(felder);
+            if (!version.IstGesendet || version.IstUngueltig)
+            {
+                return GelesenerKoerper<IReadOnlyList<Entfernungswunsch>>.Abgewiesen("version.ungueltig");
+            }
+
+            wuensche.Add(new Entfernungswunsch(kennung.Wert!, version.Wert));
+        }
+
+        var hatDoppelte = wuensche.Select(wunsch => wunsch.Kennung.Wert).Distinct().Count() != wuensche.Count;
+        if (hatDoppelte)
+        {
+            return GelesenerKoerper<IReadOnlyList<Entfernungswunsch>>.Abgewiesen("anfrage.ungueltig");
+        }
+
+        return new GelesenerKoerper<IReadOnlyList<Entfernungswunsch>>(wuensche, null);
+    }
+
+    // `{teilaufgaben: ["<Kennung>", …]}`: 1 bis 100 Kennungen in der Form 8-4-4-4-12, keine Doppelten.
+    public static GelesenerKoerper<IReadOnlyList<Teilaufgabenkennung>> LiesWiederherstellen(byte[] koerper)
+    {
+        var eintraege = LiesListe(koerper);
+        if (eintraege is null)
+        {
+            return GelesenerKoerper<IReadOnlyList<Teilaufgabenkennung>>.Abgewiesen("anfrage.ungueltig");
+        }
+
+        var kennungen = new List<Teilaufgabenkennung>();
+        foreach (var eintrag in eintraege)
+        {
+            var kennung = Teilaufgabenkennung.Aus(TextOderNull(eintrag));
+            if (kennung is null)
+            {
+                return GelesenerKoerper<IReadOnlyList<Teilaufgabenkennung>>.Abgewiesen("teilaufgabe.kennung-ungueltig");
+            }
+
+            kennungen.Add(kennung);
+        }
+
+        var hatDoppelte = kennungen.Select(kennung => kennung.Wert).Distinct().Count() != kennungen.Count;
+        if (hatDoppelte)
+        {
+            return GelesenerKoerper<IReadOnlyList<Teilaufgabenkennung>>.Abgewiesen("anfrage.ungueltig");
+        }
+
+        return new GelesenerKoerper<IReadOnlyList<Teilaufgabenkennung>>(kennungen, null);
+    }
+
+    // Der Stand am `DELETE`: fehlt der Schlüssel, wird ohne Stand entfernt; jede andere Lesart des Schlüssels (leer, zweimal, mit Vorzeichen, Dezimalzahl, andere
+    // Schreibweise des Namens, Feldschreibweise `version[]`) ist ein Fehler, nie „der erste gewinnt“ und nie still ohne Stand (Angriffsmatrix I0198 P4, M18).
+    public static GelesenerKoerper<Entfernungswunsch> LiesEinzel(Teilaufgabenkennung kennung, IQueryCollection adresse)
+    {
+        var nennungen = adresse.Where(eintrag => IstVersionsname(eintrag.Key)).ToArray();
+        if (nennungen.Length == 0)
+        {
+            return new GelesenerKoerper<Entfernungswunsch>(new Entfernungswunsch(kennung, null), null);
+        }
+
+        var istEindeutig = nennungen.Length == 1 && nennungen[0].Key == Versionsfeld && nennungen[0].Value.Count == 1;
+        var text = nennungen[0].Value.ToString();
+        var istGanzzahl = istEindeutig && VersionImText().IsMatch(text) && int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _);
+        if (!istGanzzahl)
+        {
+            return GelesenerKoerper<Entfernungswunsch>.Abgewiesen("version.ungueltig");
+        }
+
+        return new GelesenerKoerper<Entfernungswunsch>(new Entfernungswunsch(kennung, int.Parse(text, System.Globalization.CultureInfo.InvariantCulture)), null);
+    }
+
+    private static bool IstVersionsname(string name) => VersionsnameMitRand().IsMatch(name);
+
+    // Das Objekt mit genau einem Feld `teilaufgaben`, das eine Liste von 1 bis 100 Elementen ist; sonst null.
+    private static List<JsonElement>? LiesListe(byte[] koerper)
+    {
+        var felder = LiesFelder(koerper, [Listenfeld]);
+        var istListe = felder is not null && felder.TryGetValue(Listenfeld, out var liste) && liste.ValueKind == JsonValueKind.Array;
+        if (!istListe)
+        {
+            return null;
+        }
+
+        var eintraege = felder![Listenfeld].EnumerateArray().Select(eintrag => eintrag.Clone()).ToList();
+        var istInDerGrenze = eintraege.Count is >= 1 and <= HoechstensEintraege;
+        if (!istInDerGrenze)
+        {
+            return null;
+        }
+
+        return eintraege;
+    }
+
+    [GeneratedRegex(@"\A[1-9][0-9]{0,9}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex VersionImText();
+
+    [GeneratedRegex(@"\A\s*version(\[\])?\s*\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex VersionsnameMitRand();
+
     private static Dictionary<string, JsonElement>? LiesFelder(byte[] koerper, string[] erlaubt)
     {
         using var dokument = Jsonanfrage.LiesObjekt(koerper);
@@ -74,8 +206,14 @@ internal static class Teilaufgabenanfrageleser
             return null;
         }
 
+        return LiesObjektfelder(dokument.RootElement, erlaubt);
+    }
+
+    // Doppelte und unbekannte Felder sind keine Lesart (null); die Werte werden geklont, damit sie das Dokument überleben.
+    private static Dictionary<string, JsonElement>? LiesObjektfelder(JsonElement objekt, string[] erlaubt)
+    {
         var felder = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-        foreach (var feld in dokument.RootElement.EnumerateObject())
+        foreach (var feld in objekt.EnumerateObject())
         {
             var istBekanntUndEinmalig = erlaubt.Contains(feld.Name, StringComparer.Ordinal) && felder.TryAdd(feld.Name, feld.Value.Clone());
             if (!istBekanntUndEinmalig)
