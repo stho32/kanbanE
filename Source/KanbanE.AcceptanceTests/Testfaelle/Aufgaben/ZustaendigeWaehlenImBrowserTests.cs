@@ -41,15 +41,17 @@ public sealed class ZustaendigeWaehlenImBrowserTests
         await fall.DannIstNochKeineAufgabeAngelegtAsync();
     }
 
-    [Test]
-    public async Task Wenn_mi_nach_der_Wahl_Enter_gedrueckt_haelt_dann_bleibt_der_Dialog_offen_und_erst_Strg_Enter_sendet()
+    [TestCase(null)]
+    [TestCase("Shift")]
+    [TestCase("Control")]
+    public async Task Wenn_mi_nach_der_Wahl_Enter_gedrueckt_haelt_dann_bleibt_der_Dialog_offen_und_erst_Strg_Enter_sendet(string? zwischentaste)
     {
         await using var fall = await ZustaendigeWaehlen.GegebenMiMitKollegenAsync();
         await fall.GegebenAnlegeanfragenWerdenGezaehltAsync();
         await fall.WennMiHinterIhrKuerzelTipptAsync(", ent");
         await fall.DannErscheinenDieDreiTrefferAsync();
 
-        await fall.WennMiDenErstenTrefferAktiviertUndEnterHaeltAsync(4);
+        await fall.WennMiDenErstenTrefferAktiviertUndEnterHaeltAsync(4, zwischentaste);
 
         await fall.DannIstDieAuswahlGeschlossenAsync("mi, entw, ");
         fall.DannWurdeNochNichtGesendet();
@@ -58,14 +60,16 @@ public sealed class ZustaendigeWaehlenImBrowserTests
         fall.DannWurdeGenauEinmalGesendet();
     }
 
-    [Test]
-    public async Task Wenn_mi_Esc_gedrueckt_haelt_dann_schliesst_nur_die_Auswahl_und_erst_ein_neuer_Druck_den_Dialog()
+    [TestCase(null)]
+    [TestCase("Shift")]
+    [TestCase("Control")]
+    public async Task Wenn_mi_Esc_gedrueckt_haelt_dann_schliesst_nur_die_Auswahl_und_erst_ein_neuer_Druck_den_Dialog(string? zwischentaste)
     {
         await using var fall = await ZustaendigeWaehlen.GegebenMiMitKollegenAsync();
         await fall.WennMiDasSuchstueckAnhaengtAsync("ent");
         await fall.DannErscheinenDieDreiTrefferAsync();
 
-        await fall.WennMiEscapeHaeltAsync(4);
+        await fall.WennMiEscapeHaeltAsync(4, zwischentaste);
 
         await fall.DannIstDieAuswahlGeschlossenAsync("mi, ent");
         await fall.WennMiEscapeDruecktAsync();

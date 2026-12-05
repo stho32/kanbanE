@@ -14,7 +14,7 @@ internal sealed class Zustaendigenauswahl(IPage seite)
     public Task EscapeAsync() => seite.Keyboard.PressAsync("Escape");
     public Task TabAsync() => seite.Keyboard.PressAsync("Tab");
     public Task EnterAsync() => seite.Keyboard.PressAsync("Enter");
-    public Task HalteEscapeAsync(int wiederholungen) => HalteTasteAsync("Escape", wiederholungen);
+    public Task HalteEscapeAsync(int wiederholungen, string? zwischentaste = null) => HalteTasteAsync("Escape", wiederholungen, zwischentaste);
     public Task KlickeAsync(string option) => Liste.GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
     public Task SetzeBreiteAsync(int breite) => seite.SetViewportSizeAsync(breite, 640);
 
@@ -49,19 +49,25 @@ internal sealed class Zustaendigenauswahl(IPage seite)
         await Feld.PressAsync("Enter");
     }
 
-    public async Task AktiviereErstenUndHalteEnterAsync(int wiederholungen)
+    public async Task AktiviereErstenUndHalteEnterAsync(int wiederholungen, string? zwischentaste = null)
     {
         await Feld.PressAsync("ArrowDown");
         await Assertions.Expect(Liste.GetByRole(AriaRole.Option).First).ToHaveAttributeAsync("aria-selected", "true");
-        await HalteTasteAsync("Enter", wiederholungen);
+        await HalteTasteAsync("Enter", wiederholungen, zwischentaste);
     }
 
     // Playwright setzt „repeat“ ab dem zweiten Niederdrücken derselben Taste, wie das Halten einer Taste es tut.
-    private async Task HalteTasteAsync(string taste, int wiederholungen)
+    // Mit zwischentaste wird sie nach dem ersten Niederdrücken gedrückt und losgelassen, während die gehaltene Taste unten bleibt.
+    private async Task HalteTasteAsync(string taste, int wiederholungen, string? zwischentaste)
     {
         for (var druck = 0; druck < wiederholungen; druck++)
         {
             await seite.Keyboard.DownAsync(taste);
+            if (druck == 0 && zwischentaste is not null)
+            {
+                await seite.Keyboard.DownAsync(zwischentaste);
+                await seite.Keyboard.UpAsync(zwischentaste);
+            }
         }
 
         await seite.Keyboard.UpAsync(taste);

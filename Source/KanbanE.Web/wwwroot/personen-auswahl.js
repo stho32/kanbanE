@@ -115,7 +115,7 @@
         return;
       }
 
-      vergissDieVerbrauchteTasteBeiNeuemTastendruck(ereignis);
+      vergissDieVerbrauchteTasteBeiNeuemDruckDerselbenTaste(ereignis);
       if (wiederholtDieVerbrauchteTaste(ereignis)) {
         ereignis.preventDefault();
         return;
@@ -133,9 +133,10 @@
     }
 
     // Eine Taste, die die Liste bedient hat (Enter wählt, Esc schließt), wirkt nur einmal: ihre Wiederholungen beim Halten
-    // erreichen nach dem Schließen weder das Senden noch das Schließen des Dialogs. Erst ein neuer Tastendruck gilt wieder.
-    function vergissDieVerbrauchteTasteBeiNeuemTastendruck(ereignis) {
-      if (!ereignis.repeat) {
+    // erreichen nach dem Schließen weder das Senden noch das Schließen des Dialogs. Die Merkung endet erst mit einem neuen
+    // Druck derselben Taste (Wiederholungen beim Halten sind keiner) — eine andere Taste, auch Shift oder Strg, ändert sie nicht.
+    function vergissDieVerbrauchteTasteBeiNeuemDruckDerselbenTaste(ereignis) {
+      if (!ereignis.repeat && ereignis.key === verbrauchteTaste) {
         verbrauchteTaste = null;
       }
     }
