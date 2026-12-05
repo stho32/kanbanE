@@ -66,6 +66,9 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
     public Task GegebenDiePersonenAsync(params Verzeichnisperson[] personen) =>
         Personenverzeichnisbestand.LegeAnAsync(_datenbank.Verbindungszeichenfolge, personen);
 
+    public Task BenenneAsync(string kuerzel, string name) =>
+        Personenverzeichnisbestand.BenenneAsync(_datenbank.Verbindungszeichenfolge, kuerzel, name);
+
     public Task GegebenNummeriertePersonenAsync(string namenspraefix, string kuerzelpraefix, int anzahl, string art) =>
         Personenverzeichnisbestand.LegeAnAsync(_datenbank.Verbindungszeichenfolge,
             Personenverzeichnisbestand.Nummeriert(namenspraefix, kuerzelpraefix, anzahl, art));
