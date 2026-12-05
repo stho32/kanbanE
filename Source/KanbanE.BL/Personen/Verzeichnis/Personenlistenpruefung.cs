@@ -11,10 +11,6 @@ public static class Personenlistenpruefung
     private const int KleinsteSuchlaenge = 0;
     private const string Mensch = "human";
     private const string Agent = "agent";
-    private const string MitAnmeldung = "mit-anmeldung";
-    private const string OhneAnmeldung = "ohne-anmeldung";
-    private const string Agenten = "agenten";
-    private const string Stillgelegte = "stillgelegte";
 
     public static Personenlistenpruefergebnis Pruefe(Lesewert q, Lesewert art, Lesewert filter, Lesewert seite, Lesewert proSeite)
     {
@@ -102,14 +98,13 @@ public static class Personenlistenpruefung
             return null;
         }
 
-        return filter.Text switch
+        // Ein leerer Filter ist wie keine Angabe: alle (Angriffsmatrix-I0233 L1).
+        if (filter.Text.Length == 0)
         {
-            MitAnmeldung => Personenfilter.MitAnmeldung,
-            OhneAnmeldung => Personenfilter.OhneAnmeldung,
-            Agenten => Personenfilter.Agenten,
-            Stillgelegte => Personenfilter.Stillgelegte,
-            _ => null
-        };
+            return Personenfilter.Alle;
+        }
+
+        return Personenfiltercodes.Lies(filter.Text);
     }
 
     private static int? LiesZahlInSpanne(Lesewert wert, int vorgabe, int groesste)

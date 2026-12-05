@@ -74,7 +74,7 @@ public class EineSeiteBenutzerApiTests
     public async Task Wenn_der_filter_ungueltig_ist_dann_400_filter_ungueltig_ohne_lesen_fuer_mi_und_den_superadmin_gleich()
     {
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
-        string[] ungueltig = ["?filter=x", "?filter=Agenten", "?filter=", "?filter=alle", "?filter=mit", "?filter=%00", "?filter=agenten%20",
+        string[] ungueltig = ["?filter=x", "?filter=Agenten", "?filter=Alle", "?filter=mit", "?filter=%00", "?filter=agenten%20",
             "?filter=mit-anmeldung&filter=ohne-anmeldung", "?filter=agenten&art=agent", "?filter=mit-anmeldung&art=human",
             "?filter=muss-passwort-aendern", "?filter=aktiv", "?filter=" + new string('a', 65), "?filter=agenten&filter=agenten"];
 
@@ -90,6 +90,31 @@ public class EineSeiteBenutzerApiTests
             != (400, "{\"fehler\":\"lesen.filter-ungueltig\"}", 400, "{\"fehler\":\"lesen.filter-ungueltig\"}")).Select(eintrag => eintrag.Abfrage), Is.Empty);
         Assert.That(Kuerzel(grossgeschriebenerSchluessel), Is.EqualTo(new[] { "entw" }), "der Schlüssel ist nicht von Groß- und Kleinschreibung abhängig");
         Assert.That(gelesen.Count(zeile => zeile.Ereignis == "personen.gelesen"), Is.EqualTo(1), "jede Abweisung liest nichts; nur das gültige Lesen steht im Protokoll");
+    }
+
+    [TestCase("")]
+    [TestCase("?filter=")]
+    [TestCase("?filter=alle")]
+    public async Task Wenn_der_filter_fehlt_leer_oder_alle_ist_dann_liefert_die_liste_alle_sechs_wie_ohne_angabe(string abfrage)
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+
+        var antwort = await verzeichnis.WennMiDieListeLiestAsync(abfrage);
+
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        Assert.That(Kuerzel(antwort), Is.EquivalentTo(new[] { "al", "entw", "jb", "mi", "pk", "sa" }));
+        Assert.That(PersonenApi.Zahl(antwort, "gesamt"), Is.EqualTo(6));
+    }
+
+    [Test]
+    public async Task Wenn_die_beschreibung_gelesen_wird_dann_nennt_sie_den_filter_und_seinen_fehlercode_am_listen_get()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+
+        var (parameter, fehlercodes) = await verzeichnis.BeschreibungDerListeAsync();
+
+        Assert.That(parameter, Does.Contain("filter"));
+        Assert.That(fehlercodes, Does.Contain("lesen.filter-ungueltig"));
     }
 
     [Test]

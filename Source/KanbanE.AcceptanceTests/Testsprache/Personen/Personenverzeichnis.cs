@@ -244,6 +244,17 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
         return codes;
     }
 
+    // Was die Beschreibung der Instanz zum Listen-GET nennt: die Namen der Abfrageparameter und die Fehlercodes der 400-Antwort.
+    public async Task<(IReadOnlyList<string> Parameter, IReadOnlyList<string> Fehlercodes)> BeschreibungDerListeAsync()
+    {
+        var antwort = await _instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/openapi.json", Cookie: CookieVonMi, Accept: "application/json"));
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var lesen = dokument.RootElement.GetProperty("paths").GetProperty(PersonenApi.Listenweg).GetProperty("get");
+        var parameter = lesen.GetProperty("parameters").EnumerateArray().Select(eintrag => eintrag.GetProperty("name").GetString() ?? "").ToList();
+        var beschreibung = lesen.GetProperty("responses").GetProperty("400").GetProperty("description").GetString() ?? "";
+        return (parameter, beschreibung.Split(" | "));
+    }
+
     public Task<IReadOnlyList<Personenzeile>> PersonenMitKuerzelAsync(string kuerzel) =>
         Benutzerbestand.PersonenMitKuerzelAsync(_datenbank.Verbindungszeichenfolge, kuerzel);
 

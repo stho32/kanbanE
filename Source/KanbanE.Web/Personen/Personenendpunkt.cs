@@ -25,8 +25,9 @@ internal static class Personenendpunkt
             .Beschreibe("Liest als angemeldeter Benutzer eine Seite der Personen der Instanz, nach Name und Kürzel geordnet.")
             .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name und Kürzel.")
             .Abfrage("art", "Optional „human“ oder „agent“; ohne Angabe beide Arten. Nicht zusammen mit „filter“.")
-            .Abfrage("filter", "Optional „mit-anmeldung“, „ohne-anmeldung“, „agenten“ oder „stillgelegte“; die vier Filter zerlegen die Menge " +
-                "(jede Person steht in genau einem), ohne Angabe alle. Nicht zusammen mit „art“.")
+            .Abfrage("filter", "Optional " + string.Join(", ", Personenfiltercodes.Zerlegende.Select(code => $"„{code}“")) +
+                " oder „alle“; die vier Filter zerlegen die Menge (jede Person steht in genau einem), ohne Angabe, leer oder „alle“ gilt alle. " +
+                "Nicht zusammen mit „art“.")
             .Abfragezahl("seite", "Seitennummer 1 bis 1000 (Vorgabe 1).")
             .Abfragezahl("proSeite", "1 bis 100 Personen je Seite (Vorgabe 40).")
             .Produces<Personenlistenantwort>()
@@ -88,15 +89,15 @@ internal static class Personenendpunkt
         return OhneArtfilter;
     }
 
-    private static string FilterAlsText(Personenfilter filter) => filter switch
+    private static string FilterAlsText(Personenfilter filter)
     {
-        Personenfilter.Alle => OhneArtfilter,
-        Personenfilter.MitAnmeldung => "mit-anmeldung",
-        Personenfilter.OhneAnmeldung => "ohne-anmeldung",
-        Personenfilter.Agenten => "agenten",
-        Personenfilter.Stillgelegte => "stillgelegte",
-        _ => throw new ArgumentOutOfRangeException(nameof(filter), filter, "Unbekannter Filter der Personenliste.")
-    };
+        if (filter == Personenfilter.Alle)
+        {
+            return OhneArtfilter;
+        }
+
+        return Personenfiltercodes.Code(filter);
+    }
 
     private static string FehlercodeAus(Personenlistenformgrund grund) => grund switch
     {

@@ -83,10 +83,22 @@ public sealed class PersonenlistenpruefungTests
         Assert.That(Pruefe(null, art, null, null), Is.EqualTo(Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Art)));
     }
 
-    [Test]
-    public void Wenn_kein_filter_angegeben_ist_dann_gilt_alle()
+    // Matrix L1 (Angriffsmatrix-I0233): „filter= leer / alle“ liefert alle Personen, wie ohne Angabe.
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("alle")]
+    public void Wenn_kein_filter_leer_oder_alle_angegeben_ist_dann_gilt_alle(string? filter)
     {
-        Assert.That(PruefeMitFilter(null, null).Form?.Filter, Is.EqualTo(Personenfilter.Alle));
+        Assert.That(PruefeMitFilter(null, filter).Form?.Filter, Is.EqualTo(Personenfilter.Alle));
+    }
+
+    [TestCase("Alle")]
+    [TestCase("ALLE")]
+    [TestCase(" alle")]
+    [TestCase("alle ")]
+    public void Wenn_alle_anders_geschrieben_ist_dann_ist_der_filter_ungueltig(string filter)
+    {
+        Assert.That(PruefeMitFilter(null, filter), Is.EqualTo(Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Filter)));
     }
 
     [TestCase("mit-anmeldung", Personenfilter.MitAnmeldung)]
@@ -100,9 +112,7 @@ public sealed class PersonenlistenpruefungTests
 
     [TestCase("Agenten")]
     [TestCase("AGENTEN")]
-    [TestCase("alle")]
     [TestCase("x")]
-    [TestCase("")]
     [TestCase(" agenten")]
     [TestCase("agenten ")]
     [TestCase("agent")]
@@ -125,6 +135,8 @@ public sealed class PersonenlistenpruefungTests
     [TestCase("agent", "agenten")]
     [TestCase("human", "mit-anmeldung")]
     [TestCase("agent", "stillgelegte")]
+    [TestCase("agent", "alle")]
+    [TestCase("human", "")]
     public void Wenn_filter_und_art_zusammen_kommen_dann_ist_der_filter_ungueltig_weil_eine_anfrage_eine_lesart_hat(string art, string filter)
     {
         Assert.That(PruefeMitFilter(art, filter), Is.EqualTo(Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Filter)));
