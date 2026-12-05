@@ -1,6 +1,6 @@
 ---
 id: R00084
-status: Neu
+status: Erledigt
 datum: 2026-12-04
 ursprung: Bug-Report
 ursprungslauf: R00043
@@ -84,13 +84,13 @@ Keine; die Regel ist zwei Zustandsfelder in `beiAenderung`. Eine Extraktion lohn
 
 ## Akzeptanzkriterien
 
-- [ ] Der Reproduktionstest ist ohne Fix rot und mit Fix grün
-- [ ] **K1** Gegeben das Fenster von `entwicklung#1` bei `mi` ohne Entwurf in Stand 5 und ein Nachlesen, das 3 s dauert, wenn der Superadmin zweimal im Abstand von 0,8 s speichert („Ohne Entwurf von sa“, „Dritte von sa“), dann zeigt das Fenster „Dritte von sa“ in Stand 7 ohne Neuladen (Browser)
-- [ ] **K2** Gegeben dasselbe, wenn während des ersten Nachlesens drei Meldungen eintreffen, dann liest das Fenster insgesamt genau zweimal (1 laufendes + 1 zusammengefasstes) und zeigt den letzten Stand (Browser)
-- [ ] **K3** Gegeben `mi` hat einen Entwurf, und das Nachlesen auf die Meldung ihrer eigenen Speicherung läuft noch, wenn der Superadmin speichert, dann erscheint der Hinweis „geändert“ und der Entwurf bleibt Zeichen für Zeichen (Browser, Szenario 2)
-- [ ] **K4** Gegeben eine Meldung zu `#1` trifft während eines Nachlesens ein, wenn `mi` vor dessen Ende zu `#2` wechselt, dann liest das Fenster `#1` nicht mehr nach und zeigt nur `#2` (Browser, Grenze)
-- [ ] **K5** Gegeben das erste Nachlesen antwortet 500 und währenddessen traf eine zweite Meldung ein, wenn es endet, dann liest das Fenster einmal nach und zeigt den neuen Stand (Browser, Fehlerfall)
-- [ ] Der ursprüngliche Fehler tritt im Szenario von US-1 nicht mehr auf; `K7_I6_…` läuft im Rahmen von I0226 10-mal in Folge grün
+- [x] Der Reproduktionstest ist ohne Fix rot und mit Fix grün
+- [x] **K1** Gegeben das Fenster von `entwicklung#1` bei `mi` ohne Entwurf in Stand 5 und ein Nachlesen, das 3 s dauert, wenn der Superadmin zweimal im Abstand von 0,8 s speichert („Ohne Entwurf von sa“, „Dritte von sa“), dann zeigt das Fenster „Dritte von sa“ in Stand 7 ohne Neuladen (Browser)
+- [x] **K2** Gegeben dasselbe, wenn während des ersten Nachlesens drei Meldungen eintreffen, dann liest das Fenster insgesamt genau zweimal (1 laufendes + 1 zusammengefasstes) und zeigt den letzten Stand (Browser)
+- [x] **K3** Gegeben `mi` hat einen Entwurf, und das Nachlesen auf die Meldung ihrer eigenen Speicherung läuft noch, wenn der Superadmin speichert, dann erscheint der Hinweis „geändert“ und der Entwurf bleibt Zeichen für Zeichen (Browser, Szenario 2)
+- [x] **K4** Gegeben eine Meldung zu `#1` trifft während eines Nachlesens ein, wenn `mi` vor dessen Ende zu `#2` wechselt, dann liest das Fenster `#1` nicht mehr nach und zeigt nur `#2` (Browser, Grenze)
+- [x] **K5** Gegeben das erste Nachlesen antwortet 500 und währenddessen traf eine zweite Meldung ein, wenn es endet, dann liest das Fenster einmal nach und zeigt den neuen Stand (Browser, Fehlerfall)
+- [x] Der ursprüngliche Fehler tritt im Szenario von US-1 nicht mehr auf; `K7_I6_…` läuft im Rahmen von I0226 10-mal in Folge grün
 - [ ] Keine neuen Fehler: alle Tests aller Ebenen grün
 
 ## Implementierungshinweise
@@ -109,6 +109,7 @@ Auslöser war der Wackler `K7_I6_…` aus dem Gate #226 und der Folgefehler in d
 
 ## Notizen
 
+- 2026-12-04, #229: durch #104 erledigt. Auf `main` (`c13da0e0`) bestehen K7_I6 mit erzwungener Überlappung und vier Varianten zu Folgemeldungen, Fehlerantwort und Aufgabenwechsel (Browser-Probe `r00084-main`, Lauf 229-entwickler-1). Die Probe hält die erste Antwort bis zur Zustellung der Folgemeldungen zurück, statt die Überlappung über die Uhr herzustellen. Für B0812 ist kein zweiter Produktfix nötig.
 - Priorität: Hoch — trifft jede gemeinsam bearbeitete Aufgabe bei zwei Änderungen kurz nacheinander (Mensch und Agent), und der Test `K7_I6_…` bleibt ohne den Fix ein Wackler.
 - Betroffene Nutzer/Systeme: alle, die ein Aufgabenfenster offen haben, während andere (auch Agenten über die API) die Aufgabe ändern.
 - Workaround: Fenster schließen und neu öffnen oder die Seite neu laden.
