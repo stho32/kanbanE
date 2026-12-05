@@ -283,7 +283,7 @@ public sealed class TeilaufgabenWiederherstellenTests
     }
 
     [Test]
-    public async Task S7_M8_Wenn_die_dritte_Kennung_beim_Einfuegen_mit_einer_anderen_Aufgabe_kollidiert_dann_ist_nichts_der_ersten_zwei_geschrieben()
+    public async Task S7_M8_B2_Wenn_die_dritte_Kennung_beim_Einfuegen_mit_einer_anderen_Aufgabe_kollidiert_dann_sind_zwei_Zeilen_eingefuegt_und_nichts_bleibt()
     {
         await using var welt = await Teilaufgabenwelt.AnlegenAsync();
         var b1 = await welt.LegeAnUndLiesAsync(welt.Mi, welt.Login, "B1");
@@ -292,21 +292,25 @@ public sealed class TeilaufgabenWiederherstellenTests
         await welt.EntferneAsync(welt.Mi, welt.Login, [Teilaufgabenwelt.Wunsch(b1), Teilaufgabenwelt.Wunsch(b2), Teilaufgabenwelt.Wunsch(b3)]);
         welt.Verteiler.Meldungen.Clear();
         var vorher = await welt.GesamtstandAsync();
-        var haken = new Teilaufgabenhaken(VorDemSchreiben: async _ =>
-        {
-            var besetzt = await welt.LegeAnAsync(welt.Mi, welt.Zweite, "Fremde", b3);
-            Assert.That(besetzt, Is.TypeOf<Teilaufgabenergebnis.Angelegt>());
-        });
-        var nachBesetzen = vorher;
+        var sichtbarNachJederEinfuegung = new List<int>();
+        var haken = new Teilaufgabenhaken(
+            VorDemSchreiben: async _ =>
+            {
+                // Eingefügt wird absteigend nach der Nummer der Entfernung (B3, B2, B1): B1 ist die dritte Einfügung.
+                var besetzt = await welt.LegeAnAsync(welt.Mi, welt.Zweite, "Fremde", b1);
+                Assert.That(besetzt, Is.TypeOf<Teilaufgabenergebnis.Angelegt>());
+            },
+            NachJederEinfuegung: async _ => sichtbarNachJederEinfuegung.Add(await welt.ZaehleUnbestaetigteAsync(welt.Login)));
 
         var ergebnis = await welt.StelleWiederHerAsync(welt.Mi, welt.Login, [b1, b2, b3], haken);
-        nachBesetzen = await welt.GesamtstandAsync();
+        var nachBesetzen = await welt.GesamtstandAsync();
 
+        Assert.That(sichtbarNachJederEinfuegung, Is.EqualTo(new[] { 1, 2 }), "zwei Einfügungen gelingen, erst die dritte kollidiert");
         Assert.That(ergebnis, Is.EqualTo(new Teilaufgabenergebnis.KennungVergeben(new Aufgabenkennung(welt.Login))), "der 2627 wird gefangen, nie ein 500");
-        Assert.That(await welt.ReihenfolgeAsync(welt.Login), Is.Empty, "Rollback der ganzen Menge");
-        Assert.That(await welt.ReihenfolgeAsync(welt.Zweite), Is.EqualTo(new[] { "Fremde" }));
+        Assert.That(await welt.ReihenfolgeAsync(welt.Login), Is.Empty, "Rücksprung der zwei eingefügten Zeilen, keine Teilmenge");
         Assert.That((await welt.HistorieAsync(welt.Login)).Count(zeile => zeile.StartsWith("teilaufgabe.wiederhergestellt|", StringComparison.Ordinal)), Is.Zero);
         Assert.That(welt.Meldungen().Where(meldung => meldung.Contains(welt.Login.ToString())), Is.Empty);
+        Assert.That(await welt.ReihenfolgeAsync(welt.Zweite), Is.EqualTo(new[] { "Fremde" }));
         Assert.That(nachBesetzen, Is.Not.EqualTo(vorher), "Kontrolle: die zweite Aufgabe hat sich verändert, die erste nicht");
     }
 

@@ -183,6 +183,10 @@ internal sealed class Teilaufgabenwelt : IAsyncDisposable
         Assert.Fail("Kein Zugriff hängte innerhalb von 30 Sekunden an der Sperre der Aufgabe.");
     }
 
+    // Liest die Zeilen einer Aufgabe auch aus einer noch offenen Transaktion (Dirty Read): beweist, was zwischen zwei Schritten schon eingefügt ist.
+    public Task<int> ZaehleUnbestaetigteAsync(Guid aufgabe) =>
+        Datenbank.ZaehleAsync(Verbindung, $"SELECT COUNT(*) FROM dbo.AufgabeTeilaufgabe WITH (NOLOCK) WHERE AufgabeId = '{aufgabe}';");
+
     public Task<int> AnzahlAsync() => Datenbank.ZaehleAsync(Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeTeilaufgabe;");
 
     public async Task<string[]> HistorieAsync(Guid aufgabe)
