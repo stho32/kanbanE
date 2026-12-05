@@ -78,6 +78,10 @@ public sealed class EreignisinhalteTests
         await teilaufgabeAendern.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenkennung(zweiteTeilaufgabe), new Teilaufgabenaenderung(null, null, new Teilaufgabennach(null), null));
         await teilaufgabeAendern.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenkennung(teilaufgabe), new Teilaufgabenaenderung("Plan prüfen 2", true, null, null));
         await teilaufgabeAendern.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenkennung(teilaufgabe), new Teilaufgabenaenderung(null, false, null, null));
+        var entfernt = await new TeilaufgabenEntfernen(verbindung, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe),
+            [new Entfernungswunsch(new Teilaufgabenkennung(zweiteTeilaufgabe), null)]);
+        var wiederhergestellt = await new TeilaufgabenWiederherstellen(verbindung, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe),
+            [new Teilaufgabenkennung(zweiteTeilaufgabe)]);
         var ab = await new BenutzerAnlegen(repository, new GestelltesPasswortverfahren(), welt.Uhr)
             .AnlegenAsync(welt.Sa, new Benutzerrohangaben("anmeldung-ab2", "ab2", "Anna Berg", "Marke-7f3a-Passwort"));
         var setzen = new RechtSetzen(verbindung, welt.Uhr, verteiler);
@@ -97,6 +101,8 @@ public sealed class EreignisinhalteTests
         Assert.That(geaendert, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(entzogen, Is.TypeOf<Entzugsergebnis.Entzogen>());
         Assert.That(geloescht, Is.TypeOf<Loeschergebnis.Geloescht>());
+        Assert.That(entfernt, Is.TypeOf<Teilaufgabenergebnis.Entfernt>());
+        Assert.That(wiederhergestellt, Is.TypeOf<Teilaufgabenergebnis.Wiederhergestellt>());
         Assert.That(beschrieben, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
         Assert.That(felder, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
         Assert.That(herkunftGesetzt, Is.TypeOf<Aufgabenherkunftsergebnis.HerkunftGeaendert>());
@@ -107,7 +113,8 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
             "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
-            "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben"
+            "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
+            "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
             Is.EquivalentTo(new[] { Beschreibung, "Login reparieren", "Login absichern", "2026-12-24" }), "Text unverändert, Beschreibung ohne alten Wert");
@@ -129,6 +136,15 @@ public sealed class EreignisinhalteTests
             "gesetzt (neuer Wert) und entfernt (alter Wert) per Id der Anwendung");
         Assert.That(werte.Where(wert => wert.Art.StartsWith("teilaufgabe.", StringComparison.Ordinal)).Select(wert => wert.Json), Has.All.Matches<string>(wert => wert.Contains($"\"teilaufgabeId\":\"{teilaufgabe}\"") || wert.Contains($"\"teilaufgabeId\":\"{zweiteTeilaufgabe}\"")),
             "Teilaufgaben stehen per Kennung der Teilaufgabe, nie per Position");
+        var mengenwerte = werte.Where(wert => wert.Art is "teilaufgabe.entfernt" or "teilaufgabe.wiederhergestellt").ToArray();
+        Assert.That(mengenwerte.Select(wert => wert.Art), Is.EqualTo(new[] { "teilaufgabe.entfernt", "teilaufgabe.wiederhergestellt" }), "Positivkontrolle: beide Arten stehen im Verlauf");
+        foreach (var wert in mengenwerte)
+        {
+            using var dokument = JsonDocument.Parse(wert.Json);
+            Assert.That(dokument.RootElement.EnumerateObject().Select(feld => feld.Name).Order(StringComparer.Ordinal),
+                Is.EqualTo(new[] { "erledigt", "nach", "teilaufgabeId", "text", "version" }), $"{wert.Art}: Kennungen, Zahlen, Wahrheitswerte und der Text, nie eine Position ({wert.Json})");
+        }
+
         Assert.That(werte.Where(wert => wert.Art == "aufgabe.signal").Select(wert => wert.Json),
             Is.EqualTo(new[] { $"{{\"signalId\":{fragen}}}", $"{{\"signalId\":{fragen}}}" }), "gesetzt und zurückgenommen per Id der Identität");
     }
