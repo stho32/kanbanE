@@ -52,6 +52,14 @@ internal sealed class Personenmaske(IPage seite)
     }
     public ILocator Spaltenkoepfe => seite.Locator("#personen-liste [role=columnheader]:not([hidden])");
 
+    // Die Spaltenköpfe, wie sie ein Hilfsmittel sieht: GetByRole lässt alles aus, was aus dem Barrierefreiheitsbaum fällt (display:none).
+    public ILocator SpaltenkoepfeImBaum => seite.Locator("#personen-liste").GetByRole(AriaRole.Columnheader);
+
+    public ILocator Kopfzeile => seite.Locator("#personen-liste .personen-spalten");
+
+    public ILocator ZellenMitText(string kuerzel, string text) =>
+        ZeileMitKuerzel(kuerzel).GetByRole(AriaRole.Cell).Filter(new() { HasText = text });
+
     public ILocator Ueberschrift => seite.Locator("#personen-titel");
 
     public ILocator Erneutladen => seite.GetByRole(AriaRole.Button, new() { Name = "Erneut laden", Exact = true });
@@ -77,6 +85,8 @@ internal sealed class Personenmaske(IPage seite)
     }
 
     public Task ErwarteFenstertitelAsync(string titel) => Expect(seite).ToHaveTitleAsync(titel);
+
+    public async Task<float> BreiteDerKopfzeileAsync() => (await Kopfzeile.BoundingBoxAsync())?.Width ?? 0;
 
     public Task OeffneKontomenueAsync() => seite.Locator("#kontoknopf").ClickAsync();
 

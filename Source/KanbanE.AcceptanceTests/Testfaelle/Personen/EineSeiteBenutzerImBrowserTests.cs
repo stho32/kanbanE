@@ -267,6 +267,26 @@ public class EineSeiteBenutzerImBrowserTests
         await Expect(maske.KuerzelDerZeilen).ToHaveTextAsync(["pk"]);
     }
 
+    [Test]
+    public async Task Wenn_die_seite_schmal_ist_dann_bleiben_die_spaltenkoepfe_fuer_beide_rollen_im_barrierefreiheitsbaum_und_sind_nur_optisch_weg()
+    {
+        foreach (var alsSuperadmin in new[] { false, true })
+        {
+            await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+            await using var browser = await verzeichnis.MeldeImBrowserAnAsync(alsSuperadmin, false, 360);
+            var maske = browser.Personen;
+            await maske.OeffneUeberKontomenueAsync();
+            await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+            await Expect(maske.SpaltenkoepfeImBaum).ToHaveTextAsync(["Name", "Kürzel", "Art", "Anmeldung", "Aktionen"]);
+            Assert.That(await maske.BreiteDerKopfzeileAsync(), Is.LessThanOrEqualTo(1), "die Köpfe sind optisch nicht zu sehen");
+            await Expect(maske.ZellenMitText("entw", "Nicht anwendbar für Agenten")).ToHaveCountAsync(1);
+            await Expect(maske.ZellenMitText("pk", "ohne")).ToHaveCountAsync(1);
+            await Expect(maske.ZellenMitText("al", "gelöscht")).ToHaveCountAsync(1);
+            Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
+        }
+    }
+
     private static async Task AssertZusammenAsync(Personenmaske maske, string suchtext, string filter, string adresse)
     {
         await Expect(maske.Suchfeld).ToHaveValueAsync(suchtext);
