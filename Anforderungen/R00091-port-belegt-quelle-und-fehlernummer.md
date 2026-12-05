@@ -1,10 +1,10 @@
 ---
-id: R00090
+id: R00091
 status: Neu
 datum: 2026-12-05
 ---
 
-# R00090: Port belegt — Quelle und Fehlernummer melden
+# R00091: Port belegt — Quelle und Fehlernummer melden
 
 ## Beschreibung
 
@@ -87,7 +87,7 @@ Als Betreiber möchte ich auch dann die Quelle lesen, wenn der Port erst zwische
 
 In Klammern steht die vorgeschlagene Testebene, die endgültige nennt der entwickler im Bericht. Der Programmstart ist selbst das Verhalten (Exit-Code, stderr und Logzeile gibt es nur am Prozess), deshalb läuft K3 als Akzeptanztest gegen das echte Programm; die Vorprobe ist die Operation hinter dem dünnen Adapter `Program.cs` und läuft als Integrationstest. Kein Browser.
 
-### Vorprobe und TIME-WAIT (F0033)
+### Vorprobe und TIME-WAIT (F0034)
 
 - [ ] **K1 TIME-WAIT-Rest ist frei** (Integrationstest, Linux)
   - Gegeben ein Port P auf 127.0.0.1, an dem ein Listener eine Verbindung angenommen und die Serverseite zuerst geschlossen hat, danach Klient und Listener geschlossen: in `/proc/net/tcp` bzw. `/proc/net/tcp6` steht mindestens ein Eintrag mit lokalem Port P im Zustand `06` (TIME_WAIT) und keiner im Zustand `0A` (LISTEN). Wenn die Port-Vorprobe P prüft, je einmal mit `127.0.0.1`, `localhost`, `0.0.0.0` und `::`, dann meldet sie P frei. Der TIME-WAIT-Eintrag steht vor und nach jeder Prüfung.
@@ -98,7 +98,7 @@ In Klammern steht die vorgeschlagene Testebene, die endgültige nennt der entwic
   - Gegeben die Lage aus K1, und danach lauscht ein `TcpListener` auf 127.0.0.1 Port P. Wenn die Port-Vorprobe P mit `127.0.0.1` prüft, dann wirft sie die Startverweigerung mit Code 4 und dem Text `Port P auf 127.0.0.1 ist belegt.`
   - Heute: grün.
 
-### Quelle und Fehlernummer (F0034)
+### Quelle und Fehlernummer (F0035)
 
 - [ ] **K3 Vorprobe nennt Quelle und Fehlernummer** (Akzeptanztest, echtes Programm)
   - Gegeben eine leere Test-Datenbank und ein Prozess, der auf 127.0.0.1 Port P lauscht. Wenn kanbanE mit P startet, dann endet es mit Exit-Code 4, auf stderr steht genau eine Zeile `kanbanE: Start verweigert (4): Port P auf 127.0.0.1 ist belegt.`, und die eine Logzeile `start.verweigert` trägt `code` 4, `quelle` `vorprobe`, `socketfehler` `AddressAlreadyInUse`, `fehlernummer` gleich der Nummer, die ein zweiter Bind auf P im Test selbst liefert (unter Linux 98), und `ursache` gleich `Port P auf 127.0.0.1 ist belegt.`
@@ -127,15 +127,15 @@ In Klammern steht die vorgeschlagene Testebene, die endgültige nennt der entwic
 
 ### Ablauf
 
-Vorplanung aus der WBS (F0033: B0887, B0888; F0034: B0889–B0891); welche Bubbles es beim Bauen wirklich werden, entscheidet der entwickler.
+Vorplanung aus der WBS (F0034: B0891, B0892; F0035: B0893–B0895); welche Bubbles es beim Bauen wirklich werden, entscheidet der entwickler.
 
-1. **Regressionsschutz zuerst** (F0033)
-   - 1.1 Testhilfe: Port mit TIME-WAIT der Serverseite herstellen und den Zustand aus `/proc/net/tcp`/`tcp6` lesen (B0887)
-   - 1.2 Integrationstest über die vier Adressarten, mit Listener-Gegenprobe und Mutant (B0888)
-2. **Diagnose** (F0034)
-   - 2.1 Fehlernummer aus der Ausnahmekette lesen: erste `SocketException` → Socketfehler und Fehlernummer, sonst keine (B0889)
-   - 2.2 `StartVerweigertException.PortBelegt` nimmt die Quelle; die Vorprobe übergibt `vorprobe`, `Webanwendung.StarteAsync` übergibt `kestrel`; der Text bleibt (B0890)
-   - 2.3 `Startausgang` reicht die Diagnose durch; `Program.cs` schreibt die drei Felder nur, wenn sie da sind (B0891)
+1. **Regressionsschutz zuerst** (F0034)
+   - 1.1 Testhilfe: Port mit TIME-WAIT der Serverseite herstellen und den Zustand aus `/proc/net/tcp`/`tcp6` lesen (B0891)
+   - 1.2 Integrationstest über die vier Adressarten, mit Listener-Gegenprobe und Mutant (B0892)
+2. **Diagnose** (F0035)
+   - 2.1 Fehlernummer aus der Ausnahmekette lesen: erste `SocketException` → Socketfehler und Fehlernummer, sonst keine (B0893)
+   - 2.2 `StartVerweigertException.PortBelegt` nimmt die Quelle; die Vorprobe übergibt `vorprobe`, `Webanwendung.StarteAsync` übergibt `kestrel`; der Text bleibt (B0894)
+   - 2.3 `Startausgang` reicht die Diagnose durch; `Program.cs` schreibt die drei Felder nur, wenn sie da sind (B0895)
 
 ### Grobentwurf (Klassen-Entwurf ohne Implementierungen)
 
@@ -185,7 +185,7 @@ Nach Skill `test-pyramide` und der Regel „Interactor je Interaction, E2E nur f
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
 
-Auslöser ist ein Neustart, der zweimal mit „Port belegt“ scheiterte, obwohl kein Listener mehr da war. Die naheliegende Ursache (Bind ohne `ReuseAddress`) ist widerlegt. Die Meldung entsteht an zwei Stellen und sieht an beiden gleich aus. Wenn die Logzeile Quelle und Fehlernummer trägt, dann zeigt der nächste Fall, ob die Vorprobe oder der Webserver scheiterte und mit welchem Fehler. Damit lässt sich gezielt entscheiden, ob ein Wiederholen beim Binden (Variante 2) hilft oder ein fremder Listener im Spiel ist, statt auf Verdacht Wartezeiten einzubauen, die einen echten Konflikt verdecken. Der Test aus F0033 hält zugleich fest, dass TIME-WAIT-Reste die Vorprobe nicht aufhalten. So kann eine spätere Änderung an der Vorprobe genau diesen Fehler nicht unbemerkt einführen.
+Auslöser ist ein Neustart, der zweimal mit „Port belegt“ scheiterte, obwohl kein Listener mehr da war. Die naheliegende Ursache (Bind ohne `ReuseAddress`) ist widerlegt. Die Meldung entsteht an zwei Stellen und sieht an beiden gleich aus. Wenn die Logzeile Quelle und Fehlernummer trägt, dann zeigt der nächste Fall, ob die Vorprobe oder der Webserver scheiterte und mit welchem Fehler. Damit lässt sich gezielt entscheiden, ob ein Wiederholen beim Binden (Variante 2) hilft oder ein fremder Listener im Spiel ist, statt auf Verdacht Wartezeiten einzubauen, die einen echten Konflikt verdecken. Der Test aus F0034 hält zugleich fest, dass TIME-WAIT-Reste die Vorprobe nicht aufhalten. So kann eine spätere Änderung an der Vorprobe genau diesen Fehler nicht unbemerkt einführen.
 
 ## Missing-Docs
 
