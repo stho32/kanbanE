@@ -191,6 +191,32 @@ wirkung = "thema"
 thema = "Keys"
 flaeche = "browser"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/personen-auswahlsuche.js"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeWaehlenImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/personen-auswahlsuche.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/personen-auswahl.*"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeWaehlenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/kuerzelstueck.js"
+wirkung = "kern"
+direkt = ["ZustaendigeWaehlenImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/personen-auswahl.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/personen-auswahlsuche.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/personen-auswahlsuche.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/personen-auswahl.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/personen-auswahl.test.cjs"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/personen.*"
 wirkung = "thema"
 thema = "Personen"
@@ -307,6 +333,24 @@ wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
 direkt = ["KartenmetadatenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/aufgabe-neu.*"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeWaehlenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Zustaendigenauswahl.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeWaehlenImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Aufgaben/ZustaendigeWaehlen.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeWaehlenImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/aufgabe-*"
 wirkung = "thema"

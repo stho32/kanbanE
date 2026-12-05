@@ -41,6 +41,26 @@ FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", 
 
 
 class FallbuchTests(unittest.TestCase):
+    def test_zustaendigenauswahl_wird_auch_ohne_geaenderte_testklasse_gewaehlt(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        dateien = {
+            "Source/KanbanE.Web/wwwroot/personen-auswahl.js": None,
+            "Source/KanbanE.Web/wwwroot/personen-auswahlsuche.js": "personen-auswahlsuche.test.cjs",
+            "Source/KanbanE.Web/wwwroot/kuerzelstueck.js": "personen-auswahl.test.cjs",
+            "Source/KanbanE.Web/wwwroot/aufgabe-neu.js": None,
+            "Source/KanbanE.Web/wwwroot/personen-auswahl.css": None,
+        }
+        for datei, modultest in dateien.items():
+            with self.subTest(datei=datei):
+                plan = gate.auswahl([datei], klassen, regeln, zeiten, worker=1, ohne_kappung=True)
+                direkt = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"]
+                          if k["grund"].startswith("direkt")}
+                self.assertIn("ZustaendigeWaehlenImBrowserTests", direkt)
+                if modultest:
+                    self.assertIn(f"node --test Werkzeuge/Tests/{modultest}", plan["zusatz"])
+
     def test_fallbuch(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

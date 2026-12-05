@@ -58,6 +58,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public Aufgabendialog Aufgabendialog => _aufgabendialog;
 
+    internal Zustaendigenauswahl Zustaendigenauswahl => new(_seite);
+
     internal Signalansicht Signale => new(_seite);
 
     internal Klassenansicht Klassen => new(_seite);
