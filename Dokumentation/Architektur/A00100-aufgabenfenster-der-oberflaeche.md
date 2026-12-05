@@ -17,6 +17,7 @@ verwandt:
   - A00098
   - A00099
   - A00103
+  - A00104
 domaene: []
 ---
 
@@ -31,6 +32,7 @@ Das Fenster stellt eine Aufgabe als bearbeitbaren Dialog über dem Board dar.
 - eingehend: Adresse `#/board/<slug>/aufgabe/<guid>` aus dem Router der [Board-Sicht](A00030-board-sicht-der-oberflaeche.md) (`oeffne(slug, guid)`, `schliesse()`); Klick unter der Zugschwelle oder Enter auf einer Karte
 - eingehend: `kanbanE.aufgabenfenster.ansicht({name, zeige})` und `abschnitt({name, reihenfolge, zeige})` — Ansichten (I0100, I0113 …) und Abschnitte von „Inhalt“ (Felder I0101, Beschreibung I0102/I0103, Teilaufgaben I0104, Kommentare I0105, Herkunft I0108, Signale I0110) melden sich beim Rahmen an
 - ausgehend: `GET /api/aufgaben/{guid}` ([A00098](A00098-aufgabe-lesen.md)), `PATCH /api/aufgaben/{guid}` ([A00099](A00099-aufgabe-aendern.md)), `POST /api/boards/{slug}/bewegen` für die Spalte ([A00055](A00055-karte-bewegen.md))
+- ausgehend (geplant, ADR-0056): `POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern` ([A00104](A00104-teilaufgabe-ausgliedern.md)) aus dem Zeilenmenü der Teilaufgabe; Hinweis mit Verweis auf die neue Aufgabe, im Kopf der neuen Aufgabe „Ausgegliedert aus #…“
 - ausgehend: `Strom.beiEreignis("aufgabe.geaendert", …)` an [A00084](A00084-strom-anschluss-der-oberflaeche.md) — liest bei der eigenen Aufgabe nach, überschreibt nie einen Entwurf
 - ausgehend: Renderer-Ausgabe nur über die eine Senke ([A00083](A00083-markdown-renderer.md), [X00013](Aspekte/X00013-darstellung-fremden-textes.md)); jeder andere fremde Text als `textContent`
 
