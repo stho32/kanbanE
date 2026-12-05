@@ -360,13 +360,14 @@
   }
 
   function wirdAusgeblendet(zeile) {
-    return zustand.blendetErledigteAus && zeile.erledigt && zustand.entwurf?.id !== zeile.id;
+    return zustand.blendetErledigteAus && zeile.erledigt && zustand.entwurf?.id !== zeile.id && !zeile.meldung;
   }
 
   function zeichneEntwurfshinweis() {
     const hinweisDomElement = teil("aufgabe-teilaufgaben-hinweis");
     if (zustand.blendetErledigteAus) {
       hinweisDomElement.setAttribute("aria-live", "off");
+  // Eine Zeile mit Meldung (nicht bestätigtes Abhaken) bleibt stehen: nur an ihr sind Meldung und „Erneut versuchen“ erreichbar.
     } else {
       hinweisDomElement.removeAttribute("aria-live");
     }
@@ -1301,7 +1302,7 @@
 
     ohne.splice(nach, 0, zeile);
     zustand.zeilen = ohne;
-    zustand.reihe.push({ art: "verschieben", id: zeile.id, nach: vorgaenger });
+    zustand.reihe.push({ art: "verschieben", id: zeile.id, nach: vorgaenger, anker: { id: nachbarId, davor: davor } });
     const sichtbare = sichtbareZeilen();
     const stelle = sichtbare.indexOf(zeile) + 1;
     sageTeilaufgabenaktionAn(zeile, " an Stelle " + stelle + " von " + sichtbare.length);
@@ -1415,7 +1416,8 @@
       const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
       return !hatAktion && !lokal.ausstehend && eintrag.version > lokal.version;
     });
-    const behalteReihenfolge = zustand.reihe.some(aktion => aktion.art === "verschieben") || zustand.ziehen !== null;
+    const hatZug = zustand.reihe.some(aktion => aktion.art === "verschieben");
+    const behalteReihenfolge = zustand.ziehen !== null;
     const neu = server.map(function (eintrag) {
       const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
       const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
@@ -1427,7 +1429,9 @@
     });
     const ausstehende = zustand.zeilen.filter(zeile => zeile.ausstehend && !server.some(eintrag => eintrag.id === zeile.id));
     let reihenfolge = neu.concat(ausstehende);
-    if (behalteReihenfolge) {
+    if (hatZug) {
+      reihenfolge = legeZuegeAuf(reihenfolge);
+    } else if (behalteReihenfolge) {
       const bekannte = zustand.zeilen.filter(zeile => reihenfolge.some(eintrag => eintrag.id === zeile.id)).map(zeile => reihenfolge.find(eintrag => eintrag.id === zeile.id));
       const neuHinzu = reihenfolge.filter(eintrag => !bekannte.includes(eintrag));
       reihenfolge = bekannte.concat(neuHinzu);
@@ -1452,6 +1456,34 @@
     if (zustand !== auftrag || antwort.status !== 200) {
       return;
     }
+
+  // Die wartenden Züge meinen „vor/hinter diesen sichtbaren Nachbarn“. Sie werden in ihrer Reihenfolge auf die Reihenfolge des Servers gelegt;
+  // der Vorgänger, den jeder beim Senden trägt, folgt dem Stand, den der Server dann haben wird (auch nach einem Fremdzug einer ausgeblendeten Zeile).
+  function legeZuegeAuf(zeilen) {
+    const liste = zeilen.slice();
+    zustand.reihe.filter(aktion => aktion.art === "verschieben").forEach(function (zug) {
+      const von = liste.findIndex(zeile => zeile.id === zug.id);
+      if (von === -1) {
+        return;
+      }
+
+      const gezogene = liste.splice(von, 1)[0];
+      const nachbar = liste.findIndex(zeile => zeile.id === zug.anker.id);
+      if (nachbar === -1) {
+        liste.splice(von, 0, gezogene);
+        return;
+      }
+
+      let nach = nachbar;
+      if (!zug.anker.davor) {
+        nach += 1;
+      }
+
+      liste.splice(nach, 0, gezogene);
+      zug.nach = nach > 0 ? liste[nach - 1].id : null;
+    });
+    return liste;
+  }
 
     if (auftrag.bestaetigt !== bestaetigt) {
       liesNach();

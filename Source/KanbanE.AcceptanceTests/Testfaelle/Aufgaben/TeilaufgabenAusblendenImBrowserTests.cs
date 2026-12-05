@@ -326,6 +326,89 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtZeilenAsync("A", "X", "C", "B");
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task K3_Wenn_eine_fremde_Sitzung_einen_ausgeblendeten_Vorgaenger_verschiebt_dann_sendet_der_wartende_Zug_den_aktuellen_Vorgaenger(bool hinterD)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var a = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "A");
+        var x = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "X", erledigt: true);
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B");
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "Y", erledigt: true);
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "C");
+        var d = await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "D");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        using var antwortFreigeben = new SemaphoreSlim(0);
+        await liste.BeobachteAsync(0, async (_, nummer, _) =>
+        {
+            if (nummer == 1)
+            {
+                await antwortFreigeben.WaitAsync(TimeSpan.FromSeconds(15));
+            }
+
+            return null;
+        });
+
+        // Die erste Anlage hält die Sendereihe an; der Zug von C vor B wartet dahinter und trägt im Entwurf X als Vorgänger.
+        await liste.LegeAnAsync("E");
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D", "E");
+        await liste.FokussiereGriffAsync("C");
+        await liste.DrueckeAsync("Alt+ArrowUp");
+        await liste.ZeigtZeilenAsync("A", "C", "B", "D", "E");
+
+        // Vor dem Senden schiebt eine zweite Sitzung X hinter D (oder ganz nach vorn) und hakt D ab (das macht den fremden Stand sichtbar: D verschwindet).
+        var fremderZug = """{"nach":null}""";
+        var erwartet = new[] { "X", "A", "C", "B", "Y", "D", "E" };
+        if (hinterD)
+        {
+            fremderZug = $$"""{"nach":"{{d}}"}""";
+            erwartet = ["A", "C", "B", "Y", "D", "X", "E"];
+        }
+
+        Assert.That((await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, x, fremderZug)).Status, Is.EqualTo(200));
+        Assert.That((await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, d, """{"erledigt":true}""")).Status, Is.EqualTo(200));
+        await liste.ZeigtZeilenAsync("A", "C", "B", "E");
+        antwortFreigeben.Release();
+        await WarteAufSchreibungenAsync(liste, 2);
+
+        Assert.That(liste.Koerper().Single(koerper => koerper.TryGetProperty("nach", out _)).GetProperty("nach").GetString(), Is.EqualTo(a),
+            "C steht unmittelbar vor B, also hinter A: X ist inzwischen woanders.");
+        var texte = (await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung)).Split('~').Select(zeile => zeile.Split('|')[2]).ToArray();
+        Assert.That(texte, Is.EqualTo(erwartet));
+    }
+
+    [TestCase(Teilaufgabenausgang.Serverfehler)]
+    [TestCase(Teilaufgabenausgang.Abbruch)]
+    public async Task K3_Wenn_das_Abhaken_nicht_bestaetigt_wird_dann_bleiben_Meldung_und_Erneut_versuchen_trotz_Ausblenden_erreichbar(Teilaufgabenausgang ausgang)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "A");
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "B");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtZeilenAsync("A", "B");
+        await liste.BeobachteAsync(0, (_, nummer, _) => Task.FromResult<Teilaufgabenausgang?>(nummer == 1 ? ausgang : null));
+
+        await liste.DrueckeLeertasteAmKaestchenAsync("A");
+
+        const string meldung = "Das Speichern konnte nicht bestätigt werden. Die Sendereihe ist angehalten.";
+        await liste.ZeigtMeldungAnZeileAsync("A", meldung);
+        await liste.ZeigtZeilenAsync("A", "B");
+        await liste.ZeigtKnopfAsync("Erneut versuchen");
+        await liste.ZeigtAusgeblendetAsync(0);
+
+        await liste.KlickeAsync("Erneut versuchen");
+        await liste.ZeigtZeilenAsync("B");
+        await liste.ZeigtAusgeblendetAsync(1);
+        await Assert.ThatAsync(() => fall.TeilaufgabenzeilenVonAsync(fall.Rechnung), Does.Contain("|A|1|2").And.Contain("|B|0|1").After(10000, 50));
+        Assert.That(liste.SchreibendeAnfragen(), Has.Count.EqualTo(2));
+    }
+
     [TestCase(null)]
     [TestCase("Escape")]
     [TestCase("Enter")]
