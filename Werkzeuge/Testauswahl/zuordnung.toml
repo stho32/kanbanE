@@ -226,6 +226,7 @@ muster = "Source/KanbanE.Web/wwwroot/personen.*"
 wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
+direkt = ["EineSeiteBenutzerImBrowserTests", "PersonenImBrowserTests", "PersonZustandImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/fremdtext.js"
 wirkung = "thema"
