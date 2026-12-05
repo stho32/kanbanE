@@ -1,4 +1,3 @@
-using System.Text.Json;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Boards.Strom;
@@ -20,7 +19,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
     {
         Delegate oeffneStrom = OeffneAsync;
         app.MapGet(Route, oeffneStrom)
-            .Beschreibe("Liest Weckrufe für ein sichtbares Board als Ereignisstrom (text/event-stream); jede Meldung nennt Art, Nummer und Zeit.")
+            .Beschreibe(Strommeldung.Beschreibung())
             .Abfrage("board", "Adresse des Boards; genau einmal erforderlich.")
             .Produces<string>(200, "text/event-stream")
             .Fehler(400, "board.ungueltig").Fehler(403, "herkunft.unzulaessig").Fehler(404, "board.nicht-gefunden").Fehler(503, "strom.zu-viele");
@@ -135,7 +134,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
                         return grund;
                     }
 
-                    var rahmen = BildeMeldung(ereignis, slug);
+                    var rahmen = Strommeldung.Bilde(ereignis, slug);
                     if (rahmen is not null)
                     {
                         await SchreibeRahmenAsync(antwort, rahmen, ct);
@@ -181,26 +180,6 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
         }
 
         return null;
-    }
-
-    private static string? BildeMeldung(GeschriebenesEreignis ereignis, string slug)
-    {
-        var art = ereignis.Art;
-        var istBekannt = art is "info.geaendert" or "board.angelegt" or "aufgabe.angelegt" or "aufgabe.bewegt" or "aufgabe.umgeordnet"
-            or "recht.gewaehrt" or "recht.geaendert" or "recht.entzogen" or "aufgabe.geaendert" or "aufgabe.kommentiert";
-        if (!istBekannt)
-        {
-            return null;
-        }
-
-        var daten = JsonSerializer.Serialize(new { id = ereignis.Nr, art, board = slug, zeit = ereignis.Zeitpunkt });
-        var nenntDieAufgabe = art is "aufgabe.geaendert" or "aufgabe.kommentiert" && ereignis.AufgabeId is not null;
-        if (nenntDieAufgabe)
-        {
-            // Nur die Kennung: das Fenster liest selbst nach, was sich geändert hat (Angriffsmatrix I0102 F3).
-            daten = JsonSerializer.Serialize(new { id = ereignis.Nr, art, board = slug, zeit = ereignis.Zeitpunkt, aufgabe = ereignis.AufgabeId!.Value.ToString("D") });
-        }
-        return FormattableString.Invariant($"id: {ereignis.Nr}\nevent: {art}\ndata: {daten}\n\n");
     }
 
     // Der Schlussrahmen verrät nichts über das Board; die Oberfläche zeigt danach „Zugriff verloren“.

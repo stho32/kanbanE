@@ -21,10 +21,10 @@ public sealed class BoardInfostromTests
         {
             var gesetzt = await board.WennInfoGesetztWirdAsync(mi, """{"text":"Abschnitt für das Team"}""");
             Assert.That(gesetzt.Status, Is.EqualTo(200), gesetzt.Inhalt);
-            AssertWeckruf(await lies(), "info.geaendert");
+            AssertWeckruf(await lies(), "info.geaendert", ["id", "art", "board", "zeit"]);
             var bewegt = await board.WennEinClientBewegtAsync(mi, AufgabeAnlegen.Board, karte, ziel);
             Assert.That(bewegt.Status, Is.EqualTo(200), bewegt.Inhalt);
-            AssertWeckruf(await lies(), "aufgabe.bewegt");
+            AssertWeckruf(await lies(), "aufgabe.bewegt", ["id", "art", "board", "zeit", "aufgabe", "spalte", "vonSpalte"]);
         });
     }
 
@@ -167,11 +167,11 @@ public sealed class BoardInfostromTests
         return board.WennInfoereignisseGelesenWerdenAsync(cookie, _ => HalteStroemeAsync(board, cookie, anzahl - 1, pruefe));
     }
 
-    private static void AssertWeckruf(string daten, string art)
+    private static void AssertWeckruf(string daten, string art, string[] schluessel)
     {
         using var meldung = JsonDocument.Parse(daten);
         var weckruf = meldung.RootElement;
-        Assert.That(weckruf.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "id", "art", "board", "zeit" }));
+        Assert.That(weckruf.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(schluessel));
         Assert.That(weckruf.GetProperty("art").GetString(), Is.EqualTo(art));
         Assert.That(weckruf.GetProperty("board").GetString(), Is.EqualTo(AufgabeAnlegen.Board));
         Assert.That(weckruf.GetProperty("id").GetInt64(), Is.Positive);

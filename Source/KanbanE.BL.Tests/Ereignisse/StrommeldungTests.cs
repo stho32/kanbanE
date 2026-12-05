@@ -1,0 +1,124 @@
+using System.Text.Json;
+using KanbanE.BL.Ereignisse;
+
+namespace KanbanE.BL.Tests.Ereignisse;
+
+// Angriffsmatrix I0070 R1–R3: genau eine Felderliste je Art, nie ein Inhalt, fehlende Werte fallen weg.
+[TestFixture]
+public sealed class StrommeldungTests
+{
+    private static readonly DateTimeOffset Zeit = new(2026, 12, 5, 10, 0, 0, TimeSpan.Zero);
+    private static readonly Guid Aufgabe = Guid.Parse("0d9a3f10-7b6c-4c53-9a1d-2c2f4d0a1b11");
+
+    private static readonly (string Art, string[] Schluessel)[] FelderJeArt =
+    [
+        ("aufgabe.bewegt", ["id", "art", "board", "zeit", "aufgabe", "spalte", "vonSpalte"]),
+        ("aufgabe.umgeordnet", ["id", "art", "board", "zeit", "aufgabe", "spalte", "vonSpalte"]),
+        ("aufgabe.angelegt", ["id", "art", "board", "zeit", "aufgabe", "spalte"]),
+        ("aufgabe.geaendert", ["id", "art", "board", "zeit", "aufgabe"]),
+        ("aufgabe.kommentiert", ["id", "art", "board", "zeit", "aufgabe"]),
+        ("info.geaendert", ["id", "art", "board", "zeit"]),
+        ("board.angelegt", ["id", "art", "board", "zeit"]),
+        ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
+        ("recht.geaendert", ["id", "art", "board", "zeit"]),
+        ("recht.entzogen", ["id", "art", "board", "zeit"])
+    ];
+
+    // R1: je Art genau diese Schlüssel; Mutant „Titel dazu“ oder „Feld fehlt“ macht den Test rot.
+    [Test]
+    public void R1_Wenn_ein_Rahmen_gebaut_wird_dann_hat_jede_Art_genau_ihre_Felderliste()
+    {
+        foreach (var (art, schluessel) in FelderJeArt)
+        {
+            var daten = Daten(Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, art, Zeit, Aufgabe, 5, 3), "entwicklung"));
+            Assert.That(daten.EnumerateObject().Select(feld => feld.Name), Is.EqualTo(schluessel), art);
+        }
+    }
+
+    [Test]
+    public void R1_Wenn_die_Felderliste_abgefragt_wird_dann_stimmt_sie_mit_den_gebauten_Rahmen_ueberein()
+    {
+        foreach (var (art, schluessel) in FelderJeArt)
+        {
+            Assert.That(Strommeldung.Felder(art), Is.EqualTo(schluessel), art);
+        }
+
+        Assert.That(Strommeldung.Felder("aufgabe.unbekannt"), Is.Null);
+    }
+
+    [Test]
+    public void R2_Wenn_ein_Zug_gemeldet_wird_dann_sind_Aufgabe_Text_und_Spalten_Zahlen()
+    {
+        var daten = Daten(Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, "aufgabe.bewegt", Zeit, Aufgabe, 5, 3), "entwicklung"));
+
+        Assert.That(daten.GetProperty("aufgabe").ValueKind, Is.EqualTo(JsonValueKind.String));
+        Assert.That(daten.GetProperty("aufgabe").GetString(), Is.EqualTo("0d9a3f10-7b6c-4c53-9a1d-2c2f4d0a1b11"));
+        Assert.That(daten.GetProperty("spalte").ValueKind, Is.EqualTo(JsonValueKind.Number));
+        Assert.That(daten.GetProperty("spalte").GetInt32(), Is.EqualTo(5));
+        Assert.That(daten.GetProperty("vonSpalte").ValueKind, Is.EqualTo(JsonValueKind.Number));
+        Assert.That(daten.GetProperty("vonSpalte").GetInt32(), Is.EqualTo(3));
+    }
+
+    // R3: Altzeilen ohne Werte — kein „null“, keine 0, keine leere Kennung, keine Ausnahme.
+    [Test]
+    public void R3_Wenn_Werte_fehlen_dann_fallen_die_Felder_weg_und_der_Rahmen_bleibt_gueltig()
+    {
+        var ohneWerte = new (Guid? Aufgabe, int? Spalte, int? Von, string[] Erwartet)[]
+        {
+            (null, null, null, ["id", "art", "board", "zeit"]),
+            (Aufgabe, null, null, ["id", "art", "board", "zeit", "aufgabe"]),
+            (null, 5, 3, ["id", "art", "board", "zeit", "spalte", "vonSpalte"]),
+            (Aufgabe, 5, null, ["id", "art", "board", "zeit", "aufgabe", "spalte"]),
+            (Guid.Empty, 0, -1, ["id", "art", "board", "zeit"])
+        };
+
+        foreach (var art in new[] { "aufgabe.bewegt", "aufgabe.umgeordnet", "aufgabe.angelegt" })
+        {
+            foreach (var (aufgabe, spalte, von, erwartet) in ohneWerte)
+            {
+                var rahmen = Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, art, Zeit, aufgabe, spalte, von), "entwicklung");
+                var schluessel = Daten(rahmen).EnumerateObject().Select(feld => feld.Name).ToArray();
+                var erlaubt = Strommeldung.Felder(art)!;
+                Assert.That(schluessel, Is.EqualTo(erwartet.Where(erlaubt.Contains).ToArray()), $"{art} {aufgabe} {spalte} {von}");
+                Assert.That(rahmen, Does.Not.Contain("null").And.Not.Contain("00000000-0000"));
+            }
+        }
+    }
+
+    [Test]
+    public void Wenn_eine_Art_nicht_im_Strom_vorkommt_dann_gibt_es_keinen_Rahmen()
+    {
+        Assert.That(Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, "aufgabe.unbekannt", Zeit, Aufgabe, 5, 3), "entwicklung"), Is.Null);
+    }
+
+    [Test]
+    public void Der_Rahmen_ist_ein_Block_aus_id_event_und_einer_data_Zeile()
+    {
+        var rahmen = Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, "aufgabe.angelegt", Zeit, Aufgabe, 5), "entwicklung")!;
+
+        var zeilen = rahmen.Split('\n');
+        Assert.That(zeilen[0], Is.EqualTo("id: 7"));
+        Assert.That(zeilen[1], Is.EqualTo("event: aufgabe.angelegt"));
+        Assert.That(zeilen[2], Does.StartWith("data: {"));
+        Assert.That(zeilen[3..], Is.EqualTo(new[] { "", "" }));
+    }
+
+    [Test]
+    public void Die_Beschreibung_nennt_jede_Art_mit_genau_ihrer_Felderliste()
+    {
+        var beschreibung = Strommeldung.Beschreibung();
+
+        foreach (var (art, schluessel) in FelderJeArt.Where(eintrag => eintrag.Schluessel.Length > 4))
+        {
+            Assert.That(beschreibung, Does.Contain($"{art}: {string.Join(", ", schluessel[4..])}"), art);
+        }
+
+        Assert.That(beschreibung, Does.Contain("nie Titel"));
+    }
+
+    private static JsonElement Daten(string? rahmen)
+    {
+        var zeile = rahmen!.Split('\n').Single(eintrag => eintrag.StartsWith("data: ", StringComparison.Ordinal));
+        return JsonDocument.Parse(zeile["data: ".Length..]).RootElement;
+    }
+}

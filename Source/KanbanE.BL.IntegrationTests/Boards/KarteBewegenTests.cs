@@ -81,6 +81,11 @@ public sealed class KarteBewegenTests
         var person = $"{welt.Mi.Id}|{welt.Mi.PersonId}|0";
         Assert.That(historie, Is.EqualTo($">{von}|{person},{von}>{nach}|{person},{nach}>{erledigt}|{person}"));
         Assert.That(verteiler.Meldungen.Select(m => m.Art), Is.EqualTo(new[] { "aufgabe.bewegt", "aufgabe.umgeordnet", "aufgabe.bewegt" }));
+        // Angriffsmatrix I0070 R2/R5: Aufgabe, Nach- und Von-Spalte stehen im Ereignis (beim Umsortieren gleich), genau eines je geändertem Zug.
+        Assert.That(verteiler.Meldungen.Select(m => (m.AufgabeId, m.SpalteId, m.VonSpalteId)), Is.EqualTo(new (Guid?, int?, int?)[]
+        {
+            (aufgabe, nach, von), (aufgabe, nach, nach), (aufgabe, erledigt, nach)
+        }));
         Assert.That(verteiler.Meldungen.Select(m => m.Zeitpunkt), Is.All.EqualTo(Boardwelt.Zehn));
         Assert.That(await Datenbank.ZaehleAsync(welt.Verbindung, "SELECT COUNT(*) FROM dbo.AufgabeEreignis"), Is.EqualTo(2));
         var wechselNummer = verteiler.Meldungen[0].Nr;
