@@ -73,13 +73,27 @@ internal static class Teilaufgabenbestand
            AND t.text NOT LIKE N'%dm_exec_query_stats%';
         """;
 
+    // Der Plan-Cache gehört der ganzen Instanz: legen oder löschen andere Läufe gerade eine Test-Datenbank an (Fehler 952 „in transition“), wiederholt sich die
+    // Messung; nach einer Frist gilt der Fehler.
     public static async Task<long> FachlicheAbfragenAsync(string verbindungszeichenfolge)
     {
-        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
-        await verbindung.OpenAsync();
-        await using var befehl = verbindung.CreateCommand();
-        befehl.CommandText = ZaehleAusfuehrungen;
-        return (long)(await befehl.ExecuteScalarAsync())!;
+        const int InUebergang = 952;
+        var frist = DateTime.UtcNow.AddSeconds(30);
+        while (true)
+        {
+            try
+            {
+                await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+                await verbindung.OpenAsync();
+                await using var befehl = verbindung.CreateCommand();
+                befehl.CommandText = ZaehleAusfuehrungen;
+                return (long)(await befehl.ExecuteScalarAsync())!;
+            }
+            catch (SqlException fehler) when (fehler.Number == InUebergang && DateTime.UtcNow < frist)
+            {
+                await Task.Delay(250);
+            }
+        }
     }
 
     public static async Task<string> AllesAsync(string verbindungszeichenfolge) =>
