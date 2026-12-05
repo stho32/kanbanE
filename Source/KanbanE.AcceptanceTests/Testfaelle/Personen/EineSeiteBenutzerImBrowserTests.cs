@@ -241,4 +241,38 @@ public class EineSeiteBenutzerImBrowserTests
         await maske.ErwarteAdresseMitEndeAsync("#/benutzer?filter=agenten&q=Mira+Imhof");
         Assert.That(maske.Adresse, Does.Not.Contain("boese").And.Not.Contain("proSeite"));
     }
+
+    [TestCase(0)]
+    [TestCase(100)]
+    [TestCase(500)]
+    public async Task Wenn_mi_pk_tippt_und_vor_oder_nach_der_eingabepause_stillgelegte_waehlt_dann_passen_feld_adresse_filter_und_liste_zusammen(int wartezeit)
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+        await maske.Suchfeld.PressSequentiallyAsync("pk");
+        await maske.WarteAsync(wartezeit);
+        await maske.Filter("Stillgelegte").ClickAsync();
+        await maske.WarteAsync(600);
+
+        await AssertZusammenAsync(maske, "pk", "Stillgelegte", "#/benutzer?filter=stillgelegte&q=pk");
+        await browser.NeuLadenAsync();
+        await AssertZusammenAsync(maske, "pk", "Stillgelegte", "#/benutzer?filter=stillgelegte&q=pk");
+        await maske.Filter("Alle").ClickAsync();
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?q=pk");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("pk");
+        await Expect(maske.KuerzelDerZeilen).ToHaveTextAsync(["pk"]);
+    }
+
+    private static async Task AssertZusammenAsync(Personenmaske maske, string suchtext, string filter, string adresse)
+    {
+        await Expect(maske.Suchfeld).ToHaveValueAsync(suchtext);
+        await Expect(maske.Filter(filter)).ToHaveAttributeAsync("aria-pressed", "true");
+        await maske.ErwarteAdresseMitEndeAsync(adresse);
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
+        await Expect(maske.Liste).ToBeHiddenAsync();
+    }
 }

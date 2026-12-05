@@ -272,9 +272,11 @@
     }, 250);
   }
 
+  // Das Suchfeld gilt, auch wenn die Eingabepause noch läuft: sie endet hier, der Suchtext geht mit dem Filter in die Adresse und bleibt im Feld.
   function beiFilter(ereignis) {
-    const stand = liesAdresse();
-    wechsleAdresse({ suchtext: stand.suchtext, filter: ereignis.currentTarget.dataset.filter, seitennummer: 1 }, true, false);
+    window.clearTimeout(suchzeitgeber);
+    const suchtext = gueltigerSuchtext([element("personen-suchfeld").value]);
+    wechsleAdresse({ suchtext: suchtext, filter: ereignis.currentTarget.dataset.filter, seitennummer: 1 }, true, false);
   }
 
   async function ladeListe(suchfeldSetzen) {
