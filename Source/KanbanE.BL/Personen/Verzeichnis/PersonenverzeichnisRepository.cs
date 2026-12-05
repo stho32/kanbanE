@@ -18,15 +18,26 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
     // Die vier Filter zerlegen die Menge (@Filter 1 bis 4): jede Person steht in genau einem, „Alle“ (0) zeigt alle.
     private const string Filter = """
          WHERE (@Art = 0
-            OR p.Art = @Art)
+             OR p.Art = @Art)
            AND (@Filter = 0
-            OR (@Filter = 1 AND p.StillgelegtAm IS NULL AND p.Art = 1 AND b.Id IS NOT NULL AND b.GeloeschtAm IS NULL)
-            OR (@Filter = 2 AND p.StillgelegtAm IS NULL AND p.Art = 1 AND (b.Id IS NULL OR b.GeloeschtAm IS NOT NULL))
-            OR (@Filter = 3 AND p.StillgelegtAm IS NULL AND p.Art = 2)
-            OR (@Filter = 4 AND p.StillgelegtAm IS NOT NULL))
+             OR (@Filter = 1
+                 AND p.StillgelegtAm IS NULL
+                 AND p.Art = 1
+                 AND b.Id IS NOT NULL
+                 AND b.GeloeschtAm IS NULL)
+             OR (@Filter = 2
+                 AND p.StillgelegtAm IS NULL
+                 AND p.Art = 1
+                 AND (b.Id IS NULL
+                   OR b.GeloeschtAm IS NOT NULL))
+             OR (@Filter = 3
+                 AND p.StillgelegtAm IS NULL
+                 AND p.Art = 2)
+             OR (@Filter = 4
+                 AND p.StillgelegtAm IS NOT NULL))
            AND (@MitSuchtext = 0
-            OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
-            OR CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) > 0)
+             OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
+             OR CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) > 0)
         """;
 
     private const string LiesListenseite = """
