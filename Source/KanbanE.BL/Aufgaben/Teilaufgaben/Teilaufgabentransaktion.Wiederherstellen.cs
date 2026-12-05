@@ -75,6 +75,8 @@ internal sealed partial class Teilaufgabentransaktion
             {
                 return false;
             }
+
+            await RufeHakenAsync(haken.NachJederEinfuegung, ct);
         }
 
         return true;
