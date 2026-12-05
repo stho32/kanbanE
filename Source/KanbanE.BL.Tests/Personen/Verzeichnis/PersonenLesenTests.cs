@@ -13,7 +13,7 @@ public sealed class PersonenLesenTests
         var verzeichnis = new ZaehlendesPersonenverzeichnis(new Personenzeile("entw", "Entwickler", Personenart.Agent, false, Personenzustand.Aktiv));
         var lesen = new PersonenLesen(verzeichnis);
 
-        var ergebnis = await lesen.AusfuehrenAsync(Wert(" ent "), Wert("agent"), Wert("2"), Wert("5"), CancellationToken.None);
+        var ergebnis = await lesen.AusfuehrenAsync(Wert(" ent "), Wert("agent"), Wert(null), Wert("2"), Wert("5"), CancellationToken.None);
 
         var gelesen = ergebnis as Personenleseergebnis.Gelesen;
         Assert.That(gelesen, Is.Not.Null);
@@ -32,9 +32,33 @@ public sealed class PersonenLesenTests
         var verzeichnis = new ZaehlendesPersonenverzeichnis();
         var lesen = new PersonenLesen(verzeichnis);
 
-        var ergebnis = await lesen.AusfuehrenAsync(Wert(null), Wert(art), Wert(seite), Wert(proSeite), CancellationToken.None);
+        var ergebnis = await lesen.AusfuehrenAsync(Wert(null), Wert(art), Wert(null), Wert(seite), Wert(proSeite), CancellationToken.None);
 
         Assert.That(ergebnis, Is.EqualTo(new Personenleseergebnis.Abgewiesen(grund)));
+        Assert.That(verzeichnis.Lesezugriffe, Is.Zero);
+    }
+
+    [Test]
+    public async Task Wenn_ein_filter_gegeben_ist_dann_liest_das_verzeichnis_einmal_mit_dem_filter()
+    {
+        var verzeichnis = new ZaehlendesPersonenverzeichnis(new Personenzeile("entw", "Entwickler", Personenart.Agent, false, Personenzustand.Aktiv));
+        var lesen = new PersonenLesen(verzeichnis);
+
+        var ergebnis = await lesen.AusfuehrenAsync(Wert(null), Wert(null), Wert("agenten"), Wert(null), Wert(null), CancellationToken.None);
+
+        Assert.That((ergebnis as Personenleseergebnis.Gelesen)?.Form, Is.EqualTo(new Personenlistenform("", null, 1, 40, Personenfilter.Agenten)));
+        Assert.That(verzeichnis.LetzteForm?.Filter, Is.EqualTo(Personenfilter.Agenten));
+    }
+
+    [Test]
+    public async Task Wenn_der_filter_ungueltig_ist_dann_liest_das_verzeichnis_nichts()
+    {
+        var verzeichnis = new ZaehlendesPersonenverzeichnis();
+        var lesen = new PersonenLesen(verzeichnis);
+
+        var ergebnis = await lesen.AusfuehrenAsync(Wert(null), Wert(null), Wert("x"), Wert(null), Wert(null), CancellationToken.None);
+
+        Assert.That(ergebnis, Is.EqualTo(new Personenleseergebnis.Abgewiesen(Personenlistenformgrund.Filter)));
         Assert.That(verzeichnis.Lesezugriffe, Is.Zero);
     }
 
@@ -44,7 +68,7 @@ public sealed class PersonenLesenTests
         var verzeichnis = new ZaehlendesPersonenverzeichnis();
         var lesen = new PersonenLesen(verzeichnis);
 
-        var ergebnis = await lesen.AusfuehrenAsync(Wert(new string('a', 65)), Wert(null), Wert(null), Wert(null), CancellationToken.None);
+        var ergebnis = await lesen.AusfuehrenAsync(Wert(new string('a', 65)), Wert(null), Wert(null), Wert(null), Wert(null), CancellationToken.None);
 
         Assert.That(ergebnis, Is.EqualTo(new Personenleseergebnis.Abgewiesen(Personenlistenformgrund.Suche)));
         Assert.That(verzeichnis.Lesezugriffe, Is.Zero);

@@ -4,6 +4,7 @@ public enum Personenlistenformgrund
 {
     Suche,
     Art,
+    Filter,
     Seite,
     ProSeite
 }

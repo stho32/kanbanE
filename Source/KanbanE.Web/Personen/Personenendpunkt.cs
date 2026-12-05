@@ -24,11 +24,13 @@ internal static class Personenendpunkt
         app.MapGet(Pfad, liesListe).AuchMitKey()
             .Beschreibe("Liest als angemeldeter Benutzer eine Seite der Personen der Instanz, nach Name und Kürzel geordnet.")
             .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name und Kürzel.")
-            .Abfrage("art", "Optional „human“ oder „agent“; ohne Angabe beide Arten.")
+            .Abfrage("art", "Optional „human“ oder „agent“; ohne Angabe beide Arten. Nicht zusammen mit „filter“.")
+            .Abfrage("filter", "Optional „mit-anmeldung“, „ohne-anmeldung“, „agenten“ oder „stillgelegte“; die vier Filter zerlegen die Menge " +
+                "(jede Person steht in genau einem), ohne Angabe alle. Nicht zusammen mit „art“.")
             .Abfragezahl("seite", "Seitennummer 1 bis 1000 (Vorgabe 1).")
             .Abfragezahl("proSeite", "1 bis 100 Personen je Seite (Vorgabe 40).")
             .Produces<Personenlistenantwort>()
-            .Fehler(StatusCodes.Status400BadRequest, "lesen.suche-ungueltig | lesen.art-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig");
+            .Fehler(StatusCodes.Status400BadRequest, "lesen.suche-ungueltig | lesen.art-ungueltig | lesen.filter-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig");
         app.MapGet(Suchpfad, suchePersonen).AuchMitKey()
             .Beschreibe("Sucht Personen nach dem Anfang des Kürzels oder einem Teil des Namens; höchstens 20 Treffer.")
             .Abfrage("q", "Pflicht: Suchtext mit 1 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen.")
@@ -47,8 +49,8 @@ internal static class Personenendpunkt
     private static async Task<IResult> LiesListeAsync(HttpContext kontext, PersonenLesen personenLesen)
     {
         var abfrage = kontext.Request.Query;
-        var ergebnis = await personenLesen.AusfuehrenAsync(Lesewert.Aus(abfrage["q"]), Lesewert.Aus(abfrage["art"]), Lesewert.Aus(abfrage["seite"]),
-            Lesewert.Aus(abfrage["proSeite"]), kontext.RequestAborted);
+        var ergebnis = await personenLesen.AusfuehrenAsync(Lesewert.Aus(abfrage["q"]), Lesewert.Aus(abfrage["art"]), Lesewert.Aus(abfrage["filter"]),
+            Lesewert.Aus(abfrage["seite"]), Lesewert.Aus(abfrage["proSeite"]), kontext.RequestAborted);
         return ergebnis switch
         {
             Personenleseergebnis.Gelesen gelesen => AntworteMitListe(gelesen, ZugangAus(kontext)),
@@ -63,8 +65,8 @@ internal static class Personenendpunkt
     {
         var form = gelesen.Form;
         var seite = gelesen.Seite;
-        Log.Information("personen.gelesen seite={Seite} proSeite={ProSeite} art={Art} eintraege={Eintraege} abfragen={Abfragen} zeilen={Zeilen} zugang={Zugang}",
-            form.Seite, form.ProSeite, ArtfilterAlsText(form.Art), seite.Zeilenanzahl, seite.Lesezaehlung.Abfragen, seite.Lesezaehlung.GelieferteZeilen,
+        Log.Information("personen.gelesen seite={Seite} proSeite={ProSeite} art={Art} filter={Filter} eintraege={Eintraege} abfragen={Abfragen} zeilen={Zeilen} zugang={Zugang}",
+            form.Seite, form.ProSeite, ArtfilterAlsText(form.Art), FilterAlsText(form.Filter), seite.Zeilenanzahl, seite.Lesezaehlung.Abfragen, seite.Lesezaehlung.GelieferteZeilen,
             zugang);
         var eintraege = new List<Personenlistenantwort.Eintrag>(seite.Zeilenanzahl);
         foreach (var zeile in seite)
@@ -86,10 +88,21 @@ internal static class Personenendpunkt
         return OhneArtfilter;
     }
 
+    private static string FilterAlsText(Personenfilter filter) => filter switch
+    {
+        Personenfilter.Alle => OhneArtfilter,
+        Personenfilter.MitAnmeldung => "mit-anmeldung",
+        Personenfilter.OhneAnmeldung => "ohne-anmeldung",
+        Personenfilter.Agenten => "agenten",
+        Personenfilter.Stillgelegte => "stillgelegte",
+        _ => throw new ArgumentOutOfRangeException(nameof(filter), filter, "Unbekannter Filter der Personenliste.")
+    };
+
     private static string FehlercodeAus(Personenlistenformgrund grund) => grund switch
     {
         Personenlistenformgrund.Suche => Suchtextfehler,
         Personenlistenformgrund.Art => "lesen.art-ungueltig",
+        Personenlistenformgrund.Filter => "lesen.filter-ungueltig",
         Personenlistenformgrund.Seite => "lesen.seite-ungueltig",
         Personenlistenformgrund.ProSeite => "lesen.pro-seite-ungueltig",
         _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund einer ungültigen Personenliste.")

@@ -83,6 +83,70 @@ public sealed class PersonenlistenpruefungTests
         Assert.That(Pruefe(null, art, null, null), Is.EqualTo(Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Art)));
     }
 
+    [Test]
+    public void Wenn_kein_filter_angegeben_ist_dann_gilt_alle()
+    {
+        Assert.That(PruefeMitFilter(null, null).Form?.Filter, Is.EqualTo(Personenfilter.Alle));
+    }
+
+    [TestCase("mit-anmeldung", Personenfilter.MitAnmeldung)]
+    [TestCase("ohne-anmeldung", Personenfilter.OhneAnmeldung)]
+    [TestCase("agenten", Personenfilter.Agenten)]
+    [TestCase("stillgelegte", Personenfilter.Stillgelegte)]
+    public void Wenn_der_filter_ein_bekannter_wert_ist_dann_traegt_die_form_ihn_und_keine_art(string filter, Personenfilter erwartet)
+    {
+        Assert.That(PruefeMitFilter(null, filter).Form, Is.EqualTo(new Personenlistenform("", null, 1, 40, erwartet)));
+    }
+
+    [TestCase("Agenten")]
+    [TestCase("AGENTEN")]
+    [TestCase("alle")]
+    [TestCase("x")]
+    [TestCase("")]
+    [TestCase(" agenten")]
+    [TestCase("agenten ")]
+    [TestCase("agent")]
+    [TestCase("mit_anmeldung")]
+    [TestCase("agenten,stillgelegte")]
+    [TestCase("agenten\u0000")]
+    [TestCase("\u0430genten")]
+    [TestCase("'")]
+    public void Wenn_der_filter_kein_bekannter_wert_ist_dann_ist_er_ungueltig(string filter)
+    {
+        Assert.That(PruefeMitFilter(null, filter), Is.EqualTo(Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Filter)));
+    }
+
+    [Test]
+    public void Wenn_der_filter_65_zeichen_hat_dann_ist_er_ungueltig()
+    {
+        Assert.That(PruefeMitFilter(null, new string('a', 65)).Grund, Is.EqualTo(Personenlistenformgrund.Filter));
+    }
+
+    [TestCase("agent", "agenten")]
+    [TestCase("human", "mit-anmeldung")]
+    [TestCase("agent", "stillgelegte")]
+    public void Wenn_filter_und_art_zusammen_kommen_dann_ist_der_filter_ungueltig_weil_eine_anfrage_eine_lesart_hat(string art, string filter)
+    {
+        Assert.That(PruefeMitFilter(art, filter), Is.EqualTo(Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Filter)));
+    }
+
+    [Test]
+    public void Wenn_der_filter_mehrfach_kommt_dann_ist_er_ungueltig()
+    {
+        var ergebnis = Personenlistenpruefung.Pruefe(Lesewert.Aus([]), Lesewert.Aus([]), Lesewert.Aus(["agenten", "agenten"]), Lesewert.Aus([]),
+            Lesewert.Aus([]));
+
+        Assert.That(ergebnis.Grund, Is.EqualTo(Personenlistenformgrund.Filter));
+    }
+
+    [Test]
+    public void Wenn_art_und_filter_ungueltig_sind_dann_gilt_die_rangfolge_art_vor_filter_vor_seite()
+    {
+        Assert.That(PruefeMitFilter("x", "y").Grund, Is.EqualTo(Personenlistenformgrund.Art));
+        Assert.That(Personenlistenpruefung.Pruefe(Lesewert.Aus([]), Lesewert.Aus([]), Lesewert.Aus(["y"]), Lesewert.Aus(["0"]), Lesewert.Aus([])).Grund,
+            Is.EqualTo(Personenlistenformgrund.Filter));
+    }
+
     [TestCase("0")]
     [TestCase("-1")]
     [TestCase("1001")]
@@ -162,10 +226,13 @@ public sealed class PersonenlistenpruefungTests
     }
 
     private static Personenlistenpruefergebnis Pruefe(string? q, string? art, string? seite, string? proSeite) =>
-        Personenlistenpruefung.Pruefe(Wert(q), Wert(art), Wert(seite), Wert(proSeite));
+        Personenlistenpruefung.Pruefe(Wert(q), Wert(art), Wert(null), Wert(seite), Wert(proSeite));
+
+    private static Personenlistenpruefergebnis PruefeMitFilter(string? art, string? filter) =>
+        Personenlistenpruefung.Pruefe(Wert(null), Wert(art), Wert(filter), Wert(null), Wert(null));
 
     private static Personenlistenpruefergebnis PruefeMehrfach(string[] q, string[] art, string[] seite, string[] proSeite) =>
-        Personenlistenpruefung.Pruefe(Lesewert.Aus(q), Lesewert.Aus(art), Lesewert.Aus(seite), Lesewert.Aus(proSeite));
+        Personenlistenpruefung.Pruefe(Lesewert.Aus(q), Lesewert.Aus(art), Lesewert.Aus([]), Lesewert.Aus(seite), Lesewert.Aus(proSeite));
 
     private static Lesewert Wert(string? text)
     {
