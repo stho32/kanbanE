@@ -160,6 +160,7 @@
       zeilen: liesZeilen(aufgabe),
       reihe: [],
       bestaetigt: 0,
+      uebernommeneStaende: 0,
       angehaltenAktion: null,
       abgewiesene: [],
       imFlug: null,
@@ -1477,6 +1478,7 @@
       return;
     }
 
+    zustand.uebernommeneStaende += 1;
     zustand.darfBearbeiten = zustand.darfBearbeiten && aufgabe.darfBearbeiten === true;
     const server = liesZeilen(aufgabe);
     const hatReihe = zustand.reihe.length > 0;
@@ -1524,15 +1526,18 @@
     zeichne(null);
   }
 
+  // Nachlesen nach dem Muster des Aufgabenfensters (R00084/#104): eine Lesung überschreibt nie einen Stand, der während ihres Wegs übernommen wurde
+  // (Fremdmeldung des Fensters, jüngere Lesung) oder eine bestätigte Antwort überholt hat — dann wird sofort nochmals gelesen; nur diese jüngste zeichnet.
   async function liesNach() {
     const auftrag = zustand;
     const bestaetigt = auftrag.bestaetigt;
+    const uebernommen = auftrag.uebernommeneStaende;
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
     if (zustand !== auftrag || antwort.status !== 200) {
       return;
     }
 
-    if (auftrag.bestaetigt !== bestaetigt) {
+    if (auftrag.bestaetigt !== bestaetigt || auftrag.uebernommeneStaende !== uebernommen) {
       liesNach();
       return;
     }

@@ -62,6 +62,23 @@ internal sealed class Lesehalter
         Assert.Fail($"Es warteten nicht {anzahl} Leseantworten innerhalb von 30 Sekunden (es waren {Wartend}).");
     }
 
+    // Wartet höchstens `frist` darauf, dass `anzahl` Antworten warten; sagt, ob es so kam (die Prüfung, ob es kommen soll, bleibt beim Aufrufer).
+    public async Task<bool> WartetBisAsync(int anzahl, TimeSpan frist)
+    {
+        var ende = DateTime.UtcNow + frist;
+        while (DateTime.UtcNow < ende)
+        {
+            if (Wartend >= anzahl)
+            {
+                return true;
+            }
+
+            await Task.Delay(50);
+        }
+
+        return false;
+    }
+
     // Stellt die älteste wartende Antwort zu, mit dem gelesenen Stand (200) oder mit einem Fehlerstatus.
     public void Gib(int status = 200)
     {
@@ -69,6 +86,16 @@ internal sealed class Lesehalter
         {
             _wartend[0].SetResult(status);
             _wartend.RemoveAt(0);
+        }
+    }
+
+    // Stellt die jüngste wartende Antwort zu (eine spätere Lesung überholt die ältere).
+    public void GibDieJuengste(int status = 200)
+    {
+        lock (_sperre)
+        {
+            _wartend[^1].SetResult(status);
+            _wartend.RemoveAt(_wartend.Count - 1);
         }
     }
 

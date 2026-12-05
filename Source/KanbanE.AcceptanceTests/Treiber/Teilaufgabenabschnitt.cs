@@ -229,6 +229,9 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
 
     public Task LasseDieUhrLaufenAsync(int millisekunden) => seite.Clock.RunForAsync(millisekunden);
 
+    // Hält alle Lesungen dieser Aufgabe an: die Antwort steht mit dem Stand des Abrufs fest und wird erst auf Zuruf zugestellt.
+    public Task<Lesehalter> HalteDieLesungenAnAsync(Guid aufgabe) => Lesehalter.StarteAsync(seite, aufgabe: aufgabe);
+
     public IReadOnlyList<(string Methode, string Pfad, string? Koerper)> Anfragen => _anfragen.ToArray();
 
     public int HoechstensGleichzeitig => _hoechstensGleichzeitig;

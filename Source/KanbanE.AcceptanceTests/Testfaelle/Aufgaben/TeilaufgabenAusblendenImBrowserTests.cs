@@ -616,6 +616,65 @@ public sealed class TeilaufgabenAusblendenImBrowserTests
         await liste.ZeigtZeilenAsync("A", "E", "C", "D", "B");
     }
 
+    [Test]
+    public async Task K3_Wenn_die_Schlusslesung_nach_einem_uebernommenen_Fremdstand_ankommt_dann_bleibt_die_Fremdanlage_sichtbar()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        foreach (var text in new[] { "A", "B", "C" })
+        {
+            await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, text);
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.InstalliereMessungAsync();
+        await seite.NeuLadenAsync();
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        using var antwortFreigeben = new SemaphoreSlim(0);
+        var mi = await fall.MiAsync();
+        await liste.BeobachteAsync(0, speichereUndHalte: async (_, pfad, koerper) =>
+        {
+            var teile = pfad.Split('/');
+            var antwort = await fall.WennTeilaufgabeGeaendertWirdAsync(mi, Guid.Parse(teile[3]), teile[5], koerper!);
+            await antwortFreigeben.WaitAsync(TimeSpan.FromSeconds(20));
+            return (antwort.Status, antwort.Inhalt);
+        });
+        var lesungen = await liste.HalteDieLesungenAnAsync(fall.Rechnung);
+
+        // C vor B: die Lesung vor dem Zug wird zugestellt; der Server speichert, die Antwort des Browsers wartet noch.
+        await liste.FokussiereGriffAsync("C");
+        await liste.DrueckeAsync("Alt+ArrowUp");
+        await liste.ZeigtZeilenAsync("A", "C", "B");
+        await lesungen.WarteAufAsync(1);
+        lesungen.Gib();
+        await Assert.ThatAsync(async () => await ServerReihenfolgeAsync(fall), Is.EqualTo("A,C,B").After(10000, 50));
+
+        // Die Lesung zur eigenen Strommeldung wird zugestellt, dann die Schreibantwort: danach wartet die Schlusslesung mit A,C,B.
+        await liste.WarteAufMessungAsync(1);
+        await lesungen.WarteAufAsync(1);
+        lesungen.Gib();
+        await liste.LasseDieSeiteLeerlaufenAsync();
+        antwortFreigeben.Release();
+        await WarteAufSchreibungenAsync(liste, 1);
+        await lesungen.WarteAufAsync(1);
+
+        // Eine zweite Sitzung legt D an; deren Lesung (A,C,B,D) wird zugestellt, bevor die ältere Schlusslesung ankommt.
+        await LegeTeilaufgabeAnAsync(fall, fall.Rechnung, "D");
+        await lesungen.WarteAufAsync(2);
+        lesungen.GibDieJuengste();
+        await liste.ZeigtZeilenAsync("A", "C", "B", "D");
+
+        // Die alte Antwort kommt an: ein Stand darf sie nicht zurückdrehen. Die Seite liest höchstens nochmals (diese Lesung wartet dann), bevor alles durchläuft.
+        lesungen.Gib();
+        await lesungen.WartetBisAsync(1, TimeSpan.FromSeconds(3));
+        await liste.LasseDieSeiteLeerlaufenAsync();
+        lesungen.LasseAbJetztDurch();
+        await liste.WarteBisDieFremdeAenderungGelesenIstAsync(strommeldungen: 2);
+        await liste.ZeigtZeilenAsync("A", "C", "B", "D");
+        await Assert.ThatAsync(async () => await ServerReihenfolgeAsync(fall), Is.EqualTo("A,C,B,D").After(10000, 50));
+    }
+
     [TestCase("pointerup")]
     [TestCase("pointercancel")]
     public async Task K3_Wenn_mi_eine_Ziehgeste_haelt_dann_bleibt_das_Zeigerziel_trotz_bestaetigtem_Fremdzug_bis_zum_Loslassen(string ende)
