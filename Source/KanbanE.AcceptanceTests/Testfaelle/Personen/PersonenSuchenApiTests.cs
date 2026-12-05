@@ -38,7 +38,7 @@ public class PersonenSuchenApiTests
     }
 
     [Test]
-    public async Task Wenn_nach_jedem_buchstaben_und_jeder_ziffer_gesucht_wird_dann_nie_mitBenutzer_anmeldename_id_und_hoechstens_20()
+    public async Task Wenn_nach_jedem_buchstaben_und_jeder_ziffer_gesucht_wird_dann_liefert_jeder_Treffer_genau_vier_Felder_ohne_Anmeldename_und_Id_und_es_sind_hoechstens_20()
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
         await verzeichnis.GegebenDieKollegenAsync();
