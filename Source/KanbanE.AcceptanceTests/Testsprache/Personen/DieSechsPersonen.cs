@@ -15,7 +15,7 @@ internal static class DieSechsPersonen
             var api = new PersonenApi(verzeichnis.Instanz, verzeichnis.CookieDesSuperadmins);
             PersonenApi.PruefeBenutzerAngelegt(await api.LegeBenutzerAnAsync("jbauer", "jb"));
             PersonenApi.PruefeBenutzerAngelegt(await api.LegeBenutzerAnAsync("alind", "al"));
-            await verzeichnis.GegebenDiePersonenAsync(new("pk", "Paula Koch", "human"), new("entw", "Entwickler", "agent"));
+            await verzeichnis.GegebenDiePersonenUeberDieAnwendungAsync(new("pk", "Paula Koch", "human"), new("entw", "Entwickler", "agent"));
             await verzeichnis.BenenneAsync("jb", "Jonas Bauer");
             await verzeichnis.BenenneAsync("al", "Alma Lind");
             var geloescht = await verzeichnis.Instanz.SendeAsync(BenutzerverwaltungApi.Loeschen("al", verzeichnis.CookieDesSuperadmins));

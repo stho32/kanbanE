@@ -66,6 +66,17 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
     public Task GegebenDiePersonenAsync(params Verzeichnisperson[] personen) =>
         Personenverzeichnisbestand.LegeAnAsync(_datenbank.Verbindungszeichenfolge, personen);
 
+    // Die Personen entstehen über den Weg der Anwendung (POST /api/personen als Mi), nicht durch einen Eingriff in die Tabelle.
+    public async Task GegebenDiePersonenUeberDieAnwendungAsync(params Verzeichnisperson[] personen)
+    {
+        foreach (var person in personen)
+        {
+            var inhalt = JsonSerializer.Serialize(new { kuerzel = person.Kuerzel, name = person.Name, art = person.Art });
+            var antwort = await SendeAsync(new Apianfrage(HttpMethod.Post, PersonenApi.Listenweg, inhalt, "application/json", CookieVonMi));
+            PersonenApi.PruefeAngelegt(antwort, person.Kuerzel, person.Name, person.Art);
+        }
+    }
+
     public Task BenenneAsync(string kuerzel, string name) =>
         Personenverzeichnisbestand.BenenneAsync(_datenbank.Verbindungszeichenfolge, kuerzel, name);
 
