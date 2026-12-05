@@ -261,7 +261,7 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 # info-bereich.js verteilt die Aufgabenmeldungen an die Karten (I0070): KarteLiveImBrowserTests läuft mit.
-direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "KarteLiveImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/info-*"
@@ -296,7 +296,7 @@ muster = "Source/KanbanE.Web/wwwroot/strom.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "KarteLiveImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfostromTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "ZugUndAnlageImStromTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/favicon.svg"
 wirkung = "stichprobe"
@@ -318,7 +318,7 @@ muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests", "KarteLiveImBrowserTests"]
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "BeschreibungImBrowserTests", "KartenmetadatenImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-*"
 wirkung = "thema"
@@ -330,14 +330,16 @@ muster = "Source/KanbanE.Web/wwwroot/karte-*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests"]
+# karte-ziehen.js beendet den gehaltenen Zug (auch bei visibilitychange): FremdeZuegeImBrowserTests O6 läuft mit.
+direkt = ["AufgabenfensterImBrowserTests", "AufgabeLesenTests", "FremdeZuegeImBrowserTests"]
 # aufgabe-felder.js und aufgabe-herkunft.js lösen das Nachlesen der Karte aus (I0052): KartenmetadatenImBrowserTests läuft mit.
+# aufgabe-felder.js zeigt nach einem fremden Zug die neue Spalte (I0070 F0024): FremdeZuegeImBrowserTests läuft mit.
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/aufgabe-felder.js"
 wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
-direkt = ["KartenmetadatenImBrowserTests"]
+direkt = ["KartenmetadatenImBrowserTests", "FremdeZuegeImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/aufgabe-herkunft.js"
 wirkung = "thema"
