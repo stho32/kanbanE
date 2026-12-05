@@ -189,4 +189,56 @@ public class EineSeiteBenutzerImBrowserTests
         await Expect(maske.Erneutladen).ToBeFocusedAsync();
         Assert.That(await maske.SichtbarerSeitentextAsync(), Does.Not.Contain("jbauer"));
     }
+
+    [Test]
+    public async Task Wenn_ein_alter_link_einen_ungueltigen_suchtext_traegt_dann_geht_er_an_den_server_und_die_seite_zeigt_den_suchfehler_statt_alle()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        var ueberlang = new string('q', 65);
+
+        foreach (var (altlink, gesendet) in new[]
+        {
+            ("#/personen?q=" + ueberlang, "q=" + ueberlang), ("#/personen?q=a%0Ab", "q=a%0Ab"), ("#/personen?q=%0A", "q=%0A"),
+            ("#/personen?art=agent&q=" + ueberlang, "q=" + ueberlang)
+        })
+        {
+            var abrufe = await maske.SammleListenabrufeAsync(async () =>
+            {
+                await maske.OeffneAdresseAsync(altlink);
+                await Expect(maske.Ladefehler).ToBeVisibleAsync();
+            });
+
+            Assert.That(abrufe, Has.Count.EqualTo(1), altlink);
+            Assert.That(abrufe[0], Does.Contain(gesendet), "der ungültige Suchtext geht unverändert an den Server, der ihn abweist: " + altlink);
+            await Expect(maske.Ladefehler).ToContainTextAsync("Die Benutzerliste konnte nicht geladen werden.");
+            await Expect(maske.Liste).ToBeHiddenAsync();
+            Assert.That(maske.Adresse, Does.Contain("#/benutzer?").And.Not.Contain("#/personen"), altlink);
+            await maske.OeffneAdresseAsync("#/benutzer");
+            await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        }
+
+        await maske.OeffneAdresseAsync("#/personen?q=" + new string('q', 64));
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_ein_alter_link_kein_gueltiges_ziel_hat_dann_baut_die_seite_die_adresse_aus_erlaubten_teilen_neu()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+        await maske.OeffneAdresseAsync("#/personen?art=agent&q=Mira%20Imhof&proSeite=100000&next=//boese.example");
+
+        await Expect(maske.Suchfeld).ToHaveValueAsync("Mira Imhof");
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?filter=agenten&q=Mira+Imhof");
+        Assert.That(maske.Adresse, Does.Not.Contain("boese").And.Not.Contain("proSeite"));
+    }
 }

@@ -137,12 +137,16 @@
   function liesAdresse() {
     if (istAdresseVon(alteRoute)) {
       const alteWerte = liesAbfrageteil(window.location.hash.slice(alteRoute.length + 1));
-      return { suchtext: gueltigerSuchtext(alteWerte.get("q")), filter: filterAusAlterArt(alteWerte.get("art")), seitennummer: 1 };
+      const roherSuchtext = einzelnerText(alteWerte.get("q"));
+      const hatUngueltigenSuchtext = roherSuchtext !== "" && gueltigerSuchtext([roherSuchtext]) === "";
+      // Ein alter Link mit ungültigem Suchtext fällt nicht auf „Alle“ zurück: der Server weist ihn ab, die Seite zeigt den Fehler der Suche (Matrix U2).
+      return { suchtext: roherSuchtext, hatUngueltigenSuchtext: hatUngueltigenSuchtext, filter: filterAusAlterArt(alteWerte.get("art")), seitennummer: 1 };
     }
 
     const werte = liesAbfrageteil(window.location.hash.slice(route.length + 1));
     return {
       suchtext: gueltigerSuchtext(werte.get("q")),
+      hatUngueltigenSuchtext: false,
       filter: gueltigerFilter(werte.get("filter")),
       seitennummer: gueltigeSeite(werte.get("seite"))
     };
@@ -177,6 +181,15 @@
     } catch (fehler) {
       return null;
     }
+  }
+
+  function einzelnerText(texte) {
+    const istEinText = Array.isArray(texte) && texte.length === 1 && typeof texte[0] === "string";
+    if (!istEinText) {
+      return "";
+    }
+
+    return texte[0];
   }
 
   function gueltigerSuchtext(suchtexte) {
@@ -216,25 +229,27 @@
     return Number(seiten[0]);
   }
 
+  // Die Adresse wird aus erlaubten Teilen gebaut und serialisiert, nie aus einer alten Zeichenkette verkettet.
   function bildeAdresse(stand) {
-    const teile = [];
+    const werte = new URLSearchParams();
     if (stand.filter !== "") {
-      teile.push("filter=" + stand.filter);
+      werte.set("filter", stand.filter);
     }
 
     if (stand.suchtext !== "") {
-      teile.push("q=" + encodeURIComponent(stand.suchtext));
+      werte.set("q", stand.suchtext);
     }
 
     if (stand.seitennummer > 1) {
-      teile.push("seite=" + stand.seitennummer);
+      werte.set("seite", String(stand.seitennummer));
     }
 
-    if (teile.length === 0) {
+    const abfrageteil = werte.toString();
+    if (abfrageteil === "") {
       return route;
     }
 
-    return route + "?" + teile.join("&");
+    return `${route}?${abfrageteil}`;
   }
 
   function wechsleAdresse(stand, alsNeuerVerlaufseintrag, suchfeldBehalten) {
@@ -283,7 +298,7 @@
       werte.set("filter", stand.filter);
     }
 
-    if (stand.suchtext.trim() !== "") {
+    if (stand.suchtext.trim() !== "" || stand.hatUngueltigenSuchtext) {
       werte.set("q", stand.suchtext);
     }
 
