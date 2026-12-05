@@ -11,5 +11,8 @@ internal enum Teilaufgabenausgang
     NachUnbekannt,
     TeilaufgabeNichtGefunden,
     AufgabeNichtGefunden,
-    OhneBearbeitungsrecht
+    OhneBearbeitungsrecht,
+    Entfernt,
+    Wiederhergestellt,
+    TextUngueltig
 }

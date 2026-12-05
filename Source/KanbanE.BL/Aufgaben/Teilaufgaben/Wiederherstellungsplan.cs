@@ -1,0 +1,86 @@
+using KanbanE.BL.Aufgaben.Lesen;
+
+namespace KanbanE.BL.Aufgaben.Teilaufgaben;
+
+internal sealed record Entfernungsspur(long Nr, Guid Id, string Text, bool Erledigt, int Version, Guid? Nach);
+
+internal sealed record Einfuegung(Entfernungsspur Spur, string Text)
+{
+    public Teilaufgabeneintrag Eintrag => new(Spur.Id, Text, Spur.Erledigt, Spur.Version + 1);
+
+    public Teilaufgabenereignis Ereignis => new("teilaufgabe.wiederhergestellt", null,
+        new { teilaufgabeId = Spur.Id, text = Text, erledigt = Spur.Erledigt, version = Spur.Version + 1, nach = Spur.Nach });
+}
+
+internal sealed record Wiederherstellungsplan(IReadOnlyList<Einfuegung> Einfuegungen, IReadOnlyList<Guid> Reihenfolge,
+    IReadOnlyList<Teilaufgabeneintrag> Ergebnis, Teilaufgabenausgang? Abweisung)
+{
+    public static Wiederherstellungsplan Plane(IReadOnlyList<Guid> kennungen, IReadOnlyList<Teilaufgabenzeile> bestand,
+        IReadOnlyDictionary<Guid, Entfernungsspur> spuren, IReadOnlySet<Guid> anderswoVergeben)
+    {
+        var geordnet = bestand.OrderBy(zeile => zeile.Position).ToArray();
+        var vorhandene = geordnet.ToDictionary(zeile => zeile.Eintrag.Id);
+        var neue = kennungen.Where(id => !vorhandene.ContainsKey(id)).Distinct().ToArray();
+
+        var hatNeueOhneEntfernung = neue.Any(id => !spuren.ContainsKey(id));
+        if (hatNeueOhneEntfernung)
+        {
+            return Abgewiesen(Teilaufgabenausgang.TeilaufgabeNichtGefunden);
+        }
+
+        var istEineAnderswoVergeben = neue.Any(anderswoVergeben.Contains);
+        if (istEineAnderswoVergeben)
+        {
+            return Abgewiesen(Teilaufgabenausgang.KennungVergeben);
+        }
+
+        var istZuViel = geordnet.Length + neue.Length > Teilaufgabentransaktion.HoechstensTeilaufgaben;
+        if (istZuViel)
+        {
+            return Abgewiesen(Teilaufgabenausgang.ZuViele);
+        }
+
+        var einfuegungen = new List<Einfuegung>();
+        foreach (var id in neue.OrderByDescending(id => spuren[id].Nr))
+        {
+            var spur = spuren[id];
+            var text = Teilaufgabentextregel.Pruefe(spur.Text);
+            if (text is null)
+            {
+                return Abgewiesen(Teilaufgabenausgang.TextUngueltig);
+            }
+
+            einfuegungen.Add(new Einfuegung(spur, text));
+        }
+
+        var reihenfolge = geordnet.Select(zeile => zeile.Eintrag.Id).ToList();
+        foreach (var einfuegung in einfuegungen)
+        {
+            reihenfolge.Insert(StelleHinter(reihenfolge, einfuegung.Spur.Nach), einfuegung.Spur.Id);
+        }
+
+        var eintraege = geordnet.Select(zeile => zeile.Eintrag).Concat(einfuegungen.Select(einfuegung => einfuegung.Eintrag)).ToDictionary(eintrag => eintrag.Id);
+        var genannt = kennungen.ToHashSet();
+        var ergebnis = reihenfolge.Where(genannt.Contains).Select(id => eintraege[id]).ToArray();
+        return new Wiederherstellungsplan(einfuegungen, reihenfolge, ergebnis, null);
+    }
+
+    // Hinter der Kennung `nach`; leer heißt an den Anfang, eine Kennung, die nicht mehr in der Reihe steht, ans Ende.
+    private static int StelleHinter(List<Guid> reihenfolge, Guid? nach)
+    {
+        if (nach is null)
+        {
+            return 0;
+        }
+
+        var index = reihenfolge.IndexOf(nach.Value);
+        if (index < 0)
+        {
+            return reihenfolge.Count;
+        }
+
+        return index + 1;
+    }
+
+    private static Wiederherstellungsplan Abgewiesen(Teilaufgabenausgang ausgang) => new([], [], [], ausgang);
+}
