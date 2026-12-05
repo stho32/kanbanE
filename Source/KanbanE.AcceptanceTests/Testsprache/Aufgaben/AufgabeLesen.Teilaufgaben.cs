@@ -55,7 +55,23 @@ internal sealed partial class AufgabeLesen
 
     public Task StarteDasProgrammNeuAsync() => _welt.Anmeldung.StarteNeuAsync();
 
-    public Task<long> FachlicheAbfragenAsync() => Teilaufgabenbestand.FachlicheAbfragenAsync(_welt.Testdatenbank);
+    // Die Zahl aller bisher ausgeführten Abfragen auf den Aufgaben-Tabellen (Ereignissitzung des Servers, auch ungecachte); die Sitzung startet beim ersten Aufruf.
+    public async Task<long> FachlicheAbfragenAsync()
+    {
+        _abfragenzaehler ??= await Abfragenzaehler.StarteAsync(_welt.Testdatenbank);
+        return await _abfragenzaehler.StandAsync();
+    }
+
+    // Die Körperbytes, die der Server je Antwort der Methode gelesen hat (Debug-Zeile `anfrage.beantwortet`, Feld `koerper_gelesen`), in der Reihenfolge der
+    // Antworten; wartet, bis die Liste `bereit` ist.
+    public async Task<IReadOnlyList<int?>> GelesenerKoerperJeAntwortAsync(string methode, Func<IReadOnlyList<int?>, bool> bereit)
+    {
+        IReadOnlyList<int?> Gelesen() => _welt.Konsolenprotokoll()
+            .Where(zeile => zeile.Ereignis == "anfrage.beantwortet" && zeile.Text("methode") == methode).Select(zeile => zeile.Zahl("koerper_gelesen")).ToArray();
+        var angekommen = await _welt.ProtokollEnthaeltAsync(_ => bereit(Gelesen()));
+        Assert.That(angekommen, Is.True, $"die erwarteten Zeilen anfrage.beantwortet {methode} (Debug-Protokoll) kamen nicht an: {string.Join(",", Gelesen())}");
+        return Gelesen();
+    }
 
     public Task<string> TeilaufgabenhistorieVonAsync(Guid aufgabe) => Teilaufgabenbestand.HistorieAsync(_welt.Testdatenbank, aufgabe);
 

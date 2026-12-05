@@ -60,42 +60,6 @@ internal static class Teilaufgabenbestand
     public static async Task<string> HistorieAsync(string verbindungszeichenfolge, Guid aufgabe) =>
         (await LiesAsync(verbindungszeichenfolge, LiesHistorie, aufgabe)) as string ?? "";
 
-    // Zählt, wie oft Anweisungen auf die Tabellen der Aufgaben (`dbo.Aufgabe…`) in dieser Datenbank gelaufen sind (Zähler des Plan-Caches, der Instanz-weit
-    // geführt, hier auf die eigene Test-Datenbank beschränkt); die Differenz zweier Messungen sind die fachlichen Abfragen dazwischen. Die Messung selbst und die
-    // Sitzungsprüfung (andere Tabellen) zählen nicht mit.
-    private const string ZaehleAusfuehrungen = """
-        SELECT ISNULL(SUM(CAST(q.execution_count AS BIGINT)), 0)
-          FROM sys.dm_exec_query_stats q
-         CROSS APPLY sys.dm_exec_sql_text(q.sql_handle) t
-         CROSS APPLY (SELECT TOP (1) CAST(a.value AS INT) AS Datenbank FROM sys.dm_exec_plan_attributes(q.plan_handle) a WHERE a.attribute = N'dbid') d
-         WHERE d.Datenbank = DB_ID()
-           AND t.text LIKE N'%dbo.Aufgabe%'
-           AND t.text NOT LIKE N'%dm_exec_query_stats%';
-        """;
-
-    // Der Plan-Cache gehört der ganzen Instanz: legen oder löschen andere Läufe gerade eine Test-Datenbank an (Fehler 952 „in transition“), wiederholt sich die
-    // Messung; nach einer Frist gilt der Fehler.
-    public static async Task<long> FachlicheAbfragenAsync(string verbindungszeichenfolge)
-    {
-        const int InUebergang = 952;
-        var frist = DateTime.UtcNow.AddSeconds(30);
-        while (true)
-        {
-            try
-            {
-                await using var verbindung = new SqlConnection(verbindungszeichenfolge);
-                await verbindung.OpenAsync();
-                await using var befehl = verbindung.CreateCommand();
-                befehl.CommandText = ZaehleAusfuehrungen;
-                return (long)(await befehl.ExecuteScalarAsync())!;
-            }
-            catch (SqlException fehler) when (fehler.Number == InUebergang && DateTime.UtcNow < frist)
-            {
-                await Task.Delay(250);
-            }
-        }
-    }
-
     public static async Task<string> AllesAsync(string verbindungszeichenfolge) =>
         (await LiesAsync(verbindungszeichenfolge, LiesAlles, null)) as string ?? "";
 

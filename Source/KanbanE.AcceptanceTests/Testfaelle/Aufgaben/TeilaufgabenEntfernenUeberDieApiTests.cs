@@ -106,7 +106,7 @@ public sealed class TeilaufgabenEntfernenUeberDieApiTests
     [Test]
     public async Task B4_Q5_Wenn_die_Anfrage_abgewiesen_wird_dann_laufen_keine_fachlichen_Abfragen_und_der_DELETE_liest_nie_ein_Byte_des_Koerpers()
     {
-        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync(logStufe: "Debug");
         var mi = await fall.MiAsync();
         var rechnung = fall.Rechnung.ToString();
         var a = Kennung(await fall.WennTeilaufgabeAngelegtWirdAsync(mi, fall.Rechnung, "A"));
@@ -141,24 +141,40 @@ public sealed class TeilaufgabenEntfernenUeberDieApiTests
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeEntferntWirdAsync(mi, rechnung, unbekannt), 404, "teilaufgabe.nicht-gefunden");
         Assert.That(await fall.FachlicheAbfragenAsync() - davor, Is.GreaterThan(0), "Positivkontrolle: Aufgabe und Verlauf werden gelesen");
 
-        // Der DELETE kündigt 1 MB an und schickt kein Byte: er antwortet trotzdem sofort, liest also keinen Körper.
-        var delete = await fall.WennEinTeilaufgabenkoerperAngekuendigtWirdAsync(mi, TeilaufgabeApi.Weg(rechnung, unbekannt) + "?version=1", 1_000_000, "DELETE");
-        Assert.That(delete, Does.StartWith("HTTP/1.1 404 "), "normale Antwort, ohne auf den angekündigten Körper zu warten");
-
-        // Positivkontrolle: derselbe Aufruf an einem Weg, der den Körper liest, wartet auf ihn (keine Antwort in der Frist oder 408)
-        string? antwortzeile = null;
-        var wartetAufKoerper = false;
-        try
+        // Der DELETE liest nie ein Byte des Körpers, auch wenn der Client ihn vollständig sendet: gemessen am Server (Feld koerper_gelesen), je Inhaltstyp
+        // (der Ein-Byte-Mutant „liest bei application/octet-stream“ fiele sonst durch).
+        var megabyte = new string('x', 1_000_000);
+        var ziel = TeilaufgabeApi.Weg(rechnung, unbekannt) + "?version=1";
+        string[][] koepfeJeArt =
+        [
+            [],
+            ["Content-Type: application/json"],
+            ["Content-Type: application/octet-stream"],
+            ["Content-Type: text/plain"],
+            ["Content-Type: application/x-www-form-urlencoded"],
+            ["Content-Type: multipart/form-data; boundary=x"]
+        ];
+        foreach (var koepfe in koepfeJeArt)
         {
-            antwortzeile = await fall.WennEinTeilaufgabenkoerperAngekuendigtWirdAsync(mi, TeilaufgabeApi.EntfernenWeg(rechnung), 100, "POST");
-            wartetAufKoerper = antwortzeile is null || antwortzeile.StartsWith("HTTP/1.1 408 ", StringComparison.Ordinal);
-        }
-        catch (OperationCanceledException)
-        {
-            wartetAufKoerper = true;
+            var antwort = await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync("DELETE", mi, ziel, koepfe, megabyte);
+            Assert.That(antwort.Status, Is.EqualTo(404), $"{string.Join(";", koepfe)}: normale Antwort auf den vollständig gesendeten Körper");
         }
 
-        Assert.That(wartetAufKoerper, Is.True, $"Positivkontrolle: der Mengenweg liest den Körper (Antwort: {antwortzeile})");
+        var erfolg = await fall.WennDerTeilaufgabenwegRohGerufenWirdAsync("DELETE", mi, TeilaufgabeApi.Weg(rechnung, a) + "?version=1",
+            ["Content-Type: application/octet-stream"], megabyte);
+        Assert.That(erfolg.Status, Is.EqualTo(200), "der Erfolgsweg liest den Körper ebenso nicht");
+
+        // Positivkontrolle: derselbe Zähler sieht die Bytes, die ein Weg mit Körper liest (777 Byte Leerraum um einen abgewiesenen Körper).
+        var gelesenerKoerper = "{\"teilaufgaben\":[]}".PadRight(777);
+        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, rechnung, gelesenerKoerper), 400, "anfrage.ungueltig");
+        var beiPost = await fall.GelesenerKoerperJeAntwortAsync("POST", liste => liste.Contains(777));
+        Assert.That(beiPost, Does.Contain(777), "Positivkontrolle: gelesene Körperbytes stehen im Protokoll");
+
+        // Davor liefen drei DELETE ohne Körper (zwei Abweisungen vor der Datenbank, die Kontrolle auf die unbekannte Teilaufgabe); dann folgen die sieben mit 1 MB.
+        const int DeleteOhneKoerper = 3;
+        var beiDelete = await fall.GelesenerKoerperJeAntwortAsync("DELETE", liste => liste.Count >= DeleteOhneKoerper + koepfeJeArt.Length + 1);
+        Assert.That(beiDelete, Has.Count.EqualTo(DeleteOhneKoerper + koepfeJeArt.Length + 1));
+        Assert.That(beiDelete, Has.All.EqualTo(0), "kein einziges Handler-Byte, auch nicht bei den sieben DELETE mit vollständig gesendetem 1-MB-Körper");
     }
 
     [Test]
@@ -361,6 +377,7 @@ public sealed class TeilaufgabenEntfernenUeberDieApiTests
             ("{\"teilaufgaben\":[\"00000000-0000-0000-0000-000000000000\"]}", "teilaufgabe.kennung-ungueltig")
         ];
 
+        var vorDenFormfehlern = await fall.FachlicheAbfragenAsync();
         foreach (var (koerper, code) in entfernen)
         {
             AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, rechnung, koerper), 400, code);
@@ -400,6 +417,9 @@ public sealed class TeilaufgabenEntfernenUeberDieApiTests
             Assert.That(kopfZuGross, Does.StartWith("HTTP/1.1 413 "), "Content-Length 16 385 ohne Lesen");
             Assert.That(chunkZuGross, Does.StartWith("HTTP/1.1 413 "), "chunked, angekündigt 1 MiB, nach höchstens 16 KiB gelesen");
         }
+
+        Assert.That(await fall.FachlicheAbfragenAsync() - vorDenFormfehlern, Is.Zero,
+            "kein Formfehler (400, 413, 415) löst eine tatsächlich ausgeführte Abfrage auf den Aufgaben-Tabellen aus; der Bestand ist unverändert (unten)");
 
         // Q5: der DELETE liest keinen Körper — 1 MB Müll und ungültiges JSON ändern die normale Antwort nicht
         var muell = new string('x', 1_000_000);

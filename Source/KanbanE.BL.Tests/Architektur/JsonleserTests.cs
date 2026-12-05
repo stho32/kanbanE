@@ -9,6 +9,7 @@ public sealed partial class JsonleserTests
     private static readonly (string Projekt, string Datei, string Grund)[] BenannteLeser =
     [
         ("KanbanE.Web", "Jsonanfrage.cs", "die Tür der Wege: liest den Körper begrenzt und gibt ihn an Jsonkoerper"),
+        ("KanbanE.Web", Path.Combine("Protokoll", "Anfragekontext.cs"), "reicht den Körper unverändert durch und zählt nur die Bytes für das Feld koerper_gelesen, deutet nie"),
         ("KanbanE.BL", Path.Combine("Fremdtext", "Jsonkoerper.cs"), "die Tür selbst: Prüfdurchlauf und Parsen mit denselben Leseoptionen"),
         ("KanbanE.Web", "ApiBeschreibung.cs", "liest das eigene OpenAPI-Dokument, keinen Fremdtext"),
         ("KanbanE.BL", Path.Combine("Aufgaben", "Lesen", "Feldjson.cs"), "liest JSON aus der eigenen Datenbank"),

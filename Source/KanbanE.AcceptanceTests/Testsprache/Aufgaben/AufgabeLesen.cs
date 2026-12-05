@@ -14,6 +14,7 @@ internal sealed partial class AufgabeLesen : IAsyncDisposable
     public const string Ungueltig = "{\"fehler\":\"aufgabe.ungueltig\"}";
 
     private readonly AufgabeAnlegen _welt;
+    private Abfragenzaehler? _abfragenzaehler;
 
     private AufgabeLesen(AufgabeAnlegen welt)
     {
@@ -30,9 +31,9 @@ internal sealed partial class AufgabeLesen : IAsyncDisposable
 
     private AufgabeApi Api => new(_welt.Instanz);
 
-    public static async Task<AufgabeLesen> GegebenDieTestweltAsync(string gehaltTitel = "Gehalt prüfen")
+    public static async Task<AufgabeLesen> GegebenDieTestweltAsync(string gehaltTitel = "Gehalt prüfen", string? logStufe = null)
     {
-        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync(logStufe);
         var fall = new AufgabeLesen(welt);
         try
         {
@@ -145,5 +146,13 @@ internal sealed partial class AufgabeLesen : IAsyncDisposable
         return json.RootElement.GetProperty("id").GetGuid();
     }
 
-    public ValueTask DisposeAsync() => _welt.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        if (_abfragenzaehler is not null)
+        {
+            await _abfragenzaehler.DisposeAsync();
+        }
+
+        await _welt.DisposeAsync();
+    }
 }

@@ -19,6 +19,8 @@ internal static class Anfragekontext
         app.Use(async (kontext, weiter) =>
         {
             var uhr = Stopwatch.StartNew();
+            var koerper = new Koerperzaehler(kontext.Request.Body);
+            kontext.Request.Body = koerper;
             using var kennung = LogContext.PushProperty("anfrage", kontext.TraceIdentifier);
             try
             {
@@ -26,7 +28,7 @@ internal static class Anfragekontext
             }
             finally
             {
-                Protokolliere(kontext, uhr.ElapsedMilliseconds);
+                Protokolliere(kontext, uhr.ElapsedMilliseconds, koerper.Gelesen);
             }
         });
     }
@@ -37,14 +39,14 @@ internal static class Anfragekontext
     }
 
     // Nur feste Felder: Rumpf, Köpfe und Abfragezeichenkette gelangen nie in eine Zeile.
-    private static void Protokolliere(HttpContext kontext, long dauerMs)
+    private static void Protokolliere(HttpContext kontext, long dauerMs, long koerperGelesen)
     {
         var protokoll = MitZugangsfeldern(kontext);
         var anfrage = kontext.Request;
         var status = kontext.Response.StatusCode;
         var pfad = Pfadfeld.Standard(anfrage);
         var pfadLaenge = Pfadfeld.Laenge(anfrage.Path.Value);
-        protokoll.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms}", status, Methodenfeld.Standard(anfrage.Method), pfad, pfadLaenge, dauerMs);
+        protokoll.Debug("anfrage.beantwortet status={Status} methode={Methode} pfad={Pfad} pfad_laenge={pfad_laenge} dauer_ms={dauer_ms} koerper_gelesen={koerper_gelesen}", status, Methodenfeld.Standard(anfrage.Method), pfad, pfadLaenge, dauerMs, koerperGelesen);
         var istStrom = string.Equals(RouteVon(kontext), Strom.EreignisstromEndpunkt.Route, StringComparison.Ordinal);
         var istAntwortAufLesenOderSchreiben = !istStrom &&
             (HttpMethods.IsGet(anfrage.Method) || HttpMethods.IsPost(anfrage.Method) || HttpMethods.IsPut(anfrage.Method));
