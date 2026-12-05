@@ -19,6 +19,7 @@ public class GeloeschtFilterSqlTests
         ["BenutzeranzeigeRepository.cs/LiesAnzeigenNachIds"] = "Namensauflösung der Spur: Gelöschte bleiben mit Kürzel und Name lesbar",
         ["BoardInfoRepository.cs/LiesStand"] = "Spur: der letzte Änderer bleibt lesbar",
         ["PersonenverzeichnisRepository.cs/LiesListenseite"] = "Merkmal „mit Benutzer“ der Personenliste; die Person bleibt in der Liste",
+        ["PersonenverzeichnisRepository.cs/SucheKuerzelOderName"] = "Merkmal „mit Benutzer“ der Personensuche, wie in der Personenliste; die Person bleibt Treffer",
         ["BenutzerverzeichnisRepository.cs/Listenfilter"] = "Liste des Superadmin zeigt Gelöschte mit Zustand „gelöscht“",
         ["BenutzerRepository.Passwortsetzung.cs/LiesZielNachKuerzel"] = "Neusetzen liest Gelöschte, um 409 benutzer.geloescht statt 404 zu melden (ADR-0043); das UPDATE filtert",
         ["BenutzerverlaufRepository.cs/LiesBetroffenenNachKuerzel"] = "Verlauf eines Gelöschten bleibt lesbar, er endet mit benutzer.geloescht (R00036)",
