@@ -222,6 +222,12 @@ wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/fremdtext.js"
+wirkung = "thema"
+thema = "Personen"
+flaeche = "browser"
+direkt = ["FremdtextImBrowserTests", "TeilaufgabenImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/personen-*"
 wirkung = "thema"
 thema = "Personen"

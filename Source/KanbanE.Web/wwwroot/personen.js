@@ -651,12 +651,12 @@
   }
 
   function anfangsbuchstabe(name) {
-    const zeichen = Array.from(String(name).trim());
-    if (zeichen.length === 0) {
+    const graphem = kanbanE.fremdtext.ersterSichtbarer(String(name));
+    if (graphem === "") {
       return "?";
     }
 
-    return zeichen[0].toLocaleUpperCase("de-DE");
+    return graphem.toLocaleUpperCase("de-DE");
   }
 
   function zelle(klasse, feldname, ...werteDomElement) {
