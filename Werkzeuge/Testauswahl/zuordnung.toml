@@ -459,6 +459,7 @@ wirkung = "stichprobe"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/kd-*.css"
 wirkung = "stichprobe"
+direkt = ["FeldrandKontrastTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/index.html"
 wirkung = "stichprobe"
