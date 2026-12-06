@@ -34,6 +34,16 @@ internal sealed partial class Beschreibungspruefung
         proben.DannStehtJedeEinzeilerAbweisungOhneFehlschlagImProtokoll();
     }
 
+    // R00075 K2, Angriffsmatrix I0221 K2a: an jeden Weg mit Körper und an beide Herkunftswege kommt der Anfang des Beispiels mit 5 Bytes je
+    // Sekunde. Die Proben laufen gleichzeitig, jede in dem Zustand, in dem das Beispiel angenommen würde: der Test dauert so etwa eine Schonfrist.
+    public async Task PruefeTroepfelnUeberJedenWegAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var proben = new Koerperproben(_api, instanz);
+        await proben.PruefeAsync(dokument, proben.StarteTroepfelnAsync);
+        await proben.DannAntwortetJederWegZuLangsamAsync(KoerperschemasAus(dokument).Count);
+    }
+
     // R00060 K4, Angriffsmatrix I0207 E3: die Feldart je Zeichenkettenfeld jedes Körperschemas.
     public async Task PruefeFeldartenAsync()
     {
@@ -100,12 +110,14 @@ internal sealed partial class Beschreibungspruefung
 
     private sealed class Koerperproben(BeschreibungApi api, Testinstanz instanz)
     {
+        private const string HerkunftswegVorlage = "/api/aufgaben/{guid}/herkunft/{element}";
         private const string Platzhalter = "\"__ersatzzeichen__\"";
         private const string Ersatzzeichen = "\"\\ud800\"";
         private readonly Dictionary<(string Methode, string Pfad), JsonElement> _antworten = [];
         private string? _sitzung;
         private int _abtastungen;
         private readonly List<string> _einzeiligeFelder = [];
+        private readonly Dictionary<string, Task<Lieferergebnis>> _troepfelproben = [];
 
         public async Task PruefeAsync(JsonElement dokument, Func<JsonElement, Koerperbeispiel, string, string, Task> probe)
         {
@@ -279,6 +291,46 @@ internal sealed partial class Beschreibungspruefung
             Assert.That(_einzeilerProben, Is.GreaterThan(0));
             Assert.That(abweisungen, Is.GreaterThanOrEqualTo(_einzeilerProben), "Positivkontrolle: je Probe eine Abweisung mit dem Code des Felds");
             Assert.That(protokoll.Where(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen").Select(zeile => zeile.Roh), Is.Empty);
+        }
+
+        // Startet die Tröpfelprobe des Wegs und wartet nicht: die Antwort kommt erst nach der Schonfrist, die anderen Wege laufen derweil.
+        public Task StarteTroepfelnAsync(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
+        {
+            _troepfelproben.Add(beispiel.Weg.ToString(), Troepfle(beispiel.Weg.Methode, pfad, vollstaendig, beispiel.Anonym));
+            var istAufgabenaenderung = beispiel.Weg.Methode == "PATCH" && beispiel.Weg.Pfad == "/api/aufgaben/{guid}";
+            if (istAufgabenaenderung)
+            {
+                // Die Herkunftswege haben keinen Körper in der Beschreibung, lesen ihn aber vor jeder Prüfung des Rechts.
+                var herkunftsweg = $"/api/aufgaben/{Text(_antworten[("POST", BeschreibungApi.Aufgabenweg)], "id")}/herkunft/probe:1";
+                _troepfelproben.Add("PUT " + HerkunftswegVorlage, Troepfle("PUT", herkunftsweg, "{}", anonym: false));
+                _troepfelproben.Add("DELETE " + HerkunftswegVorlage, Troepfle("DELETE", herkunftsweg, "{}", anonym: false));
+            }
+
+            return Task.CompletedTask;
+        }
+
+        // 1 000 Bytes angekündigt (unter dem kleinsten Höchstmaß eines Wegs), vom Anfang des Beispiels höchstens ein paar Bytes je Sekunde gesendet.
+        private Task<Lieferergebnis> Troepfle(string methode, string pfad, string beispielkoerper, bool anonym)
+        {
+            var lieferung = Koerpertransport.MitInhaltslaenge(pfad, Sitzung(anonym), beispielkoerper.PadRight(1000), 1000,
+                Koerpertransport.FuenfBytesJeSekunde, methode);
+            return instanz.LiefereKoerperAsync(lieferung);
+        }
+
+        public async Task DannAntwortetJederWegZuLangsamAsync(int wegeMitKoerper)
+        {
+            var ergebnisse = await Task.WhenAll(_troepfelproben.Select(async probe => (Weg: probe.Key, Ergebnis: await probe.Value)));
+            Assert.That(ergebnisse, Has.Length.EqualTo(wegeMitKoerper + 2), "Positivkontrolle: jeder Weg mit Körper und beide Herkunftswege sind abgetastet.");
+            foreach (var (weg, ergebnis) in ergebnisse)
+            {
+                Assert.That((ergebnis.Status, ergebnis.Koerper.Trim()), Is.EqualTo((408, """{"fehler":"anfrage.zu-langsam"}""")), $"{weg}: {ergebnis.RohAntwort}");
+            }
+
+            var protokoll = instanz.Konsolenprotokoll();
+            Assert.That(protokoll.Where(zeile => zeile.Stufe == "Error").Select(zeile => zeile.Roh), Is.Empty);
+            Assert.That(protokoll.Any(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen"), Is.False);
+            var abweisungen = protokoll.Count(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("grund") == "anfrage.zu-langsam");
+            Assert.That(abweisungen, Is.EqualTo(wegeMitKoerper + 2), "je Probe genau eine Abweisung mit dem festen Grund");
         }
 
         public void DannStehtJedeAbweisungOhneFehlschlagImProtokoll()
