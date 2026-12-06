@@ -13,8 +13,8 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator Namen => seite.Locator("#personen-zeilen .personen-name");
     public ILocator KuerzelDerZeilen => seite.Locator("#personen-zeilen .personen-kuerzel bdi");
     public ILocator Chips => seite.Locator("#personen-zeilen .personen-chip");
-    public ILocator Dialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Person anlegen" });
-    public ILocator NeuKnopf => seite.GetByRole(AriaRole.Button, new() { Name = "+ Person", Exact = true });
+    public ILocator Dialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Benutzer anlegen", Exact = true });
+    public ILocator NeuKnopf => seite.GetByRole(AriaRole.Button, new() { Name = "+ Benutzer", Exact = true });
     public ILocator Suchfeld => seite.GetByRole(AriaRole.Searchbox, new() { Name = "Benutzer suchen", Exact = true });
     public ILocator Liste => seite.Locator("#personen-liste");
     public ILocator Anmeldeseite => seite.Locator("#anmelden");
@@ -29,7 +29,9 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator Sendestatus => seite.Locator("#personen-sendestatus");
     public ILocator Seitenangabe => seite.Locator("#personen-seiten .hin");
     public ILocator Kontoeintraege => seite.Locator("#kontomenue [role=menuitem]");
-    public ILocator Artauswahl => Dialog.GetByLabel("Art", new() { Exact = true });
+    public ILocator Artauswahl => Dialog.Locator("input[name=art]:checked");
+    public ILocator Artgruppe => Dialog.GetByRole(AriaRole.Group, new() { Name = "Art", Exact = true });
+    public ILocator Art(string text) => Dialog.GetByRole(AriaRole.Radio, new() { Name = text, Exact = true });
 
     public string Adresse => seite.Url;
 
@@ -126,7 +128,7 @@ internal sealed class Personenmaske(IPage seite)
     {
         await Dialog.GetByLabel("Kürzel", new() { Exact = true }).FillAsync(kuerzel);
         await Dialog.GetByLabel("Name", new() { Exact = true }).FillAsync(name);
-        await Artauswahl.SelectOptionAsync(art);
+        await Artgruppe.Locator($"input[value='{art}']").CheckAsync();
     }
 
     public Task KlickeAnlegenAsync() => AnlegenKnopf.ClickAsync();
@@ -134,6 +136,30 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator AnlegenKnopf => Dialog.GetByRole(AriaRole.Button, new() { Name = "Anlegen", Exact = true });
 
     public Task DrueckeAsync(string taste) => seite.Keyboard.PressAsync(taste);
+
+    public Task VerlasseDokumentAsync() => seite.EvaluateAsync("() => dispatchEvent(new PageTransitionEvent('pagehide'))");
+
+    public async Task HalteAnlegeantwortBisAsync(Task freigabe, Action angekommen)
+    {
+        await seite.RouteAsync("**/api/benutzer", async route =>
+        {
+            angekommen();
+            await freigabe;
+            await route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = 201, ContentType = "application/json",
+                Body = """{"kuerzel":"alt","name":"Alter Versuch"}"""
+            });
+        });
+    }
+
+    public async Task NachAnlegeantwortAsync(Func<Task> handlung)
+    {
+        var antwort = await seite.RunAndWaitForResponseAsync(handlung, antwort =>
+            antwort.Request.Method == "POST" && antwort.Url.EndsWith("/api/benutzer", StringComparison.Ordinal));
+        await antwort.BodyAsync();
+        await seite.EvaluateAsync("() => new Promise(weiter => requestAnimationFrame(() => requestAnimationFrame(weiter)))");
+    }
 
     public Task ErwarteAdresseMitEndeAsync(string ende) => Expect(seite).ToHaveURLAsync(new Regex(Regex.Escape(ende) + "$"));
 
@@ -272,12 +298,60 @@ internal sealed class Personenmaske(IPage seite)
         seite.RouteAsync(new Regex("/api/personen$"), route =>
             route.FulfillAsync(new RouteFulfillOptions { Status = status, ContentType = inhaltstyp, Body = inhalt }));
 
+    public Task BeantworteAnlegenMitAnmeldungAsync(int status, string code) =>
+        seite.RouteAsync(new Regex("/api/benutzer$"), route =>
+            route.FulfillAsync(new RouteFulfillOptions
+            {
+                Status = status, ContentType = "application/json",
+                Body = System.Text.Json.JsonSerializer.Serialize(new { fehler = code })
+            }));
+
     public Task VerzoegereAnlegenAsync(int millisekunden) =>
         seite.RouteAsync(new Regex("/api/personen$"), async route =>
         {
             await Task.Delay(millisekunden);
             await route.ContinueAsync();
         });
+
+    public Task VerzoegereBeideAnlegewegeAsync(int millisekunden) =>
+        seite.RouteAsync(new Regex("/api/(personen|benutzer)$"), async route =>
+        {
+            if (route.Request.Method == "POST")
+            {
+                await Task.Delay(millisekunden);
+            }
+
+            await route.ContinueAsync();
+        });
+
+    public async Task<Anlegeanfrage[]> SammleAnlegewegeAsync(Func<Task> handlung)
+    {
+        var wege = new System.Collections.Concurrent.ConcurrentQueue<Anlegeanfrage>();
+        void Merke(object? _, IRequest anfrage)
+        {
+            var pfad = new Uri(anfrage.Url).AbsolutePath;
+            if (anfrage.Method == "POST" && pfad is "/api/personen" or "/api/benutzer")
+            {
+                using var json = System.Text.Json.JsonDocument.Parse(anfrage.PostData!);
+                var felder = json.RootElement.EnumerateObject().Select(feld => feld.Name).ToArray();
+                wege.Enqueue(new Anlegeanfrage(pfad, felder));
+            }
+        }
+
+        seite.Request += Merke;
+        try
+        {
+            await handlung();
+        }
+        finally
+        {
+            seite.Request -= Merke;
+        }
+
+        return wege.ToArray();
+    }
+
+    internal sealed record Anlegeanfrage(string Pfad, string[] Felder);
 
     public Task BrichAnlegenAbAsync() =>
         seite.RouteAsync(new Regex("/api/personen$"), route => route.AbortAsync("connectionreset"));

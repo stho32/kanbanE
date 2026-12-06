@@ -30,10 +30,10 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
 
     public Testinstanz Instanz => _instanz;
 
-    public static async Task<Personenverzeichnis> GegebenEineEingerichteteInstanzMitMiAsync()
+    public static async Task<Personenverzeichnis> GegebenEineEingerichteteInstanzMitMiAsync(string? logStufe = null)
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logStufe: logStufe);
         Personenverzeichnis? verzeichnis = null;
         try
         {
@@ -237,11 +237,17 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
         }
     }
 
-    public async Task<IReadOnlyList<(int Status, string Code)>> FehlercodesDesAnlegensAsync()
+    public async Task<IReadOnlyList<(int Status, string Code)>> FehlercodesDesAnlegensAsync(bool mitAnmeldung = false)
     {
         var antwort = await _instanz.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/openapi.json", Cookie: CookieVonMi, Accept: "application/json"));
         using var dokument = JsonDocument.Parse(antwort.Inhalt);
-        var antworten = dokument.RootElement.GetProperty("paths").GetProperty(PersonenApi.Listenweg).GetProperty("post").GetProperty("responses");
+        var weg = PersonenApi.Listenweg;
+        if (mitAnmeldung)
+        {
+            weg = "/api/benutzer";
+        }
+
+        var antworten = dokument.RootElement.GetProperty("paths").GetProperty(weg).GetProperty("post").GetProperty("responses");
         var codes = new List<(int Status, string Code)>();
         foreach (var eintrag in antworten.EnumerateObject())
         {

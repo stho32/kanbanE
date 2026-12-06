@@ -10,28 +10,15 @@
   const pfad = "/api/personen";
   const proSeite = 40;
   const filterwerte = ["mit-anmeldung", "ohne-anmeldung", "agenten", "stillgelegte"];
-  const fehlgeschlagen = "Das Anlegen ist fehlgeschlagen. Prüfe bei einem Verbindungsabbruch zuerst, ob die Person schon in der Liste steht.";
-  const meldungen = new Map([
-    ["kuerzel.ungueltig", ["kuerzel", "Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9)."]],
-    ["name.ungueltig", ["name", "Gib einen Namen mit 1 bis 200 Zeichen ohne Steuerzeichen ein."]],
-    ["art.ungueltig", ["art", "Wähle „Mensch (ohne Anmeldung)“ oder „Agent“."]],
-    ["anfrage.ungueltig", ["", "Die Angaben konnten nicht verarbeitet werden. Prüfe deine Eingaben und versuche es erneut."]],
-    ["person.zu-viele", ["", "Es gibt bereits 1.000 oder mehr Personen. Über diese Maske kann keine weitere Person angelegt werden."]],
-    ["anfrage.zu-gross", ["", "Die Angaben sind zu umfangreich. Kürze den Namen und versuche es erneut."]],
-    ["anfrage.kein-json", ["", "Die Angaben konnten nicht gelesen werden. Versuche es erneut."]]
-  ]);
-  const felder = ["kuerzel", "name", "art"];
   const element = id => document.getElementById(id);
-  const dialogDomElement = element("personen-anlegen-dialog");
-  const formularDomElement = dialogDomElement.querySelector("form");
-  const artDomElement = element("personen-art");
+  const anlegedialog = kanbanE.benutzerMitArt.binde(ladeNachAnlegen);
   let leseKennung = 0;
   let gezeigteAdresse = "";
-  let sendet = false;
   let suchzeitgeber = 0;
   let letzteSeite = 1;
   let darfKuerzelAendern = false;
   let darfMenschenStilllegen = false;
+  let darfAnmeldungAnlegen = false;
   let werFrage = Promise.resolve();
   let werKennung = 0;
   let fokusNachDemLaden = null;
@@ -44,15 +31,10 @@
     element("personen-neu").addEventListener("click", oeffneAnlegen);
     element("personen-zur-letzten").addEventListener("click", wechsleZurLetztenSeite);
     element("personen-zustand-neu").addEventListener("click", ladeNachUnbestaetigtemZustand);
-    element("personen-abbrechen").addEventListener("click", brichAb);
     for (const knopfDomElement of document.querySelectorAll("#personen-filter button")) {
       knopfDomElement.addEventListener("click", beiFilter);
     }
 
-    artDomElement.addEventListener("keydown", sendeMitEnter);
-    dialogDomElement.addEventListener("cancel", brichAb);
-    formularDomElement.addEventListener("submit", sende);
-    bausteine.halteFokusImDialog(dialogDomElement);
     window.addEventListener("hashchange", folgeDerAdresse);
   }
 
@@ -89,9 +71,11 @@
   function fragePersonenrecht() {
     const kennung = ++werKennung;
     darfMenschenStilllegen = false;
+    darfAnmeldungAnlegen = false;
     werFrage = seite.frage("/api/wer", { cache: "no-store" }).then(antwort => {
       if (kennung === werKennung && antwort.status === 200) {
         darfMenschenStilllegen = antwort.inhalt.darfMenschenStilllegen === true;
+        darfAnmeldungAnlegen = antwort.inhalt.darfSignalePflegen === true;
       }
     });
   }
@@ -114,11 +98,11 @@
     sperreAndereAktionen(false);
     werKennung += 1;
     darfMenschenStilllegen = false;
+    darfAnmeldungAnlegen = false;
     leereZustandsmeldungen();
     gezeigteAdresse = "";
     window.clearTimeout(suchzeitgeber);
-    leereDialog();
-    bausteine.schliesseDialog(dialogDomElement, null);
+    anlegedialog.verwirf();
     element("personen-zeilen").replaceChildren();
     element("personen-seiten").replaceChildren();
     element("personen-suchfeld").value = "";
@@ -794,165 +778,21 @@
     return zelleDomElement;
   }
 
-  function oeffneAnlegen() {
-    if (dialogDomElement.open || kanbanE.personenZustand.laeuft()) {
+  async function oeffneAnlegen() {
+    const kennung = werKennung;
+    await werFrage;
+    if (kennung !== werKennung || !istRoute() || kanbanE.personenZustand.laeuft()) {
       return;
     }
 
-    leereDialog();
     element("personen-status").textContent = "";
-    bausteine.oeffneDialog(dialogDomElement, element("personen-kuerzel"));
+    anlegedialog.oeffne(darfAnmeldungAnlegen);
   }
 
-  function leereDialog() {
-    formularDomElement.reset();
-    leereMeldungen();
-    setzeSendend(false);
-  }
-
-  function brichAb(ereignis) {
-    ereignis.preventDefault();
-    if (sendet) {
-      return;
-    }
-
-    leereDialog();
-    bausteine.schliesseDialog(dialogDomElement, element("personen-neu"));
-  }
-
-  function sendeMitEnter(ereignis) {
-    if (ereignis.key !== "Enter") {
-      return;
-    }
-
-    ereignis.preventDefault();
-    formularDomElement.requestSubmit();
-  }
-
-  async function sende(ereignis) {
-    ereignis.preventDefault();
-    if (sendet) {
-      return;
-    }
-
-    leereMeldungen();
-    const eingaben = { kuerzel: element("personen-kuerzel").value, name: element("personen-name").value, art: artDomElement.value };
-    setzeSendend(true);
-    const antwort = await seite.frage(pfad, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(eingaben)
-    });
-    setzeSendend(false);
-    if (!dialogDomElement.open || !istRoute()) {
-      return;
-    }
-
-    wendeAnlegeantwortAn(antwort, eingaben);
-  }
-
-  function wendeAnlegeantwortAn(antwort, eingaben) {
-    if (antwort.status === 201) {
-      leereDialog();
-      bausteine.schliesseDialog(dialogDomElement, element("personen-neu"));
-      element("personen-status").textContent = `Person „${String(antwort.inhalt.name)}“ (${String(antwort.inhalt.kuerzel)}) angelegt.`;
-      ladeListe(true);
-      return;
-    }
-
-    if (antwort.status === 401) {
-      leereDialog();
-      bausteine.schliesseDialog(dialogDomElement, null);
-      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
-      return;
-    }
-
-    zeigeAbweisung(antwort, eingaben);
-  }
-
-  function zeigeAbweisung(antwort, eingaben) {
-    const code = antwort.inhalt.fehler;
-    const hatCode = typeof code === "string" && code !== "";
-    if (!hatCode && (antwort.status === 0 || antwort.status >= 500)) {
-      zeigeDialogmeldung(fehlgeschlagen);
-      return;
-    }
-
-    if (code === "person.kuerzel-vergeben") {
-      zeigeFeldfehler("kuerzel", `Das Kürzel „${eingaben.kuerzel}“ für „${eingaben.name}“ ist bereits vergeben. ` +
-        "Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.");
-      return;
-    }
-
-    if (code === "art.ungueltig") {
-      zeigeArtplatzhalter(true);
-    }
-
-    const meldung = meldungFuer(code, hatCode, antwort.status);
-    if (meldung.feld === "") {
-      zeigeDialogmeldung(meldung.text);
-      return;
-    }
-
-    zeigeFeldfehler(meldung.feld, meldung.text);
-  }
-
-  function meldungFuer(code, hatCode, status) {
-    if (hatCode && meldungen.has(code)) {
-      return bausteine.bildeFehlermeldung(meldungen, code, "");
-    }
-
-    let angezeigterCode = `http-${status}`;
-    if (hatCode) {
-      angezeigterCode = code;
-    }
-
-    return { feld: "", text: `Das Anlegen ist fehlgeschlagen (Fehlercode: ${angezeigterCode}).` };
-  }
-
-  function zeigeArtplatzhalter(sichtbar) {
-    const platzhalterDomElement = element("personen-art-platzhalter");
-    platzhalterDomElement.hidden = !sichtbar;
-    if (sichtbar) {
-      artDomElement.value = "";
-    }
-  }
-
-  function zeigeDialogmeldung(text) {
-    const meldungDomElement = element("personen-dialogmeldung");
-    meldungDomElement.textContent = text;
-    meldungDomElement.hidden = false;
-    meldungDomElement.focus();
-  }
-
-  function zeigeFeldfehler(feld, text) {
-    const fehlerDomElement = element(`personen-${feld}-fehler`);
-    fehlerDomElement.textContent = text;
-    fehlerDomElement.hidden = false;
-    const eingabeDomElement = element(`personen-${feld}`);
-    eingabeDomElement.setAttribute("aria-invalid", "true");
-    eingabeDomElement.focus();
-  }
-
-  function leereMeldungen() {
-    element("personen-dialogmeldung").hidden = true;
-    for (const feld of felder) {
-      element(`personen-${feld}-fehler`).hidden = true;
-      element(`personen-${feld}`).removeAttribute("aria-invalid");
-    }
-
-    zeigeArtplatzhalter(false);
-  }
-
-  function setzeSendend(laeuft) {
-    sendet = laeuft;
-    bausteine.sperreBeimSenden(formularDomElement, laeuft);
-    if (laeuft) {
-      element("personen-sendestatus").textContent = "Person wird angelegt …";
-      return;
-    }
-
-    element("personen-sendestatus").textContent = "";
+  function ladeNachAnlegen(benutzer) {
+    const nameDomElement = neuesElement("bdi", "", benutzer.name);
+    element("personen-status").replaceChildren("Benutzer angelegt. „", nameDomElement, `“ (${benutzer.kuerzel})`);
+    ladeListe(true);
   }
 
   function neuesElement(tag, klasse, text = "") {

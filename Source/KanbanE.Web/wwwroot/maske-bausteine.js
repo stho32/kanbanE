@@ -51,7 +51,8 @@
       }
 
       const bedienbare = Array.from(dialogDomElement.querySelectorAll("input,button,select,textarea,[tabindex='0']"))
-        .filter(kandidatDomElement => !kandidatDomElement.disabled && !kandidatDomElement.closest("[hidden]"));
+        .filter(kandidatDomElement => !kandidatDomElement.disabled && !kandidatDomElement.closest("[hidden]") &&
+          !kandidatDomElement.matches("input[type=radio]:not(:checked)"));
       const istRandRueckwaerts = ereignis.shiftKey && document.activeElement === bedienbare[0];
       const istRandVorwaerts = !ereignis.shiftKey && document.activeElement === bedienbare[bedienbare.length - 1];
       if (istRandRueckwaerts) {
@@ -190,8 +191,10 @@
     const statusDomElement = teile.statusDomElement;
     const standardhilfe = hilfeDomElement.textContent;
     let istGesperrt = false;
+    let kopierkennung = 0;
 
     function verdecke() {
+      kopierkennung += 1;
       feldDomElement.type = "password";
       feldDomElement.classList.remove("mono");
       hilfeDomElement.textContent = standardhilfe;
@@ -205,6 +208,7 @@
     }
 
     function sperre(gesperrt) {
+      kopierkennung += 1;
       istGesperrt = gesperrt;
     }
 
@@ -219,6 +223,7 @@
         return;
       }
 
+      kopierkennung += 1;
       feldDomElement.value = vorschlag;
       feldDomElement.type = "text";
       feldDomElement.classList.add("mono");
@@ -233,14 +238,17 @@
       }
 
       const kopierterWert = feldDomElement.value;
+      const kennung = ++kopierkennung;
       try {
         await navigator.clipboard.writeText(kopierterWert);
       } catch (fehler) {
-        statusDomElement.textContent = "Kopieren ging nicht. Markiere das Passwort und kopiere es von Hand.";
+        if (kennung === kopierkennung && feldDomElement.value === kopierterWert) {
+          statusDomElement.textContent = "Kopieren ging nicht. Markiere das Passwort und kopiere es von Hand.";
+        }
         return;
       }
 
-      const istUnveraendert = feldDomElement.value === kopierterWert;
+      const istUnveraendert = kennung === kopierkennung && feldDomElement.value === kopierterWert;
       if (istUnveraendert) {
         statusDomElement.textContent = "Kopiert.";
       }

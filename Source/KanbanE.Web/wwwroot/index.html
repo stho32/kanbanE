@@ -274,7 +274,7 @@
 <section id="personen" class="personen-seite" aria-labelledby="personen-titel" hidden>
 <div class="personen-kopf">
 <h1 id="personen-titel" tabindex="-1">Benutzer</h1>
-<button id="personen-neu" class="btn btn-haupt" type="button">+ Person</button>
+<button id="personen-neu" class="btn btn-haupt" type="button">+ Benutzer</button>
 </div>
 <div class="personen-werkzeuge">
 <div class="feld">
@@ -657,10 +657,18 @@
 </form>
 </dialog>
 <dialog id="personen-anlegen-dialog" class="signal-dialog" aria-labelledby="personen-anlegen-titel">
-<h2 id="personen-anlegen-titel">Person anlegen</h2>
+<h2 id="personen-anlegen-titel">Benutzer anlegen</h2>
 <p class="personen-sendestatus" role="status" id="personen-sendestatus"></p>
 <form class="signal-steuerung" novalidate>
 <p id="personen-dialogmeldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<fieldset id="personen-art" class="personen-artwahl" aria-describedby="personen-art-fehler">
+<legend>Art</legend>
+<label id="personen-art-mit-wahl" hidden><input type="radio" name="art" value="mit" aria-describedby="personen-art-fehler"> Mensch mit Anmeldung</label>
+<label><input id="personen-art-ohne" type="radio" name="art" value="human" aria-describedby="personen-art-fehler" checked> Mensch ohne Anmeldung</label>
+<label><input type="radio" name="art" value="agent" aria-describedby="personen-agent-hilfe personen-art-fehler"> Agent</label>
+<p id="personen-agent-hilfe" class="hin" hidden>Agenten handeln mit dem Key eines Benutzers.</p>
+<p id="personen-art-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</fieldset>
 <div class="feld">
 <label for="personen-kuerzel">Kürzel</label>
 <input id="personen-kuerzel" name="kuerzel" class="inp mono" type="text" autocomplete="off" spellcheck="false" aria-describedby="personen-kuerzel-hilfe personen-kuerzel-fehler">
@@ -672,14 +680,23 @@
 <input id="personen-name" name="name" class="inp" type="text" autocomplete="off" aria-describedby="personen-name-fehler">
 <p id="personen-name-fehler" class="signal-feldfehler" role="alert" hidden></p>
 </div>
+<div id="personen-anmeldefelder" class="personen-anmeldefelder" hidden>
 <div class="feld">
-<label for="personen-art">Art</label>
-<select id="personen-art" name="art" class="inp" aria-describedby="personen-art-fehler">
-<option id="personen-art-platzhalter" value="" hidden>Bitte wählen</option>
-<option value="human" selected>Mensch (ohne Anmeldung)</option>
-<option value="agent">Agent</option>
-</select>
-<p id="personen-art-fehler" class="signal-feldfehler" role="alert" hidden></p>
+<label for="personen-anmeldename">Anmeldename</label>
+<input id="personen-anmeldename" class="inp" type="text" autocomplete="off" spellcheck="false" aria-describedby="personen-anmeldename-fehler">
+<p id="personen-anmeldename-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="feld">
+<label for="personen-passwort">Erstpasswort</label>
+<input id="personen-passwort" class="inp" type="password" autocomplete="new-password" aria-describedby="personen-passwort-hilfe personen-passwort-fehler">
+<p id="personen-passwort-hilfe" class="hin">12 bis 128 Zeichen. Beim ersten Anmelden muss der Benutzer das Passwort ändern.</p>
+<p id="personen-passwort-fehler" class="signal-feldfehler" role="alert" hidden></p>
+<div class="benutzer-vorschlag">
+<button id="personen-vorschlag-erzeugen" class="btn" type="button">Vorschlag erzeugen</button>
+<button id="personen-vorschlag-kopieren" class="btn" type="button" hidden>Kopieren</button>
+<p id="personen-vorschlag-status" class="hin" role="status"></p>
+</div>
+</div>
 </div>
 <div class="signal-dialogaktionen">
 <button class="btn" type="button" id="personen-abbrechen">Abbrechen</button>
@@ -1048,6 +1065,7 @@
 <script src="/aufgabe-kommentare.js"></script>
 <script src="/board-sicht.js"></script>
 <script src="/personen-zustand.js"></script>
+<script src="/benutzer-mit-art.js"></script>
 <script src="/personen.js"></script>
 <script src="/passwort-aendern.js"></script>
 <script src="/passwortpflicht.js"></script>

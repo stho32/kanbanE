@@ -22,6 +22,14 @@ internal sealed class PasswortpflichtApi(Testinstanz instanz)
     public Task<Apiantwort> AnmeldungAsync(string anmeldename, string passwort) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/sitzung", JsonSerializer.Serialize(new { anmeldename, passwort }), Json));
 
+    public async Task PruefeAnmeldungMitWechselpflichtAsync(string anmeldename, string passwort)
+    {
+        var cookie = await MeldeAnAsync(anmeldename, passwort);
+        var antwort = await WerAsync(cookie);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        Assert.That(MussPasswortAendern(antwort), Is.True);
+    }
+
     // Baustein „meldet sich an und ersetzt das vergebene Passwort“ (B0439): die Sitzung bleibt nach dem Wechsel gültig.
     public async Task<string> MeldeAnUndErsetzeDasVergebenePasswortAsync(string anmeldename, string vergebenes, string eigenes)
     {

@@ -22,9 +22,9 @@ internal sealed partial class Sendemaske(IPage seite)
 
     private static Weg[] Wege =>
     [
-        new("Benutzer anlegen", "instanz/benutzer", "#benutzer-anlegen-dialog", "#benutzer-anlegen", "/api/benutzer", "POST", Enter, "#benutzer-name"),
+        new("Benutzer anlegen", "benutzer", "#personen-anlegen-dialog", "#personen-anlegen", "/api/benutzer", "POST", Enter, "#personen-name"),
         new("Passwort neu setzen", "instanz/benutzer", "#benutzer-neusetzen-dialog", "#benutzer-neusetzen-senden", "/api/benutzer/jb/passwort", "PUT", Enter, "#benutzer-neues-passwort"),
-        new("Person anlegen", "personen", "#personen-anlegen-dialog", "#personen-anlegen", "/api/personen", "POST", Enter, "#personen-name"),
+        new("Person anlegen", "benutzer", "#personen-anlegen-dialog", "#personen-anlegen", "/api/personen", "POST", Enter, "#personen-name"),
         new("API-Key anlegen", "konto/keys", "#keys-formular", "#keys-anlegen", "/api/wer/keys", "POST", Enter, "#keys-name"),
         ..Pflegewege("Klasse", "klassen", "#klasse-formulardialog", "#klasse-entfernen-dialog", "#klasse-bezeichnung"),
         ..Pflegewege("Signal", "signale", "#signal-formulardialog", "#signal-entfernen-dialog", "#signal-bezeichnung"),
@@ -135,9 +135,12 @@ internal sealed partial class Sendemaske(IPage seite)
         switch (name)
         {
             case "Benutzer anlegen":
-                var benutzer = new Benutzermaske(seite);
-                await benutzer.OeffneAnlegenAsync();
-                await benutzer.FuelleAusAsync("neu", "neu", NeuerName, BenutzerAnlegen.PasswortVonJb);
+                var personen = new Personenmaske(seite);
+                await personen.OeffneAnlegenAsync();
+                await personen.FuelleAusAsync("neu", NeuerName, "human");
+                await personen.Art("Mensch mit Anmeldung").CheckAsync();
+                await personen.Feld("anmeldename").FillAsync("neu");
+                await personen.Feld("passwort").FillAsync(BenutzerAnlegen.PasswortVonJb);
                 break;
             case "Passwort neu setzen":
                 await KlickeAsync("#benutzer-zeilen [data-kuerzel=jb] [data-aktion=passwort]");

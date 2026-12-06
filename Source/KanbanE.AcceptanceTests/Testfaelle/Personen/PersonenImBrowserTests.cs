@@ -268,15 +268,16 @@ public class PersonenImBrowserTests
         await Expect(maske.Zeilen).ToHaveCountAsync(2);
 
         await maske.OeffneAnlegenAsync();
-        Assert.That(await maske.FokusIdAsync(), Is.EqualTo("personen-kuerzel"));
+        await Expect(maske.Art("Mensch ohne Anmeldung")).ToBeFocusedAsync();
         await Expect(maske.Dialog.GetByText("Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.")).ToBeVisibleAsync();
-        Assert.That(await maske.Artauswahl.Locator("option:not([hidden])").AllTextContentsAsync(), Is.EqualTo(new[] { "Mensch (ohne Anmeldung)", "Agent" }));
+        await Expect(maske.Artgruppe.GetByRole(AriaRole.Radio)).ToHaveCountAsync(2);
+        await Expect(maske.Art("Agent")).ToBeVisibleAsync();
         await Expect(maske.Artauswahl).ToHaveValueAsync("human");
         await maske.FuelleAusAsync("entw", "Entwickler", "agent");
         await maske.KlickeAnlegenAsync();
         await Expect(maske.Dialog).ToBeHiddenAsync();
         await Expect(maske.ZeileMitName("Entwickler").Locator(".personen-chip")).ToHaveTextAsync("Agent");
-        await Expect(maske.Status).ToHaveTextAsync("Person „Entwickler“ (entw) angelegt.");
+        await Expect(maske.Status).ToHaveTextAsync("Benutzer angelegt. „Entwickler“ (entw)");
         await Expect(maske.Status).ToHaveAttributeAsync("role", "status");
         Assert.That(await maske.FokusIdAsync(), Is.EqualTo("personen-neu"));
 
@@ -308,12 +309,12 @@ public class PersonenImBrowserTests
             await maske.FuelleAusAsync("bild", Markenname, "agent");
             await maske.KlickeAnlegenAsync();
             await Expect(maske.Dialog).ToBeHiddenAsync();
-            await Expect(maske.Status).ToHaveTextAsync($"Person „{Markenname}“ (bild) angelegt.");
+            await Expect(maske.Status).ToHaveTextAsync($"Benutzer angelegt. „{Markenname}“ (bild)");
             await maske.OeffneAnlegenAsync();
             await maske.FuelleAusAsync("bild", Markenname, "agent");
             await maske.KlickeAnlegenAsync();
             await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync(
-                $"Das Kürzel „bild“ für „{Markenname}“ ist bereits vergeben. Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.");
+                "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.");
         });
 
         Assert.That(koerper.Count(inhalt => inhalt.Contains("onerror", StringComparison.Ordinal)), Is.EqualTo(2), "Positivkontrolle: die Marke stand im gesendeten Körper");
@@ -338,10 +339,10 @@ public class PersonenImBrowserTests
         {
             ["kuerzel.ungueltig"] = ("kuerzel", "Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9)."),
             ["name.ungueltig"] = ("name", "Gib einen Namen mit 1 bis 200 Zeichen ohne Steuerzeichen ein."),
-            ["art.ungueltig"] = ("art", "Wähle „Mensch (ohne Anmeldung)“ oder „Agent“."),
+            ["art.ungueltig"] = ("art", "Wähle „Mensch ohne Anmeldung“ oder „Agent“."),
             ["anfrage.ungueltig"] = ("", "Die Angaben konnten nicht verarbeitet werden. Prüfe deine Eingaben und versuche es erneut."),
             ["person.kuerzel-vergeben"] = ("kuerzel",
-                "Das Kürzel „entw“ für „Entwickler“ ist bereits vergeben. Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben."),
+                "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben."),
             ["person.zu-viele"] = ("", "Es gibt bereits 1.000 oder mehr Personen. Über diese Maske kann keine weitere Person angelegt werden."),
             ["anfrage.zu-gross"] = ("", "Die Angaben sind zu umfangreich. Kürze den Namen und versuche es erneut."),
             ["anfrage.kein-json"] = ("", "Die Angaben konnten nicht gelesen werden. Versuche es erneut.")
@@ -371,11 +372,17 @@ public class PersonenImBrowserTests
             if (hatFeste && fest.Ort != "")
             {
                 meldungsort = maske.Feldfehler(fest.Ort);
-                await Expect(maske.Feld(fest.Ort)).ToBeFocusedAsync();
-                await Expect(maske.Feld(fest.Ort)).ToHaveAttributeAsync("aria-invalid", "true");
+                var fehlerfeld = maske.Feld(fest.Ort);
+                if (fest.Ort == "art")
+                {
+                    fehlerfeld = maske.Artauswahl;
+                }
+
+                await Expect(fehlerfeld).ToBeFocusedAsync();
+                await Expect(fehlerfeld).ToHaveAttributeAsync("aria-invalid", "true");
             }
 
-            var text = UnbekannterText(status, code);
+            var text = UnbekannterText(code);
             if (hatFeste)
             {
                 text = fest.Text;
@@ -384,7 +391,7 @@ public class PersonenImBrowserTests
             await Expect(meldungsort).ToHaveTextAsync(text);
             await Expect(maske.Feld("kuerzel")).ToHaveValueAsync("entw");
             await Expect(maske.Feld("name")).ToHaveValueAsync("Entwickler");
-            await Expect(maske.Artauswahl).ToHaveValueAsync(ArtNach(code));
+            await Expect(maske.Art("Agent")).ToBeCheckedAsync();
             Assert.That(await maske.ElementeAusServertextAsync(), Is.EqualTo(0), code);
             await maske.DrueckeAsync("Escape");
             await Expect(maske.Dialog).ToBeHiddenAsync();
@@ -413,7 +420,7 @@ public class PersonenImBrowserTests
         await maske.OeffneAnlegenAsync();
         await maske.FuelleAusAsync("sa", "Zweiter Superadmin", "human");
         await maske.KlickeAnlegenAsync();
-        await Expect(maske.Feldfehler("kuerzel")).ToContainTextAsync("Auch frühere Kürzel sowie Kürzel von Benutzern und stillgelegten Personen bleiben vergeben.");
+        await Expect(maske.Feldfehler("kuerzel")).ToContainTextAsync("Auch frühere Kürzel bleiben vergeben.");
         await maske.Feld("kuerzel").FillAsync("Entwickler1");
         await maske.KlickeAnlegenAsync();
         await Expect(maske.Feldfehler("kuerzel")).ToContainTextAsync("1 bis 8 Kleinbuchstaben oder Ziffern");
@@ -447,8 +454,8 @@ public class PersonenImBrowserTests
         var anfragen = await maske.ZaehleAnfragenAsync("/api/personen", async () =>
         {
             await maske.AnlegenKnopf.DblClickAsync();
-            await Expect(maske.AnlegenKnopf).ToBeDisabledAsync();
-            await Expect(maske.Sendestatus).ToHaveTextAsync("Person wird angelegt …");
+            await Expect(maske.AnlegenKnopf).ToHaveAttributeAsync("aria-disabled", "true");
+            await Expect(maske.Sendestatus).ToHaveTextAsync("Wird angelegt …");
             await maske.Feld("name").PressAsync("Enter");
             await maske.Feld("name").PressAsync("Enter");
             await maske.Artauswahl.PressAsync("Enter");
@@ -513,23 +520,13 @@ public class PersonenImBrowserTests
         await Expect(maske.NeuKnopf).ToBeHiddenAsync();
     }
 
-    private static string ArtNach(string code)
-    {
-        if (code == "art.ungueltig")
-        {
-            return "";
-        }
-
-        return "agent";
-    }
-
-    private static string UnbekannterText(int status, string code)
+    private static string UnbekannterText(string code)
     {
         if (code == "")
         {
             return "Das Anlegen ist fehlgeschlagen. Prüfe bei einem Verbindungsabbruch zuerst, ob die Person schon in der Liste steht.";
         }
 
-        return $"Das Anlegen ist fehlgeschlagen (Fehlercode: {code}).";
+        return "Das Anlegen ist fehlgeschlagen.";
     }
 }

@@ -24,7 +24,7 @@ internal sealed class Zustandsdialog(IPage seite)
     public ILocator NeuePerson => seite.Locator("#personen-neu");
     public ILocator Kuerzelaktion(string kuerzel) => seite.Locator($"#personen-zeilen button[data-kuerzel='{kuerzel}'][data-aktion=kuerzel]");
     public ILocator Kuerzeldialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Kürzel ändern" });
-    public ILocator Anlegedialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Person anlegen" });
+    public ILocator Anlegedialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Benutzer anlegen", Exact = true });
     public ILocator Meldung => seite.Locator("#personen-zustand-meldung");
     public ILocator Unbestaetigt => seite.Locator("#personen-zustand-unbestaetigt");
     public ILocator UnbestaetigtText => seite.Locator("#personen-zustand-unbestaetigt-text");
