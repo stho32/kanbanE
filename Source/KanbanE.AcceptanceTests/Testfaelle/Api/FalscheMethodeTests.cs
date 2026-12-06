@@ -59,4 +59,91 @@ public class FalscheMethodeTests
         await lauf.DannBleibtDerElementwegMitRohpfadEineBenannteAusnahmeAsync();
         await lauf.DannHatJederPfadEntwederEineAuskunftOderNurDenFangwegAsync();
     }
+
+    [Test]
+    public async Task Wenn_ohne_ausweis_gerufen_wird_dann_erfaehrt_niemand_etwas_ueber_wege_und_methoden()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannErfaehrtOhneAusweisNiemandEtwasUeberWegeUndMethodenAsync();
+        await lauf.DannSiehtEineSitzungDieMethodenAuchAnAnonymenWegenAsync();
+        await lauf.DannGewinntEinKaputterAusweisUeberDasCookieAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_herkunft_fremd_ist_dann_kommt_403_vor_der_methode_und_lesende_methoden_schreiben_nichts()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannKommtDieFremdeHerkunftVorDerMethodeAsync();
+        await lauf.DannBleibtEinLesendesMethodenMissverstaendnisVonFremderHerkunftOhneSchreibenAsync();
+    }
+
+    [Test]
+    public async Task Wenn_das_passwort_zu_wechseln_ist_dann_kommt_403_vor_der_methode_auch_fuer_den_key()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannKommtDiePasswortpflichtVorDerMethodeAuchFuerEinenKeyAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_einrichtung_offen_ist_dann_kommt_409_vor_404_und_405()
+    {
+        await using var lauf = await FalscheMethodeInDerEinrichtung.GegebenEineInstanzOhneEinrichtungAsync();
+
+        await lauf.DannAntwortenDieMethodenwegeWaehrendDerEinrichtungMit409Async();
+    }
+
+    [Test]
+    public async Task Wenn_ein_key_den_fangweg_ruft_dann_bleiben_alle_sitzungswege_zu()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        lauf.DannSindGenauDieVierLesewegeUndDerFangwegFuerKeysGeoeffnet();
+        await lauf.DannBleibtJederSitzungswegFuerKeysMitSeinerEigenenMethodeZuAsync();
+        await lauf.DannBleibenSitzungswegeInPfadvariantenFuerKeysZuAsync();
+    }
+
+    [Test]
+    public async Task Wenn_head_options_ueberschreibkoepfe_und_fremde_methoden_gesendet_werden_dann_zaehlt_nur_die_methode_der_anfrage()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannHatHeadKeinenKoerperUndOptionsKeinenSonderwegAsync();
+        await lauf.DannAendertKeinKopfUndKeineAbfrageDieMethodeAsync();
+        await lauf.DannSindEigeneUndSelteneMethodenEin405OhneEchoAsync();
+    }
+
+    [Test]
+    public async Task Wenn_ein_grosser_oder_offener_koerper_an_der_falschen_methode_kommt_dann_wird_er_nie_gelesen_und_nichts_geschrieben()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannLiestDerFangwegWederKoerperNochSchreibtErAsync();
+    }
+
+    [Test]
+    public async Task Wenn_board_benutzer_und_aufgabe_sichtbar_fremd_oder_unbekannt_sind_dann_sind_die_antworten_gleich()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannHaengtDieAntwortNurAmPfadmusterAsync();
+    }
+
+    [Test]
+    public async Task Wenn_405_und_404_gesendet_werden_dann_steht_je_genau_eine_abweisungszeile_ohne_inhalt_im_protokoll()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannSchreibtJedeAbweisungGenauEineZeileOhneInhaltAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_beschreibung_gelesen_wird_dann_nennt_sie_den_fangweg_nicht()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannNenntDieBeschreibungDenFangwegNichtAsync();
+    }
 }

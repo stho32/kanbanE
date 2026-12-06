@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
+using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
@@ -215,7 +215,7 @@ internal sealed partial class EigeneKeys(
         Assert.That(wege.All(weg => weg.Text("zugangsgrenze") is "anonym" or "sitzung" or "auch-key"), Is.True);
         var keyWege = wege.Where(weg => weg.Text("zugangsgrenze") == "auch-key")
             .Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}");
-        Assert.That(keyWege, Is.EquivalentTo(new[] { "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche" }));
+        Assert.That(keyWege, Is.EquivalentTo(new[] { "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche", "* /api/{**rest}" }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);
         Assert.That(adminKey.Status, Is.EqualTo(201));
@@ -224,7 +224,7 @@ internal sealed partial class EigeneKeys(
         var vorher = await LiesSchutzbestandAsync();
         foreach (var weg in geschuetzt)
         {
-            var pfad = Regex.Replace(weg.Text("pfad")!, @"\{[^}]+\}", "beispiel");
+            var pfad = FalscheMethode.Beispielpfad(weg.Text("pfad")!);
             foreach (var kopf in new[] { Bearer, adminBearer })
             {
                 var antwort = await _api.RufeWegAsync(weg.Text("methode")!, pfad, kopf);
