@@ -110,6 +110,101 @@ public sealed class HerkunftImBrowserTests
         await herkunft.ZeigtLeerzustandAsync();
     }
 
+    [TestCase(2)]
+    [TestCase(5)]
+    public async Task Wenn_fremde_Herkuenfte_waehrend_des_Nachlesens_hinzukommen_dann_genuegt_eine_Folgelesung_B0753(int anzahl)
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:R00014");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.ZeigtAsync("kd:R00014");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.BeobachteAufgabenmeldungenAsync(fall.Login);
+        var halter = await seite.SteuereDieLeseantwortenDerAufgabeAsync(fall.Login);
+        string[] fremdeHerkunft = ["gw:9", "kd:I0007", "kd:I0008", "kd:I0009", "kd:I0010"];
+        try
+        {
+            await fall.GegebenDieHerkunftAsync(fall.Login, fremdeHerkunft[0]);
+            await halter.WarteAufAsync(1);
+            for (var index = 1; index < anzahl; index++)
+            {
+                await fall.GegebenDieHerkunftAsync(fall.Login, fremdeHerkunft[index]);
+                await seite.WarteAufAufgabenmeldungenAsync(index + 1);
+            }
+
+            Assert.That(halter.Lesungen, Is.EqualTo(1), "Keine parallele Lesung trotz zugestellter Folgemeldungen");
+            halter.LasseAbJetztDurch();
+            await seite.WarteAufDasEndeDesNachlesensAsync();
+
+            await herkunft.ZeigtAsync([.. fremdeHerkunft[..anzahl], "kd:R00014"]);
+            Assert.That(halter.Lesungen, Is.EqualTo(2), "Eine Folgelesung für alle vorgemerkten Meldungen");
+        }
+        finally
+        {
+            halter.LasseAbJetztDurch();
+        }
+    }
+
+    [Test]
+    public async Task Wenn_Leseantworten_nicht_gehalten_werden_dann_liest_das_Fenster_nicht_oefter_als_gemeldet_wird_B0753()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:R00014");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.ZeigtAsync("kd:R00014");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.BeobachteAufgabenmeldungenAsync(fall.Login);
+        var halter = await seite.SteuereDieLeseantwortenDerAufgabeAsync(fall.Login);
+        halter.LasseAbJetztDurch();
+
+        await fall.GegebenDieHerkunftAsync(fall.Login, "gw:9");
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0007");
+
+        await seite.WarteAufAufgabenmeldungenAsync(2);
+        await seite.WarteAufDasEndeDesNachlesensAsync();
+        await herkunft.ZeigtAsync("gw:9", "kd:I0007", "kd:R00014");
+        Assert.That(halter.Lesungen, Is.InRange(1, 2));
+    }
+
+    [Test]
+    public async Task Wenn_mi_waehrend_der_Folgelesung_die_Aufgabe_wechselt_dann_zeichnet_und_liest_das_alte_Fenster_nicht_mehr_B0753()
+    {
+        await using var fall = await GegebenDieTestweltMitRegisterAsync();
+        await fall.GegebenDieHerkunftAsync(fall.Login, "kd:R00014");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
+        var herkunft = seite.Herkunft;
+        await herkunft.ZeigtAsync("kd:R00014");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
+        await seite.BeobachteAufgabenmeldungenAsync(fall.Login);
+        var halter = await seite.SteuereDieLeseantwortenDerAufgabeAsync(fall.Login);
+        try
+        {
+            await fall.GegebenDieHerkunftAsync(fall.Login, "gw:9");
+            await halter.WarteAufAsync(1);
+            await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0007");
+            await seite.WarteAufAufgabenmeldungenAsync(2);
+            halter.Gib();
+            await halter.WarteAufAsync(1);
+            await fall.GegebenDieHerkunftAsync(fall.Login, "kd:I0008");
+            await seite.WarteAufAufgabenmeldungenAsync(3);
+
+            await seite.OeffneHashAsync(AufgabeLesen.Fensteradresse(fall.Rechnung)[1..]);
+            await seite.Aufgabenfenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
+            halter.LasseAbJetztDurch();
+            await seite.WarteAufDasEndeDesNachlesensAsync();
+
+            await seite.Aufgabenfenster.ZeigtKopfAsync("#2", "Rechnung prüfen");
+            await herkunft.ZeigtLeerzustandAsync();
+            Assert.That(halter.Lesungen, Is.EqualTo(2), "Die dritte Meldung gehört zur verlassenen Aufgabe");
+        }
+        finally
+        {
+            halter.LasseAbJetztDurch();
+        }
+    }
+
     [Test]
     public async Task K6_O7_Wenn_der_Server_2_Sekunden_braucht_dann_je_Handlung_genau_eine_Aenderung_gesperrte_Aktionen_und_keine_spaete_Antwort_nach_dem_Schliessen()
     {

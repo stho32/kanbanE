@@ -1,6 +1,6 @@
 ---
 id: R00071
-status: Neu
+status: Erledigt
 datum: 2026-12-03
 ursprung: Bug-Report
 ursprungslauf: R00043
