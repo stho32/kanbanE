@@ -46,6 +46,7 @@ using KanbanE.Web.Aufgaben;
 using KanbanE.Web.Boards;
 using KanbanE.Web.Benutzer;
 using KanbanE.Web.Benutzerverwaltung;
+using KanbanE.Web.Wege;
 using KanbanE.Web.Einrichtung;
 using KanbanE.Web.Personen;
 using KanbanE.Web.Klassenvorgabe;
@@ -184,11 +185,7 @@ internal static class Webanwendung
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
             klassenauskunft, signalauskunft);
-        app.MapFallback("/api/{**rest}", (HttpContext kontext) =>
-        {
-            Abweisung.Merke(kontext, "weg.unbekannt");
-            return Results.NotFound();
-        });
+        Fangwegendpunkt.Bilde(app);
         startseite.Bilde(app);
 
         app.Lifetime.ApplicationStopped.Register(() => Log.Information("start.beendet"));
