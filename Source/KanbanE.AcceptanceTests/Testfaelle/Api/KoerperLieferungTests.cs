@@ -37,7 +37,7 @@ internal sealed class KoerperLieferungTests
         fall.DannSteht_keine_Fehlerzeile();
     }
 
-    private static readonly Koerperweg[] AlleWege = [Koerperweg.Einrichtung, Koerperweg.Anmeldung, Koerperweg.Boards, Koerperweg.Rechte];
+    private static IEnumerable<Koerperweg> AlleWege => Enum.GetValues<Koerperweg>();
 
     [TestCaseSource(nameof(AlleWege))]
     public async Task B6_Wenn_die_Chunk_Laenge_kaputt_ist_dann_400_ungueltig_und_nichts_geschrieben(Koerperweg weg)

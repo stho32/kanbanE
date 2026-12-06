@@ -113,15 +113,8 @@ internal static class Jsonanfrage
             return null;
         }
 
-        try
-        {
-            return feld.GetString();
-        }
-        catch (InvalidOperationException)
-        {
-            // Ein einzelnes Surrogat ("\ud83d") ist kein gültiger Text.
-            return null;
-        }
+        // Hinter der Tür (LiesObjekt) ist jede Zeichenkette gültiges Unicode: GetString wirft nicht mehr.
+        return feld.GetString();
     }
 
     private static bool BegrenzeInhalt(HttpRequest anfrage, int hoechstgroesseInByte)

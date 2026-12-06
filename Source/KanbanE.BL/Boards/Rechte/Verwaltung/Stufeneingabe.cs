@@ -1,5 +1,5 @@
 using System.Text.Json;
-using System.Text.Unicode;
+using KanbanE.BL.Fremdtext;
 
 namespace KanbanE.BL.Boards.Rechte.Verwaltung;
 
@@ -14,8 +14,9 @@ public static class Stufeneingabe
 
     public static Stufenlesung Lies(byte[] koerper)
     {
-        var istUtf8 = Utf8.IsValid(koerper);
-        if (!istUtf8)
+        // Die Tür der Wege: gültiges UTF-8 und gültiges Unicode in jeder Zeichenkette, danach wirft GetString nicht mehr.
+        var istText = Jsonkoerper.IstTextgueltig(koerper);
+        if (!istText)
         {
             return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
         }
@@ -26,11 +27,6 @@ public static class Stufeneingabe
         }
         catch (JsonException)
         {
-            return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
-        }
-        catch (InvalidOperationException)
-        {
-            // Ein einzelnes Surrogat ("\ud800") ist kein gültiger Text.
             return new Stufenlesung.StufeAbgewiesen(AnfrageUngueltig);
         }
     }

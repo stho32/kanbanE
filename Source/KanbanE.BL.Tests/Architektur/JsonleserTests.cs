@@ -91,6 +91,20 @@ public sealed partial class JsonleserTests
         Assert.That(ohneFundstelle.Concat(zeilenOhneFundstelle), Is.Empty, "eine Ausnahme ohne Fundstelle gehört aus der Liste");
     }
 
+    // Textfeld fängt kein Ersatzzeichen mehr ab (B0765): es bekommt sein Dokument nur hinter der Tür.
+    [Test]
+    public void R10_jede_Datei_die_Textfeld_ruft_holt_ihr_Dokument_aus_Jsonanfrage_LiesObjekt()
+    {
+        var quelle = Quelltext.Finde();
+
+        var ohneTuer = quelle.DateienMitText("KanbanE.Web", "Jsonanfrage.Textfeld(")
+            .Where(datei => !File.ReadAllText(Path.Combine(quelle.Wurzel.FullName, "KanbanE.Web", datei)).Contains("Jsonanfrage.LiesObjekt(", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.That(quelle.DateienMitText("KanbanE.Web", "Jsonanfrage.Textfeld("), Is.Not.Empty, "Positivkontrolle: es gibt Aufrufer");
+        Assert.That(ohneTuer, Is.Empty);
+    }
+
     // Eine Kommentarzeile liest nichts: sie zählt nicht als Fundstelle.
     private static IEnumerable<Fundstelle> Lesestellen(Quelltext quelle, string projekt) =>
         quelle.Fundstellen(projekt, Koerperleser()).Where(fund => !fund.Text.StartsWith("//", StringComparison.Ordinal));
