@@ -4,8 +4,14 @@ public class StartVerweigertException(Startcode code, string grund, Exception? u
 {
     public Startcode Code { get; } = code;
 
-    public static StartVerweigertException PortBelegt(string adresse, int port, Exception ursache)
+    public Portbelegung? Portdiagnose { get; private init; }
+
+    public static StartVerweigertException PortBelegt(string adresse, int port, Portquelle quelle, Exception ursache)
     {
-        return new StartVerweigertException(Startcode.PortBelegt, $"Port {port} auf {adresse} ist belegt.", ursache);
+        var diagnose = Portbelegung.Aus(quelle, ursache);
+        return new StartVerweigertException(Startcode.PortBelegt, $"Port {port} auf {adresse} ist belegt.", ursache)
+        {
+            Portdiagnose = diagnose
+        };
     }
 }

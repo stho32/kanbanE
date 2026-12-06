@@ -50,7 +50,7 @@ public sealed class Portprobe(Action<IPAddress, int> binde, Func<string, bool> i
             }
             catch (SocketException fehler) when (fehler.SocketErrorCode == SocketError.AddressAlreadyInUse)
             {
-                throw StartVerweigertException.PortBelegt(adresse, port, fehler);
+                throw StartVerweigertException.PortBelegt(adresse, port, Portquelle.Vorprobe, fehler);
             }
             catch (SocketException fehler)
             {

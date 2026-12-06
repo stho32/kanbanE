@@ -206,7 +206,7 @@ internal static class Webanwendung
         }
         catch (IOException fehler) when (fehler.InnerException is AddressInUseException)
         {
-            throw StartVerweigertException.PortBelegt(konfiguration.Adresse, konfiguration.Port, fehler);
+            throw StartVerweigertException.PortBelegt(konfiguration.Adresse, konfiguration.Port, Portquelle.Kestrel, fehler);
         }
     }
 }

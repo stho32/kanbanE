@@ -1,6 +1,6 @@
 namespace KanbanE.BL.Start;
 
-public sealed record Startausgang(Startcode Code, string Zeile, string Ursache)
+public sealed record Startausgang(Startcode Code, string Zeile, string Ursache, Portbelegung? Portdiagnose = null)
 {
     private const string Ersetzt = "[geschützt]";
     private const string KeineUrsache = "Keine weitere Ursache verfügbar.";
@@ -10,7 +10,7 @@ public sealed record Startausgang(Startcode Code, string Zeile, string Ursache)
         if (fehler is StartVerweigertException verweigert)
         {
             var grund = ErsteZeileOderKeine(verweigert.Message);
-            return Bilde(verweigert.Code, grund, grund);
+            return Bilde(verweigert.Code, grund, grund, verweigert.Portdiagnose);
         }
 
         var ursache = ErsteZeileOderKeine(Verberge(fehler.Message, geheimnisse ?? []));
@@ -68,10 +68,10 @@ public sealed record Startausgang(Startcode Code, string Zeile, string Ursache)
         return ersteZeile;
     }
 
-    private static Startausgang Bilde(Startcode code, string grundFuerStderr, string ursache)
+    private static Startausgang Bilde(Startcode code, string grundFuerStderr, string ursache, Portbelegung? portdiagnose = null)
     {
         var zeile = FormattableString.Invariant($"kanbanE: Start verweigert ({(int)code}): {grundFuerStderr}");
-        return new Startausgang(code, zeile, ursache);
+        return new Startausgang(code, zeile, ursache, portdiagnose);
     }
 
     private sealed class GeschuetzteStartdiagnose(string ursachentyp, string sichereZeile) : Exception(sichereZeile)

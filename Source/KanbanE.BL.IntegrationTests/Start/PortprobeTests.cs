@@ -54,6 +54,24 @@ public class PortprobeTests
         Assert.That(fehler.Message, Is.EqualTo($"Port {port} auf {adresse} ist belegt."));
     }
 
+    [Test]
+    public void Wenn_ein_Listener_den_Port_haelt_dann_traegt_die_Startverweigerung_die_Vorprobendiagnose()
+    {
+        const string adresse = "127.0.0.1";
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        using var zweiterSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        var bindefehler = Assert.Throws<SocketException>(() => zweiterSocket.Bind(listener.LocalEndpoint));
+        var vorprobe = new Startvoraussetzungen(new Portprobe());
+
+        var fehler = Assert.Throws<StartVerweigertException>(() => vorprobe.Pruefe(adresse, port));
+
+        var erwartet = new Portbelegung(Portquelle.Vorprobe, SocketError.AddressAlreadyInUse, bindefehler.NativeErrorCode);
+        Assert.That(fehler.Portdiagnose, Is.EqualTo(erwartet));
+        Assert.That(fehler.Message, Is.EqualTo($"Port {port} auf {adresse} ist belegt."));
+    }
+
     [TestCase("127.0.0.1")]
     [TestCase("0.0.0.0")]
     [TestCase("::")]

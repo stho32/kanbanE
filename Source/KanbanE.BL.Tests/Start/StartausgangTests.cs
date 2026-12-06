@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using KanbanE.BL.Start;
 
 namespace KanbanE.BL.Tests.Start;
@@ -6,6 +7,35 @@ namespace KanbanE.BL.Tests.Start;
 [Category("I0002")]
 public class StartausgangTests
 {
+    [Test]
+    public void Wenn_Kestrel_nicht_binden_kann_dann_reicht_der_Startausgang_die_Portdiagnose_durch()
+    {
+        var socketAusnahme = new SocketException((int)SocketError.AddressAlreadyInUse);
+        var bindefehler = new InvalidOperationException("Bindung fehlgeschlagen", socketAusnahme);
+        var ursache = new IOException("Webserver konnte nicht binden", bindefehler);
+        var verweigerung = StartVerweigertException.PortBelegt("127.0.0.1", 51234, Portquelle.Kestrel, ursache);
+
+        var ausgang = Startausgang.Abbilden(verweigerung);
+
+        var erwartet = new Portbelegung(Portquelle.Kestrel, SocketError.AddressAlreadyInUse, socketAusnahme.NativeErrorCode);
+        Assert.That(ausgang.Code, Is.EqualTo(Startcode.PortBelegt));
+        Assert.That(ausgang.Zeile, Is.EqualTo("kanbanE: Start verweigert (4): Port 51234 auf 127.0.0.1 ist belegt."));
+        Assert.That(ausgang.Ursache, Is.EqualTo("Port 51234 auf 127.0.0.1 ist belegt."));
+        Assert.That(ausgang.Portdiagnose, Is.EqualTo(erwartet));
+    }
+
+    [Test]
+    public void Wenn_Kestrel_keine_SocketException_liefert_dann_bleibt_die_Quelle_ohne_Socketdiagnose()
+    {
+        var bindefehler = new InvalidOperationException("Bindung fehlgeschlagen");
+        var ursache = new IOException("Webserver konnte nicht binden", bindefehler);
+        var verweigerung = StartVerweigertException.PortBelegt("127.0.0.1", 51234, Portquelle.Kestrel, ursache);
+
+        var ausgang = Startausgang.Abbilden(verweigerung);
+
+        Assert.That(ausgang.Portdiagnose, Is.EqualTo(new Portbelegung(Portquelle.Kestrel, null, null)));
+    }
+
     [TestCase(Startcode.Konfiguration, 2)]
     [TestCase(Startcode.Migration, 3)]
     [TestCase(Startcode.PortBelegt, 4)]
