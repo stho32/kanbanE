@@ -152,9 +152,9 @@
 
   function zeigeSendend(sendet) {
     festlegenLaeuft = sendet;
+    const formularDomElement = document.getElementById("einrichtung");
+    kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, sendet);
     const knopf = document.getElementById("anlegen");
-    knopf.disabled = sendet;
-    document.getElementById("einrichtung").setAttribute("aria-busy", String(sendet));
     if (sendet) {
       knopf.textContent = "Wird festgelegt …";
       seite.setzeSichtbar("festlegemeldung", false);

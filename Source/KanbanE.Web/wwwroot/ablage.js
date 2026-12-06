@@ -14,6 +14,7 @@
   let kennung = 0;
   let ablageFehlt = false;
   let fuerSuperadmin = false;
+  let sendet = false;
 
   function merkeOffen(fehlt) {
     ablageFehlt = fehlt;
@@ -42,13 +43,13 @@
     kennung += 1;
     feld.value = "";
     fordereNeueEingabe();
-    feld.disabled = false;
     zeigeSendend(false);
+    sperreAblageOhneRecht(false);
   }
 
   async function sende(ereignis) {
     ereignis.preventDefault();
-    if (knopf.disabled || !ablageFehlt || !fuerSuperadmin) {
+    if (sendet || !ablageFehlt || !fuerSuperadmin) {
       return;
     }
 
@@ -109,10 +110,9 @@
     feld.setAttribute("aria-describedby", "ablage-hilfe");
   }
 
-  function zeigeSendend(sendet) {
-    formular.setAttribute("aria-busy", String(sendet));
-    feld.readOnly = sendet;
-    knopf.disabled = sendet;
+  function zeigeSendend(laeuft) {
+    sendet = laeuft;
+    kanbanE.maskenbausteine.sperreBeimSenden(formular, sendet);
     if (sendet) {
       knopf.textContent = "Wird geprüft …";
       hilfe.textContent = "kanbanE prüft den Ordner: Es legt eine Probedatei an, liest sie und löscht sie wieder. Das dauert höchstens 10 Sekunden.";
@@ -125,9 +125,13 @@
   function zeigeFehlendesRecht() {
     meldung.textContent = "Nur der Superadmin legt den Ablageordner fest. Melde dich als superadmin an, um die Einrichtung abzuschließen.";
     meldung.hidden = false;
-    feld.disabled = true;
-    knopf.disabled = true;
+    sperreAblageOhneRecht(true);
     meldung.focus();
+  }
+
+  function sperreAblageOhneRecht(istGesperrt) {
+    feld.disabled = istGesperrt;
+    knopf.disabled = istGesperrt;
   }
 
   function zeigeErfolg(pfad) {
