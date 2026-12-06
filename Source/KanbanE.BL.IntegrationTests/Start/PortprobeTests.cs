@@ -8,6 +8,17 @@ namespace KanbanE.BL.IntegrationTests.Start;
 [Category("I0002")]
 public class PortprobeTests
 {
+    [TestCase(true)]
+    [TestCase(false)]
+    [Platform("Linux")]
+    public void Wenn_eine_Seite_zuerst_schliesst_dann_hat_der_Server_nur_beim_aktiven_Schliessen_einen_TimeWait_Rest(bool serverSchliesstZuerst)
+    {
+        var port = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst);
+
+        Assert.That(TcpVerbindungsrest.HatTimeWait(port), Is.EqualTo(serverSchliesstZuerst), $"Lokaler Port {port}");
+        Assert.That(TcpVerbindungsrest.HatListener(port), Is.False, $"Lokaler Port {port}");
+    }
+
     [TestCase("127.0.0.1")]
     [TestCase("0.0.0.0")]
     [TestCase("::")]
