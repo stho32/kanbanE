@@ -303,7 +303,6 @@
     fokussiereDasPasswortfeldMitDerMeldung();
   }
 
-  // Nach dem Senden war der Knopf gesperrt und der Fokus ging verloren: jede Meldung bringt ihn ins Passwortfeld zurück.
   function fokussiereDasPasswortfeldMitDerMeldung() {
     const passwortfeld = document.getElementById("passwort-anmeldung");
     passwortfeld.setAttribute("aria-describedby", "anmeldemeldung");
@@ -312,9 +311,9 @@
 
   function zeigeAnmeldungLaeuft(laeuft) {
     anmeldungLaeuft = laeuft;
+    const formularDomElement = document.getElementById("anmeldung");
+    kanbanE.maskenbausteine.sperreBeimSenden(formularDomElement, laeuft);
     const knopf = document.getElementById("anmelden-knopf");
-    knopf.disabled = laeuft;
-    document.getElementById("anmeldung").setAttribute("aria-busy", String(laeuft));
     if (laeuft) {
       knopf.textContent = "Wird angemeldet …";
       seite.sage("Anmeldung läuft …");
@@ -529,8 +528,10 @@
     const eintrag = document.getElementById("abmelden");
     eintrag.disabled = laeuft;
     eintrag.setAttribute("aria-disabled", String(laeuft));
-    document.getElementById("abmelden-erneut").disabled = laeuft;
-    document.getElementById("pflicht-abmelden").disabled = laeuft;
+    const fehlermeldungDomElement = document.getElementById("abmeldefehler");
+    const pflichtkopfDomElement = document.getElementById("pflichtkopf");
+    kanbanE.maskenbausteine.sperreBeimSenden(fehlermeldungDomElement, laeuft);
+    kanbanE.maskenbausteine.sperreBeimSenden(pflichtkopfDomElement, laeuft);
     if (laeuft) {
       schliesseKontomenue();
       seite.setzeZustand("abmelden-laeuft");
