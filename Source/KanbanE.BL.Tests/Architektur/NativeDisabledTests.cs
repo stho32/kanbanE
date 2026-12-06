@@ -11,23 +11,48 @@ public sealed partial class NativeDisabledTests
         var wurzel = Quelltext.Finde().Wurzel.FullName;
         var wwwroot = Path.Combine(wurzel, "KanbanE.Web", "wwwroot");
         var funde = Directory.EnumerateFiles(wwwroot, "*.js", SearchOption.AllDirectories)
-            .SelectMany(pfad => FindeDisabledZuweisungen(wwwroot, pfad))
+            .SelectMany(pfad => FindeDisabledZuweisungenInDatei(wwwroot, pfad))
             .ToArray();
 
         Assert.That(funde, Is.EquivalentTo(ErlaubteZuweisungen), "Sendewege nutzen sperreBeimSenden statt nativem disabled.");
     }
 
-    private static IEnumerable<(string Datei, string Zeile)> FindeDisabledZuweisungen(string wwwroot, string pfad)
+    [TestCase("knopf.disabled = sendet;")]
+    [TestCase("knopf.disabled /* weil gesendet wird */ = sendet;")]
+    [TestCase("knopf.disabled /* weil\ngesendet wird */ = sendet;")]
+    [TestCase("knopf.disabled // weil gesendet wird\n  = sendet;")]
+    [TestCase("knopf . disabled\n= sendet;")]
+    public void Wenn_eine_Quelle_disabled_zuweist_dann_wird_sie_auch_mit_Kommentar_vor_dem_Gleichheitszeichen_erkannt(string quelltext)
+    {
+        var funde = FindeDisabledZuweisungen("neu.js", quelltext).ToArray();
+
+        Assert.That(funde, Has.Length.EqualTo(1), quelltext);
+    }
+
+    [TestCase("if (knopf.disabled === sendet) return;")]
+    [TestCase("if (knopf.disabled /* Zustand */ == sendet) return;")]
+    [TestCase("const gesperrt = knopf.disabled;")]
+    public void Wenn_eine_Quelle_disabled_nur_liest_dann_ist_es_keine_Zuweisung(string quelltext)
+    {
+        Assert.That(FindeDisabledZuweisungen("neu.js", quelltext), Is.Empty, quelltext);
+    }
+
+    private static IEnumerable<(string Datei, string Zeile)> FindeDisabledZuweisungenInDatei(string wwwroot, string pfad)
     {
         var datei = Path.GetRelativePath(wwwroot, pfad);
-        var quelltext = File.ReadAllText(pfad);
+        return FindeDisabledZuweisungen(datei, File.ReadAllText(pfad));
+    }
+
+    private static IEnumerable<(string Datei, string Zeile)> FindeDisabledZuweisungen(string datei, string quelltext)
+    {
         foreach (Match zuweisung in DisabledZuweisung().Matches(quelltext))
         {
             yield return (datei, zuweisung.Value.Trim());
         }
     }
 
-    [GeneratedRegex(@"^[^\r\n]*\.\s*disabled\s*=(?!=)[^\r\n]*", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    // Zwischen `disabled` und `=` dürfen Leerraum und Kommentare (Block und Zeile) stehen.
+    [GeneratedRegex(@"^[^\r\n]*\.\s*disabled(?:\s|/\*[\s\S]*?\*/|//[^\r\n]*)*=(?!=)[^\r\n]*", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
     private static partial Regex DisabledZuweisung();
 
     private static (string Datei, string Zeile)[] ErlaubteZuweisungen =>
