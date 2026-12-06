@@ -1,6 +1,6 @@
 ---
 id: R00065
-status: Neu
+status: Erledigt
 datum: 2026-12-03
 ---
 
@@ -77,14 +77,14 @@ Als Mitarbeiterin `mi`, die nur gelesen hat, möchte ich das Fenster von jeder S
 ## Akzeptanzkriterien
 
 ### Kein stiller Verlust
-- [ ] **K1** Gegeben `mi` hat den Stift der Beschreibung von `entwicklung#1` gewählt und „Entwurf-X“ eingefügt, wenn sie den Fokus auf „Aufgabenfenster schließen“ setzt und Esc drückt, dann steht „Entwurf-X“ im Feld, das Fenster ist offen und fragt „Entwurf verwerfen?“ mit dem Fokus sichtbar auf „Weiter bearbeiten“, und keine Änderung ging an den Server (heute rot, geprobt in P5: der Editor ist weg, „## Plan“ steht).
-- [ ] **K2** Gegeben je ein geänderter Entwurf im Titel („Login reparieren!“), in den Labels („dringend“), im Fälligkeitstext („31.12.2026“) und im Verweis der Herkunft („I0007“ zu `kd`), wenn `mi` mit dem Fokus auf „Aufgabenfenster schließen“ Esc drückt, dann fragt der Abschnitt mit dem Entwurf „Entwurf verwerfen?“ und der Entwurf steht unverändert — 4 von 4 Fällen (heute nach Codelesung rot: Titel, Labels, Fälligkeitstext; grün: Herkunft, deren Esc schon auf den eigenen Fokus achtet).
-- [ ] **K3** Gegeben der Entwurf „Entwurf-X“ der Beschreibung, wenn Esc von jeder Stelle außerhalb der Abschnitte gedrückt wird — jedes per Tab erreichbare Element des Fensters, das in keinem Abschnitt liegt (heute 3: „Aufgabenfenster schließen“, Knopf des Kopfmenüs, gewählter Reiter, gelesen aus dem Fenster statt aus einer festen Liste), und das Dokument nach einem Klick auf eine Fläche ohne Bedienelement —, dann fragt das Fenster in jedem Fall „Entwurf verwerfen?“ und „Entwurf-X“ steht (heute nach Codelesung 4 von 4 rot); eine Stelle, die die Abtastung nicht erreicht, lässt sie fehlschlagen.
-- [ ] **K4** Gegeben „Entwurf-X“ in der Beschreibung und „Login reparieren!“ im Titel, wenn `mi` mit dem Fokus auf „Aufgabenfenster schließen“ Esc drückt und zweimal „Entwurf verwerfen“ wählt, dann erscheint die Rückfrage genau zweimal (je Entwurf einmal), das Fenster schließt erst nach der zweiten Wahl, und es ging keine Änderung an den Server (heute rot: der Beschreibungsentwurf verschwindet ohne Rückfrage, das Fenster bleibt offen).
+- [x] **K1** Gegeben `mi` hat den Stift der Beschreibung von `entwicklung#1` gewählt und „Entwurf-X“ eingefügt, wenn sie den Fokus auf „Aufgabenfenster schließen“ setzt und Esc drückt, dann steht „Entwurf-X“ im Feld, das Fenster ist offen und fragt „Entwurf verwerfen?“ mit dem Fokus sichtbar auf „Weiter bearbeiten“, und keine Änderung ging an den Server (heute rot, geprobt in P5: der Editor ist weg, „## Plan“ steht).
+- [x] **K2** Gegeben je ein geänderter Entwurf im Titel („Login reparieren!“), in den Labels („dringend“), im Fälligkeitstext („31.12.2026“) und im Verweis der Herkunft („I0007“ zu `kd`), wenn `mi` mit dem Fokus auf „Aufgabenfenster schließen“ Esc drückt, dann fragt der Abschnitt mit dem Entwurf „Entwurf verwerfen?“ und der Entwurf steht unverändert — 4 von 4 Fällen (heute nach Codelesung rot: Titel, Labels, Fälligkeitstext; grün: Herkunft, deren Esc schon auf den eigenen Fokus achtet).
+- [x] **K3** Gegeben der Entwurf „Entwurf-X“ der Beschreibung, wenn Esc von jeder Stelle außerhalb der Abschnitte gedrückt wird — jedes per Tab erreichbare Element des Fensters, das in keinem Abschnitt liegt (heute 3: „Aufgabenfenster schließen“, Knopf des Kopfmenüs, gewählter Reiter, gelesen aus dem Fenster statt aus einer festen Liste), und das Dokument nach einem Klick auf eine Fläche ohne Bedienelement —, dann fragt das Fenster in jedem Fall „Entwurf verwerfen?“ und „Entwurf-X“ steht (heute nach Codelesung 4 von 4 rot); eine Stelle, die die Abtastung nicht erreicht, lässt sie fehlschlagen.
+- [x] **K4** Gegeben „Entwurf-X“ in der Beschreibung und „Login reparieren!“ im Titel, wenn `mi` mit dem Fokus auf „Aufgabenfenster schließen“ Esc drückt und zweimal „Entwurf verwerfen“ wählt, dann erscheint die Rückfrage genau zweimal (je Entwurf einmal), das Fenster schließt erst nach der zweiten Wahl, und es ging keine Änderung an den Server (heute rot: der Beschreibungsentwurf verschwindet ohne Rückfrage, das Fenster bleibt offen).
 
 ### Esc bleibt Schließen
-- [ ] **K5** Gegeben die Rückfrage zu „Entwurf-X“ steht und `mi` geht per Tab zu „Aufgabenfenster schließen“, wenn sie Esc drückt, dann steht genau eine Rückfrage, der Fokus liegt sichtbar auf „Weiter bearbeiten“, und „Entwurf-X“ bleibt; „Weiter bearbeiten“ stellt Feld und Text her.
-- [ ] **K6** Gegeben `mi` hat den Stift der Beschreibung gewählt und nichts geändert (und ebenso: kein Entwurf offen), wenn sie mit dem Fokus auf „Aufgabenfenster schließen“ Esc drückt, dann schließt das Fenster ohne Rückfrage, wie mit ✕ (heute rot für den offenen, unveränderten Editor: Esc schließt nur den Editor; grün ohne Entwurf).
+- [x] **K5** Gegeben die Rückfrage zu „Entwurf-X“ steht und `mi` geht per Tab zu „Aufgabenfenster schließen“, wenn sie Esc drückt, dann steht genau eine Rückfrage, der Fokus liegt sichtbar auf „Weiter bearbeiten“, und „Entwurf-X“ bleibt; „Weiter bearbeiten“ stellt Feld und Text her.
+- [x] **K6** Gegeben `mi` hat den Stift der Beschreibung gewählt und nichts geändert (und ebenso: kein Entwurf offen), wenn sie mit dem Fokus auf „Aufgabenfenster schließen“ Esc drückt, dann schließt das Fenster ohne Rückfrage, wie mit ✕ (heute rot für den offenen, unveränderten Editor: Esc schließt nur den Editor; grün ohne Entwurf).
 
 ## Betroffene Verzeichnisstruktur
 
