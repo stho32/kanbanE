@@ -393,6 +393,9 @@ public class PersonenImBrowserTests
                 text = fest.Text;
             }
 
+            // Die Meldung der Runde davor behält ihren Text, wenn der Dialog schließt (nur `hidden`): erst ihre Sichtbarkeit beweist, dass die Antwort dieser Runde angekommen ist.
+            // Ohne diese Bedingung stimmt der Text bei gleichem Wortlaut (418 nach einem unbekannten Code) schon vor der Antwort, und Escape trifft die noch sendende Maske.
+            await Expect(meldungsort).ToBeVisibleAsync();
             await Expect(meldungsort).ToHaveTextAsync(text);
             await Expect(maske.Feld("kuerzel")).ToHaveValueAsync("entw");
             await Expect(maske.Feld("name")).ToHaveValueAsync("Entwickler");
