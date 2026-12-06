@@ -21,7 +21,7 @@
 .personen-name{unicode-bidi:isolate;min-inline-size:0;overflow-wrap:anywhere}
 .personen-namenszeile{min-inline-size:0;overflow-wrap:anywhere}
 .personen-namenszeile .personen-chip{margin-inline-start:var(--kd-s2)}
-.personen-anmeldung{min-inline-size:0}
+.personen-anmeldung,.personen-anmeldedaten{min-inline-size:0}
 .personen-avatar{display:grid;place-items:center;min-block-size:24px;background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-weight:600}
 .personen-agent .personen-avatar,.personen-chip.personen-agent{background:var(--kd-agent-weak);color:var(--kd-agent-ink)}
 .personen-chip{display:inline-block;padding:1px 5px;background:var(--kd-accent-weak);color:var(--kd-accent-ink);font-size:12px;overflow-wrap:anywhere}
@@ -68,6 +68,10 @@
 .kuerzel-ziel:focus-visible,.kuerzel-status:focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .kuerzel-bestaetigen{display:flex;align-items:start;gap:var(--kd-s2);min-block-size:var(--kd-ziel)}
 .kuerzel-bestaetigen input{inline-size:20px;block-size:20px;margin:2px 0 0}
+
+@media (width >= 600px){
+  .personen-mit-anmeldung .personen-zeile{grid-template-columns:minmax(0,240px) 72px 90px minmax(70px,1fr) minmax(0,140px) minmax(0,130px) 100px minmax(0,220px)}
+}
 
 @media (width < 600px){
   .personen-suche{flex-basis:100%;max-inline-size:none}

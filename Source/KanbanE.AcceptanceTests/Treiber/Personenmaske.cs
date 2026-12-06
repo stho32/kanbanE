@@ -58,6 +58,20 @@ internal sealed class Personenmaske(IPage seite)
     // Die Spaltenköpfe, wie sie ein Hilfsmittel sieht: GetByRole lässt alles aus, was aus dem Barrierefreiheitsbaum fällt (display:none).
     public ILocator SpaltenkoepfeImBaum => seite.Locator("#personen-liste").GetByRole(AriaRole.Columnheader);
 
+    // Die Spalten der Anmeldung (R00093 K8): der Kopf und die Zellen entstehen nur, wenn die Antwort `anmeldung` trägt — das Zählen beweist „nicht erzeugt“, nicht „versteckt“.
+    public ILocator Anmeldespaltenkoepfe => seite.Locator("#personen-spaltenkopf [data-anmeldespalte]");
+
+    public ILocator Anmeldezellen => seite.Locator("#personen-zeilen .personen-anmeldedaten");
+
+    public ILocator AnmeldezellenDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-anmeldedaten");
+
+    public Task<string> SeitenquelltextAsync() => seite.EvaluateAsync<string>("() => document.getElementById('personen').innerHTML");
+
+    // Alles, was die Seite im Browser behalten könnte: Quelltext der ganzen Seite, beide Speicher, Adresse und Verlaufszustand.
+    public Task<string> BehaltenesAsync() => seite.EvaluateAsync<string>("""
+        () => document.documentElement.outerHTML + JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage), location.href, history.state])
+        """);
+
     public ILocator Kopfzeile => seite.Locator("#personen-liste .personen-spalten");
 
     public ILocator ZellenMitText(string kuerzel, string text) =>

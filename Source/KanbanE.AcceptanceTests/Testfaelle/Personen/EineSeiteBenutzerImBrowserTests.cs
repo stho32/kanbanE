@@ -332,11 +332,19 @@ public class EineSeiteBenutzerImBrowserTests
             await maske.OeffneUeberKontomenueAsync();
             await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
-            await Expect(maske.SpaltenkoepfeImBaum).ToHaveTextAsync(["Name", "Kürzel", "Art", "Anmeldung", "Aktionen"]);
+            // Der Superadmin mit Sitzung hat seit I0233 drei Spalten der Anmeldung mehr (Matrix D1: für mi gibt es sie nicht).
+            string[] erwartet = ["Name", "Kürzel", "Art", "Anmeldung", "Aktionen"];
+            if (alsSuperadmin)
+            {
+                erwartet = ["Name", "Kürzel", "Art", "Anmeldung", "Anmeldename", "Zustand", "Anlegedatum", "Aktionen"];
+            }
+
+            await Expect(maske.SpaltenkoepfeImBaum).ToHaveTextAsync(erwartet);
             Assert.That(await maske.BreiteDerKopfzeileAsync(), Is.LessThanOrEqualTo(1), "die Köpfe sind optisch nicht zu sehen");
             await Expect(maske.ZellenMitText("entw", "Nicht anwendbar für Agenten")).ToHaveCountAsync(1);
             await Expect(maske.ZellenMitText("pk", "ohne")).ToHaveCountAsync(1);
-            await Expect(maske.ZellenMitText("al", "gelöscht")).ToHaveCountAsync(1);
+            // Der Superadmin hat zusätzlich die Zelle „Zustand“ mit demselben Wort: gezählt wird die Zelle der Spalte „Anmeldung“.
+            await Expect(maske.AnmeldungDerZeile("al").Filter(new() { HasText = "gelöscht" })).ToHaveCountAsync(1);
             Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
         }
     }

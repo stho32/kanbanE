@@ -103,12 +103,20 @@
     gezeigteAdresse = "";
     window.clearTimeout(suchzeitgeber);
     anlegedialog.verwirf();
-    element("personen-zeilen").replaceChildren();
-    element("personen-seiten").replaceChildren();
+    leereListe();
     element("personen-suchfeld").value = "";
     element("personen-status").textContent = "";
     sageAn("");
     element("personen").hidden = true;
+  }
+
+  // Zeilen und Spalten der Anmeldung verschwinden mit der Antwort, zu der sie gehörten: nach Abmelden, Ablauf oder Fehler bleibt nichts davon im Dokument (Matrix D3, D4).
+  function leereListe() {
+    element("personen-zeilen").replaceChildren();
+    element("personen-seiten").replaceChildren();
+    kanbanE.personenAnmeldung.setzeKopf(element("personen-spaltenkopf"), false);
+    kanbanE.personenAnmeldung.setzeSuchhinweis(element("personen-suchfeld"), false);
+    element("personen-liste").classList.remove("personen-mit-anmeldung");
   }
 
   function folgeDerAdresse() {
@@ -331,6 +339,7 @@
   // warGesperrt: die Anfrage begann nach dem unbestätigten Wechsel — erst ihre gültige Antwort hebt die Sperre auf.
   function wendeListenantwortAn(antwort, stand, warGesperrt) {
     if (antwort.status === 401) {
+      leereListe();
       sageAn("");
       kanbanE.anmeldung.zeigeSitzungAbgelaufen();
       return;
@@ -339,6 +348,7 @@
     const istListe = antwort.status === 200 && Array.isArray(antwort.inhalt.eintraege) && Number.isInteger(antwort.inhalt.gesamt);
     if (!istListe) {
       // Der Fehler sagt sich selbst als Alarm an; die Region wird leer, damit der nächste Ladehinweis wieder als Änderung gilt.
+      leereListe();
       sageAn("");
       zeigeListenbereich("personen-ladefehler");
       fokussiereErneutLaden();
@@ -375,7 +385,11 @@
     }
 
     element("personen-aktionen-kopf").hidden = !(darfKuerzelAendern || liste.eintraege.some(hatZustandsaktion));
-    element("personen-zeilen").replaceChildren(...liste.eintraege.map(baueZeile));
+    const mitAnmeldung = kanbanE.personenAnmeldung.tragtAnmeldung(liste.eintraege);
+    kanbanE.personenAnmeldung.setzeKopf(element("personen-spaltenkopf"), mitAnmeldung);
+    kanbanE.personenAnmeldung.setzeSuchhinweis(element("personen-suchfeld"), mitAnmeldung);
+    element("personen-liste").classList.toggle("personen-mit-anmeldung", mitAnmeldung);
+    element("personen-zeilen").replaceChildren(...liste.eintraege.map(eintrag => baueZeile(eintrag, mitAnmeldung)));
     const seitenstand = { seite: stand.seitennummer, proSeite: proSeite, gesamt: liste.gesamt, einheit: "Personen" };
     bausteine.baueSeitenwaehler(element("personen-seiten"), seitenstand,
       neueSeite => wechsleAdresse({ suchtext: stand.suchtext, filter: stand.filter, seitennummer: neueSeite }, true, false));
@@ -422,7 +436,7 @@
   }
 
   // Name, Kürzel und Art kommen vom Server und werden nur als Text eingesetzt; Klassen entstehen aus festen Werten.
-  function baueZeile(eintrag) {
+  function baueZeile(eintrag, mitAnmeldung) {
     const chip = artchipFuer(eintrag.art);
     const zeileDomElement = neuesElement("div", "personen-zeile " + chip.klasse);
     zeileDomElement.setAttribute("role", "row");
@@ -440,6 +454,10 @@
     zeileDomElement.append(personDomElement, zelle("personen-kuerzel", "Kürzel", neuesElement("bdi", "mono", String(eintrag.kuerzel))),
       zelle("personen-merkmale", "Art", neuesElement("span", "personen-chip " + chip.klasse, chip.text)),
       zelle("personen-anmeldung", "Anmeldung", ...anmeldung(eintrag)));
+    if (mitAnmeldung) {
+      zeileDomElement.append(...kanbanE.personenAnmeldung.baueZellen(eintrag, zelle, neuesElement));
+    }
+
     const aktionen = zeilenaktionen(eintrag);
     if (aktionen.length > 0) {
       zeileDomElement.append(aktionszelle(aktionen));
