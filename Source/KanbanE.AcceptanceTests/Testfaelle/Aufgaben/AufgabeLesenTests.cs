@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -180,7 +181,8 @@ public sealed class AufgabeLesenTests
         foreach (var methode in new[] { HttpMethod.Post, HttpMethod.Put, HttpMethod.Delete })
         {
             var antwort = await fall.WennMitMethodeGerufenWirdAsync(methode, mi, fall.Login.ToString(), anlage);
-            Assert.That(antwort.Status, Is.EqualTo(404), $"{methode}: fremde Methoden enden im unbekannten Weg (Bestand), nie 2xx");
+            Assert.That(antwort.Status, Is.EqualTo(405), $"{methode}: fremde Methoden sind 405 (R00066), nie 2xx");
+            Assert.That(FalscheMethode.AllowVon(antwort), Is.EqualTo("GET, PATCH"), methode.Method);
             Assert.That(antwort.Inhalt, Does.Not.Contain("Login"), methode.Method);
             var ohneSitzung = await fall.WennMitMethodeGerufenWirdAsync(methode, null, fall.Login.ToString());
             Assert.That(ohneSitzung.Status, Is.EqualTo(401), $"{methode} ohne Sitzung");
@@ -208,7 +210,8 @@ public sealed class AufgabeLesenTests
         foreach (var pfad in pfade(fall.Gehalt))
         {
             var ohne = await fall.WennRohGelesenWirdAsync(pfad);
-            Assert.That(ohne.Status, Is.AnyOf(400, 401, 404, 405), pfad);
+            var erwartet = pfad.StartsWith("//", StringComparison.Ordinal) ? 404 : pfad.Contains("%00", StringComparison.Ordinal) ? 400 : 401;
+            Assert.That(ohne.Status, Is.EqualTo(erwartet), pfad);
             Assert.That(System.Text.Encoding.UTF8.GetString(ohne.Koerper), Does.Not.Contain(Marke), pfad);
             var alsMi = await fall.WennRohGelesenWirdAsync(pfad, "Cookie: " + mi);
             Assert.That(alsMi.Status, Is.Not.EqualTo(200), pfad);

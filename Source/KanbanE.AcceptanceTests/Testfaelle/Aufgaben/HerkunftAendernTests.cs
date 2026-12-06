@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Api;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -270,8 +271,10 @@ public sealed class HerkunftAendernTests
         Assert.That((fremdeHerkunft.Status, AufgabeLesen.Text(fremdeHerkunft)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));
         Assert.That((querSeitig.Status, AufgabeLesen.Text(querSeitig)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));
         AufgabeLesen.DannWurdeRohAbgewiesen(abc, 400, "aufgabe.ungueltig");
-        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.EqualTo(404), "keine andere Methode hat einen Weg, auch kein 405");
-        Assert.That(ueberschrieben.Status, Is.EqualTo(404), "der Kopf X-HTTP-Method-Override macht aus POST kein PUT");
+        Assert.That(methoden.Select(antwort => antwort.Status), Is.All.EqualTo(405), "keine andere Methode hat einen Weg: 405 statt 404 (R00066)");
+        Assert.That(methoden.Select(FalscheMethode.AllowVon), Is.All.EqualTo("PUT, DELETE"), "Allow nennt genau die Wege des Elements");
+        Assert.That(ueberschrieben.Status, Is.EqualTo(405), "der Kopf X-HTTP-Method-Override macht aus POST kein PUT");
+        Assert.That(FalscheMethode.AllowVon(ueberschrieben), Is.EqualTo("PUT, DELETE"));
         foreach (var antwort in koerper)
         {
             AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 400, "anfrage.ungueltig");

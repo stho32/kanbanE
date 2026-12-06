@@ -214,11 +214,11 @@ public class BenutzerSuchenApiTests
         var mitSchraegstrich = await verwaltung.SendeAsync(new Apianfrage(HttpMethod.Get, "/api/benutzer-suche/?q=j", Cookie: verwaltung.CookieVonMi));
         var echt = await verwaltung.WennMiSuchtAsync("?q=j");
 
-        Assert.That(antworten.Select(antwort => antwort.Status), Is.All.AnyOf(404, 405));
+        Assert.That(antworten.Select(antwort => antwort.Status), Is.All.EqualTo(405));
         Assert.That(antworten.Where(antwort => antwort.Inhalt.Contains("treffer", StringComparison.Ordinal)), Is.Empty);
-        var kopfOhneRumpfOderAbgewiesen = kopf.Status is 404 or 405 || (kopf.Status == 200 && kopf.Inhalt.Length == 0);
-        Assert.That(kopfOhneRumpfOderAbgewiesen, Is.True, $"HEAD antwortete {kopf.Status}");
-        Assert.That(pfade.Select(antwort => antwort.Status), Is.All.EqualTo(404));
+        Assert.That(kopf.Status, Is.EqualTo(405), "HEAD kennt die Suche nicht");
+        Assert.That(kopf.Inhalt, Is.Empty);
+        Assert.That(pfade.Select(antwort => antwort.Status), Is.EqualTo(new[] { 404, 405, 405 }), "ein Pfad ohne Weg ist 404, die Kürzelwege kennen nur DELETE");
         Assert.That(pfade.Where(antwort => antwort.Inhalt.Contains("treffer", StringComparison.Ordinal) || antwort.Inhalt.Contains("eintraege", StringComparison.Ordinal)), Is.Empty);
         Assert.That(new[] { grossgeschrieben, mitSchraegstrich }.Where(antwort => antwort.Status is >= 200 and < 300).Select(antwort => antwort.Inhalt),
             Is.All.EqualTo(echt.Inhalt), "Pfadvarianten liefern nichts anderes als die Suche selbst");

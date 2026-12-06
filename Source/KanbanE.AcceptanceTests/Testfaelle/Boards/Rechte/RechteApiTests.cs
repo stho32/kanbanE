@@ -101,7 +101,8 @@ public sealed class RechteApiTests
         foreach (var punktsegment in new[] { "%2e%2e", "..", "%2e", "jb%00" })
         {
             var antwort = await vergabe.SendeAsync(RechteApi.Setze(Board, punktsegment, RechteApi.Stufe("eingeladen"), mi));
-            Assert.That(antwort.Status, Is.AnyOf(400, 404, 405), punktsegment);
+            var erwartet = punktsegment.Contains("%00", StringComparison.Ordinal) ? 400 : 405;
+            Assert.That(antwort.Status, Is.EqualTo(erwartet), $"{punktsegment}: Kestrel löst Punktsegmente auf, der Pfad ist dann ein Weg mit anderer Methode");
         }
 
         foreach (var kuerzel in new[] { "JB", "..%2F", "abcdefghi", "jb%0a", "jb'--", "marke-kuerzel-87", "%C3%9F", "j%20b" })

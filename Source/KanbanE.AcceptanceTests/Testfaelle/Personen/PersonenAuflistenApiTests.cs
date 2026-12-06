@@ -263,7 +263,8 @@ public class PersonenAuflistenApiTests
         Assert.That(methoden.Where(antwort => antwort.Status is >= 200 and < 300 || antwort.Inhalt.Contains("eintraege", StringComparison.Ordinal)
             || antwort.Inhalt.Contains("treffer", StringComparison.Ordinal)).Select(antwort => $"{antwort.Status} {antwort.Inhalt}"), Is.Empty);
         Assert.That(kopf.Where(antwort => antwort.Inhalt.Length != 0), Is.Empty, "HEAD liefert nie einen Rumpf");
-        Assert.That(kopf.Skip(1).Select(antwort => antwort.Status), Is.All.EqualTo(401).Or.EqualTo(405));
+        Assert.That(kopf[0].Status, Is.EqualTo(405), "HEAD mit Sitzung: die Liste kennt nur GET");
+        Assert.That(kopf.Skip(1).Select(antwort => antwort.Status), Is.All.EqualTo(401), "HEAD ohne Ausweis: 401 vor 405");
         Assert.That(ueberschrieben.Status, Is.EqualTo(400), "POST mit Override ist das Anlegen, nie die Liste");
         Assert.That(ohneAusweis.Where(eintrag => eintrag.Antwort.Status is >= 200 and < 300 || Enthaelt(eintrag.Antwort, "\"eintraege\"")
             || Enthaelt(eintrag.Antwort, "\"treffer\"")).Select(eintrag => $"{eintrag.Pfad} → {eintrag.Antwort.Status}"), Is.Empty);
