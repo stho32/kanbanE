@@ -11,7 +11,8 @@ import tomllib
 import unittest
 
 from Werkzeuge.Testauswahl import testauswahl as gate
-from Werkzeuge.Testauswahl.klassen import Testklasse
+from Werkzeuge.Testauswahl.klassen import Testklasse, quelle_dateien
+from Werkzeuge.Testauswahl.quelltextlexer import ohne_literale_und_kommentare
 
 
 VORLAGEN = Path(__file__).parent
@@ -204,6 +205,19 @@ class BudgetTests(unittest.TestCase):
 
 
 class BaumTests(unittest.TestCase):
+    def test_bei_jeder_testquelle_bleiben_laenge_und_umbruchpositionen_gleich(self):
+        for projekt in gate.PROJEKTE:
+            quellen = [pfad for pfad in quelle_dateien(PROJEKT / "Source" / projekt)
+                       if pfad.suffix == ".cs"]
+            self.assertTrue(quellen, projekt)
+            for pfad in quellen:
+                with self.subTest(pfad=pfad):
+                    with pfad.open(encoding="utf-8-sig", newline="") as datei:
+                        text = datei.read()
+                    geleert = ohne_literale_und_kommentare(text)
+                    self.assertEqual(len(geleert), len(text))
+                    self.assertEqual(umbrueche(geleert), umbrueche(text))
+
     def test_index_erfasst_testdateien_mit_echtem_namensraum(self):
         klassen = gate.index(PROJEKT)
         dateien = {k.datei for k in klassen}
@@ -377,6 +391,10 @@ namespace Proben.Zweite {
                     pfad.write_text(quelle + "\n" + regel + text + "\n")
                     with self.assertRaisesRegex(ValueError, r"Zeile \d+.*unbekannt"):
                         gate.lese_regeln(pfad)
+
+
+def umbrueche(text):
+    return [(treffer.start(), treffer.group()) for treffer in re.finditer(r"[\r\n]", text)]
 
 
 class GitTests(unittest.TestCase):
@@ -582,6 +600,43 @@ class LaufTests(unittest.TestCase):
 
 class BefehlsTests(unittest.TestCase):
     """Die Ausgänge, an denen das Gate hängt, über `main` wie im Gate-Aufruf."""
+
+    def test_pruefen_erkennt_p4_mit_vierfachem_rohstring(self):
+        self._pruefe_p4(geschlossen=True)
+
+    def test_pruefen_meldet_p4_mit_offenem_rohstring(self):
+        self._pruefe_p4(geschlossen=False)
+
+    def _pruefe_p4(self, *, geschlossen):
+        pfad = "Source/KanbanE.BL.Tests/Architektur/QuelltextTests.cs"
+        name = "KanbanE.BL.Tests.Architektur.QuelltextTests"
+        vorlage = (VORLAGEN / "quelltexttests-p4.cs.txt").read_text(encoding="utf-8")
+        if not geschlossen:
+            kopf, ende = vorlage.rsplit('""""', 1)
+            vorlage = kopf + ende
+
+        with tempfile.TemporaryDirectory() as ordner:
+            wurzel = kopie_mit_werkzeug(Path(ordner))
+            (wurzel / pfad).write_text(vorlage, encoding="utf-8")
+            werkzeug = wurzel / "Werkzeuge/Testauswahl"
+            for datei in WERKZEUG.glob("*.py"):
+                shutil.copyfile(datei, werkzeug / datei.name)
+
+            lauf = subprocess.run(
+                [sys.executable, str(werkzeug / "testauswahl.py"), "pruefen"],
+                cwd=wurzel, capture_output=True, text=True, timeout=60,
+            )
+            index = {(k.name, k.datei) for k in gate.index(wurzel)}
+
+            if geschlossen:
+                self.assertEqual((lauf.returncode, lauf.stderr), (0, ""))
+                self.assertIn("Zuordnung geprüft", lauf.stdout)
+                self.assertIn((name, pfad), index)
+            else:
+                self.assertEqual(lauf.returncode, 1)
+                self.assertIn(f"Testdatei ohne erkannte Testklasse: {pfad}", lauf.stderr)
+                self.assertNotIn("Traceback", lauf.stderr)
+                self.assertNotIn((name, pfad), index)
 
     def test_pruefen_endet_mit_1_bei_neuem_ordner_und_mit_0_am_echten_baum(self):
         code, ausgabe, fehler = lauf_main("pruefen", wurzel=PROJEKT)
