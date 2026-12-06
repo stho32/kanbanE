@@ -20,6 +20,12 @@ internal sealed partial class Anmeldeseite
 
     public Teilaufgabenabschnitt Teilaufgaben => _teilaufgaben ??= new Teilaufgabenabschnitt(_seite);
 
+    public string[] SchreibendeApiAnfragen() => ApiAnfragen.Where(IstSchreibendeApiAnfrage).ToArray();
+
+    private static bool IstSchreibendeApiAnfrage(string anfrage) =>
+        anfrage.StartsWith("POST ", StringComparison.Ordinal) || anfrage.StartsWith("PATCH ", StringComparison.Ordinal) ||
+        anfrage.StartsWith("PUT ", StringComparison.Ordinal) || anfrage.StartsWith("DELETE ", StringComparison.Ordinal);
+
     public Task<Lesehalter> SteuereDieLeseantwortenAsync(bool haelt = true, int? fehlerstatus = null) => Lesehalter.StarteAsync(_seite, haelt, fehlerstatus);
 
     // Nur die Lesungen dieser einen Aufgabe: Meldungen und Lesungen anderer Aufgaben stören die Zählung nicht.
