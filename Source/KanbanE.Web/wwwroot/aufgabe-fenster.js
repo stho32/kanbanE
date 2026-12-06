@@ -503,17 +503,13 @@
     });
   }
 
-  // Esc geht an den Abschnitt, in dem der Fokus liegt, auch wenn ein anderer einen Entwurf hat (Code-Review #108 B1); nimmt er es nicht,
-  // folgt der Schließwunsch mit seiner Rückfrage. Nur wenn der Fokus in keinem Abschnitt mit eigenem Esc liegt, gilt die Reihenfolge.
-  function gibEscAnDieAbschnitte() {
+  function gibEscAnDenAbschnittMitFokus() {
     const abschnittMitFokus = findeAbschnittMitFokus();
-    if (abschnittMitFokus !== undefined) {
-      return abschnittMitFokus.beiEsc();
+    if (abschnittMitFokus === undefined) {
+      return false;
     }
 
-    return abschnitte.some(function (abschnitt) {
-      return Boolean(abschnitt.beiEsc) && abschnitt.beiEsc();
-    });
+    return abschnittMitFokus.beiEsc();
   }
 
   // Ein Abschnitt besitzt seinen Platz (data-abschnitt) und, wenn er sich mit `kopf` anmeldet, den Kopfplatz des Fensters.
@@ -780,15 +776,15 @@
     schliesswunsch();
   }
 
-  // Esc: Kopfmenü, dann die Abschnitte (nur bei gewähltem Inhalt), dann der Schließwunsch.
+  // Esc: Kopfmenü, dann der Abschnitt mit Fokus (nur bei gewähltem Inhalt), sonst Schließwunsch.
   function beiSchliessanfrage() {
     if (!menueDomElement.hidden) {
       schliesseMenue();
       return;
     }
 
-    const nahmEinAbschnittEsc = gewaehlteAnsicht === INHALT && gibEscAnDieAbschnitte();
-    if (nahmEinAbschnittEsc) {
+    const nahmDerAbschnittEsc = gewaehlteAnsicht === INHALT && gibEscAnDenAbschnittMitFokus();
+    if (nahmDerAbschnittEsc) {
       return;
     }
 

@@ -3,7 +3,6 @@ using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Aufgaben;
 
-// R00065: erwartet rot (P5, Titel, Labels, Fälligkeit, K3–K5, unveränderter Editor und laufendes Senden).
 [TestFixture]
 [Category("Akzeptanz")]
 [Category("Browser")]
