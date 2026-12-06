@@ -1,6 +1,6 @@
 ---
 id: R00062
-status: Neu
+status: Erledigt
 datum: 2026-12-03
 ---
 
@@ -94,16 +94,16 @@ Als Superadmin `sa` möchte ich mich darauf verlassen, dass jede Ansicht mit Ein
 ## Akzeptanzkriterien
 
 ### Feldrand
-- [ ] Gegeben eine eingerichtete Instanz im **hellen** Thema bei 360 und 1280 px, wenn eine Ansicht mit Eingabefeldern angezeigt wird, dann hält der Rand jedes leeren, nicht fokussierten Felds mindestens 3:1 gegen die umgebende Fläche und die Feldfläche (Rechnung WCAG: (L_hell + 0,05) / (L_dunkel + 0,05); heute `--kd-line-strong` 1,94:1 auf dem Seitengrund, 2,11:1 auf der Fläche → rot).
-- [ ] Gegeben dieselbe Instanz im **dunklen** Thema, nach System und erzwungen, bei 360 und 1280 px, wenn eine Ansicht mit Eingabefeldern angezeigt wird, dann gilt dasselbe (heute 2,14:1 auf dem Seitengrund, 1,89:1 auf der Fläche → rot), und beide Wege ergeben denselben Rand.
+- [x] Gegeben eine eingerichtete Instanz im **hellen** Thema bei 360 und 1280 px, wenn eine Ansicht mit Eingabefeldern angezeigt wird, dann hält der Rand jedes leeren, nicht fokussierten Felds mindestens 3:1 gegen die umgebende Fläche und die Feldfläche (Rechnung WCAG: (L_hell + 0,05) / (L_dunkel + 0,05); heute `--kd-line-strong` 1,94:1 auf dem Seitengrund, 2,11:1 auf der Fläche → rot).
+- [x] Gegeben dieselbe Instanz im **dunklen** Thema, nach System und erzwungen, bei 360 und 1280 px, wenn eine Ansicht mit Eingabefeldern angezeigt wird, dann gilt dasselbe (heute 2,14:1 auf dem Seitengrund, 1,89:1 auf der Fläche → rot), und beide Wege ergeben denselben Rand.
 
 ### Abtastung
-- [ ] Gegeben alle Ansichten mit Eingabefeldern, wenn die Abtastung je Thema und Breite jedes Feld im Dokument misst, dann meldet sie keinen Befund, jede Ansicht trägt mindestens ein Feld bei, und ein Befund nennt Ansicht, Thema, Breite, den zugänglichen Namen des Felds (sonst seine Kennung) und den Messwert (abgetastet über die Menge, nicht über Beispiele).
-- [ ] Gegeben eine Oberflächendatei, die ein Eingabefeld erzeugt und keiner Ansicht der Abtastung zugeordnet ist, wenn die Prüfungen laufen, dann sind sie rot und nennen die Datei.
+- [x] Gegeben alle Ansichten mit Eingabefeldern, wenn die Abtastung je Thema und Breite jedes Feld im Dokument misst, dann meldet sie keinen Befund, jede Ansicht trägt mindestens ein Feld bei, und ein Befund nennt Ansicht, Thema, Breite, den zugänglichen Namen des Felds (sonst seine Kennung) und den Messwert (abgetastet über die Menge, nicht über Beispiele).
+- [x] Gegeben eine Oberflächendatei, die ein Eingabefeld erzeugt und keiner Ansicht der Abtastung zugeordnet ist, wenn die Prüfungen laufen, dann sind sie rot und nennen die Datei.
 
 ### Fokus und Grenzen
-- [ ] Gegeben jede Ansicht der Abtastung in hell und dunkel, wenn ein Feld per Tastatur den Fokus bekommt, dann trägt es einen Ring von 2 px, der mindestens 3:1 gegen die umgebende Fläche hält (heute hell ≥ 5,07:1, dunkel ≥ 3,42:1 — bleibt grün).
-- [ ] Gegeben ein deaktiviertes Feld und ein Feld im Fehlerzustand, wenn die Abtastung misst, dann ist das deaktivierte ausgenommen und unverändert gedämpft, und das Feld im Fehlerzustand zeigt weiter seinen Fehlerrand; Linien des Boards (Bahnen, Spaltenköpfe) haben denselben Wert wie vorher.
+- [x] Gegeben jede Ansicht der Abtastung in hell und dunkel, wenn ein Feld per Tastatur den Fokus bekommt, dann trägt es einen Ring von 2 px, der mindestens 3:1 gegen die umgebende Fläche hält (heute hell ≥ 5,07:1, dunkel ≥ 3,42:1 — bleibt grün).
+- [x] Gegeben ein deaktiviertes Feld und ein Feld im Fehlerzustand, wenn die Abtastung misst, dann ist das deaktivierte ausgenommen und unverändert gedämpft, und das Feld im Fehlerzustand zeigt weiter seinen Fehlerrand; Linien des Boards (Bahnen, Spaltenköpfe) haben denselben Wert wie vorher.
 
 ## Betroffene Verzeichnisstruktur
 
