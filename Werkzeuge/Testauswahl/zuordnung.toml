@@ -88,8 +88,19 @@ zieht = ["Benutzer"]
 zieht = ["Signale", "Klassenvorgabe"]
 [themen.Fremdtext]
 zieht = ["Api"]
+[themen.Wege]
 
 # Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
+[[regeln]]
+# Der Fangweg betrifft auch bestehende Antwortformen und die Wegeprobe von EigeneKeys.
+muster = "Source/KanbanE.*/Wege/**"
+wirkung = "thema"
+thema = "Wege"
+direkt = [
+    "FalscheMethodeTests", "FangwegTests", "BeschreibungspruefungTests", "AufgabeLesenTests",
+    "RechteApiTests", "BenutzerSuchenApiTests", "PersonenAuflistenApiTests",
+    "HerkunftAendernTests", "ApiKeyAnlegenTests",
+]
 [[regeln]]
 muster = "Source/KanbanE.BL/Fremdtext/Zeichenklasse.cs"
 wirkung = "thema"
