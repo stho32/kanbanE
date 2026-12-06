@@ -3,6 +3,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from .quelltextlexer import ohne_literale_und_kommentare
+
 
 PROJEKTE = {
     "KanbanE.BL.Tests": "unit",
@@ -17,21 +19,15 @@ TESTATTRIBUTE = {"Test", "TestCase", "TestCaseSource", "Theory",
 # Attributliste beginnt und ein Testattribut nennt.
 GROBES_TESTATTRIBUT = re.compile(
     r"^[ \t]*\[[^\]\n]*\b(?:Test|TestCase|TestCaseSource|Theory)\b", re.MULTILINE)
-# Kommentare, Direktiven und Literale können Klammern ohne Blockwirkung enthalten.
-IGNORIERT = "|".join((
-    r"//[^\n]*", r"/\*[\s\S]*?\*/", r'"""[\s\S]*?"""', r'@"(?:""|[^"])*"',
-    r'"(?:\\.|[^"\\])*"', r"'(?:\\.|[^'\\])*'", r"^[ \t]*#[^\n]*",
-))
-LITERAL = re.compile(IGNORIERT, re.MULTILINE)
+# Der Lexer hat Kommentare, Direktiven und Literale bereits geleert.
 CS_TOKEN = re.compile(
-    rf"(?P<ignoriert>{IGNORIERT})"
-    r"|(?P<namespace>\bnamespace\s+(?P<raum>[\w.]+)\s*(?P<raumende>[{;]))"
+    r"(?P<namespace>\bnamespace\s+(?P<raum>[\w.]+)\s*(?P<raumende>[{;]))"
     # Eine Klasse beginnt am Zeilenanfang oder hinter einer Attributliste oder
     # Klammer, nicht hinter `where T :`.
     r"|(?P<klasse>(?:^|(?<=[\]};{]))[ \t]*(?P<modifikatoren>(?:(?:public|internal|protected|"
     r"private|sealed|static|abstract|partial|new|file)\s+)*)class\s+(?P<name>\w+)"
     # Ein Semikolon beendet die Klasse, ohne einen Block zu öffnen.
-    rf"(?P<kopf>(?>{IGNORIERT}|[^{{}};])*)(?P<klassenende>[{{;]))"
+    r"(?P<kopf>[^{};]*)(?P<klassenende>[{;]))"
     r"|(?P<attribut>(?<![\w)\]])\[)"
     r"|(?P<klammer>[{}])",
     re.MULTILINE,
@@ -185,11 +181,12 @@ class _Deklaration:
 
 
 def _testklassen(text: str) -> list[_Fund]:
+    struktur = ohne_literale_und_kommentare(text)
     klassen, raeume, gefunden = [], [], []
     tiefe = 0
     kategorien = set()
     position = 0
-    while token := CS_TOKEN.search(text, position):
+    while token := CS_TOKEN.search(struktur, position):
         position = token.end()
         if token.group("namespace"):
             block = token.group("raumende") == "{"
@@ -213,8 +210,9 @@ def _testklassen(text: str) -> list[_Fund]:
                 gefunden.append(klasse.fund())
             kategorien = set()
         elif token.group("attribut"):
-            position = _attributende(text, token.start())
-            testet, neue = _attributliste(text[token.start():position])
+            anfang = token.start()
+            position = _attributende(struktur, anfang)
+            testet, neue = _attributliste(struktur[anfang:position], text[anfang:position])
             kategorien.update(neue)
             if testet and klassen:
                 klassen[-1].hat_test = True
@@ -237,7 +235,6 @@ def _testklassen(text: str) -> list[_Fund]:
 
 
 def _basisklassen(kopf: str) -> tuple[str, ...]:
-    kopf = LITERAL.sub(" ", kopf)
     while (kuerzer := re.sub(r"<[^<>]*>|\([^()]*\)", "", kopf)) != kopf:
         kopf = kuerzer
     liste = re.match(r"\s*:(.*)", re.split(r"\bwhere\b", kopf)[0], re.DOTALL)
@@ -251,10 +248,6 @@ def _attributende(text: str, start: int) -> int:
     """Position hinter der `]`, die die Attributliste ab `text[start]` schließt."""
     tiefe, position = 0, start
     while position < len(text):
-        literal = LITERAL.match(text, position)
-        if literal:
-            position = literal.end()
-            continue
         tiefe += {"[": 1, "]": -1}.get(text[position], 0)
         position += 1
         if tiefe == 0:
@@ -262,29 +255,29 @@ def _attributende(text: str, start: int) -> int:
     return position
 
 
-def _attributliste(liste: str) -> tuple[bool, set[str]]:
+def _attributliste(liste: str, original: str) -> tuple[bool, set[str]]:
     """Ob die Liste ein Testattribut enthält, und ihre Category-Werte."""
-    elemente, tiefe, anfang, position = [], 0, 1, 1
-    while position < len(liste):
-        literal = LITERAL.match(liste, position)
-        if literal:
-            position = literal.end()
-            continue
-        zeichen = liste[position]
+    elemente, tiefe, anfang = [], 0, 1
+    for position, zeichen in enumerate(liste[1:], start=1):
         tiefe += (zeichen in "([{") - (zeichen in ")]}")
         if zeichen == "," and tiefe == 0:
-            elemente.append(liste[anfang:position])
+            elemente.append((anfang, position))
             anfang = position + 1
-        position += 1
-    elemente.append(liste[anfang:position])
+    elemente.append((anfang, len(liste)))
     testet, kategorien = False, set()
-    for element in elemente:
-        treffer = re.match(r"\s*(?:\w+\s*:\s*)?([\w.]+)", element)
+    for anfang, ende in elemente:
+        treffer = re.match(r"\s*(?:\w+\s*:\s*)?([\w.]+)", liste[anfang:ende])
         if treffer is None:
             continue
         name = treffer.group(1).rsplit(".", 1)[-1].removesuffix("Attribute")
         testet |= name in TESTATTRIBUTE
-        wert = re.search(r'\(\s*"([^"]+)"', element)
-        if name == "Category" and wert:
-            kategorien.add(wert.group(1))
+        if name == "Category":
+            # Nur der Wert kommt aus dem Original; die Klammerposition ist die
+            # der Attributstruktur, nicht die einer Klammer im Literal.
+            argument = re.match(r"\s*\(", liste[anfang + treffer.end():ende])
+            if argument:
+                wertanfang = anfang + treffer.end() + argument.end()
+                wert = re.match(r'\s*"([^"]+)"', original[wertanfang:ende])
+                if wert:
+                    kategorien.add(wert.group(1))
     return testet, kategorien

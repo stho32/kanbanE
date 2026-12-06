@@ -4,6 +4,72 @@ from Werkzeuge.Testauswahl.klassen import _testklassen
 
 
 class KlassenTests(unittest.TestCase):
+    def test_rohstrings_verschieben_keine_klassengrenzen(self):
+        self._pruefe_literale(
+            '"""} }"""', '""""\nvar d = """\n{\n""";\n""""',
+            '""""}"""}""""', '"""""{ """" }"""""',
+        )
+
+    def test_interpolierte_rohstrings_verschieben_keine_klassengrenzen(self):
+        self._pruefe_literale(
+            '$"""{x} }"""', '$$"""{ {{x}} }"""', '$""""{x} """ }""""',
+            '$$""""{{x}} """ { }""""',
+            '$""""\n{ """}""" } } """\n""""',
+            '$$""""\n{ {{ """}""" }} } """\n""""',
+        )
+
+    def test_interpolierte_strings_verschieben_keine_klassengrenzen(self):
+        self._pruefe_literale(
+            '$"{ "}" }"', '$"{ \'}\' }"', '$"{ """}""" }"', '$"{x:N2} }"',
+            '$"{x:[[} }"', '$@"{ "}" }"', '@$"{ "}" }"',
+            '$"{ global::System.String.Concat("}") }"',
+        )
+
+    def test_zeichen_strings_kommentare_und_direktiven_wirken_nicht_als_code(self):
+        self._pruefe_literale(
+            "'{'", r"'\''", """'"'""", r'"\"}"', '@"""}"',
+            'null; // {\n', 'null /* { */', 'null;\n#region Helfer }\n#endregion\n',
+        )
+
+    def _pruefe_literale(self, *literale):
+        for literal in literale:
+            with self.subTest(literal=literal):
+                text = f"""
+namespace Probe;
+public class AussenTests {{
+    private string s = {literal};
+    [Test] public void Nachher() {{}}
+}}
+public class NachbarTests {{
+    [Test] public void Probe() {{}}
+}}
+"""
+                self.assertCountEqual(
+                    [fund.name for fund in _testklassen(text) if fund.eigene_tests],
+                    ["Probe.AussenTests", "Probe.NachbarTests"],
+                )
+
+    def test_rohstring_im_klassenkopf_verdeckt_keine_basisklasse(self):
+        text = '''
+namespace Probe;
+public class GeerbteTests : BasisTests("""" ; } """ { """");
+'''
+        self.assertEqual([(fund.name, fund.basen) for fund in _testklassen(text)],
+                         [("Probe.GeerbteTests", ("BasisTests",))])
+
+    def test_rohstring_im_attribut_verdeckt_nicht_test_und_kategorie_danach(self):
+        text = '''
+namespace Probe;
+public class AttributTests {
+    [Beschreibung("""" ] ), """ } """"), Test, Category("a]b")]
+    public void Probe() {}
+}
+'''
+        self.assertEqual(
+            [(fund.name, fund.eigene_tests, fund.kategorien) for fund in _testklassen(text)],
+            [("Probe.AttributTests", True, {"a]b"})],
+        )
+
     def test_hilfsdeklarationen_lassen_testklassen_und_geschwister_intakt(self):
         helfer = {
             "Klasse ohne Rumpf": "private sealed class Abbruch : Exception;",
