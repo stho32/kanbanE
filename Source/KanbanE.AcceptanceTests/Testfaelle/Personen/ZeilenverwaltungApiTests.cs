@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using KanbanE.AcceptanceTests.Testsprache.Personen;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -11,7 +12,7 @@ public class ZeilenverwaltungApiTests
 {
     private const string NeuesPasswort = """{"neues":"Neues-Passwort-2026"}""";
 
-    private static readonly string[] Ziele = ["jb", "pk", "entw", "x1"];
+    private static readonly ImmutableArray<string> Ziele = ["jb", "pk", "entw", "x1"];
 
     // A1: mi — für jedes Ziel, auch ein unbekanntes, dieselbe Antwort Byte für Byte; nichts ändert sich.
     [Test]
