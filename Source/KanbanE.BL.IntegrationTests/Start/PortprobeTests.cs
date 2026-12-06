@@ -20,6 +20,41 @@ public class PortprobeTests
     }
 
     [TestCase("127.0.0.1")]
+    [TestCase("localhost")]
+    [TestCase("0.0.0.0")]
+    [TestCase("::")]
+    [Platform("Linux")]
+    public void Wenn_nur_TimeWait_am_Port_liegt_dann_bindet_die_Vorprobe_trotzdem(string adresse)
+    {
+        var port = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst: true);
+        var vorprobe = new Startvoraussetzungen(new Portprobe());
+        PruefeTimeWaitOhneListener(port);
+
+        Assert.DoesNotThrow(() => vorprobe.Pruefe(adresse, port));
+
+        PruefeTimeWaitOhneListener(port);
+    }
+
+    [Test]
+    [Platform("Linux")]
+    public void Wenn_zusaetzlich_zum_TimeWait_Rest_ein_Listener_lauscht_dann_verweigert_die_Vorprobe_den_Start()
+    {
+        const string adresse = "127.0.0.1";
+        var port = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst: true);
+        PruefeTimeWaitOhneListener(port);
+        using var listener = new TcpListener(IPAddress.Loopback, port);
+        listener.Start();
+        Assert.That(TcpVerbindungsrest.HatTimeWait(port), Is.True, $"Lokaler Port {port}");
+        Assert.That(TcpVerbindungsrest.HatListener(port), Is.True, $"Lokaler Port {port}");
+        var vorprobe = new Startvoraussetzungen(new Portprobe());
+
+        var fehler = Assert.Throws<StartVerweigertException>(() => vorprobe.Pruefe(adresse, port));
+
+        Assert.That(fehler.Code, Is.EqualTo(Startcode.PortBelegt));
+        Assert.That(fehler.Message, Is.EqualTo($"Port {port} auf {adresse} ist belegt."));
+    }
+
+    [TestCase("127.0.0.1")]
     [TestCase("0.0.0.0")]
     [TestCase("::")]
     [TestCase("localhost")]
@@ -65,5 +100,11 @@ public class PortprobeTests
         using var klient = new TcpClient();
         klient.Connect(IPAddress.Loopback, port);
         Assert.That(zweiterListener.Pending(), Is.True);
+    }
+
+    private static void PruefeTimeWaitOhneListener(int port)
+    {
+        Assert.That(TcpVerbindungsrest.HatTimeWait(port), Is.True, $"Lokaler Port {port}");
+        Assert.That(TcpVerbindungsrest.HatListener(port), Is.False, $"Lokaler Port {port}");
     }
 }
