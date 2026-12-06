@@ -133,7 +133,7 @@ muster = "Source/KanbanE.Web/wwwroot/maske-bausteine.js"
 wirkung = "thema"
 thema = "Benutzerverwaltung"
 flaeche = "browser"
-direkt = ["PersonenImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests", "PersonZustandImBrowserTests"]
+direkt = ["PersonenImBrowserTests", "SendefokusBrowserTests", "WeitererSendefokusBrowserTests", "FeldansageBrowserTests", "PersonZustandImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/kuerzel-aendern.js"
 wirkung = "thema"
@@ -262,7 +262,7 @@ wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
 # info-bereich.js verteilt die Aufgabenmeldungen an die Karten (I0070): KarteLiveImBrowserTests läuft mit.
-direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "KarteLiveImBrowserTests", "FremdeZuegeImBrowserTests", "FremdeZuegeNachlesenUndFokusImBrowserTests", "WeitererSendefokusBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/info-*"
@@ -320,7 +320,7 @@ muster = "Source/KanbanE.Web/wwwroot/board-rechte.*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BenutzerverwaltungBrowserTests"]
+direkt = ["BenutzerverwaltungBrowserTests", "WeitererSendefokusBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/board-sicht.js"
 wirkung = "thema"
@@ -394,22 +394,25 @@ muster = "Source/KanbanE.Web/wwwroot/anmeldung.*"
 wirkung = "thema"
 thema = "Benutzer"
 flaeche = "browser"
-direkt = ["BenutzerverwaltungBrowserTests", "RueckwegImBrowserTests", "KopfzeileSchmalImBrowserTests"]
+direkt = ["BenutzerverwaltungBrowserTests", "RueckwegImBrowserTests", "KopfzeileSchmalImBrowserTests", "WeitererSendefokusBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/einrichtung.*"
 wirkung = "thema"
 thema = "Benutzer"
 flaeche = "browser"
+direkt = ["WeitererSendefokusBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/ablage.js"
 wirkung = "thema"
 thema = "Ablage"
 flaeche = "browser"
+direkt = ["WeitererSendefokusBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/ablage-einstellungen.*"
 wirkung = "thema"
 thema = "Ablage"
 flaeche = "browser"
+direkt = ["WeitererSendefokusBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/passwort*"
 wirkung = "thema"
@@ -556,6 +559,14 @@ wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
 direkt = ["TeilaufgabenAusblendenImBrowserTests", "TeilaufgabenImBrowserTests", "TeilaufgabenNacharbeitImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Sendemaske.Weitere*.cs"
+wirkung = "kern"
+direkt = ["WeitererSendefokusBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Sendemaske.Probe.cs"
+wirkung = "kern"
+direkt = ["SendefokusBrowserTests", "WeitererSendefokusBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/**"
 wirkung = "stichprobe"
