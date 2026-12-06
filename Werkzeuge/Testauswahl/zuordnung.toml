@@ -133,6 +133,44 @@ wirkung = "thema"
 thema = "Anwendungsregister"
 flaeche = "browser"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/anwendung-remotes.*"
+wirkung = "thema"
+thema = "Anwendungsregister"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/git-remotes.*"
+wirkung = "thema"
+thema = "Anwendungsregister"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.GitRemotes.cs"
+wirkung = "thema"
+thema = "Anwendungsregister"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Zuordnungen.cs"
+wirkung = "thema"
+thema = "Anwendungsregister"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Remotesansicht.cs"
+wirkung = "thema"
+thema = "Anwendungsregister"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Zuordnungsdialog.cs"
+wirkung = "thema"
+thema = "Anwendungsregister"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/RemotesApi.cs"
+wirkung = "thema"
+thema = "Anwendungsregister"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/ZuordnungenApi.cs"
+wirkung = "thema"
+thema = "Anwendungsregister"
+[[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Anwendungs*"
 wirkung = "thema"
 thema = "Anwendungsregister"
