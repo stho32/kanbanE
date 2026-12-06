@@ -96,7 +96,7 @@ public sealed class AnwendungRepository
     internal async Task<IReadOnlyList<Anwendungsansicht>> LiesAnsichtenAsync(CancellationToken ct = default)
     {
         var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
-            verbindung.LiesAsync(LiesAnsichten, [], Anwendungsabfrage.LiesZeile, ct), ct);
+            verbindung.LiesAsync(LiesAnsichten, [], LiesZeile, ct), ct);
         return Anwendungsabfrage.Gruppiere(zeilen);
     }
 
@@ -104,14 +104,14 @@ public sealed class AnwendungRepository
     internal async Task<Anwendungsansicht?> LiesAnsichtAsync(string kuerzel, CancellationToken ct = default)
     {
         var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
-            verbindung.LiesAsync(LiesAnsicht, [new("@Kuerzel", kuerzel)], Anwendungsabfrage.LiesZeile, ct), ct);
+            verbindung.LiesAsync(LiesAnsicht, [new("@Kuerzel", kuerzel)], LiesZeile, ct), ct);
         return Anwendungsabfrage.Gruppiere(zeilen).SingleOrDefault();
     }
 
     // Dieselbe Abfrage in der Transaktion des Schreibens: die Antwort zeigt, was geschrieben wurde, nicht was danach daraus wurde.
     internal static async Task<Anwendungsansicht> LiesAnsichtAsync(SqlTransaktion transaktion, int id, CancellationToken ct)
     {
-        var zeilen = await transaktion.LiesAsync(LiesAnsichtDerId, [new("@Id", id)], Anwendungsabfrage.LiesZeile, ct);
+        var zeilen = await transaktion.LiesAsync(LiesAnsichtDerId, [new("@Id", id)], LiesZeile, ct);
         return Anwendungsabfrage.Gruppiere(zeilen).Single();
     }
 
@@ -240,6 +240,23 @@ public sealed class AnwendungRepository
         }
 
         return Anwendungsausgang.Erfolg;
+    }
+
+    private static Anwendungsabfrage.Anwendungszeile LiesZeile(SqlDataReader leser)
+    {
+        string? repository = null;
+        if (!leser.IsDBNull(2))
+        {
+            repository = leser.GetString(2);
+        }
+
+        Anwendungsabfrage.Zuordnungszeile? zuordnung = null;
+        if (!leser.IsDBNull(3))
+        {
+            zuordnung = new Anwendungsabfrage.Zuordnungszeile(leser.GetString(3), leser.GetString(4), leser.GetString(5), leser.GetBoolean(6));
+        }
+
+        return new Anwendungsabfrage.Anwendungszeile(leser.GetString(0), leser.GetString(1), repository, zuordnung);
     }
 
     private static Anwendung LiesAnwendung(SqlDataReader leser)

@@ -10,7 +10,7 @@ public sealed class ZuordnungenApiTests
 {
     private static readonly Anwendungszeile Kd = new("kd", "kanbanD", "Marke-XY ssh://host/kanbanD");
     private static readonly Anwendungszeile Gw = new("gw", "gitreviewA", null);
-    private static readonly Zuordnungszeile[] BeideZuordnungen = [new("gitnas", "kanbanD.git", true), new("github", "kanbanD.git", false)];
+    private static Zuordnungszeile[] BeideZuordnungen => [new("gitnas", "kanbanD.git", true), new("github", "kanbanD.git", false)];
 
     [Test]
     public async Task K1_K7_Wenn_ein_Agent_die_Anwendungen_liest_dann_nennt_kd_die_Klon_Adresse_und_die_Notiz_bleibt_ihm_verborgen()

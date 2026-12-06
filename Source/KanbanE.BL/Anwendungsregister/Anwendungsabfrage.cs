@@ -1,5 +1,4 @@
 using KanbanE.BL.Anwendungsregister.Remotes;
-using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Anwendungsregister;
 
@@ -14,23 +13,6 @@ internal static class Anwendungsabfrage
           LEFT JOIN dbo.GitRemote       r  ON r.Id = ar.RemoteId
         """;
     public const string Ordnung = "\n ORDER BY a.Kuerzel, r.Kuerzel;";
-
-    public static Anwendungszeile LiesZeile(SqlDataReader leser)
-    {
-        string? repository = null;
-        if (!leser.IsDBNull(2))
-        {
-            repository = leser.GetString(2);
-        }
-
-        Zuordnungszeile? zuordnung = null;
-        if (!leser.IsDBNull(3))
-        {
-            zuordnung = new Zuordnungszeile(leser.GetString(3), leser.GetString(4), leser.GetString(5), leser.GetBoolean(6));
-        }
-
-        return new Anwendungszeile(leser.GetString(0), leser.GetString(1), repository, zuordnung);
-    }
 
     public static IReadOnlyList<Anwendungsansicht> Gruppiere(IEnumerable<Anwendungszeile> zeilen) =>
         zeilen.GroupBy(zeile => zeile.Kuerzel).Select(Ansicht).ToArray();
