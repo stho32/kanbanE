@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 
 namespace KanbanE.AcceptanceTests.Treiber;
 
-internal sealed class Einrichtungsseite : IAsyncDisposable
+internal sealed partial class Einrichtungsseite : IAsyncDisposable
 {
     private const string Einrichtungspfad = "/api/einrichtung/superadmin";
     private const string Instanzpfad = "/api/instanz";
