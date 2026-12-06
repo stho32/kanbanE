@@ -1,10 +1,11 @@
+using System.Collections.Immutable;
 using System.Text.RegularExpressions;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
 
 internal sealed partial class FalscheMethode
 {
-    private static readonly string[] AllowReihenfolge = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+    private static readonly ImmutableArray<string> AllowReihenfolge = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
     // Allquantor über die Routentabelle (Zeilen api.endpunkt des Startprotokolls), nicht über eine feste Liste.
     public async Task DannAntwortetJedesPfadmusterJederMethodeOhneWegMit405Async()

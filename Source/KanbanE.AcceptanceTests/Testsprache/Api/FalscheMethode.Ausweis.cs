@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Treiber;
@@ -7,7 +8,7 @@ namespace KanbanE.AcceptanceTests.Testsprache.Api;
 internal sealed partial class FalscheMethode
 {
     private const string NeuesPasswort = "mi-neu-gesetzt-2026";
-    private static readonly string[] FremdeKoepfe = ["Origin: " + FremdeHerkunft, "Sec-Fetch-Site: cross-site"];
+    private static readonly ImmutableArray<string> FremdeKoepfe = ["Origin: " + FremdeHerkunft, "Sec-Fetch-Site: cross-site"];
 
     public async Task DannErfaehrtOhneAusweisNiemandEtwasUeberWegeUndMethodenAsync()
     {
@@ -66,7 +67,7 @@ internal sealed partial class FalscheMethode
         {
             foreach (var (methode, pfad) in new[] { ("DELETE", "/api/benutzer-suche"), ("DELETE", "/api/gibt-es-nicht"), ("PUT", "/api/boards") })
             {
-                var antwort = await RufeRohAsync(methode, pfad, cookie, autorisierung, null, FremdeKoepfe);
+                var antwort = await RufeRohAsync(methode, pfad, cookie, autorisierung, null, FremdeKoepfe.ToArray());
                 Assert.That(antwort.Status, Is.EqualTo(403), $"{methode} {pfad}");
                 Assert.That(Fehler(antwort), Is.EqualTo("herkunft.unzulaessig"));
                 Assert.That(AllowVon(antwort), Is.Empty);
@@ -80,14 +81,14 @@ internal sealed partial class FalscheMethode
         var herkunft = $"{Aufgabe}/herkunft/kd:I0007";
         foreach (var methode in new[] { "GET", "HEAD", "OPTIONS" })
         {
-            var antwort = await RufeRohAsync(methode, herkunft, mi, null, null, FremdeKoepfe);
+            var antwort = await RufeRohAsync(methode, herkunft, mi, null, null, FremdeKoepfe.ToArray());
             Assert.That(antwort.Status, Is.EqualTo(405), methode);
             Assert.That(AllowVon(antwort), Is.EqualTo(Allow("PUT", "DELETE")), methode);
             Assert.That(antwort.Kopfzeilen, Has.None.StartWith("access-control-allow-"), methode);
         }
         foreach (var methode in new[] { "PUT", "DELETE", "POST" })
         {
-            var antwort = await RufeRohAsync(methode, herkunft, mi, null, null, FremdeKoepfe);
+            var antwort = await RufeRohAsync(methode, herkunft, mi, null, null, FremdeKoepfe.ToArray());
             Assert.That(antwort.Status, Is.EqualTo(403), methode);
         }
     }

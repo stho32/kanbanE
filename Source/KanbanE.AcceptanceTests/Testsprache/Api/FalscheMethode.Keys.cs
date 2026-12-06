@@ -1,14 +1,15 @@
+using System.Collections.Immutable;
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
 
 internal sealed partial class FalscheMethode
 {
-    private static readonly string[] SitzungswegeInPfadvarianten =
+    private static readonly ImmutableArray<string> SitzungswegeInPfadvarianten =
     [
         "/API/BOARDS", "/api/boards/", "/api/boards/.", "/api/./boards", "/api/x/../boards", "/api/%2e%2e/api/boards", "/api/board%73",
         "/API/Benutzer", "/api/benutzer/"
     ];
 
-    private static readonly string[] SitzungswegeNebenDemRouting =
+    private static readonly ImmutableArray<string> SitzungswegeNebenDemRouting =
     [
         "/api//boards", "/api/boards//", "/api/boards;x", "/api/boards%2F", "/api/boards/entwicklung/spalten/abc/karten"
     ];

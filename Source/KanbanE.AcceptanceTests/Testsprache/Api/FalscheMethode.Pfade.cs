@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Api;
@@ -7,20 +8,20 @@ internal sealed partial class FalscheMethode
     private const string Aufgabe = "/api/aufgaben/11111111-1111-1111-1111-111111111111";
 
     // Pfade, die das Routing dem Muster /api/boards zuordnet (geprobt: GET ergibt dort 200): PUT ist ein 405 mit Allow.
-    private static readonly string[] BoardsPfadeImRouting =
+    private static readonly ImmutableArray<string> BoardsPfadeImRouting =
     [
         "/API/BOARDS", "/api/boards/", "/api/boards/.", "/api/./boards", "/./api/boards", "/api/x/../boards",
         "/api/%2e%2e/api/boards", "/api/board%73"
     ];
 
     // Pfade, die das Routing nicht zuordnet: GET landet im Fangweg, ein 405 mit Allow GET wäre gelogen.
-    private static readonly string[] BoardsPfadeNebenDemRouting =
+    private static readonly ImmutableArray<string> BoardsPfadeNebenDemRouting =
     [
         "/api//boards", "/api/boards//", "/api/boards;x", "/api/boards%2F", "/api/boards%252F"
     ];
 
     // Pfade, die die Anmeldepflicht nicht als /api sieht: dort entsteht nie ein 405 (Orakel ohne Ausweis).
-    private static readonly string[] PfadeAusserhalbVonApi = ["//api/boards", "//api/wer", "/api%2Fboards", "/apix"];
+    private static readonly ImmutableArray<string> PfadeAusserhalbVonApi = ["//api/boards", "//api/wer", "/api%2Fboards", "/apix"];
 
     public async Task DannSagtAllowAnJederPfadvarianteDieWahrheitAsync()
     {
