@@ -5,6 +5,18 @@ kern = true
 muss = ["BeschreibungspruefungTests"]
 
 [[fall]]
+name = "Wegtransformer zieht Fehlercode-Browsertests"
+pfade = ["Source/KanbanE.Web/Api/Wegtransformer.cs"]
+direkt = ["PasswortNeuSetzenBrowserTests", "PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "API-Beschreibung zieht Fehlercode-Browsertests"
+pfade = ["Source/KanbanE.Web/ApiBeschreibung.cs"]
+direkt = ["PasswortNeuSetzenBrowserTests", "PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
 name = "Board-Wechsel"
 pfade = ["Source/KanbanE.Web/wwwroot/board-wechsel.js"]
 erwartet = ["BoardWechselnImBrowserTests", "BoardsucheTests", "AufgabeAnlegenProtokollTests"]

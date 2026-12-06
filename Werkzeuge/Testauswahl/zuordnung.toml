@@ -92,6 +92,22 @@ zieht = ["Api"]
 
 # Spezifische Regeln stehen vor allgemeineren; die erste passende gewinnt.
 [[regeln]]
+# Neue OpenAPI-Fehlercodes ändern die Browserproben, auch wenn kein Endpunkt im Diff steht.
+muster = "Source/KanbanE.Web/Api/*.cs"
+wirkung = "thema"
+thema = "Api"
+direkt = [
+    "PasswortNeuSetzenBrowserTests", "PersonenImBrowserTests",
+    "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests",
+]
+[[regeln]]
+muster = "Source/KanbanE.Web/ApiBeschreibung.cs"
+wirkung = "breit"
+direkt = [
+    "PasswortNeuSetzenBrowserTests", "PersonenImBrowserTests",
+    "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests",
+]
+[[regeln]]
 # Der Fangweg betrifft auch bestehende Antwortformen und die Wegeprobe von EigeneKeys.
 muster = "Source/KanbanE.*/Wege/**"
 wirkung = "thema"
