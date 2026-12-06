@@ -283,4 +283,68 @@ public sealed class RemotesApiTests
             [$"Cookie: {welt.Superadmin}", "Content-Type: application/json"], gut);
         Assert.That(kontrolle.Status, Is.EqualTo(200), "Kontrolle: git%6Eas ist nach dem Dekodieren gitnas");
     }
+    [Test]
+    public async Task A5_A6_Wenn_die_Herkunft_fremd_ist_oder_die_Methode_umgangen_wird_dann_aendert_kein_Weg_etwas_und_die_Kontrolle_gelingt()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+        await welt.TrageEinAsync(Gitnas);
+        await welt.LegeAnwendungenAnAsync(new Treiber.Anwendungszeile("kd", "kanbanD", null));
+        var vorher = await welt.StandAsync();
+        const string remote = """{"kuerzel":"x","name":"X","basis":"ssh://x/"}""";
+        const string zuordnung = """{"remotes":[{"remote":"gitnas","pfad":"a.git","klonenVon":true}]}""";
+        (string Methode, string Ziel, string? Rumpf)[] schreibwege =
+        [
+            ("POST", "/api/git-remotes", remote), ("PUT", "/api/git-remotes/gitnas", remote), ("DELETE", "/api/git-remotes/gitnas", null),
+            ("PUT", "/api/anwendungen/kd/remotes", zuordnung)
+        ];
+
+        foreach (var herkunft in new[] { "Origin: https://boese.example", "Origin: null", "Sec-Fetch-Site: cross-site" })
+        {
+            foreach (var (methode, ziel, rumpf) in schreibwege)
+            {
+                var antwort = await welt.Instanz.SendeRohMitMethodeAsync(methode, ziel, Kopfzeilen(welt.Superadmin, herkunft, rumpf), rumpf);
+                Assert.That(antwort.Status, Is.EqualTo(403), $"{herkunft} {methode} {ziel}");
+                Assert.That(System.Text.Encoding.UTF8.GetString(antwort.Koerper), Is.EqualTo("""{"fehler":"herkunft.unzulaessig"}"""));
+            }
+        }
+
+        foreach (var (kopf, ziel) in new[] { ("X-HTTP-Method-Override: DELETE", "/api/git-remotes/gitnas"), ("X-Dummy: 1", "/api/git-remotes/gitnas?_method=DELETE") })
+        {
+            var antwort = await welt.Instanz.SendeRohMitMethodeAsync("POST", ziel, Kopfzeilen(welt.Superadmin, kopf, remote), remote);
+            Assert.That(antwort.Status, Is.AnyOf(404, 405), $"{kopf} {ziel}: kein Überschreiben der Methode");
+        }
+
+        var lesen = await welt.Instanz.SendeRohMitMethodeAsync("GET", "/api/anwendungen/kd/remotes", [$"Cookie: {welt.Superadmin}"]);
+        Assert.That(lesen.Status, Is.AnyOf(404, 405), "GET an …/remotes schreibt nie");
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher), "nichts geändert");
+        var kontrolle = await welt.Instanz.SendeRohMitMethodeAsync("PUT", "/api/anwendungen/kd/remotes",
+            Kopfzeilen(welt.Superadmin, "X-Dummy: 1", zuordnung), zuordnung);
+        Assert.That(kontrolle.Status, Is.EqualTo(200), "Positivkontrolle ohne fremde Herkunft");
+    }
+
+    [Test]
+    public async Task A3_Wenn_der_Superadmin_unter_der_Passwortpflicht_steht_dann_sind_Lesen_und_Pflegen_der_Remotes_zu()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+        await welt.TrageEinAsync(Gitnas);
+        var vorher = await welt.StandAsync();
+        var cookie = welt.Superadmin;
+        await Testumgebung.Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(welt.Welt.TestdatenbankVerbindung, "superadmin");
+
+        await welt.ErwarteAbweisungAsync(await welt.Api.ListeAsync(cookie), 403, "passwort.wechsel-erforderlich", "GET");
+        await welt.ErwarteAbweisungAsync(await welt.Api.LegeAnAsync(cookie, Github), 403, "passwort.wechsel-erforderlich", "POST");
+        await welt.ErwarteAbweisungAsync(await welt.Api.EntferneAsync(cookie, "gitnas"), 403, "passwort.wechsel-erforderlich", "DELETE");
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher));
+    }
+
+    private static string[] Kopfzeilen(string cookie, string zusatz, string? rumpf)
+    {
+        var zeilen = new List<string> { $"Cookie: {cookie}", zusatz };
+        if (rumpf is not null)
+        {
+            zeilen.Add("Content-Type: application/json");
+        }
+
+        return [.. zeilen];
+    }
 }

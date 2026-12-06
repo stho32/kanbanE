@@ -39,7 +39,11 @@ public sealed class ZuordnungenBrowserTests
         await browser.Zuordnungen.ErwarteKlonadresseAsync("gw", "git@github.com:organisation/gitreviewA.git");
         await browser.Zuordnungen.ErwarteKeineKlonadresseAsync("kd");
         await browser.Zuordnungen.KopiereAsync("gw");
-        Assert.That(await browser.Zuordnungen.ZwischenablageAsync(), Is.EqualTo("git@github.com:organisation/gitreviewA.git"));
+        var zwischenablage = await browser.Zuordnungen.ZwischenablageAsync();
+        Assert.That(zwischenablage, Is.EqualTo("git@github.com:organisation/gitreviewA.git"));
+        var key = await welt.GegebenEinKeyAsync(welt.Superadmin, "factory");
+        using var api = System.Text.Json.JsonDocument.Parse((await welt.Zuordnungen.LiesAsync("gw", null, key)).Inhalt);
+        Assert.That(zwischenablage, Is.EqualTo(api.RootElement.GetProperty("klonAdresse").GetString()), "S3: byte-gleich zur Antwort der API, ohne Zeilenumbruch");
         await Expect(browser.Zuordnungen.Zeile("gw").Locator("a")).ToHaveCountAsync(0);
         await welt.ErwarteRegisterAsync(welt.Superadmin, null, Github, Gitnas);
     }
