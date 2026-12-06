@@ -1184,3 +1184,11 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-06 | #195 | Entwicklertest | entwickler | bestanden | 4 min | opencode · openai/gpt-6.2-sol · Lauf 195-entwickler-3 · 0,41 $ · Karte gesamt 3,27 $ |
 | 2026-12-06 | #225 | Entwicklung | planer | bestanden | 8 min | opencode · openai/gpt-6.2-sol · Lauf 225-planer-1 · 1,40 $ · Karte gesamt 1,40 $ |
 | 2026-12-06 | #195 | Kennzahlen | — | — | 88 h 24 min | Läufe 7 (bestanden 7) · Rollenzeit 2 h 37 min · Wartezeit 16 s · Nacharbeiten 0 · Kosten 3,26 $ · Durchlauf 88 h 24 min |
+| 2026-12-06 | #225 | Kennzahlen | — | — | 8 min | Läufe 1 (bestanden 1) · Rollenzeit 8 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 1,40 $ · Durchlauf 8 min |
+| 2026-12-06 | #245 | Entwicklung | entwickler | bestanden | 1 h 21 min | claude · sonnet · Lauf 245-entwickler-1 |
+| 2026-12-06 | #245 | Auto-Reviews | security-reviewer | bestanden | 3 min | claude · sonnet · Lauf 245-security-reviewer-1 |
+| 2026-12-06 | #245 | Auto-Reviews | code-reviewer | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 245-code-reviewer-1 · 1,68 $ · Karte gesamt 1,68 $ |
+| 2026-12-06 | #260 | Entwicklung | entwickler | bestanden | 25 min | opencode · openai/gpt-6.2-sol · Lauf 260-entwickler-1 · 2,19 $ · Karte gesamt 2,19 $ |
+| 2026-12-06 | #245 | Auto-Reviews | ux-reviewer | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 245-ux-reviewer-1 · 1,77 $ · Karte gesamt 3,45 $ |
+| 2026-12-06 | #245 | Entwicklertest | entwicklertester | bestanden | 10 min | opencode · openai/gpt-6.2-sol · Lauf 245-entwicklertester-1 · 0,71 $ · Karte gesamt 4,16 $ |
+| 2026-12-06 | #260 | Auto-Reviews | code-reviewer | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 260-code-reviewer-1 · 2,18 $ · Karte gesamt 4,37 $ |
