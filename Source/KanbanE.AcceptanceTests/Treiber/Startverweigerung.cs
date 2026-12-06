@@ -43,10 +43,37 @@ internal sealed class Startverweigerung(int exitCode, IReadOnlyList<string> stde
         Assert.That(stderr[0], Does.StartWith($"kanbanE: Start verweigert ({erwarteterCode}): "));
     }
 
+    public void DannMeldetDieVorprobeDenBelegtenPort(int port, int fehlernummer)
+    {
+        var grund = $"Port {port} auf 127.0.0.1 ist belegt.";
+        DannVerweigertKanbanEDenStart(4, $"Port {port} ");
+        Assert.That(stderr, Is.EqualTo(new[] { $"kanbanE: Start verweigert (4): {grund}" }));
+
+        var verweigerung = LiesStartverweigerung();
+        Assert.That(verweigerung.Text("quelle"), Is.EqualTo("vorprobe"));
+        Assert.That(verweigerung.Text("socketfehler"), Is.EqualTo("AddressAlreadyInUse"));
+        Assert.That(verweigerung.Zahl("fehlernummer"), Is.EqualTo(fehlernummer));
+    }
+
+    public void DannFehltDiePortdiagnose()
+    {
+        DannVerweigertKanbanEDenStart(2, "Konfiguration: ", "port");
+
+        var verweigerung = LiesStartverweigerung();
+        Assert.That(verweigerung.Hat("quelle"), Is.False);
+        Assert.That(verweigerung.Hat("socketfehler"), Is.False);
+        Assert.That(verweigerung.Hat("fehlernummer"), Is.False);
+    }
+
     public void DannBleibtGeheim(string geheimnis)
     {
         var ausgabe = string.Join('\n', stderr.Concat(protokoll));
         var istVerraten = ausgabe.Contains(geheimnis, StringComparison.Ordinal);
         Assert.That(istVerraten, Is.False, "Die Ausgabe verrät ein Datenbankgeheimnis.");
+    }
+
+    private Protokollzeile LiesStartverweigerung()
+    {
+        return Protokollleser.AusKonsole(protokoll).Single(zeile => zeile.Ereignis == "start.verweigert");
     }
 }

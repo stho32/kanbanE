@@ -10,6 +10,30 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Start;
 public class StartVerweigernTests
 {
     [Test]
+    [Category("erwartet rot")]
+    public async Task Wenn_die_Vorprobe_den_Listener_findet_dann_nennt_das_Protokoll_Quelle_und_Fehlernummer()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        using var listener = Testport.Binde();
+        listener.Lausche();
+        var fehlernummer = listener.MissFehlernummerEinesZweitenBinds();
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, listener.Nummer);
+
+        ausgang.DannMeldetDieVorprobeDenBelegtenPort(listener.Nummer, fehlernummer);
+    }
+
+    [Test]
+    public async Task Wenn_der_Port_in_der_Konfiguration_fehlt_dann_fehlt_die_Portdiagnose_im_Protokoll()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+
+        var ausgang = await Startfehler.WennKanbanEStartet(datenbank.Verbindungszeichenfolge, port: null);
+
+        ausgang.DannFehltDiePortdiagnose();
+    }
+
+    [Test]
     public async Task Wenn_der_Webport_belegt_ist_dann_bleibt_die_Datenbank_leer()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();

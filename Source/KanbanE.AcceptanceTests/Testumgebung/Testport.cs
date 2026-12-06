@@ -35,6 +35,15 @@ internal sealed class Testport : IDisposable
         _socket.Listen();
     }
 
+    public int MissFehlernummerEinesZweitenBinds()
+    {
+        using var zweiterSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        var endpunkt = new IPEndPoint(IPAddress.Loopback, Nummer);
+        var fehler = Assert.Throws<SocketException>(() => zweiterSocket.Bind(endpunkt));
+        Assert.That(fehler.SocketErrorCode, Is.EqualTo(SocketError.AddressAlreadyInUse));
+        return fehler.NativeErrorCode;
+    }
+
     public void Dispose()
     {
         _socket.Dispose();
