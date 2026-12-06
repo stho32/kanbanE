@@ -95,10 +95,10 @@ Als Superadmin, der aus Gewohnheit in die Einstellungen der Instanz geht, möcht
 In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler. Heute rot: die Seite „Benutzer“ hat diese Aktionen und diesen Dialog nicht.
 
 ### In der Zeile verwalten (I0234)
-- [ ] **K1** Gegeben die sechs Personen, wenn der Superadmin bzw. `mi` die Seite öffnet, dann stehen die drei Aktionen genau wie in US-1 „Wo die Aktionen stehen“ — abgetastet über alle sechs Zeilen beider Sichten. (Browser)
-- [ ] **K2** Gegeben die sechs Personen, wenn der Superadmin bei `jb` ein neues Erstpasswort setzt, dann meldet sich `jbauer` damit an und muss es ändern, `jb` zeigt „muss Passwort ändern“, und „Verlauf“ bei `jb` nennt „Passwort neu gesetzt“ mit dem Superadmin. (Browser; Anmeldung über den API-Treiber)
-- [ ] **K3** Gegeben die sechs Personen, wenn der Superadmin `mi` löscht, dann zeigt ihre Zeile „gelöscht“, sie steht nur unter „Stillgelegte“, `mira` kann sich nicht mehr anmelden, und „Verlauf“ bleibt bei `mi` erreichbar. (Browser; Bestand der Wege)
-- [ ] **K4** Gegeben `mi` angemeldet, wenn sie die drei Wege der Benutzerverwaltung direkt ruft, dann kommt wie bisher 403. (API, Bestand)
+- [x] **K1** Gegeben die sechs Personen, wenn der Superadmin bzw. `mi` die Seite öffnet, dann stehen die drei Aktionen genau wie in US-1 „Wo die Aktionen stehen“ — abgetastet über alle sechs Zeilen beider Sichten. (Browser)
+- [x] **K2** Gegeben die sechs Personen, wenn der Superadmin bei `jb` ein neues Erstpasswort setzt, dann meldet sich `jbauer` damit an und muss es ändern, `jb` zeigt „muss Passwort ändern“, und „Verlauf“ bei `jb` nennt „Passwort neu gesetzt“ mit dem Superadmin. (Browser; Anmeldung über den API-Treiber)
+- [x] **K3** Gegeben die sechs Personen, wenn der Superadmin `mi` löscht, dann zeigt ihre Zeile „gelöscht“, sie steht nur unter „Stillgelegte“, `mira` kann sich nicht mehr anmelden, und „Verlauf“ bleibt bei `mi` erreichbar. (Browser; Bestand der Wege)
+- [x] **K4** Gegeben `mi` angemeldet, wenn sie die drei Wege der Benutzerverwaltung direkt ruft, dann kommt wie bisher 403. (API, Bestand)
 
 ### Anlegen mit Art (I0235)
 - [ ] **K5** Gegeben die sechs Personen, wenn der Superadmin über „+ Benutzer“ `lw` „Lea Wolf“ (`lwolf`, Mensch mit Anmeldung), `ub` „Udo Berg“ (Mensch ohne Anmeldung) und `pruef` „Prüfagent“ (Agent) anlegt, dann stehen sie mit Anmeldung „mit“, „ohne“ bzw. als Agent in der Liste, und `lwolf` muss beim ersten Anmelden das Passwort ändern; je Anlegen geht genau eine Anfrage, auch bei Doppelklick und 2 s langsamem Server. (Browser mit Anfragezähler)
