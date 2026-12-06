@@ -81,7 +81,7 @@ public sealed class BenutzerverlaufAltUndNeuformTests
         var ids = (string)(await Datenbank.LiesWertAsync(verbindung,
             "SELECT CONCAT(b.Id, '|', b.PersonId) FROM dbo.Benutzer b WHERE b.IstSuperadmin = 1;"))!;
         var teile = ids.Split('|');
-        return new AngemeldeterBenutzer(int.Parse(teile[0]), "superadmin", "sa", true, "idhash-sa", false, int.Parse(teile[1]));
+        return new AngemeldeterBenutzer(int.Parse(teile[0]), "superadmin", "sa", true, "idhash-sa", false, int.Parse(teile[1]), Zugangsart.Sitzung);
     }
 
     private static List<string> Beschreibe(Verlaufsergebnis ergebnis)

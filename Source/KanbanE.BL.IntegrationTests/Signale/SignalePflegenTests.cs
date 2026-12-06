@@ -13,8 +13,8 @@ namespace KanbanE.BL.IntegrationTests.Signale;
 [TestFixture]
 public sealed class SignalePflegenTests
 {
-    private static readonly AngemeldeterBenutzer Superadmin = new(1, "superadmin", "sa", true, "", false);
-    private static readonly AngemeldeterBenutzer Mi = new(2, "mi", "mi", false, "", false);
+    private static readonly AngemeldeterBenutzer Superadmin = new(1, "superadmin", "sa", true, "", false, null, Zugangsart.Sitzung);
+    private static readonly AngemeldeterBenutzer Mi = new(2, "mi", "mi", false, "", false, null, Zugangsart.Sitzung);
     private static readonly DateTimeOffset Jetzt = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
     private const string Marke = "Markenbezeichnung-78e1";
 

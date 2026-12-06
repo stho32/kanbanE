@@ -254,7 +254,7 @@ public class PasswortpflichtWechselTests
                  VALUES (SCOPE_IDENTITY(), N'superadmin', 'sa-hash', 1, 0, SYSDATETIMEOFFSET());
             """);
         var id = (int)(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE IstSuperadmin = 1"))!;
-        return new AngemeldeterBenutzer(id, "superadmin", "sa", true, "idhash-sa", false);
+        return new AngemeldeterBenutzer(id, "superadmin", "sa", true, "idhash-sa", false, null, Zugangsart.Sitzung);
     }
 
     private const string NachbarHash = "nachbar-hash-bleibt";

@@ -133,9 +133,9 @@ public sealed class BoardAnsehenTests
     {
         const string unerreichbar = "Server=127.0.0.1,1;Database=x;User Id=x;Password=x;Connect Timeout=1;Encrypt=False";
 
-        var board = await new BoardAnsehen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false), "entwicklung", "201");
-        var seite = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false), "entwicklung", 7, "kaputt", null);
-        var limit = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false), "entwicklung", 7, null, "0");
+        var board = await new BoardAnsehen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung), "entwicklung", "201");
+        var seite = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung), "entwicklung", 7, "kaputt", null);
+        var limit = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung), "entwicklung", 7, null, "0");
 
         Assert.That(board, Is.EqualTo(new Boardleseergebnis.FalscheLeseform(Leseformgrund.KartenProSpalte)));
         Assert.That(seite, Is.EqualTo(new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Cursor)));

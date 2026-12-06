@@ -39,7 +39,7 @@ public sealed class Sitzung
         }
 
         return new AngemeldeterBenutzer(gespeichert.BenutzerId, gespeichert.Anmeldename, gespeichert.Kuerzel,
-            gespeichert.IstSuperadmin, idHash, gespeichert.MussPasswortAendern, gespeichert.PersonId);
+            gespeichert.IstSuperadmin, idHash, gespeichert.MussPasswortAendern, gespeichert.PersonId, Zugangsart.Sitzung);
     }
 
     public async Task<bool> BeendenAsync(string? wert, CancellationToken ct = default)

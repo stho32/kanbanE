@@ -97,6 +97,6 @@ public sealed class BenutzerAuflistenMitGeloeschtenTests
         befehl.Parameters.AddWithValue("@Anmeldename", "anmeldung-" + kuerzel);
         befehl.Parameters.AddWithValue("@IstSuperadmin", istSuperadmin);
         var ids = ((string)(await befehl.ExecuteScalarAsync())!).Split('|');
-        return new AngemeldeterBenutzer(int.Parse(ids[0]), "anmeldung-" + kuerzel, kuerzel, istSuperadmin, "", false, int.Parse(ids[1]));
+        return new AngemeldeterBenutzer(int.Parse(ids[0]), "anmeldung-" + kuerzel, kuerzel, istSuperadmin, "", false, int.Parse(ids[1]), Zugangsart.Sitzung);
     }
 }

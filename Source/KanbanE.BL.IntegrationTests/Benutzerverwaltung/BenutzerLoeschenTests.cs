@@ -100,7 +100,7 @@ public sealed class BenutzerLoeschenTests
     public void Wenn_die_Datenbank_nicht_erreichbar_ist_und_das_Kuerzel_passt_dann_fragt_das_Loeschen_sie()
     {
         var uhr = new Benutzer.GestellteUhr(Rechtewelt.Zehn);
-        var superadmin = new AngemeldeterBenutzer(1, "superadmin", "sa", true, "", false, 1);
+        var superadmin = new AngemeldeterBenutzer(1, "superadmin", "sa", true, "", false, 1, Zugangsart.Sitzung);
 
         Assert.ThrowsAsync<SqlException>(() => new BenutzerLoeschen(NichtErreichbar, uhr, new LeererEreignisverteiler(), new Fehlversuchsbremse(uhr))
             .LoescheAsync(superadmin, "tk", default), "Positivkontrolle der Proben „ohne jede Abfrage“");

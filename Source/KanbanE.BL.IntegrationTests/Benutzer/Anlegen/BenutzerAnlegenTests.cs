@@ -35,7 +35,7 @@ public class BenutzerAnlegenTests
         var verfahren = new GestelltesPasswortverfahren();
         var anlegen = new BenutzerAnlegen(new BenutzerRepository(datenbank.Verbindungszeichenfolge), verfahren, new GestellteUhr(Anlegebestand.Jetzt));
 
-        var ergebnis = await anlegen.AnlegenAsync(new AngemeldeterBenutzer(miId, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false), new Benutzerrohangaben("jb", "jb", "Jonas Bauer", Passwort));
+        var ergebnis = await anlegen.AnlegenAsync(new AngemeldeterBenutzer(miId, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung), new Benutzerrohangaben("jb", "jb", "Jonas Bauer", Passwort));
 
         Assert.That(ergebnis, Is.EqualTo(Anlegeergebnis.KeinRecht));
         Assert.That(verfahren.AnzahlHashes, Is.EqualTo(0));

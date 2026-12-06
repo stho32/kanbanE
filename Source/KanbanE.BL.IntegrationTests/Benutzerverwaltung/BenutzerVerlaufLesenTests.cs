@@ -104,7 +104,7 @@ public class BenutzerVerlaufLesenTests
     [TestCase("jb")]
     public async Task Wenn_mi_einen_verlauf_lesen_will_dann_kein_recht_ohne_lesen(string kuerzel)
     {
-        var mi = new BL.Benutzer.AngemeldeterBenutzer(3, "mi", "mi", false, "idhash-mi", false);
+        var mi = new BL.Benutzer.AngemeldeterBenutzer(3, "mi", "mi", false, "idhash-mi", false, null, BL.Benutzer.Zugangsart.Sitzung);
 
         var ergebnis = await new BenutzerVerlaufLesen(new BenutzerverlaufRepository(UnerreichbareDatenbank))
             .LiesAsync(mi, kuerzel, new Abfragewert(null, false));
@@ -140,7 +140,7 @@ public class BenutzerVerlaufLesenTests
     private static BenutzerVerlaufLesen Lesen(Testdatenbank datenbank) =>
         new(new BenutzerverlaufRepository(datenbank.Verbindungszeichenfolge));
 
-    private static BL.Benutzer.AngemeldeterBenutzer Superadmin() => new(1, "superadmin", "sa", true, "idhash-sa", false);
+    private static BL.Benutzer.AngemeldeterBenutzer Superadmin() => new(1, "superadmin", "sa", true, "idhash-sa", false, null, BL.Benutzer.Zugangsart.Sitzung);
 
     private static Verlaufseintraege Gelesen(Verlaufsergebnis ergebnis)
     {

@@ -12,8 +12,8 @@ namespace KanbanE.BL.IntegrationTests.Anwendungsregister;
 [TestFixture]
 public sealed class AnwendungsregisterPflegenTests
 {
-    private static readonly AngemeldeterBenutzer Superadmin = new(1, "superadmin", "sa", true, "", false);
-    private static readonly AngemeldeterBenutzer Mi = new(2, "mi", "mi", false, "", false);
+    private static readonly AngemeldeterBenutzer Superadmin = new(1, "superadmin", "sa", true, "", false, null, Zugangsart.Sitzung);
+    private static readonly AngemeldeterBenutzer Mi = new(2, "mi", "mi", false, "", false, null, Zugangsart.Sitzung);
 
     [Test]
     public async Task Wenn_der_Superadmin_pflegt_dann_speichert_er_und_das_Protokoll_nennt_nur_Kuerzel_und_Benutzer()

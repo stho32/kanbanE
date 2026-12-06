@@ -216,6 +216,6 @@ internal sealed class Boardwelt : IAsyncDisposable
              WHERE b.Anmeldename = '{name}';
             """);
         var teile = ((string)zeile!).Split('|');
-        return new AngemeldeterBenutzer(int.Parse(teile[0]), name, teile[1], istSuperadmin, Sitzungswert.IdHashVon("sitzung"), false, int.Parse(teile[2]));
+        return new AngemeldeterBenutzer(int.Parse(teile[0]), name, teile[1], istSuperadmin, Sitzungswert.IdHashVon("sitzung"), false, int.Parse(teile[2]), Zugangsart.Sitzung);
     }
 }

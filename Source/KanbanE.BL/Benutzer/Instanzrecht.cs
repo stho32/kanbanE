@@ -22,6 +22,12 @@ public static class Instanzrecht
     // Einen abgebildeten Menschen legt nur der Superadmin mit Sitzung still (R00054); die Oberfläche fragt es über GET /api/wer.
     public static bool DarfMenschenStilllegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 
+    // Anmeldename, Zustand der Anmeldung, Anlegedatum und das Merkmal Superadmin sieht nur der Superadmin mit Sitzung, nie ein Key, auch nicht der des Superadmins:
+    // GET /api/personen ist Key-fähig, die Rolle allein genügt hier also nicht (R00093, ADR-0057, Angriffsmatrix I0233 E1/E4).
+    // Ein unbekannter Zugang gilt als Nein; es gibt keinen Zweig, der auf die Sitzung fällt. Wer die Frage stellt, wertet sie einmal je Aufruf aus
+    // und nutzt den Wert für Feld, Suche und Abfrage der Anmeldungen gemeinsam.
+    public static bool DarfAnmeldungenSehen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
+
     public static bool DarfKlassenvorgabePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
 
     public static bool DarfAnwendungsregisterPflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;

@@ -114,7 +114,7 @@ public sealed class AblageordnerTests
         var system = new GestelltesAblagedateisystem();
         var unerreichbar = new AblageRepository("Server=127.0.0.1,1;Database=gibt-es-nicht;Connect Timeout=1;User Id=x;Password=y");
         var ablage = new Ablageordner(unerreichbar, Orte(), system, TimeProvider.System);
-        var mi = new AngemeldeterBenutzer(2, "mi", "MI", false, "", false);
+        var mi = new AngemeldeterBenutzer(2, "mi", "MI", false, "", false, null, Zugangsart.Sitzung);
 
         var abfrage = await ablage.LiesAuskunftAsync(mi);
 
@@ -143,7 +143,7 @@ public sealed class AblageordnerTests
         await new Einrichtung(new BenutzerRepository(verbindung), new Zufall(), TimeProvider.System)
             .SuperadminFestlegenAsync("korrekt-pferd-42");
         var id = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Benutzer"))!;
-        return (new AblageRepository(verbindung), new AngemeldeterBenutzer(id, "superadmin", "SA", true, "", false));
+        return (new AblageRepository(verbindung), new AngemeldeterBenutzer(id, "superadmin", "SA", true, "", false, null, Zugangsart.Sitzung));
     }
 
     private sealed class GestelltesAblagedateisystem(string? ziel = null, Action? beiProbe = null) : IAblagedateisystem

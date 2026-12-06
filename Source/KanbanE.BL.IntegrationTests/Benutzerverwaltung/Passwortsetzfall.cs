@@ -39,9 +39,9 @@ internal sealed class Passwortsetzfall
 
     public Passwort Verfahren { get; } = new(new Zufall());
 
-    public AngemeldeterBenutzer AlsSuperadmin => new(Sa, "superadmin", "sa", true, "idhash-sa", false);
+    public AngemeldeterBenutzer AlsSuperadmin => new(Sa, "superadmin", "sa", true, "idhash-sa", false, null, Zugangsart.Sitzung);
 
-    public AngemeldeterBenutzer AlsMi => new(Mi, "mi", "mi", false, "idhash-mi", false);
+    public AngemeldeterBenutzer AlsMi => new(Mi, "mi", "mi", false, "idhash-mi", false, null, Zugangsart.Sitzung);
 
     public static async Task<Passwortsetzfall> GegebenAsync(Testdatenbank datenbank)
     {

@@ -95,7 +95,7 @@ public sealed class AnwendungskuerzelAendernTests
     public async Task A2b_Wenn_Superadmin_mit_Key_oder_kein_Superadmin_dann_wird_vor_dem_SQL_Zugriff_abgewiesen(
         bool istSuperadmin, Zugangsart zugang)
     {
-        var benutzer = new AngemeldeterBenutzer(1, "probe", "pr", istSuperadmin, "test", false, Zugang: zugang);
+        var benutzer = new AngemeldeterBenutzer(1, "probe", "pr", istSuperadmin, "test", false, null, zugang);
         using var protokoll = new LoggerConfiguration().CreateLogger();
         var interactor = new AnwendungskuerzelAendern("keine Verbindungszeichenfolge", TimeProvider.System, protokoll);
 
