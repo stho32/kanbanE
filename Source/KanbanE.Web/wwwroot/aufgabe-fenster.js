@@ -804,6 +804,21 @@
   }
 
   function bindeFenster() {
+    let enterHatRueckfrageBedient = false;
+    fensterDomElement.addEventListener("keydown", function (ereignis) {
+      if (ereignis.key === "Enter" && !ereignis.repeat) {
+        enterHatRueckfrageBedient = !ereignis.isComposing
+          && ereignis.target.closest(".beschr-entscheidung button") !== null;
+      }
+
+      // Nach einem Fokuswechsel darf dieselbe gehaltene Taste weder einen Abschnitt noch den Browser erneut bedienen.
+      const wiederholtVerbrauchteTaste = ereignis.repeat
+        && (ereignis.key === "Escape" || (ereignis.key === "Enter" && enterHatRueckfrageBedient));
+      if (wiederholtVerbrauchteTaste) {
+        ereignis.preventDefault();
+        ereignis.stopPropagation();
+      }
+    }, { capture: true });
     fensterDomElement.addEventListener("cancel", function (ereignis) {
       ereignis.preventDefault();
       beiSchliessanfrage();

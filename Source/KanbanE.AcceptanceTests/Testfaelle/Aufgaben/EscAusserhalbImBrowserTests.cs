@@ -182,6 +182,88 @@ public sealed class EscAusserhalbImBrowserTests
         }
     }
 
+    public enum Kopffokus { Schliessen, Aktionen, Inhalt }
+
+    [TestCaseSource(nameof(Kopffokusziele))]
+    public async Task Wenn_Esc_am_Kopf_gehalten_wird_dann_bleibt_die_Rueckfrage_bis_zum_Neudruck(Kopffokus fokus)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await fall.GegebenDieBeschreibungAsync(fall.Login, "## Plan");
+        await using var mi = await OeffneAufgabenfensterAsync(fall);
+        await SchreibeBeschreibungsentwurfAsync(mi);
+        var fenster = mi.Aufgabenfenster;
+        await TabbeZumKopffokusAsync(fenster, fokus);
+
+        await fenster.HalteTasteMitDreiWiederholungenAsync("Escape");
+
+        Assert.That(await fenster.SichtbareRueckfragenAsync(), Is.EqualTo(1), "Nach drei Esc-Wiederholungen muss die Rückfrage noch stehen.");
+        await fenster.FokusIstSichtbarAufWeiterBearbeitenAsync();
+        Assert.That(await mi.Beschreibung.FeldwertAsync(), Is.EqualTo(Beschreibung));
+        await fenster.DrueckeEscapeAsync();
+        await mi.Beschreibung.KeineRueckfrageAsync();
+        await mi.Beschreibung.FokusLiegtImFeldAsync();
+        Assert.That(await mi.Beschreibung.FeldwertAsync(), Is.EqualTo(Beschreibung));
+        KeineAenderungGesendet(mi);
+    }
+
+    [Test]
+    public async Task Wenn_Enter_auf_Weiter_bearbeiten_gehalten_wird_dann_bleibt_der_Feldwert_bis_zum_Neudruck()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var mi = await OeffneAufgabenfensterAsync(fall);
+        await SchreibeBeschreibungsentwurfAsync(mi);
+        var fenster = mi.Aufgabenfenster;
+        await fenster.TabbeZumSchliessenAsync();
+        await fenster.DrueckeEscapeAsync();
+        await fenster.FokusIstSichtbarAufWeiterBearbeitenAsync();
+
+        await fenster.HalteTasteMitDreiWiederholungenAsync("Enter");
+
+        await mi.Beschreibung.KeineRueckfrageAsync();
+        await mi.Beschreibung.FokusLiegtImFeldAsync();
+        Assert.That(await mi.Beschreibung.FeldwertAsync(), Is.EqualTo(Beschreibung));
+        await fenster.HalteTasteMitDreiWiederholungenAsync("Enter");
+        Assert.That(await mi.Beschreibung.FeldwertAsync(), Is.EqualTo(Beschreibung + "\n\n\n\n"));
+        KeineAenderungGesendet(mi);
+    }
+
+    [Test]
+    public async Task Wenn_Enter_auf_Entwurf_verwerfen_gehalten_wird_dann_bleibt_die_zweite_Rueckfrage_bis_zum_Neudruck()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await using var mi = await OeffneAufgabenfensterAsync(fall);
+        await SchreibeBeschreibungsentwurfAsync(mi);
+        var titel = await SchreibeEntwurfAsync(mi, Entwurfsart.Titel);
+        var beschreibung = new Entwurfsprobe(Beschreibung, "beschreibung", mi.Beschreibung.FeldwertAsync);
+        var fenster = mi.Aufgabenfenster;
+        await fenster.TabbeZumSchliessenAsync();
+        await fenster.DrueckeEscapeAsync();
+        var ersterAbschnitt = await fenster.AbschnittDerRueckfrageAsync();
+        var verbleibenderEntwurf = new[] { beschreibung, titel }.Single(entwurf => entwurf.Abschnitt != ersterAbschnitt);
+        await fenster.TabbeZumEntwurfVerwerfenAsync();
+
+        await fenster.HalteTasteMitDreiWiederholungenAsync("Enter");
+
+        Assert.That(await fenster.SichtbareRueckfragenAsync(), Is.EqualTo(1), "Nur der erste Entwurf darf verworfen werden.");
+        Assert.That(await fenster.AbschnittDerRueckfrageAsync(), Is.EqualTo(verbleibenderEntwurf.Abschnitt));
+        await fenster.FokusIstSichtbarAufWeiterBearbeitenAsync();
+        Assert.That(await verbleibenderEntwurf.LiesFeldwert(), Is.EqualTo(verbleibenderEntwurf.Text));
+        await fenster.DrueckeEnterAsync();
+        Assert.That(await fenster.SichtbareRueckfragenAsync(), Is.Zero);
+        Assert.That(await verbleibenderEntwurf.LiesFeldwert(), Is.EqualTo(verbleibenderEntwurf.Text));
+        KeineAenderungGesendet(mi);
+    }
+
+    private static IEnumerable<Kopffokus> Kopffokusziele() => Enum.GetValues<Kopffokus>();
+
+    private static Task TabbeZumKopffokusAsync(Aufgabenfenster fenster, Kopffokus fokus) => fokus switch
+    {
+        Kopffokus.Schliessen => fenster.TabbeZumSchliessenAsync(),
+        Kopffokus.Aktionen => fenster.TabbeZuAktionenAsync(),
+        Kopffokus.Inhalt => fenster.TabbeZumInhaltsreiterAsync(),
+        _ => throw new ArgumentOutOfRangeException(nameof(fokus), fokus, "Unbekanntes Fokusziel.")
+    };
+
     private static async Task<Anmeldeseite> OeffneAufgabenfensterAsync(AufgabeLesen fall)
     {
         var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login));

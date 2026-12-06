@@ -6,8 +6,34 @@ internal sealed partial class Aufgabenfenster
 {
     private ILocator Rueckfrage => Fenster.GetByRole(AriaRole.Group, new() { Name = "Entwurf verwerfen?", Exact = true });
     private ILocator WeiterBearbeiten => Rueckfrage.GetByRole(AriaRole.Button, new() { Name = "Weiter bearbeiten", Exact = true });
+    private ILocator EntwurfVerwerfen => Rueckfrage.GetByRole(AriaRole.Button, new() { Name = "Entwurf verwerfen", Exact = true });
 
     public Task TabbeZumSchliessenAsync() => TabbeZumZielAsync(Schliessen, "Aufgabenfenster schließen");
+
+    public Task TabbeZuAktionenAsync() => TabbeZumZielAsync(Aktionen, "Aktionen");
+
+    public Task TabbeZumInhaltsreiterAsync() =>
+        TabbeZumZielAsync(Fenster.GetByRole(AriaRole.Tab, new() { Name = "Inhalt", Exact = true }), "Inhalt");
+
+    public Task TabbeZumEntwurfVerwerfenAsync() => TabbeZumZielAsync(EntwurfVerwerfen, "Entwurf verwerfen");
+
+    public Task DrueckeEnterAsync() => seite.Keyboard.PressAsync("Enter");
+
+    public async Task HalteTasteMitDreiWiederholungenAsync(string taste)
+    {
+        await seite.Keyboard.DownAsync(taste);
+        try
+        {
+            for (var wiederholung = 0; wiederholung < 3; wiederholung++)
+            {
+                await seite.Keyboard.DownAsync(taste);
+            }
+        }
+        finally
+        {
+            await seite.Keyboard.UpAsync(taste);
+        }
+    }
 
     public async Task<string[]> TabzieleAusserhalbDerAbschnitteAsync() =>
         await TabzieleAusserhalbDerAbschnitte.EvaluateAllAsync<string[]>("""
@@ -70,8 +96,7 @@ internal sealed partial class Aufgabenfenster
     public Task<string> AbschnittDerRueckfrageAsync() =>
         Rueckfrage.EvaluateAsync<string>("frage => frage.closest('[data-abschnitt]').dataset.abschnitt");
 
-    public Task VerwirfBestaetigtenEntwurfAsync() =>
-        Rueckfrage.GetByRole(AriaRole.Button, new() { Name = "Entwurf verwerfen", Exact = true }).ClickAsync();
+    public Task VerwirfBestaetigtenEntwurfAsync() => EntwurfVerwerfen.ClickAsync();
 
     public Task BearbeiteEntwurfWeiterAsync() => WeiterBearbeiten.ClickAsync();
 
