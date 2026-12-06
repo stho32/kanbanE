@@ -1183,3 +1183,4 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-06 | #195 | Entwicklertest | entwickler | bestanden | 18 min | opencode · openai/gpt-6.2-sol · Lauf 195-entwickler-2 · 0,82 $ · Karte gesamt 2,86 $ |
 | 2026-12-06 | #195 | Entwicklertest | entwickler | bestanden | 4 min | opencode · openai/gpt-6.2-sol · Lauf 195-entwickler-3 · 0,41 $ · Karte gesamt 3,27 $ |
 | 2026-12-06 | #225 | Entwicklung | planer | bestanden | 8 min | opencode · openai/gpt-6.2-sol · Lauf 225-planer-1 · 1,40 $ · Karte gesamt 1,40 $ |
+| 2026-12-06 | #195 | Kennzahlen | — | — | 88 h 24 min | Läufe 7 (bestanden 7) · Rollenzeit 2 h 37 min · Wartezeit 16 s · Nacharbeiten 0 · Kosten 3,26 $ · Durchlauf 88 h 24 min |
