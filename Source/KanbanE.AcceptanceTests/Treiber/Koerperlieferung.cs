@@ -37,6 +37,9 @@ internal sealed record Koerperlieferung(string Methode, string Pfad, IReadOnlyLi
 
 internal sealed record Lieferergebnis(string RohAntwort)
 {
+    // Der Server hat „100 Continue“ geschickt, bevor der Rumpf hinausging.
+    public bool HatteFortsetzung { get; init; }
+
     private const string Statuspraefix = "HTTP/1.1 ";
 
     public int? Status
@@ -115,6 +118,7 @@ internal static class Koerperliefertreiber
 
         var antwortLeser = new Antwortleser(tls);
         var istErwartet = lieferung.ErwartetFortsetzung;
+        var hatteFortsetzung = false;
         if (istErwartet)
         {
             // Die Zwischenantwort „100 Continue“ ist keine Endantwort: der Rumpf folgt erst danach.
@@ -123,6 +127,8 @@ internal static class Koerperliefertreiber
             {
                 return new Lieferergebnis(await antwortLeser.LiesBisVerbindungsendeAsync(ende.Token));
             }
+
+            hatteFortsetzung = true;
         }
 
         var sendeAufgabe = SendeRumpfAsync(tls, tcp, lieferung, ende.Token);
@@ -134,7 +140,7 @@ internal static class Koerperliefertreiber
 
         var antwort = await antwortLeser.LiesBisVerbindungsendeAsync(ende.Token);
         await AbwartenOderIgnorierenAsync(sendeAufgabe);
-        return new Lieferergebnis(antwort);
+        return new Lieferergebnis(antwort) { HatteFortsetzung = hatteFortsetzung };
     }
 
     private static async Task SendeRumpfAsync(SslStream tls, TcpClient tcp, Koerperlieferung lieferung, CancellationToken ct)

@@ -36,12 +36,16 @@ internal sealed class Koerpertransport : IAsyncDisposable
     private const int Leerzeichen = 8000;
     private readonly Func<ValueTask> _aufraeumen;
 
-    private Koerpertransport(Testinstanz instanz, string? cookie, Func<ValueTask> aufraeumen)
+    private Koerpertransport(Testinstanz instanz, string? cookie, Func<ValueTask> aufraeumen, string? superadmin = null)
     {
         Instanz = instanz;
         Cookie = cookie;
         _aufraeumen = aufraeumen;
+        Superadmin = superadmin;
     }
+
+    // Die Sitzung des Superadmins, wo die Instanz eine hat: er legt Boards an, auf die mi kein Recht hat.
+    public string? Superadmin { get; }
 
     public Testinstanz Instanz { get; }
 
@@ -52,7 +56,7 @@ internal sealed class Koerpertransport : IAsyncDisposable
     {
         var fall = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync("Debug");
         var cookie = await fall.MiAsync();
-        return new Koerpertransport(fall.Instanz, cookie, fall.DisposeAsync);
+        return new Koerpertransport(fall.Instanz, cookie, fall.DisposeAsync, fall.Superadmin);
     }
 
     // Eine Instanz, deren Einrichtung noch offen ist: anonym erreichbar ist nur `POST /api/einrichtung/superadmin`.
@@ -135,6 +139,19 @@ internal sealed class Koerpertransport : IAsyncDisposable
         return Math.Max(1, bytesJeSekunde * ErlaubterTakt / 1000);
     }
 
+    // Ein Board, das mi nicht sieht: es gehört dem Superadmin.
+    public async Task GegebenEinFremdesBoardAsync(string titel)
+    {
+        var angelegt = await Instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Boardweg, $$"""{"titel":"{{titel}}"}""", "application/json", Superadmin));
+        Assert.That(angelegt.Status, Is.EqualTo(201), angelegt.Inhalt);
+    }
+
+    public async Task<Apiantwort> WennMiSichAnmeldetAsync()
+    {
+        var inhalt = $$"""{"anmeldename":"{{AnmeldenUndAbmelden.Mi}}","passwort":"{{AnmeldenUndAbmelden.PasswortVonMi}}"}""";
+        return await Instanz.SendeAsync(new Apianfrage(HttpMethod.Post, Anmeldeweg, inhalt, "application/json"));
+    }
+
     public IReadOnlyList<Protokollzeile> Protokoll() => Instanz.Konsolenprotokoll();
 
     public async Task<int> BoardzahlAsync()
@@ -152,6 +169,18 @@ internal sealed class Koerpertransport : IAsyncDisposable
         var ergebnis = await Instanz.LiefereKoerperAsync(lieferung);
         var istBeendet = await WarteBisAsync(() => ZaehleBeantwortete(lieferung) > vorher);
         Assert.That(istBeendet, Is.True, $"Der Server hat die Anfrage an {lieferung.Pfad} nicht beendet.");
+        return ergebnis;
+    }
+
+    // Führt eine Aktion aus (etwa HTTP/2) und wartet, bis der Server die Anfrage an diesem Weg beendet hat.
+    public async Task<T> WennBeendetWirdAsync<T>(string methode, string pfad, Func<Task<T>> aktion)
+    {
+        var vorlage = new Koerperlieferung(methode, pfad, [], []);
+        var vorher = ZaehleBeantwortete(vorlage);
+        var ergebnis = await aktion();
+        var istBeendet = await WarteBisAsync(() => ZaehleBeantwortete(vorlage) > vorher);
+        Assert.That(istBeendet, Is.True, $"Der Server hat die Anfrage {methode} {pfad} nicht beendet. Ergebnis: {ergebnis}. Zuletzt: " +
+            string.Join('\n', Protokoll().TakeLast(6).Select(zeile => zeile.Roh)));
         return ergebnis;
     }
 

@@ -210,6 +210,39 @@ internal sealed class ApiTreiber
         return await antwort.ReadLineAsync(ende.Token);
     }
 
+    // HTTP/2 über ALPN: der Körper kommt mit eigener Rate; nach `abbruchNachMillisekunden` bricht der Client den Strom ab (0 = nie).
+    // Liefert den Status der Antwort oder null, wenn der Strom ohne Antwort endete (der Server bricht bei zu niedriger Rate die Verbindung ab).
+    public async Task<int?> SendeHttp2TroepfelndAsync(Uri adresse, string pfad, byte[] rumpf, int bytesJeTakt, int taktInMillisekunden,
+        int abbruchNachMillisekunden, int budgetInSekunden)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(budgetInSekunden));
+        if (abbruchNachMillisekunden > 0)
+        {
+            ende.CancelAfter(abbruchNachMillisekunden);
+        }
+
+        using var client = ErzeugeClient();
+        client.Timeout = Timeout.InfiniteTimeSpan;
+        using var anfrage = new HttpRequestMessage(HttpMethod.Post, new Uri(adresse, pfad))
+        {
+            Version = HttpVersion.Version20,
+            VersionPolicy = HttpVersionPolicy.RequestVersionExact,
+            Content = new TroepfelInhalt(rumpf, bytesJeTakt, taktInMillisekunden)
+        };
+        anfrage.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+        try
+        {
+            using var antwort = await client.SendAsync(anfrage, HttpCompletionOption.ResponseHeadersRead, ende.Token);
+            return (int)antwort.StatusCode;
+        }
+        catch (Exception fehler) when (fehler is HttpRequestException or OperationCanceledException or IOException)
+        {
+            // Der Server beendet den Strom (Mindestrate) oder der Client gibt auf: beides ist hier der erwartete Ausgang.
+            TestContext.Out.WriteLine($"HTTP/2 ohne Antwort: {fehler.GetType().Name}: {fehler.Message}");
+            return null;
+        }
+    }
+
     public async Task<string?> SendeNurKopfAsync(Uri adresse, string pfad, string cookie, int inhaltslaenge, string methode = "POST")
     {
         using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(5));
@@ -524,6 +557,26 @@ internal sealed record Stromrahmen(string? Art, string Daten);
 
 internal sealed record Apiantwort(int Status, string Inhalt, string[] GesetzteCookies, string[] Kopfzeilen,
     ReadOnlyMemory<byte> Koerperbytes = default);
+
+// Ein Körper, der mit eigener Rate geschrieben wird; die angekündigte Länge ist die des ganzen Rumpfs.
+internal sealed class TroepfelInhalt(byte[] bytes, int bytesJeTakt, int taktInMillisekunden) : HttpContent
+{
+    protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? kontext)
+    {
+        for (var position = 0; position < bytes.Length; position += bytesJeTakt)
+        {
+            await stream.WriteAsync(bytes.AsMemory(position, Math.Min(bytesJeTakt, bytes.Length - position)));
+            await stream.FlushAsync();
+            await Task.Delay(taktInMillisekunden);
+        }
+    }
+
+    protected override bool TryComputeLength(out long length)
+    {
+        length = bytes.Length;
+        return true;
+    }
+}
 
 internal sealed class GestueckelterInhalt(byte[] bytes) : HttpContent
 {
