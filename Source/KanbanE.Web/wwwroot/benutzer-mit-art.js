@@ -16,6 +16,7 @@
     ["person.kuerzel-vergeben", ["kuerzel", kuerzelVergeben]],
     ["benutzer.anmeldename-vergeben", ["anmeldename", "Dieser Anmeldename ist bereits vergeben. Auch gelöschte Anmeldenamen bleiben vergeben."]],
     ["anfrage.ungueltig", ["", "Die Angaben konnten nicht verarbeitet werden. Prüfe deine Eingaben und versuche es erneut."]],
+    ["anfrage.zu-langsam", ["", "Die Übertragung hat zu lange gedauert. Sende die Angaben erneut."]],
     ["person.zu-viele", ["", "Es gibt bereits 1.000 oder mehr Personen. Über diese Maske kann keine weitere Person angelegt werden."]],
     ["anfrage.zu-gross", ["", "Die Angaben sind zu umfangreich. Kürze den Namen und versuche es erneut."]],
     ["anfrage.kein-json", ["", "Die Angaben konnten nicht gelesen werden. Versuche es erneut."]],
@@ -167,11 +168,14 @@
           verwirf();
           kanbanE.anmeldung.zeigeSitzungAbgelaufen();
           return;
-        default:
-          if (antwort.status !== 400) {
+        default: {
+          const behaeltPasswort = antwort.status === 400 || antwort.status === 408;
+          if (!behaeltPasswort) {
             vorschlag.leere();
           }
           zeigeAbweisung(antwort);
+          return;
+        }
       }
     }
 

@@ -157,6 +157,7 @@ public class BenutzerMitArtImBrowserTests
         };
         var antworten = await verzeichnis.FehlercodesDesAnlegensAsync(mitAnmeldung: true);
         Assert.That(antworten.Select(antwort => antwort.Code), Is.SupersetOf(feldfehler.Keys));
+        Assert.That(antworten, Does.Contain((408, "anfrage.zu-langsam")));
         var ohneEigeneAnsicht = new[] { "passwort.wechsel-erforderlich", "anmeldung.erforderlich" };
         foreach (var (status, code) in antworten.Where(antwort => !ohneEigeneAnsicht.Contains(antwort.Code)))
         {
@@ -182,10 +183,20 @@ public class BenutzerMitArtImBrowserTests
             await Expect(meldung).Not.ToHaveTextAsync("");
             await Expect(meldung).Not.ToContainTextAsync(code);
             await Expect(fokussiertesElement).ToBeFocusedAsync();
+            var istUebertragungZuLangsam = status == 408;
+            if (istUebertragungZuLangsam)
+            {
+                await Expect(meldung).ToHaveTextAsync("Die Übertragung hat zu lange gedauert. Sende die Angaben erneut.");
+                await Expect(maske.AnlegenKnopf).ToBeEnabledAsync();
+            }
+
+            await Expect(maske.Feld("kuerzel")).ToHaveValueAsync("lw");
             await Expect(maske.Feld("name")).ToHaveValueAsync("Lea Wolf");
+            await Expect(maske.Art("Mensch mit Anmeldung")).ToBeCheckedAsync();
             await Expect(maske.Feld("anmeldename")).ToHaveValueAsync("lwolf");
             var passwort = "";
-            if (status == 400)
+            var behaeltEingabe = status is 400 or 408;
+            if (behaeltEingabe)
             {
                 passwort = Erstpasswort;
             }

@@ -8,6 +8,7 @@
     ["passwort.zu-kurz", ["passwort", "Das Passwort ist zu kurz. Verwende mindestens 12 Zeichen."]],
     ["passwort.zu-lang", ["passwort", "Das Passwort ist zu lang. Verwende höchstens 128 Zeichen."]],
     ["anfrage.ungueltig", ["passwort", "Das Passwort konnte nicht gelesen werden. Gib es erneut ein."]],
+    ["anfrage.zu-langsam", ["", "Die Übertragung hat zu lange gedauert. Sende das Passwort erneut."]],
     ["benutzer.unbekannt", ["", "Diesen Benutzer gibt es nicht mehr. Die Liste wurde neu geladen."]],
     ["benutzer.superadmin-nur-notweg", ["", "Das Passwort des Superadmin ändert nur er selbst oder der Notweg am Server."]],
     ["benutzer.geloescht", ["", "Dieser Benutzer wurde gelöscht. Die Liste wurde neu geladen."]],
@@ -115,8 +116,8 @@
       return;
     }
 
-    // Nach einem Formfehler korrigiert der Mensch die Eingabe; nach einem Netzabbruch sendet er sie erneut. Sonst ist sie weg.
-    const behaeltEingabe = antwort.status === 400 || antwort.status === 0;
+    // Nach einem Formfehler kann die Eingabe korrigiert, nach einem Übertragungsfehler erneut gesendet werden.
+    const behaeltEingabe = antwort.status === 400 || antwort.status === 408 || antwort.status === 0;
     if (!behaeltEingabe) {
       passwortfeld.leere();
     }

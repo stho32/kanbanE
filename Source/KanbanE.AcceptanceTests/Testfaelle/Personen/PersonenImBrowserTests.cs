@@ -350,6 +350,7 @@ public class PersonenImBrowserTests
             ["name.ungueltig"] = ("name", "Gib einen Namen mit 1 bis 200 Zeichen ohne Steuerzeichen ein."),
             ["art.ungueltig"] = ("art", "Wähle „Mensch ohne Anmeldung“ oder „Agent“."),
             ["anfrage.ungueltig"] = ("", "Die Angaben konnten nicht verarbeitet werden. Prüfe deine Eingaben und versuche es erneut."),
+            ["anfrage.zu-langsam"] = ("", "Die Übertragung hat zu lange gedauert. Sende die Angaben erneut."),
             ["person.kuerzel-vergeben"] = ("kuerzel",
                 "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben."),
             ["person.zu-viele"] = ("", "Es gibt bereits 1.000 oder mehr Personen. Über diese Maske kann keine weitere Person angelegt werden."),
@@ -358,6 +359,7 @@ public class PersonenImBrowserTests
         };
         var beschrieben = await verzeichnis.FehlercodesDesAnlegensAsync();
         Assert.That(beschrieben.Select(eintrag => eintrag.Code), Is.SupersetOf(erwartet.Keys), "Positivkontrolle: die Beschreibung nennt die Codes");
+        Assert.That(beschrieben, Does.Contain((408, "anfrage.zu-langsam")));
         // 403 passwort.wechsel-erforderlich führt über den zentralen Haken auf die Pflichtseite statt in den Dialog
         // (ADR-0045, R00039); diesen Weg prüft VergebenesPasswortBrowserTests.
         Assert.That(beschrieben.Select(eintrag => eintrag.Code), Does.Contain("passwort.wechsel-erforderlich"), "Positivkontrolle: der Code ist beschrieben");
@@ -401,6 +403,8 @@ public class PersonenImBrowserTests
             // Ohne diese Bedingung stimmt der Text bei gleichem Wortlaut (418 nach einem unbekannten Code) schon vor der Antwort, und Escape trifft die noch sendende Maske.
             await Expect(meldungsort).ToBeVisibleAsync();
             await Expect(meldungsort).ToHaveTextAsync(text);
+            await Expect(meldungsort).ToHaveAttributeAsync("role", "alert");
+            await Expect(maske.AnlegenKnopf).ToBeEnabledAsync();
             await Expect(maske.Feld("kuerzel")).ToHaveValueAsync("entw");
             await Expect(maske.Feld("name")).ToHaveValueAsync("Entwickler");
             await Expect(maske.Art("Agent")).ToBeCheckedAsync();

@@ -162,7 +162,7 @@ public class BenutzerverwaltungBrowserTests
     }
 
     [Test]
-    public async Task Wenn_der_server_jeden_fehlercode_des_anlegens_liefert_dann_steht_die_meldung_am_feld_und_das_passwort_bleibt_nur_nach_400()
+    public async Task Wenn_der_server_jeden_fehlercode_des_anlegens_liefert_dann_steht_die_meldung_am_richtigen_ort_und_das_passwort_bleibt_nach_400_oder_408()
     {
         await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
         await using var browser = await verwaltung.MeldeImBrowserAnAsync(true);
@@ -176,6 +176,7 @@ public class BenutzerverwaltungBrowserTests
             (400, "name.ungueltig", "name", "Gib einen Namen mit 1 bis 200 Zeichen", true),
             (400, "passwort.zu-kurz", "passwort", "Das Passwort ist zu kurz.", true),
             (400, "passwort.zu-lang", "passwort", "Das Passwort ist zu lang.", true),
+            (408, "anfrage.zu-langsam", "", "Die Übertragung hat zu lange gedauert. Sende die Benutzerdaten erneut.", true),
             (409, "benutzer.kuerzel-vergeben", "kuerzel", "Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben", false),
             (409, "benutzer.anmeldename-vergeben", "anmeldename", "auch gelöschte Namen bleiben vergeben", false),
             (403, "recht.fehlt", "", "Nur der Superadmin darf Benutzer verwalten.", false),
@@ -195,7 +196,9 @@ public class BenutzerverwaltungBrowserTests
                 await Expect(maske.Feld(fall.Ort)).ToBeFocusedAsync();
             }
 
+            await Expect(meldungsort).ToBeVisibleAsync();
             await Expect(meldungsort).ToContainTextAsync(fall.Text);
+            await Expect(meldungsort).ToHaveAttributeAsync("role", "alert");
             var istRechtefehler = fall.Status == 403;
             await Expect(maske.Abbrechenknopf).ToHaveTextAsync(istRechtefehler ? "Schließen" : "Abbrechen");
             if (istRechtefehler)
@@ -205,6 +208,7 @@ public class BenutzerverwaltungBrowserTests
             else
             {
                 await Expect(maske.Anlegeknopf).ToBeVisibleAsync();
+                await Expect(maske.Anlegeknopf).ToBeEnabledAsync();
             }
 
             await Expect(maske.Feld("anmeldename")).ToHaveValueAsync("jb");

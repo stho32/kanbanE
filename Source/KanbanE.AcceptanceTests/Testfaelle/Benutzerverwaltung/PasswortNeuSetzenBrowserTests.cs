@@ -90,7 +90,7 @@ public class PasswortNeuSetzenBrowserTests
 
     // Allquantor über die Fehlercodes, die der Browser vom Weg bekommen kann (aus der API-Beschreibung): Ort der Meldung, Titel, Feld.
     [Test]
-    public async Task Wenn_der_server_jeden_fehlercode_des_weges_liefert_dann_steht_die_meldung_am_richtigen_ort_und_das_feld_nur_nach_400()
+    public async Task Wenn_der_server_jeden_fehlercode_des_weges_liefert_dann_steht_die_meldung_am_richtigen_ort_und_das_feld_bleibt_nach_400_oder_408()
     {
         await using var welt = await Welt.GegebenEineEingerichteteInstanzMitMiAsync();
         await welt.GegebenJbMitEigenemPasswortZweiSitzungenUndKeyAsync();
@@ -101,6 +101,7 @@ public class PasswortNeuSetzenBrowserTests
             (400, "passwort.zu-kurz", true, "Das Passwort ist zu kurz. Verwende mindestens 12 Zeichen."),
             (400, "passwort.zu-lang", true, "Das Passwort ist zu lang. Verwende höchstens 128 Zeichen."),
             (400, "anfrage.ungueltig", true, "Das Passwort konnte nicht gelesen werden. Gib es erneut ein."),
+            (408, "anfrage.zu-langsam", false, "Die Übertragung hat zu lange gedauert. Sende das Passwort erneut."),
             (404, "benutzer.unbekannt", false, "Diesen Benutzer gibt es nicht mehr. Die Liste wurde neu geladen."),
             (409, "benutzer.superadmin-nur-notweg", false, "Das Passwort des Superadmin ändert nur er selbst oder der Notweg am Server."),
             (409, "benutzer.geloescht", false, "Dieser Benutzer wurde gelöscht. Die Liste wurde neu geladen."),
@@ -128,8 +129,17 @@ public class PasswortNeuSetzenBrowserTests
             await Expect(meldung).ToHaveTextAsync(text);
             await Expect(meldung).ToHaveAttributeAsync("role", "alert");
             await Expect(maske.Neusetztitel).ToHaveTextAsync("Passwort neu setzen · Jonas Bauer (jb)");
+            var istUebertragungZuLangsam = status == 408;
+            if (istUebertragungZuLangsam)
+            {
+                await Expect(meldung).ToBeFocusedAsync();
+                await Expect(maske.NeusetzenSendenKnopf).ToBeVisibleAsync();
+                await Expect(maske.NeusetzenSendenKnopf).ToBeEnabledAsync();
+            }
+
             var erwarteterWert = "";
-            if (status == 400)
+            var behaeltEingabe = status is 400 or 408;
+            if (behaeltEingabe)
             {
                 erwarteterWert = "Fehlerprobe-123456";
             }
