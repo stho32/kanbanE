@@ -137,13 +137,22 @@
   }
 
   function zeichneInfo(kontext, hatText) {
-    const stand = kontext.stand;
-    const fuss = element("fuss");
+    const zeichneText = () => zeichneInfotext(kontext, hatText);
+    kanbanE.markdownSenke.zeichneMitFokus(ausgabe, zeichneText, () => ausgabe);
+    zeichneFuss(kontext.stand, hatText);
+  }
+
+  function zeichneInfotext(kontext, hatText) {
     if (hatText) {
-      kanbanE.markdownSenke.zeige(ausgabe, stand.text);
-    } else {
-      ausgabe.textContent = leerzustand(kontext);
+      kanbanE.markdownSenke.zeige(ausgabe, kontext.stand.text);
+      return;
     }
+
+    ausgabe.textContent = leerzustand(kontext);
+  }
+
+  function zeichneFuss(stand, hatText) {
+    const fuss = element("fuss");
     fuss.hidden = !hatText || !stand.geaendertAm || !stand.geaendertVon;
     if (!fuss.hidden) fuss.textContent = "zuletzt: " + bearbeitung(stand);
   }
