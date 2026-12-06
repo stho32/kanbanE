@@ -38,4 +38,25 @@ public class FalscheMethodeTests
 
         await lauf.DannBleibtEinUnbekannterWegEin404MitKoerperAsync();
     }
+
+    [Test]
+    public async Task Wenn_jedes_pfadmuster_der_routentabelle_mit_jeder_methode_gerufen_wird_dann_antwortet_jede_methode_ohne_weg_mit_405_und_allow()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        lauf.DannKenntDieAbtastungDieBekanntenMusterUndTrenntSieVonDerFangregel();
+        await lauf.DannAntwortetJedesPfadmusterJederMethodeOhneWegMit405Async();
+    }
+
+    [Test]
+    public async Task Wenn_pfadvarianten_gerufen_werden_dann_sagt_allow_nur_was_das_routing_erreicht()
+    {
+        await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
+
+        await lauf.DannSagtAllowAnJederPfadvarianteDieWahrheitAsync();
+        await lauf.DannFolgenDieEinschraenkungenDerRoutentabelleAsync();
+        await lauf.DannNenntAllowDieVereinigungAllerTreffendenMusterAsync();
+        await lauf.DannBleibtDerElementwegMitRohpfadEineBenannteAusnahmeAsync();
+        await lauf.DannHatJederPfadEntwederEineAuskunftOderNurDenFangwegAsync();
+    }
 }
