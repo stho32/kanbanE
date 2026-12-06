@@ -32,7 +32,7 @@ internal static class Wegtransformer
         }
 
         ErgaenzeAbweisungen(operation, dokument, kontext.Description.HttpMethod ?? "", "/" + kontext.Description.RelativePath,
-            anonymitaet, metadaten.OfType<Fehlerangabe>(), Passwortpflicht.GiltFuer(metadaten));
+            anonymitaet, metadaten.OfType<Fehlerangabe>(), Passwortpflicht.GiltFuer(metadaten), koerper is not null);
         Statustexte.ErsetzeStandardtexte(operation.Responses ?? []);
     }
 
@@ -73,12 +73,18 @@ internal static class Wegtransformer
     }
 
     private static void ErgaenzeAbweisungen(OpenApiOperation operation, OpenApiDocument dokument, string methode, string pfad,
-        Anonymitaet anonymitaet, IEnumerable<Fehlerangabe> fehler, bool istFreiUnterPasswortpflicht)
+        Anonymitaet anonymitaet, IEnumerable<Fehlerangabe> fehler, bool istFreiUnterPasswortpflicht, bool hatKoerper)
     {
         var antworten = operation.Responses ??= new OpenApiResponses();
         foreach (var angabe in fehler)
         {
             SetzeFehler(antworten, dokument, angabe);
+        }
+
+        if (hatKoerper)
+        {
+            // Jeder Weg mit Körper liest ihn über dieselbe Tür: ein zu langsamer Körper ergibt überall 408, auch an einem neuen Weg (R00075).
+            SetzeFehler(antworten, dokument, new(408, "anfrage.zu-langsam"));
         }
 
         if (anonymitaet != Anonymitaet.Immer)

@@ -27,7 +27,7 @@ internal sealed class Rechteendpunkt(RechteLesen lesen, RechtSetzen setzen, Rech
             .Beschreibe("Gibt als Administrator des Boards einem Benutzer eine Stufe oder ändert sie; eine gleiche Stufe ändert nichts.")
             .BeschreibeKoerper<Stufenangabe>().Produces<Rechtantwort>()
             .Fehler(400, "anfrage.ungueltig | stufe.ungueltig").Fehler(403, KeinRecht).Fehler(404, BoardNichtGefunden + " | " + ZielUnbekannt)
-            .Fehler(408, "anfrage.zu-langsam").Fehler(409, "recht.superadmin | recht.letzter-administrator")
+            .Fehler(409, "recht.superadmin | recht.letzter-administrator")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapDelete(Einzelroute, EntzieheAsync)
             .Beschreibe("Entzieht als Administrator des Boards einem Benutzer das Recht; ohne Recht bleibt es still.")

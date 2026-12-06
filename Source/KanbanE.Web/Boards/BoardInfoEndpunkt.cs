@@ -23,7 +23,7 @@ internal static class BoardInfoEndpunkt
             .Beschreibe("Setzt den Info-Text eines bearbeitbaren Boards. Ein unveränderter Text behält seinen bisherigen Stand.")
             .BeschreibeKoerper<Infoeingabe>().Produces<Infostand>()
             .Fehler(400, "anfrage.ungueltig | info.text-ungueltig | info.text-zu-lang | info.version-ungueltig")
-            .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden").Fehler(408, "anfrage.zu-langsam")
+            .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden")
             .Fehler(409, "info.veraltet").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json")
             .Fehler(503, "info.zu-schnell");
     }

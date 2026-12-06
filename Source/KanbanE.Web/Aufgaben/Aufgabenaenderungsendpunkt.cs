@@ -29,7 +29,7 @@ internal static class Aufgabenaenderungsendpunkt
             .BeschreibeKoerper<Aenderungseingabe>().Produces<Aufgabenleseantwort>()
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | beschreibung.ungueltig | beschreibung.zu-lang | version.ungueltig | titel.ungueltig "
                 + "| klasse.unbekannt | labels.ungueltig | faellig.ungueltig")
-            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden").Fehler(408, "anfrage.zu-langsam")
+            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden")
             .Fehler(409, "aufgabe.veraltet").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 

@@ -111,10 +111,19 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
                 {
                     Assert.That(Pflichtfelder(dokument, koerper), Is.Not.Empty, weg);
                 }
-                foreach (var status in new[] { "400", "413", "415" })
+                foreach (var status in new[] { "400", "408", "413", "415" })
                 {
                     AntwortZu(antworten, status, weg);
                 }
+
+                PruefeFehlercodes(antworten, "408", "anfrage.zu-langsam");
+            }
+
+            // Die Herkunftswege haben keinen Körper in der Beschreibung, lesen ihn aber, um einen nicht leeren abzuweisen (R00075).
+            var liestKoerperOhneBeschreibung = pfad.Contains("/herkunft/", StringComparison.Ordinal);
+            if (liestKoerperOhneBeschreibung)
+            {
+                PruefeFehlercodes(antworten, "408", "anfrage.zu-langsam");
             }
         }
     }

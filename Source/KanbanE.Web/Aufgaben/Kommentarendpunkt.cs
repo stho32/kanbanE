@@ -29,7 +29,7 @@ internal static class Kommentarendpunkt
                 + "aus Sitzung und Server. Ein Kommentar ändert den Stand der Aufgabe nicht und lässt sich weder ändern noch löschen.")
             .BeschreibeKoerper<Kommentareingabe>().Produces<Kommentarantwort>(StatusCodes.Status201Created)
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | kommentar.leer | kommentar.zu-lang | kommentar.ungueltig")
-            .Fehler(403, "recht.fehlt").Fehler(404, GrundNichtGefunden).Fehler(408, "anfrage.zu-langsam").Fehler(413, "anfrage.zu-gross")
+            .Fehler(403, "recht.fehlt").Fehler(404, GrundNichtGefunden).Fehler(413, "anfrage.zu-gross")
             .Fehler(415, "anfrage.kein-json");
         app.MapGet(Pfad, liesSeite)
             .Beschreibe("Liest die Kommentare einer Aufgabe seitenweise: ohne frueher die neuesten limit (Vorgabe 50, 1–200) in Eingangsreihenfolge; "
