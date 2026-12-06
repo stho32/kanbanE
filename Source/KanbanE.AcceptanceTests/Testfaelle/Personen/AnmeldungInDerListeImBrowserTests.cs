@@ -123,6 +123,57 @@ public class AnmeldungInDerListeImBrowserTests
         Assert.That(Gefundene(behalten, "jbauer", "alind", "muss Passwort", "muss-passwort"), Is.Empty);
     }
 
+    // Matrix D3 (Nacharbeit B0915): der Anmeldename ist ein Suchtext wie jeder — nach Abmelden und Kontowechsel trägt weder Adresse noch Verlauf noch Suchfeld ihn.
+    [Test]
+    public async Task Wenn_der_superadmin_nach_dem_anmeldenamen_gesucht_hat_dann_tragen_nach_abmelden_und_kontowechsel_weder_adresse_noch_verlauf_noch_suchfeld_den_suchtext()
+    {
+        const string marker = "jbauer";
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await maske.SucheAsync(marker);
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.AnmeldezellenDerZeile("jb").Nth(0)).ToContainTextAsync(marker);
+        await maske.Filter("Mit Anmeldung").ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await maske.Filter("Alle").ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await maske.Seite.Page.Locator("#kontoknopf").ClickAsync();
+        await maske.Seite.Page.Locator("#keys-link").ClickAsync();
+        await Expect(maske.Liste).ToBeHiddenAsync();
+
+        await browser.MeldeAbAsync();
+        await Expect(maske.Anmeldeseite).ToBeVisibleAsync();
+        Assert.That(maske.Adresse, Does.Not.Contain(marker), "Adresse nach dem Abmelden");
+
+        await browser.MeldeAnAsync(Personenverzeichnis.Mi, Personenverzeichnis.PasswortVonMi);
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        await Expect(maske.Suchfeld).ToHaveValueAsync("");
+        var spuren = await maske.VerlaufsspurenAsync(5);
+        Assert.That(spuren, Does.Not.Contain(marker), "Adresse und Verlaufszustand der Einträge");
+        Assert.That(await maske.BehaltenesAsync(), Does.Not.Contain(marker));
+    }
+
+    // Die Namenssuche und der Filter bleiben benutzbar; die Adresse mit Filter lädt neu.
+    [Test]
+    public async Task Wenn_ein_filter_und_ein_namenstext_gewaehlt_sind_dann_traegt_die_adresse_den_filter_und_das_neuladen_stellt_ihn_wieder_her()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await maske.Filter("Mit Anmeldung").ClickAsync();
+        await maske.SucheAsync("Mira");
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+
+        await maske.LadeNeuAsync();
+
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        Assert.That(maske.Adresse, Does.Contain("filter=mit-anmeldung"));
+    }
+
     // Matrix D2 und A8: der Name eines Agenten mit Markup (von mi angelegt) steht für den Superadmin neben den Anmeldeangaben nur als Text.
     [Test]
     public async Task Wenn_ein_name_markup_traegt_dann_steht_er_in_der_sicht_des_superadmin_nur_als_text_und_laeuft_kein_skript()

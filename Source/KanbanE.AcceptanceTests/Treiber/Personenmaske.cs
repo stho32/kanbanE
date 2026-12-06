@@ -128,6 +128,24 @@ internal sealed class Personenmaske(IPage seite)
 
     public Task ZurueckImVerlaufAsync() => seite.GoBackAsync();
 
+    public Task LadeNeuAsync() => seite.ReloadAsync();
+
+    // Adresse und Verlaufszustand des jetzigen Eintrags und der `schritte` Einträge davor — so liest der nächste Mensch am selben Gerät den Verlauf.
+    public async Task<string> VerlaufsspurenAsync(int schritte)
+    {
+        var spuren = new List<string>();
+        for (var schritt = 0; schritt <= schritte; schritt++)
+        {
+            spuren.Add(await seite.EvaluateAsync<string>("() => location.href + ' ' + JSON.stringify(history.state)"));
+            if (schritt < schritte)
+            {
+                await seite.EvaluateAsync("() => new Promise(fertig => { addEventListener('popstate', fertig, { once: true }); setTimeout(fertig, 1500); history.back(); })");
+            }
+        }
+
+        return string.Join("\n", spuren);
+    }
+
     public Task WarteAsync(int millisekunden) => seite.WaitForTimeoutAsync(millisekunden);
 
     public Task SucheAsync(string text) => Suchfeld.FillAsync(text);

@@ -36,6 +36,34 @@
     }
 
     window.addEventListener("hashchange", folgeDerAdresse);
+    document.addEventListener("click", beiVerweis, true);
+  }
+
+  // Der Suchtext darf nur im Eintrag stehen, den der Mensch gerade sieht: ein Eintrag, den er verlässt, trägt ihn nicht mehr (Matrix D3).
+  // Ein Anmeldename ist ein Suchtext wie jeder andere und bliebe sonst nach Abmelden und Kontowechsel in Adresse und Verlauf (Code-Review B1).
+  function vergissSuchtextDesEintrags() {
+    // Nur eine gezeigte Liste hat den Suchtext in die Adresse geschrieben; ein alter Link vor der Anmeldung bleibt, wie er ist (Matrix U2).
+    if (gezeigteAdresse === "" || !istRoute()) {
+      return;
+    }
+
+    const stand = liesAdresse();
+    const adresse = window.location.pathname + window.location.search + bildeAdresse({ suchtext: "", filter: stand.filter, seitennummer: stand.seitennummer });
+    history.replaceState(null, "", adresse);
+  }
+
+  // Ein Verweis auf eine andere Seite verlässt den Eintrag; das Ersetzen geschieht vor dem Wechsel (in einem Navigationsereignis würde es den Wechsel abbrechen).
+  function beiVerweis(ereignis) {
+    const verweis = ereignis.target.closest ? ereignis.target.closest("a[href^='#/']") : null;
+    if (verweis === null) {
+      return;
+    }
+
+    const ziel = verweis.getAttribute("href");
+    const bleibtInDerListe = [route, alteRoute].some(adresse => ziel === adresse || ziel.startsWith(adresse + "?"));
+    if (!bleibtInDerListe) {
+      vergissSuchtextDesEintrags();
+    }
   }
 
   // Der Knopf verschwindet mit dem Fehler: der Fokus wartet auf der Überschrift, bis die Liste da ist (scheitert sie, zieht er auf „Erneut laden“ zurück).
@@ -90,6 +118,7 @@
   }
 
   function verwirf() {
+    vergissSuchtextDesEintrags();
     leseKennung += 1;
     fokusNachDemLaden = null;
     kanbanE.kuerzelAendern.verwirf();
@@ -271,6 +300,7 @@
   function wechsleAdresse(stand, alsNeuerVerlaufseintrag, suchfeldBehalten) {
     const adresse = window.location.pathname + window.location.search + bildeAdresse(stand);
     if (alsNeuerVerlaufseintrag) {
+      vergissSuchtextDesEintrags();
       history.pushState(null, "", adresse);
     } else {
       history.replaceState(null, "", adresse);
