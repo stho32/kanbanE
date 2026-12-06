@@ -34,7 +34,7 @@ internal sealed partial class Beschreibungspruefung
         proben.DannStehtJedeEinzeilerAbweisungOhneFehlschlagImProtokoll();
     }
 
-    // R00075 K2, Angriffsmatrix I0221 K2a: an jeden Weg mit Körper und an beide Herkunftswege kommt der Anfang des Beispiels mit 5 Bytes je
+    // R00075 K2: an jeden JSON-Weg und an beide Herkunfts- und Signalwege kommt der Anfang des Beispiels mit 5 Bytes je
     // Sekunde. Die Proben laufen gleichzeitig, jede in dem Zustand, in dem das Beispiel angenommen würde: der Test dauert so etwa eine Schonfrist.
     public async Task PruefeTroepfelnUeberJedenWegAsync()
     {
@@ -110,7 +110,8 @@ internal sealed partial class Beschreibungspruefung
 
     private sealed class Koerperproben(BeschreibungApi api, Testinstanz instanz)
     {
-        private const string HerkunftswegVorlage = "/api/aufgaben/{guid}/herkunft/{element}";
+        public const string HerkunftswegVorlage = "/api/aufgaben/{guid}/herkunft/{element}";
+        public const string AufgabenSignalwegVorlage = "/api/aufgaben/{guid}/signale/{schluessel}";
         private const string Platzhalter = "\"__ersatzzeichen__\"";
         private const string Ersatzzeichen = "\"\\ud800\"";
         private readonly Dictionary<(string Methode, string Pfad), JsonElement> _antworten = [];
@@ -306,6 +307,15 @@ internal sealed partial class Beschreibungspruefung
                 _troepfelproben.Add("DELETE " + HerkunftswegVorlage, Troepfle("DELETE", herkunftsweg, "{}", anonym: false));
             }
 
+            var istSignalvorgabeaenderung = beispiel.Weg.Methode == "PUT" && beispiel.Weg.Pfad == SignalApi.Einzelpfad;
+            if (istSignalvorgabeaenderung)
+            {
+                var aufgabe = Text(_antworten[("POST", BeschreibungApi.Aufgabenweg)], "id");
+                var signalweg = $"/api/aufgaben/{aufgabe}/signale/probe";
+                _troepfelproben.Add("PUT " + AufgabenSignalwegVorlage, Troepfle("PUT", signalweg, "{}", anonym: false));
+                _troepfelproben.Add("DELETE " + AufgabenSignalwegVorlage, Troepfle("DELETE", signalweg, "{}", anonym: false));
+            }
+
             return Task.CompletedTask;
         }
 
@@ -320,7 +330,8 @@ internal sealed partial class Beschreibungspruefung
         public async Task DannAntwortetJederWegZuLangsamAsync(int wegeMitKoerper)
         {
             var ergebnisse = await Task.WhenAll(_troepfelproben.Select(async probe => (Weg: probe.Key, Ergebnis: await probe.Value)));
-            Assert.That(ergebnisse, Has.Length.EqualTo(wegeMitKoerper + 2), "Positivkontrolle: jeder Weg mit Körper und beide Herkunftswege sind abgetastet.");
+            var erwarteteProben = wegeMitKoerper + 4;
+            Assert.That(ergebnisse, Has.Length.EqualTo(erwarteteProben), "Jeder JSON-Weg und beide Herkunfts- und Signalwege sind abgetastet.");
             foreach (var (weg, ergebnis) in ergebnisse)
             {
                 Assert.That((ergebnis.Status, ergebnis.Koerper.Trim()), Is.EqualTo((408, """{"fehler":"anfrage.zu-langsam"}""")), $"{weg}: {ergebnis.RohAntwort}");
@@ -330,7 +341,7 @@ internal sealed partial class Beschreibungspruefung
             Assert.That(protokoll.Where(zeile => zeile.Stufe == "Error").Select(zeile => zeile.Roh), Is.Empty);
             Assert.That(protokoll.Any(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen"), Is.False);
             var abweisungen = protokoll.Count(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("grund") == "anfrage.zu-langsam");
-            Assert.That(abweisungen, Is.EqualTo(wegeMitKoerper + 2), "je Probe genau eine Abweisung mit dem festen Grund");
+            Assert.That(abweisungen, Is.EqualTo(erwarteteProben), "je Probe genau eine Abweisung mit dem festen Grund");
         }
 
         public void DannStehtJedeAbweisungOhneFehlschlagImProtokoll()

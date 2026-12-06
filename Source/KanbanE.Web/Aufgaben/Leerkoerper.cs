@@ -7,19 +7,7 @@ internal static class Leerkoerper
 
     public static async Task<Koerperabweisung?> PruefeAsync(HttpContext kontext)
     {
-        byte[]? bytes;
-        try
-        {
-            bytes = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted, HoechstgroesseInByte);
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status400BadRequest)
-        {
-            return new Koerperabweisung(400, "anfrage.ungueltig");
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)
-        {
-            return new Koerperabweisung(408, "anfrage.zu-langsam");
-        }
+        var bytes = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted, HoechstgroesseInByte);
 
         if (bytes is null)
         {

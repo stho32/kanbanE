@@ -39,7 +39,7 @@ internal static class Teilaufgabenendpunkt
                 + "ist die Anlage wiederholbar: dieselbe Kennung mit demselben Text antwortet 200 ohne Änderung. Der Stand der Aufgabe bleibt.")
             .BeschreibeKoerper<Teilaufgabenanlageeingabe>().Produces<Teilaufgabenantwort>(StatusCodes.Status201Created)
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | teilaufgabe.ungueltig | teilaufgabe.kennung-ungueltig | teilaufgabe.zu-viele")
-            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden").Fehler(408, "anfrage.zu-langsam").Fehler(409, "teilaufgabe.kennung-vergeben")
+            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden").Fehler(409, "teilaufgabe.kennung-vergeben")
             .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         Func<HttpContext, string, string, Task<IResult>> entferneEine = (kontext, guid, id) => EntferneEineAsync(kontext, guid, id, entfernen);
         Func<HttpContext, string, Task<IResult>> entferneMenge = (kontext, guid) => EntferneMengeAsync(kontext, guid, entfernen);
@@ -50,7 +50,7 @@ internal static class Teilaufgabenendpunkt
             .BeschreibeKoerper<Teilaufgabenaenderungseingabe>().Produces<Teilaufgabenantwort>()
             .Fehler(400, "aufgabe.ungueltig | teilaufgabe.kennung-ungueltig | anfrage.ungueltig | teilaufgabe.ungueltig | erledigt.ungueltig "
                 + "| nach.ungueltig | nach.unbekannt | version.ungueltig")
-            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden").Fehler(408, "anfrage.zu-langsam")
+            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden")
             .Fehler(409, "teilaufgabe.veraltet").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapDelete(ElementPfad, entferneEine)
             .Beschreibe("Entfernt eine Teilaufgabe der Aufgabe; kein Körper. Mit der Adresse ?version=n nur, solange der Stand der Teilaufgabe n gilt, ohne entfernt es "
@@ -64,7 +64,7 @@ internal static class Teilaufgabenendpunkt
                 + "Stand muss gelten (sonst 409). Die Antwort nennt die Entfernten in der Reihenfolge der Aufgabe. Eine Meldung je Board, der Stand der Aufgabe bleibt.")
             .BeschreibeKoerper<Teilaufgabenentfernungseingabe>().Produces<Teilaufgabenentferntantwort>()
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | teilaufgabe.kennung-ungueltig | version.ungueltig")
-            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden").Fehler(408, "anfrage.zu-langsam")
+            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden")
             .Fehler(409, "teilaufgabe.veraltet").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapPost(WiederherstellenPfad, stelleWiederHer)
             .Beschreibe("Stellt 1 bis 100 entfernte Teilaufgaben aus der Historie dieser Aufgabe unter derselben Kennung mit Text und Haken wieder her, an der alten Stelle "
@@ -72,7 +72,7 @@ internal static class Teilaufgabenendpunkt
                 + "genannten Teilaufgaben in der Reihenfolge der Aufgabe.")
             .BeschreibeKoerper<Teilaufgabenwiederherstellungseingabe>().Produces<Teilaufgabenwiederhergestelltantwort>()
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | teilaufgabe.kennung-ungueltig | teilaufgabe.ungueltig | teilaufgabe.zu-viele")
-            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden").Fehler(408, "anfrage.zu-langsam")
+            .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden")
             .Fehler(409, "teilaufgabe.kennung-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
@@ -218,19 +218,7 @@ internal static class Teilaufgabenendpunkt
             return Koerperlesung.Abgewiesen(WeiseAb(kontext, 415, "anfrage.kein-json"));
         }
 
-        byte[]? bytes;
-        try
-        {
-            bytes = await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted, HoechstgroesseInByte);
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status400BadRequest)
-        {
-            return Koerperlesung.Abgewiesen(WeiseAb(kontext, 400, "anfrage.ungueltig"));
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)
-        {
-            return Koerperlesung.Abgewiesen(WeiseAb(kontext, 408, "anfrage.zu-langsam"));
-        }
+        var bytes = await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted, HoechstgroesseInByte);
 
         if (bytes is null)
         {

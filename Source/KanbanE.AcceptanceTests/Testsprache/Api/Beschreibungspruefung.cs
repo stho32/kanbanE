@@ -119,8 +119,8 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
                 PruefeFehlercodes(antworten, "408", "anfrage.zu-langsam");
             }
 
-            // Die Herkunftswege haben keinen Körper in der Beschreibung, lesen ihn aber, um einen nicht leeren abzuweisen (R00075).
-            var liestKoerperOhneBeschreibung = pfad.Contains("/herkunft/", StringComparison.Ordinal);
+            // Herkunfts- und Signalwege lesen nur, um einen nicht leeren Körper abzuweisen.
+            var liestKoerperOhneBeschreibung = pfad is Koerperproben.HerkunftswegVorlage or Koerperproben.AufgabenSignalwegVorlage;
             if (liestKoerperOhneBeschreibung)
             {
                 PruefeFehlercodes(antworten, "408", "anfrage.zu-langsam");
