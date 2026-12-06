@@ -156,7 +156,49 @@ public class AnmeldungInDerListeImBrowserTests
         Assert.That(await maske.BehaltenesAsync(), Does.Not.Contain(marker));
     }
 
-    // Die Namenssuche und der Filter bleiben benutzbar; die Adresse mit Filter lädt neu.
+    // Matrix D3 (Nacharbeit 2 von B0915): ein Suchtext, der nach dem Anmeldenamen suchen kann, steht nie in der Adresse und nie im Verlaufszustand —
+    // auch nicht in den Einträgen, die Zurück und Vor erreichen und die Abmelden nicht ersetzt.
+    [Test]
+    public async Task Wenn_der_superadmin_nach_dem_anmeldenamen_gesucht_und_im_verlauf_navigiert_hat_dann_traegt_kein_eintrag_nach_abmelden_und_kontowechsel_den_suchtext()
+    {
+        const string marker = "jbauer";
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await maske.SucheAsync(marker);
+        await Expect(maske.KuerzelDerZeilen).ToHaveTextAsync(["jb"]);
+        await Expect(maske.AnmeldezellenDerZeile("jb").Nth(0)).ToContainTextAsync(marker);
+        await maske.Filter("Mit Anmeldung").ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await maske.Filter("Ohne Anmeldung").ClickAsync();
+        await Expect(maske.Liste).ToBeHiddenAsync();
+        await maske.Filter("Alle").ClickAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+
+        await browser.ZurueckAsync();
+        await Expect(maske.Filter("Ohne Anmeldung")).ToHaveAttributeAsync("aria-pressed", "true");
+        await browser.ZurueckAsync();
+        await Expect(maske.Filter("Mit Anmeldung")).ToHaveAttributeAsync("aria-pressed", "true");
+        await maske.Seite.Page.GoForwardAsync();
+        await Expect(maske.Filter("Ohne Anmeldung")).ToHaveAttributeAsync("aria-pressed", "true");
+        await maske.Seite.Page.GoForwardAsync();
+        await Expect(maske.Filter("Alle")).ToHaveAttributeAsync("aria-pressed", "true");
+        Assert.That(await maske.AlleVerlaufseintraegeAsync(), Does.Not.Contain(marker), "Adresse und Verlaufszustand aller Einträge vor dem Abmelden");
+
+        await browser.MeldeAbAsync();
+        await Expect(maske.Anmeldeseite).ToBeVisibleAsync();
+        await browser.MeldeAnAsync(Personenverzeichnis.Mi, Personenverzeichnis.PasswortVonMi);
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+        await Expect(maske.Suchfeld).ToHaveValueAsync("");
+        Assert.That(await maske.AlleVerlaufseintraegeAsync(), Does.Not.Contain(marker), "Adresse und Verlaufszustand aller Einträge nach dem Kontowechsel");
+        Assert.That(await maske.BehaltenesAsync(), Does.Not.Contain(marker), "Dokument, Speicher, Adresse, Verlaufszustand");
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
+    // Die Namenssuche und der Filter bleiben benutzbar; die Adresse mit Filter lädt neu, die Namenssuche steht nicht in ihr.
     [Test]
     public async Task Wenn_ein_filter_und_ein_namenstext_gewaehlt_sind_dann_traegt_die_adresse_den_filter_und_das_neuladen_stellt_ihn_wieder_her()
     {
@@ -168,9 +210,14 @@ public class AnmeldungInDerListeImBrowserTests
         await maske.SucheAsync("Mira");
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
 
+        Assert.That(maske.Adresse, Does.Contain("filter=mit-anmeldung").And.Not.Contain("Mira"), "der Namenstext steht nicht in der Adresse");
+
         await maske.LadeNeuAsync();
 
-        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        // Angepasst (Matrix D3, Nacharbeit 2 von B0915): das Neuladen behält den Filter und verliert die Suche.
+        await Expect(maske.Filter("Mit Anmeldung")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("");
+        await Expect(maske.Zeilen).Not.ToHaveCountAsync(1);
         Assert.That(maske.Adresse, Does.Contain("filter=mit-anmeldung"));
     }
 

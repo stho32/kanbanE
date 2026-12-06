@@ -52,14 +52,19 @@ public class PersonenImBrowserTests
         await maske.Suchfeld.PressSequentiallyAsync("imhof", new() { Delay = 120 });
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Mira Imhof");
-        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?q=imhof"));
-        Assert.That(await maske.VerlaufslaengeAsync(), Is.EqualTo(verlaufVorDemTippen), "Tippen ersetzt den Verlaufseintrag");
+        // Angepasst (Matrix D3, Nacharbeit 2 von B0915): der Suchtext steht nie in der Adresse; Neuladen verliert die Suche, Filter und Seite bleiben.
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer"));
+        Assert.That(await maske.VerlaufslaengeAsync(), Is.EqualTo(verlaufVorDemTippen), "Tippen legt keinen Verlaufseintrag an");
         await browser.NeuLadenAsync();
-        await Expect(maske.Suchfeld).ToHaveValueAsync("imhof");
-        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.Suchfeld).ToHaveValueAsync("");
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await maske.SucheAsync("zzz");
         await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
         await Expect(maske.Liste).ToBeHiddenAsync();
+        // Eine gültige Suche bleibt über einen Adresswechsel von Hand bestehen (sie steht nicht in der Adresse); die Schleife beginnt ohne sie.
+        await maske.SucheAsync("");
+        await Expect(maske.Leer).ToBeHiddenAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
 
         var abrufe = await maske.SammleListenabrufeAsync(async () =>
         {
@@ -92,7 +97,7 @@ public class PersonenImBrowserTests
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await maske.BlaettereWeiterAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(5);
-        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=ohne-anmeldung&q=Person&seite=2"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=ohne-anmeldung&seite=2"), "der Suchtext des Links wanderte in den Speicher und verließ die Adresse");
 
         var abrufe = await maske.SammleListenabrufeAsync(async () =>
         {
@@ -103,7 +108,7 @@ public class PersonenImBrowserTests
             await maske.WarteAsync(700);
         });
 
-        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=ohne-anmeldung&q=Person"), "die ausstehende Suche überschreibt den Stand nicht");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=ohne-anmeldung"), "die ausstehende Suche überschreibt den Stand nicht");
         await Expect(maske.Suchfeld).ToHaveValueAsync("Person");
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await Expect(maske.Seitenangabe).ToHaveTextAsync("Seite 1 von 2 · 1–40 von 45 Personen");
@@ -137,7 +142,7 @@ public class PersonenImBrowserTests
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Mira Imhof");
         await Expect(maske.Suchfeld).ToHaveValueAsync("imhof");
-        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?q=imhof"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer"));
     }
 
     [Test]

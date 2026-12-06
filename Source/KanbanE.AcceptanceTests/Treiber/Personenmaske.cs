@@ -146,6 +146,40 @@ internal sealed class Personenmaske(IPage seite)
         return string.Join("\n", spuren);
     }
 
+    // Jeder Verlaufseintrag des Tabs — Adresse nach dem Browserprotokoll, Zustand durch Zurück bis zum ersten und Vor bis zum letzten Eintrag gelesen;
+    // der Tab steht danach wieder auf dem Eintrag, auf dem er stand.
+    public async Task<string> AlleVerlaufseintraegeAsync()
+    {
+        var protokoll = await seite.Context.NewCDPSessionAsync(seite);
+        var verlauf = (await protokoll.SendAsync("Page.getNavigationHistory"))!.Value;
+        var eintraege = verlauf.GetProperty("entries");
+        var jetzt = verlauf.GetProperty("currentIndex").GetInt32();
+        var anzahl = eintraege.GetArrayLength();
+        var spuren = new List<string> { eintraege.GetRawText() };
+        for (var zurueck = jetzt; zurueck > 0; zurueck--)
+        {
+            await seite.GoBackAsync();
+        }
+
+        for (var eintrag = 0; eintrag < anzahl; eintrag++)
+        {
+            spuren.Add(await LiesVerlaufszustandAsync());
+            if (eintrag < anzahl - 1)
+            {
+                await seite.GoForwardAsync();
+            }
+        }
+
+        for (var zurueck = anzahl - 1; zurueck > jetzt; zurueck--)
+        {
+            await seite.GoBackAsync();
+        }
+
+        return string.Join("\n", spuren);
+    }
+
+    private Task<string> LiesVerlaufszustandAsync() => seite.EvaluateAsync<string>("() => location.href + ' ' + JSON.stringify(history.state)");
+
     public Task WarteAsync(int millisekunden) => seite.WaitForTimeoutAsync(millisekunden);
 
     public Task SucheAsync(string text) => Suchfeld.FillAsync(text);

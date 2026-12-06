@@ -12,6 +12,11 @@
   const filterwerte = ["mit-anmeldung", "ohne-anmeldung", "agenten", "stillgelegte"];
   const element = id => document.getElementById(id);
   const anlegedialog = kanbanE.benutzerMitArt.binde(ladeNachAnlegen);
+  // Der Suchtext lebt nur hier und im Suchfeld, nie in der Adresse und nie im Verlaufszustand: er kann (für den Superadmin) nach dem Anmeldenamen suchen,
+  // und jeder Eintrag, den Zurück und Vor erreichen, behielte ihn über Abmelden und Kontowechsel hinaus (Matrix D3, Muster zustand-in-der-adresse).
+  // Neuladen verliert deshalb die Suche; Filter und Seite bleiben in der Adresse.
+  let suchtextImSpeicher = "";
+  let hatUngueltigenSuchtext = false;
   let leseKennung = 0;
   let gezeigteAdresse = "";
   let suchzeitgeber = 0;
@@ -36,34 +41,6 @@
     }
 
     window.addEventListener("hashchange", folgeDerAdresse);
-    document.addEventListener("click", beiVerweis, true);
-  }
-
-  // Der Suchtext darf nur im Eintrag stehen, den der Mensch gerade sieht: ein Eintrag, den er verlässt, trägt ihn nicht mehr (Matrix D3).
-  // Ein Anmeldename ist ein Suchtext wie jeder andere und bliebe sonst nach Abmelden und Kontowechsel in Adresse und Verlauf (Code-Review B1).
-  function vergissSuchtextDesEintrags() {
-    // Nur eine gezeigte Liste hat den Suchtext in die Adresse geschrieben; ein alter Link vor der Anmeldung bleibt, wie er ist (Matrix U2).
-    if (gezeigteAdresse === "" || !istRoute()) {
-      return;
-    }
-
-    const stand = liesAdresse();
-    const adresse = window.location.pathname + window.location.search + bildeAdresse({ suchtext: "", filter: stand.filter, seitennummer: stand.seitennummer });
-    history.replaceState(null, "", adresse);
-  }
-
-  // Ein Verweis auf eine andere Seite verlässt den Eintrag; das Ersetzen geschieht vor dem Wechsel (in einem Navigationsereignis würde es den Wechsel abbrechen).
-  function beiVerweis(ereignis) {
-    const verweis = ereignis.target.closest ? ereignis.target.closest("a[href^='#/']") : null;
-    if (verweis === null) {
-      return;
-    }
-
-    const ziel = verweis.getAttribute("href");
-    const bleibtInDerListe = [route, alteRoute].some(adresse => ziel === adresse || ziel.startsWith(adresse + "?"));
-    if (!bleibtInDerListe) {
-      vergissSuchtextDesEintrags();
-    }
   }
 
   // Der Knopf verschwindet mit dem Fehler: der Fokus wartet auf der Überschrift, bis die Liste da ist (scheitert sie, zieht er auf „Erneut laden“ zurück).
@@ -118,7 +95,8 @@
   }
 
   function verwirf() {
-    vergissSuchtextDesEintrags();
+    suchtextImSpeicher = "";
+    hatUngueltigenSuchtext = false;
     leseKennung += 1;
     fokusNachDemLaden = null;
     kanbanE.kuerzelAendern.verwirf();
@@ -158,35 +136,47 @@
     if (istNeueAdresseDerListe) {
       // Eine ausstehende Suche gehörte zum Stand davor und würde den wiederhergestellten Stand überschreiben.
       window.clearTimeout(suchzeitgeber);
+      vergissUngueltigenSuchtext();
       ladeListe(true);
     }
   }
 
-  // Die Adresse kommt von außen: jeder Wert wird einzeln geprüft, ungültige fallen auf die Vorgabe zurück.
+  // Ein abgewiesener Suchtext gehörte zu dem alten Link, der ihn trug; die nächste Adresse beginnt ohne ihn (ein neuer alter Link bringt seinen eigenen mit).
+  function vergissUngueltigenSuchtext() {
+    if (hatUngueltigenSuchtext) {
+      suchtextImSpeicher = "";
+      hatUngueltigenSuchtext = false;
+    }
+  }
+
+  // Die Adresse kommt von außen: jeder Wert wird einzeln geprüft, ungültige fallen auf die Vorgabe zurück. Der Suchtext kommt nie aus ihr (siehe `uebernimmSuchtextAusDerAdresse`).
   function liesAdresse() {
+    const stand = { suchtext: suchtextImSpeicher, hatUngueltigenSuchtext: hatUngueltigenSuchtext };
     if (istAdresseVon(alteRoute)) {
       const alteWerte = liesAbfrageteil(window.location.hash.slice(alteRoute.length + 1));
-      const roherSuchtext = einzelnerText(alteWerte.get("q"));
-      const hatUngueltigenSuchtext = roherSuchtext !== "" && gueltigerSuchtext([roherSuchtext]) === "";
-      // Ein alter Link mit ungültigem Suchtext fällt nicht auf „Alle“ zurück: der Server weist ihn ab, die Seite zeigt den Fehler der Suche (Matrix U2).
-      return { suchtext: roherSuchtext, hatUngueltigenSuchtext: hatUngueltigenSuchtext, filter: filterAusAlterArt(alteWerte.get("art")), seitennummer: 1 };
+      return { ...stand, filter: filterAusAlterArt(alteWerte.get("art")), seitennummer: 1 };
     }
 
     const werte = liesAbfrageteil(window.location.hash.slice(route.length + 1));
-    const fuehrtAltlinkSuche = fuehrtDerVerlaufseintragDenSuchtext(einzelnerText(werte.get("q")));
-    return {
-      suchtext: fuehrtAltlinkSuche ? einzelnerText(werte.get("q")) : gueltigerSuchtext(werte.get("q")),
-      hatUngueltigenSuchtext: fuehrtAltlinkSuche,
-      filter: gueltigerFilter(werte.get("filter")),
-      seitennummer: gueltigeSeite(werte.get("seite"))
-    };
+    return { ...stand, filter: gueltigerFilter(werte.get("filter")), seitennummer: gueltigeSeite(werte.get("seite")) };
   }
 
-  // Die Umleitung eines alten Links vermerkt den abgewiesenen Suchtext im Verlaufseintrag: „Erneut laden“ und das Neuladen senden ihn wieder.
-  // Dieselbe Adresse von Hand geschrieben trägt den Vermerk nicht und fällt auf „Alle“ zurück.
-  function fuehrtDerVerlaufseintragDenSuchtext(suchtext) {
-    const vermerk = history.state;
-    return suchtext !== "" && vermerk !== null && typeof vermerk === "object" && vermerk.abgewiesenerSuchtext === suchtext;
+  // Ein Suchtext in der Adresse (alter Link, von Hand geschrieben) wandert in den Speicher; die Adresse wird gleich danach ohne ihn ersetzt.
+  // Ein alter Link ist ein ganzer Stand (ohne Suchtext ist die Suche leer); eine Adresse der Seite ohne Suchtext (Zurück, Vor, Filterwechsel) lässt die Suche, wie sie ist.
+  // Ein alter Link mit ungültigem Suchtext geht unverändert an den Server, der ihn abweist: die Seite zeigt den Fehler der Suche statt „Alle“ (Matrix U2).
+  // Dieselbe Adresse von Hand geschrieben ist kein alter Link: ihr ungültiger Suchtext fällt weg.
+  function uebernimmSuchtextAusDerAdresse() {
+    const istAltlink = istAdresseVon(alteRoute);
+    const abfrageteil = istAltlink ? window.location.hash.slice(alteRoute.length + 1) : window.location.hash.slice(route.length + 1);
+    const werte = liesAbfrageteil(abfrageteil);
+    if (!werte.has("q") && !istAltlink) {
+      return;
+    }
+
+    const roherSuchtext = einzelnerText(werte.get("q"));
+    const istUngueltig = roherSuchtext !== "" && gueltigerSuchtext([roherSuchtext]) === "";
+    hatUngueltigenSuchtext = istAltlink && istUngueltig;
+    suchtextImSpeicher = istUngueltig && !istAltlink ? "" : roherSuchtext;
   }
 
   function liesAbfrageteil(abfrageteil) {
@@ -273,10 +263,6 @@
       werte.set("filter", stand.filter);
     }
 
-    if (stand.suchtext !== "") {
-      werte.set("q", stand.suchtext);
-    }
-
     if (stand.seitennummer > 1) {
       werte.set("seite", String(stand.seitennummer));
     }
@@ -289,18 +275,9 @@
     return `${route}?${abfrageteil}`;
   }
 
-  function vermerkFuer(stand) {
-    if (!stand.hatUngueltigenSuchtext) {
-      return null;
-    }
-
-    return { abgewiesenerSuchtext: stand.suchtext };
-  }
-
   function wechsleAdresse(stand, alsNeuerVerlaufseintrag, suchfeldBehalten) {
     const adresse = window.location.pathname + window.location.search + bildeAdresse(stand);
     if (alsNeuerVerlaufseintrag) {
-      vergissSuchtextDesEintrags();
       history.pushState(null, "", adresse);
     } else {
       history.replaceState(null, "", adresse);
@@ -314,7 +291,9 @@
     window.clearTimeout(suchzeitgeber);
     suchzeitgeber = window.setTimeout(() => {
       const stand = liesAdresse();
-      wechsleAdresse({ suchtext: suchtext.slice(0, 64), filter: stand.filter, seitennummer: 1 }, false, true);
+      suchtextImSpeicher = suchtext.slice(0, 64);
+      hatUngueltigenSuchtext = false;
+      wechsleAdresse({ suchtext: suchtextImSpeicher, filter: stand.filter, seitennummer: 1 }, false, true);
     }, 250);
   }
 
@@ -322,14 +301,17 @@
   function beiFilter(ereignis) {
     window.clearTimeout(suchzeitgeber);
     const suchtext = gueltigerSuchtext([element("personen-suchfeld").value]);
+    suchtextImSpeicher = suchtext;
+    hatUngueltigenSuchtext = false;
     wechsleAdresse({ suchtext: suchtext, filter: ereignis.currentTarget.dataset.filter, seitennummer: 1 }, true, false);
   }
 
   async function ladeListe(suchfeldSetzen) {
+    uebernimmSuchtextAusDerAdresse();
     const stand = liesAdresse();
     const adresse = bildeAdresse(stand);
     if (window.location.hash !== adresse) {
-      history.replaceState(vermerkFuer(stand), "", window.location.pathname + window.location.search + adresse);
+      history.replaceState(null, "", window.location.pathname + window.location.search + adresse);
     }
 
     gezeigteAdresse = adresse;

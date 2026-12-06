@@ -84,7 +84,8 @@ public class EineSeiteBenutzerImBrowserTests
 
         await maske.Filter("Agenten").ClickAsync();
         await maske.Suchfeld.PressSequentiallyAsync("ent", new() { Delay = 120 });
-        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?filter=agenten&q=ent");
+        // Angepasst (Matrix D3, Nacharbeit 2 von B0915): der Suchtext steht nie in der Adresse, Neuladen verliert die Suche; der Filter bleibt.
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?filter=agenten");
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
         await browser.NeuLadenAsync();
@@ -92,10 +93,13 @@ public class EineSeiteBenutzerImBrowserTests
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
         await Expect(maske.Filter("Agenten")).ToHaveAttributeAsync("aria-pressed", "true");
-        await Expect(maske.Suchfeld).ToHaveValueAsync("ent");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("");
+        await maske.Suchfeld.PressSequentiallyAsync("ent", new() { Delay = 120 });
+        await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await maske.Filter("Alle").ClickAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
-        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?q=ent");
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("ent");
         await browser.ZurueckAsync();
         await Expect(maske.Filter("Agenten")).ToHaveAttributeAsync("aria-pressed", "true");
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
@@ -123,17 +127,18 @@ public class EineSeiteBenutzerImBrowserTests
         await maske.OeffneAdresseAsync("#/personen?art=agent&q=ent&seite=3");
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Entwickler");
-        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=agenten&q=ent"), "der Suchtext bleibt, die Seitenzahl entfällt");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?filter=agenten"), "der Suchtext bleibt im Feld und verlässt die Adresse, die Seitenzahl entfällt");
         await Expect(maske.Suchfeld).ToHaveValueAsync("ent");
 
         await maske.OeffneAdresseAsync("#/personen?art=human");
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
         await Expect(maske.Filter("Alle")).ToHaveAttributeAsync("aria-pressed", "true");
         Assert.That(maske.Adresse, Does.EndWith("#/benutzer"), "„human“ hat kein Gegenstück und wird „Alle“");
+        await Expect(maske.Suchfeld).ToHaveValueAsync(""); // ein alter Link ohne Suchtext ist ein Stand ohne Suche
 
         await maske.OeffneAdresseAsync("#/personen?q=a%26filter%3Dstillgelegte&seite=2&next=//boese.example&art=agent&art=human");
         await Expect(maske.Suchfeld).ToHaveValueAsync("a&filter=stillgelegte");
-        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?q=a%26filter%3Dstillgelegte"), "die Adresse wird aus erlaubten Teilen neu gebaut, ein Fremdwert wirkt nie als Filter");
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer"), "die Adresse wird aus erlaubten Teilen neu gebaut, ein Fremdwert wirkt nie als Filter, und der Suchtext steht nicht in ihr");
         Assert.That(maske.Adresse, Does.Not.Contain("boese"));
         Assert.That(browser.Konsolenfehler, Is.Empty);
     }
@@ -216,8 +221,9 @@ public class EineSeiteBenutzerImBrowserTests
             Assert.That(abrufe[0], Does.Contain(gesendet), "der ungültige Suchtext geht unverändert an den Server, der ihn abweist: " + altlink);
             await Expect(maske.Ladefehler).ToContainTextAsync("Die Benutzerliste konnte nicht geladen werden.");
             await Expect(maske.Liste).ToBeHiddenAsync();
-            Assert.That(maske.Adresse, Does.Contain("#/benutzer?").And.Not.Contain("#/personen"), altlink);
-            await maske.OeffneAdresseAsync("#/benutzer");
+            Assert.That(maske.Adresse, Does.Contain("#/benutzer").And.Not.Contain("#/personen").And.Not.Contain("q="), altlink);
+            // Die Adresse trägt den Suchtext nicht mehr; eine andere Schreibweise derselben Seite (kein Hashwechsel sonst) ist die nächste Adresse.
+            await maske.OeffneAdresseAsync("#/benutzer?seite=1");
             await Expect(maske.Zeilen).ToHaveCountAsync(6);
         }
 
@@ -227,7 +233,7 @@ public class EineSeiteBenutzerImBrowserTests
     }
 
     [Test]
-    public async Task Wenn_der_suchfehler_eines_alten_links_steht_dann_sendet_erneut_laden_und_das_neuladen_dieselbe_suche_erneut()
+    public async Task Wenn_der_suchfehler_eines_alten_links_steht_dann_sendet_erneut_laden_dieselbe_suche_erneut_und_das_neuladen_verliert_sie()
     {
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
@@ -258,9 +264,12 @@ public class EineSeiteBenutzerImBrowserTests
                 await Expect(maske.Liste).ToBeHiddenAsync();
             }
 
+            // Angepasst (Matrix D3, Nacharbeit 2 von B0915): die Suche steht nie in der Adresse; das Neuladen verliert die abgewiesene Suche und zeigt den Stand der Adresse.
+            Assert.That(maske.Adresse, Does.Not.Contain("q="), altlink);
             await browser.NeuLadenAsync();
-            await Expect(maske.Ladefehler).ToBeVisibleAsync();
-            await Expect(maske.Liste).ToBeHiddenAsync();
+            await Expect(maske.Ladefehler).ToBeHiddenAsync();
+            await Expect(maske.Liste).ToBeVisibleAsync();
+            await Expect(maske.Suchfeld).ToHaveValueAsync("");
             await maske.OeffneAdresseAsync("#/benutzer");
             await Expect(maske.Zeilen).ToHaveCountAsync(6);
         }
@@ -269,14 +278,12 @@ public class EineSeiteBenutzerImBrowserTests
         await maske.OeffneAdresseAsync("#/benutzer?q=" + ueberlang);
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
-        // Positivkontrolle: 64 Einheiten mit Rand-Leerraum bleiben eine gültige Suche, auch nach dem Neuladen.
+        // Positivkontrolle: 64 Einheiten mit Rand-Leerraum bleiben eine gültige Suche (sie geht an den Server und findet nichts), stehen aber nicht in der Adresse.
         var randleer = " " + new string('q', 62) + " ";
         await maske.OeffneAdresseAsync("#/personen?q=" + Uri.EscapeDataString(randleer));
         await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
-        await browser.NeuLadenAsync();
-        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
         await Expect(maske.Suchfeld).ToHaveValueAsync(randleer);
-        Assert.That(maske.Adresse, Does.Contain("q=").And.Not.Contain("#/personen"));
+        Assert.That(maske.Adresse, Does.Not.Contain("q=").And.Not.Contain("#/personen"));
         Assert.That(browser.Konsolenfehler, Is.Empty);
     }
 
@@ -292,7 +299,7 @@ public class EineSeiteBenutzerImBrowserTests
         await maske.OeffneAdresseAsync("#/personen?art=agent&q=Mira%20Imhof&proSeite=100000&next=//boese.example");
 
         await Expect(maske.Suchfeld).ToHaveValueAsync("Mira Imhof");
-        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?filter=agenten&q=Mira+Imhof");
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?filter=agenten");
         Assert.That(maske.Adresse, Does.Not.Contain("boese").And.Not.Contain("proSeite"));
     }
 
@@ -312,11 +319,16 @@ public class EineSeiteBenutzerImBrowserTests
         await maske.Filter("Stillgelegte").ClickAsync();
         await maske.WarteAsync(600);
 
-        await AssertZusammenAsync(maske, "pk", "Stillgelegte", "#/benutzer?filter=stillgelegte&q=pk");
+        await AssertZusammenAsync(maske, "pk", "Stillgelegte", "#/benutzer?filter=stillgelegte");
+        // Angepasst (Matrix D3, Nacharbeit 2 von B0915): das Neuladen behält den Filter und verliert die Suche, die nie in der Adresse stand.
         await browser.NeuLadenAsync();
-        await AssertZusammenAsync(maske, "pk", "Stillgelegte", "#/benutzer?filter=stillgelegte&q=pk");
+        await Expect(maske.Suchfeld).ToHaveValueAsync("");
+        await Expect(maske.Filter("Stillgelegte")).ToHaveAttributeAsync("aria-pressed", "true");
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?filter=stillgelegte");
+        await maske.Suchfeld.PressSequentiallyAsync("pk");
+        await AssertZusammenAsync(maske, "pk", "Stillgelegte", "#/benutzer?filter=stillgelegte");
         await maske.Filter("Alle").ClickAsync();
-        await maske.ErwarteAdresseMitEndeAsync("#/benutzer?q=pk");
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer");
         await Expect(maske.Suchfeld).ToHaveValueAsync("pk");
         await Expect(maske.KuerzelDerZeilen).ToHaveTextAsync(["pk"]);
     }
