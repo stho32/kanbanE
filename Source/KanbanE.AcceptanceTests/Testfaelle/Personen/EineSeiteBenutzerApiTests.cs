@@ -48,8 +48,8 @@ public class EineSeiteBenutzerApiTests
         var alsSuperadmin = await verzeichnis.WennDerSuperadminDieListeLiestAsync("?filter=mit-anmeldung");
         var mitKeyVonMi = await verzeichnis.WennMitKeyDieListeGelesenWirdAsync(keyVonMi, "?filter=mit-anmeldung");
         var mitKeyDesSuperadmins = await verzeichnis.WennMitKeyDieListeGelesenWirdAsync(keyDesSuperadmins, "?filter=mit-anmeldung");
-        Assert.That(new[] { alsSuperadmin, mitKeyVonMi, mitKeyDesSuperadmins }.Select(antwort => antwort.Inhalt),
-            Is.All.EqualTo(jeFilter[0].Antwort.Inhalt), "dieselben Zeilen für jeden Zugang");
+        Assert.That(new[] { mitKeyVonMi.Inhalt, mitKeyDesSuperadmins.Inhalt, Anmeldeangaben.OhneAnmeldung(alsSuperadmin) },
+            Is.All.EqualTo(jeFilter[0].Antwort.Inhalt), "dieselben Zeilen für jeden Zugang; seit I0233 trägt nur die Sitzung des Superadmin zusätzlich `anmeldung`");
     }
 
     [Test]

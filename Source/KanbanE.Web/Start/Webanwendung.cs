@@ -10,6 +10,7 @@ using KanbanE.BL.Aufgaben.Teilaufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Benutzerverwaltung;
+using KanbanE.BL.Benutzerverwaltung.Anmeldungen;
 using KanbanE.BL.Benutzerverwaltung.Passwortsetzen;
 using KanbanE.BL.Benutzerverwaltung.Verlauf;
 using KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
@@ -169,7 +170,7 @@ internal static class Webanwendung
         var signalauskunft = new SignalAuskunft(signale);
         new Signaleendpunkt(signalauskunft, new SignalePflegen(signale, TimeProvider.System, Log.Logger)).Bilde(app);
         var personenverzeichnis = new PersonenverzeichnisRepository(konfiguration.Datenbank);
-        Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System), new PersonenLesen(personenverzeichnis),
+        Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System), new PersonenlisteLesen(new PersonenLesen(personenverzeichnis), new AnmeldungsverzeichnisRepository(konfiguration.Datenbank)),
             new Personensuche(personenverzeichnis));
         new Kuerzelendpunkt(new KuerzelAendern(konfiguration.Datenbank, TimeProvider.System)).Bilde(app);
         new Zustandsendpunkt(new PersonZustandSetzen(konfiguration.Datenbank, TimeProvider.System)).Bilde(app);

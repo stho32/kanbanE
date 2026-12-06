@@ -42,7 +42,8 @@ public class PersonenAuflistenApiTests
         Assert.That(alle.Single(eintrag => Kuerzel(eintrag) == "entw")["art"].GetString(), Is.EqualTo("agent"));
         Assert.That(alle.Single(eintrag => Kuerzel(eintrag) == "p1")["art"].GetString(), Is.EqualTo("human"));
         Assert.That(seite1.Inhalt, Does.Not.Contain("anmeldename").And.Not.Contain("\"id\"").And.Not.Contain("superadmin\""));
-        Assert.That(alsSuperadmin.Inhalt, Is.EqualTo(seite1.Inhalt), "keine Rolle ändert die Antwort");
+        // Seit I0233 trägt die Antwort des Superadmin mit Sitzung zusätzlich `anmeldung` (R00093 K5); die Zeilen selbst sind für jede Rolle dieselben.
+        Assert.That(Anmeldeangaben.OhneAnmeldung(alsSuperadmin), Is.EqualTo(seite1.Inhalt), "keine Rolle ändert die Zeilen");
         Assert.That(seite1.Kopfzeilen, Has.Some.EqualTo("cache-control: no-store"));
         Assert.That(seite1.Kopfzeilen, Has.None.StartsWith("etag:").And.None.StartsWith("last-modified:").And.None.StartsWith("access-control-"));
     }

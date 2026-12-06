@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using KanbanE.BL.Benutzerverwaltung.Anmeldungen;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.BL.Personen.Zustand;
@@ -17,20 +18,20 @@ internal static class Personenendpunkt
     private const string Suchtextfehler = "lesen.suche-ungueltig";
     private const string OhneArtfilter = "-";
 
-    public static void Bilde(IEndpointRouteBuilder app, PersonAnlegen personAnlegen, PersonenLesen personenLesen, Personensuche personensuche)
+    public static void Bilde(IEndpointRouteBuilder app, PersonAnlegen personAnlegen, PersonenlisteLesen personenLesen, Personensuche personensuche)
     {
         Func<HttpContext, Task<IResult>> liesListe = kontext => LiesListeAsync(kontext, personenLesen);
         Func<HttpContext, Task<IResult>> suchePersonen = kontext => SucheAsync(kontext, personensuche);
         app.MapGet(Pfad, liesListe).AuchMitKey()
-            .Beschreibe("Liest als angemeldeter Benutzer eine Seite der Personen der Instanz, nach Name und Kürzel geordnet.")
-            .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name und Kürzel.")
+            .Beschreibe("Liest als angemeldeter Benutzer eine Seite der Personen der Instanz, nach Name und Kürzel geordnet. Nur der Superadmin mit Sitzung (nie mit einem Key) bekommt je Person mit Benutzer zusätzlich das Feld „anmeldung“ (Anmeldename, Zustand, Anlegedatum, Superadmin-Merkmal) und findet über den Suchtext auch den Anmeldenamen; für jeden anderen Zugang fehlt das Feld ganz.")
+            .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name und Kürzel, beim Superadmin mit Sitzung auch den Anmeldenamen.")
             .Abfrage("art", "Optional „human“ oder „agent“; ohne Angabe beide Arten. Nicht zusammen mit „filter“.")
             .Abfrage("filter", "Optional " + string.Join(", ", Personenfiltercodes.Zerlegende.Select(code => $"„{code}“")) +
                 " oder „alle“; die vier Filter zerlegen die Menge (jede Person steht in genau einem), ohne Angabe, leer oder „alle“ gilt alle. " +
                 "Nicht zusammen mit „art“.")
             .Abfragezahl("seite", "Seitennummer 1 bis 1000 (Vorgabe 1).")
             .Abfragezahl("proSeite", "1 bis 100 Personen je Seite (Vorgabe 40).")
-            .Produces<Personenlistenantwort>()
+            .Produces<Personenlistemitanmeldungantwort>()
             .Fehler(StatusCodes.Status400BadRequest, "lesen.suche-ungueltig | lesen.art-ungueltig | lesen.filter-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig");
         app.MapGet(Suchpfad, suchePersonen).AuchMitKey()
             .Beschreibe("Sucht Personen nach dem Anfang des Kürzels oder einem Teil des Namens; höchstens 20 Treffer.")
@@ -47,37 +48,66 @@ internal static class Personenendpunkt
             .Fehler(StatusCodes.Status415UnsupportedMediaType, "anfrage.kein-json");
     }
 
-    private static async Task<IResult> LiesListeAsync(HttpContext kontext, PersonenLesen personenLesen)
+    private static async Task<IResult> LiesListeAsync(HttpContext kontext, PersonenlisteLesen personenLesen)
     {
         var abfrage = kontext.Request.Query;
-        var ergebnis = await personenLesen.AusfuehrenAsync(Lesewert.Aus(abfrage["q"]), Lesewert.Aus(abfrage["art"]), Lesewert.Aus(abfrage["filter"]),
+        var aufrufer = Anmeldepflicht.BenutzerAus(kontext);
+        var ergebnis = await personenLesen.AusfuehrenAsync(aufrufer, Lesewert.Aus(abfrage["q"]), Lesewert.Aus(abfrage["art"]), Lesewert.Aus(abfrage["filter"]),
             Lesewert.Aus(abfrage["seite"]), Lesewert.Aus(abfrage["proSeite"]), kontext.RequestAborted);
+        var zugang = Anmeldepflicht.Zugangstext(aufrufer.Zugang);
         return ergebnis switch
         {
-            Personenleseergebnis.Gelesen gelesen => AntworteMitListe(gelesen, ZugangAus(kontext)),
-            Personenleseergebnis.Abgewiesen abgewiesen => Results.BadRequest(Abweisung.Merke(kontext, FehlercodeAus(abgewiesen.Grund))),
+            Personenlistenergebnis.Oeffentlich oeffentlich => AntworteMitListe(oeffentlich, zugang),
+            Personenlistenergebnis.MitAnmeldungen mitAnmeldungen => AntworteMitListeUndAnmeldungen(mitAnmeldungen, zugang),
+            Personenlistenergebnis.Abgewiesen abgewiesen => Results.BadRequest(Abweisung.Merke(kontext, FehlercodeAus(abgewiesen.Grund))),
             _ => throw new InvalidOperationException("Der Ausgang des Lesens der Personen ist unbekannt.")
         };
     }
 
     private static string ZugangAus(HttpContext kontext) => Anmeldepflicht.Zugangstext(Anmeldepflicht.BenutzerAus(kontext).Zugang);
 
-    private static IResult AntworteMitListe(Personenleseergebnis.Gelesen gelesen, string zugang)
+    private static IResult AntworteMitListe(Personenlistenergebnis.Oeffentlich gelesen, string zugang)
     {
-        var form = gelesen.Form;
-        var seite = gelesen.Seite;
-        Log.Information("personen.gelesen seite={Seite} proSeite={ProSeite} art={Art} filter={Filter} eintraege={Eintraege} abfragen={Abfragen} zeilen={Zeilen} zugang={Zugang}",
-            form.Seite, form.ProSeite, ArtfilterAlsText(form.Art), FilterAlsText(form.Filter), seite.Zeilenanzahl, seite.Lesezaehlung.Abfragen, seite.Lesezaehlung.GelieferteZeilen,
-            zugang);
-        var eintraege = new List<Personenlistenantwort.Eintrag>(seite.Zeilenanzahl);
-        foreach (var zeile in seite)
+        ProtokolliereLesen(gelesen.Seite, gelesen.Form, gelesen.Lesezaehlung, zugang);
+        var eintraege = new List<Personenlistenantwort.Eintrag>(gelesen.Seite.Zeilenanzahl);
+        foreach (var zeile in gelesen.Seite)
         {
             eintraege.Add(new Personenlistenantwort.Eintrag(zeile.Kuerzel, zeile.Name, Personenangabenregel.ArtAlsText(zeile.Art), zeile.MitBenutzer,
                 Zustandsregel.AlsText(zeile.Zustand)));
         }
 
-        return Results.Ok(new Personenlistenantwort(eintraege.AsReadOnly(), form.Seite, form.ProSeite, seite.Gesamt));
+        return Results.Ok(new Personenlistenantwort(eintraege.AsReadOnly(), gelesen.Form.Seite, gelesen.Form.ProSeite, gelesen.Seite.Gesamt));
     }
+
+    private static IResult AntworteMitListeUndAnmeldungen(Personenlistenergebnis.MitAnmeldungen gelesen, string zugang)
+    {
+        ProtokolliereLesen(gelesen.Seite, gelesen.Form, gelesen.Lesezaehlung, zugang);
+        var eintraege = new List<Personenlistemitanmeldungantwort.Eintrag>(gelesen.Seite.Zeilenanzahl);
+        var index = 0;
+        foreach (var zeile in gelesen.Seite)
+        {
+            eintraege.Add(new Personenlistemitanmeldungantwort.Eintrag(zeile.Kuerzel, zeile.Name, Personenangabenregel.ArtAlsText(zeile.Art), zeile.MitBenutzer,
+                Zustandsregel.AlsText(zeile.Zustand), AlsAntwort(gelesen.Anmeldungen[index])));
+            index++;
+        }
+
+        return Results.Ok(new Personenlistemitanmeldungantwort(eintraege.AsReadOnly(), gelesen.Form.Seite, gelesen.Form.ProSeite, gelesen.Seite.Gesamt));
+    }
+
+    private static Personenlistemitanmeldungantwort.Anmeldungsantwort? AlsAntwort(Anmeldedaten? anmeldung)
+    {
+        if (anmeldung is null)
+        {
+            return null;
+        }
+
+        return new Personenlistemitanmeldungantwort.Anmeldungsantwort(anmeldung.Anmeldename, anmeldung.Zustand, anmeldung.AngelegtAm, anmeldung.IstSuperadmin);
+    }
+
+    // Nur Seite, Größe, Art, Filter und Zahlen — nie Suchtext, Name oder Anmeldename (Angriffsmatrix I0233 P1).
+    private static void ProtokolliereLesen(Personenseite seite, Personenlistenform form, Lesezaehlung lesezaehlung, string zugang) =>
+        Log.Information("personen.gelesen seite={Seite} proSeite={ProSeite} art={Art} filter={Filter} eintraege={Eintraege} abfragen={Abfragen} zeilen={Zeilen} zugang={Zugang}",
+            form.Seite, form.ProSeite, ArtfilterAlsText(form.Art), FilterAlsText(form.Filter), seite.Zeilenanzahl, lesezaehlung.Abfragen, lesezaehlung.GelieferteZeilen, zugang);
 
     private static string ArtfilterAlsText(Personenart? art)
     {
