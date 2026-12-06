@@ -6,15 +6,17 @@ namespace KanbanE.BL.Tests.Architektur;
 [TestFixture]
 public sealed partial class JsonleserTests
 {
-    private static readonly (string Projekt, string Datei, string Grund)[] BenannteLeser =
+    // Je benannter Leser die Zahl seiner Fundstellen: Ausnahme je Fundstelle, nicht je Datei. Eine zweite Leseform in derselben Datei
+    // (etwa neben der Lesestelle in Jsonanfrage.cs) macht R10 rot, auch wenn sie dieselbe Zeile wiederholt.
+    private static readonly (string Projekt, string Datei, int Fundstellen, string Grund)[] BenannteLeser =
     [
-        ("KanbanE.Web", "Jsonanfrage.cs", "die Tür der Wege: liest den Körper begrenzt und gibt ihn an Jsonkoerper"),
-        ("KanbanE.BL", Path.Combine("Fremdtext", "Jsonkoerper.cs"), "die Tür selbst: Prüfdurchlauf und Parsen mit denselben Leseoptionen"),
-        ("KanbanE.Web", "ApiBeschreibung.cs", "liest das eigene OpenAPI-Dokument, keinen Fremdtext"),
-        ("KanbanE.BL", Path.Combine("Aufgaben", "Lesen", "Feldjson.cs"), "liest JSON aus der eigenen Datenbank"),
-        ("KanbanE.BL", Path.Combine("Boards", "Ansicht", "Kartenmetadatenjson.cs"), "liest ausschließlich SQL-Projektionen per DbDataReader"),
-        ("KanbanE.BL", Path.Combine("Benutzerverwaltung", "Verlauf", "Verlaufszusatz.cs"), "liest JSON aus der eigenen Datenbank"),
-        ("KanbanE.BL", Path.Combine("Boards", "Rechte", "Verwaltung", "Stufeneingabe.cs"),
+        ("KanbanE.Web", "Jsonanfrage.cs", 1, "die eine Lesestelle der Wege: liest den Körper begrenzt (Body.ReadAtLeastAsync) und gibt ihn an Jsonkoerper"),
+        ("KanbanE.BL", Path.Combine("Fremdtext", "Jsonkoerper.cs"), 3, "die Tür selbst: Prüfdurchlauf und Parsen mit denselben Leseoptionen"),
+        ("KanbanE.Web", "ApiBeschreibung.cs", 1, "liest das eigene OpenAPI-Dokument, keinen Fremdtext"),
+        ("KanbanE.BL", Path.Combine("Aufgaben", "Lesen", "Feldjson.cs"), 2, "liest JSON aus der eigenen Datenbank"),
+        ("KanbanE.BL", Path.Combine("Boards", "Ansicht", "Kartenmetadatenjson.cs"), 1, "liest ausschließlich SQL-Projektionen per DbDataReader"),
+        ("KanbanE.BL", Path.Combine("Benutzerverwaltung", "Verlauf", "Verlaufszusatz.cs"), 1, "liest JSON aus der eigenen Datenbank"),
+        ("KanbanE.BL", Path.Combine("Boards", "Rechte", "Verwaltung", "Stufeneingabe.cs"), 2,
             "eigener Utf8JsonReader; der Rechte-Endpunkt ruft vorher Jsonanfrage.IstTextgueltig")
     ];
 
@@ -30,15 +32,46 @@ public sealed partial class JsonleserTests
     public void R10_einen_JSON_Koerper_lesen_nur_die_Tuer_und_die_benannten_Leser_eigener_Dokumente()
     {
         var quelle = Quelltext.Finde();
-        var benannt = BenannteLeser.Select(leser => (leser.Projekt, leser.Datei)).ToHashSet();
+        var funde = new[] { "KanbanE.Web", "KanbanE.BL" }
+            .SelectMany(projekt => Lesestellen(quelle, projekt).Select(fund => (Projekt: projekt, Fund: fund)));
 
-        var abseits = new[] { "KanbanE.Web", "KanbanE.BL" }
-            .SelectMany(projekt => quelle.Fundstellen(projekt, Koerperleser()).Select(fund => (Projekt: projekt, Fund: fund)))
-            .Where(eintrag => !benannt.Contains((eintrag.Projekt, eintrag.Fund.Datei)))
-            .Where(eintrag => !BenannteStreamzugriffe.Contains((eintrag.Projekt, eintrag.Fund.Datei, eintrag.Fund.Text)))
-            .Select(eintrag => $"{eintrag.Projekt}/{eintrag.Fund.Datei}:{eintrag.Fund.Zeile}: {eintrag.Fund.Text}");
+        Assert.That(Abseits(funde), Is.Empty, "Körper nur über Jsonanfrage.LiesObjekt bzw. Jsonanfrage.IstTextgueltig lesen; eine Datei hat genau so viele Fundstellen wie benannt");
+    }
 
-        Assert.That(abseits, Is.Empty, "Körper nur über Jsonanfrage.LiesObjekt bzw. Jsonanfrage.IstTextgueltig lesen");
+    [Test]
+    public void R10_eine_zweite_Leseform_in_der_Tuer_wird_gemeldet_auch_wenn_ihr_Text_gleich_ist()
+    {
+        var lesestelle = new Fundstelle("Jsonanfrage.cs", 47, "var gelesen = await anfrage.Body.ReadAtLeastAsync(puffer, puffer.Length);");
+        var zweite = new Fundstelle("Jsonanfrage.cs", 90, lesestelle.Text);
+        var zweiteForm = new Fundstelle("Jsonanfrage.cs", 91, "using var dokument = JsonDocument.Parse(inhalt);");
+
+        Assert.That(Abseits([("KanbanE.Web", lesestelle)]), Is.Empty, "die eine Lesestelle ist erlaubt");
+        Assert.That(Abseits([("KanbanE.Web", lesestelle), ("KanbanE.Web", zweite)]), Has.Count.EqualTo(2), "die gleichlautende zweite Zeile ist keine zweite Ausnahme");
+        Assert.That(Abseits([("KanbanE.Web", lesestelle), ("KanbanE.Web", zweiteForm)]), Has.Count.EqualTo(2));
+    }
+
+    private static List<string> Abseits(IEnumerable<(string Projekt, Fundstelle Fund)> funde)
+    {
+        var erlaubt = BenannteLeser.ToDictionary(leser => (leser.Projekt, leser.Datei), leser => leser.Fundstellen);
+        return OhneBenannteStreamzugriffe(funde)
+            .GroupBy(eintrag => (eintrag.Projekt, eintrag.Fund.Datei))
+            .Where(gruppe => gruppe.Count() != erlaubt.GetValueOrDefault(gruppe.Key, 0))
+            .SelectMany(gruppe => gruppe)
+            .Select(eintrag => $"{eintrag.Projekt}/{eintrag.Fund.Datei}:{eintrag.Fund.Zeile}: {eintrag.Fund.Text}")
+            .ToList();
+    }
+
+    private static IEnumerable<(string Projekt, Fundstelle Fund)> OhneBenannteStreamzugriffe(IEnumerable<(string Projekt, Fundstelle Fund)> funde)
+    {
+        var einmalErlaubt = BenannteStreamzugriffe.ToHashSet();
+        foreach (var eintrag in funde)
+        {
+            var istBenannt = einmalErlaubt.Remove((eintrag.Projekt, eintrag.Fund.Datei, eintrag.Fund.Text));
+            if (!istBenannt)
+            {
+                yield return eintrag;
+            }
+        }
     }
 
     [Test]
@@ -47,15 +80,20 @@ public sealed partial class JsonleserTests
         var quelle = Quelltext.Finde();
 
         var ohneFundstelle = BenannteLeser
-            .Where(leser => !quelle.Fundstellen(leser.Projekt, Koerperleser()).Any(fund => fund.Datei == leser.Datei))
+            .Where(leser => leser.Fundstellen > 0)
+            .Where(leser => Lesestellen(quelle, leser.Projekt).Count(fund => fund.Datei == leser.Datei) != leser.Fundstellen)
             .Select(leser => $"{leser.Projekt}/{leser.Datei} ({leser.Grund})");
 
         var zeilenOhneFundstelle = BenannteStreamzugriffe
-            .Where(zugriff => !quelle.Fundstellen(zugriff.Projekt, Koerperleser()).Any(fund => fund.Datei == zugriff.Datei && fund.Text == zugriff.Text))
+            .Where(zugriff => !Lesestellen(quelle, zugriff.Projekt).Any(fund => fund.Datei == zugriff.Datei && fund.Text == zugriff.Text))
             .Select(zugriff => $"{zugriff.Projekt}/{zugriff.Datei}: {zugriff.Text}");
 
         Assert.That(ohneFundstelle.Concat(zeilenOhneFundstelle), Is.Empty, "eine Ausnahme ohne Fundstelle gehört aus der Liste");
     }
+
+    // Eine Kommentarzeile liest nichts: sie zählt nicht als Fundstelle.
+    private static IEnumerable<Fundstelle> Lesestellen(Quelltext quelle, string projekt) =>
+        quelle.Fundstellen(projekt, Koerperleser()).Where(fund => !fund.Text.StartsWith("//", StringComparison.Ordinal));
 
     [TestCase("using var dokument = JsonDocument.Parse(inhalt);")]
     [TestCase("var dokument = await JsonDocument.ParseAsync(kontext.Request.Body);")]
@@ -63,6 +101,15 @@ public sealed partial class JsonleserTests
     [TestCase("var dokument = JsonDocument.ParseValue(ref leser);")]
     [TestCase("var knoten = JsonNode.Parse(text);")]
     [TestCase("var leser = new Utf8JsonReader(bytes);")]
+    [TestCase("Utf8JsonReader leser = new(inhalt);")]
+    [TestCase("var leser = new System.Text.Json.Utf8JsonReader(bytes);")]
+    [TestCase("var objekt = JsonObject.Parse(text);")]
+    [TestCase("var liste = JsonArray.Parse(text);")]
+    [TestCase("var wert = JsonValue.Parse(text);")]
+    [TestCase("using var dokument = JsonDocument.Parse(inhalt);\n")]
+    [TestCase("var strom = anfrage.Body;")]
+    [TestCase("var weg = kontext.Features.Get<IRequestBodyPipeFeature>();")]
+    [TestCase("using L = System.Text.Json.Utf8JsonReader;")]
     [TestCase("var eingabe = JsonSerializer.Deserialize<Eingabe>(bytes);")]
     [TestCase("var eingabe = await JsonSerializer.DeserializeAsync<Eingabe>(strom);")]
     [TestCase("var eingabe = await kontext.Request.ReadFromJsonAsync<Eingabe>();")]
@@ -87,7 +134,7 @@ public sealed partial class JsonleserTests
     }
 
     [GeneratedRegex("""
-        \bJsonDocument\s*\.\s*Parse(?:Async|Value)?\b|\bJsonElement\s*\.\s*ParseValue\b|\bJsonNode\s*\.\s*Parse\b|\bnew\s+Utf8JsonReader\b|\bJsonSerializer\s*\.\s*Deserialize\w*|\bReadFromJsonAsync\b|\bRequest\s*\.\s*(?:Body|Form)\b|\.\s*Body\s*\.\s*(?:Read|CopyTo)\w*|\bBodyReader\b|\bReadFormAsync\b|\[\s*FromBody\b
+        \bJsonDocument\s*\.\s*Parse(?:Async|Value)?\b|\bJsonElement\s*\.\s*ParseValue\b|\bJson(?:Node|Object|Array|Value)\s*\.\s*Parse\b|\bUtf8JsonReader\b|\bJsonSerializer\s*\.\s*Deserialize\w*|\bReadFromJsonAsync\b|\bRequest\s*\.\s*(?:Body|Form)\b|\.\s*Body\s*\.\s*(?:Read|CopyTo)\w*|\bBodyReader\b|\b(?:anfrage|request)\s*\.\s*Body\b|\bIRequestBodyPipeFeature\b|\bReadFormAsync\b|\[\s*FromBody\b
         """, RegexOptions.CultureInvariant)]
     private static partial Regex Koerperleser();
 }
