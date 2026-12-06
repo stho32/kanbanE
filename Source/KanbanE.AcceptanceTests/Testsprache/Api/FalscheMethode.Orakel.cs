@@ -45,6 +45,9 @@ internal sealed partial class FalscheMethode
     public async Task DannSchreibtJedeAbweisungGenauEineZeileOhneInhaltAsync()
     {
         var mi = await MiAsync();
+        await RufeAsync("GET", "/api/vorlauf-gibt-es-nicht", mi);
+        Assert.That(await _welt.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("pfad") == "/api/vorlauf-gibt-es-nicht"), Is.True);
+        var vorher = Instanz.Konsolenprotokoll().Count(zeile => zeile.Ereignis == "anfrage.abgewiesen");
         await RufeAsync("DELETE", $"/api/benutzer-suche?q={MarkeSuche}", mi);
         await RufeAsync("DELETE", "/api/gibt-es-nicht", mi);
         await RufeAsync("DELETE", $"/api/aufgaben/{Guid.NewGuid()}/herkunft/{MarkeVerweis}", mi);
@@ -55,6 +58,7 @@ internal sealed partial class FalscheMethode
 
         await Instanz.BeendeGeordnetAsync();
         var abweisungen = Instanz.Konsolenprotokoll().Where(zeile => zeile.Ereignis == "anfrage.abgewiesen").ToList();
+        Assert.That(abweisungen.Count - vorher, Is.EqualTo(6), "sechs abgewiesene Anfragen, je genau eine Zeile");
         var suche = abweisungen.Where(zeile => zeile.Text("pfad") == "/api/benutzer-suche" && zeile.Text("methode") == "DELETE").ToList();
         Assert.That(suche, Has.Count.EqualTo(2), "je Anfrage genau eine Zeile (Sitzung und Key)");
         Assert.That(suche.Select(zeile => zeile.Zahl("status")), Has.All.EqualTo(405));
