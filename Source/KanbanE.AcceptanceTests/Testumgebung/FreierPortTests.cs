@@ -123,6 +123,37 @@ public sealed class FreierPortTests
         Assert.That(wiedervergeben.Nummer, Is.EqualTo(erster.Nummer));
     }
 
+    [TestCase(46767, 46780)]
+    [TestCase(46780, 46767)]
+    public void Wenn_Board_und_Demo_Port_unter_den_Kandidaten_sind_dann_bindet_nur_der_freie_Testport(int erster, int zweiter)
+    {
+        var versuche = new List<int>();
+
+        using var port = FreierPort.Reserviere(KurzlebigePorts, [erster, zweiter, 25002], sperrordner: null, kannBinden: kandidat =>
+        {
+            versuche.Add(kandidat);
+            return true;
+        });
+
+        Assert.That(port.Nummer, Is.EqualTo(25002));
+        Assert.That(versuche, Is.EqualTo(new[] { 25002 }), "Bindeversuche");
+    }
+
+    [Test]
+    public void Wenn_ein_Kandidat_weder_gesperrt_noch_im_Testbereich_liegt_dann_wird_er_abgewiesen()
+    {
+        var versuche = new List<int>();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            FreierPort.Reserviere(KurzlebigePorts, [46790], sperrordner: null, kannBinden: kandidat =>
+            {
+                versuche.Add(kandidat);
+                return true;
+            }));
+
+        Assert.That(versuche, Is.Empty, "Bindeversuche");
+    }
+
     [Test]
     public void Wenn_der_kurzlebige_Bereich_ueberlappt_dann_nennt_die_Absage_beide_Bereiche()
     {

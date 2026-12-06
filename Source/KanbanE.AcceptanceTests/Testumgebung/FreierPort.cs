@@ -10,6 +10,7 @@ internal static class FreierPort
     private const int ErsterPort = 20000;
     private const int LetzterPort = 29999;
     private const int LinuxEwouldblock = 11;
+    private static readonly int[] DienstPorts = [46767, 46780]; // Board und Demo laut AI-Team/factory.md: nie binden, auch nicht kurz.
     private static readonly string GemeinsamerSperrordner = Path.Combine(Path.GetTempPath(), "kanbanE-testports");
     private static readonly ConcurrentDictionary<(string Ordner, int Port), byte> ReserviertePorts = new();
 
@@ -29,7 +30,7 @@ internal static class FreierPort
         return Reserviere(kurzlebigerBereich, unversuchtePorts);
     }
 
-    internal static Portreservierung Reserviere((int Anfang, int Ende) kurzlebig, IEnumerable<int> kandidaten, string? sperrordner = null)
+    internal static Portreservierung Reserviere((int Anfang, int Ende) kurzlebig, IEnumerable<int> kandidaten, string? sperrordner = null, Func<int, bool>? kannBinden = null)
     {
         var ordner = sperrordner ?? GemeinsamerSperrordner;
         var bereicheUeberlappen = kurzlebig.Anfang <= LetzterPort && kurzlebig.Ende >= ErsterPort;
@@ -41,6 +42,12 @@ internal static class FreierPort
 
         foreach (var port in kandidaten)
         {
+            var gehoertEinemDienst = DienstPorts.Contains(port);
+            if (gehoertEinemDienst)
+            {
+                continue;
+            }
+
             var liegtImTestbereich = port is >= ErsterPort and <= LetzterPort;
             if (!liegtImTestbereich)
             {
@@ -55,7 +62,7 @@ internal static class FreierPort
 
             try
             {
-                var sperre = VersuchePortZuSperren(port, ordner);
+                var sperre = VersuchePortZuSperren(port, ordner, kannBinden ?? KannBinden);
                 if (sperre is not null)
                 {
                     return new Portreservierung(ordner, port, sperre);
@@ -73,10 +80,10 @@ internal static class FreierPort
         throw new InvalidOperationException($"Kein freier Testport in {ErsterPort}–{LetzterPort}.");
     }
 
-    private static FileStream? VersuchePortZuSperren(int port, string sperrordner)
+    private static FileStream? VersuchePortZuSperren(int port, string sperrordner, Func<int, bool> kannBinden)
     {
-        var kannBinden = KannBinden(port);
-        if (!kannBinden)
+        var istFrei = kannBinden(port);
+        if (!istFrei)
         {
             return null;
         }
