@@ -59,10 +59,14 @@ public class PersonenImBrowserTests
         await Expect(maske.Suchfeld).ToHaveValueAsync("");
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await maske.SucheAsync("zzz");
+        // Sichtbar, nicht nur der (immer vorhandene) Text: erst die Antwort der Suche zeigt „keine Treffer“; Zeilen und Hinweis stehen schon vor der Antwort da.
+        await Expect(maske.Leer).ToBeVisibleAsync();
         await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
         await Expect(maske.Liste).ToBeHiddenAsync();
         // Eine gültige Suche bleibt über einen Adresswechsel von Hand bestehen (sie steht nicht in der Adresse); die Schleife beginnt ohne sie.
+        // Die Schleife beginnt erst, wenn die leere Suche beantwortet ist: ein Adresswechsel in der Eingabepause verwirft die ausstehende Suche, und das Feld folgt wieder dem Speicher.
         await maske.SucheAsync("");
+        await Expect(maske.Liste).ToBeVisibleAsync();
         await Expect(maske.Leer).ToBeHiddenAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
 
