@@ -11,6 +11,21 @@ public sealed class AnwendungRepository
           FROM dbo.Anwendung
          ORDER BY Kuerzel;
         """;
+    private const string LiesAnsichten = Anwendungsabfrage.Auswahl + Anwendungsabfrage.Ordnung;
+    private const string LiesAnsicht = Anwendungsabfrage.Auswahl + """
+
+         WHERE a.Kuerzel = CONVERT(VARCHAR(8), @Kuerzel)
+           AND DATALENGTH(CONVERT(NVARCHAR(8), a.Kuerzel)) = DATALENGTH(@Kuerzel)
+        """ + Anwendungsabfrage.Ordnung;
+    private const string LiesAnsichtDerId = Anwendungsabfrage.Auswahl + """
+
+         WHERE a.Id = @Id
+        """ + Anwendungsabfrage.Ordnung;
+    private const string LoescheZuordnungen = """
+        DELETE
+          FROM dbo.AnwendungRemote
+         WHERE AnwendungId = @Id;
+        """;
     private const string ZaehleAnwendungenUnterSperre = """
         SELECT COUNT(*)
           FROM dbo.Anwendung WITH (UPDLOCK, HOLDLOCK, INDEX(PK_Anwendung));
@@ -77,6 +92,28 @@ public sealed class AnwendungRepository
     internal async Task<IReadOnlyList<Anwendung>> LiesAsync(CancellationToken ct = default) =>
         await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(LiesAnwendungen, [], LiesAnwendung, ct), ct);
+
+    internal async Task<IReadOnlyList<Anwendungsansicht>> LiesAnsichtenAsync(CancellationToken ct = default)
+    {
+        var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(LiesAnsichten, [], Anwendungsabfrage.LiesZeile, ct), ct);
+        return Anwendungsabfrage.Gruppiere(zeilen);
+    }
+
+    // Null, wenn dieses Kürzel nicht registriert ist (ein abgelöstes Kürzel ist es nicht mehr, Angriffsmatrix I0201 A1).
+    internal async Task<Anwendungsansicht?> LiesAnsichtAsync(string kuerzel, CancellationToken ct = default)
+    {
+        var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(LiesAnsicht, [new("@Kuerzel", kuerzel)], Anwendungsabfrage.LiesZeile, ct), ct);
+        return Anwendungsabfrage.Gruppiere(zeilen).SingleOrDefault();
+    }
+
+    // Dieselbe Abfrage in der Transaktion des Schreibens: die Antwort zeigt, was geschrieben wurde, nicht was danach daraus wurde.
+    internal static async Task<Anwendungsansicht> LiesAnsichtAsync(SqlTransaktion transaktion, int id, CancellationToken ct)
+    {
+        var zeilen = await transaktion.LiesAsync(LiesAnsichtDerId, [new("@Id", id)], Anwendungsabfrage.LiesZeile, ct);
+        return Anwendungsabfrage.Gruppiere(zeilen).Single();
+    }
 
     internal async Task<int?> IdFuerKuerzelAsync(string kuerzel, CancellationToken ct = default)
     {
@@ -157,6 +194,8 @@ public sealed class AnwendungRepository
             await _nachDemZaehlen(ct);
         }
 
+        // Die Zuordnungen gehören zur Anwendung und halten sie nicht fest; die Remotes bleiben (R00057 K6). Eine Transaktion.
+        await transaktion.FuehreAusAsync(LoescheZuordnungen, id, ct);
         await transaktion.FuehreAusAsync(Entferne, id, ct);
         return new Entfernausgang(Anwendungsausgang.Erfolg, 0);
     }

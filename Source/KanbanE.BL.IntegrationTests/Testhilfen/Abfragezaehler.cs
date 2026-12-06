@@ -15,10 +15,11 @@ internal sealed class Abfragezaehler : IDisposable
     public const string Herkunft = "COUNT(DISTINCT AufgabeId)";
     public const string Aufgabentexte = "LOWER(a.Titel)";
     public const string Infobereiche = "LOWER(Text)";
+    public const string Zuordnungslesen = "LEFT JOIN dbo.AnwendungRemote";
 
     private const string Listenername = "SqlClientDiagnosticListener";
     private const string Befehlsereignis = "Microsoft.Data.SqlClient.WriteCommandBefore";
-    private static readonly ImmutableArray<string> Muster = [Kuerzelabfrage, Register, Herkunft, Aufgabentexte, Infobereiche];
+    private static readonly ImmutableArray<string> Muster = [Kuerzelabfrage, Register, Herkunft, Aufgabentexte, Infobereiche, Zuordnungslesen];
 
     private readonly string _datenbank;
     private readonly Dictionary<string, long> _gezaehlt = Muster.ToDictionary(muster => muster, _ => 0L);

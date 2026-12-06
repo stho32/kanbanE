@@ -8,6 +8,28 @@ public sealed class Anwendungsauskunft(AnwendungRepository repository)
         return new Anwendungsliste(anwendungen);
     }
 
+    // Die Anwendungen mit ihren Zuordnungen und der Klon-Adresse in einer Abfrage (R00057 K2).
+    public async Task<IReadOnlyList<Anwendungsansicht>> LiesAnsichtenAsync(CancellationToken ct = default) =>
+        await repository.LiesAnsichtenAsync(ct);
+
+    // Eine Anwendung mit Klon-Adresse; ein Kürzel ohne Form ist 400, ein nicht registriertes (auch ein abgelöstes) 404.
+    public async Task<Anwendungsansichtsergebnis> LiesAnsichtAsync(string kuerzel, CancellationToken ct = default)
+    {
+        var formfehler = Anwendungskuerzel.Pruefe(kuerzel);
+        if (formfehler is not null)
+        {
+            return new(null, formfehler);
+        }
+
+        var ansicht = await repository.LiesAnsichtAsync(kuerzel, ct);
+        if (ansicht is null)
+        {
+            return new(null, "anwendung.unbekannt");
+        }
+
+        return new(ansicht, null);
+    }
+
     // Die eine Lesestelle „welche Id hat dieses Kürzel“ (A00089); null, wenn das Kürzel nicht registriert ist.
     public Task<int?> IdFuerKuerzelAsync(string kuerzel, CancellationToken ct = default) => repository.IdFuerKuerzelAsync(kuerzel, ct);
 
