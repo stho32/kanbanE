@@ -227,6 +227,60 @@ public class EineSeiteBenutzerImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_der_suchfehler_eines_alten_links_steht_dann_sendet_erneut_laden_und_das_neuladen_dieselbe_suche_erneut()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        var ueberlang = new string('q', 65);
+
+        foreach (var (altlink, gesendet) in new[]
+        {
+            ("#/personen?q=" + ueberlang, "q=" + ueberlang), ("#/personen?q=a%0Ab", "q=a%0Ab"), ("#/personen?q=%0A", "q=%0A"),
+            ("#/personen?art=agent&q=" + ueberlang, "q=" + ueberlang)
+        })
+        {
+            await maske.OeffneAdresseAsync(altlink);
+            await Expect(maske.Ladefehler).ToBeVisibleAsync();
+
+            for (var wiederholung = 1; wiederholung <= 2; wiederholung++)
+            {
+                var abrufe = await maske.SammleListenabrufeAsync(async () =>
+                {
+                    await maske.Erneutladen.ClickAsync();
+                    await Expect(maske.Ladefehler).ToBeVisibleAsync();
+                });
+
+                Assert.That(abrufe, Has.Count.EqualTo(1), altlink + " · Erneut laden Nr. " + wiederholung);
+                Assert.That(abrufe[0], Does.Contain(gesendet), "Erneut laden sendet dieselbe Suche: " + altlink);
+                await Expect(maske.Liste).ToBeHiddenAsync();
+            }
+
+            await browser.NeuLadenAsync();
+            await Expect(maske.Ladefehler).ToBeVisibleAsync();
+            await Expect(maske.Liste).ToBeHiddenAsync();
+            await maske.OeffneAdresseAsync("#/benutzer");
+            await Expect(maske.Zeilen).ToHaveCountAsync(6);
+        }
+
+        // Dieselbe Adresse, von Hand geschrieben, ist kein Altlink: sie fällt auf „Alle“ zurück.
+        await maske.OeffneAdresseAsync("#/benutzer?q=" + ueberlang);
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+        // Positivkontrolle: 64 Einheiten mit Rand-Leerraum bleiben eine gültige Suche, auch nach dem Neuladen.
+        var randleer = " " + new string('q', 62) + " ";
+        await maske.OeffneAdresseAsync("#/personen?q=" + Uri.EscapeDataString(randleer));
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
+        await browser.NeuLadenAsync();
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
+        await Expect(maske.Suchfeld).ToHaveValueAsync(randleer);
+        Assert.That(maske.Adresse, Does.Contain("q=").And.Not.Contain("#/personen"));
+        Assert.That(browser.Konsolenfehler, Is.Empty);
+    }
+
+    [Test]
     public async Task Wenn_ein_alter_link_kein_gueltiges_ziel_hat_dann_baut_die_seite_die_adresse_aus_erlaubten_teilen_neu()
     {
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();

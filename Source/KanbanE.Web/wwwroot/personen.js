@@ -152,12 +152,20 @@
     }
 
     const werte = liesAbfrageteil(window.location.hash.slice(route.length + 1));
+    const fuehrtAltlinkSuche = fuehrtDerVerlaufseintragDenSuchtext(einzelnerText(werte.get("q")));
     return {
-      suchtext: gueltigerSuchtext(werte.get("q")),
-      hatUngueltigenSuchtext: false,
+      suchtext: fuehrtAltlinkSuche ? einzelnerText(werte.get("q")) : gueltigerSuchtext(werte.get("q")),
+      hatUngueltigenSuchtext: fuehrtAltlinkSuche,
       filter: gueltigerFilter(werte.get("filter")),
       seitennummer: gueltigeSeite(werte.get("seite"))
     };
+  }
+
+  // Die Umleitung eines alten Links vermerkt den abgewiesenen Suchtext im Verlaufseintrag: „Erneut laden“ und das Neuladen senden ihn wieder.
+  // Dieselbe Adresse von Hand geschrieben trägt den Vermerk nicht und fällt auf „Alle“ zurück.
+  function fuehrtDerVerlaufseintragDenSuchtext(suchtext) {
+    const vermerk = history.state;
+    return suchtext !== "" && vermerk !== null && typeof vermerk === "object" && vermerk.abgewiesenerSuchtext === suchtext;
   }
 
   function liesAbfrageteil(abfrageteil) {
@@ -260,6 +268,14 @@
     return `${route}?${abfrageteil}`;
   }
 
+  function vermerkFuer(stand) {
+    if (!stand.hatUngueltigenSuchtext) {
+      return null;
+    }
+
+    return { abgewiesenerSuchtext: stand.suchtext };
+  }
+
   function wechsleAdresse(stand, alsNeuerVerlaufseintrag, suchfeldBehalten) {
     const adresse = window.location.pathname + window.location.search + bildeAdresse(stand);
     if (alsNeuerVerlaufseintrag) {
@@ -291,7 +307,7 @@
     const stand = liesAdresse();
     const adresse = bildeAdresse(stand);
     if (window.location.hash !== adresse) {
-      history.replaceState(null, "", window.location.pathname + window.location.search + adresse);
+      history.replaceState(vermerkFuer(stand), "", window.location.pathname + window.location.search + adresse);
     }
 
     gezeigteAdresse = adresse;
