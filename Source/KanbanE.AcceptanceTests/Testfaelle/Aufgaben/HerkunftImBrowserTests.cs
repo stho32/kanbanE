@@ -68,6 +68,7 @@ public sealed class HerkunftImBrowserTests
         await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Login), "board");
         var herkunft = seite.Herkunft;
         await herkunft.ZeigtAsync("kd:I0007", "kd:R00014");
+        await seite.Beschreibung.WarteBisDerStromOffenIstAsync();
         await herkunft.StelleDieUhrAsync();
 
         await herkunft.EntferneMitTastaturAsync("kd:I0007");
