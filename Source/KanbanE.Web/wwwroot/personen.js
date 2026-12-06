@@ -8,6 +8,7 @@
   const route = "#/benutzer";
   // Die alte Adresse der Seite „Personen“ führt weiter hierher (R00093): `art=agent` wird der Filter „Agenten“, `art=human` „Alle“, die Seitenzahl entfällt.
   const alteRoute = "#/personen";
+  const alteVerwaltungsroute = "#/instanz/benutzer";
   const pfad = "/api/personen";
   const proSeite = 40;
   const filterwerte = ["mit-anmeldung", "ohne-anmeldung", "agenten", "stillgelegte"];
@@ -54,7 +55,7 @@
   }
 
   function istRoute() {
-    return istAdresseVon(route) || istAdresseVon(alteRoute);
+    return istAdresseVon(route) || istAdresseVon(alteRoute) || istAdresseVon(alteVerwaltungsroute);
   }
 
   function istAdresseVon(adresse) {
@@ -156,6 +157,10 @@
   // Die Adresse kommt von außen: jeder Wert wird einzeln geprüft, ungültige fallen auf die Vorgabe zurück. Der Suchtext kommt nie aus ihr (siehe `uebernimmSuchtextAusDerAdresse`).
   function liesAdresse() {
     const stand = { suchtext: suchtextImSpeicher, hatUngueltigenSuchtext: hatUngueltigenSuchtext };
+    if (istAdresseVon(alteVerwaltungsroute)) {
+      return { ...stand, filter: "", seitennummer: 1 };
+    }
+
     if (istAdresseVon(alteRoute)) {
       const alteWerte = liesAbfrageteil(window.location.hash.slice(alteRoute.length + 1));
       return { ...stand, filter: filterAusAlterArt(alteWerte.get("art")), seitennummer: 1 };
@@ -166,12 +171,12 @@
   }
 
   // Ein Suchtext in der Adresse (alter Link, von Hand geschrieben) wandert in den Speicher; die Adresse wird gleich danach ohne ihn ersetzt.
-  // Ein alter Link ist ein ganzer Stand (ohne Suchtext ist die Suche leer); eine Adresse der Seite ohne Suchtext (Zurück, Vor, Filterwechsel) lässt die Suche, wie sie ist.
-  // Ein alter Link mit ungültigem Suchtext geht unverändert an den Server, der ihn abweist: die Seite zeigt den Fehler der Suche statt „Alle“ (Matrix U2).
-  // Dieselbe Adresse von Hand geschrieben ist kein alter Link: ihr ungültiger Suchtext fällt weg.
+  // Ein Altlink beginnt ohne q mit leerer Suche. Die gemeinsame Adresse ohne q lässt die laufende Suche stehen.
+  // Nur alte Personen-Links behalten ungültigen Suchtext für die Serverabweisung (Matrix U2).
   function uebernimmSuchtextAusDerAdresse() {
-    const istAltlink = istAdresseVon(alteRoute);
-    const abfrageteil = istAltlink ? window.location.hash.slice(alteRoute.length + 1) : window.location.hash.slice(route.length + 1);
+    const adressroute = routeDerAdresse();
+    const istAltlink = adressroute !== route;
+    const abfrageteil = window.location.hash.slice(adressroute.length + 1);
     const werte = liesAbfrageteil(abfrageteil);
     if (!werte.has("q") && !istAltlink) {
       return;
@@ -179,8 +184,15 @@
 
     const roherSuchtext = einzelnerText(werte.get("q"));
     const istUngueltig = roherSuchtext !== "" && gueltigerSuchtext([roherSuchtext]) === "";
-    hatUngueltigenSuchtext = istAltlink && istUngueltig;
-    suchtextImSpeicher = istUngueltig && !istAltlink ? "" : roherSuchtext;
+    hatUngueltigenSuchtext = adressroute === alteRoute && istUngueltig;
+    suchtextImSpeicher = roherSuchtext;
+    if (istUngueltig && !hatUngueltigenSuchtext) {
+      suchtextImSpeicher = "";
+    }
+  }
+
+  function routeDerAdresse() {
+    return [alteRoute, alteVerwaltungsroute, route].find(istAdresseVon) || route;
   }
 
   function liesAbfrageteil(abfrageteil) {
@@ -191,13 +203,14 @@
       }
 
       const trenner = paar.indexOf("=");
-      let name = paar;
+      let roherName = paar;
       let roherWert = "";
       if (trenner >= 0) {
-        name = paar.slice(0, trenner);
+        roherName = paar.slice(0, trenner);
         roherWert = paar.slice(trenner + 1);
       }
 
+      const name = dekodiere(roherName);
       const bisher = werte.get(name) || [];
       bisher.push(dekodiere(roherWert));
       werte.set(name, bisher);
@@ -301,7 +314,7 @@
     }, 250);
   }
 
-  // Das Suchfeld gilt, auch wenn die Eingabepause noch läuft: sie endet hier, der Suchtext geht mit dem Filter in die Adresse und bleibt im Feld.
+  // Beim Filterwechsel gilt auch während der Eingabepause der aktuelle Suchtext. Nur der Filter kommt in die Adresse.
   function beiFilter(ereignis) {
     window.clearTimeout(suchzeitgeber);
     const suchtext = gueltigerSuchtext([element("personen-suchfeld").value]);
