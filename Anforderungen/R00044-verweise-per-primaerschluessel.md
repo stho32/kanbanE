@@ -1,6 +1,6 @@
 ---
 id: R00044
-status: Neu
+status: Erledigt
 datum: 2026-12-02
 ---
 
@@ -102,18 +102,56 @@ Als Superadmin, der den Verlauf eines Benutzers liest, möchte ich alte Einträg
 In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler im Bericht. Kein Kriterium braucht einen Browser-Test (keine Oberfläche, kein Hot Path).
 
 ### Schema
-- [ ] Gegeben eine Datenbank nach allen Migrationen, wenn die Schemaregel läuft, dann meldet sie nichts außer den zwei befristeten Ausnahmen `Signal.Schluessel` (I0110) und `Klassenvorgabe.Schluessel` (I0101); ein zusätzlicher Fremdschlüssel auf `Person(Kuerzel)` macht sie rot, ebenso eine Ausnahme ohne Befund. Heute rot mit 4 Befunden außerhalb der Ausnahmen: `FK_AufgabeZustaendige_Person` zeigt nicht auf den Primärschlüssel, Fremdschlüsselspalte `AufgabeZustaendige.Kuerzel`, Primärschlüssel auf `AufgabeZustaendige.Kuerzel` und auf `Anwendung.Kuerzel`. (US-1, US-3; Integrationstest gegen eine echte Datenbank, Positivkontrolle in einer Wegwerf-Datenbank)
+- [x] Gegeben eine Datenbank nach allen Migrationen, wenn die Schemaregel läuft, dann meldet sie nichts außer den zwei befristeten Ausnahmen `Signal.Schluessel` (I0110) und `Klassenvorgabe.Schluessel` (I0101); ein zusätzlicher Fremdschlüssel auf `Person(Kuerzel)` macht sie rot, ebenso eine Ausnahme ohne Befund. Heute rot mit 4 Befunden außerhalb der Ausnahmen: `FK_AufgabeZustaendige_Person` zeigt nicht auf den Primärschlüssel, Fremdschlüsselspalte `AufgabeZustaendige.Kuerzel`, Primärschlüssel auf `AufgabeZustaendige.Kuerzel` und auf `Anwendung.Kuerzel`. (US-1, US-3; Integrationstest gegen eine echte Datenbank, Positivkontrolle in einer Wegwerf-Datenbank)
 
 ### Update auf dem Bestand
-- [ ] Gegeben ein Bestand von vor dem Update mit `sa`, `mi`, Agent `kd`, Aufgabe 1 mit `kd`, `mi`, Aufgabe 2 mit `mi` und den Anwendungen `kd`, `gw`, wenn kanbanE in der neuen Version startet, dann zeigt das Board Aufgabe 1 mit `kd,mi` und Aufgabe 2 mit `mi`, das Register `gw` und `kd` mit unverändertem Namen und Repository-Text. Gezählt: 3 Zuständigkeiten und 2 Anwendungen vorher, 3 und 2 nachher. (US-2, US-3; Integrationstest der Migration gegen eine echte Datenbank)
-- [ ] Gegeben derselbe Bestand, wenn kanbanE nach dem Update ein zweites Mal startet, dann spielt es nichts mehr ein und die Zählungen bleiben 3 und 2; bricht das Update mit einem Fehler ab, verweigert kanbanE den Start mit Code 3, und die Datenbank steht wie vorher (Zuständigkeiten über das Kürzel, Anwendung ohne eigene Id). (US-2; Integrationstest gegen den Läufer, Abbruch über einen erzwungenen Fehler am Ende der Migration)
+- [x] Gegeben ein Bestand von vor dem Update mit `sa`, `mi`, Agent `kd`, Aufgabe 1 mit `kd`, `mi`, Aufgabe 2 mit `mi` und den Anwendungen `kd`, `gw`, wenn kanbanE in der neuen Version startet, dann zeigt das Board Aufgabe 1 mit `kd,mi` und Aufgabe 2 mit `mi`, das Register `gw` und `kd` mit unverändertem Namen und Repository-Text. Gezählt: 3 Zuständigkeiten und 2 Anwendungen vorher, 3 und 2 nachher. (US-2, US-3; Integrationstest der Migration gegen eine echte Datenbank)
+- [x] Gegeben derselbe Bestand, wenn kanbanE nach dem Update ein zweites Mal startet, dann spielt es nichts mehr ein und die Zählungen bleiben 3 und 2; bricht das Update mit einem Fehler ab, verweigert kanbanE den Start mit Code 3, und die Datenbank steht wie vorher (Zuständigkeiten über das Kürzel, Anwendung ohne eigene Id). (US-2; Integrationstest gegen den Läufer, Abbruch über einen erzwungenen Fehler am Ende der Migration)
 
 ### Ereignisse
-- [ ] Gegeben `mi` und Agent `kd`, wenn `mi` „Login reparieren“ mit `mi` und `kd` anlegt, `sa` das Board „Planung“ anlegt, `sa` den Benutzer `ab` anlegt und `sa` ihm ein Recht auf „Planung“ gewährt, ändert und entzieht, dann enthält keiner der neuen Ereigniswerte einen Schlüssel `kuerzel`, `slug` oder `zustaendige`, und `aufgabe.angelegt` nennt die Zuständigen als die zwei Ids von `kd` und `mi`. Abgenommen über alle Ereignisarten der Schreibstellen, nicht nur über diese Beispiele. (US-4; Integrationstest über die Interactors, Abtastung der Arten)
-- [ ] Gegeben Ereignisse von vor dem Update in der alten Form (`aufgabe.angelegt` mit dem Kürzel `mi`, `board.angelegt` mit dem Slug `entwicklung`, `benutzer.angelegt` von `jb` mit dem Kürzel `jb`), wenn kanbanE in der neuen Version startet und der Superadmin die Verläufe von `jb` und des danach angelegten `ab` liest, dann sind die alten Ereigniszeilen Zeichen für Zeichen gleich, Ändern und Löschen einer Ereigniszeile scheitern weiter, und beide Verläufe zeigen „benutzer.angelegt“ mit Zeit und „Durch `sa`“ ohne Zahl. (US-5; Integrationstest gegen die Datenbank und den Interactor des Benutzerverlaufs)
+- [x] Gegeben `mi` und Agent `kd`, wenn `mi` „Login reparieren“ mit `mi` und `kd` anlegt, `sa` das Board „Planung“ anlegt, `sa` den Benutzer `ab` anlegt und `sa` ihm ein Recht auf „Planung“ gewährt, ändert und entzieht, dann enthält keiner der neuen Ereigniswerte einen Schlüssel `kuerzel`, `slug` oder `zustaendige`, und `aufgabe.angelegt` nennt die Zuständigen als die zwei Ids von `kd` und `mi`. Abgenommen über alle Ereignisarten der Schreibstellen, nicht nur über diese Beispiele. (US-4; Integrationstest über die Interactors, Abtastung der Arten)
+- [x] Gegeben Ereignisse von vor dem Update in der alten Form (`aufgabe.angelegt` mit dem Kürzel `mi`, `board.angelegt` mit dem Slug `entwicklung`, `benutzer.angelegt` von `jb` mit dem Kürzel `jb`), wenn kanbanE in der neuen Version startet und der Superadmin die Verläufe von `jb` und des danach angelegten `ab` liest, dann sind die alten Ereigniszeilen Zeichen für Zeichen gleich, Ändern und Löschen einer Ereigniszeile scheitern weiter, und beide Verläufe zeigen „benutzer.angelegt“ mit Zeit und „Durch `sa`“ ohne Zahl. (US-5; Integrationstest gegen die Datenbank und den Interactor des Benutzerverlaufs)
 
 ### Anwendungskürzel
-- [ ] Gegeben das Register mit `kd` und `gw` nach dem Update, wenn das Kürzel `kd` in `kx` geändert wird, dann ändert sich genau eine Zeile: das Register nennt `gw` und `kx` mit unverändertem Namen, Repository-Text und unveränderter Id, und kein Fremdschlüssel und kein Auslöser verhindert die Änderung. Einen Weg zum Ändern gibt es erst mit #202; hier wird das Kürzel in der Test-Datenbank geändert. (US-3; Integrationstest gegen eine echte Datenbank)
+- [x] Gegeben das Register mit `kd` und `gw` nach dem Update, wenn das Kürzel `kd` in `kx` geändert wird, dann ändert sich genau eine Zeile: das Register nennt `gw` und `kx` mit unverändertem Namen, Repository-Text und unveränderter Id, und kein Fremdschlüssel und kein Auslöser verhindert die Änderung. Einen Weg zum Ändern gibt es erst mit #202; hier wird das Kürzel in der Test-Datenbank geändert. (US-3; Integrationstest gegen eine echte Datenbank)
+
+## Abschlussnachweis #225
+
+Testquellen auf `main` geprüft (`be40b967`), nicht ausgeführt. **6 von 6 Kriterien belegt.** Ohne vollständigen Beleg bleibt das Kriterium offen. Die ursprünglichen Kriterien bleiben unverändert formuliert.
+
+Die Nummern ohne `K` zählen die Kriterien der jeweiligen Gruppe von oben nach unten.
+
+**Schema.1 — Belegt: beide befristeten Ausnahmen einschließlich Ausnahme ohne Befund ursprünglich geprüft (auf der Historie von `main`); auf dem Prüfstand sind beide entfallen, und die Schemaregel verlangt null Befunde.**
+
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/SchemaregelTests.cs:11`](../Source/KanbanE.BL.IntegrationTests/Migrationen/SchemaregelTests.cs#L11) — `Wenn_alle_Migrationen_eingespielt_sind_dann_meldet_die_Schemaregel_keinen_Befund`
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/SchemaregelTests.cs:23`](../Source/KanbanE.BL.IntegrationTests/Migrationen/SchemaregelTests.cs#L23) — `Wenn_die_Datenbank_vor_der_Verweismigration_steht_dann_meldet_die_Regel_genau_sechs_Befunde`
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/SchemaregelTests.cs:82`](../Source/KanbanE.BL.IntegrationTests/Migrationen/SchemaregelTests.cs#L82) — `Wenn_ein_Verweis_auf_einen_fachlichen_Schluessel_entsteht_oder_eine_Ausnahme_wegfaellt_dann_wird_die_Regel_rot`
+- `1fb4c452:Source/KanbanE.BL.IntegrationTests/Migrationen/SchemaregelTests.cs:11` — `Wenn_alle_Migrationen_eingespielt_sind_dann_meldet_die_Schemaregel_nur_die_befristeten_Ausnahmen`
+- `1fb4c452:Source/KanbanE.BL.IntegrationTests/Migrationen/SchemaregelTests.cs:82` — `Wenn_ein_Verweis_auf_einen_fachlichen_Schluessel_entsteht_oder_eine_Ausnahme_wegfaellt_dann_wird_die_Regel_rot`
+
+**Update.1 — Belegt: die drei geforderten Zuordnungen sind Teil von sechs unverändert gebliebenen Zuständigkeiten; zwei Anwendungen mit unverändertem Namen und Repository.**
+
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs:87`](../Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs#L87) — `Wenn_kanbanE_auf_dem_Bestand_startet_dann_bleiben_alle_Paare_Anwendungen_und_Ereigniszeilen_und_ein_zweiter_Start_spielt_nichts_ein`
+
+**Update.2 — Belegt: zweites Einspielen ohne Änderung; erzwungener Abbruch mit Code 3 und unverändertem Bestand samt Schema.**
+
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs:87`](../Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs#L87) — `Wenn_kanbanE_auf_dem_Bestand_startet_dann_bleiben_alle_Paare_Anwendungen_und_Ereigniszeilen_und_ein_zweiter_Start_spielt_nichts_ein`
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs:119`](../Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs#L119) — `Wenn_die_Migration_nach_dem_letzten_Schritt_scheitert_dann_verweigert_kanbanE_den_Start_mit_Code_3_und_die_Datenbank_steht_wie_vorher`
+
+**Ereignisse.1 — Belegt: Abtastung der Schreibstellen gegen die fachlichen Schlüssel, Aufgabenereignis mit den beiden Person-Ids.**
+
+- [`Source/KanbanE.BL.IntegrationTests/Ereignisse/EreignisinhalteTests.cs:39`](../Source/KanbanE.BL.IntegrationTests/Ereignisse/EreignisinhalteTests.cs#L39) — `Wenn_jede_Schreibstelle_ein_Ereignis_schreibt_dann_enthaelt_kein_Wert_einen_Kuerzel_Slug_oder_Zustaendige_Schluessel`
+
+**Ereignisse.2 — Belegt: bytegetreue Bestandsdaten, Trigger gegen Änderung/Löschen und gleicher lesbarer Benutzerverlauf für Alt- und Neuform.**
+
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs:87`](../Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs#L87) — `Wenn_kanbanE_auf_dem_Bestand_startet_dann_bleiben_alle_Paare_Anwendungen_und_Ereigniszeilen_und_ein_zweiter_Start_spielt_nichts_ein`
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs:233`](../Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs#L233) — `Wenn_nach_dem_Update_eine_alte_Ereigniszeile_geaendert_oder_geloescht_werden_soll_dann_endet_es_mit_50001`
+- [`Source/KanbanE.BL.IntegrationTests/Benutzerverwaltung/BenutzerverlaufAltUndNeuformTests.cs:23`](../Source/KanbanE.BL.IntegrationTests/Benutzerverwaltung/BenutzerverlaufAltUndNeuformTests.cs#L23) — `Wenn_jb_vor_und_ab_nach_dem_Update_angelegt_wurde_dann_zeigen_beide_Verlaeufe_benutzer_angelegt_durch_sa_ohne_Zahl_und_die_alte_Zeile_bleibt`
+
+**Anwendungskürzel.1 — Belegt: Wechsel `kd` → `kx` in genau einer Zeile, Id, Name und Repository bleiben in der Liste erhalten.**
+
+- [`Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs:204`](../Source/KanbanE.BL.IntegrationTests/Migrationen/VerweismigrationTests.cs#L204) — `Wenn_das_Kuerzel_einer_Anwendung_geaendert_wird_dann_aendert_sich_genau_eine_Zeile_und_die_Id_bleibt`
+- [`Source/KanbanE.AcceptanceTests/Testfaelle/Anwendungsregister/AnwendungskuerzelApiTests.cs:138`](../Source/KanbanE.AcceptanceTests/Testfaelle/Anwendungsregister/AnwendungskuerzelApiTests.cs#L138) — `Wenn_der_Superadmin_bestaetigt_dann_wechselt_nur_das_Kuerzel_und_das_alte_bleibt_vergeben`
 
 ## Betroffene Verzeichnisstruktur
 - Migration: `Source/KanbanE.BL/Migrationen/0017_verweise_per_primaerschluessel.sql` (Nummer reserviert; `0015` liegt auf `karte/197`, `0016` auf `karte/21`).
@@ -165,7 +203,7 @@ Nach `~/.claude/skills/test-pyramide/SKILL.md`: jedes Kriterium als Integrations
 - Merge-Reihenfolge: #99 und #102 lesen `AufgabeZustaendige.Kuerzel`; wer später auf `main` kommt, stellt diese Lesestellen auf `PersonId` um (Empfehlung: #99 vor #201).
 
 ## Offene Fragen
-- Keine, die den Bau aufhält. Die drei Fragen aus ADR-0049 gelten nach Empfehlung: `Signal` und `Klassenvorgabe` mit I0110 bzw. I0101, `board.angelegt` ohne Slug, #99 vor #201.
+- Keine. `board.angelegt` wurde ohne Slug umgesetzt; beim Abgleich mit #99 wurde das Lesen der Zuständigen auf `PersonId` umgestellt (`df636be3`). Die befristeten Schema-Ausnahmen sind mit I0110 und I0101 entfallen; siehe Abschlussnachweis.
 
 ## Manuelle Vorbereitungstätigkeiten
 - Keine.
