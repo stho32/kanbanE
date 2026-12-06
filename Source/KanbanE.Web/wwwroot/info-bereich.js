@@ -416,7 +416,7 @@
   }
 
   function zeichneEditor(entwurf) {
-    kanbanE.maskenbausteine.sperreBeimSenden(editor, entwurf.speichert, true);
+    kanbanE.maskenbausteine.sperreBeimSenden(editor, entwurf.speichert, true, true);
     speichern.hidden = entwurf.konflikt;
     neuenText.hidden = !entwurf.konflikt;
     meineFassung.hidden = !entwurf.konflikt;

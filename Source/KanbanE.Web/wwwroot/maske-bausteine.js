@@ -70,8 +70,9 @@
   const sendesperren = new WeakMap();
 
   // Während des Sendens bleibt der Fokus am Auslöser: Tab und Umschalt+Tab bewegen ihn nicht weg, denn alles Übrige im Formular ist gesperrt.
-  // `tabVerlaesstErlaubt` nimmt das nichtmodale Board-Popover aus, das der Mensch mit Tab verlassen darf (PO #226).
-  function sperreBeimSenden(formularDomElement, istGesperrt, tabVerlaesstErlaubt = false) {
+  // `tabVerlaesstErlaubt` nimmt das nichtmodale Board-Popover aus, das der Mensch mit Tab verlassen darf (PO #226); dort bleiben seine Stationen
+  // in der Tab-Reihenfolge. `ohneTabstationen` nimmt sie heraus, damit ein einziges Tab den Bereich verlässt (Info-Editor, PO #224).
+  function sperreBeimSenden(formularDomElement, istGesperrt, tabVerlaesstErlaubt = false, ohneTabstationen = false) {
     formularDomElement.setAttribute("aria-busy", String(istGesperrt));
     const sperre = sendesperren.get(formularDomElement);
     if (!istGesperrt) {
@@ -84,11 +85,11 @@
     }
 
     if (!sperre) {
-      sendesperren.set(formularDomElement, richteSendesperreEin(formularDomElement, tabVerlaesstErlaubt));
+      sendesperren.set(formularDomElement, richteSendesperreEin(formularDomElement, tabVerlaesstErlaubt, ohneTabstationen));
     }
   }
 
-  function richteSendesperreEin(formularDomElement, tabVerlaesstErlaubt) {
+  function richteSendesperreEin(formularDomElement, tabVerlaesstErlaubt, ohneTabstationen) {
     const wachen = new AbortController();
     const auswahl = "button,input:is([type=radio],[type=checkbox],[type=color]),select";
     const textfelder = "textarea,input:not([type]),input:is([type=text],[type=password],[type=search],[type=email],[type=url],[type=tel],[type=number])";
@@ -99,8 +100,7 @@
         freigaben.push(() => { feldDomElement.readOnly = false; });
       }
     });
-    if (tabVerlaesstErlaubt) {
-      // Ein einziges Tab verlässt die Maske: gesperrte Knöpfe und Felder sind keine Station der Tab-Reihenfolge, solange gesendet wird.
+    if (ohneTabstationen) {
       const stationen = "button,textarea,input,select,[tabindex='0']";
       formularDomElement.querySelectorAll(stationen).forEach(stationDomElement => freigaben.push(nimmAusDerTabReihenfolge(stationDomElement)));
     }
