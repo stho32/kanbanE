@@ -1,7 +1,7 @@
 /* Das Popover endet im Bild (board-anlegen.css, max-height): nur die Trefferliste gibt Höhe ab, Suchfeld, Status, Weitere Treffer und Board anlegen bleiben stehen. */
 #board-wechsel{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;gap:var(--kd-s3);padding:var(--kd-s3) var(--kd-s4);overflow:auto;border-bottom:1px solid var(--kd-line)}
 #board-wechsel>:not(#board-optionen){flex:none}
-#board-suche{min-width:0;width:100%;border-color:var(--kd-muted)}
+#board-suche{min-width:0;width:100%}
 #board-suche::placeholder{color:var(--kd-muted);opacity:1}
 #board-wechsel p{margin:0;color:var(--kd-muted);overflow-wrap:anywhere}
 #board-suchstatus:empty{position:absolute}

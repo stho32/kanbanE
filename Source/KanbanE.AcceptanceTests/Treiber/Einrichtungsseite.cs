@@ -29,6 +29,8 @@ internal sealed partial class Einrichtungsseite : IAsyncDisposable
 
     public int Einrichtungsanfragen => Volatile.Read(ref _einrichtungsanfragen);
 
+    public FeldkontrastImBrowser Feldkontrast => new(_seite);
+
     public IReadOnlyList<string> Konsolenfehler => _konsolenfehler.Momentaufnahme();
 
     public static async Task<Einrichtungsseite> StarteAsync(string adresse, string schluesselPin, Seitenbreite breite)

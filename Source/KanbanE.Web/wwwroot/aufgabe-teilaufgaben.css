@@ -42,7 +42,7 @@
 .teilaufgaben-zeile.ist-abgewiesen .teilaufgaben-text{grid-column:1 / -1;color:var(--kd-muted)}
 .teilaufgaben-meldung{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .teilaufgaben-neu input[type=text],.teilaufgaben-editor input[type=text]{width:100%;min-width:0;min-height:max(var(--kd-ziel),var(--kd-row));
-  border:1px solid var(--kd-line-strong);background:var(--kd-surface);color:var(--kd-text);font-size:inherit;padding:4px 8px}
+  border:1px solid var(--kd-feld-rand);background:var(--kd-surface);color:var(--kd-text);font-size:inherit;padding:4px 8px}
 .teilaufgaben-neu [aria-invalid=true],.teilaufgaben-editor [aria-invalid=true]{border-color:var(--kd-status-error)}
 .teilaufgaben-editor,.teilaufgaben-konflikt{display:grid;gap:4px;min-width:0;padding-block:4px}
 .teilaufgaben-editoraktionen{display:flex;flex-wrap:wrap;gap:8px}

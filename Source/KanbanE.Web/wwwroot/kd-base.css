@@ -16,7 +16,7 @@ a{color:var(--kd-accent-ink);text-decoration:none}a:hover{color:var(--kd-link-ho
 .btn-haupt:hover{background:var(--kd-accent-hover)}
 .btn-sym{width:var(--kd-row);padding:0;justify-content:center;border-color:transparent;background:none;color:var(--kd-muted)}
 .btn-sym:hover{background:var(--kd-sunken);color:var(--kd-text);border-color:var(--kd-line)}
-.inp{height:var(--kd-row);border:1px solid var(--kd-line-strong);background:var(--kd-surface);font:inherit;padding:0 var(--kd-s3);color:var(--kd-text)}
+.inp{height:var(--kd-row);border:1px solid var(--kd-feld-rand);background:var(--kd-surface);font:inherit;padding:0 var(--kd-s3);color:var(--kd-text)}
 /* Fokusring (D0003): eine Regel, außen, damit ein Fehlerrand im fokussierten Feld sichtbar bleibt; drei Ausnahmen direkt daneben. */
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--kd-accent);outline-offset:2px}
 .kz :where(a,button):focus-visible{outline-color:var(--kd-head-text);outline-offset:-2px}

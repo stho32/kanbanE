@@ -12,7 +12,7 @@
 .beschr-roh{white-space:pre-wrap;overflow-wrap:anywhere}
 .beschr-edit{display:grid;gap:8px;min-width:0}
 .beschr-feld{width:100%;box-sizing:border-box;min-height:160px;resize:vertical;font:inherit;font-family:var(--kd-mono,monospace);
-  color:var(--kd-text);background:var(--kd-surface);border:1px solid var(--kd-line-strong);padding:8px}
+  color:var(--kd-text);background:var(--kd-surface);border:1px solid var(--kd-feld-rand);padding:8px}
 .beschr-feld[aria-invalid=true]{border-color:var(--kd-status-error)}
 .beschr-neben{margin:0;color:var(--kd-muted);font-size:12px}
 .beschr-meldung{padding:8px;margin:0}

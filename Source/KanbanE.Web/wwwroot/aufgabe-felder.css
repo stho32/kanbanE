@@ -9,11 +9,11 @@
 .felder-leer,.felder-wert{margin:0}
 .felder-hilfe[hidden],.felder-meldung[hidden]{display:none}
 .felder-editor :is(input,textarea){width:100%;box-sizing:border-box;font:inherit;color:var(--kd-text);background:var(--kd-surface);
-  border:1px solid var(--kd-line-strong);padding:4px 8px;min-height:max(var(--kd-ziel),var(--kd-row));margin-block:2px}
+  border:1px solid var(--kd-feld-rand);padding:4px 8px;min-height:max(var(--kd-ziel),var(--kd-row));margin-block:2px}
 .felder-editor textarea{resize:vertical;min-height:84px}
 .felder-editor [aria-invalid=true]{border-color:var(--kd-status-error)}
-.felder-wahl{justify-content:space-between;text-align:start;overflow-wrap:anywhere;border:1px solid var(--kd-line-strong);width:100%}
-.felder-wahl[aria-disabled=true]{color:var(--kd-muted);cursor:default}
+.felder-wahl{justify-content:space-between;text-align:start;overflow-wrap:anywhere;border:1px solid var(--kd-feld-rand);width:100%}
+.felder-wahl[aria-disabled=true]{border-color:var(--kd-line-strong);color:var(--kd-muted);cursor:default}
 .felder-meldung{padding:8px;margin:0;font-size:13px;font-weight:400}
 .felder-aktionen{justify-content:flex-start;gap:4px}
 .felder-liste,.felder-andere{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}

@@ -17,9 +17,9 @@
 .herkunft-feld{display:grid;align-content:start;gap:4px;min-width:0}
 .herkunft-feld label{font-weight:600}
 .herkunft-feld :is(input,select){width:100%;min-width:0;min-height:max(var(--kd-ziel),var(--kd-row));
-  border:1px solid var(--kd-line-strong);background:var(--kd-surface);color:var(--kd-text);font-size:inherit;padding:4px 8px}
+  border:1px solid var(--kd-feld-rand);background:var(--kd-surface);color:var(--kd-text);font-size:inherit;padding:4px 8px}
 .herkunft-feld input{font-family:var(--kd-mono)}
-.herkunft-feld :is(input[readonly],select:disabled,select[aria-disabled=true]){background:var(--kd-sunken);color:var(--kd-muted);opacity:1}
+.herkunft-feld :is(input:where([readonly]),select:where(:disabled,[aria-disabled=true])){background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line-strong);opacity:1}
 .herkunft-feld [aria-invalid=true]{border-color:var(--kd-status-error)}
 .herkunft-feld :focus-visible{outline-offset:2px}
 .herkunft-meldung{padding:8px;overflow-wrap:anywhere}
