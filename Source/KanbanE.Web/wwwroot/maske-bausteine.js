@@ -99,10 +99,27 @@
         freigaben.push(() => { feldDomElement.readOnly = false; });
       }
     });
+    if (tabVerlaesstErlaubt) {
+      // Ein einziges Tab verlässt die Maske: gesperrte Knöpfe und Felder sind keine Station der Tab-Reihenfolge, solange gesendet wird.
+      const stationen = "button,textarea,input,select,[tabindex='0']";
+      formularDomElement.querySelectorAll(stationen).forEach(stationDomElement => freigaben.push(nimmAusDerTabReihenfolge(stationDomElement)));
+    }
     for (const typ of ["pointerdown", "click", "keydown", "change", "submit"]) {
       formularDomElement.addEventListener(typ, ereignis => verhindereBedienungBeimSenden(ereignis, tabVerlaesstErlaubt), { capture: true, signal: wachen.signal });
     }
     return { wachen, freigaben };
+  }
+
+  function nimmAusDerTabReihenfolge(stationDomElement) {
+    const vorher = stationDomElement.getAttribute("tabindex");
+    stationDomElement.setAttribute("tabindex", "-1");
+    return () => {
+      if (vorher === null) {
+        stationDomElement.removeAttribute("tabindex");
+      } else {
+        stationDomElement.setAttribute("tabindex", vorher);
+      }
+    };
   }
 
   function kennzeichneAlsNichtVerfuegbar(elementDomElement) {

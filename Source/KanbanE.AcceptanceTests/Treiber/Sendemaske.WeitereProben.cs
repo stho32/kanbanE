@@ -8,9 +8,41 @@ internal sealed partial class Sendemaske
     internal async Task PruefeWeiterenSendewegAsync(string name, string absenden)
     {
         var weg = WeitereWege.Single(weg => weg.Sendeweg.Name == name);
-        await PruefeAnfrageAsync(weg.Sendeweg, absenden, 500, () => VersucheWeitereNebenbedienungAsync(weg.Sendeweg));
-        await PruefeWeiteresFehlerzielAsync(weg);
-        await Expect(seite.Locator(weg.Fehlerfokus)).ToBeFocusedAsync();
+        await OhneSchreibenNachFehlgeschlagenemLadenAsync(weg, async () =>
+        {
+            await PruefeAnfrageAsync(weg.Sendeweg, absenden, 500, () => VersucheWeitereNebenbedienungAsync(weg.Sendeweg));
+            await PruefeWeiteresFehlerzielAsync(weg);
+            await Expect(seite.Locator(weg.Fehlerfokus)).ToBeFocusedAsync();
+        });
+    }
+
+    // Scheitert das vorgeschaltete Lesen, darf nie ein Schreiben (PUT) folgen: der Entwurf bleibt stehen, der Stand wurde nicht gesehen.
+    private async Task OhneSchreibenNachFehlgeschlagenemLadenAsync(WeitererWeg weg, Func<Task> lauf)
+    {
+        if (!weg.Sendeweg.Name.EndsWith(LadenZusatz, StringComparison.Ordinal))
+        {
+            await lauf();
+            return;
+        }
+        var schreibversuche = 0;
+        EventHandler<IRequest> zaehle = (_, anfrage) =>
+        {
+            if (anfrage.Method == "PUT" && new Uri(anfrage.Url).AbsolutePath == weg.Sendeweg.Pfad)
+            {
+                Interlocked.Increment(ref schreibversuche);
+            }
+        };
+        seite.Request += zaehle;
+        try
+        {
+            await lauf();
+            await Task.Delay(600);
+            Assert.That(Volatile.Read(ref schreibversuche), Is.Zero, "Nach einem fehlgeschlagenen Lesen geht kein PUT hinaus.");
+        }
+        finally
+        {
+            seite.Request -= zaehle;
+        }
     }
 
     internal async Task PruefeVerlassenDesInfoeditorsAsync(string name, string tabtaste)
@@ -19,11 +51,14 @@ internal sealed partial class Sendemaske
         IElementHandle? fokusziel = null;
         try
         {
-            await PruefeAnfrageAsync(weg.Sendeweg, Klick, 500,
-                async () => fokusziel = await VerlasseEditorMitTabAsync(tabtaste),
-                () => PruefeFokuszielAsync(fokusziel));
-            await PruefeWeiteresFehlerzielAsync(weg);
-            await PruefeFokuszielAsync(fokusziel);
+            await OhneSchreibenNachFehlgeschlagenemLadenAsync(weg, async () =>
+            {
+                await PruefeAnfrageAsync(weg.Sendeweg, Klick, 500,
+                    async () => fokusziel = await VerlasseEditorMitTabAsync(tabtaste),
+                    () => PruefeFokuszielAsync(fokusziel));
+                await PruefeWeiteresFehlerzielAsync(weg);
+                await PruefeFokuszielAsync(fokusziel);
+            });
         }
         finally
         {
@@ -34,22 +69,15 @@ internal sealed partial class Sendemaske
         }
     }
 
+    // Genau eine Taste: gesperrte Knöpfe und das gesperrte Feld dürfen keine Station der Tab-Reihenfolge bleiben.
     private async Task<IElementHandle> VerlasseEditorMitTabAsync(string tabtaste)
     {
-        var editor = seite.Locator(Infoeditor);
-        var anzahlStationen = await editor.Locator("button:visible, textarea:visible, [tabindex='0']:visible").CountAsync();
-        for (var schritt = 0; schritt < anzahlStationen; schritt++)
-        {
-            await seite.Keyboard.PressAsync(tabtaste);
-            var fokusIstAufBody = await seite.EvaluateAsync<bool>("() => document.activeElement === document.body");
-            Assert.That(fokusIstAufBody, Is.False, $"Info-Editor: {tabtaste} darf den Fokus nicht auf BODY setzen.");
-            var fokusIstImEditor = await editor.EvaluateAsync<bool>("editor => editor.contains(document.activeElement)");
-            if (!fokusIstImEditor)
-            {
-                return await seite.Locator(":focus").ElementHandleAsync();
-            }
-        }
-        throw new AssertionException($"Info-Editor: {tabtaste} muss den Editor verlassen können.");
+        await seite.Keyboard.PressAsync(tabtaste);
+        var fokusIstAufBody = await seite.EvaluateAsync<bool>("() => document.activeElement === document.body");
+        Assert.That(fokusIstAufBody, Is.False, $"Info-Editor: {tabtaste} darf den Fokus nicht auf BODY setzen.");
+        var fokusIstImEditor = await seite.Locator(Infoeditor).EvaluateAsync<bool>("editor => editor.contains(document.activeElement)");
+        Assert.That(fokusIstImEditor, Is.False, $"Info-Editor: ein einziges {tabtaste} muss den Editor verlassen.");
+        return await seite.Locator(":focus").ElementHandleAsync();
     }
 
     private static async Task PruefeFokuszielAsync(IElementHandle? ziel)

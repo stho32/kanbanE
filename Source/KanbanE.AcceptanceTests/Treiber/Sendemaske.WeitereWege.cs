@@ -13,6 +13,9 @@ internal sealed partial class Sendemaske
     private const string Infopfad = "/api/boards/entwicklung/info";
     private const string Infoeditor = "#info-editor";
     private const string Infomeldung = "#info-schreibmeldung";
+    private const string Meinefassung = "23b Meine Fassung speichern";
+    // „Meine Fassung speichern“ liest zuerst den aktuellen Stand (GET) und schreibt dann (PUT): beide Abschnitte sind gesperrt.
+    private const string LadenZusatz = " (Laden vor dem Speichern)";
     private const string Abmeldefehler = "#abmeldefehler";
     private const string ErneutAbmelden = "#abmelden-erneut";
     private const string Pfadfeld = "#ablageordner-neuer-pfad";
@@ -31,7 +34,8 @@ internal sealed partial class Sendemaske
         new(new("22 Ordner ändern", "", "#ablageordner-formular", "#ablageordner-senden", "/api/ablage", "PUT", Enter, Pfadfeld),
             "#ablageordner-formular-meldung", "#ablageordner-formular-meldung"),
         new(Infoweg("23 Info-Text speichern", "#info-speichern", "PUT"), Infomeldung, Infomeldung),
-        new(Infoweg("23b Meine Fassung speichern", "#info-meine-fassung", "PUT"), Infomeldung, Infomeldung),
+        new(Infoweg(Meinefassung, "#info-meine-fassung", "PUT"), Infomeldung, Infomeldung),
+        new(Infoweg(Meinefassung + LadenZusatz, "#info-meine-fassung", "GET"), Infomeldung, Infomeldung),
         new(Infoweg("23c Neuen Text laden", "#info-neuen-text", "GET"), Infomeldung, Infomeldung),
         new(new("24 Eigenes Recht entziehen", "", "#rechte-selbst-dialog", "#rechte-selbst-entziehen", "/api/boards/entwicklung/rechte/mi", "DELETE"),
             $"{EigeneRechtezeile} .rechte-entziehen", $"{EigeneRechtezeile} .rechte-zeilenfehler"),
