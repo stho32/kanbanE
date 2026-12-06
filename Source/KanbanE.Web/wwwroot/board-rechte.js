@@ -76,7 +76,7 @@
     verwirf();
     ansicht = {
       slug: slugAusDerAdresse(), liste: [], leseKennung: 0, suchKennung: 0, treffer: [], aktiverTreffer: -1,
-      auswahl: null, vergabeSendet: false, zeilenSendend: new Set(), zeilenfehler: new Map(), schliesseStrom: () => {}, selbstAusloeser: null
+      auswahl: null, vergabeSendet: false, zeilenSendend: new Set(), zeilenfehler: new Map(), schliesseStrom: () => {}, selbstEntzug: null
     };
     seite.zeigeNur(["rechte"]);
     element("rechte").hidden = false;
@@ -92,10 +92,12 @@
     }
 
     ansicht = null;
+    bausteine.sperreBeimSenden(dialogDomElement, false);
     bausteine.schliesseDialog(dialogDomElement, null);
     listeDomElement.replaceChildren();
     leereSuche();
     leereVergabefehler();
+    element("rechte-vergabestatus").textContent = "";
     element("rechte-aktualisiert").textContent = "";
     zeigeBereich("");
     element("rechte").hidden = true;
@@ -390,7 +392,7 @@
       knopfDomElement.className = "btn rechte-entziehen";
       knopfDomElement.textContent = "Entziehen";
       knopfDomElement.setAttribute("aria-label", "Recht entziehen: " + eintrag.name);
-      knopfDomElement.addEventListener("click", ereignis => beginneEntzug(kontext, eintrag, ereignis.currentTarget));
+      knopfDomElement.addEventListener("click", () => beginneEntzug(kontext, eintrag));
       zelleDomElement.append(knopfDomElement);
     }
 
@@ -491,14 +493,13 @@
     });
   }
 
-  function beginneEntzug(kontext, eintrag, knopfDomElement) {
+  function beginneEntzug(kontext, eintrag) {
     if (kontext.zeilenSendend.has(eintrag.kuerzel)) {
       return;
     }
 
     if (eintrag.ich === true) {
-      kontext.selbstAusloeser = { eintrag: eintrag, knopfDomElement: knopfDomElement };
-      element("rechte-selbst-entziehen").disabled = false;
+      kontext.selbstEntzug = eintrag;
       bausteine.oeffneDialog(dialogDomElement, element("rechte-selbst-abbrechen"));
       return;
     }
@@ -507,31 +508,44 @@
   }
 
   function brichSelbstentzugAb() {
-    let rueckkehrDomElement = null;
-    if (ansicht && ansicht.selbstAusloeser) {
-      rueckkehrDomElement = ansicht.selbstAusloeser.knopfDomElement;
-      ansicht.selbstAusloeser = null;
+    const eintrag = ansicht?.selbstEntzug;
+    if (!eintrag || ansicht.zeilenSendend.has(eintrag.kuerzel)) {
+      return;
     }
 
-    bausteine.schliesseDialog(dialogDomElement, rueckkehrDomElement);
+    schliesseSelbstentzug(ansicht, entziehknopfVon(eintrag.kuerzel));
   }
 
   async function bestaetigeSelbstentzug() {
     const kontext = ansicht;
-    const bestaetigenDomElement = element("rechte-selbst-entziehen");
-    if (!kontext || !kontext.selbstAusloeser || bestaetigenDomElement.disabled) {
+    const eintrag = kontext?.selbstEntzug;
+    if (!eintrag || kontext.zeilenSendend.has(eintrag.kuerzel)) {
       return;
     }
 
-    bestaetigenDomElement.disabled = true;
-    const eintrag = kontext.selbstAusloeser.eintrag;
+    bausteine.sperreBeimSenden(dialogDomElement, true);
     const wurdeEntzogen = await entziehe(kontext, eintrag);
-    bausteine.schliesseDialog(dialogDomElement, null);
-    kontext.selbstAusloeser = null;
-    if (wurdeEntzogen && istAktuell(kontext)) {
-      kanbanE.boardsicht.merkeZugriffVerloren();
-      window.location.hash = "#/";
+    if (!istAktuell(kontext)) {
+      return;
     }
+
+    if (!wurdeEntzogen) {
+      schliesseSelbstentzug(kontext, entziehknopfVon(eintrag.kuerzel));
+      return;
+    }
+    schliesseSelbstentzug(kontext, null);
+    kanbanE.boardsicht.merkeZugriffVerloren();
+    window.location.hash = "#/";
+  }
+
+  function schliesseSelbstentzug(kontext, rueckkehrDomElement) {
+    kontext.selbstEntzug = null;
+    bausteine.sperreBeimSenden(dialogDomElement, false);
+    bausteine.schliesseDialog(dialogDomElement, rueckkehrDomElement);
+  }
+
+  function entziehknopfVon(kuerzel) {
+    return zeileVon(kuerzel)?.querySelector(".rechte-entziehen");
   }
 
   async function entziehe(kontext, eintrag) {
@@ -548,11 +562,11 @@
       headers: { Accept: "application/json" }
     });
     kontext.zeilenSendend.delete(eintrag.kuerzel);
-    element("rechte-vergabestatus").textContent = "";
     if (!istAktuell(kontext)) {
       return false;
     }
 
+    element("rechte-vergabestatus").textContent = "";
     if (zeileDomElement) {
       zeileDomElement.removeAttribute("aria-busy");
     }
