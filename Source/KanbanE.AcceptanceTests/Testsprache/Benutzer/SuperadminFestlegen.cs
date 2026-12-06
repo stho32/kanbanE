@@ -31,10 +31,10 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
 
     public IReadOnlyList<string> AlleGesendetenInhalte => _gesendeteInhalte.ToArray();
 
-    public static async Task<SuperadminFestlegen> GegebenEineLeereDatenbankAsync()
+    public static async Task<SuperadminFestlegen> GegebenEineLeereDatenbankAsync(string? logStufe = null)
     {
         var datenbank = await Testdatenbank.AnlegenAsync();
-        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port);
+        var konfiguration = Testkonfiguration.SchreibeMitFreiemPort(datenbank.Verbindungszeichenfolge, "127.0.0.1", out var port, logStufe: logStufe);
         try
         {
             var instanz = await Testinstanz.StarteAsync(konfiguration, port, null, null);
@@ -48,9 +48,9 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
         }
     }
 
-    public static async Task<SuperadminFestlegen> GegebenEinSuperadminMitBeispielpasswortAsync()
+    public static async Task<SuperadminFestlegen> GegebenEinSuperadminMitBeispielpasswortAsync(string? logStufe = null)
     {
-        var einrichtung = await GegebenEineLeereDatenbankAsync();
+        var einrichtung = await GegebenEineLeereDatenbankAsync(logStufe);
         var festgelegt = await einrichtung.WennDerSuperadminSeinPasswortFestlegtAsync(Beispielpasswort);
         if (festgelegt.Status != 200)
         {

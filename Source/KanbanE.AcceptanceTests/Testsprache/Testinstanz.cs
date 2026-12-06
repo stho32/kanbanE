@@ -102,6 +102,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task<string?> SendeAngekuendigtenRumpfNieAsync(string pfad, string cookie, int fristInSekunden) =>
         _apiTreiber.SendeAngekuendigtenRumpfNieAsync(new Uri(Adresse), pfad, cookie, fristInSekunden);
 
+    public Task<Lieferergebnis> LiefereKoerperAsync(Koerperlieferung lieferung, int budgetInSekunden = 60) =>
+        Koerperliefertreiber.LiefereAsync(_apiTreiber, new Uri(Adresse), lieferung, TimeSpan.FromSeconds(budgetInSekunden));
+
     public Task<string?> SendeNurKopfAsync(string pfad, string cookie, int inhaltslaenge, string methode = "POST") =>
         _apiTreiber.SendeNurKopfAsync(new Uri(Adresse), pfad, cookie, inhaltslaenge, methode);
 

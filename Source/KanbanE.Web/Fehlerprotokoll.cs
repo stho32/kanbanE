@@ -24,6 +24,14 @@ internal static class Fehlerprotokoll
             {
                 // Gibt der Client auf, während die Datenbank antwortet, meldet der Treiber den Abbruch als SqlException ohne Nummer — kein Fehler des Servers.
             }
+            catch (Koerperlesefehler fehler) when (!kontext.Response.HasStarted && fehler.Art != Lesefehlerart.Abbruch)
+            {
+                await WeiseKoerperAbAsync(kontext, fehler.Art);
+            }
+            catch (Koerperlesefehler fehler) when (fehler.Art == Lesefehlerart.Abbruch)
+            {
+                // Der Client gibt mitten im Körper auf: keine Antwort und keine Fehlerzeile, wie bei jedem Abbruch durch den Client.
+            }
             catch (Exception fehler) when (!kontext.Response.HasStarted)
             {
                 // Nur Pfad und Ausnahmeart: Meldung und Eingaben können Geheimnisse tragen.
@@ -34,6 +42,22 @@ internal static class Fehlerprotokoll
                 await kontext.Response.WriteAsJsonAsync(new Fehlerantwort("server.fehler"), CancellationToken.None);
             }
         });
+    }
+
+    // Ein zu langsamer Körper ist 408, ein kaputter Rahmen 400: der Grund ist eines von zwei festen Wörtern, nie Text der Ausnahme.
+    private static async Task WeiseKoerperAbAsync(HttpContext kontext, Lesefehlerart art)
+    {
+        var istZuLangsam = art == Lesefehlerart.ZuLangsam;
+        var status = StatusCodes.Status400BadRequest;
+        var grund = "anfrage.ungueltig";
+        if (istZuLangsam)
+        {
+            status = StatusCodes.Status408RequestTimeout;
+            grund = "anfrage.zu-langsam";
+        }
+
+        kontext.Response.StatusCode = status;
+        await kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, grund), CancellationToken.None);
     }
 
     // Die Fehlernummer des Servers sagt, was in der Datenbank scheiterte; Meldung und Parameter bleiben draußen.

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using KanbanE.BL.Fremdtext;
+using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Net.Http.Headers;
 
@@ -62,6 +63,40 @@ internal static class Jsonanfrage
         {
             return null;
         }
+        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)
+        {
+            // Mindestrate des Transports unterschritten: die Fehlerkette antwortet 408, bevor eine Fachlogik schreibt.
+            throw Uebersetze(anfrage, Lesefehlerart.ZuLangsam, fehler);
+        }
+        catch (BadHttpRequestException fehler)
+        {
+            // Kaputter Rahmen (Chunk-Länge, Daten länger als angekündigt) oder ein Körper, der vor seinem Ende abgeschlossen wird.
+            throw Uebersetze(anfrage, Lesefehlerart.Ungueltig, fehler);
+        }
+        catch (IOException fehler)
+        {
+            // Zurückgesetzt oder abgebrochen: der Client ist weg. Sonst ist der Rahmen kaputt, etwa eine überlaufende Chunk-Länge.
+            var hatAufgegeben = fehler is ConnectionResetException || anfrage.HttpContext.RequestAborted.IsCancellationRequested;
+            var art = Lesefehlerart.Ungueltig;
+            if (hatAufgegeben)
+            {
+                art = Lesefehlerart.Abbruch;
+            }
+
+            throw Uebersetze(anfrage, art, fehler);
+        }
+    }
+
+    // Nach einem Lesefehler liegt der Rest des Körpers noch auf der Leitung: die Antwort schließt die Verbindung (HTTP/1.1).
+    private static Koerperlesefehler Uebersetze(HttpRequest anfrage, Lesefehlerart art, Exception ursache)
+    {
+        var istEinsPunktEins = anfrage.Protocol == "HTTP/1.1";
+        if (istEinsPunktEins && !anfrage.HttpContext.Response.HasStarted)
+        {
+            anfrage.HttpContext.Response.Headers.Connection = "close";
+        }
+
+        return new Koerperlesefehler(art, ursache);
     }
 
     // Die einzige JSON-Tür der Wege (ADR-0052): null heißt 400 anfrage.ungueltig, auch bei ungültigem Unicode an irgendeiner Stelle.

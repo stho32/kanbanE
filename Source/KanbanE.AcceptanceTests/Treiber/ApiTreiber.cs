@@ -299,6 +299,8 @@ internal sealed class ApiTreiber
         return [.. bytes];
     }
 
+    public Task<SslStream> VerbindeRohAsync(TcpClient tcp, Uri adresse, CancellationToken ct) => VerbindeTlsAsync(tcp, adresse, ct);
+
     private async Task<SslStream> VerbindeTlsAsync(TcpClient tcp, Uri adresse, CancellationToken ct)
     {
         var caPfad = _stammzertifikatPfad ?? throw new InvalidOperationException("Die Test-CA fehlt.");

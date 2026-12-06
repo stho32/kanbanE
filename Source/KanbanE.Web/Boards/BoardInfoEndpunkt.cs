@@ -51,20 +51,7 @@ internal static class BoardInfoEndpunkt
             return WeiseAb(kontext, 415, "anfrage.kein-json");
         }
 
-        byte[]? bytes;
-        try
-        {
-            bytes = await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted, HoechstgroesseInByte);
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == 400)
-        {
-            return WeiseAb(kontext, 400, "anfrage.ungueltig");
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)
-        {
-            // Mindestrate des Transports unterschritten: der Rumpf kommt nicht mehr an, der Takt bleibt unberührt.
-            return WeiseAb(kontext, 408, "anfrage.zu-langsam");
-        }
+        var bytes = await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted, HoechstgroesseInByte);
 
         if (bytes is null)
         {

@@ -109,11 +109,11 @@ internal sealed class Rechteendpunkt(RechteLesen lesen, RechtSetzen setzen, Rech
 
             return new Rohkoerper.KoerperGelesen(bytes);
         }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)
+        catch (Koerperlesefehler fehler) when (fehler.Art == Lesefehlerart.ZuLangsam)
         {
             return new Rohkoerper.KoerperAbgewiesen("anfrage.zu-langsam");
         }
-        catch (BadHttpRequestException)
+        catch (Koerperlesefehler fehler) when (fehler.Art == Lesefehlerart.Ungueltig)
         {
             return new Rohkoerper.KoerperAbgewiesen("anfrage.ungueltig");
         }

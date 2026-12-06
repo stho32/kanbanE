@@ -274,7 +274,7 @@ public sealed class BoardInfoApiTests
         var statuszeile = await haengend;
 
         Assert.That(statuszeile, Does.StartWith("HTTP/1.1 408 "));
-        Assert.That(await board.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "board.info-abgewiesen" && zeile.Text("grund") == "anfrage.zu-langsam"), Is.True);
+        Assert.That(await board.ProtokollEnthaeltAsync(zeile => zeile.Ereignis == "anfrage.abgewiesen" && zeile.Text("grund") == "anfrage.zu-langsam"), Is.True);
         var konsole = board.Konsolenprotokoll();
         Assert.That(konsole.Where(zeile => zeile.Stufe == "Error"), Is.Empty);
         Assert.That(konsole.Any(zeile => zeile.Ereignis == "anfrage.fehlgeschlagen"), Is.False);

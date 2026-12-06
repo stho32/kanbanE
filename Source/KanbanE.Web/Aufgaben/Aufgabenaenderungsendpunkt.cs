@@ -48,19 +48,7 @@ internal static class Aufgabenaenderungsendpunkt
             return WeiseAb(kontext, 415, "anfrage.kein-json");
         }
 
-        byte[]? bytes;
-        try
-        {
-            bytes = await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted, HoechstgroesseInByte);
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status400BadRequest)
-        {
-            return WeiseAb(kontext, 400, "anfrage.ungueltig");
-        }
-        catch (BadHttpRequestException fehler) when (fehler.StatusCode == StatusCodes.Status408RequestTimeout)
-        {
-            return WeiseAb(kontext, 408, "anfrage.zu-langsam");
-        }
+        var bytes = await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted, HoechstgroesseInByte);
 
         if (bytes is null)
         {
