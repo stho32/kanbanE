@@ -57,5 +57,36 @@
     linkDomElement.append(zusatzDomElement);
   }
 
-  window.kanbanE.markdownSenke = { zeige: zeige, zeigeZeile: zeigeZeile, klartext: klartext };
+  function zeichneMitFokus(bereichDomElement, zeichne, findeErsatzziel) {
+    const fokus = merkeFokus(bereichDomElement);
+    zeichne();
+    if (fokus === null) return;
+
+    let zielDomElement = fokuszieleMitSchluessel(bereichDomElement, fokus.schluessel)[fokus.vorkommen];
+    if (zielDomElement === undefined) zielDomElement = findeErsatzziel();
+    if (zielDomElement === null) return;
+
+    zielDomElement.focus({ preventScroll: true });
+    zielDomElement.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function merkeFokus(bereichDomElement) {
+    const aktivDomElement = document.activeElement;
+    if (aktivDomElement === bereichDomElement || !bereichDomElement.contains(aktivDomElement)) return null;
+
+    const schluessel = inhaltsschluessel(aktivDomElement);
+    const vorkommen = fokuszieleMitSchluessel(bereichDomElement, schluessel).indexOf(aktivDomElement);
+    return { schluessel, vorkommen };
+  }
+
+  function fokuszieleMitSchluessel(bereichDomElement, schluessel) {
+    const kandidaten = bereichDomElement.querySelectorAll("a[href], .md-tab[tabindex], pre[tabindex]");
+    return Array.from(kandidaten).filter(kandidatDomElement => inhaltsschluessel(kandidatDomElement) === schluessel);
+  }
+
+  function inhaltsschluessel(zielDomElement) {
+    return JSON.stringify([zielDomElement.tagName, zielDomElement.getAttribute("href"), zielDomElement.textContent]);
+  }
+
+  window.kanbanE.markdownSenke = { zeige, zeigeZeile, klartext, zeichneMitFokus };
 }());
