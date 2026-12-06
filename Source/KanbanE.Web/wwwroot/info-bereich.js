@@ -68,6 +68,7 @@
   function schliesse() {
     if (sicht) sicht.schliesseStrom();
     sicht = null;
+    kanbanE.maskenbausteine.sperreBeimSenden(editor, false);
     schliesseLagemenue(false);
     knopf.hidden = true;
     bereich.hidden = true;
@@ -285,14 +286,14 @@
     feld.focus();
   }
 
-  function beendeEntwurf() {
+  function beendeEntwurf(mitFokus = true) {
     if (!sicht || !sicht.entwurf || sicht.entwurf.speichert) return;
     sicht.entwurf = null;
     feld.value = "";
     element("kopien").replaceChildren();
     kanbanE.tasten.schliesseFenster("info-editor");
     zeichneLesestand(sicht);
-    if (sicht.lage.sichtbar) bearbeiten.focus();
+    if (mitFokus && sicht.lage.sichtbar) bearbeiten.focus();
   }
 
   async function speichereEntwurf(erneut) {
@@ -311,6 +312,7 @@
       }, 15000);
       if (sicht !== kontext) return;
       entwurf.speichert = false;
+      kanbanE.maskenbausteine.sperreBeimSenden(editor, false);
       zeigeSchreibausgang(kontext, antwort);
     } finally {
       entwurf.speichert = false;
@@ -361,7 +363,7 @@
     zeichneEditor(entwurf);
     try {
       const gelesen = await holeAktuelleFassung(kontext, true);
-      if (gelesen && kontext.lage.sichtbar) feld.focus();
+      if (gelesen && darfEditorDenFokusUebernehmen()) feld.focus();
     } finally {
       entwurf.speichert = false;
       if (sicht === kontext && kontext.entwurf === entwurf) zeichneEditor(entwurf);
@@ -372,7 +374,7 @@
     if (zeigeAnmeldungBeiFehlenderSitzung(antwort)) return;
     if (istStand(antwort)) {
       uebernimmLesung(kontext, antwort);
-      beendeEntwurf();
+      beendeEntwurf(darfEditorDenFokusUebernehmen());
       return;
     }
     kontext.entwurf.konflikt = antwort.status === 409;
@@ -401,8 +403,12 @@
     meldung.classList.toggle("info-gedaempft", istGedaempft);
     element("schreibmeldung-titel").textContent = titel;
     element("schreibmeldung-text").textContent = text;
-    // Fokus bewusst auf die Meldung: sie scrollt in den Blick, und die nächste Taste trifft keine Aktion, die fremden Text ersetzt.
-    if (sicht && sicht.lage.sichtbar) meldung.focus();
+    if (darfEditorDenFokusUebernehmen()) meldung.focus();
+  }
+
+  function darfEditorDenFokusUebernehmen() {
+    const fokusDomElement = document.activeElement;
+    return sicht && sicht.lage.sichtbar && (editor.contains(fokusDomElement) || fokusDomElement === document.body);
   }
 
   function versteckeSchreibmeldung() {
@@ -410,11 +416,10 @@
   }
 
   function zeichneEditor(entwurf) {
-    feld.readOnly = entwurf.speichert;
+    kanbanE.maskenbausteine.sperreBeimSenden(editor, entwurf.speichert, true);
     speichern.hidden = entwurf.konflikt;
     neuenText.hidden = !entwurf.konflikt;
     meineFassung.hidden = !entwurf.konflikt;
-    for (const knopf of [speichern, neuenText, meineFassung, element("abbrechen")]) knopf.disabled = entwurf.speichert;
     speichern.textContent = "Speichern";
     meineFassung.textContent = "Meine Fassung speichern";
     if (entwurf.speichert) {
@@ -452,7 +457,7 @@
   function bindeTasten() {
     const tasten = kanbanE.tasten;
     tasten.registriere({ ort: "info-editor", kombination: "Escape", text: "Info-Bearbeitung abbrechen",
-      imEingabefeld: true, giltFuer: ziel => bereich.contains(ziel), aktion: beendeEntwurf });
+      imEingabefeld: true, giltFuer: ziel => bereich.contains(ziel), aktion: () => beendeEntwurf() });
     tasten.registriere({ ort: "info-lage", kombination: "Escape", text: "Lagemenü schließen",
       aktion: () => schliesseLagemenue(true) });
     for (const richtung of ["ArrowUp", "ArrowDown", "Home", "End"]) {
@@ -503,7 +508,7 @@
   window.addEventListener("resize", () => { if (sicht) zeichneLage(); });
   bearbeiten.addEventListener("click", beginneEntwurf);
   feld.addEventListener("input", zaehleEntwurf);
-  element("abbrechen").addEventListener("click", beendeEntwurf);
+  element("abbrechen").addEventListener("click", () => beendeEntwurf());
   element("kleiner").addEventListener("click", () => aendereGroesseUm(-GROESSENSCHRITT));
   element("groesser").addEventListener("click", () => aendereGroesseUm(GROESSENSCHRITT));
   neuenText.addEventListener("click", ladeNeuenText);
