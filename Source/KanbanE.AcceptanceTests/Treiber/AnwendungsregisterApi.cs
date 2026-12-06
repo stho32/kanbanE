@@ -128,8 +128,8 @@ internal sealed class AnwendungsregisterApi(Testinstanz instanz)
         var registerwege = await LiesRegisterwegeAsync();
         Assert.That(registerwege, Is.EquivalentTo(new[]
         {
-            ("GET", Pfad), ("POST", Pfad), ("PUT", Pfad + "/{kuerzel}"), ("DELETE", Pfad + "/{kuerzel}"),
-            ("GET", Pfad + "/{kuerzel}/kuerzel-folgen"), ("PUT", Pfad + "/{kuerzel}/kuerzel")
+            ("GET", Pfad), ("POST", Pfad), ("GET", Pfad + "/{kuerzel}"), ("PUT", Pfad + "/{kuerzel}"), ("DELETE", Pfad + "/{kuerzel}"),
+            ("PUT", Pfad + "/{kuerzel}/remotes"), ("GET", Pfad + "/{kuerzel}/kuerzel-folgen"), ("PUT", Pfad + "/{kuerzel}/kuerzel")
         }));
     }
 
@@ -141,6 +141,9 @@ internal sealed class AnwendungsregisterApi(Testinstanz instanz)
             ("GET", einzelweg + "/kuerzel-folgen", kuerzel => LiesKuerzelfolgenAsync(cookie, kuerzel, "ky"), 200, aktuell),
             ("PUT", einzelweg, kuerzel => AendereAsync(cookie, new(kuerzel, "Aktueller Name", null)), 200, aktuell),
             ("PUT", einzelweg + "/kuerzel", kuerzel => WechsleKuerzelAsync(cookie, kuerzel, "ky", "true"), 200, aktuell),
+            ("GET", einzelweg, kuerzel => instanz.SendeAsync(new(HttpMethod.Get, Einzelpfad(kuerzel), Cookie: cookie)), 200, "ky"),
+            ("PUT", einzelweg + "/remotes", kuerzel => instanz.SendeAsync(new(HttpMethod.Put, Einzelpfad(kuerzel) + "/remotes",
+                """{"remotes":[]}""", "application/json", cookie)), 200, "ky"),
             ("DELETE", einzelweg, kuerzel => EntferneAsync(cookie, kuerzel), 204, "ky")
         ];
         var registerwege = await LiesRegisterwegeAsync();

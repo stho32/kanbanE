@@ -181,7 +181,8 @@ internal static class Webanwendung
         new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);
         var anwendungen = new AnwendungRepository(konfiguration.Datenbank);
         var registerpflege = new AnwendungsregisterPflegen(anwendungen, TimeProvider.System, Log.Logger);
-        new Anwendungsendpunkt(new Anwendungsauskunft(anwendungen), registerpflege).Bilde(app);
+        var zuordnungen = new ZuordnungenSetzen(new ZuordnungRepository(konfiguration.Datenbank), Log.Logger);
+        new Anwendungsendpunkt(new Anwendungsauskunft(anwendungen), registerpflege, zuordnungen).Bilde(app);
         var remotes = new GitRemoteRepository(konfiguration.Datenbank);
         new Remoteendpunkt(new Remoteauskunft(remotes), new RemoteregisterPflegen(remotes, TimeProvider.System, Log.Logger)).Bilde(app);
         new Anwendungskuerzelendpunkt(new AnwendungskuerzelAendern(konfiguration.Datenbank, TimeProvider.System, Log.Logger)).Bilde(app);

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using KanbanE.BL.Anwendungsregister;
+using KanbanE.BL.Anwendungsregister.Remotes;
 using KanbanE.BL.Benutzer;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
@@ -9,7 +10,7 @@ using Serilog;
 
 namespace KanbanE.Web.Anwendungsregister;
 
-internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, AnwendungsregisterPflegen pflege)
+internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, AnwendungsregisterPflegen pflege, ZuordnungenSetzen zuordnen)
 {
     private const string Pfad = "/api/anwendungen";
     private const string Einzelpfad = Pfad + "/{kuerzel}";
@@ -17,13 +18,27 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     private const string KeinRecht = "recht.fehlt";
     private const string Kuerzelfehler = "anwendung.kuerzel-ungueltig";
     private const string Verwendet = "anwendung.verwendet";
+    private const string Zuordnungsfehler = "anfrage.ungueltig | " + Kuerzelfehler + " | anwendung.pfad-ungueltig | anwendung.remote-doppelt | " +
+        "anwendung.klonquelle-ungueltig | anwendung.remote-unbekannt | anwendung.zuordnungen-zu-viele";
+    private const string Zweck = " Die Klon-Adresse ist die Basis des Remotes plus der Pfad der Zuordnung; aufgerufen wird sie als git clone -- <klonAdresse> mit " +
+        "dem eigenen Schlüssel des Agenten, kanbanE ruft sie nie auf. Mit API-Key fehlt die Notiz (repository).";
     private const string Eingabefehler =
         "anfrage.ungueltig | " + Kuerzelfehler + " | anwendung.name-ungueltig | anwendung.repository-ungueltig";
 
     public void Bilde(IEndpointRouteBuilder app)
     {
-        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync)
-            .Beschreibe("Listet die registrierten Anwendungen nach Kürzel.").Produces<AnwendungslisteAntwort>();
+        app.MapGet(Pfad, (Func<HttpContext, Task<IResult>>)LiesAsync).AuchMitKey()
+            .Beschreibe("Listet die registrierten Anwendungen nach Kürzel, je mit Klon-Adresse (klonAdresse) und Zuordnungen (remotes) zu den Git-Remotes." + Zweck)
+            .Produces<AnwendungslisteAntwort>();
+        app.MapGet(Einzelpfad, (Func<HttpContext, string, Task<IResult>>)LiesEineAsync).AuchMitKey()
+            .Beschreibe("Liest eine Anwendung mit Klon-Adresse (klonAdresse) und Zuordnungen (remotes)." + Zweck)
+            .Produces<Anwendungsansicht>().Fehler(400, Kuerzelfehler).Fehler(404, Unbekannt);
+        app.MapPut(Einzelpfad + "/remotes", (Func<HttpContext, string, Task<IResult>>)SetzeRemotesAsync)
+            .Beschreibe("Ersetzt als Superadmin mit Sitzung alle Zuordnungen einer Anwendung zu Git-Remotes in einer Transaktion: je Eintrag das Kürzel des Remotes, " +
+                "der Pfad und klonenVon; höchstens ein Pfad je Remote, bei mindestens einem Eintrag genau eine Klonquelle, eine leere Liste ist gültig." + Zweck)
+            .BeschreibeKoerper<ZuordnungenKoerper>().Produces<Anwendungsansicht>()
+            .Fehler(400, Zuordnungsfehler).Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich").Fehler(404, Unbekannt)
+            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
                 .Beschreibe("Trägt als Superadmin eine Anwendung ein; auch frühere Kürzel bleiben vergeben.")
                 .BeschreibeKoerper<AnwendungAnlegenKoerper>().Produces<Anwendung>(201))
@@ -43,10 +58,129 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
 
     private async Task<IResult> LiesAsync(HttpContext kontext)
     {
-        var anwendungen = await auskunft.LiesAsync(kontext.RequestAborted);
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var anwendungen = await auskunft.LiesAnsichtenAsync(kontext.RequestAborted);
         kontext.Response.Headers.CacheControl = "no-cache";
         kontext.Response.Headers.Vary = "Cookie";
-        return Results.Ok(new AnwendungslisteAntwort([.. anwendungen]));
+        if (DarfNotizSehen(benutzer))
+        {
+            return Results.Ok(new AnwendungslisteAntwort(anwendungen));
+        }
+
+        return Results.Ok(new SchluesselListeAntwort([.. anwendungen.Select(FuerKey)]));
+    }
+
+    private async Task<IResult> LiesEineAsync(HttpContext kontext, string kuerzel)
+    {
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var ergebnis = await auskunft.LiesAnsichtAsync(kuerzel, kontext.RequestAborted);
+        if (ergebnis.Fehlercode is { } fehler)
+        {
+            return Abweisen(kontext, fehler, StatusFuer(fehler));
+        }
+
+        kontext.Response.Headers.CacheControl = "no-cache";
+        kontext.Response.Headers.Vary = "Cookie";
+        if (DarfNotizSehen(benutzer))
+        {
+            return Results.Ok(ergebnis.Anwendung);
+        }
+
+        return Results.Ok(FuerKey(ergebnis.Anwendung!));
+    }
+
+    // Die Notiz (Repository-Text) hat keine Zugangsdaten-Regel und kann ein altes Passwort tragen: sie geht nur an die Sitzung. Ein Key, auch ein
+    // unbekannter Zugang, bekommt sie nie (PO 2026-12-03, Angriffsmatrix I0202 E1, L3); es gibt keinen Zweig, der auf die Sitzung fällt.
+    private static bool DarfNotizSehen(AngemeldeterBenutzer benutzer) => benutzer.Zugang == Zugangsart.Sitzung;
+
+    private static SchluesselAnwendung FuerKey(Anwendungsansicht ansicht) =>
+        new(ansicht.Kuerzel, ansicht.Name, ansicht.KlonAdresse, ansicht.Remotes);
+
+    private async Task<IResult> SetzeRemotesAsync(HttpContext kontext, string kuerzel)
+    {
+        var benutzer = Anmeldepflicht.BenutzerAus(kontext);
+        var darfPflegen = Instanzrecht.DarfRemotesPflegen(benutzer);
+        if (!darfPflegen)
+        {
+            return Abweisen(kontext, KeinRecht, StatusCodes.Status403Forbidden);
+        }
+
+        var istJson = Jsonanfrage.IstJson(kontext.Request.ContentType);
+        if (!istJson)
+        {
+            return Abweisen(kontext, "anfrage.kein-json", StatusCodes.Status415UnsupportedMediaType);
+        }
+
+        var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
+        if (inhalt is null)
+        {
+            return Abweisen(kontext, "anfrage.zu-gross", StatusCodes.Status413PayloadTooLarge);
+        }
+
+        var liste = LiesZuordnungen(inhalt);
+        if (liste is null)
+        {
+            return Abweisen(kontext, "anfrage.ungueltig", StatusCodes.Status400BadRequest);
+        }
+
+        var ergebnis = await zuordnen.SetzeAsync(benutzer, kuerzel, liste, kontext.RequestAborted);
+        if (ergebnis.Fehlercode is { } fehler)
+        {
+            return Abweisen(kontext, fehler, StatusFuer(fehler));
+        }
+
+        return Results.Ok(ergebnis.Anwendung);
+    }
+
+    // Genau ein Feld „remotes“ mit einer Liste; jeder Eintrag ein Objekt mit genau den drei Feldern, jedes einmal und vom richtigen Typ (ein
+    // doppelter Schlüssel zählt als viertes Feld). Die Regeln über die Liste und die Werte prüft der Interactor, bevor er die Datenbank berührt.
+    private static List<Zuordnungseingabe>? LiesZuordnungen(byte[] inhalt)
+    {
+        using var objekt = Jsonanfrage.LiesObjekt(inhalt);
+        if (objekt is null)
+        {
+            return null;
+        }
+
+        var hatNurDasFeld = objekt.RootElement.EnumerateObject().Count() == 1;
+        var hatListe = objekt.RootElement.TryGetProperty("remotes", out var feld) && feld.ValueKind == JsonValueKind.Array;
+        if (!hatNurDasFeld || !hatListe)
+        {
+            return null;
+        }
+
+        var liste = new List<Zuordnungseingabe>();
+        foreach (var eintrag in feld.EnumerateArray())
+        {
+            var zuordnung = LiesEintrag(eintrag);
+            if (zuordnung is null)
+            {
+                return null;
+            }
+
+            liste.Add(zuordnung);
+        }
+
+        return liste;
+    }
+
+    private static Zuordnungseingabe? LiesEintrag(JsonElement eintrag)
+    {
+        var hatDreiFelder = eintrag.ValueKind == JsonValueKind.Object && eintrag.EnumerateObject().Count() == 3;
+        if (!hatDreiFelder)
+        {
+            return null;
+        }
+
+        var hatRemote = eintrag.TryGetProperty("remote", out var remote) && remote.ValueKind == JsonValueKind.String;
+        var hatPfad = eintrag.TryGetProperty("pfad", out var pfad) && pfad.ValueKind == JsonValueKind.String;
+        var hatKlonquelle = eintrag.TryGetProperty("klonenVon", out var klon) && klon.ValueKind is JsonValueKind.True or JsonValueKind.False;
+        if (!hatRemote || !hatPfad || !hatKlonquelle)
+        {
+            return null;
+        }
+
+        return new Zuordnungseingabe(remote.GetString()!, pfad.GetString()!, klon.GetBoolean());
     }
 
     private Task<IResult> LegeAnAsync(HttpContext kontext) =>
@@ -152,7 +286,8 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
         KeinRecht => StatusCodes.Status403Forbidden,
         Unbekannt => StatusCodes.Status404NotFound,
         "anwendung.kuerzel-vergeben" or "anwendung.name-vergeben" or "anwendung.zu-viele" or Verwendet => StatusCodes.Status409Conflict,
-        Kuerzelfehler or "anwendung.name-ungueltig" or "anwendung.repository-ungueltig" => StatusCodes.Status400BadRequest,
+        Kuerzelfehler or "anwendung.name-ungueltig" or "anwendung.repository-ungueltig" or "anwendung.pfad-ungueltig" or "anwendung.remote-doppelt" or
+            "anwendung.klonquelle-ungueltig" or "anwendung.remote-unbekannt" or "anwendung.zuordnungen-zu-viele" => StatusCodes.Status400BadRequest,
         _ => throw new ArgumentOutOfRangeException(nameof(fehler), fehler, "Kein HTTP-Status für diese Abweisung.")
     };
 
@@ -170,7 +305,12 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     }
 
     private sealed record Verwendungsantwort(string Fehler, int Aufgaben);
-    private sealed record AnwendungslisteAntwort(IReadOnlyList<Anwendung> Anwendungen);
+    private sealed record AnwendungslisteAntwort(IReadOnlyList<Anwendungsansicht> Anwendungen);
+    private sealed record SchluesselListeAntwort(IReadOnlyList<SchluesselAnwendung> Anwendungen);
+    private sealed record SchluesselAnwendung(string Kuerzel, string Name, string? KlonAdresse, IReadOnlyList<Zuordnung> Remotes);
+    private sealed record ZuordnungenKoerper([property: JsonRequired] IReadOnlyList<ZuordnungKoerper> Remotes);
+    private sealed record ZuordnungKoerper([property: JsonRequired] string Remote, [property: JsonRequired] string Pfad,
+        [property: JsonRequired] bool KlonenVon);
     private sealed record AnwendungAnlegenKoerper([property: JsonRequired] string Kuerzel,
         [property: JsonRequired] string Name, string? Repository = null);
     private sealed record AnwendungAendernKoerper([property: JsonRequired] string Name, string? Repository = null);

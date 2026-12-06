@@ -21,6 +21,10 @@ internal sealed class Remotepflege(BenutzerAnlegen instanz) : IAsyncDisposable
 
     internal RemotesApi Api => _api;
 
+    internal ZuordnungenApi Zuordnungen { get; } = new(instanz.Instanz);
+
+    internal AnwendungsregisterApi Anwendungen { get; } = new(instanz.Instanz);
+
     internal BenutzerAnlegen Welt => instanz;
 
     public static async Task<Remotepflege> GegebenEingerichteteInstanzAsync() =>
@@ -39,6 +43,21 @@ internal sealed class Remotepflege(BenutzerAnlegen instanz) : IAsyncDisposable
             var antwort = await _api.LegeAnAsync(Superadmin, remote);
             Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
         }
+    }
+
+    public async Task LegeAnwendungenAnAsync(params Anwendungszeile[] anwendungen)
+    {
+        foreach (var anwendung in anwendungen)
+        {
+            var antwort = await Anwendungen.LegeAnAsync(Superadmin, anwendung);
+            Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        }
+    }
+
+    public async Task SetzeZuordnungenAsync(string anwendung, params Zuordnungszeile[] liste)
+    {
+        var antwort = await Zuordnungen.SetzeAsync(Superadmin, anwendung, liste);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
     }
 
     public async Task ErwarteRegisterAsync(string? cookie, string? autorisierung, params Remotezeile[] erwartet)

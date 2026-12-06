@@ -542,17 +542,19 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("PUT", KlassenApi.Einzelroute),
                 () => (KlassenApi.Pfad + "/probe", """{"bezeichnung":"Geänderte Probe","farbe":"blue"}"""),
                 [("bezeichnung", Einzeilig), ("farbe", Form)]);
-            yield return new(("POST", "/api/anwendungen"), () => ("/api/anwendungen", """{"kuerzel":"probe","name":"Probe"}"""),
-                [("kuerzel", Form), ("name", Einzeilig), ("repository", Einzeilig)]);
-            yield return new(("PUT", "/api/anwendungen/{kuerzel}"), () => ("/api/anwendungen/probe", """{"name":"Geänderte Probe"}"""),
-                [("name", Einzeilig), ("repository", Einzeilig)]);
-            yield return new(("PUT", "/api/anwendungen/{kuerzel}/kuerzel"),
-                () => ("/api/anwendungen/probe/kuerzel", """{"neu":"probe2","bestaetigt":true}"""), [("neu", Form)]);
             yield return new(("POST", RemotesApi.Pfad), () => (RemotesApi.Pfad, """{"kuerzel":"probe","name":"Probe","basis":"ssh://probe/git/"}"""),
                 [("kuerzel", Form), ("name", Einzeilig), ("basis", Form)]);
             yield return new(("PUT", RemotesApi.Pfad + "/{kuerzel}"),
                 () => (RemotesApi.Einzelpfad("probe"), """{"kuerzel":"probe","name":"Geänderte Probe","basis":"ssh://probe/git2/"}"""),
                 [("kuerzel", Form), ("name", Einzeilig), ("basis", Form)]);
+            yield return new(("POST", "/api/anwendungen"), () => ("/api/anwendungen", """{"kuerzel":"probe","name":"Probe"}"""),
+                [("kuerzel", Form), ("name", Einzeilig), ("repository", Einzeilig)]);
+            yield return new(("PUT", "/api/anwendungen/{kuerzel}"), () => ("/api/anwendungen/probe", """{"name":"Geänderte Probe"}"""),
+                [("name", Einzeilig), ("repository", Einzeilig)]);
+            yield return new(("PUT", "/api/anwendungen/{kuerzel}/remotes"),
+                () => ("/api/anwendungen/probe/remotes", """{"remotes":[{"remote":"probe","pfad":"a.git","klonenVon":true}]}"""), []);
+            yield return new(("PUT", "/api/anwendungen/{kuerzel}/kuerzel"),
+                () => ("/api/anwendungen/probe/kuerzel", """{"neu":"probe2","bestaetigt":true}"""), [("neu", Form)]);
             yield return new(("PUT", BeschreibungApi.Passwortweg),
                 () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""),
                 [("bisheriges", Geheim), ("neues", Geheim)]);
