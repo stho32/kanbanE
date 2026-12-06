@@ -42,6 +42,21 @@ internal static class Personenbestand
         return datenbank;
     }
 
+    // Die sechs Personen mit den Zuständen der Anmeldungen aus R00093: `sa` ist Superadmin, `jb` muss sein Passwort ändern, `al` ist gelöscht.
+    public static async Task<Testdatenbank> MitDenSechsPersonenUndIhrenAnmeldungenAsync()
+    {
+        var datenbank = await MitDenSechsPersonenAsync();
+        await using var verbindung = new SqlConnection(datenbank.Verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            UPDATE dbo.Benutzer SET IstSuperadmin = 1 WHERE Anmeldename = N'superadmin';
+            UPDATE dbo.Benutzer SET MussPasswortAendern = 1 WHERE Anmeldename = N'jbauer';
+            """;
+        await befehl.ExecuteNonQueryAsync();
+        return datenbank;
+    }
+
     // Dazu zwei stillgelegte Personen ohne Benutzer: der Agent `agalt` und der Mensch `pkalt`; beide gehören nur zu „Stillgelegte“ (8 = 3 + 1 + 1 + 3).
     public static async Task<Testdatenbank> MitDenAchtPersonenAsync()
     {

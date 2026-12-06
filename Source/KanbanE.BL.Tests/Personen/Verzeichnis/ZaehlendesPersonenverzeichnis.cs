@@ -21,7 +21,7 @@ internal sealed class ZaehlendesPersonenverzeichnis : IPersonenverzeichnis
     {
         Lesezugriffe++;
         LetzteForm = form;
-        return Task.FromResult(new Personenseite(_zeilen, _zeilen.Length, new Lesezaehlung(2, _zeilen.Length + 1)));
+        return Task.FromResult(new Personenseite(_zeilen, Enumerable.Range(1, _zeilen.Length), _zeilen.Length, new Lesezaehlung(2, _zeilen.Length + 1)));
     }
 
     public Task<Personensuchzeilen> SucheAsync(string suchtext, int hoechstensZeilen, CancellationToken ct)

@@ -16,6 +16,7 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
     // Suchtext als Parameter in CHARINDEX statt LIKE: %, _ und [ bleiben gewöhnliche Zeichen. Ob gesucht wird, entscheidet
     // @MitSuchtext, nicht ein Vergleich mit N'': ein Zeichen ohne Kollationsgewicht (U+2060) wäre dort gleich leer.
     // Die vier Filter zerlegen die Menge (@Filter 1 bis 4): jede Person steht in genau einem, „Alle“ (0) zeigt alle.
+    // Der Filter endet mitten in der Suchbedingung: die Zweige schließen sie je für sich — der Anmeldename steht nur im Zweig des Superadmin (Matrix I0233 S1).
     private const string Filter = """
          WHERE (@Art = 0
              OR p.Art = @Art)
@@ -37,11 +38,17 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
                  AND p.StillgelegtAm IS NOT NULL))
            AND (@MitSuchtext = 0
              OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
-             OR CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) > 0)
+             OR CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) > 0
         """;
 
-    private const string LiesListenseite = """
-        SELECT p.Kuerzel, p.Name, p.Art,
+    private const string SucheEndetBeiNameUndKuerzel = "        )";
+
+    private const string SucheEndetBeimAnmeldenamen = """
+             OR CHARINDEX(@Suchtext, b.Anmeldename COLLATE Latin1_General_100_CI_AS_SC) > 0)
+        """;
+
+    private const string Listenkopf = """
+        SELECT p.Id, p.Kuerzel, p.Name, p.Art,
                CAST(CASE
                         WHEN b.Id IS NULL
                         THEN 0
@@ -54,18 +61,28 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
                END AS Zustand
           FROM dbo.Person p
           LEFT JOIN dbo.Benutzer b ON b.PersonId = p.Id
-        """ + "\n" + Filter + "\n" + """
+        """;
+
+    private const string Listenende = """
          ORDER BY p.Name    COLLATE Latin1_General_100_CI_AS_SC,
                   p.Kuerzel COLLATE Latin1_General_100_BIN2
         OFFSET @Ueberspringen ROWS
          FETCH NEXT @ProSeite ROWS ONLY;
         """;
 
-    private const string ZaehleListe = """
+    private const string ZaehleKopf = """
         SELECT COUNT(*)
           FROM dbo.Person p
           LEFT JOIN dbo.Benutzer b ON b.PersonId = p.Id
-        """ + "\n" + Filter + ";";
+        """;
+
+    private const string LiesListenseite = Listenkopf + "\n" + Filter + "\n" + SucheEndetBeiNameUndKuerzel + "\n" + Listenende;
+
+    private const string ZaehleListe = ZaehleKopf + "\n" + Filter + "\n" + SucheEndetBeiNameUndKuerzel + ";";
+
+    private const string LiesListenseiteMitAnmeldenamensuche = Listenkopf + "\n" + Filter + "\n" + SucheEndetBeimAnmeldenamen + "\n" + Listenende;
+
+    private const string ZaehleListeMitAnmeldenamensuche = ZaehleKopf + "\n" + Filter + "\n" + SucheEndetBeimAnmeldenamen + ";";
 
     // Kürzel bestehen nur aus Kleinbuchstaben und Ziffern: der Anfang wird binär mit dem invariant kleingeschriebenen Suchtext verglichen.
     private const string SucheKuerzelOderName = """
@@ -102,7 +119,8 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
             new("@Filter", FilterAlsZahl(form.Filter)),
             new("@Ueberspringen", form.Ueberspringen), new("@ProSeite", form.ProSeite)
         ];
-        return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => LiesSeiteMitGesamtzahlAsync(sql, parameter, ct), ct);
+        var (liesSeite, zaehle) = AbfragenFuer(form.Suchbereich);
+        return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => LiesSeiteMitGesamtzahlAsync(sql, liesSeite, zaehle, parameter, ct), ct);
     }
 
     public Task<Personensuchzeilen> SucheAsync(string suchtext, int hoechstensZeilen, CancellationToken ct)
@@ -113,6 +131,14 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
         ];
         return _sql.MitVerbindungAsync(verbindungszeichenfolge, sql => SucheGezaehltAsync(sql, parameter, ct), ct);
     }
+
+    // Kein Zweig fällt auf einen Vorgabewert: ein unbekannter Suchbereich bricht ab, statt den Anmeldenamen zu öffnen.
+    private static (string LiesSeite, string Zaehle) AbfragenFuer(Suchbereich suchbereich) => suchbereich switch
+    {
+        Suchbereich.NameUndKuerzel => (LiesListenseite, ZaehleListe),
+        Suchbereich.NameKuerzelUndAnmeldename => (LiesListenseiteMitAnmeldenamensuche, ZaehleListeMitAnmeldenamensuche),
+        _ => throw new ArgumentOutOfRangeException(nameof(suchbereich), suchbereich, "Unbekannter Suchbereich der Personenliste.")
+    };
 
     private static byte ArtAlsZahl(Personenart? art)
     {
@@ -134,13 +160,14 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
         _ => throw new ArgumentOutOfRangeException(nameof(filter), filter, "Unbekannter Filter der Personenliste.")
     };
 
-    private static async Task<Personenseite> LiesSeiteMitGesamtzahlAsync(SqlVerbindung sql, Abfrageparameter[] parameter, CancellationToken ct)
+    private static async Task<Personenseite> LiesSeiteMitGesamtzahlAsync(SqlVerbindung sql, string liesSeite, string zaehle, Abfrageparameter[] parameter,
+        CancellationToken ct)
     {
         sql.ZaehleGelieferteZeilen();
-        var zeilen = await sql.LiesAsync(LiesListenseite, parameter, LiesPersonenzeile, ct);
-        var gesamt = await sql.LiesAsync(ZaehleListe, parameter, leser => leser.GetInt32(0), ct);
+        var gelesen = await sql.LiesAsync(liesSeite, parameter, LiesPersonenzeile, ct);
+        var gesamt = await sql.LiesAsync(zaehle, parameter, leser => leser.GetInt32(0), ct);
         var lesezaehlung = new Lesezaehlung(sql.GelieferteAbfragen(), sql.GelieferteZeilen());
-        return new Personenseite(zeilen, gesamt.Single(), lesezaehlung);
+        return new Personenseite(gelesen.Select(zeile => zeile.Zeile), gelesen.Select(zeile => zeile.PersonId), gesamt.Single(), lesezaehlung);
     }
 
     private static async Task<Personensuchzeilen> SucheGezaehltAsync(SqlVerbindung sql, Abfrageparameter[] parameter, CancellationToken ct)
@@ -151,8 +178,9 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
         return new Personensuchzeilen(treffer, lesezaehlung);
     }
 
-    private static Personenzeile LiesPersonenzeile(SqlDataReader leser) =>
-        new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2), leser.GetBoolean(3), (Personenzustand)leser.GetInt32(4));
+    private static (Personenzeile Zeile, int PersonId) LiesPersonenzeile(SqlDataReader leser) =>
+        (new Personenzeile(leser.GetString(1), leser.GetString(2), (Personenart)leser.GetByte(3), leser.GetBoolean(4), (Personenzustand)leser.GetInt32(5)),
+            leser.GetInt32(0));
 
     private static Personentreffer LiesPersonentreffer(SqlDataReader leser) =>
         new(leser.GetString(0), leser.GetString(1), (Personenart)leser.GetByte(2), leser.GetBoolean(3));

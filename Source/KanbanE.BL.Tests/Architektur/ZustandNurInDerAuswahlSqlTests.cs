@@ -21,7 +21,7 @@ public class ZustandNurInDerAuswahlSqlTests
     {
         ["PersonenverzeichnisRepository.cs/SucheKuerzelOderName"] = Verwendung.AuswahlMitFilter,
         ["PersonenRepository.cs/LiesPersonenZuKuerzeln"] = Verwendung.AuswahlLiefertStillgelegteAlsListe,
-        ["PersonenverzeichnisRepository.cs/LiesListenseite"] = Verwendung.NenntNurDenZustand,
+        ["PersonenverzeichnisRepository.cs/Listenkopf"] = Verwendung.NenntNurDenZustand,
         ["PersonenRepository.Zustand.cs/SperrePersonNachKuerzel"] = Verwendung.NenntNurDenZustand,
         // Die Seite „Benutzer“ (R00093): die vier Filter zerlegen die Liste nur, wenn der Nutzer einen wählt; „Alle“ (@Filter = 0) zeigt auch Stillgelegte.
         ["PersonenverzeichnisRepository.cs/Filter"] = Verwendung.ListenfilterNachWahl,
