@@ -124,6 +124,7 @@ public class StartausgangTests
 
         Assert.That((int)ausgang.Code, Is.EqualTo(code));
         Assert.That(ausgang.Zeile, Is.EqualTo($"kanbanE: Start verweigert ({code}): Konkrete Ursache"));
+        Assert.That(ausgang.Portdiagnose, Is.Null, "Nur Portverweigerungen mit Quelle tragen eine Portdiagnose.");
     }
 
     [Test]
@@ -135,6 +136,7 @@ public class StartausgangTests
         var ausgang = Startausgang.Abbilden(fehler);
 
         Assert.That((int)ausgang.Code, Is.EqualTo(1));
+        Assert.That(ausgang.Portdiagnose, Is.Null);
         Assert.That(ausgang.Zeile, Does.Match(@"\AkanbanE: Start verweigert \(1\): [^\r\n]+\z"));
         Assert.That(ausgang.Zeile, Does.Not.Contain("Passwort"));
         Assert.That(ausgang.Zeile, Does.Not.Contain(nameof(InvalidOperationException)));

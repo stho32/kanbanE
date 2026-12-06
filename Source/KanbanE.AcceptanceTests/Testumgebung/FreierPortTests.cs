@@ -155,6 +155,15 @@ public sealed class FreierPortTests
     }
 
     [Test]
+    public void Wenn_ein_Testport_gebunden_wird_dann_kommt_er_aus_dem_Testbereich_und_bleibt_gesperrt()
+    {
+        using var belegung = Testport.Binde();
+
+        Assert.That(belegung.Nummer, Is.InRange(20000, 29999));
+        Assert.Throws<InvalidOperationException>(() => FreierPort.Reserviere(KurzlebigePorts, [belegung.Nummer]));
+    }
+
+    [Test]
     public void Wenn_der_kurzlebige_Bereich_ueberlappt_dann_nennt_die_Absage_beide_Bereiche()
     {
         var fehler = Assert.Throws<InvalidOperationException>(() =>

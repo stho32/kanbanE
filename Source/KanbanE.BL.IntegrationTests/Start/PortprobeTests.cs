@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.BL.Start;
 
 namespace KanbanE.BL.IntegrationTests.Start;
@@ -13,8 +14,10 @@ public class PortprobeTests
     [Platform("Linux")]
     public void Wenn_eine_Seite_zuerst_schliesst_dann_hat_der_Server_nur_beim_aktiven_Schliessen_einen_TimeWait_Rest(bool serverSchliesstZuerst)
     {
-        var port = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst);
+        using var rest = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst);
+        var port = rest.Port;
 
+        Assert.That(port, Is.InRange(20000, 29999).And.Not.AnyOf(46767, 46780), "Testport liegt im reservierten Pool, nie auf Board- oder Demo-Port");
         Assert.That(TcpVerbindungsrest.HatTimeWait(port), Is.EqualTo(serverSchliesstZuerst), $"Lokaler Port {port}");
         Assert.That(TcpVerbindungsrest.HatListener(port), Is.False, $"Lokaler Port {port}");
     }
@@ -26,7 +29,8 @@ public class PortprobeTests
     [Platform("Linux")]
     public void Wenn_nur_TimeWait_am_Port_liegt_dann_bindet_die_Vorprobe_trotzdem(string adresse)
     {
-        var port = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst: true);
+        using var rest = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst: true);
+        var port = rest.Port;
         var vorprobe = new Startvoraussetzungen(new Portprobe());
         PruefeTimeWaitOhneListener(port);
 
@@ -40,7 +44,8 @@ public class PortprobeTests
     public void Wenn_zusaetzlich_zum_TimeWait_Rest_ein_Listener_lauscht_dann_verweigert_die_Vorprobe_den_Start()
     {
         const string adresse = "127.0.0.1";
-        var port = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst: true);
+        using var rest = TcpVerbindungsrest.Erzeuge(serverSchliesstZuerst: true);
+        var port = rest.Port;
         PruefeTimeWaitOhneListener(port);
         using var listener = new TcpListener(IPAddress.Loopback, port);
         listener.Start();
@@ -58,9 +63,10 @@ public class PortprobeTests
     public void Wenn_ein_Listener_den_Port_haelt_dann_traegt_die_Startverweigerung_die_Vorprobendiagnose()
     {
         const string adresse = "127.0.0.1";
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        using var reservierung = FreierPort.Ermittle();
+        var port = reservierung.Nummer;
+        using var listener = new TcpListener(IPAddress.Loopback, port);
         listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
         using var zweiterSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         var bindefehler = Assert.Throws<SocketException>(() => zweiterSocket.Bind(listener.LocalEndpoint));
         var vorprobe = new Startvoraussetzungen(new Portprobe());
@@ -78,9 +84,10 @@ public class PortprobeTests
     [TestCase("localhost")]
     public void Wenn_ein_IPv4_Listener_den_Port_haelt_dann_weist_die_Vorprobe_die_passende_Bindung_ab(string adresse)
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        using var reservierung = FreierPort.Ermittle();
+        var port = reservierung.Nummer;
+        using var listener = new TcpListener(IPAddress.Loopback, port);
         listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
 
         var fehler = Assert.Throws<StartVerweigertException>(() => new Startvoraussetzungen(new Portprobe()).Pruefe(adresse, port));
 
@@ -94,9 +101,10 @@ public class PortprobeTests
         var rechnername = Dns.GetHostName();
         var istAufloesbar = Dns.GetHostAddresses(rechnername).Length > 0;
         Assume.That(istAufloesbar, "Der Rechnername ist auf diesem Rechner nicht auflösbar.");
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        using var reservierung = FreierPort.Ermittle();
+        var port = reservierung.Nummer;
+        using var listener = new TcpListener(IPAddress.Loopback, port);
         listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
 
         var fehler = Assert.Throws<StartVerweigertException>(() => new Startvoraussetzungen(new Portprobe()).Pruefe(rechnername, port));
 
@@ -106,10 +114,8 @@ public class PortprobeTests
     [Test]
     public void Wenn_der_Port_frei_ist_dann_gibt_die_Vorprobe_ihn_sofort_wieder_frei()
     {
-        using var ersterListener = new TcpListener(IPAddress.Loopback, 0);
-        ersterListener.Start();
-        var port = ((IPEndPoint)ersterListener.LocalEndpoint).Port;
-        ersterListener.Stop();
+        using var reservierung = FreierPort.Ermittle();
+        var port = reservierung.Nummer;
 
         new Startvoraussetzungen(new Portprobe()).Pruefe("127.0.0.1", port);
 

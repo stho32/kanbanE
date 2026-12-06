@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Compile Include="../KanbanE.BL.Tests/Aufgaben/Aendern/Labelpaare.cs" Link="Aufgaben/Aendern/Labelpaare.cs" />
+    <Compile Include="../KanbanE.AcceptanceTests/Testumgebung/FreierPort.cs" Link="Start/FreierPort.cs" />
   </ItemGroup>
 
   <ItemGroup>
