@@ -1113,3 +1113,6 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-06 | #232 | Entwicklertest | entwicklertester | bestanden | 21 min | opencode · openai/gpt-6.2-sol · Lauf 232-entwicklertester-1 · 1,28 $ · Karte gesamt 13,06 $ |
 | 2026-12-06 | #238 | Nacharbeit | entwickler | befund | 41 min | claude · sonnet · Lauf 238-entwickler-3 |
 | 2026-12-06 | #238 | Nacharbeit | entwickler | bestanden | 3 min | claude · sonnet · Lauf 238-entwickler-4 |
+| 2026-12-06 | #241 | Entwicklung | entwickler | bestanden | 13 min | claude · sonnet · Lauf 241-entwickler-1 |
+| 2026-12-06 | #238 | Auto-Reviews | code-reviewer | bestanden | 23 min | opencode · openai/gpt-6.2-sol · Lauf 238-code-reviewer-3 · 1,22 $ · Karte gesamt 9,93 $ |
+| 2026-12-06 | #241 | Auto-Reviews | code-reviewer | bestanden | 15 min | opencode · openai/gpt-6.2-sol · Lauf 241-code-reviewer-1 · 1,65 $ · Karte gesamt 1,65 $ |
