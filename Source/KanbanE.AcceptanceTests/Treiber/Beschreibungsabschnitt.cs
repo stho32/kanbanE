@@ -120,6 +120,22 @@ internal sealed class Beschreibungsabschnitt(IPage seite)
 
     public Task FokussiereDenStiftAsync() => Stift.FocusAsync();
 
+    public async Task TabbtZumZweitenDokuLinkUeberBeideHuellenAsync()
+    {
+        await FokussiereDenStiftAsync();
+        foreach (var fokus in new[] { "a:Limits (öffnet in einem neuen Tab)", "region:Tabelle",
+            "a:Doku (öffnet in einem neuen Tab)", "region:Codeblock", "a:Doku (öffnet in einem neuen Tab)" })
+        {
+            await DrueckeAsync("Tab");
+            Assert.That(await FokusAsync(), Is.EqualTo(fokus));
+        }
+        await ZeigtFokusAufZweitemDokuLinkAsync();
+    }
+
+    public Task ZeigtFokusAufZweitemDokuLinkAsync() => Assertions.Expect(
+        Abschnitt.GetByRole(AriaRole.Link, new() { Name = "Doku (öffnet in einem neuen Tab)", Exact = true }).Nth(1))
+        .ToBeFocusedAsync();
+
     // Rolle bzw. Element und Name des fokussierten Elements; „(unsichtbar)“, wenn kein Fokusrahmen gezeichnet ist, „(außerhalb)“ außerhalb des Fensters.
     public async Task<string> FokusAsync() => await seite.EvaluateAsync<string>("""
         () => {

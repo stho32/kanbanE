@@ -275,8 +275,14 @@ muster = "Source/KanbanE.Web/wwwroot/info-*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfoLageImBrowserTests", "BoardInfoTastaturImBrowserTests"]
 zusatz = ["node --test Werkzeuge/Tests/info-lage.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Boardinfo.Tastatur.cs"
+wirkung = "thema"
+thema = "Boards"
+flaeche = "browser"
+direkt = ["BoardInfoTastaturImBrowserTests"]
 [[regeln]]
 muster = "Werkzeuge/Tests/info-lage.test.cjs"
 wirkung = "kern"
@@ -293,7 +299,7 @@ muster = "Source/KanbanE.Web/wwwroot/markdown-senke.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "TeilaufgabenImBrowserTests"]
+direkt = ["BoardInfoImBrowserTests", "HtmlSenkenTests", "BeschreibungImBrowserTests", "KommentareImBrowserTests", "TeilaufgabenImBrowserTests", "BoardInfoTastaturImBrowserTests"]
 [[regeln]]
 muster = "Werkzeuge/Tests/markdown-info.test.cjs"
 wirkung = "kern"
@@ -534,7 +540,7 @@ muster = "Source/KanbanE.AcceptanceTests/Treiber/Beschreibungsabschnitt.cs"
 wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
-direkt = ["BeschreibungImBrowserTests"]
+direkt = ["BeschreibungImBrowserTests", "BoardInfoTastaturImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Kommentarabschnitt.cs"
 wirkung = "thema"

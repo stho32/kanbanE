@@ -194,7 +194,7 @@ ausgang = 10
 [[fall]]
 name = "Treiber des Abschnitts Beschreibung"
 pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Beschreibungsabschnitt.cs"]
-direkt = ["BeschreibungImBrowserTests"]
+direkt = ["BeschreibungImBrowserTests", "BoardInfoTastaturImBrowserTests"]
 ausgang = 10
 
 # I0070/F0022: Das Live-Neuzeichnen der Karten hängt an diesen drei Dateien; bei einer reinen Einzeländerung fehlte die Klasse in der Auswahl.
@@ -253,3 +253,16 @@ ohne_kappung = true
 name = "Zeichenklasse zieht den Laufzeitvergleich der Füllzeichen im Browser"
 pfade = ["Source/KanbanE.BL/Fremdtext/Zeichenklasse.cs"]
 direkt = ["FremdtextImBrowserTests", "FuellzeichenFelderTests"]
+
+[[fall]]
+name = "Gemeinsame Markdown-Senke"
+pfade = ["Source/KanbanE.Web/wwwroot/markdown-senke.js"]
+muss = ["HtmlSenkenTests"]
+direkt = ["BoardInfoImBrowserTests", "BoardInfoTastaturImBrowserTests", "BeschreibungImBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Tastaturtreiber für den Info-Text"
+pfade = ["Source/KanbanE.AcceptanceTests/Treiber/Boardinfo.Tastatur.cs"]
+direkt = ["BoardInfoTastaturImBrowserTests"]
+ohne_kappung = true
