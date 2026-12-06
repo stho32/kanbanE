@@ -16,12 +16,24 @@ public sealed class AnwendungskuerzelregisterMigrationTests
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
         var verbindung = datenbank.Verbindungszeichenfolge;
-        await RichteBestandEinAsync(verbindung);
+        var (bestand, registermigration) = await RichteBestandEinAsync(verbindung);
+        // Spätere Migrationen anderer Karten laufen mit; erwartet wird genau alles nach dem Bestand, die Registermigration darunter.
+        var alle = new MigrationenAusRessourcen().Lesen();
+        var erwartet = new List<Migration>();
+        for (var index = bestand.Count; index < alle.Anzahl; index++)
+        {
+            erwartet.Add(alle[index]);
+        }
+
 
         var bericht = await new MigrationenEinspielen().EinspielenAsync(verbindung, DateTimeOffset.UtcNow);
         var wiederholung = await new MigrationenEinspielen().EinspielenAsync(verbindung, DateTimeOffset.UtcNow);
 
-        Assert.That(bericht.AnzahlEingespielt, Is.EqualTo(1));
+        Assert.That(bericht.AnzahlEingespielt, Is.EqualTo(erwartet.Count));
+        Assert.That(erwartet.Select(migration => migration.Name), Does.Contain(registermigration.Name));
+        var journal = await Journalleser.LiesAsync(verbindung);
+        Assert.That(journal.Select(eintrag => eintrag.Name), Does.Contain(registermigration.Name), "Registermigration steht im Journal");
+        Assert.That(journal, Has.Count.EqualTo(bestand.Count + erwartet.Count));
         Assert.That(wiederholung.AnzahlEingespielt, Is.Zero);
         var register = await Datenbank.LiesWertAsync(verbindung, """
             SELECT STRING_AGG(r.Kuerzel, ',') WITHIN GROUP (ORDER BY r.Kuerzel)
