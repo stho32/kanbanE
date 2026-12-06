@@ -40,7 +40,9 @@ public sealed class AufgabeLesenTests
         Assert.That(zwei.GetProperty("boards").GetArrayLength(), Is.EqualTo(1));
         Assert.That(zwei.GetProperty("zustaendige").GetArrayLength(), Is.Zero);
         Assert.That(zweiAntwort.Inhalt, Does.Not.Contain("Personal").And.Not.Contain("personal"));
-        Assert.That(zweiAntwort.Inhalt, Does.Not.Contain($":{fall.SpalteInArbeitVonPersonal}}}"), "keine Spalten-Id von Personal");
+        var sichtbareBoards = zwei.GetProperty("boards").EnumerateArray();
+        var sichtbareSpaltenIds = sichtbareBoards.Select(eintrag => eintrag.GetProperty("spalte").GetProperty("id").GetInt32()).ToArray();
+        Assert.That(sichtbareSpaltenIds, Does.Not.Contain(fall.SpalteInArbeitVonPersonal), "keine Spalten-Id von Personal");
         Assert.That(zweiAlsSuperadmin.GetProperty("boards").EnumerateArray().Select(eintrag => eintrag.GetProperty("titel").GetString()),
             Is.EqualTo(new[] { "Entwicklung", "Personal" }));
         Assert.That(zweiAlsSuperadmin.GetProperty("boards")[1].GetProperty("spalte").GetProperty("id").GetInt32(), Is.EqualTo(fall.SpalteInArbeitVonPersonal),

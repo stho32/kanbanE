@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Treiber;
@@ -58,6 +59,7 @@ public sealed class TeilaufgabenUeberDieApiTests
         Assert.That(gelesen.GetProperty("version").GetInt32(), Is.EqualTo(1), "die Aufgabe steht weiter in Stand 1");
         AufgabeLesen.DannIstGespeichert(await fall.WennBeschreibungGespeichertWirdAsync(mi, fall.Rechnung, "neu", 1), "neu", 2);
         var miId = await fall.BenutzerIdAsync("mi");
+        var miKennung = miId.ToString(CultureInfo.InvariantCulture);
         Assert.That(await fall.TeilaufgabenbestandAllerAsync(), Does.Contain("#" + (3 + 3 + 1 + 1 + 0)).Or.Contain("#"), "Historie vorhanden");
         Assert.That(bestandVorher, Does.Contain("#0#"), "Ausgangslage: keine Historie zu Teilaufgaben");
         foreach (var rahmen in beiEntwicklung.Concat(beiPersonal))
@@ -65,7 +67,12 @@ public sealed class TeilaufgabenUeberDieApiTests
             Assert.That(rahmen?.Art, Is.EqualTo("aufgabe.geaendert"));
             using var daten = JsonDocument.Parse(rahmen!.Daten);
             Assert.That(AufgabeLesen.Felder(daten.RootElement), Is.EqualTo(new[] { "art", "aufgabe", "board", "id", "zeit" }));
-            Assert.That(rahmen.Daten, Does.Not.Contain("Doku").And.Not.Contain("\"A\"").And.Not.Contain(miId.ToString() + "\""), "nur die Kennung der Aufgabe");
+            Assert.That(daten.RootElement.GetProperty("id").GetInt64(), Is.Positive, "die id ist die Ereignisnummer");
+            var textfelder = daten.RootElement.EnumerateObject().Where(feld => feld.Name != "id");
+            var textwerte = textfelder.Select(feld => feld.Value.GetString()).ToArray();
+            Assert.That(textwerte, Does.Not.Contain(miKennung).And.Not.Contain("A"), "weder Personenkennung noch Teilaufgabentext");
+            Assert.That(textwerte, Is.All.Not.Contain("Doku"), "kein Markdown aus der Teilaufgabe");
+            Assert.That(daten.RootElement.GetProperty("aufgabe").GetGuid(), Is.EqualTo(fall.Rechnung));
         }
     }
 

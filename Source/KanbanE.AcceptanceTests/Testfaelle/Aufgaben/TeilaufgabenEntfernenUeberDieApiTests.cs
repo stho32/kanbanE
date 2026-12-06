@@ -44,7 +44,13 @@ public sealed class TeilaufgabenEntfernenUeberDieApiTests
         foreach (var rahmen in beiEntwicklung.Concat(beiPersonal))
         {
             Assert.That(rahmen?.Art, Is.EqualTo("aufgabe.geaendert"));
-            Assert.That(rahmen!.Daten, Does.Not.Contain("\"B\"").And.Not.Contain(b), "die Meldung trägt nur die Kennung der Aufgabe");
+            using var daten = JsonDocument.Parse(rahmen!.Daten);
+            Assert.That(AufgabeLesen.Felder(daten.RootElement), Is.EqualTo(new[] { "art", "aufgabe", "board", "id", "zeit" }));
+            Assert.That(daten.RootElement.GetProperty("id").GetInt64(), Is.Positive, "die id ist die Ereignisnummer");
+            Assert.That(daten.RootElement.GetProperty("aufgabe").GetGuid(), Is.EqualTo(fall.Rechnung));
+            var textfelder = daten.RootElement.EnumerateObject().Where(feld => feld.Name != "id");
+            var textwerte = textfelder.Select(feld => feld.Value.GetString()).ToArray();
+            Assert.That(textwerte, Does.Not.Contain("B").And.Not.Contain(b), "weder Text noch Kennung der Teilaufgabe");
         }
 
         var gelesen = JsonDocument.Parse((await fall.WennGelesenWirdAsync(mi, fall.Rechnung.ToString())).Inhalt).RootElement;
