@@ -31,4 +31,8 @@ public static class Instanzrecht
     public static bool DarfKlassenvorgabePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
 
     public static bool DarfAnwendungsregisterPflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
+
+    // Remotes und Zuordnungen bestimmen, woher Agenten klonen: nur der Superadmin mit Sitzung, nie ein Key, auch nicht der des Superadmins
+    // (ADR-0050, Angriffsmatrix I0202 A1). Die Wege tragen kein .AuchMitKey(); diese Frage ist das zweite Schloss.
+    public static bool DarfRemotesPflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 }
