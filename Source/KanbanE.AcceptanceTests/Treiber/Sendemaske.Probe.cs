@@ -14,7 +14,8 @@ internal sealed partial class Sendemaske
 
     private sealed record Ausloesung(ILocator Ausloeser, string Knopf, bool MitTaste);
 
-    private async Task PruefeAnfrageAsync(Weg weg, string absenden, int? status, Func<Task>? nebenbedienung = null)
+    private async Task PruefeAnfrageAsync(Weg weg, string absenden, int? status, Func<Task>? nebenbedienung = null,
+        Func<Task>? pruefeGewaehltenFokus = null)
     {
         var start = new TaskCompletionSource<Stopwatch>(TaskCreationOptions.RunContinuationsAsynchronously);
         var anfragen = 0;
@@ -42,7 +43,7 @@ internal sealed partial class Sendemaske
         try
         {
             var antwort = await seite.RunAndWaitForResponseAsync(
-                () => PruefeSendefensterAsync(weg, absenden, start.Task, nebenbedienung),
+                () => PruefeSendefensterAsync(weg, absenden, start.Task, nebenbedienung, pruefeGewaehltenFokus),
                 response => passtZumPfad(response.Url) && response.Request.Method == weg.Methode,
                 new() { Timeout = 12000 });
             if (status.HasValue)
@@ -57,7 +58,8 @@ internal sealed partial class Sendemaske
         }
     }
 
-    private async Task PruefeSendefensterAsync(Weg weg, string absenden, Task<Stopwatch> start, Func<Task>? nebenbedienung)
+    private async Task PruefeSendefensterAsync(Weg weg, string absenden, Task<Stopwatch> start, Func<Task>? nebenbedienung,
+        Func<Task>? pruefeGewaehltenFokus)
     {
         var ausloesung = await LoeseAusAsync(weg, absenden);
         var messung = await start.WaitAsync(TimeSpan.FromSeconds(4));
@@ -77,6 +79,11 @@ internal sealed partial class Sendemaske
         }
 
         await WarteBisAsync(messung, ZweiteFokusmessungMs);
+        if (pruefeGewaehltenFokus is not null)
+        {
+            await pruefeGewaehltenFokus();
+            return;
+        }
         await PruefeFokusSofortAsync(ausloesung.Ausloeser, ZweiteFokusmessungMs);
     }
 

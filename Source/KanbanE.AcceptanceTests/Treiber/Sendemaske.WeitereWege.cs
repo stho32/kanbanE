@@ -92,7 +92,10 @@ internal sealed partial class Sendemaske
         const string neuerStand = """{"text":"Planung verschoben."}""";
         var antwort = await sendeAlsSuperadmin(new Apianfrage(HttpMethod.Put, Infopfad, neuerStand, "application/json"));
         Assert.That(antwort.Status, Is.EqualTo(200), "Der Superadmin setzt inzwischen einen neuen Text.");
-        await new Boardinfo(seite).SpeichereAsync();
+        var info = new Boardinfo(seite);
+        await info.ZeigtDenLivehinweisAsync();
+        // Die echte zweite Schreibung würde zunächst vom Schreibabstand statt vom Versionskonflikt abgewiesen.
+        await info.SpeichereMitKonfliktAsync();
         await Expect(seite.Locator("#info-meine-fassung")).ToBeVisibleAsync();
     }
 }
