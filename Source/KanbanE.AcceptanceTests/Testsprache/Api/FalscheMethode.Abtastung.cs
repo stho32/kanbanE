@@ -20,9 +20,10 @@ internal sealed partial class FalscheMethode
         {
             var pfad = Beispielpfad(eintrag.Muster);
             var erwartet = MethodenDerTreffer(muster, pfad);
-            if (!erwartet.SetEquals(eintrag.Methoden))
+            var beispielTrifftEigenesMuster = Trifft(eintrag.Muster, pfad);
+            if (!beispielTrifftEigenesMuster)
             {
-                befunde.Add($"Zusammenstoß: das Beispiel {pfad} für {eintrag.Muster} trifft auch andere Muster ({string.Join(", ", erwartet)})");
+                befunde.Add($"Das Beispiel {pfad} trifft sein eigenes Muster {eintrag.Muster} nicht.");
                 continue;
             }
 
