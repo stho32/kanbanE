@@ -25,9 +25,9 @@ internal static class DieSechsPersonen
         }
     }
 
-    public static async Task<Personenverzeichnis> GegebenAsync()
+    public static async Task<Personenverzeichnis> GegebenAsync(string? logStufe = null)
     {
-        var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync(logStufe);
         try
         {
             var api = new PersonenApi(verzeichnis.Instanz, verzeichnis.CookieDesSuperadmins);

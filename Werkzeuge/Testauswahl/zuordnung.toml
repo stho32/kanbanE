@@ -124,6 +124,12 @@ wirkung = "thema"
 thema = "Benutzerverwaltung"
 flaeche = "browser"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/benutzer-mit-art.js"
+wirkung = "thema"
+thema = "Personen"
+flaeche = "browser"
+direkt = ["BenutzerMitArtImBrowserTests", "BenutzerMitArtApiTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/benutzer-*"
 wirkung = "thema"
 thema = "Benutzerverwaltung"
@@ -226,7 +232,7 @@ muster = "Source/KanbanE.Web/wwwroot/personen.*"
 wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
-direkt = ["EineSeiteBenutzerImBrowserTests", "PersonenImBrowserTests", "PersonZustandImBrowserTests"]
+direkt = ["EineSeiteBenutzerImBrowserTests", "PersonenImBrowserTests", "PersonZustandImBrowserTests", "BenutzerMitArtImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/fremdtext.js"
 wirkung = "thema"
