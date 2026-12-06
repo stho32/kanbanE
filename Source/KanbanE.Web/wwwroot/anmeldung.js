@@ -545,6 +545,14 @@
     seite.setzeSichtbar("abgemeldet", true);
     seite.sage(document.getElementById("abgemeldet").textContent.trim());
     seite.setzeZustand("abgemeldet");
+    fokussiereAbgemeldetBeiTouch();
+  }
+
+  // Auf Touch bleibt das Anmeldefeld ohne Fokus (Bildschirmtastatur); sonst läge der Fokus nach dem Abmelden auf BODY.
+  function fokussiereAbgemeldetBeiTouch() {
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      document.getElementById("abgemeldet").focus();
+    }
   }
 
   function zeigeAbmeldefehler() {

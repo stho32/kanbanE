@@ -11,6 +11,7 @@ internal static class WeitererSendefokus
 
     internal static IEnumerable<TestCaseData> Sendefaelle() => Sendemaske.WeitereSendefaelle();
     internal static IEnumerable<TestCaseData> InfoTabfaelle() => Sendemaske.InfoTabfaelle();
+    internal static IEnumerable<TestCaseData> ErfolgsfokusFaelle() => Sendemaske.ErfolgsfokusFaelle();
 
     internal static Task PruefeSendenAsync(string weg, string ausloeser)
     {
@@ -37,10 +38,26 @@ internal static class WeitererSendefokus
         return BeimInfoentwurfAsync(hatKonflikt, maske => maske.PruefeVerlassenDesInfoeditorsAsync(weg, tabtaste));
     }
 
-    private static async Task InDerEinrichtungAsync(Func<Sendemaske, Task> pruefe)
+    internal static Task PruefeFokusNachErfolgAsync(string weg, int breite)
+    {
+        var nummer = weg.Split(' ', 2)[0];
+        Func<Sendemaske, Task> pruefe = maske => maske.PruefeFokusNachErfolgAsync(weg);
+        return nummer switch
+        {
+            "19" => InDerEinrichtungAsync(pruefe, new Seitenbreite(breite, 900, true)),
+            "24" => BeimEigenenRechteentzugAsync(pruefe, breite),
+            "25" => BeimErneutenAbmeldenAsync(pruefe, Touch, breite),
+            "26" => BeiDerPasswortpflichtAsync(pruefe, Touch, breite),
+            _ => throw new ArgumentOutOfRangeException(nameof(weg), weg, "Kein Sendeweg mit Ansichtswechsel nach Erfolg")
+        };
+    }
+
+    private static readonly Darstellung Touch = new(true, false);
+
+    private static async Task InDerEinrichtungAsync(Func<Sendemaske, Task> pruefe, Seitenbreite? breite = null)
     {
         await using var welt = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
-        await using var seite = await welt.WennEinMenschDieStartseiteOeffnetAsync(Seitenbreite.Breit);
+        await using var seite = await welt.WennEinMenschDieStartseiteOeffnetAsync(breite ?? Seitenbreite.Breit);
         await seite.OeffneAsync();
         var passwort = SuperadminFestlegen.Beispielpasswort;
         await seite.GibPasswoerterEinAsync(passwort, passwort);
@@ -88,31 +105,41 @@ internal static class WeitererSendefokus
         await pruefe(seite.Sendemaske);
     }
 
-    private static async Task BeimEigenenRechteentzugAsync(Func<Sendemaske, Task> pruefe)
+    private static async Task BeimEigenenRechteentzugAsync(Func<Sendemaske, Task> pruefe, int? touchBreite = null)
     {
         await using var welt = await Rechtevergabe.GegebenEntwicklungVonMiAsync();
         await welt.GegebenHatAsync("ab", "administrator");
-        await using var seite = await welt.MeldeImBrowserAnAsync("mi");
+        await using var seite = touchBreite is { } breite
+            ? await welt.MeldeImBrowserAnAsync("mi", false, breite, true)
+            : await welt.MeldeImBrowserAnAsync("mi");
         await seite.Sendemaske.OeffneEntwicklungsrechteAsync();
         await seite.Sendemaske.OeffneEigenenRechteentzugAsync();
         await pruefe(seite.Sendemaske);
     }
 
-    private static async Task BeimErneutenAbmeldenAsync(Func<Sendemaske, Task> pruefe)
+    private static async Task BeimErneutenAbmeldenAsync(Func<Sendemaske, Task> pruefe, Darstellung? darstellung = null, int? breite = null)
     {
         await using var welt = await AnmeldenUndAbmelden.GegebenMiMitPasswortAsync();
-        await using var seite = await welt.WennEinMenschDieOberflaecheOeffnetAsync("/");
+        await using var seite = await welt.WennEinMenschDieOberflaecheOeffnetAsync("/", darstellung);
+        if (breite is { } weite)
+        {
+            await seite.Sendemaske.StelleBreiteEinAsync(weite);
+        }
         await seite.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
         await seite.LasseAbmeldenScheiternAsync(Ausfall.Serverfehler);
         await seite.MeldeAbAsync();
         await pruefe(seite.Sendemaske);
     }
 
-    private static async Task BeiDerPasswortpflichtAsync(Func<Sendemaske, Task> pruefe)
+    private static async Task BeiDerPasswortpflichtAsync(Func<Sendemaske, Task> pruefe, Darstellung? darstellung = null, int? breite = null)
     {
         await using var welt = await VergebenesPasswort.GegebenEingerichtetMitMiUndBoardAsync();
         await welt.DerSuperadminLegtJbMitDemVergebenenPasswortAnAsync();
-        await using var seite = await welt.OeffneDieOberflaecheAsync();
+        await using var seite = await welt.OeffneDieOberflaecheAsync(darstellung);
+        if (breite is { } weite)
+        {
+            await seite.Sendemaske.StelleBreiteEinAsync(weite);
+        }
         await VergebenesPasswort.JbMeldetSichImBrowserAnAsync(seite, "#/");
         await seite.PruefePflichtseiteAsync(VergebenesPasswort.Jb);
         await pruefe(seite.Sendemaske);

@@ -113,7 +113,7 @@
     leereLadeansage();
     if (ziel.art === "start" && zugriffVerlorenFuerDieStartseite) {
       zugriffVerlorenFuerDieStartseite = false;
-      zeigeZugriffVerloren();
+      zeigeZugriffVerloren(true);
       return;
     }
 
@@ -1243,7 +1243,7 @@
   }
 
   // Die Startansicht „Noch kein Board“ heißt wie die Anwendung (Titel leer); Fehlerseiten nennen sich im Seitentitel.
-  function zeigeHinweis(zustand, ueberschrift, satz, mitStartseitenlink, seitentitel) {
+  function zeigeHinweis(zustand, ueberschrift, satz, mitStartseitenlink, seitentitel, fokusErzwingen = false) {
     document.getElementById("hinweis-boardauswahl").hidden = true;
     document.getElementById("hinweis-text").removeAttribute("role");
     document.getElementById("hinweis-titel").textContent = ueberschrift;
@@ -1251,7 +1251,8 @@
     document.getElementById("hinweis-link").hidden = !mitStartseitenlink;
     zeigeZustand(zustand, ["hinweisseite"]);
     seite.setzeTitel(seitentitel);
-    if (sollFokussieren(false)) {
+    const folgtDemInhalt = sollFokussieren(false);
+    if (fokusErzwingen || folgtDemInhalt) {
       document.getElementById("hinweis-titel").focus();
     }
   }
@@ -1283,7 +1284,8 @@
     }
   }
 
-  function zeigeZugriffVerloren() {
+  // `nachEigenemEntzug`: der Mensch hat sich das Recht selbst entzogen, sein Fokus (Dialog, Entziehknopf) gehört der alten Ansicht nicht mehr.
+  function zeigeZugriffVerloren(nachEigenemEntzug = false) {
     kanbanE.infoBereich.schliesse();
     ziehen.brichAb();
     setzeBewegungsfehler(null);
@@ -1292,7 +1294,7 @@
     titelDomElement.textContent = "";
     kanbanE.boardAnlegen.nenneKeinBoard();
     fokusGehoertDerSicht = true;
-    zeigeHinweis("zugriff-verloren", "Zugriff verloren", "Du hast keinen Zugriff mehr auf dieses Board.", false, "Zugriff verloren");
+    zeigeHinweis("zugriff-verloren", "Zugriff verloren", "Du hast keinen Zugriff mehr auf dieses Board.", false, "Zugriff verloren", nachEigenemEntzug);
     document.getElementById("hinweis-text").setAttribute("role", "status");
     document.getElementById("hinweis-boardauswahl").hidden = false;
   }

@@ -34,7 +34,10 @@
 
     if (!fuerSuperadmin) {
       zeigeFehlendesRecht();
-    } else if (!window.matchMedia("(pointer: coarse)").matches) {
+    } else if (window.matchMedia("(pointer: coarse)").matches) {
+      // Auf Touch landet der Fokus auf der Überschrift des Schritts: ein Feld öffnete die Bildschirmtastatur.
+      document.getElementById("schritt2-titel").focus();
+    } else {
       feld.focus();
     }
   }

@@ -41,7 +41,9 @@ internal sealed partial class Einrichtungsseite : IAsyncDisposable
         });
         var kontext = await browser.NewContextAsync(new BrowserNewContextOptions
         {
-            ViewportSize = new ViewportSize { Width = breite.Breite, Height = breite.Hoehe }
+            ViewportSize = new ViewportSize { Width = breite.Breite, Height = breite.Hoehe },
+            HasTouch = breite.IstTouch,
+            IsMobile = breite.IstTouch
         });
         var seite = await kontext.NewPageAsync();
         var einrichtungsseite = new Einrichtungsseite(playwright, browser, kontext, seite, adresse);
@@ -418,7 +420,7 @@ public enum Ausfall
     FalscherInhaltstyp
 }
 
-internal sealed record Seitenbreite(int Breite, int Hoehe)
+internal sealed record Seitenbreite(int Breite, int Hoehe, bool IstTouch = false)
 {
     public static readonly Seitenbreite Breit = new(1280, 900);
 }

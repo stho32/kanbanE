@@ -82,9 +82,9 @@ internal sealed class Rechtevergabe : IAsyncDisposable
         _cookieNachKuerzel.Add(kuerzel, await EingerichteteInstanz.MeldeAnAsync(Instanz, "anmeldung-" + kuerzel, Passwort));
     }
 
-    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(string kuerzel, bool dunkel = false, int breite = 1120)
+    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(string kuerzel, bool dunkel = false, int breite = 1120, bool alsTouch = false)
     {
-        var seite = await Instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        var seite = await Instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600 || alsTouch, dunkel));
         try
         {
             await seite.Rechte.StellBreiteEinAsync(breite);
