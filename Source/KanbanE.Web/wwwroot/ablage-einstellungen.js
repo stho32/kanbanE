@@ -295,15 +295,13 @@
 
   function zeigeSendend(laeuft) {
     sendet = laeuft;
+    kanbanE.maskenbausteine.sperreBeimSenden(element("ablageordner-formular"), laeuft);
     const knopf = element("ablageordner-senden");
-    knopf.disabled = laeuft;
     let beschriftung = "Ordner ändern";
     if (laeuft) {
       beschriftung = "Wird geprüft …";
     }
     knopf.textContent = beschriftung;
-    element("ablageordner-neuer-pfad").readOnly = laeuft;
-    element("ablageordner-abbrechen").disabled = laeuft;
     element("ablageordner-sendet").hidden = !laeuft;
   }
 
