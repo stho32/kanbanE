@@ -53,6 +53,7 @@
   function verwirf() {
     ladeKennung += 1;
     schliesseAktion(false);
+    kanbanE.anwendungRemotes.verwirf();
     kanbanE.kuerzelAendern.verwirf();
   }
 
@@ -143,14 +144,43 @@
     const text = neuesElement("span", "mono anwendung-repository");
     text.dataset.repositorytext = "";
     if (anwendung.repository === null) {
-      text.textContent = "kein Repository-Text";
+      text.textContent = "Keine Notiz.";
     } else {
       text.textContent = anwendung.repository;
     }
 
-    beschreibung.append(neuesElement("strong", "", anwendung.name), text);
+    beschreibung.append(neuesElement("strong", "", anwendung.name), text, klonadresse(anwendung));
     zeile.append(neuesElement("span", "mono", anwendung.kuerzel), beschreibung, zeilenaktionen(anwendung));
     return zeile;
+  }
+
+  // Die Klon-Adresse (R00058, I0205) steht als Text, nie als Link; „Kopieren“ legt genau sie in die Zwischenablage und gibt es nur, wenn es eine gibt.
+  function klonadresse(anwendung) {
+    const block = neuesElement("div", "anwendung-klonadresse");
+    block.append(neuesElement("span", "hin", "Klon-Adresse"));
+    if (typeof anwendung.klonAdresse !== "string") {
+      block.append(neuesElement("span", "anwendung-klonadresse-text", "Keine Klon-Adresse."));
+      return block;
+    }
+
+    const text = neuesElement("span", "mono anwendung-klonadresse-text", anwendung.klonAdresse);
+    text.dataset.klonadresse = "";
+    const kopieren = aktionsknopf("Kopieren", () => kopiereKlonadresse(anwendung.klonAdresse, rueckmeldung));
+    kopieren.setAttribute("aria-label", `Klon-Adresse von „${anwendung.name}“ kopieren`);
+    const rueckmeldung = neuesElement("span", "hin", "");
+    rueckmeldung.setAttribute("role", "status");
+    block.append(text, kopieren, rueckmeldung);
+    return block;
+  }
+
+  async function kopiereKlonadresse(adresse, rueckmeldung) {
+    rueckmeldung.textContent = "";
+    try {
+      await navigator.clipboard.writeText(adresse);
+      rueckmeldung.textContent = "Kopiert.";
+    } catch {
+      rueckmeldung.textContent = "Kopieren hat nicht geklappt. Markiere und kopiere die Adresse manuell.";
+    }
   }
 
   function zeilenaktionen(anwendung) {
@@ -162,8 +192,21 @@
     const entfernen = aktionsknopf("Entfernen", ausloeser => oeffneEntfernen(ausloeser, anwendung));
     aendern.setAttribute("aria-label", `Anwendung „${anwendung.name}“ ändern`);
     entfernen.setAttribute("aria-label", `Anwendung „${anwendung.name}“ entfernen`);
-    aktionen.append(kuerzel, aendern, entfernen);
+    const remotes = aktionsknopf("Remotes", ausloeser => oeffneRemotes(ausloeser, anwendung));
+    remotes.setAttribute("aria-label", `Remotes · ${anwendung.name} (${anwendung.kuerzel})`);
+    aktionen.append(kuerzel, aendern, remotes, entfernen);
     return aktionen;
+  }
+
+  function oeffneRemotes(ausloeser, anwendung) {
+    if (!darfPflegen || offeneAktion) {
+      return;
+    }
+
+    kanbanE.anwendungRemotes.oeffne({ anwendung, ausloeser, nachErfolg: kuerzel => {
+      zeigeMeldung("anwendungen-erfolg", `Zuordnungen von „${anwendung.name}“ gespeichert.`);
+      ladeListe(kuerzel);
+    }, nachNeuLaden: () => ladeListe(anwendung.kuerzel) });
   }
 
   function oeffneKuerzelwechsel(ausloeserDomElement, anwendung) {

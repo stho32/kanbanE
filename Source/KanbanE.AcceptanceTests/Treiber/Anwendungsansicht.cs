@@ -373,7 +373,7 @@ internal sealed class Anwendungsansicht(IPage seite)
                 """);
             Assert.That(messung.GetProperty("namenszeilen").GetInt32(), Is.InRange(1, 2), $"{anwendung.Name}: Name höchstens zweizeilig");
             var knoepfe = messung.GetProperty("knoepfe").EnumerateArray().ToArray();
-            Assert.That(knoepfe, Has.Length.EqualTo(3), $"{anwendung.Name}: drei Aktionen");
+            Assert.That(knoepfe, Has.Length.EqualTo(4), $"{anwendung.Name}: vier Aktionen (Kürzel ändern, Ändern, Remotes, Entfernen)");
             Assert.That(knoepfe.Select(knopf => knopf.GetProperty("sichtbar").GetBoolean()), Is.All.True, $"{anwendung.Name}: Aktionen sichtbar");
             Assert.That(knoepfe.Select(knopf => knopf.GetProperty("erreichbar").GetBoolean()), Is.All.True, $"{anwendung.Name}: Aktionen erreichbar");
             Assert.That(messung.GetProperty("ueberlauf").GetInt32(), Is.LessThanOrEqualTo(0), "kein waagerechter Überlauf der Seite");
@@ -549,7 +549,7 @@ internal sealed class Anwendungsansicht(IPage seite)
         var text = anwendung.Repository;
         if (text is null)
         {
-            text = "kein Repository-Text";
+            text = "Keine Notiz.";
         }
 
         var textfeld = zeile.Locator("[data-repositorytext]");
@@ -655,7 +655,7 @@ internal sealed class Anwendungsansicht(IPage seite)
             repository = "";
         }
 
-        await Feld("Repository-Text").FillAsync(repository);
+        await Feld("Notiz").FillAsync(repository);
     }
 
     private ILocator Zeile(Anwendungszeile anwendung) => Liste.GetByRole(AriaRole.Listitem)

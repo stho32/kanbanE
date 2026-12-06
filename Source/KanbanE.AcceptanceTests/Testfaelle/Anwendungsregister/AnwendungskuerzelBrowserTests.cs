@@ -251,7 +251,7 @@ public sealed class AnwendungskuerzelBrowserTests
     [TestCase(660)]
     [TestCase(720)]
     [TestCase(768)]
-    public async Task UX_M2_Wenn_die_Liste_eng_ist_dann_bleiben_Namen_lesbar_und_alle_drei_Aktionen_erreichbar(int breite)
+    public async Task UX_M2_Wenn_die_Liste_eng_ist_dann_bleiben_Namen_lesbar_und_alle_Aktionen_erreichbar(int breite)
     {
         await using var register = await GegebenEingerichteteInstanzAsync();
         await register.TrageEinAsync(KanbanD);

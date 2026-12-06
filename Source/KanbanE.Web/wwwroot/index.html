@@ -441,7 +441,7 @@
 <div class="signale-inhalt" id="anwendungen-inhalt" hidden>
   <div class="signale-kopf">
     <h1 id="anwendungen-titel" tabindex="-1">Anwendungen</h1>
-    <p>Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Der Repository-Text ist nur zum Nachlesen.</p>
+    <p>Boards und Aufgaben beziehen sich mit dem Kürzel auf eine Anwendung. Agenten erhalten die hier angezeigte Klon-Adresse.</p>
     <button id="anwendung-neu" class="btn btn-haupt" type="button" hidden>+ Anwendung</button>
   </div>
   <p id="anwendungen-erfolg" class="signale-erfolg" role="status" hidden></p>
@@ -787,7 +787,7 @@
       <p class="signal-feldfehler" id="anwendung-name-fehler" role="alert" hidden></p>
     </div>
     <div class="feld">
-      <label for="anwendung-repository">Repository-Text</label>
+      <label for="anwendung-repository">Notiz</label>
       <textarea id="anwendung-repository" class="inp mono" rows="3" autocomplete="off" spellcheck="false"
         aria-describedby="anwendung-repository-hilfe anwendung-repository-fehler"></textarea>
       <p class="hilfe" id="anwendung-repository-hilfe">Wahlweise. 1 bis 500 Zeichen, ohne Zeilenumbruch und ohne Leerraum am Anfang oder Ende. Das Register ruft den Text nie auf.</p>
@@ -797,6 +797,33 @@
     <div class="signal-dialogaktionen">
       <button class="btn" type="button" data-anwendung-abbrechen>Abbrechen</button>
       <button class="btn btn-haupt" type="submit">Anwendung anlegen</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="anwendung-remotes-dialog" class="signal-dialog anwendung-dialog anwendung-remotes-dialog" aria-labelledby="anwendung-remotes-titel">
+  <h2 id="anwendung-remotes-titel">Remotes</h2>
+  <form class="signal-steuerung" novalidate>
+    <p class="hilfe">Lege je Remote höchstens einen Pfad fest. Sobald mindestens eine Zeile vorhanden ist, wähle genau eine Klonquelle.</p>
+    <p class="meldung" role="alert" tabindex="-1" data-remotes-fehler hidden></p>
+    <p class="hin" id="anwendung-remotes-leer">Noch keine Zuordnungen.</p>
+    <ul class="anwendung-remotes-zeilen" id="anwendung-remotes-zeilen" role="list"></ul>
+    <p class="signal-feldfehler" id="anwendung-remotes-klon-fehler" role="alert" hidden></p>
+    <div class="signal-dialogaktionen anwendung-remotes-hinzu">
+      <button class="btn" type="button" id="anwendung-remotes-hinzu">Zeile hinzufügen</button>
+    </div>
+    <div class="feld">
+      <b id="anwendung-remotes-vorschau-titel">Vorschau der Klon-Adresse</b>
+      <p class="mono anwendung-remotes-vorschau" id="anwendung-remotes-vorschau" aria-labelledby="anwendung-remotes-vorschau-titel"></p>
+    </div>
+    <div class="feld">
+      <b>Notiz</b>
+      <p class="anwendung-remotes-notiz" id="anwendung-remotes-notiz"></p>
+    </div>
+    <p class="hin" role="status" data-remotes-sendestatus></p>
+    <div class="signal-dialogaktionen">
+      <button class="btn" type="button" data-remotes-abbrechen>Abbrechen</button>
+      <button class="btn" type="button" data-remotes-neuladen hidden>Neu laden</button>
+      <button class="btn btn-haupt" type="submit">Speichern</button>
     </div>
   </form>
 </dialog>
@@ -1031,6 +1058,7 @@
 <script src="/seite.js"></script>
 <script src="/signale.js"></script>
 <script src="/klassen.js"></script>
+<script src="/anwendung-remotes.js"></script>
 <script src="/anwendungen.js"></script>
 <script src="/git-remotes.js"></script>
 <script src="/ablage-einstellungen.js"></script>

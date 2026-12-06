@@ -36,8 +36,8 @@
   border-color: var(--kd-status-error);
 }
 
-/* Neben Navigation und drei Aktionen bleibt dem Namen unter 720 px zu wenig Breite: die Aktionen wandern unter den Namen. */
-@media (width < 720px) {
+/* Neben Navigation und vier Aktionen bleibt dem Namen unter 800 px zu wenig Breite: die Aktionen wandern unter den Namen. */
+@media (width < 800px) {
   #anwendung-zeilen .anwendung-zeile {
     grid-template-columns: 56px minmax(0, 1fr);
   }
@@ -60,4 +60,60 @@
 
 .anwendung-beschreibung strong,.anwendung-zeile > .mono {
   unicode-bidi: isolate;
+}
+
+.anwendung-klonadresse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--kd-s2);
+  overflow-wrap: anywhere;
+}
+
+.anwendung-klonadresse-text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.anwendung-remotes-dialog {
+  inline-size: min(720px, calc(100% - 2 * var(--kd-s5)));
+}
+
+.anwendung-remotes-zeilen {
+  display: grid;
+  gap: var(--kd-s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anwendung-remotes-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  gap: var(--kd-s3);
+  align-items: end;
+}
+
+.anwendung-remotes-zeile .signal-feldfehler {
+  grid-column: 1 / -1;
+}
+
+.anwendung-remotes-klon {
+  display: inline-flex;
+  gap: var(--kd-s2);
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.anwendung-remotes-vorschau,
+.anwendung-remotes-notiz {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 720px) {
+  .anwendung-remotes-zeile {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
 }
