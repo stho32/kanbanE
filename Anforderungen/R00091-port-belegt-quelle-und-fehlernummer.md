@@ -1,6 +1,6 @@
 ---
 id: R00091
-status: Neu
+status: Erledigt
 datum: 2026-12-05
 ---
 

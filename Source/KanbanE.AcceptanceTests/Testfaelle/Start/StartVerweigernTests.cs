@@ -10,7 +10,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Start;
 public class StartVerweigernTests
 {
     [Test]
-    [Category("erwartet rot")]
     public async Task Wenn_die_Vorprobe_den_Listener_findet_dann_nennt_das_Protokoll_Quelle_und_Fehlernummer()
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();

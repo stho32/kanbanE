@@ -1,5 +1,11 @@
+using System.Globalization;
 using System.Net.Sockets;
+using System.Text.Json;
+using KanbanE.BL.Protokoll;
 using KanbanE.BL.Start;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 
 namespace KanbanE.BL.Tests.Start;
 
@@ -7,6 +13,44 @@ namespace KanbanE.BL.Tests.Start;
 [Category("I0002")]
 public class StartausgangTests
 {
+    [Test]
+    public void Wenn_die_Ausnahme_ein_Socketfehler_ist_dann_wird_die_native_Nummer_uebernommen()
+    {
+        var fehler = new SocketException((int)SocketError.AddressAlreadyInUse);
+
+        var belegung = Portbelegung.Aus(Portquelle.Vorprobe, fehler);
+
+        Assert.That(belegung.Socketfehler, Is.EqualTo(SocketError.AddressAlreadyInUse));
+        Assert.That(belegung.Fehlernummer, Is.EqualTo(fehler.NativeErrorCode));
+    }
+
+    [TestCase(SocketError.AddressAlreadyInUse)]
+    [TestCase(SocketError.AccessDenied)]
+    public void Wenn_der_Socketfehler_verschachtelt_ist_dann_wird_seine_native_Nummer_gefunden(SocketError socketfehler)
+    {
+        var socketAusnahme = new SocketException((int)socketfehler);
+        var ursache = new InvalidOperationException("Bindung fehlgeschlagen", socketAusnahme);
+        var fehler = new IOException("Webserver konnte nicht binden", ursache);
+
+        var belegung = Portbelegung.Aus(Portquelle.Kestrel, fehler);
+
+        Assert.That(belegung.Socketfehler, Is.EqualTo(socketfehler));
+        Assert.That(belegung.Fehlernummer, Is.EqualTo(socketAusnahme.NativeErrorCode));
+    }
+
+    [Test]
+    public void Wenn_die_Kette_keinen_Socketfehler_hat_dann_bleiben_Name_und_Nummer_aus()
+    {
+        var ursache = new InvalidOperationException("Bindung fehlgeschlagen");
+        var fehler = new IOException("Webserver konnte nicht binden", ursache);
+
+        var belegung = Portbelegung.Aus(Portquelle.Kestrel, fehler);
+
+        Assert.That(belegung.Quelle, Is.EqualTo(Portquelle.Kestrel));
+        Assert.That(belegung.Socketfehler, Is.Null);
+        Assert.That(belegung.Fehlernummer, Is.Null);
+    }
+
     [Test]
     public void Wenn_Kestrel_nicht_binden_kann_dann_reicht_der_Startausgang_die_Portdiagnose_durch()
     {
@@ -34,6 +78,38 @@ public class StartausgangTests
         var ausgang = Startausgang.Abbilden(verweigerung);
 
         Assert.That(ausgang.Portdiagnose, Is.EqualTo(new Portbelegung(Portquelle.Kestrel, null, null)));
+    }
+
+    [Test]
+    public void Wenn_Kestrel_einen_Socketfehler_meldet_dann_steht_die_Diagnose_als_JSON_im_Protokoll()
+    {
+        var socketAusnahme = new SocketException((int)SocketError.AddressAlreadyInUse);
+        var bindefehler = new InvalidOperationException("Bindung fehlgeschlagen", socketAusnahme);
+        var ursache = new IOException("Webserver konnte nicht binden", bindefehler);
+        var verweigerung = StartVerweigertException.PortBelegt("127.0.0.1", 51234, Portquelle.Kestrel, ursache);
+
+        using var protokoll = SchreibeStartverweigerung(verweigerung);
+
+        var zeile = protokoll.RootElement;
+        Assert.That(zeile.GetProperty("ereignis").GetString(), Is.EqualTo("start.verweigert"));
+        Assert.That(zeile.GetProperty("code").GetInt32(), Is.EqualTo(4));
+        Assert.That(zeile.GetProperty("ursache").GetString(), Is.EqualTo("Port 51234 auf 127.0.0.1 ist belegt."));
+        Assert.That(zeile.GetProperty("quelle").GetString(), Is.EqualTo("kestrel"));
+        Assert.That(zeile.GetProperty("socketfehler").GetString(), Is.EqualTo("AddressAlreadyInUse"));
+        Assert.That(zeile.GetProperty("fehlernummer").GetInt32(), Is.EqualTo(socketAusnahme.NativeErrorCode));
+    }
+
+    [Test]
+    public void Wenn_Kestrel_keinen_Socketfehler_meldet_dann_steht_nur_die_Portquelle_im_Protokoll()
+    {
+        var verweigerung = StartVerweigertException.PortBelegt("127.0.0.1", 51234, Portquelle.Kestrel, new IOException());
+
+        using var protokoll = SchreibeStartverweigerung(verweigerung);
+
+        var zeile = protokoll.RootElement;
+        Assert.That(zeile.GetProperty("quelle").GetString(), Is.EqualTo("kestrel"));
+        Assert.That(zeile.TryGetProperty("socketfehler", out _), Is.False);
+        Assert.That(zeile.TryGetProperty("fehlernummer", out _), Is.False);
     }
 
     [TestCase(Startcode.Konfiguration, 2)]
@@ -104,5 +180,26 @@ public class StartausgangTests
         var ausgang = Startausgang.Abbilden(new StartVerweigertException(startcode, "Konkrete Ursache\r\nNicht fürs Protokoll"));
 
         Assert.That(ausgang.Ursache, Is.EqualTo("Konkrete Ursache"));
+    }
+
+    private static JsonDocument SchreibeStartverweigerung(StartVerweigertException verweigerung)
+    {
+        using var ausgabe = new StringWriter(CultureInfo.InvariantCulture);
+        var senke = new Protokollsenke(ausgabe);
+        using var logger = new LoggerConfiguration().WriteTo.Sink(senke).CreateLogger();
+        var ausgang = Startausgang.Abbilden(verweigerung);
+
+        Startverweigerungsprotokoll.Schreibe(logger, ausgang);
+
+        var json = ausgabe.ToString();
+        return JsonDocument.Parse(json);
+    }
+
+    private sealed class Protokollsenke(TextWriter ausgabe) : ILogEventSink
+    {
+        public void Emit(LogEvent logEvent)
+        {
+            new Protokollzeilenformat().Format(logEvent, ausgabe);
+        }
     }
 }

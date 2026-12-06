@@ -52,7 +52,7 @@ try
 catch (Exception fehler)
 {
     var ausgang = Startausgang.Abbilden(fehler, geheimnisse);
-    Log.Error("start.verweigert code={Code} ursache={Ursache}", (int)ausgang.Code, ausgang.Ursache);
+    Startverweigerungsprotokoll.Schreibe(Log.Logger, ausgang);
     await Console.Error.WriteLineAsync(ausgang.Zeile);
     return (int)ausgang.Code;
 }
