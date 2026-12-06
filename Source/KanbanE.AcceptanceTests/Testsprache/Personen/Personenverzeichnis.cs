@@ -83,6 +83,18 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
         Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
     }
 
+    // Ein Benutzer über den Weg der Anwendung, mit dem Namen, den der Test braucht (auch Markup); der Superadmin legt ihn an.
+    public async Task GegebenEinBenutzerMitNameAsync(string anmeldename, string kuerzel, string name)
+    {
+        var inhalt = BenutzerAnlegen.AngabenAlsJson(anmeldename, kuerzel, name, BenutzerAnlegen.PasswortVonJb);
+        var antwort = await SendeAsync(new Apianfrage(HttpMethod.Post, "/api/benutzer", inhalt, "application/json", CookieDesSuperadmins));
+        PersonenApi.PruefeBenutzerAngelegt(antwort);
+    }
+
+    // Der Superadmin steht unter der Passwortpflicht, seine Sitzung bleibt: so erreicht der Test die Abweisung „Passwort wechseln“ an den Verwaltungswegen.
+    public Task GegebenDieWechselpflichtBeimSuperadminAsync() =>
+        Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(_datenbank.Verbindungszeichenfolge, "superadmin");
+
     public Task BenenneAsync(string kuerzel, string name) =>
         Personenverzeichnisbestand.BenenneAsync(_datenbank.Verbindungszeichenfolge, kuerzel, name);
 
@@ -197,12 +209,17 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
         return _instanz.Konsolenausgabe().Concat(_instanz.RoheDateizeilen()).ToArray();
     }
 
-    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(bool alsSuperadmin = false, bool dunkel = false, int breite = 1120)
+    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(bool alsSuperadmin = false, bool dunkel = false, int breite = 1120, bool mitRueckwaertsCache = false)
     {
-        var seite = await _instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        var seite = await _instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel, mitRueckwaertsCache));
         try
         {
             await seite.Personen.StellBreiteEinAsync(breite);
+            if (mitRueckwaertsCache)
+            {
+                await seite.Benutzer.BeobachteWiederherstellungAusDemCacheAsync();
+            }
+
             await seite.OeffneAsync("/");
             if (alsSuperadmin)
             {
