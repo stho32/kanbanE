@@ -4,6 +4,7 @@
   const kanbanE = window.kanbanE;
   const seite = kanbanE.seite;
   const bausteine = kanbanE.maskenbausteine;
+  const verwaltung = kanbanE.personenVerwaltung;
   const route = "#/benutzer";
   // Die alte Adresse der Seite „Personen“ führt weiter hierher (R00093): `art=agent` wird der Filter „Agenten“, `art=human` „Alle“, die Seitenzahl entfällt.
   const alteRoute = "#/personen";
@@ -41,6 +42,8 @@
     }
 
     window.addEventListener("hashchange", folgeDerAdresse);
+    // Ein Passwort im Klartext (Vorschlag) darf nicht aus dem Rückwärts-Cache zurückkehren: vor dem Einfrieren der Seite sind die Dialoge zu und leer.
+    window.addEventListener("pagehide", verwaltung.verwirf);
   }
 
   // Der Knopf verschwindet mit dem Fehler: der Fokus wartet auf der Überschrift, bis die Liste da ist (scheitert sie, zieht er auf „Erneut laden“ zurück).
@@ -101,6 +104,7 @@
     fokusNachDemLaden = null;
     kanbanE.kuerzelAendern.verwirf();
     kanbanE.personenZustand.verwirf();
+    verwaltung.verwirf();
     zustandGesperrt = false;
     sperreAndereAktionen(false);
     werKennung += 1;
@@ -396,7 +400,8 @@
       return;
     }
 
-    element("personen-aktionen-kopf").hidden = !(darfKuerzelAendern || liste.eintraege.some(hatZustandsaktion));
+    const hatVerwaltungsaktion = eintrag => verwaltung.aktionenFuer(eintrag).length > 0;
+    element("personen-aktionen-kopf").hidden = !(darfKuerzelAendern || liste.eintraege.some(hatZustandsaktion) || liste.eintraege.some(hatVerwaltungsaktion));
     const mitAnmeldung = kanbanE.personenAnmeldung.tragtAnmeldung(liste.eintraege);
     kanbanE.personenAnmeldung.setzeKopf(element("personen-spaltenkopf"), mitAnmeldung);
     kanbanE.personenAnmeldung.setzeSuchhinweis(element("personen-suchfeld"), mitAnmeldung);
@@ -518,6 +523,7 @@
       aktionen.push(kuerzelaktion(eintrag));
     }
 
+    aktionen.push(...verwaltung.baueKnoepfe(eintrag, neuesElement, oeffneVerwaltung));
     if (hatZustandsaktion(eintrag)) {
       aktionen.push(zustandsaktion(eintrag));
     }
@@ -601,7 +607,8 @@
 
   // Solange ein Zustandsauftrag in der Luft ist, öffnet weder „Kürzel ändern“ noch „+ Person“ einen Dialog (Code-Review B2).
   function sperreAndereAktionen(istGesperrt) {
-    const knoepfe = [element("personen-neu"), ...document.querySelectorAll("#personen-zeilen button[data-aktion=kuerzel]")];
+    const knoepfe = [element("personen-neu"), ...document.querySelectorAll(
+      "#personen-zeilen button[data-aktion=kuerzel], #personen-zeilen button[data-aktion=passwort], #personen-zeilen button[data-aktion=verlauf], #personen-zeilen button[data-aktion=loeschen]")];
     for (const knopfDomElement of knoepfe) {
       if (istGesperrt) {
         knopfDomElement.setAttribute("aria-disabled", "true");
@@ -737,6 +744,57 @@
     ladeListe(false);
   }
 
+  // Die drei Dialoge der Verwaltung (R00094): sie bekommen die Beschreibung des Knopfs als Fokusziel, nie das Element — die Liste lädt unter ihnen neu.
+  // Nach einer Aktion liegt der Fokus wieder auf demselben Knopf; gibt es ihn nicht mehr (die Anmeldung ist gelöscht), auf einem Knopf derselben Zeile.
+  function oeffneVerwaltung(aktion, eintrag) {
+    if (kanbanE.personenZustand.laeuft()) {
+      return;
+    }
+
+    const kuerzel = String(eintrag.kuerzel);
+    const ziel = { kuerzel: kuerzel, aktion: aktion, ersatz: ["verlauf", "kuerzel"] };
+    element("personen-status").textContent = "";
+    verwaltung.oeffne(aktion, {
+      eintrag: eintrag,
+      fokusziel: { focus: () => fokussiereZeilenaktion(ziel) },
+      nachErfolg: text => {
+        element("personen-status").textContent = text;
+        fokusNachDemLaden = ziel;
+        fokussiereTitel();
+        ladeListe(false);
+      },
+      nachNeuLaden: () => {
+        fokusNachDemLaden = ziel;
+        ladeListe(false);
+      },
+      nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
+    });
+  }
+
+  // Der Fokus folgt dem Benutzer über sein Kürzel und die Aktion, nie über ein gehaltenes Element; ohne Knopf bleibt er auf der Überschrift, nie auf BODY.
+  function fokussiereZeilenaktion(ziel) {
+    const knopfDomElement = findeZeilenaktion(ziel);
+    if (knopfDomElement === undefined) {
+      fokussiereTitel();
+      return;
+    }
+
+    knopfDomElement.focus();
+  }
+
+  function findeZeilenaktion(ziel) {
+    const knoepfe = Array.from(element("personen-zeilen").querySelectorAll("button[data-kuerzel]"))
+      .filter(knopf => knopf.dataset.kuerzel === ziel.kuerzel);
+    for (const aktion of [ziel.aktion, ...(ziel.ersatz || [])]) {
+      const treffer = knoepfe.find(knopf => knopf.dataset.aktion === aktion);
+      if (treffer !== undefined) {
+        return treffer;
+      }
+    }
+
+    return undefined;
+  }
+
   // Nach einem Wechsel steht der Fokus auf der Zeilenaktion derselben Person. Fehlt sie, weil die Suche sie ausblendet oder die Liste leer
   // ist, steht er im Suchfeld; fehlt sie nur auf dieser Seite, auf dem Titel.
   function fokussiereNachDemLaden(stand, hatZeilen) {
@@ -746,8 +804,7 @@
       return;
     }
 
-    const knopfDomElement = Array.from(element("personen-zeilen").querySelectorAll("button[data-kuerzel]"))
-      .find(knopf => knopf.dataset.kuerzel === gesuchteAktion.kuerzel && knopf.dataset.aktion === gesuchteAktion.aktion);
+    const knopfDomElement = findeZeilenaktion(gesuchteAktion);
     if (hatZeilen && knopfDomElement !== undefined) {
       knopfDomElement.focus();
       return;

@@ -84,6 +84,65 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator ZeileMitKuerzel(string kuerzel) =>
         Zeilen.Filter(new() { Has = seite.Locator(".personen-kuerzel bdi", new() { HasTextRegex = new Regex("^" + Regex.Escape(kuerzel) + "$") }) });
 
+    // Die Zeilenaktionen der Verwaltung (R00094 I0234): jeder Knopf trägt `data-aktion`; gezählt wird, was im Dokument steht, nicht was sichtbar ist.
+    public ILocator Aktionsknopf(string kuerzel, string aktion) => ZeileMitKuerzel(kuerzel).Locator($"button[data-aktion={aktion}]");
+
+    public ILocator VerwaltungsknoepfeImDokument => seite.Locator("button[data-aktion=passwort], button[data-aktion=verlauf], button[data-aktion=loeschen]");
+
+    public async Task<IReadOnlyList<string>> AktionenDerZeileAsync(string kuerzel) =>
+        await ZeileMitKuerzel(kuerzel).Locator("button[data-aktion]").EvaluateAllAsync<string[]>("knoepfe => knoepfe.map(knopf => knopf.dataset.aktion)");
+
+    // Ein Aufruf aus der Konsole der Seite (`fetch` mit ihrem Cookie): so umgeht ein Mensch die Oberfläche; gemeldet wird nur der Status.
+    public Task<int> RufeAusDerKonsoleAsync(string methode, string pfad, string? koerper = null) => seite.EvaluateAsync<int>(
+        """
+        async ([methode, pfad, koerper]) => {
+          const antwort = await fetch(pfad, { method: methode, headers: koerper === null ? {} : { 'Content-Type': 'application/json' }, body: koerper });
+          return antwort.status;
+        }
+        """, new object?[] { methode, pfad, koerper });
+
+    // Die Pfade der Anfragen einer Methode an die Wege der Verwaltung (`/api/benutzer/<kuerzel>…`), die während der Handlung den Browser verlassen.
+    public async Task<List<string>> SammleVerwaltungsanfragenAsync(string methode, Func<Task> handlung)
+    {
+        var pfade = new List<string>();
+        void Merke(object? _, IRequest anfrage)
+        {
+            if (anfrage.Method == methode && anfrage.Url.Contains("/api/benutzer/", StringComparison.Ordinal))
+            {
+                lock (pfade)
+                {
+                    pfade.Add(new Uri(anfrage.Url).AbsolutePath);
+                }
+            }
+        }
+
+        seite.Request += Merke;
+        try
+        {
+            await handlung();
+            await seite.WaitForTimeoutAsync(300);
+        }
+        finally
+        {
+            seite.Request -= Merke;
+        }
+
+        return pfade;
+    }
+
+    // Attribute im ganzen Dokument (Dialoge stehen außerhalb der Seite), die den Marker tragen — ein Name darf nie in ein Attribut geraten.
+    public Task<string> AttributeMitMarkeImDokumentAsync(string marke) => seite.EvaluateAsync<string>("""
+        marke => Array.from(document.querySelectorAll('body *'))
+          .flatMap(element => Array.from(element.attributes).filter(attribut => attribut.value.includes(marke) && attribut.name !== 'value')
+          .map(attribut => element.tagName + '@' + attribut.name)).join(',')
+        """, marke);
+
+    public Task<int> BilderUndSkripteInSeiteUndDialogenAsync() => seite.EvaluateAsync<int>(
+        "() => document.querySelectorAll('#personen img, #personen svg, #personen script, dialog img, dialog svg, dialog script').length");
+
+    public Task<string> FokusbeschreibungAsync() => seite.EvaluateAsync<string>(
+        "() => { const f = document.activeElement; if (!f) { return ''; } return f.tagName + ':' + (f.dataset.aktion || f.id || ''); }");
+
     public ILocator ArtDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-merkmale .personen-chip");
 
     public ILocator AnmeldungDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-anmeldung");
