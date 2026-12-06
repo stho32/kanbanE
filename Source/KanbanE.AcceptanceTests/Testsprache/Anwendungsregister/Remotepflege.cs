@@ -93,6 +93,23 @@ internal sealed class Remotepflege(BenutzerAnlegen instanz) : IAsyncDisposable
     public Task<Apiantwort> RufeMitKeyAsync(string methode, string pfad, string key) =>
         instanz.Instanz.SendeAsync(new(new HttpMethod(methode), pfad, Autorisierung: key));
 
+    public async Task<Anmeldeseite> MeldeImBrowserAnAsync(bool dunkel, int breite)
+    {
+        var seite = await instanz.Instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel));
+        try
+        {
+            await seite.Klassen.StellBreiteEinAsync(breite);
+            await seite.OeffneAsync("/");
+            await seite.MeldeAnAsync(BenutzerAnlegen.Superadmin, SuperadminFestlegen.Beispielpasswort);
+            return seite;
+        }
+        catch
+        {
+            await seite.DisposeAsync();
+            throw;
+        }
+    }
+
     public ValueTask DisposeAsync() => instanz.DisposeAsync();
 
     private async Task<string> HoleKeyAsync(string cookie, string name)

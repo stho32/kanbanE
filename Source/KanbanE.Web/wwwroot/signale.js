@@ -54,6 +54,9 @@
       case "#/instanz/anwendungen":
         element("instanz-anwendungen-link").click();
         return;
+      case "#/instanz/git-remotes":
+        element("instanz-git-remotes-link").click();
+        return;
       case "#/instanz/klassen":
         element("instanz-klassen-link").click();
         return;
@@ -102,7 +105,7 @@
     seite.setzeZustand("angemeldet");
     element("signale-hauptnavigation").hidden = false;
     element("signale-superadmin").hidden = !darfPflegen;
-    for (const abschnitt of ["signale", "klassen", "anwendungen", "ablageordner"]) {
+    for (const abschnitt of ["signale", "klassen", "anwendungen", "git-remotes", "ablageordner"]) {
       element(`${abschnitt}-inhalt`).hidden = abschnitt !== bereich;
       element(`instanz-${abschnitt}-link`).removeAttribute("aria-current");
     }

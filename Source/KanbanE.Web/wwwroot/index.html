@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="/signale.css">
 <link rel="stylesheet" href="/klassen.css">
 <link rel="stylesheet" href="/anwendungen.css">
+<link rel="stylesheet" href="/git-remotes.css">
 <link rel="stylesheet" href="/ablage-einstellungen.css">
 <link rel="stylesheet" href="/benutzer.css">
 <link rel="stylesheet" href="/api-keys.css">
@@ -388,14 +389,14 @@
 <ul>
 <li><a id="instanz-benutzer-link" href="#/benutzer">Benutzer</a></li><li><a id="instanz-ablageordner-link" href="#/instanz/ablage">Ablageordner</a></li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
 <li><a id="instanz-signale-link" href="#/instanz/signale" aria-current="page">Signale</a></li>
-<li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li>Transkripte erfassen</li><li>Nummernkreise</li>
+<li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li><a id="instanz-git-remotes-link" href="#/instanz/git-remotes">Git-Remotes</a></li><li>Transkripte erfassen</li><li>Nummernkreise</li>
 </ul>
 </nav>
 <div class="signale-bereichsauswahl">
 <label for="signale-bereich">Instanz</label>
 <select id="signale-bereich" class="inp">
 <option value="#/benutzer">Benutzer</option><option value="#/instanz/ablage">Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
-<option value="#/instanz/signale" selected>Signale</option><option value="#/instanz/anwendungen">Anwendungen</option><option disabled>Transkripte erfassen</option>
+<option value="#/instanz/signale" selected>Signale</option><option value="#/instanz/anwendungen">Anwendungen</option><option value="#/instanz/git-remotes">Git-Remotes</option><option disabled>Transkripte erfassen</option>
 <option disabled>Nummernkreise</option>
 </select>
 </div>
@@ -455,6 +456,26 @@
     <p id="anwendungen-leer" class="lade" hidden><b>Noch keine Anwendungen eingetragen.</b> Kürzel, Name und Repository-Text trägst du hier ein; Aufgaben können sich dann auf das Kürzel beziehen. <span id="anwendungen-erster-eintrag" hidden>„+ Anwendung“ legt die erste an.</span></p>
     <ul id="anwendung-zeilen" class="signal-zeilen" aria-label="Anwendungen" role="list" hidden></ul>
     <p id="anwendung-anzahl" class="hin"></p>
+  </div>
+</div>
+<div class="signale-inhalt" id="git-remotes-inhalt" hidden>
+  <div class="signale-kopf">
+    <h1 id="git-remotes-titel" tabindex="-1">Git-Remotes</h1>
+    <p>Ein Remote ist der Teil einer Klon-Adresse, den viele Anwendungen teilen. Agenten lesen ihn mit der Anwendung und klonen von dort.</p>
+    <button id="git-remote-neu" class="btn btn-haupt" type="button" hidden>+ Git-Remote</button>
+  </div>
+  <p id="git-remotes-erfolg" class="signale-erfolg" role="status" hidden></p>
+  <p id="git-remotes-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+  <p id="git-remotes-rechtsverlust" class="meldung" role="alert" tabindex="-1" hidden>Du darfst die Git-Remotes nicht mehr pflegen. Nur der Superadmin ändert sie. Die Liste bleibt zum Lesen.</p>
+  <p id="git-remotes-laedt" class="lade" role="status" aria-busy="true" hidden>Git-Remotes werden geladen …</p>
+  <div id="git-remotes-ladefehler" class="lade" hidden>
+    <div class="meldung" role="alert"><b>Die Git-Remotes konnten nicht geladen werden.</b><span>Bitte erneut versuchen.</span></div>
+    <button id="git-remotes-erneut" class="btn" type="button">Erneut versuchen</button>
+  </div>
+  <div id="git-remotes-liste" hidden>
+    <p id="git-remotes-leer" class="lade" hidden><b>Noch keine Git-Remotes eingetragen.</b> <span id="git-remotes-erster-eintrag" hidden>„+ Git-Remote“ legt den ersten an.</span></p>
+    <ul id="git-remote-zeilen" class="signal-zeilen" aria-label="Git-Remotes" role="list" hidden></ul>
+    <p id="git-remote-anzahl" class="hin"></p>
   </div>
 </div>
 <div class="signale-inhalt" id="ablageordner-inhalt" hidden>
@@ -792,6 +813,59 @@
     </div>
   </form>
 </dialog>
+<dialog id="git-remote-eingabedialog" class="signal-dialog git-remote-dialog" aria-labelledby="git-remote-eingabetitel">
+  <h2 id="git-remote-eingabetitel">Git-Remote anlegen</h2>
+  <form class="signal-steuerung" novalidate>
+    <p class="meldung" role="alert" tabindex="-1" data-git-remote-fehler hidden></p>
+    <div class="feld">
+      <label for="git-remote-kuerzel">Kürzel</label>
+      <input id="git-remote-kuerzel" class="inp mono" type="text" placeholder="z. B. gitnas" autocomplete="off" spellcheck="false"
+        aria-describedby="git-remote-kuerzel-hilfe git-remote-kuerzel-fehler">
+      <p class="hilfe" id="git-remote-kuerzel-hilfe">1 bis 8 Zeichen: Kleinbuchstaben a–z und Ziffern 0–9.</p>
+      <p class="signal-feldfehler" id="git-remote-kuerzel-fehler" role="alert" hidden></p>
+    </div>
+    <div class="feld">
+      <label for="git-remote-name">Name</label>
+      <input id="git-remote-name" class="inp" type="text" placeholder="z. B. GitNAS" autocomplete="off" spellcheck="false"
+        aria-describedby="git-remote-name-hilfe git-remote-name-fehler">
+      <p class="hilfe" id="git-remote-name-hilfe">1 bis 60 Zeichen, ohne Steuer- und Zeilenumbruchzeichen.</p>
+      <p class="signal-feldfehler" id="git-remote-name-fehler" role="alert" hidden></p>
+    </div>
+    <div class="feld">
+      <label for="git-remote-basis">Basis</label>
+      <input id="git-remote-basis" class="inp mono" type="text" placeholder="z. B. ssh://gitnas/srv/git/" autocomplete="off" spellcheck="false"
+        aria-describedby="git-remote-basis-hilfe git-remote-basis-formen git-remote-basis-fehler">
+      <p class="hilfe" id="git-remote-basis-hilfe">Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+      <ul class="hilfe git-remote-formen" id="git-remote-basis-formen" aria-label="Zulässige Formen der Basis">
+        <li><span class="mono">ssh://[benutzer@]host[:port]/pfad/</span></li>
+        <li><span class="mono">https://host[:port]/pfad/</span> ohne Benutzerangabe</li>
+        <li><span class="mono">benutzer@host:pfad/</span></li>
+      </ul>
+      <p class="signal-feldfehler" id="git-remote-basis-fehler" role="alert" hidden></p>
+    </div>
+    <p class="hin" id="git-remote-folgen" role="status"></p>
+    <p class="hin" role="status" data-git-remote-sendestatus></p>
+    <div class="signal-dialogaktionen">
+      <button class="btn" type="button" data-git-remote-abbrechen>Abbrechen</button>
+      <button class="btn" type="button" data-git-remote-neuladen hidden>Neu laden</button>
+      <button class="btn btn-haupt" type="submit">Git-Remote anlegen</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="git-remote-entfernendialog" class="signal-dialog git-remote-dialog" role="alertdialog"
+    aria-labelledby="git-remote-entfernentitel" aria-describedby="git-remote-entfernen-wirkung">
+  <h2 id="git-remote-entfernentitel">Git-Remote entfernen?</h2>
+  <form class="signal-steuerung">
+    <p id="git-remote-entfernen-wirkung">Der Remote wird aus dem Register entfernt.</p>
+    <p class="meldung" role="alert" tabindex="-1" data-git-remote-fehler hidden></p>
+    <p class="hin" role="status" data-git-remote-sendestatus></p>
+    <div class="signal-dialogaktionen">
+      <button class="btn" type="button" data-git-remote-abbrechen>Abbrechen</button>
+      <button class="btn" type="button" data-git-remote-neuladen hidden>Neu laden</button>
+      <button class="btn signal-gefahr" type="submit">Entfernen</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="klasse-formulardialog" class="signal-dialog" aria-labelledby="klasse-formulartitel">
 <h2 id="klasse-formulartitel">Klasse anlegen</h2>
 <p class="klasse-sendestatus" role="status" data-klasse-sendestatus></p>
@@ -958,6 +1032,7 @@
 <script src="/signale.js"></script>
 <script src="/klassen.js"></script>
 <script src="/anwendungen.js"></script>
+<script src="/git-remotes.js"></script>
 <script src="/ablage-einstellungen.js"></script>
 <script src="/maske-bausteine.js"></script>
 <script src="/benutzer-passwort.js"></script>
