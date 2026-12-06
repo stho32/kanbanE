@@ -57,7 +57,7 @@
       case "#/instanz/klassen":
         element("instanz-klassen-link").click();
         return;
-      case "#/instanz/benutzer":
+      case "#/benutzer":
         element("instanz-benutzer-link").click();
         return;
       case "#/instanz/ablage":
