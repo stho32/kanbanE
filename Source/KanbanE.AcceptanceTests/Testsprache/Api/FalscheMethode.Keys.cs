@@ -14,12 +14,12 @@ internal sealed partial class FalscheMethode
         "/api//boards", "/api/boards//", "/api/boards;x", "/api/boards%2F", "/api/boards/entwicklung/spalten/abc/karten"
     ];
 
-    public void DannSindGenauDieVierLesewegeUndDerFangwegFuerKeysGeoeffnet()
+    public void DannSindGenauDieLesewegeUndDerFangwegFuerKeysGeoeffnet()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key").Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}");
         Assert.That(keyWege, Is.EquivalentTo(new[]
         {
-            "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche", "* /api/{**rest}"
+            "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche", "GET /api/git-remotes", "* /api/{**rest}"
         }));
         var jeder = Wege().Where(weg => weg.Text("methode") == "*").Select(weg => weg.Text("pfad"));
         Assert.That(jeder, Is.EqualTo(new[] { "/api/{**rest}" }), "der Fangweg ist der einzige Eintrag mit Methode *");

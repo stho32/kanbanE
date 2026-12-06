@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Reflection.Emit;
 using KanbanE.BL.Anwendungsregister;
+using KanbanE.BL.Anwendungsregister.Remotes;
 
 namespace KanbanE.BL.Tests.Anwendungsregister;
 
@@ -16,8 +17,12 @@ public sealed class AnwendungsabhaengigkeitsTests
     public void Wenn_das_Register_baut_dann_kennt_sein_Code_keine_Netz_Prozess_oder_Dateischnittstelle()
     {
         var topicnamespace = typeof(Repositorytext).Namespace;
-        var typen = typeof(Repositorytext).Assembly.GetTypes().Where(typ => typ.Namespace == topicnamespace).ToArray();
+        var remotenamespace = typeof(GitRemoteRepository).Namespace;
+        Assert.That(remotenamespace, Is.EqualTo(topicnamespace + ".Remotes"), "die Remotes gehören zum Topic (ADR-0050)");
+        var typen = typeof(Repositorytext).Assembly.GetTypes().Where(typ => typ.Namespace == topicnamespace || typ.Namespace == remotenamespace).ToArray();
         Assert.That(typen, Has.Some.EqualTo(typeof(Repositorytext)));
+        Assert.That(typen, Has.Some.EqualTo(typeof(GitRemoteRepository)));
+        Assert.That(typen.Select(typ => typ.Name), Has.Some.EqualTo("Remotebasis"), "auch die reinen Regeln der Remotes");
         var mitglieder = typen.SelectMany(Abhaengigkeiten).ToArray();
         Assert.That(mitglieder, Has.Some.EqualTo(typeof(string)), "Die Probe muss auch echte Referenzen finden.");
         Assert.That(mitglieder.Where(IstVerboten).Distinct(), Is.Empty);

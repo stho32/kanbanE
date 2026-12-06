@@ -548,6 +548,11 @@ internal sealed partial class Beschreibungspruefung
                 [("name", Einzeilig), ("repository", Einzeilig)]);
             yield return new(("PUT", "/api/anwendungen/{kuerzel}/kuerzel"),
                 () => ("/api/anwendungen/probe/kuerzel", """{"neu":"probe2","bestaetigt":true}"""), [("neu", Form)]);
+            yield return new(("POST", RemotesApi.Pfad), () => (RemotesApi.Pfad, """{"kuerzel":"probe","name":"Probe","basis":"ssh://probe/git/"}"""),
+                [("kuerzel", Form), ("name", Einzeilig), ("basis", Form)]);
+            yield return new(("PUT", RemotesApi.Pfad + "/{kuerzel}"),
+                () => (RemotesApi.Einzelpfad("probe"), """{"kuerzel":"probe","name":"Geänderte Probe","basis":"ssh://probe/git2/"}"""),
+                [("kuerzel", Form), ("name", Einzeilig), ("basis", Form)]);
             yield return new(("PUT", BeschreibungApi.Passwortweg),
                 () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""),
                 [("bisheriges", Geheim), ("neues", Geheim)]);

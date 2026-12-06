@@ -100,7 +100,7 @@ public class FalscheMethodeTests
     {
         await using var lauf = await FalscheMethode.GegebenDieEingerichteteInstanzAsync();
 
-        lauf.DannSindGenauDieVierLesewegeUndDerFangwegFuerKeysGeoeffnet();
+        lauf.DannSindGenauDieLesewegeUndDerFangwegFuerKeysGeoeffnet();
         await lauf.DannBleibtJederSitzungswegFuerKeysMitSeinerEigenenMethodeZuAsync();
         await lauf.DannBleibenSitzungswegeInPfadvariantenFuerKeysZuAsync();
     }

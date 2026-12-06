@@ -7,9 +7,8 @@ namespace KanbanE.BL.Anwendungsregister.Remotes;
 // Reihenfolge: Länge und Zeichen → Zugangsdaten → Form. Die Regexe sind mit \A…\z verankert (.NET-\Z und $ ließen einen Zeilenumbruch zu).
 internal static partial class Remotebasis
 {
-    public const string Zugangsdaten = "remote.basis-zugangsdaten";
-    public const string Ungueltig = "remote.basis-ungueltig";
-    public const string ZugangsdatenMeldung = "Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.";
+    public const string Zugangsdaten = Basisabweisung.Zugangsdaten;
+    public const string Ungueltig = Basisabweisung.Ungueltig;
 
     private const int HoechstlaengeInZeichen = 500;
     private const string Https = "https://";
