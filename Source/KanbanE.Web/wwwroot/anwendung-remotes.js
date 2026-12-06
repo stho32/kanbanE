@@ -20,7 +20,11 @@
   let zaehler = 0;
 
   function init() {
-    element("anwendung-remotes-hinzu").addEventListener("click", () => fuegeZeileHinzu(null));
+    element("anwendung-remotes-hinzu").addEventListener("click", () => {
+      if (!hinzufuegenGesperrt()) {
+        fuegeZeileHinzu(null);
+      }
+    });
     formular.addEventListener("submit", sende);
     formular.addEventListener("input", aktualisiereVorschau);
     formular.addEventListener("change", aktualisiereVorschau);
@@ -44,7 +48,7 @@
     setzeSendend(false);
     dialog.querySelector("[data-remotes-neuladen]").hidden = true;
     // Bis die Remotes da sind, gibt es nichts zu wählen: „Zeile hinzufügen“ wartet, der Fokus steht auf dem Titel.
-    element("anwendung-remotes-hinzu").disabled = true;
+    sperreHinzufuegen(true);
     dialog.showModal();
     element("anwendung-remotes-titel").focus();
     const antwort = await seite.frage("/api/git-remotes", { cache: "no-cache" });
@@ -52,21 +56,28 @@
       return;
     }
 
-    element("anwendung-remotes-hinzu").disabled = false;
-    element("anwendung-remotes-hinzu").focus();
-
     if (antwort.status !== 200 || !Array.isArray(antwort.inhalt.remotes)) {
-      element("anwendung-remotes-hinzu").disabled = true;
       zeigeDialogfehler("Die Git-Remotes konnten nicht geladen werden. Schließe den Dialog und versuche es erneut.");
       return;
     }
 
+    sperreHinzufuegen(false);
+    element("anwendung-remotes-hinzu").focus();
     aktion.remotes = antwort.inhalt.remotes;
     for (const zuordnung of angaben.anwendung.remotes || []) {
       fuegeZeileHinzu(zuordnung, false);
     }
 
     aktualisiereVorschau();
+  }
+
+  // Bis die Remotes da sind, gibt es nichts zu wählen. aria-disabled statt disabled: der Knopf bleibt im Zugänglichkeitsbaum und in der Tab-Folge.
+  function sperreHinzufuegen(gesperrt) {
+    element("anwendung-remotes-hinzu").setAttribute("aria-disabled", String(gesperrt));
+  }
+
+  function hinzufuegenGesperrt() {
+    return element("anwendung-remotes-hinzu").getAttribute("aria-disabled") === "true";
   }
 
   function fuegeZeileHinzu(zuordnung, fokussiere = true) {
