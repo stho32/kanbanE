@@ -8,7 +8,7 @@
   // Je Code die Teile der Meldung (Text und Elemente); das Kürzel der bedienten Zeile steht in Festbreite (PO #134, 404).
   const abweisungen = new Map([
     ["recht.fehlt", () => ["Du darfst den Zustand dieser Person nicht ändern."]],
-    ["person.hat-benutzer", () => ["Diese Person hat einen Benutzer. Sie wird nur stillgelegt, wenn ihr Benutzer in den Einstellungen der Instanz gelöscht wird."]],
+    ["person.hat-benutzer", () => ["Diese Person hat einen Benutzer. Sie wird nur stillgelegt, wenn ihr Benutzer auf der Seite „Benutzer“ gelöscht wird."]],
     ["person.benutzer-geloescht", () => ["Der Benutzer dieser Person wurde gelöscht. Die Person kann nicht zurückgeholt werden."]],
     ["person.unbekannt", aktuell => ["Unter dem Kürzel „", baueKuerzel(aktuell.kuerzel), "“ gibt es keine Person mehr. Die Liste wurde neu geladen."]]
   ]);

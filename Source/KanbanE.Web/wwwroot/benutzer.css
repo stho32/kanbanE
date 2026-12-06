@@ -1,27 +1,14 @@
-.benutzer-tabelle{background:var(--kd-surface);border:1px solid var(--kd-line)}
-.benutzer-zeile{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,2fr);
-  align-items:center;gap:var(--kd-s3);min-block-size:max(var(--kd-row),var(--kd-ziel));padding:var(--kd-s2) var(--kd-s4)}
-.benutzer-zeile + .benutzer-zeile,#benutzer-zeilen .benutzer-zeile{border-block-start:1px solid var(--kd-line)}
-.benutzer-zeile > span{min-inline-size:0;overflow-wrap:anywhere}
-.benutzer-zeile > span > span{unicode-bidi:isolate}
 .benutzer-spalten{color:var(--kd-muted);font-size:12px;font-weight:600}
-.benutzer-name{font-weight:600}
-.benutzer-vorgelesen{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.benutzer-aktionen{display:flex;flex-wrap:wrap;gap:var(--kd-s2)}
 .benutzer-verlauf-dialog{inline-size:min(720px,calc(100% - 2 * var(--kd-s5)))}
 .benutzer-verlauf-inhalt{position:relative;padding:var(--kd-s4) var(--kd-s5);overflow:auto}
 .benutzer-verlauf-zeile{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1.6fr);align-items:center;gap:var(--kd-s3);
   min-block-size:max(var(--kd-row),var(--kd-ziel));padding:var(--kd-s2) var(--kd-s4)}
 #benutzer-verlauf-zeilen .benutzer-verlauf-zeile{border-block-start:1px solid var(--kd-line)}
 .benutzer-verlauf-zeile > span{min-inline-size:0;overflow-wrap:anywhere}
-.benutzer-zeile-geloescht{color:var(--kd-muted)}
-.benutzer-zeile:focus-visible{outline:2px solid var(--kd-accent);outline-offset:-2px}
-.benutzer-hinweis{display:block;margin-block-start:var(--kd-s1);font-size:12px}
-#benutzer-loeschen-titel,#benutzer-neusetzen-titel,#benutzer-verlauf-titel,#benutzer-erfolg{overflow-wrap:anywhere}
+#benutzer-loeschen-titel,#benutzer-neusetzen-titel,#benutzer-verlauf-titel{overflow-wrap:anywhere}
 #benutzer-loeschen-dialog .btn[aria-disabled="true"]{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line);cursor:default}
 .benutzer-loeschen-folgen{margin:0;padding:0 var(--kd-s5) 0 calc(var(--kd-s5) + var(--kd-s4))}
 .benutzer-feldname{display:none}
-.benutzer-seiten{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--kd-s3);margin-block-start:var(--kd-s3)}
 .maske-seitenknoepfe{display:flex;gap:var(--kd-s2)}
 .benutzer-vorschlag{display:flex;flex-wrap:wrap;align-items:center;gap:var(--kd-s2) var(--kd-s3)}
 .benutzer-sendestatus{margin:0;padding:0 var(--kd-s5);color:var(--kd-muted);font-size:12px}
@@ -34,8 +21,7 @@
   .benutzer-spalten{display:none}
   /* Die Überschriftenzeile des Verlaufs bleibt im Zugänglichkeitsbaum (WCAG 1.3.1): unsichtbar, aber nicht display:none */
   #benutzer-verlauf-tabelle .benutzer-spalten{display:grid;position:absolute;inline-size:1px;block-size:1px;min-block-size:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .benutzer-zeile,.benutzer-verlauf-zeile{grid-template-columns:minmax(0,1fr);gap:var(--kd-s1);padding:var(--kd-s3) var(--kd-s4)}
+  .benutzer-verlauf-zeile{grid-template-columns:minmax(0,1fr);gap:var(--kd-s1);padding:var(--kd-s3) var(--kd-s4)}
   .benutzer-verlauf-dialog{inline-size:100%;max-inline-size:100%}
-  .benutzer-aktionen .btn{min-block-size:48px}
   .benutzer-feldname{display:inline;color:var(--kd-muted);font-size:11px;margin-inline-end:var(--kd-s2)}
 }

@@ -6,39 +6,36 @@ namespace KanbanE.AcceptanceTests.Treiber;
 
 internal sealed partial class Benutzermaske(IPage seite)
 {
-    public const string Listenroute = "#/instanz/benutzer";
+    public const string Listenroute = "#/benutzer";
 
-    public ILocator Zeilen => seite.Locator("#benutzer-zeilen [role=row]");
-    public ILocator Namen => seite.Locator("#benutzer-zeilen .benutzer-name");
+    public ILocator Zeilen => seite.Locator("#personen-zeilen [role=row]");
+    public ILocator Namen => seite.Locator("#personen-zeilen .personen-name");
     public ILocator Dialog => seite.GetByRole(AriaRole.Dialog, new() { Name = "Benutzer anlegen" });
-    public ILocator Passwortfeld => seite.Locator("#benutzer-passwort");
-    public ILocator AnlegenKnopf => seite.GetByRole(AriaRole.Button, new() { Name = "+ Benutzer anlegen", Exact = true });
-    public ILocator Suchfeld => seite.Locator("#benutzer-inhalt").GetByLabel("Benutzer suchen", new() { Exact = true });
-    public ILocator Liste => seite.Locator("#benutzer-liste");
+    public ILocator Passwortfeld => seite.Locator("#personen-passwort");
+    public ILocator AnlegenKnopf => seite.GetByRole(AriaRole.Button, new() { Name = "+ Benutzer", Exact = true });
+    public ILocator Suchfeld => seite.Locator("#personen-suchfeld");
+    public ILocator Liste => seite.Locator("#personen-liste");
     public ILocator Anmeldeseite => seite.Locator("#anmelden");
-    public ILocator Laedt => seite.Locator("#benutzer-laedt");
-    public ILocator Leer => seite.Locator("#benutzer-leer");
-    public ILocator Ladefehler => seite.Locator("#benutzer-ladefehler");
-    public ILocator OhneRecht => seite.Locator("#benutzer-ohne-recht");
-    public ILocator Erfolg => seite.Locator("#benutzer-erfolg");
-    public ILocator Dialogmeldung => seite.Locator("#benutzer-dialogmeldung");
-    public ILocator Abbrechenknopf => seite.Locator("#benutzer-abbrechen");
-    public ILocator Anlegeknopf => seite.Locator("#benutzer-anlegen");
-    public ILocator VorschlagErzeugenKnopf => seite.Locator("#benutzer-vorschlag-erzeugen");
-    public ILocator VorschlagKopierenKnopf => seite.Locator("#benutzer-vorschlag-kopieren");
-    public ILocator Sendestatus => seite.Locator("#benutzer-sendestatus");
-    public ILocator SeiteJenseitsDesEndes => seite.Locator("#benutzer-ausserhalb");
-    public ILocator Seitenangabe => seite.Locator("#benutzer-seiten .hin");
+    public ILocator Laedt => seite.Locator("#personen-laedt");
+    public ILocator Leer => seite.Locator("#personen-leer");
+    public ILocator Ladefehler => seite.Locator("#personen-ladefehler");
+    public ILocator Erfolg => seite.Locator("#personen-status");
+    public ILocator Dialogmeldung => seite.Locator("#personen-dialogmeldung");
+    public ILocator Abbrechenknopf => seite.Locator("#personen-abbrechen");
+    public ILocator Anlegeknopf => seite.Locator("#personen-anlegen");
+    public ILocator VorschlagErzeugenKnopf => seite.Locator("#personen-vorschlag-erzeugen");
+    public ILocator VorschlagKopierenKnopf => seite.Locator("#personen-vorschlag-kopieren");
+    public ILocator Sendestatus => seite.Locator("#personen-sendestatus");
+    public ILocator SeiteJenseitsDesEndes => seite.Locator("#personen-ausserhalb");
+    public ILocator Seitenangabe => seite.Locator("#personen-seiten .hin");
+    public ILocator ArtMitAnmeldung => Dialog.GetByRole(AriaRole.Radio, new() { Name = "Mensch mit Anmeldung", Exact = true });
 
     public async Task OeffneUeberKontoUndNavigationAsync()
     {
-        await seite.Locator("#kontoknopf").ClickAsync();
-        await seite.GetByRole(AriaRole.Menuitem, new() { Name = "Einstellungen der Instanz" }).ClickAsync(new() { Timeout = 4000 });
-        var navigation = seite.GetByRole(AriaRole.Navigation, new() { Name = "Instanz" });
-        var eintrag = navigation.GetByRole(AriaRole.Link, new() { Name = "Benutzer", Exact = true });
-        await Expect(eintrag).ToHaveAttributeAsync("href", Listenroute);
-        await eintrag.ClickAsync();
-        await Expect(seite.Locator("#benutzer-liste")).ToBeVisibleAsync();
+        await OeffneEinstellungenAsync();
+        var auswahlDomElement = seite.Locator("#signale-bereich");
+        await WaehleBenutzerInDenEinstellungenAsync(await auswahlDomElement.IsVisibleAsync());
+        await Expect(Liste).ToBeVisibleAsync();
     }
 
     public async Task<string?> AuswahlwertFuerSchmaleFensterAsync()
@@ -50,9 +47,44 @@ internal sealed partial class Benutzermaske(IPage seite)
 
     public string Adresse => seite.Url;
 
+    public ILocator EinstellungenImKontomenue => seite.Locator("#signale-kontoeintrag");
+    public ILocator RueckwegInDieEinstellungen => seite.Locator("#rueckweg-instanz");
+    public ILocator Instanzeinstellungen => seite.Locator("#instanz-signale");
+
+    public async Task OeffneEinstellungenAsync()
+    {
+        await seite.Locator("#kontoknopf").ClickAsync();
+        await EinstellungenImKontomenue.ClickAsync();
+        await Expect(Instanzeinstellungen).ToBeVisibleAsync();
+    }
+
+    public async Task WaehleBenutzerInDenEinstellungenAsync(bool schmal)
+    {
+        if (schmal)
+        {
+            await seite.Locator("#signale-bereich").SelectOptionAsync(new SelectOptionValue { Label = "Benutzer" });
+            return;
+        }
+
+        await seite.Locator("#instanz-benutzer-link").ClickAsync();
+    }
+
+    public async Task KehreInDieEinstellungenZurueckAsync()
+    {
+        await RueckwegInDieEinstellungen.ClickAsync();
+        await Expect(Instanzeinstellungen).ToBeVisibleAsync();
+    }
+
+    public async Task<(int Laenge, string Zustand)> VerlaufAsync()
+    {
+        var laenge = await seite.EvaluateAsync<int>("() => history.length");
+        var zustand = await seite.EvaluateAsync<string>("() => JSON.stringify(history.state)");
+        return (laenge, zustand);
+    }
+
     public async Task BlaettereWeiterAsync()
     {
-        await seite.Locator("#benutzer-seiten").GetByRole(AriaRole.Button, new() { Name = "Weiter", Exact = true }).ClickAsync();
+        await seite.Locator("#personen-seiten").GetByRole(AriaRole.Button, new() { Name = "Weiter", Exact = true }).ClickAsync();
     }
 
     public async Task SucheAsync(string text)
@@ -64,6 +96,7 @@ internal sealed partial class Benutzermaske(IPage seite)
     {
         await AnlegenKnopf.ClickAsync();
         await Expect(Dialog).ToBeVisibleAsync();
+        await ArtMitAnmeldung.CheckAsync();
     }
 
     public async Task FuelleAusAsync(string anmeldename, string kuerzel, string name, string passwort)
@@ -76,9 +109,9 @@ internal sealed partial class Benutzermaske(IPage seite)
 
     public Task KlickeAnlegenAsync() => Dialog.GetByRole(AriaRole.Button, new() { Name = "Anlegen", Exact = true }).ClickAsync();
 
-    public ILocator Feldfehler(string feld) => seite.Locator($"#benutzer-{feld}-fehler");
+    public ILocator Feldfehler(string feld) => seite.Locator($"#personen-{feld}-fehler");
 
-    public ILocator Feld(string feld) => seite.Locator($"#benutzer-{feld}");
+    public ILocator Feld(string feld) => seite.Locator($"#personen-{feld}");
 
     // Wie ein Mensch, der trotz gesperrtem Knopf weiterdrückt (Tastatur, Touch, Skript): der Klick wird ohne Bedienbarkeitsprüfung ausgelöst.
     public Task DruckeTrotzSperreAsync(ILocator knopf) => knopf.ClickAsync(new LocatorClickOptions { Force = true, Timeout = 3000 });
@@ -87,9 +120,9 @@ internal sealed partial class Benutzermaske(IPage seite)
 
     public Task KopiereVorschlagAsync() => Dialog.GetByRole(AriaRole.Button, new() { Name = "Kopieren", Exact = true }).ClickAsync();
 
-    public ILocator Vorschlagsstatus => seite.Locator("#benutzer-vorschlag-status");
+    public ILocator Vorschlagsstatus => seite.Locator("#personen-vorschlag-status");
 
-    public ILocator Passworthilfe => seite.Locator("#benutzer-passwort-hilfe");
+    public ILocator Passworthilfe => seite.Locator("#personen-passwort-hilfe");
 
     public Task DrueckeAsync(string taste) => seite.Keyboard.PressAsync(taste);
 
@@ -99,7 +132,7 @@ internal sealed partial class Benutzermaske(IPage seite)
         seite.EvaluateAsync<bool>("() => { const offen = document.querySelector('dialog[open]'); return !!offen && offen.contains(document.activeElement); }");
 
     public Task<int> ElementeAusServertextAsync() =>
-        seite.EvaluateAsync<int>("() => document.querySelectorAll('#benutzer-zeilen img, #benutzer-zeilen svg, #benutzer-zeilen script, #benutzer-inhalt img').length");
+        seite.EvaluateAsync<int>("() => document.querySelectorAll('#personen img, #personen svg, #personen script').length");
 
     public Task<bool> MarkeGesetztAsync() => seite.EvaluateAsync<bool>("() => window.__x !== undefined");
 
@@ -112,7 +145,7 @@ internal sealed partial class Benutzermaske(IPage seite)
         """);
 
     public Task<string> AttributwertDesPasswortfeldsAsync() => seite.EvaluateAsync<string>(
-        "() => { const feld = document.getElementById('benutzer-passwort'); return feld.getAttribute('value') || '' }");
+        "() => { const feld = document.getElementById('personen-passwort'); return feld.getAttribute('value') || '' }");
 
     public async Task<IReadOnlyList<string>> ErzeugeVorschlaegeAsync(int anzahl)
     {
@@ -179,14 +212,14 @@ internal sealed partial class Benutzermaske(IPage seite)
     }
 
     public Task VerzoegereListeAsync(int millisekunden) =>
-        seite.RouteAsync(new Regex("/api/benutzer\\?"), async route =>
+        seite.RouteAsync(new Regex("/api/personen\\?"), async route =>
         {
             await Task.Delay(millisekunden);
             await route.ContinueAsync();
         });
 
     public Task BeantworteListeAsync(int status, string inhalt) =>
-        seite.RouteAsync(new Regex("/api/benutzer\\?"), route =>
+        seite.RouteAsync(new Regex("/api/personen\\?"), route =>
             route.FulfillAsync(new RouteFulfillOptions { Status = status, ContentType = "application/json", Body = inhalt }));
 
     public Task BeantworteAnlegenAsync(int status, string inhalt) =>
@@ -211,7 +244,8 @@ internal sealed partial class Benutzermaske(IPage seite)
     public ILocator LoeschenAbbrechen => seite.Locator("#benutzer-loeschen-abbrechen");
     public ILocator LoeschenSendestatus => seite.Locator("#benutzer-loeschen-sendestatus");
 
-    public ILocator Zeile(string kuerzel) => seite.Locator($"#benutzer-zeilen [role=row][data-kuerzel='{kuerzel}']");
+    public ILocator Zeile(string kuerzel) =>
+        Zeilen.Filter(new() { Has = seite.Locator(".personen-kuerzel bdi").Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(kuerzel)}$") }) });
 
     public ILocator LoeschenKnopf(string kuerzel) => Zeile(kuerzel).Locator("button[data-aktion=loeschen]");
 
@@ -229,10 +263,8 @@ internal sealed partial class Benutzermaske(IPage seite)
                 return f.id; }
         """);
 
-    public Task<bool> ZeileHatSichtbarenFokusAsync(string kuerzel) => Zeile(kuerzel).EvaluateAsync<bool>("e => document.activeElement === e && e.matches(':focus-visible')");
-
-    public Task<string> KuerzelDerFokussiertenZeileAsync() =>
-        seite.EvaluateAsync<string>("() => document.activeElement.dataset.kuerzel || ''");
+    public Task<bool> ZeileHatSichtbarenFokusAsync(string kuerzel) =>
+        Zeile(kuerzel).EvaluateAsync<bool>("zeile => zeile.contains(document.activeElement) && document.activeElement.matches(':focus-visible')");
 
     public Task<string> AktionDesFokussiertenKnopfsAsync() =>
         seite.EvaluateAsync<string>("() => document.activeElement.dataset.aktion || ''");

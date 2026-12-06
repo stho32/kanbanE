@@ -26,7 +26,7 @@ internal sealed partial class Benutzermaske
     public ILocator VerlaufLadefehler => seite.Locator("#benutzer-verlauf-ladefehler");
     public ILocator VerlaufErneutKnopf => seite.Locator("#benutzer-verlauf-erneut");
 
-    public ILocator ZeileVon(string kuerzel) => seite.Locator($"#benutzer-zeilen [role=row][data-kuerzel='{kuerzel}']");
+    public ILocator ZeileVon(string kuerzel) => Zeile(kuerzel);
 
     public ILocator PasswortSetzenKnopf(string kuerzel) => ZeileVon(kuerzel).Locator("button[data-aktion=passwort]");
 
@@ -169,10 +169,10 @@ internal sealed partial class Benutzermaske
           sessionStorage.setItem('__pageshow', String(ereignis.persisted));
           if (!ereignis.persisted) { return; }
           setTimeout(() => {
-            const felder = ['benutzer-passwort', 'benutzer-neues-passwort'].map(id => document.getElementById(id));
+            const felder = ['personen-passwort', 'benutzer-neues-passwort'].map(id => document.getElementById(id));
             sessionStorage.setItem('__wiederhergestellt', JSON.stringify({
               werte: felder.map(feld => feld ? feld.value : ''),
-              offen: ['benutzer-anlegen-dialog', 'benutzer-neusetzen-dialog'].filter(id => document.getElementById(id).open)
+              offen: ['personen-anlegen-dialog', 'benutzer-neusetzen-dialog'].filter(id => document.getElementById(id).open)
             }));
           }, 0);
         });

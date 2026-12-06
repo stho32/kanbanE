@@ -109,7 +109,7 @@ public sealed class KuerzelInDerBenutzerverwaltungImBrowserTests
         await Expect(benutzer.Zeilen.Locator("button[aria-label]")).ToHaveCountAsync(0);
         foreach (var aktion in new[] { "Kürzel ändern", "Passwort setzen", "Verlauf", "Löschen" })
         {
-            await Expect(benutzer.ZeileVon("jb").GetByRole(AriaRole.Button, new() { Name = $"{aktion} · Testbenutzer (jb)", Exact = true })).ToHaveCountAsync(1);
+            await Expect(benutzer.ZeileVon("jb").GetByRole(AriaRole.Button, new() { Name = $"{aktion} · Testbenutzer", Exact = true })).ToHaveCountAsync(1);
         }
     }
 
@@ -142,7 +142,7 @@ public sealed class KuerzelInDerBenutzerverwaltungImBrowserTests
         await maske.FuelleAusAsync("neuer", kuerzel, "Neuer Benutzer", "ein-sehr-langes-passwort-1");
         await maske.KlickeAnlegenAsync();
 
-        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.");
+        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.");
         await Expect(maske.Feld("kuerzel")).ToHaveValueAsync(kuerzel);
         await Expect(maske.Feld("anmeldename")).ToHaveValueAsync("neuer");
         await Expect(maske.Passwortfeld).ToHaveValueAsync("");

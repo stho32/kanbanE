@@ -69,6 +69,8 @@
 
     function leereDialog() {
       setzeSendend(false);
+      element("anlegen").hidden = false;
+      element("abbrechen").textContent = "Abbrechen";
       formularDomElement.reset();
       wechsleArt();
     }
@@ -118,7 +120,7 @@
 
     async function sende(ereignis) {
       ereignis.preventDefault();
-      if (sendet || !dialogDomElement.open) {
+      if (sendet || !dialogDomElement.open || element("anlegen").hidden) {
         return;
       }
 
@@ -167,6 +169,12 @@
         case 401:
           verwirf();
           kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+          return;
+        case 403:
+          vorschlag.leere();
+          zeigeAbweisung(antwort);
+          element("anlegen").hidden = true;
+          element("abbrechen").textContent = "Schließen";
           return;
         default: {
           const behaeltPasswort = antwort.status === 400 || antwort.status === 408;

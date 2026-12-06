@@ -163,7 +163,7 @@ public sealed class PersonZustandImBrowserTests
     }
 
     [TestCase(403, """{"fehler":"recht.fehlt"}""", "Du darfst den Zustand dieser Person nicht ändern.")]
-    [TestCase(409, """{"fehler":"person.hat-benutzer"}""", "Diese Person hat einen Benutzer. Sie wird nur stillgelegt, wenn ihr Benutzer in den Einstellungen der Instanz gelöscht wird.")]
+    [TestCase(409, """{"fehler":"person.hat-benutzer"}""", "Diese Person hat einen Benutzer. Sie wird nur stillgelegt, wenn ihr Benutzer auf der Seite „Benutzer“ gelöscht wird.")]
     [TestCase(409, """{"fehler":"person.benutzer-geloescht"}""", "Der Benutzer dieser Person wurde gelöscht. Die Person kann nicht zurückgeholt werden.")]
     [TestCase(404, """{"fehler":"person.unbekannt"}""", "Unter dem Kürzel „entw“ gibt es keine Person mehr. Die Liste wurde neu geladen.")]
     public async Task Wenn_der_Server_abweist_dann_steht_die_Meldung_in_Worten_der_Fokus_darauf_und_die_Liste_ist_neu_geladen(int status, string antwort, string meldung)

@@ -24,7 +24,6 @@
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
-    kanbanE.benutzer.verwirf();
     kanbanE.ablageordner.verwirf();
     seite.zeigeNur(["anmelden"]);
     verbirgKonto();
@@ -85,10 +84,6 @@
       return "klassen";
     }
 
-    if (kanbanE.benutzer.istRoute()) {
-      return "benutzer";
-    }
-
     if (kanbanE.ablageordner.istRoute()) {
       return "ablageordner";
     }
@@ -117,7 +112,6 @@
     beschrifteKonto();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
-    kanbanE.benutzer.verwirf();
     if (ziel === "rechte") {
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
@@ -158,13 +152,6 @@
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
       kanbanE.anwendungen.zeige();
-      return;
-    }
-
-    if (ziel === "benutzer") {
-      kanbanE.signale.verwirf();
-      kanbanE.boardsicht.verberge();
-      kanbanE.benutzer.zeige();
       return;
     }
 
@@ -350,7 +337,6 @@
     kanbanE.klassen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
-    kanbanE.benutzer.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.personen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.ablageordner.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     if (nurEinrichtung) {
@@ -400,7 +386,6 @@
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
-    kanbanE.benutzer.verwirf();
     kanbanE.ablageordner.verwirf();
     verbirgKonto();
   }
@@ -411,7 +396,6 @@
     kanbanE.klassen.setzePflegerecht(false);
     kanbanE.anwendungen.setzePflegerecht(false);
     kanbanE.anwendungen.setzeKuerzelrecht(false);
-    kanbanE.benutzer.setzeVerwaltungsrecht(false);
     kanbanE.ablageordner.setzeVerwaltungsrecht(false);
     schliesseKontomenue();
     seite.setzeSichtbar("rueckweg", false);

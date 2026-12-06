@@ -41,7 +41,7 @@
     });
   }
 
-  // auftrag: { eintrag, fokusziel, nachErfolg(text), nachNeuLaden(), nachAbgelaufenerSitzung() }
+  // auftrag: { eintrag, fokusziel, nachErfolg(text, verwaisteBoards), nachNeuLaden(), nachAbgelaufenerSitzung() }
   // fokusziel ist die Beschreibung des Knopfs (Kürzel, Aktion), kein Element: die Liste lädt unter dem offenen Dialog neu, der Knopf von eben ist dann ein anderer.
   function oeffne(aktion, auftrag) {
     const kuerzel = String(auftrag.eintrag.kuerzel);
@@ -64,7 +64,7 @@
     if (aktion === loeschen.aktion) {
       kanbanE.benutzerLoeschen.oeffne({
         ...gemeinsam,
-        nachErfolg: geloescht => auftrag.nachErfolg(`${geloescht} wurde gelöscht.`),
+        nachErfolg: (geloescht, verwaisteBoards) => auftrag.nachErfolg(`${geloescht} wurde gelöscht.`, verwaisteBoards),
         nachBereitsGeloescht: auftrag.nachNeuLaden,
         nachUnbekannt: auftrag.nachNeuLaden
       });

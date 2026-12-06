@@ -44,7 +44,7 @@ public class BenutzerverwaltungBrowserTests
         await Expect(maske.Zeilen.First).ToContainTextAsync("aktiv");
         await maske.BlaettereWeiterAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(5);
-        Assert.That(maske.Adresse, Does.EndWith("#/instanz/benutzer?seite=2"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?seite=2"));
         await browser.NeuLadenAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(5);
         await Expect(maske.Namen.Last).ToHaveTextAsync("Superadmin");
@@ -52,52 +52,36 @@ public class BenutzerverwaltungBrowserTests
         await Expect(maske.Zeilen).ToHaveCountAsync(40);
 
         await maske.OeffneAnlegenAsync();
-        Assert.That(await maske.FokusIdAsync(), Is.EqualTo("benutzer-anmeldename"));
+        await Expect(maske.ArtMitAnmeldung).ToBeFocusedAsync();
         await Expect(maske.Dialog.GetByText("Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.")).ToBeVisibleAsync();
-        await Expect(maske.Dialog.Locator("input:not([type=search])")).ToHaveCountAsync(4);
+        await Expect(maske.Dialog.Locator("input:not([type=radio]):visible")).ToHaveCountAsync(4);
         await maske.FuelleAusAsync("jb", "jb", "Jonas Bauer", Verwaltung.PasswortVonJb);
         await maske.Passwortfeld.PressAsync("Enter");
         await Expect(maske.Dialog).ToBeHiddenAsync();
         await Expect(maske.Namen.First).ToHaveTextAsync("Jonas Bauer");
         await Expect(maske.Zeilen.First).ToContainTextAsync("muss Passwort ändern");
-        await Expect(maske.Erfolg).ToHaveTextAsync("Jonas Bauer wurde angelegt.");
-        Assert.That(await maske.FokusIdAsync(), Is.EqualTo("benutzer-neu"));
+        await Expect(maske.Erfolg).ToHaveTextAsync("Benutzer angelegt. „Jonas Bauer“ (jb)");
+        await Expect(maske.AnlegenKnopf).ToBeFocusedAsync();
         Assert.That(await verwaltung.AnmeldestatusAsync("jb", Verwaltung.PasswortVonJb), Is.EqualTo(200));
         await maske.OeffneAnlegenAsync();
         await Expect(maske.Passwortfeld).ToHaveValueAsync("");
         await Expect(maske.Passwortfeld).ToHaveAttributeAsync("type", "password");
         await maske.DrueckeAsync("Escape");
         await Expect(maske.Dialog).ToBeHiddenAsync();
-        Assert.That(await maske.FokusIdAsync(), Is.EqualTo("benutzer-neu"));
+        await Expect(maske.AnlegenKnopf).ToBeFocusedAsync();
 
         await maske.SucheAsync("bauer");
         await Expect(maske.Zeilen).ToHaveCountAsync(1);
         await Expect(maske.Namen).ToHaveTextAsync("Jonas Bauer");
         await browser.NeuLadenAsync();
-        await Expect(maske.Suchfeld).ToHaveValueAsync("bauer");
-        await Expect(maske.Zeilen).ToHaveCountAsync(1);
+        await Expect(maske.Suchfeld).ToHaveValueAsync("");
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
         await maske.SucheAsync("zzz");
-        await Expect(maske.Leer).ToHaveTextAsync("Keine Benutzer gefunden.");
+        await Expect(maske.Leer).ToBeVisibleAsync();
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
         await Expect(maske.Liste).ToBeHiddenAsync();
         Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
         Assert.That(browser.Konsolenfehler, Is.Empty);
-    }
-
-    [Test]
-    public async Task Wenn_mi_die_adresse_der_benutzerliste_aufruft_dann_liest_er_nur_den_hinweis_und_hat_keinen_weg_dorthin()
-    {
-        await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
-        await using var browser = await verwaltung.MeldeImBrowserAnAsync(false);
-        var maske = browser.Benutzer;
-
-        await browser.Signale.PruefeKeinenZugangAsync();
-        await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
-
-        await Expect(maske.OhneRecht.GetByText("Nur der Superadmin darf Benutzer verwalten.")).ToBeVisibleAsync();
-        await Expect(maske.Zeilen).ToHaveCountAsync(0);
-        await Expect(maske.AnlegenKnopf).ToBeHiddenAsync();
-        await maske.OeffneAdresseAsync("#/");
-        await Expect(maske.OhneRecht).ToBeHiddenAsync();
     }
 
     [Test]
@@ -115,6 +99,7 @@ public class BenutzerverwaltungBrowserTests
         await Expect(maske.Suchfeld).ToHaveValueAsync("<img src=x onerror=window.__x=1>");
         await Expect(maske.Leer).ToBeVisibleAsync();
         await maske.OeffneAdresseAsync(Benutzermaske.Listenroute + "?seite=0");
+        await maske.SucheAsync("");
         await Expect(maske.Zeilen).ToHaveCountAsync(11);
 
         var texte = await maske.Namen.AllTextContentsAsync();
@@ -140,7 +125,8 @@ public class BenutzerverwaltungBrowserTests
 
         await maske.VerzoegereListeAsync(1500);
         await maske.OeffneAdresseAsync(Benutzermaske.Listenroute);
-        await Expect(maske.Laedt).ToHaveTextAsync("Benutzerliste lädt …");
+        await Expect(maske.Laedt).ToBeVisibleAsync();
+        await Expect(maske.Laedt).ToHaveTextAsync("Benutzer werden geladen …");
         await Expect(maske.Leer).ToBeHiddenAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(0);
         await Expect(maske.Zeilen).ToHaveCountAsync(2);
@@ -172,15 +158,15 @@ public class BenutzerverwaltungBrowserTests
         var faelle = new (int Status, string Code, string Ort, string Text, bool PasswortBleibt)[]
         {
             (400, "anmeldename.ungueltig", "anmeldename", "Verwende 1 bis 64 Zeichen", true),
-            (400, "kuerzel.ungueltig", "kuerzel", "Verwende 1 bis 8 Kleinbuchstaben", true),
+            (400, "kuerzel.ungueltig", "kuerzel", "Das Kürzel braucht 1 bis 8 Kleinbuchstaben", true),
             (400, "name.ungueltig", "name", "Gib einen Namen mit 1 bis 200 Zeichen", true),
             (400, "passwort.zu-kurz", "passwort", "Das Passwort ist zu kurz.", true),
             (400, "passwort.zu-lang", "passwort", "Das Passwort ist zu lang.", true),
-            (408, "anfrage.zu-langsam", "", "Die Übertragung hat zu lange gedauert. Sende die Benutzerdaten erneut.", true),
-            (409, "benutzer.kuerzel-vergeben", "kuerzel", "Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben", false),
-            (409, "benutzer.anmeldename-vergeben", "anmeldename", "auch gelöschte Namen bleiben vergeben", false),
-            (403, "recht.fehlt", "", "Nur der Superadmin darf Benutzer verwalten.", false),
-            (418, "benutzer.unerwartet", "", "Fehlercode: benutzer.unerwartet.", false)
+            (408, "anfrage.zu-langsam", "", "Die Übertragung hat zu lange gedauert. Sende die Angaben erneut.", true),
+            (409, "benutzer.kuerzel-vergeben", "kuerzel", "Auch frühere Kürzel bleiben vergeben", false),
+            (409, "benutzer.anmeldename-vergeben", "anmeldename", "Auch gelöschte Anmeldenamen bleiben vergeben", false),
+            (403, "recht.fehlt", "", "Nur der Superadmin darf Benutzer mit Anmeldung anlegen.", false),
+            (418, "benutzer.unerwartet", "", "Das Anlegen ist fehlgeschlagen.", false)
         };
 
         foreach (var fall in faelle)
@@ -230,11 +216,11 @@ public class BenutzerverwaltungBrowserTests
         await maske.OeffneAnlegenAsync();
         await maske.FuelleAusAsync("jonas", "jb", "Jonas Berger", Verwaltung.PasswortVonJb);
         await maske.KlickeAnlegenAsync();
-        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben.");
+        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.");
         await Expect(maske.Passwortfeld).ToHaveValueAsync("");
         await maske.FuelleAusAsync("jb", "jb2", "Jonas Berger", Verwaltung.PasswortVonJb);
         await maske.KlickeAnlegenAsync();
-        await Expect(maske.Feldfehler("anmeldename")).ToHaveTextAsync("Der Anmeldename ist schon vergeben; auch gelöschte Namen bleiben vergeben.");
+        await Expect(maske.Feldfehler("anmeldename")).ToHaveTextAsync("Dieser Anmeldename ist bereits vergeben. Auch gelöschte Anmeldenamen bleiben vergeben.");
         Assert.That(await verwaltung.BenutzerMitAnmeldenameAsync("jb"), Has.Count.EqualTo(1));
     }
 
@@ -251,7 +237,8 @@ public class BenutzerverwaltungBrowserTests
         await maske.OeffneAnlegenAsync();
         await maske.FuelleAusAsync("jb", "jb", "Jonas Bauer", Verwaltung.PasswortVonJb);
         await maske.KlickeAnlegenAsync();
-        await Expect(maske.Dialogmeldung).ToContainTextAsync("Anlegen fehlgeschlagen.");
+        await Expect(maske.Dialogmeldung).ToBeVisibleAsync();
+        await Expect(maske.Dialogmeldung).ToContainTextAsync("Das Anlegen ist fehlgeschlagen.");
         await Expect(maske.Feld("anmeldename")).ToHaveValueAsync("jb");
         await Expect(maske.Passwortfeld).ToHaveValueAsync("");
         await maske.HebeAbfangenAufAsync();
@@ -265,7 +252,7 @@ public class BenutzerverwaltungBrowserTests
             await Expect(maske.Dialog).ToBeHiddenAsync(new() { Timeout = 8000 });
         });
 
-        Assert.That(anfragen, Is.EqualTo(2), "genau eine Anlegeanfrage und danach das Neuladen der Liste");
+        Assert.That(anfragen, Is.EqualTo(1), "genau eine Anlegeanfrage; die gemeinsame Liste lädt über /api/personen");
         await Expect(maske.Namen.First).ToHaveTextAsync("Jonas Bauer");
         await Expect(browser.Benutzer.Feldfehler("kuerzel")).ToBeHiddenAsync();
         Assert.That(await verwaltung.BenutzerMitAnmeldenameAsync("jb"), Has.Count.EqualTo(1));
@@ -296,7 +283,7 @@ public class BenutzerverwaltungBrowserTests
 
         Assert.That(ausserhalb, Is.Empty);
         await Expect(maske.Dialog).ToBeHiddenAsync();
-        Assert.That(await maske.FokusIdAsync(), Is.EqualTo("benutzer-neu"));
+        await Expect(maske.AnlegenKnopf).ToBeFocusedAsync();
         Assert.That(await verwaltung.AnzahlBenutzerAsync(), Is.EqualTo(vorher));
     }
 
@@ -373,7 +360,7 @@ public class BenutzerverwaltungBrowserTests
 
     [TestCase(360)]
     [TestCase(1280)]
-    public async Task Wenn_bei_fokussiertem_suchfeld_im_browser_zurueckgegangen_wird_dann_zeigen_feld_adresse_und_liste_wieder_den_alten_suchtext(int breite)
+    public async Task Wenn_bei_fokussiertem_suchfeld_im_browser_zurueckgegangen_wird_dann_bleibt_die_Suche_im_Speicher_und_die_Adresse_ohne_Suchtext(int breite)
     {
         await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
         await verwaltung.GegebenNummerierteBenutzerAsync("Nutzer", "n", 43);
@@ -389,10 +376,9 @@ public class BenutzerverwaltungBrowserTests
         await Expect(maske.Suchfeld).ToBeFocusedAsync();
         await browser.ZurueckAsync();
 
-        await Expect(maske.Suchfeld).ToHaveValueAsync("Nutzer");
-        await Expect(maske.Zeilen).ToHaveCountAsync(40);
-        Assert.That(maske.Adresse, Does.EndWith("#/instanz/benutzer?q=Nutzer"));
-        await Expect(maske.Suchfeld).ToHaveValueAsync("Nutzer", new() { Timeout = 1500 });
+        await Expect(maske.Suchfeld).ToHaveValueAsync("zzz");
+        await Expect(maske.Leer).ToBeVisibleAsync();
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer"));
     }
 
     [Test]
@@ -429,11 +415,12 @@ public class BenutzerverwaltungBrowserTests
         await Expect(maske.Leer).ToBeHiddenAsync();
         await maske.SeiteJenseitsDesEndes.GetByRole(AriaRole.Button, new() { Name = "Zur letzten Seite" }).ClickAsync();
         await Expect(maske.Zeilen).ToHaveCountAsync(5);
-        Assert.That(maske.Adresse, Does.EndWith("#/instanz/benutzer?seite=2"));
+        Assert.That(maske.Adresse, Does.EndWith("#/benutzer?seite=2"));
         await Expect(maske.SeiteJenseitsDesEndes).ToBeHiddenAsync();
 
         await maske.OeffneAdresseAsync(Benutzermaske.Listenroute + "?q=zzz&seite=2");
-        await Expect(maske.Leer).ToHaveTextAsync("Keine Benutzer gefunden.");
+        await Expect(maske.Leer).ToBeVisibleAsync();
+        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
         await Expect(maske.SeiteJenseitsDesEndes).ToBeHiddenAsync();
     }
 
@@ -456,7 +443,7 @@ public class BenutzerverwaltungBrowserTests
         await maske.SchreibeInZwischenablageAsync("Ablenkung");
         await maske.VerzoegereAnlegenAsync(2500);
         await maske.KlickeAnlegenAsync();
-        await Expect(maske.Sendestatus).ToHaveTextAsync("Benutzer wird angelegt …");
+        await Expect(maske.Sendestatus).ToHaveTextAsync("Wird angelegt …");
         await Expect(maske.VorschlagErzeugenKnopf).ToBeDisabledAsync();
         await Expect(maske.VorschlagKopierenKnopf).ToBeDisabledAsync();
         await maske.DruckeTrotzSperreAsync(maske.VorschlagErzeugenKnopf);

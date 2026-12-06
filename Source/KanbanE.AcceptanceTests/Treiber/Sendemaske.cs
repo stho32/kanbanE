@@ -23,7 +23,7 @@ internal sealed partial class Sendemaske(IPage seite)
     private static Weg[] Wege =>
     [
         new("Benutzer anlegen", "benutzer", "#personen-anlegen-dialog", "#personen-anlegen", "/api/benutzer", "POST", Enter, "#personen-name"),
-        new("Passwort neu setzen", "instanz/benutzer", "#benutzer-neusetzen-dialog", "#benutzer-neusetzen-senden", "/api/benutzer/jb/passwort", "PUT", Enter, "#benutzer-neues-passwort"),
+        new("Passwort neu setzen", "benutzer", "#benutzer-neusetzen-dialog", "#benutzer-neusetzen-senden", "/api/benutzer/jb/passwort", "PUT", Enter, "#benutzer-neues-passwort"),
         new("Person anlegen", "benutzer", "#personen-anlegen-dialog", "#personen-anlegen", "/api/personen", "POST", Enter, "#personen-name"),
         new("API-Key anlegen", "konto/keys", "#keys-formular", "#keys-anlegen", "/api/wer/keys", "POST", Enter, "#keys-name"),
         ..Pflegewege("Klasse", "klassen", "#klasse-formulardialog", "#klasse-entfernen-dialog", "#klasse-bezeichnung"),
@@ -35,7 +35,7 @@ internal sealed partial class Sendemaske(IPage seite)
         new("Passwortpflicht", "", "#passwortpflicht-formular", "#pflicht-knopf", "/api/wer/passwort", "PUT", Enter, "#pflicht-wiederholung"),
         new("Kürzel prüfen", "personen", "#kuerzel-dialog", "#kuerzel-pruefen", "/api/personen/pk/kuerzel-folgen", "GET", Enter, "#kuerzel-neu"),
         new("Kürzel wechseln", "personen", "#kuerzel-dialog", "#kuerzel-aendern", "/api/personen/pk/kuerzel", "PUT"),
-        new("Benutzer löschen", "instanz/benutzer", "#benutzer-loeschen-dialog", "#benutzer-loeschen-senden", "/api/benutzer/jb", "DELETE")
+        new("Benutzer löschen", "benutzer", "#benutzer-loeschen-dialog", "#benutzer-loeschen-senden", "/api/benutzer/jb", "DELETE")
     ];
 
     private static Weg[] Pflegewege(string name, string register, string eingabe, string entfernen, string feld)
@@ -115,7 +115,7 @@ internal sealed partial class Sendemaske(IPage seite)
 
     private async Task BereiteMaskeVorAsync(Weg weg, Func<Apianfrage, Task<Apiantwort>> sende)
     {
-        var istPflegeregister = weg.Route.StartsWith("instanz/", StringComparison.Ordinal) && weg.Route != "instanz/benutzer";
+        var istPflegeregister = weg.Route.StartsWith("instanz/", StringComparison.Ordinal);
         if (istPflegeregister)
         {
             await OeffnePflegeAsync(weg, sende);
@@ -143,11 +143,11 @@ internal sealed partial class Sendemaske(IPage seite)
                 await personen.Feld("passwort").FillAsync(BenutzerAnlegen.PasswortVonJb);
                 break;
             case "Passwort neu setzen":
-                await KlickeAsync("#benutzer-zeilen [data-kuerzel=jb] [data-aktion=passwort]");
+                await KlickeAsync("#personen-zeilen button[data-kuerzel=jb][data-aktion=passwort]");
                 await FuelleAsync("#benutzer-neues-passwort", EigenesPasswort.Neu);
                 break;
             case "Benutzer löschen":
-                await KlickeAsync("#benutzer-zeilen [data-kuerzel=jb] [data-aktion=loeschen]");
+                await KlickeAsync("#personen-zeilen button[data-kuerzel=jb][data-aktion=loeschen]");
                 break;
             case "Person anlegen":
                 await KlickeAsync("#personen-neu");

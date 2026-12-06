@@ -16,7 +16,7 @@ public class BenutzerLoeschenBrowserTests
 
     [TestCase(false, 1120)]
     [TestCase(true, 360)]
-    public async Task Wenn_der_Superadmin_tk_nach_Bestaetigung_loescht_dann_steht_die_Zeile_gedaempft_unten_mit_Hinweis_und_Fokus(bool dunkel, int breite)
+    public async Task Wenn_der_Superadmin_tk_nach_Bestaetigung_loescht_dann_bleibt_die_Zeile_mit_Hinweis_und_Fokus_erreichbar(bool dunkel, int breite)
     {
         await using var verwaltung = await Verwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
         await verwaltung.GegebenTkMitZweiSitzungenZweiKeysAltsystemUndEntwicklungAsync();
@@ -36,7 +36,7 @@ public class BenutzerLoeschenBrowserTests
             Assert.That(await maske.FokusIdAsync(), Is.EqualTo("benutzer-loeschen-abbrechen"));
             await maske.DrueckeAsync("Escape");
             await Expect(maske.Loeschdialog).ToBeHiddenAsync();
-            Assert.That((await maske.KuerzelDerFokussiertenZeileAsync(), await maske.AktionDesFokussiertenKnopfsAsync()), Is.EqualTo(("", "loeschen")));
+            await Expect(maske.LoeschenKnopf("tk")).ToBeFocusedAsync();
             await maske.LoeschenKnopf("tk").ClickAsync();
             await maske.LoeschenAbbrechen.ClickAsync();
             await Expect(maske.Loeschdialog).ToBeHiddenAsync();
@@ -55,12 +55,12 @@ public class BenutzerLoeschenBrowserTests
         });
 
         Assert.That(anfragen, Is.EqualTo(1), "Doppelklick und Enter senden genau eine Anfrage");
-        await Expect(maske.Erfolg).ToHaveTextAsync("Tom Klein wurde gelöscht.");
-        await Expect(maske.Zeilen.Last).ToContainTextAsync("gelöscht, Person stillgelegt");
-        await Expect(maske.Zeilen.Last).ToContainTextAsync("Board „Altsystem“ verwaltest du, bis ein Admin benannt ist.");
-        await Expect(maske.Zeilen.Last).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("benutzer-zeile-geloescht"));
+        await Expect(maske.Erfolg).ToBeVisibleAsync();
+        await Expect(maske.Erfolg).ToHaveTextAsync("Tom Klein wurde gelöscht. Board „Altsystem“ verwaltest du, bis ein Admin benannt ist.");
+        await Expect(maske.Zeile("tk")).ToContainTextAsync("gelöscht");
+        await Expect(maske.Zeile("tk")).ToContainTextAsync("stillgelegt");
         await Expect(maske.LoeschenKnopf("tk")).ToHaveCountAsync(0);
-        Assert.That(await maske.KuerzelDerFokussiertenZeileAsync(), Is.EqualTo(Verwaltung.Tk), "der Fokus liegt auf der gelöschten Zeile");
+        await Expect(maske.VerlaufKnopf("tk")).ToBeFocusedAsync();
         Assert.That(await maske.Zeile(Verwaltung.Tk).IsVisibleAsync(), Is.True);
         Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
         Assert.That(browser.Konsolenfehler, Is.Empty);
@@ -164,6 +164,7 @@ public class BenutzerLoeschenBrowserTests
 
         Assert.That(anfragen, Is.EqualTo(1), "genau ein DELETE");
         await Expect(maske.Erfolg).ToHaveTextAsync("Jonas Bauer wurde gelöscht.");
+        await Expect(maske.VerlaufKnopf("jb")).ToBeFocusedAsync();
         Assert.That(await maske.ZeileHatSichtbarenFokusAsync("jb"), Is.True, "die gelöschte Zeile trägt sichtbar den Fokus");
     }
 
@@ -202,7 +203,7 @@ public class BenutzerLoeschenBrowserTests
         await maske.LoeschenBestaetigen.ClickAsync();
 
         await Expect(maske.Loeschdialog).ToBeHiddenAsync();
-        await Expect(maske.Zeilen.Last).ToContainTextAsync("gelöscht, Person stillgelegt");
+        await Expect(maske.Zeile("jb")).ToContainTextAsync("gelöscht");
         await Expect(maske.Erfolg).ToHaveTextAsync("Jonas Bauer wurde gelöscht.");
     }
 
@@ -222,7 +223,7 @@ public class BenutzerLoeschenBrowserTests
 
         Assert.That(zweiterTab.Status, Is.EqualTo(200));
         await Expect(maske.Loeschdialog).ToBeHiddenAsync();
-        await Expect(maske.Zeilen.Last).ToContainTextAsync("gelöscht, Person stillgelegt");
+        await Expect(maske.Zeile("jb")).ToContainTextAsync("gelöscht");
         await Expect(maske.Loeschmeldung).ToBeHiddenAsync();
         await Expect(maske.Erfolg).ToHaveTextAsync("");
     }
@@ -246,7 +247,7 @@ public class BenutzerLoeschenBrowserTests
         Assert.That(zweiterTab.Status, Is.EqualTo(200));
         await Expect(maske.Neusetzmeldung).ToHaveTextAsync("Dieser Benutzer wurde gelöscht. Die Liste wurde neu geladen.");
         await Expect(maske.NeuesPasswortfeld).ToHaveValueAsync("");
-        await Expect(maske.Zeilen.Last).ToContainTextAsync("gelöscht, Person stillgelegt");
+        await Expect(maske.Zeile("jb")).ToContainTextAsync("gelöscht");
         await Expect(maske.PasswortSetzenKnopf("jb")).ToHaveCountAsync(0);
         await Expect(maske.LoeschenKnopf("jb")).ToHaveCountAsync(0);
         await Expect(maske.VerlaufKnopf("jb")).ToHaveCountAsync(1);

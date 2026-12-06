@@ -6,7 +6,7 @@ namespace KanbanE.AcceptanceTests.Testsprache.Oberflaeche;
 internal static class FeldrandAbtastung
 {
     private const string Board = AufgabeLesen.Brett;
-    private const string Benutzer = "/#/instanz/benutzer";
+    private const string Benutzer = "/#/benutzer";
 
     public static IReadOnlyDictionary<string, string[]> Quelldateien() => new Dictionary<string, string[]>
     {
@@ -23,16 +23,14 @@ internal static class FeldrandAbtastung
     public static IEnumerable<Feldansicht> AlsSuperadmin()
     {
         yield return new("Passwort ändern", "/#/konto/passwort", "#passwort-bisheriges");
-        yield return new("Personen", "/#/personen", "#personen-suchfeld");
-        yield return new("Person anlegen", "/#/personen", "#personen-kuerzel", "#personen-neu");
-        yield return new("Person mit Anmeldung anlegen", "/#/personen", "#personen-passwort", "#personen-neu", "label:has([name=art][value=mit])");
-        yield return new("Personenkürzel ändern", "/#/personen", "#kuerzel-neu", "#personen-zeilen button[data-kuerzel=mi][data-aktion=kuerzel]");
+        yield return new("Personen", Benutzer, "#personen-suchfeld");
+        yield return new("Person anlegen", Benutzer, "#personen-kuerzel", "#personen-neu");
+        yield return new("Person mit Anmeldung anlegen", Benutzer, "#personen-passwort", "#personen-neu", "label:has([name=art][value=mit])");
+        yield return new("Personenkürzel ändern", Benutzer, "#kuerzel-neu", "#personen-zeilen button[data-kuerzel=mi][data-aktion=kuerzel]");
         yield return new("Eigene API-Keys", "/#/konto/keys", "#keys-name", "#keys-neu");
         yield return new("Boardrechte", $"{Board}/rechte", "#rechte-suche");
-        yield return new("Benutzer", Benutzer, "#benutzer-suchfeld");
-        yield return new("Benutzer anlegen", Benutzer, "#benutzer-anmeldename", "#benutzer-neu");
-        yield return new("Passwort neu setzen", Benutzer, "#benutzer-neues-passwort", "[data-kuerzel=mi] button[data-aktion=passwort]");
-        yield return new("Benutzerkürzel ändern", Benutzer, "#kuerzel-neu", "[data-kuerzel=mi] button[data-aktion=kuerzel]");
+        yield return new("Benutzer anlegen", Benutzer, "#personen-anmeldename", "#personen-neu", "label:has([name=art][value=mit])");
+        yield return new("Passwort neu setzen", Benutzer, "#benutzer-neues-passwort", "#personen-zeilen button[data-kuerzel=mi][data-aktion=passwort]");
         yield return new("Ablageordner", "/#/instanz/ablage", "#ablageordner-neuer-pfad", "#ablageordner-aendern-oeffnen");
         yield return new("Klasse anlegen", "/#/instanz/klassen", "#klasse-farbe", "#klasse-neu", "label:has(#klasse-eigen)");
         yield return new("Signale: schmale Navigation", "/#/instanz/signale", "#signale-bereich") { NurSchmal = true };

@@ -102,7 +102,7 @@
     seite.setzeZustand("angemeldet");
     element("signale-hauptnavigation").hidden = false;
     element("signale-superadmin").hidden = !darfPflegen;
-    for (const abschnitt of ["signale", "klassen", "anwendungen", "benutzer", "ablageordner"]) {
+    for (const abschnitt of ["signale", "klassen", "anwendungen", "ablageordner"]) {
       element(`${abschnitt}-inhalt`).hidden = abschnitt !== bereich;
       element(`instanz-${abschnitt}-link`).removeAttribute("aria-current");
     }

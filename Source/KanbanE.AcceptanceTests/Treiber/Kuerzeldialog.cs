@@ -42,7 +42,7 @@ internal sealed partial class Kuerzeldialog(IPage seite)
 
     public ILocator HinweisBeimAnlegenEinerPerson => seite.Locator("#personen-kuerzel-hilfe");
 
-    public ILocator HinweisBeimAnlegenEinesBenutzers => seite.Locator("#benutzer-kuerzel-hilfe");
+    public ILocator HinweisBeimAnlegenEinesBenutzers => seite.Locator("#personen-kuerzel-hilfe");
 
     public Task PruefeWechselwegDerAnwendungAsync(string name, string alt, string neu) =>
         PruefeWechselwegAsync(Zeilenaktion(name), "anwendungen", alt, neu);

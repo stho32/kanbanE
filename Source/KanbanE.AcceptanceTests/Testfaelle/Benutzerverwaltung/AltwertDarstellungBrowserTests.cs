@@ -28,7 +28,6 @@ public sealed class AltwertDarstellungBrowserTests
         var listen = new (string Route, string Selektor)[]
         {
             ("#/benutzer", ".personen-name"),
-            ("#/instanz/benutzer", "#benutzer-zeilen .benutzer-name > span"),
             ("#/konto/keys", ".keys-name"),
             ("#/instanz/klassen", "#klassen-liste [data-klassename]"),
             ("#/instanz/signale", "[data-signalname]"),

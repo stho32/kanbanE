@@ -106,8 +106,8 @@ In Klammern die vorgeschlagene Testebene; die endgültige nennt der entwickler. 
 - [ ] **K7** Gegeben `pk`, wenn der Superadmin „Mensch mit Anmeldung“ mit Kürzel `pk` sendet, dann steht die Meldung am Kürzel, Name und Anmeldename bleiben, und es gibt keinen Benutzer `pkurz`; ebenso landet ein vergebener Anmeldename am Anmeldenamen. (Browser)
 
 ### Ein Ort (I0236)
-- [ ] **K8** Gegeben der Superadmin in den Einstellungen der Instanz, wenn er „Benutzer“ wählt oder `#/instanz/benutzer?q=bauer&seite=2` öffnet, dann zeigt kanbanE die Seite „Benutzer“ mit Suchtext „bauer“ auf Seite 1 und „Jonas Bauer“, ohne zusätzlichen Verlaufseintrag. (Browser)
-- [ ] **K9** Gegeben der Stand nach dieser Anforderung, wenn die Oberfläche nach Orten gesucht wird, die Benutzer listen oder „Benutzer anlegen“ anbieten, dann gibt es genau einen: die Seite „Benutzer“ (Allquantor-Probe über `wwwroot/`: `#/instanz/benutzer` nur in der Weiterleitung); `GET /api/benutzer` antwortet unverändert. (Architektur- bzw. Browser-Test; API, Bestand)
+- [x] **K8** Gegeben der Superadmin in den Einstellungen der Instanz, wenn er „Benutzer“ wählt oder `#/instanz/benutzer?q=bauer&seite=2` öffnet, dann zeigt kanbanE die Seite „Benutzer“ mit Suchtext „bauer“ auf Seite 1 und „Jonas Bauer“, ohne zusätzlichen Verlaufseintrag. (Browser)
+- [x] **K9** Gegeben der Stand nach dieser Anforderung, wenn die Oberfläche nach Orten gesucht wird, die Benutzer listen oder „Benutzer anlegen“ anbieten, dann gibt es genau einen: die Seite „Benutzer“ (Allquantor-Probe über `wwwroot/`: `#/instanz/benutzer` nur in der Weiterleitung); `GET /api/benutzer` antwortet unverändert. (Architektur- bzw. Browser-Test; API, Bestand)
 
 ## Betroffene Verzeichnisstruktur
 - Oberfläche: `Source/KanbanE.Web/wwwroot/` — neue Seite aus R00093, `benutzer-passwort.js`, `benutzer-loeschen.js`, `benutzer-verlauf.js`, `maske-bausteine.js`; `benutzer.js` (alte Verwaltung) entfällt; `index.html`, `signale.js` (Route `#/instanz/benutzer`).

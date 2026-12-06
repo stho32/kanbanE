@@ -770,8 +770,8 @@
     verwaltung.oeffne(aktion, {
       eintrag: eintrag,
       fokusziel: { focus: () => fokussiereZeilenaktion(ziel) },
-      nachErfolg: text => {
-        element("personen-status").textContent = text;
+      nachErfolg: (text, verwaisteBoards) => {
+        zeigeVerwaltungserfolg(text, verwaisteBoards);
         fokusNachDemLaden = ziel;
         fokussiereTitel();
         ladeListe(false);
@@ -782,6 +782,19 @@
       },
       nachAbgelaufenerSitzung: () => kanbanE.anmeldung.zeigeSitzungAbgelaufen()
     });
+  }
+
+  function zeigeVerwaltungserfolg(text, verwaisteBoards) {
+    const statusDomElement = element("personen-status");
+    statusDomElement.textContent = text;
+    if (!Array.isArray(verwaisteBoards)) {
+      return;
+    }
+
+    for (const board of verwaisteBoards) {
+      const titelDomElement = neuesElement("bdi", "", board.titel);
+      statusDomElement.append(" Board „", titelDomElement, "“ verwaltest du, bis ein Admin benannt ist.");
+    }
   }
 
   // Der Fokus folgt dem Benutzer über sein Kürzel und die Aktion, nie über ein gehaltenes Element; ohne Knopf bleibt er auf der Überschrift, nie auf BODY.

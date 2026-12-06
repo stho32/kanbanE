@@ -23,7 +23,7 @@
     bausteine.halteFokusImDialog(dialogDomElement);
   }
 
-  // auftrag: { kuerzel, name, ausloeserDomElement, nachErfolg(name), nachBereitsGeloescht(), nachUnbekannt(), nachAbgelaufenerSitzung() }
+  // auftrag: { kuerzel, name, ausloeserDomElement, nachErfolg(name, verwaisteBoards), nachBereitsGeloescht(), nachUnbekannt(), nachAbgelaufenerSitzung() }
   function oeffne(auftrag) {
     if (dialogDomElement.open) {
       return;
@@ -86,7 +86,7 @@
   function wendeAntwortAn(antwort, auftrag) {
     if (antwort.status === 200) {
       verwirf();
-      auftrag.nachErfolg(auftrag.name);
+      auftrag.nachErfolg(auftrag.name, antwort.inhalt?.verwaisteBoards);
       return;
     }
 

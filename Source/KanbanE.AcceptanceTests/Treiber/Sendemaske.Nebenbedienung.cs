@@ -110,7 +110,7 @@ internal sealed partial class Sendemaske
         var aktion = new Kuerzeldialog(seite).Zeilenaktion("Prüfagent");
         if (benutzerverwaltung)
         {
-            await seite.EvaluateAsync("() => location.hash = '/instanz/benutzer'");
+            await seite.EvaluateAsync("() => location.hash = '/benutzer'");
             aktion = Benutzeraktion("jb");
         }
         else
@@ -122,7 +122,7 @@ internal sealed partial class Sendemaske
         return aktion;
     }
 
-    private ILocator Benutzeraktion(string kuerzel) => seite.Locator($"#benutzer-zeilen [data-kuerzel={kuerzel}] [data-aktion=kuerzel]");
+    private ILocator Benutzeraktion(string kuerzel) => seite.Locator($"#personen-zeilen button[data-kuerzel={kuerzel}][data-aktion=kuerzel]");
 
     internal async Task PruefeKeyErfolgAsync()
     {

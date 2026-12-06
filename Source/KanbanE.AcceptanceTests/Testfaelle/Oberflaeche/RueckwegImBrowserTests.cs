@@ -78,7 +78,8 @@ public sealed class RueckwegImBrowserTests
         await using var sa = await fall.MeldeImBrowserAnAsync(Rueckweg.Sa, breite);
         await fall.GegebenHatZuletztAngesehenAsync(sa, Rueckweg.Sa, Rueckweg.Entwicklung, "Entwicklung");
         var adressen = await sa.Rueckweg.AdressenAusKontomenueUndInstanznavigationAsync();
-        Assert.That(adressen, Has.Count.GreaterThanOrEqualTo(8), string.Join(", ", adressen));
+        Assert.That(adressen, Is.SupersetOf(new[] { "#/konto/passwort", "#/konto/keys", "#/benutzer",
+            "#/instanz/ablage", "#/instanz/klassen", "#/instanz/signale", "#/instanz/anwendungen" }));
 
         var befunde = new List<string>();
         Rueckweglage? ersteLage = null;
