@@ -9,10 +9,6 @@
 .beschr-lesetext :is(h4,h5,h6){font-size:13px;font-weight:600}
 .beschr-lesetext a{color:var(--kd-accent-ink);text-decoration:underline}
 .beschr-lesetext :is(ul,ol){padding-inline-start:20px}
-.beschr-lesetext pre,.beschr-lesetext .md-tab{overflow:auto;max-width:100%;min-width:0;position:relative}
-.beschr-lesetext pre{padding:8px;background:var(--kd-sunken);white-space:pre}
-.beschr-lesetext .md-tab table{border-collapse:collapse}
-.beschr-lesetext .md-tab :is(th,td){padding:4px 8px;border:1px solid var(--kd-line);text-align:start}
 .beschr-roh{white-space:pre-wrap;overflow-wrap:anywhere}
 .beschr-edit{display:grid;gap:8px;min-width:0}
 .beschr-feld{width:100%;box-sizing:border-box;min-height:160px;resize:vertical;font:inherit;font-family:var(--kd-mono,monospace);

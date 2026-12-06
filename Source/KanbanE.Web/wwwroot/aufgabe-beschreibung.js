@@ -30,9 +30,7 @@
     rueckfrageText: "Deine Änderungen sind noch nicht gespeichert.",
     weiter: "Weiter bearbeiten",
     entwurfVerwerfen: "Entwurf verwerfen",
-    rohtext: "Die Formatierung konnte nicht angezeigt werden. Hier ist der Originaltext.",
-    tabelle: "Tabelle",
-    codeblock: "Codeblock"
+    rohtext: "Die Formatierung konnte nicht angezeigt werden. Hier ist der Originaltext."
   };
   let zustand = null;
 
@@ -94,18 +92,7 @@
     if (!istGerendert) {
       lesetextDomElement.classList.add("beschr-roh");
       platzDomElement.insertBefore(baueMeldung("status", WORTLAUT.rohtext, "beschr-hinweis"), lesetextDomElement);
-      return;
     }
-
-    lesetextDomElement.querySelectorAll(".md-tab").forEach(huelleDomElement => macheErreichbar(huelleDomElement, WORTLAUT.tabelle));
-    lesetextDomElement.querySelectorAll("pre").forEach(huelleDomElement => macheErreichbar(huelleDomElement, WORTLAUT.codeblock));
-  }
-
-  // Breite Tabellen und Codeblöcke scrollen in ihrer Hülle: benannt und per Tab erreichbar, damit Pfeiltasten sie scrollen (WCAG 2.1.1).
-  function macheErreichbar(huelleDomElement, name) {
-    huelleDomElement.tabIndex = 0;
-    huelleDomElement.setAttribute("role", "region");
-    huelleDomElement.setAttribute("aria-label", name);
   }
 
   function baueKopf() {

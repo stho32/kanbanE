@@ -50,10 +50,12 @@
 .info-kopien{display:flex;flex-direction:column;gap:8px}
 .info-kopie-text{max-height:112px;overflow:auto;white-space:pre-wrap;font:11.5px/1.45 var(--kd-mono)}
 .md-text :is(p,h2,h3,h4,h5,h6,ul,ol,pre,blockquote,.md-tab){margin:0 0 8px}
-.md-text pre{white-space:pre-wrap;background:var(--kd-sunken);padding:8px}
 .md-text blockquote{padding-inline-start:8px;border-inline-start:3px solid var(--kd-line-strong)}
 .md-text a{text-decoration:underline}
-.md-tab{max-width:100%;overflow:auto}
+/* Der absolute Linkzusatz bleibt im Bildlauf seiner Hülle, nicht in dem des Fensters. */
+:is(.md-text,.beschr-lesetext) :is(.md-tab,pre){max-width:100%;overflow:auto;min-width:0;position:relative}
+:is(.md-text,.beschr-lesetext) :is(.md-tab,pre):focus-visible{outline-offset:-2px}
+:is(.md-text,.beschr-lesetext) pre{white-space:pre;overflow-wrap:normal;background:var(--kd-sunken);padding:8px}
 .md-tab table{border-collapse:collapse}
 .md-tab :is(th,td){border:1px solid var(--kd-line);padding:4px 8px;text-align:start}
 @media(max-width:599px){

@@ -14,6 +14,7 @@
     }
 
     zielDomElement.querySelectorAll("a").forEach(ergaenzeLinkzusatz);
+    benenneScrollhuellen(zielDomElement);
     return true;
   }
 
@@ -37,6 +38,16 @@
     return window.markdownOhneMarken(text).replace(/&(?:lt|gt|quot|amp);/g, function (maske) {
       return { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&amp;": "&" }[maske];
     });
+  }
+
+  function benenneScrollhuellen(zielDomElement) {
+    for (const [selektor, name] of [[".md-tab", "Tabelle"], ["pre", "Codeblock"]]) {
+      for (const huelleDomElement of zielDomElement.querySelectorAll(selektor)) {
+        huelleDomElement.tabIndex = 0;
+        huelleDomElement.setAttribute("role", "region");
+        huelleDomElement.setAttribute("aria-label", name);
+      }
+    }
   }
 
   function ergaenzeLinkzusatz(linkDomElement) {
