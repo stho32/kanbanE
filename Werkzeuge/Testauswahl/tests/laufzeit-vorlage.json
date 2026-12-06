@@ -130,6 +130,7 @@
     "KanbanE.BL.Tests.Migrationen.MigrationenVorpruefenTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0073, "tests": 5},
     "KanbanE.BL.Tests.Migrationen.TransaktionssteuerungTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.000945, "tests": 12},
     "KanbanE.BL.Tests.Personen.KuerzelregelTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.000575, "tests": 15},
+    "KanbanE.BL.Tests.Personen.Verzeichnis.PersonenfiltercodesTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0225, "tests": 11},
     "KanbanE.BL.Tests.Protokoll.ProtokollzeilenformatTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.0335259, "tests": 17},
     "KanbanE.BL.Tests.Start.PortprobeTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.015619, "tests": 12},
     "KanbanE.BL.Tests.Start.StartausgangTests": {"projekt": "KanbanE.BL.Tests", "sekunden": 0.004006, "tests": 12},
