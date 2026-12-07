@@ -41,6 +41,25 @@ FeldansichtenInventarTests = [
     "Source/KanbanE.Web/wwwroot/**/*.html",
     "Source/KanbanE.Web/wwwroot/**/*.mjs",
 ]
+# Allquantor-Wächter über alle registrierten Wege (Karte #262): jede Änderung an Endpunkt-Registrierung oder Freigabe
+# (`.AuchMitKey()`, `.AuchBeiPasswortpflicht()`, Anmeldepflicht, Fangweg) wählt beide, unkappbar; sonst bleibt ein neuer Key-Weg unbemerkt.
+# Eine Datei mit `Map…`/`AuchMitKey` außerhalb dieser Muster meldet `test_wegwaechter_…` in Werkzeuge/Testauswahl/tests.
+ApiKeyAnlegenTests = [
+    "Source/KanbanE.Web/**/*ndpunkt.cs",
+    "Source/KanbanE.Web/Anmeldung/*.cs",
+    "Source/KanbanE.Web/Wege/*.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiBeschreibung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+]
+VergebenesPasswortApiTests = [
+    "Source/KanbanE.Web/**/*ndpunkt.cs",
+    "Source/KanbanE.Web/Anmeldung/*.cs",
+    "Source/KanbanE.Web/Wege/*.cs",
+    "Source/KanbanE.Web/Start/Webanwendung.cs",
+    "Source/KanbanE.Web/ApiBeschreibung.cs",
+    "Source/KanbanE.Web/ApiWege.cs",
+]
 
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]

@@ -60,6 +60,21 @@ class FallbuchTests(unittest.TestCase):
                 self.assertEqual("FeldansichtenInventarTests" in pflichtklassen,
                                  Path(datei).suffix in felderweiterungen)
 
+    def test_wegwaechter_laufen_bei_jeder_registrierung_und_freigabe_von_wegen(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        wegcode = re.compile(r"\.Map(?:Get|Post|Put|Delete|Patch|Methods|Fallback)\(|\bAuchMitKey\b|\bAuchBeiPasswortpflicht\b")
+        bestand = [pfad.relative_to(PROJEKT).as_posix() for pfad in (PROJEKT / "Source/KanbanE.Web").rglob("*.cs")
+                   if pfad.name != "Startseite.cs" and wegcode.search(pfad.read_text(encoding="utf-8"))]  # Startseite: Seite, kein API-Weg
+        self.assertGreater(len(bestand), 20)
+        neue = ["Source/KanbanE.Web/Neu/Neuerendpunkt.cs", "Source/KanbanE.Web/Neu/NeuerEndpunkt.cs"]
+        for pfad in [*bestand, *neue]:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertLessEqual({"ApiKeyAnlegenTests", "VergebenesPasswortApiTests"}, pflicht)
+
     def test_zustaendigenauswahl_wird_auch_ohne_geaenderte_testklasse_gewaehlt(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
