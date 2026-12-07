@@ -730,6 +730,52 @@ public sealed class TeilaufgabenSammelnImBrowserTests
         Assert.That(await fall.TeilaufgabenhistorieVonAsync(fall.Rechnung), Does.Not.Contain("teilaufgabe.entfernt"), "keine Löschhistorie");
     }
 
+    // Nacharbeit 1, Code-Muss 2 (UX-Muss, E9): ein Entwurf, der im Halt an einer Zeile der angehaltenen Menge geöffnet wurde, geht nie verloren. Die erfolgreiche
+    // Wiederholung sendet unverändert dieselbe Menge; B steht danach mit dem Entwurf und der Meldung „entfernt“ da (nur Verwerfen), er bleibt kopierbar, und nach dem
+    // Verwerfen öffnet der Stift an A wieder dessen Editor.
+    [Test]
+    public async Task K5_Sa6_Nacharbeit_Wenn_im_Halt_an_B_ein_Entwurf_entsteht_dann_bleibt_er_nach_der_erfolgreichen_Wiederholung_bis_zum_Verwerfen_erhalten()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = await LegeErledigteAnAsync(fall, ["A", "B", "C", "D"], ["B", "C"]);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D");
+        var versuche = 0;
+        await liste.BeobachteAsync(0, (methode, _, _) =>
+        {
+            if (methode != "POST" || Interlocked.Increment(ref versuche) > 1)
+            {
+                return Task.FromResult<Teilaufgabenausgang?>(null);
+            }
+
+            return Task.FromResult<Teilaufgabenausgang?>(Teilaufgabenausgang.Abbruch);
+        });
+        await liste.KlickeSammelnAsync();
+        await liste.ZeigtSammelmeldungAsync(NichtBestaetigt);
+        const string Entwurf = "Mein halber Gedanke zu B <b>fett</b> ä";
+        await liste.KlickeStiftAsync("B");
+        await liste.SchreibeInsEditorfeldAsync(Entwurf);
+
+        await liste.KlickeSammelnErneutAsync();
+
+        await liste.ZeigtEntferntHinweisAsync("2 Teilaufgaben entfernt.");
+        await liste.KlickeHinweisSchliessenAsync();
+        await liste.ZeigtKeinenEntferntHinweisAsync();
+        Assert.That(await liste.EditorwertAsync(), Is.EqualTo(Entwurf), "der Entwurf bleibt zeichengetreu stehen und kopierbar");
+        await Assertions.Expect(liste.Editorfeld).ToHaveAttributeAsync("readonly", "");
+        var koerper = Koerper(("B", kennungen, 2), ("C", kennungen, 2));
+        Assert.That(liste.Mengenkoerper(), Is.EqualTo(new[] { koerper, koerper }), "dieselbe Menge, dieselben Stände");
+
+        await liste.KlickeAsync("Verwerfen");
+
+        await liste.KeinEditorAsync();
+        await liste.ZeigtZeilenAsync("A", "D");
+        await liste.KlickeStiftAsync("A");
+        await liste.EditorfeldIstFokussiertAsync();
+        Assert.That(await liste.EditorwertAsync(), Is.EqualTo("A"));
+    }
+
     private static string Koerper(params (string Text, IReadOnlyDictionary<string, string> Kennungen, int Version)[] eintraege) =>
         JsonSerializer.Serialize(new { teilaufgaben = eintraege.Select(eintrag => new { id = eintrag.Kennungen[eintrag.Text], version = eintrag.Version }) });
 

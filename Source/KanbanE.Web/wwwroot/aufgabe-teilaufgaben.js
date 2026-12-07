@@ -915,6 +915,13 @@
     zustand.zeilen = zustand.zeilen.filter(eintrag => eintrag !== zeile && eintrag.id !== zeile.id);
   }
 
+  // Die Wiederholung nimmt die Zeilen der Menge heraus, nur die mit dem Entwurf der Person nicht: sie bleibt (gesperrt) stehen, bis die Antwort da ist.
+  function nimmZeileOhneEntwurfHeraus(zeile) {
+    if (zustand.entwurf === null || zustand.entwurf.id !== zeile.id) {
+      nimmZeileHeraus(zeile);
+    }
+  }
+
   function setzeMitgliedZurueck(auftrag, mitglied) {
     if (auftrag.zeilen.some(eintrag => eintrag.id === mitglied.id)) {
       return;
@@ -1134,7 +1141,20 @@
     kanbanE.aufgabenfenster.meldeEigenenStand();
     eintraege.forEach(eintrag => auftrag.entfernteIds.add(eintrag.id));
     // Hat der Server mehr entfernt, als hier angefordert war, verschwinden auch diese Zeilen.
-    auftrag.zeilen = auftrag.zeilen.filter(zeile => !eintraege.some(eintrag => eintrag.id === zeile.id));
+    // Ein Entwurf, den die Person im Halt an einer dieser Zeilen begonnen hat, geht nie verloren: die Zeile bleibt mit ihm als „schon entfernt“ stehen
+    // (nur „Verwerfen“, der Text bleibt kopierbar); das Verwerfen nimmt sie dann heraus.
+    auftrag.zeilen = auftrag.zeilen.filter(function (zeile) {
+      if (!eintraege.some(eintrag => eintrag.id === zeile.id)) {
+        return true;
+      }
+
+      if (auftrag.entwurf !== null && auftrag.entwurf.id === zeile.id) {
+        zeile.fremdEntfernt = true;
+        return true;
+      }
+
+      return false;
+    });
     auftrag.abweisung = "";
     if (eintraege.length > 0) {
       auftrag.hinweis = { eintraege: eintraege.map(eintrag => ({ id: eintrag.id, text: eintrag.text })), meldung: "", angehalten: false };
@@ -1525,7 +1545,7 @@
     let fokusziel = { art: "zeile-oder-stift", id: erste === null ? null : erste.id };
     if (erste !== null && erste.art === "entfernen") {
       erste.wiederholt = true;
-      erste.liste.forEach(mitglied => nimmZeileHeraus(mitglied.zeile));
+      erste.liste.forEach(mitglied => nimmZeileOhneEntwurfHeraus(mitglied.zeile));
       fokusziel = { art: "eingabe" };
     } else if (erste !== null && erste.art === "wiederherstellen") {
       fokusziel = { art: "element", kennung: RUECKGAENGIG };
@@ -1533,7 +1553,7 @@
 
     // Jede Zeile, deren Entfernen noch in der Reihe wartet, ist wieder aus der Liste (haltAn hatte sie für die Wiederholung zurückgestellt).
     const entfernend = zustand.reihe.filter(aktion => aktion.art === "entfernen");
-    entfernend.forEach(aktion => aktion.liste.forEach(mitglied => nimmZeileHeraus(mitglied.zeile)));
+    entfernend.forEach(aktion => aktion.liste.forEach(mitglied => nimmZeileOhneEntwurfHeraus(mitglied.zeile)));
     if (entfernend.some(aktion => betrifft(aktion, fokusziel.id))) {
       fokusziel = { art: "eingabe" };
     }
@@ -1819,7 +1839,7 @@
     feldDomElement.id = idDe(zeile, "entwurf");
     feldDomElement.autocomplete = "off";
     feldDomElement.value = entwurf.text;
-    const nurVerwerfen = !zustand.darfBearbeiten || zeile.fremdEntfernt === true;
+    const nurVerwerfen = !zustand.darfBearbeiten || zeile.fremdEntfernt === true || istInEntfernung(zeile.id);
     feldDomElement.readOnly = entwurf.sendet || entwurf.konflikt !== null || nurVerwerfen;
     feldDomElement.setAttribute("aria-describedby", idDe(zeile, "editorhilfe") + " " + idDe(zeile, "editormeldung"));
     feldDomElement.addEventListener("input", function () {
