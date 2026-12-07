@@ -11,6 +11,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Benutzerverwaltung;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungen;
+using KanbanE.BL.Benutzerverwaltung.Anmeldungseinrichten;
 using KanbanE.BL.Benutzerverwaltung.Passwortsetzen;
 using KanbanE.BL.Benutzerverwaltung.Verlauf;
 using KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
@@ -176,6 +177,7 @@ internal static class Webanwendung
             new Personensuche(personenverzeichnis));
         new Kuerzelendpunkt(new KuerzelAendern(konfiguration.Datenbank, TimeProvider.System)).Bilde(app);
         new Zustandsendpunkt(new PersonZustandSetzen(konfiguration.Datenbank, TimeProvider.System)).Bilde(app);
+        new Anmeldungsendpunkt(new AnmeldungEinrichten(konfiguration.Datenbank, passwort, bremse, TimeProvider.System)).Bilde(app);
         var klassen = new KlassenRepository(konfiguration.Datenbank);
         var klassenauskunft = new KlassenAuskunft(klassen);
         new Klassenendpunkt(klassenauskunft, new KlassenvorgabePflegen(klassen, TimeProvider.System, Log.Logger)).Bilde(app);

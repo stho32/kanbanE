@@ -11,6 +11,8 @@ internal static class Datenbankleser
              WHERE AbgeloestAm IS NOT NULL;
             """);
 
+    public static Task<int> LiesIntAsync(string verbindungszeichenfolge, string sql) => LiesZahlAsync(verbindungszeichenfolge, sql);
+
     public static async Task<int[]> BoardbestandAsync(string verbindungszeichenfolge)
     {
         string[] tabellen = ["Board", "Nummernkreis", "Spalte", "BoardRecht", "BoardEreignis"];

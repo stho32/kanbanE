@@ -129,6 +129,11 @@ internal sealed partial class Beschreibungspruefung
 
             foreach (var beispiel in beispiele)
             {
+                if (beispiel.Vorher is not null)
+                {
+                    await beispiel.Vorher();
+                }
+
                 var (pfad, vollstaendig) = beispiel.Inhalt();
                 await probe(dokument, beispiel, pfad, vollstaendig);
                 var antwort = await SendeAsync(beispiel.Weg.Methode, pfad, vollstaendig, beispiel.Anonym);
@@ -503,6 +508,9 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("POST", BeschreibungApi.Personenweg),
                 () => (BeschreibungApi.Personenweg, """{"kuerzel":"entw","name":"Entwickler","art":"agent"}"""),
                 [("kuerzel", Form), ("name", Einzeilig), ("art", Form)]);
+            // R00059: die Anmeldung braucht einen aktiven Menschen ohne Benutzer, den das Beispiel davor über den Personenweg anlegt.
+            yield return new(("POST", AnmeldungApi.Route), () => (AnmeldungApi.Weg("mensch"), AnmeldungApi.Koerper("mensch1", "probe-passwort-42")),
+                [("anmeldename", Form), ("passwort", Geheim)], Vorher: () => proben.LegeMenschAnAsync());
             yield return new(("PUT", ZustandApi.Route), () => (ZustandApi.Weg("entw"), ZustandApi.Koerper("stillgelegt")), [("zustand", Form)]);
             yield return new(("PUT", KuerzelApi.Wechselroute), () => (KuerzelApi.Wechselweg("entw"), KuerzelApi.Bestaetigt("entw2")),
                 [("neu", Form)]);
@@ -562,6 +570,12 @@ internal sealed partial class Beschreibungspruefung
 
         private BeschreibungApi Api => api;
 
+        private async Task LegeMenschAnAsync()
+        {
+            var antwort = await SendeAsync("POST", BeschreibungApi.Personenweg, """{"kuerzel":"mensch","name":"Abgebildeter Mensch","art":"human"}""", false);
+            Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        }
+
         private string Boardslug() => Text(_antworten[("POST", BeschreibungApi.Boardanlageweg)], "slug");
 
         private (string Pfad, string Inhalt) Bewegung()
@@ -574,7 +588,7 @@ internal sealed partial class Beschreibungspruefung
     }
 
     private sealed record Koerperbeispiel((string Methode, string Pfad) Weg, Func<(string Pfad, string Inhalt)> Inhalt,
-        (string Feld, Feldart Art)[] Feldarten, bool Anonym = false);
+        (string Feld, Feldart Art)[] Feldarten, bool Anonym = false, Func<Task>? Vorher = null);
 
     private sealed record Zeichenkettenfeld(string Name, bool IstListe);
 }

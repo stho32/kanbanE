@@ -99,6 +99,12 @@ internal sealed class PersonenApi(Testinstanz instanz, string superadmin)
         return dokument.RootElement.GetProperty("fehler").GetString() ?? "";
     }
 
+    public static bool Wahrheit(Apiantwort antwort, string feld)
+    {
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        return dokument.RootElement.GetProperty(feld).GetBoolean();
+    }
+
     public static IReadOnlyList<string> Feldnamen(Apiantwort antwort)
     {
         using var dokument = JsonDocument.Parse(antwort.Inhalt);

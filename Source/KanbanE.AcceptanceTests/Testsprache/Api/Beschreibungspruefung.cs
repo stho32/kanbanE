@@ -268,7 +268,9 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         var dokument = BeschreibungApi.LiesJson(zuerst);
         Assert.That(dokument.TryGetProperty("servers", out _), Is.False);
         Assert.That(zuerst.Inhalt, Does.Not.Contain(BeschreibungApi.FremderHost));
-        Assert.That(zuerst.Koerperbytes.Length, Is.InRange(1, 262_144));
+        // Die Grenze ist eine Plausibilitätsschranke („bleibt klein“), kein Wegbudget. Vor R00059 maß die Beschreibung 260 969 Byte (99,5 % von 256 KiB);
+        // der Weg „Anmeldung einrichten“ braucht mit Körper und sieben Fehlerklassen 4 807 Byte, jeder weitere Weg kommt dazu: 512 KiB.
+        Assert.That(zuerst.Koerperbytes.Length, Is.InRange(1, 524_288));
         var listenlaenge = 0;
         for (var index = 1; index < 200; index++)
         {
