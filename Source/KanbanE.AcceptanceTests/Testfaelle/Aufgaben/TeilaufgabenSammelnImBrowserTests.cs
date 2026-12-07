@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Playwright;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -650,6 +651,83 @@ public sealed class TeilaufgabenSammelnImBrowserTests
         Assert.That(koerper, Has.Count.EqualTo(1));
         Assert.That(JsonDocument.Parse(koerper[0]!).RootElement.GetProperty("teilaufgaben").GetArrayLength(), Is.EqualTo(100));
         Assert.That(await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung), Is.Empty.Or.EqualTo(""));
+    }
+
+    // Nacharbeit 1, Code-Muss 1 (Sa1): die Antwort eines vorausgehenden Ordnen-Zugs bringt den Stand des Servers mit. Hat eine zweite Sitzung B inzwischen wieder
+    // geöffnet, darf sie nur die Version nicht allein übernehmen: sonst trägt das Sammeln den neuen Stand für eine Zeile, die der Browser noch erledigt glaubt.
+    // Der Ordnen-Zug ist am Server gespeichert, seine Antwort gehalten (kein Warten auf Zeit); danach muss der Server mit 409 abweisen und B und C bleiben.
+    [Test]
+    public async Task Sa1_Nacharbeit_Wenn_B_waehrend_des_Ordnens_von_einer_zweiten_Sitzung_wieder_geoeffnet_wurde_dann_entfernt_das_Sammeln_weder_B_noch_C()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = await LegeErledigteAnAsync(fall, ["A", "B", "C", "D"], ["B", "C"]);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D");
+        var angekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var frei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await liste.BeobachteAsync(0, async (methode, _, _) =>
+        {
+            if (methode == "PATCH")
+            {
+                angekommen.TrySetResult();
+                await frei.Task;
+            }
+
+            return null;
+        });
+        await liste.VerschiebeMitMenueAsync("B", nachOben: false);
+        await angekommen.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        var geoeffnet = await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, kennungen["B"], """{"erledigt":false}""");
+        Assert.That(geoeffnet.Status, Is.EqualTo(200));
+        await liste.SammelknopfZeigtAsync(2);
+
+        await liste.KlickeSammelnAsync();
+        frei.SetResult();
+
+        await WarteBisAsync(() => liste.Abgeschlossen == 2);
+        await liste.ZeigtAbweisungAsync(Geaendert);
+        await liste.ZeigtKeinenEntferntHinweisAsync();
+        await liste.SammelknopfZeigtAsync(1);
+        var bestand = await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung);
+        Assert.That(bestand, Does.Contain("|A|").And.Contain("|B|").And.Contain("|C|").And.Contain("|D|"), "B und C bleiben: alles oder nichts");
+        Assert.That(await fall.TeilaufgabenhistorieVonAsync(fall.Rechnung), Does.Not.Contain("teilaufgabe.entfernt"), "keine Löschhistorie");
+        Assert.That(liste.Mengenkoerper(), Is.EqualTo(new[] { Koerper(("C", kennungen, 2), ("B", kennungen, 2)) }), "B trägt den Stand, den der Browser kannte (B steht nach dem Ordnen hinter C)");
+    }
+
+    // Dieselbe Ursache am Einzelweg (Muster-Suche): die Antwort eines Ordnen-Zugs darf auch den Stand für ein einzelnes Entfernen nicht erneuern.
+    [Test]
+    public async Task Sa1_Nacharbeit_Wenn_B_waehrend_des_Ordnens_wieder_geoeffnet_wurde_dann_entfernt_auch_das_Einzelentfernen_B_nicht()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = await LegeErledigteAnAsync(fall, ["A", "B", "C", "D"], ["B"]);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D");
+        var angekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var frei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await liste.BeobachteAsync(0, async (methode, _, _) =>
+        {
+            if (methode == "PATCH")
+            {
+                angekommen.TrySetResult();
+                await frei.Task;
+            }
+
+            return null;
+        });
+        await liste.VerschiebeMitMenueAsync("B", nachOben: false);
+        await angekommen.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        var geoeffnet = await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, kennungen["B"], """{"erledigt":false}""");
+        Assert.That(geoeffnet.Status, Is.EqualTo(200));
+
+        await liste.WaehleEntfernenAsync("B");
+        frei.SetResult();
+
+        await WarteBisAsync(() => liste.Abgeschlossen == 2);
+        await liste.ZeigtKeinenEntferntHinweisAsync();
+        Assert.That(await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung), Does.Contain("|B|"), "B bleibt");
+        Assert.That(await fall.TeilaufgabenhistorieVonAsync(fall.Rechnung), Does.Not.Contain("teilaufgabe.entfernt"), "keine Löschhistorie");
     }
 
     private static string Koerper(params (string Text, IReadOnlyDictionary<string, string> Kennungen, int Version)[] eintraege) =>

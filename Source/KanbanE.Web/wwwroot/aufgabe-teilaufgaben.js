@@ -1603,15 +1603,34 @@
     weiseAb(auftrag, aktion, zeile, antwort);
   }
 
+  // Die Antwort bringt den Stand des Servers mit, nicht nur die Version. Weicht ihr Erledigt-Status von dem ab, den diese Aktion hinterlässt (ein Haken setzt
+  // seinen Wert, alles andere lässt ihn unberührt), hat eine zweite Sitzung die Zeile inzwischen geändert: die Version wird dann nicht übernommen, denn sie
+  // würde dem Entfernen einen Stand tragen, den der Browser der Zeile gar nicht kennt. Die Zeile behält ihre alte Version (der Server weist mit 409 ab), und
+  // das Nachlesen holt den Stand des Servers, sobald keine Aktion mehr an der Zeile wartet.
+  function aenderteFremd(aktion, zeile, inhalt) {
+    if (aktion.art === "text") {
+      return false;
+    }
+
+    const erwartet = aktion.art === "haken" ? aktion.erledigt : zeile.erledigt;
+    return inhalt.erledigt !== erwartet;
+  }
+
   function uebernimmAntwort(auftrag, aktion, zeile, inhalt) {
     if (zeile === undefined || !istZeile(inhalt)) {
       return;
     }
 
-    auftrag.bestaetigt += 1;
+    const fremd = aenderteFremd(aktion, zeile, inhalt);
     kanbanE.aufgabenfenster.meldeEigenenStand();
-    zeile.version = inhalt.version;
     zeile.ausstehend = false;
+    if (fremd) {
+      liesNach();
+      return;
+    }
+
+    auftrag.bestaetigt += 1;
+    zeile.version = inhalt.version;
     if (aktion.art === "text") {
       zeile.text = inhalt.text;
       zeile.erledigt = inhalt.erledigt;
