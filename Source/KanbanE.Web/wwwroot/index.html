@@ -461,7 +461,7 @@
 <div class="signale-inhalt" id="git-remotes-inhalt" hidden>
   <div class="signale-kopf">
     <h1 id="git-remotes-titel" tabindex="-1">Git-Remotes</h1>
-    <p>Ein Remote ist der Teil einer Klon-Adresse, den viele Anwendungen teilen. Agenten lesen ihn mit der Anwendung und klonen von dort.</p>
+    <p>Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.</p>
     <button id="git-remote-neu" class="btn btn-haupt" type="button" hidden>+ Git-Remote</button>
   </div>
   <p id="git-remotes-erfolg" class="signale-erfolg" role="status" hidden></p>
@@ -862,7 +862,7 @@
       <label for="git-remote-basis">Basis</label>
       <input id="git-remote-basis" class="inp mono" type="text" placeholder="z. B. ssh://gitnas/srv/git/" autocomplete="off" spellcheck="false"
         aria-describedby="git-remote-basis-hilfe git-remote-basis-formen git-remote-basis-fehler">
-      <p class="hilfe" id="git-remote-basis-hilfe">Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
+      <p class="hilfe" id="git-remote-basis-hilfe">Schemata kleingeschrieben; Host und Pfad nur mit ASCII-Zeichen. Die Basis endet auf <code>/</code> (bzw. <code>:</code>). Beispiele: <code>ssh://gitnas/srv/git/</code>, <code>git@github.com:organisation/</code>, <code>https://github.com/organisation/</code>.<br>Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.</p>
       <ul class="hilfe git-remote-formen" id="git-remote-basis-formen" aria-label="Zulässige Formen der Basis">
         <li><span class="mono">ssh://[benutzer@]host[:port]/pfad/</span></li>
         <li><span class="mono">https://host[:port]/pfad/</span> ohne Benutzerangabe</li>
@@ -875,7 +875,7 @@
     <div class="signal-dialogaktionen">
       <button class="btn" type="button" data-git-remote-abbrechen>Abbrechen</button>
       <button class="btn" type="button" data-git-remote-neuladen hidden>Neu laden</button>
-      <button class="btn btn-haupt" type="submit">Git-Remote anlegen</button>
+      <button class="btn btn-haupt" type="submit">Anlegen</button>
     </div>
   </form>
 </dialog>

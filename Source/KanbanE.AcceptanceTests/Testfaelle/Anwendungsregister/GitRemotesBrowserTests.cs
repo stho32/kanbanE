@@ -89,6 +89,26 @@ public sealed class GitRemotesBrowserTests
     }
 
     [Test]
+    public async Task Wenn_der_Abschnitt_und_die_Dialoge_oeffnen_dann_stehen_Einleitung_Basishilfe_und_Knopf_wie_in_D0004()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+        await welt.TrageEinAsync(Gitnas);
+        await using var browser = await welt.MeldeImBrowserAnAsync(false, 1024);
+        await browser.GitRemotes.OeffneUeberKontoAsync();
+
+        await Expect(browser.GitRemotes.Einleitung).ToHaveTextAsync("Git-Remotes liefern die Basis für die Klon-Adressen der Anwendungen.");
+        await browser.GitRemotes.OeffneAnlegenAsync();
+        await Expect(browser.GitRemotes.Dialog).ToContainTextAsync(Remotesansicht.Basishilfe);
+        await Expect(browser.GitRemotes.Dialog).ToContainTextAsync("Keine Zugangsdaten — Agenten verwenden ihre eigenen Schlüssel.");
+        await Expect(browser.GitRemotes.Anlegeknopf).ToHaveCountAsync(1);
+        await Expect(browser.GitRemotes.Dialog.GetByRole(AriaRole.Button, new() { Name = "Git-Remote anlegen", Exact = true })).ToHaveCountAsync(0);
+        await browser.GitRemotes.Dialog.GetByRole(AriaRole.Button, new() { Name = "Abbrechen" }).ClickAsync();
+
+        await browser.GitRemotes.OeffneAendernAsync("gitnas");
+        await Expect(browser.GitRemotes.Dialog).ToContainTextAsync(Remotesansicht.Basishilfe);
+    }
+
+    [Test]
     public async Task K2_Wenn_die_Basis_Zugangsdaten_oder_eine_fremde_Form_hat_dann_steht_der_Satz_als_Alert_am_Feld_und_die_Eingaben_bleiben()
     {
         await using var welt = await GegebenEingerichteteInstanzAsync();

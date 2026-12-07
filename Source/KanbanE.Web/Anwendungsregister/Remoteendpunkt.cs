@@ -28,7 +28,7 @@ internal sealed class Remoteendpunkt(Remoteauskunft auskunft, RemoteregisterPfle
             .Produces<RemotelisteAntwort>();
         BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
                 .Beschreibe("Trägt als Superadmin mit Sitzung einen Git-Remote ein: Kürzel, Name und Basis in einer von drei Formen " +
-                    "(ssh://[benutzer@]host[:port]/pfad/, https mit Host, Port und Pfad ohne Benutzerangabe, benutzer@host:pfad/)." + Zweck)
+                    "(ssh://[benutzer@]host[:port]/pfad/, https mit host[:port] und Pfad /[segment/]* ohne Benutzerangabe, benutzer@host:pfad/); der Port ist optional." + Zweck)
                 .BeschreibeKoerper<RemoteKoerper>().Produces<GitRemoteeingabe>(201))
             .Fehler(409, "remote.kuerzel-vergeben | remote.name-vergeben | remote.zu-viele");
         BeschreibeSchreibkoerper(app.MapPut(Einzelpfad, AendereAsync)

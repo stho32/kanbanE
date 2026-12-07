@@ -8,7 +8,7 @@
   const pfad = "/api/git-remotes";
   const route = "#/instanz/git-remotes";
   const vorgaenge = {
-    anlegen: { methode: "POST", status: 201, getan: "angelegt", knopf: "Git-Remote anlegen", sendet: "Wird angelegt …" },
+    anlegen: { methode: "POST", status: 201, getan: "angelegt", knopf: "Anlegen", sendet: "Wird angelegt …" },
     aendern: { methode: "PUT", status: 200, getan: "geändert", knopf: "Speichern", sendet: "Wird gespeichert …" },
     entfernen: { methode: "DELETE", status: 204, getan: "entfernt", knopf: "Entfernen", sendet: "Wird entfernt …" }
   };

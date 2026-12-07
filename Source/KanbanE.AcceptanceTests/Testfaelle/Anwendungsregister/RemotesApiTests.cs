@@ -12,6 +12,18 @@ public sealed class RemotesApiTests
     private const string Zugangsdatenmeldung = "Diese Adresse enthält Zugangsdaten. kanbanE speichert keine Passwörter oder Token; Agenten verwenden ihre eigenen Schlüssel. Trage die Adresse ohne Passwort oder Token ein.";
 
     [Test]
+    public async Task Wenn_die_Beschreibung_von_POST_git_remotes_gelesen_wird_dann_ist_der_Port_bei_https_wie_bei_ssh_optional()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+
+        var antwort = await welt.Instanz.SendeAsync(new(HttpMethod.Get, "/api/openapi.json", Cookie: welt.Superadmin, Accept: "application/json"));
+
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var beschreibung = dokument.RootElement.GetProperty("paths").GetProperty(RemotesApi.Pfad).GetProperty("post").GetProperty("summary").GetString();
+        Assert.That(beschreibung, Does.Contain("https mit host[:port] und Pfad /[segment/]*").And.Contain("Port ist optional"), "kein Eindruck einer Portpflicht");
+    }
+
+    [Test]
     public async Task K1_Wenn_der_Superadmin_zwei_Remotes_anlegt_dann_lesen_Agent_und_mi_sie_nach_Kuerzel_und_ohne_Anmeldung_kommt_401()
     {
         await using var welt = await GegebenEingerichteteInstanzAsync();
