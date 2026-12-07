@@ -1,4 +1,4 @@
-using KanbanE.BL.Benutzerverwaltung;
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzerverwaltung.Verlauf;
 
 namespace KanbanE.BL.Tests.Benutzerverwaltung;

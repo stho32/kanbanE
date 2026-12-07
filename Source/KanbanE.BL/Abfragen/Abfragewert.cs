@@ -1,4 +1,4 @@
-namespace KanbanE.BL.Benutzerverwaltung;
+namespace KanbanE.BL.Abfragen;
 
 public sealed record Abfragewert(string? Text, bool KommtMehrfach)
 {

@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Benutzerverwaltung;
 using KanbanE.BL.Benutzerverwaltung.Verlauf;

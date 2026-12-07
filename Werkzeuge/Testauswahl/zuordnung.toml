@@ -44,6 +44,8 @@ FeldansichtenInventarTests = [
 
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]
+[themen.Abfragen]
+leit = ["ZiffernspanneTests"]
 [themen.Ablage]
 leit = ["AblageordnerFestlegenTests", "AblageordnerImBrowserTests", "AblageordnerSehenTests", "AblageordnerAendernTests"]
 zieht = ["Benutzer", "Instanz"]

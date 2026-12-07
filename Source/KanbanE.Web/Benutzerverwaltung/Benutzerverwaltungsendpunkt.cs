@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzerverwaltung;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
