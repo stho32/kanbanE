@@ -166,6 +166,8 @@ public class BenutzerverwaltungBrowserTests
             (409, "benutzer.kuerzel-vergeben", "kuerzel", "Auch frühere Kürzel bleiben vergeben", false),
             (409, "benutzer.anmeldename-vergeben", "anmeldename", "Auch gelöschte Anmeldenamen bleiben vergeben", false),
             (403, "recht.fehlt", "", "Nur der Superadmin darf Benutzer mit Anmeldung anlegen.", false),
+            (403, "anmeldung.sitzung-erforderlich", "", "Melde dich an, um eine Anmeldung anzulegen.", false),
+            (403, "herkunft.unzulaessig", "", "Das Anlegen ist fehlgeschlagen.", false),
             (418, "benutzer.unerwartet", "", "Das Anlegen ist fehlgeschlagen.", false)
         };
 
@@ -185,14 +187,15 @@ public class BenutzerverwaltungBrowserTests
             await Expect(meldungsort).ToBeVisibleAsync();
             await Expect(meldungsort).ToContainTextAsync(fall.Text);
             await Expect(meldungsort).ToHaveAttributeAsync("role", "alert");
-            var istRechtefehler = fall.Status == 403;
-            await Expect(maske.Abbrechenknopf).ToHaveTextAsync(istRechtefehler ? "Schließen" : "Abbrechen");
-            if (istRechtefehler)
+            var kannImDialogNichtErneutSenden = fall.Code is "recht.fehlt" or "anmeldung.sitzung-erforderlich";
+            if (kannImDialogNichtErneutSenden)
             {
+                await Expect(maske.Abbrechenknopf).ToHaveTextAsync("Schließen");
                 await Expect(maske.Anlegeknopf).ToBeHiddenAsync();
             }
             else
             {
+                await Expect(maske.Abbrechenknopf, $"Abbrechen bleibt nach {fall.Status} {fall.Code} sichtbar.").ToHaveTextAsync("Abbrechen");
                 await Expect(maske.Anlegeknopf).ToBeVisibleAsync();
                 await Expect(maske.Anlegeknopf).ToBeEnabledAsync();
             }

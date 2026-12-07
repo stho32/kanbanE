@@ -170,18 +170,16 @@
           verwirf();
           kanbanE.anmeldung.zeigeSitzungAbgelaufen();
           return;
-        case 403:
-          vorschlag.leere();
-          zeigeAbweisung(antwort);
-          element("anlegen").hidden = true;
-          element("abbrechen").textContent = "Schließen";
-          return;
         default: {
           const behaeltPasswort = antwort.status === 400 || antwort.status === 408;
           if (!behaeltPasswort) {
             vorschlag.leere();
           }
           zeigeAbweisung(antwort);
+          if (fehltRechtOderSitzung(antwort)) {
+            element("anlegen").hidden = true;
+            element("abbrechen").textContent = "Schließen";
+          }
           return;
         }
       }
@@ -242,6 +240,11 @@
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(eingaben)
     } };
+  }
+
+  function fehltRechtOderSitzung(antwort) {
+    const fehlercode = antwort.inhalt.fehler;
+    return antwort.status === 403 && (fehlercode === "recht.fehlt" || fehlercode === "anmeldung.sitzung-erforderlich");
   }
 
   function meldungFuer(antwort) {

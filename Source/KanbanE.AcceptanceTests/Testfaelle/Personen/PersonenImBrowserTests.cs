@@ -363,6 +363,7 @@ public class PersonenImBrowserTests
         // 403 passwort.wechsel-erforderlich führt über den zentralen Haken auf die Pflichtseite statt in den Dialog
         // (ADR-0045, R00039); diesen Weg prüft VergebenesPasswortBrowserTests.
         Assert.That(beschrieben.Select(eintrag => eintrag.Code), Does.Contain("passwort.wechsel-erforderlich"), "Positivkontrolle: der Code ist beschrieben");
+        Assert.That(beschrieben, Does.Contain((403, "herkunft.unzulaessig")));
         var faelle = beschrieben.Where(eintrag => eintrag.Status != 401 && eintrag.Code != "passwort.wechsel-erforderlich")
             .Append((418, "<b>person.unbekannt</b>")).Append((500, "")).ToList();
 
@@ -404,6 +405,7 @@ public class PersonenImBrowserTests
             await Expect(meldungsort).ToBeVisibleAsync();
             await Expect(meldungsort).ToHaveTextAsync(text);
             await Expect(meldungsort).ToHaveAttributeAsync("role", "alert");
+            await Expect(maske.AnlegenKnopf, $"Anlegen bleibt nach {status} {code} sichtbar.").ToBeVisibleAsync();
             await Expect(maske.AnlegenKnopf).ToBeEnabledAsync();
             await Expect(maske.Feld("kuerzel")).ToHaveValueAsync("entw");
             await Expect(maske.Feld("name")).ToHaveValueAsync("Entwickler");
