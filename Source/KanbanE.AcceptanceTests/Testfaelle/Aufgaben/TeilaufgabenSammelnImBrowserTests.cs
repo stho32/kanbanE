@@ -354,6 +354,57 @@ public sealed class TeilaufgabenSammelnImBrowserTests
         await liste.FokusLiegtImFeldAsync();
     }
 
+    // B0850 (Hinweis und „Rückgängig“ gebaut mit #242, hier über den Sammelweg nachgewiesen): ein Sammelentfernen ersetzt einen Einzelhinweis und ein Einzelentfernen den
+    // Sammelhinweis; es steht immer genau ein Hinweis.
+    [Test]
+    public async Task K4_B0850_Wenn_Einzel_und_Sammelentfernen_aufeinander_folgen_dann_ersetzt_jedes_den_Hinweis_des_anderen()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeErledigteAnAsync(fall, ["A", "B", "C", "D", "E"], ["B", "C"]);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D", "E");
+        await liste.BeobachteAsync(0);
+
+        await liste.WaehleEntfernenAsync("A");
+        await liste.ZeigtEntferntHinweisAsync("Teilaufgabe „A“ entfernt.");
+        await liste.KlickeSammelnAsync();
+        await liste.ZeigtEntferntHinweisAsync("2 Teilaufgaben entfernt.");
+        Assert.That(await liste.AnzahlEntferntHinweiseAsync(), Is.EqualTo(1), "das Sammelentfernen ersetzt den Einzelhinweis");
+        await liste.FokusLiegtImFeldAsync();
+
+        await liste.WaehleEntfernenAsync("D");
+        await liste.ZeigtEntferntHinweisAsync("Teilaufgabe „D“ entfernt.");
+        Assert.That(await liste.AnzahlEntferntHinweiseAsync(), Is.EqualTo(1), "das Einzelentfernen ersetzt den Sammelhinweis");
+        await liste.ZeigtZeilenAsync("E");
+    }
+
+    // B0850: „Rückgängig“ nach dem Sammelentfernen bei aktivem Ausblenden: der Filter bleibt, die erledigten bleiben verborgen, der Fokus liegt auf „Einblenden“.
+    [Test]
+    public async Task K4_B0850_Wenn_nach_dem_Sammelentfernen_bei_aktivem_Ausblenden_Rueckgaengig_gewaehlt_wird_dann_bleibt_der_Filter_an_und_Einblenden_hat_den_Fokus()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeErledigteAnAsync(fall, ["A", "B", "C", "D"], ["B", "C"]);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SchalteAusblendenAsync();
+        await liste.ZeigtZeilenAsync("A", "D");
+        await liste.SammelknopfZeigtAsync(2);
+        await liste.BeobachteAsync(0);
+
+        await liste.KlickeSammelnAsync();
+        await liste.ZeigtEntferntHinweisAsync("2 Teilaufgaben entfernt.");
+        await liste.ZeigtAusgeblendetAsync(0);
+        await liste.KlickeRueckgaengigAsync();
+
+        await liste.ZeigtKeinenEntferntHinweisAsync();
+        await liste.AusblendenIstAsync(true);
+        await liste.ZeigtZeilenAsync("A", "D");
+        await liste.ZeigtAusgeblendetAsync(2);
+        await liste.FokusIstAsync("aufgabe-teilaufgaben-einblenden@");
+        await liste.SammelknopfZeigtAsync(2);
+    }
+
     // B0849: solange eine Sammelaktion in der Reihe steht, ist der Knopf gesperrt (aber fokussierbar); ein Druck sendet nichts, danach geht er wieder.
     [Test]
     public async Task K4_B0849_Wenn_waehrend_des_Sendens_eine_weitere_Zeile_erledigt_wird_dann_ist_der_Knopf_gesperrt_und_ein_Druck_sendet_nichts()
