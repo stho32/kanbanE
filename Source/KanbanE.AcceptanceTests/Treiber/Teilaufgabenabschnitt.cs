@@ -36,10 +36,11 @@ public enum Teilaufgabenausgang
 
 // Browser-Treiber des Abschnitts „Teilaufgaben“ im Aufgabenfenster (R00051, Artboard D0011 #teilaufgaben-*): kennt als einziger Selektoren,
 // Rollen, Wortlaute der Knöpfe und den Pfad der Teilaufgabenwege.
-internal sealed class Teilaufgabenabschnitt(IPage seite)
+internal sealed partial class Teilaufgabenabschnitt(IPage seite)
 {
     private const string Teilaufgabenweg = "**/api/aufgaben/*/teilaufgaben**";
     private readonly ConcurrentQueue<(string Methode, string Pfad, string? Koerper)> _anfragen = new();
+    private readonly ConcurrentQueue<string> _adressen = new();
     private int _gleichzeitig;
     private int _hoechstensGleichzeitig;
     private int _beantwortet;
@@ -424,6 +425,7 @@ internal sealed class Teilaufgabenabschnitt(IPage seite)
             var pfad = new Uri(anfrage.Url).AbsolutePath;
             var nummer = Interlocked.Increment(ref zaehler);
             _anfragen.Enqueue((anfrage.Method, pfad, anfrage.PostData));
+            _adressen.Enqueue($"{anfrage.Method} {new Uri(anfrage.Url).PathAndQuery}");
             if (anfrage.Method == "GET")
             {
                 await route.FallbackAsync();
