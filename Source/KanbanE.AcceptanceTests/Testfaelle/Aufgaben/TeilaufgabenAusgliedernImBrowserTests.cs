@@ -431,17 +431,20 @@ public sealed class TeilaufgabenAusgliedernImBrowserTests
 
         await liste.WaehleAusgliedernAsync("B");
         await liste.ZeileWirdAusgegliedertAsync("B");
+        await liste.KlickeStiftAsync("A");
+        await liste.SchreibeInsEditorfeldAsync("Mein halber Gedanke");
         AufgabeLesen.DannIstDieTeilaufgabe(await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, kennungen["B"], "{\"text\":\"B2\"}"), 200, "B2", false, 2);
         await WarteBisAsync(() => liste.Abgeschlossen == 1);
 
         await liste.ZeigtZeilenAsync("A", "B2", "C");
+        Assert.That(await liste.EditorwertAsync(), Is.EqualTo("Mein halber Gedanke"), "der Entwurf an einer anderen Zeile bleibt Zeichen für Zeichen");
         await liste.ZeigtAbweisungAsync(Geaendert);
         Assert.That(await liste.AbweisungstextAsync(), Is.EqualTo(Geaendert));
         await liste.ZeigtKeinenEntferntHinweisAsync();
         await liste.KeinKnopfAsync("Neu laden");
         await liste.KeinKnopfAsync("Meine Fassung speichern");
         await liste.ZeileWirdNichtAusgegliedertAsync("B2");
-        await liste.FokusIstAsync("griff@B2");
+        await liste.FokusIstAsync("entwurf@A"); // wer im Entwurf tippt, behält den Fokus: die Abweisung nimmt ihn nicht
         Assert.That(liste.Browserdialoge, Is.Zero, "keine Rückfrage");
         Assert.That((await fall.BestandAsync())[0], Is.EqualTo(vorher[0]), "nichts ausgegliedert");
 
