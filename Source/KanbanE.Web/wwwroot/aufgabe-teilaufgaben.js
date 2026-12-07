@@ -280,12 +280,15 @@
     // Ein Doppelklick auf „Entfernen“ schickt seinen zweiten Klick an das, was nach dem Entfernen an dieser Stelle steht: dieser Klick ist verbraucht.
     if (platz.dataset.klickschutz !== "1") {
       platz.dataset.klickschutz = "1";
-      platz.addEventListener("click", function (ereignis) {
-        if (zustand !== null && ereignis.detail > 1 && performance.now() < zustand.klickschutzBis) {
-          ereignis.preventDefault();
-          ereignis.stopPropagation();
-        }
-      }, true);
+      // Auch der zweite Tastendruck der Maus (er würde die Zeile darunter fokussieren) ist verbraucht.
+      ["mousedown", "click"].forEach(function (art) {
+        platz.addEventListener(art, function (ereignis) {
+          if (zustand !== null && ereignis.detail > 1 && performance.now() < zustand.klickschutzBis) {
+            ereignis.preventDefault();
+            ereignis.stopPropagation();
+          }
+        }, true);
+      });
     }
     if (zustand.darfBearbeiten) {
       platz.append(baueEingabe());

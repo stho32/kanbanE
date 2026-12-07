@@ -331,6 +331,29 @@ public sealed class TeilaufgabenSammelnImBrowserTests
         await liste.SammelknopfFehltAsync();
     }
 
+    // Sa3 auf dem schmalen Schirm: bricht der Knopf unter den Schalter um, rückt sein Verschwinden die Liste nach oben, und der zweite Klick eines Doppelklicks
+    // träfe die Zeile darunter (öffnet ihren Editor); der Klickschutz des Abschnitts verbraucht ihn.
+    [Test]
+    public async Task Sa3_Wenn_auf_dem_schmalen_Schirm_doppelt_geklickt_wird_dann_trifft_der_zweite_Klick_keine_Zeile_darunter()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeErledigteAnAsync(fall, ["A", "B", "C", "D"], ["B", "C"]);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.SetzeSchirmbreiteAsync(360);
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D");
+        await liste.SammelknopfZeigtAsync(2);
+        await liste.BeobachteAsync(1000);
+
+        await liste.DoppelklickeSammelnAsync();
+
+        await liste.ZeigtZeilenAsync("A", "D");
+        await WarteBisAsync(() => liste.Abgeschlossen >= 1);
+        await liste.KeinEditorAsync();
+        Assert.That(liste.Schreibadressen(), Has.Count.EqualTo(1), "genau eine Anfrage, der zweite Klick löst nichts aus");
+        await liste.FokusLiegtImFeldAsync();
+    }
+
     // B0849: solange eine Sammelaktion in der Reihe steht, ist der Knopf gesperrt (aber fokussierbar); ein Druck sendet nichts, danach geht er wieder.
     [Test]
     public async Task K4_B0849_Wenn_waehrend_des_Sendens_eine_weitere_Zeile_erledigt_wird_dann_ist_der_Knopf_gesperrt_und_ein_Druck_sendet_nichts()

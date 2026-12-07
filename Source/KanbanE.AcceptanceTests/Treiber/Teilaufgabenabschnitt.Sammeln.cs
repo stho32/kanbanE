@@ -31,6 +31,9 @@ internal sealed partial class Teilaufgabenabschnitt
     // Playwright wartet bei `aria-disabled` auf einen freien Knopf; der erzwungene Klick drückt den gesperrten wirklich.
     public Task KlickeGesperrtenSammelknopfAsync() => Sammelknopf.ClickAsync(new() { Force = true });
 
+    // Schmaler Schirm: der Sammelknopf bricht unter den Schalter um, sein Entfernen rückt die Liste nach oben.
+    public Task SetzeSchirmbreiteAsync(int breite) => seite.SetViewportSizeAsync(breite, 800);
+
     public Task DoppelklickeSammelnAsync() => Sammelknopf.ClickAsync(new() { ClickCount = 2 });
 
     public Task FokussiereSammelknopfAsync() => Sammelknopf.FocusAsync();
