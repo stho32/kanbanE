@@ -23,6 +23,9 @@ public class ZustandNurInDerAuswahlSqlTests
         ["PersonenRepository.cs/LiesPersonenZuKuerzeln"] = Verwendung.AuswahlLiefertStillgelegteAlsListe,
         ["PersonenverzeichnisRepository.cs/Listenkopf"] = Verwendung.NenntNurDenZustand,
         ["PersonenRepository.Zustand.cs/SperrePersonNachKuerzel"] = Verwendung.NenntNurDenZustand,
+        // R00059: Anmeldung einrichten liest den Zustand, um eine stillgelegte Person abzuweisen (409 person.stillgelegt).
+        ["PersonenRepository.Anmeldungseinrichtung.cs/LiesPersonNachKuerzelOhneSperre"] = Verwendung.NenntNurDenZustand,
+        ["PersonenRepository.Anmeldungseinrichtung.cs/SperrePersonNachId"] = Verwendung.NenntNurDenZustand,
         // Die Seite „Benutzer“ (R00093): die vier Filter zerlegen die Liste nur, wenn der Nutzer einen wählt; „Alle“ (@Filter = 0) zeigt auch Stillgelegte.
         ["PersonenverzeichnisRepository.cs/Filter"] = Verwendung.ListenfilterNachWahl,
         ["PersonenRepository.cs/LegeNochAktiveStill"] = Verwendung.SchreibtDenZustand,
@@ -35,7 +38,7 @@ public class ZustandNurInDerAuswahlSqlTests
         var gefunden = SqlTexteUeberStillgelegtAm().Select(text => text.Schluessel).ToList();
 
         Assert.That(gefunden, Is.EquivalentTo(Fundstellen.Keys), "neuer Text über StillgelegtAm ohne Eintrag, oder Eintrag ohne Text");
-        Assert.That(gefunden, Has.Count.EqualTo(7), "Positivkontrolle: die Abtastung findet die bekannten Fundstellen");
+        Assert.That(gefunden, Has.Count.EqualTo(9), "Positivkontrolle: die Abtastung findet die bekannten Fundstellen");
     }
 
     [Test]

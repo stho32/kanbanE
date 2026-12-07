@@ -1,4 +1,5 @@
 using KanbanE.BL.Benutzer.Anlegen;
+using KanbanE.BL.Benutzer.Anmeldungseinrichten;
 using KanbanE.BL.Benutzer.Anmelden;
 using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Datenzugriff;
@@ -43,6 +44,12 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         """;
 
     private const string EreignisartAngelegt = "benutzer.angelegt";
+    private const string EreignisartAnmeldungEingerichtet = "benutzer.anmeldung-eingerichtet";
+    private const string SchluesselDesAnmeldenamens = "UQ_Benutzer_Anmeldename";
+    private const string SchluesselDerPerson = "UQ_Benutzer_Person";
+
+    // Ein Ereignis nennt nur Ids und das Merkmal der Wiedereinrichtung, nie Kürzel, Anmeldename, Name oder Hash (ADR-0049).
+    private const string EreigniswertErsteinrichtung = """{"wiedereingerichtet":false}""";
 
     private const string LegeSitzungDesSuperadminsAn = """
         INSERT INTO dbo.Sitzung (IdHash, BenutzerId, Beginn, ZuletztGesehen, Ablauf)
@@ -239,6 +246,53 @@ public sealed partial class BenutzerRepository : IBenutzerRepository, IPassworta
         await new BenutzerEreignisRepository().AnhaengenAsync(transaktion, EreignisartAngelegt, benutzerIds.Single(), neu.AngelegtVonBenutzerId,
             "{}", neu.AngelegtAm, ct);
         return Anlegeausgang.BenutzerAngelegt;
+    }
+
+    // Die Benutzerzeile einer bestehenden Person samt Ereignis, in der Transaktion des Aufrufers, der die Person gesperrt hält (R00059, ADR-0051).
+    // Die Sperre liegt auf der Person; sie hält keinen anderen Anmeldenamen und kein „Benutzer anlegen“ an. Der Schlüssel auf Anmeldename und Person
+    // ist das Netz: jede andere Verletzung bleibt eine Ausnahme, sie ist kein „vergeben“.
+    internal async Task<Anmeldungsanlage> RichteAnmeldungEinAsync(SqlTransaktion transaktion, NeueAnmeldung anmeldung, CancellationToken ct)
+    {
+        List<Abfrageparameter> parameter =
+        [
+            new("@PersonId", anmeldung.PersonId),
+            new("@Anmeldename", anmeldung.Anmeldename),
+            new("@PasswortHash", anmeldung.Hash.Wert),
+            new("@AngelegtAm", anmeldung.EingerichtetAm),
+            new("@AngelegtVonBenutzerId", anmeldung.EingerichtetVonBenutzerId)
+        ];
+        try
+        {
+            var benutzerIds = await transaktion.LiesAsync(LegeBenutzerAn, parameter, leser => leser.GetInt32(0), ct);
+            var benutzerId = benutzerIds.Single();
+            await new BenutzerEreignisRepository().AnhaengenAsync(transaktion, EreignisartAnmeldungEingerichtet, benutzerId,
+                anmeldung.EingerichtetVonBenutzerId, EreigniswertErsteinrichtung, anmeldung.EingerichtetAm, ct);
+            return new Anmeldungsanlage.Angelegt(benutzerId);
+        }
+        catch (SqlException ausnahme) when (VerletzterSchluesselBeimEinrichtenAus(ausnahme) is Anmeldungsanlage vergeben)
+        {
+            return vergeben;
+        }
+    }
+
+    private static Anmeldungsanlage? VerletzterSchluesselBeimEinrichtenAus(SqlException ausnahme)
+    {
+        foreach (SqlError fehler in ausnahme.Errors)
+        {
+            var nenntAnmeldename = SqlEindeutigkeitsverletzung.NenntSchluessel(fehler.Number, fehler.Message, SchluesselDesAnmeldenamens);
+            if (nenntAnmeldename)
+            {
+                return new Anmeldungsanlage.AnmeldenameVergeben();
+            }
+
+            var nenntPerson = SqlEindeutigkeitsverletzung.NenntSchluessel(fehler.Number, fehler.Message, SchluesselDerPerson);
+            if (nenntPerson)
+            {
+                return new Anmeldungsanlage.HatBenutzer();
+            }
+        }
+
+        return null;
     }
 
     private static Anlegeausgang? VergebenerSchluesselAus(SqlException ausnahme)

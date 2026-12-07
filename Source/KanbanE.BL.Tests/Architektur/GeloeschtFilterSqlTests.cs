@@ -29,6 +29,8 @@ public class GeloeschtFilterSqlTests
         ["KuerzelwechselRepository.cs/SperrePersonNachKuerzel"] = "Kürzel jeder Person, auch eines gelöschten Benutzers: die Person bleibt, ihr Kürzel ist änderbar (R00052)",
         ["KuerzelwechselRepository.cs/LiesPersonNachKuerzel"] = "dieselbe Auswahl wie SperrePersonNachKuerzel, nur ohne Sperre: Folgen zählen (R00052)",
         ["PersonenRepository.Zustand.cs/SperrePersonNachKuerzel"] = "Zustandswechsel liest die Benutzerzeile, um 409 hat-benutzer und benutzer-geloescht zu melden (R00054); gelöscht ist hier ein Merkmal, kein Filter",
+        ["PersonenRepository.Anmeldungseinrichtung.cs/LiesPersonNachKuerzelOhneSperre"] = "Anmeldung einrichten liest die Benutzerzeile, um 409 hat-benutzer und benutzer-geloescht zu melden (R00059); dieselbe Auswahl wie die Sperre, nur ohne Sperre",
+        ["PersonenRepository.Anmeldungseinrichtung.cs/SperrePersonNachId"] = "Anmeldung einrichten liest die Benutzerzeile unter der Sperre, um 409 hat-benutzer und benutzer-geloescht zu melden (R00059); gelöscht ist hier ein Merkmal, kein Filter",
         ["AblageRepository.cs/sql"] = "Verlauf der Ablageordner: ein gelöschter Benutzer bleibt als „festgelegt von“ mit Kürzel sichtbar (JOIN auf die Spur, kein Filter)",
     };
 
