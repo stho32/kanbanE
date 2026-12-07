@@ -75,6 +75,22 @@ internal static class Zustaendigenbestand
         return (int)(await befehl.ExecuteScalarAsync())!;
     }
 
+    // Wie nach dem Löschen des Benutzers: die Person ist stillgelegt (die Anwendung stellt eine Person mit Anmeldung nicht still).
+    public static async Task LegeStillAsync(string verbindungszeichenfolge, string kuerzel)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            UPDATE dbo.Person
+               SET StillgelegtAm = SYSDATETIMEOFFSET()
+             WHERE Kuerzel = @Kuerzel
+               AND StillgelegtAm IS NULL;
+            """;
+        befehl.Parameters.AddWithValue("@Kuerzel", kuerzel);
+        Assert.That(await befehl.ExecuteNonQueryAsync(), Is.EqualTo(1), kuerzel);
+    }
+
     // Die ersten n Personen z001… (Kürzel „z“ + drei Ziffern) werden zuständig, ohne den Weg der Anwendung.
     public static async Task GibAsync(string verbindungszeichenfolge, Guid aufgabe, int anzahl)
     {

@@ -11,15 +11,28 @@ internal sealed partial class AufgabeLesen
 {
     public Guid Zweite { get; private set; }
 
-    public static async Task<AufgabeLesen> GegebenDieZustaendigenweltAsync()
+    private bool _menschenMitBenutzer;
+
+    // menschenMitBenutzer: ck und vl haben eine Anmeldung (die Oberfläche nennt sie „Mensch“, nicht „abgebildet“); die Anwendung stellt solche Personen nicht
+    // still (409 person.hat-benutzer), darum setzt die Testumgebung ihren Zustand wie nach dem Löschen des Benutzers.
+    public static async Task<AufgabeLesen> GegebenDieZustaendigenweltAsync(bool menschenMitBenutzer = false)
     {
         var fall = await GegebenDieTestweltAsync();
         try
         {
             await Zweitplatz.PlatziereAuchAsync(fall._welt.Testdatenbank, fall.Login, "personal", "Erledigt");
+            fall._menschenMitBenutzer = menschenMitBenutzer;
+            string? clara = null;
+            string? vincent = null;
+            if (menschenMitBenutzer)
+            {
+                clara = "clara.kentner";
+                vincent = "vincent.lohr";
+            }
+
             Verzeichnisperson[] personen =
             [
-                new("entw", "Entwickler", "agent"), new("ck", "Clara Kentner", "human", "clara.kentner"), new("vl", "Vincent Lohr", "human", "vincent.lohr"),
+                new("entw", "Entwickler", "agent"), new("ck", "Clara Kentner", "human", clara), new("vl", "Vincent Lohr", "human", vincent),
                 new("pk", "Prüfer Karl", "agent"), new("acht8888", "Achtzeichen", "agent")
             ];
             await Personenverzeichnisbestand.LegeAnAsync(fall._welt.Testdatenbank, personen);
@@ -64,6 +77,13 @@ internal sealed partial class AufgabeLesen
 
     public async Task WennDerSuperadminStilllegtAsync(string kuerzel)
     {
+        var hatBenutzer = _menschenMitBenutzer && kuerzel is "ck" or "vl";
+        if (hatBenutzer)
+        {
+            await Zustaendigenbestand.LegeStillAsync(_welt.Testdatenbank, kuerzel);
+            return;
+        }
+
         var still = await _welt.Instanz.SendeAsync(ZustandApi.Setze(kuerzel, ZustandApi.Stillgelegt, Superadmin));
         Assert.That(still.Status, Is.EqualTo(200), still.Inhalt);
     }

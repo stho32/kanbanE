@@ -308,7 +308,7 @@ muster = "Source/KanbanE.Web/wwwroot/personen-auswahl.*"
 wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
-direkt = ["ZustaendigeWaehlenImBrowserTests"]
+direkt = ["ZustaendigeWaehlenImBrowserTests", "ZustaendigeImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/kuerzelstueck.js"
 wirkung = "kern"
@@ -505,6 +505,47 @@ wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
 direkt = ["ZustaendigeWaehlenImBrowserTests"]
+# aufgabe-zustaendige.* ist der Abschnitt „Zuständige“ im Fenster (R00096): sein Browsertest, der Dialog „Neue Aufgabe“ (gleiches Bauteil der Personenwahl)
+# und das Fenster laufen mit; die Karte liest er über board-sicht.js nach.
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/aufgabe-zustaendige.*"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeImBrowserTests", "ZustaendigeWaehlenImBrowserTests", "AufgabenfensterImBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/aufgabe-zustaendige.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/aufgabe-zustaendige.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/aufgabe-zustaendige.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Zustaendigenabschnitt.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Zustaendige.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Aufgaben/AufgabeLesen.Zustaendige.Browser.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["ZustaendigeImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testsprache/Aufgaben/AufgabeLesen.Zustaendige.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+direkt = ["ZustaendigeUeberDieApiTests", "ZustaendigeAngriffeUeberDieApiTests"]
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testumgebung/Zustaendigenbestand.cs"
+wirkung = "thema"
+thema = "Aufgaben"
+direkt = ["ZustaendigeUeberDieApiTests", "ZustaendigeAngriffeUeberDieApiTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/aufgabe-teilaufgaben*"
 wirkung = "thema"

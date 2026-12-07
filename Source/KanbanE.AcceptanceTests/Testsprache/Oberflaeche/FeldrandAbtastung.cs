@@ -21,6 +21,7 @@ internal static class FeldrandAbtastung
         ["aufgabe-felder.js"] = ["Aufgabenfenster: Titel auf schwarzer Klasse", "Aufgabenfenster: Titel auf weißer Klasse", "Aufgabenfenster: Felder"],
         ["aufgabe-beschreibung.js"] = ["Aufgabenfenster: Beschreibung"],
         ["aufgabe-herkunft.js"] = ["Aufgabenfenster: Herkunft"],
+        ["aufgabe-zustaendige.js"] = ["Aufgabenfenster: Zuständige"],
         ["aufgabe-kommentare.js"] = ["Aufgabenfenster: Kommentare"],
         ["aufgabe-teilaufgaben.js"] = ["Aufgabenfenster: Teilaufgaben", "Aufgabenfenster: Teilaufgabe bearbeiten"],
         ["board-rechte.js"] = ["Boardrechte"], // Radio-Gruppe; die Ansicht misst zusätzlich Suche und Rechteauswahl.
@@ -63,6 +64,7 @@ internal static class FeldrandAbtastung
         yield return new("Aufgabenfenster: Felder", fenster, "#aufgabe-felder-faelligfeld", "#aufgabe-felder-labelswahl", "#aufgabe-felder-faelligwahl");
         yield return new("Aufgabenfenster: Beschreibung", fenster, "#aufgabe-beschreibung-feld", "button[aria-label='Beschreibung bearbeiten']");
         yield return new("Aufgabenfenster: Herkunft", fenster, "#aufgabe-herkunft-auswahl", "button:has-text('Herkunft hinzufügen')");
+        yield return new("Aufgabenfenster: Zuständige", fenster, "#zst-feld");
         yield return new("Aufgabenfenster: Kommentare", fenster, "#aufgabe-kommentare-feld");
         yield return new("Aufgabenfenster: Teilaufgaben", fenster, "#aufgabe-teilaufgaben-eingabe");
         yield return new("Aufgabenfenster: Teilaufgabe bearbeiten", fenster, ".teilaufgaben-editor input", ".teilaufgaben-stift");
