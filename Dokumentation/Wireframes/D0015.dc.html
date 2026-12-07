@@ -280,6 +280,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 .boardfolgen-vorschau .zeilenausschnitt{min-height:0}
 .benutzer-bild .bz-folge{display:block;margin-block-start:4px;overflow-wrap:anywhere}
 .benutzer-bild .zeile:has(.bz-folge){align-items:start}
+.benutzer-bild .zeile.zeigt-fokus{outline-offset:-3px}
 @container (max-width:799px){
   .benutzer-bild .bild-inner{--kd-ziel:48px}
   .benutzer-bild .z1 .mono,.benutzer-bild .kz-nav{display:none}
@@ -318,6 +319,8 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     <li><a href="#benutzer-kontomenue">Benutzer · Einstieg</a></li>
     <li><a href="#benutzer">Benutzer</a></li>
     <li><a href="#benutzer-superadmin">Benutzer · Superadmin</a></li>
+    <li><a href="#anmeldung-einrichten-dialog">Anmeldung einrichten · Dialog</a></li>
+    <li><a href="#anmeldung-einrichten-erfolg">Anmeldung einrichten · Erfolg</a></li>
     <li><a href="#benutzer-suche">Benutzer · Suche nach Anmeldename</a></li>
     <li><a href="#benutzer-stillgelegte">Benutzer · Stillgelegte · verwaiste Boards</a></li>
     <li><a href="#benutzer-stillgelegte-ein-board">Benutzer · Stillgelegte · ein verwaistes Board</a></li>
@@ -352,7 +355,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 <li><a href="#personen-erledigt">Person angelegt</a></li>
 <li><a href="#personen-erledigt-fremdtext">Person angelegt · Name als Text</a></li>
 <li><a href="#personen-notiz">Notiz für den Bau</a></li>
-<li><a href="#anmeldung-einrichten-zeilenaktion">Zeilenaktionen als Superadmin</a></li>
+<li><a href="#anmeldung-einrichten-zeilenaktion">Bisherige Zeilenaktionen auf „Personen“</a></li>
 <li><a href="#anmeldung-einrichten-ohne-recht">Personenliste ohne Superadmin-Recht</a></li>
 <li><a href="#anmeldung-einrichten-dialog">Dialog „Anmeldung einrichten“</a></li>
 <li><a href="#anmeldung-einrichten-vorschlag">Vorschlag erzeugt und kopiert</a></li>
@@ -564,7 +567,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 </section>
 
 <section class="bst" id="benutzer-superadmin">
-  <header class="bst-kopf"><h2>Benutzer · Superadmin</h2><p>Dieselbe Liste mit Anmeldename, Zustand und Anlegedatum für den Superadmin mit Sitzung.</p></header>
+  <header class="bst-kopf"><h2>Benutzer · Superadmin</h2><p>Paula Koch hat noch keine Anmeldung. Ihre Zeilenaktion öffnet den <a href="#anmeldung-einrichten-dialog">vorhandenen Dialog</a>. <a href="#anmeldung-einrichten-erfolg">Ansicht nach dem Einrichten</a>.</p></header>
 <div class="buehne"><div class="bild benutzer-bild">
 <div class="bild-inner">
 <div class="hintergrund">
@@ -631,7 +634,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
     <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
     <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
-    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Anmeldung einrichten · Paula Koch" aria-haspopup="dialog">Anmeldung einrichten</button> <button type="button" class="btn" aria-label="Stilllegen · Paula Koch" aria-haspopup="dialog">Stilllegen</button></span>
   </div>
   <div class="zeile agent" role="row">
     <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
@@ -1320,7 +1323,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 </section>
 
 <section class="bst" id="benutzer-anlegen-kuerzel-vergeben">
-  <header class="bst-kopf"><h2>Benutzer anlegen · Kürzel vergeben</h2><p>Fokus am Kürzel. Name und Anmeldename bleiben erhalten.</p></header>
+  <header class="bst-kopf"><h2>Benutzer anlegen · Kürzel vergeben</h2><p>Fokus am Kürzel. Name und Anmeldename bleiben erhalten. Ausweg nur für <code>benutzer.kuerzel-vergeben</code>; <a href="D0004.dc.html#benutzer-409-kuerzel">Wortlaut je Fehlercode</a>.</p></header>
 <div class="buehne"><div class="bild benutzer-bild dialogbild">
 <div class="bild-inner">
 <div class="hintergrund" inert>
@@ -1426,7 +1429,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
       <div class="feld">
         <label for="benutzer-anlegen-kuerzel-vergeben-kuerzel">Kürzel</label>
         <input id="benutzer-anlegen-kuerzel-vergeben-kuerzel" class="inp zeigt-fokus" type="text" value="pk" autocomplete="off" aria-invalid="true" aria-describedby="benutzer-anlegen-kuerzel-vergeben-kuerzel-fehler">
-        <p id="benutzer-anlegen-kuerzel-vergeben-kuerzel-fehler" class="feldfehler" role="alert">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.</p>
+        <p id="benutzer-anlegen-kuerzel-vergeben-kuerzel-fehler" class="feldfehler" role="alert">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.</p>
       </div>
       <div class="feld">
         <label for="benutzer-anlegen-kuerzel-vergeben-name">Name</label>
@@ -1588,7 +1591,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     <li><b>Anmeldung:</b> „mit“, „ohne“, „gelöscht“ gelten für Menschen. Beim Agenten steht ein Gedankenstrich mit dem Hilfstext „Nicht anwendbar für Agenten“, kein vierter Wert. „Stillgelegt“ beschreibt die Person, „gelöscht“ die Anmeldung. Die drei Zusatzspalten und der Suchhinweis auf den Anmeldenamen fehlen außerhalb der Superadmin-Sitzung ganz.</li>
     <li><b>Boards ohne Administrator:</b> Nur in der Superadmin-Sitzung, bei gelöschter Anmeldung unter „gelöscht“ in „Zustand“. Je noch verwaistem Board ein eigener Satz in Titelreihenfolge: „Board „&lt;Titel&gt;“ verwaltest du, bis ein Admin benannt ist.“ Titel als Text einsetzen, nicht als HTML oder Link. Die Zeile wächst bei schmaler Breite. Sobald dem Board ein Administrator zugewiesen ist, entfällt sein Satz beim nächsten Laden. Ohne verwaiste Boards kein Hinweis und kein Platzhalter. Dieselbe Regel gilt bei „Alle“, „Stillgelegte“ und in der Suche.</li>
     <li><b>Aktionen der Person:</b> Nur der Superadmin kann „Kürzel ändern“ (mit <a href="#kuerzel-warnung">Folgen und Bestätigung</a>). Jeder Angemeldete kann Agenten ohne Anmeldung stilllegen und zurückholen; der Superadmin auch Menschen ohne Anmeldung. Die Aktion wechselt bei Stillgelegten zu „Zurückholen“. Menschen mit offener oder gelöschter Anmeldung haben keine dieser beiden Zustandsaktionen. <a href="#stilllegen-superadmin">Bestehende Zustandsdialoge</a> bleiben.</li>
-    <li><b>Aktionen der Anmeldung:</b> Nur der Superadmin mit Sitzung sieht „Verlauf“ bei vorhandener oder gelöschter Anmeldung. „Passwort setzen“ und „Löschen“ entfallen beim Superadmin und bei gelöschten Anmeldungen. Die Dialoge <a href="D0004.dc.html#benutzer-passwort-setzen">Passwort setzen</a>, <a href="D0004.dc.html#benutzer-verlauf-benutzer">Verlauf</a> und <a href="D0004.dc.html#benutzer-loeschen">Löschen</a> bleiben unverändert. Nach einer Änderung Liste neu laden, Fokus zurück zum Auslöser, sonst zur Zeile oder, wenn diese fehlt, zur Suche. Die Aktionszelle bei „Paula Koch“ lässt Platz für „Anmeldung einrichten“ (#199); bis dahin kein Knopf und kein Platzhaltertext.</li>
+    <li><b>Aktionen der Anmeldung:</b> Nur der Superadmin mit Sitzung sieht „Verlauf“ bei vorhandener oder gelöschter Anmeldung. „Passwort setzen“ und „Löschen“ entfallen beim Superadmin und bei gelöschten Anmeldungen. Die Dialoge <a href="D0004.dc.html#benutzer-passwort-setzen">Passwort setzen</a>, <a href="D0004.dc.html#benutzer-verlauf-benutzer">Verlauf</a> und <a href="D0004.dc.html#benutzer-loeschen">Löschen</a> bleiben unverändert. Nach einer Änderung Liste neu laden, Fokus zurück zum Auslöser, sonst zur Zeile oder, wenn diese fehlt, zur Suche. Beim aktiven Menschen ohne Anmeldung steht nach „Kürzel ändern“ und vor „Stilllegen“ <a href="#anmeldung-einrichten-dialog">„Anmeldung einrichten“</a> statt der Verwaltungsaktionen; keine Boards oder Keys. Kein Einrichten bei vorhandener Anmeldung, Agenten oder Stillgelegten.</li>
     <li><b>Liste:</b> „Benutzer werden geladen …“ und „Keine Personen gefunden.“ im Ergebnisbereich ansagen. Bei vorhandenem Filtertreffergebnis jenseits der letzten Seite „Zurück“ anbieten (Seitenwähler wie <a href="#personen-liste">bisher</a>). Ladefehler: „Die Benutzerliste konnte nicht geladen werden.“ mit „Erneut laden“ als Fokusziel. Beim Filtern und Suchen Fokus im bedienten Element lassen.</li>
     <li><b>Anlegen:</b> „+ Benutzer“ öffnet „Benutzer anlegen“. Vorschlag: „Mensch ohne Anmeldung“ ist für beide Sichten vorausgewählt, Fokus auf die gewählte Art. Beim Wechsel bleiben Kürzel und Name erhalten; nicht anwendbare Anmeldefelder entfallen. Tab bleibt im Dialog, Escape und „Abbrechen“ geben den Fokus an „+ Benutzer“ zurück. Ein Versand, währenddessen „Wird angelegt …“ und kein zweiter Versand. Nach Erfolg Liste aktualisieren, „Benutzer angelegt.“ ansagen und Fokus zum Auslöser.</li>
     <li><b>Fehler beim Anlegen:</b> Feldmeldung (Text, Fehlerrand, <code>aria-invalid</code>, <code>aria-describedby</code>) am betreffenden Feld, dorthin den Fokus. Gemeinsam bleiben Kürzel und Name bei Abweisung erhalten, bei Anmeldung auch der Anmeldename. Weitere Feld- und allgemeine Meldungen übernehmen <a href="#personen-notiz">Personen anlegen</a> und <a href="D0004.dc.html#benutzer-notiz">Benutzer anlegen</a>; Passwortfeld und Vorschlag nach den bisherigen Regeln leeren.</li>
@@ -2558,7 +2561,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 </section>
 
 <section class="bst" id="anmeldung-einrichten-zeilenaktion">
-<header class="bst-kopf"><h2>Zeilenaktionen als Superadmin</h2><p>Nur Paula ist aktiv, abgebildet und ein Mensch. „Kürzel ändern“ und „Stilllegen“ sind die Nachbaraktionen aus #202 bzw. #134.</p></header>
+<header class="bst-kopf"><h2>Bisherige Zeilenaktionen auf „Personen“</h2><p>Referenz der früheren Seite. Die aktuelle Zeile steht auf <a href="#benutzer-superadmin">„Benutzer“</a>.</p></header>
 <div class="buehne"><div class="bild anmeldung-bild"><div class="bild-inner">
 <div class="hintergrund">
 <header class="kz">
@@ -3274,53 +3277,103 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 </section>
 
 <section class="bst" id="anmeldung-einrichten-erfolg">
-<header class="bst-kopf"><h2>Anmeldung eingerichtet</h2><p>Dialog zu, Liste neu geladen. Dieselbe Zeile hat jetzt den Chip „Mensch“ statt „abgebildet“; ihr gilt der Fokus.</p></header>
-<div class="buehne"><div class="bild anmeldung-bild"><div class="bild-inner">
+  <header class="bst-kopf"><h2>Benutzer · Anmeldung eingerichtet</h2><p>Dialog geschlossen, Liste neu geladen. Bei Paula Koch wechselt „Anmeldung“ von „ohne“ auf „mit“; der Fokus steht auf derselben Zeile. Name, Kürzel und Anzahl der Personen bleiben gleich.</p></header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
 <div class="hintergrund">
 <header class="kz">
   <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
   <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
-  <div class="rechts"><button type="button" class="kontoknopf" aria-haspopup="menu" aria-expanded="false">Superadmin</button></div>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von superadmin" aria-expanded="false">superadmin</button></div>
 </header>
-<div class="inhalt" role="region" aria-label="Personen">
-  <div class="ab-kopf"><h3>Personen</h3><button type="button" class="btn btn-haupt">+ Person</button></div>
+<div class="inhalt admin" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
   <div class="werkzeuge">
-    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-erfolg-art">Art</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-erfolg-art">
-      <button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Menschen</button><button type="button" class="btn" aria-pressed="false">Agenten</button>
-    </div></div>
-    <div class="feld suche" role="search" aria-label="Personen filtern">
-      <label for="anmeldung-einrichten-erfolg-suche">Personen suchen</label><input id="anmeldung-einrichten-erfolg-suche" class="inp" type="search" placeholder="Name oder Kürzel">
+    <div class="feld"><span class="filter-titel" id="anmeldung-einrichten-erfolg-filter">Filter</span><div class="seg" role="group" aria-labelledby="anmeldung-einrichten-erfolg-filter"><button type="button" class="btn" aria-pressed="true">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="false">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="anmeldung-einrichten-erfolg-suche">Benutzer suchen</label>
+      <input id="anmeldung-einrichten-erfolg-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
     </div>
   </div>
   <p class="erfolg" role="status">Anmeldung für Paula Koch (<bdi class="mono">pk</bdi>) eingerichtet.</p>
-  <div class="liste" role="table" aria-label="Personen der Instanz">
-    <div role="row" class="zeile spalten"><span role="columnheader">Name</span><span role="columnheader">Kürzel</span><span role="columnheader">Art und Zustand</span><span role="columnheader" class="anmeldung-aktionen">Aktionen</span></div>
-    <div role="row" class="zeile mensch zeigt-fokus" tabindex="-1">
-      <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><bdi>Paula Koch</bdi></span>
-      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">pk</bdi></span>
-      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button></span>
-    </div>
-    <div role="row" class="zeile agent">
-      <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><bdi>Entwickler</bdi></span>
-      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">entw</bdi></span>
-      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip agent">Agent</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
-    </div>
-    <div role="row" class="zeile mensch">
-      <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><bdi>Jonas Bauer</bdi></span>
-      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">jb</bdi></span>
-      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip mensch">Mensch</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button></span>
-    </div>
-    <div role="row" class="zeile abgebildet">
-      <span role="cell" class="person"><span class="avatar" aria-hidden="true">H</span><bdi>Hanna Kurz</bdi></span>
-      <span role="cell" class="kuerzel"><span class="feldname">Kürzel</span><bdi class="mono">hk</bdi></span>
-      <span role="cell"><span class="feldname">Art und Zustand</span><span class="chip abgebildet">abgebildet</span> <span class="chip stillgelegt">stillgelegt</span></span><span role="cell" class="anmeldung-aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Hanna Kurz" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Hanna Kurz">Zurückholen</button></span>
-    </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
   </div>
-  <p class="hilfe">Seite 1 von 1 · 1–4 von 4 Personen</p>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">S</span><span><bdi>Superadmin</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">sa</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">superadmin</bdi> <span class="chip">Superadmin</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Superadmin" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Superadmin" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">M</span><span><bdi>Mira Imhof</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">mi</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">mira</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>aktiv</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>28.11.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Mira Imhof" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Mira Imhof" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Mira Imhof" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Mira Imhof" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">J</span><span><bdi>Jonas Bauer</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">jb</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">jbauer</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>muss Passwort ändern</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>02.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Jonas Bauer" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Jonas Bauer" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Jonas Bauer" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Jonas Bauer" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile zeigt-fokus" role="row" tabindex="-1">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">P</span><span><bdi>Paula Koch</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">pk</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>mit</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">pkoch</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>muss Passwort ändern</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>07.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Paula Koch" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Passwort setzen · Paula Koch" aria-haspopup="dialog">Passwort setzen</button> <button type="button" class="btn" aria-label="Verlauf · Paula Koch" aria-haspopup="dialog">Verlauf</button> <button type="button" class="btn" aria-label="Löschen · Paula Koch" aria-haspopup="dialog">Löschen</button></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Stilllegen · Entwickler" aria-haspopup="dialog">Stilllegen</button></span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+</div>
+<p class="hilfe" role="status">6 Personen</p>
 </div>
 <footer class="fuss"><span>Lizenzen</span></footer>
 </div>
-</div></div></div>
+</div>
+</div></div>
 </section>
 
 <section class="bst notiz" id="anmeldung-einrichten-notiz">
@@ -3328,7 +3381,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <ul>
     <li><b>Gemeinsamer Aktionsplatz rechts:</b> Kürzel ändern (#202) → Anmeldung einrichten (#199) → Stilllegen bzw. Zurückholen (#134).
       Die Verwaltungsaktion zum Stilllegen steht zuletzt. Nur jeweils zulässige Aktionen anzeigen; schmal umbrechen, ohne die Tab-Reihenfolge zu ändern.</li>
-    <li><b>Sichtbarkeit:</b> Nur mit <code>istSuperadmin</code> und nur beim aktiven abgebildeten Menschen (ADR-0051 Zustand 1);
+    <li><b>Sichtbarkeit:</b> Nur mit <code>darfBenutzerVerwalten</code> aus <code>GET /api/wer</code> und nur beim aktiven Menschen ohne Anmeldung (ADR-0051 Zustand 1); der Server prüft das Recht erneut.
       Agent, Mensch mit Benutzer, stillgelegt und gelöschter Benutzer nie. Wiedereinrichtung nach Entzug gehört zu #200.</li>
     <li><b>Dialog:</b> Modale Fläche wie bei „Passwort setzen“, unter 600 px vollbreit. Fokus ins erste Feld, auf Touch ohne automatisch geöffnete Tastatur.
       Tab bleibt im Dialog, Esc und Abbrechen senden nicht und geben den Fokus an den Auslöser zurück. Einrichten sendet genau einmal, auch bei Enter oder Doppelklick.
@@ -3350,9 +3403,8 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
       Fokus auf Paulas Zeile, nicht auf die verschwundene Aktion. Bleibt die Zeile wegen Filter, Seite oder Ladefehler unsichtbar,
       als Rückfall Statuszeile fokussieren (<code>tabindex="-1"</code>); den bestätigten Erfolg nicht als Fehlschlag melden. Name und Kürzel nur als Text einsetzen.</li>
   </ul>
-  <p>Benutzerverwaltung: <a href="D0004.dc.html#benutzer-409-kuerzel">Ausweg bei vergebenem Kürzel</a> und
-    <a href="D0004.dc.html#anmeldung-einrichten-verlauf">Verlaufseintrag</a>.</p>
-  <p>Wortlaute und Aktionsreihenfolge sind Empfehlungen zur PO-Freigabe. Die Zeichnung ist statisch, ohne Anbindung oder echtes Kopieren.</p>
+  <p>Es gilt die gemeinsame Seite <a href="#benutzer-superadmin">„Benutzer“</a>; die Dialogzustände oben zeigen noch den früheren Listenhintergrund als Referenz. Im Dialog „+ Benutzer“ gilt der <a href="D0004.dc.html#benutzer-409-kuerzel">Ausweg bei vergebenem Kürzel</a> nur für <code>benutzer.kuerzel-vergeben</code>. Nach dem Einrichten ist der <a href="D0004.dc.html#anmeldung-einrichten-verlauf">Verlaufseintrag</a> über „Verlauf“ in Paulas Zeile erreichbar.</p>
+  <p>Aktionsreihenfolge und Ausweg gemäß PO-Entscheidungen vom 3. und 7. Dezember 2026. Die Zeichnung ist statisch, ohne Anbindung oder echtes Kopieren.</p>
 </section>
 <section class="bst" id="kuerzel-einstieg">
   <header class="bst-kopf"><h2>Einstieg: Kürzel ändern <code class="id">#kuerzel-einstieg</code></h2>

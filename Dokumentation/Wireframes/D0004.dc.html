@@ -561,6 +561,11 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 .anmeldung-ausweg .inp.fehler{border-color:var(--kd-status-error-ink)}
 .anmeldung-ausweg .dlg .btn-haupt{background:var(--kd-accent-weak);color:var(--kd-accent-ink);border-color:var(--kd-accent-ink)}
 :is(.anmeldung-ausweg,.anmeldung-verlauf) .dlg .zeigt-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.anmeldung-ausweg .artwahl{margin:0;padding:0;border:0;min-width:0}
+.anmeldung-ausweg .artwahl legend{padding:0;font-weight:600}
+.anmeldung-ausweg .artwahl label{display:flex;align-items:center;gap:8px;min-height:max(var(--kd-ziel),var(--kd-row));cursor:pointer}
+.anmeldung-ausweg .artwahl input{margin:0;accent-color:var(--kd-accent-ink)}
+.anmeldung-ausweg .artwahl input:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:3px}
 </style>
 </helmet>
 </head>
@@ -13991,7 +13996,7 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <section class="bst" id="benutzer-409-kuerzel">
 <div class="bst-kopf">
 <h2>409 · Kürzel vergeben <span class="id">#benutzer-409-kuerzel</span></h2>
-<p>Der Konflikt steht am Feld, das Passwortfeld bleibt leer. Für abgebildete Menschen nennt die Meldung den Ausweg aus #199.</p>
+<p>„+ Benutzer“, Art „Mensch mit Anmeldung“: <code>benutzer.kuerzel-vergeben</code> zeigt den Ausweg am Feld Kürzel. Bei <code>person.kuerzel-vergeben</code> (Mensch ohne Anmeldung oder Agent anlegen) lautet die Meldung ohne Ausweg: „Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.“</p>
 </div>
 <div class="buehne">
 <div class="fall"><p class="fall-titel">Hell · 1120 px</p>
@@ -14002,30 +14007,10 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
 </header>
 <div class="rahmen" inert>
-<nav class="seite" aria-label="Instanz">
-<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
-<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
-<a href="#ablage-anzeige">Ablageordner</a>
-<a href="#klassen-liste">Klassen-Vorgabe</a>
-<a href="#signale-liste">Signale</a>
-<a href="#anwendungen-liste">Anwendungen</a>
-<a href="#signale-rahmen">Transkripte erfassen</a>
-<a href="#signale-rahmen">Nummernkreise</a></div>
-<details class="bz-auswahl">
-<summary><span>INSTANZ</span> Benutzer</summary>
-<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
-<a href="#ablage-anzeige">Ablageordner</a>
-<a href="#klassen-liste">Klassen-Vorgabe</a>
-<a href="#signale-liste">Signale</a>
-<a href="#anwendungen-liste">Anwendungen</a>
-<a href="#signale-rahmen">Transkripte erfassen</a>
-<a href="#signale-rahmen">Nummernkreise</a>
-</details>
-</nav>
 <main class="inhalt">
 <div class="ab-kopf">
-<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
-<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+<h2>Benutzer</h2>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer</button></div>
 </div>
 <div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
 <label for="benutzer-409-kuerzel-hell-suche">Benutzer suchen</label>
@@ -14049,20 +14034,25 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="benutzer-409-kuerzel-hell-titel">Benutzer anlegen</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
+<fieldset class="artwahl"><legend>Art</legend>
+<label><input name="benutzer-409-kuerzel-hell-art" type="radio" checked> Mensch mit Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-hell-art" type="radio"> Mensch ohne Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-hell-art" type="radio"> Agent</label>
+</fieldset>
 <div class="feld">
-<label for="benutzer-409-kuerzel-hell-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-hell-feld-0" type="text" autocomplete="off" value="pkoch">
-
-</div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-hell-feld-1-hilfe benutzer-409-kuerzel-hell-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-hell-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-feld-1-fehler">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-hell-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
-<label for="benutzer-409-kuerzel-hell-feld-3">Passwort</label>
+<label for="benutzer-409-kuerzel-hell-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-409-kuerzel-hell-feld-0" type="text" autocomplete="off" value="pkoch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-hell-feld-3">Erstpasswort</label>
 <input class="inp" id="benutzer-409-kuerzel-hell-feld-3" type="password" autocomplete="new-password" value="" aria-describedby="benutzer-409-kuerzel-hell-feld-3-hilfe">
 <p class="hilfe" id="benutzer-409-kuerzel-hell-feld-3-hilfe">12 bis 128 Zeichen.</p>
 </div>
@@ -14080,30 +14070,10 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
 </header>
 <div class="rahmen" inert>
-<nav class="seite" aria-label="Instanz">
-<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
-<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
-<a href="#ablage-anzeige">Ablageordner</a>
-<a href="#klassen-liste">Klassen-Vorgabe</a>
-<a href="#signale-liste">Signale</a>
-<a href="#anwendungen-liste">Anwendungen</a>
-<a href="#signale-rahmen">Transkripte erfassen</a>
-<a href="#signale-rahmen">Nummernkreise</a></div>
-<details class="bz-auswahl">
-<summary><span>INSTANZ</span> Benutzer</summary>
-<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
-<a href="#ablage-anzeige">Ablageordner</a>
-<a href="#klassen-liste">Klassen-Vorgabe</a>
-<a href="#signale-liste">Signale</a>
-<a href="#anwendungen-liste">Anwendungen</a>
-<a href="#signale-rahmen">Transkripte erfassen</a>
-<a href="#signale-rahmen">Nummernkreise</a>
-</details>
-</nav>
 <main class="inhalt">
 <div class="ab-kopf">
-<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
-<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+<h2>Benutzer</h2>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer</button></div>
 </div>
 <div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
 <label for="benutzer-409-kuerzel-dunkel-suche">Benutzer suchen</label>
@@ -14127,20 +14097,25 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="benutzer-409-kuerzel-dunkel-titel">Benutzer anlegen</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
+<fieldset class="artwahl"><legend>Art</legend>
+<label><input name="benutzer-409-kuerzel-dunkel-art" type="radio" checked> Mensch mit Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-dunkel-art" type="radio"> Mensch ohne Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-dunkel-art" type="radio"> Agent</label>
+</fieldset>
 <div class="feld">
-<label for="benutzer-409-kuerzel-dunkel-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-dunkel-feld-0" type="text" autocomplete="off" value="pkoch">
-
-</div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-dunkel-feld-1-hilfe benutzer-409-kuerzel-dunkel-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-feld-1-fehler">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-dunkel-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
-<label for="benutzer-409-kuerzel-dunkel-feld-3">Passwort</label>
+<label for="benutzer-409-kuerzel-dunkel-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-409-kuerzel-dunkel-feld-0" type="text" autocomplete="off" value="pkoch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-dunkel-feld-3">Erstpasswort</label>
 <input class="inp" id="benutzer-409-kuerzel-dunkel-feld-3" type="password" autocomplete="new-password" value="" aria-describedby="benutzer-409-kuerzel-dunkel-feld-3-hilfe">
 <p class="hilfe" id="benutzer-409-kuerzel-dunkel-feld-3-hilfe">12 bis 128 Zeichen.</p>
 </div>
@@ -14158,30 +14133,10 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
 </header>
 <div class="rahmen" inert>
-<nav class="seite" aria-label="Instanz">
-<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
-<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
-<a href="#ablage-anzeige">Ablageordner</a>
-<a href="#klassen-liste">Klassen-Vorgabe</a>
-<a href="#signale-liste">Signale</a>
-<a href="#anwendungen-liste">Anwendungen</a>
-<a href="#signale-rahmen">Transkripte erfassen</a>
-<a href="#signale-rahmen">Nummernkreise</a></div>
-<details class="bz-auswahl">
-<summary><span>INSTANZ</span> Benutzer</summary>
-<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
-<a href="#ablage-anzeige">Ablageordner</a>
-<a href="#klassen-liste">Klassen-Vorgabe</a>
-<a href="#signale-liste">Signale</a>
-<a href="#anwendungen-liste">Anwendungen</a>
-<a href="#signale-rahmen">Transkripte erfassen</a>
-<a href="#signale-rahmen">Nummernkreise</a>
-</details>
-</nav>
 <main class="inhalt">
 <div class="ab-kopf">
-<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
-<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+<h2>Benutzer</h2>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer</button></div>
 </div>
 <div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
 <label for="benutzer-409-kuerzel-hell-360-suche">Benutzer suchen</label>
@@ -14205,20 +14160,25 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="benutzer-409-kuerzel-hell-360-titel">Benutzer anlegen</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
+<fieldset class="artwahl"><legend>Art</legend>
+<label><input name="benutzer-409-kuerzel-hell-360-art" type="radio" checked> Mensch mit Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-hell-360-art" type="radio"> Mensch ohne Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-hell-360-art" type="radio"> Agent</label>
+</fieldset>
 <div class="feld">
-<label for="benutzer-409-kuerzel-hell-360-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-hell-360-feld-0" type="text" autocomplete="off" value="pkoch">
-
-</div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-360-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-360-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-hell-360-feld-1-hilfe benutzer-409-kuerzel-hell-360-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-360-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-hell-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-360-feld-1-fehler">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-360-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-hell-360-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
-<label for="benutzer-409-kuerzel-hell-360-feld-3">Passwort</label>
+<label for="benutzer-409-kuerzel-hell-360-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-409-kuerzel-hell-360-feld-0" type="text" autocomplete="off" value="pkoch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-hell-360-feld-3">Erstpasswort</label>
 <input class="inp" id="benutzer-409-kuerzel-hell-360-feld-3" type="password" autocomplete="new-password" value="" aria-describedby="benutzer-409-kuerzel-hell-360-feld-3-hilfe">
 <p class="hilfe" id="benutzer-409-kuerzel-hell-360-feld-3-hilfe">12 bis 128 Zeichen.</p>
 </div>
@@ -14236,30 +14196,10 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Konto von superadmin"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg>superadmin</button></div>
 </header>
 <div class="rahmen" inert>
-<nav class="seite" aria-label="Instanz">
-<div class="bz-seitennav"><div class="seite-titel">INSTANZ</div>
-<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
-<a href="#ablage-anzeige">Ablageordner</a>
-<a href="#klassen-liste">Klassen-Vorgabe</a>
-<a href="#signale-liste">Signale</a>
-<a href="#anwendungen-liste">Anwendungen</a>
-<a href="#signale-rahmen">Transkripte erfassen</a>
-<a href="#signale-rahmen">Nummernkreise</a></div>
-<details class="bz-auswahl">
-<summary><span>INSTANZ</span> Benutzer</summary>
-<a href="#/instanz/benutzer" class="an" aria-current="page">Benutzer</a>
-<a href="#ablage-anzeige">Ablageordner</a>
-<a href="#klassen-liste">Klassen-Vorgabe</a>
-<a href="#signale-liste">Signale</a>
-<a href="#anwendungen-liste">Anwendungen</a>
-<a href="#signale-rahmen">Transkripte erfassen</a>
-<a href="#signale-rahmen">Nummernkreise</a>
-</details>
-</nav>
 <main class="inhalt">
 <div class="ab-kopf">
-<h2>Benutzer</h2><p class="ab-hilfe">Ein Benutzer ist ein Mensch mit Anmeldename und Passwort.</p>
-<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer anlegen</button></div>
+<h2>Benutzer</h2>
+<div class="ab-aktion"><button type="button" class="btn btn-haupt">+ Benutzer</button></div>
 </div>
 <div class="feld bz-suche" role="search" aria-label="Benutzer filtern">
 <label for="benutzer-409-kuerzel-dunkel-360-suche">Benutzer suchen</label>
@@ -14283,20 +14223,25 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="benutzer-409-kuerzel-dunkel-360-titel">Benutzer anlegen</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
+<fieldset class="artwahl"><legend>Art</legend>
+<label><input name="benutzer-409-kuerzel-dunkel-360-art" type="radio" checked> Mensch mit Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-dunkel-360-art" type="radio"> Mensch ohne Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-dunkel-360-art" type="radio"> Agent</label>
+</fieldset>
 <div class="feld">
-<label for="benutzer-409-kuerzel-dunkel-360-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-0" type="text" autocomplete="off" value="pkoch">
-
-</div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-360-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-360-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe benutzer-409-kuerzel-dunkel-360-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-360-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-360-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-360-feld-1-fehler">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-360-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
-<label for="benutzer-409-kuerzel-dunkel-360-feld-3">Passwort</label>
+<label for="benutzer-409-kuerzel-dunkel-360-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-0" type="text" autocomplete="off" value="pkoch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-dunkel-360-feld-3">Erstpasswort</label>
 <input class="inp" id="benutzer-409-kuerzel-dunkel-360-feld-3" type="password" autocomplete="new-password" value="" aria-describedby="benutzer-409-kuerzel-dunkel-360-feld-3-hilfe">
 <p class="hilfe" id="benutzer-409-kuerzel-dunkel-360-feld-3-hilfe">12 bis 128 Zeichen.</p>
 </div>
@@ -14313,20 +14258,25 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="benutzer-409-kuerzel-hell-320-titel">Benutzer anlegen</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
+<fieldset class="artwahl"><legend>Art</legend>
+<label><input name="benutzer-409-kuerzel-hell-320-art" type="radio" checked> Mensch mit Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-hell-320-art" type="radio"> Mensch ohne Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-hell-320-art" type="radio"> Agent</label>
+</fieldset>
 <div class="feld">
-<label for="benutzer-409-kuerzel-hell-320-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-hell-320-feld-0" type="text" autocomplete="off" value="pkoch">
-
-</div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-320-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-hell-320-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-hell-320-feld-1-hilfe benutzer-409-kuerzel-hell-320-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-hell-320-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-320-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-hell-320-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-hell-320-feld-1-fehler">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-hell-320-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-hell-320-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
-<label for="benutzer-409-kuerzel-hell-320-feld-3">Passwort</label>
+<label for="benutzer-409-kuerzel-hell-320-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-409-kuerzel-hell-320-feld-0" type="text" autocomplete="off" value="pkoch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-hell-320-feld-3">Erstpasswort</label>
 <input class="inp" id="benutzer-409-kuerzel-hell-320-feld-3" type="password" autocomplete="new-password" value="" aria-describedby="benutzer-409-kuerzel-hell-320-feld-3-hilfe">
 <p class="hilfe" id="benutzer-409-kuerzel-hell-320-feld-3-hilfe">12 bis 128 Zeichen.</p>
 </div>
@@ -14343,20 +14293,25 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 <div class="dlg-kopf"><h3 id="benutzer-409-kuerzel-dunkel-320-titel">Benutzer anlegen</h3></div>
 <form class="dlg-form">
 <div class="dlg-inhalt">
+<fieldset class="artwahl"><legend>Art</legend>
+<label><input name="benutzer-409-kuerzel-dunkel-320-art" type="radio" checked> Mensch mit Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-dunkel-320-art" type="radio"> Mensch ohne Anmeldung</label>
+<label><input name="benutzer-409-kuerzel-dunkel-320-art" type="radio"> Agent</label>
+</fieldset>
 <div class="feld">
-<label for="benutzer-409-kuerzel-dunkel-320-feld-0">Anmeldename</label>
-<input class="inp" id="benutzer-409-kuerzel-dunkel-320-feld-0" type="text" autocomplete="off" value="pkoch">
-
-</div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-320-feld-1">Kürzel</label>
 <input class="inp fehler zeigt-fokus" id="benutzer-409-kuerzel-dunkel-320-feld-1" type="text" autocomplete="off" value="pk" aria-describedby="benutzer-409-kuerzel-dunkel-320-feld-1-hilfe benutzer-409-kuerzel-dunkel-320-feld-1-fehler" aria-invalid="true">
-<p class="hilfe" id="benutzer-409-kuerzel-dunkel-320-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-320-feld-1-fehler">Das Kürzel ist schon vergeben. Auch frühere Kürzel und Kürzel gelöschter Benutzer bleiben vergeben. Gehört das Kürzel einem abgebildeten Menschen, richte seine Anmeldung auf der Seite Personen ein.</p>
+<p class="hilfe" id="benutzer-409-kuerzel-dunkel-320-feld-1-hilfe">Kürzel später nur mit Folgen änderbar; ein früheres Kürzel wird nie wieder frei.</p><p class="feldfehler" role="alert" id="benutzer-409-kuerzel-dunkel-320-feld-1-fehler">Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.</p>
 </div><div class="feld">
 <label for="benutzer-409-kuerzel-dunkel-320-feld-2">Name</label>
 <input class="inp" id="benutzer-409-kuerzel-dunkel-320-feld-2" type="text" autocomplete="off" value="Paula Koch">
 
 </div><div class="feld">
-<label for="benutzer-409-kuerzel-dunkel-320-feld-3">Passwort</label>
+<label for="benutzer-409-kuerzel-dunkel-320-feld-0">Anmeldename</label>
+<input class="inp" id="benutzer-409-kuerzel-dunkel-320-feld-0" type="text" autocomplete="off" value="pkoch">
+
+</div><div class="feld">
+<label for="benutzer-409-kuerzel-dunkel-320-feld-3">Erstpasswort</label>
 <input class="inp" id="benutzer-409-kuerzel-dunkel-320-feld-3" type="password" autocomplete="new-password" value="" aria-describedby="benutzer-409-kuerzel-dunkel-320-feld-3-hilfe">
 <p class="hilfe" id="benutzer-409-kuerzel-dunkel-320-feld-3-hilfe">12 bis 128 Zeichen.</p>
 </div>
