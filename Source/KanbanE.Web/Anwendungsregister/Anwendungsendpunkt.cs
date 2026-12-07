@@ -22,6 +22,12 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
         "anwendung.klonquelle-ungueltig | anwendung.remote-unbekannt | anwendung.zuordnungen-zu-viele";
     private const string Zweck = " Die Klon-Adresse ist die Basis des Remotes plus der Pfad der Zuordnung; aufgerufen wird sie als git clone -- <klonAdresse> mit " +
         "dem eigenen Schlüssel des Agenten, kanbanE ruft sie nie auf. Mit API-Key fehlt die Notiz (repository).";
+    // Die Grenze der Zuordnungsliste folgt aus den fachlichen Höchstwerten, nicht aus der allgemeinen 16-KiB-Grenze (M3 der Nacharbeit 2):
+    // ein Eintrag trägt höchstens remote 8 + pfad 200 (ASCII) + name 60 Codepunkte zu je 12 Byte (ein Nicht-BMP-Zeichen als zwei \uXXXX-Escapes
+    // ist der längste Fall; roh sind es höchstens 4) + basis 500 (nur sichtbares ASCII) + Rahmen der fünf Schlüssel mit Anführungszeichen,
+    // Doppelpunkten, klonenVon und Komma (rund 80) = 8 + 200 + 720 + 500 + 80 = 1508 Byte; 20 Einträge (Zuordnungsliste.HoechstzahlJeAnwendung)
+    // plus {"remotes":[]} (14 Byte) ergeben 30.174 Byte, aufgerundet auf 31.000.
+    private const int HoechstgroesseDerListeInByte = 20 * (8 + 200 + 60 * 12 + 500 + 80) + 14 + 826;
     private const string Eingabefehler =
         "anfrage.ungueltig | " + Kuerzelfehler + " | anwendung.name-ungueltig | anwendung.repository-ungueltig";
 
@@ -113,7 +119,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
             return Abweisen(kontext, "anfrage.kein-json", StatusCodes.Status415UnsupportedMediaType);
         }
 
-        var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted);
+        var inhalt = await Jsonanfrage.LiesBegrenztAsync(kontext.Request, kontext.RequestAborted, HoechstgroesseDerListeInByte);
         if (inhalt is null)
         {
             return Abweisen(kontext, "anfrage.zu-gross", StatusCodes.Status413PayloadTooLarge);

@@ -243,12 +243,12 @@ public sealed class ZuordnungenApiTests
         var mi = await welt.MeldeMiAnAsync();
         var vorher = await welt.StandAsync();
 
-        await welt.ErwarteAbweisungAsync(await welt.Zuordnungen.SendeAsync(welt.Superadmin, "kd", new string('x', 16385)), 413, "anfrage.zu-gross", "16385");
+        await welt.ErwarteAbweisungAsync(await welt.Zuordnungen.SendeAsync(welt.Superadmin, "kd", new string('x', 31001)), 413, "anfrage.zu-gross", "31001");
         await welt.ErwarteAbweisungAsync(await welt.Zuordnungen.SendeAsync(welt.Superadmin, "kd", new string('x', 1024 * 1024), gestueckelt: true), 413, "anfrage.zu-gross", "chunked");
         await welt.ErwarteAbweisungAsync(await welt.Zuordnungen.SendeAsync(welt.Superadmin, "kd", """{"remotes":[]}""", "text/plain"), 415, "anfrage.kein-json");
         await welt.ErwarteAbweisungAsync(await welt.Zuordnungen.SendeAsync(mi, "kd", new string('x', 1024 * 1024), gestueckelt: true), 403, "recht.fehlt", "Recht vor Körper");
-        var kopf = await welt.Instanz.SendeNurKopfAsync("/api/anwendungen/kd/remotes", welt.Superadmin, 16385, "PUT");
-        Assert.That(kopf, Does.Contain("413"), "Content-Length 16385: der Server antwortet, ohne den Körper abzuwarten");
+        var kopf = await welt.Instanz.SendeNurKopfAsync("/api/anwendungen/kd/remotes", welt.Superadmin, 31001, "PUT");
+        Assert.That(kopf, Does.Contain("413"), "Content-Length 31001: der Server antwortet, ohne den Körper abzuwarten");
 
         string[] formfehler =
         [
@@ -270,6 +270,41 @@ public sealed class ZuordnungenApiTests
 
         Assert.That(await welt.StandAsync(), Is.EqualTo(vorher));
     }
+
+    // M3 der Nacharbeit 2: der Dialog sendet je Zeile name und basis mit; 20 Zuordnungen mit größtem Name (60 Codepunkte, mehrbytig), größter Basis
+    // (500) und größtem Pfad (200) sind rund 19 KB und müssen durch, der Konfliktschutz (409) bleibt dabei wirksam.
+    [Test]
+    public async Task M3_Wenn_zwanzig_gueltige_Zuordnungen_mit_gesehenem_Stand_gesendet_werden_dann_gibt_es_200_und_der_Konfliktschutz_bleibt()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+        await welt.LegeAnwendungenAnAsync(Kd);
+        var remotes = Enumerable.Range(1, 20).Select(n => new Remotezeile($"r{n:00}", new string('ä', 59) + (char)('a' + n % 26),
+            BasisMit500Zeichen(n))).ToArray();
+        await welt.TrageEinAsync(remotes);
+        var pfad = new string('p', 99) + "/" + new string('q', 100);
+        var zeilen = remotes.Select((remote, index) => new Zuordnungszeile(remote.Kuerzel, pfad, index == 0, remote)).ToArray();
+        Assert.That(Zuordnungszeilen_Groesse(zeilen), Is.GreaterThan(16 * 1024), "Probe nur sinnvoll über der alten Grenze");
+
+        var antwort = await welt.Zuordnungen.SetzeAsync(welt.Superadmin, "kd", zeilen);
+
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        var gelesen = JsonDocument.Parse((await welt.Zuordnungen.LiesAsync("kd", welt.Superadmin)).Inhalt).RootElement.GetProperty("remotes");
+        Assert.That(gelesen.GetArrayLength(), Is.EqualTo(20));
+        var veraltet = zeilen.Select(z => z.Remote == "r05" ? z with { Gesehen = new Remotezeile("r05", "anderer Name", remotes[4].Basis) } : z);
+        var konflikt = await welt.Zuordnungen.SetzeAsync(welt.Superadmin, "kd", veraltet.ToArray());
+        await welt.ErwarteAbweisungAsync(konflikt, 409, "anwendung.remote-geaendert");
+    }
+
+    // ssh://h<n>/ plus Segmente zu je 99 Zeichen und Schrägstrich, aufgefüllt durch ein letztes Segment auf genau 500 Zeichen
+    private static string BasisMit500Zeichen(int n)
+    {
+        var kopf = $"ssh://h{n}/";
+        var segmente = string.Concat(Enumerable.Repeat(new string('b', 99) + "/", 4));
+        var rest = 500 - kopf.Length - segmente.Length - 1;
+        return kopf + segmente + new string('c', rest) + "/";
+    }
+
+    private static int Zuordnungszeilen_Groesse(IEnumerable<Zuordnungszeile> zeilen) => System.Text.Encoding.UTF8.GetByteCount(ZuordnungenApi.Koerper(zeilen));
 
     [Test]
     public async Task K5_Wenn_gitnas_zugeordnet_ist_dann_kommt_409_mit_der_Zahl_und_gitnas_bleibt()
