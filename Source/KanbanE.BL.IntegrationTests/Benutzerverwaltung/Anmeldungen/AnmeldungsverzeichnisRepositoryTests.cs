@@ -36,6 +36,27 @@ public class AnmeldungsverzeichnisRepositoryTests
         Assert.That(gelesen.Von(personIds["entw"]), Is.Null, "Agent");
     }
 
+    // B0931: die Kennung des Benutzers kommt aus derselben Abfrage wie der Zustand und führt nur die Gelöschten der Seite zu ihren verwaisten Boards.
+    [Test]
+    public async Task Wenn_die_personen_der_sechs_gelesen_werden_dann_nennt_die_seite_nur_den_geloeschten_benutzer_von_al_mit_seiner_kennung()
+    {
+        await using var datenbank = await Personenbestand.MitDenSechsPersonenUndIhrenAnmeldungenAsync();
+        var personIds = await PersonIdsAsync(datenbank.Verbindungszeichenfolge);
+        var repository = new AnmeldungsverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+        var benutzerIdVonAl = await BenutzerIdAsync(datenbank.Verbindungszeichenfolge, "alind");
+
+        var gelesen = await repository.LiesAsync(personIds.Values.ToList(), CancellationToken.None);
+
+        Assert.That(gelesen.GeloeschteBenutzerIds, Is.EqualTo(new[] { benutzerIdVonAl }), "al ist gelöscht, sa, mi und jb nicht");
+        Assert.That(gelesen.GeloeschteBenutzerIdVon(personIds["al"]), Is.EqualTo(benutzerIdVonAl));
+        foreach (var kuerzel in new[] { "sa", "mi", "jb", "pk", "entw" })
+        {
+            Assert.That(gelesen.GeloeschteBenutzerIdVon(personIds[kuerzel]), Is.Null, kuerzel);
+        }
+
+        Assert.That(gelesen.Lesezaehlung.Abfragen, Is.EqualTo(1), "die Kennung kostet keine zweite Abfrage");
+    }
+
     [TestCase(1)]
     [TestCase(40)]
     [TestCase(100)]
@@ -65,6 +86,16 @@ public class AnmeldungsverzeichnisRepositoryTests
 
         Assert.That((unbekannte.Anzahl, unbekannte.Lesezaehlung.Abfragen), Is.EqualTo((0, 1)));
         Assert.That((keine.Anzahl, keine.Lesezaehlung.Abfragen), Is.EqualTo((0, 0)), "ohne Kennung gibt es nichts zu fragen");
+    }
+
+    private static async Task<int> BenutzerIdAsync(string verbindungszeichenfolge, string anmeldename)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = @Anmeldename;";
+        befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
+        return (int)(await befehl.ExecuteScalarAsync())!;
     }
 
     private static async Task<Dictionary<string, int>> PersonIdsAsync(string verbindungszeichenfolge)

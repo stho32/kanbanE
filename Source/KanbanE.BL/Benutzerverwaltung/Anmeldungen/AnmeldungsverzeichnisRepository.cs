@@ -8,7 +8,7 @@ public sealed class AnmeldungsverzeichnisRepository(string verbindungszeichenfol
 {
     // Die Kennungen stehen als @p0 bis @pN im Text, nie als Wert; auch gelöschte Benutzer gehören dazu (Zustand „gelöscht“).
     private const string LiesAnmeldungenKopf = """
-        SELECT b.PersonId, b.Anmeldename, b.MussPasswortAendern, b.GeloeschtAm, b.AngelegtAm, b.IstSuperadmin
+        SELECT b.PersonId, b.Anmeldename, b.MussPasswortAendern, b.GeloeschtAm, b.AngelegtAm, b.IstSuperadmin, b.Id
           FROM dbo.Benutzer b
          WHERE b.PersonId IN (
         """;
@@ -20,7 +20,7 @@ public sealed class AnmeldungsverzeichnisRepository(string verbindungszeichenfol
         var hatKennungen = personIds.Count > 0;
         if (!hatKennungen)
         {
-            return Task.FromResult(new Seitenanmeldungen(new Dictionary<int, Anmeldedaten>(), new Lesezaehlung(0, 0)));
+            return Task.FromResult(new Seitenanmeldungen(new Dictionary<int, Anmeldedaten>(), new Dictionary<int, int>(), new Lesezaehlung(0, 0)));
         }
 
         var parameter = personIds.Select((id, index) => new Abfrageparameter("@p" + index, id)).ToArray();
@@ -33,13 +33,15 @@ public sealed class AnmeldungsverzeichnisRepository(string verbindungszeichenfol
         sql.ZaehleGelieferteZeilen();
         var zeilen = await sql.LiesAsync(text, parameter, LiesAnmeldung, ct);
         var lesezaehlung = new Lesezaehlung(sql.GelieferteAbfragen(), sql.GelieferteZeilen());
-        return new Seitenanmeldungen(zeilen.ToDictionary(zeile => zeile.PersonId, zeile => zeile.Daten), lesezaehlung);
+        var geloeschte = zeilen.Where(zeile => zeile.IstGeloescht).ToDictionary(zeile => zeile.PersonId, zeile => zeile.BenutzerId);
+        return new Seitenanmeldungen(zeilen.ToDictionary(zeile => zeile.PersonId, zeile => zeile.Daten), geloeschte, lesezaehlung);
     }
 
-    private static (int PersonId, Anmeldedaten Daten) LiesAnmeldung(SqlDataReader leser)
+    private static (int PersonId, int BenutzerId, bool IstGeloescht, Anmeldedaten Daten) LiesAnmeldung(SqlDataReader leser)
     {
         var istGeloescht = !leser.IsDBNull(3);
         var zustand = Benutzerzustand.Aus(leser.GetBoolean(2), istGeloescht);
-        return (leser.GetInt32(0), new Anmeldedaten(leser.GetString(1), zustand, leser.GetDateTimeOffset(4), leser.GetBoolean(5)));
+        var daten = new Anmeldedaten(leser.GetString(1), zustand, leser.GetDateTimeOffset(4), leser.GetBoolean(5));
+        return (leser.GetInt32(0), leser.GetInt32(6), istGeloescht, daten);
     }
 }

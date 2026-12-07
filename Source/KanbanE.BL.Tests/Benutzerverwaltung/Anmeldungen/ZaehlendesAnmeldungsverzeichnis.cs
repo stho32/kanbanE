@@ -3,7 +3,7 @@ using KanbanE.BL.Personen.Verzeichnis;
 
 namespace KanbanE.BL.Tests.Benutzerverwaltung.Anmeldungen;
 
-internal sealed class ZaehlendesAnmeldungsverzeichnis(Dictionary<int, Anmeldedaten> jePersonId) : IAnmeldungsverzeichnis
+internal sealed class ZaehlendesAnmeldungsverzeichnis(Dictionary<int, Anmeldedaten> jePersonId, Dictionary<int, int>? geloeschteBenutzerIdJePersonId = null) : IAnmeldungsverzeichnis
 {
     public int Lesezugriffe { get; private set; }
 
@@ -13,6 +13,6 @@ internal sealed class ZaehlendesAnmeldungsverzeichnis(Dictionary<int, Anmeldedat
     {
         Lesezugriffe++;
         LetzteKennungen = personIds;
-        return Task.FromResult(new Seitenanmeldungen(jePersonId, new Lesezaehlung(1, jePersonId.Count)));
+        return Task.FromResult(new Seitenanmeldungen(jePersonId, geloeschteBenutzerIdJePersonId ?? [], new Lesezaehlung(1, jePersonId.Count)));
     }
 }
