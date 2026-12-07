@@ -15,6 +15,7 @@ public sealed class TeilaufgabenEntfernenImBrowserTests
     private const string Geaendert = "Die Teilaufgabe wurde inzwischen geändert. Es wurde nichts entfernt.";
     private const string OhneRecht = "Du darfst Teilaufgaben dieser Aufgabe nicht mehr ändern.";
     private const string NichtWiederherstellbar = "Die Teilaufgaben ließen sich nicht wiederherstellen.";
+    private const string Unbestaetigt = "Das Speichern konnte nicht bestätigt werden. Die Sendereihe ist angehalten.";
     private const string NichtBestaetigt = "Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.";
     private const string SchonEntfernt = "Diese Teilaufgabe wurde inzwischen entfernt.";
     private const string FremdEntfernt = "Diese Teilaufgabe wurde inzwischen entfernt.";
@@ -789,6 +790,198 @@ public sealed class TeilaufgabenEntfernenImBrowserTests
         await fremde.FokusLiegtImFeldAsync();
         await fremde.ZeigtAnsageAsync("");
         await fremde.ZeigtKeinenEntferntHinweisAsync();
+    }
+
+    // Nacharbeit 1 (Code-Review #242, Muss 1): Entfernen darf „Erneut versuchen“ einer früheren Aktion nicht verstecken. Die frühere Anfrage wird von einem Halter
+    // gehalten (Bedingung statt Pause) und erst nach dem Entfernen mit dem Fehlausgang beantwortet.
+    [TestCase(false, Teilaufgabenausgang.Serverfehler, TestName = "N1_Haken_offen_dann_B_entfernt_dann_5xx_zeigt_Erneut_versuchen")]
+    [TestCase(true, Teilaufgabenausgang.Serverfehler, TestName = "N1_Anlage_offen_dann_B_entfernt_dann_5xx_zeigt_Erneut_versuchen")]
+    [TestCase(false, Teilaufgabenausgang.Abbruch, TestName = "N1_Haken_offen_dann_B_entfernt_dann_Netzabbruch_zeigt_Erneut_versuchen")]
+    [TestCase(true, Teilaufgabenausgang.Abbruch, TestName = "N1_Anlage_offen_dann_B_entfernt_dann_Netzabbruch_zeigt_Erneut_versuchen")]
+    public async Task N1_Wenn_B_entfernt_wird_waehrend_ihre_fruehere_Aktion_offen_ist_und_diese_scheitert_dann_bestaetigt_Erneut_versuchen_sie_zuerst_und_entfernt_dann_B(bool anlage, Teilaufgabenausgang ausgang)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = await LegeAnAsync(fall, "A", "C");
+        if (!anlage)
+        {
+            kennungen = await LegeAnAsync(fall, "B");
+        }
+
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync(anlage ? new[] { "A", "C" } : new[] { "A", "C", "B" });
+        var gehalten = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var schreibende = 0;
+        await liste.BeobachteAsync(0, async (methode, _, _) =>
+        {
+            if (methode == "GET" || Interlocked.Increment(ref schreibende) > 1)
+            {
+                return null;
+            }
+
+            gehalten.TrySetResult();
+            await freigabe.Task;
+            return ausgang;
+        });
+
+        if (anlage)
+        {
+            await liste.LegeAnAsync("B");
+        }
+        else
+        {
+            await liste.KlickeKaestchenAsync("B");
+        }
+
+        await gehalten.Task;
+        await liste.WaehleEntfernenAsync("B");
+        await liste.ZeigtZeilenAsync("A", "C");
+        freigabe.SetResult();
+
+        await liste.ZeigtMeldungAnZeileAsync("B", Unbestaetigt);
+        await liste.ZeigtKnopfAsync("Erneut versuchen");
+        await liste.KlickeAsync("Erneut versuchen");
+
+        await liste.ZeigtZeilenAsync("A", "C");
+        await liste.ZeigtEntferntHinweisAsync("Teilaufgabe „B“ entfernt.");
+        await liste.ZeigtKeineAbweisungAsync();
+        var loeschanfragen = liste.Loeschanfragen();
+        Assert.That(loeschanfragen, Has.Count.EqualTo(1), "erst die frühere Aktion, dann ein Entfernen");
+        Assert.That(loeschanfragen[0], Does.StartWith($"DELETE /api/aufgaben/{fall.Rechnung}/teilaufgaben/").And.EndWith(anlage ? "?version=1" : $"{kennungen["B"]}?version=2"),
+            "das Entfernen trägt den bestätigten Stand");
+        Assert.That(liste.HoechstensGleichzeitig, Is.EqualTo(1), "nie parallel");
+
+        await liste.LegeAnAsync("D");
+        await liste.ZeigtZeilenAsync("A", "C", "D");
+        await WarteAufZeilenAsync(fall, zeilen => zeilen.Contains("|D|") && !zeilen.Contains("|B|"));
+    }
+
+    // Auch eine bereits sichtbare Meldung mit „Erneut versuchen“ bleibt, wenn genau diese Zeile entfernt wird.
+    [Test]
+    public async Task N1_Wenn_an_B_schon_Erneut_versuchen_steht_und_B_entfernt_wird_dann_bleibt_der_Knopf_und_die_Wiederholung_entfernt_B()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = await LegeAnAsync(fall, "A", "B", "C");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        var schreibende = 0;
+        await liste.BeobachteAsync(0, (methode, _, _) =>
+            Task.FromResult<Teilaufgabenausgang?>(methode != "GET" && Interlocked.Increment(ref schreibende) == 1 ? Teilaufgabenausgang.Serverfehler : null));
+        await liste.KlickeKaestchenAsync("B");
+        await liste.ZeigtMeldungAnZeileAsync("B", Unbestaetigt);
+        await liste.ZeigtKnopfAsync("Erneut versuchen");
+
+        await liste.WaehleEntfernenAsync("B");
+
+        await liste.ZeigtMeldungAnZeileAsync("B", Unbestaetigt);
+        await liste.ZeigtKnopfAsync("Erneut versuchen");
+        await liste.KlickeAsync("Erneut versuchen");
+
+        await liste.ZeigtZeilenAsync("A", "C");
+        await liste.ZeigtEntferntHinweisAsync("Teilaufgabe „B“ entfernt.");
+        Assert.That(liste.Loeschanfragen(), Is.EqualTo(new[] { $"DELETE /api/aufgaben/{fall.Rechnung}/teilaufgaben/{kennungen["B"]}?version=2" }));
+        await liste.LegeAnAsync("D");
+        await liste.ZeigtZeilenAsync("A", "C", "D");
+        await WarteAufZeilenAsync(fall, zeilen => zeilen.Contains("|D|") && !zeilen.Contains("|B|"));
+    }
+
+    // Nacharbeit 1 (Muss 2): ein neuer Hinweis (C entfernt) darf „Erneut versuchen“ des alten Rückgängig (B) nicht verstecken; die Meldung steht am sichtbaren Hinweis.
+    [TestCase(Teilaufgabenausgang.Serverfehler, TestName = "N1_Rueckgaengig_B_bei_Entfernen_C_dann_5xx_zeigt_Erneut_versuchen")]
+    [TestCase(Teilaufgabenausgang.Abbruch, TestName = "N1_Rueckgaengig_B_bei_Entfernen_C_dann_Netzabbruch_zeigt_Erneut_versuchen")]
+    public async Task N2_Wenn_Rueckgaengig_B_gewaehlt_und_C_bestaetigt_wird_und_die_Wiederherstellung_scheitert_dann_holt_Erneut_versuchen_nur_B_zurueck(Teilaufgabenausgang ausgang)
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeAnAsync(fall, "A", "B", "C");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        var gehalten = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var loeschen = 0;
+        var wiederherstellen = 0;
+        await liste.BeobachteAsync(0, async (methode, _, _) =>
+        {
+            if (methode == "DELETE" && Interlocked.Increment(ref loeschen) == 2)
+            {
+                gehalten.TrySetResult();
+                await freigabe.Task;
+                return null;
+            }
+
+            return methode == "POST" && Interlocked.Increment(ref wiederherstellen) == 1 ? ausgang : null;
+        });
+        await liste.WaehleEntfernenAsync("B");
+        await liste.ZeigtEntferntHinweisAsync("Teilaufgabe „B“ entfernt.");
+        await liste.WaehleEntfernenAsync("C");
+        await gehalten.Task;
+        await liste.KlickeRueckgaengigAsync();
+        freigabe.SetResult();
+
+        await liste.ZeigtEntferntHinweisAsync("Teilaufgabe „C“ entfernt.");
+        await liste.ZeigtAbweisungAsync("Das Wiederherstellen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.");
+        await liste.ZeigtKnopfAsync("Erneut versuchen");
+        await liste.KlickeAsync("Erneut versuchen");
+
+        await liste.ZeigtZeilenAsync("A", "B");
+        await liste.ZeigtKeineAbweisungAsync();
+        Assert.That(liste.Wiederherstellkoerper(), Has.Count.EqualTo(2), "genau eine Wiederholung");
+        Assert.That(liste.Wiederherstellkoerper().Distinct().Count(), Is.EqualTo(1), "dasselbe Wiederherstellen, nur B");
+        Assert.That(liste.HoechstensGleichzeitig, Is.EqualTo(1), "nie parallel");
+        await liste.LegeAnAsync("D");
+        await liste.ZeigtZeilenAsync("A", "B", "D");
+        await WarteAufZeilenAsync(fall, zeilen => zeilen.Contains("|D|") && zeilen.Contains("|B|") && !zeilen.Contains("|C|"));
+    }
+
+    // Dieselbe Klasse bei einer Abweisung: auch der Grund des abgewiesenen Rückgängig steht am sichtbaren (neuen) Hinweis.
+    [Test]
+    public async Task N2_Wenn_Rueckgaengig_B_abgewiesen_wird_nachdem_der_Hinweis_C_ihn_ersetzt_hat_dann_steht_der_Grund_am_sichtbaren_Hinweis()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeAnAsync(fall, "A", "B", "C");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        var gehalten = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var loeschen = 0;
+        await liste.BeobachteAsync(0, async (methode, _, _) =>
+        {
+            if (methode == "DELETE" && Interlocked.Increment(ref loeschen) == 2)
+            {
+                gehalten.TrySetResult();
+                await freigabe.Task;
+                return null;
+            }
+
+            return methode == "POST" ? Teilaufgabenausgang.Konflikt : null;
+        });
+        await liste.WaehleEntfernenAsync("B");
+        await liste.ZeigtEntferntHinweisAsync("Teilaufgabe „B“ entfernt.");
+        await liste.WaehleEntfernenAsync("C");
+        await gehalten.Task;
+        await liste.KlickeRueckgaengigAsync();
+        freigabe.SetResult();
+
+        await liste.ZeigtEntferntHinweisAsync("Teilaufgabe „C“ entfernt.");
+        await liste.ZeigtAbweisungAsync(NichtWiederherstellbar);
+    }
+
+    private static async Task WarteAufZeilenAsync(AufgabeLesen fall, Func<string, bool> bedingung)
+    {
+        var frist = DateTime.UtcNow.AddSeconds(30);
+        while (DateTime.UtcNow < frist)
+        {
+            if (bedingung(await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung)))
+            {
+                return;
+            }
+
+            await Task.Delay(50);
+        }
+
+        Assert.Fail("Der erwartete Bestand trat nicht innerhalb von 30 Sekunden ein: " + await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung));
     }
 
     private static async Task<Dictionary<string, string>> LegeAnAsync(AufgabeLesen fall, params string[] texte)
