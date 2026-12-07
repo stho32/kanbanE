@@ -12,6 +12,7 @@ internal static partial class Pfadfeld
     private const string Remoteunterweg = "/api/git-remotes/{kuerzel}";
     private const string Herkunftsweg = "/api/aufgaben/{guid}/herkunft/{element}";
     private const string Signalweg = "/api/aufgaben/{guid}/signale/{schluessel}";
+    private const string Zustaendigenweg = "/api/aufgaben/{guid}/zustaendige/{kuerzel}";
 
     public static string Standard(HttpRequest anfrage)
     {
@@ -24,6 +25,11 @@ internal static partial class Pfadfeld
         if (LiegtUnterDerAufgabe(pfad, "signale"))
         {
             return Signalweg;
+        }
+
+        if (LiegtUnterDerAufgabe(pfad, "zustaendige"))
+        {
+            return Zustaendigenweg;
         }
 
         var liegtUnterEinerPerson = anfrage.Path.StartsWithSegments("/api/personen", StringComparison.OrdinalIgnoreCase, out var personenrest)

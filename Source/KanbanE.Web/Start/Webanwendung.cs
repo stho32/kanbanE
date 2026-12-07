@@ -4,6 +4,7 @@ using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
+using KanbanE.BL.Aufgaben.Zustaendige;
 using KanbanE.BL.Aufgaben.Kommentare;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Aufgaben.Ausgliedern;
@@ -157,6 +158,7 @@ internal static class Webanwendung
         Aufgabenaenderungsendpunkt.Bilde(app, new AufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabenherkunftsendpunkt.Bilde(app, new AufgabenherkunftAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Aufgabensignalendpunkt.Bilde(app, new AufgabensignalAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Zustaendigenendpunkt.Bilde(app, new AufgabeZustaendigeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Kommentarendpunkt.Bilde(app, new Kommentieren(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new KommentareLesen(konfiguration.Datenbank));
         Teilaufgabenendpunkt.Bilde(app, new TeilaufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler),
