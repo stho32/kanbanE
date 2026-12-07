@@ -1915,13 +1915,19 @@
   // seinen Wert, alles andere lässt ihn unberührt), hat eine zweite Sitzung die Zeile inzwischen geändert: die Version wird dann nicht übernommen, denn sie
   // würde dem Entfernen einen Stand tragen, den der Browser der Zeile gar nicht kennt. Die Zeile behält ihre alte Version (der Server weist mit 409 ab), und
   // das Nachlesen holt den Stand des Servers, sobald keine Aktion mehr an der Zeile wartet.
+  // Dasselbe gilt für den Text: Nur die Aktion „text“ und die Anlage (die Zeile kennt den Server-Text erst aus dieser Antwort) bringen einen anderen Text mit; ein
+  // fremd geänderter Text hinter einem Haken oder Zug ist ein Stand, den der Browser nie gesehen hat und den er nicht ausgliedern oder entfernen darf.
   function aenderteFremd(aktion, zeile, inhalt) {
     if (aktion.art === "text") {
       return false;
     }
 
     const erwartet = aktion.art === "haken" ? aktion.erledigt : zeile.erledigt;
-    return inhalt.erledigt !== erwartet;
+    if (inhalt.erledigt !== erwartet) {
+      return true;
+    }
+
+    return aktion.art !== "anlegen" && inhalt.text !== zeile.text;
   }
 
   function uebernimmAntwort(auftrag, aktion, zeile, inhalt) {

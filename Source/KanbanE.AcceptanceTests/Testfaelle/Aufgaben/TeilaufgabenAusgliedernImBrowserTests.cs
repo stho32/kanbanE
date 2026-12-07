@@ -292,6 +292,42 @@ public sealed class TeilaufgabenAusgliedernImBrowserTests
     }
 
     [Test]
+    public async Task K13_B1_Wenn_der_Superadmin_B_aendert_waehrend_der_Haken_von_mi_unterwegs_ist_dann_wird_B2_nicht_ausgegliedert_und_bleibt_abgehakt()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = await LegeAnAsync(fall, "A", "B", "C");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        using var hakenFreigeben = new SemaphoreSlim(0);
+        await liste.BeobachteAsync(0, async (methode, nummer, _) =>
+        {
+            if (methode == "PATCH" && nummer == 1)
+            {
+                await hakenFreigeben.WaitAsync(TimeSpan.FromSeconds(20));
+            }
+
+            return null;
+        });
+        var vorher = await fall.BestandAsync();
+
+        await liste.KlickeKaestchenAsync("B");
+        await liste.WaehleAusgliedernAsync("B");
+        await liste.ZeileWirdAusgegliedertAsync("B");
+        AufgabeLesen.DannIstDieTeilaufgabe(await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, kennungen["B"], "{\"text\":\"B2\"}"), 200, "B2", false, 2);
+        hakenFreigeben.Release();
+        await WarteBisAsync(() => liste.Abgeschlossen == 2);
+
+        await liste.ZeigtZeilenAsync("A", "B2", "C");
+        await liste.ZeigtAbweisungAsync(Geaendert);
+        await liste.ZeileWirdNichtAusgegliedertAsync("B2");
+        await liste.ZaehlerZeigtAsync("1/3");
+        Assert.That(liste.Ausgliederanfragen().Select(anfrage => anfrage.Koerper), Is.EqualTo(new[] { "{\"board\":\"entwicklung\",\"version\":1}" }), "der Stand der Zeile ist der gesehene, nicht der des fremden Textes");
+        Assert.That((await fall.BestandAsync())[0], Is.EqualTo(vorher[0]), "keine neue Aufgabe");
+        Assert.That(await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung), Does.Contain("|B2|1|"), "B2 bleibt abgehakt an der Quelle");
+    }
+
+    [Test]
     public async Task K12_F2_Wenn_Als_Aufgabe_ausgliedern_doppelt_geklickt_oder_die_Taste_gehalten_wird_dann_geht_hoechstens_eine_Anfrage_hinaus_und_es_entsteht_eine_Aufgabe()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
