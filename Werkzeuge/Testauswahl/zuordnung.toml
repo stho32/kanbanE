@@ -342,6 +342,12 @@ direkt = [
     "GemeinsamerBenutzereinstiegBrowserTests", "ZeilenverwaltungImBrowserTests",
 ]
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/anmeldung-einrichten.js"
+wirkung = "thema"
+thema = "Benutzerverwaltung"
+flaeche = "browser"
+direkt = ["AnmeldungEinrichtenImBrowserTests", "AnmeldungVerlaufUndAuswegImBrowserTests", "PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "ZeilenverwaltungImBrowserTests"]
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/fremdtext.js"
 wirkung = "thema"
 thema = "Personen"

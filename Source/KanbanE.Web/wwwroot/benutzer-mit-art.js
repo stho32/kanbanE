@@ -5,6 +5,9 @@
   const bausteine = kanbanE.maskenbausteine;
   const element = id => document.getElementById(`personen-${id}`);
   const kuerzelVergeben = "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.";
+  // Der Ausweg steht nur bei benutzer.kuerzel-vergeben (Art „Mensch mit Anmeldung“, nur der Superadmin): bedingt formuliert, für jedes vergebene Kürzel gleich,
+  // ohne zu nennen, wem es gehört (R00059, PO 2026-12-07).
+  const kuerzelVergebenMitAusweg = `${kuerzelVergeben} Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.`;
   const meldungen = new Map([
     ["kuerzel.ungueltig", ["kuerzel", "Das Kürzel braucht 1 bis 8 Kleinbuchstaben oder Ziffern (a–z, 0–9)."]],
     ["name.ungueltig", ["name", "Gib einen Namen mit 1 bis 200 Zeichen ohne Steuerzeichen ein."]],
@@ -12,7 +15,7 @@
     ["anmeldename.ungueltig", ["anmeldename", "Verwende 1 bis 64 Zeichen: A–Z, a–z, 0–9, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer."]],
     ["passwort.zu-kurz", ["passwort", "Das Passwort ist zu kurz. Verwende mindestens 12 Zeichen."]],
     ["passwort.zu-lang", ["passwort", "Das Passwort ist zu lang. Verwende höchstens 128 Zeichen."]],
-    ["benutzer.kuerzel-vergeben", ["kuerzel", kuerzelVergeben]],
+    ["benutzer.kuerzel-vergeben", ["kuerzel", kuerzelVergebenMitAusweg]],
     ["person.kuerzel-vergeben", ["kuerzel", kuerzelVergeben]],
     ["benutzer.anmeldename-vergeben", ["anmeldename", "Dieser Anmeldename ist bereits vergeben. Auch gelöschte Anmeldenamen bleiben vergeben."]],
     ["anfrage.ungueltig", ["", "Die Angaben konnten nicht verarbeitet werden. Prüfe deine Eingaben und versuche es erneut."]],

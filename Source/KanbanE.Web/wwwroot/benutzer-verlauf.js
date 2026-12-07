@@ -6,6 +6,7 @@
   const bausteine = kanbanE.maskenbausteine;
   const artnamen = new Map([
     ["benutzer.angelegt", "Benutzer angelegt"],
+    ["benutzer.anmeldung-eingerichtet", "Anmeldung eingerichtet"],
     ["benutzer.passwort-gesetzt", "Passwort neu gesetzt"],
     ["benutzer.passwort-ersetzt", "Vergebenes Passwort ersetzt"],
     ["benutzer.passwort-notweg", "Passwort neu gesetzt"],
