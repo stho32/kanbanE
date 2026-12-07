@@ -453,40 +453,11 @@
     datenDomElement.className = "aufgabe-daten";
     datenDomElement.setAttribute("aria-label", "Felder und Zuständige");
     zeigeAbschnitte(datenDomElement, aufgabe, "daten");
-    datenDomElement.append(baueUeberschrift("Zuständige"), baueZustaendige(aufgabe.zustaendige));
     const freiDomElement = document.createElement("div");
     freiDomElement.className = "aufgabe-frei";
     zeigeAbschnitte(freiDomElement, aufgabe, "frei");
     rasterDomElement.append(datenDomElement, freiDomElement);
     return rasterDomElement;
-  }
-
-  function baueUeberschrift(text) {
-    const ueberschriftDomElement = document.createElement("h3");
-    ueberschriftDomElement.textContent = text;
-    return ueberschriftDomElement;
-  }
-
-  function baueZustaendige(zustaendige) {
-    if (zustaendige.length === 0) {
-      const leerDomElement = document.createElement("p");
-      leerDomElement.textContent = "Niemand zuständig.";
-      return leerDomElement;
-    }
-
-    const listeDomElement = document.createElement("ul");
-    listeDomElement.className = "aufgabe-zustaendige";
-    zustaendige.forEach(function (person) {
-      const eintragDomElement = document.createElement("li");
-      const kuerzelDomElement = document.createElement("span");
-      kuerzelDomElement.className = "person-kuerzel mono";
-      kuerzelDomElement.textContent = person.kuerzel;
-      const nameDomElement = document.createElement("bdi");
-      nameDomElement.textContent = person.name;
-      eintragDomElement.append(kuerzelDomElement, " ", nameDomElement);
-      listeDomElement.append(eintragDomElement);
-    });
-    return listeDomElement;
   }
 
   // Abschnitte späterer Karten (Beschreibung, Felder, Teilaufgaben, Kommentare) melden sich an und zeichnen sich selbst in ihren Platz

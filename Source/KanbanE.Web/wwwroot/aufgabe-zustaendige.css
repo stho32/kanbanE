@@ -1,0 +1,26 @@
+/* Abschnitt „Zuständige“ im Aufgabenfenster (Artboard D0011 #zustaendige-*, PO #106): Chips mit „Entfernen“ (Material 3 Input chips als Lesart), darunter
+   die Auswahl der Personensuche im Modus „einzeln“. Die Liste der Treffer trägt das Bauteil der Personenwahl (personen-auswahl.css). */
+.zst{display:grid;gap:8px;min-width:0;margin-block:12px 0;overflow-wrap:anywhere}
+.zst h3{margin:0}
+.zst p,.zst ul{margin:0}
+.zst [hidden]{display:none}
+.zst-chipsplatz{display:grid;gap:4px;min-width:0}
+.zst-chips{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0}
+.zst-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding-inline:8px 0;border:1px solid var(--kd-line-strong);background:var(--kd-surface)}
+.zst-chip:not(:has(.zst-entfernen)){padding-inline-end:8px}
+.zst-person{display:inline-flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap}
+.zst-person bdi{min-width:0;overflow-wrap:anywhere}
+.zst-person .person-kuerzel{flex:none;margin:4px 0 4px 0;white-space:nowrap}
+.zst-chiptext{padding-block:4px}
+.zst-entfernen{flex:none;color:var(--kd-accent-ink)}
+.zst-entfernen[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.zst-leise{color:var(--kd-muted);font-size:12px}
+.zst-wahl{display:grid;gap:4px;min-width:0}
+.zst-wahl label{font-size:12px;font-weight:600}
+.zst-wahl input{box-sizing:border-box;width:100%;min-height:max(var(--kd-row),var(--kd-ziel));padding:4px 8px;
+  border:1px solid var(--kd-feld-rand);background:var(--kd-surface);color:var(--kd-text);font:inherit}
+.zst-wahl input[readonly]{background:var(--kd-sunken)}
+.zst-wahl input[aria-invalid=true]{border-color:var(--kd-status-error-ink)}
+.zst .zst-status{padding:6px 8px;border:1px solid var(--kd-line);font-size:12px;background:var(--kd-sunken);color:var(--kd-text)}
+.zst .zst-status.aufgabe-fehler{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink)}
+.zst .zst-status.aufgabe-ok{background:var(--kd-c-green);color:var(--kd-status-ok-ink)}

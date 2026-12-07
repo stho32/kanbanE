@@ -107,7 +107,7 @@ internal sealed partial class Aufgabenfenster(IPage seite, IBrowserContext konte
 
     public async Task ZeigtZustaendigeAsync(params string[] personen)
     {
-        await Assertions.Expect(Fenster.Locator(".aufgabe-daten ul.aufgabe-zustaendige li")).ToHaveTextAsync(personen);
+        await Assertions.Expect(Fenster.Locator(".aufgabe-daten ul.aufgabe-zustaendige li .zst-person")).ToHaveTextAsync(personen);
     }
 
     public async Task ZeigtNiemandZustaendigAsync()
