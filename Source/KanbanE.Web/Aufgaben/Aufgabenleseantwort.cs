@@ -93,7 +93,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         var zustaendige = new List<Zustaendigenangabe>(liste.Zustaendigenanzahl);
         foreach (var zustaendiger in liste)
         {
-            zustaendige.Add(new Zustaendigenangabe(zustaendiger.Kuerzel, zustaendiger.Name));
+            zustaendige.Add(new Zustaendigenangabe(zustaendiger.Kuerzel, zustaendiger.Name, zustaendiger.Stillgelegt));
         }
 
         return zustaendige.AsReadOnly();
@@ -156,7 +156,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
 
     public sealed record Quellangabe(string Id, Nummernantwort? Nummer, string Titel);
 
-    public sealed record Zustaendigenangabe(string Kuerzel, string Name);
+    public sealed record Zustaendigenangabe(string Kuerzel, string Name, bool Stillgelegt);
 
     public sealed record Herkunftsangabe(string Anwendung, string Verweis);
 

@@ -235,5 +235,17 @@ internal sealed class Aufgabenlesewelt : IAsyncDisposable
         return zustaendige.ToArray();
     }
 
+    // „kuerzel|name|stillgelegt“ in der Reihenfolge der Leseantwort (R00096).
+    public static string[] ZustaendigeMitStatus(Aufgabenbild bild)
+    {
+        var zustaendige = new List<string>();
+        foreach (var zustaendiger in bild.Zustaendige)
+        {
+            zustaendige.Add($"{zustaendiger.Kuerzel}|{zustaendiger.Name}|{zustaendiger.Stillgelegt}");
+        }
+
+        return zustaendige.ToArray();
+    }
+
     public ValueTask DisposeAsync() => _welt.DisposeAsync();
 }

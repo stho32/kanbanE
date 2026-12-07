@@ -127,6 +127,33 @@ public sealed class AufgabeLesenTests
         Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(7), "Sichtbarkeit, Kopf, Zuständige, Felder (R00045), Herkunft (B0538), Signale (B0588), Teilaufgaben (R00051)");
     }
 
+    // B0941 (R00096 K3, Angriffsmatrix I0106 W2): die Leseantwort nennt je Zuständige, ob sie stillgelegt ist; die Zahl der Abfragen bleibt gleich.
+    [TestCase(0, 0)]
+    [TestCase(1, 0)]
+    [TestCase(1, 1)]
+    [TestCase(20, 0)]
+    [TestCase(20, 20)]
+    public async Task W2_Wenn_die_Aufgabe_0_1_oder_20_Zustaendige_hat_davon_stillgelegte_dann_nennt_das_Lesen_stillgelegt_und_kostet_immer_sieben_Abfragen(
+        int anzahl, int stillgelegte)
+    {
+        await using var welt = await Aufgabenlesewelt.AnlegenAsync();
+        var aufgabe = await welt.LegeAnAsync(welt.Entwicklung, "Viele", "In Arbeit");
+        await welt.GibZustaendigeAsync(aufgabe, anzahl);
+        await Datenbank.FuehreAusAsync(welt.Welt.Verbindung, $"""
+            UPDATE TOP ({stillgelegte}) dbo.Person
+               SET StillgelegtAm = SYSDATETIMEOFFSET()
+             WHERE Kuerzel LIKE N'z[0-9][0-9][0-9]';
+            """);
+
+        var ergebnis = await welt.LiestAsync(welt.Welt.Mi, aufgabe.ToString());
+
+        var zustaendige = Aufgabenlesewelt.ZustaendigeMitStatus(Aufgabenlesewelt.Gelesen(ergebnis));
+        Assert.That(zustaendige, Has.Length.EqualTo(anzahl));
+        Assert.That(zustaendige.Count(zeile => zeile.EndsWith("|True", StringComparison.Ordinal)), Is.EqualTo(stillgelegte));
+        Assert.That(zustaendige.Count(zeile => zeile.EndsWith("|False", StringComparison.Ordinal)), Is.EqualTo(anzahl - stillgelegte));
+        Assert.That(Aufgabenlesewelt.Mass(ergebnis).Abfragen, Is.EqualTo(7), "keine Abfrage je Zuständige");
+    }
+
     // B0538 (R00047, Angriffsmatrix I0108 E8, E9): Herkunft per Id mit dem heutigen Kürzel, binär nach Kürzel, dann Verweis.
     [TestCase(0)]
     [TestCase(1)]

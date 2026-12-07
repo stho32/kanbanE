@@ -26,7 +26,12 @@ internal sealed class AufgabenleseRepository
         """;
 
     private const string LiesZustaendigeMitNamen = """
-        SELECT p.Kuerzel, p.Name
+        SELECT p.Kuerzel, p.Name,
+               CASE
+                   WHEN p.StillgelegtAm IS NULL
+                   THEN 0
+                   ELSE 1
+               END
           FROM dbo.AufgabeZustaendige z
           JOIN dbo.Person             p ON p.Id = z.PersonId
          WHERE z.AufgabeId = @AufgabeId
@@ -99,7 +104,7 @@ internal sealed class AufgabenleseRepository
     public async Task<Zustaendigenliste> LiesZustaendigeAsync(SqlVerbindung sql, Aufgabenkennung kennung, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@AufgabeId", kennung.Wert)];
-        var zustaendige = await sql.LiesAsync(LiesZustaendigeMitNamen, parameter, leser => new Zustaendiger(leser.GetString(0), leser.GetString(1)), ct);
+        var zustaendige = await sql.LiesAsync(LiesZustaendigeMitNamen, parameter, leser => new Zustaendiger(leser.GetString(0), leser.GetString(1), leser.GetInt32(2) == 1), ct);
         return new Zustaendigenliste(zustaendige);
     }
 
