@@ -243,3 +243,13 @@ Auslöser ist ein abgebildeter Mensch, der später selbst arbeiten soll: heute s
 - Weg und Maske als zwei Interactions (wie I0133 und I0192): verworfen — der Weg allein ist für den Superadmin nicht bedienbar, die Maske ohne Weg leer; beide zusammen bleiben bei acht Bubbles.
 - Wiedereinrichtung nach Entzug gleich mitbauen: verworfen — sie braucht das Zugangstor aus #200 (Migration) und gehört dorthin.
 - „Benutzer anlegen“ um eine bestehende Person erweitern: verworfen in ADR-0051 Frage 3 B (zwei Körperformen an einem Weg).
+
+## Ergänzung 2026-12-07 (PO, #199)
+
+Anlass: Seit #238 (ADR-0057, Variante A, vom Betreiber am 2026-12-05 gewählt) gibt es die gemeinsame Seite „Benutzer“; die Seite „Personen“ und die alte Benutzerverwaltung (I0236) sind entfallen. Die Anforderung oben bleibt unverändert stehen; folgende Lesart gilt ab diesem Datum und ersetzt die Wortlaute oben, wo sie abweichen (Protokoll: `AI-Team/po-entscheidungen.md`, vier Zeilen vom 2026-12-07):
+
+- **Ort**: „Anmeldung einrichten“ ist eine Zeilenaktion der Seite „Benutzer“ (nicht „Personen“); sie steht nur für den Superadmin (Feld `darfBenutzerVerwalten` in `GET /api/wer`, additiv, Recht am Server erneut geprüft) und nur bei aktiven Menschen ohne Anmeldung. Reihenfolge der Zeilenaktionen: „Kürzel ändern“ → „Anmeldung einrichten“ (in Zeilen mit Anmeldung stattdessen „Passwort setzen“, „Löschen“, „Verlauf“) → „Stilllegen“ bzw. „Zurückholen“. Beide Gruppen kommen nie in derselben Zeile vor.
+- **Erfolg**: Die Spalte „Anmeldung“ der Zeile wechselt von „ohne“ auf „mit“ (statt Chip „Mensch“ statt „abgebildet“); die Statuszeile nennt „Paula Koch“ und `pk`; die Zahl der Zeilen bleibt gleich.
+- **Verlauf**: „Anmeldung eingerichtet“ durch den Superadmin steht im Verlauf über die Zeilenaktion „Verlauf“ der Zeile `pk`.
+- **Ausweg** im Dialog „+ Benutzer“, nur bei `benutzer.kuerzel-vergeben`, am Feld Kürzel hinter dem bestehenden Satz: „Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.“
+- Gleichwertig gelesen werden die Kriterien zu „Personenliste“, „Seite Personen“ und „Benutzerverwaltung“ oben als Seite „Benutzer“, Spalte „Anmeldung“ und Dialog „+ Benutzer“. Artboards: D0015 und D0004 werden vom gestalter auf die Zeilenaktion der Seite „Benutzer“ und den Ausweg nachgezeichnet (Voraussetzung für B0679 und B0680).
