@@ -1257,3 +1257,12 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-07 | #205 | Entwicklertest | entwickler | bestanden | 14 min | opencode · openai/gpt-6.2-sol · Lauf 205-entwickler-3 · 1,94 $ · Karte gesamt 8,19 $ |
 | 2026-12-07 | #196 | Entwicklertest | entwicklertester | bestanden | 19 min | opencode · openai/gpt-6.2-sol · Lauf 196-entwicklertester-1 · 1,13 $ · Karte gesamt 11,01 $ |
 | 2026-12-07 | #261 | Kennzahlen | — | — | 4 h 25 min | Läufe 11 (abgebrochen 1, bestanden 10) · Rollenzeit 2 h 55 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 6,03 $ · Durchlauf 4 h 25 min |
+| 2026-12-07 | #205 | Kennzahlen | — | — | 100 h 7 min | Läufe 7 (abgebrochen 1, bestanden 6) · Rollenzeit 1 h 14 min · Wartezeit 3 min · Nacharbeiten 0 · Kosten 8,18 $ · Durchlauf 100 h 7 min |
+| 2026-12-07 | #199 | Entwicklung | entwickler | bestanden | 2 h 26 min | claude · sonnet · Lauf 199-entwickler-1 |
+| 2026-12-07 | #196 | Entwicklertest | entwickler | bestanden | 1 h 19 min | opencode · openai/gpt-6.2-sol · Lauf 196-entwickler-2 · 1,89 $ · Karte gesamt 12,90 $ |
+| 2026-12-07 | #199 | Auto-Reviews | code-reviewer | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 199-code-reviewer-1 · 1,45 $ · Karte gesamt 2,26 $ |
+| 2026-12-07 | #199 | Auto-Reviews | security-reviewer | bestanden | 11 min | claude · sonnet · Lauf 199-security-reviewer-3 |
+| 2026-12-07 | #199 | Auto-Reviews | product-owner | bestanden | 0 min | claude · sonnet · Lauf 199-product-owner-3 |
+| 2026-12-07 | #199 | Auto-Reviews | ux-reviewer | bestanden | 17 min | opencode · openai/gpt-6.2-sol · Lauf 199-ux-reviewer-1 · 2,26 $ · Karte gesamt 4,52 $ |
+| 2026-12-07 | #199 | Auto-Reviews | architekt | bestanden | 0 min | claude · sonnet · Lauf 199-architekt-2 |
+| 2026-12-07 | #199 | Auto-Reviews | entwickler | bestanden | 9 min | claude · sonnet · Lauf 199-entwickler-2 |
