@@ -294,6 +294,9 @@
     const erzeugenDomElement = teile.erzeugenDomElement;
     const kopierenDomElement = teile.kopierenDomElement;
     const statusDomElement = teile.statusDomElement;
+    // Eigene Wortlaute je Maske (Artboard): fehlen sie, gelten die gemeinsamen.
+    const erzeugtHilfe = teile.erzeugtHilfe ?? "20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.";
+    const kopierfehler = teile.kopierfehler ?? "Kopieren ging nicht. Markiere das Passwort und kopiere es von Hand.";
     const standardhilfe = hilfeDomElement.textContent;
     let istGesperrt = false;
     let kopierkennung = 0;
@@ -332,7 +335,7 @@
       feldDomElement.value = vorschlag;
       feldDomElement.type = "text";
       feldDomElement.classList.add("mono");
-      hilfeDomElement.textContent = "20 Zeichen erzeugt. Gib das Passwort dem Benutzer weiter; es wird danach nicht mehr angezeigt.";
+      hilfeDomElement.textContent = erzeugtHilfe;
       kopierenDomElement.hidden = false;
       statusDomElement.textContent = "";
     }
@@ -348,7 +351,7 @@
         await navigator.clipboard.writeText(kopierterWert);
       } catch (fehler) {
         if (kennung === kopierkennung && feldDomElement.value === kopierterWert) {
-          statusDomElement.textContent = "Kopieren ging nicht. Markiere das Passwort und kopiere es von Hand.";
+          statusDomElement.textContent = kopierfehler;
         }
         return;
       }

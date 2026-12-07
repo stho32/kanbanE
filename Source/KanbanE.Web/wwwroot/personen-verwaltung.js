@@ -9,10 +9,17 @@
   const passwort = { aktion: "passwort", text: "Passwort setzen" };
   const verlauf = { aktion: "verlauf", text: "Verlauf" };
   const loeschen = { aktion: "loeschen", text: "Löschen" };
+  const einrichten = { aktion: "einrichten", text: "Anmeldung einrichten" };
   // Ändern lässt sich nur eine Anmeldung, die ausdrücklich keine des Superadmin ist, in einem bekannten, lebenden Zustand; alles andere bekommt nur den Verlauf (fail-closed).
   const aenderbareZustaende = ["aktiv", "muss-passwort-aendern"];
 
-  function aktionenFuer(eintrag) {
+  // „Anmeldung einrichten“ und die Verwaltung einer Anmeldung kommen nie in derselben Zeile vor: die eine gehört einem aktiven Menschen ohne Anmeldung, die
+  // andere einer Zeile mit Anmeldung. darfEinrichten kommt aus GET /api/wer (darfBenutzerVerwalten), nie aus dem Kürzel; fehlt es, gilt Nein.
+  function aktionenFuer(eintrag, darfEinrichten) {
+    if (darfEinrichten === true && istAktiverMenschOhneAnmeldung(eintrag)) {
+      return [einrichten];
+    }
+
     const angaben = eintrag.anmeldung;
     const hatAnmeldung = angaben !== undefined && angaben !== null && typeof angaben === "object" && !Array.isArray(angaben);
     if (!hatAnmeldung) {
@@ -27,9 +34,14 @@
     return [passwort, verlauf, loeschen];
   }
 
+  // Zustand 1 der Tabelle in ADR-0051: Mensch, aktiv, ohne Benutzerzeile. Alles andere, auch ein unbekannter Wert, bekommt die Aktion nicht.
+  function istAktiverMenschOhneAnmeldung(eintrag) {
+    return eintrag.art === "human" && eintrag.mitBenutzer === false && eintrag.zustand === "aktiv";
+  }
+
   // Der Name steht nur als vorgelesener Text im Knopf, nie in einem Attribut (Fremdtext bleibt Text).
-  function baueKnoepfe(eintrag, neuesElement, beimKlick) {
-    return aktionenFuer(eintrag).map(vorgabe => {
+  function baueKnoepfe(eintrag, neuesElement, beimKlick, darfEinrichten) {
+    return aktionenFuer(eintrag, darfEinrichten).map(vorgabe => {
       const knopfDomElement = neuesElement("button", "btn", vorgabe.text);
       knopfDomElement.type = "button";
       knopfDomElement.dataset.kuerzel = String(eintrag.kuerzel);
@@ -47,6 +59,15 @@
     const kuerzel = String(auftrag.eintrag.kuerzel);
     const name = String(auftrag.eintrag.name);
     const gemeinsam = { kuerzel, name, ausloeserDomElement: auftrag.fokusziel, nachAbgelaufenerSitzung: auftrag.nachAbgelaufenerSitzung };
+    if (aktion === einrichten.aktion) {
+      kanbanE.anmeldungEinrichten.oeffne({
+        ...gemeinsam,
+        nachErfolg: (eingerichtet, eingerichtetKuerzel) => auftrag.nachErfolg(`Anmeldung für ${eingerichtet} (${eingerichtetKuerzel}) eingerichtet.`),
+        nachNeuLaden: auftrag.nachNeuLaden
+      });
+      return;
+    }
+
     if (aktion === passwort.aktion) {
       kanbanE.passwortNeuSetzen.oeffne({
         ...gemeinsam,
@@ -71,11 +92,12 @@
     }
   }
 
-  // Ein Klartext-Passwort (Vorschlag) darf nicht aus dem Rückwärts-Cache zurückkehren: beim Verlassen der Seite ist es weg, in allen drei Dialogen.
+  // Ein Klartext-Passwort (Vorschlag) darf nicht aus dem Rückwärts-Cache zurückkehren: beim Verlassen der Seite ist es weg, in allen vier Dialogen.
   function verwirf() {
     kanbanE.passwortNeuSetzen.verwirf();
     kanbanE.benutzerverlauf.verwirf();
     kanbanE.benutzerLoeschen.verwirf();
+    kanbanE.anmeldungEinrichten.verwirf();
   }
 
   kanbanE.personenVerwaltung = { aktionenFuer, baueKnoepfe, oeffne, verwirf };

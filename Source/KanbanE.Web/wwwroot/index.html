@@ -1003,6 +1003,36 @@
 </div>
 </form>
 </dialog>
+<dialog id="einrichten-dialog" class="signal-dialog" aria-labelledby="einrichten-titel" aria-describedby="einrichten-person einrichten-wechsel">
+<h2 id="einrichten-titel">Anmeldung einrichten</h2>
+<p id="einrichten-person" class="hin"><bdi id="einrichten-name"></bdi> (<bdi id="einrichten-kuerzel" class="mono"></bdi>)</p>
+<p class="benutzer-sendestatus" role="status" id="einrichten-sendestatus"></p>
+<form class="signal-steuerung" novalidate>
+<p id="einrichten-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+<div class="feld">
+<label for="einrichten-anmeldename">Anmeldename</label>
+<input id="einrichten-anmeldename" name="anmeldename" class="inp mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="einrichten-anmeldename-hilfe einrichten-anmeldename-fehler">
+<p id="einrichten-anmeldename-hilfe" class="hin">1 bis 64 Zeichen: Buchstaben A–Z oder a–z, Ziffern, Punkt, Unterstrich oder Bindestrich. Beginne und ende mit einem Buchstaben oder einer Ziffer.</p>
+<p id="einrichten-anmeldename-fehler" class="signal-feldfehler" role="alert" hidden></p>
+</div>
+<div class="feld">
+<label for="einrichten-passwort">Erstpasswort</label>
+<input id="einrichten-passwort" name="passwort" class="inp" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="einrichten-passwort-hilfe einrichten-passwort-fehler">
+<p id="einrichten-passwort-hilfe" class="hin">12 bis 128 Zeichen. Nach dem Einrichten wird das Erstpasswort nicht mehr angezeigt.</p>
+<p id="einrichten-passwort-fehler" class="signal-feldfehler" role="alert" hidden></p>
+<div class="benutzer-vorschlag">
+<button id="einrichten-vorschlag-erzeugen" class="btn" type="button">Vorschlag erzeugen</button>
+<button id="einrichten-vorschlag-kopieren" class="btn" type="button" hidden>Kopieren</button>
+<p id="einrichten-vorschlag-status" class="hin" role="status"></p>
+</div>
+</div>
+<p id="einrichten-wechsel" class="hin"><bdi id="einrichten-wechsel-name"></bdi> muss beim ersten Anmelden ein eigenes Passwort wählen.</p>
+<div class="signal-dialogaktionen">
+<button class="btn" type="button" id="einrichten-abbrechen">Abbrechen</button>
+<button class="btn btn-haupt" type="submit" id="einrichten-senden">Einrichten</button>
+</div>
+</form>
+</dialog>
 <dialog id="benutzer-verlauf-dialog" class="signal-dialog benutzer-verlauf-dialog" aria-labelledby="benutzer-verlauf-titel">
 <h2 id="benutzer-verlauf-titel"></h2>
 <div class="benutzer-verlauf-inhalt">
@@ -1064,6 +1094,7 @@
 <script src="/ablage-einstellungen.js"></script>
 <script src="/maske-bausteine.js"></script>
 <script src="/benutzer-passwort.js"></script>
+<script src="/anmeldung-einrichten.js"></script>
 <script src="/benutzer-verlauf.js"></script>
 <script src="/benutzer-loeschen.js"></script>
 <script src="/kuerzel-aendern.js"></script>

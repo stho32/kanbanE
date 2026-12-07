@@ -25,6 +25,7 @@
   let letzteSeite = 1;
   let darfKuerzelAendern = false;
   let darfMenschenStilllegen = false;
+  let darfBenutzerVerwalten = false;
   let darfAnmeldungAnlegen = false;
   let werFrage = Promise.resolve();
   let werKennung = 0;
@@ -80,10 +81,12 @@
   function fragePersonenrecht() {
     const kennung = ++werKennung;
     darfMenschenStilllegen = false;
+    darfBenutzerVerwalten = false;
     darfAnmeldungAnlegen = false;
     werFrage = seite.frage("/api/wer", { cache: "no-store" }).then(antwort => {
       if (kennung === werKennung && antwort.status === 200) {
         darfMenschenStilllegen = antwort.inhalt.darfMenschenStilllegen === true;
+        darfBenutzerVerwalten = antwort.inhalt.darfBenutzerVerwalten === true;
         darfAnmeldungAnlegen = antwort.inhalt.darfSignalePflegen === true;
       }
     });
@@ -110,6 +113,7 @@
     sperreAndereAktionen(false);
     werKennung += 1;
     darfMenschenStilllegen = false;
+    darfBenutzerVerwalten = false;
     darfAnmeldungAnlegen = false;
     leereZustandsmeldungen();
     gezeigteAdresse = "";
@@ -356,7 +360,7 @@
       return;
     }
 
-    const hatVerwaltungsaktion = eintrag => verwaltung.aktionenFuer(eintrag).length > 0;
+    const hatVerwaltungsaktion = eintrag => verwaltung.aktionenFuer(eintrag, darfBenutzerVerwalten).length > 0;
     element("personen-aktionen-kopf").hidden = !(darfKuerzelAendern || liste.eintraege.some(hatZustandsaktion) || liste.eintraege.some(hatVerwaltungsaktion));
     const mitAnmeldung = kanbanE.personenAnmeldung.tragtAnmeldung(liste.eintraege);
     kanbanE.personenAnmeldung.setzeKopf(element("personen-spaltenkopf"), mitAnmeldung);
@@ -479,7 +483,7 @@
       aktionen.push(kuerzelaktion(eintrag));
     }
 
-    aktionen.push(...verwaltung.baueKnoepfe(eintrag, neuesElement, oeffneVerwaltung));
+    aktionen.push(...verwaltung.baueKnoepfe(eintrag, neuesElement, oeffneVerwaltung, darfBenutzerVerwalten));
     if (hatZustandsaktion(eintrag)) {
       aktionen.push(zustandsaktion(eintrag));
     }
@@ -564,7 +568,7 @@
   // Solange ein Zustandsauftrag in der Luft ist, öffnet weder „Kürzel ändern“ noch „+ Person“ einen Dialog (Code-Review B2).
   function sperreAndereAktionen(istGesperrt) {
     const knoepfe = [element("personen-neu"), ...document.querySelectorAll(
-      "#personen-zeilen button[data-aktion=kuerzel], #personen-zeilen button[data-aktion=passwort], #personen-zeilen button[data-aktion=verlauf], #personen-zeilen button[data-aktion=loeschen]")];
+      "#personen-zeilen button[data-aktion=kuerzel], #personen-zeilen button[data-aktion=einrichten], #personen-zeilen button[data-aktion=passwort], #personen-zeilen button[data-aktion=verlauf], #personen-zeilen button[data-aktion=loeschen]")];
     for (const knopfDomElement of knoepfe) {
       if (istGesperrt) {
         knopfDomElement.setAttribute("aria-disabled", "true");
