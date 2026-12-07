@@ -257,6 +257,11 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 .benutzer-bild .artwahl input{margin:0;accent-color:var(--kd-accent-ink)}
 .benutzer-bild .artwahl input:focus-visible{outline-offset:3px}
 .benutzer-bild .btn-haupt{background:var(--kd-accent-ink);color:var(--kd-surface);border-color:var(--kd-accent-ink)}
+/* I0237 · Dauerhafter Zeilenhinweis nach dem Muster aus D0004. */
+.boardfolgen-vorschau .bst-kopf{background:var(--kd-bg);color:var(--kd-text)}
+.boardfolgen-vorschau .zeilenausschnitt{min-height:0}
+.benutzer-bild .bz-folge{display:block;margin-block-start:4px;overflow-wrap:anywhere}
+.benutzer-bild .zeile:has(.bz-folge){align-items:start}
 @container (max-width:799px){
   .benutzer-bild .bild-inner{--kd-ziel:48px}
   .benutzer-bild .z1 .mono,.benutzer-bild .kz-nav{display:none}
@@ -268,6 +273,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   .benutzer-bild .person,.benutzer-bild .aktionen{grid-column:1/-1}
   .benutzer-bild .aktionen:empty{display:none}
   .benutzer-bild .feldname{display:block;color:var(--kd-muted);font-size:11px}
+  .benutzer-bild .anmeldezustand:has(.bz-folge){grid-column:2/-1}
 }
 </style>
 </helmet>
@@ -295,7 +301,10 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
     <li><a href="#benutzer">Benutzer</a></li>
     <li><a href="#benutzer-superadmin">Benutzer · Superadmin</a></li>
     <li><a href="#benutzer-suche">Benutzer · Suche nach Anmeldename</a></li>
-    <li><a href="#benutzer-stillgelegte">Benutzer · Stillgelegte</a></li>
+    <li><a href="#benutzer-stillgelegte">Benutzer · Stillgelegte · verwaiste Boards</a></li>
+    <li><a href="#benutzer-stillgelegte-ein-board">Benutzer · Stillgelegte · ein verwaistes Board</a></li>
+    <li><a href="#benutzer-stillgelegte-kein-board">Benutzer · Stillgelegte · keine verwaisten Boards</a></li>
+    <li><a href="#benutzer-stillgelegte-mi">Benutzer · Stillgelegte · Sicht mi</a></li>
     <li><a href="#benutzer-laedt">Benutzer · Lädt</a></li>
     <li><a href="#benutzer-leer">Benutzer · Keine Treffer</a></li>
     <li><a href="#benutzer-ladefehler">Benutzer · Ladefehler</a></li>
@@ -672,8 +681,136 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 </div></div>
 </section>
 
-<section class="bst" id="benutzer-stillgelegte">
-  <header class="bst-kopf"><h2>Benutzer · Stillgelegte</h2><p>Nach dem Stilllegen des Agenten: „Zurückholen“ bei Entwickler, keine Zustandsaktion bei Alma Lind mit gelöschter Anmeldung.</p></header>
+<section class="bst boardfolgen-vorschau" id="benutzer-stillgelegte">
+  <header class="bst-kopf"><h2>Benutzer · Stillgelegte · verwaiste Boards</h2>
+    <p>Nur für den Superadmin mit Sitzung: Je Board ohne Administrator steht ein Satz unter „gelöscht“ in „Zustand“, auch nach dem Neuladen und ebenso unter „Alle“ oder in der Suche.</p>
+  </header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner">
+<header class="kz">
+  <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+  <nav class="kz-nav" aria-label="Hauptnavigation"><span>Board</span><span>Berichte</span><span>Portfolio</span><span>Mehr</span></nav>
+  <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von superadmin" aria-expanded="false">superadmin</button></div>
+</header>
+<div class="inhalt admin" role="region" aria-label="Benutzer">
+  <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
+  <div class="werkzeuge">
+    <div class="feld"><span class="filter-titel" id="benutzer-stillgelegte-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-stillgelegte-filter"><button type="button" class="btn" aria-pressed="false">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="true">Stillgelegte</button></div></div>
+    <div class="feld suche" role="search" aria-label="Benutzer filtern">
+      <label for="benutzer-stillgelegte-suche">Benutzer suchen</label>
+      <input id="benutzer-stillgelegte-suche" class="inp" type="search" value="" placeholder="Name, Kürzel oder Anmeldename">
+    </div>
+  </div>
+  <div class="liste" role="table" aria-label="Benutzer der Instanz">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell" class="anmeldezustand"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht
+      <span class="bz-folge">Board „<bdi>Altsystem</bdi>“ verwaltest du, bis ein Admin benannt ist.</span>
+      <span class="bz-folge">Board „<bdi>Archiv &lt;b&gt;2019&lt;/b&gt;</bdi>“ verwaltest du, bis ein Admin benannt ist.</span>
+    </span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  <div class="zeile agent" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">E</span><span><bdi>Entwickler</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">entw</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip agent">Agent</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span><span aria-hidden="true">—</span><span class="sr-text">Nicht anwendbar für Agenten</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Zustand</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span><span aria-hidden="true">—</span><span class="sr-text">Kein Wert</span></span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Entwickler" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Zurückholen · Entwickler">Zurückholen</button></span>
+  </div>
+  </div>
+  <p class="hilfe" role="status">2 Personen</p>
+</div>
+<footer class="fuss"><span>Lizenzen</span></footer>
+</div>
+</div></div>
+</section>
+
+<section class="bst boardfolgen-vorschau" id="benutzer-stillgelegte-ein-board">
+  <header class="bst-kopf"><h2>Benutzer · Stillgelegte · ein verwaistes Board</h2>
+    <p>Zeilenausschnitt für den Superadmin nach dem Neuladen: Für „Altsystem“ wurde ein Administrator benannt. Nur der Satz zum verbleibenden Board steht noch da.</p>
+  </header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner"><div class="inhalt admin zeilenausschnitt">
+  <div class="liste" role="table" aria-label="Benutzer der Instanz · Zeilenausschnitt">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell" class="anmeldezustand"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht
+      <span class="bz-folge">Board „<bdi>Archiv &lt;b&gt;2019&lt;/b&gt;</bdi>“ verwaltest du, bis ein Admin benannt ist.</span>
+    </span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst boardfolgen-vorschau" id="benutzer-stillgelegte-kein-board">
+  <header class="bst-kopf"><h2>Benutzer · Stillgelegte · keine verwaisten Boards</h2>
+    <p>Zeilenausschnitt für den Superadmin: Kein Board ist mehr ohne Administrator. Unter „gelöscht“ steht nichts.</p>
+  </header>
+<div class="buehne"><div class="bild benutzer-bild">
+<div class="bild-inner"><div class="inhalt admin zeilenausschnitt">
+  <div class="liste" role="table" aria-label="Benutzer der Instanz · Zeilenausschnitt">
+  <div class="zeile spalten" role="row">
+    <span role="columnheader">Name</span>
+    <span role="columnheader">Kürzel</span>
+    <span role="columnheader">Art</span>
+    <span role="columnheader">Anmeldung</span>
+    <span role="columnheader">Anmeldename</span>
+    <span role="columnheader">Zustand</span>
+    <span role="columnheader">Anlegedatum</span>
+    <span role="columnheader">Aktionen</span>
+  </div>
+  <div class="zeile" role="row">
+    <span role="cell" class="person"><span class="avatar" aria-hidden="true">A</span><span><bdi>Alma Lind</bdi> <span class="chip still-chip">stillgelegt</span></span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Kürzel</span><bdi class="mono">al</bdi></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Art</span><span class="chip">Mensch</span></span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldung</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anmeldename</span><bdi class="mono">alind</bdi></span>
+    <span role="cell" class="anmeldezustand"><span class="feldname" aria-hidden="true">Zustand</span>gelöscht</span>
+    <span role="cell"><span class="feldname" aria-hidden="true">Anlegedatum</span>04.12.2026</span>
+    <span role="cell" class="aktionen"><button type="button" class="btn" aria-label="Kürzel ändern · Alma Lind" aria-haspopup="dialog">Kürzel ändern</button> <button type="button" class="btn" aria-label="Verlauf · Alma Lind" aria-haspopup="dialog">Verlauf</button></span>
+  </div>
+  </div>
+</div>
+</div></div></div>
+</section>
+
+<section class="bst boardfolgen-vorschau" id="benutzer-stillgelegte-mi">
+  <header class="bst-kopf"><h2>Benutzer · Stillgelegte · Sicht mi</h2><p>Gleicher Datenstand wie in der Vorschau mit mehreren verwaisten Boards: Mira Imhof sieht keinen Board-Hinweis. „Zurückholen“ bleibt beim Agenten verfügbar.</p></header>
 <div class="buehne"><div class="bild benutzer-bild">
 <div class="bild-inner">
 <div class="hintergrund">
@@ -685,10 +822,10 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
 <div class="inhalt" role="region" aria-label="Benutzer">
   <div class="ab-kopf"><h3>Benutzer</h3><button type="button" class="btn btn-haupt" aria-haspopup="dialog">+ Benutzer</button></div>
   <div class="werkzeuge">
-    <div class="feld"><span class="filter-titel" id="benutzer-stillgelegte-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-stillgelegte-filter"><button type="button" class="btn" aria-pressed="false">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="true">Stillgelegte</button></div></div>
+    <div class="feld"><span class="filter-titel" id="benutzer-stillgelegte-mi-filter">Filter</span><div class="seg" role="group" aria-labelledby="benutzer-stillgelegte-mi-filter"><button type="button" class="btn" aria-pressed="false">Alle</button><button type="button" class="btn" aria-pressed="false">Mit Anmeldung</button><button type="button" class="btn" aria-pressed="false">Ohne Anmeldung</button><button type="button" class="btn" aria-pressed="false">Agenten</button><button type="button" class="btn" aria-pressed="true">Stillgelegte</button></div></div>
     <div class="feld suche" role="search" aria-label="Benutzer filtern">
-      <label for="benutzer-stillgelegte-suche">Benutzer suchen</label>
-      <input id="benutzer-stillgelegte-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
+      <label for="benutzer-stillgelegte-mi-suche">Benutzer suchen</label>
+      <input id="benutzer-stillgelegte-mi-suche" class="inp" type="search" value="" placeholder="Name oder Kürzel">
     </div>
   </div>
   <div class="liste" role="table" aria-label="Benutzer der Instanz">
@@ -1419,6 +1556,7 @@ h1.art{font-size:20px;font-weight:600;margin:0 0 4px}
   <ul>
     <li><b>Filter und Adresse:</b> „Alle“ ist die Vorgabe. Ein aktiver Mensch mit Anmeldung zählt nur zu „Mit Anmeldung“, ein aktiver Mensch ohne Anmeldung nur zu „Ohne Anmeldung“, ein aktiver Agent nur zu „Agenten“. Stillgelegte Personen (einschließlich Menschen mit gelöschter Anmeldung) zählen nur zu „Stillgelegte“. Filtern vor dem Blättern. Filter, Suche und Seite stehen in der Adresse. Neuer Filter oder Suchtext setzt auf Seite 1. Alte Adressen leiten ohne zusätzlichen Verlaufseintrag weiter: Suchtext bleibt, Seitenzahl entfällt; <code>art=agent</code> wird „Agenten“, <code>art=human</code> wird „Alle“.</li>
     <li><b>Anmeldung:</b> „mit“, „ohne“, „gelöscht“ gelten für Menschen. Beim Agenten steht ein Gedankenstrich mit dem Hilfstext „Nicht anwendbar für Agenten“, kein vierter Wert. „Stillgelegt“ beschreibt die Person, „gelöscht“ die Anmeldung. Die drei Zusatzspalten und der Suchhinweis auf den Anmeldenamen fehlen außerhalb der Superadmin-Sitzung ganz.</li>
+    <li><b>Boards ohne Administrator:</b> Nur in der Superadmin-Sitzung, bei gelöschter Anmeldung unter „gelöscht“ in „Zustand“. Je noch verwaistem Board ein eigener Satz in Titelreihenfolge: „Board „&lt;Titel&gt;“ verwaltest du, bis ein Admin benannt ist.“ Titel als Text einsetzen, nicht als HTML oder Link. Die Zeile wächst bei schmaler Breite. Sobald dem Board ein Administrator zugewiesen ist, entfällt sein Satz beim nächsten Laden. Ohne verwaiste Boards kein Hinweis und kein Platzhalter. Dieselbe Regel gilt bei „Alle“, „Stillgelegte“ und in der Suche.</li>
     <li><b>Aktionen der Person:</b> Nur der Superadmin kann „Kürzel ändern“ (mit <a href="#kuerzel-warnung">Folgen und Bestätigung</a>). Jeder Angemeldete kann Agenten ohne Anmeldung stilllegen und zurückholen; der Superadmin auch Menschen ohne Anmeldung. Die Aktion wechselt bei Stillgelegten zu „Zurückholen“. Menschen mit offener oder gelöschter Anmeldung haben keine dieser beiden Zustandsaktionen. <a href="#stilllegen-superadmin">Bestehende Zustandsdialoge</a> bleiben.</li>
     <li><b>Aktionen der Anmeldung:</b> Nur der Superadmin mit Sitzung sieht „Verlauf“ bei vorhandener oder gelöschter Anmeldung. „Passwort setzen“ und „Löschen“ entfallen beim Superadmin und bei gelöschten Anmeldungen. Die Dialoge <a href="D0004.dc.html#benutzer-passwort-setzen">Passwort setzen</a>, <a href="D0004.dc.html#benutzer-verlauf-benutzer">Verlauf</a> und <a href="D0004.dc.html#benutzer-loeschen">Löschen</a> bleiben unverändert. Nach einer Änderung Liste neu laden, Fokus zurück zum Auslöser, sonst zur Zeile oder, wenn diese fehlt, zur Suche. Die Aktionszelle bei „Paula Koch“ lässt Platz für „Anmeldung einrichten“ (#199); bis dahin kein Knopf und kein Platzhaltertext.</li>
     <li><b>Liste:</b> „Benutzer werden geladen …“ und „Keine Personen gefunden.“ im Ergebnisbereich ansagen. Bei vorhandenem Filtertreffergebnis jenseits der letzten Seite „Zurück“ anbieten (Seitenwähler wie <a href="#personen-liste">bisher</a>). Ladefehler: „Die Benutzerliste konnte nicht geladen werden.“ mit „Erneut laden“ als Fokusziel. Beim Filtern und Suchen Fokus im bedienten Element lassen.</li>
