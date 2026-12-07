@@ -2,6 +2,7 @@ using System.Text.Json;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
+using KanbanE.BL.Aufgaben.Ausgliedern;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Aufgaben.Teilaufgaben;
@@ -83,6 +84,8 @@ public sealed class EreignisinhalteTests
             [new Entfernungswunsch(new Teilaufgabenkennung(zweiteTeilaufgabe), null)]);
         var wiederhergestellt = await new TeilaufgabenWiederherstellen(verbindung, welt.Uhr, verteiler).AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe),
             [new Teilaufgabenkennung(zweiteTeilaufgabe)]);
+        var ausgegliedert = await new TeilaufgabeAusgliedern(verbindung, welt.Uhr, verteiler, Guid.NewGuid).AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe),
+            new Teilaufgabenkennung(teilaufgabe), new Ausgliederungsanfrage("entwicklung", 3, null));
         var ab = await new BenutzerAnlegen(repository, new GestelltesPasswortverfahren(), welt.Uhr)
             .AnlegenAsync(welt.Sa, new Benutzerrohangaben("anmeldung-ab2", "ab2", "Anna Berg", "Marke-7f3a-Passwort"));
         var eingerichtet = await new AnmeldungEinrichten(verbindung, new GestelltesPasswortverfahren(), new Fehlversuchsbremse(welt.Uhr), welt.Uhr)
@@ -107,6 +110,7 @@ public sealed class EreignisinhalteTests
         Assert.That(geloescht, Is.TypeOf<Loeschergebnis.Geloescht>());
         Assert.That(entfernt, Is.TypeOf<Teilaufgabenergebnis.Entfernt>());
         Assert.That(wiederhergestellt, Is.TypeOf<Teilaufgabenergebnis.Wiederhergestellt>());
+        Assert.That(ausgegliedert, Is.TypeOf<Ausgliederungsergebnis.Ausgegliedert>());
         Assert.That(beschrieben, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
         Assert.That(felder, Is.TypeOf<Aenderungsergebnis.AufgabeGeaendert>());
         Assert.That(herkunftGesetzt, Is.TypeOf<Aufgabenherkunftsergebnis.HerkunftGeaendert>());
@@ -116,20 +120,20 @@ public sealed class EreignisinhalteTests
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
             "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
             Is.EquivalentTo(new[] { Beschreibung, "Login reparieren", "Login absichern", "2026-12-24" }), "Text unverändert, Beschreibung ohne alten Wert");
-        Assert.That(werte.Where(wert => wert.Art == "aufgabe.klasse").Select(wert => wert.Json), Is.EqualTo(new[] { $"{{\"klasseId\":{bug}}}" }),
-            "Klasse per Primärschlüssel, ohne Klasse kein Wert");
+        Assert.That(werte.Where(wert => wert.Art == "aufgabe.klasse").Select(wert => wert.Json), Is.EqualTo(new[] { $"{{\"klasseId\":{bug}}}", $"{{\"klasseId\":{bug}}}" }),
+            "Klasse per Primärschlüssel, ohne Klasse kein Wert; die zweite Zeile trägt die übernommene Klasse der ausgegliederten Aufgabe");
         foreach (var wert in werte.Where(wert => !Textarten.Contains(wert.Art)))
         {
             Assert.That(FachlicheSchluesselIn(wert.Json), Is.Empty, $"{wert.Art}: {wert.Json}");
         }
 
-        var zustaendigeIds = werte.Single(wert => wert.Art == "aufgabe.angelegt").Json;
+        var zustaendigeIds = werte.First(wert => wert.Art == "aufgabe.angelegt").Json;
         Assert.That(zustaendigeIds, Does.Contain($"\"zustaendigeIds\":[{welt.Mi.PersonId},{kd}]"));
         Assert.That(werte.Where(wert => wert.Art == "board.angelegt").Select(wert => wert.Json),
             Is.EqualTo(new[] { """{"titel":"Planung"}""", """{"titel":"Entwicklung"}""" }));
@@ -143,12 +147,27 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Where(wert => wert.Art.StartsWith("teilaufgabe.", StringComparison.Ordinal)).Select(wert => wert.Json), Has.All.Matches<string>(wert => wert.Contains($"\"teilaufgabeId\":\"{teilaufgabe}\"") || wert.Contains($"\"teilaufgabeId\":\"{zweiteTeilaufgabe}\"")),
             "Teilaufgaben stehen per Kennung der Teilaufgabe, nie per Position");
         var mengenwerte = werte.Where(wert => wert.Art is "teilaufgabe.entfernt" or "teilaufgabe.wiederhergestellt").ToArray();
-        Assert.That(mengenwerte.Select(wert => wert.Art), Is.EqualTo(new[] { "teilaufgabe.entfernt", "teilaufgabe.wiederhergestellt" }), "Positivkontrolle: beide Arten stehen im Verlauf");
-        foreach (var wert in mengenwerte)
+        Assert.That(mengenwerte.Select(wert => wert.Art), Is.EqualTo(new[] { "teilaufgabe.entfernt", "teilaufgabe.wiederhergestellt", "teilaufgabe.entfernt" }),
+            "Positivkontrolle: beide Arten stehen im Verlauf, und das Ausgliedern entfernt zuletzt");
+        foreach (var wert in mengenwerte.Take(2))
         {
             using var dokument = JsonDocument.Parse(wert.Json);
             Assert.That(dokument.RootElement.EnumerateObject().Select(feld => feld.Name).Order(StringComparer.Ordinal),
                 Is.EqualTo(new[] { "erledigt", "nach", "teilaufgabeId", "text", "version" }), $"{wert.Art}: Kennungen, Zahlen, Wahrheitswerte und der Text, nie eine Position ({wert.Json})");
+        }
+
+        using (var ausgeglieder = JsonDocument.Parse(mengenwerte[2].Json))
+        {
+            Assert.That(ausgeglieder.RootElement.EnumerateObject().Select(feld => feld.Name).Order(StringComparer.Ordinal),
+                Is.EqualTo(new[] { "erledigt", "nach", "neueAufgabeId", "teilaufgabeId", "text", "version" }), $"mit der Kennung der neuen Aufgabe, nie eine Position ({mengenwerte[2].Json})");
+        }
+
+        var ausgegliedertWerte = werte.Where(wert => wert.Art == "aufgabe.ausgegliedert").Select(wert => wert.Json).ToArray();
+        Assert.That(ausgegliedertWerte, Has.Length.EqualTo(1));
+        using (var spur = JsonDocument.Parse(ausgegliedertWerte[0]))
+        {
+            Assert.That(spur.RootElement.EnumerateObject().Select(feld => feld.Name).Order(StringComparer.Ordinal), Is.EqualTo(new[] { "quelleAufgabeId", "teilaufgabeId" }),
+                "nur Kennungen: weder Titel noch Slug noch Nummer");
         }
 
         Assert.That(werte.Where(wert => wert.Art == "aufgabe.signal").Select(wert => wert.Json),

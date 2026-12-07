@@ -34,6 +34,14 @@ internal sealed partial class Teilaufgabentransaktion
         return await MitMengenmeldungenAsync(tx, kennung, Teilaufgabenausgang.Entfernt, eintraege, eintraege.Length, nummer, jetzt, ct);
     }
 
+    // Für das Ausgliedern: liest unter der Sperre der Aufgabe alle Teilaufgaben und plant die Entfernung der einen mit der Kennung der neuen Aufgabe; „nicht gefunden“
+    // (auch für eine Teilaufgabe einer anderen Aufgabe) und „veraltet“ stehen im Plan, geschrieben ist noch nichts.
+    internal async Task<Entfernungsplan> PlaneAusgliederungAsync(SqlTransaktion tx, Aufgabenkennung kennung, Entfernungswunsch wunsch, Guid neueAufgabe, CancellationToken ct)
+    {
+        var zeilen = await _teilaufgaben.LiesAlleDerAufgabeAsync(tx, kennung.Wert, ct);
+        return Entfernungsplan.Plane(zeilen, [wunsch], neueAufgabe);
+    }
+
     // Der Entfernen-Schritt: löscht die Zeilen des Plans, verdichtet die Stellen und schreibt je Teilaufgabe eine Zeile `teilaufgabe.entfernt` in der Reihenfolge der
     // Aufgabe. Er nimmt keine Sperre und prüft kein Recht: wer ihn ruft (diese Transaktion, später das Ausgliedern aus seiner), hat beides unter
     // SperreUndPruefeAsync für diese Aufgabe geleistet und nimmt keine zweite Aufgabensperre mehr (Angriffsmatrix I0198 B8, S9).

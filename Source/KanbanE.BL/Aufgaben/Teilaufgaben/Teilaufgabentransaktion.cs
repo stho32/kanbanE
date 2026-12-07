@@ -31,17 +31,26 @@ internal sealed partial class Teilaufgabentransaktion(string verbindung, Teilauf
 
     private async Task<Teilaufgabenausgang?> SperreUndPruefeAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, CancellationToken ct)
     {
+        var pruefung = await SperreUndPruefeMitPlaetzenAsync(tx, benutzer, kennung, ct);
+        return pruefung.Abweisung;
+    }
+
+    // Die eine Prüfstelle für Sperre, Sicht und Recht an der Quelle. Das Ausgliedern (ADR-0056) braucht zusätzlich die sichtbaren Plätze, die unter dieser Sperre
+    // gelesen wurden: das Zielboard und das Recht dort entscheiden über genau diese Plätze, nie über eine zweite Lesung (Angriffsmatrix I0229 B3, B6).
+    internal async Task<Quellpruefung> SperreUndPruefeMitPlaetzenAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, CancellationToken ct)
+    {
         var gespeichert = await _aufgaben.SperreStandAsync(tx, kennung.Wert, ct);
         await RufeHakenAsync(haken.NachDemSperren, ct);
         var plaetze = await _plaetze.LiesSichtbareDerAufgabeAsync(tx, benutzer, kennung.Wert, ct);
         var abgewiesen = Aenderungsentscheidung.Entscheide(benutzer, gespeichert, plaetze, null);
-        return abgewiesen switch
+        Teilaufgabenausgang? abweisung = abgewiesen switch
         {
             null => null,
             Schreibausgang.NichtGefunden => Teilaufgabenausgang.AufgabeNichtGefunden,
             Schreibausgang.OhneBearbeitungsrecht => Teilaufgabenausgang.OhneBearbeitungsrecht,
             _ => throw new InvalidOperationException("Unbekannter Ausgang der gemeinsamen Prüfung von Sichtbarkeit und Recht.")
         };
+        return new Quellpruefung(abweisung, gespeichert, plaetze);
     }
 
     private async Task<Teilaufgabenschreibung> LegeUnterSperreAnAsync(SqlTransaktion tx, AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, Guid id,

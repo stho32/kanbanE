@@ -17,7 +17,7 @@ internal sealed class AufgabenaenderungTransaktion(string verbindung, Aenderungs
     private readonly AufgabenRepository _aufgaben = new();
     private readonly PlatzRepository _plaetze = new();
     private readonly KlassenwahlRepository _klassen = new();
-    private readonly EreignisRepository _ereignisse = new();
+    private readonly Feldhistorie _historie = new();
 
     public Task<Aufgabenschreibung> SchreibeAsync(AngemeldeterBenutzer benutzer, Aufgabenkennung kennung, GepruefteAenderung aenderung,
         int? version, DateTimeOffset jetzt, CancellationToken ct) =>
@@ -50,7 +50,7 @@ internal sealed class AufgabenaenderungTransaktion(string verbindung, Aenderungs
         }
 
         await _aufgaben.SchreibeFelderAsync(tx, kennung.Wert, aenderungen, gespeichert!.Version, benutzer.Id, jetzt, ct);
-        var nummer = await HaengeHistorieAnAsync(tx, kennung.Wert, benutzer, aenderungen, jetzt, ct);
+        var nummer = await _historie.HaengeAnAsync(tx, kennung.Wert, benutzer, aenderungen, jetzt, ct);
         var boards = await _plaetze.LiesBoardsDerAufgabeAsync(tx, kennung.Wert, ct);
         var meldungen = boards.Select(board => new GeschriebenesEreignis(nummer, board, Meldungsart, jetzt, kennung.Wert));
         return new Aufgabenschreibung(Schreibausgang.Geschrieben, new Aenderungsmeldungen(meldungen), aenderungen);
@@ -100,42 +100,6 @@ internal sealed class AufgabenaenderungTransaktion(string verbindung, Aenderungs
         }
 
         return boards.ToArray();
-    }
-
-    // Je geändertem Feld eine Zeile in der Reihenfolge Titel, Klasse, Labels, Fälligkeit, Beschreibung; die Meldung trägt die letzte Nummer.
-    private async Task<long> HaengeHistorieAnAsync(SqlTransaktion tx, Guid aufgabe, AngemeldeterBenutzer benutzer, Feldaenderungen aenderungen,
-        DateTimeOffset jetzt, CancellationToken ct)
-    {
-        long nummer = 0;
-        if (aenderungen.Titel is { } titel)
-        {
-            nummer = await _ereignisse.AufgabeFeldAnhaengenAsync(tx, aufgabe, benutzer, "aufgabe.titel", titel.Alt, titel.Neu, jetzt, ct);
-        }
-
-        if (aenderungen.Klasse is { } klasse)
-        {
-            nummer = await _ereignisse.AufgabeFeldAnhaengenAsync(tx, aufgabe, benutzer, "aufgabe.klasse", Historienwerte.Klasse(klasse.Alt),
-                Historienwerte.Klasse(klasse.Neu), jetzt, ct);
-        }
-
-        if (aenderungen.Labels is { } labels)
-        {
-            nummer = await _ereignisse.AufgabeFeldAnhaengenAsync(tx, aufgabe, benutzer, "aufgabe.labels", Historienwerte.Labels(labels.Alt),
-                Historienwerte.Labels(labels.Neu), jetzt, ct);
-        }
-
-        if (aenderungen.Faellig is { } faellig)
-        {
-            nummer = await _ereignisse.AufgabeFeldAnhaengenAsync(tx, aufgabe, benutzer, "aufgabe.faellig", Historienwerte.Faelligkeit(faellig.Alt),
-                Historienwerte.Faelligkeit(faellig.Neu), jetzt, ct);
-        }
-
-        if (aenderungen.Beschreibung is { } beschreibung)
-        {
-            nummer = await _ereignisse.AufgabeBeschreibungAnhaengenAsync(tx, aufgabe, benutzer, beschreibung.Text, jetzt, ct);
-        }
-
-        return nummer;
     }
 
     private sealed record Klassenpruefung(Klassenziel Ziel, bool IstUnbekannt);

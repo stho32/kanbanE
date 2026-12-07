@@ -158,8 +158,9 @@ public class ArchitekturTests
 
         string[] bekannte =
         [
-            Path.Combine("Aufgaben", "Aendern", "AufgabenaenderungTransaktion.cs"),
+            Path.Combine("Aufgaben", "Aendern", "Feldhistorie.cs"),
             Path.Combine("Aufgaben", "Aufgabenanlegeschritt.cs"),
+            Path.Combine("Aufgaben", "Ausgliedern", "AusgliederungRepository.cs"),
             Path.Combine("Aufgaben", "Aufgabenherkunft", "AufgabenherkunftTransaktion.cs"),
             Path.Combine("Aufgaben", "Aufgabensignale", "AufgabensignalTransaktion.cs"),
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.cs"),
@@ -192,20 +193,34 @@ public class ArchitekturTests
         Assert.That(einfueger, Is.EquivalentTo(new[] { Path.Combine("Aufgaben", "Aufgabenanlegeschritt.cs") }));
     }
 
-    // Angriffsmatrix I0198 B8: Recht und Sicht stehen an der einen Stelle SperreUndPruefeAsync; der Entfernen-Schritt (auch für das Ausgliedern aus einer fremden
-    // Transaktion) hat keine Prüfung und darf darum nur dort gerufen werden, wo sie vorher lief. Kein Interactor spricht das Repository an.
+    // Angriffsmatrix I0198 B8, I0229 B7: Recht und Sicht stehen an der einen Stelle SperreUndPruefeAsync; der Entfernen-Schritt (auch für das Ausgliedern aus einer fremden
+    // Transaktion) hat keine Prüfung und darf darum nur dort gerufen werden, wo sie vorher lief: in der Teilaufgabentransaktion und im Interactor des Ausgliederns, und dort nach
+    // der Prüfung der Quelle und des Zielboards im selben Rumpf. Kein Interactor spricht das Repository an.
     [Test]
-    public void R4_der_Entfernen_Schritt_wird_nur_nach_Sperre_und_Recht_in_der_Teilaufgabentransaktion_gerufen()
+    public void R4_der_Entfernen_Schritt_wird_nur_nach_Sperre_und_Recht_in_der_Teilaufgabentransaktion_und_im_Ausgliedern_gerufen()
     {
         var aufrufer = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("EntferneSchrittAsync(", StringComparison.Ordinal));
 
-        Assert.That(aufrufer, Is.EquivalentTo(new[] { Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs") }));
+        Assert.That(aufrufer, Is.EquivalentTo(new[]
+        {
+            Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs"), Path.Combine("Aufgaben", "Ausgliedern", "TeilaufgabeAusgliedern.cs")
+        }));
         var rumpf = File.ReadAllText(Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs"));
         var ersteSperre = rumpf.IndexOf("await SperreUndPruefeAsync(", StringComparison.Ordinal);
         var ersterAufruf = rumpf.IndexOf("await EntferneSchrittAsync(", StringComparison.Ordinal);
         Assert.That(ersteSperre, Is.GreaterThanOrEqualTo(0));
         Assert.That(ersterAufruf, Is.GreaterThan(ersteSperre), "der Schritt steht nach der Prüfung im selben Rumpf");
         Assert.That(rumpf, Does.Contain("internal async Task<long> EntferneSchrittAsync("), "nicht öffentlich");
+        var ausgliedern = File.ReadAllText(Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Aufgaben", "Ausgliedern", "TeilaufgabeAusgliedern.cs"));
+        var quellpruefung = ausgliedern.IndexOf("await _teilaufgaben.SperreUndPruefeMitPlaetzenAsync(", StringComparison.Ordinal);
+        var zielpruefung = ausgliedern.IndexOf("FindeZiel(pruefung.Plaetze", StringComparison.Ordinal);
+        var zielrecht = ausgliedern.IndexOf("benutzer.IstSuperadmin || ziel.Bearbeitbar", StringComparison.Ordinal);
+        var anlegen = ausgliedern.IndexOf("await _anlegen.LegeAnAsync(", StringComparison.Ordinal);
+        var entfernen = ausgliedern.IndexOf("await _teilaufgaben.EntferneSchrittAsync(", StringComparison.Ordinal);
+        Assert.That(new[] { quellpruefung, zielpruefung, zielrecht, anlegen, entfernen }, Is.Ordered.Ascending.And.All.GreaterThanOrEqualTo(0),
+            "Quelle, Zielboard, Recht am Zielboard, dann erst Anlegen und Entfernen");
+        Assert.That(ausgliedern, Does.Not.Contain("FindeSichtbaresAsync").And.Not.Contain("RechteRepository").And.Not.Contain("Bearbeitungsrecht.Gilt"),
+            "das Zielboard wird nie global gelesen, kein zweites Recht und keine kopierte Quellprüfung");
     }
 
     [Test]
@@ -362,6 +377,18 @@ public class ArchitekturTests
 
         Assert.That(laufendeFaelle, Is.EquivalentTo(ordnerAufDerPlatte));
         Assert.That(laufendeFaelle, Does.Contain("Aufgaben").And.Contain("Benutzerverwaltung"), "Positivkontrolle: die Topics mit den früheren Ringen sind dabei");
+    }
+
+    // R00088 K10, ADR-0056 Durchsetzung (b): Ausgliedern hängt von Teilaufgaben, Aendern und Lesen ab; keine von ihnen kennt Ausgliedern.
+    [Test]
+    public void R6_Ausgliedern_haengt_nur_von_Teilaufgaben_Aendern_und_Lesen_ab_und_keiner_kennt_Ausgliedern()
+    {
+        var verweise = _quelle.Komponentenverweise("KanbanE.BL", "Aufgaben");
+
+        Assert.That(verweise.Keys, Does.Contain("Ausgliedern").And.Contain("Teilaufgaben"), "Positivkontrolle: die Komponente ist da");
+        Assert.That(verweise["Ausgliedern"], Is.SubsetOf(new[] { "Teilaufgaben", "Aendern", "Lesen" }));
+        Assert.That(verweise["Ausgliedern"], Is.EquivalentTo(new[] { "Teilaufgaben", "Aendern", "Lesen" }), "und nutzt alle drei");
+        Assert.That(verweise.Where(eintrag => eintrag.Key != "Ausgliedern" && eintrag.Value.Contains("Ausgliedern")).Select(eintrag => eintrag.Key), Is.Empty);
     }
 
     [Test]

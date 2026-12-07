@@ -72,6 +72,13 @@ internal sealed class AufgabenRepository
              VALUES (@AufgabeId, @Position, @Label, @Faltschluessel);
         """;
 
+    // Die Labels einer neuen Aufgabe in einer Anweisung (höchstens 20, die Form hängt nur von ihrer Zahl ab, alle Werte sind Parameter): VALUES statt OPENJSON, damit
+    // der Fremdschlüssel je Zeile per Suchen auf PK_Aufgabe geprüft wird und nicht durch Durchsuchen an unbestätigten Aufgaben gleichzeitiger Anlegen hängt.
+    private const string FuegeLabelsEin = """
+        INSERT INTO dbo.AufgabeLabel (AufgabeId, Position, Label, Faltschluessel)
+        VALUES
+        """;
+
     private const string EntferneBeschreibung = """
         DELETE
           FROM dbo.AufgabeBeschreibung
@@ -110,6 +117,13 @@ internal sealed class AufgabenRepository
            AND Verweis = @Verweis;
         """;
 
+    // Beim Ausgliedern: die neue Aufgabe bleibt in Stand 1, darum setzt dies die Klasse ohne den Stand zu erhöhen.
+    private const string SetzeKlasseOhneStand = """
+        UPDATE dbo.Aufgabe
+           SET KlasseId = @KlasseId
+         WHERE Id = @AufgabeId;
+        """;
+
     private const string TrageNummerEin = """
         UPDATE dbo.Aufgabe
            SET NummernkreisId = @KreisId,
@@ -127,6 +141,42 @@ internal sealed class AufgabenRepository
             Abfrageparameter[] zustaendige = [new("@Id", id), new("@PersonId", personId)];
             await transaktion.FuehreAusAsync(FuegeZustaendigeEin, zustaendige, ct);
         }
+    }
+
+    // Die übernommenen Felder einer neuen Aufgabe (ADR-0056 Festlegung 6): Klasse, Labels und bei Überlänge die Beschreibung; der Stand bleibt 1.
+    public async Task SchreibeUebernahmeAsync(SqlTransaktion transaktion, Guid id, int? klasseId, Labelliste labels, string? beschreibung, CancellationToken ct)
+    {
+        if (klasseId is int klasse)
+        {
+            await transaktion.FuehreAusAsync(SetzeKlasseOhneStand, [new("@AufgabeId", id), new("@KlasseId", klasse)], ct);
+        }
+
+        var hatLabels = labels.Labelanzahl > 0;
+        if (hatLabels)
+        {
+            await FuegeLabelsEinAsync(transaktion, id, labels, ct);
+        }
+
+        if (beschreibung is not null)
+        {
+            await SchreibeBeschreibungAsync(transaktion, id, beschreibung, ct);
+        }
+    }
+
+    private static async Task FuegeLabelsEinAsync(SqlTransaktion transaktion, Guid id, Labelliste labels, CancellationToken ct)
+    {
+        var zeilen = new List<string>(labels.Labelanzahl);
+        var parameter = new List<Abfrageparameter> { new("@AufgabeId", id) };
+        for (var position = 0; position < labels.Labelanzahl; position++)
+        {
+            var label = labels[position];
+            zeilen.Add($"(@AufgabeId, @Position{position}, @Label{position}, @Faltschluessel{position})");
+            parameter.Add(new($"@Position{position}", (byte)(position + 1)));
+            parameter.Add(new($"@Label{position}", label.Text));
+            parameter.Add(new($"@Faltschluessel{position}", label.Faltschluessel));
+        }
+
+        await transaktion.FuehreAusAsync(FuegeLabelsEin + string.Join(",\n", zeilen) + ";", parameter, ct);
     }
 
     public async Task NummerEintragenAsync(SqlTransaktion transaktion, Guid id, int kreisId, long nummer, CancellationToken ct)
