@@ -5,11 +5,11 @@ namespace KanbanE.BL.Personen.Verzeichnis;
 public sealed class Personensuche(IPersonenverzeichnis verzeichnis)
 {
     private const int HoechsteTrefferzahl = 20;
-    private const int KleinsteSuchlaenge = 1;
 
     public async Task<Personensuchergebnis> SucheAsync(Abfragewert q, CancellationToken ct)
     {
-        var suchtext = PruefeSuchtext(q);
+        var gelesenSuchtext = Suchtext.Lies(q, Personenlistenpruefung.HoechsteSuchlaenge);
+        var suchtext = (gelesenSuchtext as Suchtextergebnis.Text)?.Wert;
         if (suchtext is null)
         {
             return new Personensuchergebnis.Abgewiesen();
@@ -17,17 +17,6 @@ public sealed class Personensuche(IPersonenverzeichnis verzeichnis)
 
         var gelesen = await verzeichnis.SucheAsync(suchtext, HoechsteTrefferzahl + 1, ct);
         return BildeErgebnis(gelesen);
-    }
-
-    private static string? PruefeSuchtext(Abfragewert q)
-    {
-        var istGenauEinWert = !q.KommtMehrfach && q.Text is not null;
-        if (!istGenauEinWert)
-        {
-            return null;
-        }
-
-        return Personensuchtext.Bereinige(q.Text!, KleinsteSuchlaenge);
     }
 
     private static Personensuchergebnis.Gesucht BildeErgebnis(Personensuchzeilen gelesen)

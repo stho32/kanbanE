@@ -207,7 +207,7 @@ public class EineSeiteBenutzerImBrowserTests
 
         foreach (var (altlink, gesendet) in new[]
         {
-            ("#/personen?q=" + ueberlang, "q=" + ueberlang), ("#/personen?q=a%0Ab", "q=a%0Ab"), ("#/personen?q=%0A", "q=%0A"),
+            ("#/personen?q=" + ueberlang, "q=" + ueberlang), ("#/personen?q=a%0Ab", "q=a%0Ab"),
             ("#/personen?art=agent&q=" + ueberlang, "q=" + ueberlang)
         })
         {
@@ -244,7 +244,7 @@ public class EineSeiteBenutzerImBrowserTests
 
         foreach (var (altlink, gesendet) in new[]
         {
-            ("#/personen?q=" + ueberlang, "q=" + ueberlang), ("#/personen?q=a%0Ab", "q=a%0Ab"), ("#/personen?q=%0A", "q=%0A"),
+            ("#/personen?q=" + ueberlang, "q=" + ueberlang), ("#/personen?q=a%0Ab", "q=a%0Ab"),
             ("#/personen?art=agent&q=" + ueberlang, "q=" + ueberlang)
         })
         {

@@ -108,7 +108,7 @@ public class PersonenSuchenApiTests
         var emoji = "%F0%9F%98%80";
         string[] ungueltig = ["", "?q=", "?q=%20", "?q=%09", "?q=%0A", "?q=%C2%A0", "?q=%E3%80%80", "?q=" + new string('a', 65),
             "?q=" + string.Concat(Enumerable.Repeat(emoji, 33)), "?q=j&q=k", "?q=j&Q=k", "?q=j&q=", "?q=%00", "?q=a%01", "?q=%1B", "?q=a%7F",
-            "?q=a%C2%85", "?q=" + marke + new string('x', 60)];
+            "?q=a%C2%85b", "?q=" + marke + new string('x', 60)];
         string[] gueltig = ["?q=%20J%20", "?q=" + new string('a', 64), "?q=" + string.Concat(Enumerable.Repeat(emoji, 32)), "?q=" + marke,
             "?q=j&art=agent&seite=2&proSeite=100&limit=500&top=1000&alle=1&mehr=1&anmeldename=x"];
 

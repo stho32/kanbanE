@@ -91,9 +91,9 @@ public class PersonenAuflistenApiTests
         (string Abfrage, string Code)[] ungueltig =
         [
             ("?q=" + new string('a', 65), "lesen.suche-ungueltig"), ("?q=" + string.Concat(Enumerable.Repeat(emoji, 33)), "lesen.suche-ungueltig"),
-            ("?q=a%00b", "lesen.suche-ungueltig"), ("?q=%01", "lesen.suche-ungueltig"), ("?q=%0A", "lesen.suche-ungueltig"),
-            ("?q=%0D", "lesen.suche-ungueltig"), ("?q=%1B", "lesen.suche-ungueltig"), ("?q=%7F", "lesen.suche-ungueltig"),
-            ("?q=%C2%85", "lesen.suche-ungueltig"), ("?q=a&q=b", "lesen.suche-ungueltig"), ("?q=a&Q=b", "lesen.suche-ungueltig"),
+            ("?q=a%00b", "lesen.suche-ungueltig"), ("?q=%01", "lesen.suche-ungueltig"),
+            ("?q=a%0Db", "lesen.suche-ungueltig"), ("?q=%1B", "lesen.suche-ungueltig"), ("?q=%7F", "lesen.suche-ungueltig"),
+            ("?q=a%C2%85b", "lesen.suche-ungueltig"), ("?q=a&q=b", "lesen.suche-ungueltig"), ("?q=a&Q=b", "lesen.suche-ungueltig"),
             ("?q=a&q=", "lesen.suche-ungueltig"), ("?q=" + marke + new string('x', 60), "lesen.suche-ungueltig"),
             ("?art=Human", "lesen.art-ungueltig"), ("?art=AGENT", "lesen.art-ungueltig"), ("?art=%20agent", "lesen.art-ungueltig"),
             ("?art=", "lesen.art-ungueltig"), ("?art=agent,human", "lesen.art-ungueltig"), ("?art=human&art=agent", "lesen.art-ungueltig"),
@@ -141,6 +141,28 @@ public class PersonenAuflistenApiTests
         Assert.That(roh.Where(EnthaeltMarke), Is.Empty, "weder Suchtext noch Art stehen im Protokoll");
         Assert.That(verzeichnis.GesendeteAnfragen.Count(anfrage => anfrage.Pfad.Contains(marke, StringComparison.Ordinal)), Is.EqualTo(3),
             "Positivkontrolle: die Marke stand in den gesendeten Anfragen");
+    }
+
+    [Test]
+    public async Task Wenn_Personen_nur_mit_Randleerraum_gesucht_werden_dann_liest_die_Liste_alle_und_die_Suche_weist_ab()
+    {
+        await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verzeichnis.Gegeben45PersonenAsync();
+        var (keyVonMi, _) = await verzeichnis.GegebenKeysVonMiUndDemSuperadminAsync();
+        var alle = await verzeichnis.WennMitKeyDieListeGelesenWirdAsync(keyVonMi);
+        Assert.That(PersonenApi.Zahl(alle, "gesamt"), Is.EqualTo(45));
+
+        foreach (var leer in new[] { "", "%09", "%0A", "%20%0A%20", "%0D", "%C2%85" })
+        {
+            var abfrage = $"?q={leer}";
+            var liste = await verzeichnis.WennMitKeyDieListeGelesenWirdAsync(keyVonMi, abfrage);
+            var suche = await verzeichnis.WennMitKeyGesuchtWirdAsync(keyVonMi, abfrage);
+            Assert.That((liste.Status, liste.Inhalt), Is.EqualTo((200, alle.Inhalt)), abfrage);
+            Assert.That((suche.Status, PersonenApi.Fehlercode(suche)), Is.EqualTo((400, "lesen.suche-ungueltig")), abfrage);
+        }
+
+        var imhof = await verzeichnis.WennDerSuperadminDieListeLiestAsync("?q=%09imhof%20");
+        Assert.That(Kuerzel(imhof), Is.EqualTo(new[] { "mi" }));
     }
 
     [Test]

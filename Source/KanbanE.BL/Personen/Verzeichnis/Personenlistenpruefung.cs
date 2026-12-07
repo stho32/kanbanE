@@ -7,13 +7,14 @@ public static class Personenlistenpruefung
     private const int VorgabeSeite = 1;
     private const int VorgabeProSeite = 40;
     private const int HoechsteProSeite = 100;
-    private const int KleinsteSuchlaenge = 0;
+    internal const int HoechsteSuchlaenge = 64;
     private const string Mensch = "human";
     private const string Agent = "agent";
 
     public static Personenlistenpruefergebnis Pruefe(Abfragewert q, Abfragewert art, Abfragewert filter, Abfragewert seite, Abfragewert proSeite)
     {
-        var suchtext = LiesSuchtext(q);
+        var suche = Suchtext.Lies(q, HoechsteSuchlaenge);
+        var suchtext = suche.AlsOptionalerFilter();
         if (suchtext is null)
         {
             return Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Suche);
@@ -89,20 +90,5 @@ public static class Personenlistenpruefung
         }
 
         return Personenfiltercodes.Lies(filter.Text);
-    }
-
-    private static string? LiesSuchtext(Abfragewert q)
-    {
-        if (q.KommtMehrfach)
-        {
-            return null;
-        }
-
-        if (q.Text is null)
-        {
-            return "";
-        }
-
-        return Personensuchtext.Bereinige(q.Text, KleinsteSuchlaenge);
     }
 }

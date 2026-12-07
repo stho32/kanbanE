@@ -28,6 +28,7 @@ public sealed class PersonensucheTests
 
     [TestCase(" J ", "J")]
     [TestCase("jb", "jb")]
+    [TestCase("a\u0085", "a")]
     public async Task Wenn_der_suchtext_1_bis_64_einheiten_hat_dann_wird_er_getrimmt_gesucht(string roh, string erwartet)
     {
         var verzeichnis = new ZaehlendesPersonenverzeichnis();
@@ -56,7 +57,7 @@ public sealed class PersonensucheTests
     [TestCase("\u00a0")]
     [TestCase("\u3000")]
     [TestCase("a\u0000")]
-    [TestCase("a\u0085")]
+    [TestCase("a\u0085b")]
     public async Task Wenn_der_suchtext_fehlt_leer_leerraum_oder_steuerzeichen_ist_dann_abgewiesen_ohne_lesen(string? roh)
     {
         var verzeichnis = new ZaehlendesPersonenverzeichnis();
