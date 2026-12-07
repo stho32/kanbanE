@@ -49,6 +49,35 @@ public sealed partial class LeseformregelnTests
         Assert.That(funde, Is.Empty, "Suchtext.Lies ist die einzige Zeichen- und Randprüfung der Lesewege.");
     }
 
+    [Test]
+    public void R12_der_Browser_hat_eine_Adressregel_fuer_Seite_und_Suchtext()
+    {
+        var quelle = Quelltext.Finde();
+        var wurzel = Path.Combine(quelle.Wurzel.FullName, "KanbanE.Web", "wwwroot");
+        var adressregel = Adressregelmuster();
+        var funde = new List<string>();
+        foreach (var datei in Directory.EnumerateFiles(wurzel, "*.js"))
+        {
+            var name = Path.GetFileName(datei);
+            // Schreibprüfungen für Herkunft und Teilaufgaben sind keine Adressleser.
+            if (name is "maske-bausteine.js" or "aufgabe-herkunft.js" or "aufgabe-teilaufgaben.js")
+            {
+                continue;
+            }
+
+            var zeilen = File.ReadAllLines(datei);
+            for (var index = 0; index < zeilen.Length; index++)
+            {
+                if (adressregel.IsMatch(zeilen[index]))
+                {
+                    funde.Add($"{name}:{index + 1}: {zeilen[index].Trim()}");
+                }
+            }
+        }
+
+        Assert.That(funde, Is.Empty, "Adresswerte nur über maske-bausteine.js prüfen.");
+    }
+
     [TestCase("var ok = int.TryParse(limit.Text, NumberStyles.None, CultureInfo.InvariantCulture, out _);", true)]
     [TestCase("public record Lesewert(string? Text, bool KommtMehrfach);", true)]
     [TestCase("var seite = kontext.Request.Query[\"seite\"].ToString();", true)]
@@ -89,4 +118,7 @@ public sealed partial class LeseformregelnTests
 
     [GeneratedRegex(@"(?:\b(?:char|Char|Rune)\s*\.\s*IsControl\b|\.\s*Trim(?:Start|End)?\s*\()")]
     private static partial Regex Suchtextpruefung();
+
+    [GeneratedRegex(@"(?:/\^\[1-9\]|\\p\{Cc\})")]
+    private static partial Regex Adressregelmuster();
 }
