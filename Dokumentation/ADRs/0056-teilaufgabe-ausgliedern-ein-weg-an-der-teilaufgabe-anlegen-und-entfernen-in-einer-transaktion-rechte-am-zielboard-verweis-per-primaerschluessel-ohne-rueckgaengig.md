@@ -137,3 +137,10 @@ Es ist Monate später schiefgegangen.
 - [ ] ADR-0055 und A00103 beim Zusammenführen der Zweige um Verweise auf diese ADR ergänzen (gehört in #211).
 - [ ] Gestalter: D0011 um Zeilenmenü, Hinweis und Rückverweis ergänzen.
 - [ ] Angriffsmatrix durch den security-reviewer vor dem Bau.
+
+## Ergänzung 2026-12-07 (nach #211, Karte #234)
+
+Grundlage: Lauf 211-architekt-1 (Wortlaut), Lauf 234-planer-2 (Bedarf 1). Der Text oben bleibt stehen; die Festlegungen 5, 8 und 11 gelten ab hier in dieser Fassung.
+
+- **Festlegung 11 (ersetzt, Reihenfolge).** Der Entfernen-Schritt von #211 (nimmt `SqlTransaktion`, ohne Sperre und Rechteprüfung) steht vor dem Weg dieser Karte auf `main`; `neueAufgabeId` im Wert von `teilaufgabe.entfernt` und die Weigerung beim Wiederherstellen (`409 teilaufgabe.ausgegliedert`) baut diese Karte selbst, vor dem Weg. Anlegen als Schritt, Tabelle und Lesewert sind davon unabhängig. Grund: ohne Erzeuger in #211 wären beide toter, ungeprüfter Code.
+- **Festlegungen 5 und 8 (ergänzt, Ereigniswert).** Der Wert von `teilaufgabe.entfernt` trägt keine `position`: Ereignisse mit `position` im Wert sind im Haus verboten (ADR-0049 Festlegung 5, Angriffsmatrix-I0104 O6/H1). Die Stelle läuft über `nach` (Kennung des nächsten nicht mit entfernten Vorgängers) und die Nummernreihenfolge der Zeilen (ADR-0055). Neue Ereignisarten sind im Abtasttest `EreignisinhalteTests` einzutragen. Inhaltlich bleibt Festlegung 5 (Schritt ohne Sperre und Recht, 409 `teilaufgabe.ausgegliedert`).
