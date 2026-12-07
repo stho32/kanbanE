@@ -10,6 +10,7 @@ using KanbanE.BL.Benutzer.Aendern;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Benutzer.Neusetzen;
+using KanbanE.BL.Benutzerverwaltung.Anmeldungseinrichten;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.IntegrationTests.Benutzer.Anlegen;
@@ -41,7 +42,7 @@ public sealed class EreignisinhalteTests
         await using var welt = await Rechtewelt.AnlegenAsync();
         var verbindung = welt.Verbindung;
         await Datenbank.FuehreAusAsync(verbindung,
-            "INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm) VALUES (N'kd', N'kanbanD-Agent', 2, SYSDATETIMEOFFSET());");
+            "INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm) VALUES (N'kd', N'kanbanD-Agent', 2, SYSDATETIMEOFFSET()), (N'hm', N'Hanna Mensch', 1, SYSDATETIMEOFFSET());");
         var kd = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'kd';"))!;
         var verteiler = new AufzeichnenderVerteiler(verbindung);
         var repository = new BenutzerRepository(verbindung);
@@ -84,6 +85,8 @@ public sealed class EreignisinhalteTests
             [new Teilaufgabenkennung(zweiteTeilaufgabe)]);
         var ab = await new BenutzerAnlegen(repository, new GestelltesPasswortverfahren(), welt.Uhr)
             .AnlegenAsync(welt.Sa, new Benutzerrohangaben("anmeldung-ab2", "ab2", "Anna Berg", "Marke-7f3a-Passwort"));
+        var eingerichtet = await new AnmeldungEinrichten(verbindung, new GestelltesPasswortverfahren(), new Fehlversuchsbremse(welt.Uhr), welt.Uhr)
+            .AusfuehrenAsync(welt.Sa, "hm", "anmeldung-hm", "Marke-7f3a-Passwort", default);
         var setzen = new RechtSetzen(verbindung, welt.Uhr, verteiler);
         var gewaehrt = await setzen.AusfuehrenAsync(welt.Sa, "planung", "ab2", Koerper("eingeladen"), default);
         var geaendert = await setzen.AusfuehrenAsync(welt.Sa, "planung", "ab2", Koerper("bearbeiten"), default);
@@ -97,6 +100,7 @@ public sealed class EreignisinhalteTests
 
         Assert.That(anlage, Is.TypeOf<Aufgabenanlageergebnis.AufgabeAngelegt>());
         Assert.That(ab.Ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
+        Assert.That(eingerichtet, Is.TypeOf<Anmeldungseinrichtung.Eingerichtet>());
         Assert.That(gewaehrt, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(geaendert, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
         Assert.That(entzogen, Is.TypeOf<Entzugsergebnis.Entzogen>());
@@ -112,7 +116,7 @@ public sealed class EreignisinhalteTests
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "benutzer.angelegt", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "aufgabe.angelegt", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
             "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
@@ -130,6 +134,8 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Where(wert => wert.Art == "board.angelegt").Select(wert => wert.Json),
             Is.EqualTo(new[] { """{"titel":"Planung"}""", """{"titel":"Entwicklung"}""" }));
         Assert.That(werte.Single(wert => wert.Art == "benutzer.angelegt").Json, Is.EqualTo("{}"));
+        Assert.That(werte.Single(wert => wert.Art == "benutzer.anmeldung-eingerichtet").Json, Is.EqualTo("{\"wiedereingerichtet\":false}"),
+            "Ersteinrichtung: nur das Merkmal, nie Kürzel, Anmeldename, Name oder Hash (Angriffsmatrix I0206 H1)");
         var kdId = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Anwendung WHERE Kuerzel = 'kd';"))!;
         Assert.That(werte.Where(wert => wert.Art == "aufgabe.herkunft").Select(wert => wert.Json),
             Is.EqualTo(new[] { $"{{\"anwendungId\":{kdId},\"verweis\":\"I0007\"}}", $"{{\"anwendungId\":{kdId},\"verweis\":\"I0007\"}}" }),

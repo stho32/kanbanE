@@ -28,6 +28,11 @@ public static class Instanzrecht
     // und nutzt den Wert für Feld, Suche und Abfrage der Anmeldungen gemeinsam.
     public static bool DarfAnmeldungenSehen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 
+    // Eine Anmeldung für einen abgebildeten Menschen richtet nur der Superadmin mit Sitzung ein, nie ein Key, auch nicht der des Superadmins
+    // (R00059, Angriffsmatrix I0206 A3). GET /api/wer meldet dasselbe Prädikat als darfBenutzerVerwalten: die Oberfläche bietet nichts an,
+    // was der Weg mit 403 abweist. Der Server entscheidet bei jedem Aufruf neu; die Anzeige ist keine Kontrolle.
+    public static bool DarfAnmeldungEinrichten(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
+
     public static bool DarfKlassenvorgabePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
 
     public static bool DarfAnwendungsregisterPflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin;
