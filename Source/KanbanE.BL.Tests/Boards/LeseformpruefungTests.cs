@@ -17,9 +17,9 @@ public sealed class LeseformpruefungTests
 
     [TestCase("a")]
     [TestCase("🚀")]
-    public void Wenn_der_Suchtext_genau_100_Codepunkte_hat_dann_ist_er_gueltig_und_mit_101_nicht(string zeichen)
+    public void Wenn_der_Suchtext_genau_100_UTF16_Einheiten_hat_dann_ist_er_gueltig_und_darueber_nicht(string zeichen)
     {
-        var hundert = string.Concat(Enumerable.Repeat(zeichen, 100));
+        var hundert = string.Concat(Enumerable.Repeat(zeichen, 100 / zeichen.Length));
 
         var gueltig = PruefeAuswahl(null, "2", "20", hundert);
         var ungueltig = PruefeAuswahl(null, "2", "20", hundert + zeichen);
@@ -29,13 +29,20 @@ public sealed class LeseformpruefungTests
     }
 
     [TestCase("ent")]
-    [TestCase("")]
-    [TestCase(" \t ")]
     public void Wenn_Sortierung_und_q_uebergeben_werden_dann_wird_die_Form_abgelehnt(string text)
     {
         var form = PruefeAuswahl("zuletzt", null, null, text);
 
         Assert.That(form, Is.EqualTo(new LeseformUngueltig(Leseformgrund.SortierungMitSuche)));
+    }
+
+    [TestCase("")]
+    [TestCase(" \t ")]
+    public void Wenn_Sortierung_mit_leerem_Suchtext_kommt_dann_gilt_zuletzt_benutzt(string text)
+    {
+        var form = PruefeAuswahl("zuletzt", null, null, text);
+
+        Assert.That(form, Is.EqualTo(new Boardauswahlform(1, 40)));
     }
 
     [Test]

@@ -46,20 +46,15 @@ public static class Leseformpruefung
 
     public static Leseformergebnis PruefeBoardauswahl(Abfragewert sortierung, Abfragewert seite, Abfragewert proSeite, Abfragewert q)
     {
-        if (q.KommtMehrfach)
-        {
-            return new LeseformUngueltig(Leseformgrund.Suche);
-        }
-
-        var suchtext = q.Text?.Trim();
         const int hoechsteSuchlaenge = 100;
-        var suchlaenge = suchtext?.EnumerateRunes().Count() ?? 0;
-        if (suchlaenge > hoechsteSuchlaenge)
+        var suche = Suchtext.Lies(q, hoechsteSuchlaenge);
+        if (suche is Suchtextergebnis.Ungueltig)
         {
             return new LeseformUngueltig(Leseformgrund.Suche);
         }
 
-        var sortierfehler = PruefeSortierung(sortierung, q.Text);
+        var hatSuchtext = suche is Suchtextergebnis.Text;
+        var sortierfehler = PruefeSortierung(sortierung, hatSuchtext);
         if (sortierfehler is not null)
         {
             return sortierfehler;
@@ -77,10 +72,10 @@ public static class Leseformpruefung
             return new LeseformUngueltig(Leseformgrund.ProSeite);
         }
 
-        return BildeBoardauswahlform(suchtext, suchlaenge, (int)seitennummer.Value, (int)seitengroesse.Value);
+        return BildeBoardauswahlform(suche, (int)seitennummer.Value, (int)seitengroesse.Value);
     }
 
-    private static LeseformUngueltig? PruefeSortierung(Abfragewert sortierung, string? q)
+    private static LeseformUngueltig? PruefeSortierung(Abfragewert sortierung, bool hatSuchtext)
     {
         if (sortierung.KommtMehrfach)
         {
@@ -91,7 +86,7 @@ public static class Leseformpruefung
         {
             return null;
         }
-        if (q is not null)
+        if (hatSuchtext)
         {
             return new LeseformUngueltig(Leseformgrund.SortierungMitSuche);
         }
@@ -105,13 +100,13 @@ public static class Leseformpruefung
         return null;
     }
 
-    private static Leseformergebnis BildeBoardauswahlform(string? suchtext, int suchlaenge, int seite, int proSeite)
+    private static Leseformergebnis BildeBoardauswahlform(Suchtextergebnis suche, int seite, int proSeite)
     {
-        if (suchtext is null or "")
+        return suche switch
         {
-            return new Boardauswahlform(seite, proSeite);
-        }
-
-        return new Suchform(suchtext, suchlaenge, seite, proSeite);
+            Suchtextergebnis.Text text => new Suchform(text.Wert, text.Laenge, seite, proSeite),
+            Suchtextergebnis.Leer or Suchtextergebnis.Fehlt => new Boardauswahlform(seite, proSeite),
+            _ => throw new InvalidOperationException("Nur eine gültige Suche ergibt eine Boardauswahl.")
+        };
     }
 }

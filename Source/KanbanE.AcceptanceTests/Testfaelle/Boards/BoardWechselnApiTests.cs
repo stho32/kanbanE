@@ -100,7 +100,7 @@ public sealed class BoardWechselnApiTests
     {
         await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
         var mi = await fall.MiAsync();
-        var hundert = string.Concat(Enumerable.Repeat(zeichen, 100));
+        var hundert = string.Concat(Enumerable.Repeat(zeichen, 100 / zeichen.Length));
 
         var gueltig = await fall.WennNachBoardsGesuchtWirdAsync(hundert, mi);
         var zuLang = await fall.WennNachBoardsGesuchtWirdAsync(hundert + zeichen, mi);
@@ -113,6 +113,30 @@ public sealed class BoardWechselnApiTests
         Assert.That(mitSortierung.Status, Is.EqualTo(400), mitSortierung.Inhalt);
         Assert.That(mitSortierung.Inhalt, Is.EqualTo("{\"fehler\":\"lesen.sortierung-mit-suche\"}"));
         Assert.That(ohneSitzung.Status, Is.EqualTo(401), ohneSitzung.Inhalt);
+    }
+
+    [Test]
+    public async Task Wenn_Randleerraum_gekuerzt_wird_dann_gilt_eine_leere_Boardsuche_wie_keine_und_Steuerzeichen_innen_sind_ungueltig()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiHatEntwicklungAngelegtAsync();
+        var mi = await fall.MiAsync();
+        var gemerkt = await fall.WennEinBoardAlsBenutztGemerktWirdAsync("entwicklung", mi);
+        Assert.That(gemerkt.Status, Is.EqualTo(204), gemerkt.Inhalt);
+
+        var ohneSuche = await fall.WennDieAuswahlGelesenWirdAsync(mi, "?sortierung=zuletzt");
+        var nachTrimmen = await fall.WennDieAuswahlGelesenWirdAsync(mi, "?q=%09Entw%20");
+        BoardAnsehen.DannFindetDieSuche(ohneSuche, "entwicklung");
+        BoardAnsehen.DannFindetDieSuche(nachTrimmen, "entwicklung");
+        foreach (var abfrage in new[] { "?sortierung=zuletzt&q=", "?sortierung=zuletzt&q=%20" })
+        {
+            var leer = await fall.WennDieAuswahlGelesenWirdAsync(mi, abfrage);
+            Assert.That((leer.Status, leer.Inhalt), Is.EqualTo((200, ohneSuche.Inhalt)), abfrage);
+        }
+
+        foreach (var abfrage in new[] { "?q=a%09b", "?q=a%0Ab", "?q=a%07b" })
+        {
+            PruefeFormfehler(await fall.WennDieAuswahlGelesenWirdAsync(mi, abfrage), "suche");
+        }
     }
 
     [Test]

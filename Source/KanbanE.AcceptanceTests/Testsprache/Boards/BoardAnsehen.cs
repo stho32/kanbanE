@@ -180,6 +180,8 @@ internal sealed class BoardAnsehen(AnmeldenUndAbmelden anmeldung) : IAsyncDispos
 
     public Task<Apiantwort> WennDieAuswahlGelesenWirdAsync(string? cookie, string abfrage) => Api.LiesAuswahlAsync(cookie, abfrage);
 
+    public Task<Apiantwort> WennEinBoardAlsBenutztGemerktWirdAsync(string slug, string cookie) => Api.MerkeAsync(slug, cookie);
+
     public Task<Apiantwort> WennNachBoardsGesuchtWirdAsync(string text, string? cookie, bool mitSortierung = false) =>
         Api.SucheAsync(text, cookie, mitSortierung);
 

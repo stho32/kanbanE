@@ -26,8 +26,8 @@ internal static class Boardleseendpunkt
         Func<HttpContext, string, int, Task<IResult>> liesSeite = (kontext, slug, id) => LiesSeiteAsync(kontext, slug, id, seiten);
         Func<HttpContext, string, Task<IResult>> merke = (kontext, slug) => MerkeAsync(kontext, slug, merken);
         app.MapGet(Pfad, liesSammlung).Beschreibe("Liest eine Seite der sichtbaren Boards, optional passend zur Suche.")
-            .Abfrage("sortierung", "Erlaubt ist „zuletzt“. Nicht zusammen mit q verwenden.")
-            .Abfrage("q", "Suchtext mit bis zu 100 Unicode-Zeichen nach dem Entfernen von Leerraum am Rand.")
+            .Abfrage("sortierung", "Erlaubt ist „zuletzt“. Nicht zusammen mit einem nicht leeren Suchtext verwenden.")
+            .Abfrage("q", "Suchtext mit bis zu 100 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen.")
             .Abfragezahl("seite", "Seitennummer ab 1 (Vorgabe 1).")
             .Abfragezahl("proSeite", "1 bis 100 Boards je Seite (Vorgabe 40).")
             .Produces<Boardauswahlantwort>()
