@@ -237,12 +237,12 @@ public class VerwaisteBoardsInDerListeApiTests
         await using var verzeichnis = await DieSechsPersonen.GegebenMitVerwaistenBoardsAsync();
         var (keyVonMi, _) = await verzeichnis.GegebenKeysVonMiUndDemSuperadminAsync();
 
-        var antwort = await verzeichnis.WennDerSuperadminDieListeLiestAsync("?q=Altsystem%0A");
+        var antwort = await verzeichnis.WennDerSuperadminDieListeLiestAsync("?q=Altsystem%0AArchiv");
         await verzeichnis.WennDerSuperadminDieListeLiestAsync("?q=lind");
         await verzeichnis.WennMiDieListeLiestAsync("?q=lind");
         var protokoll = await verzeichnis.ProtokollNachAsync("personen.gelesen", 2);
 
-        Assert.That(antwort.Status, Is.EqualTo(400), "ein Zeilenumbruch im Suchtext ist ungültig");
+        Assert.That(antwort.Status, Is.EqualTo(400), "ein Zeilenumbruch im Inneren des Suchtexts ist ungültig");
         var gelesen = protokoll.Where(zeile => zeile.Ereignis == "personen.gelesen").ToList();
         Assert.That(gelesen.Select(zeile => zeile.Text("abfragen")), Is.EqualTo(new[] { "4", "2" }), "Superadmin 4 (zwei der Seite, Anmeldungen, Boards), mi 2");
         foreach (var zeile in gelesen)

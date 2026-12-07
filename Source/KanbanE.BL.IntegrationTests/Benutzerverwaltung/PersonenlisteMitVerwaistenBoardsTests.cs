@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Bremse;
 using KanbanE.BL.Benutzerverwaltung;
@@ -177,7 +178,8 @@ public sealed class PersonenlisteMitVerwaistenBoardsTests
     {
         var lesen = new PersonenlisteLesen(new PersonenLesen(new PersonenverzeichnisRepository(welt.Verbindung)), new AnmeldungsverzeichnisRepository(welt.Verbindung),
             new VerwaisteBoardsRepository(welt.Verbindung));
-        var ergebnis = await lesen.AusfuehrenAsync(aufrufer, Lesewert.Aus([suchtext]), Lesewert.Aus([]), Lesewert.Aus([]), Lesewert.Aus([]), Lesewert.Aus([proSeite]), default);
+        var ergebnis = await lesen.AusfuehrenAsync(aufrufer, Abfragewert.Aus([suchtext]), Abfragewert.Aus([]), Abfragewert.Aus([]),
+            Abfragewert.Aus([]), Abfragewert.Aus([proSeite]), default);
         return Gelesen.Aus(ergebnis);
     }
 

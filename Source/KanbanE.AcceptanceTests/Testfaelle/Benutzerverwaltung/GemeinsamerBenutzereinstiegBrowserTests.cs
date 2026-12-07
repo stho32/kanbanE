@@ -31,7 +31,7 @@ public sealed class GemeinsamerBenutzereinstiegBrowserTests
     [TestCase("bauer", "bauer", "Jonas Bauer")]
     [TestCase("bauer&q=mi", "", "Superadmin")]
     [TestCase("bauer&%71=mi", "", "Superadmin")]
-    [TestCase("%0Abauer", "", "Superadmin")]
+    [TestCase("bau%0Aer", "", "Superadmin")]
     [TestCase("%FF", "", "Superadmin")]
     public async Task Wenn_ein_altes_Lesezeichen_geoeffnet_wird_dann_ersetzt_die_Weiterleitung_den_Eintrag_ohne_Suchtext(string q, string erwartet, string name)
     {
