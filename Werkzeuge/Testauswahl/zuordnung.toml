@@ -155,7 +155,7 @@ muster = "Source/KanbanE.Web/wwwroot/benutzer-mit-art.js"
 wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
-direkt = ["BenutzerMitArtImBrowserTests", "BenutzerMitArtApiTests"]
+direkt = ["BenutzerMitArtImBrowserTests", "BenutzerMitArtApiTests", "PersonenImBrowserTests", "BenutzerverwaltungBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/benutzer-*"
 wirkung = "thema"
@@ -259,7 +259,19 @@ muster = "Source/KanbanE.Web/wwwroot/personen.*"
 wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
-direkt = ["EineSeiteBenutzerImBrowserTests", "PersonenImBrowserTests", "PersonZustandImBrowserTests", "BenutzerMitArtImBrowserTests"]
+direkt = [
+    "EineSeiteBenutzerImBrowserTests", "PersonenImBrowserTests", "PersonZustandImBrowserTests",
+    "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests", "GemeinsamerBenutzereinstiegBrowserTests",
+]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/personen-verwaltung.js"
+wirkung = "thema"
+thema = "Benutzerverwaltung"
+flaeche = "browser"
+direkt = [
+    "PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests",
+    "GemeinsamerBenutzereinstiegBrowserTests", "ZeilenverwaltungImBrowserTests",
+]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/fremdtext.js"
 wirkung = "thema"
@@ -490,7 +502,10 @@ direkt = ["FeldrandKontrastTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/index.html"
 wirkung = "stichprobe"
-direkt = ["LizenzverweisTests", "RueckwegImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests"]
+direkt = [
+    "LizenzverweisTests", "RueckwegImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests",
+    "PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests", "GemeinsamerBenutzereinstiegBrowserTests",
+]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/fonts/**"
 wirkung = "stichprobe"

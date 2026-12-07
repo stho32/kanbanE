@@ -17,6 +17,30 @@ direkt = ["PasswortNeuSetzenBrowserTests", "PersonenImBrowserTests", "BenutzerMi
 ohne_kappung = true
 
 [[fall]]
+name = "Benutzerseite zieht ihre gemeinsamen Browserproben"
+pfade = ["Source/KanbanE.Web/wwwroot/personen.js"]
+direkt = ["PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests", "GemeinsamerBenutzereinstiegBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Zeilenverwaltung zieht ihre Browserproben"
+pfade = ["Source/KanbanE.Web/wwwroot/personen-verwaltung.js"]
+direkt = ["PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests", "GemeinsamerBenutzereinstiegBrowserTests", "ZeilenverwaltungImBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Startseiten-Markup zieht die Browserproben der gemeinsamen Benutzerseite"
+pfade = ["Source/KanbanE.Web/wwwroot/index.html"]
+direkt = ["PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests", "GemeinsamerBenutzereinstiegBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
+name = "Gemeinsamer Anlegedialog zieht die Fehlercode-Browserproben beider Anlegewege"
+pfade = ["Source/KanbanE.Web/wwwroot/benutzer-mit-art.js"]
+direkt = ["PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests"]
+ohne_kappung = true
+
+[[fall]]
 name = "Board-Wechsel"
 pfade = ["Source/KanbanE.Web/wwwroot/board-wechsel.js"]
 erwartet = ["BoardWechselnImBrowserTests", "BoardsucheTests", "AufgabeAnlegenProtokollTests"]
