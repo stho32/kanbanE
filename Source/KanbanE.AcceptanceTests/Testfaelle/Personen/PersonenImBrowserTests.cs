@@ -207,6 +207,46 @@ public class PersonenImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_eine_spaete_Seite_als_Lesezeichen_kommt_dann_fragt_der_Browser_genau_diese_Seite_an()
+    {
+        await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verzeichnis.Gegeben45PersonenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
+
+        foreach (var seite in new[] { 2147483647, 1001 })
+        {
+            var abrufe = await maske.SammleListenabrufeAsync(async () =>
+            {
+                await maske.OeffneAdresseAsync($"#/benutzer?seite={seite}");
+                await Expect(maske.Ausserhalb).ToHaveTextAsync($"Seite {seite} gibt es nicht. Es gibt 2 Seiten.");
+            });
+            Assert.That(abrufe, Has.Count.EqualTo(1));
+            Assert.That(abrufe[0], Does.Contain($"seite={seite}&"));
+            await Expect(maske.ZurLetztenSeite).ToBeVisibleAsync();
+        }
+
+        foreach (var ungueltig in new[] { "2147483648", "01", "%2B1", "2&seite=3" })
+        {
+            var abrufe = await maske.SammleListenabrufeAsync(async () =>
+            {
+                await maske.OeffneAdresseAsync($"#/benutzer?seite={ungueltig}");
+                await maske.ErwarteAdresseMitEndeAsync("#/benutzer");
+                await Expect(maske.Zeilen).ToHaveCountAsync(40);
+                await Expect(maske.Ladefehler).ToBeHiddenAsync();
+            });
+            Assert.That(abrufe, Has.Count.EqualTo(1));
+            Assert.That(abrufe[0], Does.Contain("seite=1&"));
+        }
+
+        await maske.OeffneAdresseAsync("#/personen?seite=1001");
+        await maske.ErwarteAdresseMitEndeAsync("#/benutzer");
+        await Expect(maske.Zeilen).ToHaveCountAsync(40);
+    }
+
+    [Test]
     public async Task Wenn_die_adresse_eine_seite_hinter_der_letzten_nennt_dann_steht_ein_hinweis_mit_weg_zur_letzten_seite()
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();

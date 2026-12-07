@@ -162,12 +162,12 @@
     }
 
     if (istAdresseVon(alteRoute)) {
-      const alteWerte = liesAbfrageteil(window.location.hash.slice(alteRoute.length + 1));
-      return { ...stand, filter: filterAusAlterArt(alteWerte.get("art")), seitennummer: 1 };
+      const adresse = liesAdresswerte(alteRoute);
+      return { ...stand, filter: filterAusAlterArt(adresse.werte.get("art")), seitennummer: 1 };
     }
 
-    const werte = liesAbfrageteil(window.location.hash.slice(route.length + 1));
-    return { ...stand, filter: gueltigerFilter(werte.get("filter")), seitennummer: gueltigeSeite(werte.get("seite")) };
+    const adresse = liesAdresswerte(route);
+    return { ...stand, filter: gueltigerFilter(adresse.werte.get("filter")), seitennummer: adresse.seite };
   }
 
   // Ein Suchtext in der Adresse (alter Link, von Hand geschrieben) wandert in den Speicher; die Adresse wird gleich danach ohne ihn ersetzt.
@@ -176,18 +176,15 @@
   function uebernimmSuchtextAusDerAdresse() {
     const adressroute = routeDerAdresse();
     const istAltlink = adressroute !== route;
-    const abfrageteil = window.location.hash.slice(adressroute.length + 1);
-    const werte = liesAbfrageteil(abfrageteil);
-    if (!werte.has("q") && !istAltlink) {
+    const adresse = liesAdresswerte(adressroute);
+    if (!adresse.werte.has("q") && !istAltlink) {
       return;
     }
 
-    const roherSuchtext = einzelnerText(werte.get("q"));
-    const istUngueltig = roherSuchtext !== "" && gueltigerSuchtext([roherSuchtext]) === "";
-    hatUngueltigenSuchtext = adressroute === alteRoute && istUngueltig;
-    suchtextImSpeicher = roherSuchtext;
-    if (istUngueltig && !hatUngueltigenSuchtext) {
-      suchtextImSpeicher = "";
+    hatUngueltigenSuchtext = adressroute === alteRoute && adresse.abgewiesenerSuchtext !== "";
+    suchtextImSpeicher = adresse.suchtext;
+    if (hatUngueltigenSuchtext) {
+      suchtextImSpeicher = adresse.abgewiesenerSuchtext;
     }
   }
 
@@ -195,55 +192,9 @@
     return [alteRoute, alteVerwaltungsroute, route].find(istAdresseVon) || route;
   }
 
-  function liesAbfrageteil(abfrageteil) {
-    const werte = new Map();
-    for (const paar of abfrageteil.split("&")) {
-      if (paar === "") {
-        continue;
-      }
-
-      const trenner = paar.indexOf("=");
-      let roherName = paar;
-      let roherWert = "";
-      if (trenner >= 0) {
-        roherName = paar.slice(0, trenner);
-        roherWert = paar.slice(trenner + 1);
-      }
-
-      const name = dekodiere(roherName);
-      const bisher = werte.get(name) || [];
-      bisher.push(dekodiere(roherWert));
-      werte.set(name, bisher);
-    }
-
-    return werte;
-  }
-
-  function dekodiere(roherWert) {
-    try {
-      return decodeURIComponent(roherWert.replace(/\+/g, " "));
-    } catch (fehler) {
-      return null;
-    }
-  }
-
-  function einzelnerText(texte) {
-    const istEinText = Array.isArray(texte) && texte.length === 1 && typeof texte[0] === "string";
-    if (!istEinText) {
-      return "";
-    }
-
-    return texte[0];
-  }
-
-  function gueltigerSuchtext(suchtexte) {
-    const istZulaessig = Array.isArray(suchtexte) && suchtexte.length === 1 && typeof suchtexte[0] === "string" &&
-      suchtexte[0].length <= 64 && !/\p{Cc}/u.test(suchtexte[0]);
-    if (!istZulaessig) {
-      return "";
-    }
-
-    return suchtexte[0];
+  function liesAdresswerte(adressroute) {
+    const abfrageteil = window.location.hash.slice(adressroute.length + 1);
+    return bausteine.liesAdresswerte(abfrageteil);
   }
 
   function gueltigerFilter(filter) {
@@ -262,15 +213,6 @@
     }
 
     return "agenten";
-  }
-
-  function gueltigeSeite(seiten) {
-    const istZiffernfolge = Array.isArray(seiten) && seiten.length === 1 && typeof seiten[0] === "string" && /^[1-9][0-9]{0,3}$/.test(seiten[0]);
-    if (!istZiffernfolge || Number(seiten[0]) > 1000) {
-      return 1;
-    }
-
-    return Number(seiten[0]);
   }
 
   // Die Adresse wird aus erlaubten Teilen gebaut und serialisiert, nie aus einer alten Zeichenkette verkettet.
@@ -317,7 +259,8 @@
   // Beim Filterwechsel gilt auch während der Eingabepause der aktuelle Suchtext. Nur der Filter kommt in die Adresse.
   function beiFilter(ereignis) {
     window.clearTimeout(suchzeitgeber);
-    const suchtext = gueltigerSuchtext([element("personen-suchfeld").value]);
+    const suchfeldwert = element("personen-suchfeld").value;
+    const { suchtext } = bausteine.liesAdresssuchtext([suchfeldwert]);
     suchtextImSpeicher = suchtext;
     hatUngueltigenSuchtext = false;
     wechsleAdresse({ suchtext: suchtext, filter: ereignis.currentTarget.dataset.filter, seitennummer: 1 }, true, false);
@@ -346,7 +289,7 @@
       werte.set("filter", stand.filter);
     }
 
-    if (stand.suchtext.trim() !== "" || stand.hatUngueltigenSuchtext) {
+    if (bausteine.kuerzeSuchtextrand(stand.suchtext) !== "" || stand.hatUngueltigenSuchtext) {
       werte.set("q", stand.suchtext);
     }
 

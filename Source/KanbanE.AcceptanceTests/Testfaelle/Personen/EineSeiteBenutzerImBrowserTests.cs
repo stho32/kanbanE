@@ -196,6 +196,42 @@ public class EineSeiteBenutzerImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_ein_Altlink_Randleerraum_traegt_dann_wird_nur_der_gekuerzte_Suchtext_angefragt()
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync(true);
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(6);
+
+        foreach (var (link, suchtext, kuerzel) in new[]
+        {
+            ("#/instanz/benutzer?q=%09bauer", "bauer", "jb"),
+            ("#/personen?q=%09imhof", "imhof", "mi")
+        })
+        {
+            var abrufe = await maske.SammleListenabrufeAsync(async () =>
+            {
+                await maske.OeffneAdresseAsync(link);
+                await Expect(maske.Suchfeld).ToHaveValueAsync(suchtext);
+                await Expect(maske.KuerzelDerZeilen).ToHaveTextAsync(new[] { kuerzel });
+            });
+            Assert.That(abrufe, Has.Count.EqualTo(1));
+            Assert.That(abrufe[0], Does.EndWith($"&q={suchtext}"));
+            Assert.That(maske.Adresse, Does.EndWith("#/benutzer"));
+        }
+
+        foreach (var link in new[] { "#/instanz/benutzer?q=bau%09er", "#/instanz/benutzer?q=bauer&q=jonas", "#/personen?q=%0A" })
+        {
+            await maske.OeffneAdresseAsync(link);
+            await maske.ErwarteAdresseMitEndeAsync("#/benutzer");
+            await Expect(maske.Suchfeld).ToHaveValueAsync("");
+            await Expect(maske.Zeilen).ToHaveCountAsync(6);
+            await Expect(maske.Ladefehler).ToBeHiddenAsync();
+        }
+    }
+
+    [Test]
     public async Task Wenn_ein_alter_link_einen_ungueltigen_suchtext_traegt_dann_geht_er_an_den_server_und_die_seite_zeigt_den_suchfehler_statt_alle()
     {
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
@@ -278,11 +314,16 @@ public class EineSeiteBenutzerImBrowserTests
         await maske.OeffneAdresseAsync("#/benutzer?q=" + ueberlang);
         await Expect(maske.Zeilen).ToHaveCountAsync(6);
 
-        // Positivkontrolle: 64 Einheiten mit Rand-Leerraum bleiben eine gültige Suche (sie geht an den Server und findet nichts), stehen aber nicht in der Adresse.
-        var randleer = " " + new string('q', 62) + " ";
-        await maske.OeffneAdresseAsync("#/personen?q=" + Uri.EscapeDataString(randleer));
-        await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
-        await Expect(maske.Suchfeld).ToHaveValueAsync(randleer);
+        var kanonischerSuchtext = new string('q', 64);
+        var mitRand = Uri.EscapeDataString(" " + kanonischerSuchtext + " ");
+        var abrufeMitKanonischemSuchtext = await maske.SammleListenabrufeAsync(async () =>
+        {
+            await maske.OeffneAdresseAsync("#/personen?q=" + mitRand);
+            await Expect(maske.Leer).ToHaveTextAsync("Keine Personen gefunden.");
+            await Expect(maske.Suchfeld).ToHaveValueAsync(kanonischerSuchtext);
+        });
+        Assert.That(abrufeMitKanonischemSuchtext, Has.Count.EqualTo(1));
+        Assert.That(abrufeMitKanonischemSuchtext[0], Does.EndWith("&q=" + kanonischerSuchtext));
         Assert.That(maske.Adresse, Does.Not.Contain("q=").And.Not.Contain("#/personen"));
         Assert.That(browser.Konsolenfehler, Is.Empty);
     }
