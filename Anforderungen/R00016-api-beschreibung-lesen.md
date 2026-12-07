@@ -201,3 +201,11 @@ Heute antworten die drei Wege der Beschreibung mit 404. Ein Agent der Software F
 **Außerhalb dieser Anforderung:** Schema des API-Keys (I0031), „Ausprobieren“ auf der Seite, typisierte Körper im Lesepfad (Umbau bei Berührung), Aushandlung des Inhalts auf `GET /api`.
 
 **Umfang:** API-Beschreibung lesen (I0033) = 14 Bubbles: 8 Standard (~2h), 6 unklar (2–4h). Rest: 16h klar + 12–24h unklar · Richtwerte (ungemessen).
+
+## Ergänzung 2026-12-07 (PO, #199)
+
+Anlass: Mit dem Weg „Anmeldung einrichten“ (#199) misst `openapi.json` 265 776 Byte (259,6 KiB); vorher 260 969 Byte (99,5 % der Grenze von 256 KiB in „Nicht-funktionale Anforderungen“, Performance). Die Anforderung oben bleibt stehen; ab diesem Datum gilt (Protokoll: `AI-Team/po-entscheidungen.md`, Zeile vom 2026-12-07):
+
+- **Grenze**: `openapi.json` höchstens **320 KiB** statt 256 KiB; `endpunkte` bleibt bei 32 KiB. Begründung: Die Beschreibung wächst mit jedem Weg (rund 5 KB je Weg mit Körper und Fehlerklassen); 256 KiB trugen nur bis zum heutigen Stand. 320 KiB lassen etwa 54 KB Abstand (rund ein Fünftel, etwa zehn weitere Wege) und bleiben eine Schranke, die ein Wachstum außer der Reihe sichtbar macht. Kein Nutzerschaden: das Dokument wird einmal gebaut und danach aus dem Speicher geliefert.
+- **Verworfen**: Kürzen unter 256 KiB (kein Nutzen für Leser, nähme Agenten die Beschreibung je Weg, vgl. „Verworfene Alternativen“); 512 KiB lassen (die Schranke prüfte nichts mehr, 100 % Luft).
+- **Folgen**: Der Test der Beschreibungsprüfung prüft 320 KiB statt 512 KiB (entwickler); ADR-0024 bekommt eine datierte Ergänzung zum Budget (architekt). Wird 320 KiB erreicht, ist das eine Frage an den PO, kein stilles Anheben.
