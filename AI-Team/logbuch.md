@@ -1266,3 +1266,14 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-07 | #199 | Auto-Reviews | ux-reviewer | bestanden | 17 min | opencode · openai/gpt-6.2-sol · Lauf 199-ux-reviewer-1 · 2,26 $ · Karte gesamt 4,52 $ |
 | 2026-12-07 | #199 | Auto-Reviews | architekt | bestanden | 0 min | claude · sonnet · Lauf 199-architekt-2 |
 | 2026-12-07 | #199 | Auto-Reviews | entwickler | bestanden | 9 min | claude · sonnet · Lauf 199-entwickler-2 |
+| 2026-12-07 | #196 | Kennzahlen | — | — | 102 h 16 min | Läufe 10 (bestanden 10) · Rollenzeit 4 h 2 min · Wartezeit 0 s · Nacharbeiten 0 · Kosten 12,90 $ · Durchlauf 102 h 16 min |
+| 2026-12-07 | #199 | Entwicklertest | entwicklertester | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 199-entwicklertester-1 · 0,96 $ · Karte gesamt 5,48 $ |
+| 2026-12-07 | #242 | Detailplanung | gestalter | bestanden | 7 min | opencode · openai/gpt-6.2-sol · Lauf 242-gestalter-1 · 0,96 $ · Karte gesamt 0,96 $ |
+| 2026-12-07 | #242 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 242-product-owner-1 |
+| 2026-12-07 | #199 | Entwicklertest | entwickler | bestanden | 59 min | claude · sonnet · Lauf 199-entwickler-3 |
+| 2026-12-07 | #262 | Entwicklung | entwickler | bestanden | 11 min | claude · sonnet · Lauf 262-entwickler-1 |
+| 2026-12-07 | #242 | Entwicklung | entwickler | bestanden | 1 h 9 min | claude · sonnet · Lauf 242-entwickler-1 |
+| 2026-12-07 | #242 | Auto-Reviews | security-reviewer | bestanden | 8 min | claude · sonnet · Lauf 242-security-reviewer-1 |
+| 2026-12-07 | #262 | Auto-Reviews | code-reviewer | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 262-code-reviewer-1 · 1,48 $ · Karte gesamt 1,48 $ |
+| 2026-12-07 | #242 | Auto-Reviews | ux-reviewer | bestanden | 15 min | opencode · openai/gpt-6.2-sol · Lauf 242-ux-reviewer-1 · 2,04 $ · Karte gesamt 3,00 $ |
+| 2026-12-07 | #242 | Auto-Reviews | code-reviewer | befund | 9 min | opencode · openai/gpt-6.2-sol · Lauf 242-code-reviewer-1 · 1,11 $ · Karte gesamt 4,11 $ |
