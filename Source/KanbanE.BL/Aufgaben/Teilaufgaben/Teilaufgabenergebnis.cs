@@ -18,5 +18,6 @@ public abstract record Teilaufgabenergebnis
     public sealed record AufgabeNichtGefunden : Teilaufgabenergebnis;
     public sealed record OhneBearbeitungsrecht(Aufgabenkennung Aufgabe) : Teilaufgabenergebnis;
     public sealed record Entfernt(Aufgabenkennung Aufgabe, IReadOnlyList<Teilaufgabeneintrag> Teilaufgaben) : Teilaufgabenergebnis;
+    public sealed record Ausgegliedert(Aufgabenkennung Aufgabe) : Teilaufgabenergebnis;
     public sealed record Wiederhergestellt(Aufgabenkennung Aufgabe, IReadOnlyList<Teilaufgabeneintrag> Teilaufgaben, int Wiederhergestellte) : Teilaufgabenergebnis;
 }

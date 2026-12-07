@@ -14,5 +14,6 @@ internal enum Teilaufgabenausgang
     OhneBearbeitungsrecht,
     Entfernt,
     Wiederhergestellt,
-    TextUngueltig
+    TextUngueltig,
+    Ausgegliedert
 }

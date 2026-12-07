@@ -2,13 +2,21 @@ namespace KanbanE.BL.Aufgaben.Teilaufgaben;
 
 // Eine zu entfernende Zeile und die Kennung des nächsten Vorgängers, der nicht mit entfernt wird (ADR-0055, Änderung 1): die Stelle steht
 // per Kennung im Ereigniswert, nie als Position (ADR-0049 Festlegung 5).
-internal sealed record Entfernung(Teilaufgabenzeile Zeile, Guid? Nach)
+//
+// Beim Ausgliedern (ADR-0056 Festlegung 5, B0936) trägt der Wert zusätzlich die Kennung der neuen Aufgabe; ohne sie bleibt er byte-gleich zu heute.
+internal sealed record Entfernung(Teilaufgabenzeile Zeile, Guid? Nach, Guid? NeueAufgabeId = null)
 {
     public Teilaufgabenereignis Ereignis
     {
         get
         {
             var eintrag = Zeile.Eintrag;
+            if (NeueAufgabeId is Guid neueAufgabe)
+            {
+                return new Teilaufgabenereignis("teilaufgabe.entfernt",
+                    new { teilaufgabeId = eintrag.Id, text = eintrag.Text, erledigt = eintrag.Erledigt, version = eintrag.Version, nach = Nach, neueAufgabeId = neueAufgabe }, null);
+            }
+
             return new Teilaufgabenereignis("teilaufgabe.entfernt",
                 new { teilaufgabeId = eintrag.Id, text = eintrag.Text, erledigt = eintrag.Erledigt, version = eintrag.Version, nach = Nach }, null);
         }
@@ -19,7 +27,7 @@ internal sealed record Entfernung(Teilaufgabenzeile Zeile, Guid? Nach)
 // Kennungen werden vor jedem Stand geprüft (404 vor 409), und eine Abweisung nimmt die ganze Liste.
 internal sealed record Entfernungsplan(IReadOnlyList<Entfernung> Entfernungen, Teilaufgabenausgang? Abweisung)
 {
-    public static Entfernungsplan Plane(IReadOnlyList<Teilaufgabenzeile> zeilen, IReadOnlyList<Entfernungswunsch> wuensche)
+    public static Entfernungsplan Plane(IReadOnlyList<Teilaufgabenzeile> zeilen, IReadOnlyList<Entfernungswunsch> wuensche, Guid? neueAufgabeId = null)
     {
         var geordnet = zeilen.OrderBy(zeile => zeile.Position).ToArray();
         var wunschJeKennung = new Dictionary<Guid, Entfernungswunsch>();
@@ -49,7 +57,7 @@ internal sealed record Entfernungsplan(IReadOnlyList<Entfernung> Entfernungen, T
             var wirdEntfernt = wunschJeKennung.ContainsKey(zeile.Eintrag.Id);
             if (wirdEntfernt)
             {
-                entfernungen.Add(new Entfernung(zeile, letzterBleibender));
+                entfernungen.Add(new Entfernung(zeile, letzterBleibender, neueAufgabeId));
                 continue;
             }
 

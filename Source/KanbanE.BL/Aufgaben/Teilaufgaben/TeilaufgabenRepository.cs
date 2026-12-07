@@ -107,7 +107,7 @@ internal sealed class TeilaufgabenRepository
              SELECT DISTINCT k.value
                FROM OPENJSON(@Ids) k;
 
-        SELECT s.Nr, j.Kennung, j.Text, j.Erledigt, j.Version, j.Nach
+        SELECT s.Nr, j.Kennung, j.Text, j.Erledigt, j.Version, j.Nach, j.NeueAufgabe
           FROM
                (
                    SELECT q.Nr, q.AlterWert,
@@ -126,7 +126,8 @@ internal sealed class TeilaufgabenRepository
                                                  Text     NVARCHAR(MAX) '$.text',
                                                  Erledigt BIT           '$.erledigt',
                                                  Version  INT           '$.version',
-                                                 Nach     NVARCHAR(36)  '$.nach') j
+                                                 Nach     NVARCHAR(36)  '$.nach',
+                                                 NeueAufgabe NVARCHAR(MAX) '$.neueAufgabeId') j
          WHERE s.Rang = 1;
         """;
 
@@ -313,7 +314,14 @@ internal sealed class TeilaufgabenRepository
             nach = vorgaenger;
         }
 
-        return new Entfernungsspur(leser.GetInt64(0), id, leser.GetString(2), leser.GetBoolean(3), leser.GetInt32(4), nach);
+        // Nur eine Kennung in der Form 8-4-4-4-12 gilt als Kennung der neuen Aufgabe; der Verlauf ist Quelle, nie Befehl (Angriffsmatrix I0229 W7).
+        Guid? neueAufgabe = null;
+        if (!leser.IsDBNull(6))
+        {
+            neueAufgabe = Aufgabenkennung.Aus(leser.GetString(6))?.Wert;
+        }
+
+        return new Entfernungsspur(leser.GetInt64(0), id, leser.GetString(2), leser.GetBoolean(3), leser.GetInt32(4), nach, neueAufgabe);
     }
 
     private static Teilaufgabenzeile LiesZeile(SqlDataReader leser) =>

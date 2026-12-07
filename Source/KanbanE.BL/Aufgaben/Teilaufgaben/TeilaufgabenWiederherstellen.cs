@@ -41,6 +41,7 @@ public sealed class TeilaufgabenWiederherstellen
         Teilaufgabenausgang.Unveraendert => new Teilaufgabenergebnis.Wiederhergestellt(kennung, schreibung.Teilaufgaben, 0),
         Teilaufgabenausgang.KennungVergeben => new Teilaufgabenergebnis.KennungVergeben(kennung),
         Teilaufgabenausgang.TeilaufgabeNichtGefunden => new Teilaufgabenergebnis.TeilaufgabeNichtGefunden(kennung),
+        Teilaufgabenausgang.Ausgegliedert => new Teilaufgabenergebnis.Ausgegliedert(kennung),
         Teilaufgabenausgang.TextUngueltig => new Teilaufgabenergebnis.TextUngueltig(),
         Teilaufgabenausgang.ZuViele => new Teilaufgabenergebnis.ZuVieleTeilaufgaben(kennung),
         Teilaufgabenausgang.AufgabeNichtGefunden => new Teilaufgabenergebnis.AufgabeNichtGefunden(),

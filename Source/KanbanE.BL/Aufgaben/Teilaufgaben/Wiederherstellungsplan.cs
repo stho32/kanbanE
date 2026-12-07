@@ -2,7 +2,8 @@ using KanbanE.BL.Aufgaben.Lesen;
 
 namespace KanbanE.BL.Aufgaben.Teilaufgaben;
 
-internal sealed record Entfernungsspur(long Nr, Guid Id, string Text, bool Erledigt, int Version, Guid? Nach);
+// NeueAufgabeId: die Kennung der Aufgabe, zu der die Teilaufgabe ausgegliedert wurde (ADR-0056); mit ihr ist sie nicht wiederherstellbar.
+internal sealed record Entfernungsspur(long Nr, Guid Id, string Text, bool Erledigt, int Version, Guid? Nach, Guid? NeueAufgabeId = null);
 
 internal sealed record Einfuegung(Entfernungsspur Spur, string Text)
 {
@@ -26,6 +27,13 @@ internal sealed record Wiederherstellungsplan(IReadOnlyList<Einfuegung> Einfuegu
         if (hatNeueOhneEntfernung)
         {
             return Abgewiesen(Teilaufgabenausgang.TeilaufgabeNichtGefunden);
+        }
+
+        // Reihenfolge der Gründe (Angriffsmatrix I0229 E7): jede Kennung bekannt (404) vor ausgegliedert (409) vor vergeben (409) vor zu viele vor Text.
+        var istEineAusgegliedert = neue.Any(id => spuren[id].NeueAufgabeId is not null);
+        if (istEineAusgegliedert)
+        {
+            return Abgewiesen(Teilaufgabenausgang.Ausgegliedert);
         }
 
         var istEineAnderswoVergeben = neue.Any(anderswoVergeben.Contains);
