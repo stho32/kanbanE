@@ -41,6 +41,7 @@ public sealed class AufgabeLesen(string verbindung)
             return new Aufgabenleseergebnis.KeineSichtbareAufgabe(kennung, Lesemass(sql));
         }
 
+        kopf = await MitSichtbarerQuelleAsync(sql, benutzer, kopf, ct);
         var zustaendige = await _aufgaben.LiesZustaendigeAsync(sql, kennung, ct);
         var felder = await _aufgaben.LiesFelderAsync(sql, kennung, ct);
         var herkunft = await _aufgaben.LiesHerkunftAsync(sql, kennung, ct);
@@ -48,6 +49,25 @@ public sealed class AufgabeLesen(string verbindung)
         var teilaufgaben = await _aufgaben.LiesTeilaufgabenAsync(sql, kennung, ct);
         var bild = new Aufgabenbild(kopf, zustaendige, herkunft, signale, boards, Ansichtenliste.Rechne(), Bearbeitungsrecht.Gilt(benutzer, boards), felder, teilaufgaben);
         return new Aufgabenleseergebnis.AufgabeGelesen(bild, Lesemass(sql));
+    }
+
+    // Der Rückverweis erscheint nur, wenn der Leser ein nicht gelöschtes Board der Quelle sieht (der Superadmin immer; ADR-0056 Festlegung 7): dieselbe Frage wie
+    // für jede Aufgabe, über dieselben Plätze. Ohne Ausgliederung kostet das keine Abfrage; sonst eine.
+    private async Task<Aufgabenkopf> MitSichtbarerQuelleAsync(SqlVerbindung sql, AngemeldeterBenutzer benutzer, Aufgabenkopf kopf, CancellationToken ct)
+    {
+        if (kopf.Quelle is null || benutzer.IstSuperadmin)
+        {
+            return kopf;
+        }
+
+        var plaetze = await _plaetze.LiesSichtbareDerAufgabeAsync(sql, benutzer, kopf.Quelle.Kennung.Wert, ct);
+        var siehtDieQuelle = plaetze.Platzanzahl > 0;
+        if (siehtDieQuelle)
+        {
+            return kopf;
+        }
+
+        return kopf with { Quelle = null };
     }
 
     private static Lesemass Lesemass(SqlVerbindung sql) => new(sql.GelieferteAbfragen(), sql.GelieferteZeilen());
