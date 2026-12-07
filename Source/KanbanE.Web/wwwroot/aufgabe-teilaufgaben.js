@@ -77,8 +77,19 @@
     sammelnSchonEntfernt: "Die Teilaufgaben wurden inzwischen entfernt.",
     entfernenUnbestaetigt: "Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.",
     wiederherstellenUnbestaetigt: "Das Wiederherstellen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.",
-    nichtWiederherstellbar: "Die Teilaufgaben ließen sich nicht wiederherstellen."
+    nichtWiederherstellbar: "Die Teilaufgaben ließen sich nicht wiederherstellen.",
+    ausgliedern: "Als Aufgabe ausgliedern",
+    wirdAusgegliedert: "Wird ausgegliedert …",
+    hinweisAusgliederung: "Hinweis zur Ausgliederung",
+    ausgliedernGeaendert: "Die Teilaufgabe wurde inzwischen geändert. Es wurde nichts ausgegliedert.",
+    ausgliedernBoardWeg: "Board nicht gefunden. Es wurde nichts ausgegliedert.",
+    ausgliedernUnbestaetigt: "Das Ausgliedern konnte nicht bestätigt werden. Die Teilaufgabe kann trotzdem als Aufgabe ausgegliedert worden sein.",
+    nichtMehrVorhanden: "Diese Teilaufgabe ist nicht mehr vorhanden.",
+    nichtMehrVorhandenFolge: "Diese Teilaufgabe ist nicht mehr vorhanden. Sie kann bereits ausgegliedert oder entfernt worden sein.",
+    bereitsAusgegliedert: "Diese Teilaufgabe wurde bereits als Aufgabe ausgegliedert und kann nicht wiederhergestellt werden."
   };
+  const BOARDADRESSE = /^#\/board\/([a-z0-9-]+)\/aufgabe\/([0-9a-fA-F-]{36})$/;
+  const BOARDSLUG = /^[a-z0-9-]+$/;
   // Verbotene Zeichen und Füllzeichen wie die Einzeilerregel des Servers (Einzeiler, Zeichenklasse); eine Eingabetabelle prüft beide Seiten.
   const VERBOTEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
   const SICHTBAR = /[\p{L}\p{N}\p{P}\p{S}]/u;
@@ -162,6 +173,27 @@
     });
   }
 
+  // Die Boards, auf denen die Aufgabe liegt (nur Kennungen, nie Titel): nur an der Adresse eines dieser Boards lässt sich ausgliedern.
+  function liesBoardSlugs(aufgabe) {
+    if (!Array.isArray(aufgabe.boards)) {
+      return [];
+    }
+
+    return aufgabe.boards.filter(board => board !== null && typeof board === "object" && typeof board.slug === "string" && BOARDSLUG.test(board.slug))
+      .map(board => board.slug);
+  }
+
+  // Das Board kommt aus der Adresse des Fensters (`#/board/<slug>/aufgabe/<guid>`), nie aus Text oder Attributen der Zeilen; es gilt nur, wenn die Adresse diese
+  // Aufgabe nennt und das Board eines ihrer Boards ist.
+  function boardDerAdresse() {
+    const treffer = BOARDADRESSE.exec(window.location.hash);
+    if (treffer === null || treffer[2].toLowerCase() !== zustand.kennung || !zustand.boardSlugs.includes(treffer[1])) {
+      return "";
+    }
+
+    return treffer[1];
+  }
+
   // Was die Teilaufgaben eines Standes ausmacht (Kennung, Text, Haken, Version, Reihenfolge); der Titel und alles andere der Aufgabe gehört nicht dazu.
   function lageVon(zeilen) {
     return JSON.stringify(zeilen.map(zeile => [zeile.id, zeile.text, zeile.erledigt, zeile.version]));
@@ -180,6 +212,7 @@
       blendetErledigteAus: kanbanE.teilaufgabenlage.lade(kennung),
       platz: platzDomElement,
       darfBearbeiten: aufgabe.darfBearbeiten === true,
+      boardSlugs: liesBoardSlugs(aufgabe),
       zeilen: liesZeilen(aufgabe),
       reihe: [],
       bestaetigt: 0,
@@ -611,10 +644,13 @@
     const klartext = kanbanE.markdownSenke.klartext(zeile.text);
     const textDomElement = baueText(zeile, klartext);
     // Eine Zeile, deren Entfernen noch nicht bestätigt ist (Sendereihe angehalten), zeigt nur ihre Meldung und „Erneut versuchen“.
-    if (!zustand.darfBearbeiten || istInEntfernung(zeile.id)) {
+    if (!zustand.darfBearbeiten || istInEntfernung(zeile.id) || istInAusgliederung(zeile.id)) {
       eintragDomElement.append(baueLesemarke(zeile), textDomElement);
       if (zeile.meldung) {
         eintragDomElement.append(baueZeilenmeldung(zeile));
+      } else if (istInAusgliederung(zeile.id)) {
+        // Die Zeile bleibt bis zur Antwort stehen (R00088 K12), außer Reihe: nichts an ihr lässt sich mehr ändern.
+        eintragDomElement.append(baueAusgliederungsstand());
       }
 
       // Nach entzogenem Recht bleibt ein ungespeicherter Entwurf mit seiner Meldung lesbar stehen (kein Speichern mehr).
@@ -679,6 +715,14 @@
       menueDomElement.append(entfernenDomElement);
     }
 
+    // Zuletzt „Als Aufgabe ausgliedern“: nur wo „Entfernen“ erscheint, an bestätigter Anlage und an der Adresse eines Boards der Aufgabe.
+    if (darfAusgliedern(zeile)) {
+      const ausgliedernDomElement = baueTextknopf(idDe(zeile, "ausgliedern"), WORTLAUT.ausgliedern, () => gliedereAus(zeile));
+      ausgliedernDomElement.classList.add("teilaufgaben-ausgliedern");
+      ausgliedernDomElement.setAttribute("aria-label", "Teilaufgabe " + klartext + " als Aufgabe ausgliedern");
+      menueDomElement.append(ausgliedernDomElement);
+    }
+
     // Pfeiltasten wandern durch die Einträge des Menüs (Tab geht ebenso hindurch).
     menueDomElement.addEventListener("keydown", function (ereignis) {
       const richtung = { ArrowUp: -1, ArrowDown: 1 }[ereignis.key];
@@ -719,6 +763,14 @@
     }
 
     return textDomElement;
+  }
+
+  function baueAusgliederungsstand() {
+    const standDomElement = document.createElement("p");
+    standDomElement.className = "teilaufgaben-stand ausgliederung-status";
+    standDomElement.setAttribute("role", "status");
+    standDomElement.textContent = WORTLAUT.wirdAusgegliedert;
+    return standDomElement;
   }
 
   function baueLesemarke(zeile) {
@@ -871,6 +923,11 @@
     return zustand.reihe.some(aktion => aktion.art === "entfernen" && aktion !== angehalten && betrifft(aktion, id));
   }
 
+  // Eine Zeile, deren Ausgliedern in der Reihe steht (wartend, unterwegs oder angehalten): sie bleibt stehen, bis die Antwort da ist.
+  function istInAusgliederung(id) {
+    return zustand.reihe.some(aktion => aktion.art === "ausgliedern" && aktion.id === id);
+  }
+
   function sammelnUnterwegs() {
     return zustand.reihe.some(aktion => aktion.art === "entfernen" && aktion.sammeln);
   }
@@ -897,7 +954,12 @@
   }
 
   function darfEntfernen(zeile) {
-    return zustand.darfBearbeiten && !zeile.fremdEntfernt && zustand.entwurf?.id !== zeile.id && !hatEntfernenAktion(zeile.id);
+    return zustand.darfBearbeiten && !zeile.fremdEntfernt && zustand.entwurf?.id !== zeile.id && !hatEntfernenAktion(zeile.id) && !istInAusgliederung(zeile.id);
+  }
+
+  // Wo „Entfernen“ erscheint, dazu eine bestätigte Anlage und die Adresse eines Boards der Aufgabe; nie an einer Zeile mit offenem Entwurf.
+  function darfAusgliedern(zeile) {
+    return darfEntfernen(zeile) && !zeile.ausstehend && boardDerAdresse() !== "";
   }
 
   // Die Menge des Sammelknopfs: alle erledigten Zeilen, die sich einzeln entfernen ließen, auch die ausgeblendeten (PO #233: Unsichtbares wird nie entfernt,
@@ -973,6 +1035,25 @@
     zustand.klickschutzBis = performance.now() + 700;
     zustand.reihe.push({ art: "entfernen", sammeln: false, liste: [{ id: zeile.id, zeile: zeile, stelle: stelle }], wiederholt: false });
     zeichne({ art: "eingabe" });
+    arbeiteAb();
+  }
+
+  // „Als Aufgabe ausgliedern“ im Zeilenmenü: ohne Rückfrage, genau eine Aktion in der Sendereihe. Kennung und Zeile beim Wählen, das Board aus der Adresse, der Stand wird
+  // beim Senden gelesen. Anders als beim Entfernen bleibt die Zeile bis zur Antwort stehen.
+  function gliedereAus(alteZeile) {
+    if (zustand === null) {
+      return;
+    }
+
+    const zeile = aktuell(alteZeile);
+    if (!zustand.zeilen.includes(zeile) || !darfAusgliedern(zeile)) {
+      return;
+    }
+
+    zustand.ordnenId = null;
+    zustand.abweisung = "";
+    zustand.reihe.push({ art: "ausgliedern", id: zeile.id, board: boardDerAdresse(), wiederholt: false });
+    zeichne({ art: "zeile", id: zeile.id });
     arbeiteAb();
   }
 
@@ -1134,6 +1215,113 @@
     zeichne(fokusAnbieten(fokusziel));
   }
 
+  // Die Antworten auf „Als Aufgabe ausgliedern“: erst 201 nimmt die Zeile heraus; jede Abweisung lässt sie stehen und liest nach (ohne Konfliktwahl, PO 2026-12-07).
+  function verarbeiteAusgliedern(auftrag, aktion, antwort) {
+    if (antwort.status === 201) {
+      bestaetigeAusgliedern(auftrag, aktion, antwort.inhalt);
+      return;
+    }
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
+    const code = antwort.inhalt && antwort.inhalt.fehler;
+    if (antwort.status === 403) {
+      if (zeile !== undefined) {
+        zeile.meldung = WORTLAUT.ohneRecht;
+      }
+
+      auftrag.darfBearbeiten = false;
+      zeichne(fokusAnbieten({ art: "element", kennung: AUSBLENDSCHALTER }));
+      return;
+    }
+
+    if (antwort.status === 404 && code === "aufgabe.nicht-gefunden") {
+      auftrag.abweisung = WORTLAUT.aufgabeWeg;
+      zeichne(null);
+      kanbanE.aufgabenfenster.liesNachNichtGefunden();
+      return;
+    }
+
+    if (antwort.status === 404 && code === "board.nicht-gefunden") {
+      // Ein Satz für alle Gründe, keine Angaben zum Board.
+      auftrag.abweisung = WORTLAUT.ausgliedernBoardWeg;
+      zeichne(fokusAnbieten({ art: "griff", id: aktion.id }));
+      liesNach();
+      return;
+    }
+
+    if (antwort.status === 404) {
+      // Die Teilaufgabe gibt es nicht mehr (fremd entfernt oder ausgegliedert, oder die erste Anfrage kam an): die Zeile geht, ohne Erfolgshinweis.
+      if (zeile !== undefined) {
+        nimmZeileHeraus(zeile);
+        auftrag.entfernteIds.add(aktion.id);
+      }
+
+      auftrag.abweisung = aktion.wiederholt ? WORTLAUT.nichtMehrVorhandenFolge : WORTLAUT.nichtMehrVorhanden;
+      zeichne(fokusAnbieten({ art: "eingabe" }));
+      liesNach();
+      return;
+    }
+
+    if (antwort.status === 409) {
+      auftrag.abweisung = WORTLAUT.ausgliedernGeaendert;
+    } else {
+      auftrag.abweisung = WORTLAUT.anfrageUngueltig;
+    }
+
+    zeichne(fokusAnbieten({ art: "griff", id: aktion.id }));
+    liesNach();
+  }
+
+  // Die neue Aufgabe aus der Antwort: Nummer und Titel als Text, der Verweis aus Board und Kennung der Antwort (nie aus Titel oder Text der Teilaufgabe).
+  function liesNeueAufgabe(inhalt, boardDerAnfrage) {
+    const kennung = kanbanE.aufgabenfenster.pruefeKennung(inhalt?.id);
+    const nummer = inhalt?.nummer?.anzeige;
+    if (kennung === "" || typeof nummer !== "string" || nummer === "" || typeof inhalt.titel !== "string") {
+      return null;
+    }
+
+    let board = boardDerAnfrage;
+    if (typeof inhalt.board === "string" && BOARDSLUG.test(inhalt.board)) {
+      board = inhalt.board;
+    }
+
+    return { nummer: nummer, titel: inhalt.titel, verweis: "#/board/" + encodeURIComponent(board) + "/aufgabe/" + kennung };
+  }
+
+  // Erst die bestätigte Antwort nimmt die Zeile heraus und zeigt den Hinweis mit Verweis (ohne „Rückgängig“); der Fokus geht an die nächste sichtbare Zeile,
+  // sonst die vorige, sonst ins Feld. Ein Entwurf an dieser Zeile geht nie verloren: die Zeile bleibt dann mit ihm als „schon entfernt“ stehen.
+  function bestaetigeAusgliedern(auftrag, aktion, inhalt) {
+    const alteZeilen = auftrag.zeilen;
+    auftrag.bestaetigt += 1;
+    kanbanE.aufgabenfenster.meldeEigenenStand();
+    auftrag.entfernteIds.add(aktion.id);
+    auftrag.zeilen = auftrag.zeilen.filter(function (zeile) {
+      if (zeile.id !== aktion.id) {
+        return true;
+      }
+
+      if (auftrag.entwurf !== null && auftrag.entwurf.id === zeile.id) {
+        zeile.fremdEntfernt = true;
+        return true;
+      }
+
+      return false;
+    });
+    auftrag.abweisung = "";
+    const neu = liesNeueAufgabe(inhalt, aktion.board);
+    if (neu !== null) {
+      auftrag.hinweis = { art: "ausgegliedert", nummer: neu.nummer, titel: neu.titel, verweis: neu.verweis, meldung: "", angehalten: false };
+    }
+
+    zeichne(fokusAnbieten(fokusNachFremdEntfernen(alteZeilen, aktion.id)));
+    liesNach();
+  }
+
   // Erst die bestätigte Antwort zeigt den Hinweis; er hält die Kennungen aus der Antwort des Servers (nie aus Text oder Adresse).
   function bestaetigeEntfernen(auftrag, inhalt) {
     const eintraege = Array.isArray(inhalt?.entfernt) ? inhalt.entfernt.filter(istZeile) : [];
@@ -1175,7 +1363,7 @@
 
   function macheRueckgaengig() {
     const hinweis = zustand.hinweis;
-    if (hinweis === null || rueckgaengigUnterwegs()) {
+    if (hinweis === null || hinweis.art === "ausgegliedert" || hinweis.ohneRueckgaengig || rueckgaengigUnterwegs()) {
       return;
     }
 
@@ -1219,6 +1407,19 @@
       sichtbarerHinweis(auftrag, aktion).meldung = WORTLAUT.ohneRecht;
       auftrag.darfBearbeiten = false;
       zeichne(fokusAnbieten({ art: "element", kennung: AUSBLENDSCHALTER }));
+      return;
+    }
+
+    // Eine Teilaufgabe, die als Aufgabe ausgegliedert wurde, lässt sich nie wiederherstellen: der Satz steht am Hinweis, ein neuer Versuch wird nicht angeboten.
+    if (antwort.status === 409 && antwort.inhalt?.fehler === "teilaufgabe.ausgegliedert") {
+      const sichtbar = sichtbarerHinweis(auftrag, aktion);
+      sichtbar.meldung = WORTLAUT.bereitsAusgegliedert;
+      if (sichtbar === hinweis) {
+        sichtbar.ohneRueckgaengig = true;
+      }
+
+      zeichne(fokusAnbieten({ art: "element", kennung: HINWEIS_SCHLIESSEN }));
+      liesNach();
       return;
     }
 
@@ -1282,8 +1483,14 @@
   // Der Hinweis wird nur neu gebaut, wenn sich sein Inhalt ändert (eine neue Ansage nur bei neuem Inhalt, der Fokus bleibt an den Knöpfen).
   function zeichneEntferntHinweis() {
     const hinweis = zustand.hinweis;
-    const signatur = hinweis === null ? "" : JSON.stringify([hinweis.eintraege.map(eintrag => [eintrag.id, eintrag.text]), hinweis.meldung, hinweis.angehalten,
-      rueckgaengigUnterwegs(), zustand.angehalten]);
+    let signatur = "";
+    if (hinweis !== null && hinweis.art === "ausgegliedert") {
+      signatur = JSON.stringify([hinweis.nummer, hinweis.titel, hinweis.verweis, hinweis.meldung, hinweis.angehalten, zustand.angehalten]);
+    } else if (hinweis !== null) {
+      signatur = JSON.stringify([hinweis.eintraege.map(eintrag => [eintrag.id, eintrag.text]), hinweis.meldung, hinweis.angehalten, hinweis.ohneRueckgaengig === true,
+        rueckgaengigUnterwegs(), zustand.angehalten]);
+    }
+
     if (signatur === zustand.hinweisSignatur) {
       return;
     }
@@ -1292,6 +1499,11 @@
     const platzDomElement = teil("aufgabe-teilaufgaben-entferntplatz");
     platzDomElement.replaceChildren();
     if (hinweis === null) {
+      return;
+    }
+
+    if (hinweis.art === "ausgegliedert") {
+      zeichneAusgegliedertHinweis(platzDomElement, hinweis);
       return;
     }
 
@@ -1326,26 +1538,70 @@
     }
 
     const schliessenDomElement = baueTextknopf(HINWEIS_SCHLIESSEN, WORTLAUT.hinweisSchliessen, schliesseHinweis);
-    aktionenDomElement.append(rueckgaengigDomElement, schliessenDomElement);
+    // Eine bereits ausgegliederte Teilaufgabe lässt sich nie wiederherstellen: kein neuer Versuch.
+    if (hinweis.ohneRueckgaengig === true) {
+      aktionenDomElement.append(schliessenDomElement);
+    } else {
+      aktionenDomElement.append(rueckgaengigDomElement, schliessenDomElement);
+    }
+
     gruppeDomElement.append(statusDomElement, aktionenDomElement);
     platzDomElement.append(gruppeDomElement);
     if (hinweis.meldung !== "") {
-      const meldungDomElement = document.createElement("div");
-      meldungDomElement.className = "teilaufgaben-meldung";
-      const textDomElement = document.createElement("p");
-      textDomElement.className = "teilaufgaben-fehler";
-      textDomElement.id = "aufgabe-teilaufgaben-entfernt-meldung";
-      textDomElement.setAttribute("role", "alert");
-      textDomElement.textContent = hinweis.meldung;
-      meldungDomElement.append(textDomElement);
-      if (hinweis.angehalten && zustand.angehalten) {
-        const erneutDomElement = baueTextknopf("aufgabe-teilaufgaben-entfernt-erneut", WORTLAUT.erneut, versucheErneut);
-        erneutDomElement.classList.add("teilaufgaben-erneut");
-        meldungDomElement.append(erneutDomElement);
-      }
-
+      const meldungDomElement = baueHinweismeldung(hinweis);
       platzDomElement.append(meldungDomElement);
-      rueckgaengigDomElement.setAttribute("aria-describedby", statusDomElement.id + " " + textDomElement.id);
+      rueckgaengigDomElement.setAttribute("aria-describedby", statusDomElement.id + " " + meldungDomElement.firstElementChild.id);
+    }
+  }
+
+  // Grund, warum ein Rückgängig nicht ging (oder nicht bestätigt ist), am sichtbaren Hinweis; „Erneut versuchen“ nur im Halt.
+  function baueHinweismeldung(hinweis) {
+    const meldungDomElement = document.createElement("div");
+    meldungDomElement.className = "teilaufgaben-meldung";
+    const textDomElement = document.createElement("p");
+    textDomElement.className = "teilaufgaben-fehler";
+    textDomElement.id = "aufgabe-teilaufgaben-entfernt-meldung";
+    textDomElement.setAttribute("role", "alert");
+    textDomElement.textContent = hinweis.meldung;
+    meldungDomElement.append(textDomElement);
+    if (hinweis.angehalten && zustand.angehalten) {
+      const erneutDomElement = baueTextknopf("aufgabe-teilaufgaben-entfernt-erneut", WORTLAUT.erneut, versucheErneut);
+      erneutDomElement.classList.add("teilaufgaben-erneut");
+      meldungDomElement.append(erneutDomElement);
+    }
+
+    return meldungDomElement;
+  }
+
+  // „Als Aufgabe <Nummer> ausgegliedert.“ mit Verweis auf die neue Aufgabe und dem Titel dabei, ohne „Rückgängig“ (PO #234); Nummer und Titel stehen als Text, der Name des
+  // Verweises nennt beide, der Titel steht nur einmal im Zugänglichkeitsbaum.
+  function zeichneAusgegliedertHinweis(platzDomElement, hinweis) {
+    const gruppeDomElement = document.createElement("div");
+    gruppeDomElement.className = "teilaufgaben-entfernt teilaufgaben-ausgegliedert";
+    gruppeDomElement.setAttribute("role", "group");
+    gruppeDomElement.setAttribute("aria-label", WORTLAUT.hinweisAusgliederung);
+    const statusDomElement = document.createElement("p");
+    statusDomElement.id = "aufgabe-teilaufgaben-entfernt-text";
+    statusDomElement.setAttribute("role", "status");
+    const satz = "Als Aufgabe " + hinweis.nummer + " ausgegliedert.";
+    const titel = "„" + hinweis.titel + "“";
+    const verweisDomElement = document.createElement("a");
+    verweisDomElement.id = "aufgabe-teilaufgaben-ausgegliedert-verweis";
+    verweisDomElement.href = hinweis.verweis;
+    verweisDomElement.setAttribute("aria-label", satz + " " + titel);
+    verweisDomElement.textContent = satz;
+    const titelDomElement = document.createElement("span");
+    titelDomElement.className = "teilaufgaben-ausgegliedert-titel";
+    titelDomElement.setAttribute("aria-hidden", "true");
+    titelDomElement.textContent = titel;
+    statusDomElement.append(verweisDomElement, " ", titelDomElement);
+    const aktionenDomElement = document.createElement("div");
+    aktionenDomElement.className = "teilaufgaben-entfernt-aktionen";
+    aktionenDomElement.append(baueTextknopf(HINWEIS_SCHLIESSEN, WORTLAUT.hinweisSchliessen, schliesseHinweis));
+    gruppeDomElement.append(statusDomElement, aktionenDomElement);
+    platzDomElement.append(gruppeDomElement);
+    if (hinweis.meldung !== "") {
+      platzDomElement.append(baueHinweismeldung(hinweis));
     }
   }
 
@@ -1427,6 +1683,18 @@
       return seite.frage(weg(auftrag.kennung, "entfernen"), optionen, 15000);
     }
 
+    if (aktion.art === "ausgliedern") {
+      // Der Körper trägt nur das Board aus der Adresse und den Stand der Zeile beim Senden (nach den Antworten der Aktionen davor), nie Text oder Spalte.
+      const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
+      if (zeile === undefined) {
+        return { status: 404, inhalt: { fehler: "teilaufgabe.nicht-gefunden" } };
+      }
+
+      optionen.method = "POST";
+      optionen.body = JSON.stringify({ board: aktion.board, version: zeile.version });
+      return seite.frage(weg(auftrag.kennung, aktion.id) + "/ausgliedern", optionen, 15000);
+    }
+
     if (aktion.art === "wiederherstellen") {
       optionen.method = "POST";
       optionen.body = JSON.stringify({ teilaufgaben: aktion.ids });
@@ -1493,6 +1761,18 @@
       return;
     }
 
+    if (aktion.art === "ausgliedern") {
+      // Die Zeile bleibt mit Meldung und „Erneut versuchen“ stehen; die Wiederholung sendet dasselbe Ausgliedern und lässt offen, ob das erste angekommen ist.
+      const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
+      if (zeile !== undefined) {
+        zeile.meldung = WORTLAUT.ausgliedernUnbestaetigt;
+        zeile.angehaltenHier = true;
+      }
+
+      zeichne(fokusAnbieten({ art: "zeile-oder-stift", id: aktion.id }));
+      return;
+    }
+
     if (aktion.art === "entfernen" && aktion.sammeln) {
       // Alle Zeilen der Menge stehen unverändert da; die eine Meldung und „Erneut versuchen“ stehen am Sammelknopf, die Wiederholung sendet dieselbe Menge.
       setzeZurueck(auftrag, aktion);
@@ -1549,6 +1829,9 @@
       fokusziel = { art: "eingabe" };
     } else if (erste !== null && erste.art === "wiederherstellen") {
       fokusziel = { art: "element", kennung: RUECKGAENGIG };
+    } else if (erste !== null && erste.art === "ausgliedern") {
+      erste.wiederholt = true;
+      fokusziel = { art: "zeile", id: erste.id };
     }
 
     // Jede Zeile, deren Entfernen noch in der Reihe wartet, ist wieder aus der Liste (haltAn hatte sie für die Wiederholung zurückgestellt).
@@ -1582,6 +1865,11 @@
 
     if (aktion.art === "wiederherstellen") {
       await verarbeiteWiederherstellen(auftrag, aktion, antwort);
+      return;
+    }
+
+    if (aktion.art === "ausgliedern") {
+      verarbeiteAusgliedern(auftrag, aktion, antwort);
       return;
     }
 
@@ -2204,6 +2492,7 @@
     }
 
     zustand.darfBearbeiten = zustand.darfBearbeiten && aufgabe.darfBearbeiten === true;
+    zustand.boardSlugs = liesBoardSlugs(aufgabe);
     const serverRoh = liesZeilen(aufgabe);
     // Was wir entfernt haben (Aktion in der Reihe oder bestätigt), kommt aus einem noch älteren Stand nicht zurück; fehlt es in einem Stand, ist es vergessen.
     zustand.entfernteIds.forEach(function (id) {
@@ -2237,7 +2526,7 @@
       zustand.standNachDemZiehen = aufgabe;
     }
 
-    const behalteReihenfolge = hatZug || zustand.ziehen !== null || zustand.zeilen.some(zeile => istInEntfernung(zeile.id));
+    const behalteReihenfolge = hatZug || zustand.ziehen !== null || zustand.zeilen.some(zeile => istInEntfernung(zeile.id) || istInAusgliederung(zeile.id));
     const neu = server.map(function (eintrag) {
       const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
       const hatAktion = zustand.reihe.some(aktion => betrifft(aktion, eintrag.id));
@@ -2249,7 +2538,8 @@
       delete zusammen.fremdEntfernt;
       return zusammen;
     });
-    const ausstehende = zustand.zeilen.filter(zeile => (zeile.ausstehend || istInEntfernung(zeile.id)) && !server.some(eintrag => eintrag.id === zeile.id));
+    const ausstehende = zustand.zeilen.filter(zeile => (zeile.ausstehend || istInEntfernung(zeile.id) || istInAusgliederung(zeile.id))
+      && !server.some(eintrag => eintrag.id === zeile.id));
     let reihenfolge = neu.concat(ausstehende);
     if (behalteReihenfolge) {
       const bekannte = zustand.zeilen.filter(zeile => reihenfolge.some(eintrag => eintrag.id === zeile.id)).map(zeile => reihenfolge.find(eintrag => eintrag.id === zeile.id));
@@ -2422,6 +2712,8 @@
       domElement = zeileDomElement === null ? null : zeileDomElement.querySelectorAll("a")[ziel.index] || null;
     } else if (ziel.art === "element") {
       domElement = teil(ziel.kennung);
+    } else if (ziel.art === "zeile") {
+      domElement = zeileDomElement;
     } else if (ziel.art === "kaestchen-oder-zeile" && zeileDomElement !== null) {
       domElement = zeileDomElement.querySelector(".teilaufgaben-kaestchen") || zeileDomElement;
     } else if (ziel.art === "zeile-oder-stift") {

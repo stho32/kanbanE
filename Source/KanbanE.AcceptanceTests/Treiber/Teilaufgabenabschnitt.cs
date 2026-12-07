@@ -31,7 +31,9 @@ public enum Teilaufgabenausgang
     ZuViele,
     RechtFehlt,
     AufgabeWeg,
-    TeilaufgabeWeg
+    TeilaufgabeWeg,
+    BoardWeg,
+    BereitsAusgegliedert
 }
 
 // Browser-Treiber des Abschnitts „Teilaufgaben“ im Aufgabenfenster (R00051, Artboard D0011 #teilaufgaben-*): kennt als einziger Selektoren,
@@ -484,6 +486,12 @@ internal sealed partial class Teilaufgabenabschnitt(IPage seite)
                 return;
             case Teilaufgabenausgang.AufgabeWeg:
                 await route.FulfillAsync(new() { Status = 404, ContentType = "application/json", Body = "{\"fehler\":\"aufgabe.nicht-gefunden\"}" });
+                return;
+            case Teilaufgabenausgang.BoardWeg:
+                await route.FulfillAsync(new() { Status = 404, ContentType = "application/json", Body = "{\"fehler\":\"board.nicht-gefunden\"}" });
+                return;
+            case Teilaufgabenausgang.BereitsAusgegliedert:
+                await route.FulfillAsync(new() { Status = 409, ContentType = "application/json", Body = "{\"fehler\":\"teilaufgabe.ausgegliedert\"}" });
                 return;
             default:
                 await route.FulfillAsync(new() { Status = 404, ContentType = "application/json", Body = "{\"fehler\":\"teilaufgabe.nicht-gefunden\"}" });

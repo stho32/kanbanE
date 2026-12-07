@@ -62,3 +62,9 @@
 .teilaufgaben-entfernt-aktionen{display:flex;flex-wrap:wrap;margin-inline-start:auto;gap:4px;align-items:center}
 .teilaufgaben-entfernt button[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
 .teilaufgaben-abweisung{padding:4px 8px}
+/* I0229 · Ausgliedern im Ordnenmenü, die Zeile „wird ausgegliedert“ und der Hinweis mit Verweis auf die neue Aufgabe (Artboard D0011 #teilaufgaben-ausgliedern-*). */
+.teilaufgaben-ordnen .aufgabe-knopf{white-space:normal;text-align:start}
+.teilaufgaben-zeile .ausgliederung-status{margin-block-end:2px}
+.teilaufgaben-ausgegliedert p{overflow-wrap:anywhere}
+.teilaufgaben-ausgegliedert a{display:inline-flex;align-items:center;min-height:var(--kd-ziel);color:inherit;text-decoration:underline;overflow-wrap:anywhere;outline-offset:2px}
+.teilaufgaben-ausgegliedert-titel{overflow-wrap:anywhere}
