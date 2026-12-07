@@ -87,6 +87,9 @@ internal sealed partial class AufgabeLesen
 
     public Task<Apiantwort> WennEinClientBewegtAsync(string? cookie, string slug, Guid aufgabe, int spalte) => _welt.WennEinClientBewegtAsync(cookie, slug, aufgabe, spalte);
 
+    public Task GegebenEinAltbestandTextAsync(Guid aufgabe, Guid kennung, string anmeldename, string text) =>
+        Teilaufgabenbestand.GibTextAsync(_welt.Testdatenbank, aufgabe, kennung, anmeldename, text);
+
     public Task GegebenDieAufgabeIstVomBoardGenommenAsync(Guid aufgabe, string slug) => Teilaufgabenbestand.NimmVomBoardAsync(_welt.Testdatenbank, aufgabe, slug);
 
     public Task<Apiantwort> WennRohAngelegtWirdAsync(string? cookie, string inhalt) => _welt.WennEinClientDenRumpfSendetAsync(cookie, inhalt);

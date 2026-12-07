@@ -539,6 +539,12 @@ internal sealed partial class Beschreibungspruefung
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/teilaufgaben/wiederherstellen",
                     "{\"teilaufgaben\":[\"" + Text(proben._antworten[("POST", "/api/aufgaben/{guid}/teilaufgaben")], "id") + "\"]}"),
                 [("teilaufgaben", Form)]);
+            // I0229: nach dem Wiederherstellen steht die Teilaufgabe in Stand 3 (Entfernen bei 2, Wiederherstellen +1); das Ausgliedern ist der letzte Weg an ihr.
+            yield return new(("POST", "/api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern"),
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/teilaufgaben/"
+                    + Text(proben._antworten[("POST", "/api/aufgaben/{guid}/teilaufgaben")], "id") + "/ausgliedern",
+                    $$"""{"board":"{{proben.Boardslug()}}","version":3}"""),
+                [("board", Form)]);
             yield return new(("POST", BeschreibungApi.Bewegungsroute), () => proben.Bewegung(), [("aufgabe", Form)]);
             yield return new(("POST", SignalApi.Pfad), () => (SignalApi.Pfad, """{"schluessel":"probe","bezeichnung":"Probe","farbe":"amber"}"""),
                 [("schluessel", Form), ("bezeichnung", Einzeilig), ("farbe", Form)]);

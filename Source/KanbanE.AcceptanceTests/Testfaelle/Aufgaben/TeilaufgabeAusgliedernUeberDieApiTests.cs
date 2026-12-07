@@ -170,6 +170,22 @@ public sealed class TeilaufgabeAusgliedernUeberDieApiTests
     }
 
     [Test]
+    public async Task T3_Wenn_der_Altbestand_ein_Zeichen_traegt_das_die_heutige_Regel_abweist_dann_antwortet_400_teilaufgabe_ungueltig_und_nichts_wird_geschrieben()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var mi = await fall.MiAsync();
+        var alt = Guid.NewGuid();
+        await fall.GegebenEinAltbestandTextAsync(fall.Rechnung, alt, "mi", "zwei\nZeilen");
+        var bestand = await fall.TeilaufgabenbestandAllerAsync();
+        var vorher = await fall.BestandAsync();
+
+        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennTeilaufgabeAusgegliedertWirdAsync(mi, fall.Rechnung, alt.ToString(), "entwicklung", 1), 400, "teilaufgabe.ungueltig");
+
+        Assert.That(await fall.TeilaufgabenbestandAllerAsync(), Is.EqualTo(bestand));
+        Assert.That(await fall.BestandAsync(), Is.EqualTo(vorher), "keine Aufgabe, keine Nummer verbraucht");
+    }
+
+    [Test]
     public async Task L1_Wenn_der_Koerper_ueber_1_KiB_ankommt_dann_wird_er_nie_ueber_die_Grenze_gelesen_und_die_Verbindung_schliesst()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync(logStufe: "Debug");

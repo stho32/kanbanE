@@ -231,6 +231,30 @@ public sealed class TeilaufgabeAusgliedernTests
     }
 
     [Test]
+    public async Task T3_Wenn_der_Altbestand_eine_Zeichenfolge_traegt_die_die_heutige_Titel_oder_Beschreibungsregel_abweist_dann_ist_es_ein_400_ohne_Schreiben_und_kein_Fehler()
+    {
+        await using var welt = await Ausgliederungswelt.AnlegenAsync();
+        var kurz = Guid.NewGuid();
+        var lang = Guid.NewGuid();
+        await Datenbank.FuehreAusAsync(welt.Verbindung, $"""
+            INSERT INTO dbo.AufgabeTeilaufgabe (Id, AufgabeId, Position, Text, AngelegtAm, AngelegtVonBenutzerId, AngelegtVonPersonId, GeaendertAm, GeaendertVonBenutzerId, GeaendertVonPersonId)
+                 SELECT v.Id, '{welt.T1}', v.Position, v.Text, SYSDATETIMEOFFSET(), b.Id, b.PersonId, SYSDATETIMEOFFSET(), b.Id, b.PersonId
+                   FROM (VALUES ('{kurz}', 1, N'zwei' + NCHAR(10) + N'Zeilen'), ('{lang}', 2, REPLICATE(N'x', 250) + NCHAR(0))) v (Id, Position, Text)
+                  CROSS JOIN dbo.Benutzer b
+                  WHERE b.Id = {welt.Mi.Id};
+            """);
+        var vorher = await welt.BestandAsync();
+
+        var ergebnisKurz = await welt.AusgliedernAsync(welt.Mi, welt.T1, kurz, "entwicklung", 1);
+        var ergebnisLang = await welt.AusgliedernAsync(welt.Mi, welt.T1, lang, "entwicklung", 1);
+
+        var erwartet = new Ausgliederungsergebnis.TextUngueltig(new KanbanE.BL.Aufgaben.Lesen.Aufgabenkennung(welt.T1));
+        Assert.That(ergebnisKurz, Is.EqualTo(erwartet));
+        Assert.That(ergebnisLang, Is.EqualTo(erwartet));
+        Assert.That(await welt.BestandAsync(), Is.EqualTo(vorher), "nichts geschrieben, keine Nummer verbraucht");
+    }
+
+    [Test]
     public async Task S1_Wenn_ein_veralteter_Stand_kommt_dann_ist_es_ein_Konflikt_ohne_Folgen_und_mit_dem_neuen_Stand_gelingt_es()
     {
         await using var welt = await Ausgliederungswelt.AnlegenAsync();

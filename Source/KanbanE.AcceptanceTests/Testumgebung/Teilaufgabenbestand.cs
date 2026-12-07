@@ -63,6 +63,26 @@ internal static class Teilaufgabenbestand
     public static async Task<string> AllesAsync(string verbindungszeichenfolge) =>
         (await LiesAsync(verbindungszeichenfolge, LiesAlles, null)) as string ?? "";
 
+    // Eine Teilaufgabe mit einem Text, den die heutige Regel abweist (ein Altbestand), am Schreibweg vorbei.
+    public static async Task GibTextAsync(string verbindungszeichenfolge, Guid aufgabe, Guid kennung, string anmeldename, string text)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            INSERT INTO dbo.AufgabeTeilaufgabe (Id, AufgabeId, Position, Text, AngelegtAm, AngelegtVonBenutzerId, AngelegtVonPersonId,
+                                                GeaendertAm, GeaendertVonBenutzerId, GeaendertVonPersonId)
+                 SELECT @Id, @AufgabeId, 1, @Text, SYSDATETIMEOFFSET(), b.Id, b.PersonId, SYSDATETIMEOFFSET(), b.Id, b.PersonId
+                   FROM dbo.Benutzer b
+                  WHERE b.Anmeldename = @Anmeldename;
+            """;
+        befehl.Parameters.AddWithValue("@Id", kennung);
+        befehl.Parameters.AddWithValue("@AufgabeId", aufgabe);
+        befehl.Parameters.AddWithValue("@Text", text);
+        befehl.Parameters.AddWithValue("@Anmeldename", anmeldename);
+        await befehl.ExecuteNonQueryAsync();
+    }
+
     // Nimmt die Aufgabe vom Board (Testumgebung): so entsteht der Leser, der die neue Aufgabe sieht, ihre Quelle aber nicht (die Wege dafür kommen mit I0129).
     public static async Task NimmVomBoardAsync(string verbindungszeichenfolge, Guid aufgabe, string slug)
     {
