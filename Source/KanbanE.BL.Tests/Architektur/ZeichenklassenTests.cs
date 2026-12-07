@@ -13,6 +13,7 @@ public sealed partial class ZeichenklassenTests
     [
         (Path.Combine("Benutzerverwaltung", "Suchtextregel.cs"), "Suchtext eines GET-Parameters, kein gespeicherter Fremdtext"),
         (Path.Combine("Personen", "Verzeichnis", "Personensuchtext.cs"), "Suchtext eines GET-Parameters, kein gespeicherter Fremdtext"),
+        (Path.Combine("Abfragen", "Suchtext.cs"), "Suchtext eines GET-Parameters, kein gespeicherter Fremdtext"),
         (Path.Combine("Start", "Startausgang.cs"), "eigene Ausgaben des Programmstarts, kein Fremdtext")
     ];
 
