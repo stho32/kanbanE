@@ -172,7 +172,7 @@ internal static class Webanwendung
         var signalauskunft = new SignalAuskunft(signale);
         new Signaleendpunkt(signalauskunft, new SignalePflegen(signale, TimeProvider.System, Log.Logger)).Bilde(app);
         var personenverzeichnis = new PersonenverzeichnisRepository(konfiguration.Datenbank);
-        Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System), new PersonenlisteLesen(new PersonenLesen(personenverzeichnis), new AnmeldungsverzeichnisRepository(konfiguration.Datenbank)),
+        Personenendpunkt.Bilde(app, new PersonAnlegen(konfiguration.Datenbank, TimeProvider.System), new PersonenlisteLesen(new PersonenLesen(personenverzeichnis), new AnmeldungsverzeichnisRepository(konfiguration.Datenbank), new VerwaisteBoardsRepository(konfiguration.Datenbank)),
             new Personensuche(personenverzeichnis));
         new Kuerzelendpunkt(new KuerzelAendern(konfiguration.Datenbank, TimeProvider.System)).Bilde(app);
         new Zustandsendpunkt(new PersonZustandSetzen(konfiguration.Datenbank, TimeProvider.System)).Bilde(app);

@@ -4,7 +4,7 @@ using KanbanE.BL.Personen.Verzeichnis;
 namespace KanbanE.BL.Benutzerverwaltung.Anmeldungen;
 
 // Lese-Integration der Seite „Benutzer“ (ADR-0043: Benutzerverwaltung kennt Personen, nicht umgekehrt): die Personenliste, bei Recht dazu die Anmeldungen der Seite.
-public sealed class PersonenlisteLesen(PersonenLesen personen, IAnmeldungsverzeichnis anmeldungen)
+public sealed class PersonenlisteLesen(PersonenLesen personen, IAnmeldungsverzeichnis anmeldungen, IVerwaisteBoardsLeser verwaiste)
 {
     public async Task<Personenlistenergebnis> AusfuehrenAsync(AngemeldeterBenutzer aufrufer, Lesewert q, Lesewert art, Lesewert filter, Lesewert seite,
         Lesewert proSeite, CancellationToken ct)
@@ -45,9 +45,35 @@ public sealed class PersonenlisteLesen(PersonenLesen personen, IAnmeldungsverzei
         }
 
         var gelesen = await anmeldungen.LiesAsync(seite.PersonIds, ct);
-        var jeZeile = seite.PersonIds.Select(gelesen.Von).ToList();
-        var lesezaehlung = new Lesezaehlung(seite.Lesezaehlung.Abfragen + gelesen.Lesezaehlung.Abfragen,
-            seite.Lesezaehlung.GelieferteZeilen + gelesen.Lesezaehlung.GelieferteZeilen);
+        var verwaisteBoards = await LiesVerwaisteDerGeloeschtenAsync(gelesen, ct);
+        var jeZeile = seite.PersonIds.Select(personId => AnmeldungDerZeile(personId, gelesen, verwaisteBoards)).ToList();
+        var lesezaehlung = new Lesezaehlung(seite.Lesezaehlung.Abfragen + gelesen.Lesezaehlung.Abfragen + verwaisteBoards.Lesezaehlung.Abfragen,
+            seite.Lesezaehlung.GelieferteZeilen + gelesen.Lesezaehlung.GelieferteZeilen + verwaisteBoards.Lesezaehlung.GelieferteZeilen);
         return new Personenlistenergebnis.MitAnmeldungen(seite, personenseite.Form, jeZeile, lesezaehlung);
+    }
+
+    // Die Kennungen kommen aus derselben Abfrage wie der Zustand der Anmeldung; ohne Gelöschte auf der Seite gibt es nichts zu fragen.
+    private async Task<VerwaisteBoardsJeBenutzer> LiesVerwaisteDerGeloeschtenAsync(Seitenanmeldungen anmeldungenDerSeite, CancellationToken ct)
+    {
+        var geloeschte = anmeldungenDerSeite.GeloeschteBenutzerIds;
+        if (geloeschte.Count == 0)
+        {
+            return VerwaisteBoardsJeBenutzer.Keine;
+        }
+
+        return await verwaiste.LiesAsync(geloeschte, ct);
+    }
+
+    // Bei Gelöschten trägt die Anmeldung ihre verwaisten Boards (auch leer), bei allen anderen fehlen sie.
+    private static Anmeldedaten? AnmeldungDerZeile(int personId, Seitenanmeldungen anmeldungenDerSeite, VerwaisteBoardsJeBenutzer verwaisteBoards)
+    {
+        var anmeldung = anmeldungenDerSeite.Von(personId);
+        var benutzerId = anmeldungenDerSeite.GeloeschteBenutzerIdVon(personId);
+        if (anmeldung is null || benutzerId is null)
+        {
+            return anmeldung;
+        }
+
+        return anmeldung with { VerwaisteBoards = verwaisteBoards.Von(benutzerId.Value) };
     }
 }

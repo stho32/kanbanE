@@ -1,6 +1,7 @@
 using System.Text.Json;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Personen.Verzeichnis;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Benutzerverwaltung;
@@ -37,8 +38,9 @@ public sealed class VerwaisteBoardsRepository(string verbindungszeichenfolge) : 
         ];
         return _sql.MitVerbindungAsync(verbindungszeichenfolge, async sql =>
         {
+            sql.ZaehleGelieferteZeilen();
             var zeilen = await sql.LiesAsync(LiesNochVerwaiste, parameter, LiesZuordnung, ct);
-            return new VerwaisteBoardsJeBenutzer(zeilen);
+            return new VerwaisteBoardsJeBenutzer(zeilen, new Lesezaehlung(sql.GelieferteAbfragen(), sql.GelieferteZeilen()));
         }, ct);
     }
 
