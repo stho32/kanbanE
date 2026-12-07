@@ -7,11 +7,12 @@ public static class Benutzerlistenpruefung
     private const int VorgabeSeite = 1;
     private const int VorgabeProSeite = 40;
     private const int HoechsteProSeite = 100;
-    private const int KleinsteSuchlaenge = 0;
+    internal const int HoechsteSuchlaenge = 64;
 
     public static Benutzerlistenpruefergebnis Pruefe(Abfragewert q, Abfragewert seite, Abfragewert proSeite)
     {
-        var suchtext = LiesSuchtext(q);
+        var suche = Suchtext.Lies(q, HoechsteSuchlaenge);
+        var suchtext = suche.AlsOptionalerFilter();
         if (suchtext is null)
         {
             return Benutzerlistenpruefergebnis.Ungueltig(Benutzerlistenformgrund.Suche);
@@ -31,20 +32,5 @@ public static class Benutzerlistenpruefung
 
         var form = new Benutzerlistenform(suchtext, (int)seitennummer.Value, (int)seitengroesse.Value);
         return Benutzerlistenpruefergebnis.Gueltig(form);
-    }
-
-    private static string? LiesSuchtext(Abfragewert q)
-    {
-        if (q.KommtMehrfach)
-        {
-            return null;
-        }
-
-        if (q.Text is null)
-        {
-            return "";
-        }
-
-        return Suchtextregel.Bereinige(q.Text, KleinsteSuchlaenge);
     }
 }
