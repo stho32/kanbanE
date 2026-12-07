@@ -1217,3 +1217,42 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-07 | #261 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 261-product-owner-1 |
 | 2026-12-07 | #261 | Detailplanung | security-reviewer | bestanden | 3 min | claude · sonnet · Lauf 261-security-reviewer-1 |
 | 2026-12-07 | #203 | Entwicklertest | entwickler | bestanden | 14 min | opencode · openai/gpt-6.2-sol · Lauf 203-entwickler-4 · 1,02 $ · Karte gesamt 11,48 $ |
+| 2026-12-07 | #203 | Kennzahlen | — | — | 97 h 38 min | Läufe 20 (befund 5, bestanden 15) · Rollenzeit 6 h 35 min · Wartezeit 0 s · Nacharbeiten 2 · Kosten 11,50 $ · Durchlauf 97 h 38 min |
+| 2026-12-07 | #261 | Entwicklung | entwickler | bestanden | 1 h 31 min | claude · sonnet · Lauf 261-entwickler-1 |
+| 2026-12-07 | #261 | Auto-Reviews | code-reviewer | bestanden | 8 min | opencode · openai/gpt-6.2-sol · Lauf 261-code-reviewer-1 · 1,19 $ · Karte gesamt 1,99 $ |
+| 2026-12-07 | #261 | Auto-Reviews | security-reviewer | bestanden | 10 min | claude · sonnet · Lauf 261-security-reviewer-2 |
+| 2026-12-07 | #261 | Auto-Reviews | ux-reviewer | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 261-ux-reviewer-1 · 2,54 $ · Karte gesamt 4,53 $ |
+| 2026-12-07 | #205 | Entwicklung | entwickler | bestanden | 20 min | opencode · openai/gpt-6.2-sol · Lauf 205-entwickler-1 · 2,72 $ · Karte gesamt 2,72 $ |
+| 2026-12-07 | #196 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 196-planer-2 |
+| 2026-12-07 | #196 | Detailplanung | product-owner | bestanden | 0 min | claude · sonnet · Lauf 196-product-owner-2 |
+| 2026-12-07 | #261 | Entwicklertest | entwicklertester | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 261-entwicklertester-1 · 0,88 $ · Karte gesamt 5,41 $ |
+| 2026-12-07 | #205 | Auto-Reviews | ux-reviewer | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 205-ux-reviewer-1 · 1,70 $ · Karte gesamt 4,42 $ |
+| 2026-12-07 | #205 | Auto-Reviews | code-reviewer | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 205-code-reviewer-1 · 0,92 $ · Karte gesamt 5,34 $ |
+| 2026-12-07 | #205 | Entwicklertest | entwicklertester | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 205-entwicklertester-1 · 0,91 $ · Karte gesamt 6,25 $ |
+| 2026-12-07 | #22 | Detailplanung | gestalter | abgebrochen | 12 min | opencode · openrouter/deepseek/deepseek-v4.1-flash-1017 · Lauf 22-gestalter-1 · 0,18 $ · Karte gesamt 0,18 $ |
+| 2026-12-07 | #206 | Auto-Reviews | code-reviewer | befund | 10 min | opencode · openai/gpt-6.2-sol · Lauf 206-code-reviewer-1 · 0,57 $ · Karte gesamt 7,22 $ |
+| 2026-12-07 | #206 | Auto-Reviews | ux-reviewer | befund | 15 min | opencode · openai/gpt-6.2-sol · Lauf 206-ux-reviewer-1 · 1,18 $ · Karte gesamt 8,40 $ |
+| 2026-12-07 | #110 | Entwicklertest | entwicklertester | bestanden | 23 min | opencode · openai/gpt-6.2-sol · Lauf 110-entwicklertester-3 · 0,87 $ · Karte gesamt 5,30 $ |
+| 2026-12-07 | #227 | Detailplanung | gestalter | bestanden | 7 min | opencode · openai/gpt-6.2-sol · Lauf 227-gestalter-1 · 0,91 $ · Karte gesamt 0,91 $ |
+| 2026-12-07 | #224 | Auto-Reviews | code-reviewer | bestanden | 25 min | opencode · openai/gpt-6.2-sol · Lauf 224-code-reviewer-2 · 1,50 $ · Karte gesamt 9,07 $ |
+| 2026-12-07 | #244 | Entwicklung | entwickler | abgebrochen | 53 min | opencode · openai/gpt-6.2-sol · Lauf 244-entwickler-1 · 3,60 $ · Karte gesamt 3,60 $ |
+| 2026-12-07 | #224 | Entwicklertest | entwicklertester | bestanden | 27 min | opencode · openai/gpt-6.2-sol · Lauf 224-entwicklertester-1 · 1,60 $ · Karte gesamt 10,67 $ |
+| 2026-12-07 | #244 | Auto-Reviews | code-reviewer | bestanden | 10 min | opencode · openai/gpt-6.2-sol · Lauf 244-code-reviewer-1 · 2,05 $ · Karte gesamt 5,65 $ |
+| 2026-12-07 | #244 | Auto-Reviews | ux-reviewer | bestanden | 8 min | opencode · openai/gpt-6.2-sol · Lauf 244-ux-reviewer-1 · 1,07 $ · Karte gesamt 6,72 $ |
+| 2026-12-07 | #244 | Entwicklertest | entwicklertester | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 244-entwicklertester-1 · 0,75 $ · Karte gesamt 7,47 $ |
+| 2026-12-07 | #220 | Auto-Reviews | code-reviewer | bestanden | 4 min | opencode · openai/gpt-6.2-sol · Lauf 220-code-reviewer-1 · 0,64 $ · Karte gesamt 2,22 $ |
+| 2026-12-07 | #215 | Auto-Reviews | code-reviewer | bestanden | 22 min | opencode · openai/gpt-6.2-sol · Lauf 215-code-reviewer-1 · 1,47 $ · Karte gesamt 4,14 $ |
+| 2026-12-07 | #243 | Auto-Reviews | code-reviewer | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 243-code-reviewer-3 · 1,11 $ · Karte gesamt 3,42 $ |
+| 2026-12-07 | #243 | Entwicklertest | entwicklertester | bestanden | 8 min | opencode · openai/gpt-6.2-sol · Lauf 243-entwicklertester-1 · 0,70 $ · Karte gesamt 4,12 $ |
+| 2026-12-07 | #261 | Entwicklertest | entwickler | abgebrochen | 0 min | opencode · openai/gpt-6.2-sol · Lauf 261-entwickler-2 |
+| 2026-12-07 | #205 | Entwicklertest | entwickler | abgebrochen | 0 min | opencode · openai/gpt-6.2-sol · Lauf 205-entwickler-2 |
+| 2026-12-07 | #196 | Entwicklung | entwickler | bestanden | 1 h 29 min | opencode · openai/gpt-6.2-sol · Lauf 196-entwickler-1 · 6,48 $ · Karte gesamt 6,48 $ |
+| 2026-12-07 | #196 | Auto-Reviews | architektur-reviewer | bestanden | 4 min | opencode · openai/gpt-6.2-sol · Lauf 196-architektur-reviewer-1 · 0,73 $ · Karte gesamt 7,21 $ |
+| 2026-12-07 | #199 | Detailplanung | planer | blockiert | 6 min | claude · opus · Lauf 199-planer-3 |
+| 2026-12-07 | #199 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 199-product-owner-2 |
+| 2026-12-07 | #199 | Detailplanung | gestalter | bestanden | 9 min | opencode · openai/gpt-6.2-sol · Lauf 199-gestalter-2 · 0,81 $ · Karte gesamt 0,81 $ |
+| 2026-12-07 | #196 | Auto-Reviews | code-reviewer | bestanden | 18 min | opencode · openai/gpt-6.2-sol · Lauf 196-code-reviewer-1 · 2,67 $ · Karte gesamt 9,88 $ |
+| 2026-12-07 | #199 | Detailplanung | security-reviewer | bestanden | 3 min | claude · sonnet · Lauf 199-security-reviewer-2 |
+| 2026-12-07 | #261 | Entwicklertest | entwickler | bestanden | 24 min | opencode · openai/gpt-6.2-sol · Lauf 261-entwickler-3 · 0,62 $ · Karte gesamt 6,03 $ |
+| 2026-12-07 | #205 | Entwicklertest | entwickler | bestanden | 14 min | opencode · openai/gpt-6.2-sol · Lauf 205-entwickler-3 · 1,94 $ · Karte gesamt 8,19 $ |
+| 2026-12-07 | #196 | Entwicklertest | entwicklertester | bestanden | 19 min | opencode · openai/gpt-6.2-sol · Lauf 196-entwicklertester-1 · 1,13 $ · Karte gesamt 11,01 $ |
