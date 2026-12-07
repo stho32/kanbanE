@@ -9,6 +9,20 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Benutzerverwaltung;
 public class BenutzerSuchenApiTests
 {
     [Test]
+    public async Task Wenn_Mueller_ohne_Akzent_gesucht_wird_dann_finden_Benutzersuche_und_Benutzerliste_Jana()
+    {
+        await using var verwaltung = await Testsprache.Benutzerverwaltung.Benutzerverwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verwaltung.GegebenDieBenutzerAsync(new Verzeichniseintrag("jm", "Jana Müller", "jmueller"));
+
+        var suche = await verwaltung.WennMiSuchtAsync("?q=muller");
+        var liste = await verwaltung.WennDerSuperadminDieListeLiestAsync("?q=MULLER");
+
+        Assert.That((suche.Status, liste.Status), Is.EqualTo((200, 200)));
+        Assert.That(Kuerzel(suche), Is.EqualTo(new[] { "jm" }));
+        Assert.That(BenutzerverwaltungApi.Eintraege(liste).Select(eintrag => eintrag["kuerzel"]), Is.EqualTo(new[] { "jm" }));
+    }
+
+    [Test]
     public async Task Wenn_mi_oder_der_superadmin_nach_j_und_ma_suchen_dann_kuerzel_praefix_oder_name_nach_name_mit_gleichem_kuerzel_zuerst()
     {
         await using var verwaltung = await Testsprache.Benutzerverwaltung.Benutzerverwaltung.GegebenEineEingerichteteInstanzMitMiAsync();

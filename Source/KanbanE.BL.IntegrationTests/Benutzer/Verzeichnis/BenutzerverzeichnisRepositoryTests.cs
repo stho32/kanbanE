@@ -6,6 +6,27 @@ namespace KanbanE.BL.IntegrationTests.Benutzer.Verzeichnis;
 public class BenutzerverzeichnisRepositoryTests
 {
     [Test]
+    public async Task Wenn_in_Liste_und_Suche_Akzente_fehlen_dann_finden_beide_Mueller_und_der_Kuerzelrang_bleibt()
+    {
+        await using var datenbank = await Verzeichnisbestand.MitSuperadminAsync();
+        await Verzeichnisbestand.LegeAnAsync(datenbank,
+            [new("jm", "Jana Müller", "jmueller"), new("am", "Ada Jm", "ada")]);
+        var repository = new BenutzerverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        foreach (var suchtext in new[] { "muller", "MULLER", "mül" })
+        {
+            var liste = await repository.LiesSeiteAsync(suchtext, 0, 40, CancellationToken.None);
+            var suche = await repository.SucheAsync(suchtext, 21, CancellationToken.None);
+
+            Assert.That(Zeilen.Von(liste).Select(zeile => zeile.Kuerzel), Is.EqualTo(new[] { "jm" }), suchtext);
+            Assert.That(Zeilen.Von(suche).Select(zeile => zeile.Kuerzel), Is.EqualTo(new[] { "jm" }), suchtext);
+        }
+
+        var kuerzel = await repository.SucheAsync("jm", 21, CancellationToken.None);
+        Assert.That(Zeilen.Von(kuerzel).Select(zeile => zeile.Kuerzel), Is.EqualTo(new[] { "jm", "am" }));
+    }
+
+    [Test]
     public async Task Wenn_45_benutzer_zu_40_je_seite_gelesen_werden_dann_teilen_sich_die_seiten_nach_name_und_gesamt_ist_ueberall_45()
     {
         await using var datenbank = await Verzeichnisbestand.MitSuperadminAsync();

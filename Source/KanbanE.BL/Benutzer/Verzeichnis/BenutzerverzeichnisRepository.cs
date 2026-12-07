@@ -9,9 +9,9 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
           FROM dbo.Benutzer b
           JOIN dbo.Person   p ON p.Id = b.PersonId
          WHERE @MitSuchtext = 0
-            OR CHARINDEX(@Suchtext, p.Name        COLLATE Latin1_General_100_CI_AS_SC) > 0
-            OR CHARINDEX(@Suchtext, p.Kuerzel     COLLATE Latin1_General_100_CI_AS_SC) > 0
-            OR CHARINDEX(@Suchtext, b.Anmeldename COLLATE Latin1_General_100_CI_AS_SC) > 0
+            OR CHARINDEX(@Suchtext, p.Name        COLLATE Latin1_General_100_CI_AI_SC) > 0
+            OR CHARINDEX(@Suchtext, p.Kuerzel     COLLATE Latin1_General_100_CI_AI_SC) > 0
+            OR CHARINDEX(@Suchtext, b.Anmeldename COLLATE Latin1_General_100_CI_AI_SC) > 0
         """;
 
     private const string LiesListenseite = """
@@ -39,7 +39,7 @@ public sealed class BenutzerverzeichnisRepository(string verbindungszeichenfolge
           JOIN dbo.Person   p ON p.Id = b.PersonId
          WHERE b.GeloeschtAm IS NULL
            AND (CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) = 1
-            OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0)
+            OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AI_SC) > 0)
          ORDER BY CASE
                       WHEN p.Kuerzel = @Suchtext COLLATE Latin1_General_100_CI_AS_SC THEN 0
                       ELSE 1
