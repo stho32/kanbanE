@@ -143,6 +143,12 @@ Es ist ein Monat nach dem Einbau. Es ging schief, weil …
 3. **Soll `GET /api` per `Accept: application/json` die Endpunktliste liefern?** (Frage an den **product-owner**.) Empfehlung: nein; `endpunkte` ist der Weg für Agenten, keine Aushandlung des Inhalts.
 4. **Reihenfolge der Merges von #33 und #62?** (Frage an den **director**.) Empfehlung: #33 zuerst; #62 ergänzt `Beschreibe` und bleibt sonst unverändert — andernfalls ergänzt #33 beim Zusammenführen den Weg selbst.
 
+## Ergänzung 2026-12-07 (Budget der Beschreibung, Karte #199)
+
+Das Budget für `openapi.json` in Entscheidung 4 steigt von 256 KiB auf **320 KiB**; `endpunkte` bleibt bei 32 KiB. Anlass: Mit I0206 misst die Beschreibung 265 776 Byte, die frühere Grenze war überschritten. Die Anhebung hat der product-owner entschieden (`AI-Team/po-entscheidungen.md` Z. 272; `Anforderungen/R00016-api-beschreibung-lesen.md`, Abschnitt „Ergänzung 2026-12-07 (PO, #199)“). Der Text oben bleibt unverändert; maßgeblich für die Fitness Function ist diese Ergänzung.
+
+Regel: **Wird 320 KiB erreicht, geht die Frage an den product-owner; die Grenze wird nicht still angehoben.**
+
 ## Quellen / Bezuege
 
 - Vision R00000 (Leitplanken 1, 3, 5, 6); Auftrag `Dokumentation/Auftrag/kanbanE-auftrag.md` (Abschnitt API); WBS I0033; ADR-0003, ADR-0007, ADR-0009 (R2), ADR-0012 (Anmeldepflicht, Abtasttest), ADR-0017 (Ereignisnamen), ADR-0022 (Weg `bewegen`), ADR-0023 (kein Trimmen); Quellcode: `Source/KanbanE.Web/ApiBeschreibung.cs`, `ApiWege.cs`, `Anmeldung/Anonymitaet.cs`, `Anmeldung/Anmeldepflicht.cs`, `Einrichtung/Einrichtungssperre.cs`, `Start/Webanwendung.cs`, `Fehlerantwort.cs`, `Jsonanfrage.cs`, `Boards/Boardendpunkt.cs`.
