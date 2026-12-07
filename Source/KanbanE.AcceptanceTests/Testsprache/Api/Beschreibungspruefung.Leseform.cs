@@ -1,0 +1,133 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Api;
+
+internal sealed partial class Beschreibungspruefung
+{
+    public async Task PruefeLeseformUeberJedenWegAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var spalte = await LegeLeseformbestandAnAsync();
+        var wege = Abfragewege(spalte);
+        PruefeAbfrageinventar(dokument, wege);
+        var ohnePersonenliste = wege.Where(weg => weg.Vorlage != PersonenApi.Listenweg).ToArray();
+        Assert.Throws<AssertionException>(() => PruefeAbfrageinventar(dokument, ohnePersonenliste),
+            "Eine ausgelassene Personenliste muss im Inventar auffallen.");
+
+        foreach (var weg in wege)
+        {
+            var antwort = await _api.LiesMitSitzungAsync(weg.GueltigerAbruf, _sitzung);
+            Assert.That(antwort.Status, Is.EqualTo(200), $"{weg.Vorlage}: {antwort.Inhalt}");
+            foreach (var (abfrage, fehler) in weg.Parameter.SelectMany(parameter => parameter.Abweisungen()))
+            {
+                var pfad = $"{weg.Pfad}?{abfrage}";
+                await PruefeAbweisungAsync(pfad, fehler);
+            }
+
+        }
+    }
+
+    private async Task PruefeAbweisungAsync(string pfad, string fehler)
+    {
+        var abgewiesen = await _api.LiesMitSitzungAsync(pfad, _sitzung);
+        Assert.That(abgewiesen.Status, Is.EqualTo(400), $"{pfad}: {abgewiesen.Inhalt}");
+        Assert.That(Text(BeschreibungApi.LiesJson(abgewiesen), "fehler"), Is.EqualTo(fehler), pfad);
+    }
+
+    private async Task<int> LegeLeseformbestandAnAsync()
+    {
+        var anlage = await _api.SendeJsonAsync("POST", BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}""", _sitzung);
+        Assert.That(anlage.Status, Is.EqualTo(201), anlage.Inhalt);
+        var board = BeschreibungApi.LiesJson(anlage);
+        var spalte = board.GetProperty("spalten")[0].GetProperty("id").GetInt32();
+        var person = await _api.SendeJsonAsync("POST", PersonenApi.Listenweg, """{"kuerzel":"lesen","name":"Leserin","art":"human"}""", _sitzung);
+        Assert.That(person.Status, Is.EqualTo(201), person.Inhalt);
+        var anwendung = await _api.SendeJsonAsync("POST", "/api/anwendungen", """{"kuerzel":"lesen","name":"Lesewerkzeug"}""", _sitzung);
+        Assert.That(anwendung.Status, Is.EqualTo(201), anwendung.Inhalt);
+        return spalte;
+    }
+
+    private static void PruefeAbfrageinventar(JsonElement dokument, IReadOnlyList<Abfrageweg> wege)
+    {
+        var beschrieben = OperationenAus(dokument)
+            .Where(eintrag => eintrag.Key.Methode == "GET" && eintrag.Value.TryGetProperty("parameters", out _))
+            .SelectMany(eintrag => eintrag.Value.GetProperty("parameters").EnumerateArray()
+                .Where(parameter => Text(parameter, "in") == "query")
+                .Select(parameter => (eintrag.Key.Pfad, Name: Text(parameter, "name"))));
+        var geprobt = wege.SelectMany(weg => weg.Parameter.Select(parameter => (weg.Vorlage, parameter.Name)));
+
+        // Der langlebige Ereignisstrom hat einen eigenen Treiber und eine eigene Status-/Abfrageprobe.
+        Assert.That(beschrieben, Is.EquivalentTo(geprobt.Append((BeschreibungApi.Stromweg, "board"))));
+    }
+
+    private static Abfrageweg[] Abfragewege(int spalte)
+    {
+        var seite = new Zahlparameter("seite", "lesen.seite-ungueltig", 1, int.MaxValue);
+        var proSeite = new Zahlparameter("proSeite", "lesen.pro-seite-ungueltig", 1, 100);
+        var q = new Einzelparameter("q", "lesen.suche-ungueltig", "a", "b");
+        var neu = new Einzelparameter("neu", "anfrage.ungueltig", "anders", "anders");
+        var kartenseite = $"/api/boards/vertrag/spalten/{spalte}/karten";
+        var cursor = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{spalte}.16")).TrimEnd('=');
+        return
+        [
+            new(BeschreibungApi.Benutzerweg, BeschreibungApi.Benutzerweg, "?seite=1", [q, seite, proSeite]),
+            new("/api/benutzer-suche", "/api/benutzer-suche", "?q=superadmin", [q]),
+            new("/api/benutzer/{kuerzel}/verlauf", "/api/benutzer/sa/verlauf", "?limit=1",
+                [new Zahlparameter("limit", "lesen.limit-ungueltig", 1, 100)]),
+            new(PersonenApi.Listenweg, PersonenApi.Listenweg, "?seite=2147483647",
+                [q, seite, proSeite, new Einzelparameter("art", "lesen.art-ungueltig", "human", "agent"),
+                    new Einzelparameter("filter", "lesen.filter-ungueltig", "agenten", "agenten")]),
+            new(PersonenApi.Suchweg, PersonenApi.Suchweg, "?q=leserin", [q]),
+            new(BeschreibungApi.Boardanlageweg, BeschreibungApi.Boardanlageweg, "?q=vertrag",
+                [q, seite, proSeite, new Einzelparameter("sortierung", "lesen.sortierung-ungueltig", "zuletzt", "zuletzt")]),
+            new("/api/boards/{slug}", "/api/boards/vertrag", "?kartenProSpalte=0",
+                [new Zahlparameter("kartenProSpalte", "lesen.karten-pro-spalte-ungueltig", 0, 200)]),
+            new(BeschreibungApi.Seitenweg, kartenseite, "?limit=1",
+                [new Zahlparameter("limit", "lesen.limit-ungueltig", 1, 200),
+                    new Einzelparameter("nach", "lesen.cursor-ungueltig", cursor, cursor)]),
+            new(KuerzelApi.Folgenroute, "/api/personen/lesen/kuerzel-folgen", "?neu=anders", [neu]),
+            new("/api/anwendungen/{kuerzel}/kuerzel-folgen", "/api/anwendungen/lesen/kuerzel-folgen", "?neu=anders", [neu])
+        ];
+    }
+
+    private sealed record Abfrageweg(string Vorlage, string Pfad, string GueltigeAbfrage, Abfrageparameter[] Parameter)
+    {
+        public string GueltigerAbruf => Pfad + GueltigeAbfrage;
+    }
+
+    private abstract record Abfrageparameter(string Name, string Fehlercode)
+    {
+        public abstract IEnumerable<(string Abfrage, string Fehler)> Abweisungen();
+    }
+
+    private sealed record Zahlparameter(string Name, string Fehlercode, int Kleinste, long Groesste) : Abfrageparameter(Name, Fehlercode)
+    {
+        public override IEnumerable<(string Abfrage, string Fehler)> Abweisungen()
+        {
+            string[] falscheZahlen = ["01", "%2B1", "%201", "1.0", "1e3", "%D9%A1",
+                (Groesste + 1).ToString(CultureInfo.InvariantCulture)];
+            foreach (var falsch in falscheZahlen)
+            {
+                yield return ($"{Name}={falsch}", Fehlercode);
+            }
+
+            if (Kleinste == 1)
+            {
+                yield return ($"{Name}=0", Fehlercode);
+            }
+
+            yield return ($"{Name}=1&{Name}=1", Fehlercode);
+        }
+    }
+
+    private sealed record Einzelparameter(string Name, string Fehlercode, string Erster, string Zweiter) : Abfrageparameter(Name, Fehlercode)
+    {
+        public override IEnumerable<(string Abfrage, string Fehler)> Abweisungen()
+        {
+            yield return ($"{Name}={Erster}&{Name}={Zweiter}", Fehlercode);
+        }
+    }
+}

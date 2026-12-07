@@ -7,6 +7,14 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Api;
 public class BeschreibungspruefungTests
 {
     [Test]
+    public async Task Wenn_jeder_beschriebene_Leseweg_seine_Abfrageparameter_liest_dann_gilt_die_gemeinsame_Leseform()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.RichteEinAsync();
+        await instanz.PruefeLeseformUeberJedenWegAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_ohne_Anmeldung_liest_dann_sind_alle_Sichten_vor_und_nach_der_Einrichtung_frei()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();
