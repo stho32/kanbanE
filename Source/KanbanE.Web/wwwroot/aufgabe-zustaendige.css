@@ -1,6 +1,6 @@
 /* Abschnitt „Zuständige“ im Aufgabenfenster (Artboard D0011 #zustaendige-*, PO #106): Chips mit „Entfernen“ (Material 3 Input chips als Lesart), darunter
    die Auswahl der Personensuche im Modus „einzeln“. Die Liste der Treffer trägt das Bauteil der Personenwahl (personen-auswahl.css). */
-.zst{display:grid;gap:8px;min-width:0;margin-block:12px 0;overflow-wrap:anywhere}
+.zst{position:relative;display:grid;gap:8px;min-width:0;margin-block:12px 0;overflow-wrap:anywhere}
 .zst h3{margin:0}
 .zst p,.zst ul{margin:0}
 .zst [hidden]{display:none}
@@ -24,3 +24,4 @@
 .zst .zst-status{padding:6px 8px;border:1px solid var(--kd-line);font-size:12px;background:var(--kd-sunken);color:var(--kd-text)}
 .zst .zst-status.aufgabe-fehler{background:var(--kd-status-error-bg);color:var(--kd-status-error-ink)}
 .zst .zst-status.aufgabe-ok{background:var(--kd-c-green);color:var(--kd-status-ok-ink)}
+.zst .zst-status:empty{position:absolute;inline-size:1px;block-size:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

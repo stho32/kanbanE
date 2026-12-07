@@ -120,7 +120,7 @@ internal sealed class Zustaendigenabschnitt
 
     public async Task ZeigtStatusAsync(string text) => await Assertions.Expect(Status).ToHaveTextAsync(text);
 
-    public async Task ZeigtKeinenStatusAsync() => await Assertions.Expect(Status).ToBeHiddenAsync();
+    public async Task ZeigtKeinenStatusAsync() => await Assertions.Expect(Status).ToBeEmptyAsync();
 
     public async Task ZeigtMeldungAsync(string text)
     {
@@ -128,7 +128,15 @@ internal sealed class Zustaendigenabschnitt
         await Assertions.Expect(Meldung).ToHaveAttributeAsync("role", "alert");
     }
 
-    public async Task ZeigtKeineMeldungAsync() => await Assertions.Expect(Meldung).ToBeHiddenAsync();
+    // Die Regionen für Ansage (Status, Suchstatus, Meldung) stehen vor jedem Text im Zugänglichkeitsbaum (Muster fokusfuehrung-im-dom B1).
+    public async Task RegionenStehenImBaumAsync()
+    {
+        await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Status)).ToHaveCountAsync(2);
+        await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Alert)).ToHaveCountAsync(1);
+        await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Status)).ToHaveTextAsync(["", ""]);
+    }
+
+    public async Task ZeigtKeineMeldungAsync() => await Assertions.Expect(Meldung).ToBeEmptyAsync();
 
     public async Task FeldIstUngueltigAsync() => await Assertions.Expect(Feld).ToHaveAttributeAsync("aria-invalid", "true");
 

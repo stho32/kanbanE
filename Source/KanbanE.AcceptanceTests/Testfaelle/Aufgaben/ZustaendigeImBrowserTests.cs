@@ -24,6 +24,7 @@ public sealed class ZustaendigeImBrowserTests
         var zustaendige = seite.Aufgabenzustaendige;
         await seite.Aufgabenfenster.IstOffenAsync();
         await zustaendige.ZeigtAsync(Mira);
+        await zustaendige.RegionenStehenImBaumAsync();
 
         await zustaendige.TippeAsync("ent");
         await zustaendige.ZeigtTrefferAsync("Entwickler · entw · Agent", "Clara Kentner · ck · Mensch");

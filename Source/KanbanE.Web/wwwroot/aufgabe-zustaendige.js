@@ -262,14 +262,14 @@
   }
 
   function zeichneMeldungen() {
+    // Die Regionen stehen von Anfang an im Zugänglichkeitsbaum; leer sind sie nur geklippt (CSS :empty), nie hidden — sonst sagt ein Screenreader
+    // den ersten Text nicht an (Muster fokusfuehrung-im-dom, Baustein 6).
     const statusDomElement = imAbschnitt("zst-status");
     statusDomElement.replaceChildren(...baueSatz(zustand.status));
     statusDomElement.classList.toggle("aufgabe-ok", zustand.status !== "" && zustand.sendet === null);
-    statusDomElement.hidden = zustand.status === "";
     const meldungDomElement = imAbschnitt("zst-meldung");
     const hatMeldung = zustand.meldung !== null;
     meldungDomElement.replaceChildren(...baueSatz(hatMeldung ? zustand.meldung.text : ""));
-    meldungDomElement.hidden = !hatMeldung;
   }
 
   // Ein Satz ist Text oder { vor, name, nach }: der Name steht als Fremdtext in einem bdi, nie als Markup.
@@ -302,7 +302,8 @@
       zielDomElement = imAbschnitt("zst-meldung");
     }
 
-    if (zielDomElement === null || zielDomElement.hidden) {
+    const istLeereMeldung = zielDomElement !== null && zielDomElement.id === "zst-meldung" && zielDomElement.textContent === "";
+    if (zielDomElement === null || istLeereMeldung) {
       zielDomElement = ersatzziel();
     }
 
@@ -322,7 +323,7 @@
     }
 
     const meldungDomElement = imAbschnitt("zst-meldung");
-    if (!meldungDomElement.hidden) {
+    if (meldungDomElement.textContent !== "") {
       return meldungDomElement;
     }
 
