@@ -89,3 +89,9 @@
   .ansichten-reiterliste{padding-inline:0}
   .ansichten-reiter{min-width:96px}
 }
+/* Rückverweis auf die Quelle einer ausgegliederten Aufgabe (Artboard D0011 #teilaufgaben-ausgliedern-rueckverweis): eine Zeile unter dem Kopf, fehlt ohne sichtbare Quelle ganz. */
+.ausgliederung-quelle{margin:0;padding:4px 12px;background:var(--kd-surface);overflow-wrap:anywhere}
+.ausgliederung-quelle[hidden]{display:none}
+.ausgliederung-quelle a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 4px;min-height:var(--kd-ziel);
+  color:var(--kd-accent-ink);text-decoration:underline;overflow-wrap:anywhere;outline-offset:2px}
+.ausgliederung-quelle bdi{unicode-bidi:isolate}

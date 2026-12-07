@@ -16,6 +16,10 @@
   const klassentextDomElement = klasseDomElement.querySelector("bdi");
   const titeltextDomElement = document.getElementById("aufgabe-fenster-titeltext");
   const kopfplatzDomElement = document.getElementById("aufgabe-fenster-kopfplatz");
+  const quelleDomElement = document.getElementById("aufgabe-fenster-quelle");
+  const quelleLinkDomElement = document.getElementById("aufgabe-fenster-quelle-link");
+  const quelleNummerDomElement = document.getElementById("aufgabe-fenster-quelle-nr");
+  const quelleTitelDomElement = document.getElementById("aufgabe-fenster-quelle-titel");
   const aktionenDomElement = document.getElementById("aufgabe-fenster-aktionen");
   const menueDomElement = document.getElementById("aufgabe-fenster-menue");
   const linkKopierenDomElement = document.getElementById("aufgabe-fenster-link-kopieren");
@@ -137,6 +141,7 @@
     leereKopfklasse();
     titeltextDomElement.textContent = ERSATZTITEL;
     kopfplatzDomElement.replaceChildren();
+    leereQuelle();
     zustandDomElement.textContent = "";
     zustandDomElement.hidden = true;
     lesefehlerDomElement.hidden = true;
@@ -171,6 +176,33 @@
     }
 
     zeigeTitelUndKlasse(aufgabe);
+    zeigeQuelle(aufgabe, slug);
+  }
+
+  // Der Rückverweis einer ausgegliederten Aufgabe (ADR-0056 Festlegung 7): Nummer und Titel stehen nur als Text, der Verweis wird aus Kennung der Quelle und
+  // dem Board der Adresse gebaut, nie aus Titel oder Nummer. Fehlt das Feld (keine Ausgliederung oder die Quelle ist nicht sichtbar), fehlt die ganze Zeile.
+  function zeigeQuelle(aufgabe, slug) {
+    const quelle = aufgabe.ausgegliedertAus;
+    const hatQuelle = quelle !== null && typeof quelle === "object";
+    const kennung = hatQuelle ? pruefeKennung(quelle.id) : "";
+    const istDarstellbar = kennung !== "" && typeof quelle.titel === "string" && typeof slug === "string" && slug !== "";
+    if (!istDarstellbar) {
+      leereQuelle();
+      return;
+    }
+
+    const hatNummer = quelle.nummer !== null && typeof quelle.nummer === "object" && typeof quelle.nummer.anzeige === "string";
+    quelleNummerDomElement.textContent = hatNummer ? quelle.nummer.anzeige : "";
+    quelleTitelDomElement.textContent = quelle.titel;
+    quelleLinkDomElement.href = "#/board/" + encodeURIComponent(slug) + "/aufgabe/" + kennung;
+    quelleDomElement.hidden = false;
+  }
+
+  function leereQuelle() {
+    quelleDomElement.hidden = true;
+    quelleNummerDomElement.textContent = "";
+    quelleTitelDomElement.textContent = "";
+    quelleLinkDomElement.removeAttribute("href");
   }
 
   function zeigeTitelUndKlasse(aufgabe) {
