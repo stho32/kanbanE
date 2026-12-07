@@ -42,6 +42,27 @@ internal sealed class Zustaendigenabschnitt
         }
     }
 
+    // Die Lesungen der Aufgabe selbst (Nachlesen des Fensters): GET /api/aufgaben/<kennung>, ohne Unterwege.
+    public string[] LesungenDerAufgabe(Guid aufgabe)
+    {
+        lock (_anfragen)
+        {
+            return _anfragen.Where(anfrage => anfrage == $"GET /api/aufgaben/{aufgabe}").ToArray();
+        }
+    }
+
+    // Wartet, bis mindestens n Lesungen der Aufgabe gesendet sind (Bedingung statt Pause), und nennt ihre Zahl.
+    public async Task<int> WarteAufLesungenDerAufgabeAsync(Guid aufgabe, int mindestens)
+    {
+        var bis = DateTime.UtcNow.AddSeconds(10);
+        while (LesungenDerAufgabe(aufgabe).Length < mindestens && DateTime.UtcNow < bis)
+        {
+            await _seite.WaitForTimeoutAsync(50);
+        }
+
+        return LesungenDerAufgabe(aufgabe).Length;
+    }
+
     public string[] Suchanfragen()
     {
         lock (_anfragen)

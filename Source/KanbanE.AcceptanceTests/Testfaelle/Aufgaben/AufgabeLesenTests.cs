@@ -31,7 +31,7 @@ public sealed class AufgabeLesenTests
         Assert.That(eins.GetProperty("id").GetString(), Is.EqualTo(fall.Login.ToString()));
         Assert.That(eins.GetProperty("nummer").GetRawText(), Is.EqualTo("{\"kreis\":\"entwicklung\",\"nummer\":1,\"anzeige\":\"entwicklung#1\"}"));
         Assert.That(eins.GetProperty("titel").GetString(), Is.EqualTo("Login reparieren"));
-        Assert.That(eins.GetProperty("zustaendige").GetRawText(), Is.EqualTo("[{\"kuerzel\":\"mi\",\"name\":\"Mira Imhof\"}]"));
+        Assert.That(eins.GetProperty("zustaendige").GetRawText(), Is.EqualTo("[{\"kuerzel\":\"mi\",\"name\":\"Mira Imhof\",\"stillgelegt\":false}]"));
         var board = eins.GetProperty("boards").EnumerateArray().Single();
         Assert.That(AufgabeLesen.Felder(board), Is.EqualTo(new[] { "slug", "spalte", "titel" }));
         Assert.That(AufgabeLesen.Felder(board.GetProperty("spalte")), Is.EqualTo(new[] { "id", "name" }));

@@ -143,12 +143,14 @@ public sealed class ZustaendigeImBrowserTests
         await zustaendige.TippeAsync("ck");
         await zustaendige.ZeigtTrefferAsync("Clara Kentner · ck · Mensch", "Entwickler · entw · Agent");
         await fall.WennDerSuperadminStilllegtAsync("ck");
+        zustaendige.VergissAnfragen();
 
         await zustaendige.WaehleErstenMitEnterAsync();
 
         await zustaendige.ZeigtMeldungAsync("Clara Kentner ist stillgelegt und kann nicht zuständig werden.");
         await zustaendige.FeldIstUngueltigAsync();
         await zustaendige.ZeigtAsync(Mira);
+        Assert.That(await zustaendige.WarteAufLesungenDerAufgabeAsync(fall.Login, 1), Is.EqualTo(1), "nach der Abweisung liest das Fenster nach");
         Assert.That(await fall.ZustaendigeKuerzelVonAsync(fall.Login), Is.EqualTo("mi"));
 
         await fall.GegebenEinePersonMitNamenAsync("xk", "Kollege Xaver");
