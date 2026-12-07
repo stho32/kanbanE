@@ -560,6 +560,10 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
   background:var(--kd-status-error-bg);color:var(--kd-status-error-ink)}
 .ta-einzel .ta-wiederholen {background:var(--kd-surface);color:var(--kd-accent-ink)}
 .ta-einzel .ta-fragment .ta-editor {grid-column:1 / -1;padding-inline:4px}
+/* F0027 · Wiederholung am selben Ort wie der Sammelkonflikt. */
+.ta-bild .ta-sammelwiederholung {display:flex;flex-wrap:wrap;align-items:center;gap:var(--kd-s3)}
+.ta-bild .ta-sammelwiederholung p {flex:1 1 16rem;margin:0}
+.ta-bild .ta-sammelwiederholung .aufgabe-knopf {color:inherit;border-color:currentColor}
 </style>
 </helmet>
 </head>
@@ -32699,6 +32703,8 @@ Weitere Prüfschritte folgen. …</textarea>
     <li><a href="#teilaufgaben-sammeln-wiederhergestellt">Rückgängig bei sichtbaren Erledigten</a></li>
     <li><a href="#teilaufgaben-sammeln-wiederhergestellt-ausgeblendet">Rückgängig bei aktivem Ausblenden</a></li>
     <li><a href="#teilaufgaben-sammeln-konflikt">Sammelentfernen abgewiesen (409)</a></li>
+    <li><a href="#teilaufgaben-sammeln-unbestaetigt">Sammelentfernen nicht bestätigt</a></li>
+    <li><a href="#teilaufgaben-sammeln-inzwischen-entfernt">Inzwischen entfernt (404)</a></li>
     <li><a href="#teilaufgaben-sammeln-notiz">Notiz für den Bau</a></li>
   </ul>
 </section>
@@ -35745,8 +35751,480 @@ Weitere Prüfschritte folgen. …</textarea>
   </div>
 </section>
 
+<section class="bst" id="teilaufgaben-sammeln-unbestaetigt">
+  <div class="bst-kopf"><h3>Sammelentfernen nicht bestätigt</h3><p>B und C sind wieder sichtbar. Der Fokus bleibt am Sammelknopf; „Erneut versuchen“ sendet dieselbe Menge.</p></div>
+  <div class="buehne">
+  <figure class="fall">
+    <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+    <div class="bild fensterbild ta-bild" data-theme="light" style="width:1120px">
+      <div class="kulisse" aria-hidden="true">
+      <div class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung</span><span>mi</span></div>
+      <div class="kulisse-board"><h3>Entwicklung</h3><div class="kulisse-bahnen">
+        <div class="kulisse-spalte"><b>Offen</b><p>#2 Anmeldung: Rückmeldung prüfen</p></div>
+        <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        <div class="kulisse-spalte"><b>Erledigt</b></div>
+      </div></div>
+    </div>
+      <div class="schleier">
+        <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-light-1120-titel">
+          <header class="aufgabe-kopf">
+            <h3 class="aufgabe-titel" id="teilaufgaben-sammeln-unbestaetigt-light-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+            <div class="aufgabe-knopfleiste">
+              <div class="aufgabe-aktionen"><button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button></div>
+              <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="aufgabe-rolle">
+            <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-light-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-unbestaetigt-light-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                </section>
+                <section class="ta" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-light-1120-teilaufgaben">
+  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-unbestaetigt-light-1120-teilaufgaben">Teilaufgaben</h4><span class="mono" aria-label="2 von 4 erledigt">2/4</span></div>
+  <div class="ta-aktionen ta-werkzeuge"><button type="button" class="aufgabe-knopf ta-schalter" role="switch" aria-checked="false"><span class="ta-schalter-spur" aria-hidden="true"></span>Erledigte ausblenden</button><button type="button" class="aufgabe-knopf ta-sammeln fokus" aria-disabled="true" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-1120-meldung">Erledigte entfernen (2)</button></div>
+  <div class="ta-sammelkonflikt ta-sammelwiederholung">
+    <p id="teilaufgaben-sammeln-unbestaetigt-light-1120-meldung" role="alert">Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.</p>
+    <button type="button" class="aufgabe-knopf" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-1120-meldung">Erneut versuchen</button>
+  </div>
+  <ol class="ta-liste" role="list" aria-label="Teilaufgaben in Reihenfolge">
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: A · Anmeldung prüfen verschieben" title="Teilaufgabe: A · Anmeldung prüfen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: A · Anmeldung prüfen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">A · Anmeldung prüfen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: A · Anmeldung prüfen bearbeiten" title="Teilaufgabe: A · Anmeldung prüfen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: B · Rückmeldung lesen verschieben" title="Teilaufgabe: B · Rückmeldung lesen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: B · Rückmeldung lesen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">B · Rückmeldung lesen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: B · Rückmeldung lesen bearbeiten" title="Teilaufgabe: B · Rückmeldung lesen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: C · Doku ergänzen verschieben" title="Teilaufgabe: C · Doku ergänzen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: C · Doku ergänzen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">C · Doku ergänzen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: C · Doku ergänzen bearbeiten" title="Teilaufgabe: C · Doku ergänzen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: D · Test wiederholen verschieben" title="Teilaufgabe: D · Test wiederholen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: D · Test wiederholen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">D · Test wiederholen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: D · Test wiederholen bearbeiten" title="Teilaufgabe: D · Test wiederholen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+  </ol>
+  <p class="beschr-neben" id="teilaufgaben-sammeln-unbestaetigt-light-1120-ordnen">Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.</p>
+  <div class="ta-eingabe"><label for="teilaufgaben-sammeln-unbestaetigt-light-1120-neu">Neue Teilaufgabe</label>
+    <div class="ta-eingabezeile"><input class="ta-feld ta-sammel-feld" id="teilaufgaben-sammeln-unbestaetigt-light-1120-neu" type="text" enterkeyhint="enter">
+      <button type="button" class="aufgabe-knopf ta-anlegen">Anlegen</button></div>
+  </div>
+</section>
+              </div>
+              <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                <h4>Boards und Spalten</h4>
+                <table aria-label="Sichtbare Platzierungen"><thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                  <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody></table>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </figure>
+  <figure class="fall">
+    <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+    <div class="bild fensterbild ta-bild" data-theme="dark" style="width:1120px">
+      <div class="kulisse" aria-hidden="true">
+      <div class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung</span><span>mi</span></div>
+      <div class="kulisse-board"><h3>Entwicklung</h3><div class="kulisse-bahnen">
+        <div class="kulisse-spalte"><b>Offen</b><p>#2 Anmeldung: Rückmeldung prüfen</p></div>
+        <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        <div class="kulisse-spalte"><b>Erledigt</b></div>
+      </div></div>
+    </div>
+      <div class="schleier">
+        <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-dark-1120-titel">
+          <header class="aufgabe-kopf">
+            <h3 class="aufgabe-titel" id="teilaufgaben-sammeln-unbestaetigt-dark-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+            <div class="aufgabe-knopfleiste">
+              <div class="aufgabe-aktionen"><button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button></div>
+              <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="aufgabe-rolle">
+            <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-dark-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-unbestaetigt-dark-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                </section>
+                <section class="ta" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-dark-1120-teilaufgaben">
+  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-unbestaetigt-dark-1120-teilaufgaben">Teilaufgaben</h4><span class="mono" aria-label="2 von 4 erledigt">2/4</span></div>
+  <div class="ta-aktionen ta-werkzeuge"><button type="button" class="aufgabe-knopf ta-schalter" role="switch" aria-checked="false"><span class="ta-schalter-spur" aria-hidden="true"></span>Erledigte ausblenden</button><button type="button" class="aufgabe-knopf ta-sammeln fokus" aria-disabled="true" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-1120-meldung">Erledigte entfernen (2)</button></div>
+  <div class="ta-sammelkonflikt ta-sammelwiederholung">
+    <p id="teilaufgaben-sammeln-unbestaetigt-dark-1120-meldung" role="alert">Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.</p>
+    <button type="button" class="aufgabe-knopf" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-1120-meldung">Erneut versuchen</button>
+  </div>
+  <ol class="ta-liste" role="list" aria-label="Teilaufgaben in Reihenfolge">
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: A · Anmeldung prüfen verschieben" title="Teilaufgabe: A · Anmeldung prüfen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: A · Anmeldung prüfen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">A · Anmeldung prüfen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: A · Anmeldung prüfen bearbeiten" title="Teilaufgabe: A · Anmeldung prüfen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: B · Rückmeldung lesen verschieben" title="Teilaufgabe: B · Rückmeldung lesen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: B · Rückmeldung lesen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">B · Rückmeldung lesen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: B · Rückmeldung lesen bearbeiten" title="Teilaufgabe: B · Rückmeldung lesen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: C · Doku ergänzen verschieben" title="Teilaufgabe: C · Doku ergänzen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: C · Doku ergänzen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">C · Doku ergänzen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: C · Doku ergänzen bearbeiten" title="Teilaufgabe: C · Doku ergänzen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: D · Test wiederholen verschieben" title="Teilaufgabe: D · Test wiederholen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: D · Test wiederholen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">D · Test wiederholen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: D · Test wiederholen bearbeiten" title="Teilaufgabe: D · Test wiederholen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+  </ol>
+  <p class="beschr-neben" id="teilaufgaben-sammeln-unbestaetigt-dark-1120-ordnen">Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.</p>
+  <div class="ta-eingabe"><label for="teilaufgaben-sammeln-unbestaetigt-dark-1120-neu">Neue Teilaufgabe</label>
+    <div class="ta-eingabezeile"><input class="ta-feld ta-sammel-feld" id="teilaufgaben-sammeln-unbestaetigt-dark-1120-neu" type="text" enterkeyhint="enter">
+      <button type="button" class="aufgabe-knopf ta-anlegen">Anlegen</button></div>
+  </div>
+</section>
+              </div>
+              <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                <h4>Boards und Spalten</h4>
+                <table aria-label="Sichtbare Platzierungen"><thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                  <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody></table>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </figure>
+  <figure class="fall">
+    <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+    <div class="bild fensterbild ta-bild s360 touch" data-theme="light" style="width:360px">
+      <div class="kulisse" aria-hidden="true">
+      <div class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung</span><span>mi</span></div>
+      <div class="kulisse-board"><h3>Entwicklung</h3><div class="kulisse-bahnen">
+        <div class="kulisse-spalte"><b>Offen</b><p>#2 Anmeldung: Rückmeldung prüfen</p></div>
+        <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        <div class="kulisse-spalte"><b>Erledigt</b></div>
+      </div></div>
+    </div>
+      <div class="schleier">
+        <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-light-360-titel">
+          <header class="aufgabe-kopf">
+            <h3 class="aufgabe-titel" id="teilaufgaben-sammeln-unbestaetigt-light-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+            <div class="aufgabe-knopfleiste">
+              <div class="aufgabe-aktionen"><button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button></div>
+              <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="aufgabe-rolle">
+            <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-light-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-unbestaetigt-light-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                </section>
+                <section class="ta" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-light-360-teilaufgaben">
+  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-unbestaetigt-light-360-teilaufgaben">Teilaufgaben</h4><span class="mono" aria-label="2 von 4 erledigt">2/4</span></div>
+  <div class="ta-aktionen ta-werkzeuge"><button type="button" class="aufgabe-knopf ta-schalter" role="switch" aria-checked="false"><span class="ta-schalter-spur" aria-hidden="true"></span>Erledigte ausblenden</button><button type="button" class="aufgabe-knopf ta-sammeln fokus" aria-disabled="true" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-360-meldung">Erledigte entfernen (2)</button></div>
+  <div class="ta-sammelkonflikt ta-sammelwiederholung">
+    <p id="teilaufgaben-sammeln-unbestaetigt-light-360-meldung" role="alert">Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.</p>
+    <button type="button" class="aufgabe-knopf" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-360-meldung">Erneut versuchen</button>
+  </div>
+  <ol class="ta-liste" role="list" aria-label="Teilaufgaben in Reihenfolge">
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: A · Anmeldung prüfen verschieben" title="Teilaufgabe: A · Anmeldung prüfen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: A · Anmeldung prüfen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">A · Anmeldung prüfen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: A · Anmeldung prüfen bearbeiten" title="Teilaufgabe: A · Anmeldung prüfen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: B · Rückmeldung lesen verschieben" title="Teilaufgabe: B · Rückmeldung lesen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: B · Rückmeldung lesen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">B · Rückmeldung lesen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: B · Rückmeldung lesen bearbeiten" title="Teilaufgabe: B · Rückmeldung lesen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: C · Doku ergänzen verschieben" title="Teilaufgabe: C · Doku ergänzen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: C · Doku ergänzen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">C · Doku ergänzen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: C · Doku ergänzen bearbeiten" title="Teilaufgabe: C · Doku ergänzen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: D · Test wiederholen verschieben" title="Teilaufgabe: D · Test wiederholen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-light-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: D · Test wiederholen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">D · Test wiederholen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: D · Test wiederholen bearbeiten" title="Teilaufgabe: D · Test wiederholen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+  </ol>
+  <p class="beschr-neben" id="teilaufgaben-sammeln-unbestaetigt-light-360-ordnen">Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.</p>
+  <div class="ta-eingabe"><label for="teilaufgaben-sammeln-unbestaetigt-light-360-neu">Neue Teilaufgabe</label>
+    <div class="ta-eingabezeile"><input class="ta-feld ta-sammel-feld" id="teilaufgaben-sammeln-unbestaetigt-light-360-neu" type="text" enterkeyhint="enter">
+      <button type="button" class="aufgabe-knopf ta-anlegen">Anlegen</button></div>
+  </div>
+</section>
+              </div>
+              <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                <h4>Boards und Spalten</h4>
+                <table aria-label="Sichtbare Platzierungen"><thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                  <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody></table>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </figure>
+  <figure class="fall">
+    <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+    <div class="bild fensterbild ta-bild s360 touch" data-theme="dark" style="width:360px">
+      <div class="kulisse" aria-hidden="true">
+      <div class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung</span><span>mi</span></div>
+      <div class="kulisse-board"><h3>Entwicklung</h3><div class="kulisse-bahnen">
+        <div class="kulisse-spalte"><b>Offen</b><p>#2 Anmeldung: Rückmeldung prüfen</p></div>
+        <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        <div class="kulisse-spalte"><b>Erledigt</b></div>
+      </div></div>
+    </div>
+      <div class="schleier">
+        <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-dark-360-titel">
+          <header class="aufgabe-kopf">
+            <h3 class="aufgabe-titel" id="teilaufgaben-sammeln-unbestaetigt-dark-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+            <div class="aufgabe-knopfleiste">
+              <div class="aufgabe-aktionen"><button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button></div>
+              <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="aufgabe-rolle">
+            <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-dark-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-unbestaetigt-dark-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                </section>
+                <section class="ta" aria-labelledby="teilaufgaben-sammeln-unbestaetigt-dark-360-teilaufgaben">
+  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-unbestaetigt-dark-360-teilaufgaben">Teilaufgaben</h4><span class="mono" aria-label="2 von 4 erledigt">2/4</span></div>
+  <div class="ta-aktionen ta-werkzeuge"><button type="button" class="aufgabe-knopf ta-schalter" role="switch" aria-checked="false"><span class="ta-schalter-spur" aria-hidden="true"></span>Erledigte ausblenden</button><button type="button" class="aufgabe-knopf ta-sammeln fokus" aria-disabled="true" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-360-meldung">Erledigte entfernen (2)</button></div>
+  <div class="ta-sammelkonflikt ta-sammelwiederholung">
+    <p id="teilaufgaben-sammeln-unbestaetigt-dark-360-meldung" role="alert">Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.</p>
+    <button type="button" class="aufgabe-knopf" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-360-meldung">Erneut versuchen</button>
+  </div>
+  <ol class="ta-liste" role="list" aria-label="Teilaufgaben in Reihenfolge">
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: A · Anmeldung prüfen verschieben" title="Teilaufgabe: A · Anmeldung prüfen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: A · Anmeldung prüfen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">A · Anmeldung prüfen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: A · Anmeldung prüfen bearbeiten" title="Teilaufgabe: A · Anmeldung prüfen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: B · Rückmeldung lesen verschieben" title="Teilaufgabe: B · Rückmeldung lesen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: B · Rückmeldung lesen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">B · Rückmeldung lesen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: B · Rückmeldung lesen bearbeiten" title="Teilaufgabe: B · Rückmeldung lesen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: C · Doku ergänzen verschieben" title="Teilaufgabe: C · Doku ergänzen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: C · Doku ergänzen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">C · Doku ergänzen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: C · Doku ergänzen bearbeiten" title="Teilaufgabe: C · Doku ergänzen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: D · Test wiederholen verschieben" title="Teilaufgabe: D · Test wiederholen verschieben" aria-describedby="teilaufgaben-sammeln-unbestaetigt-dark-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: D · Test wiederholen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">D · Test wiederholen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: D · Test wiederholen bearbeiten" title="Teilaufgabe: D · Test wiederholen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+  </ol>
+  <p class="beschr-neben" id="teilaufgaben-sammeln-unbestaetigt-dark-360-ordnen">Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.</p>
+  <div class="ta-eingabe"><label for="teilaufgaben-sammeln-unbestaetigt-dark-360-neu">Neue Teilaufgabe</label>
+    <div class="ta-eingabezeile"><input class="ta-feld ta-sammel-feld" id="teilaufgaben-sammeln-unbestaetigt-dark-360-neu" type="text" enterkeyhint="enter">
+      <button type="button" class="aufgabe-knopf ta-anlegen">Anlegen</button></div>
+  </div>
+</section>
+              </div>
+              <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                <h4>Boards und Spalten</h4>
+                <table aria-label="Sichtbare Platzierungen"><thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                  <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody></table>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </figure>
+  </div>
+</section>
+
+<section class="bst" id="teilaufgaben-sammeln-inzwischen-entfernt">
+  <div class="bst-kopf"><h3>Inzwischen entfernt (404 nach Wiederholung)</h3><p>Nach dem Nachlesen fehlen B und C; A ist inzwischen erledigt und die einzige Zeile, die der Sammelknopf jetzt zählt.</p></div>
+  <div class="buehne">
+  <figure class="fall">
+    <figcaption class="fall-titel">Hell · 1120 px</figcaption>
+    <div class="bild fensterbild ta-bild" data-theme="light" style="width:1120px">
+      <div class="kulisse" aria-hidden="true">
+      <div class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung</span><span>mi</span></div>
+      <div class="kulisse-board"><h3>Entwicklung</h3><div class="kulisse-bahnen">
+        <div class="kulisse-spalte"><b>Offen</b><p>#2 Anmeldung: Rückmeldung prüfen</p></div>
+        <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        <div class="kulisse-spalte"><b>Erledigt</b></div>
+      </div></div>
+    </div>
+      <div class="schleier">
+        <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-titel">
+          <header class="aufgabe-kopf">
+            <h3 class="aufgabe-titel" id="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+            <div class="aufgabe-knopfleiste">
+              <div class="aufgabe-aktionen"><button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button></div>
+              <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="aufgabe-rolle">
+            <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                </section>
+                <section class="ta" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-teilaufgaben">
+  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-teilaufgaben">Teilaufgaben</h4><span class="mono" aria-label="1 von 2 erledigt">1/2</span></div>
+  <div class="ta-aktionen ta-werkzeuge"><button type="button" class="aufgabe-knopf ta-schalter" role="switch" aria-checked="false"><span class="ta-schalter-spur" aria-hidden="true"></span>Erledigte ausblenden</button><button type="button" class="aufgabe-knopf ta-sammeln fokus" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-meldung">Erledigte entfernen (1)</button></div>
+  <p class="ta-sammelkonflikt" id="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-meldung" role="alert">Die Teilaufgaben wurden inzwischen entfernt.</p>
+  <ol class="ta-liste" role="list" aria-label="Teilaufgaben in Reihenfolge">
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: A · Anmeldung prüfen verschieben" title="Teilaufgabe: A · Anmeldung prüfen verschieben" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: A · Anmeldung prüfen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">A · Anmeldung prüfen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: A · Anmeldung prüfen bearbeiten" title="Teilaufgabe: A · Anmeldung prüfen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: D · Test wiederholen verschieben" title="Teilaufgabe: D · Test wiederholen verschieben" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: D · Test wiederholen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">D · Test wiederholen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: D · Test wiederholen bearbeiten" title="Teilaufgabe: D · Test wiederholen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+  </ol>
+  <p class="beschr-neben" id="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-ordnen">Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.</p>
+  <div class="ta-eingabe"><label for="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-neu">Neue Teilaufgabe</label>
+    <div class="ta-eingabezeile"><input class="ta-feld ta-sammel-feld" id="teilaufgaben-sammeln-inzwischen-entfernt-light-1120-neu" type="text" enterkeyhint="enter">
+      <button type="button" class="aufgabe-knopf ta-anlegen">Anlegen</button></div>
+  </div>
+</section>
+              </div>
+              <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                <h4>Boards und Spalten</h4>
+                <table aria-label="Sichtbare Platzierungen"><thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                  <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody></table>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </figure>
+  <figure class="fall">
+    <figcaption class="fall-titel">Dunkel · 1120 px</figcaption>
+    <div class="bild fensterbild ta-bild" data-theme="dark" style="width:1120px">
+      <div class="kulisse" aria-hidden="true">
+      <div class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung</span><span>mi</span></div>
+      <div class="kulisse-board"><h3>Entwicklung</h3><div class="kulisse-bahnen">
+        <div class="kulisse-spalte"><b>Offen</b><p>#2 Anmeldung: Rückmeldung prüfen</p></div>
+        <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        <div class="kulisse-spalte"><b>Erledigt</b></div>
+      </div></div>
+    </div>
+      <div class="schleier">
+        <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-titel">
+          <header class="aufgabe-kopf">
+            <h3 class="aufgabe-titel" id="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+            <div class="aufgabe-knopfleiste">
+              <div class="aufgabe-aktionen"><button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button></div>
+              <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="aufgabe-rolle">
+            <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-beschreibung">
+                  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                </section>
+                <section class="ta" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-teilaufgaben">
+  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-teilaufgaben">Teilaufgaben</h4><span class="mono" aria-label="1 von 2 erledigt">1/2</span></div>
+  <div class="ta-aktionen ta-werkzeuge"><button type="button" class="aufgabe-knopf ta-schalter" role="switch" aria-checked="false"><span class="ta-schalter-spur" aria-hidden="true"></span>Erledigte ausblenden</button><button type="button" class="aufgabe-knopf ta-sammeln fokus" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-meldung">Erledigte entfernen (1)</button></div>
+  <p class="ta-sammelkonflikt" id="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-meldung" role="alert">Die Teilaufgaben wurden inzwischen entfernt.</p>
+  <ol class="ta-liste" role="list" aria-label="Teilaufgaben in Reihenfolge">
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: A · Anmeldung prüfen verschieben" title="Teilaufgabe: A · Anmeldung prüfen verschieben" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: A · Anmeldung prüfen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">A · Anmeldung prüfen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: A · Anmeldung prüfen bearbeiten" title="Teilaufgabe: A · Anmeldung prüfen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: D · Test wiederholen verschieben" title="Teilaufgabe: D · Test wiederholen verschieben" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: D · Test wiederholen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">D · Test wiederholen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: D · Test wiederholen bearbeiten" title="Teilaufgabe: D · Test wiederholen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+  </ol>
+  <p class="beschr-neben" id="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-ordnen">Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.</p>
+  <div class="ta-eingabe"><label for="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-neu">Neue Teilaufgabe</label>
+    <div class="ta-eingabezeile"><input class="ta-feld ta-sammel-feld" id="teilaufgaben-sammeln-inzwischen-entfernt-dark-1120-neu" type="text" enterkeyhint="enter">
+      <button type="button" class="aufgabe-knopf ta-anlegen">Anlegen</button></div>
+  </div>
+</section>
+              </div>
+              <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                <h4>Boards und Spalten</h4>
+                <table aria-label="Sichtbare Platzierungen"><thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                  <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody></table>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </figure>
+  <figure class="fall">
+    <figcaption class="fall-titel">Hell · 360 px · Touch</figcaption>
+    <div class="bild fensterbild ta-bild s360 touch" data-theme="light" style="width:360px">
+      <div class="kulisse" aria-hidden="true">
+      <div class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung</span><span>mi</span></div>
+      <div class="kulisse-board"><h3>Entwicklung</h3><div class="kulisse-bahnen">
+        <div class="kulisse-spalte"><b>Offen</b><p>#2 Anmeldung: Rückmeldung prüfen</p></div>
+        <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        <div class="kulisse-spalte"><b>Erledigt</b></div>
+      </div></div>
+    </div>
+      <div class="schleier">
+        <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-light-360-titel">
+          <header class="aufgabe-kopf">
+            <h3 class="aufgabe-titel" id="teilaufgaben-sammeln-inzwischen-entfernt-light-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+            <div class="aufgabe-knopfleiste">
+              <div class="aufgabe-aktionen"><button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button></div>
+              <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="aufgabe-rolle">
+            <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-light-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-inzwischen-entfernt-light-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                </section>
+                <section class="ta" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-light-360-teilaufgaben">
+  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-inzwischen-entfernt-light-360-teilaufgaben">Teilaufgaben</h4><span class="mono" aria-label="1 von 2 erledigt">1/2</span></div>
+  <div class="ta-aktionen ta-werkzeuge"><button type="button" class="aufgabe-knopf ta-schalter" role="switch" aria-checked="false"><span class="ta-schalter-spur" aria-hidden="true"></span>Erledigte ausblenden</button><button type="button" class="aufgabe-knopf ta-sammeln fokus" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-light-360-meldung">Erledigte entfernen (1)</button></div>
+  <p class="ta-sammelkonflikt" id="teilaufgaben-sammeln-inzwischen-entfernt-light-360-meldung" role="alert">Die Teilaufgaben wurden inzwischen entfernt.</p>
+  <ol class="ta-liste" role="list" aria-label="Teilaufgaben in Reihenfolge">
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: A · Anmeldung prüfen verschieben" title="Teilaufgabe: A · Anmeldung prüfen verschieben" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-light-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: A · Anmeldung prüfen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">A · Anmeldung prüfen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: A · Anmeldung prüfen bearbeiten" title="Teilaufgabe: A · Anmeldung prüfen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: D · Test wiederholen verschieben" title="Teilaufgabe: D · Test wiederholen verschieben" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-light-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: D · Test wiederholen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">D · Test wiederholen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: D · Test wiederholen bearbeiten" title="Teilaufgabe: D · Test wiederholen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+  </ol>
+  <p class="beschr-neben" id="teilaufgaben-sammeln-inzwischen-entfernt-light-360-ordnen">Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.</p>
+  <div class="ta-eingabe"><label for="teilaufgaben-sammeln-inzwischen-entfernt-light-360-neu">Neue Teilaufgabe</label>
+    <div class="ta-eingabezeile"><input class="ta-feld ta-sammel-feld" id="teilaufgaben-sammeln-inzwischen-entfernt-light-360-neu" type="text" enterkeyhint="enter">
+      <button type="button" class="aufgabe-knopf ta-anlegen">Anlegen</button></div>
+  </div>
+</section>
+              </div>
+              <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                <h4>Boards und Spalten</h4>
+                <table aria-label="Sichtbare Platzierungen"><thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                  <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody></table>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </figure>
+  <figure class="fall">
+    <figcaption class="fall-titel">Dunkel · 360 px · Touch</figcaption>
+    <div class="bild fensterbild ta-bild s360 touch" data-theme="dark" style="width:360px">
+      <div class="kulisse" aria-hidden="true">
+      <div class="kulisse-kopf"><b>kanbanE</b><span>Entwicklung</span><span>mi</span></div>
+      <div class="kulisse-board"><h3>Entwicklung</h3><div class="kulisse-bahnen">
+        <div class="kulisse-spalte"><b>Offen</b><p>#2 Anmeldung: Rückmeldung prüfen</p></div>
+        <div class="kulisse-spalte"><b>In Arbeit</b><p>#1 Login reparieren</p></div>
+        <div class="kulisse-spalte"><b>Erledigt</b></div>
+      </div></div>
+    </div>
+      <div class="schleier">
+        <dialog open class="aufgabe-dialog" aria-modal="true" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-titel">
+          <header class="aufgabe-kopf">
+            <h3 class="aufgabe-titel" id="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-titel"><span class="aufgabe-nr mono">#1</span> Login reparieren</h3>
+            <div class="aufgabe-knopfleiste">
+              <div class="aufgabe-aktionen"><button type="button" class="aufgabe-knopf" aria-haspopup="menu" aria-expanded="false">Aktionen <span aria-hidden="true">▾</span></button></div>
+              <button type="button" class="aufgabe-knopf aufgabe-x" aria-label="Aufgabenfenster schließen" title="Schließen (Esc)"><span aria-hidden="true">✕</span></button>
+            </div>
+          </header>
+          <div class="aufgabe-rolle">
+            <div class="aufgabe-reiter"><strong>Inhalt</strong></div>
+            <div class="aufgabe-raster">
+              <div class="aufgabe-frei">
+                <section class="beschr" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-beschreibung">
+                  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-beschreibung">Beschreibung</h4><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Beschreibung bearbeiten" title="Beschreibung bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></div>
+                  <div class="beschr-lesetext"><p>Zuerst den Anmeldefehler eingrenzen.</p></div>
+                </section>
+                <section class="ta" aria-labelledby="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-teilaufgaben">
+  <div class="beschr-kopf"><h4 id="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-teilaufgaben">Teilaufgaben</h4><span class="mono" aria-label="1 von 2 erledigt">1/2</span></div>
+  <div class="ta-aktionen ta-werkzeuge"><button type="button" class="aufgabe-knopf ta-schalter" role="switch" aria-checked="false"><span class="ta-schalter-spur" aria-hidden="true"></span>Erledigte ausblenden</button><button type="button" class="aufgabe-knopf ta-sammeln fokus" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-meldung">Erledigte entfernen (1)</button></div>
+  <p class="ta-sammelkonflikt" id="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-meldung" role="alert">Die Teilaufgaben wurden inzwischen entfernt.</p>
+  <ol class="ta-liste" role="list" aria-label="Teilaufgaben in Reihenfolge">
+    <li class="ta-zeile ta-erledigt"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: A · Anmeldung prüfen verschieben" title="Teilaufgabe: A · Anmeldung prüfen verschieben" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" checked aria-label="Teilaufgabe: A · Anmeldung prüfen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">A · Anmeldung prüfen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: A · Anmeldung prüfen bearbeiten" title="Teilaufgabe: A · Anmeldung prüfen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+    <li class="ta-zeile"><button type="button" class="aufgabe-knopf ta-symbol ta-griff" aria-label="Teilaufgabe: D · Test wiederholen verschieben" title="Teilaufgabe: D · Test wiederholen verschieben" aria-describedby="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-ordnen" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button><span class="ta-haken"><input type="checkbox" aria-label="Teilaufgabe: D · Test wiederholen erledigt"><span class="ta-kaestchen" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span></span><p class="ta-text">D · Test wiederholen</p><button type="button" class="aufgabe-knopf ta-symbol" aria-label="Teilaufgabe: D · Test wiederholen bearbeiten" title="Teilaufgabe: D · Test wiederholen bearbeiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-1 11-11-4-4L5 15zM13 7l4 4"/></svg></button></li>
+  </ol>
+  <p class="beschr-neben" id="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-ordnen">Am Griff ziehen, den Griff antippen oder Alt+↑ / Alt+↓ drücken.</p>
+  <div class="ta-eingabe"><label for="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-neu">Neue Teilaufgabe</label>
+    <div class="ta-eingabezeile"><input class="ta-feld ta-sammel-feld" id="teilaufgaben-sammeln-inzwischen-entfernt-dark-360-neu" type="text" enterkeyhint="enter">
+      <button type="button" class="aufgabe-knopf ta-anlegen">Anlegen</button></div>
+  </div>
+</section>
+              </div>
+              <section class="aufgabe-daten" aria-label="Platzierungen und Zuständige">
+                <h4>Boards und Spalten</h4>
+                <table aria-label="Sichtbare Platzierungen"><thead><tr><th scope="col">Board</th><th scope="col">Spalte</th></tr></thead>
+                  <tbody><tr><th scope="row">Entwicklung</th><td>In Arbeit</td></tr></tbody></table>
+                <h4>Zuständige</h4><ul><li><span class="person-kuerzel mono">mi</span> Mira Imhof</li></ul>
+              </section>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </figure>
+  </div>
+</section>
+
 <section class="bst notiz" id="teilaufgaben-sammeln-notiz">
-  <div class="bst-kopf"><h3>Ausblenden und Sammelentfernen · Notiz für den Bau</h3><p>Ergänzung zu #104; PO-Freigabe für #233/#236 vom 5. Dezember 2026.</p></div>
+  <div class="bst-kopf"><h3>Ausblenden und Sammelentfernen · Notiz für den Bau</h3><p>Ergänzung zu #104; PO-Entscheidungen für #233/#236 vom 5. und 7. Dezember 2026.</p></div>
   <ul>
     <li><b>Ausblenden (#236):</b> „Erledigte ausblenden“ ist für alle sichtbar, auch ohne Bearbeitungsrecht. Der beschriftete Schalter
       behält seinen Namen und meldet An/Aus (<code>role="switch"</code>, <code>aria-checked</code>). Die Wahl wird je Aufgabe in diesem
@@ -35762,7 +36240,9 @@ Weitere Prüfschritte folgen. …</textarea>
       Erst nach Speichern oder Verwerfen (Esc oder „Verwerfen“) verschwindet sie; der Fokus folgt der Regel des Abhakens.
       Keine zusätzliche Ansage; die Speicheransage nach R00051 bleibt. Ordnen und Positionsansage beziehen sich auf die sichtbaren Zeilen.</li>
     <li><b>Sammelentfernen (#233):</b> „Erledigte entfernen (n)“ nur mit Bearbeitungsrecht und n &gt; 0. Die Zahl im Namen
-      umfasst vor dem Auslösen alle erledigten, auch die ausgeblendeten. Keine Rückfrage. Während des Sendens ist der Knopf
+      umfasst vor dem Auslösen alle entfernbaren erledigten Teilaufgaben, auch die ausgeblendeten.
+      Eine erledigte Zeile mit offenem Text-Entwurf gehört weder zur Menge noch zur Zahl. Nach Speichern oder Verwerfen
+      zählt sie wieder, sofern sie erledigt ist. Bei n = 0 fehlt der Sammelknopf. Keine Rückfrage. Während des Sendens ist der Knopf
       <code>aria-disabled</code>. Nach bestätigtem Entfernen geht der Fokus mit und ohne Filter auf das Feld „Neue Teilaufgabe“,
       falls das Feld nicht darstellbar ist auf den Schalter, nie auf <code>BODY</code>. Der Filter bleibt unverändert.
       Wenn nichts ausgeblendet ist, entfallen „Einblenden“ und der Ausblendehinweis.</li>
@@ -35772,10 +36252,15 @@ Weitere Prüfschritte folgen. …</textarea>
       wiederhergestellten Zeile. Bei aktivem Ausblenden bleiben die erledigten Zeilen verborgen: Fokus auf „Einblenden“ beim
       Ausblendehinweis. Einblendzustand nie als Nebenwirkung des Entfernens oder Wiederherstellens ändern. Wird „Rückgängig“
       abgewiesen, bleibt der Hinweis stehen und der Fokus auf „Rückgängig“. Alert am Hinweis: „Die Teilaufgaben ließen sich nicht wiederherstellen.“</li>
-    <li><b>Konflikt:</b> Wortlaut für 409 und inzwischen fremd entfernt: „Die Teilaufgaben wurden inzwischen geändert.
+    <li><b>Konflikt:</b> Wortlaut für 409 (auch wenn Teilaufgaben inzwischen fremd entfernt wurden): „Die Teilaufgaben wurden inzwischen geändert.
       Es wurde nichts entfernt.“ Inline beim Sammelknopf als Alert. Der Abschnitt zeigt den nachgelesenen Stand; kein neuer Erfolgshinweis,
       keine automatische Wiederholung. Fokus am Sammelknopf lassen, sofern er bleibt, sonst auf den Schalter.
-      Schreibrecht entzogen oder Ausgang unbestätigt: bestehende R00051-Meldungen und Sendereihe verwenden.</li>
+      Bei entzogenem Schreibrecht die bestehende R00051-Meldung verwenden.</li>
+    <li><b>Nicht bestätigt:</b> Alle Zeilen der Sammelmenge sind wieder sichtbar. Am Sammelknopf steht als Alert
+      „Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.“ Daneben steht „Erneut versuchen“;
+      die Aktion sendet dieselbe Menge. Der Fokus bleibt am Sammelknopf.</li>
+    <li><b>404 nach Wiederholung:</b> „Die Teilaufgaben wurden inzwischen entfernt.“ steht inline am Sammelknopf
+      wie bei 409 (bei n = 0 an seiner Stelle). Die Liste zeigt den nachgelesenen Stand; kein Erfolgshinweis.</li>
     <li><b>Gestaltung:</b> Rahmen und Zeilen aus #104, Inline-Hinweis aus „Herkunft“, eckig und ohne neue Farbtokens.
       Material 3 als Lesart: Switch für die sofort wirksame Ansicht; Snackbar als beständiger Inline-Hinweis statt Overlay.
       Der Ring ist nur bei Tastaturbedienung sichtbar. Die Fokusrahmen markieren Ziele in Standbildern; sie simulieren keine Tastaturabläufe.</li>
