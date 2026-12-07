@@ -887,7 +887,12 @@
       return;
     }
 
-    nimmZeileHeraus(zeile);
+    // Trägt die Zeile „Erneut versuchen“ einer früheren Aktion, bleibt sie mit ihm stehen (die angehaltene Sendereihe bliebe sonst unerreichbar);
+    // die Wiederholung nimmt sie heraus.
+    if (!(zustand.angehalten && zeile.angehaltenHier)) {
+      nimmZeileHeraus(zeile);
+    }
+
     zustand.ordnenId = null;
     zustand.abweisung = "";
     zustand.klickschutzBis = performance.now() + 700;
@@ -963,6 +968,15 @@
     liesNach();
   }
 
+  // Die Meldung zu einem Rückgängig gehört an den Hinweis, den die Person sieht: ersetzte ihn inzwischen ein neuerer (ein späteres Entfernen), trägt dieser sie.
+  function sichtbarerHinweis(auftrag, aktion) {
+    if (auftrag.hinweis === null) {
+      auftrag.hinweis = aktion.hinweis;
+    }
+
+    return auftrag.hinweis;
+  }
+
   function macheRueckgaengig() {
     const hinweis = zustand.hinweis;
     if (hinweis === null || rueckgaengigUnterwegs()) {
@@ -1006,13 +1020,13 @@
 
     // Der Hinweis bleibt stehen (kein stilles Verschwinden): mit dem Grund an ihm und „Rückgängig“ für einen neuen Versuch.
     if (antwort.status === 403) {
-      hinweis.meldung = WORTLAUT.ohneRecht;
+      sichtbarerHinweis(auftrag, aktion).meldung = WORTLAUT.ohneRecht;
       auftrag.darfBearbeiten = false;
       zeichne(fokusAnbieten({ art: "element", kennung: AUSBLENDSCHALTER }));
       return;
     }
 
-    hinweis.meldung = WORTLAUT.nichtWiederherstellbar;
+    sichtbarerHinweis(auftrag, aktion).meldung = WORTLAUT.nichtWiederherstellbar;
     zeichne(fokusAnbieten({ art: "element", kennung: RUECKGAENGIG }));
     liesNach();
   }
@@ -1268,8 +1282,9 @@
     auftrag.angehalten = true;
     auftrag.angehaltenAktion = aktion;
     if (aktion.art === "wiederherstellen") {
-      aktion.hinweis.meldung = WORTLAUT.wiederherstellenUnbestaetigt;
-      aktion.hinweis.angehalten = true;
+      const hinweis = sichtbarerHinweis(auftrag, aktion);
+      hinweis.meldung = WORTLAUT.wiederherstellenUnbestaetigt;
+      hinweis.angehalten = true;
       zeichne(fokusAnbieten({ art: "element", kennung: RUECKGAENGIG }));
       return;
     }
@@ -1283,13 +1298,20 @@
       return;
     }
 
+    // Wurde die Zeile inzwischen entfernt (ihr Entfernen steht hinter dieser Aktion in der Reihe), steht sie mit Meldung und „Erneut versuchen“ wieder da:
+    // nur an ihr ist die Wiederholung erreichbar; die Wiederholung bestätigt zuerst diese Aktion und nimmt die Zeile dann wieder heraus.
+    const entfernen = auftrag.reihe.find(eintrag => eintrag.art === "entfernen" && eintrag.id === aktion.id);
+    if (entfernen !== undefined) {
+      setzeZurueck(auftrag, entfernen);
+    }
+
     const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
     if (zeile !== undefined) {
       zeile.meldung = WORTLAUT.unbestaetigt;
       zeile.angehaltenHier = true;
     }
 
-    zeichne(null);
+    zeichne(entfernen === undefined ? null : fokusAnbieten({ art: "zeile-oder-stift", id: aktion.id }));
   }
 
   function loescheHaltmarken() {
@@ -1315,6 +1337,13 @@
       fokusziel = { art: "eingabe" };
     } else if (erste !== null && erste.art === "wiederherstellen") {
       fokusziel = { art: "element", kennung: RUECKGAENGIG };
+    }
+
+    // Jede Zeile, deren Entfernen noch in der Reihe wartet, ist wieder aus der Liste (haltAn hatte sie für die Wiederholung zurückgestellt).
+    const entfernend = zustand.reihe.filter(aktion => aktion.art === "entfernen");
+    entfernend.forEach(aktion => nimmZeileHeraus(aktion.zeile));
+    if (entfernend.some(aktion => aktion.id === fokusziel.id)) {
+      fokusziel = { art: "eingabe" };
     }
 
     zeichne(fokusziel);
