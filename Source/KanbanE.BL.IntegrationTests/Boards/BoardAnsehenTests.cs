@@ -20,7 +20,7 @@ public sealed class BoardAnsehenTests
         await welt.PlatziereAsync(board, "Zu erledigen", 10, B);
         await welt.PlatziereAsync(board, "Zu erledigen", 20, C);
 
-        var ergebnis = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", null);
+        var ergebnis = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false));
 
         var sicht = GefundeneSicht(ergebnis);
         Assert.That(sicht.Slug, Is.EqualTo("entwicklung"));
@@ -43,11 +43,12 @@ public sealed class BoardAnsehenTests
         await welt.PlatziereAsync(board, "Zu erledigen", 10, B);
         await welt.PlatziereAsync(board, "Zu erledigen", 20, C);
 
-        var ergebnis = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", "2");
+        var ergebnis = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new("2", false));
         var sicht = GefundeneSicht(ergebnis);
         var weiter = sicht.Spalten.Erste.Seite.Weiter;
         var spalteId = Boardwelt.Spalte(board, "Zu erledigen").Id;
-        var folge = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, weiter!.AlsText(), "2");
+        var folge = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", spalteId,
+            new(weiter!.AlsText(), false), new("2", false));
 
         Assert.That(Aufgaben(sicht, 0), Is.EqualTo(new[] { B, C }));
         Assert.That(Anzahlen(sicht), Is.EqualTo(new[] { 3, 0, 0 }));
@@ -67,7 +68,7 @@ public sealed class BoardAnsehenTests
         await welt.PlatziereAsync(board, "Zu erledigen", 30, A);
         await welt.PlatziereAsync(board, "Erledigt", 10, B);
 
-        var ergebnis = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", "0");
+        var ergebnis = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new("0", false));
 
         var sicht = GefundeneSicht(ergebnis);
         Assert.That(Anzahlen(sicht), Is.EqualTo(new[] { 1, 0, 1 }));
@@ -83,9 +84,9 @@ public sealed class BoardAnsehenTests
         var board = await welt.MiLegtAnAsync("Entwicklung");
         await welt.EntferneSpalteAsync(board, "In Arbeit");
 
-        var mitte = GefundeneSicht(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", null));
+        var mitte = GefundeneSicht(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false)));
         await welt.EntferneSpalteAsync(board, "Erledigt");
-        var ende = GefundeneSicht(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", null));
+        var ende = GefundeneSicht(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false)));
 
         Assert.That(Namen(mitte), Is.EqualTo(new[] { "Zu erledigen", "Erledigt" }));
         Assert.That(Abschluesse(mitte), Is.EqualTo(new[] { false, true }));
@@ -100,14 +101,14 @@ public sealed class BoardAnsehenTests
         var board = await welt.MiLegtAnAsync("Entwicklung");
         var ansehen = new BoardAnsehen(welt.Verbindung);
 
-        var fremd = await ansehen.AusfuehrenAsync(welt.Jb, "entwicklung", null);
-        var fehlt = await ansehen.AusfuehrenAsync(welt.Jb, "gibtsnicht", null);
-        var ungueltig = await ansehen.AusfuehrenAsync(welt.Jb, "Ungültig!", null);
-        var zuLang = await ansehen.AusfuehrenAsync(welt.Mi, "entwicklung" + new string('x', 40), null);
+        var fremd = await ansehen.AusfuehrenAsync(welt.Jb, "entwicklung", new(null, false));
+        var fehlt = await ansehen.AusfuehrenAsync(welt.Jb, "gibtsnicht", new(null, false));
+        var ungueltig = await ansehen.AusfuehrenAsync(welt.Jb, "Ungültig!", new(null, false));
+        var zuLang = await ansehen.AusfuehrenAsync(welt.Mi, "entwicklung" + new string('x', 40), new(null, false));
 
         Assert.That(new[] { fremd, fehlt, ungueltig, zuLang }, Is.All.EqualTo(new Boardleseergebnis.NichtGefunden()));
         await welt.GewaehreAsync(board, welt.Jb, (byte)Boardstufe.Eingeladen);
-        var eingeladen = GefundeneSicht(await ansehen.AusfuehrenAsync(welt.Jb, "entwicklung", null));
+        var eingeladen = GefundeneSicht(await ansehen.AusfuehrenAsync(welt.Jb, "entwicklung", new(null, false)));
         Assert.That(eingeladen.Recht, Is.EqualTo(Boardstufe.Eingeladen), "Positivkontrolle: dasselbe Lesen mit Recht gelingt");
     }
 
@@ -118,10 +119,10 @@ public sealed class BoardAnsehenTests
         var board = await welt.MiLegtAnAsync("Entwicklung");
         var ansehen = new BoardAnsehen(welt.Verbindung);
 
-        var gefunden = GefundeneSicht(await ansehen.AusfuehrenAsync(welt.Superadmin, "entwicklung", null));
+        var gefunden = GefundeneSicht(await ansehen.AusfuehrenAsync(welt.Superadmin, "entwicklung", new(null, false)));
         await welt.LoescheBoardAsync(board);
-        var geloescht = await ansehen.AusfuehrenAsync(welt.Superadmin, "entwicklung", null);
-        var geloeschtFuerMi = await ansehen.AusfuehrenAsync(welt.Mi, "entwicklung", null);
+        var geloescht = await ansehen.AusfuehrenAsync(welt.Superadmin, "entwicklung", new(null, false));
+        var geloeschtFuerMi = await ansehen.AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false));
 
         Assert.That(gefunden.Recht, Is.EqualTo(Boardstufe.Administrator));
         Assert.That(geloescht, Is.EqualTo(new Boardleseergebnis.NichtGefunden()));
@@ -133,9 +134,10 @@ public sealed class BoardAnsehenTests
     {
         const string unerreichbar = "Server=127.0.0.1,1;Database=x;User Id=x;Password=x;Connect Timeout=1;Encrypt=False";
 
-        var board = await new BoardAnsehen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung), "entwicklung", "201");
-        var seite = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung), "entwicklung", 7, "kaputt", null);
-        var limit = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(new(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung), "entwicklung", 7, null, "0");
+        var mi = new AngemeldeterBenutzer(1, "mi", "mi", false, Sitzungswert.IdHashVon("sitzung"), false, null, Zugangsart.Sitzung);
+        var board = await new BoardAnsehen(unerreichbar).AusfuehrenAsync(mi, "entwicklung", new("201", false));
+        var seite = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(mi, "entwicklung", 7, new("kaputt", false), new(null, false));
+        var limit = await new KartenSeiteLesen(unerreichbar).AusfuehrenAsync(mi, "entwicklung", 7, new(null, false), new("0", false));
 
         Assert.That(board, Is.EqualTo(new Boardleseergebnis.FalscheLeseform(Leseformgrund.KartenProSpalte)));
         Assert.That(seite, Is.EqualTo(new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Cursor)));
@@ -151,11 +153,12 @@ public sealed class BoardAnsehenTests
         var lesen = new KartenSeiteLesen(welt.Verbindung);
         var fremdeSpalte = Boardwelt.Spalte(planung, "Erledigt").Id;
 
-        var fremd = await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", fremdeSpalte, null, null);
+        var fremd = await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", fremdeSpalte, new(null, false), new(null, false));
         await welt.EntferneSpalteAsync(entwicklung, "In Arbeit");
-        var entfernt = await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(entwicklung, "In Arbeit").Id, null, null);
-        var eigene = await lesen.AusfuehrenAsync(welt.Mi, "planung", fremdeSpalte, null, null);
-        var unsichtbar = await lesen.AusfuehrenAsync(welt.Jb, "planung", fremdeSpalte, null, null);
+        var entfernt = await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(entwicklung, "In Arbeit").Id,
+            new(null, false), new(null, false));
+        var eigene = await lesen.AusfuehrenAsync(welt.Mi, "planung", fremdeSpalte, new(null, false), new(null, false));
+        var unsichtbar = await lesen.AusfuehrenAsync(welt.Jb, "planung", fremdeSpalte, new(null, false), new(null, false));
 
         Assert.That(fremd, Is.EqualTo(new Kartenseitenergebnis.NichtGefunden()));
         Assert.That(entfernt, Is.EqualTo(new Kartenseitenergebnis.NichtGefunden()));
@@ -171,7 +174,7 @@ public sealed class BoardAnsehenTests
         var ausInArbeit = new Kartencursor(Boardwelt.Spalte(board, "In Arbeit").Id, 10).AlsText();
 
         var ergebnis = await new KartenSeiteLesen(welt.Verbindung)
-            .AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(board, "Erledigt").Id, ausInArbeit, null);
+            .AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(board, "Erledigt").Id, new(ausInArbeit, false), new(null, false));
 
         Assert.That(ergebnis, Is.EqualTo(new Kartenseitenergebnis.FalscheLeseform(Leseformgrund.Cursor)));
     }
@@ -185,7 +188,7 @@ public sealed class BoardAnsehenTests
         var spalteId = Boardwelt.Spalte(board, "Erledigt").Id;
         var lesen = new KartenSeiteLesen(welt.Verbindung);
 
-        var erste = (Boardleseergebnis.Gefunden)await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", "50");
+        var erste = (Boardleseergebnis.Gefunden)await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new("50", false));
         var erledigt = erste.Sicht.Spalten.Letzte;
         var gelesen = AufgabenDer(erledigt.Seite).ToList();
         var zeilenJeAufruf = new List<long> { erste.GelieferteZeilen };
@@ -193,7 +196,8 @@ public sealed class BoardAnsehenTests
         var weiter = erledigt.Seite.Weiter;
         while (weiter is not null)
         {
-            var folge = (Kartenseitenergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, weiter.AlsText(), "50");
+            var folge = (Kartenseitenergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId,
+                new(weiter.AlsText(), false), new("50", false));
             Assert.That(folge.Seite.Anzahl, Is.EqualTo(10_000));
             gelesen.AddRange(AufgabenDer(folge.Seite));
             zeilenJeAufruf.Add(folge.GelieferteZeilen);
@@ -218,14 +222,14 @@ public sealed class BoardAnsehenTests
         var spalteId = Boardwelt.Spalte(board, "Erledigt").Id;
         var lesen = new KartenSeiteLesen(welt.Verbindung);
 
-        var erste = GefundeneSeite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, null, "50"));
+        var erste = GefundeneSeite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(null, false), new("50", false)));
         await welt.EntferneAsync(aufgaben[49]);
         await welt.EntferneAsync(aufgaben[60]);
         var gelesen = AufgabenDer(erste).ToList();
         var weiter = erste.Weiter;
         while (weiter is not null)
         {
-            var folge = GefundeneSeite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, weiter.AlsText(), "50"));
+            var folge = GefundeneSeite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(weiter.AlsText(), false), new("50", false)));
             gelesen.AddRange(AufgabenDer(folge));
             weiter = folge.Weiter;
         }

@@ -21,8 +21,9 @@ public sealed class KartensignaleTests
         await Datenbank.FuehreAusAsync(welt.Verbindung, "INSERT INTO dbo.Signal (Schluessel) VALUES ('b-weg'), ('alt');");
         await TrageAsync(welt.Verbindung, mit, "fragen", "alt", "zeta", "b-weg", "wartet");
 
-        var sicht = Gefunden(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", null));
-        var seite = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(board, "Zu erledigen").Id, null, "1");
+        var sicht = Gefunden(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false)));
+        var seite = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(board, "Zu erledigen").Id,
+            new(null, false), new("1", false));
 
         Assert.That(Signale(sicht.Sicht), Is.EqualTo(new[] { "zeta,wartet,fragen,alt,b-weg", "" }));
         var ersteSeite = ((Kartenseitenergebnis.Gefunden)seite).Seite;
@@ -44,8 +45,8 @@ public sealed class KartensignaleTests
             await TrageAsync(welt.Verbindung, aufgabe, "fragen", "wartet", "drei");
         }
 
-        var gross = Gefunden(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", null));
-        var einzeln = Gefunden(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "klein", null));
+        var gross = Gefunden(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false)));
+        var einzeln = Gefunden(await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "klein", new(null, false)));
 
         Assert.That(Signale(gross.Sicht).Where(signale => signale == "fragen,wartet,drei").Count(), Is.EqualTo(50));
         Assert.That(Signale(einzeln.Sicht), Is.EqualTo(new[] { "fragen,wartet,drei" }));

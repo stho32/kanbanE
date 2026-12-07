@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Rechte;
 
@@ -8,8 +9,8 @@ public sealed class KartenSeiteLesen(string verbindung)
     private readonly RechteRepository _rechte = new(verbindung);
     private readonly BoardleseRepository _boards = new(verbindung);
 
-    public async Task<Kartenseitenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, int spalteId, string? nach,
-        string? limit, CancellationToken ct = default)
+    public async Task<Kartenseitenergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, int spalteId, Abfragewert nach,
+        Abfragewert limit, CancellationToken ct = default)
     {
         var form = Leseformpruefung.PruefeKartenseite(spalteId, nach, limit);
         if (form is LeseformUngueltig ungueltig)

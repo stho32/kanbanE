@@ -32,7 +32,7 @@ public sealed class BoardLesenNebenAnlegenTests
             var b = Anlegen(welt, W2).AusfuehrenAsync(welt.Mi, Anfrage("B", inArbeit));
             Assert.That(Nummer(await b), Is.EqualTo(2), "B ist als zweites abgeschlossen, obwohl A früher begann");
 
-            leser = new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", null);
+            leser = new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false));
             var fertig = await Task.WhenAny(leser, Task.Delay(Frist)) == leser;
             if (!fertig)
             {
@@ -48,7 +48,7 @@ public sealed class BoardLesenNebenAnlegenTests
 
             await OffenesAnlegen.GibFreiAsync(welt.Verbindung);
             Assert.That(Nummer(await a), Is.EqualTo(3), "nach dem Abschluss trägt A die Nummer 3");
-            var danach = (Boardleseergebnis.Gefunden)await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", null);
+            var danach = (Boardleseergebnis.Gefunden)await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false));
             Assert.That(Beschreibe(danach.Sicht), Is.EqualTo(new[] { "Zu erledigen: #1 Erste", "In Arbeit: #2 B, #3 A", "Erledigt:" }),
                 "der Platz folgt dem Beginn des Anlegens, die Nummer dem Abschluss: B oben, A darunter");
         }

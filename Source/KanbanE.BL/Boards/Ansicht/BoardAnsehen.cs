@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Rechte;
 
@@ -8,7 +9,7 @@ public sealed class BoardAnsehen(string verbindung)
     private readonly RechteRepository _rechte = new(verbindung);
     private readonly BoardleseRepository _boards = new(verbindung);
 
-    public async Task<Boardleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, string? kartenProSpalte,
+    public async Task<Boardleseergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string slug, Abfragewert kartenProSpalte,
         CancellationToken ct = default)
     {
         var form = Leseformpruefung.PruefeBoardlesen(kartenProSpalte);

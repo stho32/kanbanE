@@ -176,7 +176,7 @@ public sealed class BoardAnsehenAltbestandMigrationTests
     private static async Task<string[]> SlugsAsync(SichtbareBoardsLesen lesen, string verbindung, string anmeldename, string? proSeite = null)
     {
         var benutzer = await BenutzerAsync(verbindung, anmeldename);
-        var ergebnis = await lesen.AusfuehrenAsync(benutzer, "zuletzt", null, proSeite);
+        var ergebnis = await lesen.AusfuehrenAsync(benutzer, new("zuletzt", false), new(null, false), new(proSeite, false), new(null, false));
         var gefunden = (Boardauswahlergebnis.Gefunden)ergebnis;
         var slugs = new List<string>();
         foreach (var eintrag in gefunden.Auswahl)

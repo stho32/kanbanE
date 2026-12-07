@@ -204,7 +204,7 @@ public sealed class ZustaendigeAufloesenTests
 
     private static async Task<string[]> ZustaendigeAufDemBoardAsync(Agentenwelt welt)
     {
-        var ergebnis = await new BoardAnsehen(welt.Boardwelt.Verbindung).AusfuehrenAsync(welt.Boardwelt.Mi, "entwicklung", null);
+        var ergebnis = await new BoardAnsehen(welt.Boardwelt.Verbindung).AusfuehrenAsync(welt.Boardwelt.Mi, "entwicklung", new(null, false));
         Assert.That(ergebnis, Is.TypeOf<Boardleseergebnis.Gefunden>());
         var sicht = ((Boardleseergebnis.Gefunden)ergebnis).Sicht;
         var zustaendige = new List<string>();

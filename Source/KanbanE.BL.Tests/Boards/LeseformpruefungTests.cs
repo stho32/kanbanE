@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Boards.Ansicht;
 
 namespace KanbanE.BL.Tests.Boards;
@@ -9,7 +10,7 @@ public sealed class LeseformpruefungTests
     [TestCase(" a  b ", "a  b", 4)]
     public void Wenn_der_Suchtext_Randleerzeichen_hat_dann_bleiben_die_inneren_erhalten(string roh, string suchtext, int laenge)
     {
-        var form = Leseformpruefung.PruefeBoardauswahl(null, null, null, roh);
+        var form = PruefeAuswahl(null, null, null, roh);
 
         Assert.That(form, Is.EqualTo(new Suchform(suchtext, laenge, 1, 40)));
     }
@@ -20,8 +21,8 @@ public sealed class LeseformpruefungTests
     {
         var hundert = string.Concat(Enumerable.Repeat(zeichen, 100));
 
-        var gueltig = Leseformpruefung.PruefeBoardauswahl(null, "2", "20", hundert);
-        var ungueltig = Leseformpruefung.PruefeBoardauswahl(null, "2", "20", hundert + zeichen);
+        var gueltig = PruefeAuswahl(null, "2", "20", hundert);
+        var ungueltig = PruefeAuswahl(null, "2", "20", hundert + zeichen);
 
         Assert.That(gueltig, Is.EqualTo(new Suchform(hundert, 100, 2, 20)));
         Assert.That(ungueltig, Is.EqualTo(new LeseformUngueltig(Leseformgrund.Suche)));
@@ -32,7 +33,7 @@ public sealed class LeseformpruefungTests
     [TestCase(" \t ")]
     public void Wenn_Sortierung_und_q_uebergeben_werden_dann_wird_die_Form_abgelehnt(string text)
     {
-        var form = Leseformpruefung.PruefeBoardauswahl("zuletzt", null, null, text);
+        var form = PruefeAuswahl("zuletzt", null, null, text);
 
         Assert.That(form, Is.EqualTo(new LeseformUngueltig(Leseformgrund.SortierungMitSuche)));
     }
@@ -40,7 +41,7 @@ public sealed class LeseformpruefungTests
     [Test]
     public void Wenn_nur_Leerzeichen_gesucht_werden_dann_gilt_zuletzt_benutzt()
     {
-        var form = Leseformpruefung.PruefeBoardauswahl(null, "2", "20", " \t ");
+        var form = PruefeAuswahl(null, "2", "20", " \t ");
 
         Assert.That(form, Is.EqualTo(new Boardauswahlform(2, 20)));
     }
@@ -51,7 +52,7 @@ public sealed class LeseformpruefungTests
     [TestCase(null, 50)]
     public void Wenn_Karten_je_Spalte_in_der_Spanne_liegen_dann_gilt_der_Wert(string? roh, int erwartet)
     {
-        var form = Leseformpruefung.PruefeBoardlesen(roh);
+        var form = Leseformpruefung.PruefeBoardlesen(Wert(roh));
 
         Assert.That(form, Is.EqualTo(new Boardleseform(erwartet)));
     }
@@ -66,7 +67,7 @@ public sealed class LeseformpruefungTests
     [TestCase("99999999999")]
     public void Wenn_Karten_je_Spalte_ausserhalb_der_Spanne_liegen_dann_ist_die_Leseform_ungueltig(string roh)
     {
-        var form = Leseformpruefung.PruefeBoardlesen(roh);
+        var form = Leseformpruefung.PruefeBoardlesen(Wert(roh));
 
         Assert.That(form, Is.EqualTo(new LeseformUngueltig(Leseformgrund.KartenProSpalte)));
     }
@@ -76,7 +77,7 @@ public sealed class LeseformpruefungTests
     [TestCase(null, 50)]
     public void Wenn_das_Limit_der_Folgeseite_in_der_Spanne_liegt_dann_gilt_es(string? roh, int erwartet)
     {
-        var form = Leseformpruefung.PruefeKartenseite(7, null, roh);
+        var form = PruefeKartenseite(7, null, roh);
 
         Assert.That(form, Is.EqualTo(new Kartenseitenform(null, erwartet)));
     }
@@ -87,7 +88,7 @@ public sealed class LeseformpruefungTests
     [TestCase("x")]
     public void Wenn_das_Limit_der_Folgeseite_ausserhalb_liegt_dann_ist_die_Leseform_ungueltig(string roh)
     {
-        var form = Leseformpruefung.PruefeKartenseite(7, null, roh);
+        var form = PruefeKartenseite(7, null, roh);
 
         Assert.That(form, Is.EqualTo(new LeseformUngueltig(Leseformgrund.Limit)));
     }
@@ -97,7 +98,7 @@ public sealed class LeseformpruefungTests
     [TestCase(null, 40)]
     public void Wenn_die_Seitengroesse_der_Board_Liste_in_der_Spanne_liegt_dann_gilt_sie(string? roh, int erwartet)
     {
-        var form = Leseformpruefung.PruefeBoardauswahl("zuletzt", null, roh);
+        var form = PruefeAuswahl("zuletzt", null, roh);
 
         Assert.That(form, Is.EqualTo(new Boardauswahlform(1, erwartet)));
     }
@@ -107,7 +108,7 @@ public sealed class LeseformpruefungTests
     [TestCase("")]
     public void Wenn_die_Seitengroesse_der_Board_Liste_ausserhalb_liegt_dann_ist_die_Leseform_ungueltig(string roh)
     {
-        var form = Leseformpruefung.PruefeBoardauswahl("zuletzt", null, roh);
+        var form = PruefeAuswahl("zuletzt", null, roh);
 
         Assert.That(form, Is.EqualTo(new LeseformUngueltig(Leseformgrund.ProSeite)));
     }
@@ -116,7 +117,7 @@ public sealed class LeseformpruefungTests
     [TestCase("2147483647", int.MaxValue)]
     public void Wenn_die_Seite_ab_eins_gezaehlt_ist_dann_gilt_sie(string roh, int erwartet)
     {
-        var form = Leseformpruefung.PruefeBoardauswahl(null, roh, "1");
+        var form = PruefeAuswahl(null, roh, "1");
 
         Assert.That(form, Is.EqualTo(new Boardauswahlform(erwartet, 1)));
     }
@@ -126,7 +127,7 @@ public sealed class LeseformpruefungTests
     [TestCase("2147483648")]
     public void Wenn_die_Seite_nicht_ab_eins_liegt_dann_ist_die_Leseform_ungueltig(string roh)
     {
-        var form = Leseformpruefung.PruefeBoardauswahl("zuletzt", roh, "1");
+        var form = PruefeAuswahl("zuletzt", roh, "1");
 
         Assert.That(form, Is.EqualTo(new LeseformUngueltig(Leseformgrund.Seite)));
     }
@@ -136,7 +137,7 @@ public sealed class LeseformpruefungTests
     [TestCase("Zuletzt")]
     public void Wenn_eine_andere_Sortierung_als_zuletzt_verlangt_wird_dann_ist_die_Leseform_ungueltig(string roh)
     {
-        var form = Leseformpruefung.PruefeBoardauswahl(roh, "1", "1");
+        var form = PruefeAuswahl(roh, "1", "1");
 
         Assert.That(form, Is.EqualTo(new LeseformUngueltig(Leseformgrund.Sortierung)));
     }
@@ -147,7 +148,7 @@ public sealed class LeseformpruefungTests
         var cursor = new Kartencursor(7, 9_007_199_254_740_993);
 
         var text = cursor.AlsText();
-        var gelesen = Leseformpruefung.PruefeKartenseite(7, text, "50");
+        var gelesen = PruefeKartenseite(7, text, "50");
 
         Assert.That(text, Does.Not.Contain("9007199254740993"), "der Cursor ist undurchsichtig");
         Assert.That(gelesen, Is.EqualTo(new Kartenseitenform(new Kartencursor(7, 9_007_199_254_740_993), 50)));
@@ -161,7 +162,7 @@ public sealed class LeseformpruefungTests
     {
         var text = new Kartencursor(int.MaxValue, position).AlsText();
 
-        var gelesen = Leseformpruefung.PruefeKartenseite(int.MaxValue, text, null);
+        var gelesen = PruefeKartenseite(int.MaxValue, text, null);
 
         Assert.That(gelesen, Is.EqualTo(new Kartenseitenform(new Kartencursor(int.MaxValue, position), 50)));
     }
@@ -171,7 +172,7 @@ public sealed class LeseformpruefungTests
     {
         var ausInArbeit = new Kartencursor(8, 30).AlsText();
 
-        var gelesen = Leseformpruefung.PruefeKartenseite(9, ausInArbeit, "50");
+        var gelesen = PruefeKartenseite(9, ausInArbeit, "50");
 
         Assert.That(gelesen, Is.EqualTo(new LeseformUngueltig(Leseformgrund.Cursor)));
     }
@@ -186,7 +187,7 @@ public sealed class LeseformpruefungTests
     [TestCase("eC4x")]
     public void Wenn_der_Cursor_leer_oder_nicht_lesbar_ist_dann_ist_die_Leseform_ungueltig(string roh)
     {
-        var gelesen = Leseformpruefung.PruefeKartenseite(7, roh, "50");
+        var gelesen = PruefeKartenseite(7, roh, "50");
 
         Assert.That(gelesen, Is.EqualTo(new LeseformUngueltig(Leseformgrund.Cursor)));
     }
@@ -194,8 +195,15 @@ public sealed class LeseformpruefungTests
     [Test]
     public void Wenn_Cursor_und_Limit_beide_ungueltig_sind_dann_nennt_der_Grund_den_Cursor()
     {
-        var gelesen = Leseformpruefung.PruefeKartenseite(7, "kaputt", "0");
+        var gelesen = PruefeKartenseite(7, "kaputt", "0");
 
         Assert.That(gelesen, Is.EqualTo(new LeseformUngueltig(Leseformgrund.Cursor)));
     }
+    private static Leseformergebnis PruefeAuswahl(string? sortierung, string? seite, string? proSeite, string? q = null) =>
+        Leseformpruefung.PruefeBoardauswahl(Wert(sortierung), Wert(seite), Wert(proSeite), Wert(q));
+
+    private static Leseformergebnis PruefeKartenseite(int spalte, string? nach, string? limit) =>
+        Leseformpruefung.PruefeKartenseite(spalte, Wert(nach), Wert(limit));
+
+    private static Abfragewert Wert(string? text) => new(text, false);
 }

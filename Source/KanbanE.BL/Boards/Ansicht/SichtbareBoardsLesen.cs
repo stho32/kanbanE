@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Nutzung;
 using KanbanE.BL.Boards.Suche;
@@ -9,8 +10,8 @@ public sealed class SichtbareBoardsLesen(string verbindung)
     private readonly BoardnutzungRepository _nutzungen = new(verbindung);
     private readonly BoardsSuchen _suche = new(verbindung);
 
-    public async Task<Boardauswahlergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, string? sortierung, string? seite,
-        string? proSeite, CancellationToken ct = default, string? q = null)
+    public async Task<Boardauswahlergebnis> AusfuehrenAsync(AngemeldeterBenutzer benutzer, Abfragewert sortierung, Abfragewert seite,
+        Abfragewert proSeite, Abfragewert q, CancellationToken ct = default)
     {
         var form = Leseformpruefung.PruefeBoardauswahl(sortierung, seite, proSeite, q);
         return form switch

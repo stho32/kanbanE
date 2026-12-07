@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Nutzung;
@@ -46,8 +47,8 @@ internal static class Boardleseendpunkt
     {
         var abfrage = kontext.Request.Query;
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        var ergebnis = await sammlung.AusfuehrenAsync(benutzer, Wert(abfrage, "sortierung"), Wert(abfrage, "seite"), Wert(abfrage, "proSeite"),
-            kontext.RequestAborted, q: Wert(abfrage, "q"));
+        var ergebnis = await sammlung.AusfuehrenAsync(benutzer, Abfragewert.Aus(abfrage["sortierung"]), Abfragewert.Aus(abfrage["seite"]),
+            Abfragewert.Aus(abfrage["proSeite"]), Abfragewert.Aus(abfrage["q"]), kontext.RequestAborted);
         return ergebnis switch
         {
             Boardauswahlergebnis.Gefunden gefunden => AntworteMitAuswahl(gefunden, benutzer),
@@ -74,7 +75,8 @@ internal static class Boardleseendpunkt
         KlassenAuskunft klassen, SignalAuskunft signale)
     {
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        var ergebnis = await ansehen.AusfuehrenAsync(benutzer, slug, Wert(kontext.Request.Query, "kartenProSpalte"), kontext.RequestAborted);
+        var kartenProSpalte = Abfragewert.Aus(kontext.Request.Query["kartenProSpalte"]);
+        var ergebnis = await ansehen.AusfuehrenAsync(benutzer, slug, kartenProSpalte, kontext.RequestAborted);
         return ergebnis switch
         {
             Boardleseergebnis.Gefunden gefunden => await AntworteMitBoardAsync(gefunden, benutzer, klassen, signale, kontext.RequestAborted),
@@ -98,7 +100,7 @@ internal static class Boardleseendpunkt
     {
         var abfrage = kontext.Request.Query;
         var benutzer = Anmeldepflicht.BenutzerAus(kontext);
-        var ergebnis = await seiten.AusfuehrenAsync(benutzer, slug, spalteId, Wert(abfrage, "nach"), Wert(abfrage, "limit"),
+        var ergebnis = await seiten.AusfuehrenAsync(benutzer, slug, spalteId, Abfragewert.Aus(abfrage["nach"]), Abfragewert.Aus(abfrage["limit"]),
             kontext.RequestAborted);
         return ergebnis switch
         {
@@ -185,16 +187,5 @@ internal static class Boardleseendpunkt
         };
         Log.Information("board.lesen-abgewiesen grund={Grund}", fehler);
         return Results.BadRequest(Abweisung.Merke(kontext, fehler));
-    }
-
-    private static string? Wert(IQueryCollection abfrage, string name)
-    {
-        var istGesetzt = abfrage.TryGetValue(name, out var werte);
-        if (!istGesetzt)
-        {
-            return null;
-        }
-
-        return werte.ToString();
     }
 }

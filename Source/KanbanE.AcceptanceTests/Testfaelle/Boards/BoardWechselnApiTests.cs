@@ -1,5 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Boards;
 using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
 
@@ -57,6 +58,40 @@ public sealed class BoardWechselnApiTests
         BoardAnsehen.DannFindetDieSuche(verborgen);
         Assert.That(verborgen.Inhalt, Is.EqualTo(nichtVorhanden.Inhalt).And.EqualTo("{\"boards\":[],\"weiter\":false}"));
         BoardAnsehen.DannFindetDieSuche(sichtbar, "personal");
+    }
+
+    [Test]
+    public async Task Wenn_Boardabfragen_mehrdeutig_sind_dann_bleiben_Werte_getrennt_und_Suche_hat_Vorrang()
+    {
+        await using var fall = await BoardAnsehen.GegebenMiUndJbAsync();
+        await fall.GegebenMiHatAngelegtAsync("Entwicklung");
+        var mi = await fall.MiAsync();
+
+        var suche = await fall.WennDieAuswahlGelesenWirdAsync(mi, "?q=a&q=b");
+        var vorrang = await fall.WennDieAuswahlGelesenWirdAsync(mi, $"?q={new string('a', 101)}&seite=0");
+        var seite = await fall.WennDieAuswahlGelesenWirdAsync(mi, "?seite=1&seite=2");
+        var sortierung = await fall.WennDieAuswahlGelesenWirdAsync(mi, "?sortierung=zuletzt&sortierung=zuletzt");
+        var karten = await fall.WennGelesenWirdAsync("entwicklung", mi, "?kartenProSpalte=00");
+        var ohneKarten = await fall.WennGelesenWirdAsync("entwicklung", mi, "?kartenProSpalte=0");
+        var limit = await fall.WennEineSeiteGelesenWirdAsync("entwicklung", "Zu erledigen", mi, "?limit=01");
+        var mitLimit = await fall.WennEineSeiteGelesenWirdAsync("entwicklung", "Zu erledigen", mi, "?limit=1");
+
+        using (Assert.EnterMultipleScope())
+        {
+            PruefeFormfehler(suche, "suche");
+            PruefeFormfehler(vorrang, "suche");
+            PruefeFormfehler(seite, "seite");
+            PruefeFormfehler(sortierung, "sortierung");
+            PruefeFormfehler(karten, "karten-pro-spalte");
+            PruefeFormfehler(limit, "limit");
+            Assert.That(ohneKarten.Status, Is.EqualTo(200), ohneKarten.Inhalt);
+            Assert.That(mitLimit.Status, Is.EqualTo(200), mitLimit.Inhalt);
+        }
+    }
+
+    private static void PruefeFormfehler(Apiantwort antwort, string feld)
+    {
+        Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((400, $"{{\"fehler\":\"lesen.{feld}-ungueltig\"}}")));
     }
 
     [TestCase("a")]

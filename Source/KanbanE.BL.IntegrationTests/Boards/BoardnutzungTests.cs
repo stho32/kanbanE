@@ -20,10 +20,10 @@ public sealed class BoardnutzungTests
         await merken.AusfuehrenAsync(welt.Mi, "entwicklung");
         welt.Uhr.Jetzt = Boardwelt.Zehn.AddMinutes(5);
         await merken.AusfuehrenAsync(welt.Mi, "planung");
-        var nachPlanung = Slugs(await lesen.AusfuehrenAsync(welt.Mi, "zuletzt", null, null));
+        var nachPlanung = Slugs(await lesen.AusfuehrenAsync(welt.Mi, new("zuletzt", false), new(null, false), new(null, false), new(null, false)));
         welt.Uhr.Jetzt = Boardwelt.Zehn.AddMinutes(10);
         await merken.AusfuehrenAsync(welt.Mi, "entwicklung");
-        var nachEntwicklung = Slugs(await lesen.AusfuehrenAsync(welt.Mi, "zuletzt", null, null));
+        var nachEntwicklung = Slugs(await lesen.AusfuehrenAsync(welt.Mi, new("zuletzt", false), new(null, false), new(null, false), new(null, false)));
 
         Assert.That(nachPlanung, Is.EqualTo(new[] { "planung", "entwicklung" }));
         Assert.That(nachEntwicklung, Is.EqualTo(new[] { "entwicklung", "planung" }));
@@ -90,7 +90,8 @@ public sealed class BoardnutzungTests
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
         await welt.MiLegtAnAsync("Entwicklung");
 
-        var auswahl = await new SichtbareBoardsLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "zuletzt", "1", "1");
+        var auswahl = await new SichtbareBoardsLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, new("zuletzt", false),
+            new("1", false), new("1", false), new(null, false));
 
         Assert.That(Slugs(auswahl), Is.Empty);
         Assert.That(((Boardauswahlergebnis.Gefunden)auswahl).Auswahl.HatWeitere, Is.False);
@@ -104,9 +105,9 @@ public sealed class BoardnutzungTests
         await welt.MerkeVonHandAsync(welt.Jb, entwicklung, Boardwelt.Zehn);
         var lesen = new SichtbareBoardsLesen(welt.Verbindung);
 
-        var ohneRecht = Slugs(await lesen.AusfuehrenAsync(welt.Jb, "zuletzt", "1", "1"));
+        var ohneRecht = Slugs(await lesen.AusfuehrenAsync(welt.Jb, new("zuletzt", false), new("1", false), new("1", false), new(null, false)));
         await welt.GewaehreAsync(entwicklung, welt.Jb, (byte)Boardstufe.Eingeladen);
-        var mitRecht = Slugs(await lesen.AusfuehrenAsync(welt.Jb, "zuletzt", "1", "1"));
+        var mitRecht = Slugs(await lesen.AusfuehrenAsync(welt.Jb, new("zuletzt", false), new("1", false), new("1", false), new(null, false)));
 
         Assert.That(ohneRecht, Is.Empty);
         Assert.That(mitRecht, Is.EqualTo(new[] { "entwicklung" }), "Positivkontrolle: dieselbe Zeile mit Recht erscheint");
@@ -123,9 +124,9 @@ public sealed class BoardnutzungTests
         var lesen = new SichtbareBoardsLesen(welt.Verbindung);
 
         await welt.EntziehAsync(planung, welt.Mi);
-        var nachEntzug = Slugs(await lesen.AusfuehrenAsync(welt.Mi, "zuletzt", "1", "1"));
+        var nachEntzug = Slugs(await lesen.AusfuehrenAsync(welt.Mi, new("zuletzt", false), new("1", false), new("1", false), new(null, false)));
         await welt.LoescheBoardAsync(entwicklung);
-        var nachLoeschen = Slugs(await lesen.AusfuehrenAsync(welt.Mi, "zuletzt", "1", "1"));
+        var nachLoeschen = Slugs(await lesen.AusfuehrenAsync(welt.Mi, new("zuletzt", false), new("1", false), new("1", false), new(null, false)));
 
         Assert.That(nachEntzug, Is.EqualTo(new[] { "entwicklung" }));
         Assert.That(nachLoeschen, Is.Empty);
@@ -143,9 +144,9 @@ public sealed class BoardnutzungTests
         await welt.MerkeVonHandAsync(welt.Mi, betrieb, Boardwelt.Zehn.AddMinutes(1));
         var lesen = new SichtbareBoardsLesen(welt.Verbindung);
 
-        var erste = (Boardauswahlergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Mi, "zuletzt", "1", "1");
-        var zweite = (Boardauswahlergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Mi, "zuletzt", "2", "2");
-        var alle = (Boardauswahlergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Mi, "zuletzt", "1", "3");
+        var erste = (Boardauswahlergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Mi, new("zuletzt", false), new("1", false), new("1", false), new(null, false));
+        var zweite = (Boardauswahlergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Mi, new("zuletzt", false), new("2", false), new("2", false), new(null, false));
+        var alle = (Boardauswahlergebnis.Gefunden)await lesen.AusfuehrenAsync(welt.Mi, new("zuletzt", false), new("1", false), new("3", false), new(null, false));
 
         Assert.That(Slugs(erste), Is.EqualTo(new[] { "planung" }));
         Assert.That(erste.Auswahl.HatWeitere, Is.True);
@@ -194,7 +195,8 @@ public sealed class BoardnutzungTests
     {
         await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
 
-        var ergebnis = await new SichtbareBoardsLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "zuletzt", "1", "101");
+        var ergebnis = await new SichtbareBoardsLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, new("zuletzt", false),
+            new("1", false), new("101", false), new(null, false));
 
         Assert.That(ergebnis, Is.EqualTo(new Boardauswahlergebnis.FalscheLeseform(Leseformgrund.ProSeite)));
     }

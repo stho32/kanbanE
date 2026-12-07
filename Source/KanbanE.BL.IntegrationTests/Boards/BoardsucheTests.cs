@@ -157,7 +157,7 @@ public sealed class BoardsucheTests
 
     private static async Task<Boardauswahlergebnis.Gefunden> SucheAsync(SichtbareBoardsLesen lesen, AngemeldeterBenutzer benutzer,
         string suchtext, string seite = "1", string proSeite = "40") =>
-        (Boardauswahlergebnis.Gefunden)await lesen.AusfuehrenAsync(benutzer, null, seite, proSeite, q: suchtext);
+        (Boardauswahlergebnis.Gefunden)await lesen.AusfuehrenAsync(benutzer, new(null, false), new(seite, false), new(proSeite, false), new(suchtext, false));
 
     private static IEnumerable<string> Slugs(Boardauswahlergebnis.Gefunden ergebnis)
     {

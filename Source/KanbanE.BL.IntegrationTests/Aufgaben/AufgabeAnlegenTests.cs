@@ -136,9 +136,9 @@ public sealed class AufgabeAnlegenTests
 
         var x = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("X", ["mi", "jb"])));
         var y = Angelegt(await anlegen.AusfuehrenAsync(welt.Mi, Anfrage("Y", [])));
-        var sicht = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", "3");
+        var sicht = await new BoardAnsehen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", new("3", false));
         var folge = await new KartenSeiteLesen(welt.Verbindung).AusfuehrenAsync(welt.Mi, "entwicklung", Boardwelt.Spalte(board, "Zu erledigen").Id,
-            null, "1");
+            new(null, false), new("1", false));
 
         var gefunden = (Boardleseergebnis.Gefunden)sicht;
         var karten = Karten(gefunden.Sicht.Spalten[0].Seite);
@@ -173,9 +173,9 @@ public sealed class AufgabeAnlegenTests
         var spalteId = Boardwelt.Spalte(board, "Zu erledigen").Id;
         var lesen = new KartenSeiteLesen(welt.Verbindung);
 
-        var erste = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, null, "1"));
-        var zweite = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, erste.Weiter!.AlsText(), "1"));
-        var dritte = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, zweite.Weiter!.AlsText(), "1"));
+        var erste = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(null, false), new("1", false)));
+        var zweite = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(erste.Weiter!.AlsText(), false), new("1", false)));
+        var dritte = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(zweite.Weiter!.AlsText(), false), new("1", false)));
 
         Assert.That(Karten(erste).Single(), Is.EqualTo(Karten(erste).Single() with { Aufgabe = c.Id, Nummer = new Kartennummer("entwicklung", 3),
             Titel = "Mit einer Zuständigen" }));
@@ -354,7 +354,7 @@ public sealed class AufgabeAnlegenTests
         while (!stopp.IsCancellationRequested)
         {
             var uhr = Stopwatch.StartNew();
-            await ansehen.AusfuehrenAsync(welt.Mi, "entwicklung", null);
+            await ansehen.AusfuehrenAsync(welt.Mi, "entwicklung", new(null, false));
             zeiten.Add(uhr.ElapsedMilliseconds);
         }
 
