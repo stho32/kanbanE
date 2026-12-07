@@ -288,6 +288,20 @@ public class VerwaisteBoardsInDerListeApiTests
         Assert.That(verwaltung.Inhalt, Does.Contain("Altsystem"), "sie nennt die Boards weiter, unverändert");
     }
 
+    // O11 (Umkehrung der Schreibrichtung): ein Titel mit U+202E ist gar nicht anlegbar — die Zeichenregel der Titel weist ihn ab, die Liste bekommt ihn nie zu sehen;
+    // `bdi` im Satz bleibt trotzdem, weil die Regel nicht jedes Steuerzeichen der Zukunft kennt.
+    [TestCase("\u202Eevil")]
+    [TestCase("evil\u2067")]
+    public async Task Wenn_ein_boardtitel_ein_zeichen_zur_umkehr_der_schreibrichtung_traegt_dann_wird_das_board_nicht_angelegt(string titel)
+    {
+        await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
+
+        var antwort = await verzeichnis.SendeAsync(new Apianfrage(HttpMethod.Post, "/api/boards", System.Text.Json.JsonSerializer.Serialize(new { titel }), "application/json",
+            verzeichnis.CookieVonMi));
+
+        Assert.That(antwort.Status, Is.EqualTo(400), antwort.Inhalt);
+    }
+
     private static string[] TitelVonAl(Apiantwort antwort) =>
         Anmeldeangaben.Eintrag(antwort, "al")["anmeldung"].GetProperty("verwaisteBoards").EnumerateArray()
             .Select(board => board.GetProperty("titel").GetString() ?? "").ToArray();

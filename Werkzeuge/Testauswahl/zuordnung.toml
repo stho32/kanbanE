@@ -300,6 +300,7 @@ flaeche = "browser"
 direkt = [
     "EineSeiteBenutzerImBrowserTests", "PersonenImBrowserTests", "PersonZustandImBrowserTests",
     "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests", "GemeinsamerBenutzereinstiegBrowserTests",
+    "VerwaisteBoardsInDerListeImBrowserTests",
 ]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/personen-verwaltung.js"
@@ -316,6 +317,13 @@ wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
 direkt = ["AvatarImBrowserTests", "FremdtextImBrowserTests", "TeilaufgabenImBrowserTests"]
+[[regeln]]
+# Spalten der Anmeldung und der Satz zu verwaisten Boards an der gelöschten Person (R00093, R00095).
+muster = "Source/KanbanE.Web/wwwroot/personen-anmeldung.js"
+wirkung = "thema"
+thema = "Personen"
+flaeche = "browser"
+direkt = ["AnmeldungInDerListeImBrowserTests", "VerwaisteBoardsInDerListeImBrowserTests", "EineSeiteBenutzerImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/personen-*"
 wirkung = "thema"

@@ -63,6 +63,11 @@ internal sealed class Personenmaske(IPage seite)
 
     public ILocator Anmeldezellen => seite.Locator("#personen-zeilen .personen-anmeldedaten");
 
+    // R00095: die Sätze zu Boards ohne Administrator in der Zeile der gelöschten Person (Artboard D0015) — nirgends sonst auf der Seite.
+    public ILocator Boardfolgen => seite.Locator("#personen-zeilen .personen-folge");
+
+    public ILocator BoardfolgenDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-folge");
+
     public ILocator AnmeldezellenDerZeile(string kuerzel) => ZeileMitKuerzel(kuerzel).Locator(".personen-anmeldedaten");
 
     public Task<string> SeitenquelltextAsync() => seite.EvaluateAsync<string>("() => document.getElementById('personen').innerHTML");

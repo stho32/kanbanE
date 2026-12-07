@@ -792,8 +792,7 @@
     }
 
     for (const board of verwaisteBoards) {
-      const titelDomElement = neuesElement("bdi", "", board.titel);
-      statusDomElement.append(" Board „", titelDomElement, "“ verwaltest du, bis ein Admin benannt ist.");
+      statusDomElement.append(" ", ...kanbanE.personenAnmeldung.verwaistesBoardsatz(neuesElement, board.titel));
     }
   }
 
