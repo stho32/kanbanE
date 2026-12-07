@@ -138,6 +138,31 @@ public sealed class ZuordnungenApiTests
     }
 
     [Test]
+    public async Task M2_Wenn_der_gesehene_Remote_inzwischen_ein_anderer_ist_dann_kommt_409_remote_geaendert_und_der_Bestand_bleibt()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+        await welt.TrageEinAsync(Github);
+        await welt.LegeAnwendungenAnAsync(Kd, Gw);
+        await welt.SetzeZuordnungenAsync("gw", new Zuordnungszeile("github", "gw.git", true));
+        var fremd = new Remotezeile("github", "Fremdes GitHub", "ssh://fremd/git/");
+        Assert.That((await welt.Api.AendereAsync(welt.Superadmin, "github", Github with { Kuerzel = "github2" })).Status, Is.EqualTo(200));
+        Assert.That((await welt.Api.LegeAnAsync(welt.Superadmin, fremd)).Status, Is.EqualTo(201));
+        var vorher = await welt.StandAsync();
+
+        var alterStand = await welt.Zuordnungen.SetzeAsync(welt.Superadmin, "kd", [new("github", "kd.git", true, Github)]);
+        var nurName = await welt.Zuordnungen.SendeAsync(welt.Superadmin, "kd", """{"remotes":[{"remote":"github","pfad":"kd.git","klonenVon":true,"name":"Fremdes GitHub"}]}""");
+
+        await welt.ErwarteAbweisungAsync(alterStand, 409, "anwendung.remote-geaendert");
+        await welt.ErwarteAbweisungAsync(nurName, 400, "anfrage.ungueltig", "Name ohne Basis ist eine Formverletzung");
+        Assert.That(await welt.StandAsync(), Is.EqualTo(vorher), "nichts gespeichert");
+        var bewusst = await welt.Zuordnungen.SetzeAsync(welt.Superadmin, "kd", [new("github", "kd.git", true, fremd)]);
+        Assert.That(bewusst.Status, Is.EqualTo(200), bewusst.Inhalt);
+        Assert.That(KlonAdresse(bewusst), Is.EqualTo("ssh://fremd/git/kd.git"), "Positivkontrolle: mit dem Stand, den der Aufrufer jetzt sieht");
+        var ohneAngabe = await welt.Zuordnungen.SetzeAsync(welt.Superadmin, "gw", [new("github", "gw.git", true)]);
+        Assert.That(ohneAngabe.Status, Is.EqualTo(200), "ohne Name und Basis gilt das Kürzel wie bisher (Agenten, Skripte)");
+    }
+
+    [Test]
     public async Task K3_Wenn_der_Superadmin_die_Liste_ersetzt_dann_nennt_kd_nur_noch_diese_und_ein_Name_aendert_daran_nichts()
     {
         await using var welt = await GegebenEingerichteteInstanzAsync();

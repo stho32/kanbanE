@@ -5,6 +5,6 @@ public sealed record Zuordnung(string Remote, string Pfad, string Adresse, bool 
 
 public sealed record Zuordnungsergebnis(Anwendungsansicht? Anwendung, string? Fehlercode);
 
-internal enum Zuordnungsausgang { Erfolg, AnwendungUnbekannt, RemoteUnbekannt }
+internal enum Zuordnungsausgang { Erfolg, AnwendungUnbekannt, RemoteUnbekannt, RemoteGeaendert }
 
 internal sealed record Zuordnungsstand(Zuordnungsausgang Ausgang, Anwendungsansicht? Anwendung);

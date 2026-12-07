@@ -32,6 +32,11 @@ public sealed class ZuordnungenSetzen(ZuordnungRepository repository, ILogger pr
             return Abgewiesen(Zuordnungsliste.RemoteUnbekannt);
         }
 
+        if (stand.Ausgang == Zuordnungsausgang.RemoteGeaendert)
+        {
+            return Abgewiesen(Zuordnungsliste.RemoteGeaendert);
+        }
+
         protokoll.Information("anwendung.remotes-gesetzt kuerzel={Kuerzel} anzahl={Anzahl} benutzerId={BenutzerId}", kuerzel, liste.Count, benutzer.Id);
         return new(stand.Anwendung, null);
     }

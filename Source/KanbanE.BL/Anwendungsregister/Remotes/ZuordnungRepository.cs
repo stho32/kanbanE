@@ -54,10 +54,15 @@ public sealed class ZuordnungRepository
         }
 
         var anwendungId = ids[0];
-        var remoteIds = await SperreRemotesAsync(transaktion, liste, ct);
-        if (remoteIds is null)
+        var remotes = await SperreRemotesAsync(transaktion, liste, ct);
+        if (remotes is null)
         {
             return new Zuordnungsstand(Zuordnungsausgang.RemoteUnbekannt, null);
+        }
+
+        if (!IstJederGesehenerRemoteDerselbe(liste, remotes))
+        {
+            return new Zuordnungsstand(Zuordnungsausgang.RemoteGeaendert, null);
         }
 
         if (_nachDemSperren is not null)
@@ -73,7 +78,7 @@ public sealed class ZuordnungRepository
 
         foreach (var eintrag in liste)
         {
-            await transaktion.FuehreAusAsync(FuegeEin, [new("@AnwendungId", anwendungId), new("@RemoteId", remoteIds[eintrag.Remote]),
+            await transaktion.FuehreAusAsync(FuegeEin, [new("@AnwendungId", anwendungId), new("@RemoteId", remotes[eintrag.Remote].Id),
                 new("@Pfad", eintrag.Pfad), new("@KlonenVon", eintrag.KlonenVon)], ct);
         }
 
@@ -81,22 +86,27 @@ public sealed class ZuordnungRepository
         return new Zuordnungsstand(Zuordnungsausgang.Erfolg, ansicht);
     }
 
-    // Kürzel → Id, jeder Remote unter seiner Sperre bis zum Ende der Transaktion; fehlt einer, ist die Liste abgewiesen (null).
-    private static async Task<Dictionary<string, int>?> SperreRemotesAsync(SqlTransaktion transaktion, IReadOnlyList<Zuordnungseingabe> liste,
+    // Nennt ein Eintrag den gesehenen Stand, muss der Remote unter dem Kürzel heute genau dieser sein; ohne Angabe gilt das Kürzel wie bisher.
+    private static bool IstJederGesehenerRemoteDerselbe(IReadOnlyList<Zuordnungseingabe> liste, Dictionary<string, Gesperrterremote> remotes) =>
+        liste.All(eintrag => eintrag.Gesehen is null ||
+            (eintrag.Gesehen.Name == remotes[eintrag.Remote].Name && eintrag.Gesehen.Basis == remotes[eintrag.Remote].Basis));
+
+    // Kürzel → Remote, jeder unter seiner Sperre bis zum Ende der Transaktion; fehlt einer, ist die Liste abgewiesen (null).
+    private static async Task<Dictionary<string, Gesperrterremote>?> SperreRemotesAsync(SqlTransaktion transaktion, IReadOnlyList<Zuordnungseingabe> liste,
         CancellationToken ct)
     {
-        var ids = new Dictionary<string, int>(StringComparer.Ordinal);
+        var remotes = new Dictionary<string, Gesperrterremote>(StringComparer.Ordinal);
         foreach (var kuerzel in liste.Select(eintrag => eintrag.Remote).Order(StringComparer.Ordinal))
         {
-            var id = await GitRemoteRepository.SperreAsync(transaktion, kuerzel, ct);
-            if (id is not int remoteId)
+            var remote = await GitRemoteRepository.SperreAsync(transaktion, kuerzel, ct);
+            if (remote is not { } gesperrt)
             {
                 return null;
             }
 
-            ids[kuerzel] = remoteId;
+            remotes[kuerzel] = gesperrt;
         }
 
-        return ids;
+        return remotes;
     }
 }

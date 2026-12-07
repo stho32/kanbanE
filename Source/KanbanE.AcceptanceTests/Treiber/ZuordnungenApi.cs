@@ -23,9 +23,22 @@ internal sealed class ZuordnungenApi(Testinstanz instanz)
         instanz.SendeAsync(new(HttpMethod.Put, Einzelpfad(kuerzel) + "/remotes", inhalt, typ, cookie, Gestueckelt: gestueckelt, Autorisierung: autorisierung));
 
     public static string Koerper(IEnumerable<Zuordnungszeile> liste) =>
-        JsonSerializer.Serialize(new { remotes = liste.Select(zeile => new { remote = zeile.Remote, pfad = zeile.Pfad, klonenVon = zeile.KlonenVon }) });
+        JsonSerializer.Serialize(new { remotes = liste.Select(Eintrag) });
+
+    // Mit „Gesehen“ nennt der Eintrag zusätzlich Name und Basis des Remotes, wie der Dialog sie beim Laden gelesen hat (M2).
+    private static Dictionary<string, object> Eintrag(Zuordnungszeile zeile)
+    {
+        var eintrag = new Dictionary<string, object> { ["remote"] = zeile.Remote, ["pfad"] = zeile.Pfad, ["klonenVon"] = zeile.KlonenVon };
+        if (zeile.Gesehen is { } gesehen)
+        {
+            eintrag["name"] = gesehen.Name;
+            eintrag["basis"] = gesehen.Basis;
+        }
+
+        return eintrag;
+    }
 
     public static string Einzelpfad(string kuerzel) => $"{Pfad}/{Uri.EscapeDataString(kuerzel)}";
 }
 
-internal sealed record Zuordnungszeile(string Remote, string Pfad, bool KlonenVon);
+internal sealed record Zuordnungszeile(string Remote, string Pfad, bool KlonenVon, Remotezeile? Gesehen = null);

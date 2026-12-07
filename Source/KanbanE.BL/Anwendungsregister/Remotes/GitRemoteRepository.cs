@@ -34,7 +34,7 @@ public sealed class GitRemoteRepository
         """;
     // Sperrfolge Remote → Zuordnungen (wie beim Entfernen der Anwendung): wer zuordnet, hält die Zeile des Remotes bis zum Commit.
     private const string SperreRemote = """
-        SELECT Id
+        SELECT Id, Name, Basis
           FROM dbo.GitRemote WITH (UPDLOCK, HOLDLOCK, FORCESEEK)
          WHERE Kuerzel = CONVERT(VARCHAR(8), @Kuerzel)
            AND DATALENGTH(CONVERT(NVARCHAR(8), Kuerzel)) = DATALENGTH(@Kuerzel);
@@ -107,25 +107,28 @@ public sealed class GitRemoteRepository
         _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.InTransaktionAsync(transaktion => EntferneUnterSperreAsync(transaktion, kuerzel, ct), ct), ct);
 
-    // Die Id des Remotes mit diesem Kürzel unter der Sperre, die bis zum Ende der Transaktion hält; null, wenn es keinen gibt.
-    internal static async Task<int?> SperreAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
+    // Der Remote mit diesem Kürzel (Id, Name, Basis) unter der Sperre, die bis zum Ende der Transaktion hält; null, wenn es keinen gibt.
+    internal static async Task<Gesperrterremote?> SperreAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
     {
-        var ids = await transaktion.LiesAsync(SperreRemote, [new("@Kuerzel", kuerzel)], leser => leser.GetInt32(0), ct);
-        if (ids.Count == 0)
+        var remotes = await transaktion.LiesAsync(SperreRemote, [new("@Kuerzel", kuerzel)],
+            leser => new Gesperrterremote(leser.GetInt32(0), leser.GetString(1), leser.GetString(2)), ct);
+        if (remotes.Count == 0)
         {
             return null;
         }
 
-        return ids[0];
+        return remotes[0];
     }
 
     private async Task<Remoteentfernausgang> EntferneUnterSperreAsync(SqlTransaktion transaktion, string kuerzel, CancellationToken ct)
     {
-        var id = await SperreAsync(transaktion, kuerzel, ct);
-        if (id is not int remoteId)
+        var gesperrt = await SperreAsync(transaktion, kuerzel, ct);
+        if (gesperrt is not { } remote)
         {
             return new Remoteentfernausgang(Remoteausgang.Unbekannt, 0);
         }
+
+        var remoteId = remote.Id;
 
         Abfrageparameter[] parameter = [new("@Id", remoteId)];
         var anwendungen = (await transaktion.LiesAsync(ZaehleZuordnungen, parameter, leser => leser.GetInt32(0), ct)).Single();

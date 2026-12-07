@@ -9,3 +9,5 @@ public sealed record GitRemoteeingabe(string Kuerzel, string Name, string Basis)
 public enum Remoteausgang { Erfolg, Unbekannt, KuerzelVergeben, NameVergeben, ZuViele, Verwendet }
 
 internal sealed record Remoteentfernausgang(Remoteausgang Ausgang, int Anwendungen);
+
+internal sealed record Gesperrterremote(int Id, string Name, string Basis);

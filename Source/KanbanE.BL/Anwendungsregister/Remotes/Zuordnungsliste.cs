@@ -1,7 +1,11 @@
 namespace KanbanE.BL.Anwendungsregister.Remotes;
 
-// Ein Eintrag der Liste, die der Superadmin für eine Anwendung sendet: Kürzel des Remotes, Pfad, Klonquelle.
-public sealed record Zuordnungseingabe(string Remote, string Pfad, bool KlonenVon);
+// Name und Basis des Remotes, wie der Absender sie beim Laden gesehen hat; ein Remote ist dasselbe, wenn beide noch stimmen (der Name ist eindeutig).
+public sealed record Remotestand(string Name, string Basis);
+
+// Ein Eintrag der Liste, die der Superadmin für eine Anwendung sendet: Kürzel des Remotes, Pfad, Klonquelle. Nennt er den gesehenen Stand des
+// Remotes, bindet die Liste nur diesen Remote; wurde das Kürzel inzwischen umbenannt und neu vergeben, ist sie abgewiesen (M2 der Nacharbeit 1).
+public sealed record Zuordnungseingabe(string Remote, string Pfad, bool KlonenVon, Remotestand? Gesehen = null);
 
 // Die Regeln über die ganze Liste (ADR-0050, Entscheidung 2-A): sie kommt als Ganzes an, darum gibt es keinen Zwischenzustand.
 internal static class Zuordnungsliste
@@ -9,6 +13,7 @@ internal static class Zuordnungsliste
     public const int HoechstzahlJeAnwendung = 20;
     public const string ZuViele = "anwendung.zuordnungen-zu-viele";
     public const string RemoteUnbekannt = "anwendung.remote-unbekannt";
+    public const string RemoteGeaendert = "anwendung.remote-geaendert";
     public const string RemoteDoppelt = "anwendung.remote-doppelt";
     public const string KlonquelleUngueltig = "anwendung.klonquelle-ungueltig";
 

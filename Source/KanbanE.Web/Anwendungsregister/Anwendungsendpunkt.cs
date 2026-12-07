@@ -35,10 +35,12 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
             .Produces<Anwendungsansicht>().Fehler(400, Kuerzelfehler).Fehler(404, Unbekannt);
         app.MapPut(Einzelpfad + "/remotes", (Func<HttpContext, string, Task<IResult>>)SetzeRemotesAsync)
             .Beschreibe("Ersetzt als Superadmin mit Sitzung alle Zuordnungen einer Anwendung zu Git-Remotes in einer Transaktion: je Eintrag das Kürzel des Remotes, " +
-                "der Pfad und klonenVon; höchstens ein Pfad je Remote, bei mindestens einem Eintrag genau eine Klonquelle, eine leere Liste ist gültig." + Zweck)
+                "der Pfad und klonenVon; höchstens ein Pfad je Remote, bei mindestens einem Eintrag genau eine Klonquelle, eine leere Liste ist gültig. " +
+                "Optional nennt ein Eintrag zusammen name und basis des Remotes, wie der Absender sie gelesen hat; trifft das Kürzel heute einen anderen Remote, " +
+                "kommt 409 anwendung.remote-geaendert und nichts wird gespeichert." + Zweck)
             .BeschreibeKoerper<ZuordnungenKoerper>().Produces<Anwendungsansicht>()
             .Fehler(400, Zuordnungsfehler).Fehler(403, KeinRecht + " | anmeldung.sitzung-erforderlich").Fehler(404, Unbekannt)
-            .Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+            .Fehler(409, "anwendung.remote-geaendert").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         BeschreibeSchreibkoerper(app.MapPost(Pfad, (Func<HttpContext, Task<IResult>>)LegeAnAsync)
                 .Beschreibe("Trägt als Superadmin eine Anwendung ein; auch frühere Kürzel bleiben vergeben.")
                 .BeschreibeKoerper<AnwendungAnlegenKoerper>().Produces<Anwendung>(201))
@@ -132,8 +134,8 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
         return Results.Ok(ergebnis.Anwendung);
     }
 
-    // Genau ein Feld „remotes“ mit einer Liste; jeder Eintrag ein Objekt mit genau den drei Feldern, jedes einmal und vom richtigen Typ (ein
-    // doppelter Schlüssel zählt als viertes Feld). Die Regeln über die Liste und die Werte prüft der Interactor, bevor er die Datenbank berührt.
+    // Genau ein Feld „remotes“ mit einer Liste; jeder Eintrag ein Objekt mit den drei Feldern, jedes einmal und vom richtigen Typ, dazu entweder
+    // keinem oder beiden Feldern name und basis (der gesehene Stand des Remotes); ein doppelter Schlüssel zählt als zusätzliches Feld. Die Regeln über die Liste und die Werte prüft der Interactor, bevor er die Datenbank berührt.
     private static List<Zuordnungseingabe>? LiesZuordnungen(byte[] inhalt)
     {
         using var objekt = Jsonanfrage.LiesObjekt(inhalt);
@@ -166,8 +168,15 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
 
     private static Zuordnungseingabe? LiesEintrag(JsonElement eintrag)
     {
-        var hatDreiFelder = eintrag.ValueKind == JsonValueKind.Object && eintrag.EnumerateObject().Count() == 3;
-        if (!hatDreiFelder)
+        var felder = eintrag.ValueKind == JsonValueKind.Object ? eintrag.EnumerateObject().Count() : 0;
+        var hatErlaubteFeldzahl = felder is 3 or 5;
+        if (!hatErlaubteFeldzahl)
+        {
+            return null;
+        }
+
+        var gesehen = LiesGesehenen(eintrag, felder == 5);
+        if (felder == 5 && gesehen is null)
         {
             return null;
         }
@@ -180,7 +189,24 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
             return null;
         }
 
-        return new Zuordnungseingabe(remote.GetString()!, pfad.GetString()!, klon.GetBoolean());
+        return new Zuordnungseingabe(remote.GetString()!, pfad.GetString()!, klon.GetBoolean(), gesehen);
+    }
+
+    private static Remotestand? LiesGesehenen(JsonElement eintrag, bool erwartet)
+    {
+        if (!erwartet)
+        {
+            return null;
+        }
+
+        var hatName = eintrag.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String;
+        var hatBasis = eintrag.TryGetProperty("basis", out var basis) && basis.ValueKind == JsonValueKind.String;
+        if (!hatName || !hatBasis)
+        {
+            return null;
+        }
+
+        return new Remotestand(name.GetString()!, basis.GetString()!);
     }
 
     private Task<IResult> LegeAnAsync(HttpContext kontext) =>
@@ -285,7 +311,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     {
         KeinRecht => StatusCodes.Status403Forbidden,
         Unbekannt => StatusCodes.Status404NotFound,
-        "anwendung.kuerzel-vergeben" or "anwendung.name-vergeben" or "anwendung.zu-viele" or Verwendet => StatusCodes.Status409Conflict,
+        "anwendung.kuerzel-vergeben" or "anwendung.name-vergeben" or "anwendung.zu-viele" or Verwendet or "anwendung.remote-geaendert" => StatusCodes.Status409Conflict,
         Kuerzelfehler or "anwendung.name-ungueltig" or "anwendung.repository-ungueltig" or "anwendung.pfad-ungueltig" or "anwendung.remote-doppelt" or
             "anwendung.klonquelle-ungueltig" or "anwendung.remote-unbekannt" or "anwendung.zuordnungen-zu-viele" => StatusCodes.Status400BadRequest,
         _ => throw new ArgumentOutOfRangeException(nameof(fehler), fehler, "Kein HTTP-Status für diese Abweisung.")
@@ -310,7 +336,7 @@ internal sealed class Anwendungsendpunkt(Anwendungsauskunft auskunft, Anwendungs
     private sealed record SchluesselAnwendung(string Kuerzel, string Name, string? KlonAdresse, IReadOnlyList<Zuordnung> Remotes);
     private sealed record ZuordnungenKoerper([property: JsonRequired] IReadOnlyList<ZuordnungKoerper> Remotes);
     private sealed record ZuordnungKoerper([property: JsonRequired] string Remote, [property: JsonRequired] string Pfad,
-        [property: JsonRequired] bool KlonenVon);
+        [property: JsonRequired] bool KlonenVon, string? Name = null, string? Basis = null);
     private sealed record AnwendungAnlegenKoerper([property: JsonRequired] string Kuerzel,
         [property: JsonRequired] string Name, string? Repository = null);
     private sealed record AnwendungAendernKoerper([property: JsonRequired] string Name, string? Repository = null);

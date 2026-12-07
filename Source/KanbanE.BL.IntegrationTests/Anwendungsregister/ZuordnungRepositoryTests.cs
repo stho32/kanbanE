@@ -82,6 +82,29 @@ public sealed class ZuordnungRepositoryTests
     }
 
     [Test]
+    public async Task M2_Wenn_der_gesehene_Remote_nicht_mehr_der_ist_den_das_Kuerzel_heute_trifft_dann_ist_die_Liste_abgewiesen_und_der_Bestand_unveraendert()
+    {
+        await using var welt = await AnlegenAsync();
+        var repository = new ZuordnungRepository(welt.Verbindung);
+        var gesehen = new Remotestand(Github.Name, Github.Basis);
+        Assert.That((await repository.SetzeAsync("gw", [Eintrag("github", "gw.git", true) with { Gesehen = gesehen }])).Ausgang,
+            Is.EqualTo(Zuordnungsausgang.Erfolg), "Positivkontrolle: der Remote ist derselbe");
+        await welt.Remotes.AendernAsync("github", Github with { Kuerzel = "github2" }, 1, DateTimeOffset.UnixEpoch);
+        await welt.Remotes.AnlegenAsync(new("github", "Fremdes GitHub", "ssh://fremd/git/"), 1, DateTimeOffset.UnixEpoch);
+        var vorher = await welt.GespeicherteAsync();
+
+        var neuerRemote = await repository.SetzeAsync("kd", [Eintrag("github", "kd.git", true) with { Gesehen = gesehen }]);
+        var nurName = await repository.SetzeAsync("kd", [Eintrag("github", "kd.git", true) with { Gesehen = gesehen with { Basis = "ssh://fremd/git/" } }]);
+
+        Assert.That(neuerRemote.Ausgang, Is.EqualTo(Zuordnungsausgang.RemoteGeaendert), "das Kürzel trifft heute einen anderen Remote");
+        Assert.That(nurName.Ausgang, Is.EqualTo(Zuordnungsausgang.RemoteGeaendert), "ein gleiches Teilstück genügt nicht: Name und Basis müssen beide stimmen");
+        Assert.That(await welt.GespeicherteAsync(), Is.EqualTo(vorher), "nichts gespeichert");
+        var bewusst = await repository.SetzeAsync("kd", [Eintrag("github", "kd.git", true) with { Gesehen = new Remotestand("Fremdes GitHub", "ssh://fremd/git/") }]);
+        Assert.That(bewusst.Ausgang, Is.EqualTo(Zuordnungsausgang.Erfolg), "nach bewusster Auswahl des neuen Remotes");
+        Assert.That(bewusst.Anwendung!.KlonAdresse, Is.EqualTo("ssh://fremd/git/kd.git"));
+    }
+
+    [Test]
     public async Task Wenn_zwei_Listen_fuer_dieselbe_Anwendung_gleichzeitig_kommen_dann_gewinnt_die_zweite_ganz_und_es_gibt_genau_eine_Klonquelle()
     {
         await using var welt = await AnlegenAsync();
