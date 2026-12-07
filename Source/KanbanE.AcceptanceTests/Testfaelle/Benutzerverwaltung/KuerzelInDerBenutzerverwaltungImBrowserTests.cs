@@ -142,7 +142,7 @@ public sealed class KuerzelInDerBenutzerverwaltungImBrowserTests
         await maske.FuelleAusAsync("neuer", kuerzel, "Neuer Benutzer", "ein-sehr-langes-passwort-1");
         await maske.KlickeAnlegenAsync();
 
-        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.");
+        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.");
         await Expect(maske.Feld("kuerzel")).ToHaveValueAsync(kuerzel);
         await Expect(maske.Feld("anmeldename")).ToHaveValueAsync("neuer");
         await Expect(maske.Passwortfeld).ToHaveValueAsync("");

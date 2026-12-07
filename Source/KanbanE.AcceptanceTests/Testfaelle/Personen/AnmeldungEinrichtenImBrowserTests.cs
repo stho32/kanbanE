@@ -237,8 +237,9 @@ public sealed class AnmeldungEinrichtenImBrowserTests
         foreach (var antwort in antworten.EnumerateObject().Where(eintrag => eintrag.Name is not ("201" or "401")))
         {
             var beschreibung = antwort.Value.GetProperty("description").GetString() ?? "";
-            // passwort.wechsel-erforderlich fängt die Seite selbst ab (seite.frage führt zur Pflichtseite, Prüfliste Oberfläche); der Dialog zeigt es nie.
-            faelle.AddRange(beschreibung.Split(" | ").Where(code => code != "passwort.wechsel-erforderlich").Select(code => (int.Parse(antwort.Name, System.Globalization.CultureInfo.InvariantCulture), code)));
+            // passwort.wechsel-erforderlich fängt die Seite selbst ab (seite.frage führt zur Pflichtseite, Prüfliste Oberfläche); die Codes „einrichtung.…“ gelten für die ganze
+            // Instanz vor ihrer Einrichtung, in der es keine angemeldete Seite gibt. Der Dialog zeigt sie nie.
+            faelle.AddRange(beschreibung.Split(" | ").Where(code => code != "passwort.wechsel-erforderlich" && !code.StartsWith("einrichtung.", StringComparison.Ordinal)).Select(code => (int.Parse(antwort.Name, System.Globalization.CultureInfo.InvariantCulture), code)));
         }
 
         Assert.That(faelle.Select(fall => fall.Code), Is.SupersetOf(new[]

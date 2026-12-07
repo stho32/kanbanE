@@ -110,7 +110,7 @@ public class BenutzerMitArtImBrowserTests
         }
     }
 
-    [TestCase("pk", "pkurz", "kuerzel", "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.")]
+    [TestCase("pk", "pkurz", "kuerzel", "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.")]
     [TestCase("frei", "jbauer", "anmeldename", "Dieser Anmeldename ist bereits vergeben. Auch gelöschte Anmeldenamen bleiben vergeben.")]
     public async Task Wenn_eine_Kennung_vergeben_ist_dann_bleibt_der_Stand_und_der_Fokus_liegt_am_Feld(
         string kuerzel, string anmeldename, string feld, string meldung)

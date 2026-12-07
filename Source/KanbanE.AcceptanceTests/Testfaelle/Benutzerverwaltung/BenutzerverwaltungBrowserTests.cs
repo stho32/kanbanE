@@ -219,7 +219,7 @@ public class BenutzerverwaltungBrowserTests
         await maske.OeffneAnlegenAsync();
         await maske.FuelleAusAsync("jonas", "jb", "Jonas Berger", Verwaltung.PasswortVonJb);
         await maske.KlickeAnlegenAsync();
-        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.");
+        await Expect(maske.Feldfehler("kuerzel")).ToHaveTextAsync("Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben. Gehört das Kürzel einem Menschen ohne Anmeldung, richte die Anmeldung in seiner Zeile mit „Anmeldung einrichten“ ein.");
         await Expect(maske.Passwortfeld).ToHaveValueAsync("");
         await maske.FuelleAusAsync("jb", "jb2", "Jonas Berger", Verwaltung.PasswortVonJb);
         await maske.KlickeAnlegenAsync();
