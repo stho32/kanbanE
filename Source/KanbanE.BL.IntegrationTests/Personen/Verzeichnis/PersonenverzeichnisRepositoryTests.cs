@@ -9,6 +9,39 @@ namespace KanbanE.BL.IntegrationTests.Personen.Verzeichnis;
 public class PersonenverzeichnisRepositoryTests
 {
     [Test]
+    public async Task Wenn_Personennamen_ohne_Akzente_gelesen_werden_dann_finden_Liste_und_Suche_die_Personen()
+    {
+        await using var datenbank = await Personenbestand.MitSaUndMiAsync();
+        await Personenbestand.LegeAnAsync(datenbank,
+            [new("jm", "Jana Müller", Personenbestand.Mensch, "jmueller"),
+             new("zh", "Zoë Hart", Personenbestand.Mensch),
+             new("aj", "Ada Jm", Personenbestand.Mensch)]);
+        var repository = new PersonenverzeichnisRepository(datenbank.Verbindungszeichenfolge);
+
+        foreach (var (suchtext, erwartet) in new[] { ("muller", "jm"), ("MULLER", "jm"), ("Müller", "jm"), ("zoe", "zh") })
+        {
+            var liste = await repository.LiesSeiteAsync(Form(suchtext: suchtext), CancellationToken.None);
+            var suche = await repository.SucheAsync(suchtext, 21, CancellationToken.None);
+
+            Assert.That(Kuerzel(liste), Is.EqualTo(new[] { erwartet }), suchtext);
+            Assert.That(Suchkuerzel(suche), Is.EqualTo(new[] { erwartet }), suchtext);
+        }
+
+        var mitKuerzel = await repository.SucheAsync("JM", 21, CancellationToken.None);
+        Assert.That(Suchkuerzel(mitKuerzel), Is.EqualTo(new[] { "jm", "aj" }));
+    }
+
+    private static IReadOnlyList<string> Suchkuerzel(Personensuchzeilen treffer)
+    {
+        var kuerzel = new List<string>();
+        foreach (var zeile in treffer)
+        {
+            kuerzel.Add(zeile.Kuerzel);
+        }
+        return kuerzel;
+    }
+
+    [Test]
     public async Task Wenn_45_personen_zu_40_je_seite_gelesen_werden_dann_teilen_sich_die_seiten_nach_name_und_gesamt_ist_ueberall_45()
     {
         await using var datenbank = await Personenbestand.Mit45PersonenAsync();

@@ -38,7 +38,7 @@ public class AnmeldeangabenNurImZweigDesSuperadminSqlTests
 
         foreach (var name in new[] { "LiesListenseiteMitAnmeldenamensuche", "ZaehleListeMitAnmeldenamensuche" })
         {
-            Assert.That(konstanten[name], Does.Contain("b.Anmeldename COLLATE Latin1_General_100_CI_AS_SC"), name);
+            Assert.That(konstanten[name], Does.Contain("b.Anmeldename COLLATE Latin1_General_100_CI_AI_SC"), name);
             Assert.That(konstanten[name], Does.Not.Contain("MussPasswortAendern").And.Not.Contain("AngelegtAm").And.Not.Contain("IstSuperadmin"), name + ": nur der Suchtext");
             Assert.That(konstanten[name], Does.Contain("CHARINDEX").And.Not.Contain("LIKE"), name);
             Assert.That(konstanten[name], Does.Not.Contain("ORDER BY p.Name    COLLATE Latin1_General_100_CI_AS_SC,\n                  b."), name + ": nie nach der Anmeldung sortieren");

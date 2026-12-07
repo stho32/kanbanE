@@ -10,6 +10,24 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 public class PersonenSuchenApiTests
 {
     [Test]
+    public async Task Wenn_mit_Key_ohne_Akzent_gesucht_wird_dann_finden_Suche_und_Liste_den_Name_ohne_Anmeldedaten()
+    {
+        await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verzeichnis.GegebenDiePersonenAsync(new("jm", "Jana Müller", "human", "jmueller"), new("zh", "Zoë Hart", "human"));
+        var (keyVonMi, _) = await verzeichnis.GegebenKeysVonMiUndDemSuperadminAsync();
+
+        var suche = await verzeichnis.WennMitKeyGesuchtWirdAsync(keyVonMi, "?q=muller");
+        var liste = await verzeichnis.WennMitKeyDieListeGelesenWirdAsync(keyVonMi, "?q=zoe");
+        var alsSuperadmin = await verzeichnis.WennDerSuperadminDieListeLiestAsync("?q=MULLER");
+
+        Assert.That((suche.Status, liste.Status, alsSuperadmin.Status), Is.EqualTo((200, 200, 200)));
+        Assert.That(Kuerzel(suche), Is.EqualTo(new[] { "jm" }));
+        Assert.That(PersonenApi.Eintraege(liste).Select(eintrag => Text(eintrag, "kuerzel")), Is.EqualTo(new[] { "zh" }));
+        Assert.That(PersonenApi.Eintraege(liste).Single().ContainsKey("anmeldung"), Is.False);
+        Assert.That(PersonenApi.Eintraege(alsSuperadmin).Select(eintrag => Text(eintrag, "kuerzel")), Is.EqualTo(new[] { "jm" }));
+    }
+
+    [Test]
     public async Task Wenn_mi_oder_der_superadmin_nach_j_ma_und_JB_suchen_dann_kuerzel_gleich_kuerzel_anfang_name_mit_genau_vier_feldern()
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();

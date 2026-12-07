@@ -37,14 +37,14 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
              OR (@Filter = 4
                  AND p.StillgelegtAm IS NOT NULL))
            AND (@MitSuchtext = 0
-             OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0
-             OR CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AS_SC) > 0
+             OR CHARINDEX(@Suchtext, p.Name    COLLATE Latin1_General_100_CI_AI_SC) > 0
+             OR CHARINDEX(@Suchtext, p.Kuerzel COLLATE Latin1_General_100_CI_AI_SC) > 0
         """;
 
     private const string SucheEndetBeiNameUndKuerzel = "        )";
 
     private const string SucheEndetBeimAnmeldenamen = """
-             OR CHARINDEX(@Suchtext, b.Anmeldename COLLATE Latin1_General_100_CI_AS_SC) > 0)
+             OR CHARINDEX(@Suchtext, b.Anmeldename COLLATE Latin1_General_100_CI_AI_SC) > 0)
         """;
 
     private const string Listenkopf = """
@@ -97,7 +97,7 @@ public sealed class PersonenverzeichnisRepository(string verbindungszeichenfolge
           LEFT JOIN dbo.Benutzer b ON b.PersonId = p.Id
          WHERE p.StillgelegtAm IS NULL
            AND (CHARINDEX(@Kuerzelanfang, p.Kuerzel COLLATE Latin1_General_100_BIN2) = 1
-            OR CHARINDEX(@Suchtext,      p.Name    COLLATE Latin1_General_100_CI_AS_SC) > 0)
+            OR CHARINDEX(@Suchtext,      p.Name    COLLATE Latin1_General_100_CI_AI_SC) > 0)
          ORDER BY CASE
                       WHEN p.Kuerzel = @Kuerzelanfang COLLATE Latin1_General_100_BIN2
                       THEN 0
