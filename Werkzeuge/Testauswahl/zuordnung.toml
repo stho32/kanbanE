@@ -510,7 +510,7 @@ muster = "Source/KanbanE.Web/wwwroot/aufgabe-teilaufgaben*"
 wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
-direkt = ["TeilaufgabenAusblendenImBrowserTests", "TeilaufgabenEntfernenImBrowserTests", "TeilaufgabenImBrowserTests", "TeilaufgabenNacharbeitImBrowserTests"]
+direkt = ["TeilaufgabenAusblendenImBrowserTests", "TeilaufgabenEntfernenImBrowserTests", "TeilaufgabenImBrowserTests", "TeilaufgabenNacharbeitImBrowserTests", "TeilaufgabenSammelnImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/teilaufgaben-lage.js"
 wirkung = "thema"
@@ -691,11 +691,11 @@ thema = "Aufgaben"
 flaeche = "browser"
 direkt = ["AufgabenfensterImBrowserTests", "BeschreibungImBrowserTests", "BoardAnlegenImBrowserTests", "KartenmetadatenImBrowserTests", "KlassenpflegeBrowserTests"]
 [[regeln]]
-muster = "Source/KanbanE.AcceptanceTests/Treiber/Teilaufgabenabschnitt.cs"
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Teilaufgabenabschnitt*.cs"
 wirkung = "thema"
 thema = "Aufgaben"
 flaeche = "browser"
-direkt = ["TeilaufgabenAusblendenImBrowserTests", "TeilaufgabenEntfernenImBrowserTests", "TeilaufgabenImBrowserTests", "TeilaufgabenNacharbeitImBrowserTests"]
+direkt = ["TeilaufgabenAusblendenImBrowserTests", "TeilaufgabenEntfernenImBrowserTests", "TeilaufgabenImBrowserTests", "TeilaufgabenNacharbeitImBrowserTests", "TeilaufgabenSammelnImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Sendemaske.Weitere*.cs"
 wirkung = "kern"

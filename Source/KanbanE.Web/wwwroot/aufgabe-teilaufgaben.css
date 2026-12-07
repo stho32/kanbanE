@@ -11,6 +11,12 @@
 .teilaufgaben-ausblendspur{display:flex;flex:none;align-items:center;width:30px;height:16px;padding:2px;border:1px solid currentColor}
 .teilaufgaben-ausblendspur::before{content:"";width:10px;height:10px;background:currentColor}
 .teilaufgaben-ausblendschalter[aria-checked=true] .teilaufgaben-ausblendspur{justify-content:flex-end}
+.teilaufgaben-werkzeuge{display:flex;flex-wrap:wrap;align-items:center;gap:var(--kd-s3)}
+.teilaufgaben-sammeln{color:var(--kd-status-error-ink);margin-inline-start:auto}
+.teilaufgaben-sammeln[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.teilaufgaben-sammelmeldung{padding:var(--kd-s3);background:var(--kd-status-error-bg);color:var(--kd-status-error-ink)}
+.teilaufgaben-sammelmeldung .teilaufgaben-fehler{flex:1 1 16rem;padding:0;color:inherit}
+.teilaufgaben-meldung.teilaufgaben-sammelmeldung .aufgabe-knopf{color:inherit;border-color:currentColor;background:transparent}
 .teilaufgaben-ausblendhinweis{display:flex;flex-wrap:wrap;align-items:center;gap:var(--kd-s2) var(--kd-s3);
   padding:var(--kd-s2) var(--kd-s3);background:var(--kd-sunken)}
 .teilaufgaben-hinweis{padding:4px 8px;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}

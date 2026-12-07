@@ -78,7 +78,7 @@ internal sealed partial class Teilaufgabenabschnitt
     public async Task EntfernenFehltImGanzenAbschnittAsync()
     {
         await Assertions.Expect(Abschnitt.Locator(".teilaufgaben-entfernen")).ToHaveCountAsync(0);
-        await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("entfernen$", RegexOptions.IgnoreCase) })).ToHaveCountAsync(0);
+        await Assertions.Expect(Abschnitt.GetByRole(AriaRole.Button, new() { NameRegex = new Regex(@"entfernen( \(\d+\))?$", RegexOptions.IgnoreCase) })).ToHaveCountAsync(0);
         await Assertions.Expect(Abschnitt.Locator(".teilaufgaben-griff")).ToHaveCountAsync(0);
     }
 

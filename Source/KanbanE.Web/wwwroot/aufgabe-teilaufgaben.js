@@ -16,6 +16,10 @@
   const EINBLENDEN = "aufgabe-teilaufgaben-einblenden";
   const RUECKGAENGIG = "aufgabe-teilaufgaben-entfernt-rueckgaengig";
   const HINWEIS_SCHLIESSEN = "aufgabe-teilaufgaben-entfernt-schliessen";
+  const WERKZEUGE = "aufgabe-teilaufgaben-werkzeuge";
+  const SAMMELN = "aufgabe-teilaufgaben-sammeln";
+  const SAMMELPLATZ = "aufgabe-teilaufgaben-sammelplatz";
+  const SAMMELMELDUNG = "aufgabe-teilaufgaben-sammeln-meldung";
   const HINWEIS_KOEPFE = 60;
   const WORTLAUT = {
     titel: "Teilaufgaben",
@@ -68,6 +72,9 @@
     hinweisGruppe: "Hinweis zur Entfernung",
     entferntGeaendert: "Die Teilaufgabe wurde inzwischen geändert. Es wurde nichts entfernt.",
     schonEntfernt: "Diese Teilaufgabe wurde inzwischen entfernt.",
+    sammeln: "Erledigte entfernen",
+    sammelnGeaendert: "Die Teilaufgaben wurden inzwischen geändert. Es wurde nichts entfernt.",
+    sammelnSchonEntfernt: "Die Teilaufgaben wurden inzwischen entfernt.",
     entfernenUnbestaetigt: "Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.",
     wiederherstellenUnbestaetigt: "Das Wiederherstellen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.",
     nichtWiederherstellbar: "Die Teilaufgaben ließen sich nicht wiederherstellen."
@@ -287,6 +294,8 @@
 
   function baueAusblendung() {
     const werkzeugeDomElement = document.createElement("div");
+    werkzeugeDomElement.id = WERKZEUGE;
+    werkzeugeDomElement.className = "teilaufgaben-werkzeuge";
     const schalterDomElement = baueTextknopf(AUSBLENDSCHALTER, "Erledigte ausblenden", () => aendereAusblendung(!zustand.blendetErledigteAus));
     schalterDomElement.classList.add("teilaufgaben-ausblendschalter");
     schalterDomElement.setAttribute("role", "switch");
@@ -299,7 +308,9 @@
     const hinweisDomElement = document.createElement("div");
     hinweisDomElement.id = AUSBLENDHINWEIS;
     hinweisDomElement.className = "teilaufgaben-ausblendhinweis";
-    return [werkzeugeDomElement, hinweisDomElement];
+    const sammelplatzDomElement = document.createElement("div");
+    sammelplatzDomElement.id = SAMMELPLATZ;
+    return [werkzeugeDomElement, sammelplatzDomElement, hinweisDomElement];
   }
 
   function aendereAusblendung(istAusgeblendet) {
@@ -403,6 +414,8 @@
     zeichneAbweisung();
     zeichneEntferntHinweis();
     zeichneAusblendung(zustand.zeilen.length - sichtbare.length);
+    zeichneSammelmeldung();
+    zeichneSammeln();
     const listeplatzDomElement = teil("aufgabe-teilaufgaben-listenplatz");
     listeplatzDomElement.replaceChildren(baueListe(sichtbare));
     const hilfeDomElement = teil("aufgabe-teilaufgaben-ordnenhilfe");
@@ -724,7 +737,7 @@
   }
 
   function standDe(zeile) {
-    const aktion = zustand.reihe.find(eintrag => eintrag.id === zeile.id);
+    const aktion = zustand.reihe.find(eintrag => betrifft(eintrag, zeile.id));
     if (!zeile.ausstehend || aktion === undefined) {
       return "";
     }
@@ -830,8 +843,33 @@
 
   // ---------- Entfernen und Rückgängig ----------
 
+  // Eine Aktion „entfernen“ trägt eine Liste {id, zeile, stelle}: das Zeilenmenü eine Zeile, der Sammelknopf (`sammeln`) alle erledigten beim Druck.
+  // Kennung und Zeile je Mitglied stehen beim Wählen fest, der Stand wird beim Senden gelesen.
+  function betrifft(aktion, id) {
+    if (aktion.art === "entfernen") {
+      return aktion.liste.some(mitglied => mitglied.id === id);
+    }
+
+    return aktion.id === id;
+  }
+
+  // Die angehaltene Sammelaktion zeigt ihre Zeilen wieder an ihrer Stelle (Artboard D0011 „Sammelentfernen nicht bestätigt“); sie steht noch in der Reihe.
+  function angehalteneSammlung() {
+    const aktion = zustand.angehaltenAktion;
+    return zustand.angehalten && aktion !== null && aktion.art === "entfernen" && aktion.sammeln && zustand.reihe.includes(aktion) ? aktion : null;
+  }
+
+  function hatEntfernenAktion(id) {
+    return zustand.reihe.some(aktion => aktion.art === "entfernen" && betrifft(aktion, id));
+  }
+
   function istInEntfernung(id) {
-    return zustand.reihe.some(aktion => aktion.art === "entfernen" && aktion.id === id);
+    const angehalten = angehalteneSammlung();
+    return zustand.reihe.some(aktion => aktion.art === "entfernen" && aktion !== angehalten && betrifft(aktion, id));
+  }
+
+  function sammelnUnterwegs() {
+    return zustand.reihe.some(aktion => aktion.art === "entfernen" && aktion.sammeln);
   }
 
   function rueckgaengigUnterwegs() {
@@ -839,25 +877,52 @@
   }
 
   // Eine Zeile, deren Entfernen in der Sendereihe steht, ist aus der Liste, aber ihre Antworten (Anlage, Haken, Text) gehören noch ihr.
+  function findeMitglied(auftrag, id) {
+    for (const aktion of auftrag.reihe) {
+      const mitglied = aktion.art === "entfernen" ? aktion.liste.find(eintrag => eintrag.id === id) : undefined;
+      if (mitglied !== undefined) {
+        return mitglied;
+      }
+    }
+
+    return undefined;
+  }
+
   function findeZeile(auftrag, id) {
-    const entfernen = auftrag.reihe.find(aktion => aktion.art === "entfernen" && aktion.id === id);
-    return auftrag.zeilen.find(eintrag => eintrag.id === id) || (entfernen === undefined ? undefined : entfernen.zeile);
+    const mitglied = findeMitglied(auftrag, id);
+    return auftrag.zeilen.find(eintrag => eintrag.id === id) || (mitglied === undefined ? undefined : mitglied.zeile);
   }
 
   function darfEntfernen(zeile) {
-    return zustand.darfBearbeiten && !zeile.fremdEntfernt && zustand.entwurf?.id !== zeile.id && !istInEntfernung(zeile.id);
+    return zustand.darfBearbeiten && !zeile.fremdEntfernt && zustand.entwurf?.id !== zeile.id && !hatEntfernenAktion(zeile.id);
+  }
+
+  // Die Menge des Sammelknopfs: alle erledigten Zeilen, die sich einzeln entfernen ließen, auch die ausgeblendeten (PO #233: Unsichtbares wird nie entfernt,
+  // ohne dass die Zahl es zeigt). Eine Zeile mit eigenem Entwurf (PO 2026-12-07) und eine mit offener Meldung zählen nicht; der Haken, der noch aussteht, zählt.
+  function sammelMenge() {
+    return zustand.zeilen.filter(zeile => zeile.erledigt && !zeile.meldung && darfEntfernen(zeile));
+  }
+
+  function sammelAnzahl() {
+    const angehalten = angehalteneSammlung();
+    return angehalten === null ? sammelMenge().length : angehalten.liste.length;
   }
 
   function nimmZeileHeraus(zeile) {
     zustand.zeilen = zustand.zeilen.filter(eintrag => eintrag !== zeile && eintrag.id !== zeile.id);
   }
 
-  function setzeZurueck(auftrag, aktion) {
-    if (auftrag.zeilen.some(eintrag => eintrag.id === aktion.id)) {
+  function setzeMitgliedZurueck(auftrag, mitglied) {
+    if (auftrag.zeilen.some(eintrag => eintrag.id === mitglied.id)) {
       return;
     }
 
-    auftrag.zeilen.splice(Math.min(aktion.stelle, auftrag.zeilen.length), 0, aktion.zeile);
+    auftrag.zeilen.splice(Math.min(mitglied.stelle, auftrag.zeilen.length), 0, mitglied.zeile);
+  }
+
+  // Von vorn nach hinten, damit jede Zeile an ihrer alten Stelle landet (die Stellen gelten für die Liste vor dem Entfernen).
+  function setzeZurueck(auftrag, aktion) {
+    aktion.liste.slice().sort((links, rechts) => links.stelle - rechts.stelle).forEach(mitglied => setzeMitgliedZurueck(auftrag, mitglied));
   }
 
   // Der Fokus geht nur dann an eine Meldung, wenn dort nicht gerade getippt wird (ein Feld mit Text behält ihn).
@@ -896,9 +961,98 @@
     zustand.ordnenId = null;
     zustand.abweisung = "";
     zustand.klickschutzBis = performance.now() + 700;
-    zustand.reihe.push({ art: "entfernen", id: zeile.id, zeile: zeile, stelle: stelle, wiederholt: false });
+    zustand.reihe.push({ art: "entfernen", sammeln: false, liste: [{ id: zeile.id, zeile: zeile, stelle: stelle }], wiederholt: false });
     zeichne({ art: "eingabe" });
     arbeiteAb();
+  }
+
+  // „Erledigte entfernen (n)“: die Menge steht beim Druck fest, ohne Rückfrage sind die Zeilen sofort fort; die Stände liest das Senden (nach den Antworten
+  // der Aktionen davor). Nie ein Befehl „alle erledigten“: der Körper nennt Kennungen aus dem Modell.
+  function sammle() {
+    if (zustand === null || sammelnUnterwegs()) {
+      return;
+    }
+
+    const menge = sammelMenge();
+    if (menge.length === 0) {
+      return;
+    }
+
+    const liste = menge.map(zeile => ({ id: zeile.id, zeile: zeile, stelle: zustand.zeilen.indexOf(zeile) }));
+    menge.forEach(nimmZeileHeraus);
+    zustand.ordnenId = null;
+    zustand.abweisung = "";
+    zustand.klickschutzBis = performance.now() + 700;
+    zustand.reihe.push({ art: "entfernen", sammeln: true, liste: liste, wiederholt: false });
+    zeichne({ art: "eingabe" });
+    arbeiteAb();
+  }
+
+  // Der Knopf trägt die Zahl der Zeilen, die er entfernt; ohne Recht oder ohne erledigte Zeile gibt es ihn nicht (er wird entfernt, nicht versteckt).
+  // Solange eine Sammelaktion in der Reihe steht, ist er gesperrt, bleibt aber fokussierbar.
+  function zeichneSammeln() {
+    const werkzeugeDomElement = teil(WERKZEUGE);
+    let knopfDomElement = teil(SAMMELN);
+    const anzahl = sammelAnzahl();
+    if (!zustand.darfBearbeiten || anzahl === 0) {
+      if (knopfDomElement !== null) {
+        knopfDomElement.remove();
+      }
+
+      return;
+    }
+
+    if (knopfDomElement === null) {
+      knopfDomElement = baueTextknopf(SAMMELN, "", sammle);
+      knopfDomElement.classList.add("teilaufgaben-sammeln");
+      werkzeugeDomElement.append(knopfDomElement);
+    }
+
+    const text = WORTLAUT.sammeln + " (" + anzahl + ")";
+    if (knopfDomElement.textContent !== text) {
+      knopfDomElement.textContent = text;
+    }
+
+    if (sammelnUnterwegs()) {
+      knopfDomElement.setAttribute("aria-disabled", "true");
+    } else {
+      knopfDomElement.removeAttribute("aria-disabled");
+    }
+
+    if (angehalteneSammlung() === null) {
+      knopfDomElement.removeAttribute("aria-describedby");
+    } else {
+      knopfDomElement.setAttribute("aria-describedby", SAMMELMELDUNG);
+    }
+  }
+
+  // Meldung und „Erneut versuchen“ einer nicht bestätigten Sammelaktion stehen am Sammelknopf, einmal für die ganze Menge (PO #233, 2026-12-07).
+  function zeichneSammelmeldung() {
+    const angehalten = angehalteneSammlung();
+    const text = angehalten === null ? "" : WORTLAUT.entfernenUnbestaetigt;
+    const platzDomElement = teil(SAMMELPLATZ);
+    if (text === (platzDomElement.dataset.meldung || "")) {
+      return;
+    }
+
+    platzDomElement.dataset.meldung = text;
+    platzDomElement.replaceChildren();
+    if (text === "") {
+      return;
+    }
+
+    const meldungDomElement = document.createElement("div");
+    meldungDomElement.className = "teilaufgaben-meldung teilaufgaben-sammelmeldung";
+    const textDomElement = document.createElement("p");
+    textDomElement.className = "teilaufgaben-fehler";
+    textDomElement.id = SAMMELMELDUNG;
+    textDomElement.setAttribute("role", "alert");
+    textDomElement.textContent = text;
+    const erneutDomElement = baueTextknopf(SAMMELN + "-erneut", WORTLAUT.erneut, versucheErneut);
+    erneutDomElement.classList.add("teilaufgaben-erneut");
+    erneutDomElement.setAttribute("aria-describedby", SAMMELMELDUNG);
+    meldungDomElement.append(textDomElement, erneutDomElement);
+    platzDomElement.append(meldungDomElement);
   }
 
   function verarbeiteEntfernen(auftrag, aktion, antwort) {
@@ -928,12 +1082,26 @@
       return;
     }
 
+    if (aktion.sammeln && (antwort.status === 404 || antwort.status === 409)) {
+      // Alles oder nichts: es wurde nichts entfernt, alle Zeilen der Menge stehen wieder da; das Fenster liest nach und zeigt, was der Server noch kennt.
+      setzeZurueck(auftrag, aktion);
+      auftrag.abweisung = WORTLAUT.sammelnGeaendert;
+      if (antwort.status === 404 && aktion.wiederholt) {
+        auftrag.abweisung = WORTLAUT.sammelnSchonEntfernt;
+      }
+
+      zeichne(fokusAnbieten({ art: "element", kennung: SAMMELN }));
+      liesNach();
+      return;
+    }
+
+    const mitglied = aktion.liste[0];
     if (antwort.status === 404 || antwort.status === 409) {
       // Nichts wurde entfernt oder es war schon fort: das Fenster liest nach und zeigt den Stand des Servers, ohne neuen Rückgängig-Hinweis.
       let fokusziel = { art: "eingabe" };
       if (antwort.status === 409) {
         setzeZurueck(auftrag, aktion);
-        fokusziel = { art: "griff", id: aktion.id };
+        fokusziel = { art: "griff", id: mitglied.id };
       }
 
       auftrag.abweisung = WORTLAUT.entferntGeaendert;
@@ -948,7 +1116,12 @@
 
     setzeZurueck(auftrag, aktion);
     auftrag.abweisung = WORTLAUT.anfrageUngueltig;
-    zeichne(fokusAnbieten({ art: "griff", id: aktion.id }));
+    let fokusziel = { art: "griff", id: mitglied.id };
+    if (aktion.sammeln) {
+      fokusziel = { art: "element", kennung: SAMMELN };
+    }
+
+    zeichne(fokusAnbieten(fokusziel));
   }
 
   // Erst die bestätigte Antwort zeigt den Hinweis; er hält die Kennungen aus der Antwort des Servers (nie aus Text oder Adresse).
@@ -1219,8 +1392,16 @@
     }
 
     if (aktion.art === "entfernen") {
-      // Kennung aus dem Modell der Zeile, Stand beim Senden (nach den Antworten der Aktionen davor); kein Körper.
-      return seite.frage(weg(auftrag.kennung, aktion.id) + "?version=" + aktion.zeile.version, { method: "DELETE", headers: { Accept: "application/json" } }, 15000);
+      // Kennungen aus dem Modell der Zeilen, Stände beim Senden (nach den Antworten der Aktionen davor): eine Kennung ist ein DELETE ohne Körper, mehrere
+      // sind die Liste am Mengenweg (ADR-0055 Entscheidung 2).
+      if (aktion.liste.length === 1) {
+        const mitglied = aktion.liste[0];
+        return seite.frage(weg(auftrag.kennung, mitglied.id) + "?version=" + mitglied.zeile.version, { method: "DELETE", headers: { Accept: "application/json" } }, 15000);
+      }
+
+      optionen.method = "POST";
+      optionen.body = JSON.stringify({ teilaufgaben: aktion.liste.map(mitglied => ({ id: mitglied.id, version: mitglied.zeile.version })) });
+      return seite.frage(weg(auftrag.kennung, "entfernen"), optionen, 15000);
     }
 
     if (aktion.art === "wiederherstellen") {
@@ -1289,20 +1470,28 @@
       return;
     }
 
+    if (aktion.art === "entfernen" && aktion.sammeln) {
+      // Alle Zeilen der Menge stehen unverändert da; die eine Meldung und „Erneut versuchen“ stehen am Sammelknopf, die Wiederholung sendet dieselbe Menge.
+      setzeZurueck(auftrag, aktion);
+      zeichne(fokusAnbieten({ art: "element", kennung: SAMMELN }));
+      return;
+    }
+
     if (aktion.art === "entfernen") {
       // Die Zeile steht mit Meldung und „Erneut versuchen“ wieder da; die Wiederholung nimmt sie wieder heraus.
+      const mitglied = aktion.liste[0];
       setzeZurueck(auftrag, aktion);
-      aktion.zeile.meldung = WORTLAUT.entfernenUnbestaetigt;
-      aktion.zeile.angehaltenHier = true;
-      zeichne(fokusAnbieten({ art: "zeile-oder-stift", id: aktion.id }));
+      mitglied.zeile.meldung = WORTLAUT.entfernenUnbestaetigt;
+      mitglied.zeile.angehaltenHier = true;
+      zeichne(fokusAnbieten({ art: "zeile-oder-stift", id: mitglied.id }));
       return;
     }
 
     // Wurde die Zeile inzwischen entfernt (ihr Entfernen steht hinter dieser Aktion in der Reihe), steht sie mit Meldung und „Erneut versuchen“ wieder da:
     // nur an ihr ist die Wiederholung erreichbar; die Wiederholung bestätigt zuerst diese Aktion und nimmt die Zeile dann wieder heraus.
-    const entfernen = auftrag.reihe.find(eintrag => eintrag.art === "entfernen" && eintrag.id === aktion.id);
+    const entfernen = findeMitglied(auftrag, aktion.id);
     if (entfernen !== undefined) {
-      setzeZurueck(auftrag, entfernen);
+      setzeMitgliedZurueck(auftrag, entfernen);
     }
 
     const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
@@ -1333,7 +1522,7 @@
     let fokusziel = { art: "zeile-oder-stift", id: erste === null ? null : erste.id };
     if (erste !== null && erste.art === "entfernen") {
       erste.wiederholt = true;
-      nimmZeileHeraus(erste.zeile);
+      erste.liste.forEach(mitglied => nimmZeileHeraus(mitglied.zeile));
       fokusziel = { art: "eingabe" };
     } else if (erste !== null && erste.art === "wiederherstellen") {
       fokusziel = { art: "element", kennung: RUECKGAENGIG };
@@ -1341,8 +1530,8 @@
 
     // Jede Zeile, deren Entfernen noch in der Reihe wartet, ist wieder aus der Liste (haltAn hatte sie für die Wiederholung zurückgestellt).
     const entfernend = zustand.reihe.filter(aktion => aktion.art === "entfernen");
-    entfernend.forEach(aktion => nimmZeileHeraus(aktion.zeile));
-    if (entfernend.some(aktion => aktion.id === fokusziel.id)) {
+    entfernend.forEach(aktion => aktion.liste.forEach(mitglied => nimmZeileHeraus(mitglied.zeile)));
+    if (entfernend.some(aktion => betrifft(aktion, fokusziel.id))) {
       fokusziel = { art: "eingabe" };
     }
 
@@ -1491,9 +1680,15 @@
   // (Code-Review #104 B5), die betroffene Zeile meldet das Entfallene.
   function verwirfAnlage(auftrag, aktion, meldung) {
     auftrag.zeilen = auftrag.zeilen.filter(eintrag => eintrag.id !== aktion.id);
-    const warSchonEntfernt = auftrag.reihe.some(eintrag => eintrag.art === "entfernen" && eintrag.id === aktion.id);
-    const abhaengige = auftrag.reihe.filter(eintrag => eintrag.id === aktion.id || (eintrag.art === "verschieben" && eintrag.anker.id === aktion.id));
+    const warSchonEntfernt = auftrag.reihe.some(eintrag => eintrag.art === "entfernen" && betrifft(eintrag, aktion.id));
+    const abhaengige = auftrag.reihe.filter(eintrag => (eintrag.art !== "entfernen" || !eintrag.sammeln ? betrifft(eintrag, aktion.id) : false)
+      || (eintrag.art === "verschieben" && eintrag.anker.id === aktion.id));
     auftrag.reihe = auftrag.reihe.filter(eintrag => !abhaengige.includes(eintrag));
+    // Eine Sammelaktion verliert nur diese Zeile; bleibt nichts, entfällt sie.
+    auftrag.reihe.filter(eintrag => eintrag.art === "entfernen" && eintrag.sammeln).forEach(function (eintrag) {
+      eintrag.liste = eintrag.liste.filter(mitglied => mitglied.id !== aktion.id);
+    });
+    auftrag.reihe = auftrag.reihe.filter(eintrag => eintrag.art !== "entfernen" || eintrag.liste.length > 0);
     const bewegungen = abhaengige.filter(eintrag => eintrag.art === "verschieben" && eintrag.id !== aktion.id);
     bewegungen.forEach(function (bewegung) {
       const betroffene = auftrag.zeilen.find(eintrag => eintrag.id === bewegung.id);
@@ -1991,7 +2186,7 @@
         return true;
       }
 
-      const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
+      const hatAktion = zustand.reihe.some(aktion => betrifft(aktion, eintrag.id));
       return !hatAktion && !lokal.ausstehend && eintrag.version > lokal.version;
     });
     const hatZug = zustand.reihe.some(aktion => aktion.art === "verschieben");
@@ -2002,7 +2197,7 @@
     const behalteReihenfolge = hatZug || zustand.ziehen !== null || zustand.zeilen.some(zeile => istInEntfernung(zeile.id));
     const neu = server.map(function (eintrag) {
       const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
-      const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
+      const hatAktion = zustand.reihe.some(aktion => betrifft(aktion, eintrag.id));
       if (lokal !== undefined && (hatAktion || eintrag.version < lokal.version)) {
         return lokal;
       }
@@ -2108,6 +2303,11 @@
   // ---------- Fokus ----------
 
   function fokusNachAusblenden(ziel, sichtbare) {
+    // Fehlt der Sammelknopf (keine erledigte Zeile mehr, Recht entzogen), geht der Fokus an den Schalter, nie auf BODY.
+    if (ziel?.kennung === SAMMELN && (!zustand.darfBearbeiten || sammelAnzahl() === 0)) {
+      return { art: "element", kennung: AUSBLENDSCHALTER, sichtbarMachen: true };
+    }
+
     if (ziel?.kennung === EINBLENDEN && zustand.zeilen.length === sichtbare.length) {
       return { art: "element", kennung: AUSBLENDSCHALTER };
     }
