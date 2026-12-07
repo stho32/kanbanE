@@ -56,15 +56,15 @@ Als Superadmin, der gestern Alma Lind gelöscht hat und heute einen neuen Admini
 ## Akzeptanzkriterien
 
 ### Sicht des Superadmin
-- [ ] Gegeben die sechs Personen, die drei Boards und `al` gelöscht, wenn der Superadmin mit Sitzung die Liste liest (Alle, Stillgelegte oder Suchtext „lind“), dann nennt die Zeile von `al` als verwaiste Boards „Altsystem“ und dann „Archiv <b>2019</b>“, „Entwicklung“ nicht, und keine andere Zeile nennt verwaiste Boards. (API-Akzeptanz)
-- [ ] Gegeben derselbe Stand, wenn der Superadmin `jb` zum Administrator von „Altsystem“ macht und die Liste erneut liest, dann nennt die Zeile von `al` nur noch „Archiv <b>2019</b>“; nach einem Administrator auch dort nennt sie keines mehr, und die Angabe ist leer. (API-Akzeptanz)
-- [ ] Gegeben derselbe Stand, wenn der Superadmin die Seite „Benutzer“ neu lädt, dann steht in der Zeile „Alma Lind“ je verwaistem Board der Satz „Board „<Titel>“ verwaltest du, bis ein Admin benannt ist.“, und „Archiv <b>2019</b>“ erscheint wörtlich (abgetastet über alle Zeilen). (Browser, nur Browser-Eigenes)
+- [x] Gegeben die sechs Personen, die drei Boards und `al` gelöscht, wenn der Superadmin mit Sitzung die Liste liest (Alle, Stillgelegte oder Suchtext „lind“), dann nennt die Zeile von `al` als verwaiste Boards „Altsystem“ und dann „Archiv <b>2019</b>“, „Entwicklung“ nicht, und keine andere Zeile nennt verwaiste Boards. (API-Akzeptanz)
+- [x] Gegeben derselbe Stand, wenn der Superadmin `jb` zum Administrator von „Altsystem“ macht und die Liste erneut liest, dann nennt die Zeile von `al` nur noch „Archiv <b>2019</b>“; nach einem Administrator auch dort nennt sie keines mehr, und die Angabe ist leer. (API-Akzeptanz)
+- [x] Gegeben derselbe Stand, wenn der Superadmin die Seite „Benutzer“ neu lädt, dann steht in der Zeile „Alma Lind“ je verwaistem Board der Satz „Board „<Titel>“ verwaltest du, bis ein Admin benannt ist.“, und „Archiv <b>2019</b>“ erscheint wörtlich (abgetastet über alle Zeilen). (Browser, nur Browser-Eigenes)
 
 ### Andere Zugänge
-- [ ] Gegeben derselbe Stand, wenn `mi` mit Sitzung, `mi` mit Key oder der Superadmin mit Key die Liste liest, dann nennt keine der sechs Zeilen verwaiste Boards (die Angabe fehlt, sie ist nicht leer); ohne Anmeldung gibt es 401. (API-Akzeptanz, Matrix je Zugang mit Positivkontrolle beim Superadmin mit Sitzung)
+- [x] Gegeben derselbe Stand, wenn `mi` mit Sitzung, `mi` mit Key oder der Superadmin mit Key die Liste liest, dann nennt keine der sechs Zeilen verwaiste Boards (die Angabe fehlt, sie ist nicht leer); ohne Anmeldung gibt es 401. (API-Akzeptanz, Matrix je Zugang mit Positivkontrolle beim Superadmin mit Sitzung)
 
 ### Arbeit
-- [ ] Gegeben Seiten mit 1, 40 und 100 Einträgen, darunter 0, 1 und 30 Gelöschte mit je einem verwaisten Board und ein Gelöschter mit 30 verwaisten Boards, wenn der Superadmin mit Sitzung je Seite die Liste liest, dann zählt der Lesepunkt je Aufruf höchstens vier Abfragen und bei 0 Gelöschten höchstens drei (3 = 2 Personenseite + 1 Anmeldungen; 4 = 3 + 1 Boards). (Integration)
+- [x] Gegeben Seiten mit 1, 40 und 100 Einträgen, darunter 0, 1 und 30 Gelöschte mit je einem verwaisten Board und ein Gelöschter mit 30 verwaisten Boards, wenn der Superadmin mit Sitzung je Seite die Liste liest, dann zählt der Lesepunkt je Aufruf höchstens vier Abfragen und bei 0 Gelöschten höchstens drei (3 = 2 Personenseite + 1 Anmeldungen; 4 = 3 + 1 Boards). (Integration)
 
 ## Betroffene Verzeichnisstruktur
 
