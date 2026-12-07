@@ -86,6 +86,100 @@ public sealed class ZuordnungenBrowserTests
         await Expect(browser.Zuordnungen.Zeilen.Nth(1).GetByLabel("Pfad", new() { Exact = true })).ToHaveValueAsync("gw.git");
     }
 
+    [Test]
+    public async Task M1_Wenn_die_Remotes_noch_laden_dann_sendet_Speichern_per_Klick_und_Enter_nichts_und_nach_dem_Laden_ist_bewusstes_Leeren_moeglich()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+        await welt.TrageEinAsync(Gitnas, Github);
+        await welt.LegeAnwendungenAnAsync(Kd);
+        await welt.SetzeZuordnungenAsync("kd", new Zuordnungszeile("gitnas", "kanbanD.git", true), new Zuordnungszeile("github", "kanbanD.git", false));
+        await using var browser = await welt.MeldeImBrowserAnAsync(false, 1024);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        var gesendet = browser.Zuordnungen.ZaehleZuordnungsanfragen();
+        var freigeben = await browser.Zuordnungen.HalteRemoteAbrufAsync();
+
+        await browser.Zuordnungen.OeffneOhneZuWartenAsync("kd");
+        await Expect(browser.Zuordnungen.Dialog).Not.ToContainTextAsync("Noch keine Zuordnungen.");
+        await browser.Zuordnungen.SpeichereTrotzSperreAsync();
+        await browser.Zuordnungen.SpeichereMitEnterAsync();
+        freigeben();
+
+        await Expect(browser.Zuordnungen.Zeilen).ToHaveCountAsync(2);
+        await Expect(browser.Zuordnungen.Dialog).ToBeVisibleAsync();
+        Assert.That(gesendet(), Is.Zero, "vor dem Laden geht weder bei Klick noch bei Enter ein PUT hinaus");
+        await ErwarteKlonadresseUnveraendertAsync(welt);
+
+        await browser.Zuordnungen.Zeilen.Nth(1).GetByRole(AriaRole.Button, new() { Name = "Zeile entfernen" }).ClickAsync();
+        await browser.Zuordnungen.Zeilen.Nth(0).GetByRole(AriaRole.Button, new() { Name = "Zeile entfernen" }).ClickAsync();
+        await browser.Zuordnungen.SpeichereAsync();
+        await Expect(browser.Zuordnungen.Dialog).ToBeHiddenAsync();
+        Assert.That(gesendet(), Is.EqualTo(1), "Positivkontrolle: nach dem Laden genau ein PUT");
+        await browser.Zuordnungen.ErwarteKeineKlonadresseAsync("kd");
+    }
+
+    [Test]
+    public async Task M1_Wenn_das_Laden_der_Remotes_scheitert_dann_sagt_der_Dialog_es_und_Speichern_sendet_nichts()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+        await welt.TrageEinAsync(Gitnas, Github);
+        await welt.LegeAnwendungenAnAsync(Kd);
+        await welt.SetzeZuordnungenAsync("kd", new Zuordnungszeile("gitnas", "kanbanD.git", true));
+        await using var browser = await welt.MeldeImBrowserAnAsync(false, 1024);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        var gesendet = browser.Zuordnungen.ZaehleZuordnungsanfragen();
+        await browser.Zuordnungen.LasseRemoteAbrufScheiternAsync();
+
+        await browser.Zuordnungen.OeffneOhneZuWartenAsync("kd");
+        await Expect(browser.Zuordnungen.Dialog).ToContainTextAsync("Die Git-Remotes konnten nicht geladen werden.");
+        await Expect(browser.Zuordnungen.Dialog).Not.ToContainTextAsync("Noch keine Zuordnungen.");
+        await browser.Zuordnungen.SpeichereTrotzSperreAsync();
+        await browser.Zuordnungen.SpeichereMitEnterAsync();
+        await browser.Zuordnungen.AbbrechenAsync();
+
+        Assert.That(gesendet(), Is.Zero, "nach einem Ladefehler geht kein PUT hinaus");
+        await ErwarteKlonadresseUnveraendertAsync(welt);
+    }
+
+    [Test]
+    public async Task M2_Wenn_der_Remote_hinter_dem_offenen_Dialog_umbenannt_und_das_Kuerzel_neu_vergeben_wird_dann_meldet_Speichern_den_Konflikt_und_erst_die_bewusste_Auswahl_bindet_den_neuen()
+    {
+        await using var welt = await GegebenEingerichteteInstanzAsync();
+        await welt.TrageEinAsync(Github);
+        await welt.LegeAnwendungenAnAsync(Gw);
+        await welt.SetzeZuordnungenAsync("gw", new Zuordnungszeile("github", "gw.git", true));
+        await using var browser = await welt.MeldeImBrowserAnAsync(false, 1024);
+        await browser.Anwendungen.OeffneUeberKontoAsync();
+        await browser.Zuordnungen.OeffneAsync("gw");
+        var zeile = browser.Zuordnungen.Zeilen.First;
+        await Expect(zeile.GetByLabel("Remote", new() { Exact = true })).ToHaveValueAsync("github");
+        Assert.That((await welt.Api.AendereAsync(welt.Superadmin, "github", Github with { Kuerzel = "github2" })).Status, Is.EqualTo(200), "zweite Sitzung: umbenannt");
+        Assert.That((await welt.Api.LegeAnAsync(welt.Superadmin, new("github", "Fremdes GitHub", "ssh://fremd/git/"))).Status, Is.EqualTo(201), "das Kürzel ist neu vergeben");
+
+        await browser.Zuordnungen.SpeichereAsync();
+
+        await Expect(browser.Zuordnungen.Dialog).ToContainTextAsync("Dieser Remote hat sich geändert. Lade die Remotes neu und wähle ihn erneut.");
+        await ErwarteKlonadresseDerAnwendungAsync(welt, "gw", "git@github.com:organisation/gw.git");
+        await browser.Zuordnungen.NeuLadenAsync();
+        await Expect(zeile.GetByLabel("Remote", new() { Exact = true })).ToHaveValueAsync("");
+        await Expect(zeile.GetByLabel("Pfad", new() { Exact = true })).ToHaveValueAsync("gw.git");
+        await Expect(browser.Zuordnungen.Vorschau).ToHaveTextAsync("Wähle zuerst den Remote.");
+
+        await zeile.GetByLabel("Remote", new() { Exact = true }).SelectOptionAsync("github");
+        await browser.Zuordnungen.SpeichereAsync();
+        await Expect(browser.Zuordnungen.Dialog).ToBeHiddenAsync();
+        await ErwarteKlonadresseDerAnwendungAsync(welt, "gw", "ssh://fremd/git/gw.git");
+    }
+
+    private static async Task ErwarteKlonadresseUnveraendertAsync(KanbanE.AcceptanceTests.Testsprache.Anwendungsregister.Remotepflege welt) =>
+        await ErwarteKlonadresseDerAnwendungAsync(welt, "kd", "ssh://gitnas/srv/git/kanbanD.git");
+
+    private static async Task ErwarteKlonadresseDerAnwendungAsync(KanbanE.AcceptanceTests.Testsprache.Anwendungsregister.Remotepflege welt, string kuerzel, string erwartet)
+    {
+        var antwort = await welt.Zuordnungen.LiesAsync(kuerzel, welt.Superadmin);
+        using var dokument = System.Text.Json.JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(dokument.RootElement.GetProperty("klonAdresse").GetString(), Is.EqualTo(erwartet), antwort.Inhalt);
+    }
+
     [TestCase(false, 1024)]
     [TestCase(true, 360)]
     public async Task K6_Wenn_die_Zuordnungen_von_kd_geoeffnet_werden_dann_steht_die_Notiz_daneben_die_Radiogruppe_folgt_den_Pfeiltasten_und_alles_ist_Text(
@@ -114,5 +208,6 @@ public sealed class ZuordnungenBrowserTests
         Assert.That(imDialog, Is.True, "der Fokus bleibt im Dialog");
         await Expect(browser.Zuordnungen.Dialog.Locator("a, [href], [src]")).ToHaveCountAsync(0);
         await browser.Zuordnungen.ErwarteKeinWaagrechtesScrollenAsync();
+        await browser.Zuordnungen.ErwarteFokusBleibtBeiTabAmRandImDialogAsync();
     }
 }

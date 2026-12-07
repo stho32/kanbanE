@@ -79,6 +79,11 @@
   inline-size: min(720px, calc(100% - 2 * var(--kd-s5)));
 }
 
+.anwendung-remotes-dialog .btn[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 .anwendung-remotes-zeilen {
   display: grid;
   gap: var(--kd-s4);

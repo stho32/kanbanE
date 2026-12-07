@@ -20,6 +20,65 @@ internal sealed class Zuordnungsdialog(IPage seite)
         await Expect(Dialog.GetByRole(AriaRole.Button, new() { Name = "Zeile hinzufügen", Exact = true })).ToBeFocusedAsync();
     }
 
+    // Öffnet den Dialog, ohne auf das Ende des Ladens der Remotes zu warten (M1).
+    public async Task OeffneOhneZuWartenAsync(string kuerzel)
+    {
+        await Zeile(kuerzel).GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Remotes · ") }).ClickAsync();
+        await Expect(Dialog).ToBeVisibleAsync();
+    }
+
+    // Hält die Antwort auf das Lesen der Remotes fest, bis der Test sie freigibt; spätere Abrufe laufen ungehindert durch.
+    public async Task<Action> HalteRemoteAbrufAsync()
+    {
+        var freigabe = new TaskCompletionSource();
+        var gehalten = false;
+        await seite.RouteAsync("**/api/git-remotes", async route =>
+        {
+            if (route.Request.Method == "GET" && !gehalten)
+            {
+                gehalten = true;
+                await freigabe.Task;
+            }
+
+            await route.ContinueAsync();
+        });
+        return () => freigabe.TrySetResult();
+    }
+
+    public Task LasseRemoteAbrufScheiternAsync() =>
+        seite.RouteAsync("**/api/git-remotes", route => route.FulfillAsync(new()
+        {
+            Status = 503, ContentType = "application/json", Body = """{"fehler":"anfrage.nicht-verfuegbar"}"""
+        }));
+
+    // Klick auf „Speichern“, auch wenn der Knopf als gesperrt gilt: die Sperre muss halten, nicht der Treiber.
+    public Task SpeichereTrotzSperreAsync() =>
+        Dialog.GetByRole(AriaRole.Button, new() { Name = "Speichern", Exact = true }).ClickAsync(new() { Force = true });
+
+    public async Task SpeichereMitEnterAsync()
+    {
+        await Dialog.GetByRole(AriaRole.Button, new() { Name = "Speichern", Exact = true }).EvaluateAsync("knopf => knopf.focus()");
+        await seite.Keyboard.PressAsync("Enter");
+    }
+
+    // Tab hinter dem letzten und Umschalt+Tab vor dem ersten Element: der Fokus bleibt im Dialog und fällt nie auf BODY.
+    public async Task ErwarteFokusBleibtBeiTabAmRandImDialogAsync()
+    {
+        await Dialog.GetByRole(AriaRole.Button, new() { Name = "Speichern", Exact = true }).EvaluateAsync("knopf => knopf.focus()");
+        await seite.Keyboard.PressAsync("Tab");
+        await ErwarteFokusImDialogAsync("Tab hinter Speichern");
+        await Zeilen.First.GetByLabel("Remote", new() { Exact = true }).EvaluateAsync("auswahl => auswahl.focus()");
+        await seite.Keyboard.PressAsync("Shift+Tab");
+        await ErwarteFokusImDialogAsync("Umschalt+Tab vor dem ersten Feld");
+    }
+
+    private async Task ErwarteFokusImDialogAsync(string weg)
+    {
+        var fokus = await Dialog.EvaluateAsync<string>(
+            "d => (d !== document.activeElement && d.contains(document.activeElement) ? 'im Dialog' : 'außerhalb') + ' · ' + document.activeElement.tagName + '#' + document.activeElement.id");
+        Assert.That(fokus, Does.StartWith("im Dialog"), $"{weg}: der Fokus liegt im Dialog, nicht auf BODY");
+    }
+
     public async Task FuegeZeileHinzuAsync(string remote, string pfad, bool klonenVon)
     {
         var vorher = await Zeilen.CountAsync();

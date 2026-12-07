@@ -13,6 +13,7 @@
     ["anwendung.pfad-ungueltig", "Trage einen relativen Git-Pfad ohne „..“ ein."],
     ["anwendung.remote-doppelt", "Wähle jeden Remote höchstens einmal."],
     ["anwendung.remote-unbekannt", "Dieser Remote ist nicht mehr verfügbar."],
+    ["anwendung.remote-geaendert", "Dieser Remote hat sich geändert. Lade die Remotes neu und wähle ihn erneut."],
     ["anwendung.klonquelle-ungueltig", "Wähle genau eine Zeile als Klonquelle."],
     ["anwendung.zuordnungen-zu-viele", "Mehr als 20 Zeilen sind nicht möglich."]
   ]);
@@ -31,6 +32,8 @@
     dialog.querySelector("[data-remotes-abbrechen]").addEventListener("click", brichAb);
     dialog.querySelector("[data-remotes-neuladen]").addEventListener("click", ladeRemotesNeu);
     dialog.addEventListener("cancel", brichAb);
+    // maske-bausteine.js steht in der Seite hinter diesem Skript: der Fokus-Halter wird erst gesetzt, wenn alle Skripte geladen sind.
+    document.addEventListener("DOMContentLoaded", () => kanbanE.maskenbausteine.halteFokusImDialog(dialog));
   }
 
   async function oeffne(angaben) {
@@ -38,7 +41,7 @@
       return;
     }
 
-    aktion = { ...angaben, remotes: [], sendet: false, ladeKennung: ++zaehler };
+    aktion = { ...angaben, remotes: [], sendet: false, ladeKennung: ++zaehler, ladezustand: "laedt" };
     const kennung = aktion.ladeKennung;
     element("anwendung-remotes-titel").textContent = `Remotes · ${angaben.anwendung.name} (${angaben.anwendung.kuerzel})`;
     const notiz = element("anwendung-remotes-notiz");
@@ -47,8 +50,9 @@
     loescheFehler();
     setzeSendend(false);
     dialog.querySelector("[data-remotes-neuladen]").hidden = true;
-    // Bis die Remotes da sind, gibt es nichts zu wählen: „Zeile hinzufügen“ wartet, der Fokus steht auf dem Titel.
-    sperreHinzufuegen(true);
+    // Bis die Remotes da sind, gibt es nichts zu wählen und nichts zu speichern: „Zeile hinzufügen“ und „Speichern“ warten, der Fokus steht auf dem Titel.
+    // Die leere Liste ist erst nach dem Laden eine Aussage; vorher und nach einem Ladefehler sendet „Speichern“ nie (M1 der Nacharbeit 1).
+    setzeLadezustand("laedt");
     dialog.showModal();
     element("anwendung-remotes-titel").focus();
     const antwort = await seite.frage("/api/git-remotes", { cache: "no-cache" });
@@ -57,13 +61,14 @@
     }
 
     if (antwort.status !== 200 || !Array.isArray(antwort.inhalt.remotes)) {
+      setzeLadezustand("fehler");
       zeigeDialogfehler("Die Git-Remotes konnten nicht geladen werden. Schließe den Dialog und versuche es erneut.");
       return;
     }
 
-    sperreHinzufuegen(false);
-    element("anwendung-remotes-hinzu").focus();
     aktion.remotes = antwort.inhalt.remotes;
+    setzeLadezustand("geladen");
+    element("anwendung-remotes-hinzu").focus();
     for (const zuordnung of angaben.anwendung.remotes || []) {
       fuegeZeileHinzu(zuordnung, false);
     }
@@ -71,9 +76,13 @@
     aktualisiereVorschau();
   }
 
-  // Bis die Remotes da sind, gibt es nichts zu wählen. aria-disabled statt disabled: der Knopf bleibt im Zugänglichkeitsbaum und in der Tab-Folge.
-  function sperreHinzufuegen(gesperrt) {
-    element("anwendung-remotes-hinzu").setAttribute("aria-disabled", String(gesperrt));
+  // aria-disabled statt disabled: die Knöpfe bleiben im Zugänglichkeitsbaum und in der Tab-Folge; die Sperre hält der Code (hinzufuegenGesperrt, sende).
+  function setzeLadezustand(zustand) {
+    aktion.ladezustand = zustand;
+    const gesperrt = String(zustand !== "geladen");
+    element("anwendung-remotes-hinzu").setAttribute("aria-disabled", gesperrt);
+    formular.querySelector("[type=submit]").setAttribute("aria-disabled", gesperrt);
+    aktualisiereVorschau();
   }
 
   function hinzufuegenGesperrt() {
@@ -119,6 +128,8 @@
     baueOptionen(auswahl, zuordnung ? zuordnung.remote : "");
     pfad.value = zuordnung ? zuordnung.pfad : "";
     klon.checked = Boolean(zuordnung && zuordnung.klonenVon);
+    merkeGesehenenRemote(auswahl);
+    auswahl.addEventListener("change", () => merkeGesehenenRemote(auswahl));
     if (fokussiere) {
       auswahl.focus();
     }
@@ -141,6 +152,13 @@
     label.className = "anwendung-remotes-klon";
     label.append(eingabe, " klonen von");
     return label;
+  }
+
+  // Die Zeile bewahrt, welchen Remote (Name und Basis) der Mensch beim Wählen vor Augen hatte; gesendet wird er mit dem Kürzel, damit der Server ein
+  // inzwischen neu vergebenes Kürzel nicht still an den falschen Remote bindet (M2 der Nacharbeit 1).
+  function merkeGesehenenRemote(auswahl) {
+    const remote = aktion.remotes.find(kandidat => kandidat.kuerzel === auswahl.value);
+    auswahl.gesehen = remote ? { name: remote.name, basis: remote.basis } : null;
   }
 
   function baueOptionen(auswahl, gewaehlt) {
@@ -171,7 +189,8 @@
       zeile,
       remote: zeile.querySelector("[data-feld=remote]").value,
       pfad: zeile.querySelector("[data-feld=pfad]").value,
-      klonenVon: zeile.querySelector("[data-feld=klon]").checked
+      klonenVon: zeile.querySelector("[data-feld=klon]").checked,
+      gesehen: zeile.querySelector("[data-feld=remote]").gesehen
     }));
   }
 
@@ -181,9 +200,16 @@
       return;
     }
 
-    element("anwendung-remotes-leer").hidden = zeilenliste.children.length > 0;
-    const quelle = zeilenzustand().find(eintrag => eintrag.klonenVon);
+    const leer = element("anwendung-remotes-leer");
     const vorschau = element("anwendung-remotes-vorschau");
+    leer.hidden = aktion.ladezustand === "fehler" || (aktion.ladezustand === "geladen" && zeilenliste.children.length > 0);
+    leer.textContent = { laedt: "Die Git-Remotes werden geladen …", geladen: "Noch keine Zuordnungen.", fehler: "" }[aktion.ladezustand];
+    if (aktion.ladezustand !== "geladen") {
+      vorschau.textContent = "";
+      return;
+    }
+
+    const quelle = zeilenzustand().find(eintrag => eintrag.klonenVon);
     if (!quelle) {
       vorschau.textContent = zeilenliste.children.length === 0 ? "Keine Klon-Adresse." : "Wähle zuerst „klonen von“.";
       return;
@@ -239,7 +265,15 @@
 
     aktuelle.remotes = antwort.inhalt.remotes;
     for (const auswahl of zeilenliste.querySelectorAll("[data-feld=remote]")) {
+      const gesehen = auswahl.gesehen;
       baueOptionen(auswahl, auswahl.value);
+      const heute = aktuelle.remotes.find(kandidat => kandidat.kuerzel === auswahl.value);
+      const istDerselbe = heute && gesehen && heute.name === gesehen.name && heute.basis === gesehen.basis;
+      if (!istDerselbe) {
+        auswahl.value = "";
+      }
+
+      merkeGesehenenRemote(auswahl);
     }
 
     loescheFehler();
@@ -251,12 +285,12 @@
   async function sende(ereignis) {
     ereignis.preventDefault();
     const aktuelle = aktion;
-    if (!aktuelle || aktuelle.sendet) {
+    if (!aktuelle || aktuelle.sendet || aktuelle.ladezustand !== "geladen") {
       return;
     }
 
     loescheFehler();
-    const liste = zeilenzustand().map(eintrag => ({ remote: eintrag.remote, pfad: eintrag.pfad, klonenVon: eintrag.klonenVon }));
+    const liste = zeilenzustand().map(eintrag => ({ remote: eintrag.remote, pfad: eintrag.pfad, klonenVon: eintrag.klonenVon, ...eintrag.gesehen }));
     setzeSendend(true);
     const antwort = await seite.frage(`/api/anwendungen/${encodeURIComponent(aktuelle.anwendung.kuerzel)}/remotes`, {
       method: "PUT",
@@ -335,7 +369,7 @@
       ersteEingabe = ersteEingabe || eingabe;
     }
 
-    if (code === "anwendung.remote-unbekannt") {
+    if (code === "anwendung.remote-unbekannt" || code === "anwendung.remote-geaendert") {
       const neuLaden = dialog.querySelector("[data-remotes-neuladen]");
       neuLaden.hidden = false;
       neuLaden.focus();
