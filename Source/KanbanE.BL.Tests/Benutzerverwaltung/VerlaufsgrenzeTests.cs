@@ -21,6 +21,7 @@ public class VerlaufsgrenzeTests
     }
 
     [TestCase("0")]
+    [TestCase("01")]
     [TestCase("101")]
     [TestCase("-1")]
     [TestCase("+5")]

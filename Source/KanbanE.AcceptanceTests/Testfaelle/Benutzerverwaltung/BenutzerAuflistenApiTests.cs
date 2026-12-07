@@ -102,7 +102,7 @@ public class BenutzerAuflistenApiTests
             ("?proSeite=abc", "lesen.pro-seite-ungueltig"), ("?proSeite=", "lesen.pro-seite-ungueltig"),
             ("?q=" + new string('a', 65), "lesen.suche-ungueltig"), ("?q=a%00b", "lesen.suche-ungueltig"), ("?q=a%1Bb", "lesen.suche-ungueltig"),
             ("?q=a&q=b", "lesen.suche-ungueltig"), ("?q=a&Q=b", "lesen.suche-ungueltig"),
-            ("?q=" + new string('a', 65) + "&seite=0&proSeite=101", "lesen.seite-ungueltig")
+            ("?q=" + new string('a', 65) + "&seite=0&proSeite=101", "lesen.suche-ungueltig")
         };
         var gueltig = new[] { "?q=" + new string('a', 64), "?proSeite=100", "?proSeite=1", "?q=", "?q=%20bauer%20", "?seite=2147483647&proSeite=100" };
 
@@ -129,6 +129,25 @@ public class BenutzerAuflistenApiTests
         Assert.That(BenutzerverwaltungApi.Eintraege(erfolge[^1]), Is.Empty, "die Seite int.MaxValue ist leer, nie ein Überlauf");
         var gruende = protokoll.Where(zeile => zeile.Ereignis == "benutzer.verwaltung-abgewiesen").Select(zeile => zeile.Text("grund")).ToList();
         Assert.That(gruende, Is.EqualTo(Enumerable.Repeat("ungueltig", ungueltig.Length)));
+    }
+
+    [Test]
+    public async Task Wenn_der_superadmin_die_Leseform_prueft_dann_gelten_Suchvorrang_und_kanonische_Zahlen()
+    {
+        await using var verwaltung = await Testsprache.Benutzerverwaltung.Benutzerverwaltung.GegebenEineEingerichteteInstanzMitMiAsync();
+
+        var seite = await verwaltung.WennDerSuperadminDieListeLiestAsync("?seite=01");
+        var proSeite = await verwaltung.WennDerSuperadminDieListeLiestAsync("?proSeite=040");
+        var suche = await verwaltung.WennDerSuperadminDieListeLiestAsync("?q=a%07b&seite=0");
+        var gueltig = await verwaltung.WennDerSuperadminDieListeLiestAsync("?seite=1&proSeite=40");
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That((seite.Status, seite.Inhalt), Is.EqualTo((400, """{"fehler":"lesen.seite-ungueltig"}""")));
+            Assert.That((proSeite.Status, proSeite.Inhalt), Is.EqualTo((400, """{"fehler":"lesen.pro-seite-ungueltig"}""")));
+            Assert.That((suche.Status, suche.Inhalt), Is.EqualTo((400, """{"fehler":"lesen.suche-ungueltig"}""")));
+            Assert.That(gueltig.Status, Is.EqualTo(200), gueltig.Inhalt);
+        }
     }
 
     [Test]

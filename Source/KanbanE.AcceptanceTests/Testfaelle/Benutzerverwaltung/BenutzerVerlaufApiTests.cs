@@ -75,6 +75,7 @@ public class BenutzerVerlaufApiTests
     }
 
     [TestCase("?limit=0")]
+    [TestCase("?limit=01")]
     [TestCase("?limit=101")]
     [TestCase("?limit=abc")]
     [TestCase("?limit=1&limit=2")]

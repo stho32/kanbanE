@@ -52,6 +52,7 @@ public sealed class BenutzerlistenpruefungTests
     }
 
     [TestCase("0")]
+    [TestCase("01")]
     [TestCase("-1")]
     [TestCase("1.5")]
     [TestCase("1e1")]
@@ -78,6 +79,7 @@ public sealed class BenutzerlistenpruefungTests
     [TestCase("0")]
     [TestCase("-1")]
     [TestCase("101")]
+    [TestCase("040")]
     [TestCase("abc")]
     [TestCase("")]
     public void Wenn_pro_seite_ausserhalb_1_bis_100_liegt_dann_ist_sie_ungueltig(string proSeite)
@@ -108,12 +110,14 @@ public sealed class BenutzerlistenpruefungTests
     }
 
     [Test]
-    public void Wenn_alle_drei_ungueltig_sind_dann_gewinnt_die_seite_vor_pro_seite_vor_suche_wie_bei_den_boards()
+    public void Wenn_mehrere_Parameter_ungueltig_sind_dann_gewinnt_die_suche_vor_seite_vor_pro_seite()
     {
         var zuLang = new string('a', 65);
 
-        Assert.That(Pruefe(zuLang, "0", "101").Grund, Is.EqualTo(Benutzerlistenformgrund.Seite));
-        Assert.That(Pruefe(zuLang, "1", "101").Grund, Is.EqualTo(Benutzerlistenformgrund.ProSeite));
+        Assert.That(Pruefe(zuLang, "0", "101").Grund, Is.EqualTo(Benutzerlistenformgrund.Suche));
+        Assert.That(Pruefe(zuLang, "1", "101").Grund, Is.EqualTo(Benutzerlistenformgrund.Suche));
+        Assert.That(Pruefe("bauer", "0", "101").Grund, Is.EqualTo(Benutzerlistenformgrund.Seite));
+        Assert.That(Pruefe("bauer", "1", "101").Grund, Is.EqualTo(Benutzerlistenformgrund.ProSeite));
     }
 
     [Test]
