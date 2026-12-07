@@ -27,6 +27,10 @@ internal sealed partial class Beschreibungspruefung
                 await PruefeAbweisungAsync(pfad, fehler);
             }
 
+            if (weg.Suche is { } suche)
+            {
+                await PruefeSuchtextlesartAsync(weg.Pfad, suche);
+            }
         }
     }
 
@@ -35,6 +39,41 @@ internal sealed partial class Beschreibungspruefung
         var abgewiesen = await _api.LiesMitSitzungAsync(pfad, _sitzung);
         Assert.That(abgewiesen.Status, Is.EqualTo(400), $"{pfad}: {abgewiesen.Inhalt}");
         Assert.That(Text(BeschreibungApi.LiesJson(abgewiesen), "fehler"), Is.EqualTo(fehler), pfad);
+    }
+
+    private async Task PruefeSuchtextlesartAsync(string pfad, Suchtextvertrag suche)
+    {
+        const string suchfehler = "lesen.suche-ungueltig";
+        var ohneAngabe = await _api.LiesMitSitzungAsync(pfad, _sitzung);
+        string[] leereAngaben = ["", "?q=", "?q=%20%20", "?q=%0A", "?q=%09", "?q=%20%0A%20"];
+        foreach (var abfrage in leereAngaben)
+        {
+            if (suche.IstPflicht)
+            {
+                await PruefeAbweisungAsync(pfad + abfrage, suchfehler);
+            }
+            else
+            {
+                var leer = await _api.LiesMitSitzungAsync(pfad + abfrage, _sitzung);
+                Assert.That((leer.Status, leer.Inhalt), Is.EqualTo((200, ohneAngabe.Inhalt)), pfad + abfrage);
+            }
+        }
+
+        foreach (var text in new[] { "a\tb", "a\nb", "a\u0007b", new string('a', suche.Grenze + 1) })
+        {
+            await PruefeAbweisungAsync(pfad + "?q=" + Uri.EscapeDataString(text), suchfehler);
+        }
+
+        await PruefeGleichenSuchtextAsync(pfad, suche.Beispiel);
+        await PruefeGleichenSuchtextAsync(pfad, string.Concat(Enumerable.Repeat("\U0001F600", suche.Grenze / 2)));
+    }
+
+    private async Task PruefeGleichenSuchtextAsync(string pfad, string suchtext)
+    {
+        var kanonisch = await _api.LiesMitSitzungAsync(pfad + "?q=" + Uri.EscapeDataString(suchtext), _sitzung);
+        var mitRand = await _api.LiesMitSitzungAsync(pfad + "?q=%09" + Uri.EscapeDataString(suchtext) + "%20", _sitzung);
+        Assert.That(kanonisch.Status, Is.EqualTo(200), kanonisch.Inhalt);
+        Assert.That((mitRand.Status, mitRand.Inhalt), Is.EqualTo((200, kanonisch.Inhalt)), pfad);
     }
 
     private async Task<int> LegeLeseformbestandAnAsync()
@@ -73,16 +112,17 @@ internal sealed partial class Beschreibungspruefung
         var cursor = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{spalte}.16")).TrimEnd('=');
         return
         [
-            new(BeschreibungApi.Benutzerweg, BeschreibungApi.Benutzerweg, "?seite=1", [q, seite, proSeite]),
-            new("/api/benutzer-suche", "/api/benutzer-suche", "?q=superadmin", [q]),
+            new(BeschreibungApi.Benutzerweg, BeschreibungApi.Benutzerweg, "?seite=1", [q, seite, proSeite], new(false, 64, "superadmin")),
+            new("/api/benutzer-suche", "/api/benutzer-suche", "?q=superadmin", [q], new(true, 64, "superadmin")),
             new("/api/benutzer/{kuerzel}/verlauf", "/api/benutzer/sa/verlauf", "?limit=1",
                 [new Zahlparameter("limit", "lesen.limit-ungueltig", 1, 100)]),
             new(PersonenApi.Listenweg, PersonenApi.Listenweg, "?seite=2147483647",
                 [q, seite, proSeite, new Einzelparameter("art", "lesen.art-ungueltig", "human", "agent"),
-                    new Einzelparameter("filter", "lesen.filter-ungueltig", "agenten", "agenten")]),
-            new(PersonenApi.Suchweg, PersonenApi.Suchweg, "?q=leserin", [q]),
+                    new Einzelparameter("filter", "lesen.filter-ungueltig", "agenten", "agenten")], new(false, 64, "leserin")),
+            new(PersonenApi.Suchweg, PersonenApi.Suchweg, "?q=leserin", [q], new(true, 64, "leserin")),
             new(BeschreibungApi.Boardanlageweg, BeschreibungApi.Boardanlageweg, "?q=vertrag",
-                [q, seite, proSeite, new Einzelparameter("sortierung", "lesen.sortierung-ungueltig", "zuletzt", "zuletzt")]),
+                [q, seite, proSeite, new Einzelparameter("sortierung", "lesen.sortierung-ungueltig", "zuletzt", "zuletzt")],
+                new(false, 100, "vertrag")),
             new("/api/boards/{slug}", "/api/boards/vertrag", "?kartenProSpalte=0",
                 [new Zahlparameter("kartenProSpalte", "lesen.karten-pro-spalte-ungueltig", 0, 200)]),
             new(BeschreibungApi.Seitenweg, kartenseite, "?limit=1",
@@ -93,7 +133,9 @@ internal sealed partial class Beschreibungspruefung
         ];
     }
 
-    private sealed record Abfrageweg(string Vorlage, string Pfad, string GueltigeAbfrage, Abfrageparameter[] Parameter)
+    private sealed record Suchtextvertrag(bool IstPflicht, int Grenze, string Beispiel);
+
+    private sealed record Abfrageweg(string Vorlage, string Pfad, string GueltigeAbfrage, Abfrageparameter[] Parameter, Suchtextvertrag? Suche = null)
     {
         public string GueltigerAbruf => Pfad + GueltigeAbfrage;
     }

@@ -37,6 +37,18 @@ public sealed partial class LeseformregelnTests
         Assert.That(funde, Is.Empty, "Mehrfachwerte über Abfragewert.Aus erfassen, Zahlen über Ziffernspanne lesen.");
     }
 
+    [Test]
+    public void R12_die_Lesewege_kuerzen_und_pruefen_Suchtext_nicht_selbst()
+    {
+        var quelle = Quelltext.Finde();
+        string[] lesethemen = ["Personen", "Benutzerverwaltung", Path.Combine("Boards", "Ansicht")];
+        var funde = quelle.Fundstellen("KanbanE.BL", Suchtextpruefung())
+            .Where(fund => lesethemen.Any(thema => fund.Datei.StartsWith(thema + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
+            .Select(fund => $"{fund.Datei}:{fund.Zeile}: {fund.Text}");
+
+        Assert.That(funde, Is.Empty, "Suchtext.Lies ist die einzige Zeichen- und Randprüfung der Lesewege.");
+    }
+
     [TestCase("var ok = int.TryParse(limit.Text, NumberStyles.None, CultureInfo.InvariantCulture, out _);", true)]
     [TestCase("public record Lesewert(string? Text, bool KommtMehrfach);", true)]
     [TestCase("var seite = kontext.Request.Query[\"seite\"].ToString();", true)]
@@ -47,6 +59,14 @@ public sealed partial class LeseformregelnTests
     public void R12_erkennt_eigene_Leseform_aber_keine_Delegation(string zeile, bool istVerstoss)
     {
         Assert.That(IstEigeneLeseform(zeile), Is.EqualTo(istVerstoss));
+    }
+
+    [TestCase("var text = q.Text.Trim();", true)]
+    [TestCase("var ok = q.Text.All(c => !char.IsControl(c));", true)]
+    [TestCase("var suche = Suchtext.Lies(q, 64);", false)]
+    public void R12_erkennt_eigene_Rand_und_Zeichenpruefung(string zeile, bool istVerstoss)
+    {
+        Assert.That(Suchtextpruefung().IsMatch(zeile), Is.EqualTo(istVerstoss));
     }
 
     private static bool IstEigeneLeseform(string zeile)
@@ -66,4 +86,7 @@ public sealed partial class LeseformregelnTests
         | \b(?:werte|StringValues)\s*\.\s*ToString\s*\(\s*\)
         """, RegexOptions.IgnorePatternWhitespace | RegexOptions.CultureInvariant)]
     private static partial Regex Leseformmuster();
+
+    [GeneratedRegex(@"(?:\b(?:char|Char|Rune)\s*\.\s*IsControl\b|\.\s*Trim(?:Start|End)?\s*\()")]
+    private static partial Regex Suchtextpruefung();
 }
