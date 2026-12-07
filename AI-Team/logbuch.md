@@ -1312,3 +1312,17 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-07 | #233 | Entwicklertest | entwicklertester | bestanden | 19 min | opencode · openai/gpt-6.2-sol · Lauf 233-entwicklertester-1 · 1,56 $ · Karte gesamt 12,05 $ |
 | 2026-12-07 | #106 | Detailplanung | gestalter | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 106-gestalter-1 · 1,33 $ · Karte gesamt 1,33 $ |
 | 2026-12-07 | #106 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 106-product-owner-1 |
+| 2026-12-07 | #233 | Kennzahlen | — | — | 65 h 8 min | Läufe 21 (befund 4, bestanden 17) · Rollenzeit 5 h 13 min · Wartezeit 0 s · Nacharbeiten 2 · Kosten 12,05 $ · Durchlauf 65 h 8 min |
+| 2026-12-07 | #234 | Entwicklung | entwickler | bestanden | 1 h 52 min | claude · sonnet · Lauf 234-entwickler-2 |
+| 2026-12-07 | #106 | Entwicklung | entwickler | bestanden | 2 h 44 min | claude · sonnet · Lauf 106-entwickler-1 |
+| 2026-12-07 | #234 | Entwicklung | ux-reviewer | bestanden | 17 min | opencode · openai/gpt-6.2-sol · Lauf 234-ux-reviewer-1 · 1,39 $ · Karte gesamt 4,98 $ |
+| 2026-12-07 | #234 | Entwicklung | code-reviewer | befund | 23 min | opencode · openai/gpt-6.2-sol · Lauf 234-code-reviewer-2 · 1,39 $ · Karte gesamt 6,37 $ |
+| 2026-12-07 | #234 | Entwicklung | security-reviewer | bestanden | 10 min | claude · sonnet · Lauf 234-security-reviewer-3 |
+| 2026-12-07 | #106 | Entwicklung | security-reviewer | bestanden | 10 min | claude · sonnet · Lauf 106-security-reviewer-2 |
+| 2026-12-07 | #106 | Entwicklung | code-reviewer | bestanden | 17 min | opencode · openai/gpt-6.2-sol · Lauf 106-code-reviewer-1 · 1,64 $ · Karte gesamt 2,97 $ |
+| 2026-12-07 | #106 | Entwicklung | ux-reviewer | bestanden | 15 min | opencode · openai/gpt-6.2-sol · Lauf 106-ux-reviewer-1 · 2,99 $ · Karte gesamt 5,96 $ |
+| 2026-12-07 | #106 | Entwicklung | entwicklertester | bestanden | 15 min | opencode · openai/gpt-6.2-sol · Lauf 106-entwicklertester-1 · 1,02 $ · Karte gesamt 6,98 $ |
+| 2026-12-07 | #234 | Entwicklung | entwickler | bestanden | 59 min | claude · sonnet · Lauf 234-entwickler-3 |
+| 2026-12-07 | #234 | Entwicklung | code-reviewer | bestanden | 7 min | opencode · openai/gpt-6.2-sol · Lauf 234-code-reviewer-3 · 1,01 $ · Karte gesamt 7,38 $ |
+| 2026-12-07 | #234 | Entwicklung | entwicklertester | bestanden | 36 min | opencode · openai/gpt-6.2-sol · Lauf 234-entwicklertester-1 · 1,78 $ · Karte gesamt 9,16 $ |
+| 2026-12-07 | #106 | Entwicklung | entwickler | bestanden | 1 h 1 min | claude · sonnet · Lauf 106-entwickler-2 |
