@@ -20,6 +20,8 @@ internal sealed class Rechtemaske(IPage seite)
     public ILocator Sperretext => seite.Locator("#rechte-sperre-text");
     public ILocator Bereich => seite.Locator("#rechte-bereich");
     public ILocator Liste => seite.Locator("#rechte-liste");
+
+    public Task OeffneRechteVonEntwicklungAsync() => OeffneAdresseAsync("#/board/entwicklung/rechte");
     public ILocator Zeilen => seite.Locator("#rechte-liste .rechte-zeile:not(.rechte-spalten)");
     public ILocator Namen => seite.Locator("#rechte-liste .rechte-name bdi");
     public ILocator Suchfeld => seite.Locator("#rechte-suche");

@@ -67,6 +67,17 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
         return await LiesMesswerteAsync<Ringmessung>("() => missRing(document.activeElement)", "");
     }
 
+    public Task<Textkontrastmessung[]> MissTextkontrastAsync(string selektor) => LiesMesswerteAsync<Textkontrastmessung[]>("""
+        selektor => Array.from(document.querySelectorAll(selektor)).map(element => {
+          const stil = getComputedStyle(element);
+          return {
+            Text: element.textContent,
+            IstSichtbar: element.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }),
+            Kontrast: kontrast([...aussenflaeche(element), stil.backgroundColor], [stil.color])
+          };
+        })
+        """, selektor);
+
     public Task<double[]> MesseBekannteKontrasteAsync() => seite.EvaluateAsync<double[]>(ImBrowser("""
         () => {
           const elternteil = document.createElement('div');
@@ -226,6 +237,8 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
           }
         """;
 }
+
+internal sealed record Textkontrastmessung(string Text, bool IstSichtbar, double Kontrast);
 
 internal enum Feldthema { Hell, Systemdunkel, Erzwungendunkel }
 

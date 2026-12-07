@@ -66,7 +66,7 @@ leit = ["AuslieferungTests", "AuslieferungStartTests", "ProgrammquelleTests"]
 [themen.Lizenzen]
 leit = ["LizenzinhaltTests", "LizenzzugangTests"]
 [themen.Oberflaeche]
-leit = ["TastenregisterTests"]
+leit = ["TastenregisterTests", "SpaltenlistenInventarTests"]
 [themen.Ereignisse]
 zieht = ["Boards", "Aufgaben"]
 [themen.Nummernkreise]
@@ -544,12 +544,12 @@ wirkung = "stichprobe"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/kd-*.css"
 wirkung = "stichprobe"
-direkt = ["FeldrandKontrastTests"]
+direkt = ["FeldrandKontrastTests", "SpaltenlistenBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/index.html"
 wirkung = "stichprobe"
 direkt = [
-    "LizenzverweisTests", "RueckwegImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests",
+    "LizenzverweisTests", "RueckwegImBrowserTests", "SendefokusBrowserTests", "FeldansageBrowserTests", "SpaltenlistenBrowserTests",
     "PersonenImBrowserTests", "BenutzerMitArtImBrowserTests", "BenutzerverwaltungBrowserTests", "GemeinsamerBenutzereinstiegBrowserTests",
 ]
 [[regeln]]
