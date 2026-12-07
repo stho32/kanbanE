@@ -50,3 +50,9 @@
 .teilaufgaben-entscheidung{display:grid;gap:8px;padding:8px;border:1px solid var(--kd-line-strong)}
 .teilaufgaben-entscheidung h4{margin:0}
 @media (pointer:coarse){.teilaufgaben-zeile{grid-template-columns:48px 48px minmax(0,1fr) 48px}.teilaufgaben-zeile .teilaufgaben-stand{padding-inline-start:104px}}
+.teilaufgaben-entfernt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 8px;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.teilaufgaben-entfernt p{flex:1 1 152px;min-width:0}
+.teilaufgaben-entfernt .aufgabe-knopf{color:inherit;border-color:var(--kd-line-strong)}
+.teilaufgaben-entfernt-aktionen{display:flex;flex-wrap:wrap;margin-inline-start:auto;gap:4px;align-items:center}
+.teilaufgaben-entfernt button[aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.teilaufgaben-abweisung{padding:4px 8px}

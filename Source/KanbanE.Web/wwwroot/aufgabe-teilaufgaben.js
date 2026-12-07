@@ -14,6 +14,9 @@
   const AUSBLENDSCHALTER = "aufgabe-teilaufgaben-ausblenden";
   const AUSBLENDHINWEIS = "aufgabe-teilaufgaben-ausblendhinweis";
   const EINBLENDEN = "aufgabe-teilaufgaben-einblenden";
+  const RUECKGAENGIG = "aufgabe-teilaufgaben-entfernt-rueckgaengig";
+  const HINWEIS_SCHLIESSEN = "aufgabe-teilaufgaben-entfernt-schliessen";
+  const HINWEIS_KOEPFE = 60;
   const WORTLAUT = {
     titel: "Teilaufgaben",
     leer: "Noch keine Teilaufgaben.",
@@ -58,7 +61,16 @@
     verschiebenEntfaellt: "Das Verschieben wurde nicht gesendet, weil die Zeile, hinter die sie verschoben werden sollte, abgewiesen wurde.",
     zielWeg: "Das Verschieben wurde nicht gesendet, weil die Zeile, neben die sie verschoben werden sollte, nicht mehr da ist.",
     nachOben: "nach oben",
-    nachUnten: "nach unten"
+    nachUnten: "nach unten",
+    entfernen: "Entfernen",
+    rueckgaengig: "Rückgängig",
+    hinweisSchliessen: "Hinweis schließen",
+    hinweisGruppe: "Hinweis zur Entfernung",
+    entferntGeaendert: "Die Teilaufgabe wurde inzwischen geändert. Es wurde nichts entfernt.",
+    schonEntfernt: "Diese Teilaufgabe wurde inzwischen entfernt.",
+    entfernenUnbestaetigt: "Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.",
+    wiederherstellenUnbestaetigt: "Das Wiederherstellen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.",
+    nichtWiederherstellbar: "Die Teilaufgaben ließen sich nicht wiederherstellen."
   };
   // Verbotene Zeichen und Füllzeichen wie die Einzeilerregel des Servers (Einzeiler, Zeichenklasse); eine Eingabetabelle prüft beide Seiten.
   const VERBOTEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
@@ -181,6 +193,11 @@
       standNachDemZiehen: null,
       zugBestaetigt: false,
       geaendertHinweis: false,
+      klickschutzBis: 0,
+      hinweis: null,
+      hinweisSignatur: "",
+      abweisung: "",
+      entfernteIds: new Set(),
       grenzeAktiv: false,
       feldMeldung: "",
       lauf: 0
@@ -229,6 +246,12 @@
     hinweisDomElement.setAttribute("role", "status");
     const rueckfrageplatzDomElement = document.createElement("div");
     rueckfrageplatzDomElement.id = "aufgabe-teilaufgaben-rueckfrageplatz";
+    const abweisungDomElement = document.createElement("p");
+    abweisungDomElement.className = "teilaufgaben-fehler teilaufgaben-abweisung";
+    abweisungDomElement.id = "aufgabe-teilaufgaben-abweisung";
+    abweisungDomElement.hidden = true;
+    const entferntplatzDomElement = document.createElement("div");
+    entferntplatzDomElement.id = "aufgabe-teilaufgaben-entferntplatz";
     const listeplatzDomElement = document.createElement("div");
     listeplatzDomElement.id = "aufgabe-teilaufgaben-listenplatz";
     const hilfeDomElement = document.createElement("p");
@@ -244,9 +267,19 @@
     sendeansageDomElement.id = "aufgabe-teilaufgaben-sendeansage";
     sendeansageDomElement.setAttribute("role", "status");
     sendeansageDomElement.setAttribute("aria-atomic", "false");
-    platz.replaceChildren(kopfDomElement, hinweisDomElement, rueckfrageplatzDomElement, ...baueAusblendung(), listeplatzDomElement,
-      hilfeDomElement, ansageDomElement, sendeansageDomElement);
+    platz.replaceChildren(kopfDomElement, hinweisDomElement, rueckfrageplatzDomElement, ...baueAusblendung(), abweisungDomElement, listeplatzDomElement,
+      hilfeDomElement, entferntplatzDomElement, ansageDomElement, sendeansageDomElement);
     platz.tabIndex = -1;
+    // Ein Doppelklick auf „Entfernen“ schickt seinen zweiten Klick an das, was nach dem Entfernen an dieser Stelle steht: dieser Klick ist verbraucht.
+    if (platz.dataset.klickschutz !== "1") {
+      platz.dataset.klickschutz = "1";
+      platz.addEventListener("click", function (ereignis) {
+        if (zustand !== null && ereignis.detail > 1 && performance.now() < zustand.klickschutzBis) {
+          ereignis.preventDefault();
+          ereignis.stopPropagation();
+        }
+      }, true);
+    }
     if (zustand.darfBearbeiten) {
       platz.append(baueEingabe());
     }
@@ -287,7 +320,8 @@
     eingabeDomElement.autocomplete = "off";
     eingabeDomElement.setAttribute("aria-describedby", "aufgabe-teilaufgaben-eingabehilfe aufgabe-teilaufgaben-eingabemeldung");
     eingabeDomElement.addEventListener("keydown", function (ereignis) {
-      if (ereignis.key === "Enter" && !ereignis.isComposing) {
+      // Eine gehaltene Taste, die eine Aktion davor ausgelöst hat (Menüpunkt, Hinweisknopf), legt hier nichts an: nur ein neuer Druck zählt.
+      if (ereignis.key === "Enter" && !ereignis.isComposing && !ereignis.repeat) {
         ereignis.preventDefault();
         legeAn(eingabeDomElement.value);
       }
@@ -359,11 +393,15 @@
       }
     }
 
-    const erledigte = zustand.zeilen.filter(zeile => zeile.erledigt).length;
+    // Ein Entwurf an einer fremd entfernten Zeile bleibt stehen, zählt aber nicht mehr mit.
+    const zaehlbare = zustand.zeilen.filter(zeile => !zeile.fremdEntfernt);
+    const erledigte = zaehlbare.filter(zeile => zeile.erledigt).length;
     const zaehlerDomElement = teil("aufgabe-teilaufgaben-zaehler");
-    zaehlerDomElement.firstElementChild.textContent = erledigte + "/" + zustand.zeilen.length;
-    zaehlerDomElement.lastElementChild.textContent = erledigte + " von " + zustand.zeilen.length + " erledigt";
+    zaehlerDomElement.firstElementChild.textContent = erledigte + "/" + zaehlbare.length;
+    zaehlerDomElement.lastElementChild.textContent = erledigte + " von " + zaehlbare.length + " erledigt";
     zeichneEntwurfshinweis();
+    zeichneAbweisung();
+    zeichneEntferntHinweis();
     zeichneAusblendung(zustand.zeilen.length - sichtbare.length);
     const listeplatzDomElement = teil("aufgabe-teilaufgaben-listenplatz");
     listeplatzDomElement.replaceChildren(baueListe(sichtbare));
@@ -495,8 +533,9 @@
 
     const listeDomElement = document.createElement("ul");
     listeDomElement.className = "teilaufgaben-liste";
-    sichtbare.forEach(function (zeile, index) {
-      listeDomElement.append(baueZeile(zeile, index, sichtbare.length));
+    const ordenbare = sichtbare.filter(zeile => !zeile.fremdEntfernt);
+    sichtbare.forEach(function (zeile) {
+      listeDomElement.append(baueZeile(zeile, ordenbare.indexOf(zeile), ordenbare.length));
     });
     zustand.abgewiesene.forEach(function (eintrag) {
       listeDomElement.append(baueAbgewieseneZeile(eintrag));
@@ -547,9 +586,16 @@
       eintragDomElement.classList.add("ist-gegriffen");
     }
 
+    if (zeile.fremdEntfernt) {
+      eintragDomElement.classList.add("ist-fremd-entfernt");
+      eintragDomElement.append(baueEditor(zeile));
+      return eintragDomElement;
+    }
+
     const klartext = kanbanE.markdownSenke.klartext(zeile.text);
     const textDomElement = baueText(zeile, klartext);
-    if (!zustand.darfBearbeiten) {
+    // Eine Zeile, deren Entfernen noch nicht bestätigt ist (Sendereihe angehalten), zeigt nur ihre Meldung und „Erneut versuchen“.
+    if (!zustand.darfBearbeiten || istInEntfernung(zeile.id)) {
       eintragDomElement.append(baueLesemarke(zeile), textDomElement);
       if (zeile.meldung) {
         eintragDomElement.append(baueZeilenmeldung(zeile));
@@ -610,6 +656,29 @@
     }
 
     menueDomElement.append(hochDomElement, runterDomElement);
+    if (darfEntfernen(zeile)) {
+      const entfernenDomElement = baueTextknopf(idDe(zeile, "entfernen"), WORTLAUT.entfernen, () => entferne(zeile));
+      entfernenDomElement.classList.add("teilaufgaben-entfernen");
+      entfernenDomElement.setAttribute("aria-label", "Teilaufgabe " + klartext + " entfernen");
+      menueDomElement.append(entfernenDomElement);
+    }
+
+    // Pfeiltasten wandern durch die Einträge des Menüs (Tab geht ebenso hindurch).
+    menueDomElement.addEventListener("keydown", function (ereignis) {
+      const richtung = { ArrowUp: -1, ArrowDown: 1 }[ereignis.key];
+      if (richtung === undefined || ereignis.altKey || ereignis.ctrlKey || ereignis.metaKey) {
+        return;
+      }
+
+      const knoepfe = Array.from(menueDomElement.querySelectorAll("button"));
+      const stelle = knoepfe.indexOf(document.activeElement);
+      if (stelle === -1) {
+        return;
+      }
+
+      ereignis.preventDefault();
+      knoepfe[(stelle + richtung + knoepfe.length) % knoepfe.length].focus();
+    });
     return menueDomElement;
   }
 
@@ -759,6 +828,317 @@
     teil("aufgabe-teilaufgaben-ansage").textContent = kanbanE.markdownSenke.klartext(zeile.text) + aktion;
   }
 
+  // ---------- Entfernen und Rückgängig ----------
+
+  function istInEntfernung(id) {
+    return zustand.reihe.some(aktion => aktion.art === "entfernen" && aktion.id === id);
+  }
+
+  function rueckgaengigUnterwegs() {
+    return zustand.reihe.some(aktion => aktion.art === "wiederherstellen");
+  }
+
+  // Eine Zeile, deren Entfernen in der Sendereihe steht, ist aus der Liste, aber ihre Antworten (Anlage, Haken, Text) gehören noch ihr.
+  function findeZeile(auftrag, id) {
+    const entfernen = auftrag.reihe.find(aktion => aktion.art === "entfernen" && aktion.id === id);
+    return auftrag.zeilen.find(eintrag => eintrag.id === id) || (entfernen === undefined ? undefined : entfernen.zeile);
+  }
+
+  function darfEntfernen(zeile) {
+    return zustand.darfBearbeiten && !zeile.fremdEntfernt && zustand.entwurf?.id !== zeile.id && !istInEntfernung(zeile.id);
+  }
+
+  function nimmZeileHeraus(zeile) {
+    zustand.zeilen = zustand.zeilen.filter(eintrag => eintrag !== zeile && eintrag.id !== zeile.id);
+  }
+
+  function setzeZurueck(auftrag, aktion) {
+    if (auftrag.zeilen.some(eintrag => eintrag.id === aktion.id)) {
+      return;
+    }
+
+    auftrag.zeilen.splice(Math.min(aktion.stelle, auftrag.zeilen.length), 0, aktion.zeile);
+  }
+
+  // Der Fokus geht nur dann an eine Meldung, wenn dort nicht gerade getippt wird (ein Feld mit Text behält ihn).
+  function fokusAnbieten(ziel) {
+    const aktivDomElement = document.activeElement;
+    if (aktivDomElement === null || aktivDomElement === document.body) {
+      return ziel;
+    }
+
+    if (!zustand.platz.contains(aktivDomElement)) {
+      return null;
+    }
+
+    const tippt = aktivDomElement instanceof HTMLInputElement && aktivDomElement.type === "text" && aktivDomElement.value !== "";
+    return tippt ? null : ziel;
+  }
+
+  // „Entfernen“ im Zeilenmenü: ohne Rückfrage, die Zeile ist sofort fort; Kennung und Zeile beim Wählen, der Stand wird beim Senden gelesen.
+  function entferne(alteZeile) {
+    if (zustand === null) {
+      return;
+    }
+
+    const zeile = aktuell(alteZeile);
+    const stelle = zustand.zeilen.indexOf(zeile);
+    if (stelle === -1 || !darfEntfernen(zeile)) {
+      return;
+    }
+
+    nimmZeileHeraus(zeile);
+    zustand.ordnenId = null;
+    zustand.abweisung = "";
+    zustand.klickschutzBis = performance.now() + 700;
+    zustand.reihe.push({ art: "entfernen", id: zeile.id, zeile: zeile, stelle: stelle, wiederholt: false });
+    zeichne({ art: "eingabe" });
+    arbeiteAb();
+  }
+
+  function verarbeiteEntfernen(auftrag, aktion, antwort) {
+    if (antwort.status === 200) {
+      bestaetigeEntfernen(auftrag, antwort.inhalt);
+      return;
+    }
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    const code = antwort.inhalt && antwort.inhalt.fehler;
+    if (antwort.status === 403) {
+      setzeZurueck(auftrag, aktion);
+      auftrag.darfBearbeiten = false;
+      auftrag.abweisung = WORTLAUT.ohneRecht;
+      zeichne(fokusAnbieten({ art: "element", kennung: AUSBLENDSCHALTER }));
+      return;
+    }
+
+    if (antwort.status === 404 && code === "aufgabe.nicht-gefunden") {
+      auftrag.abweisung = WORTLAUT.aufgabeWeg;
+      zeichne(null);
+      kanbanE.aufgabenfenster.liesNachNichtGefunden();
+      return;
+    }
+
+    if (antwort.status === 404 || antwort.status === 409) {
+      // Nichts wurde entfernt oder es war schon fort: das Fenster liest nach und zeigt den Stand des Servers, ohne neuen Rückgängig-Hinweis.
+      let fokusziel = { art: "eingabe" };
+      if (antwort.status === 409) {
+        setzeZurueck(auftrag, aktion);
+        fokusziel = { art: "griff", id: aktion.id };
+      }
+
+      auftrag.abweisung = WORTLAUT.entferntGeaendert;
+      if (antwort.status === 404 && aktion.wiederholt) {
+        auftrag.abweisung = WORTLAUT.schonEntfernt;
+      }
+
+      zeichne(fokusAnbieten(fokusziel));
+      liesNach();
+      return;
+    }
+
+    setzeZurueck(auftrag, aktion);
+    auftrag.abweisung = WORTLAUT.anfrageUngueltig;
+    zeichne(fokusAnbieten({ art: "griff", id: aktion.id }));
+  }
+
+  // Erst die bestätigte Antwort zeigt den Hinweis; er hält die Kennungen aus der Antwort des Servers (nie aus Text oder Adresse).
+  function bestaetigeEntfernen(auftrag, inhalt) {
+    const eintraege = Array.isArray(inhalt?.entfernt) ? inhalt.entfernt.filter(istZeile) : [];
+    auftrag.bestaetigt += 1;
+    kanbanE.aufgabenfenster.meldeEigenenStand();
+    eintraege.forEach(eintrag => auftrag.entfernteIds.add(eintrag.id));
+    // Hat der Server mehr entfernt, als hier angefordert war, verschwinden auch diese Zeilen.
+    auftrag.zeilen = auftrag.zeilen.filter(zeile => !eintraege.some(eintrag => eintrag.id === zeile.id));
+    auftrag.abweisung = "";
+    if (eintraege.length > 0) {
+      auftrag.hinweis = { eintraege: eintraege.map(eintrag => ({ id: eintrag.id, text: eintrag.text })), meldung: "", angehalten: false };
+    }
+
+    zeichne(null);
+    liesNach();
+  }
+
+  function macheRueckgaengig() {
+    const hinweis = zustand.hinweis;
+    if (hinweis === null || rueckgaengigUnterwegs()) {
+      return;
+    }
+
+    hinweis.meldung = "";
+    hinweis.angehalten = false;
+    zustand.abweisung = "";
+    zustand.reihe.push({ art: "wiederherstellen", ids: hinweis.eintraege.map(eintrag => eintrag.id), hinweis: hinweis });
+    zeichne(null);
+    arbeiteAb();
+  }
+
+  async function verarbeiteWiederherstellen(auftrag, aktion, antwort) {
+    const hinweis = aktion.hinweis;
+    if (antwort.status === 200) {
+      auftrag.bestaetigt += 1;
+      kanbanE.aufgabenfenster.meldeEigenenStand();
+      aktion.ids.forEach(id => auftrag.entfernteIds.delete(id));
+      auftrag.hinweis = auftrag.hinweis === hinweis ? null : auftrag.hinweis;
+      const stand = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+      if (zustand !== auftrag) {
+        return;
+      }
+
+      if (stand.status === 200 && Array.isArray(stand.inhalt?.teilaufgaben)) {
+        beiNeuemStand(stand.inhalt);
+      } else {
+        liesNach();
+      }
+
+      zeichne(fokusAnbieten(fokusNachWiederherstellen(aktion.ids)));
+      return;
+    }
+
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    // Der Hinweis bleibt stehen (kein stilles Verschwinden): mit dem Grund an ihm und „Rückgängig“ für einen neuen Versuch.
+    if (antwort.status === 403) {
+      hinweis.meldung = WORTLAUT.ohneRecht;
+      auftrag.darfBearbeiten = false;
+      zeichne(fokusAnbieten({ art: "element", kennung: AUSBLENDSCHALTER }));
+      return;
+    }
+
+    hinweis.meldung = WORTLAUT.nichtWiederherstellbar;
+    zeichne(fokusAnbieten({ art: "element", kennung: RUECKGAENGIG }));
+    liesNach();
+  }
+
+  // Das Kästchen der ersten wiederhergestellten Zeile; ist sie durch den Filter ausgeblendet, „Einblenden“ (der Filter bleibt unverändert).
+  function fokusNachWiederherstellen(ids) {
+    const zeile = zustand.zeilen.find(eintrag => ids.includes(eintrag.id));
+    if (zeile === undefined) {
+      return { art: "eingabe" };
+    }
+
+    if (wirdAusgeblendet(zeile)) {
+      return { art: "element", kennung: EINBLENDEN };
+    }
+
+    return { art: "kaestchen", id: zeile.id };
+  }
+
+  function schliesseHinweis() {
+    if (zustand.hinweis === null || rueckgaengigUnterwegs()) {
+      return;
+    }
+
+    zustand.hinweis = null;
+    zeichne({ art: "eingabe" });
+  }
+
+  function zeichneAbweisung() {
+    const abweisungDomElement = teil("aufgabe-teilaufgaben-abweisung");
+    if (abweisungDomElement.textContent !== zustand.abweisung) {
+      abweisungDomElement.textContent = zustand.abweisung;
+    }
+
+    abweisungDomElement.hidden = zustand.abweisung === "";
+    if (zustand.abweisung === "") {
+      abweisungDomElement.removeAttribute("role");
+    } else {
+      abweisungDomElement.setAttribute("role", "alert");
+    }
+  }
+
+  // „Teilaufgabe „<Text>“ entfernt.“ (ein Eintrag; Text ohne Markdown-Zeichen, sichtbar bis 60 Codepunkte) oder „n Teilaufgaben entfernt.“.
+  function hinweisText(hinweis, gekuerzt) {
+    if (hinweis.eintraege.length !== 1) {
+      return hinweis.eintraege.length + " Teilaufgaben entfernt.";
+    }
+
+    let name = kanbanE.markdownSenke.klartext(hinweis.eintraege[0].text);
+    const codepunkte = Array.from(name);
+    if (gekuerzt && codepunkte.length > HINWEIS_KOEPFE) {
+      name = codepunkte.slice(0, HINWEIS_KOEPFE).join("") + "…";
+    }
+
+    return "Teilaufgabe „" + name + "“ entfernt.";
+  }
+
+  // Der Hinweis wird nur neu gebaut, wenn sich sein Inhalt ändert (eine neue Ansage nur bei neuem Inhalt, der Fokus bleibt an den Knöpfen).
+  function zeichneEntferntHinweis() {
+    const hinweis = zustand.hinweis;
+    const signatur = hinweis === null ? "" : JSON.stringify([hinweis.eintraege.map(eintrag => [eintrag.id, eintrag.text]), hinweis.meldung, hinweis.angehalten,
+      rueckgaengigUnterwegs(), zustand.angehalten]);
+    if (signatur === zustand.hinweisSignatur) {
+      return;
+    }
+
+    zustand.hinweisSignatur = signatur;
+    const platzDomElement = teil("aufgabe-teilaufgaben-entferntplatz");
+    platzDomElement.replaceChildren();
+    if (hinweis === null) {
+      return;
+    }
+
+    const gruppeDomElement = document.createElement("div");
+    gruppeDomElement.className = "teilaufgaben-entfernt";
+    gruppeDomElement.setAttribute("role", "group");
+    gruppeDomElement.setAttribute("aria-label", WORTLAUT.hinweisGruppe);
+    const statusDomElement = document.createElement("p");
+    statusDomElement.id = "aufgabe-teilaufgaben-entfernt-text";
+    statusDomElement.setAttribute("role", "status");
+    const voll = hinweisText(hinweis, false);
+    const kurz = hinweisText(hinweis, true);
+    statusDomElement.setAttribute("aria-label", voll);
+    const sichtbarDomElement = document.createElement("span");
+    sichtbarDomElement.className = "teilaufgaben-entfernt-text";
+    sichtbarDomElement.textContent = kurz;
+    statusDomElement.append(sichtbarDomElement);
+    if (kurz !== voll) {
+      sichtbarDomElement.setAttribute("aria-hidden", "true");
+      const langDomElement = document.createElement("span");
+      langDomElement.className = "nur-ansage";
+      langDomElement.textContent = voll;
+      statusDomElement.append(langDomElement);
+    }
+
+    const aktionenDomElement = document.createElement("div");
+    aktionenDomElement.className = "teilaufgaben-entfernt-aktionen";
+    const rueckgaengigDomElement = baueTextknopf(RUECKGAENGIG, WORTLAUT.rueckgaengig, macheRueckgaengig);
+    rueckgaengigDomElement.setAttribute("aria-describedby", statusDomElement.id);
+    if (rueckgaengigUnterwegs()) {
+      rueckgaengigDomElement.setAttribute("aria-disabled", "true");
+    }
+
+    const schliessenDomElement = baueTextknopf(HINWEIS_SCHLIESSEN, WORTLAUT.hinweisSchliessen, schliesseHinweis);
+    aktionenDomElement.append(rueckgaengigDomElement, schliessenDomElement);
+    gruppeDomElement.append(statusDomElement, aktionenDomElement);
+    platzDomElement.append(gruppeDomElement);
+    if (hinweis.meldung !== "") {
+      const meldungDomElement = document.createElement("div");
+      meldungDomElement.className = "teilaufgaben-meldung";
+      const textDomElement = document.createElement("p");
+      textDomElement.className = "teilaufgaben-fehler";
+      textDomElement.id = "aufgabe-teilaufgaben-entfernt-meldung";
+      textDomElement.setAttribute("role", "alert");
+      textDomElement.textContent = hinweis.meldung;
+      meldungDomElement.append(textDomElement);
+      if (hinweis.angehalten && zustand.angehalten) {
+        const erneutDomElement = baueTextknopf("aufgabe-teilaufgaben-entfernt-erneut", WORTLAUT.erneut, versucheErneut);
+        erneutDomElement.classList.add("teilaufgaben-erneut");
+        meldungDomElement.append(erneutDomElement);
+      }
+
+      platzDomElement.append(meldungDomElement);
+      rueckgaengigDomElement.setAttribute("aria-describedby", statusDomElement.id + " " + textDomElement.id);
+    }
+  }
+
   // ---------- Sendereihe ----------
 
   async function arbeiteAb() {
@@ -824,6 +1204,17 @@
       return seite.frage(weg(auftrag.kennung), optionen, 15000);
     }
 
+    if (aktion.art === "entfernen") {
+      // Kennung aus dem Modell der Zeile, Stand beim Senden (nach den Antworten der Aktionen davor); kein Körper.
+      return seite.frage(weg(auftrag.kennung, aktion.id) + "?version=" + aktion.zeile.version, { method: "DELETE", headers: { Accept: "application/json" } }, 15000);
+    }
+
+    if (aktion.art === "wiederherstellen") {
+      optionen.method = "POST";
+      optionen.body = JSON.stringify({ teilaufgaben: aktion.ids });
+      return seite.frage(weg(auftrag.kennung, "wiederherstellen"), optionen, 15000);
+    }
+
     optionen.method = "PATCH";
     const koerper = {};
     if (aktion.art === "verschieben") {
@@ -876,6 +1267,22 @@
     auftrag.laeuft = false;
     auftrag.angehalten = true;
     auftrag.angehaltenAktion = aktion;
+    if (aktion.art === "wiederherstellen") {
+      aktion.hinweis.meldung = WORTLAUT.wiederherstellenUnbestaetigt;
+      aktion.hinweis.angehalten = true;
+      zeichne(fokusAnbieten({ art: "element", kennung: RUECKGAENGIG }));
+      return;
+    }
+
+    if (aktion.art === "entfernen") {
+      // Die Zeile steht mit Meldung und „Erneut versuchen“ wieder da; die Wiederholung nimmt sie wieder heraus.
+      setzeZurueck(auftrag, aktion);
+      aktion.zeile.meldung = WORTLAUT.entfernenUnbestaetigt;
+      aktion.zeile.angehaltenHier = true;
+      zeichne(fokusAnbieten({ art: "zeile-oder-stift", id: aktion.id }));
+      return;
+    }
+
     const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
     if (zeile !== undefined) {
       zeile.meldung = WORTLAUT.unbestaetigt;
@@ -892,11 +1299,25 @@
       delete zeile.meldung;
       delete zeile.angehaltenHier;
     });
+    if (zustand.hinweis !== null && zustand.hinweis.angehalten) {
+      zustand.hinweis.meldung = "";
+      zustand.hinweis.angehalten = false;
+    }
   }
 
   function versucheErneut() {
+    const erste = zustand.reihe.length > 0 ? zustand.reihe[0] : null;
     loescheHaltmarken();
-    zeichne({ art: "zeile-oder-stift", id: zustand.reihe.length > 0 ? zustand.reihe[0].id : null });
+    let fokusziel = { art: "zeile-oder-stift", id: erste === null ? null : erste.id };
+    if (erste !== null && erste.art === "entfernen") {
+      erste.wiederholt = true;
+      nimmZeileHeraus(erste.zeile);
+      fokusziel = { art: "eingabe" };
+    } else if (erste !== null && erste.art === "wiederherstellen") {
+      fokusziel = { art: "element", kennung: RUECKGAENGIG };
+    }
+
+    zeichne(fokusziel);
     arbeiteAb();
   }
 
@@ -913,7 +1334,17 @@
   }
 
   async function verarbeite(auftrag, aktion, antwort) {
-    const zeile = auftrag.zeilen.find(eintrag => eintrag.id === aktion.id);
+    if (aktion.art === "entfernen") {
+      verarbeiteEntfernen(auftrag, aktion, antwort);
+      return;
+    }
+
+    if (aktion.art === "wiederherstellen") {
+      await verarbeiteWiederherstellen(auftrag, aktion, antwort);
+      return;
+    }
+
+    const zeile = findeZeile(auftrag, aktion.id);
     if (antwort.zielWeg) {
       if (zeile !== undefined) {
         zeile.meldung = WORTLAUT.zielWeg;
@@ -979,6 +1410,7 @@
     if (zustand.entwurf !== null && zustand.entwurf.id === id) {
       zustand.entwurf = null;
       zustand.geaendertHinweis = false;
+      zustand.zeilen = zustand.zeilen.filter(zeile => !(zeile.id === id && zeile.fremdEntfernt));
       zeichne({ art: "stift", id: id });
     }
   }
@@ -1030,6 +1462,7 @@
   // (Code-Review #104 B5), die betroffene Zeile meldet das Entfallene.
   function verwirfAnlage(auftrag, aktion, meldung) {
     auftrag.zeilen = auftrag.zeilen.filter(eintrag => eintrag.id !== aktion.id);
+    const warSchonEntfernt = auftrag.reihe.some(eintrag => eintrag.art === "entfernen" && eintrag.id === aktion.id);
     const abhaengige = auftrag.reihe.filter(eintrag => eintrag.id === aktion.id || (eintrag.art === "verschieben" && eintrag.anker.id === aktion.id));
     auftrag.reihe = auftrag.reihe.filter(eintrag => !abhaengige.includes(eintrag));
     const bewegungen = abhaengige.filter(eintrag => eintrag.art === "verschieben" && eintrag.id !== aktion.id);
@@ -1039,7 +1472,10 @@
         betroffene.meldung = WORTLAUT.verschiebenEntfaellt;
       }
     });
-    auftrag.abgewiesene.push({ id: aktion.id, text: aktion.text, meldung: meldung });
+    if (!warSchonEntfernt) {
+      auftrag.abgewiesene.push({ id: aktion.id, text: aktion.text, meldung: meldung });
+    }
+
     if (bewegungen.length > 0) {
       liesNach();
     }
@@ -1109,6 +1545,9 @@
     }
 
     const zeile = aktuell(alteZeile);
+    if (zeile.fremdEntfernt || istInEntfernung(zeile.id)) {
+      return;
+    }
 
     const hatSchonEinenEntwurf = zustand.entwurf !== null;
     if (hatSchonEinenEntwurf) {
@@ -1134,7 +1573,8 @@
     feldDomElement.id = idDe(zeile, "entwurf");
     feldDomElement.autocomplete = "off";
     feldDomElement.value = entwurf.text;
-    feldDomElement.readOnly = entwurf.sendet || entwurf.konflikt !== null || !zustand.darfBearbeiten;
+    const nurVerwerfen = !zustand.darfBearbeiten || zeile.fremdEntfernt === true;
+    feldDomElement.readOnly = entwurf.sendet || entwurf.konflikt !== null || nurVerwerfen;
     feldDomElement.setAttribute("aria-describedby", idDe(zeile, "editorhilfe") + " " + idDe(zeile, "editormeldung"));
     feldDomElement.addEventListener("input", function () {
       entwurf.text = feldDomElement.value;
@@ -1152,15 +1592,16 @@
     const meldungDomElement = document.createElement("p");
     meldungDomElement.className = "teilaufgaben-fehler";
     meldungDomElement.id = idDe(zeile, "editormeldung");
-    meldungDomElement.textContent = entwurf.meldung;
-    meldungDomElement.hidden = entwurf.meldung === "";
-    if (entwurf.meldung !== "") {
+    const meldung = zeile.fremdEntfernt ? WORTLAUT.schonEntfernt : entwurf.meldung;
+    meldungDomElement.textContent = meldung;
+    meldungDomElement.hidden = meldung === "";
+    if (meldung !== "") {
       meldungDomElement.setAttribute("role", "alert");
       feldDomElement.setAttribute("aria-invalid", "true");
     }
 
     editorDomElement.append(labelDomElement, feldDomElement, hilfeDomElement, meldungDomElement);
-    if (!zustand.darfBearbeiten) {
+    if (nurVerwerfen) {
       const verwerfenAllein = document.createElement("div");
       verwerfenAllein.className = "teilaufgaben-editoraktionen";
       verwerfenAllein.append(baueTextknopf(idDe(zeile, "verwerfen"), WORTLAUT.verwerfen, () => verwirfEntwurf()));
@@ -1216,12 +1657,12 @@
 
   function speichereEntwurf() {
     const entwurf = zustand.entwurf;
-    if (entwurf === null || entwurf.sendet || !zustand.darfBearbeiten) {
+    const zeile = entwurf === null ? undefined : zustand.zeilen.find(eintrag => eintrag.id === entwurf.id);
+    if (entwurf === null || entwurf.sendet || !zustand.darfBearbeiten || zeile === undefined || zeile.fremdEntfernt) {
       return;
     }
 
     const text = pruefeText(entwurf.text);
-    const zeile = zustand.zeilen.find(eintrag => eintrag.id === entwurf.id);
     if (text === null) {
       entwurf.meldung = WORTLAUT.abgewiesen;
       zeichne({ art: "entwurf" });
@@ -1331,6 +1772,16 @@
 
   function beiGriffTaste(ereignis, alteZeile) {
     const richtung = { ArrowUp: -1, ArrowDown: 1 }[ereignis.key];
+    if (richtung !== undefined && !ereignis.altKey && !ereignis.ctrlKey && !ereignis.metaKey && zustand.ordnenId === alteZeile.id) {
+      const knoepfe = zustand.platz.querySelectorAll('li[data-teilaufgabe="' + alteZeile.id + '"] .teilaufgaben-ordnen button');
+      if (knoepfe.length > 0) {
+        ereignis.preventDefault();
+        knoepfe[richtung > 0 ? 0 : knoepfe.length - 1].focus();
+      }
+
+      return;
+    }
+
     if (!ereignis.altKey || richtung === undefined) {
       return;
     }
@@ -1341,7 +1792,7 @@
 
   function verschiebeInRichtung(alteZeile, richtung, fokusart) {
     const zeile = aktuell(alteZeile);
-    const sichtbare = sichtbareZeilen();
+    const sichtbare = sichtbareZeilen().filter(eintrag => !eintrag.fremdEntfernt);
     const von = sichtbare.indexOf(zeile);
     const nachbar = sichtbare[von + richtung];
     if (von === -1 || nachbar === undefined) {
@@ -1486,7 +1937,14 @@
     }
 
     zustand.darfBearbeiten = zustand.darfBearbeiten && aufgabe.darfBearbeiten === true;
-    const server = liesZeilen(aufgabe);
+    const serverRoh = liesZeilen(aufgabe);
+    // Was wir entfernt haben (Aktion in der Reihe oder bestätigt), kommt aus einem noch älteren Stand nicht zurück; fehlt es in einem Stand, ist es vergessen.
+    zustand.entfernteIds.forEach(function (id) {
+      if (!serverRoh.some(eintrag => eintrag.id === id)) {
+        zustand.entfernteIds.delete(id);
+      }
+    });
+    const server = serverRoh.filter(eintrag => !istInEntfernung(eintrag.id) && !zustand.entfernteIds.has(eintrag.id));
     // Nur ein Stand, der die Teilaufgaben ändert, überholt eine laufende Lesung und merkt eine Folgelesung vor (eine reine Titeländerung nicht).
     const lage = lageVon(server);
     if (lage !== zustand.uebernommeneLage) {
@@ -1512,7 +1970,7 @@
       zustand.standNachDemZiehen = aufgabe;
     }
 
-    const behalteReihenfolge = hatZug || zustand.ziehen !== null;
+    const behalteReihenfolge = hatZug || zustand.ziehen !== null || zustand.zeilen.some(zeile => istInEntfernung(zeile.id));
     const neu = server.map(function (eintrag) {
       const lokal = zustand.zeilen.find(zeile => zeile.id === eintrag.id);
       const hatAktion = zustand.reihe.some(aktion => aktion.id === eintrag.id);
@@ -1520,9 +1978,11 @@
         return lokal;
       }
 
-      return Object.assign({}, lokal, eintrag);
+      const zusammen = Object.assign({}, lokal, eintrag);
+      delete zusammen.fremdEntfernt;
+      return zusammen;
     });
-    const ausstehende = zustand.zeilen.filter(zeile => zeile.ausstehend && !server.some(eintrag => eintrag.id === zeile.id));
+    const ausstehende = zustand.zeilen.filter(zeile => (zeile.ausstehend || istInEntfernung(zeile.id)) && !server.some(eintrag => eintrag.id === zeile.id));
     let reihenfolge = neu.concat(ausstehende);
     if (behalteReihenfolge) {
       const bekannte = zustand.zeilen.filter(zeile => reihenfolge.some(eintrag => eintrag.id === zeile.id)).map(zeile => reihenfolge.find(eintrag => eintrag.id === zeile.id));
@@ -1530,7 +1990,15 @@
       reihenfolge = bekannte.concat(neuHinzu);
     }
 
+    const fokus = merkeFokus();
+    const alteZeilen = zustand.zeilen;
+    reihenfolge = behalteEntwurfAnFremdEntfernterZeile(alteZeilen, reihenfolge);
     zustand.zeilen = reihenfolge;
+    let fokusziel = null;
+    if (fokus !== null && fokus.id && !reihenfolge.some(zeile => zeile.id === fokus.id)) {
+      fokusziel = fokusNachFremdEntfernen(alteZeilen, fokus.id);
+    }
+
     if (istFremd && zustand.entwurf !== null) {
       zustand.geaendertHinweis = true;
     }
@@ -1539,7 +2007,42 @@
       zustand.geaendertHinweis = zustand.geaendertHinweis && zustand.entwurf !== null;
     }
 
-    zeichne(null);
+    zeichne(fokusziel);
+  }
+
+  // Ein Entwurf an einer Zeile, die ein anderer entfernt hat, bleibt mit seinem Text stehen (Meldung, nur „Verwerfen“); die Zeile zählt nicht mehr mit.
+  function behalteEntwurfAnFremdEntfernterZeile(alteZeilen, reihenfolge) {
+    const entwurf = zustand.entwurf;
+    if (entwurf === null) {
+      return reihenfolge;
+    }
+
+    const alt = alteZeilen.findIndex(zeile => zeile.id === entwurf.id);
+    if (alt === -1 || reihenfolge.some(zeile => zeile.id === entwurf.id) || alteZeilen[alt].ausstehend || istInEntfernung(entwurf.id)) {
+      return reihenfolge;
+    }
+
+    const zeile = alteZeilen[alt];
+    zeile.fremdEntfernt = true;
+    const danach = alteZeilen.slice(alt + 1).map(eintrag => reihenfolge.findIndex(neu => neu.id === eintrag.id)).find(stelle => stelle !== -1);
+    const stelle = danach === undefined ? reihenfolge.length : danach;
+    return reihenfolge.slice(0, stelle).concat([zeile], reihenfolge.slice(stelle));
+  }
+
+  // Fiel die fokussierte Zeile weg: die nächste, sonst die vorige, sonst das Feld „Neue Teilaufgabe“ (ohne Ansage; ausgeblendete Zeilen überspringt das Zeichnen).
+  function fokusNachFremdEntfernen(alteZeilen, id) {
+    const stelle = alteZeilen.findIndex(zeile => zeile.id === id);
+    if (stelle === -1) {
+      return { art: "eingabe" };
+    }
+
+    const kandidaten = alteZeilen.slice(stelle + 1).concat(alteZeilen.slice(0, stelle).reverse());
+    const nachbar = kandidaten.find(zeile => zustand.zeilen.some(eintrag => eintrag.id === zeile.id) && !wirdAusgeblendet(zeile));
+    if (nachbar === undefined) {
+      return { art: "eingabe" };
+    }
+
+    return { art: "kaestchen-oder-zeile", id: nachbar.id, sichtbarMachen: true };
   }
 
   // Nachlesen nach dem Muster des Aufgabenfensters (R00084/#104): eine Lesung überschreibt nie einen Stand, der während ihres Wegs übernommen wurde
@@ -1705,6 +2208,11 @@
     if (zustand.ziehen !== null) {
       zustand.ziehen = null;
       zeichne(null);
+      return true;
+    }
+
+    if (aktivDomElement.closest(".teilaufgaben-entfernt") !== null) {
+      schliesseHinweis();
       return true;
     }
 
