@@ -776,6 +776,61 @@ public sealed class TeilaufgabenSammelnImBrowserTests
         Assert.That(await liste.EditorwertAsync(), Is.EqualTo("A"));
     }
 
+    // Nacharbeit 2, Code-Muss: die Schreibsperre des Entwurfs gilt für jeden Speicherweg. Während die Wiederholung läuft (angehalten), steht das Feld schreibgeschützt da;
+    // Enter darf keinen Text-PATCH einreihen. Lehnt der Server die Wiederholung mit 409 ab (C inzwischen von einer zweiten Sitzung geöffnet), bleibt B in Stand 2,
+    // und der Entwurf steht zeichengetreu und wieder editierbar da. Die Wiederholung ist gehalten (kein Warten auf Zeit).
+    [Test]
+    public async Task Sa6_Nacharbeit2_Wenn_im_Halt_der_Wiederholung_im_gesperrten_Feld_Enter_gedrueckt_wird_dann_geht_kein_Text_PATCH_hinaus_und_der_Entwurf_bleibt_nach_dem_409_erhalten()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        var kennungen = await LegeErledigteAnAsync(fall, ["A", "B", "C", "D"], ["B", "C"]);
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C", "D");
+        var versuche = 0;
+        var textPatches = 0;
+        var wiederholungAngekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var wiederholungFrei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await liste.BeobachteAsync(0, async (methode, _, _) =>
+        {
+            if (methode == "PATCH")
+            {
+                Interlocked.Increment(ref textPatches);
+                return null;
+            }
+
+            if (Interlocked.Increment(ref versuche) == 1)
+            {
+                return Teilaufgabenausgang.Abbruch;
+            }
+
+            wiederholungAngekommen.TrySetResult();
+            await wiederholungFrei.Task;
+            return null;
+        });
+        await liste.KlickeSammelnAsync();
+        await liste.ZeigtSammelmeldungAsync(NichtBestaetigt);
+        const string Entwurf = "Mein halber Gedanke zu B <b>fett</b> ä";
+        await liste.KlickeStiftAsync("B");
+        await liste.SchreibeInsEditorfeldAsync(Entwurf);
+        await liste.KlickeSammelnErneutAsync();
+        await wiederholungAngekommen.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        await Assertions.Expect(liste.Editorfeld).ToHaveAttributeAsync("readonly", "");
+
+        await liste.Editorfeld.FocusAsync();
+        await liste.DrueckeAsync("Enter");
+        AufgabeLesen.DannIstDieTeilaufgabe(await fall.WennTeilaufgabeGeaendertWirdAsync(fall.Superadmin, fall.Rechnung, kennungen["C"], """{"erledigt":false}"""), 200, "C", false, 3);
+        wiederholungFrei.SetResult();
+
+        await liste.ZeigtAbweisungAsync(Geaendert);
+        await Assertions.Expect(liste.Editorfeld).ToBeEditableAsync();
+        Assert.That(await liste.EditorwertAsync(), Is.EqualTo(Entwurf), "der Entwurf bleibt zeichengetreu stehen");
+        Assert.That(textPatches, Is.EqualTo(0), "im gesperrten Feld geht kein Text-PATCH hinaus");
+        var bestand = await fall.TeilaufgabenzeilenVonAsync(fall.Rechnung);
+        Assert.That(bestand, Does.Contain("|B|1|2"), "B bleibt unverändert in Stand 2");
+        Assert.That(await fall.TeilaufgabenhistorieVonAsync(fall.Rechnung), Does.Not.Contain("teilaufgabe.entfernt"), "keine Löschhistorie");
+    }
+
     private static string Koerper(params (string Text, IReadOnlyDictionary<string, string> Kennungen, int Version)[] eintraege) =>
         JsonSerializer.Serialize(new { teilaufgaben = eintraege.Select(eintrag => new { id = eintrag.Kennungen[eintrag.Text], version = eintrag.Version }) });
 

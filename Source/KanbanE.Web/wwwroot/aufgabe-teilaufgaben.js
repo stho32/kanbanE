@@ -1924,7 +1924,8 @@
   function speichereEntwurf() {
     const entwurf = zustand.entwurf;
     const zeile = entwurf === null ? undefined : zustand.zeilen.find(eintrag => eintrag.id === entwurf.id);
-    if (entwurf === null || entwurf.sendet || !zustand.darfBearbeiten || zeile === undefined || zeile.fremdEntfernt) {
+    // Die Schreibsperre des Feldes (baueEditor) gilt für jeden Speicherweg: Enter, Speichern-Knopf und alles, was künftig hierher führt.
+    if (entwurf === null || entwurf.sendet || entwurf.konflikt !== null || !zustand.darfBearbeiten || zeile === undefined || zeile.fremdEntfernt || istInEntfernung(zeile.id)) {
       return;
     }
 
