@@ -290,6 +290,41 @@ public class ArchitekturTests
         Assert.That(Ringsuche.Ringe(verweise), Is.Empty);
     }
 
+    [Test]
+    public void R6_Abfragen_ist_ein_Blatt_ohne_Verweise_auf_Fachthemen()
+    {
+        Assert.That(_quelle.DateienMitTopicverweisen("KanbanE.BL", "Abfragen"), Is.Empty);
+    }
+
+    [TestCase("internal record Ziffernspanne(long Zahl);", false)]
+    [TestCase("internal record Ziffernspanne(Personenart Art);", true)]
+    public void R6_die_Blattregel_nennt_die_Datei_und_das_Ziel_eines_Verweises(string ziffernspanne, bool hatVerweis)
+    {
+        var wurzel = Directory.CreateTempSubdirectory("kanbanE-Quelltext-");
+        try
+        {
+            var abfragen = Directory.CreateDirectory(Path.Combine(wurzel.FullName, "Projekt", "Abfragen"));
+            var personen = Directory.CreateDirectory(Path.Combine(wurzel.FullName, "Projekt", "Personen"));
+            File.WriteAllText(Path.Combine(abfragen.FullName, "Ziffernspanne.cs"), ziffernspanne);
+            File.WriteAllText(Path.Combine(personen.FullName, "Personenart.cs"), "enum Personenart { Mensch, Agent }");
+
+            var funde = Quelltext.Aus(wurzel).DateienMitTopicverweisen("Projekt", "Abfragen").ToArray();
+
+            if (hatVerweis)
+            {
+                Assert.That(funde, Is.EqualTo(new[] { Path.Combine("Abfragen", "Ziffernspanne.cs") + " → Personen: Personenart" }));
+            }
+            else
+            {
+                Assert.That(funde, Is.Empty);
+            }
+        }
+        finally
+        {
+            wurzel.Delete(recursive: true);
+        }
+    }
+
     [TestCaseSource(nameof(TopicsDerBl))]
     public void R6_die_komponenten_eines_topics_bilden_keinen_ring(string topic)
     {

@@ -91,6 +91,26 @@ internal sealed class Quelltext
         return Verweise(wurzel, ObersteOrdner(projekt));
     }
 
+    public IEnumerable<string> DateienMitTopicverweisen(string projekt, string topic)
+    {
+        var projektordner = Path.Combine(Wurzel.FullName, projekt);
+        var topicordner = Path.Combine(projektordner, topic);
+        var ziele = Topicverweise(projekt)[topic];
+        var typenJeZiel = ziele.ToDictionary(ziel => ziel, ziel => TypnamenIn(Path.Combine(projektordner, ziel)));
+        foreach (var datei in Directory.EnumerateFiles(topicordner, "*.cs", SearchOption.AllDirectories))
+        {
+            var woerter = WoerterOhneMemberzugriff([File.ReadAllText(datei)]);
+            foreach (var (ziel, typen) in typenJeZiel)
+            {
+                var verweise = typen.Intersect(woerter).Order(StringComparer.Ordinal).ToArray();
+                if (verweise.Length > 0)
+                {
+                    yield return $"{Path.GetRelativePath(projektordner, datei)} → {ziel}: {string.Join(", ", verweise)}";
+                }
+            }
+        }
+    }
+
     // Die Komponenten eines Topics sind seine Unterordner mit Quelltext; Dateien direkt im Topic-Ordner gehören keiner Komponente.
     public IReadOnlyDictionary<string, IReadOnlySet<string>> Komponentenverweise(string projekt, string topic)
     {
@@ -109,7 +129,8 @@ internal sealed class Quelltext
         var verweise = new Dictionary<string, IReadOnlySet<string>>();
         foreach (var (name, _) in typenJeOrdner)
         {
-            var woerter = WoerterOhneMemberzugriff(Path.Combine(wurzel, name));
+            var quelltexte = QuelltexteIn(Path.Combine(wurzel, name)).ToList();
+            var woerter = WoerterOhneMemberzugriff(quelltexte);
             verweise[name] = typenJeOrdner
                 .Where(anderer => anderer.Key != name && anderer.Value.Overlaps(woerter))
                 .Select(anderer => anderer.Key)
@@ -178,9 +199,8 @@ internal sealed class Quelltext
         }
     }
 
-    private static HashSet<string> WoerterOhneMemberzugriff(string topicOrdner)
+    private static HashSet<string> WoerterOhneMemberzugriff(IReadOnlyList<string> quelltexte)
     {
-        var quelltexte = QuelltexteIn(topicOrdner).ToList();
         var woerter = quelltexte
             .Select(text => Regex.Replace(text, "\"(?:[^\"\\\\]|\\\\.)*\"|//[^\n]*|\\benum\\s+\\w+\\s*\\{[^}]*\\}", " "))
             .SelectMany(text => Regex.Matches(text, @"(?<![\w.])[A-Za-z_]\w*").Select(treffer => treffer.Value))
