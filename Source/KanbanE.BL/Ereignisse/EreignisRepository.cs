@@ -157,10 +157,19 @@ internal sealed class EreignisRepository
 
     // Gesetzt steht das Signal im neuen Wert, zurückgenommen im alten — per Id der Identität, nie per Schlüssel (ADR-0049 Festlegung 5,
     // Angriffsmatrix I0110 H1); serialisiert, nie verkettet.
-    public async Task<long> AufgabeSignalAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
-        int signalId, bool gesetzt, DateTimeOffset zeitpunkt, CancellationToken ct)
+    public Task<long> AufgabeSignalAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        int signalId, bool gesetzt, DateTimeOffset zeitpunkt, CancellationToken ct) =>
+        AufgabeVerweisAnhaengenAsync(transaktion, aufgabeId, benutzer, "aufgabe.signal", JsonSerializer.Serialize(new { signalId }), gesetzt, zeitpunkt, ct);
+
+    // Gesetzt steht die Person im neuen Wert, entfernt im alten — per Primärschlüssel der Person, nie per Kürzel oder Name
+    // (ADR-0049 Festlegung 5, Angriffsmatrix I0106 H1); serialisiert, nie verkettet.
+    public Task<long> AufgabeZustaendigeAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        int personId, bool gesetzt, DateTimeOffset zeitpunkt, CancellationToken ct) =>
+        AufgabeVerweisAnhaengenAsync(transaktion, aufgabeId, benutzer, "aufgabe.zustaendige", JsonSerializer.Serialize(new { personId }), gesetzt, zeitpunkt, ct);
+
+    private async Task<long> AufgabeVerweisAnhaengenAsync(SqlTransaktion transaktion, Guid aufgabeId, Benutzer.AngemeldeterBenutzer benutzer,
+        string art, string wert, bool gesetzt, DateTimeOffset zeitpunkt, CancellationToken ct)
     {
-        var wert = JsonSerializer.Serialize(new { signalId });
         object alterWert = wert;
         object neuerWert = DBNull.Value;
         if (gesetzt)
@@ -171,7 +180,7 @@ internal sealed class EreignisRepository
 
         Abfrageparameter[] parameter =
         [
-            new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", "aufgabe.signal"), new("@AufgabeId", aufgabeId),
+            new("@Jetzt", zeitpunkt), new("@BenutzerId", benutzer.Id), new("@Art", art), new("@AufgabeId", aufgabeId),
             new("@BoardId", DBNull.Value), new("@AlterWert", alterWert), new("@NeuerWert", neuerWert), new("@PersonId", OptionaleId(benutzer.PersonId))
         ];
         var nummern = await transaktion.LiesAsync(FuegeAufgabenereignisAn, parameter, leser => leser.GetInt64(0), ct);

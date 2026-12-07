@@ -4,6 +4,7 @@ using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Ausgliedern;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
+using KanbanE.BL.Aufgaben.Zustaendige;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Aufgaben.Teilaufgaben;
 using KanbanE.BL.Benutzer;
@@ -71,6 +72,9 @@ public sealed class EreignisinhalteTests
         var signal = new AufgabensignalAendern(verbindung, welt.Uhr, verteiler);
         var signalGesetzt = await signal.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "fragen", Aufgabensignalrichtung.Setzen);
         var signalZurueck = await signal.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "fragen", Aufgabensignalrichtung.Zuruecknehmen);
+        var zustaendige = new AufgabeZustaendigeAendern(verbindung, welt.Uhr, verteiler);
+        var zustaendigeGesetzt = await zustaendige.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "hm", Zustaendigenrichtung.Setzen);
+        var zustaendigeEntfernt = await zustaendige.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), "hm", Zustaendigenrichtung.Entfernen);
         var teilaufgaben = new TeilaufgabeAnlegen(verbindung, welt.Uhr, verteiler);
         var teilaufgabeAngelegt = await teilaufgaben.AusfuehrenAsync(welt.Mi, new Aufgabenkennung(aufgabe), new Teilaufgabenanlage(null, "Plan prüfen"));
         var teilaufgabe = ((Teilaufgabenergebnis.Angelegt)teilaufgabeAngelegt).Teilaufgabe.Id;
@@ -117,10 +121,12 @@ public sealed class EreignisinhalteTests
         Assert.That(herkunftEntfernt, Is.TypeOf<Aufgabenherkunftsergebnis.HerkunftGeaendert>());
         Assert.That(signalGesetzt, Is.TypeOf<Aufgabensignalergebnis.SignalGeaendert>());
         Assert.That(signalZurueck, Is.TypeOf<Aufgabensignalergebnis.SignalGeaendert>());
+        Assert.That(zustaendigeGesetzt, Is.TypeOf<Zustaendigenergebnis.ZustaendigeGeaendert>());
+        Assert.That(zustaendigeEntfernt, Is.TypeOf<Zustaendigenergebnis.ZustaendigeGeaendert>());
         var werte = await AlleEreigniswerteAsync(verbindung);
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
-            "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
+            "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "aufgabe.zustaendige", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
             "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
@@ -172,6 +178,9 @@ public sealed class EreignisinhalteTests
 
         Assert.That(werte.Where(wert => wert.Art == "aufgabe.signal").Select(wert => wert.Json),
             Is.EqualTo(new[] { $"{{\"signalId\":{fragen}}}", $"{{\"signalId\":{fragen}}}" }), "gesetzt und zurückgenommen per Id der Identität");
+        var hm = (int)(await Datenbank.LiesWertAsync(verbindung, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'hm';"))!;
+        Assert.That(werte.Where(wert => wert.Art == "aufgabe.zustaendige").Select(wert => wert.Json),
+            Is.EqualTo(new[] { $"{{\"personId\":{hm}}}", $"{{\"personId\":{hm}}}" }), "gesetzt und entfernt per Primärschlüssel der Person, nie per Kürzel");
     }
 
     [TestCase("""{"Kuerzel":"jb"}""", "Kuerzel")]

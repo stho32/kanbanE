@@ -19,6 +19,22 @@ internal sealed class AufgabenRepository
              VALUES (@Id, @PersonId);
         """;
 
+    // Unter der Sperre der Aufgabe: alle Schreiber ihrer Zuständigen warten aufeinander, Zählen und Einfügen sind eins (Angriffsmatrix I0106 S2–S4).
+    private const string ZaehleZustaendige = """
+        SELECT COUNT(*),
+               ISNULL(SUM(CASE WHEN PersonId = @PersonId THEN 1 ELSE 0 END), 0)
+          FROM dbo.AufgabeZustaendige
+         WHERE AufgabeId = @AufgabeId;
+        """;
+
+    // „unverändert“ entscheidet die Zahl der gelöschten Zeilen, keine Vorab-Suche (S1).
+    private const string EntferneZustaendige = """
+        DELETE
+          FROM dbo.AufgabeZustaendige
+         WHERE AufgabeId = @AufgabeId
+           AND PersonId = @PersonId;
+        """;
+
     // Die Zeile der Aufgabe bleibt bis zum Ende der Transaktion gesperrt (Prüfen-dann-Handeln unter Sperre, A00099).
     private const string SperreStand = """
         SELECT a.Version, ISNULL(b.Text, N''), a.Titel, a.KlasseId, k.Schluessel, a.Faellig
@@ -332,6 +348,26 @@ internal sealed class AufgabenRepository
         return entfernt > 0;
     }
 
+    public async Task<Zustaendigenbestand> ZaehleZustaendigeAsync(SqlTransaktion transaktion, Guid id, int personId, CancellationToken ct)
+    {
+        var bestaende = await transaktion.LiesAsync(ZaehleZustaendige, ZustaendigeParameter(id, personId),
+            leser => new Zustaendigenbestand(leser.GetInt32(0), leser.GetInt32(1) > 0), ct);
+        return bestaende.Single();
+    }
+
+    public async Task FuegeZustaendigeEinAsync(SqlTransaktion transaktion, Guid id, int personId, CancellationToken ct)
+    {
+        await transaktion.FuehreAusAsync(FuegeZustaendigeEin, [new("@Id", id), new("@PersonId", personId)], ct);
+    }
+
+    public async Task<bool> EntferneZustaendigeAsync(SqlTransaktion transaktion, Guid id, int personId, CancellationToken ct)
+    {
+        var entfernt = await transaktion.FuehreAusAsync(EntferneZustaendige, ZustaendigeParameter(id, personId), ct);
+        return entfernt > 0;
+    }
+
+    private static Abfrageparameter[] ZustaendigeParameter(Guid id, int personId) => [new("@AufgabeId", id), new("@PersonId", personId)];
+
     private static Abfrageparameter[] HerkunftParameter(Guid id, int anwendungId, string verweis) =>
         [new("@AufgabeId", id), new("@AnwendungId", anwendungId), new("@Verweis", verweis)];
 }
@@ -339,3 +375,5 @@ internal sealed class AufgabenRepository
 internal sealed record GesperrterAufgabenstand(int Version, string Text, string Titel, int? KlasseId, string? Klassenschluessel, DateOnly? Faellig);
 
 internal sealed record Herkunftsbestand(int Anzahl, bool IstVorhanden);
+
+internal sealed record Zustaendigenbestand(int Anzahl, bool IstGetragen);

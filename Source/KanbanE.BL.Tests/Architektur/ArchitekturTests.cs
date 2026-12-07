@@ -166,6 +166,7 @@ public class ArchitekturTests
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.cs"),
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Entfernen.cs"),
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.Wiederherstellen.cs"),
+            Path.Combine("Aufgaben", "Zustaendige", "ZustaendigeTransaktion.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortaenderung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.Passwortsetzung.cs"),
             Path.Combine("Benutzer", "BenutzerRepository.cs"),
