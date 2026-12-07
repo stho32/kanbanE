@@ -53,6 +53,46 @@ internal sealed partial class AufgabeLesen
         string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool gestueckelt = false) =>
         Teilaufgaben.StelleWiederHerAsync(cookie, kennung, koerper, inhaltstyp, autorisierung, herkunft, zusatzkoepfe, gestueckelt);
 
+    public Task<Apiantwort> WennTeilaufgabeAusgegliedertWirdAsync(string? cookie, Guid aufgabe, string teilaufgabe, string board, int version, int? spalte = null)
+    {
+        if (spalte is int gewaehlt)
+        {
+            return Teilaufgaben.GliedereAusAsync(cookie, aufgabe.ToString(), teilaufgabe, JsonSerializer.Serialize(new { board, version, spalte = gewaehlt }));
+        }
+
+        return Teilaufgaben.GliedereAusAsync(cookie, aufgabe.ToString(), teilaufgabe, JsonSerializer.Serialize(new { board, version }));
+    }
+
+    public Task<Apiantwort> WennRohTeilaufgabeAusgegliedertWirdAsync(string? cookie, string kennung, string teilaufgabe, string koerper, string inhaltstyp = "application/json",
+        string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool gestueckelt = false) =>
+        Teilaufgaben.GliedereAusAsync(cookie, kennung, teilaufgabe, koerper, inhaltstyp, autorisierung, herkunft, zusatzkoepfe, gestueckelt);
+
+    // Die Antwort des Ausgliederns ist die von POST /api/aufgaben: 201, genau id, nummer, titel, board, spalte, zustaendige — und kein Hinweis auf die Quelle.
+    public static JsonElement DannIstAusgegliedert(Apiantwort antwort, string titel, string board, string spalte)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        DannIstNichtZwischengespeichert(antwort);
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        var aufgabe = json.RootElement.Clone();
+        Assert.That(Felder(aufgabe), Is.EqualTo(new[] { "board", "id", "nummer", "spalte", "titel", "zustaendige" }));
+        Assert.That((aufgabe.GetProperty("titel").GetString(), aufgabe.GetProperty("board").GetString(), aufgabe.GetProperty("spalte").GetProperty("name").GetString()),
+            Is.EqualTo((titel, board, spalte)));
+        Assert.That(aufgabe.GetProperty("zustaendige").GetArrayLength(), Is.Zero, "keine Zuständigen übernommen");
+        return aufgabe;
+    }
+
+    public Task<string> GegebenMiHatBoardAngelegtAsync(string titel) => _welt.GegebenMiHatBoardAngelegtAsync(titel);
+
+    public Task<Apiantwort> WennEinClientAnlegtAsync(string? cookie, string titel, string board = AufgabeAnlegen.Board) => _welt.WennEinClientAnlegtAsync(cookie, titel, board);
+
+    public Task<Apiantwort> WennEinClientBewegtAsync(string? cookie, string slug, Guid aufgabe, int spalte) => _welt.WennEinClientBewegtAsync(cookie, slug, aufgabe, spalte);
+
+    public Task GegebenDieAufgabeIstVomBoardGenommenAsync(Guid aufgabe, string slug) => Teilaufgabenbestand.NimmVomBoardAsync(_welt.Testdatenbank, aufgabe, slug);
+
+    public Task<Apiantwort> WennRohAngelegtWirdAsync(string? cookie, string inhalt) => _welt.WennEinClientDenRumpfSendetAsync(cookie, inhalt);
+
+    public Task<Apiantwort> WennDasBoardGelesenWirdAsync(string? cookie, string slug) => new BoardApi(_welt.Instanz).LiesAsync(slug, cookie);
+
     public Task StarteDasProgrammNeuAsync() => _welt.Anmeldung.StarteNeuAsync();
 
     // Die Zahl aller bisher ausgeführten Abfragen auf den Aufgaben-Tabellen (Ereignissitzung des Servers, auch ungecachte); die Sitzung startet beim ersten Aufruf.

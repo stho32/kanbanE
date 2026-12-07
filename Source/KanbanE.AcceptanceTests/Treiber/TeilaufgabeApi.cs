@@ -40,6 +40,14 @@ internal sealed class TeilaufgabeApi(Testinstanz instanz)
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, WiederherstellenWeg(kennung), koerper, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
             Autorisierung: autorisierung, KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe));
 
+    public static string AusgliedernWeg(string kennung, string teilaufgabe) => $"/api/aufgaben/{kennung}/teilaufgaben/{teilaufgabe}/ausgliedern";
+
+    // POST …/teilaufgaben/{id}/ausgliedern (I0229): der Körper steht roh in `koerper`, damit auch Fehlformen und Grenzen gesendet werden können.
+    public Task<Apiantwort> GliedereAusAsync(string? cookie, string kennung, string teilaufgabe, string koerper, string inhaltstyp = "application/json",
+        string? autorisierung = null, string? herkunft = null, IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null, bool gestueckelt = false) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, AusgliedernWeg(kennung, teilaufgabe), koerper, inhaltstyp, cookie, herkunft, Gestueckelt: gestueckelt,
+            Autorisierung: autorisierung, KoerperbytesLesen: true, Zusatzkoepfe: zusatzkoepfe));
+
     public Task<Rohantwort> RufeRohAsync(string methode, string? cookie, string ziel, IReadOnlyList<string>? kopfzeilen = null, string? rumpf = null)
     {
         var zeilen = new List<string>(kopfzeilen ?? []);

@@ -63,6 +63,24 @@ internal static class Teilaufgabenbestand
     public static async Task<string> AllesAsync(string verbindungszeichenfolge) =>
         (await LiesAsync(verbindungszeichenfolge, LiesAlles, null)) as string ?? "";
 
+    // Nimmt die Aufgabe vom Board (Testumgebung): so entsteht der Leser, der die neue Aufgabe sieht, ihre Quelle aber nicht (die Wege dafür kommen mit I0129).
+    public static async Task NimmVomBoardAsync(string verbindungszeichenfolge, Guid aufgabe, string slug)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            DELETE p
+              FROM dbo.Platz p
+              JOIN dbo.Board b ON b.Id = p.BoardId
+             WHERE p.AufgabeId = @AufgabeId
+               AND b.Slug = @Slug;
+            """;
+        befehl.Parameters.AddWithValue("@AufgabeId", aufgabe);
+        befehl.Parameters.AddWithValue("@Slug", slug);
+        await befehl.ExecuteNonQueryAsync();
+    }
+
     public static async Task GibAsync(string verbindungszeichenfolge, Guid aufgabe, string anmeldename, string praefix, int anzahl)
     {
         await using var verbindung = new SqlConnection(verbindungszeichenfolge);

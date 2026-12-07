@@ -6,6 +6,7 @@ using KanbanE.BL.Aufgaben.Aufgabenherkunft;
 using KanbanE.BL.Aufgaben.Aufgabensignale;
 using KanbanE.BL.Aufgaben.Kommentare;
 using KanbanE.BL.Aufgaben.Lesen;
+using KanbanE.BL.Aufgaben.Ausgliedern;
 using KanbanE.BL.Aufgaben.Teilaufgaben;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Verzeichnis;
@@ -162,6 +163,7 @@ internal static class Webanwendung
             new TeilaufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new TeilaufgabenEntfernen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new TeilaufgabenWiederherstellen(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Teilaufgabenausgliederungsendpunkt.Bilde(app, new TeilaufgabeAusgliedern(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Bewegungsendpunkt.Bilde(app, new KarteBewegen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Benutzerendpunkt.Bilde(app, benutzerAnlegen);
         var verzeichnis = new BenutzerverzeichnisRepository(konfiguration.Datenbank);

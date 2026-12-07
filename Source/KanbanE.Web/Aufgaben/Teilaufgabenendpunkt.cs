@@ -69,11 +69,11 @@ internal static class Teilaufgabenendpunkt
         app.MapPost(WiederherstellenPfad, stelleWiederHer)
             .Beschreibe("Stellt 1 bis 100 entfernte Teilaufgaben aus der Historie dieser Aufgabe unter derselben Kennung mit Text und Haken wieder her, an der alten Stelle "
                 + "(sonst am Ende), im Stand der Entfernung plus 1. Eine Kennung, die an der Aufgabe steht, bleibt unverändert. Alles oder nichts; die Antwort nennt alle "
-                + "genannten Teilaufgaben in der Reihenfolge der Aufgabe.")
+                + "genannten Teilaufgaben in der Reihenfolge der Aufgabe. Eine Teilaufgabe, die als Aufgabe ausgegliedert wurde, ist nicht wiederherstellbar (409).")
             .BeschreibeKoerper<Teilaufgabenwiederherstellungseingabe>().Produces<Teilaufgabenwiederhergestelltantwort>()
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | teilaufgabe.kennung-ungueltig | teilaufgabe.ungueltig | teilaufgabe.zu-viele")
             .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden")
-            .Fehler(409, "teilaufgabe.kennung-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
+            .Fehler(409, "teilaufgabe.kennung-vergeben | teilaufgabe.ausgegliedert").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
     }
 
     private static async Task<IResult> LegeAnAsync(HttpContext kontext, string guid, TeilaufgabeAnlegen anlegen)
@@ -209,7 +209,7 @@ internal static class Teilaufgabenendpunkt
     }
 
     // Inhaltstyp vor Größe vor gültigem Unicode (ADR-0052): bis hierher hängt nichts von der Aufgabe ab.
-    private static async Task<Koerperlesung> LiesKoerperAsync(HttpContext kontext)
+    internal static async Task<Koerperlesung> LiesKoerperAsync(HttpContext kontext, int hoechstgroesseInByte = HoechstgroesseInByte)
     {
         var anfrage = kontext.Request;
         var istJson = Jsonanfrage.IstJson(anfrage.ContentType);
@@ -218,7 +218,7 @@ internal static class Teilaufgabenendpunkt
             return Koerperlesung.Abgewiesen(WeiseAb(kontext, 415, "anfrage.kein-json"));
         }
 
-        var bytes = await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted, HoechstgroesseInByte);
+        var bytes = await Jsonanfrage.LiesBegrenztAsync(anfrage, kontext.RequestAborted, hoechstgroesseInByte);
 
         if (bytes is null)
         {
@@ -249,6 +249,7 @@ internal static class Teilaufgabenendpunkt
         Teilaufgabenergebnis.TeilaufgabeNichtGefunden fehlt => WeiseAb(kontext, 404, "teilaufgabe.nicht-gefunden", fehlt.Aufgabe),
         Teilaufgabenergebnis.KennungVergeben vergeben => WeiseAb(kontext, 409, "teilaufgabe.kennung-vergeben", vergeben.Aufgabe),
         Teilaufgabenergebnis.StandVeraltet veraltet => WeiseAb(kontext, 409, "teilaufgabe.veraltet", veraltet.Aufgabe),
+        Teilaufgabenergebnis.Ausgegliedert ausgegliedert => WeiseAb(kontext, 409, "teilaufgabe.ausgegliedert", ausgegliedert.Aufgabe),
         _ => throw new InvalidOperationException("Unbekannter Ausgang beim Pflegen einer Teilaufgabe.")
     };
 
@@ -277,7 +278,7 @@ internal static class Teilaufgabenendpunkt
     }
 
     // Die Kennung der Aufgabe steht nur in der Zeile, wenn der Benutzer die Aufgabe sehen darf.
-    private static IResult WeiseAb(HttpContext kontext, int status, string grund, Aufgabenkennung? sichtbar = null)
+    internal static IResult WeiseAb(HttpContext kontext, int status, string grund, Aufgabenkennung? sichtbar = null)
     {
         if (sichtbar is not null)
         {
@@ -297,7 +298,7 @@ internal static class Teilaufgabenendpunkt
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
-    private sealed record Koerperlesung(byte[]? Bytes, IResult? Abweisung)
+    internal sealed record Koerperlesung(byte[]? Bytes, IResult? Abweisung)
     {
         public static Koerperlesung Abgewiesen(IResult abweisung) => new(null, abweisung);
     }
