@@ -9,8 +9,6 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
 [Category("Akzeptanz")]
 public class VerwaisteBoardsInDerListeApiTests
 {
-    private static readonly string[] AlleBoardsTitel = [Personenverzeichnis.Altsystem, Personenverzeichnis.Archiv, Personenverzeichnis.Entwicklung];
-
     // Kriterium 1 und Kontrolle K6, O6, O8, O16: nur `al` trägt das Feld; es nennt Kurzname und Titel, in Titelreihenfolge, ohne „Entwicklung“.
     [TestCase("")]
     [TestCase("?filter=stillgelegte")]
