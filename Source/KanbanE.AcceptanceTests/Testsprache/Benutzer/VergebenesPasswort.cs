@@ -99,7 +99,9 @@ internal sealed partial class VergebenesPasswort(
     {
         var mitBoard = muster.Replace("{slug}", Boardslug, StringComparison.Ordinal);
         var mitRest = mitBoard.Replace("{**rest}", "gibt-es-nicht", StringComparison.Ordinal);
-        return Regex.Replace(mitRest, @"\{[^}]+\}", "beispiel");
+        // Eine Ganzzahl-Einschränkung braucht eine Zahl: „beispiel“ träfe den Weg nicht, sondern den Fangweg `* /api/{**rest}`.
+        var mitZahl = Regex.Replace(mitRest, @"\{[^}:]+:int\}", "1");
+        return Regex.Replace(mitZahl, @"\{[^}]+\}", "beispiel");
     }
 
     public static IReadOnlyList<string> MethodenFuer(Weg weg) => weg.Methode == "*" ? ["GET", "POST", "PUT", "DELETE"] : [weg.Methode];
