@@ -53,6 +53,7 @@
     "KanbanE.AcceptanceTests.Testumgebung.FreierPortTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 0.13, "tests": 6},
     "KanbanE.AcceptanceTests.Testumgebung.TestdatenbankLebenszyklusTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 11.0, "tests": 3},
     "KanbanE.AcceptanceTests.Testumgebung.TestdatenbankLoeschwacheTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 0.1, "tests": 7},
+    "KanbanE.AcceptanceTests.Testfaelle.Oberflaeche.FeldansichtenInventarTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 0.016416, "tests": 2},
     "KanbanE.AcceptanceTests.Testfaelle.Oberflaeche.TastenregisterTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 7.3004978, "tests": 12},
     "KanbanE.AcceptanceTests.Testfaelle.Protokoll.ProtokollSchreibenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 45.8017248, "tests": 21},
     "KanbanE.AcceptanceTests.Testfaelle.Start.StartVerweigernTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 34.656972, "tests": 8},

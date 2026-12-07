@@ -43,7 +43,7 @@ def _validiere_regeln(daten: dict, zeilen: list[str]) -> None:
         if not isinstance(wert, list) or any(not isinstance(x, str) or not x for x in wert):
             fehler(nummer, f"{key!r} erwartet eine Liste nichtleerer Texte")
 
-    schluessel(daten, {"budget", "alias", "hilfsordner", "kern", "themen", "regeln"})
+    schluessel(daten, {"budget", "alias", "hilfsordner", "kern", "waechter", "themen", "regeln"})
     if type(daten.get("budget")) is not int or daten["budget"] <= 0:
         fehler(1, "budget muss eine positive ganze Sekundenzahl sein")
     for name in ("alias", "hilfsordner", "kern", "themen"):
@@ -54,6 +54,13 @@ def _validiere_regeln(daten: dict, zeilen: list[str]) -> None:
     textliste(daten["kern"], "akzeptanz", 1)
     if not daten["kern"].get("akzeptanz"):
         fehler(1, "Kern ohne Rauchtest")
+    waechter = daten.get("waechter", {})
+    if not isinstance(waechter, dict):
+        fehler(1, "waechter muss eine Tabelle sein")
+    for klasse in waechter:
+        textliste(waechter, klasse, 1)
+        if not waechter[klasse]:
+            fehler(1, f"Wächter ohne Pfadmuster: {klasse}")
     for ort in daten["hilfsordner"]:
         textliste(daten["hilfsordner"], ort, 1)
     for alias, thema in daten["alias"].items():
@@ -112,6 +119,11 @@ def ausdrueckliche_regel(pfad: str, regeln: dict) -> dict | None:
     return next((r for r in regeln["regeln"] if passt(pfad, r["muster"])), None)
 
 
+def pfadwaechter(pfad: str, regeln: dict) -> tuple[str, ...]:
+    return tuple(klasse for klasse, pfadmuster in regeln.get("waechter", {}).items()
+                 if any(passt(pfad, muster) for muster in pfadmuster))
+
+
 def wirkung(pfad: str, regeln: dict) -> Wirkung:
     regel = ausdrueckliche_regel(pfad, regeln)
     if regel is not None:
@@ -158,6 +170,9 @@ def pruefen(wurzel: Path, regeln: dict, klassen: list[Testklasse],
     for muster in regeln["kern"]["akzeptanz"]:
         if not any(k.ebene == "akzeptanz" and klassenmuster(k, muster) for k in klassen):
             fehler.append(f"Rauchtest ohne Treffer: {muster}")
+    for muster in regeln.get("waechter", {}):
+        if not any(klassenmuster(k, muster) for k in klassen):
+            fehler.append(f"Wächter ohne Treffer: {muster}")
     for regel in regeln["regeln"]:
         for muster in regel.get("direkt", []):
             if not any(klassenmuster(k, muster) for k in klassen):

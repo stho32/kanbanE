@@ -6,6 +6,7 @@
 # [alias]       Ordner unter Source/KanbanE.Web, der als anderes Thema zählt.
 # [hilfsordner] Ordner je Testprojekt/Quellprojekt, die kein Thema sind.
 # [kern]        akzeptanz: Rauchtest-Klassen, die immer laufen (zusätzlich alle Einheitstests).
+# [waechter]    Testklasse = Pfadmuster; zusätzlich zur ersten passenden Regel, unkappbar (Rang 0).
 # [themen.X]    leit  = Klassen, die das Thema bei Stichproben und Zug vertreten (Name oder Muster)
 #               zieht = Themen, deren Integration und Leitklassen mitlaufen (Rang 4)
 # [[regeln]]    Regel für Dateien außerhalb der Ordner-Zuordnung; die erste passende gewinnt.
@@ -33,6 +34,13 @@ Strom = "Ereignisse"
 
 [kern]
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
+
+[waechter]
+FeldansichtenInventarTests = [
+    "Source/KanbanE.Web/wwwroot/**/*.js",
+    "Source/KanbanE.Web/wwwroot/**/*.html",
+    "Source/KanbanE.Web/wwwroot/**/*.mjs",
+]
 
 [themen.Api]
 leit = ["BeschreibungspruefungTests"]

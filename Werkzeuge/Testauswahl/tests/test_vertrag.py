@@ -42,6 +42,24 @@ FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", 
 
 
 class FallbuchTests(unittest.TestCase):
+    def test_feldinventar_bleibt_fuer_alle_markup_und_skriptquellen_im_budget(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        wurzel = PROJEKT / "Source/KanbanE.Web/wwwroot"
+        felderweiterungen = {".js", ".html", ".mjs"}
+        bestand = [pfad.relative_to(wurzel) for pfad in wurzel.rglob("*")
+                   if pfad.is_file() and pfad.suffix in felderweiterungen]
+        neue_dateien = ["neues-feld.js", "neue-maske.html", "unterordner/neues-feld.mjs"]
+        for datei in [*bestand, *neue_dateien, "neuer-stil.css"]:
+            with self.subTest(datei=datei):
+                pfad = (wurzel / datei).relative_to(PROJEKT).as_posix()
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflichtklassen = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"]
+                                  if k["rang"] == 0}
+                self.assertEqual("FeldansichtenInventarTests" in pflichtklassen,
+                                 Path(datei).suffix in felderweiterungen)
+
     def test_zustaendigenauswahl_wird_auch_ohne_geaenderte_testklasse_gewaehlt(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

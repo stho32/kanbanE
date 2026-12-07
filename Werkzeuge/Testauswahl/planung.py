@@ -4,7 +4,7 @@ import math
 
 from .klassen import Testklasse
 from .lpt import kontention_aus, projektworker, schaetze
-from .zuordnung import Wirkung, klassenmuster, leitklassen, wirkung
+from .zuordnung import Wirkung, klassenmuster, leitklassen, pfadwaechter, wirkung
 
 
 def auswahl(pfade: Iterable[str], klassen: list[Testklasse], regeln: dict, zeiten: dict,
@@ -48,7 +48,10 @@ def _kandidaten(pfade: list[str], klassen: list[Testklasse],
             anbieten(klasse, 0, f"Testdatei im Diff: {pfad}")
             flaechen.add(klasse.flaeche)
         gezogen = regeln["themen"].get(folge.thema, {}).get("zieht", [])
+        waechter = pfadwaechter(pfad, regeln)
         for klasse in klassen:
+            if any(klassenmuster(klasse, muster) for muster in waechter):
+                anbieten(klasse, 0, f"Pfadwächter: {pfad}")
             treffer = _rang(klasse, folge, flaechen or {folge.flaeche}, gezogen, leit)
             if treffer is not None:
                 rang, grund = treffer
