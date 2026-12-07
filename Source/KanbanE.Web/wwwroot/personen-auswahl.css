@@ -10,3 +10,4 @@
 .personen-auswahl-liste:not([hidden]) + .personen-auswahl-status:not(:empty){border-top:0}
 .personen-auswahl-esc{display:block;color:var(--kd-muted);font-size:11px}
 .personen-auswahl-esc[hidden]{display:none}
+.personen-auswahl-schon{grid-column:1/-1;color:var(--kd-accent-ink);font-size:11px}

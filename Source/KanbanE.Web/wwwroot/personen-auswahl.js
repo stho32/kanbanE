@@ -3,7 +3,17 @@
 
   const kanbanE = window.kanbanE;
 
-  function binde({ feldDomElement, listeDomElement, statusDomElement, escHinweisDomElement, beiAbmeldung, beiWahl }) {
+  const SUCHE_FEHLT_KOMMAFELD = "Die Suche ist gerade nicht erreichbar. Du kannst bekannte Kürzel trotzdem eingeben.";
+  const SUCHE_FEHLT_EINZELN = "Die Suche ist gerade nicht erreichbar. Versuche es erneut.";
+  const HOECHSTLAENGE = 64;
+  const SCHON_ZUSTAENDIG = "schon zuständig";
+
+  // Zwei Modi (R00096): „kommafeld“ (Vorgabe, Dialog „Neue Aufgabe“) wählt ins Kommafeld und sucht am Cursor; „einzeln“ (Aufgabenfenster)
+  // durchsucht das ganze Feld und übernimmt je Wahl genau eine Person: das Feld leert sich und beiWahl(person) bekommt den Treffer. Bloßer
+  // Text setzt niemanden. istSchonZustaendig(kuerzel) kennzeichnet Treffer („schon zuständig“); die Wahl bleibt möglich.
+  function binde({ feldDomElement, listeDomElement, statusDomElement, escHinweisDomElement, beiAbmeldung, beiWahl, modus = "kommafeld",
+    istSchonZustaendig = function () { return false; } }) {
+    const istEinzeln = modus === "einzeln";
     const suche = kanbanE.personenAuswahlsuche.binde(zeigeSuchantwort);
     let suchtImFeld = false;
     let suchstueck = null;
@@ -80,6 +90,12 @@
 
     function liesSuchstueck() {
       const istSchreibbar = !feldDomElement.readOnly && document.activeElement === feldDomElement;
+      if (istEinzeln) {
+        if (!suchtImFeld || !istSchreibbar) {
+          return null;
+        }
+        return ganzesFeld(feldDomElement.value);
+      }
       const cursor = feldDomElement.selectionStart;
       if (!suchtImFeld || !istSchreibbar || cursor !== feldDomElement.selectionEnd) {
         return null;
@@ -97,13 +113,16 @@
         return;
       }
       if (antwort.status !== 200 || !Array.isArray(antwort.inhalt.treffer)) {
-        statusDomElement.textContent = "Die Suche ist gerade nicht erreichbar. Du kannst bekannte Kürzel trotzdem eingeben.";
+        statusDomElement.textContent = SUCHE_FEHLT_KOMMAFELD;
+        if (istEinzeln) {
+          statusDomElement.textContent = SUCHE_FEHLT_EINZELN;
+        }
         return;
       }
 
       treffer = antwort.inhalt.treffer;
       listeDomElement.replaceChildren(...treffer.map(function (person, stelle) {
-        return baueOption(listeDomElement.id, person, stelle);
+        return baueOption(listeDomElement.id, person, stelle, istEinzeln && istSchonZustaendig(person.kuerzel));
       }));
       setzeListeSichtbar(treffer.length > 0);
       statusDomElement.textContent = suchstatus(treffer.length, antwort.inhalt.mehr);
@@ -167,6 +186,15 @@
         return;
       }
 
+      if (istEinzeln) {
+        const person = treffer[stelle];
+        setzeZurueck();
+        feldDomElement.value = "";
+        beiWahl(person);
+        feldDomElement.focus();
+        return;
+      }
+
       const wahl = kanbanE.kuerzelstueck.ersetze(feldDomElement.value, suchstueck, treffer[stelle].kuerzel);
       setzeZurueck();
       feldDomElement.value = wahl.text;
@@ -190,7 +218,25 @@
       feldDomElement.setAttribute("aria-expanded", String(sichtbar));
     }
 
-    return { setzeZurueck: setzeZurueck, istOffen: istOffen };
+    // Eine fremde Änderung kann eine Person zuständig gemacht haben, während die Liste offen ist: die Kennzeichnung folgt, die Liste bleibt.
+    function kennzeichne() {
+      treffer.forEach(function (person, stelle) {
+        const optionDomElement = listeDomElement.children.item(stelle);
+        if (optionDomElement !== null) {
+          kennzeichneOption(optionDomElement, person, istEinzeln && istSchonZustaendig(person.kuerzel));
+        }
+      });
+    }
+
+    return { setzeZurueck: setzeZurueck, istOffen: istOffen, kennzeichne: kennzeichne };
+  }
+
+  function ganzesFeld(wert) {
+    const text = wert.trim();
+    if (text.length === 0 || text.length > HOECHSTLAENGE) {
+      return null;
+    }
+    return { text: text, anfang: 0, ende: wert.length };
   }
 
   function hatModifikator(ereignis) {
@@ -214,14 +260,13 @@
     return anzahl + " Treffer.";
   }
 
-  function baueOption(listeId, person, stelle) {
+  function baueOption(listeId, person, stelle, istSchon) {
     const art = lesbareArt(person);
     const optionDomElement = document.createElement("li");
     optionDomElement.id = listeId + "-" + stelle;
     optionDomElement.dataset.treffer = String(stelle);
     optionDomElement.setAttribute("role", "option");
     optionDomElement.setAttribute("aria-selected", "false");
-    optionDomElement.setAttribute("aria-label", [person.name, person.kuerzel, art].join(", "));
     optionDomElement.append(
       baueOptionsteil("bdi", "", person.name),
       baueOptionsteil("span", "", " · "),
@@ -229,7 +274,26 @@
       baueOptionsteil("span", "", " · "),
       baueOptionsteil("span", "personen-auswahl-art", art)
     );
+    kennzeichneOption(optionDomElement, person, istSchon);
     return optionDomElement;
+  }
+
+  // „schon zuständig“ steht als Text hinter der Art und im zugänglichen Namen; fehlt die Kennzeichnung, ist die Option wie im Kommafeld.
+  function kennzeichneOption(optionDomElement, person, istSchon) {
+    const art = lesbareArt(person);
+    const bisher = optionDomElement.querySelector(".personen-auswahl-schon");
+    if (bisher !== null) {
+      bisher.previousSibling.remove();
+      bisher.remove();
+    }
+
+    const namensteile = [person.name, person.kuerzel, art];
+    if (istSchon) {
+      namensteile.push(SCHON_ZUSTAENDIG);
+      optionDomElement.append(" ", baueOptionsteil("span", "personen-auswahl-schon", SCHON_ZUSTAENDIG));
+    }
+
+    optionDomElement.setAttribute("aria-label", namensteile.join(", "));
   }
 
   function baueOptionsteil(tag, klasse, text) {
