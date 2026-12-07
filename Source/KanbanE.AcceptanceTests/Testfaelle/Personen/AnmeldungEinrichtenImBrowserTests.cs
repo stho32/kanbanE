@@ -1,4 +1,6 @@
+using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Personen;
+using KanbanE.AcceptanceTests.Treiber;
 using static Microsoft.Playwright.Assertions;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Personen;
@@ -223,6 +225,74 @@ public sealed class AnmeldungEinrichtenImBrowserTests
         {
             await Expect(browser.Personen.AnmeldungDerZeile("k1")).ToContainTextAsync("mit");
         }
+    }
+
+    [Test]
+    public async Task O9_Wenn_der_Server_jeden_Code_der_Beschreibung_des_Wegs_antwortet_dann_steht_im_Dialog_ein_Text_mit_Wortlaut_und_ein_unbekannter_Code_mit_seinem_Code()
+    {
+        await using var welt = await AnmeldungEinrichten.GegebenDerAbgebildeteMenschPkAsync();
+        var dokument = await new BeschreibungApi(welt.Instanz).DokumentAsync();
+        var antworten = dokument.GetProperty("paths").GetProperty("/api/personen/{kuerzel}/anmeldung").GetProperty("post").GetProperty("responses");
+        var faelle = new List<(int Status, string Code)>();
+        foreach (var antwort in antworten.EnumerateObject().Where(eintrag => eintrag.Name is not ("201" or "401")))
+        {
+            var beschreibung = antwort.Value.GetProperty("description").GetString() ?? "";
+            // passwort.wechsel-erforderlich fängt die Seite selbst ab (seite.frage führt zur Pflichtseite, Prüfliste Oberfläche); der Dialog zeigt es nie.
+            faelle.AddRange(beschreibung.Split(" | ").Where(code => code != "passwort.wechsel-erforderlich").Select(code => (int.Parse(antwort.Name, System.Globalization.CultureInfo.InvariantCulture), code)));
+        }
+
+        Assert.That(faelle.Select(fall => fall.Code), Is.SupersetOf(new[]
+        {
+            "anfrage.ungueltig", "anmeldename.ungueltig", "passwort.zu-kurz", "passwort.zu-lang", "recht.fehlt", "person.unbekannt", "person.ist-agent",
+            "person.hat-benutzer", "benutzer.geloescht", "person.stillgelegt", "benutzer.anmeldename-vergeben", "anfrage.zu-gross", "anfrage.kein-json"
+        }), "Positivkontrolle: die Beschreibung nennt die Codes des Wegs");
+        faelle.Add((409, "noch.unbekannt"));
+        await using var browser = await welt.ImBrowserAsync(true);
+        var dialog = browser.Einrichten;
+        var meldungsstellen = dialog.Dialog.Locator("#einrichten-meldung:not([hidden]), #einrichten-anmeldename-fehler:not([hidden]), #einrichten-passwort-fehler:not([hidden])");
+
+        foreach (var (status, code) in faelle)
+        {
+            await dialog.BeantworteAsync(status, $$"""{"fehler":"{{code}}"}""");
+            await dialog.OeffneAsync("k1");
+            await dialog.FuelleAusAsync("kname", AnmeldungEinrichten.Erstpasswort);
+            await dialog.EinrichtenKnopf.ClickAsync();
+
+            try
+            {
+                await Expect(meldungsstellen).ToHaveCountAsync(1);
+            }
+            catch (Microsoft.Playwright.PlaywrightException fehler)
+            {
+                throw new AssertionException($"{status} {code}: {fehler.Message}");
+            }
+
+            var text = (await meldungsstellen.InnerTextAsync()).Trim();
+            Assert.That(text, Is.Not.Empty, $"{status} {code}: nie leer");
+            Assert.That(text, Does.Not.Contain("undefined").And.Not.Contain("null"), $"{status} {code}");
+            if (code == "noch.unbekannt")
+            {
+                Assert.That(text, Does.Contain("Fehlercode: noch.unbekannt"), "ein unbekannter Code steht mit seinem Code im Dialog");
+            }
+            else
+            {
+                Assert.That(text, Does.Not.Contain("Fehlercode:"), $"{status} {code}: jeder beschriebene Code hat einen eigenen Wortlaut");
+            }
+
+            Assert.That(await dialog.Passwort.InputValueAsync(), Is.EqualTo(AnmeldungEinrichten.Erstpasswort), $"{status} {code}: die Eingaben bleiben");
+            await dialog.AbbrechenKnopf.ClickAsync();
+            await Expect(dialog.Dialog).ToBeHiddenAsync();
+            await dialog.EntferneRoutenAsync();
+        }
+
+        await dialog.BeantworteAsync(401, """{"fehler":"anmeldung.erforderlich"}""");
+        await dialog.OeffneAsync("k1");
+        await dialog.FuelleAusAsync("kname", AnmeldungEinrichten.Erstpasswort);
+        await dialog.EinrichtenKnopf.ClickAsync();
+        await Expect(dialog.Dialog).ToBeHiddenAsync();
+        await Expect(browser.Personen.Anmeldeseite).ToBeVisibleAsync();
+        Assert.That(await dialog.Passwort.InputValueAsync(), Is.Empty, "401: das Erstpasswort ist mit dem Dialog weg");
+        Assert.That(await welt.AnzahlBenutzerzeilenAsync("k1"), Is.Zero, "keine Antwort war echt: nichts geschrieben");
     }
 
     [Test]
