@@ -28,6 +28,7 @@ Der Baustein liefert einer berechtigten Person das ganze Bild einer Aufgabe in e
 - eingehend: `AufgabeLesen.AusfuehrenAsync(AngemeldeterBenutzer, guid, ct)` → `Gelesen(Aufgabenbild) | NichtGefunden` aus `GET /api/aufgaben/{guid}` (dünner Adapter in `KanbanE.Web/Aufgaben/`, `400 aufgabe.ungueltig` für eine Nicht-GUID schon an der Tür)
 - ausgehend: Lese-Repository im Topic über [A00005 Datenzugriff](A00005-datenzugriff.md): `Aufgabe`, `AufgabeBeschreibung`, `AufgabeLabel`, `AufgabeZustaendige`, `Klasse`, `Platz` mit Spalte und Board; ein Lauf mit fester Zahl von Abfragen, unabhängig von der Zahl der Boards und Labels
 - ausgehend: Sichtbarkeit über [A00015 Rechte](A00015-rechte.md) — sichtbar, wenn der Benutzer mindestens ein Board der Aufgabe sieht oder Superadmin ist; die Antwort nennt nur sichtbare Boards
+- Soll (I0106): `zustaendige: [{kuerzel, name, stillgelegt}]` — `stillgelegt` (Wahrheitswert) kommt mit I0106 dazu, damit das Fenster eine stillgelegte Zuständige als solche zeigt und weiter entfernbar macht; additiv, bestehende Leser ignorieren es; kein weiterer Personenwert (Art, Anmeldung) in dieser Antwort
 - ausgehend: `ansichten` als Rechenregel im Interactor (immer `inhalt`, `zeiten`, `details`, `verlauf`; `kosten`, `commits`, `laeufe` erst mit ihren Daten und ihren Karten)
 
 ## Abhaengigkeiten
