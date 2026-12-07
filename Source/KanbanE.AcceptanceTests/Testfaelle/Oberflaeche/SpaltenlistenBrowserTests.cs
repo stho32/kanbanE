@@ -38,7 +38,6 @@ public sealed class SpaltenlistenBrowserTests
         await SpaltenlistenAbtastung.PruefeAufJederBreiteAsync(browser, Spaltenlistenart.Verlauf, ["Zeit", "Art", "Durch"], "Passwort neu gesetzt");
     }
 
-    // Erwartet rot vor B0713: Unter 600 px fehlen alle fünf Köpfe im Zugänglichkeitsbaum.
     [Test]
     public async Task Wenn_die_Berechtigten_umgebrochen_und_nach_Stufenwechsel_neu_gezeichnet_werden_dann_behalten_sie_ihre_Spalten()
     {

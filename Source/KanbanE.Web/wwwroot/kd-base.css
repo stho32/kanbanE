@@ -33,6 +33,15 @@ svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke
 .leiste{flex:none;display:flex;align-items:center;gap:var(--kd-s3);padding:6px var(--kd-s4);border-bottom:1px solid var(--kd-line);background:var(--kd-surface)}
 .leiste .rechts{margin-left:auto;display:flex;gap:var(--kd-s3);align-items:center}
 
+@media (width < 600px){
+  [role=table]:has(.spaltenkopf-nur-vorgelesen){position:relative}
+  /* Die Karten zeigen ihre Feldnamen; im Zugänglichkeitsbaum bleiben die Spaltenköpfe der Tabelle. */
+  [role=table] .spaltenkopf-nur-vorgelesen[role=row]{
+    position:absolute;inset-block-start:0;inset-inline-start:0;inline-size:1px;block-size:1px;min-block-size:0;
+    margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
+}
+
 .api-beschreibung{background:var(--kd-surface)}
 .api-beschreibung main{padding:var(--kd-s4)}
 .api-beschreibung :is(h1,h2,h3){overflow-wrap:anywhere}

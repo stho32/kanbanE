@@ -260,7 +260,7 @@
     const fokus = merkeFokusInDerListe();
     const administratoren = kontext.liste.filter(eintrag => eintrag.stufe === "administrator").length;
     const kopfDomElement = document.createElement("div");
-    kopfDomElement.className = "rechte-zeile rechte-spalten";
+    kopfDomElement.className = "rechte-zeile rechte-spalten spaltenkopf-nur-vorgelesen";
     kopfDomElement.setAttribute("role", "row");
     for (const titel of ["Name", "Kürzel", "Stufe", "Seit", "Aktion"]) {
       const zelleDomElement = document.createElement("span");

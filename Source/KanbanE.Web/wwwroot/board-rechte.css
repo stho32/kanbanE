@@ -43,7 +43,6 @@
 }
 
 @media (width < 600px){
-  .rechte-spalten{display:none}
   .rechte-zeile{grid-template-columns:minmax(0,1fr);gap:var(--kd-s2);padding:var(--kd-s3) 0}
   .rechte-feldname{display:inline;color:var(--kd-muted);font-size:12px;margin-inline-end:var(--kd-s2)}
   .rechte-stufenwahl label,.rechte-werkzeuge .btn,.rechte-aktion .btn{min-block-size:48px}
