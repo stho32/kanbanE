@@ -150,3 +150,9 @@ Auslöser ist die Regel „eine Regel in zwei Sprachen“: Browser und Server le
 - Verworfene Alternativen: die Spannen per Anfrage vom Server holen (eine Anfrage mehr beim Öffnen, für zwei feste Zahlen); Adresswerte ungeprüft an den Server senden und bei 400 auf die Vorgabe gehen (eine Fehlanfrage je Lesezeichen und flackernde Ansicht).
 - Bewusst außerhalb: der Board-Umschalter (sein Suchtext steht nicht in der Adresse); NFC und `Cf` im Suchtext (I0218).
 - Herkunft: Karte #196; Labels `architektur` (eine Regel in zwei Sprachen), `fehlerpfad` (ungültige Adresswerte fallen auf die Vorgabe zurück, Hinweis hinter der letzten Seite bei neuen Grenzwerten).
+
+## Ergänzungen
+
+| Datum | Ergänzung | Grund |
+|---|---|---|
+| 2026-12-07 | **Ersetzt K1 und US-1 im Punkt der Adresse.** Die Seite mit Hinweis „Seite N gibt es nicht. Es gibt M Seiten.“ ist `#/benutzer?seite=…`, nicht `#/personen?seite=…`. Gegeben 45 Personen und `mi`, wenn sie `#/benutzer?seite=2147483647` bzw. `?seite=1001` öffnet, dann fragt die Seite genau diese Seite an und zeigt „Seite 2147483647 gibt es nicht. Es gibt 2 Seiten.“ bzw. „Seite 1001 gibt es nicht. Es gibt 2 Seiten.“; `?seite=2147483648`, `?seite=01`, `?seite=%2B1` → Seite 1 mit Liste, ohne Fehlerseite. Das Szenario in US-1 gilt mit `#/benutzer?seite=1001` und `#/benutzer?seite=01`. Eine Adresse `#/personen` mit Seitenzahl leitet nach R00093 auf `#/benutzer` um und trägt die Seite mit; dieser Weg ist eine Zusatzprobe, kein Ersatz. Die Zeile „dasselbe auf Benutzer für den Superadmin“ in K1 entfällt, weil die Seite jetzt eine ist. Wortlaut oben bleibt als Herkunft stehen. | R00093 (neuer, I0232 ff.) vereint „Personen“ und „Benutzer“ auf `#/benutzer`; `#/personen` ohne Seitenzahl leitet um, K1 war dort nicht erfüllbar (Planerbericht 196-planer-2, PO-Entscheidung #196 vom 2026-12-07) |
