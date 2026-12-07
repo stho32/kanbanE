@@ -68,7 +68,8 @@ public sealed class AufgabeZustaendigeAendernTests
     public async Task K2_P3_P4_Wenn_die_Form_ungueltig_ist_dann_weist_der_Interactor_vor_der_Datenbank_ab_in_beiden_Richtungen()
     {
         var nieErreicht = new AufgabeZustaendigeAendern(UnerreichbareDatenbank, TimeProvider.System, new LeererEreignisverteiler());
-        var benutzer = (await Zustaendigewelt.AnlegenAsync()).Mi;
+        await using var welt = await Zustaendigewelt.AnlegenAsync();
+        var benutzer = welt.Mi;
         var ungueltig = new[]
         {
             "MI", "Mi", "ENTW", "Entw", "abcdefghi", "a-", "-a", "_x", "a.b", "", " ", "entw ", " entw", "entw\t", "entw\n", "entw\r\n", "entw ", "entw​",
