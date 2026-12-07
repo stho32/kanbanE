@@ -596,6 +596,25 @@ public sealed class TeilaufgabenEntfernenImBrowserTests
     }
 
     [Test]
+    public async Task K12_Wenn_mi_beim_Warten_im_Feld_tippt_dann_nimmt_die_Meldung_den_Fokus_nicht_und_der_Text_bleibt()
+    {
+        await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
+        await LegeAnAsync(fall, "A", "B", "C");
+        await using var seite = await fall.GegebenMiImBrowserAsync(AufgabeLesen.Fensteradresse(fall.Rechnung), "board");
+        var liste = seite.Teilaufgaben;
+        await liste.ZeigtZeilenAsync("A", "B", "C");
+        await liste.BeobachteAsync(1500, (methode, _, _) => Task.FromResult<Teilaufgabenausgang?>(methode == "DELETE" ? Teilaufgabenausgang.Serverfehler : null));
+
+        await liste.WaehleEntfernenAsync("B");
+        await liste.SchreibeAsync("Hallo");
+        await liste.ZeigtMeldungAnZeileAsync("B", NichtBestaetigt);
+
+        await liste.FokusLiegtImFeldAsync();
+        Assert.That(await liste.FeldwertAsync(), Is.EqualTo("Hallo"));
+        await liste.ZeigtKnopfAsync("Erneut versuchen");
+    }
+
+    [Test]
     public async Task K12_Wenn_eine_Zeile_noch_ausstehend_ist_dann_laesst_sie_sich_entfernen_und_das_Entfernen_geht_nach_ihrer_Anlage_mit_Stand_1()
     {
         await using var fall = await AufgabeLesen.GegebenDieTestweltAsync();
