@@ -487,6 +487,22 @@ public sealed class AnmeldungEinrichtenApiTests
         Assert.That(await welt.BenutzerzeileAsync("pk"), Does.StartWith("pkoch|0|1|20"), "die Zeile bleibt, geloescht markiert");
         AnmeldungEinrichten.PruefeAbgewiesen(await welt.RichteEinAsync("pk", "pkoch2", AnmeldungEinrichten.Erstpasswort, welt.Superadmin), 409, "benutzer.geloescht");
         AnmeldungEinrichten.PruefeAbgewiesen(await welt.RichteEinAsync("qa", "pkoch", AnmeldungEinrichten.Erstpasswort, welt.Superadmin), 409, "benutzer.anmeldename-vergeben");
+
+        var listeSa = await welt.SendeAsync(PersonenApi.Liste("?filter=alle&proSeite=100", welt.Superadmin));
+        var pkSa = PersonenApi.Eintraege(listeSa).Single(eintrag => eintrag["kuerzel"].GetString() == "pk");
+        var verwaist = pkSa["anmeldung"].GetProperty("verwaisteBoards");
+        Assert.That((verwaist.ValueKind, verwaist.GetArrayLength()), Is.EqualTo((JsonValueKind.Array, 0)), "Liste: leer, nicht fehlend, nicht null");
+        var miSa = PersonenApi.Eintraege(listeSa).Single(eintrag => eintrag["kuerzel"].GetString() == "mi");
+        Assert.That(miSa["anmeldung"].TryGetProperty("verwaisteBoards", out _), Is.False, "nur bei Gelöschten");
+        var keyDesSuperadmins = await welt.KeyAsync(welt.Superadmin, "f4-liste");
+        foreach (var (cookie, key) in new (string?, string?)[] { (welt.Mi, null), (null, keyDesSuperadmins) })
+        {
+            var liste = await welt.SendeAsync(PersonenApi.Liste("?filter=alle&proSeite=100", cookie, key));
+            var pk = PersonenApi.Eintraege(liste).Single(eintrag => eintrag["kuerzel"].GetString() == "pk");
+            Assert.That(pk.ContainsKey("anmeldung"), Is.False, "ohne Superadmin-Sitzung fehlt der Schlüssel samt verwaisteBoards");
+            Assert.That(liste.Inhalt, Does.Not.Contain("verwaisteBoards"));
+        }
+
         await welt.PruefeInvariantenAsync();
     }
 
