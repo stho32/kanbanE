@@ -215,7 +215,11 @@ internal sealed partial class EigeneKeys(
         Assert.That(wege.All(weg => weg.Text("zugangsgrenze") is "anonym" or "sitzung" or "auch-key"), Is.True);
         var keyWege = wege.Where(weg => weg.Text("zugangsgrenze") == "auch-key")
             .Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}");
-        Assert.That(keyWege, Is.EquivalentTo(new[] { "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche", "* /api/{**rest}" }));
+        Assert.That(keyWege, Is.EquivalentTo(new[]
+        {
+            "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche",
+            "GET /api/anwendungen", "GET /api/anwendungen/{kuerzel}", "GET /api/git-remotes", "* /api/{**rest}"
+        }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);
         Assert.That(adminKey.Status, Is.EqualTo(201));
