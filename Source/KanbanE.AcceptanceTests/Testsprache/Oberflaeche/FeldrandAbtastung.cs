@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testsprache.Anwendungsregister;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Treiber;
 
@@ -7,10 +8,16 @@ internal static class FeldrandAbtastung
 {
     private const string Board = AufgabeLesen.Brett;
     private const string Benutzer = "/#/benutzer";
+    private const string Anwendungen = "/#/instanz/anwendungen";
+    private const string GitRemotes = "/#/instanz/git-remotes";
+    private const string GitRemoteAnlegen = "Git-Remote anlegen";
+    private const string GitRemoteAendern = "Git-Remote ändern";
+    private const string RemoteZuordnungen = "Anwendung: Remote-Zuordnungen";
 
     public static IReadOnlyDictionary<string, string[]> Quelldateien() => new Dictionary<string, string[]>
     {
-        ["index.html"] = ["Anmeldung", "Einrichtung: Superadmin", "Einrichtung: Ablageordner", "Passwortpflicht", "Neue Aufgabe", "Personen"],
+        ["index.html"] = ["Anmeldung", "Einrichtung: Superadmin", "Einrichtung: Ablageordner", "Passwortpflicht", "Neue Aufgabe", "Personen", GitRemoteAnlegen, GitRemoteAendern],
+        ["anwendung-remotes.js"] = [RemoteZuordnungen],
         ["aufgabe-felder.js"] = ["Aufgabenfenster: Titel auf schwarzer Klasse", "Aufgabenfenster: Titel auf weißer Klasse", "Aufgabenfenster: Felder"],
         ["aufgabe-beschreibung.js"] = ["Aufgabenfenster: Beschreibung"],
         ["aufgabe-herkunft.js"] = ["Aufgabenfenster: Herkunft"],
@@ -35,8 +42,13 @@ internal static class FeldrandAbtastung
         yield return new("Klasse anlegen", "/#/instanz/klassen", "#klasse-farbe", "#klasse-neu", "label:has(#klasse-eigen)");
         yield return new("Signale: schmale Navigation", "/#/instanz/signale", "#signale-bereich") { NurSchmal = true };
         yield return new("Signal anlegen", "/#/instanz/signale", "#signal-bezeichnung", "#signal-neu");
-        yield return new("Anwendung anlegen", "/#/instanz/anwendungen", "#anwendung-kuerzel", "#anwendung-neu");
-        yield return new("Anwendungskürzel ändern", "/#/instanz/anwendungen", "#kuerzel-neu", "button[aria-label='Kürzel ändern · kanbanD']");
+        yield return new("Anwendung anlegen", Anwendungen, "#anwendung-kuerzel", "#anwendung-neu");
+        yield return new("Anwendungskürzel ändern", Anwendungen, "#kuerzel-neu", "button[aria-label='Kürzel ändern · kanbanD']");
+        yield return new(GitRemoteAnlegen, GitRemotes, "#git-remote-kuerzel", "#git-remote-neu");
+        yield return new(GitRemoteAendern, GitRemotes, "#git-remote-name",
+            $"#git-remote-zeilen > li[data-kuerzel='{Remotepflege.Gitnas.Kuerzel}'] button[aria-label$=' ändern']");
+        yield return new(RemoteZuordnungen, Anwendungen, "#anwendung-remotes-dialog [data-feld=pfad]",
+            "#anwendung-zeilen > li[data-kuerzel=kd] button[aria-label^='Remotes · ']", "#anwendung-remotes-hinzu");
         yield return new("Board anlegen", Board, "#board-titel", "#board-umschalter", "#board-neu");
         yield return new("Info-Bereich", Board, "#info-feld", "#info-knopf", "#info-bearbeiten");
     }

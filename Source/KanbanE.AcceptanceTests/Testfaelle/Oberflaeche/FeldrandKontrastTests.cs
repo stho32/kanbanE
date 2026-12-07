@@ -1,3 +1,4 @@
+using KanbanE.AcceptanceTests.Testsprache.Anwendungsregister;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Testsprache.Oberflaeche;
@@ -60,6 +61,7 @@ public sealed class FeldrandKontrastTests
         await using (var superadmin = await welt.GegebenDerSuperadminImBrowserAsync(AufgabeLesen.Brett))
         {
             await PruefeUnveraenderteBoardlinienAsync(superadmin.Feldkontrast);
+            await RichteGitRemoteEinAsync(superadmin);
             await TasteWegeAbAsync(superadmin, FeldrandAbtastung.AlsSuperadmin(), befunde);
         }
 
@@ -70,6 +72,14 @@ public sealed class FeldrandKontrastTests
         await mi.PruefePflichtseiteAsync(AnmeldenUndAbmelden.Mi);
         await TasteAnsichtAbAsync("Passwortpflicht", mi.Feldkontrast, befunde);
         Assert.That(befunde, Is.Empty, string.Join(Environment.NewLine, befunde));
+    }
+
+    private static async Task RichteGitRemoteEinAsync(Anmeldeseite superadmin)
+    {
+        var remotes = superadmin.GitRemotes;
+        await remotes.OeffneUeberKontoAsync();
+        await remotes.LegeAnAsync(Remotepflege.Gitnas);
+        await remotes.ErwarteZeilenAsync(Remotepflege.Gitnas);
     }
 
     private static async Task RichteKlassengruendeEinAsync(AufgabeLesen welt)
