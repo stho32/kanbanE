@@ -5,7 +5,7 @@ namespace KanbanE.BL.Benutzer.Anlegen;
 
 public static partial class Benutzerangabenregel
 {
-    private const string AnmeldenameUngueltig = "anmeldename.ungueltig";
+    public const string AnmeldenameUngueltig = "anmeldename.ungueltig";
     private const string KuerzelUngueltig = "kuerzel.ungueltig";
     private const string NameUngueltig = "name.ungueltig";
     private const string PasswortZuKurz = "passwort.zu-kurz";
@@ -13,7 +13,7 @@ public static partial class Benutzerangabenregel
 
     public static Angabenpruefung Pruefe(Benutzerrohangaben roh)
     {
-        var anmeldenameIstGueltig = AsciiMitAlphanumerischemRandBis64().IsMatch(roh.Anmeldename);
+        var anmeldenameIstGueltig = IstAnmeldenameGueltig(roh.Anmeldename);
         if (!anmeldenameIstGueltig)
         {
             return Ungueltig(AnmeldenameUngueltig);
@@ -40,7 +40,10 @@ public static partial class Benutzerangabenregel
         return new Angabenpruefung(new Benutzerangaben(roh.Anmeldename, roh.Kuerzel, name), null);
     }
 
-    private static string? FehlercodeDesPassworts(string passwort)
+    // Dieselbe Regel für „Benutzer anlegen“ und „Anmeldung einrichten“: ein Ort, nie kopiert.
+    public static bool IstAnmeldenameGueltig(string anmeldename) => AsciiMitAlphanumerischemRandBis64().IsMatch(anmeldename);
+
+    public static string? FehlercodeDesPassworts(string passwort)
     {
         var pruefung = Passwortregel.Pruefe(passwort);
         switch (pruefung)
