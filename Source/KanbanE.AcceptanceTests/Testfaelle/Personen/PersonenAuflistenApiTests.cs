@@ -99,10 +99,10 @@ public class PersonenAuflistenApiTests
             ("?art=", "lesen.art-ungueltig"), ("?art=agent,human", "lesen.art-ungueltig"), ("?art=human&art=agent", "lesen.art-ungueltig"),
             ("?art=agent%00", "lesen.art-ungueltig"), ("?art=%D0%B0gent", "lesen.art-ungueltig"), ("?art=all", "lesen.art-ungueltig"),
             ("?art=" + marke, "lesen.art-ungueltig"),
-            ("?seite=0", "lesen.seite-ungueltig"), ("?seite=-1", "lesen.seite-ungueltig"), ("?seite=1001", "lesen.seite-ungueltig"),
+            ("?seite=0", "lesen.seite-ungueltig"), ("?seite=-1", "lesen.seite-ungueltig"),
             ("?seite=1.5", "lesen.seite-ungueltig"), ("?seite=1e1", "lesen.seite-ungueltig"), ("?seite=abc", "lesen.seite-ungueltig"),
             ("?seite=", "lesen.seite-ungueltig"), ("?seite=%201", "lesen.seite-ungueltig"), ("?seite=%2B1", "lesen.seite-ungueltig"),
-            ("?seite=%EF%BC%92", "lesen.seite-ungueltig"), ("?seite=2147483647", "lesen.seite-ungueltig"),
+            ("?seite=%EF%BC%92", "lesen.seite-ungueltig"),
             ("?seite=2147483648", "lesen.seite-ungueltig"), ("?seite=99999999999999999999", "lesen.seite-ungueltig"),
             ("?seite=1&seite=2", "lesen.seite-ungueltig"),
             ("?proSeite=0", "lesen.pro-seite-ungueltig"), ("?proSeite=101", "lesen.pro-seite-ungueltig"), ("?proSeite=abc", "lesen.pro-seite-ungueltig"),
@@ -141,6 +141,46 @@ public class PersonenAuflistenApiTests
         Assert.That(roh.Where(EnthaeltMarke), Is.Empty, "weder Suchtext noch Art stehen im Protokoll");
         Assert.That(verzeichnis.GesendeteAnfragen.Count(anfrage => anfrage.Pfad.Contains(marke, StringComparison.Ordinal)), Is.EqualTo(3),
             "Positivkontrolle: die Marke stand in den gesendeten Anfragen");
+    }
+
+    [Test]
+    public async Task Wenn_eine_spaete_Personenseite_gelesen_wird_dann_gilt_die_ganze_int_Spanne_mit_Key_und_Sitzung()
+    {
+        await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        await verzeichnis.Gegeben45PersonenAsync();
+        var (keyVonMi, _) = await verzeichnis.GegebenKeysVonMiUndDemSuperadminAsync();
+
+        foreach (var seite in new[] { 1001, int.MaxValue })
+        {
+            var mitKey = await verzeichnis.WennMitKeyDieListeGelesenWirdAsync(keyVonMi, $"?seite={seite}");
+            var mitSitzung = await verzeichnis.WennDerSuperadminDieListeLiestAsync($"?seite={seite}");
+            foreach (var antwort in new[] { mitKey, mitSitzung })
+            {
+                Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+                Assert.That(PersonenApi.Eintraege(antwort), Is.Empty);
+                Assert.That(PersonenApi.Zahl(antwort, "gesamt"), Is.EqualTo(45));
+                Assert.That(PersonenApi.Zahl(antwort, "seite"), Is.EqualTo(seite));
+            }
+        }
+
+        (string Abfrage, string Fehler)[] falscheFormen =
+        [
+            ("?seite=2147483648", "seite"),
+            ("?seite=01", "seite"),
+            ("?art=human&art=agent", "art"),
+            ("?filter=agenten&filter=agenten", "filter"),
+            ("?filter=agenten&art=agent", "filter")
+        ];
+        foreach (var (abfrage, fehler) in falscheFormen)
+        {
+            var mitKey = await verzeichnis.WennMitKeyDieListeGelesenWirdAsync(keyVonMi, abfrage);
+            var mitSitzung = await verzeichnis.WennDerSuperadminDieListeLiestAsync(abfrage);
+            foreach (var antwort in new[] { mitKey, mitSitzung })
+            {
+                Assert.That(antwort.Status, Is.EqualTo(400), abfrage);
+                Assert.That(PersonenApi.Fehlercode(antwort), Is.EqualTo($"lesen.{fehler}-ungueltig"), abfrage);
+            }
+        }
     }
 
     [Test]

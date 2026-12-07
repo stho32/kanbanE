@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungen;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Personen;
@@ -32,7 +33,7 @@ internal static class Personenendpunkt
             .Abfrage("filter", "Optional " + string.Join(", ", Personenfiltercodes.Zerlegende.Select(code => $"„{code}“")) +
                 " oder „alle“; die vier Filter zerlegen die Menge (jede Person steht in genau einem), ohne Angabe, leer oder „alle“ gilt alle. " +
                 "Nicht zusammen mit „art“.")
-            .Abfragezahl("seite", "Seitennummer 1 bis 1000 (Vorgabe 1).")
+            .Abfragezahl("seite", "Seitennummer 1 bis 2147483647 (Vorgabe 1).")
             .Abfragezahl("proSeite", "1 bis 100 Personen je Seite (Vorgabe 40).")
             .Produces<Personenlistemitanmeldungantwort>()
             .Fehler(StatusCodes.Status400BadRequest, "lesen.suche-ungueltig | lesen.art-ungueltig | lesen.filter-ungueltig | lesen.seite-ungueltig | lesen.pro-seite-ungueltig");
@@ -55,8 +56,8 @@ internal static class Personenendpunkt
     {
         var abfrage = kontext.Request.Query;
         var aufrufer = Anmeldepflicht.BenutzerAus(kontext);
-        var ergebnis = await personenLesen.AusfuehrenAsync(aufrufer, Lesewert.Aus(abfrage["q"]), Lesewert.Aus(abfrage["art"]), Lesewert.Aus(abfrage["filter"]),
-            Lesewert.Aus(abfrage["seite"]), Lesewert.Aus(abfrage["proSeite"]), kontext.RequestAborted);
+        var ergebnis = await personenLesen.AusfuehrenAsync(aufrufer, Abfragewert.Aus(abfrage["q"]), Abfragewert.Aus(abfrage["art"]),
+            Abfragewert.Aus(abfrage["filter"]), Abfragewert.Aus(abfrage["seite"]), Abfragewert.Aus(abfrage["proSeite"]), kontext.RequestAborted);
         var zugang = Anmeldepflicht.Zugangstext(aufrufer.Zugang);
         return ergebnis switch
         {
@@ -162,7 +163,7 @@ internal static class Personenendpunkt
 
     private static async Task<IResult> SucheAsync(HttpContext kontext, Personensuche personensuche)
     {
-        var ergebnis = await personensuche.SucheAsync(Lesewert.Aus(kontext.Request.Query["q"]), kontext.RequestAborted);
+        var ergebnis = await personensuche.SucheAsync(Abfragewert.Aus(kontext.Request.Query["q"]), kontext.RequestAborted);
         return ergebnis switch
         {
             Personensuchergebnis.Gesucht gesucht => AntworteMitTreffern(gesucht, ZugangAus(kontext)),

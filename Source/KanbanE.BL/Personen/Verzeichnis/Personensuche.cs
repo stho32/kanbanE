@@ -1,3 +1,5 @@
+using KanbanE.BL.Abfragen;
+
 namespace KanbanE.BL.Personen.Verzeichnis;
 
 public sealed class Personensuche(IPersonenverzeichnis verzeichnis)
@@ -5,7 +7,7 @@ public sealed class Personensuche(IPersonenverzeichnis verzeichnis)
     private const int HoechsteTrefferzahl = 20;
     private const int KleinsteSuchlaenge = 1;
 
-    public async Task<Personensuchergebnis> SucheAsync(Lesewert q, CancellationToken ct)
+    public async Task<Personensuchergebnis> SucheAsync(Abfragewert q, CancellationToken ct)
     {
         var suchtext = PruefeSuchtext(q);
         if (suchtext is null)
@@ -17,7 +19,7 @@ public sealed class Personensuche(IPersonenverzeichnis verzeichnis)
         return BildeErgebnis(gelesen);
     }
 
-    private static string? PruefeSuchtext(Lesewert q)
+    private static string? PruefeSuchtext(Abfragewert q)
     {
         var istGenauEinWert = !q.KommtMehrfach && q.Text is not null;
         if (!istGenauEinWert)

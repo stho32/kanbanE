@@ -1,9 +1,11 @@
+using KanbanE.BL.Abfragen;
+
 namespace KanbanE.BL.Personen.Verzeichnis;
 
 public sealed class PersonenLesen(IPersonenverzeichnis verzeichnis)
 {
     // Der Suchbereich hat keinen Vorgabewert: wer liest, nennt ausdrücklich, ob der Suchtext auch den Anmeldenamen trifft.
-    public async Task<Personenleseergebnis> AusfuehrenAsync(Lesewert q, Lesewert art, Lesewert filter, Lesewert seite, Lesewert proSeite, Suchbereich suchbereich,
+    public async Task<Personenleseergebnis> AusfuehrenAsync(Abfragewert q, Abfragewert art, Abfragewert filter, Abfragewert seite, Abfragewert proSeite, Suchbereich suchbereich,
         CancellationToken ct)
     {
         var pruefung = Personenlistenpruefung.Pruefe(q, art, filter, seite, proSeite);

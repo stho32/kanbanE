@@ -1,7 +1,7 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Anwendungsregister;
 using KanbanE.BL.Anwendungsregister.Kuerzelwechsel;
 using KanbanE.BL.Benutzer;
-using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -42,7 +42,7 @@ internal sealed class Anwendungskuerzelendpunkt(AnwendungskuerzelAendern interac
             return Abweisen(kontext, 403, KeinRecht);
         }
 
-        var neu = Lesewert.Aus(kontext.Request.Query[FeldNeu]);
+        var neu = Abfragewert.Aus(kontext.Request.Query[FeldNeu]);
         if (neu.Text is not string neuesKuerzel)
         {
             return Abweisen(kontext, 400, "anfrage.ungueltig");

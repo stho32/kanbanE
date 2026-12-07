@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.BL.Personen.Zustand;
@@ -74,13 +75,13 @@ public sealed class PersonenLesenTests
         Assert.That(verzeichnis.Lesezugriffe, Is.Zero);
     }
 
-    private static Lesewert Wert(string? text)
+    private static Abfragewert Wert(string? text)
     {
         if (text is null)
         {
-            return Lesewert.Aus([]);
+            return Abfragewert.Aus([]);
         }
 
-        return Lesewert.Aus([text]);
+        return Abfragewert.Aus([text]);
     }
 }

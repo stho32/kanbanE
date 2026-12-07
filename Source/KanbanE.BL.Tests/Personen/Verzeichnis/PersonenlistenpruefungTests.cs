@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
 
@@ -145,8 +146,8 @@ public sealed class PersonenlistenpruefungTests
     [Test]
     public void Wenn_der_filter_mehrfach_kommt_dann_ist_er_ungueltig()
     {
-        var ergebnis = Personenlistenpruefung.Pruefe(Lesewert.Aus([]), Lesewert.Aus([]), Lesewert.Aus(["agenten", "agenten"]), Lesewert.Aus([]),
-            Lesewert.Aus([]));
+        var ergebnis = Personenlistenpruefung.Pruefe(Abfragewert.Aus([]), Abfragewert.Aus([]), Abfragewert.Aus(["agenten", "agenten"]),
+            Abfragewert.Aus([]), Abfragewert.Aus([]));
 
         Assert.That(ergebnis.Grund, Is.EqualTo(Personenlistenformgrund.Filter));
     }
@@ -155,13 +156,14 @@ public sealed class PersonenlistenpruefungTests
     public void Wenn_art_und_filter_ungueltig_sind_dann_gilt_die_rangfolge_art_vor_filter_vor_seite()
     {
         Assert.That(PruefeMitFilter("x", "y").Grund, Is.EqualTo(Personenlistenformgrund.Art));
-        Assert.That(Personenlistenpruefung.Pruefe(Lesewert.Aus([]), Lesewert.Aus([]), Lesewert.Aus(["y"]), Lesewert.Aus(["0"]), Lesewert.Aus([])).Grund,
+        Assert.That(Personenlistenpruefung.Pruefe(Abfragewert.Aus([]), Abfragewert.Aus([]), Abfragewert.Aus(["y"]),
+            Abfragewert.Aus(["0"]), Abfragewert.Aus([])).Grund,
             Is.EqualTo(Personenlistenformgrund.Filter));
     }
 
     [TestCase("0")]
     [TestCase("-1")]
-    [TestCase("1001")]
+    [TestCase("01")]
     [TestCase("1.5")]
     [TestCase("1e1")]
     [TestCase("abc")]
@@ -171,18 +173,19 @@ public sealed class PersonenlistenpruefungTests
     [TestCase("1,2")]
     [TestCase("\uff12")]
     [TestCase("99999999999999999999")]
-    [TestCase("2147483647")]
     [TestCase("2147483648")]
     [TestCase("-2147483648")]
-    public void Wenn_die_seite_keine_zahl_von_1_bis_1000_ist_dann_ist_sie_ungueltig(string seite)
+    public void Wenn_die_seite_keine_kanonische_zahl_von_1_bis_int_max_ist_dann_ist_sie_ungueltig(string seite)
     {
         Assert.That(Pruefe(null, null, seite, null), Is.EqualTo(Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Seite)));
     }
 
     [TestCase("1", 1)]
     [TestCase("1000", 1000)]
+    [TestCase("1001", 1001)]
+    [TestCase("2147483647", int.MaxValue)]
     [TestCase("999", 999)]
-    public void Wenn_die_seite_zwischen_1_und_1000_liegt_dann_gilt_sie(string seite, int erwartet)
+    public void Wenn_die_seite_zwischen_1_und_int_max_liegt_dann_gilt_sie(string seite, int erwartet)
     {
         Assert.That(Pruefe(null, null, seite, null).Form?.Seite, Is.EqualTo(erwartet));
     }
@@ -244,15 +247,16 @@ public sealed class PersonenlistenpruefungTests
         Personenlistenpruefung.Pruefe(Wert(null), Wert(art), Wert(filter), Wert(null), Wert(null));
 
     private static Personenlistenpruefergebnis PruefeMehrfach(string[] q, string[] art, string[] seite, string[] proSeite) =>
-        Personenlistenpruefung.Pruefe(Lesewert.Aus(q), Lesewert.Aus(art), Lesewert.Aus([]), Lesewert.Aus(seite), Lesewert.Aus(proSeite));
+        Personenlistenpruefung.Pruefe(Abfragewert.Aus(q), Abfragewert.Aus(art), Abfragewert.Aus([]),
+            Abfragewert.Aus(seite), Abfragewert.Aus(proSeite));
 
-    private static Lesewert Wert(string? text)
+    private static Abfragewert Wert(string? text)
     {
         if (text is null)
         {
-            return Lesewert.Aus([]);
+            return Abfragewert.Aus([]);
         }
 
-        return Lesewert.Aus([text]);
+        return Abfragewert.Aus([text]);
     }
 }

@@ -1,8 +1,8 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Benutzerverwaltung.Kuerzelwechsel;
 using KanbanE.BL.Personen.Kuerzelwechsel;
-using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -49,7 +49,7 @@ internal sealed class Kuerzelendpunkt(KuerzelAendern kuerzelAendern)
             return Abweisen(kontext, StatusCodes.Status403Forbidden, "recht.fehlt", "kein-recht");
         }
 
-        var neu = Lesewert.Aus(kontext.Request.Query[FeldNeu]);
+        var neu = Abfragewert.Aus(kontext.Request.Query[FeldNeu]);
         if (neu.Text is not string neuesKuerzel)
         {
             return Abweisen(kontext, StatusCodes.Status400BadRequest, "anfrage.ungueltig", "ungueltig");

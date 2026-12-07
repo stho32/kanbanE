@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.IntegrationTests.Personen.Verzeichnis;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Personen;
@@ -92,7 +93,7 @@ public sealed class PersonenzustandVerzeichnisTests
     }
 
     private static async Task<Personensuchergebnis.Gesucht> SucheEntAsync(Personensuche suche) =>
-        (Personensuchergebnis.Gesucht)await suche.SucheAsync(Lesewert.Aus(["ent"]), default);
+        (Personensuchergebnis.Gesucht)await suche.SucheAsync(Abfragewert.Aus(["ent"]), default);
 
     private static string[] Kuerzel(Personensuchergebnis.Gesucht ergebnis)
     {

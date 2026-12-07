@@ -1,18 +1,17 @@
-using System.Globalization;
+using KanbanE.BL.Abfragen;
 
 namespace KanbanE.BL.Personen.Verzeichnis;
 
 public static class Personenlistenpruefung
 {
     private const int VorgabeSeite = 1;
-    private const int HoechsteSeite = 1000;
     private const int VorgabeProSeite = 40;
     private const int HoechsteProSeite = 100;
     private const int KleinsteSuchlaenge = 0;
     private const string Mensch = "human";
     private const string Agent = "agent";
 
-    public static Personenlistenpruefergebnis Pruefe(Lesewert q, Lesewert art, Lesewert filter, Lesewert seite, Lesewert proSeite)
+    public static Personenlistenpruefergebnis Pruefe(Abfragewert q, Abfragewert art, Abfragewert filter, Abfragewert seite, Abfragewert proSeite)
     {
         var suchtext = LiesSuchtext(q);
         if (suchtext is null)
@@ -32,38 +31,23 @@ public static class Personenlistenpruefung
             return Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Filter);
         }
 
-        var seitennummer = LiesZahlInSpanne(seite, VorgabeSeite, HoechsteSeite);
+        var seitennummer = Ziffernspanne.Lies(seite, VorgabeSeite, 1, int.MaxValue);
         if (seitennummer is null)
         {
             return Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.Seite);
         }
 
-        var seitengroesse = LiesZahlInSpanne(proSeite, VorgabeProSeite, HoechsteProSeite);
+        var seitengroesse = Ziffernspanne.Lies(proSeite, VorgabeProSeite, 1, HoechsteProSeite);
         if (seitengroesse is null)
         {
             return Personenlistenpruefergebnis.Ungueltig(Personenlistenformgrund.ProSeite);
         }
 
-        return Personenlistenpruefergebnis.Zulaessig(new Personenlistenform(suchtext, artfilter.Art, seitennummer.Value, seitengroesse.Value,
-            personenfilter.Value));
+        var form = new Personenlistenform(suchtext, artfilter.Art, (int)seitennummer.Value, (int)seitengroesse.Value, personenfilter.Value);
+        return Personenlistenpruefergebnis.Zulaessig(form);
     }
 
-    private static string? LiesSuchtext(Lesewert q)
-    {
-        if (q.KommtMehrfach)
-        {
-            return null;
-        }
-
-        if (q.Text is null)
-        {
-            return "";
-        }
-
-        return Personensuchtext.Bereinige(q.Text, KleinsteSuchlaenge);
-    }
-
-    private static (bool IstGueltig, Personenart? Art) LiesArt(Lesewert art)
+    private static (bool IstGueltig, Personenart? Art) LiesArt(Abfragewert art)
     {
         if (art.KommtMehrfach)
         {
@@ -80,7 +64,7 @@ public static class Personenlistenpruefung
     }
 
     // Eine Anfrage hat eine Lesart: neben `art` (Bestandsclients) ist `filter` nicht zulässig.
-    private static Personenfilter? LiesFilter(Lesewert filter, Lesewert art)
+    private static Personenfilter? LiesFilter(Abfragewert filter, Abfragewert art)
     {
         if (filter.KommtMehrfach)
         {
@@ -107,25 +91,18 @@ public static class Personenlistenpruefung
         return Personenfiltercodes.Lies(filter.Text);
     }
 
-    private static int? LiesZahlInSpanne(Lesewert wert, int vorgabe, int groesste)
+    private static string? LiesSuchtext(Abfragewert q)
     {
-        if (wert.KommtMehrfach)
+        if (q.KommtMehrfach)
         {
             return null;
         }
 
-        if (wert.Text is null)
+        if (q.Text is null)
         {
-            return vorgabe;
+            return "";
         }
 
-        var istZiffernfolge = int.TryParse(wert.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var zahl);
-        var liegtInDerSpanne = istZiffernfolge && zahl >= 1 && zahl <= groesste;
-        if (!liegtInDerSpanne)
-        {
-            return null;
-        }
-
-        return zahl;
+        return Personensuchtext.Bereinige(q.Text, KleinsteSuchlaenge);
     }
 }

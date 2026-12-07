@@ -1,4 +1,5 @@
 using System.Globalization;
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
 
@@ -141,7 +142,7 @@ public class PersonensucheIntegrationTests
 
     private static async Task<Personensuchergebnis.Gesucht> SucheAsync(Personensuche suche, string suchtext)
     {
-        var ergebnis = await suche.SucheAsync(Lesewert.Aus([suchtext]), CancellationToken.None);
+        var ergebnis = await suche.SucheAsync(Abfragewert.Aus([suchtext]), CancellationToken.None);
         Assert.That(ergebnis, Is.InstanceOf<Personensuchergebnis.Gesucht>());
         return (Personensuchergebnis.Gesucht)ergebnis;
     }

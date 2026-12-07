@@ -1,4 +1,5 @@
 using System.Globalization;
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.BL.Personen.Zustand;
@@ -73,8 +74,8 @@ public sealed class PersonensucheTests
         var suche = new Personensuche(verzeichnis);
 
         var zuLang = await suche.SucheAsync(Wert(new string('a', 65)), CancellationToken.None);
-        var mehrfach = await suche.SucheAsync(Lesewert.Aus(["j", "k"]), CancellationToken.None);
-        var mehrfachLeer = await suche.SucheAsync(Lesewert.Aus(["j", ""]), CancellationToken.None);
+        var mehrfach = await suche.SucheAsync(Abfragewert.Aus(["j", "k"]), CancellationToken.None);
+        var mehrfachLeer = await suche.SucheAsync(Abfragewert.Aus(["j", ""]), CancellationToken.None);
 
         Assert.That(new[] { zuLang, mehrfach, mehrfachLeer }, Is.All.InstanceOf<Personensuchergebnis.Abgewiesen>());
         Assert.That(verzeichnis.Lesezugriffe, Is.Zero);
@@ -103,13 +104,13 @@ public sealed class PersonensucheTests
     private static Personenzeile[] Passende(int anzahl) =>
         Enumerable.Range(1, anzahl).Select(nummer => new Personenzeile($"s{nummer}", $"Suchtest {nummer:00}", Personenart.Mensch, false, Personenzustand.Aktiv)).ToArray();
 
-    private static Lesewert Wert(string? text)
+    private static Abfragewert Wert(string? text)
     {
         if (text is null)
         {
-            return Lesewert.Aus([]);
+            return Abfragewert.Aus([]);
         }
 
-        return Lesewert.Aus([text]);
+        return Abfragewert.Aus([text]);
     }
 }

@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Personen.Verzeichnis;
 
@@ -6,8 +7,8 @@ namespace KanbanE.BL.Benutzerverwaltung.Anmeldungen;
 // Lese-Integration der Seite „Benutzer“ (ADR-0043: Benutzerverwaltung kennt Personen, nicht umgekehrt): die Personenliste, bei Recht dazu die Anmeldungen der Seite.
 public sealed class PersonenlisteLesen(PersonenLesen personen, IAnmeldungsverzeichnis anmeldungen, IVerwaisteBoardsLeser verwaiste)
 {
-    public async Task<Personenlistenergebnis> AusfuehrenAsync(AngemeldeterBenutzer aufrufer, Lesewert q, Lesewert art, Lesewert filter, Lesewert seite,
-        Lesewert proSeite, CancellationToken ct)
+    public async Task<Personenlistenergebnis> AusfuehrenAsync(AngemeldeterBenutzer aufrufer, Abfragewert q, Abfragewert art, Abfragewert filter,
+        Abfragewert seite, Abfragewert proSeite, CancellationToken ct)
     {
         // Eine Entscheidung je Aufruf: Suchbereich, Abfrage der Anmeldungen und Zuschnitt der Antwort folgen derselben.
         var darfAnmeldungenSehen = Instanzrecht.DarfAnmeldungenSehen(aufrufer);

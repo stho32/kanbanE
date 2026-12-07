@@ -1,3 +1,4 @@
+using KanbanE.BL.Abfragen;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzerverwaltung;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungen;
@@ -177,13 +178,13 @@ public sealed class PersonenlisteLesenTests
 
     private static AngemeldeterBenutzer Aufrufer(bool istSuperadmin, Zugangsart zugang) => new(1, "probe", "pr", istSuperadmin, "idhash", false, null, zugang);
 
-    private static Lesewert Wert(string? text)
+    private static Abfragewert Wert(string? text)
     {
         if (text is null)
         {
-            return Lesewert.Aus([]);
+            return Abfragewert.Aus([]);
         }
 
-        return Lesewert.Aus([text]);
+        return Abfragewert.Aus([text]);
     }
 }
