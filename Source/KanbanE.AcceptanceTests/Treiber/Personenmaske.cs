@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
@@ -34,6 +35,14 @@ internal sealed class Personenmaske(IPage seite)
     public ILocator Art(string text) => Dialog.GetByRole(AriaRole.Radio, new() { Name = text, Exact = true });
 
     public string Adresse => seite.Url;
+
+    public async Task<(int Seite, string Suchtext)> LiesAdresswerteAsync(string abfrageteil)
+    {
+        var gelesen = await seite.EvaluateAsync<JsonElement>(
+            "abfrage => { const werte = window.kanbanE.maskenbausteine.liesAdresswerte(abfrage); return { seite: werte.seite, suchtext: werte.suchtext }; }",
+            abfrageteil);
+        return (gelesen.GetProperty("seite").GetInt32(), gelesen.GetProperty("suchtext").GetString()!);
+    }
 
     public ILocator Filter(string text) =>
         seite.GetByRole(AriaRole.Group, new() { Name = "Filter" }).GetByRole(AriaRole.Button, new() { Name = text, Exact = true });

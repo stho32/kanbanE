@@ -150,6 +150,63 @@ public class PersonenImBrowserTests
     }
 
     [Test]
+    public async Task Wenn_Browser_und_Server_Adressgrenzen_lesen_dann_gilt_dieselbe_Leseform()
+    {
+        await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();
+        await using var browser = await verzeichnis.MeldeImBrowserAnAsync();
+        var maske = browser.Personen;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Zeilen).ToHaveCountAsync(2);
+
+        (string Abfrage, int Seite, bool Gueltig)[] seiten =
+        [
+            ("", 1, true), ("seite=1", 1, true), ("seite=2147483647", int.MaxValue, true), ("SEITE=2", 2, true),
+            ("seite=2147483648", 1, false), ("seite=0", 1, false), ("seite=01", 1, false), ("seite=%2B1", 1, false),
+            ("seite=%D9%A1", 1, false), ("seite=1.0", 1, false), ("seite=1%0A", 1, false),
+            ("seite=1&seite=2", 1, false), ("seite=2&SEITE=3", 1, false)
+        ];
+        foreach (var (abfrage, seite, gueltig) in seiten)
+        {
+            var gelesen = await maske.LiesAdresswerteAsync(abfrage);
+            var antwort = await verzeichnis.WennMiDieListeLiestAsync("?" + abfrage);
+            Assert.That(gelesen.Seite, Is.EqualTo(seite), abfrage);
+            if (gueltig)
+            {
+                Assert.That(antwort.Status, Is.EqualTo(200), abfrage);
+                Assert.That(PersonenApi.Zahl(antwort, "seite"), Is.EqualTo(gelesen.Seite), abfrage);
+            }
+            else
+            {
+                Assert.That(antwort.Status, Is.EqualTo(400), abfrage);
+            }
+        }
+
+        var grenze = new string('a', 64);
+        (string Abfrage, string Suchtext, bool Gueltig)[] suchtexte =
+        [
+            ("q=%09imhof%20", "imhof", true), ("q=%C2%85imhof%E3%80%80", "imhof", true), ("q=%0A", "", true),
+            ("Q=imhof", "imhof", true), ("q=im%09hof", "", false), ("q=a%07b", "", false), ("q=a&q=b", "", false),
+            ("q=imhof&Q=bau", "", false),
+            ("q=" + grenze, grenze, true), ("q=" + grenze + "a", "", false)
+        ];
+        foreach (var (abfrage, suchtext, gueltig) in suchtexte)
+        {
+            var gelesen = await maske.LiesAdresswerteAsync(abfrage);
+            var antwort = await verzeichnis.WennMiDieListeLiestAsync("?" + abfrage);
+            Assert.That(gelesen.Suchtext, Is.EqualTo(suchtext), abfrage);
+            if (gueltig)
+            {
+                var kanonisch = await verzeichnis.WennMiDieListeLiestAsync("?q=" + Uri.EscapeDataString(gelesen.Suchtext));
+                Assert.That((antwort.Status, antwort.Inhalt), Is.EqualTo((200, kanonisch.Inhalt)), abfrage);
+            }
+            else
+            {
+                Assert.That(antwort.Status, Is.EqualTo(400), abfrage);
+            }
+        }
+    }
+
+    [Test]
     public async Task Wenn_die_adresse_eine_seite_hinter_der_letzten_nennt_dann_steht_ein_hinweis_mit_weg_zur_letzten_seite()
     {
         await using var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync();

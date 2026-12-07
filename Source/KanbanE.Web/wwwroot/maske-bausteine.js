@@ -3,6 +3,111 @@
 
   const kanbanE = window.kanbanE = window.kanbanE || {};
 
+  function liesAdresswerte(abfrageteil) {
+    const werte = liesAbfrageteil(abfrageteil);
+    const seite = liesAdressseite(werte.get("seite"));
+    const suche = liesAdresssuchtext(werte.get("q"));
+    return { werte, seite, ...suche };
+  }
+
+  function liesAbfrageteil(abfrageteil) {
+    const werte = new Map();
+    for (const paar of abfrageteil.split("&")) {
+      if (paar === "") {
+        continue;
+      }
+
+      const trenner = paar.indexOf("=");
+      let roherName = paar;
+      let roherWert = "";
+      if (trenner >= 0) {
+        roherName = paar.slice(0, trenner);
+        roherWert = paar.slice(trenner + 1);
+      }
+
+      const dekodierterName = dekodiereAdresswert(roherName);
+      const name = kanonischerAbfragename(dekodierterName);
+      const bisher = werte.get(name) || [];
+      bisher.push(dekodiereAdresswert(roherWert));
+      werte.set(name, bisher);
+    }
+
+    return werte;
+  }
+
+  function dekodiereAdresswert(roherWert) {
+    try {
+      return decodeURIComponent(roherWert.replace(/\+/g, " "));
+    } catch (fehler) {
+      return null;
+    }
+  }
+
+  function kanonischerAbfragename(name) {
+    // Die API unterscheidet bei seite und q nicht nach Groß-/Kleinschreibung; Filter alter Links sind davon unabhängig.
+    const klein = name?.toLowerCase();
+    const istAbfrageparameter = klein === "seite" || klein === "q";
+    if (istAbfrageparameter) {
+      return klein;
+    }
+
+    return name;
+  }
+
+  function liesAdressseite(seiten) {
+    const vorgabe = 1;
+    const text = einzelnerAdresstext(seiten);
+    const hatKanonischeZiffern = /^[1-9]/.test(text) && !/[^0-9]/.test(text);
+    if (!hatKanonischeZiffern) {
+      return vorgabe;
+    }
+
+    const seite = Number(text);
+    const hoechsteSeite = 2147483647;
+    if (seite > hoechsteSeite) {
+      return vorgabe;
+    }
+
+    return seite;
+  }
+
+  function liesAdresssuchtext(suchtexte) {
+    const roh = einzelnerAdresstext(suchtexte);
+    const suchtext = kuerzeSuchtextrand(roh);
+    const hoechsteLaenge = 64;
+    const istUngueltig = suchtext.length > hoechsteLaenge || /\p{Cc}/u.test(suchtext);
+    if (istUngueltig) {
+      return { suchtext: "", abgewiesenerSuchtext: roh };
+    }
+
+    return { suchtext, abgewiesenerSuchtext: "" };
+  }
+
+  function einzelnerAdresstext(texte) {
+    const istEinText = Array.isArray(texte) && texte.length === 1 && typeof texte[0] === "string";
+    if (!istEinText) {
+      return "";
+    }
+
+    return texte[0];
+  }
+
+  function kuerzeSuchtextrand(text) {
+    // .NET Trim kürzt Unicode-White_Space (auch U+0085, aber kein BOM); JavaScript trim weicht davon ab.
+    const leerraum = /^\p{White_Space}$/u;
+    let anfang = 0;
+    let ende = text.length;
+    while (anfang < ende && leerraum.test(text[anfang])) {
+      anfang++;
+    }
+
+    while (ende > anfang && leerraum.test(text[ende - 1])) {
+      ende--;
+    }
+
+    return text.slice(anfang, ende);
+  }
+
   function baueSeitenwaehler(navDomElement, stand, wechsleZu) {
     const letzteSeite = Math.max(1, Math.ceil(stand.gesamt / stand.proSeite));
     const ersterEintrag = Math.min(stand.gesamt, (stand.seite - 1) * stand.proSeite + 1);
@@ -259,5 +364,6 @@
     return { verdecke, leere, sperre };
   }
 
-  kanbanE.maskenbausteine = { baueSeitenwaehler, oeffneDialog, schliesseDialog, halteFokusImDialog, bildeFehlermeldung, baueVorschlagsfeld, sperreBeimSenden };
+  kanbanE.maskenbausteine = { liesAdresswerte, liesAdresssuchtext, kuerzeSuchtextrand, baueSeitenwaehler,
+    oeffneDialog, schliesseDialog, halteFokusImDialog, bildeFehlermeldung, baueVorschlagsfeld, sperreBeimSenden };
 }());
