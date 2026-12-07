@@ -159,7 +159,7 @@ public class ArchitekturTests
         string[] bekannte =
         [
             Path.Combine("Aufgaben", "Aendern", "AufgabenaenderungTransaktion.cs"),
-            Path.Combine("Aufgaben", "AufgabeAnlegen.cs"),
+            Path.Combine("Aufgaben", "Aufgabenanlegeschritt.cs"),
             Path.Combine("Aufgaben", "Aufgabenherkunft", "AufgabenherkunftTransaktion.cs"),
             Path.Combine("Aufgaben", "Aufgabensignale", "AufgabensignalTransaktion.cs"),
             Path.Combine("Aufgaben", "Teilaufgaben", "Teilaufgabentransaktion.cs"),
@@ -178,6 +178,18 @@ public class ArchitekturTests
             Path.Combine("Personen", "Kuerzelwechsel", "KuerzelwechselRepository.cs")
         ];
         Assert.That(schreibstellen, Is.EquivalentTo(bekannte));
+    }
+
+    // B0853 (ADR-0056 Festlegung 4, Angriffsmatrix I0229 B7): der Anlegeschritt läuft in der Transaktion des Aufrufers — keine eigene Verbindung, keine
+    // Rechteprüfung —, und es gibt keinen zweiten Weg, eine Aufgabe einzufügen.
+    [Test]
+    public void R4_der_Anlegeschritt_oeffnet_keine_Verbindung_prueft_keine_Rechte_und_ist_der_einzige_Weg_eine_Aufgabe_einzufuegen()
+    {
+        var schritt = File.ReadAllText(Path.Combine(_quelle.Wurzel.FullName, "KanbanE.BL", "Aufgaben", "Aufgabenanlegeschritt.cs"));
+        var einfueger = _quelle.QuelldateienMit("KanbanE.BL", text => text.Contains("_aufgaben.EinfuegenAsync(", StringComparison.Ordinal));
+
+        Assert.That(schritt, Does.Not.Contain("RechteRepository").And.Not.Contain("Boardstufe").And.Not.Contain("MitVerbindungAsync").And.Not.Contain("SqlConnection"));
+        Assert.That(einfueger, Is.EquivalentTo(new[] { Path.Combine("Aufgaben", "Aufgabenanlegeschritt.cs") }));
     }
 
     // Angriffsmatrix I0198 B8: Recht und Sicht stehen an der einen Stelle SperreUndPruefeAsync; der Entfernen-Schritt (auch für das Ausgliedern aus einer fremden

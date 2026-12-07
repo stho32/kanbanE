@@ -3,7 +3,6 @@ using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
-using KanbanE.BL.Nummernkreise;
 using KanbanE.BL.Personen;
 
 namespace KanbanE.BL.Aufgaben;
@@ -16,9 +15,7 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
     private readonly RechteRepository _rechte = new(verbindung);
     private readonly PlatzRepository _plaetze = new();
     private readonly PersonenRepository _personen = new();
-    private readonly AufgabenRepository _aufgaben = new();
-    private readonly EreignisRepository _ereignisse = new();
-    private readonly NummernkreisRepository _nummernkreise = new();
+    private readonly Aufgabenanlegeschritt _schritt = new();
 
     // Haltepunkt für Wettlaufproben: nach der Auflösung der Zuständigen, vor dem Schreiben ihrer Zuständigkeit (Angriffsmatrix I0134 W1).
     internal Func<Task> NachDerAufloesung { get; init; } = () => Task.CompletedTask;
@@ -107,13 +104,8 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
 
         var id = neueKennung();
         var jetzt = uhr.GetUtcNow();
-        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.PersonId, eingabe.Titel, zustaendige.PersonIds, jetzt);
-        await _aufgaben.EinfuegenAsync(tx, id, eingabe.Titel, zustaendige.PersonIds, benutzer.Id, jetzt, ct);
-        await _plaetze.PlatziereObenAsync(tx, ort, id, ct);
-        var ereignis = await _ereignisse.AufgabeAngelegtAnhaengenAsync(tx, anlage, ct);
-        await _ereignisse.ZugangAnhaengenAsync(tx, anlage, ct);
-        var nummer = await _nummernkreise.NaechsteAsync(tx, ort.KreisId, ct);
-        await _aufgaben.NummerEintragenAsync(tx, id, ort.KreisId, nummer, ct);
+        var ereignis = await _schritt.LegeAnAsync(tx, ort, id, benutzer, eingabe.Titel, zustaendige.PersonIds, jetzt, ct);
+        var nummer = await _schritt.NummeriereAsync(tx, ort, id, ct);
         var aufgabe = new AngelegteAufgabe(id, ort.Kreis, nummer, eingabe.Titel, ort.BoardId, ort.Slug, ort.SpalteId, ort.Spaltenname, eingabe.Zustaendige);
         return new Gespeichert(new Aufgabenanlageergebnis.AufgabeAngelegt(aufgabe), ereignis);
     }

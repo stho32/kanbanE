@@ -1,0 +1,37 @@
+using KanbanE.BL.Benutzer;
+using KanbanE.BL.Boards.Platzierung;
+using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Nummernkreise;
+
+namespace KanbanE.BL.Aufgaben;
+
+// Der Schreibkern des Anlegens (ADR-0056 Festlegung 4): läuft in der Transaktion des Aufrufers, öffnet keine eigene Verbindung und prüft keine Rechte —
+// wer ihn ruft, hat Board, Recht und Spalte vorher an seiner einen Stelle geprüft. Die Nummer ist ein eigener Schritt, damit sie der letzte
+// Schreibvorgang bleibt (die Sperre auf dem Zähler hält bis zum Commit), auch wenn der Aufrufer danach nichts mehr schreibt.
+internal sealed class Aufgabenanlegeschritt
+{
+    private readonly PlatzRepository _plaetze = new();
+    private readonly AufgabenRepository _aufgaben = new();
+    private readonly EreignisRepository _ereignisse = new();
+    private readonly NummernkreisRepository _nummernkreise = new();
+
+    // Aufgabe, Zuständige, Platz oben, `aufgabe.angelegt` und Zugang; das Ergebnis ist die Meldung, die der Aufrufer nach dem Commit abschickt.
+    public async Task<GeschriebenesEreignis> LegeAnAsync(SqlTransaktion tx, Anlageort ort, Guid id, AngemeldeterBenutzer benutzer, string titel,
+        IReadOnlyList<int> zustaendigePersonIds, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        var anlage = new Aufgabenanlage(id, ort.BoardId, ort.SpalteId, benutzer.Id, benutzer.PersonId, titel, zustaendigePersonIds, jetzt);
+        await _aufgaben.EinfuegenAsync(tx, id, titel, zustaendigePersonIds, benutzer.Id, jetzt, ct);
+        await _plaetze.PlatziereObenAsync(tx, ort, id, ct);
+        var ereignis = await _ereignisse.AufgabeAngelegtAnhaengenAsync(tx, anlage, ct);
+        await _ereignisse.ZugangAnhaengenAsync(tx, anlage, ct);
+        return ereignis;
+    }
+
+    public async Task<long> NummeriereAsync(SqlTransaktion tx, Anlageort ort, Guid id, CancellationToken ct)
+    {
+        var nummer = await _nummernkreise.NaechsteAsync(tx, ort.KreisId, ct);
+        await _aufgaben.NummerEintragenAsync(tx, id, ort.KreisId, nummer, ct);
+        return nummer;
+    }
+}
