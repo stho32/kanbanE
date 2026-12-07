@@ -247,3 +247,8 @@ Der Betreiber arbeitet mit Aufgaben, an denen Agenten viele Teilaufgaben anlegen
 **Gegenbeispiele (Drei Amigos, ohne Dialog nach Empfehlung):** genau eine erledigte aufgenommen (K4, Einzelwortlaut); keine erledigte aufgenommen (K4, keine Handlung); alle erledigt bei Ausblenden aufgenommen (US-2, leere sichtbare Liste); 101 und 100 Einträge aufgenommen (K8); 201. gemerkte Aufgabe aufgenommen (K2); ausstehender Haken vor dem Sammeln aufgenommen (K5); abgewiesener Haken bei Ausblenden aufgenommen (K3); Wiederherstellen nach entferntem Vorgänger aufgenommen (K7); fremd entfernte Zeile mit offenem Entwurf als offene Frage an #211 (I0198); anderer Benutzer im selben Browser aufgenommen als „gilt weiter“ (K1, je Browser nach PO #233).
 
 **Abnahme-Proben der Architektur** (Übergabe arch-233, P1–P10): P1 → K1, K2; P2 → K3; P3 → K4; P4 → K5; P5 → K6; P6, P9 → K7; P7, P8 → K8; P10 → K9.
+
+**Ergänzung 2026-12-07 (PO #233, Detailplanung F0027, Vermerk; Funktionale Anforderungen und Kriterien unverändert):**
+- Menge und Zahl des Sammelknopfs: Eine erledigte Zeile mit eigenem offenem Text-Entwurf gehört nicht dazu (wie `darfEntfernen` in #242); „n = alle erledigten“ meint alle entfernbaren. Mit dem Ende des Entwurfs zählt die Zeile wieder.
+- Bleibt das Sammelentfernen unbestätigt (5xx, Netz), stehen Meldung und „Erneut versuchen“ am Sammelknopf, Wortlaut wie beim Einzelentfernen: „Das Entfernen konnte nicht bestätigt werden. Die Sendereihe ist angehalten.“
+- Wortlaut bei 404 nach der Wiederholung im Sammelfall: „Die Teilaufgaben wurden inzwischen entfernt.“
