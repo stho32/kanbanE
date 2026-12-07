@@ -51,6 +51,21 @@ internal static class Personenverzeichnisbestand
         await befehl.ExecuteNonQueryAsync();
     }
 
+    public static async Task LegeBoardGeloeschtAsync(string verbindungszeichenfolge, string kurzname)
+    {
+        await using var verbindung = new SqlConnection(verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            UPDATE dbo.Board
+               SET GeloeschtAm = SYSDATETIMEOFFSET()
+             WHERE Slug = @Slug;
+            """;
+        befehl.Parameters.AddWithValue("@Slug", kurzname);
+        var geaendert = await befehl.ExecuteNonQueryAsync();
+        Assert.That(geaendert, Is.EqualTo(1), "das Board " + kurzname + " gibt es");
+    }
+
     public static IEnumerable<Verzeichnisperson> Nummeriert(string namenspraefix, string kuerzelpraefix, int anzahl, string art)
     {
         for (var nummer = 1; nummer <= anzahl; nummer++)

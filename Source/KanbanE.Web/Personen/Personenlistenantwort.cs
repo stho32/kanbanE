@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
+using KanbanE.Web.Benutzerverwaltung;
 
 namespace KanbanE.Web.Personen;
 
@@ -15,5 +16,8 @@ internal sealed record Personenlistemitanmeldungantwort(ReadOnlyCollection<Perso
     public sealed record Eintrag(string Kuerzel, string Name, string Art, bool MitBenutzer, string Zustand,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Anmeldungsantwort? Anmeldung = null);
 
-    public sealed record Anmeldungsantwort(string Anmeldename, string Zustand, DateTimeOffset AngelegtAm, bool IstSuperadmin);
+    // `VerwaisteBoards` nur bei gelöschten Benutzern (leer, wenn keines mehr verwaist ist); bei allen anderen fehlt der Schlüssel — nur an dieser Eigenschaft, nie als
+    // globale Option (Angriffsmatrix I0233 E9): ein globales `WhenWritingNull` ließe auch die leere Liste verschwinden, ein globales `Always` ein `null` erscheinen.
+    public sealed record Anmeldungsantwort(string Anmeldename, string Zustand, DateTimeOffset AngelegtAm, bool IstSuperadmin,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ReadOnlyCollection<Loeschantwort.VerwaistesBoard>? VerwaisteBoards = null);
 }

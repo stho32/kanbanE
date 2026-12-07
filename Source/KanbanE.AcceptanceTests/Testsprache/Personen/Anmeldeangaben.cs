@@ -13,9 +13,11 @@ internal static class Anmeldeangaben
     public const string Alind = "alind";
 
     private static readonly ImmutableArray<string> VerbotenerSchluessel =
-        ["anmeldung", "anmeldename", "angelegtAm", "istSuperadmin", "hash", "salt", "passwort", "idHash"];
+        ["anmeldung", "anmeldename", "angelegtAm", "istSuperadmin", "hash", "salt", "passwort", "idHash", "verwaisteBoards", "verwaisteBoardIds", "slug", "titel", "boardId",
+            "benutzerId", "neuerWert"];
 
-    private static readonly ImmutableArray<string> VerbotenerWert = ["muss-passwort-aendern", "geloescht", Jbauer, Alind];
+    // Dazu die Titel und Kurznamen der Boards aus R00095 („Zweitboard“ nur, wo ein Test es anlegt): wer die Anmeldung nicht sieht, erfährt auch nichts von ihnen.
+    private static readonly ImmutableArray<string> VerbotenerWert = ["muss-passwort-aendern", "geloescht", Jbauer, Alind, "Altsystem", "Archiv", "2019", "Zweitboard"];
 
     // Der Personen-`zustand` heißt „aktiv“ oder „stillgelegt“; jeder andere Wert unter `zustand` ist der Zustand der Anmeldung.
     public static IReadOnlyList<string> Lecks(Apiantwort antwort) => Lecks(antwort.Inhalt);

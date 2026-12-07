@@ -14,6 +14,7 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
     private readonly Testkonfiguration _konfiguration;
     private readonly Testinstanz _instanz;
     private readonly List<Apianfrage> _anfragen = [];
+    private readonly Dictionary<string, string> _boardKurznamen = [];
 
     private Personenverzeichnis(Testdatenbank datenbank, Testkonfiguration konfiguration, Testinstanz instanz)
     {
@@ -27,6 +28,9 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
     public string CookieVonMi { get; private set; } = "";
 
     public IReadOnlyList<Apianfrage> GesendeteAnfragen => _anfragen.ToArray();
+
+    // Titel → Kurzname der Boards, die der Test angelegt hat.
+    public IReadOnlyDictionary<string, string> BoardKurznamen => _boardKurznamen;
 
     public Testinstanz Instanz => _instanz;
 
@@ -75,6 +79,46 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
             var antwort = await SendeAsync(new Apianfrage(HttpMethod.Post, PersonenApi.Listenweg, inhalt, "application/json", CookieVonMi));
             PersonenApi.PruefeAngelegt(antwort, person.Kuerzel, person.Name, person.Art);
         }
+    }
+
+    public const string Altsystem = "Altsystem";
+    public const string Archiv = "Archiv <b>2019</b>";
+    public const string Entwicklung = "Entwicklung";
+
+    // `al` meldet sich an, ersetzt sein vergebenes Passwort und legt „Altsystem“ und das Archiv an; `mi` legt „Entwicklung“ an und macht `al` zur Administratorin.
+    public async Task GegebenDieBoardsVonAlAsync(params string[] weitereTitel)
+    {
+        var cookieVonAl = await new PasswortpflichtApi(_instanz).MeldeAnUndErsetzeDasVergebenePasswortAsync("alind", BenutzerAnlegen.PasswortVonJb, PersonenApi.EigenesPasswort);
+        await LegeBoardAnAsync(Altsystem, cookieVonAl);
+        await LegeBoardAnAsync(Archiv, cookieVonAl);
+        foreach (var titel in weitereTitel)
+        {
+            await LegeBoardAnAsync(titel, cookieVonAl);
+        }
+
+        await LegeBoardAnAsync(Entwicklung, CookieVonMi);
+        var recht = await SendeAsync(RechteApi.Setze(_boardKurznamen[Entwicklung], "al", RechteApi.Stufe("administrator"), CookieVonMi));
+        Assert.That(recht.Status, Is.EqualTo(200), recht.Inhalt);
+    }
+
+    public async Task GegebenJbAlsAdministratorAsync(string boardTitel)
+    {
+        var recht = await SendeAsync(RechteApi.Setze(_boardKurznamen[boardTitel], "jb", RechteApi.Stufe("administrator"), CookieDesSuperadmins));
+        Assert.That(recht.Status, Is.EqualTo(200), recht.Inhalt);
+    }
+
+    // Ein Eingriff in die Test-Datenbank für Stände, die kein Weg der Anwendung erzeugt (ein gelöschtes Board).
+    public async Task GegebenGeloeschtAsync(string boardTitel)
+    {
+        await Personenverzeichnisbestand.LegeBoardGeloeschtAsync(_datenbank.Verbindungszeichenfolge, _boardKurznamen[boardTitel]);
+    }
+
+    private async Task LegeBoardAnAsync(string titel, string cookie)
+    {
+        var antwort = await SendeAsync(new Apianfrage(HttpMethod.Post, "/api/boards", JsonSerializer.Serialize(new { titel }), "application/json", cookie));
+        Assert.That(antwort.Status, Is.EqualTo(201), antwort.Inhalt);
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        _boardKurznamen[titel] = dokument.RootElement.GetProperty("slug").GetString() ?? "";
     }
 
     public async Task GegebenStillgelegtAsync(string kuerzel)

@@ -32,7 +32,15 @@ public class AnmeldungInDerListeApiTests
             var eintrag = Anmeldeangaben.Eintrag(antwort, kuerzel);
             Assert.That(eintrag.ContainsKey("anmeldung"), Is.True, kuerzel);
             var anmeldung = eintrag["anmeldung"];
-            Assert.That(anmeldung.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "anmeldename", "zustand", "angelegtAm", "istSuperadmin" }), kuerzel);
+            // I0237 (Matrix Z9): nur die gelöschte Person trägt zusätzlich `verwaisteBoards` — hier leer, weil ihr Löschen kein Board verwaist hat; alle anderen bleiben bei vier.
+            var erwarteteSchluessel = new List<string> { "anmeldename", "zustand", "angelegtAm", "istSuperadmin" };
+            if (kuerzel == "al")
+            {
+                erwarteteSchluessel.Add("verwaisteBoards");
+                Assert.That(anmeldung.GetProperty("verwaisteBoards").GetRawText(), Is.EqualTo("[]"), "leer, nicht fehlend und nicht null");
+            }
+
+            Assert.That(anmeldung.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(erwarteteSchluessel), kuerzel);
             Assert.That((anmeldung.GetProperty("anmeldename").GetString(), anmeldung.GetProperty("zustand").GetString(), anmeldung.GetProperty("istSuperadmin").GetBoolean()),
                 Is.EqualTo(soll), kuerzel);
             Assert.That(anmeldung.GetProperty("angelegtAm").GetDateTimeOffset(), Is.GreaterThan(DateTimeOffset.UtcNow.AddHours(-1)), kuerzel);
@@ -184,7 +192,7 @@ public class AnmeldungInDerListeApiTests
 
     // Matrix W5 und R4/V3: die Antwort wird nie zwischengespeichert, und das Lesen kostet je Zugang feste, von der Seitengröße unabhängige Abfragen.
     [Test]
-    public async Task Wenn_gelesen_wird_dann_gilt_no_store_und_der_superadmin_kostet_drei_alle_anderen_zwei_abfragen_je_seitengroesse()
+    public async Task Wenn_gelesen_wird_dann_gilt_no_store_und_der_superadmin_kostet_vier_alle_anderen_zwei_abfragen_je_seitengroesse()
     {
         await using var verzeichnis = await DieSechsPersonen.GegebenAsync();
         var (keyVonMi, keyDesSuperadmins) = await verzeichnis.GegebenKeysVonMiUndDemSuperadminAsync();
@@ -213,10 +221,11 @@ public class AnmeldungInDerListeApiTests
         var erwartet = new List<string>();
         foreach (var _ in seitengroessen)
         {
-            erwartet.AddRange(["3", "2", "2", "2"]);
+            erwartet.AddRange(["4", "2", "2", "2"]);
         }
 
-        Assert.That(gelesen.Select(zeile => zeile.Text("abfragen")), Is.EqualTo(erwartet), "Superadmin mit Sitzung 3 (Seite, Zahl, Anmeldungen), alle anderen 2");
+        // I0237: die Seite trägt `al`, einen Gelöschten — dessen verwaiste Boards kosten die vierte Abfrage; ohne Gelöschte auf der Seite sind es 3 (Integrationstest).
+        Assert.That(gelesen.Select(zeile => zeile.Text("abfragen")), Is.EqualTo(erwartet), "Superadmin mit Sitzung 4 (Seite, Zahl, Anmeldungen, Boards), alle anderen 2");
     }
 
     // Matrix P1: weder Suchtext noch Anmeldename noch ein Zustand der Anmeldung stehen im Protokoll.
@@ -231,7 +240,7 @@ public class AnmeldungInDerListeApiTests
         Assert.That(PersonenApi.Zahl(antwort, "gesamt"), Is.EqualTo(1));
         var zeile = protokoll.Single(eintrag => eintrag.Ereignis == "personen.gelesen");
         Assert.That(zeile.Roh, Does.Not.Contain("jbauer").And.Not.Contain("alind").And.Not.Contain("muss-passwort").And.Not.Contain("q="));
-        Assert.That((zeile.Text("eintraege"), zeile.Text("abfragen"), zeile.Text("zugang")), Is.EqualTo(("1", "3", "sitzung")));
+        Assert.That((zeile.Text("eintraege"), zeile.Text("abfragen"), zeile.Text("zugang")), Is.EqualTo(("1", "3", "sitzung")), "eine Seite ohne Gelöschte kostet keine Abfrage der Boards");
     }
 
     [Test]

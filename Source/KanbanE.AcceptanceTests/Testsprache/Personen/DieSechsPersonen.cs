@@ -25,7 +25,18 @@ internal static class DieSechsPersonen
         }
     }
 
-    public static async Task<Personenverzeichnis> GegebenAsync(string? logStufe = null)
+    // R00095: dazu die drei Boards — „Altsystem“ und „Archiv <b>2019</b>“ mit `al` als einziger Administratorin, „Entwicklung“ mit `al` und `mi` —, bevor der Superadmin
+    // `al` löscht. Verwaist sind danach „Altsystem“ und das Archiv; „Entwicklung“ verwaltet `mi` weiter.
+    public static Task<Personenverzeichnis> GegebenMitVerwaistenBoardsAsync(string? logStufe = null) => GegebenAsync(logStufe, mitBoardsVonAl: true);
+
+    // Dazu weitere Boards von `al` mit beliebigen Titeln (Fremdtext), verwaist wie „Altsystem“.
+    public static Task<Personenverzeichnis> GegebenMitVerwaistenBoardsMitTitelnAsync(params string[] weitereTitel) =>
+        GegebenAsync(null, mitBoardsVonAl: true, weitereTitelVonAl: weitereTitel);
+
+    // `al` mit den Boards, aber noch nicht gelöscht: der Test löscht sie über die Seite und sieht die Meldung des Löschens.
+    public static Task<Personenverzeichnis> GegebenMitBoardsVonAlVorDemLoeschenAsync() => GegebenAsync(null, mitBoardsVonAl: true, alLoeschen: false);
+
+    public static async Task<Personenverzeichnis> GegebenAsync(string? logStufe = null, bool mitBoardsVonAl = false, string[]? weitereTitelVonAl = null, bool alLoeschen = true)
     {
         var verzeichnis = await Personenverzeichnis.GegebenEineEingerichteteInstanzMitMiAsync(logStufe);
         try
@@ -36,8 +47,17 @@ internal static class DieSechsPersonen
             await verzeichnis.GegebenDiePersonenUeberDieAnwendungAsync(new("pk", "Paula Koch", "human"), new("entw", "Entwickler", "agent"));
             await verzeichnis.BenenneAsync("jb", "Jonas Bauer");
             await verzeichnis.BenenneAsync("al", "Alma Lind");
-            var geloescht = await verzeichnis.Instanz.SendeAsync(BenutzerverwaltungApi.Loeschen("al", verzeichnis.CookieDesSuperadmins));
-            Assert.That(geloescht.Status, Is.EqualTo(200), geloescht.Inhalt);
+            if (mitBoardsVonAl)
+            {
+                await verzeichnis.GegebenDieBoardsVonAlAsync(weitereTitelVonAl ?? []);
+            }
+
+            if (alLoeschen)
+            {
+                var geloescht = await verzeichnis.Instanz.SendeAsync(BenutzerverwaltungApi.Loeschen("al", verzeichnis.CookieDesSuperadmins));
+                Assert.That(geloescht.Status, Is.EqualTo(200), geloescht.Inhalt);
+            }
+
             return verzeichnis;
         }
         catch

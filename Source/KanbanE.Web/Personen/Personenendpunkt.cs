@@ -1,10 +1,13 @@
+using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungen;
+using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Personen;
 using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.BL.Personen.Zustand;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
+using KanbanE.Web.Benutzerverwaltung;
 using KanbanE.Web.Protokoll;
 using Serilog;
 
@@ -23,7 +26,7 @@ internal static class Personenendpunkt
         Func<HttpContext, Task<IResult>> liesListe = kontext => LiesListeAsync(kontext, personenLesen);
         Func<HttpContext, Task<IResult>> suchePersonen = kontext => SucheAsync(kontext, personensuche);
         app.MapGet(Pfad, liesListe).AuchMitKey()
-            .Beschreibe("Liest als angemeldeter Benutzer eine Seite der Personen der Instanz, nach Name und Kürzel geordnet. Nur der Superadmin mit Sitzung (nie mit einem Key) bekommt je Person mit Benutzer zusätzlich das Feld „anmeldung“ (Anmeldename, Zustand, Anlegedatum, Superadmin-Merkmal) und findet über den Suchtext auch den Anmeldenamen; für jeden anderen Zugang fehlt das Feld ganz.")
+            .Beschreibe("Liest als angemeldeter Benutzer eine Seite der Personen der Instanz, nach Name und Kürzel geordnet. Nur der Superadmin mit Sitzung (nie mit einem Key) bekommt je Person mit Benutzer zusätzlich das Feld „anmeldung“ (Anmeldename, Zustand, Anlegedatum, Superadmin-Merkmal; bei gelöschten Benutzern zusätzlich „verwaisteBoards“ mit Kurzname und Titel der Boards, die das Löschen verwaist hat und die noch keinen Administrator haben) und findet über den Suchtext auch den Anmeldenamen; für jeden anderen Zugang fehlt das Feld ganz.")
             .Abfrage("q", "Optionaler Suchtext, 0 bis 64 UTF-16-Einheiten nach dem Entfernen von Leerraum am Rand, ohne Steuerzeichen; trifft Name und Kürzel, beim Superadmin mit Sitzung auch den Anmeldenamen.")
             .Abfrage("art", "Optional „human“ oder „agent“; ohne Angabe beide Arten. Nicht zusammen mit „filter“.")
             .Abfrage("filter", "Optional " + string.Join(", ", Personenfiltercodes.Zerlegende.Select(code => $"„{code}“")) +
@@ -101,7 +104,25 @@ internal static class Personenendpunkt
             return null;
         }
 
-        return new Personenlistemitanmeldungantwort.Anmeldungsantwort(anmeldung.Anmeldename, anmeldung.Zustand, anmeldung.AngelegtAm, anmeldung.IstSuperadmin);
+        return new Personenlistemitanmeldungantwort.Anmeldungsantwort(anmeldung.Anmeldename, anmeldung.Zustand, anmeldung.AngelegtAm, anmeldung.IstSuperadmin,
+            AlsAntwort(anmeldung.VerwaisteBoards));
+    }
+
+    // Nur Kurzname und Titel, nie die Kennung des Boards (Angriffsmatrix I0233 O16); ohne Angabe (nicht gelöscht) bleibt der Schlüssel fort.
+    private static ReadOnlyCollection<Loeschantwort.VerwaistesBoard>? AlsAntwort(VerwaisteBoards? verwaiste)
+    {
+        if (verwaiste is null)
+        {
+            return null;
+        }
+
+        var boards = new List<Loeschantwort.VerwaistesBoard>(verwaiste.Anzahl);
+        foreach (var board in verwaiste)
+        {
+            boards.Add(new Loeschantwort.VerwaistesBoard(board.Slug, board.Titel));
+        }
+
+        return boards.AsReadOnly();
     }
 
     // Nur Seite, Größe, Art, Filter und Zahlen — nie Suchtext, Name oder Anmeldename (Angriffsmatrix I0233 P1).
