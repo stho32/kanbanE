@@ -64,6 +64,10 @@ internal sealed class BoardApi(Testinstanz instanz)
         Assert.That(dokument.RootElement.GetProperty("titel").GetString(), Is.EqualTo(titel));
     }
 
+    public Task<Apiantwort> SendeKopieAsync(string slug, string rumpf, string? cookie, bool gestueckelt = false) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/boards/{Uri.EscapeDataString(slug)}/kopien",
+            rumpf, "application/json", Cookie: cookie, Gestueckelt: gestueckelt));
+
     public Task<Apiantwort> BewegeAsync(string slug, string? cookie, Guid aufgabe, int spalte, int? platz)
     {
         var felder = new Dictionary<string, object> { ["aufgabe"] = aufgabe, ["spalte"] = spalte };

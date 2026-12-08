@@ -82,7 +82,7 @@ zieht = ["Benutzer"]
 leit = ["BenutzerSuchenApiTests"]
 zieht = ["Benutzer"]
 [themen.Boards]
-leit = ["BoardWechselnApiTests", "BoardUmbenennenApiTests", "BoardUmbenennenImBrowserTests"]
+leit = ["BoardWechselnApiTests", "BoardUmbenennenApiTests", "BoardUmbenennenImBrowserTests", "BoardDuplizierenTests"]
 zieht = ["Aufgaben"]
 [themen.Protokoll]
 leit = ["ProtokollSchreibenTests"]
@@ -460,7 +460,7 @@ muster = "Source/KanbanE.Web/wwwroot/board-allgemein.*"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardUmbenennenImBrowserTests"]
+direkt = ["BoardUmbenennenImBrowserTests", "BoardDuplizierenTests"]
 [[regeln]]
 muster = "Source/KanbanE.BL/Boards/Umbenennen/*.cs"
 wirkung = "thema"
@@ -471,7 +471,7 @@ muster = "Source/KanbanE.Web/wwwroot/board-titel.js"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardUmbenennenImBrowserTests"]
+direkt = ["BoardUmbenennenImBrowserTests", "BoardDuplizierenTests"]
 zusatz = ["node --test Werkzeuge/Tests/board-titel.test.cjs"]
 [[regeln]]
 muster = "Werkzeuge/Tests/board-titel.test.cjs"
@@ -482,7 +482,7 @@ muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Boardtitel.cs"
 wirkung = "thema"
 thema = "Boards"
 flaeche = "browser"
-direkt = ["BoardUmbenennenImBrowserTests"]
+direkt = ["BoardUmbenennenImBrowserTests", "BoardDuplizierenTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/info-*"
 wirkung = "thema"
