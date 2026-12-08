@@ -42,6 +42,17 @@ FALLSCHLUESSEL = {"name", "pfade", "pfaddatei", "ausgang", "erwartet", "fehlt", 
 
 
 class FallbuchTests(unittest.TestCase):
+    def test_boardteilewaechter_wird_bei_jeder_schemaaenderung_und_am_inventar_unkappbar_gewaehlt(self):
+        regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
+        zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())
+        klassen = gate.index(PROJEKT)
+        for pfad in ["Source/KanbanE.BL/Migrationen/9999_neuer_boardteil.sql",
+                     "Source/KanbanE.BL/Boardkopie/Boardteile.cs"]:
+            with self.subTest(pfad=pfad):
+                plan = gate.auswahl([pfad], klassen, regeln, zeiten, budget=1, worker=1)
+                pflicht = {k["name"].rsplit(".", 1)[-1] for k in plan["gewaehlt"] if k["rang"] == 0}
+                self.assertIn("BoardteileTests", pflicht)
+
     def test_feldinventar_bleibt_fuer_alle_markup_und_skriptquellen_im_budget(self):
         regeln = gate.lese_regeln(WERKZEUG / "zuordnung.toml")
         zeiten = json.loads((VORLAGEN / "laufzeit-vorlage.json").read_text())

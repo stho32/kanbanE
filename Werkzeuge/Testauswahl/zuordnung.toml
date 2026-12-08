@@ -36,6 +36,10 @@ Strom = "Ereignisse"
 akzeptanz = ["GeruestProgrammStartenTests", "BeschreibungspruefungTests"]
 
 [waechter]
+BoardteileTests = [
+    "Source/KanbanE.BL/Migrationen/**",
+    "Source/KanbanE.BL/Boardkopie/Boardteile.cs",
+]
 FeldansichtenInventarTests = [
     "Source/KanbanE.Web/wwwroot/**/*.js",
     "Source/KanbanE.Web/wwwroot/**/*.html",
@@ -84,6 +88,9 @@ zieht = ["Benutzer"]
 [themen.Boards]
 leit = ["BoardWechselnApiTests", "BoardUmbenennenApiTests", "BoardUmbenennenImBrowserTests", "BoardDuplizierenTests"]
 zieht = ["Aufgaben"]
+[themen.Boardkopie]
+leit = ["BoardDuplizierenIntegrationTests", "BoardteileTests", "BoardkopiesperreTests", "KopiertitelTests"]
+zieht = ["Boards", "Transkripterfassung"]
 [themen.Protokoll]
 leit = ["ProtokollSchreibenTests"]
 zieht = ["Aufgaben"]
