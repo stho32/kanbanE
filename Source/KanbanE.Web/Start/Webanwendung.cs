@@ -146,7 +146,8 @@ internal static class Webanwendung
         app.UseStaticFiles(statischeDateien);
         app.UseRouting();
         var keys = new ApiKeyRepository(konfiguration.Datenbank);
-        Anmeldepflicht.Setze(app, einrichtung, sitzung, new Schluesselaufloesung(keys, TimeProvider.System, Log.Logger));
+        var schluesselaufloesung = new Schluesselaufloesung(keys, TimeProvider.System, Log.Logger);
+        Anmeldepflicht.Setze(app, einrichtung, sitzung, schluesselaufloesung);
 
         var version = Programmversion.Lies();
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
@@ -169,7 +170,7 @@ internal static class Webanwendung
         Boardtitelendpunkt.Bilde(app, new BoardUmbenennen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         new Rechteendpunkt(new RechteLesen(konfiguration.Datenbank), new RechtSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new RechtEntziehen(konfiguration.Datenbank, TimeProvider.System, verteiler)).Bilde(app);
-        new EreignisstromEndpunkt(info, sitzung, new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping, TimeSpan.FromSeconds(20)).Bilde(app);
+        new EreignisstromEndpunkt(info, new Ausweispruefung(sitzung, schluesselaufloesung), new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping, TimeSpan.FromSeconds(20)).Bilde(app);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Aufgabenleseendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank));
         Aufgabenaenderungsendpunkt.Bilde(app, new AufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));

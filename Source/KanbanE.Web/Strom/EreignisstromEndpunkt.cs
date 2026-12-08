@@ -9,7 +9,7 @@ using Serilog;
 
 namespace KanbanE.Web.Strom;
 
-internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung, BoardstromAbonnieren abonnieren,
+internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung ausweis, BoardstromAbonnieren abonnieren,
     CancellationToken programmstopp, TimeSpan herzschlagabstand)
 {
     public const string Route = "/api/ereignisse";
@@ -158,12 +158,14 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Sitzung sitzung
         return await PruefeHerzschlagAsync(benutzer, slug, boardId, ct);
     }
 
+    // Reihenfolge der Prüfung (ADR-0068): Ausweis, dann Passwortpflicht, dann Sichtbarkeit; ein Schlussrahmen nur bei lebendem Ausweis.
     private async Task<string?> PruefeHerzschlagAsync(AngemeldeterBenutzer benutzer, string slug, int boardId, CancellationToken ct)
     {
-        var frisch = await sitzung.PruefeOhneVermerkAsync(benutzer.IdHash, ct);
-        if (frisch is null || frisch.Id != benutzer.Id)
+        var stand = await ausweis.PruefeOhneVermerkAsync(benutzer, ct);
+        var frisch = stand.Benutzer;
+        if (frisch is null)
         {
-            return "sitzung";
+            return stand.Verlustgrund;
         }
 
         // Tiefenverteidigung (ADR-0045): die Pflicht wird nur zusammen mit dem Löschen aller Sitzungen gesetzt;
