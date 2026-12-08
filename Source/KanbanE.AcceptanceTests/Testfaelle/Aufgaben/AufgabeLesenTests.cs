@@ -29,7 +29,7 @@ public sealed class AufgabeLesenTests
         Assert.That(eins.GetProperty("herkunft").GetRawText(), Is.EqualTo("[]"), "ohne Herkunft eine leere Liste");
         Assert.That(eins.GetProperty("signale").GetRawText(), Is.EqualTo("[]"), "ohne Signal eine leere Liste");
         Assert.That(eins.GetProperty("id").GetString(), Is.EqualTo(fall.Login.ToString()));
-        Assert.That(eins.GetProperty("nummer").GetRawText(), Is.EqualTo("{\"kreis\":\"entwicklung\",\"nummer\":1,\"anzeige\":\"entwicklung#1\"}"));
+        Assert.That(eins.GetProperty("nummer").GetRawText(), Is.EqualTo("{\"art\":\"eigen\",\"kreis\":\"entwicklung\",\"nummer\":1,\"anzeige\":\"entwicklung#1\"}"));
         Assert.That(eins.GetProperty("titel").GetString(), Is.EqualTo("Login reparieren"));
         Assert.That(eins.GetProperty("zustaendige").GetRawText(), Is.EqualTo("[{\"kuerzel\":\"mi\",\"name\":\"Mira Imhof\",\"stillgelegt\":false}]"));
         var board = eins.GetProperty("boards").EnumerateArray().Single();
