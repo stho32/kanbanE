@@ -1,0 +1,76 @@
+using System.Data;
+using KanbanE.BL.IntegrationTests.Testhilfen;
+using KanbanE.BL.Migrationen;
+using Microsoft.Data.SqlClient;
+
+namespace KanbanE.BL.IntegrationTests.Migrationen;
+
+[TestFixture]
+public sealed class AufgabeFortschrittMigrationTests
+{
+    [Test]
+    public async Task Wenn_die_Migration_eingespielt_wird_dann_bleibt_der_Altbestand_leer_und_nur_gueltige_Einzelstaende_passen()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var ziel = datenbank.Verbindungszeichenfolge;
+        var vorher = new List<Migration>();
+        foreach (var migration in new MigrationenAusRessourcen().Lesen())
+        {
+            if (migration.Name.StartsWith("0034_", StringComparison.Ordinal))
+            {
+                break;
+            }
+
+            vorher.Add(migration);
+        }
+        await new MigrationenEinspielen(new KanbanE.BL.Migrationen.Migrationen(vorher)).EinspielenAsync(ziel, DateTimeOffset.UnixEpoch);
+        await Datenbank.FuehreAusAsync(ziel, """
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 VALUES (N'mi', N'Mi', 1, SYSDATETIMEOFFSET());
+            INSERT INTO dbo.Benutzer (PersonId, Anmeldename, PasswortHash, IstSuperadmin, MussPasswortAendern, AngelegtAm)
+                 VALUES (SCOPE_IDENTITY(), N'mi', 'test', 0, 0, SYSDATETIMEOFFSET());
+            INSERT INTO dbo.Aufgabe (Id, Titel, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 SELECT NEWID(), N'Altbestand', SYSDATETIMEOFFSET(), b.Id, SYSDATETIMEOFFSET(), b.Id
+                   FROM dbo.Benutzer b;
+            """);
+
+        await new MigrationenEinspielen().EinspielenAsync(ziel, DateTimeOffset.UnixEpoch);
+
+        Assert.That(await Datenbank.ZaehleAsync(ziel, "SELECT COUNT(*) FROM dbo.AufgabeFortschritt;"), Is.Zero);
+        await using var verbindung = new SqlConnection(ziel);
+        await verbindung.OpenAsync();
+        await using var einfuegen = verbindung.CreateCommand();
+        einfuegen.CommandText = """
+            INSERT INTO dbo.AufgabeFortschritt (AufgabeId, Prozent, Kurzstatus, GesetztAm, GesetztVonBenutzerId)
+                 SELECT a.Id, @Prozent, @Kurzstatus, a.AngelegtAm, a.AngelegtVonBenutzerId + @Benutzerversatz
+                   FROM dbo.Aufgabe a;
+            """;
+        var prozent = einfuegen.Parameters.Add("@Prozent", SqlDbType.Int);
+        var kurzstatus = einfuegen.Parameters.Add("@Kurzstatus", SqlDbType.NVarChar, -1);
+        var benutzerversatz = einfuegen.Parameters.Add("@Benutzerversatz", SqlDbType.Int);
+        benutzerversatz.Value = 0;
+        kurzstatus.Value = DBNull.Value;
+        foreach (var wert in new[] { -1, 101 })
+        {
+            prozent.Value = wert;
+            Assert.ThrowsAsync<SqlException>(() => einfuegen.ExecuteNonQueryAsync());
+        }
+
+        prozent.Value = DBNull.Value;
+        Assert.That(Assert.ThrowsAsync<SqlException>(() => einfuegen.ExecuteNonQueryAsync())!.Number, Is.EqualTo(547));
+        kurzstatus.Value = "";
+        Assert.That(Assert.ThrowsAsync<SqlException>(() => einfuegen.ExecuteNonQueryAsync())!.Number, Is.EqualTo(547));
+        kurzstatus.Value = string.Concat(Enumerable.Repeat("\U0001D11E", 120));
+        benutzerversatz.Value = 100;
+        Assert.That(Assert.ThrowsAsync<SqlException>(() => einfuegen.ExecuteNonQueryAsync())!.Number, Is.EqualTo(547));
+        benutzerversatz.Value = 0;
+        prozent.Value = 0;
+        Assert.That(await einfuegen.ExecuteNonQueryAsync(), Is.EqualTo(1));
+        Assert.That(await Datenbank.LiesWertAsync(ziel, "SELECT Kurzstatus FROM dbo.AufgabeFortschritt;"), Is.EqualTo(kurzstatus.Value));
+        Assert.That(Assert.ThrowsAsync<SqlException>(() => einfuegen.ExecuteNonQueryAsync())!.Number, Is.EqualTo(2627));
+        await Datenbank.FuehreAusAsync(ziel, "DELETE FROM dbo.AufgabeFortschritt;");
+        prozent.Value = 100;
+        kurzstatus.Value = DBNull.Value;
+        Assert.That(await einfuegen.ExecuteNonQueryAsync(), Is.EqualTo(1));
+    }
+}
