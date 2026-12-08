@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<title>D0008 · Einrichten · Allgemein — kanbanE</title>
+<helmet>
+<style>
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(../../Source/KanbanE.Web/wwwroot/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(../../Source/KanbanE.Web/wwwroot/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(../../Source/KanbanE.Web/wwwroot/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+/* Auszug aus kd-tokens.css; light-dark bildet die zwei Vorschauthemen ab. */
+:root{
+  color-scheme:light dark;
+  --kd-bg:light-dark(oklch(.965 .005 250),oklch(.2 .012 255));
+  --kd-surface:light-dark(oklch(.995 .002 250),oklch(.25 .014 255));
+  --kd-sunken:light-dark(oklch(.94 .007 250),oklch(.17 .01 255));
+  --kd-line:light-dark(oklch(.87 .01 250),oklch(.33 .016 255));
+  --kd-feld-rand:light-dark(oklch(.56 .014 250),oklch(.81 .018 255));
+  --kd-text:light-dark(oklch(.24 .02 255),oklch(.92 .008 250));
+  --kd-muted:light-dark(oklch(.48 .018 255),oklch(.74 .014 250));
+  --kd-head:light-dark(oklch(.29 .028 255),oklch(.15 .015 255));
+  --kd-head-line:light-dark(oklch(.38 .03 255),oklch(.3 .02 255));
+  --kd-head-text:oklch(.93 .01 250);
+  --kd-head-link:light-dark(oklch(.93 .035 255),oklch(.85 .06 255));
+  --kd-accent:light-dark(oklch(.5 .13 255),oklch(.56 .13 255));
+  --kd-accent-weak:light-dark(oklch(.93 .035 255),oklch(.32 .06 255));
+  --kd-accent-ink:light-dark(oklch(.38 .12 255),oklch(.84 .08 255));
+  --kd-on-accent:oklch(1 0 0);
+  --kd-status-ok-bg:light-dark(oklch(.955 .04 150),oklch(.31 .045 150));
+  --kd-status-ok-ink:light-dark(oklch(.38 .1 150),oklch(.86 .1 150));
+  --kd-status-error-bg:light-dark(oklch(.95 .04 25),oklch(.31 .045 27));
+  --kd-status-error-ink:light-dark(oklch(.43 .16 27),oklch(.84 .1 27));
+  --kd-font:"IBM Plex Sans",system-ui,sans-serif;
+  --kd-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --kd-s2:4px;--kd-s3:8px;--kd-s4:12px;--kd-s5:16px;--kd-s6:24px;
+  --kd-row:28px;--kd-ziel:24px;--kd-head-h:max(40px,var(--kd-ziel));
+}
+@media(pointer:coarse){:root{--kd-ziel:48px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kd-bg);color:var(--kd-text);font:13px/1.4 var(--kd-font)}
+button,input{font:inherit;color:inherit;border-radius:0}
+h1,h2,h3,h4,p,figure{margin:0}
+a{color:var(--kd-accent-ink)}
+code{font:12px var(--kd-mono);overflow-wrap:anywhere}
+:focus-visible,.fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.blatt{max-width:1184px;margin:auto;padding:20px clamp(8px,2vw,24px) 40px}
+.blatt h1{font-size:24px}
+.unter,figcaption,.hin{color:var(--kd-muted)}
+.bst{margin-top:24px;border-top:1px solid var(--kd-line);padding-top:16px}
+.verz,.vorschau-wahl{display:flex;flex-wrap:wrap;gap:8px 16px}
+.verz{margin:8px 0 16px}
+.vorschau-wahl{margin:0 0 12px;border:0;padding:0}
+.vorschau-wahl legend{font-weight:600}
+.vorschau-wahl label{display:flex;align-items:center;min-height:var(--kd-ziel);gap:4px}
+.vorschau-wahl input{margin:0}
+.blatt:has(#hell:checked){color-scheme:light}
+.blatt:has(#dunkel:checked){color-scheme:dark}
+body:has(#dunkel:checked){color-scheme:dark}
+body:has(#hell:checked){color-scheme:light}
+.blatt:has(#schmal:checked) .buehne{max-width:320px;--kd-ziel:48px}
+figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
+.buehne{max-width:1120px}
+.bild{container-type:inline-size;outline:1px solid var(--kd-line);background:var(--kd-bg)}
+.kz{display:flex;align-items:center;gap:var(--kd-s2);min-height:max(var(--kd-head-h),var(--kd-ziel));padding-inline:var(--kd-s3);
+  background:var(--kd-head);color:var(--kd-head-text)}
+.marke{font-size:14px;font-weight:600}
+.kz a,.kz button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:max(var(--kd-ziel),var(--kd-row));
+  min-width:var(--kd-ziel);padding:0 var(--kd-s2);color:var(--kd-head-link);background:transparent;
+  border:1px solid transparent;text-decoration:none}
+.kz a:hover,.kz button:hover{border-color:var(--kd-head-line)}
+.kz :focus-visible{outline-color:var(--kd-head-text);outline-offset:-2px}
+.umschalter{max-width:18ch}
+.umschalter span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.umschalter::after{content:"";flex:none;width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin-bottom:3px}
+.kz .kontoknopf{justify-content:center;flex:none;margin-left:auto;background:var(--kd-head-line)}
+.kontoknopf svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.seite{display:grid;grid-template-columns:160px minmax(0,1fr);gap:var(--kd-s4);padding:var(--kd-s5);min-height:310px}
+.einrichten{display:flex;flex-direction:column;align-items:flex-start;gap:var(--kd-s2);color:var(--kd-muted)}
+.einrichten b{color:var(--kd-text)}
+.einrichten a,.einrichten [aria-current]{display:inline-flex;align-items:center;min-height:max(var(--kd-row),var(--kd-ziel));padding-inline:var(--kd-s3)}
+.einrichten [aria-current]{font-weight:600;background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.inhalt h3{font-size:20px;margin-bottom:var(--kd-s4)}
+.karte{display:grid;gap:var(--kd-s3);justify-items:start;width:100%;max-width:520px;min-width:0;
+  padding:var(--kd-s4);background:var(--kd-surface);border:1px solid var(--kd-line)}
+.feld{display:grid;gap:var(--kd-s2);width:100%;min-width:0}
+.feld label{font-weight:600}
+.inp{width:100%;min-width:0;min-height:max(var(--kd-row),var(--kd-ziel));padding:0 var(--kd-s3);
+  border:1px solid var(--kd-feld-rand);background:var(--kd-surface)}
+.inp[aria-invalid="true"]{border-color:var(--kd-status-error-ink)}
+.btn{min-height:max(var(--kd-row),var(--kd-ziel));min-width:var(--kd-ziel);
+  padding:0 var(--kd-s4);border:1px solid var(--kd-feld-rand);background:var(--kd-surface);font-weight:600}
+.btn-haupt{background:var(--kd-accent);color:var(--kd-on-accent);border-color:var(--kd-accent)}
+.btn[aria-disabled="true"]{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
+.textlink{display:inline-flex;align-items:center;min-height:var(--kd-ziel)}
+.meldung{width:100%;padding:var(--kd-s3);border:1px solid currentColor;overflow-wrap:anywhere}
+.fehler{color:var(--kd-status-error-ink)}
+.meldung.fehler{background:var(--kd-status-error-bg)}
+.meldung.ok{background:var(--kd-status-ok-bg);color:var(--kd-status-ok-ink)}
+.meldung.hinweis{background:var(--kd-accent-weak);color:var(--kd-accent-ink)}
+.zustaende{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr));gap:var(--kd-s4);margin-top:var(--kd-s4)}
+.zustaende .karte{max-width:none;align-content:start}
+.zustaende h4{font-size:13px}
+.zustaende p,.notiz li{overflow-wrap:anywhere}
+.notiz{max-width:85ch}
+.notiz ul{margin:8px 0;padding-left:22px}
+.notiz li+li{margin-top:6px}
+@container (width < 900px){
+  .seite{grid-template-columns:minmax(0,1fr)}
+  .einrichten{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px}
+}
+@container (width <= 600px){
+  .kz{display:grid;grid-template-columns:auto minmax(var(--kd-ziel),1fr) repeat(4,auto);gap:0;padding-inline:2px}
+  .kz a,.kz button{padding-inline:2px}
+  .umschalter{min-width:0;justify-self:start;max-width:100%}
+  .umschalter span{min-width:0}
+  .kontoname{display:none}
+  .seite{padding:var(--kd-s4)}
+}
+@media (width <= 360px){
+  #allgemein-einstieg .bild{margin-inline:-8px;outline-offset:-1px}
+}
+@media(forced-colors:active){
+  .einrichten [aria-current]{text-decoration:underline}
+  .inp[aria-invalid="true"]{border-style:dashed}
+}
+</style>
+</helmet>
+</head>
+<body>
+<main class="blatt">
+<header>
+  <h1>D0008 · Board einrichten</h1>
+  <p class="unter">kanbanE · I0083 F0049 · R00104 · Statische Vorschau, keine laufende Anwendung.</p>
+</header>
+
+<section class="bst" id="allgemein" aria-labelledby="allgemein-titel">
+  <h2 id="allgemein-titel">Einrichten · Allgemein</h2>
+  <nav class="verz" aria-label="Abschnitte des Artboards">
+    <a href="#allgemein-einstieg">Einstieg und Titelfeld</a>
+    <a href="#allgemein-zustaende">Zustände</a>
+    <a href="#allgemein-notiz">Notiz für den Bau</a>
+  </nav>
+  <fieldset class="vorschau-wahl">
+    <legend>Vorschau</legend>
+    <label><input id="hell" type="radio" name="thema" checked> Hell</label>
+    <label><input id="dunkel" type="radio" name="thema"> Dunkel</label>
+    <label><input id="breit" type="radio" name="breite" checked> 1120 px</label>
+    <label><input id="schmal" type="radio" name="breite"> 320 px (Touch-Maße)</label>
+  </fieldset>
+
+  <div class="buehne">
+    <figure id="allgemein-einstieg">
+      <figcaption>Administratorin · geöffnete Seite; Titelfeld per Tab erreichbar</figcaption>
+      <div class="bild">
+        <header class="kz">
+          <b class="marke">kanbanE</b>
+          <button type="button" class="umschalter" aria-label="Board-Umschalter: Entwicklung"><span>Entwicklung</span></button>
+          <a href="#allgemein-einstieg">Einrichten</a>
+          <a href="#allgemein-rechte">Rechte</a>
+          <button type="button">Info</button>
+          <button type="button" class="kontoknopf" aria-label="Konto von mi">
+            <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+          </button>
+        </header>
+        <div class="seite">
+          <nav class="einrichten" aria-label="Einrichten">
+            <b>Einrichten</b>
+            <span aria-current="page">Allgemein</span>
+            <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+            <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+            <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+            <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+          </nav>
+          <div class="inhalt">
+            <h3>Allgemein</h3>
+            <div class="karte">
+              <div class="feld">
+                <label for="boardtitel">Titel</label>
+                <input id="boardtitel" class="inp" value="Entwicklung" aria-describedby="adresse-bleibt">
+                <p id="adresse-bleibt" class="hin">Die Adresse <code>entwicklung</code> und Aufgabennummern wie <code>entwicklung#12</code> bleiben unverändert.</p>
+              </div>
+              <button type="button" class="btn btn-haupt">Speichern</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <section class="bst" id="allgemein-rechte" aria-labelledby="rechte-titel">
+      <h3 id="rechte-titel">Einstieg von der Seite „Rechte“</h3>
+      <p class="unter">Ausschnitt aus derselben Navigation · „Rechte“ ist aktuell, „Allgemein“ ist erreichbar.</p>
+      <nav class="einrichten karte" aria-label="Einrichten auf der Rechte-Seite">
+        <b>Einrichten</b>
+        <a href="#allgemein-einstieg">Allgemein</a>
+        <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+        <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+        <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+        <span aria-disabled="true">Transkripte</span><span aria-current="page">Rechte</span>
+      </nav>
+    </section>
+
+    <section class="bst" id="allgemein-zustaende" aria-labelledby="zustaende-titel">
+      <h3 id="zustaende-titel">Zustände</h3>
+      <p class="unter">Ausschnitte. Wo ein Titelfeld steht, bleibt der Adresshinweis wie oben sichtbar.</p>
+      <div class="zustaende">
+        <article class="karte" id="allgemein-laedt">
+          <h4>Lädt</h4>
+          <p role="status">Boardtitel wird geladen …</p>
+        </article>
+        <article class="karte" id="allgemein-sendet">
+          <h4>Speichern läuft</h4>
+          <div class="feld"><label for="titel-sendet">Titel</label><input id="titel-sendet" class="inp" value="Bau" readonly></div>
+          <button type="button" class="btn" aria-disabled="true">Speichern</button>
+          <p role="status">Titel wird gespeichert …</p>
+        </article>
+        <article class="karte" id="allgemein-erfolg">
+          <h4>Gespeichert · Kopfzeile: Bau</h4>
+          <div class="feld"><label for="titel-erfolg">Titel</label><input id="titel-erfolg" class="inp fokus" value="Bau"></div>
+          <button type="button" class="btn btn-haupt">Speichern</button>
+          <p class="meldung ok" role="status">Titel gespeichert.</p>
+        </article>
+        <article class="karte" id="allgemein-unveraendert">
+          <h4>Unverändert</h4>
+          <div class="feld"><label for="titel-gleich">Titel</label><input id="titel-gleich" class="inp fokus" value="Bau"></div>
+          <p class="hin" role="status">Der Titel ist unverändert.</p>
+        </article>
+        <article class="karte" id="allgemein-live">
+          <h4>Fremde Änderung · Kopfzeile: Test</h4>
+          <div class="feld"><label for="titel-live">Titel</label><input id="titel-live" class="inp fokus" value="Bau neu" aria-describedby="live-hinweis"></div>
+          <p id="live-hinweis" class="meldung hinweis" role="status">Der Titel wurde inzwischen in „Test“ geändert.</p>
+          <button type="button" class="btn btn-haupt">Speichern</button>
+        </article>
+        <article class="karte" id="allgemein-leer">
+          <h4>Titel leer</h4>
+          <div class="feld">
+            <label for="titel-leer">Titel</label><input id="titel-leer" class="inp fokus" aria-invalid="true" aria-describedby="fehler-leer">
+            <p id="fehler-leer" class="fehler" role="alert">Bitte einen Titel eingeben.</p>
+          </div>
+        </article>
+        <article class="karte" id="allgemein-zu-lang">
+          <h4>Titel zu lang · 101 Zeichen</h4>
+          <div class="feld">
+            <label for="titel-zu-lang">Titel</label><input id="titel-zu-lang" class="inp fokus" value="Entwicklung Entwicklung Entwicklung Entwicklung Entwicklung Entwicklung Entwicklung Entwicklung Tests" aria-invalid="true" aria-describedby="fehler-laenge">
+            <p id="fehler-laenge" class="fehler" role="alert">Der Titel ist zu lang — höchstens 100 Zeichen.</p>
+          </div>
+        </article>
+        <article class="karte" id="allgemein-ohne-adresse">
+          <h4>Titel ohne Buchstaben oder Ziffern</h4>
+          <div class="feld">
+            <label for="titel-ohne-adresse">Titel</label><input id="titel-ohne-adresse" class="inp fokus" value="🚀" aria-invalid="true" aria-describedby="fehler-adresse">
+            <p id="fehler-adresse" class="fehler" role="alert">Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.</p>
+          </div>
+        </article>
+        <article class="karte" id="allgemein-titel-ungueltig">
+          <h4>Titel mit Steuerzeichen</h4>
+          <div class="feld">
+            <label for="titel-ungueltig">Titel</label><input id="titel-ungueltig" class="inp fokus" value="Bau&#9;neu" aria-invalid="true" aria-describedby="fehler-zeichen">
+            <p id="fehler-zeichen" class="fehler" role="alert">Gib einen Titel mit 1 bis 100 Zeichen ohne Steuerzeichen ein.</p>
+          </div>
+        </article>
+        <article class="karte" id="allgemein-kein-recht">
+          <h4>403 beim Öffnen · Eingeladener oder Bearbeiter</h4>
+          <p class="meldung fehler" role="alert">Du darfst den Titel dieses Boards nicht ändern.</p>
+          <a class="textlink" href="#allgemein-notiz">Zum Board</a>
+        </article>
+        <article class="karte" id="allgemein-recht-entzogen">
+          <h4>403 beim Speichern · Recht fehlt jetzt</h4>
+          <p class="meldung fehler" role="alert">Du darfst den Titel dieses Boards nicht ändern.</p>
+          <div class="feld"><label for="entwurf-403">Dein Entwurf (Kopie)</label><input class="inp fokus" id="entwurf-403" value="Bau" readonly></div>
+          <a class="textlink" href="#allgemein-notiz">Zum Board</a>
+        </article>
+        <article class="karte" id="allgemein-board-fehlt">
+          <h4>404 beim Speichern · Board nicht gefunden</h4>
+          <p class="meldung fehler" role="alert">Unter dieser Adresse gibt es kein Board, das du sehen kannst.</p>
+          <div class="feld"><label for="entwurf-404">Dein Entwurf (Kopie)</label><input class="inp fokus" id="entwurf-404" value="Bau" readonly></div>
+          <a class="textlink" href="#allgemein-notiz">Zur Boardauswahl</a>
+        </article>
+        <article class="karte" id="allgemein-anfrage-gross">
+          <h4>413 · Anfrage zu groß</h4>
+          <p class="meldung fehler" role="alert">Die Speicherdaten sind zu groß. Der Titel wurde nicht geändert.</p>
+        </article>
+        <article class="karte" id="allgemein-anfrage-format">
+          <h4>400 · Ungültige Anfrage</h4>
+          <p class="meldung fehler" role="alert">Die Änderung wurde abgewiesen. Der Titel wurde nicht geändert.</p>
+        </article>
+        <article class="karte" id="allgemein-anfrage-typ">
+          <h4>415 · Nicht unterstütztes Format</h4>
+          <p class="meldung fehler" role="alert">Diese Speicherdaten werden nicht unterstützt. Der Titel wurde nicht geändert.</p>
+        </article>
+        <article class="karte" id="allgemein-server">
+          <h4>5xx · Speichern nicht bestätigt</h4>
+          <p class="meldung fehler" role="alert">Der Server konnte das Speichern nicht bestätigen.</p>
+          <button type="button" class="btn">Erneut versuchen</button>
+        </article>
+        <article class="karte" id="allgemein-netz">
+          <h4>Netzfehler · Speichern nicht bestätigt</h4>
+          <p class="meldung fehler" role="alert">Das Speichern konnte nicht bestätigt werden. Der Titel kann trotzdem geändert worden sein.</p>
+          <button type="button" class="btn">Erneut versuchen</button>
+        </article>
+        <article class="karte" id="allgemein-ladefehler">
+          <h4>Laden fehlgeschlagen · noch kein Feld</h4>
+          <p class="meldung fehler" role="alert">Der Boardtitel konnte nicht geladen werden.</p>
+          <button type="button" class="btn">Erneut versuchen</button>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <section class="bst notiz" id="allgemein-notiz" aria-labelledby="notiz-titel">
+    <h3 id="notiz-titel">Notiz für den Bau</h3>
+    <ul>
+      <li><b>Einstieg:</b> <code>#/board/entwicklung/allgemein</code> ist direkt aufrufbar und lädt beim Neuladen dieselbe Seite. „Einrichten“ in der Kopfzeile führt dorthin; auf „Rechte“ und „Allgemein“ dieselbe Unternavigation, aktive Seite mit <code>aria-current="page"</code>. „Rechte“ und „Info“ bleiben. Nur Board-Administrator und Superadmin sehen „Allgemein“/den neuen Kopfzeileneintrag. Ohne Recht kein Nur-Lese-Formular: Direktaufruf für Eingeladene und Bearbeiter → 403 ohne Feld, zurück zum sichtbaren Board. 404 beim Öffnen hat dieselbe Meldung wie beim Speichern, aber weder Boarddaten noch Entwurf; weiter zur Boardauswahl. 401 → Anmeldung nach Bestandsmuster; kein Schreibversuch ohne Sitzung.</li>
+      <li><b>Tastatur:</b> Beim Routenwechsel Fokus auf die Seitenüberschrift, danach Tab ins Feld (nach ggf. sichtbaren Navigationslinks), weiter zu „Speichern“. Enter im Feld speichert wie der Knopf. Während der Anfrage bleibt der gerade fokussierte Knoten erhalten; Feld vorübergehend <code>readonly</code>, „Speichern“ mit <code>aria-disabled</code> und gesperrtem Submit, auch per Enter und Doppelklick. Nach 200 oder Feldabweisung Fokus ins Feld; nach 413/400/415 ebenfalls ins Feld, nach 5xx/Netz auf „Erneut versuchen“, nach 403/404 beim Speichern auf die schreibgeschützte Kopie. Ohne Formular: Fokus auf Meldungsüberschrift, beim wiederholbaren Ladefehler auf „Erneut versuchen“. Ring bei Tastatur, nicht durch Farbe allein; kein Fokus auf <code>BODY</code>.</li>
+      <li><b>Speichern:</b> Kein Bestätigungsdialog. Beim Laden noch kein Feld. Beim Senden die Absendeaktion sperren; erst bestätigtes 200 übernimmt den zurückgegebenen Titel in Feld, Kopfzeile und Seitentitel. Gleich nach dem Trimmen ist „unverändert“ und kein Fehler. Feldabweisungen wie beim Anlegen (<code>titelFehler</code> gemeinsam nutzen), mit <code>aria-invalid</code> und <code>aria-describedby</code>; die Eingabe bleibt in jedem Fehlerfall beim Speichern. Bei 403 <code>recht.fehlt</code> oder 404 nur den selbst getippten Entwurf kopierbar lassen, keine neue Schreibaktion. 403 an der Sitzungs- oder Herkunftsgrenze nicht als fehlendes Boardrecht melden; dort gelten die vorhandenen Hinweise zur Browser-Anmeldung bzw. zum direkten Öffnen von kanbanE. 413, 400 (Anfrage) und 415 stehen als Meldung beim erhaltenen, weiter editierbaren Feld; 5xx und Netz zusätzlich mit „Erneut versuchen“ für den Entwurf. Keine technischen Rohtexte anzeigen.</li>
+      <li><b>Live:</b> Beim fremden Wechsel auf „Test“ ändert sich die Kopfzeile. Ohne Entwurf auch das Feld aktualisieren; mit Entwurf „Bau neu“ bleiben Wert, Auswahl und Fokus im Feld. Den Hinweis höflich ansagen, keine Bestätigung verlangen. Eigenes Speichern erzeugt keinen Fremdhinweis. Nach erfolgreichem Speichern des Entwurfs gilt „Bau neu“ und der Hinweis verschwindet. In der offenen Boardsicht wechseln nur Kopfzeile, Seitentitel und Umschalter: „Das Board heißt jetzt „Bau“.“ in <code>role="status"</code>; Karte <code>entwicklung#12</code>, Fokus und Bildlauf bleiben. Andere Boards ändern sich nicht; veraltete Nachladeantworten nicht übernehmen. Titel immer als Text behandeln.</li>
+      <li><b>Ansagen:</b> Statusbereiche für Laden, Speichern, Erfolg, unverändert und Live-Wechsel höflich aktualisieren; Fehler als <code>role="alert"</code>. Den sichtbaren Text in der bestehenden Region ändern, nicht zusätzlich in einer zweiten Region ansagen.</li>
+      <li><b>Optional bei Namensgleichheit:</b> In derselben sichtbaren Liste unter beiden Einträgen „Bau“ die jeweilige Adresse als Nebenzeile zeigen, z. B. <code>entwicklung</code> und <code>personal</code>. Keine Änderung an der Sortierung, keine neue Live-Pflicht für andere Ansichten.</li>
+    </ul>
+  </section>
+</section>
+</main>
+</body>
+</html>
