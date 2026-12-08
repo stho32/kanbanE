@@ -180,7 +180,8 @@ internal sealed class Personenverzeichnis : IAsyncDisposable
 
     public async Task<Apiantwort> WennMitKeyAngelegtWirdAsync(string autorisierung, string? cookie)
     {
-        var inhalt = JsonSerializer.Serialize(new { kuerzel = "keyperson", name = "Per Key", art = "agent" });
+        // R00103 K15: mit Key nur Agenten; einen Menschen ohne Konto legt nur die Sitzung an.
+        var inhalt = JsonSerializer.Serialize(new { kuerzel = "keyperson", name = "Per Key", art = "human" });
         return await SendeAsync(new Apianfrage(HttpMethod.Post, PersonenApi.Listenweg, inhalt, "application/json", cookie, Autorisierung: autorisierung));
     }
 

@@ -27,6 +27,8 @@ public static class Personenangabenregel
         };
     }
 
+    public static bool IstMensch(string art) => art == Mensch;
+
     public static string ArtAlsText(Personenart art) => art switch
     {
         Personenart.Mensch => Mensch,

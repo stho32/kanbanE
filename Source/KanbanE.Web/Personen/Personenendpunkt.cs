@@ -43,10 +43,11 @@ internal static class Personenendpunkt
             .Produces<Personensuchantwort>()
             .Fehler(StatusCodes.Status400BadRequest, Suchtextfehler);
         Func<HttpContext, Task<IResult>> handler = kontext => LegePersonAnAsync(kontext, personAnlegen);
-        app.MapPost(Pfad, handler)
-            .Beschreibe("Legt als angemeldeter Benutzer einen Agenten oder einen Menschen ohne Benutzerkonto an.")
+        app.MapPost(Pfad, handler).AuchMitKey()
+            .Beschreibe("Legt als angemeldeter Benutzer einen Agenten oder einen Menschen ohne Benutzerkonto an. Mit einem Key nur Agenten: art „human“ ist mit Key 403 anmeldung.sitzung-erforderlich, nichts wird angelegt.")
             .BeschreibeKoerper<Personenkoerper>().Produces<Personenkoerper>(StatusCodes.Status201Created)
             .Fehler(StatusCodes.Status400BadRequest, "anfrage.ungueltig | kuerzel.ungueltig | name.ungueltig | art.ungueltig")
+            .Fehler(StatusCodes.Status403Forbidden, "anmeldung.sitzung-erforderlich")
             .Fehler(StatusCodes.Status409Conflict, "person.kuerzel-vergeben | person.zu-viele")
             .Fehler(StatusCodes.Status413PayloadTooLarge, "anfrage.zu-gross")
             .Fehler(StatusCodes.Status415UnsupportedMediaType, "anfrage.kein-json");
@@ -207,7 +208,7 @@ internal static class Personenendpunkt
             return WeiseAb(kontext, StatusCodes.Status400BadRequest, "anfrage.ungueltig", "ungueltig");
         }
 
-        var anlage = await personAnlegen.AnlegenAsync(aufrufer.Id, roh, kontext.RequestAborted);
+        var anlage = await personAnlegen.AnlegenAsync(aufrufer, roh, kontext.RequestAborted);
         return Beantworte(kontext, anlage);
     }
 
@@ -241,6 +242,7 @@ internal static class Personenendpunkt
         Personenanlage.Ungueltig ungueltig => WeiseAb(kontext, StatusCodes.Status400BadRequest, ungueltig.Fehlercode, "ungueltig"),
         Personenanlage.KuerzelVergeben => WeiseAb(kontext, StatusCodes.Status409Conflict, "person.kuerzel-vergeben", "kuerzel-vergeben"),
         Personenanlage.ZuViele => WeiseAb(kontext, StatusCodes.Status409Conflict, "person.zu-viele", "zu-viele"),
+        Personenanlage.NurMitSitzung => WeiseAb(kontext, StatusCodes.Status403Forbidden, "anmeldung.sitzung-erforderlich", "nur-mit-sitzung"),
         _ => throw new InvalidOperationException("Unbekannter Ausgang der Personenanlage.")
     };
 
