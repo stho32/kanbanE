@@ -66,6 +66,7 @@
       }
     });
     strom.addEventListener("info.geaendert", beiInfo);
+    if (weitere.beiTitel) strom.addEventListener("board.umbenannt", weitere.beiTitel);
     strom.addEventListener("aufgabe.geaendert", function (ereignis) {
       if (!weitere.beiAufgabe) {
         return;

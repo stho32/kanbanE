@@ -352,6 +352,8 @@
     const darfAnlegen = board.recht !== "eingeladen";
     neueAufgabeDomElement.hidden = !darfAnlegen;
     gezeigtesBoard = { ...board, kennung: laufendeKennung, offeneZuege: [], eigeneZuege: 0, spaltenlaeufe: new Map(), anlagelesungen: new Map() };
+    const sicht = gezeigtesBoard;
+    const liesTitelNach = kanbanE.boardTitel.nachlesen(board.slug, () => sichtGilt(sicht), antwort => uebernimmNeuenTitel(sicht, antwort));
     slugDesGezeigtenBoards = board.slug;
     bahnenDomElement.replaceChildren(...board.spalten.map(function (spalte) {
       return baueBahn(spalte, board.slug, darfAnlegen);
@@ -368,6 +370,23 @@
     }
 
     folgeDemFenster(bestimmeZiel(window.location.hash));
+  }
+
+  function uebernimmNeuenTitel(sicht, antwort) {
+    if (antwort.status === 404) {
+      zeigeZugriffVerloren();
+      return;
+    }
+
+    if (!kanbanE.boardTitel.istBoardstand(antwort, sicht.slug)) return;
+    const titel = antwort.inhalt.titel;
+    if (sicht.titel === titel) return;
+
+    sicht.titel = titel;
+    kanbanE.boardAnlegen.nenneBoard(sicht.slug, titel);
+    titelDomElement.textContent = titel;
+    seite.setzeTitel(titel);
+    ansageDomElement.textContent = "Das Board heißt jetzt „" + titel + "“.";
   }
 
   function baueBahn(spalte, slug, darfAnlegen) {

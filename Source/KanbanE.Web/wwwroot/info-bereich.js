@@ -35,8 +35,16 @@
     zeichneLage();
     zeichneLesestand(kontext);
     const lies = () => liesStandAsync(kontext);
-    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, lies, lies, {
+    let warSchonOffen = false;
+    function beiOeffnung() {
+      lies();
+      if (warSchonOffen) boardMeldungen.beiTitel();
+      warSchonOffen = true;
+    }
+
+    kontext.schliesseStrom = kanbanE.strom.oeffne(slug, beiOeffnung, lies, {
       beiZugriffsende,
+      beiTitel: boardMeldungen.beiTitel,
       beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, boardMeldungen.beiAufgabe),
       beiZug: zug => verteileZug(kontext, zug, boardMeldungen.beiZug),
       beiAnlage: anlage => verteileAnlage(kontext, anlage, boardMeldungen.beiAnlage),
