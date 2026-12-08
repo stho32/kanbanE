@@ -115,6 +115,7 @@ leit = ["LeseformregelnTests"]
 [themen.Signale]
 [themen.Klassenvorgabe]
 [themen.Anwendungsregister]
+[themen.Transkripterfassung]
 [themen.Farben]
 zieht = ["Signale", "Klassenvorgabe"]
 [themen.Fremdtext]
@@ -260,6 +261,29 @@ thema = "Personen"
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Benutzer*"
 wirkung = "thema"
 thema = "Benutzerverwaltung"
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/transkripte.*"
+wirkung = "thema"
+thema = "Transkripterfassung"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Transkripte.cs"
+wirkung = "thema"
+thema = "Transkripterfassung"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Transkriptansicht.cs"
+wirkung = "thema"
+thema = "Transkripterfassung"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/TranskriptvorgabeApi.cs"
+wirkung = "thema"
+thema = "Transkripterfassung"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testumgebung/Transkriptbestand.cs"
+wirkung = "thema"
+thema = "Transkripterfassung"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/klassen.*"
 wirkung = "thema"

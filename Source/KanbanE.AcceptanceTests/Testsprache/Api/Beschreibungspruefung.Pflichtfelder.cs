@@ -383,11 +383,24 @@ internal sealed partial class Beschreibungspruefung
             else
             {
                 var istErsetzt = ErsetzeErstenTextInDerTiefe(koerper);
-                Assert.That(istErsetzt, Is.True, $"{weg}: das Beispiel trägt keinen Text");
+                if (!istErsetzt)
+                {
+                    return ErsterFeldnameRoh(koerper, weg);
+                }
             }
 
             var teile = koerper.ToJsonString().Split("__ersatzzeichen__");
             return Koerper.MitRohenBytes(teile[0], "ED A0 80", teile[1]);
+        }
+
+        // Ein Körper ohne jeden Text (nur Wahrheitswerte oder Zahlen, R00098) trägt die rohen Bytes im Namen seines ersten Felds: die Tür prüft auch Feldnamen.
+        private static byte[] ErsterFeldnameRoh(JsonObject vorlage, string weg)
+        {
+            Assert.That(vorlage, Is.Not.Empty, $"{weg}: das Beispiel trägt weder Text noch ein Feld");
+            var json = vorlage.ToJsonString();
+            var endeDesNamens = json.IndexOf('"', 2);
+            var geteilt = (json[..endeDesNamens] + "__ersatzzeichen__" + json[endeDesNamens..]).Split("__ersatzzeichen__");
+            return Koerper.MitRohenBytes(geteilt[0], "ED A0 80", geteilt[1]);
         }
 
         private static bool ErsetzeErstenTextInDerTiefe(JsonNode knoten)
@@ -569,6 +582,8 @@ internal sealed partial class Beschreibungspruefung
                 () => ("/api/anwendungen/probe/remotes", """{"remotes":[{"remote":"probe","pfad":"a.git","klonenVon":true}]}"""), []);
             yield return new(("PUT", "/api/anwendungen/{kuerzel}/kuerzel"),
                 () => ("/api/anwendungen/probe/kuerzel", """{"neu":"probe2","bestaetigt":true}"""), [("neu", Form)]);
+            // R00098: ein Wahrheitswert ist kein Zeichenkettenfeld; das Beispiel nennt das einzige Pflichtfeld.
+            yield return new(("PUT", TranskriptvorgabeApi.Pfad), () => (TranskriptvorgabeApi.Pfad, """{"erfassen":false}"""), []);
             yield return new(("PUT", BeschreibungApi.Passwortweg),
                 () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""),
                 [("bisheriges", Geheim), ("neues", Geheim)]);

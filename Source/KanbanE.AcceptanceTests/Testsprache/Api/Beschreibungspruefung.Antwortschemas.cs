@@ -46,6 +46,7 @@ internal sealed partial class Beschreibungspruefung
         Assert.That(benutzer.Status, Is.EqualTo(201), benutzer.Inhalt);
         antworten.Add(("DELETE", BenutzerverwaltungApi.Einzelroute),
             await instanz.SendeAsync(BenutzerverwaltungApi.Loeschen("sl", _sitzung)));
+        antworten.Add(("PUT", TranskriptvorgabeApi.Pfad), await _api.SendeJsonAsync("PUT", TranskriptvorgabeApi.Pfad, """{"erfassen":false}""", _sitzung));
         var agent = await _api.SendeJsonAsync("POST", BeschreibungApi.Personenweg, """{"kuerzel":"schema","name":"Schema","art":"agent"}""", _sitzung);
         Assert.That(agent.Status, Is.EqualTo(201), agent.Inhalt);
         antworten.Add(("PUT", KuerzelApi.Wechselroute), await instanz.SendeAsync(KuerzelApi.Wechsel("schema", KuerzelApi.Bestaetigt("schema2"), _sitzung)));
@@ -65,6 +66,8 @@ internal sealed partial class Beschreibungspruefung
             ("/api/anwendungen", "/api/anwendungen"),
             ("/api/anwendungen/{kuerzel}", "/api/anwendungen/schema2"),
             ("/api/git-remotes", "/api/git-remotes"),
+            (TranskriptvorgabeApi.Pfad, TranskriptvorgabeApi.Pfad),
+            (TranskriptvorgabeApi.Boardpfad, TranskriptvorgabeApi.BoardwegVon(slug)),
             ("/api/wer", "/api/wer"),
             ("/api/instanz", "/api/instanz"),
             ("/api/endpunkte", "/api/endpunkte"),
