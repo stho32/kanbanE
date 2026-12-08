@@ -301,11 +301,15 @@ thema = "Klassenvorgabe"
 muster = "Source/KanbanE.BL/Benutzer/Keys/**"
 wirkung = "thema"
 thema = "Keys"
-direkt = ["ApiKeyMigrationTests", "ApiKeyRepositoryTests", "ApiKeyInteractorTests"]
+direkt = [
+    "ApiKeyMigrationTests", "ApiKeyRepositoryTests", "ApiKeyInteractorTests", "ApiKeyWiderrufRepositoryTests",
+    "ApiKeyWiderrufenInteractorTests",
+]
 [[regeln]]
 muster = "Source/KanbanE.Web/Benutzer/Keyendpunkt.cs"
 wirkung = "thema"
 thema = "Keys"
+direkt = ["ApiKeyWiderrufenTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/ApiKeyApi.cs"
 wirkung = "thema"

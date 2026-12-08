@@ -21,6 +21,16 @@ internal sealed class ApiKeyApi(Testinstanz instanz)
     public Task<Apiantwort> ListeAsync(string cookie) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Keys, Cookie: cookie));
 
+    public Task<Apiantwort> WiderrufeAsync(string kennung, string? cookie = null, string? autorisierung = null, string? herkunft = null,
+        string? abrufStelle = null, string? inhalt = null, string? typ = null, bool gestueckelt = false) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Delete, $"{Keys}/{kennung}", inhalt, typ, cookie, herkunft, abrufStelle, gestueckelt,
+            autorisierung, KoerperbytesLesen: true));
+
+    public Task<Apiantwort> RufeKeyPfadAsync(string methode, string pfad, string? cookie, string? autorisierung = null,
+        IReadOnlyList<KeyValuePair<string, string>>? zusatzkoepfe = null) =>
+        instanz.SendeAsync(new Apianfrage(new HttpMethod(methode), pfad, Cookie: cookie, Autorisierung: autorisierung,
+            Zusatzkoepfe: zusatzkoepfe, KoerperbytesLesen: true));
+
     public Task<Apiantwort> FrageWerAsync(string? autorisierung = null, string? cookie = null, string zusatz = "") =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, Wer + zusatz, Cookie: cookie,
             Autorisierung: autorisierung, KoerperbytesLesen: true));
