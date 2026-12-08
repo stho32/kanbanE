@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using KanbanE.Web.Anmeldung;
 
 namespace KanbanE.Web.Api;
 
@@ -17,6 +18,9 @@ internal static class Beschreibungsseite
             </head><body class="api-beschreibung"><main>
             <h1>{Kodiere(titel)}</h1>
             <p><a href="{ApiBeschreibung.Dokument}">OpenAPI-Dokument (JSON)</a> · <a href="{ApiBeschreibung.Liste}">Wegliste (JSON)</a></p>
+            <h2 id="anmelden">Anmelden</h2>
+            <p>{Kodiere(Ausweisangabe.Standard.Satz())}</p>
+            <p>Ohne Key oder mit ungültigem Key: {Kodiere(Ausweisangabe.Standard.Ohne)}. Nur Sitzung: {Kodiere(Ausweisangabe.Standard.NurSitzung)}.</p>
             """);
 
         foreach (var pfad in dokument.GetProperty("paths").EnumerateObject().OrderBy(pfad => pfad.Name, StringComparer.Ordinal))
@@ -33,7 +37,7 @@ internal static class Beschreibungsseite
     {
         seite.Append($"""
             <h2>{Kodiere(pfad.Name)}</h2>
-            <table><thead><tr><th scope="col">Methode</th><th scope="col">Anonymität</th><th scope="col">Zusammenfassung</th>
+            <table><thead><tr><th scope="col">Methode</th><th scope="col">Zugang</th><th scope="col">Zusammenfassung</th>
             <th scope="col">Parameter</th><th scope="col">Körper</th><th scope="col">Antworten</th></tr></thead><tbody>
             """);
         foreach (var operation in pfad.Value.EnumerateObject().OrderBy(verb => verb.Name, StringComparer.Ordinal))
@@ -48,9 +52,9 @@ internal static class Beschreibungsseite
     {
         var inhalt = operation.Value;
         var methode = Kodiere(operation.Name.ToUpperInvariant());
-        var anonym = Kodiere(Text(inhalt, Wegtransformer.Anonymitaetsfeld));
+        var zugang = Kodiere(Zugangstext(Text(inhalt, Wegtransformer.Zugangsfeld)));
         var zusammenfassung = Kodiere(Text(inhalt, "summary"));
-        seite.Append($"""<tr><th scope="row">{methode}</th><td>{anonym}</td><td>{zusammenfassung}</td><td>""");
+        seite.Append($"""<tr><th scope="row">{methode}</th><td>{zugang}</td><td>{zusammenfassung}</td><td>""");
         SchreibeParameter(seite, inhalt);
         seite.Append("</td><td>");
         if (inhalt.TryGetProperty("requestBody", out var koerper))
@@ -139,6 +143,14 @@ internal static class Beschreibungsseite
             seite.Append($"""<h3 id="schema-{name}">{name}</h3><pre>{Kodiere(schema.Value.GetRawText())}</pre>""");
         }
     }
+
+    private static string Zugangstext(string zugangsgrenze) => zugangsgrenze switch
+    {
+        Zugangsgrenze.Anonym => "anonym",
+        Zugangsgrenze.AuchKey => "Key oder Sitzung",
+        Zugangsgrenze.Sitzung => "nur Sitzung",
+        _ => throw new ArgumentOutOfRangeException(nameof(zugangsgrenze), zugangsgrenze, "Unbekannte Zugangsgrenze.")
+    };
 
     private static string Ortsangabe(string ort) => ort switch
     {

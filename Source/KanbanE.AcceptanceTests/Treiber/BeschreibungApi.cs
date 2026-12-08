@@ -38,7 +38,9 @@ internal sealed class BeschreibungApi(Testinstanz instanz)
 
     public async Task<JsonElement> DokumentAsync() => LiesJson(await SichtAsync(0));
 
-    public async Task<JsonElement> WeglisteAsync() => LiesJson(await SichtAsync(1)).GetProperty("endpunkte");
+    public async Task<JsonElement> WeglisteWurzelAsync() => LiesJson(await SichtAsync(1));
+
+    public async Task<JsonElement> WeglisteAsync() => (await WeglisteWurzelAsync()).GetProperty("endpunkte");
 
     public async Task<string> RichteEinAsync()
     {

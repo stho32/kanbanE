@@ -12,6 +12,8 @@ internal sealed class Wegliste
         Endpunkte = wege.AsReadOnly();
     }
 
+    public Ausweisangabe Ausweis { get; } = Ausweisangabe.Standard;
+
     public ReadOnlyCollection<Eintrag> Endpunkte { get; }
 
     public static Wegliste Aus(JsonElement dokument)
@@ -22,6 +24,7 @@ internal sealed class Wegliste
             foreach (var operation in pfad.Value.EnumerateObject().OrderBy(verb => verb.Name, StringComparer.Ordinal))
             {
                 var anonym = operation.Value.GetProperty(Wegtransformer.Anonymitaetsfeld).GetString() ?? "";
+                var zugangsgrenze = operation.Value.GetProperty(Wegtransformer.Zugangsfeld).GetString() ?? "";
                 operation.Value.TryGetProperty("summary", out var zusammenfassung);
                 var titel = "";
                 if (zusammenfassung.ValueKind == JsonValueKind.String)
@@ -29,7 +32,7 @@ internal sealed class Wegliste
                     titel = zusammenfassung.GetString() ?? "";
                 }
 
-                wege.Add(new Eintrag(operation.Name.ToUpperInvariant(), pfad.Name, anonym, titel));
+                wege.Add(new Eintrag(operation.Name.ToUpperInvariant(), pfad.Name, anonym, zugangsgrenze, titel));
             }
         }
 
@@ -38,5 +41,5 @@ internal sealed class Wegliste
 
     public byte[] AlsJson() => JsonSerializer.SerializeToUtf8Bytes(this, Json);
 
-    internal sealed record Eintrag(string Methode, string Pfad, string Anonym, string Zusammenfassung);
+    internal sealed record Eintrag(string Methode, string Pfad, string Anonym, string Zugangsgrenze, string Zusammenfassung);
 }

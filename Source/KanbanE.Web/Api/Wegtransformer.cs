@@ -10,6 +10,7 @@ namespace KanbanE.Web.Api;
 internal static class Wegtransformer
 {
     public const string Anonymitaetsfeld = "x-anonym";
+    public const string Zugangsfeld = "x-zugangsgrenze";
     private const string Json = "application/json";
 
     public static async Task Ergaenze(OpenApiOperation operation, OpenApiOperationTransformerContext kontext, CancellationToken ct)
@@ -18,7 +19,8 @@ internal static class Wegtransformer
         var anonymitaet = metadaten.OfType<Anonymitaet>().LastOrDefault() ?? Anonymitaet.Keine;
         operation.Summary = metadaten.OfType<Wegmetadatum>().LastOrDefault()?.Zusammenfassung;
         var dokument = kontext.Document ?? throw new InvalidOperationException("Das OpenAPI-Dokument fehlt im Wegtransformer.");
-        ErgaenzeZugang(operation, dokument, anonymitaet);
+        var zugangsgrenze = Zugangsgrenze.Von(metadaten);
+        ErgaenzeZugang(operation, dokument, anonymitaet, zugangsgrenze);
         ErgaenzeAbfragen(operation, metadaten.OfType<Abfrageangabe>());
         var koerper = metadaten.OfType<Koerperangabe>().LastOrDefault();
         if (koerper is not null)
@@ -32,14 +34,15 @@ internal static class Wegtransformer
         }
 
         ErgaenzeAbweisungen(operation, dokument, kontext.Description.HttpMethod ?? "", "/" + kontext.Description.RelativePath,
-            anonymitaet, metadaten.OfType<Fehlerangabe>(), Passwortpflicht.GiltFuer(metadaten), koerper is not null);
+            anonymitaet, zugangsgrenze, metadaten.OfType<Fehlerangabe>(), Passwortpflicht.GiltFuer(metadaten), koerper is not null);
         Statustexte.ErsetzeStandardtexte(operation.Responses ?? []);
     }
 
-    private static void ErgaenzeZugang(OpenApiOperation operation, OpenApiDocument dokument, Anonymitaet anonymitaet)
+    private static void ErgaenzeZugang(OpenApiOperation operation, OpenApiDocument dokument, Anonymitaet anonymitaet, string zugangsgrenze)
     {
         operation.Extensions ??= new Dictionary<string, IOpenApiExtension>();
         operation.Extensions[Anonymitaetsfeld] = new JsonNodeExtension(JsonValue.Create(anonymitaet.Art));
+        operation.Extensions[Zugangsfeld] = new JsonNodeExtension(JsonValue.Create(zugangsgrenze));
         operation.Security = [];
         if (anonymitaet == Anonymitaet.Immer)
         {
@@ -49,6 +52,15 @@ internal static class Wegtransformer
         if (anonymitaet == Anonymitaet.WaehrendDerEinrichtung)
         {
             operation.Security.Add(new OpenApiSecurityRequirement());
+        }
+
+        var nimmtKeyAn = zugangsgrenze == Zugangsgrenze.AuchKey;
+        if (nimmtKeyAn)
+        {
+            operation.Security.Add(new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference(Dokumenttransformer.Key, dokument)] = []
+            });
         }
 
         operation.Security.Add(new OpenApiSecurityRequirement
@@ -73,7 +85,7 @@ internal static class Wegtransformer
     }
 
     private static void ErgaenzeAbweisungen(OpenApiOperation operation, OpenApiDocument dokument, string methode, string pfad,
-        Anonymitaet anonymitaet, IEnumerable<Fehlerangabe> fehler, bool istFreiUnterPasswortpflicht, bool hatKoerper)
+        Anonymitaet anonymitaet, string zugangsgrenze, IEnumerable<Fehlerangabe> fehler, bool istFreiUnterPasswortpflicht, bool hatKoerper)
     {
         var antworten = operation.Responses ??= new OpenApiResponses();
         foreach (var angabe in fehler)
@@ -90,6 +102,12 @@ internal static class Wegtransformer
         if (anonymitaet != Anonymitaet.Immer)
         {
             SetzeFehler(antworten, dokument, new(401, "anmeldung.erforderlich"));
+        }
+
+        var verlangtSitzung = zugangsgrenze == Zugangsgrenze.Sitzung;
+        if (verlangtSitzung)
+        {
+            SetzeFehler(antworten, dokument, new(403, "anmeldung.sitzung-erforderlich"));
         }
 
         if (!Einrichtungssperre.IstFreigegeben(methode, pfad))

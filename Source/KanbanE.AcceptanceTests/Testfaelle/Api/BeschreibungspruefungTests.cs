@@ -60,6 +60,20 @@ public class BeschreibungspruefungTests
     }
 
     [Test]
+    public async Task Wenn_ein_Agent_den_Kopf_ausweis_liest_dann_nennt_er_Kopfzeile_Form_Beispiel_und_die_Zugangsgrenze_je_Weg()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeAusweisDerWeglisteAsync();
+    }
+
+    [Test]
+    public async Task Wenn_die_Seite_gelesen_wird_dann_nennt_sie_je_Weg_den_Zugang_und_den_Abschnitt_Anmelden()
+    {
+        await using var instanz = await Beschreibungspruefung.StarteAsync();
+        await instanz.PruefeZugangAufDerSeiteAsync();
+    }
+
+    [Test]
     public async Task Wenn_ein_Agent_den_Ereignisstrom_nachliest_dann_nennt_die_Beschreibung_board_und_Medientyp()
     {
         await using var instanz = await Beschreibungspruefung.StarteAsync();
