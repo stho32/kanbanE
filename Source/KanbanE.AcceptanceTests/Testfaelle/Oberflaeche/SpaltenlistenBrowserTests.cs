@@ -70,7 +70,7 @@ public sealed class SpaltenlistenBrowserTests
         await browser.Keys.OeffneUeberKontomenueAsync();
         await Expect(browser.Keys.Namen).ToHaveCountAsync(1);
 
-        await SpaltenlistenAbtastung.PruefeAufJederBreiteAsync(browser, Spaltenlistenart.ApiKeys, ["Name", "Angelegt"], null);
+        await SpaltenlistenAbtastung.PruefeAufJederBreiteAsync(browser, Spaltenlistenart.ApiKeys, ["Name", "Angelegt", "Widerruf"], null);
     }
 
     [Test]
