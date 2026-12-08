@@ -6,6 +6,7 @@ using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.IntegrationTests.Benutzer.Anmelden;
 using KanbanE.BL.IntegrationTests.Testhilfen;
+using Serilog.Core;
 
 namespace KanbanE.BL.IntegrationTests.Benutzer;
 
@@ -22,7 +23,8 @@ public sealed class GeloeschteOhneZugangTests
         await using var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
         var fall = await LegeMiMitSitzungUndKeyAnAsync(datenbank);
         var sitzung = new Sitzung(fall.Repository, new GestellteUhr(Beginn));
-        var keys = new Schluesselaufloesung(new ApiKeyRepository(datenbank.Verbindungszeichenfolge));
+        var keys = new Schluesselaufloesung(new ApiKeyRepository(datenbank.Verbindungszeichenfolge),
+            new GestellteUhr(Beginn), Logger.None);
         var vorherSitzung = await sitzung.AufloesenAsync(fall.Sitzung.Wert);
         var vorherHerzschlag = await sitzung.PruefeOhneVermerkAsync(fall.Sitzung.IdHash, default);
         var vorherKey = await keys.AufloesenAsync(fall.Key, default);

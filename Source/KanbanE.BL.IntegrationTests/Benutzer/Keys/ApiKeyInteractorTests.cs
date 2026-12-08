@@ -47,7 +47,8 @@ public sealed class ApiKeyInteractorTests
         Assert.That(zeile.Properties.Keys, Is.EqualTo(new[] { "KeyId" }));
         Assert.That(((ScalarValue)zeile.Properties["KeyId"]).Value, Is.EqualTo(angelegt.Eintrag?.Id));
 
-        var identitaet = await new Schluesselaufloesung(repository).AufloesenAsync(angelegt.Schluessel!, ct);
+        var identitaet = await new Schluesselaufloesung(repository, new GestellteUhr(jetzt), protokoll)
+            .AufloesenAsync(angelegt.Schluessel!, ct);
         Assert.That(identitaet.Benutzer?.Id, Is.EqualTo(aufrufer!.Id));
         Assert.That(identitaet.Benutzer?.KeyId, Is.EqualTo(angelegt.Eintrag?.Id));
         Assert.That(identitaet.Benutzer?.Zugang, Is.EqualTo(Zugangsart.Key));

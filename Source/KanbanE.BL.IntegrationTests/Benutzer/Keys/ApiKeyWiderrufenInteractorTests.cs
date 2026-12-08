@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Keys;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -85,15 +86,20 @@ public sealed class ApiKeyWiderrufenInteractorTests
         await using var welt = await WeltAsync();
         var factory = await welt.LegeKeyAnAsync("factory");
         var sensor = await welt.LegeKeyAnAsync("sensor");
-        var aufloesung = new Schluesselaufloesung(welt.Repository);
+        using var protokoll = new LoggerConfiguration().CreateLogger();
+        var aufloesung = new Schluesselaufloesung(welt.Repository, welt.Uhr, protokoll);
         using var zaehler = new Befehlszaehler(welt.Datenbank.Verbindungszeichenfolge);
 
+        Assert.That(await ZaehleAsync(zaehler, () => aufloesung.AufloesenAsync(factory.Schluessel, Ct)),
+            Is.EqualTo(2L), "Die erste Auflösung liest einmal und vermerkt zusätzlich die Nutzung.");
         var abfragenJeAufloesung = new List<long>();
         foreach (var aufruf in Enumerable.Range(0, 30))
         {
             abfragenJeAufloesung.Add(await ZaehleAsync(zaehler, () => aufloesung.AufloesenAsync(factory.Schluessel, Ct)));
         }
+        welt.Uhr.Jetzt = Beginn.AddMinutes(6);
         await welt.Interactor.AusfuehrenAsync(welt.Mi, factory.Eintrag.Id.ToString(), Ct);
+        welt.Uhr.Jetzt = Beginn.AddMinutes(16);
         var nachDemWiderruf = new List<Keyaufloesung>();
         var abfragenNachDemWiderruf = new List<long>();
         foreach (var aufruf in Enumerable.Range(0, 3))
@@ -108,6 +114,93 @@ public sealed class ApiKeyWiderrufenInteractorTests
         Assert.That(nachDemWiderruf, Is.All.EqualTo(new Keyaufloesung(null, Schluesselaufloesung.WiderrufenerKey)));
         Assert.That(nieVergeben, Is.EqualTo(new Keyaufloesung(null, Schluesselaufloesung.UnbekannterKey)));
         Assert.That(nachbar.Benutzer?.KeyId, Is.EqualTo(sensor.Eintrag.Id), "der Nachbar-Key löst weiter auf");
+        var gespeichert = await welt.Repository.FindeBenutzerZumKeyAsync(factory.Hash, Ct);
+        Assert.That(gespeichert?.ZuletztBenutztAm, Is.EqualTo(Beginn));
+    }
+
+    [Test]
+    public async Task Wenn_zwanzig_Aufloesungen_dieselbe_alte_Minute_gelesen_haben_dann_schreibt_nur_eine_die_neue_Minute()
+    {
+        await using var welt = await WeltAsync();
+        var factory = await welt.LegeKeyAnAsync("factory");
+        using var protokoll = new LoggerConfiguration().CreateLogger();
+        var uhr = welt.Uhr;
+        var vierAufrufe = new Schluesselaufloesung(welt.Repository, uhr, protokoll);
+        using var zaehler = new Befehlszaehler(welt.Datenbank.Verbindungszeichenfolge);
+        var minutenwechsel = new[] { 5, 40, 59, 60 };
+        var jeAufruf = new List<long>();
+        foreach (var sekunde in minutenwechsel)
+        {
+            uhr.Jetzt = Beginn.AddMinutes(34).AddSeconds(sekunde);
+            jeAufruf.Add(await ZaehleAsync(zaehler, () => vierAufrufe.AufloesenAsync(factory.Schluessel, Ct)));
+        }
+
+        Assert.That(jeAufruf, Is.EqualTo(new[] { 2L, 1L, 1L, 2L }));
+        var vorDemWechsel = await welt.Repository.FindeBenutzerZumKeyAsync(factory.Hash, Ct);
+        Assert.That(vorDemWechsel?.ZuletztBenutztAm, Is.EqualTo(Beginn.AddMinutes(35)));
+
+        var bereit = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var freigabe = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var aenderungen = new ConcurrentBag<int>();
+        var gelesen = 0;
+        var gleichzeitig = new Schluesselaufloesung(async (hash, ct) =>
+        {
+            var zeile = await welt.Repository.FindeBenutzerZumKeyAsync(hash, ct);
+            if (Interlocked.Increment(ref gelesen) == 20)
+            {
+                bereit.SetResult();
+            }
+
+            await freigabe.Task;
+            return zeile;
+        }, async (keyId, minute, personId, ct) =>
+        {
+            aenderungen.Add(await welt.Repository.VermerkeNutzungAsync(keyId, minute, personId, ct));
+        }, uhr, protokoll);
+        uhr.Jetzt = Beginn.AddMinutes(36);
+        var aufrufe = Enumerable.Range(0, 20).Select(_ => gleichzeitig.AufloesenAsync(factory.Schluessel, Ct)).ToArray();
+        try
+        {
+            await bereit.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+        finally
+        {
+            freigabe.TrySetResult();
+        }
+
+        var aufgeloest = await Task.WhenAll(aufrufe);
+        Assert.That(aufgeloest.Select(eintrag => eintrag.Benutzer?.KeyId), Is.All.EqualTo(factory.Eintrag.Id));
+        Assert.That(aenderungen, Has.Count.EqualTo(20));
+        Assert.That(aenderungen.Sum(), Is.EqualTo(1));
+        uhr.Jetzt = Beginn.AddMinutes(20);
+        Assert.That(await ZaehleAsync(zaehler, () => vierAufrufe.AufloesenAsync(factory.Schluessel, Ct)), Is.EqualTo(1));
+        Assert.That((await welt.Repository.FindeBenutzerZumKeyAsync(factory.Hash, Ct))?.ZuletztBenutztAm,
+            Is.EqualTo(Beginn.AddMinutes(36)));
+    }
+
+    [Test]
+    public async Task Wenn_der_Vermerk_einen_SQL_Fehler_hat_dann_gelingt_die_Aufloesung_mit_genau_einer_Warnung_ohne_Inhalte()
+    {
+        await using var welt = await WeltAsync();
+        const string keyname = "Marke-Nutzung";
+        var factory = await welt.LegeKeyAnAsync(keyname);
+        using var protokoll = new LoggerConfiguration().WriteTo.Sink(welt.Senke).CreateLogger();
+        protokoll.Information("Marke-Positivkontrolle");
+        var aufloesung = new Schluesselaufloesung(welt.Repository.FindeBenutzerZumKeyAsync,
+            (keyId, minute, _, ct) => welt.Repository.VermerkeNutzungAsync(keyId, minute, -1, ct), welt.Uhr, protokoll);
+
+        var ergebnis = await aufloesung.AufloesenAsync(factory.Schluessel, Ct);
+
+        Assert.That(ergebnis.Benutzer?.Kuerzel, Is.EqualTo("mi"));
+        Assert.That((await welt.Repository.FindeBenutzerZumKeyAsync(factory.Hash, Ct))?.ZuletztBenutztAm, Is.Null);
+        Assert.That(welt.Senke.Ereignisse.First().RenderMessage(), Is.EqualTo("Marke-Positivkontrolle"));
+        var warnung = welt.Senke.Ereignisse.Single(zeile => zeile.Level == LogEventLevel.Warning);
+        Assert.That(warnung.MessageTemplate.Text, Is.EqualTo("key.nutzung-nicht-vermerkt keyId={KeyId} grund={Grund}"));
+        Assert.That(warnung.Properties.Keys, Is.EquivalentTo(new[] { "KeyId", "Grund" }));
+        Assert.That(((ScalarValue)warnung.Properties["KeyId"]).Value, Is.EqualTo(factory.Eintrag.Id));
+        Assert.That(((ScalarValue)warnung.Properties["Grund"]).Value, Is.EqualTo("datenbankfehler"));
+        Assert.That(warnung.RenderMessage(), Does.Not.Contain(keyname).And.Not.Contain(factory.Schluessel).And.Not.Contain(factory.Hash));
+        Assert.That(warnung.Exception, Is.Null);
     }
 
     private static async Task<long> ZaehleAsync(Befehlszaehler zaehler, Func<Task> aktion)
@@ -160,13 +253,14 @@ public sealed class ApiKeyWiderrufenInteractorTests
 
         public GestellteZeit Uhr => uhr;
 
-        public async Task<(Keyeintrag Eintrag, string Schluessel)> LegeKeyAnAsync(string name)
+        public async Task<(Keyeintrag Eintrag, string Schluessel, string Hash)> LegeKeyAnAsync(string name)
         {
             var eintrag = new Keyeintrag(Guid.NewGuid(), name, Beginn, null);
             var schluessel = Schluesselwert.StelleAus(new Zufall().Bytes(Schluesselwert.ZufallInByte));
-            var ausgang = await repository.LegeAnAsync(mi.Id, eintrag, Schluesselwert.HashVon(schluessel), Ct);
+            var hash = Schluesselwert.HashVon(schluessel);
+            var ausgang = await repository.LegeAnAsync(mi.Id, eintrag, hash, Ct);
             Assert.That(ausgang, Is.EqualTo(Keyanlegeausgang.Angelegt));
-            return (eintrag, schluessel);
+            return (eintrag, schluessel, hash);
         }
 
         public async Task<Keyeintrag> EinzigerKeyAsync()

@@ -1,16 +1,126 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Keys;
+using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 
 namespace KanbanE.BL.Tests.Benutzer.Keys;
 
 [TestFixture]
 public sealed class SchluesselaufloesungTests
 {
+    private static readonly DateTimeOffset Minute = new(2026, 12, 8, 10, 34, 0, TimeSpan.Zero);
+    private static readonly string GueltigerSchluessel = Schluesselwert.StelleAus(new byte[32]);
+
+    [Test]
+    public async Task Wenn_vier_Aufloesungen_zwei_Minuten_beruehren_dann_gibt_es_vier_Lesungen_und_zwei_Vermerke()
+    {
+        var uhr = new GestellteUhr(Minute.AddSeconds(5));
+        var datenquelle = new ZaehlendeNutzung();
+        using var protokoll = new LoggerConfiguration().CreateLogger();
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.MerkeAsync, uhr, protokoll);
+
+        foreach (var zeit in new[] { Minute.AddSeconds(5), Minute.AddSeconds(40), Minute.AddSeconds(59), Minute.AddMinutes(1) })
+        {
+            uhr.Jetzt = zeit;
+            var ergebnis = await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
+            Assert.That(ergebnis.Benutzer?.PersonId, Is.EqualTo(datenquelle.PersonId));
+        }
+
+        Assert.That(datenquelle.Lesungen, Is.EqualTo(4));
+        Assert.That(datenquelle.Vermerke, Is.EqualTo(new[]
+        {
+            (datenquelle.KeyId, Minute, datenquelle.PersonId),
+            (datenquelle.KeyId, Minute.AddMinutes(1), datenquelle.PersonId)
+        }));
+        uhr.Jetzt = Minute.AddMinutes(-14);
+        await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
+        Assert.That(datenquelle.Vermerke, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task Wenn_in_derselben_Minute_die_Person_wechselt_dann_wird_sie_neu_vermerkt()
+    {
+        var datenquelle = new ZaehlendeNutzung();
+        datenquelle.Vermerke.Add((datenquelle.KeyId, Minute, datenquelle.PersonId + 1));
+        using var protokoll = new LoggerConfiguration().CreateLogger();
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.MerkeAsync, new GestellteUhr(Minute), protokoll);
+
+        await aufloesung.AufloesenAsync(GueltigerSchluessel, default);
+
+        Assert.That(datenquelle.Vermerke, Has.Count.EqualTo(2));
+        Assert.That(datenquelle.Vermerke[^1], Is.EqualTo((datenquelle.KeyId, Minute, datenquelle.PersonId)));
+    }
+
+    [TestCase("falsch", true, false, 0)]
+    [TestCase("unbekannt", false, false, 1)]
+    [TestCase("widerrufen", true, true, 1)]
+    public async Task Wenn_die_Aufloesung_scheitert_dann_vermerkt_sie_nichts(string variante, bool bekannt, bool widerrufen, int lesungen)
+    {
+        var datenquelle = new ZaehlendeNutzung { Bekannt = bekannt, Widerrufen = widerrufen };
+        using var protokoll = new LoggerConfiguration().CreateLogger();
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.MerkeAsync, new GestellteUhr(Minute), protokoll);
+        var wert = GueltigerSchluessel;
+        if (variante == "falsch")
+        {
+            wert = "falsch";
+        }
+
+        var ergebnis = await aufloesung.AufloesenAsync(wert, default);
+
+        Assert.That(ergebnis.Benutzer, Is.Null);
+        Assert.That(datenquelle.Lesungen, Is.EqualTo(lesungen));
+        Assert.That(datenquelle.Vermerke, Is.Empty);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Wenn_der_Vermerk_blockiert_dann_unterscheidet_die_Aufloesung_Frist_und_Aufruferabbruch(bool aufruferBrichtAb)
+    {
+        var uhr = new GestellteUhr(Minute);
+        var datenquelle = new ZaehlendeNutzung();
+        var senke = new Nutzungssenke();
+        using var protokoll = new LoggerConfiguration().WriteTo.Sink(senke).CreateLogger();
+        protokoll.Information("Marke-Positivkontrolle");
+        using var aufrufer = new CancellationTokenSource();
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync,
+            (_, _, _, ct) => Task.Delay(Timeout.InfiniteTimeSpan, ct), uhr, protokoll);
+
+        var laeuft = aufloesung.AufloesenAsync(GueltigerSchluessel, aufrufer.Token);
+        try
+        {
+            uhr.Jetzt = Minute.AddMilliseconds(1999);
+            Assert.That(laeuft.IsCompleted, Is.False, "Eine Frist kürzer als zwei Sekunden ist falsch.");
+            if (aufruferBrichtAb)
+            {
+                aufrufer.Cancel();
+                Assert.CatchAsync<OperationCanceledException>(async () => await laeuft.WaitAsync(TimeSpan.FromSeconds(5)));
+                Assert.That(senke.Zeilen.Select(zeile => zeile.RenderMessage()), Is.EqualTo(new[] { "Marke-Positivkontrolle" }));
+                return;
+            }
+
+            uhr.Jetzt = Minute.AddSeconds(2);
+            var ergebnis = await laeuft.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.That(ergebnis.Benutzer?.KeyId, Is.EqualTo(datenquelle.KeyId));
+            Assert.That(senke.Zeilen.First().RenderMessage(), Is.EqualTo("Marke-Positivkontrolle"));
+            var warnung = senke.Zeilen.Single(zeile => zeile.Level == LogEventLevel.Warning);
+            Assert.That(warnung.MessageTemplate.Text, Is.EqualTo("key.nutzung-nicht-vermerkt keyId={KeyId} grund={Grund}"));
+            Assert.That(warnung.Properties.Keys, Is.EquivalentTo(new[] { "KeyId", "Grund" }));
+            Assert.That(((ScalarValue)warnung.Properties["KeyId"]).Value, Is.EqualTo(datenquelle.KeyId));
+            Assert.That(((ScalarValue)warnung.Properties["Grund"]).Value, Is.EqualTo("zeitueberschreitung"));
+            Assert.That(warnung.Exception, Is.Null);
+        }
+        finally
+        {
+            aufrufer.Cancel();
+        }
+    }
+
     [Test]
     public async Task Wenn_die_Form_falsch_ist_dann_wird_die_Datenquelle_nicht_aufgerufen()
     {
         var datenquelle = new ZaehlenderSuchweg(null);
-        var aufloesung = new Schluesselaufloesung(datenquelle.FindeAsync);
+        var aufloesung = OhneNutzung(datenquelle);
 
         var ergebnis = await aufloesung.AufloesenAsync("kein Schlüssel", CancellationToken.None);
 
@@ -22,7 +132,7 @@ public sealed class SchluesselaufloesungTests
     public async Task Wenn_die_Form_stimmt_dann_wird_genau_einmal_nach_dem_Hash_gesucht()
     {
         var datenquelle = new ZaehlenderSuchweg(null);
-        var aufloesung = new Schluesselaufloesung(datenquelle.FindeAsync);
+        var aufloesung = OhneNutzung(datenquelle);
         var wert = Schluesselwert.StelleAus(new byte[32]);
 
         var ergebnis = await aufloesung.AufloesenAsync(wert, CancellationToken.None);
@@ -36,7 +146,7 @@ public sealed class SchluesselaufloesungTests
     {
         var keyId = Guid.NewGuid();
         var datenquelle = new ZaehlenderSuchweg(new Keybenutzer(8, "mi", "mi", false, 9, keyId, true, false));
-        var aufloesung = new Schluesselaufloesung(datenquelle.FindeAsync);
+        var aufloesung = OhneNutzung(datenquelle);
 
         var ergebnis = await aufloesung.AufloesenAsync(Schluesselwert.StelleAus(new byte[32]), CancellationToken.None);
 
@@ -49,13 +159,16 @@ public sealed class SchluesselaufloesungTests
     public async Task Wenn_der_Key_widerrufen_ist_dann_gibt_es_keinen_Benutzer_und_der_Grund_ist_key_widerrufen()
     {
         var datenquelle = new ZaehlenderSuchweg(new Keybenutzer(8, "mi", "mi", false, 9, Guid.NewGuid(), false, true));
-        var aufloesung = new Schluesselaufloesung(datenquelle.FindeAsync);
+        var aufloesung = OhneNutzung(datenquelle);
 
         var ergebnis = await aufloesung.AufloesenAsync(Schluesselwert.StelleAus(new byte[32]), CancellationToken.None);
 
         Assert.That(ergebnis, Is.EqualTo(new Keyaufloesung(null, "key.widerrufen")));
         Assert.That(datenquelle.Hashes, Has.Count.EqualTo(1));
     }
+
+    private static Schluesselaufloesung OhneNutzung(ZaehlenderSuchweg datenquelle) =>
+        new(datenquelle.FindeAsync, (_, _, _, _) => Task.CompletedTask, new GestellteUhr(Minute), Logger.None);
 
     private sealed class ZaehlenderSuchweg(Keybenutzer? benutzer)
     {
@@ -66,5 +179,46 @@ public sealed class SchluesselaufloesungTests
             Hashes.Add(hash);
             return Task.FromResult(benutzer);
         }
+    }
+
+    private sealed class ZaehlendeNutzung
+    {
+        public Guid KeyId { get; } = Guid.NewGuid();
+        public int PersonId { get; } = 9;
+        public bool Bekannt { get; init; } = true;
+        public bool Widerrufen { get; init; }
+        public int Lesungen { get; private set; }
+        public List<(Guid KeyId, DateTimeOffset Minute, int PersonId)> Vermerke { get; } = [];
+
+        public Task<Keybenutzer?> LiesAsync(string hash, CancellationToken ct)
+        {
+            Lesungen++;
+            if (!Bekannt)
+            {
+                return Task.FromResult<Keybenutzer?>(null);
+            }
+
+            var identitaet = new Keybenutzer(8, "mi", "mi", false, PersonId, KeyId, false, Widerrufen);
+            if (Vermerke.Count == 0)
+            {
+                return Task.FromResult<Keybenutzer?>(identitaet);
+            }
+
+            var letzter = Vermerke[^1];
+            return Task.FromResult<Keybenutzer?>(identitaet with { ZuletztBenutztAm = letzter.Minute, ZuletztAlsPersonId = letzter.PersonId });
+        }
+
+        public Task MerkeAsync(Guid keyId, DateTimeOffset minute, int personId, CancellationToken ct)
+        {
+            Vermerke.Add((keyId, minute, personId));
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class Nutzungssenke : ILogEventSink
+    {
+        public List<LogEvent> Zeilen { get; } = [];
+
+        public void Emit(LogEvent logEvent) => Zeilen.Add(logEvent);
     }
 }

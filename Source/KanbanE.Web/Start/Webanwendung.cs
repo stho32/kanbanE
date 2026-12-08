@@ -144,7 +144,7 @@ internal static class Webanwendung
         app.UseStaticFiles(statischeDateien);
         app.UseRouting();
         var keys = new ApiKeyRepository(konfiguration.Datenbank);
-        Anmeldepflicht.Setze(app, einrichtung, sitzung, new Schluesselaufloesung(keys));
+        Anmeldepflicht.Setze(app, einrichtung, sitzung, new Schluesselaufloesung(keys, TimeProvider.System, Log.Logger));
 
         var version = Programmversion.Lies();
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);

@@ -3,6 +3,7 @@ using KanbanE.BL.Benutzer.Keys;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.IntegrationTests.Boards.Rechte;
 using KanbanE.BL.IntegrationTests.Testhilfen;
+using Serilog.Core;
 
 namespace KanbanE.BL.IntegrationTests.Benutzer;
 
@@ -37,7 +38,7 @@ public sealed class ZugangEntziehenTests
         await LegeKeyAnAsync(welt, welt.Jb.Id, "alt", FruehererWiderruf);
         var vonMi = await LegeKeyAnAsync(welt, welt.Mi.Id, "mi-key");
         var keys = new ApiKeyRepository(welt.Verbindung);
-        var aufloesung = new Schluesselaufloesung(keys);
+        var aufloesung = new Schluesselaufloesung(keys, new GestellteUhr(FruehererWiderruf), Logger.None);
         var vorher = await aufloesung.AufloesenAsync(factory, default);
 
         var widerrufen = await InTransaktionAsync(welt.Verbindung, tx => keys.WiderrufeAlleAsync(tx, welt.Jb.Id, Widerrufszeit, default));

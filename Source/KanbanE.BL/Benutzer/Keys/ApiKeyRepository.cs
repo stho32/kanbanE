@@ -42,7 +42,8 @@ public sealed class ApiKeyRepository
                    WHEN k.WiderrufenAm IS NULL
                    THEN 0
                    ELSE 1
-               END AS IstWiderrufen
+               END AS IstWiderrufen,
+               k.ZuletztBenutztAm, k.ZuletztAlsPersonId
           FROM dbo.ApiKey k
           JOIN dbo.Benutzer b ON b.Id = k.BenutzerId
           JOIN dbo.Person p ON p.Id = b.PersonId
@@ -224,7 +225,18 @@ public sealed class ApiKeyRepository
             zuletztBenutztAm, zuletztAls);
     }
 
-    private static Keybenutzer AlsKeybenutzer(SqlDataReader leser) =>
-        new(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), leser.GetBoolean(3), leser.GetInt32(4),
-            leser.GetGuid(5), leser.GetBoolean(6), leser.GetInt32(7) == 1);
+    private static Keybenutzer AlsKeybenutzer(SqlDataReader leser)
+    {
+        DateTimeOffset? zuletztBenutztAm = null;
+        int? zuletztAlsPersonId = null;
+        var hatNutzung = !leser.IsDBNull(8);
+        if (hatNutzung)
+        {
+            zuletztBenutztAm = leser.GetFieldValue<DateTimeOffset>(8);
+            zuletztAlsPersonId = leser.GetInt32(9);
+        }
+
+        return new Keybenutzer(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), leser.GetBoolean(3), leser.GetInt32(4),
+            leser.GetGuid(5), leser.GetBoolean(6), leser.GetInt32(7) == 1, zuletztBenutztAm, zuletztAlsPersonId);
+    }
 }
