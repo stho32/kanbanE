@@ -90,13 +90,22 @@
   }
 
   async function lies(auftrag) {
+    auftrag.liestErstmals = true;
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
+    auftrag.liestErstmals = false;
     if (auftrag.lauf !== laufnummer) {
       return;
     }
 
     if (antwort.status === 200 && istAufgabe(antwort.inhalt)) {
       zeigeAufgabe(antwort.inhalt, auftrag.slug);
+      if (auftrag.liestNochmal) {
+        const nurFortschritt = !auftrag.liestAufgabeNochmal;
+        auftrag.liestNochmal = false;
+        auftrag.liestAufgabeNochmal = false;
+        await beiAenderung(auftrag.kennung, nurFortschritt);
+      }
+
       return;
     }
 
@@ -532,7 +541,11 @@
   }
 
   // Eine Meldung „aufgabe.geaendert“ zur offenen Aufgabe: das Fenster liest nach und gibt den Stand an Abschnitte und Ansichten.
-  async function beiAenderung(kennung) {
+  function beiFortschritt(kennung) {
+    return beiAenderung(kennung, true);
+  }
+
+  async function beiAenderung(kennung, nurFortschritt = false) {
     const auftrag = offen;
     const betrifftDieOffeneAufgabe = auftrag !== null && auftrag.kennung === pruefeKennung(kennung);
     if (!betrifftDieOffeneAufgabe) {
@@ -541,8 +554,9 @@
 
     // Eine Meldung während eines Nachlesens wird vorgemerkt, nicht verworfen: das laufende Lesen kann den Stand vor ihr gesehen haben
     // (R00051 K6: zwei schnelle Änderungen einer zweiten Sitzung, Angriffsmatrix I0104 F7).
-    if (auftrag.liestNach) {
+    if (auftrag.liestErstmals || auftrag.liestNach) {
       auftrag.liestNochmal = true;
+      auftrag.liestAufgabeNochmal ||= !nurFortschritt;
       return;
     }
 
@@ -552,7 +566,9 @@
     const antwort = await seite.frage("/api/aufgaben/" + auftrag.kennung, undefined, 15000);
     auftrag.liestNach = false;
     let warVorgemerkt = auftrag.liestNochmal === true;
+    const brauchtGanzeAufgabe = auftrag.liestAufgabeNochmal === true;
     auftrag.liestNochmal = false;
+    auftrag.liestAufgabeNochmal = false;
     const istNochDieselbeAnsicht = offen === auftrag && auftrag.lauf === lauf;
     // Eine Lesung, die vor einer inzwischen übernommenen eigenen Schreibantwort begann, kann älter sein als diese: sie wird nicht weitergegeben,
     // die neue Lesung folgt (Code-Review #104 B1; sonst dreht sie in jedem Abschnitt den eigenen Stand zurück).
@@ -560,16 +576,35 @@
     if (istNochDieselbeAnsicht && istUeberholt) {
       warVorgemerkt = true;
     } else if (istNochDieselbeAnsicht && antwort.status === 200 && istAufgabe(antwort.inhalt)) {
-      if (haeltEinAbschnittDenStandZurueck()) {
+      gibFortschrittWeiter(antwort.inhalt);
+      if (!nurFortschritt && haeltEinAbschnittDenStandZurueck()) {
         zurueckgehalten = antwort.inhalt;
-      } else {
+      } else if (!nurFortschritt) {
         gibDenStandWeiter(antwort.inhalt);
       }
     }
 
     if (istNochDieselbeAnsicht && warVorgemerkt) {
-      await beiAenderung(kennung);
+      await beiAenderung(kennung, !brauchtGanzeAufgabe && nurFortschritt);
     }
+
+    return istNochDieselbeAnsicht && antwort.status === 200;
+  }
+
+  function gibFortschrittWeiter(aufgabe) {
+    if (gezeigteAufgabe !== null) {
+      gezeigteAufgabe = { ...gezeigteAufgabe, fortschritt: aufgabe.fortschritt };
+    }
+
+    abschnitte.forEach(function (abschnitt) {
+      abschnitt.beiFortschritt?.(aufgabe);
+    });
+  }
+
+  function uebernimmFortschritt(kennung, fortschritt) {
+    if (gezeigteAufgabe?.id !== kennung) return;
+    meldeEigenenStand();
+    gibFortschrittWeiter({ ...gezeigteAufgabe, fortschritt });
   }
 
   // Eine Meldung „aufgabe.kommentiert“ zur offenen Aufgabe: nur die Abschnitte mit Kommentaren lesen nach, der Stand bleibt.
@@ -588,7 +623,7 @@
 
   // Ein Abschnitt bekam für die offene Aufgabe 404: das Fenster liest nach. Ist sie nicht mehr da (Zugriff entzogen, Ereignis noch
   // unterwegs), zeigt es seinen Rahmenzustand ohne alte Daten und Aktionen, Fokus am Schließen; sonst geht der Stand an alle (UX #108 M3).
-  async function liesNachNichtGefunden() {
+  async function liesNachNichtGefunden(wortlaut = NICHT_MEHR_VERFUEGBAR) {
     const auftrag = offen;
     if (auftrag === null) {
       return;
@@ -603,12 +638,13 @@
 
     if (antwort.status === 404) {
       leere();
-      zeigeZustand(NICHT_MEHR_VERFUEGBAR);
+      zeigeZustand(wortlaut);
       schliessenDomElement.focus();
       return;
     }
 
     if (antwort.status === 200) {
+      gibFortschrittWeiter(antwort.inhalt);
       uebernimmStand(antwort.inhalt);
     }
   }
@@ -665,6 +701,10 @@
       return;
     }
 
+    if (gezeigteAufgabe?.id === aufgabe.id) {
+      aufgabe = { ...aufgabe, fortschritt: gezeigteAufgabe.fortschritt };
+    }
+
     gezeigteAufgabe = aufgabe;
     zeigeTitelUndKlasse(aufgabe);
     abschnitte.forEach(function (abschnitt) {
@@ -693,7 +733,7 @@
 
     abschnitte.push({ name: eintrag.name, ort: ort, kopf: eintrag.kopf === true, reihenfolge: eintrag.reihenfolge, zeige: eintrag.zeige,
       vergiss: eintrag.vergiss, beiEsc: eintrag.beiEsc, haeltAuf: eintrag.haeltAuf, beiNeuemStand: eintrag.beiNeuemStand,
-      haeltStandZurueck: eintrag.haeltStandZurueck, beiKommentar: eintrag.beiKommentar });
+      haeltStandZurueck: eintrag.haeltStandZurueck, beiKommentar: eintrag.beiKommentar, beiFortschritt: eintrag.beiFortschritt });
     abschnitte.sort(function (links, rechts) {
       return links.reihenfolge - rechts.reihenfolge;
     });
@@ -861,7 +901,8 @@
 
   ansicht({ name: INHALT, titel: "Inhalt", zeige: zeigeInhalt });
   kanbanE.aufgabenfenster = { pruefeKennung: pruefeKennung, oeffne: oeffne, schliesse: schliesse, ansicht: ansicht, abschnitt: abschnitt,
-    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand,
+    haeltAuf: haeltAuf, beiAenderung: beiAenderung, beiKommentar: beiKommentar, beiFortschritt: beiFortschritt, kopfplatz: kopfplatz, uebernimmStand: uebernimmStand,
     gibDenStandFrei: gibDenZurueckgehaltenenStandFrei, liesNachNichtGefunden: liesNachNichtGefunden, meldeEigenenStand: meldeEigenenStand,
+    uebernimmFortschritt: uebernimmFortschritt,
     bestimmeAngeboteneAnsichten: bestimmeAngeboteneAnsichten };
 }());

@@ -48,6 +48,7 @@
       beiAufgabe: roh => verteileAufgabenaenderung(kontext, roh, boardMeldungen.beiAufgabe),
       beiZug: zug => verteileZug(kontext, zug, boardMeldungen.beiZug),
       beiAnlage: anlage => verteileAnlage(kontext, anlage, boardMeldungen.beiAnlage),
+      beiFortschritt: kennung => verteileFortschritt(kontext, kennung, boardMeldungen.beiAufgabe),
       beiKommentar: kennung => kanbanE.aufgabenfenster.beiKommentar(kennung)
     });
   }
@@ -58,6 +59,12 @@
     if (kennung === "") return;
     kanbanE.aufgabenfenster.beiAenderung(kennung);
     beiAufgabenaenderung(kennung);
+  }
+
+  function verteileFortschritt(kontext, kennung, beiAufgabenaenderung) {
+    if (sicht !== kontext) return;
+    beiAufgabenaenderung(kennung);
+    kanbanE.aufgabenfenster.beiFortschritt(kennung);
   }
 
   // Ein Zug nennt die Aufgabe: das Fenster liest nur nach, wenn es genau sie zeigt, und nur beim Spaltenwechsel — ein Umsortieren ändert
