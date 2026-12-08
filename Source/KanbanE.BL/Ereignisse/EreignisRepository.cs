@@ -321,6 +321,20 @@ internal sealed class EreignisRepository
         var nummern = await transaktion.LiesAsync(FuegeBoardereignisAn, parameter, leser => leser.GetInt64(0), ct);
         return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
     }
+
+    public async Task<GeschriebenesEreignis> BoardUmbenanntAnhaengenAsync(SqlTransaktion transaktion, int boardId,
+        Benutzer.AngemeldeterBenutzer benutzer, string alterTitel, string neuerTitel, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        const string art = "board.umbenannt";
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.PersonId)),
+            new("@Art", art), new("@AlterWert", JsonSerializer.Serialize(new { titel = alterTitel })),
+            new("@NeuerWert", JsonSerializer.Serialize(new { titel = neuerTitel }))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
+    }
 }
 
 internal sealed record Wechsel(Guid AufgabeId, int BoardId, int? Von, int Nach, int BenutzerId, int? PersonId, DateTimeOffset Zeitpunkt);
