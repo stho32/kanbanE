@@ -66,7 +66,7 @@ public sealed class AblagezustandTests
         {
             var erste = zustand.LiesAsync(zeile, default);
             var zweite = zustand.LiesAsync(zeile, default);
-            await WarteBisAsync(() => uhr.AnzahlOffenerZeitgeber == 2);
+            await WarteBisAsync(() => system.Proben == 1 && uhr.AnzahlOffenerZeitgeber == 2);
             uhr.Jetzt = Anfang.AddSeconds(9);
             Assert.That(erste.IsCompleted, Is.False);
             uhr.Jetzt = Anfang.AddSeconds(10);
@@ -157,6 +157,120 @@ public sealed class AblagezustandTests
         Assert.That(protokoll.Zeilen.Select(zeile => zeile.RenderMessage()), Has.None.Contain("Marke-Ablage-4711"), "Das Protokoll nennt die AblageId, nie den Pfad.");
     }
 
+    [Test]
+    public async Task Wenn_die_untersuchung_haengt_dann_laeuft_je_ablage_genau_eine_auch_ueber_die_frist_hinaus_und_jede_antwort_ist_nicht_erreichbar()
+    {
+        var uhr = new GestellteUhr(Anfang);
+        using var freigabe = new ManualResetEventSlim();
+        var haengendeAblage = Testpfad("a");
+        var system = new ZaehlendesSystem { BeiAufloesungVon = pfad => { if (pfad == haengendeAblage) freigabe.Wait(TimeSpan.FromSeconds(30)); } };
+        var zustand = new Ablagezustand(KeineSonderorte(), system, uhr, Log.Logger);
+        var zeile = Zeile(1, haengendeAblage);
+        try
+        {
+            var antworten = new List<Task<Ablagezustandsbild>>();
+            for (var sekunde = 0; sekunde <= 70; sekunde++)
+            {
+                uhr.Jetzt = Anfang.AddSeconds(sekunde);
+                antworten.Add(zustand.LiesAsync(zeile, default));
+            }
+            var andere = await zustand.LiesAsync(Zeile(2, Testpfad("b")), default).WaitAsync(TimeSpan.FromSeconds(5));
+            uhr.Jetzt = Anfang.AddSeconds(81);
+            var bilder = await Task.WhenAll(antworten).WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.That(bilder.Select(bild => bild.Erreichbar), Is.All.False);
+            Assert.That(system.AufloesungenVon(haengendeAblage), Is.EqualTo(1), "Je AblageId laeuft genau eine Untersuchung, auch nach der 10-s-Frist.");
+            Assert.That(andere.Erreichbar, Is.True, "Eine andere Ablage untersucht sofort.");
+            Assert.That(system.AufloesungenVon(Testpfad("b")), Is.EqualTo(1));
+            Assert.That(zustand.LaufendeUntersuchungen, Is.EqualTo(1));
+
+            freigabe.Set();
+            await WarteBisAsync(() => zustand.LaufendeUntersuchungen == 0);
+            var danach = await zustand.LiesAsync(zeile, default).WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.That(danach.Erreichbar, Is.True);
+            Assert.That(system.AufloesungenVon(haengendeAblage), Is.EqualTo(2), "Nach dem Ende der haengenden Untersuchung startet der naechste Aufruf genau eine neue.");
+        }
+        finally
+        {
+            freigabe.Set();
+        }
+    }
+
+    [Test]
+    public async Task Wenn_die_untersuchung_haengt_und_spaeter_endet_dann_steht_je_richtung_genau_eine_zeile_im_protokoll()
+    {
+        var uhr = new GestellteUhr(Anfang);
+        using var freigabe = new ManualResetEventSlim();
+        var system = new ZaehlendesSystem { BeiAufloesung = () => freigabe.Wait(TimeSpan.FromSeconds(30)) };
+        var protokoll = new Protokollprobe();
+        using var logger = new LoggerConfiguration().MinimumLevel.Debug().WriteTo.Sink(protokoll).CreateLogger();
+        var zustand = new Ablagezustand(KeineSonderorte(), system, uhr, logger);
+        var zeile = Zeile(1, Testpfad("Marke-Ablage-4711"));
+        try
+        {
+            var erste = new List<Task<Ablagezustandsbild>>();
+            foreach (var sekunde in new[] { 0, 1, 2 })
+            {
+                uhr.Jetzt = Anfang.AddSeconds(sekunde);
+                erste.Add(zustand.LiesAsync(zeile, default));
+            }
+            uhr.Jetzt = Anfang.AddSeconds(12);
+            await Task.WhenAll(erste).WaitAsync(TimeSpan.FromSeconds(5));
+            var spaeter = zustand.LiesAsync(zeile, default);
+            freigabe.Set();
+
+            var bild = await spaeter.WaitAsync(TimeSpan.FromSeconds(5));
+            await zustand.LiesAsync(zeile, default).WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.That(bild.Erreichbar, Is.True);
+            Assert.That(protokoll.Zeilen.Select(eintrag => $"{eintrag.Level}|{eintrag.MessageTemplate.Text}"), Is.EqualTo(new[]
+            {
+                "Warning|ablage.nicht-erreichbar ablage={Ablage}",
+                "Information|ablage.wieder-erreichbar ablage={Ablage}"
+            }));
+        }
+        finally
+        {
+            freigabe.Set();
+        }
+    }
+
+    [Test]
+    public async Task Wenn_die_schreibprobe_130_sekunden_haengt_dann_gibt_es_eine_probe_keine_haengende_untersuchung_und_jede_antwort_ist_nicht_schreibbar()
+    {
+        var uhr = new GestellteUhr(Anfang);
+        using var freigabe = new ManualResetEventSlim();
+        var system = new ZaehlendesSystem { BeiProbe = () => freigabe.Wait(TimeSpan.FromSeconds(30)) };
+        var zustand = new Ablagezustand(KeineSonderorte(), system, uhr, Log.Logger);
+        var zeile = Zeile(1, Testpfad("a"));
+        try
+        {
+            var antworten = new List<Task<Ablagezustandsbild>>();
+            for (var sekunde = 0; sekunde <= 130; sekunde += 10)
+            {
+                uhr.Jetzt = Anfang.AddSeconds(sekunde);
+                antworten.Add(zustand.LiesAsync(zeile, default));
+            }
+            for (var sekunde = 131; sekunde <= 200 && !antworten.TrueForAll(antwort => antwort.IsCompleted); sekunde++)
+            {
+                uhr.Jetzt = Anfang.AddSeconds(sekunde);
+                await Task.Delay(20);
+            }
+
+            var bilder = await Task.WhenAll(antworten).WaitAsync(TimeSpan.FromSeconds(5));
+
+            await WarteBisAsync(() => zustand.LaufendeUntersuchungen == 0);
+
+            Assert.That(bilder.Select(bild => bild.Schreibbar), Is.All.False);
+            Assert.That(system.Proben, Is.EqualTo(1));
+        }
+        finally
+        {
+            freigabe.Set();
+        }
+    }
+
     private static Ablagezeile Zeile(int id, string pfad) => new(id, pfad, Anfang, new Ablagefestleger(1, "sa"), null);
 
     private static GeschuetzteOrte KeineSonderorte() => new(OperatingSystem.IsWindows(), [], [], []);
@@ -183,9 +297,16 @@ public sealed class AblagezustandTests
         public string? SchreibbarAusser { get; init; }
         public Action? BeiProbe { get; init; }
         public Action? BeiAufloesung { get; init; }
+        public Action<string>? BeiAufloesungVon { get; init; }
+        public int Aufloesungen => _aufloesungen.Values.Sum();
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> _aufloesungen = new();
+
+        public int AufloesungenVon(string pfad) => _aufloesungen.GetValueOrDefault(pfad);
 
         public string LoeseVerweiseAuf(string pfad)
         {
+            _aufloesungen.AddOrUpdate(pfad, 1, (_, bisher) => bisher + 1);
+            BeiAufloesungVon?.Invoke(pfad);
             BeiAufloesung?.Invoke();
             if (Verweisziel is null)
             {

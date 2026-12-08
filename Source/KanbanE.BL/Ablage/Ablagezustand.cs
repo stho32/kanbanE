@@ -3,7 +3,8 @@ using Serilog;
 
 namespace KanbanE.BL.Ablage;
 
-// Erreichbarkeit bei jedem Abruf, Schreibprobe je Ordner höchstens einmal in 60 s und nie länger als 10 s (R00041).
+// Erreichbarkeit bei jedem Abruf, Schreibprobe je Ordner höchstens einmal in 60 s und nie länger als 10 s (R00041);
+// je Ablage läuft höchstens eine Untersuchung zugleich, auch wenn das Dateisystem hängt (ADR-0058).
 internal sealed class Ablagezustand(GeschuetzteOrte orte, IAblagedateisystem system, TimeProvider uhr, ILogger protokoll)
 {
     private static readonly TimeSpan Gedaechtnisdauer = TimeSpan.FromSeconds(60);
@@ -11,10 +12,22 @@ internal sealed class Ablagezustand(GeschuetzteOrte orte, IAblagedateisystem sys
     private readonly Lock _sperre = new();
     private readonly Dictionary<int, Schreibprobe> _probeJeAblage = [];
     private readonly Dictionary<int, bool> _erreichbarJeAblage = [];
+    private readonly Dictionary<int, Task<Ortsbefund>> _untersuchungJeAblage = [];
+
+    internal int LaufendeUntersuchungen
+    {
+        get
+        {
+            lock (_sperre)
+            {
+                return _untersuchungJeAblage.Values.Count(untersuchung => !untersuchung.IsCompleted);
+            }
+        }
+    }
 
     internal async Task<Ablagezustandsbild> LiesAsync(Ablagezeile zeile, CancellationToken ct)
     {
-        var ort = await UntersucheInnerhalbDerFristAsync(zeile.Pfad, ct);
+        var ort = await UntersucheInnerhalbDerFristAsync(zeile, ct);
         ProtokolliereWechsel(zeile, ort.IstErreichbar);
         if (!ort.IstErreichbar)
         {
@@ -30,15 +43,32 @@ internal sealed class Ablagezustand(GeschuetzteOrte orte, IAblagedateisystem sys
         return new(true, schreibbar, probe.GestartetAm);
     }
 
-    private async Task<Ortsbefund> UntersucheInnerhalbDerFristAsync(string pfad, CancellationToken ct)
+    private async Task<Ortsbefund> UntersucheInnerhalbDerFristAsync(Ablagezeile zeile, CancellationToken ct)
     {
+        var untersuchung = HoleOderStarteUntersuchung(zeile);
         try
         {
-            return await Task.Run(() => Untersuche(pfad), CancellationToken.None).WaitAsync(Frist, uhr, ct);
+            return await untersuchung.WaitAsync(Frist, uhr, ct);
         }
         catch (TimeoutException)
         {
             return new(false, false, null);
+        }
+    }
+
+    private Task<Ortsbefund> HoleOderStarteUntersuchung(Ablagezeile zeile)
+    {
+        lock (_sperre)
+        {
+            var laeuftNoch = _untersuchungJeAblage.TryGetValue(zeile.Id, out var untersuchung) && !untersuchung.IsCompleted;
+            if (laeuftNoch)
+            {
+                return untersuchung!;
+            }
+
+            var neue = Task.Run(() => Untersuche(zeile.Pfad), CancellationToken.None);
+            _untersuchungJeAblage[zeile.Id] = neue;
+            return neue;
         }
     }
 
