@@ -147,6 +147,13 @@ erwartet = ["ApiKeyAnlegenTests", "ApiKeyGrenzenTests"]
 direkt = ["ApiKeyMigrationTests", "ApiKeyRepositoryTests", "ApiKeyInteractorTests"]
 
 [[fall]]
+name = "I0030 – letzte Nutzung je API-Key"
+pfade = ["Source/KanbanE.BL/Benutzer/Keys/ApiKeyRepository.cs",
+         "Source/KanbanE.Web/Benutzer/Keyendpunkt.cs",
+         "Source/KanbanE.Web/wwwroot/api-keys.js"]
+direkt = ["ApiKeyNutzungTests", "ApiKeyNutzungImBrowserTests"]
+
+[[fall]]
 name = "I0133 – Person anlegen"
 pfade = ["Source/KanbanE.BL/Personen/PersonAnlegen.cs",
          "Source/KanbanE.Web/Personen/Personenendpunkt.cs",

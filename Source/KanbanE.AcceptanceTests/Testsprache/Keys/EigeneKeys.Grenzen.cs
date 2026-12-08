@@ -11,15 +11,16 @@ internal sealed partial class EigeneKeys
     {
         const string herkunft = "https://fremde-probe.example";
         const string name = """{"name":"Grenzprobe"}""";
-        var vorher = (await _api.ListeAsync(mi)).Inhalt;
+        var vorher = await _api.ListeAsync(mi);
+        Assert.That(vorher.Status, Is.EqualTo(200));
+        var nieBenutzt = (await LiesKeysAsync(mi)).Single();
+        PruefeNieBenutzt(nieBenutzt);
         var fremd = await _api.SendeAnlageAsync(name, mi, autorisierung: Bearer, herkunft: herkunft);
         ApiKeyApi.PruefeAbgewiesen(fremd, 403, "herkunft.unzulaessig");
         var crossSite = await _api.SendeAnlageAsync(name, mi, autorisierung: Bearer, abrufStelle: "cross-site");
         ApiKeyApi.PruefeAbgewiesen(crossSite, 403, "herkunft.unzulaessig");
-        foreach (var antwort in new[] { await _api.VorabanfrageAsync(herkunft), await _api.FrageWerVonFremderHerkunftAsync(Bearer, herkunft) })
-        {
-            Assert.That(antwort.Kopfzeilen, Has.None.StartWith("access-control-allow-"));
-        }
+        var vorabanfrage = await _api.VorabanfrageAsync(herkunft);
+        Assert.That(vorabanfrage.Kopfzeilen, Has.None.StartWith("access-control-allow-"));
         ApiKeyApi.PruefeAbgewiesen(await _api.SendeAnlageAsync(name, mi, "text/plain"), 415, "anfrage.kein-json");
         await _api.PruefeAnlagegroesseVorRumpfAsync(mi, 16 * 1024 + 1);
         foreach (var gestueckelt in new[] { false, true })
@@ -32,7 +33,16 @@ internal sealed partial class EigeneKeys
         {
             ApiKeyApi.PruefeAbgewiesen(await _api.SendeAnlageAsync(inhalt, mi), 400, "anfrage.ungueltig");
         }
-        Assert.That((await _api.ListeAsync(mi)).Inhalt, Is.EqualTo(vorher));
+        Assert.That((await _api.ListeAsync(mi)).Inhalt, Is.EqualTo(vorher.Inhalt), "Die abgewiesenen Anlagen ändern auch die Nutzung nicht.");
+
+        var fruehestens = LaufendeMinute();
+        var werVonFremd = await _api.FrageWerVonFremderHerkunftAsync(Bearer, herkunft);
+        var spaetestens = LaufendeMinute();
+        PruefeMiMitKey(werVonFremd);
+        Assert.That(werVonFremd.Kopfzeilen, Has.None.StartWith("access-control-allow-"));
+        var benutzt = (await LiesKeysAsync(mi)).Single();
+        Assert.That(KeyfelderOhneNutzung(benutzt), Is.EqualTo(KeyfelderOhneNutzung(nieBenutzt)));
+        PruefeNutzung(benutzt, "mi", fruehestens, spaetestens);
         await MiLegtKeyAnAsync("<b>Beschriftung</b>");
         var liste = await _api.ListeAsync(mi);
         using var dokument = JsonDocument.Parse(liste.Inhalt);

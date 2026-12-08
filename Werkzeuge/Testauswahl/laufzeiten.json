@@ -132,6 +132,8 @@
     "KanbanE.AcceptanceTests.Testfaelle.Instanz.InstanzZustandTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 61.1893239, "tests": 7},
     "KanbanE.AcceptanceTests.Testfaelle.Keys.ApiKeyAnlegenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 52.45001, "tests": 6},
     "KanbanE.AcceptanceTests.Testfaelle.Keys.ApiKeyGrenzenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 28.616525, "tests": 4},
+    "KanbanE.AcceptanceTests.Testfaelle.Keys.ApiKeyNutzungImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 62, "tests": 6},
+    "KanbanE.AcceptanceTests.Testfaelle.Keys.ApiKeyNutzungTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 50, "tests": 5},
     "KanbanE.AcceptanceTests.Testfaelle.Keys.ApiKeyWiderrufenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 98.3416359, "tests": 10},
     "KanbanE.AcceptanceTests.Testfaelle.Keys.EigeneApiKeysImBrowserTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 245.4197658, "tests": 27},
     "KanbanE.AcceptanceTests.Testfaelle.Keys.KeyAufrufeLesenTests": {"projekt": "KanbanE.AcceptanceTests", "sekunden": 93.4046448, "tests": 12},

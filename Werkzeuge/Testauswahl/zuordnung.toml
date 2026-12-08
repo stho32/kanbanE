@@ -76,7 +76,6 @@ leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests"]
 [themen.Benutzer]
 leit = ["BenutzerAnlegenTests", "EigenesPasswortBrowserTests"]
 [themen.Keys]
-leit = ["ApiKeyNutzungTests", "ApiKeyNutzungImBrowserTests"]
 zieht = ["Benutzer"]
 [themen.Benutzerverwaltung]
 leit = ["BenutzerSuchenApiTests"]
@@ -327,13 +326,13 @@ wirkung = "thema"
 thema = "Keys"
 direkt = [
     "ApiKeyMigrationTests", "ApiKeyRepositoryTests", "ApiKeyInteractorTests", "ApiKeyWiderrufRepositoryTests",
-    "ApiKeyWiderrufenInteractorTests",
+    "ApiKeyWiderrufenInteractorTests", "ApiKeyNutzungTests",
 ]
 [[regeln]]
 muster = "Source/KanbanE.Web/Benutzer/Keyendpunkt.cs"
 wirkung = "thema"
 thema = "Keys"
-direkt = ["ApiKeyWiderrufenTests"]
+direkt = ["ApiKeyWiderrufenTests", "ApiKeyNutzungTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/ApiKeyApi.cs"
 wirkung = "thema"
@@ -343,6 +342,7 @@ muster = "Source/KanbanE.Web/wwwroot/api-keys.*"
 wirkung = "thema"
 thema = "Keys"
 flaeche = "browser"
+direkt = ["ApiKeyNutzungImBrowserTests"]
 [[regeln]]
 muster = "Source/KanbanE.AcceptanceTests/Treiber/Keymaske.cs"
 wirkung = "thema"

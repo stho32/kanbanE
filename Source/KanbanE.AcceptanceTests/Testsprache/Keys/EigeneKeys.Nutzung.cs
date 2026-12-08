@@ -126,6 +126,12 @@ internal sealed partial class EigeneKeys
         Assert.That(key.GetProperty("zuletztAls").ValueKind, Is.EqualTo(JsonValueKind.Null));
     }
 
+    private static (string Name, string Wert)[] KeyfelderOhneNutzung(JsonElement key)
+    {
+        var stammdaten = key.EnumerateObject().Where(feld => feld.Name is not ("zuletztBenutztAm" or "zuletztAls"));
+        return stammdaten.Select(feld => (feld.Name, feld.Value.GetRawText())).ToArray();
+    }
+
     private async Task PruefeNutzungInDerApiBeschreibungAsync()
     {
         var dokument = await new BeschreibungApi(instanz).DokumentAsync();

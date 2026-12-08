@@ -195,13 +195,18 @@ internal sealed partial class EigeneKeys(
         using var wer = JsonDocument.Parse(adminAuskunft.Inhalt);
         Assert.That(adminAuskunft.Status, Is.EqualTo(200));
         Assert.That(wer.RootElement.GetProperty("darfSignalePflegen").GetBoolean(), Is.False);
-        var vorher = (await _api.ListeAsync(mi)).Inhalt;
+        var vorher = (await LiesKeysAsync(mi)).Single();
+        PruefeNieBenutzt(vorher);
         var zustand = await LiesSchutzbestandAsync();
+        var ersteAbweisung = LaufendeMinute();
         foreach (var aufruf in _api.RufeSitzungswegeAsync(Bearer, adminBearer))
         {
             ApiKeyApi.PruefeAbgewiesen(await aufruf, 403, "anmeldung.sitzung-erforderlich");
         }
-        Assert.That((await _api.ListeAsync(mi)).Inhalt, Is.EqualTo(vorher));
+        var letzteAbweisung = LaufendeMinute();
+        var nachher = (await LiesKeysAsync(mi)).Single();
+        Assert.That(KeyfelderOhneNutzung(nachher), Is.EqualTo(KeyfelderOhneNutzung(vorher)));
+        PruefeNutzung(nachher, "mi", ersteAbweisung, letzteAbweisung);
         Assert.That((await _api.FrageWerAsync(cookie: mi)).Status, Is.EqualTo(200));
         await _api.PruefeAbweisungVorRumpfAsync(Bearer, mi);
         ApiKeyApi.PruefeAbgewiesen(await _api.PasswortMitKeyAsync(Erfunden(), "{", "text/plain"), 401, "anmeldung.erforderlich");
