@@ -463,6 +463,23 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 #aufgabe-kartenmetadaten :is(th,td){padding:4px 8px;border:1px solid var(--kd-line)}
 #aufgabe-kartenmetadaten td{text-align:end}
 
+/* I0239 · Fortschritt auf der Karte. Keine zusätzliche Zeile ohne Angabe. */
+.bild.aufgabe-board.fortschritt-board{width:560px;max-width:100%}
+.bild.aufgabe-board.fortschritt-board.s360{width:360px}
+.aufgabe-board.fortschritt-board .bahnen{height:auto;min-height:360px}
+.fortschritt-board .bahn{flex:0 1 272px}
+.fortschritt-board .karten{overflow:visible}
+.fortschritt-karte{display:grid;min-width:0;gap:var(--kd-s2)}
+.fortschritt-balkenzeile{display:grid;grid-template-columns:minmax(0,1fr) 5ch;align-items:center;gap:var(--kd-s3)}
+.fortschritt-balken{height:8px;border:1px solid var(--kd-muted);background:var(--kd-sunken)}
+.fortschritt-fuellung{display:block;width:var(--fortschritt-wert);height:100%;background:var(--kd-accent-ink)}
+.fortschritt-prozent{text-align:end;white-space:nowrap}
+.fortschritt-kurz{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  line-height:16px;max-height:32px;overflow:hidden;overflow-wrap:anywhere}
+.fortschritt-alter{color:var(--kd-muted);font-size:12px}
+@media(forced-colors:active){
+  .fortschritt-fuellung{forced-color-adjust:none;background:CanvasText}
+}
 </style>
 </helmet>
 </head>
@@ -6587,6 +6604,257 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       verweist per <code>aria-describedby</code> auf die Signalzeile. Deren zugänglicher Name ist „Signal: …“ bzw. „Signale: …“.
       Lange Namen brechen um. Die eigene Board-Sicht übernimmt Änderungen ohne Neuladen.</li>
     <li><a href="D0011.dc.html#signale-uebersicht">D0011 · Signale im Aufgabenfenster</a></li>
+  </ul>
+</section>
+
+<section class="bst" id="fortschritt">
+  <div class="bst-kopf">
+    <h2>Fortschritt und Kurzstatus <span class="id">I0239 · F0053</span></h2>
+    <p>Von oben: Balken und Text, nur Text, nur Balken bei 0 %, unveränderte Karte ohne Stand und ein langer Kurzstatus.</p>
+  </div>
+  <div class="buehne">
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 560 px</figcaption>
+      <div class="bild aufgabe-board fortschritt-board" data-theme="light" data-zustand="fortschritt-karte-light-560">
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen"><section class="bahn">
+            <h4 class="bahn-kopf">In Arbeit <span class="n">5</span></h4>
+            <ol class="karten" aria-label="In Arbeit">
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:75%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">75 %</span>
+                </div>
+                <bdi class="fortschritt-kurz" title="Teste Abschnitt 3">Teste Abschnitt 3</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T14:03:00+01:00">vor 5 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+              <div class="fortschritt-karte">
+                <bdi class="fortschritt-kurz" title="Warte auf Review">Warte auf Review</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T13:50:00+01:00">vor 18 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#3</span><span class="titel">Suche prüfen</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:0%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">0 %</span>
+                </div>
+                <time class="fortschritt-alter" datetime="2026-12-08T14:06:00+01:00">vor 2 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a></li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt-lang"><span class="nr">#5</span><span class="titel">Export prüfen</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:40%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">40 %</span>
+                </div>
+                <bdi class="fortschritt-kurz" title="Der letzte Prüfschritt läuft noch: Ich vergleiche die Ausgabe mit den Beispielen und prüfe danach alle Randfälle im Test">Der letzte Prüfschritt läuft noch: Ich vergleiche die Ausgabe mit den Beispielen und prüfe danach alle Randfälle im Test</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T13:08:00+01:00">vor 1 Std.</time>
+              </div>
+            </li>
+            </ol>
+          </section></div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 560 px</figcaption>
+      <div class="bild aufgabe-board fortschritt-board" data-theme="dark" data-zustand="fortschritt-karte-dark-560">
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen"><section class="bahn">
+            <h4 class="bahn-kopf">In Arbeit <span class="n">5</span></h4>
+            <ol class="karten" aria-label="In Arbeit">
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:75%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">75 %</span>
+                </div>
+                <bdi class="fortschritt-kurz" title="Teste Abschnitt 3">Teste Abschnitt 3</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T14:03:00+01:00">vor 5 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+              <div class="fortschritt-karte">
+                <bdi class="fortschritt-kurz" title="Warte auf Review">Warte auf Review</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T13:50:00+01:00">vor 18 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#3</span><span class="titel">Suche prüfen</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:0%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">0 %</span>
+                </div>
+                <time class="fortschritt-alter" datetime="2026-12-08T14:06:00+01:00">vor 2 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a></li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt-lang"><span class="nr">#5</span><span class="titel">Export prüfen</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:40%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">40 %</span>
+                </div>
+                <bdi class="fortschritt-kurz" title="Der letzte Prüfschritt läuft noch: Ich vergleiche die Ausgabe mit den Beispielen und prüfe danach alle Randfälle im Test">Der letzte Prüfschritt läuft noch: Ich vergleiche die Ausgabe mit den Beispielen und prüfe danach alle Randfälle im Test</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T13:08:00+01:00">vor 1 Std.</time>
+              </div>
+            </li>
+            </ol>
+          </section></div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Hell · 360 px</figcaption>
+      <div class="bild aufgabe-board fortschritt-board s360 touch" data-theme="light" data-zustand="fortschritt-karte-light-360">
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen"><section class="bahn">
+            <h4 class="bahn-kopf">In Arbeit <span class="n">5</span></h4>
+            <ol class="karten" aria-label="In Arbeit">
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:75%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">75 %</span>
+                </div>
+                <bdi class="fortschritt-kurz" title="Teste Abschnitt 3">Teste Abschnitt 3</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T14:03:00+01:00">vor 5 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+              <div class="fortschritt-karte">
+                <bdi class="fortschritt-kurz" title="Warte auf Review">Warte auf Review</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T13:50:00+01:00">vor 18 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#3</span><span class="titel">Suche prüfen</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:0%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">0 %</span>
+                </div>
+                <time class="fortschritt-alter" datetime="2026-12-08T14:06:00+01:00">vor 2 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a></li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt-lang"><span class="nr">#5</span><span class="titel">Export prüfen</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:40%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">40 %</span>
+                </div>
+                <bdi class="fortschritt-kurz" title="Der letzte Prüfschritt läuft noch: Ich vergleiche die Ausgabe mit den Beispielen und prüfe danach alle Randfälle im Test">Der letzte Prüfschritt läuft noch: Ich vergleiche die Ausgabe mit den Beispielen und prüfe danach alle Randfälle im Test</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T13:08:00+01:00">vor 1 Std.</time>
+              </div>
+            </li>
+            </ol>
+          </section></div>
+        </div>
+      </div>
+    </figure>
+    <figure class="fall">
+      <figcaption class="fall-titel">Dunkel · 360 px</figcaption>
+      <div class="bild aufgabe-board fortschritt-board s360 touch" data-theme="dark" data-zustand="fortschritt-karte-dark-360">
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Entwicklung</span><span aria-hidden="true" class="pfeil">▾</span></button></div>
+          <nav class="kz-nav" aria-label="Hauptnavigation"><a href="#/board/entwicklung" class="an">Board</a></nav>
+          <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+        </header>
+        <div class="haupt">
+          <h3 class="bordtitel">Entwicklung</h3>
+          <div class="bahnen"><section class="bahn">
+            <h4 class="bahn-kopf">In Arbeit <span class="n">5</span></h4>
+            <ol class="karten" aria-label="In Arbeit">
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#1</span><span class="titel">Login reparieren</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:75%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">75 %</span>
+                </div>
+                <bdi class="fortschritt-kurz" title="Teste Abschnitt 3">Teste Abschnitt 3</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T14:03:00+01:00">vor 5 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#2</span><span class="titel">Rechnung prüfen</span></a>
+              <div class="fortschritt-karte">
+                <bdi class="fortschritt-kurz" title="Warte auf Review">Warte auf Review</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T13:50:00+01:00">vor 18 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#3</span><span class="titel">Suche prüfen</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:0%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">0 %</span>
+                </div>
+                <time class="fortschritt-alter" datetime="2026-12-08T14:06:00+01:00">vor 2 min</time>
+              </div>
+            </li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt"><span class="nr">#4</span><span class="titel">Abrechnung prüfen</span></a></li>
+            <li class="ka"><a class="aufgabe-link" href="D0011.dc.html#fortschritt-lang"><span class="nr">#5</span><span class="titel">Export prüfen</span></a>
+              <div class="fortschritt-karte">
+                <div class="fortschritt-balkenzeile">
+                  <div class="fortschritt-balken" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40">
+                    <span class="fortschritt-fuellung" style="--fortschritt-wert:40%" aria-hidden="true"></span>
+                  </div><span class="fortschritt-prozent mono" aria-hidden="true">40 %</span>
+                </div>
+                <bdi class="fortschritt-kurz" title="Der letzte Prüfschritt läuft noch: Ich vergleiche die Ausgabe mit den Beispielen und prüfe danach alle Randfälle im Test">Der letzte Prüfschritt läuft noch: Ich vergleiche die Ausgabe mit den Beispielen und prüfe danach alle Randfälle im Test</bdi>
+                <time class="fortschritt-alter" datetime="2026-12-08T13:08:00+01:00">vor 1 Std.</time>
+              </div>
+            </li>
+            </ol>
+          </section></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+  <ul>
+    <li>Unter den bestehenden Kartenangaben; ohne Stand entfällt der gesamte Zusatz samt Abstand. Die Karte behält genau ihren bisherigen Tabstopp.</li>
+    <li>Nur ein gesetzter Prozentwert erhält einen Balken mit dem Namen „Fortschritt“ und der Zahl daneben als Text.
+      0 % ist ein sichtbarer, leerer Balken; 100 % bleibt gesetzt. Der Balken ist keine Bedienfläche.</li>
+    <li>Der Kurzstatus bleibt ein Text, auch wenn er wie HTML aussieht. Lange Wörter dürfen umbrechen; nach zwei Zeilen kürzen.
+      Vollständig im Aufgabenfenster und im <code>title</code> der Kurzstatuszeile; kein zusätzlicher Tabstopp für den Kurzhinweis.</li>
+    <li>Das relative Alter gehört zu jedem gesetzten Stand, auch ohne Kurzstatus. Es entsteht beim Zeichnen aus dem Setzzeitpunkt, ohne laufende Uhr.
+      Eine Agentenmeldung aktualisiert die betroffene Spalte ohne Neuladen und ohne Fokuswechsel; nach Entfernen sieht die Karte aus wie #4.</li>
+    <li><a href="D0011.dc.html#fortschritt">D0011 · Fortschritt im Aufgabenfenster</a></li>
   </ul>
 </section>
 </div>
