@@ -10,7 +10,7 @@ namespace KanbanE.BL.IntegrationTests.Benutzer.Keys;
 
 // R00101 K2, K5; Angriffsmatrix I0029 B3, C1, C3: Interactor und Auflösung gegen SQL Server, Abfragen gezählt.
 [TestFixture]
-public sealed class ApiKeyWiderrufenTests
+public sealed class ApiKeyWiderrufenInteractorTests
 {
     private static readonly DateTimeOffset Beginn = new(2026, 12, 8, 10, 0, 0, TimeSpan.Zero);
     private static readonly CancellationToken Ct = CancellationToken.None;
