@@ -52,6 +52,7 @@ using KanbanE.Web.Benutzer;
 using KanbanE.Web.Benutzerverwaltung;
 using KanbanE.Web.Wege;
 using KanbanE.Web.Einrichtung;
+using KanbanE.Web.Instanz;
 using KanbanE.Web.Personen;
 using KanbanE.Web.Klassenvorgabe;
 using KanbanE.Web.Anwendungsregister;
@@ -97,6 +98,7 @@ internal static class Webanwendung
         var passwort = new Passwort(zufall);
         var einrichtung = new BL.Benutzer.Einrichtung(benutzerRepository, zufall, TimeProvider.System);
         var einrichtungsstand = new Einrichtungsstand(einrichtung, ablage);
+        var gesundheit = new Instanzgesundheit(konfiguration.Datenbank, einrichtungsstand, ablage);
         var sitzung = new Sitzung(benutzerRepository, TimeProvider.System);
         var bremse = new Fehlversuchsbremse(TimeProvider.System);
         var pruefplatz = new BL.Benutzer.Pruefplatz.Pruefplatz(Environment.ProcessorCount, TimeProvider.System);
@@ -115,6 +117,7 @@ internal static class Webanwendung
         Fehlerprotokoll.Setze(app);
         Ablageendpunkt.ProtokolliereAbweisung(app);
         Ablageverwaltungsendpunkt.ProtokolliereAbweisung(app);
+        Einrichtungsfortschritt.Setze(app, gesundheit);
         Einrichtungssperre.Setze(app, einrichtungsstand);
         Herkunftspruefung.Setze(app);
 
@@ -136,8 +139,7 @@ internal static class Webanwendung
 
         var version = Programmversion.Lies();
         var interactor = new InstanzInteractor(konfiguration.Adresse, konfiguration.Port, version);
-        app.MapGet("/api/instanz", async (CancellationToken ct) => Results.Ok(interactor.Auskunft(await einrichtungsstand.LiesAsync(ct)))).Anonym()
-            .Beschreibe("Nennt Adresse, Programmversion und Einrichtungszustand der Instanz.").Produces<Instanzauskunft>();
+        Instanzendpunkt.Bilde(app, interactor, gesundheit);
         Stammzertifikatendpunkt.Bilde(app, zertifikatsablage);
         ApiBeschreibung.Bilde(app);
         Einrichtungsendpunkt.Bilde(app, einrichtung);

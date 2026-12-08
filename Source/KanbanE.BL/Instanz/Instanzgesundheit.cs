@@ -23,6 +23,11 @@ public sealed class Instanzgesundheit
     private int _generation;
     private bool _datenbankWarOk = true;
 
+    public Instanzgesundheit(string datenbank, Einrichtungsstand einrichtung, Ablageordner ablage)
+        : this(TimeProvider.System, new SqlDatenbankpruefung(datenbank), einrichtung, ablage, Log.Logger)
+    {
+    }
+
     internal Instanzgesundheit(TimeProvider uhr, IDatenbankpruefung datenbank, IEinrichtungsstand einrichtung, IAblagegesundheit ablage, ILogger protokoll)
     {
         _uhr = uhr;

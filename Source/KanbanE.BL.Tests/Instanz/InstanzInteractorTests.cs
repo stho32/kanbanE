@@ -1,3 +1,4 @@
+using KanbanE.BL.Ablage;
 using KanbanE.BL.Instanz;
 
 namespace KanbanE.BL.Tests.Instanz;
@@ -10,7 +11,7 @@ public class InstanzInteractorTests
     {
         var interactor = new InstanzInteractor("127.0.0.1", 51234, "0.1.0");
 
-        var auskunft = interactor.Auskunft(Einrichtungsschritt.Offen);
+        var auskunft = interactor.Auskunft(Gesund(Einrichtungsschritt.Offen));
 
         Assert.That(auskunft.Adresse, Is.EqualTo("https://127.0.0.1:51234"));
         Assert.That(auskunft.Version, Is.EqualTo("0.1.0"));
@@ -21,7 +22,7 @@ public class InstanzInteractorTests
     {
         var interactor = new InstanzInteractor("10.0.0.7", 8080, "0.2.1");
 
-        var auskunft = interactor.Auskunft(Einrichtungsschritt.Offen);
+        var auskunft = interactor.Auskunft(Gesund(Einrichtungsschritt.Offen));
 
         Assert.That(auskunft.Adresse, Is.EqualTo("https://10.0.0.7:8080"));
         Assert.That(auskunft.Version, Is.EqualTo("0.2.1"));
@@ -34,7 +35,7 @@ public class InstanzInteractorTests
     {
         var interactor = new InstanzInteractor(adresse, 51234, "0.1.0");
 
-        var auskunft = interactor.Auskunft(Einrichtungsschritt.Offen);
+        var auskunft = interactor.Auskunft(Gesund(Einrichtungsschritt.Offen));
 
         Assert.That(auskunft.Adresse, Is.EqualTo(erwartet));
     }
@@ -46,10 +47,54 @@ public class InstanzInteractorTests
     {
         var interactor = new InstanzInteractor("127.0.0.1", 51234, "0.1.0");
 
-        var auskunft = interactor.Auskunft(zustand);
+        var auskunft = interactor.Auskunft(Gesund(zustand));
 
         Assert.That(auskunft.Einrichtung, Is.EqualTo(erwartet));
         Assert.That(auskunft.Adresse, Is.EqualTo("https://127.0.0.1:51234"));
         Assert.That(auskunft.Version, Is.EqualTo("0.1.0"));
     }
+
+    [TestCase(Datenbankgesundheit.Ok, "ok")]
+    [TestCase(Datenbankgesundheit.Fehler, "fehler")]
+    public void Wenn_die_datenbank_geprueft_ist_dann_nennt_die_auskunft_ihr_wort_klein(Datenbankgesundheit datenbank, string erwartet)
+    {
+        var interactor = new InstanzInteractor("127.0.0.1", 51234, "0.1.0");
+
+        var auskunft = interactor.Auskunft(new Gesundheit(Einrichtungsschritt.Abgeschlossen, datenbank, Ablagegesundheit.Ok));
+
+        Assert.That(auskunft.Datenbank, Is.EqualTo(erwartet));
+    }
+
+    [TestCase(Ablagegesundheit.Offen, "offen")]
+    [TestCase(Ablagegesundheit.Ok, "ok")]
+    [TestCase(Ablagegesundheit.Fehler, "fehler")]
+    public void Wenn_die_ablage_geprueft_ist_dann_nennt_die_auskunft_ihr_wort_klein(Ablagegesundheit ablage, string erwartet)
+    {
+        var interactor = new InstanzInteractor("127.0.0.1", 51234, "0.1.0");
+
+        var auskunft = interactor.Auskunft(new Gesundheit(Einrichtungsschritt.Ablage, Datenbankgesundheit.Ok, ablage));
+
+        Assert.That(auskunft.Ablage, Is.EqualTo(erwartet));
+    }
+
+    [Test]
+    public void Wenn_die_einrichtung_unbekannt_ist_dann_nennt_die_auskunft_unbekannt_neben_datenbank_und_ablage_fehler()
+    {
+        var interactor = new InstanzInteractor("127.0.0.1", 51234, "0.1.0");
+
+        var auskunft = interactor.Auskunft(new Gesundheit(null, Datenbankgesundheit.Fehler, Ablagegesundheit.Fehler));
+
+        Assert.That((auskunft.Einrichtung, auskunft.Datenbank, auskunft.Ablage), Is.EqualTo(("unbekannt", "fehler", "fehler")));
+    }
+
+    [Test]
+    public void Die_auskunft_kennt_genau_fuenf_felder_und_keinen_pfad_keine_zeit_keine_dauer()
+    {
+        var felder = typeof(Instanzauskunft).GetProperties().Select(eigenschaft => eigenschaft.Name).Where(name => name != "EqualityContract");
+
+        Assert.That(felder, Is.EquivalentTo(new[] { "Adresse", "Version", "Einrichtung", "Datenbank", "Ablage" }));
+    }
+
+    private static Gesundheit Gesund(Einrichtungsschritt einrichtung) =>
+        new(einrichtung, Datenbankgesundheit.Ok, Ablagegesundheit.Ok);
 }

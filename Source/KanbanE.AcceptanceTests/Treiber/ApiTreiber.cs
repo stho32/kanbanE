@@ -41,12 +41,12 @@ internal sealed class ApiTreiber
         }
 
         var gelesen = JsonSerializer.Deserialize<Instanzantwort>(antwort.Inhalt, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        if (gelesen?.Adresse is null || gelesen.Version is null || gelesen.Einrichtung is null)
+        if (gelesen?.Adresse is null || gelesen.Version is null || gelesen.Einrichtung is null || gelesen.Datenbank is null || gelesen.Ablage is null)
         {
-            throw new InvalidOperationException("GET /api/instanz lieferte keine Adresse, Version und Einrichtung.");
+            throw new InvalidOperationException("GET /api/instanz lieferte nicht Adresse, Version, Einrichtung, Datenbank und Ablage.");
         }
 
-        return new Instanzauskunft(gelesen.Adresse, gelesen.Version, gelesen.Einrichtung);
+        return new Instanzauskunft(gelesen.Adresse, gelesen.Version, gelesen.Einrichtung, gelesen.Datenbank, gelesen.Ablage);
     }
 
     public async Task<Apiantwort> RufeAsync(string adresse, string pfad)
@@ -545,7 +545,7 @@ internal sealed class ApiTreiber
         return Convert.ToBase64String(SHA256.HashData(schluesselinfo));
     }
 
-    private sealed record Instanzantwort(string? Adresse, string? Version, string? Einrichtung);
+    private sealed record Instanzantwort(string? Adresse, string? Version, string? Einrichtung, string? Datenbank, string? Ablage);
 }
 
 internal sealed record Apianfrage(HttpMethod Methode, string Pfad, string? Inhalt = null, string? Inhaltstyp = null,

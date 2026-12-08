@@ -65,6 +65,7 @@ public sealed class SqlDatenbankpruefungTests
         var wirksam = new SqlConnectionStringBuilder(SqlDatenbankpruefung.MitFristen(zeichenfolge));
 
         Assert.That(wirksam.ConnectTimeout, Is.EqualTo(erwartet));
+        Assert.That(wirksam.ConnectRetryCount, Is.Zero, "Eine Gesundheitsprüfung wiederholt die Verbindung nie (sonst überschritte sie die 3 s).");
         Assert.That(wirksam.DataSource, Is.EqualTo("s"));
     }
 

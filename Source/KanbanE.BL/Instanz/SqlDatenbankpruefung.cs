@@ -17,10 +17,10 @@ internal sealed class SqlDatenbankpruefung(string verbindungszeichenfolge) : IDa
         await befehl.ExecuteScalarAsync(ct);
     }
 
-    // Verbindungszeit 3 s, auch wenn die Zeichenfolge 15 s oder 1 s nennt.
+    // Verbindungszeit 3 s ohne Wiederholung, auch wenn die Zeichenfolge 15 s oder 1 s und Wiederholungen nennt.
     internal static string MitFristen(string verbindungszeichenfolge)
     {
-        var aufbau = new SqlConnectionStringBuilder(verbindungszeichenfolge) { ConnectTimeout = Fristinsekunden };
+        var aufbau = new SqlConnectionStringBuilder(verbindungszeichenfolge) { ConnectTimeout = Fristinsekunden, ConnectRetryCount = 0 };
         return aufbau.ConnectionString;
     }
 

@@ -1,4 +1,5 @@
 using System.Net;
+using KanbanE.BL.Ablage;
 using System.Net.Sockets;
 
 namespace KanbanE.BL.Instanz;
@@ -16,9 +17,9 @@ public sealed class InstanzInteractor
         _version = version;
     }
 
-    public Instanzauskunft Auskunft(Einrichtungsschritt einrichtung)
+    public Instanzauskunft Auskunft(Gesundheit gesundheit)
     {
-        return new Instanzauskunft(Adresse(), _version, NameDesZustands(einrichtung));
+        return new Instanzauskunft(Adresse(), _version, NameDerEinrichtung(gesundheit.Einrichtung), NameDerDatenbank(gesundheit.Datenbank), NameDerAblage(gesundheit.Ablage));
     }
 
     public string Adresse()
@@ -26,10 +27,12 @@ public sealed class InstanzInteractor
         return $"https://{HostteilDerAdresse()}:{_port}";
     }
 
-    private static string NameDesZustands(Einrichtungsschritt einrichtung)
+    private static string NameDerEinrichtung(Einrichtungsschritt? einrichtung)
     {
         switch (einrichtung)
         {
+            case null:
+                return "unbekannt";
             case Einrichtungsschritt.Offen:
                 return "offen";
             case Einrichtungsschritt.Ablage:
@@ -38,6 +41,34 @@ public sealed class InstanzInteractor
                 return "abgeschlossen";
             default:
                 throw new ArgumentOutOfRangeException(nameof(einrichtung), einrichtung, "Unbekannter Einrichtungszustand.");
+        }
+    }
+
+    private static string NameDerDatenbank(Datenbankgesundheit datenbank)
+    {
+        switch (datenbank)
+        {
+            case Datenbankgesundheit.Ok:
+                return "ok";
+            case Datenbankgesundheit.Fehler:
+                return "fehler";
+            default:
+                throw new ArgumentOutOfRangeException(nameof(datenbank), datenbank, "Unbekannter Datenbankzustand.");
+        }
+    }
+
+    private static string NameDerAblage(Ablagegesundheit ablage)
+    {
+        switch (ablage)
+        {
+            case Ablagegesundheit.Offen:
+                return "offen";
+            case Ablagegesundheit.Ok:
+                return "ok";
+            case Ablagegesundheit.Fehler:
+                return "fehler";
+            default:
+                throw new ArgumentOutOfRangeException(nameof(ablage), ablage, "Unbekannter Ablagezustand.");
         }
     }
 
