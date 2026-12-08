@@ -21,6 +21,8 @@ internal sealed class Transkriptansicht(IPage seite)
     public ILocator Metadaten => seite.Locator("#transkripte-metadaten");
     public ILocator Meldung => seite.Locator("#transkripte-meldung");
     public ILocator Sendestatus => seite.Locator("#transkripte-sendestatus");
+    // Auch ein verstecktes Element: die Rollensuche überspringt es, die Prüfung „versteckt“ braucht es.
+    public ILocator WiederholenElement => seite.Locator("#transkripte-wiederholen");
     public ILocator Eintrag => seite.GetByRole(AriaRole.Link, new() { Name = "Transkripte erfassen", Exact = true });
     public ILocator Laedt => seite.Locator("#transkripte-laedt");
 
@@ -118,6 +120,20 @@ internal sealed class Transkriptansicht(IPage seite)
             }
 
             gesendet.Add(route.Request.PostData ?? "");
+            await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = """{"fehler":"markeServertext"}""" });
+        });
+
+    // Hält die Schreibanfrage zurück und beantwortet sie danach mit dem Status: die späte Antwort trifft eine Seite, die der Nutzer schon verlassen hat.
+    public Task AntworteSchreibanfragenSpaetMitAsync(int status, int millisekunden) =>
+        seite.RouteAsync(Vorgabeweg, async route =>
+        {
+            if (route.Request.Method != "PUT")
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            await Task.Delay(millisekunden);
             await route.FulfillAsync(new() { Status = status, ContentType = "application/json", Body = """{"fehler":"markeServertext"}""" });
         });
 

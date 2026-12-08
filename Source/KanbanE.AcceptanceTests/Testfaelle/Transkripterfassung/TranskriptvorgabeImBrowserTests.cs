@@ -178,20 +178,24 @@ public sealed class TranskriptvorgabeImBrowserTests
         await using var welt = await GegebenEineEingerichteteInstanzAsync();
         await using var browser = await welt.MeldeSuperadminImBrowserAnAsync(false, 1024);
         await browser.Transkripte.OeffneUeberKontoAsync();
-        await browser.Transkripte.VerzoegereSchreibanfragenAsync(1500);
+        await browser.Transkripte.AntworteSchreibanfragenSpaetMitAsync(500, 1200);
 
         await browser.Transkripte.Wahl("aus").ClickAsync();
         await browser.Transkripte.ErwarteGesperrtAsync(true);
         await browser.Rueckweg.WechsleZurAdresseAsync("#/instanz/ablage");
         await Expect(browser.Transkripte.Abschnitt).ToBeHiddenAsync();
-        await Task.Delay(2000);
+        await Task.Delay(2200);
 
         await Expect(browser.Transkripte.Abschnitt).ToBeHiddenAsync();
-        await Expect(browser.Transkripte.Meldung).ToBeHiddenAsync();
+        await Expect(browser.Transkripte.Meldung).ToHaveAttributeAsync("hidden", "");
+        await Expect(browser.Transkripte.Meldung).ToHaveTextAsync("");
+        await Expect(browser.Transkripte.WiederholenElement).ToHaveAttributeAsync("hidden", "");
+        Assert.That(browser.Konsolenfehler, Is.Empty, "die späte Antwort wird verworfen, sie arbeitet nicht mit einem verlassenen Stand");
         await browser.Transkripte.EntferneAlleUmleitungenAsync();
         await browser.Rueckweg.WechsleZurAdresseAsync("#/instanz/transkripte");
-        await browser.Transkripte.ErwarteStandAsync("aus");
+        await browser.Transkripte.ErwarteStandAsync("an");
         await browser.Transkripte.ErwarteGesperrtAsync(false);
+        await Expect(browser.Transkripte.Meldung).ToBeHiddenAsync();
     }
 
     [Test]
