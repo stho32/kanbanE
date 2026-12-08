@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Globalization;
 using System.Text;
 
 namespace KanbanE.BL.Fremdtext;
@@ -39,6 +40,12 @@ internal static class Einzeiler
 
         return speicherform;
     }
+
+    public static bool IstLeerOderNurLeerzeichen(string roh) =>
+        roh.EnumerateRunes().All(IstLeerzeichen);
+
+    private static bool IstLeerzeichen(Rune zeichen) =>
+        Rune.GetUnicodeCategory(zeichen) == UnicodeCategory.SpaceSeparator;
 
     // Die Länge einer Speicherform, gezählt in Codepunkten; die eine Zählung für alle Feldregeln.
     public static bool IstLaenger(string speicherform, int hoechstensCodepunkte) =>

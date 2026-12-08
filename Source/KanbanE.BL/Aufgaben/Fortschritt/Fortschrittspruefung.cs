@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using System.Text.Json;
 using KanbanE.BL.Fremdtext;
 
@@ -93,8 +91,7 @@ public static class Fortschrittspruefung
         }
 
         var roh = feld.GetString()!;
-        var istNurLeerraum = roh.EnumerateRunes().All(zeichen => Rune.GetUnicodeCategory(zeichen) == UnicodeCategory.SpaceSeparator);
-        if (istNurLeerraum)
+        if (Einzeiler.IstLeerOderNurLeerzeichen(roh))
         {
             return true;
         }

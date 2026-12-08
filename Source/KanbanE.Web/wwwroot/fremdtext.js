@@ -3,7 +3,7 @@
 
   const segmenter = baueGraphemSegmenter();
   const fuellzeichen = new Set(["\u115F", "\u1160", "\u3164", "\uFFA0", "\u2800"]);
-  const verboteneEinzeilerzeichen = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u;
+  const verboteneEinzeilerklassen = /[\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u;
   const traegergebundeneZeichen = /[\u034F\u17B4\u17B5\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
 
   function pruefeEinzeiler(roh) {
@@ -26,7 +26,7 @@
       return istTraeger(links);
     }
 
-    if (!verboteneEinzeilerzeichen.test(einzeln)) {
+    if (!istVerbotenesEinzeilerzeichen(einzeln)) {
       return true;
     }
 
@@ -44,7 +44,11 @@
 
   function istTraeger(zeichen) {
     return zeichen !== undefined && !/\p{White_Space}/u.test(zeichen) && !istFuellzeichen(zeichen)
-      && !verboteneEinzeilerzeichen.test(zeichen) && !traegergebundeneZeichen.test(zeichen);
+      && !istVerbotenesEinzeilerzeichen(zeichen) && !traegergebundeneZeichen.test(zeichen);
+  }
+
+  function istVerbotenesEinzeilerzeichen(zeichen) {
+    return window.kanbanE.maskenbausteine.hatSteuerzeichen(zeichen) || verboteneEinzeilerklassen.test(zeichen);
   }
 
   function ersterSichtbarer(text) {

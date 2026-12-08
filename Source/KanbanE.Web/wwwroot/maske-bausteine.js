@@ -75,12 +75,16 @@
     const roh = einzelnerAdresstext(suchtexte);
     const suchtext = kuerzeSuchtextrand(roh);
     const hoechsteLaenge = 64;
-    const istUngueltig = suchtext.length > hoechsteLaenge || /\p{Cc}/u.test(suchtext);
+    const istUngueltig = suchtext.length > hoechsteLaenge || hatSteuerzeichen(suchtext);
     if (istUngueltig) {
       return { suchtext: "", abgewiesenerSuchtext: roh };
     }
 
     return { suchtext, abgewiesenerSuchtext: "" };
+  }
+
+  function hatSteuerzeichen(text) {
+    return /\p{Cc}/u.test(text);
   }
 
   function einzelnerAdresstext(texte) {
@@ -367,6 +371,6 @@
     return { verdecke, leere, sperre };
   }
 
-  kanbanE.maskenbausteine = { liesAdresswerte, liesAdresssuchtext, kuerzeSuchtextrand, baueSeitenwaehler,
+  kanbanE.maskenbausteine = { liesAdresswerte, liesAdresssuchtext, kuerzeSuchtextrand, hatSteuerzeichen, baueSeitenwaehler,
     oeffneDialog, schliesseDialog, halteFokusImDialog, bildeFehlermeldung, baueVorschlagsfeld, sperreBeimSenden };
 }());
