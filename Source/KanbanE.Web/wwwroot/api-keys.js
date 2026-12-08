@@ -185,8 +185,10 @@
     const knopfDomElement = document.createElement("button");
     knopfDomElement.type = "button";
     knopfDomElement.className = "btn";
-    knopfDomElement.textContent = "Widerrufen";
-    knopfDomElement.setAttribute("aria-label", `Widerrufen: ${eintrag.name}${formatiereAnlageansage(eintrag.angelegtAm)}`);
+    const ansageDomElement = document.createElement("span");
+    ansageDomElement.className = "keys-ansage";
+    ansageDomElement.append(" ", baueNamen(String(eintrag.name)), formatiereAnlageansage(eintrag.angelegtAm));
+    knopfDomElement.append("Widerrufen", ansageDomElement);
     knopfDomElement.addEventListener("click", () => oeffneWiderruf(eintrag));
     widerrufsknoepfeNachKeyId.set(eintrag.id, knopfDomElement);
     return knopfDomElement;

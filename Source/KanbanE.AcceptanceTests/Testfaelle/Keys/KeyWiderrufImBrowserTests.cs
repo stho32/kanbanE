@@ -36,7 +36,7 @@ public sealed class KeyWiderrufImBrowserTests
         await Expect(maske.Widerrufsknoepfe).ToHaveCountAsync(3);
         await Expect(maske.Limithinweis).ToHaveTextAsync(Limit);
         var knopf = maske.Seite.GetByRole(AriaRole.Button,
-            new() { NameRegex = new Regex(@"^Widerrufen: factory, angelegt am \d{2}\.\d{2}\.\d{4} um \d{2}:\d{2} Uhr$") });
+            new() { NameRegex = new Regex(@"^Widerrufen factory, angelegt am \d{2}\.\d{2}\.\d{4} um \d{2}:\d{2} Uhr$") });
         await Expect(knopf).ToHaveCountAsync(1);
         await knopf.FocusAsync();
 
@@ -138,7 +138,8 @@ public sealed class KeyWiderrufImBrowserTests
         await maske.OeffneUeberKontomenueAsync();
 
         await Expect(maske.Namen).ToHaveTextAsync(new[] { bild, skript });
-        await Expect(maske.WiderrufsknopfDerZeile(0)).ToHaveAttributeAsync("aria-label", new Regex("^Widerrufen: " + Regex.Escape(bild) + ", angelegt am "));
+        await Expect(maske.WiderrufsknopfDerZeile(0)).ToHaveAccessibleNameAsync(new Regex("^Widerrufen " + Regex.Escape(bild) + ", angelegt am "));
+        Assert.That(await maske.AttributeMitMarkeAsync("__x"), Is.Empty, "der Name steht nie in einem Attribut");
         await maske.WiderrufsknopfDerZeile(0).ClickAsync();
         await Expect(maske.WiderrufTitel).ToHaveTextAsync($"API-Key „{bild}“ widerrufen?");
         Assert.That(await maske.ElementeAusServertextImWiderrufAsync(), Is.Zero);
