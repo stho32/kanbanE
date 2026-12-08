@@ -61,7 +61,7 @@ internal static class Boardendpunkt
     private static IResult Beantworte(HttpContext kontext, Boardanlageergebnis ergebnis) => ergebnis switch
     {
         Boardanlageergebnis.Angelegt angelegt => AntworteMitBoard(angelegt.Board),
-        Boardanlageergebnis.TitelAbgewiesen abgewiesen => Results.BadRequest(Abweisung.Merke(kontext, Fehlercode(abgewiesen.Grund))),
+        Boardanlageergebnis.TitelAbgewiesen abgewiesen => Results.BadRequest(Abweisung.Merke(kontext, Titelfehlercode(abgewiesen.Grund))),
         Boardanlageergebnis.SlugVergeben vergeben => AntworteMitVergebenerAdresse(kontext, vergeben),
         Boardanlageergebnis.OhneZugang => Results.Json(Abweisung.Merke(kontext, "anmeldung.erforderlich"), statusCode: StatusCodes.Status401Unauthorized),
         _ => throw new InvalidOperationException("Der Ausgang des Board-Anlegens ist unbekannt.")
@@ -79,7 +79,7 @@ internal static class Boardendpunkt
         return Results.Created($"{Pfad}/{board.Slug}", Boardantwort.Aus(board));
     }
 
-    private static string Fehlercode(Titelgrund grund) => grund switch
+    internal static string Titelfehlercode(Titelgrund grund) => grund switch
     {
         Titelgrund.Leer => "board.titel-leer",
         Titelgrund.ZuLang => "board.titel-zu-lang",

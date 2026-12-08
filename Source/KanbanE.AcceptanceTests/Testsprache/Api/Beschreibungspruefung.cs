@@ -173,6 +173,27 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
         PruefeFehlercodes(antworten, "503", "info.zu-schnell");
     }
 
+    public async Task PruefeBoardtitelwegAsync()
+    {
+        var dokument = await _api.DokumentAsync();
+        var wege = OperationenAus(dokument);
+        var setzen = wege[("PUT", BeschreibungApi.Boardtitelweg)];
+        Assert.That(Pflichtfelder(dokument, setzen.GetProperty("requestBody")), Is.EqualTo(new[] { "titel" }));
+        var antworten = setzen.GetProperty("responses");
+        var erfolg = SchemaZu(dokument, SchemaVon(antworten.GetProperty("200"))).GetProperty("properties");
+        Assert.That(erfolg.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "slug", "titel" }));
+        PruefeFehlercodes(antworten, "400", "anfrage.ungueltig", "board.titel-leer", "board.titel-zu-lang", "board.titel-ohne-adresse",
+            "board.titel-ungueltig");
+        PruefeFehlercodes(antworten, "401", "anmeldung.erforderlich");
+        PruefeFehlercodes(antworten, "403", "recht.fehlt", "anmeldung.sitzung-erforderlich", "herkunft.unzulaessig");
+        PruefeFehlercodes(antworten, "404", "board.nicht-gefunden");
+        PruefeFehlercodes(antworten, "413", "anfrage.zu-gross");
+        PruefeFehlercodes(antworten, "415", "anfrage.kein-json");
+        var hatAbfragefelder = setzen.TryGetProperty("parameters", out var parameter)
+            && parameter.EnumerateArray().Any(feld => Text(feld, "in") == "query");
+        Assert.That(hatAbfragefelder, Is.False);
+    }
+
     public async Task PruefePersonenanlageAsync()
     {
         var liste = await _api.WeglisteAsync();

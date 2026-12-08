@@ -41,6 +41,9 @@ internal sealed partial class Beschreibungspruefung
         var info = await _api.SendeJsonAsync("PUT", BeschreibungApi.Infoweg.Replace("{slug}", slug, StringComparison.Ordinal),
             """{"text":"# Probe"}""", _sitzung);
         antworten.Add(("PUT", BeschreibungApi.Infoweg), info);
+        var titel = await _api.SendeJsonAsync("PUT", BeschreibungApi.Boardtitelweg.Replace("{slug}", slug, StringComparison.Ordinal),
+            """{"titel":"Vertrag"}""", _sitzung);
+        antworten.Add(("PUT", BeschreibungApi.Boardtitelweg), titel);
         var benutzer = await _api.SendeJsonAsync("POST", BeschreibungApi.Benutzerweg,
             """{"anmeldename":"schema-loeschen","kuerzel":"sl","name":"Schema","passwort":"probe-passwort-42"}""", _sitzung);
         Assert.That(benutzer.Status, Is.EqualTo(201), benutzer.Inhalt);

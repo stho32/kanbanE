@@ -51,6 +51,7 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"version":1}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", """{"text":"x","version":-1}""", _sitzung);
         yield return new("PUT", BeschreibungApi.Infoweg, $"{boards}/unbekannt/info", "[", _sitzung);
+        yield return new("PUT", BeschreibungApi.Boardtitelweg, $"{boards}/unbekannt/titel", """{"titel":"Bau"}""", _sitzung);
         const string aufgabe = "/api/aufgaben/{guid}";
         var unbekannteAufgabe = "/api/aufgaben/" + Guid.Empty.ToString("D");
         yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"beschreibung":"x"}""", _sitzung);

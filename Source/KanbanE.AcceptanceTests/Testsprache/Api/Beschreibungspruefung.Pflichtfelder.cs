@@ -515,6 +515,9 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("PUT", BeschreibungApi.Infoweg),
                 () => (BeschreibungApi.Infoweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"text":"Probe"}"""),
                 [("text", Mehrzeilig)]);
+            yield return new(("PUT", BeschreibungApi.Boardtitelweg),
+                () => (BeschreibungApi.Boardtitelweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"titel":"Vertrag"}"""),
+                [("titel", Einzeilig)]);
             yield return new(("POST", BeschreibungApi.Benutzerweg),
                 () => (BeschreibungApi.Benutzerweg, """{"anmeldename":"beispiel","kuerzel":"bs","name":"Beispiel","passwort":"probe-passwort-42"}"""),
                 [("anmeldename", Form), ("kuerzel", Form), ("name", Einzeilig), ("passwort", Geheim)]);

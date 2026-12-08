@@ -26,6 +26,7 @@ using KanbanE.BL.Boards.Info;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Boards.Strom;
 using KanbanE.BL.Boards.Nutzung;
+using KanbanE.BL.Boards.Umbenennen;
 using KanbanE.BL.Ereignisse;
 using KanbanE.BL.Benutzer.Anlegen;
 using KanbanE.BL.Benutzer.Aendern;
@@ -164,6 +165,7 @@ internal static class Webanwendung
         Boardendpunkt.Bilde(app, boardAnlegen);
         var info = new BoardInfoLesen(konfiguration.Datenbank);
         BoardInfoEndpunkt.Bilde(app, info, new BoardInfoSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler));
+        Boardtitelendpunkt.Bilde(app, new BoardUmbenennen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         new Rechteendpunkt(new RechteLesen(konfiguration.Datenbank), new RechtSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new RechtEntziehen(konfiguration.Datenbank, TimeProvider.System, verteiler)).Bilde(app);
         new EreignisstromEndpunkt(info, sitzung, new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping, TimeSpan.FromSeconds(20)).Bilde(app);
