@@ -452,7 +452,8 @@ public class PersonenImBrowserTests
                 "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben."),
             ["person.zu-viele"] = ("", "Es gibt bereits 1.000 oder mehr Personen. Über diese Maske kann keine weitere Person angelegt werden."),
             ["anfrage.zu-gross"] = ("", "Die Angaben sind zu umfangreich. Kürze den Namen und versuche es erneut."),
-            ["anfrage.kein-json"] = ("", "Die Angaben konnten nicht gelesen werden. Versuche es erneut.")
+            ["anfrage.kein-json"] = ("", "Die Angaben konnten nicht gelesen werden. Versuche es erneut."),
+            ["anmeldung.sitzung-erforderlich"] = ("", "Melde dich im Browser an, um eine Person anzulegen.")
         };
         var beschrieben = await verzeichnis.FehlercodesDesAnlegensAsync();
         Assert.That(beschrieben.Select(eintrag => eintrag.Code), Is.SupersetOf(erwartet.Keys), "Positivkontrolle: die Beschreibung nennt die Codes");
@@ -461,6 +462,7 @@ public class PersonenImBrowserTests
         // (ADR-0045, R00039); diesen Weg prüft VergebenesPasswortBrowserTests.
         Assert.That(beschrieben.Select(eintrag => eintrag.Code), Does.Contain("passwort.wechsel-erforderlich"), "Positivkontrolle: der Code ist beschrieben");
         Assert.That(beschrieben, Does.Contain((403, "herkunft.unzulaessig")));
+        Assert.That(beschrieben, Does.Contain((403, "anmeldung.sitzung-erforderlich")));
         var faelle = beschrieben.Where(eintrag => eintrag.Status != 401 && eintrag.Code != "passwort.wechsel-erforderlich")
             .Append((418, "<b>person.unbekannt</b>")).Append((500, "")).ToList();
 

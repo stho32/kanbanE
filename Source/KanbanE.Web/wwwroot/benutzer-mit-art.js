@@ -4,6 +4,8 @@
   const kanbanE = window.kanbanE;
   const bausteine = kanbanE.maskenbausteine;
   const element = id => document.getElementById(`personen-${id}`);
+  const personenAnlegepfad = "/api/personen";
+  const sitzungErforderlich = "anmeldung.sitzung-erforderlich";
   const kuerzelVergeben = "Dieses Kürzel ist bereits vergeben. Auch frühere Kürzel bleiben vergeben.";
   // Der Ausweg steht nur bei benutzer.kuerzel-vergeben (Art „Mensch mit Anmeldung“, nur der Superadmin): bedingt formuliert, für jedes vergebene Kürzel gleich,
   // ohne zu nennen, wem es gehört (R00059, PO 2026-12-07).
@@ -24,7 +26,7 @@
     ["anfrage.zu-gross", ["", "Die Angaben sind zu umfangreich. Kürze den Namen und versuche es erneut."]],
     ["anfrage.kein-json", ["", "Die Angaben konnten nicht gelesen werden. Versuche es erneut."]],
     ["recht.fehlt", ["", "Nur der Superadmin darf Benutzer mit Anmeldung anlegen."]],
-    ["anmeldung.sitzung-erforderlich", ["", "Melde dich an, um eine Anmeldung anzulegen."]]
+    [sitzungErforderlich, ["", "Melde dich an, um eine Anmeldung anzulegen."]]
   ]);
   const felder = ["kuerzel", "name", "art", "anmeldename", "passwort"];
 
@@ -129,7 +131,7 @@
 
       const anfrage = baueAnfrage(gewaehlteArt()?.value);
       if (!anfrage) {
-        zeigeAbweisung({ status: 400, inhalt: { fehler: "art.ungueltig" } });
+        zeigeAbweisung(meldungen.get("art.ungueltig"));
         return;
       }
 
@@ -142,7 +144,7 @@
       }
 
       setzeSendend(false);
-      wendeAntwortAn(antwort);
+      wendeAntwortAn(antwort, anfrage.pfad);
     }
 
     function baueAnfrage(art) {
@@ -156,13 +158,13 @@
           return post("/api/benutzer", { kuerzel, name, anmeldename: element("anmeldename").value, passwort: element("passwort").value });
         case "human":
         case "agent":
-          return post("/api/personen", { kuerzel, name, art });
+          return post(personenAnlegepfad, { kuerzel, name, art });
         default:
           return null;
       }
     }
 
-    function wendeAntwortAn(antwort) {
+    function wendeAntwortAn(antwort, pfad) {
       switch (antwort.status) {
         case 201:
           verwirf();
@@ -173,23 +175,33 @@
           verwirf();
           kanbanE.anmeldung.zeigeSitzungAbgelaufen();
           return;
-        default: {
-          const behaeltPasswort = antwort.status === 400 || antwort.status === 408;
-          if (!behaeltPasswort) {
-            vorschlag.leere();
-          }
-          zeigeAbweisung(antwort);
-          if (fehltRechtOderSitzung(antwort)) {
-            element("anlegen").hidden = true;
-            element("abbrechen").textContent = "Schließen";
-          }
+        default:
+          zeigeAnlegefehler(antwort, pfad);
           return;
-        }
       }
     }
 
-    function zeigeAbweisung(antwort) {
-      const [feld, text] = meldungFuer(antwort);
+    function zeigeAnlegefehler(antwort, pfad) {
+      const behaeltPasswort = antwort.status === 400 || antwort.status === 408;
+      if (!behaeltPasswort) {
+        vorschlag.leere();
+      }
+
+      const fehltSitzung = antwort.status === 403 && antwort.inhalt.fehler === sitzungErforderlich;
+      if (fehltSitzung && pfad === personenAnlegepfad) {
+        zeigeAbweisung(["", "Melde dich im Browser an, um eine Person anzulegen."]);
+        return;
+      }
+
+      zeigeAbweisung(meldungFuer(antwort));
+      const fehltRecht = antwort.status === 403 && antwort.inhalt.fehler === "recht.fehlt";
+      if (fehltRecht || fehltSitzung) {
+        element("anlegen").hidden = true;
+        element("abbrechen").textContent = "Schließen";
+      }
+    }
+
+    function zeigeAbweisung([feld, text]) {
       if (feld === "") {
         const meldungDomElement = element("dialogmeldung");
         zeigeText(meldungDomElement, text);
@@ -243,11 +255,6 @@
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(eingaben)
     } };
-  }
-
-  function fehltRechtOderSitzung(antwort) {
-    const fehlercode = antwort.inhalt.fehler;
-    return antwort.status === 403 && (fehlercode === "recht.fehlt" || fehlercode === "anmeldung.sitzung-erforderlich");
   }
 
   function meldungFuer(antwort) {
