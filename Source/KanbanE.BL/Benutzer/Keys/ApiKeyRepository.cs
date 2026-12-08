@@ -7,6 +7,7 @@ namespace KanbanE.BL.Benutzer.Keys;
 public sealed class ApiKeyRepository
 {
     internal const int VermerkfristInSekunden = 2;
+    private const int SqlBefehlsfristAbgelaufen = -2;
     private const int Obergrenze = 20;
 
     private const string SperreBenutzer = """
@@ -132,9 +133,20 @@ public sealed class ApiKeyRepository
     internal async Task<int> VermerkeNutzungAsync(Guid keyId, DateTimeOffset minute, int personId, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@KeyId", keyId), new("@Minute", minute), new("@PersonId", personId)];
-        var geaendert = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
-            verbindung.LiesAsync(MerkeNutzung, parameter, leser => leser.GetInt32(0), ct, VermerkfristInSekunden), ct);
-        return geaendert.Count;
+        try
+        {
+            var geaendert = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+                verbindung.LiesAsync(MerkeNutzung, parameter, leser => leser.GetInt32(0), ct, VermerkfristInSekunden), ct);
+            return geaendert.Count;
+        }
+        catch (SqlException fehler) when (fehler.Number == SqlBefehlsfristAbgelaufen)
+        {
+            throw new TimeoutException("Die Frist für den Nutzungsvermerk ist abgelaufen.", fehler);
+        }
+        catch (SqlException fehler)
+        {
+            throw new Nutzungsvermerkfehler(fehler);
+        }
     }
 
     // Eigentum steht im WHERE des Statements: kein Lesen vor dem Schreiben, kein Fenster für einen fremden Key (ADR-0062).

@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using Serilog;
 
 namespace KanbanE.BL.Benutzer.Keys;
@@ -8,7 +7,6 @@ public sealed class Schluesselaufloesung
     public const string FalscheForm = "key.form";
     public const string UnbekannterKey = "key.unbekannt";
     public const string WiderrufenerKey = "key.widerrufen";
-    private const int SqlBefehlsfristAbgelaufen = -2;
     private static readonly TimeSpan Vermerkfrist = TimeSpan.FromSeconds(ApiKeyRepository.VermerkfristInSekunden);
     private readonly Func<string, CancellationToken, Task<Keybenutzer?>> _findeBenutzer;
     private readonly Func<Guid, DateTimeOffset, int, CancellationToken, Task> _merkeNutzung;
@@ -94,11 +92,11 @@ public sealed class Schluesselaufloesung
     }
 
     private static bool IstFehlerDesVermerkens(Exception fehler, bool fristAbgelaufen) =>
-        fehler is SqlException or TimeoutException || (fristAbgelaufen && fehler is OperationCanceledException);
+        fehler is Nutzungsvermerkfehler or TimeoutException || (fristAbgelaufen && fehler is OperationCanceledException);
 
     private static string GrundDesFehlers(Exception fehler, bool fristAbgelaufen)
     {
-        var istZeitueberschreitung = fristAbgelaufen || fehler is TimeoutException or SqlException { Number: SqlBefehlsfristAbgelaufen };
+        var istZeitueberschreitung = fristAbgelaufen || fehler is TimeoutException;
         if (istZeitueberschreitung)
         {
             return "zeitueberschreitung";
