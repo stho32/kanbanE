@@ -7,8 +7,11 @@ namespace KanbanE.BL.Boards.Ansicht;
 internal sealed class BoardleseRepository(string verbindung)
 {
     private const string Kartenspalten = """
-        k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale, k.Klasse, k.Labels, k.Faellig, k.Herkunft, k.KreisArt
+        k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale, k.Klasse, k.Labels, k.Faellig, k.Herkunft,
+        k.KreisArt, f.Prozent, f.Kurzstatus, f.GesetztAm
         """;
+
+    private const string Fortschrittszuordnung = "LEFT JOIN dbo.AufgabeFortschritt f WITH (FORCESEEK) ON f.AufgabeId = k.AufgabeId";
 
     private const string Kartenprojektion = """
                    SELECT TOP (@KartenMitFortsetzung) p.AufgabeId, p.Position, a.Titel, n.Kennung, a.Nummer,
@@ -78,6 +81,7 @@ internal sealed class BoardleseRepository(string verbindung)
                       AND p.SpalteId = s.Id
                     ORDER BY p.Position
                ) k
+          {Fortschrittszuordnung}
          WHERE s.BoardId = @BoardId
            AND s.EntferntAm IS NULL
          ORDER BY s.Position, k.Position;
@@ -100,6 +104,7 @@ internal sealed class BoardleseRepository(string verbindung)
                       AND p.SpalteId = s.Id
                     ORDER BY p.Position
                ) k
+          {Fortschrittszuordnung}
          WHERE s.Id = @SpalteId
            AND s.BoardId = @BoardId
            AND s.EntferntAm IS NULL
@@ -124,6 +129,7 @@ internal sealed class BoardleseRepository(string verbindung)
                       AND p.Position > @Nach
                     ORDER BY p.Position
                ) k
+          {Fortschrittszuordnung}
          WHERE s.Id = @SpalteId
            AND s.BoardId = @BoardId
            AND s.EntferntAm IS NULL
@@ -214,8 +220,26 @@ internal sealed class BoardleseRepository(string verbindung)
         }
 
         var herkunft = Kartenmetadatenjson.Herkunft(leser, erstesFeld + 10);
+        var fortschritt = LiesFortschritt(leser, erstesFeld + 12);
         return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), nummer, zustaendige,
-            signale, klasse, labels, faellig, herkunft);
+            signale, klasse, labels, faellig, herkunft, fortschritt);
+    }
+
+    private static Kartenfortschritt? LiesFortschritt(SqlDataReader leser, int start)
+    {
+        var fehlt = leser.IsDBNull(start + 2);
+        if (fehlt)
+        {
+            return null;
+        }
+
+        int? prozent = null;
+        if (!leser.IsDBNull(start))
+        {
+            prozent = leser.GetByte(start);
+        }
+
+        return new Kartenfortschritt(prozent, TextOderNichts(leser, start + 1), leser.GetDateTimeOffset(start + 2));
     }
 
     private static string? TextOderNichts(SqlDataReader leser, int feld)

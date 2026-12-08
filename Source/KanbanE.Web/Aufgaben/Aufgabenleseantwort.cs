@@ -11,6 +11,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
     ReadOnlyCollection<Aufgabenleseantwort.Boardangabe> Boards, ReadOnlyCollection<string> Ansichten, string Beschreibung, int Version, bool DarfBearbeiten,
     Aufgabenleseantwort.Klassenangabe? Klasse, ReadOnlyCollection<string> Labels, string? Faellig, ReadOnlyCollection<Aufgabenleseantwort.Klassenangabe> Klassen,
     ReadOnlyCollection<Teilaufgabenantwort> Teilaufgaben,
+    Fortschrittsbild? Fortschritt,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Aufgabenleseantwort.Quellangabe? AusgegliedertAus = null)
 {
     public static Aufgabenleseantwort Aus(Aufgabenbild bild)
@@ -26,7 +27,7 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
             SignaleAus(bild.Signale),
             BoardsAus(bild), AnsichtenAus(bild.Ansichten),
             kopf.Beschreibung, kopf.Version, bild.DarfBearbeiten, KlasseAus(bild.Felder.Klasse), LabelsAus(bild.Felder.Labels), FaelligkeitAus(bild.Felder.Faellig),
-            KlassenAus(bild.Felder.Waehlbar), TeilaufgabenAus(bild.Teilaufgaben), QuelleAus(kopf.Quelle));
+            KlassenAus(bild.Felder.Waehlbar), TeilaufgabenAus(bild.Teilaufgaben), bild.Fortschritt, QuelleAus(kopf.Quelle));
     }
 
     // Das Feld fehlt, wenn der Leser die Quelle nicht sehen darf: die Antwort gleicht dann der einer nie ausgegliederten Aufgabe (ADR-0056 Festlegung 7).

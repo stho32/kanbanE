@@ -19,6 +19,7 @@ public class GeloeschtFilterSqlTests
         ["BenutzeranzeigeRepository.cs/LiesAnzeigenNachIds"] = "Namensauflösung der Spur: Gelöschte bleiben mit Kürzel und Name lesbar",
         ["BoardInfoRepository.cs/LiesStand"] = "Spur: der letzte Änderer bleibt lesbar",
         ["FortschrittRepository.cs/SperreStand"] = "Die Person des Setzenden bleibt auch ohne aktive Anmeldung lesbar.",
+        ["AufgabenleseRepository.cs/LiesKopf"] = "Fortschritt nennt die Person des Setzenden auch ohne aktive Anmeldung.",
         ["PersonenverzeichnisRepository.cs/Listenkopf"] = "Merkmal „mit Benutzer“ der Personenliste; die Person bleibt in der Liste",
         ["AnmeldungsverzeichnisRepository.cs/LiesAnmeldungenKopf"] = "Der Superadmin sieht auch die Anmeldung eines gelöschten Benutzers, mit Zustand „gelöscht“ (R00093); nur die Personen der gelesenen Seite",
         ["PersonenverzeichnisRepository.cs/ZaehleKopf"] = "Gesamtzahl derselben Liste: Merkmal „mit Benutzer“ und Filter nach gewählter Anmeldung, die Person bleibt gezählt",

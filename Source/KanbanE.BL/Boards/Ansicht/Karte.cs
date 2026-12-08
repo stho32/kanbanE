@@ -3,4 +3,4 @@ using KanbanE.BL.Nummernkreise;
 namespace KanbanE.BL.Boards.Ansicht;
 
 public sealed record Karte(Guid Aufgabe, Aufgabennummer? Nummer, string Titel, Kartenzustaendige Zustaendige, Kartensignale Signale,
-    string? Klasse, Kartenlabels Labels, DateOnly? Faellig, Kartenherkuenfte Herkunft);
+    string? Klasse, Kartenlabels Labels, DateOnly? Faellig, Kartenherkuenfte Herkunft, Kartenfortschritt? Fortschritt = null);

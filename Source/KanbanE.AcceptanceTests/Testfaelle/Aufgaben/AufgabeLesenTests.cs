@@ -23,7 +23,7 @@ public sealed class AufgabeLesenTests
         var zwei = AufgabeLesen.DannIstGelesen(zweiAntwort);
         var zweiAlsSuperadmin = AufgabeLesen.DannIstGelesen(await fall.WennGelesenWirdAsync(fall.Superadmin, fall.Rechnung.ToString()));
 
-        Assert.That(AufgabeLesen.Felder(eins), Is.EqualTo(new[] { "ansichten", "beschreibung", "boards", "darfBearbeiten", "faellig", "herkunft", "id", "klasse", "klassen", "labels", "nummer", "signale",
+        Assert.That(AufgabeLesen.Felder(eins), Is.EqualTo(new[] { "ansichten", "beschreibung", "boards", "darfBearbeiten", "faellig", "fortschritt", "herkunft", "id", "klasse", "klassen", "labels", "nummer", "signale",
             "teilaufgaben", "titel", "version", "zustaendige" }), "B8, R00043 K3, R00045 (klasse, labels, faellig, klassen), R00047 B0538, R00050 B0588, R00051 B0602");
         Assert.That(eins.GetProperty("teilaufgaben").GetRawText(), Is.EqualTo("[]"), "ohne Teilaufgaben eine leere Liste");
         Assert.That(eins.GetProperty("herkunft").GetRawText(), Is.EqualTo("[]"), "ohne Herkunft eine leere Liste");

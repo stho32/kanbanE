@@ -58,6 +58,6 @@ internal static class Spaltenbildung
         }
 
         return new Karte(platz.Aufgabe, platz.Nummer, platz.Titel, new Kartenzustaendige(kuerzel), new Kartensignale(signale),
-            platz.Klasse, platz.Labels, platz.Faellig, platz.Herkunft);
+            platz.Klasse, platz.Labels, platz.Faellig, platz.Herkunft, platz.Fortschritt);
     }
 }

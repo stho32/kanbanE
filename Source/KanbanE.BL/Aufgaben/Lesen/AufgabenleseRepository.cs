@@ -11,11 +11,16 @@ internal sealed class AufgabenleseRepository
     // Der Rückverweis (ADR-0056 Festlegung 7) hängt am Kopf: dieselbe Abfrage, keine weitere. Hier steht nur, was die Quelle ist; ob der Leser sie sehen darf,
     // entscheidet AufgabeLesen über die Plätze der Quelle (Platz und Aufgabe werden nur im Topic Boards gejoint, ArchitekturTests R4).
     private const string LiesKopf = """
-        SELECT a.Titel, n.Kennung, a.Nummer, ISNULL(b.Text, N''), a.Version, g.QuelleAufgabeId, quelle.Titel, quelle.Kreis, quelle.Nummer, n.Art, quelle.Art
+        SELECT a.Titel, n.Kennung, a.Nummer, ISNULL(b.Text, N''), a.Version, g.QuelleAufgabeId,
+               quelle.Titel, quelle.Kreis, quelle.Nummer, n.Art, quelle.Art,
+               f.Prozent, f.Kurzstatus, f.GesetztAm, p.Kuerzel, p.Name
           FROM dbo.Aufgabe                  a
           LEFT JOIN dbo.Nummernkreis        n ON n.Id = a.NummernkreisId
           LEFT JOIN dbo.AufgabeBeschreibung b ON b.AufgabeId = a.Id
           LEFT JOIN dbo.AufgabeAusgliederung g ON g.AufgabeId = a.Id
+          LEFT JOIN dbo.AufgabeFortschritt  f ON f.AufgabeId = a.Id
+          LEFT JOIN dbo.Benutzer           u ON u.Id = f.GesetztVonBenutzerId
+          LEFT JOIN dbo.Person             p ON p.Id = u.PersonId
          OUTER APPLY
                (
                    SELECT q.Titel, qn.Kennung AS Kreis, q.Nummer, qn.Art
@@ -203,6 +208,7 @@ internal sealed class AufgabenleseRepository
             quelle = new Aufgabenquelle(new Aufgabenkennung(leser.GetGuid(5)), quellnummer, leser.GetString(6));
         }
 
-        return new Aufgabenkopf(kennung, nummer, leser.GetString(0), leser.GetString(3), leser.GetInt32(4), quelle);
+        var fortschritt = Fortschrittsbildzeile.Lies(leser, 11);
+        return new Aufgabenkopf(kennung, nummer, leser.GetString(0), leser.GetString(3), leser.GetInt32(4), quelle, fortschritt);
     }
 }

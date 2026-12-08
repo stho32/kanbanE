@@ -1,5 +1,8 @@
+using System.Reflection;
+using System.Xml.Linq;
 using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.IntegrationTests.Testhilfen;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.IntegrationTests.Boards;
 
@@ -14,6 +17,7 @@ public sealed class KartenmetadatenLeseaufwandTests
         var board = await welt.MiLegtAnAsync("Entwicklung");
         await welt.PlatziereVieleAsync(board, "Zu erledigen", anzahl);
         await BelegeMetadatenAsync(welt.Verbindung);
+        await BelegeFortschrittAsync(welt.Verbindung);
         var spalte = Boardwelt.Spalte(board, "Zu erledigen").Id;
         var repository = new BoardleseRepository(welt.Verbindung);
         const int seitengroesse = 50;
@@ -29,6 +33,54 @@ public sealed class KartenmetadatenLeseaufwandTests
         PruefeKarten(sicht.Spalten.Erste.Seite, anzahl);
         PruefeKarten(erste.Seite!, anzahl);
         PruefeKarten(folge.Seite!, anzahl);
+    }
+
+    [Test]
+    public async Task Wenn_zehntausend_Karten_Fortschritt_tragen_dann_liest_die_erste_Seite_hoechstens_zwei_Zeilen_je_Karte()
+    {
+        await using var welt = await Boardwelt.MitMiJbUndSuperadminAsync();
+        var board = await welt.MiLegtAnAsync("Entwicklung");
+        await welt.PlatziereVieleAsync(board, "Zu erledigen", 10_000);
+        await BelegeFortschrittAsync(welt.Verbindung);
+        var spalte = Boardwelt.Spalte(board, "Zu erledigen").Id;
+
+        const int seitengroesse = 50;
+        var zeilen = await GeleseneFortschrittszeilenAsync(welt.Verbindung, board.Id, spalte, seitengroesse);
+
+        Assert.That(zeilen, Is.InRange(seitengroesse, 2 * seitengroesse));
+        TestContext.Out.WriteLine($"Fortschritt: {zeilen} gelesene Zeilen für {seitengroesse} Karten.");
+    }
+
+    private static Task BelegeFortschrittAsync(string verbindung) =>
+        Datenbank.FuehreAusAsync(verbindung, """
+            INSERT INTO dbo.AufgabeFortschritt (AufgabeId, Prozent, Kurzstatus, GesetztAm, GesetztVonBenutzerId)
+                 SELECT a.Id, 0, N'Offen', a.AngelegtAm, a.AngelegtVonBenutzerId
+                   FROM dbo.Aufgabe a;
+            """);
+
+    private static async Task<int> GeleseneFortschrittszeilenAsync(string ziel, int boardId, int spalteId, int seitengroesse)
+    {
+        var abfrage = typeof(BoardleseRepository).GetField("LiesErsteSeite", BindingFlags.NonPublic | BindingFlags.Static)
+            ?.GetRawConstantValue() as string;
+        Assert.That(abfrage, Is.Not.Null, "Plan derselben Abfrage, die die Anwendung ausführt");
+        await using var verbindung = new SqlConnection(ziel);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = $"SET STATISTICS XML ON;\n{abfrage}\nSET STATISTICS XML OFF;";
+        befehl.Parameters.AddWithValue("@BoardId", boardId);
+        befehl.Parameters.AddWithValue("@SpalteId", spalteId);
+        befehl.Parameters.AddWithValue("@KartenMitFortsetzung", seitengroesse + 1);
+        await using var leser = await befehl.ExecuteReaderAsync();
+        Assert.That(await leser.NextResultAsync(), Is.True, "SQL Server liefert den tatsächlichen Ausführungsplan");
+        Assert.That(await leser.ReadAsync(), Is.True);
+        var plan = XDocument.Parse(leser.GetString(0));
+        XNamespace sql = "http://schemas.microsoft.com/sqlserver/2004/07/showplan";
+        var operatoren = plan.Descendants(sql + "RelOp").Where(op => op.Elements()
+            .SelectMany(kind => kind.Elements(sql + "Object")).Any(tabelle => (string?)tabelle.Attribute("Table") == "[AufgabeFortschritt]")).ToArray();
+        Assert.That(operatoren, Is.Not.Empty);
+        Assert.That(operatoren.Select(op => (string?)op.Attribute("PhysicalOp")), Is.All.EndsWith("Seek"));
+        return operatoren.SelectMany(op => op.Elements(sql + "RunTimeInformation"))
+            .SelectMany(laufzeit => laufzeit.Elements(sql + "RunTimeCountersPerThread")).Sum(zaehler => (int?)zaehler.Attribute("ActualRowsRead") ?? 0);
     }
 
     [Test]
@@ -117,6 +169,7 @@ public sealed class KartenmetadatenLeseaufwandTests
         foreach (var karte in seite.Karten)
         {
             Assert.That((karte.Labels.Labelanzahl, karte.Herkunft.Herkunftsanzahl), Is.EqualTo((20, 20)));
+            Assert.That((karte.Fortschritt?.Prozent, karte.Fortschritt?.Kurzstatus), Is.EqualTo((0, "Offen")));
         }
     }
 
@@ -177,4 +230,3 @@ public sealed class KartenmetadatenLeseaufwandTests
                   CROSS JOIN GENERATE_SERIES(1, 20) n;
             """);
 }
-
