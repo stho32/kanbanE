@@ -1,4 +1,5 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Nummernkreise;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Aufgaben.Lesen;
@@ -10,14 +11,14 @@ internal sealed class AufgabenleseRepository
     // Der Rückverweis (ADR-0056 Festlegung 7) hängt am Kopf: dieselbe Abfrage, keine weitere. Hier steht nur, was die Quelle ist; ob der Leser sie sehen darf,
     // entscheidet AufgabeLesen über die Plätze der Quelle (Platz und Aufgabe werden nur im Topic Boards gejoint, ArchitekturTests R4).
     private const string LiesKopf = """
-        SELECT a.Titel, n.Kennung, a.Nummer, ISNULL(b.Text, N''), a.Version, g.QuelleAufgabeId, quelle.Titel, quelle.Kreis, quelle.Nummer
+        SELECT a.Titel, n.Kennung, a.Nummer, ISNULL(b.Text, N''), a.Version, g.QuelleAufgabeId, quelle.Titel, quelle.Kreis, quelle.Nummer, n.Art, quelle.Art
           FROM dbo.Aufgabe                  a
           LEFT JOIN dbo.Nummernkreis        n ON n.Id = a.NummernkreisId
           LEFT JOIN dbo.AufgabeBeschreibung b ON b.AufgabeId = a.Id
           LEFT JOIN dbo.AufgabeAusgliederung g ON g.AufgabeId = a.Id
          OUTER APPLY
                (
-                   SELECT q.Titel, qn.Kennung AS Kreis, q.Nummer
+                   SELECT q.Titel, qn.Kennung AS Kreis, q.Nummer, qn.Art
                      FROM dbo.Aufgabe           q
                      LEFT JOIN dbo.Nummernkreis qn ON qn.Id = q.NummernkreisId
                     WHERE q.Id = g.QuelleAufgabeId
@@ -181,23 +182,27 @@ internal sealed class AufgabenleseRepository
 
     private static Aufgabenkopf LiesKopfzeile(SqlDataReader leser, Aufgabenkennung kennung)
     {
-        string? kreis = null;
-        long? nummer = null;
+        Aufgabennummer? nummer = null;
         var hatNummer = !leser.IsDBNull(1) && !leser.IsDBNull(2);
         if (hatNummer)
         {
-            kreis = leser.GetString(1);
-            nummer = leser.GetInt64(2);
+            nummer = new Aufgabennummer(Nummernkreisarten.Aus(leser.GetString(9)), leser.GetString(1), leser.GetInt64(2));
         }
 
         Aufgabenquelle? quelle = null;
         var hatQuelle = !leser.IsDBNull(5);
         if (hatQuelle)
         {
+            Aufgabennummer? quellnummer = null;
             var istNummeriert = !leser.IsDBNull(7) && !leser.IsDBNull(8);
-            quelle = new Aufgabenquelle(new Aufgabenkennung(leser.GetGuid(5)), istNummeriert ? leser.GetString(7) : null, istNummeriert ? leser.GetInt64(8) : null, leser.GetString(6));
+            if (istNummeriert)
+            {
+                quellnummer = new Aufgabennummer(Nummernkreisarten.Aus(leser.GetString(10)), leser.GetString(7), leser.GetInt64(8));
+            }
+
+            quelle = new Aufgabenquelle(new Aufgabenkennung(leser.GetGuid(5)), quellnummer, leser.GetString(6));
         }
 
-        return new Aufgabenkopf(kennung, kreis, nummer, leser.GetString(0), leser.GetString(3), leser.GetInt32(4), quelle);
+        return new Aufgabenkopf(kennung, nummer, leser.GetString(0), leser.GetString(3), leser.GetInt32(4), quelle);
     }
 }

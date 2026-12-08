@@ -3,7 +3,7 @@ using KanbanE.BL.Nummernkreise;
 namespace KanbanE.BL.Tests.Nummernkreise;
 
 // B0976 (R00100 K2, Angriffsmatrix P1–P5): die Form ist ASCII und ordinal, nichts wird umgedeutet, gekürzt oder normalisiert.
-public sealed class PraefixTests
+public sealed class NummernkreispraefixTests
 {
     [TestCase("NUM")]
     [TestCase("A1")]
@@ -12,7 +12,7 @@ public sealed class PraefixTests
     [TestCase("Z9")]
     public void Wenn_das_Praefix_die_Form_hat_dann_ist_es_gueltig(string roh)
     {
-        var istGueltig = Praefix.IstGueltig(roh);
+        var istGueltig = Nummernkreispraefix.IstGueltig(roh);
 
         Assert.That(istGueltig, Is.True);
     }
@@ -63,7 +63,7 @@ public sealed class PraefixTests
     [TestCase("ıNUM")]
     public void Wenn_das_Praefix_die_Form_verletzt_dann_ist_es_ungueltig(string roh)
     {
-        var istGueltig = Praefix.IstGueltig(roh);
+        var istGueltig = Nummernkreispraefix.IstGueltig(roh);
 
         Assert.That(istGueltig, Is.False);
     }
@@ -71,7 +71,7 @@ public sealed class PraefixTests
     [Test]
     public void Wenn_das_Praefix_null_ist_dann_ist_es_ungueltig()
     {
-        var istGueltig = Praefix.IstGueltig(null);
+        var istGueltig = Nummernkreispraefix.IstGueltig(null);
 
         Assert.That(istGueltig, Is.False);
     }

@@ -1,3 +1,4 @@
+using KanbanE.BL.Nummernkreise;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Datenzugriff;
@@ -16,7 +17,7 @@ public sealed class AufgabenleseRepositoryTests
 
         var (kopf, zustaendige, abfragen) = await LiesAsync(welt, kennung);
 
-        Assert.That(kopf, Is.EqualTo(new Aufgabenkopf(kennung, "entwicklung", 1, "Login reparieren", "", 1)));
+        Assert.That(kopf, Is.EqualTo(new Aufgabenkopf(kennung, new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 1), "Login reparieren", "", 1)));
         Assert.That(Namen(zustaendige), Is.EqualTo(new[] { "jb|Jonas Bauer", "mi|Mira Imhof" }));
         Assert.That(abfragen, Is.EqualTo(2));
     }
@@ -29,7 +30,7 @@ public sealed class AufgabenleseRepositoryTests
 
         var (kopf, zustaendige, _) = await LiesAsync(welt, new Aufgabenkennung(id));
 
-        Assert.That(kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(id), null, null, "Ohne Nummer", "", 1)));
+        Assert.That(kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(id), null, "Ohne Nummer", "", 1)));
         Assert.That(zustaendige.Zustaendigenanzahl, Is.Zero);
     }
 

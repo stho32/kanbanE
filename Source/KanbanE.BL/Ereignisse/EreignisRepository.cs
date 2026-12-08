@@ -293,6 +293,21 @@ internal sealed class EreignisRepository
         return JsonSerializer.Serialize(new { benutzerId = zielBenutzerId, stufe });
     }
 
+    // Alter und neuer Kreis stehen per Primärschlüssel in der Historie, nie als Präfix oder Titel (ADR-0049, ADR-0061 Entscheidung 7).
+    public async Task<GeschriebenesEreignis> BoardNummernkreisGesetztAnhaengenAsync(SqlTransaktion transaktion, int boardId,
+        Benutzer.AngemeldeterBenutzer benutzer, int alterKreisId, int neuerKreisId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        const string art = "board.nummernkreis-gesetzt";
+        Abfrageparameter[] parameter =
+        [
+            new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzer.Id), new("@PersonId", OptionaleId(benutzer.PersonId)),
+            new("@Art", art), new("@AlterWert", JsonSerializer.Serialize(new { nummernkreisId = alterKreisId })),
+            new("@NeuerWert", JsonSerializer.Serialize(new { nummernkreisId = neuerKreisId }))
+        ];
+        var nummern = await transaktion.LiesAsync(FuegeRechtsaenderungAn, parameter, leser => leser.GetInt64(0), ct);
+        return new GeschriebenesEreignis(nummern.Single(), boardId, art, jetzt);
+    }
+
     public async Task<GeschriebenesEreignis> BoardAngelegtAnhaengenAsync(SqlTransaktion transaktion,
         int boardId, int benutzerId, int? personId, string titel, DateTimeOffset jetzt, CancellationToken ct)
     {

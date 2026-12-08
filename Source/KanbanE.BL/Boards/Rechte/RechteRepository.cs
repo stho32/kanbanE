@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzer.Verzeichnis;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Nummernkreise;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Boards.Rechte;
@@ -24,8 +25,9 @@ public sealed partial class RechteRepository(string verbindung)
         """;
 
     private const string LiesSichtbaresBoard = $$"""
-        SELECT b.Id, b.Slug, b.Titel, r.Stufe
+        SELECT b.Id, b.Slug, b.Titel, r.Stufe, k.Art, k.Kennung, k.Letzte
           FROM dbo.Board b
+          JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
           LEFT JOIN dbo.BoardRecht r ON r.BoardId = b.Id
                                     AND r.BenutzerId = @BenutzerId
          WHERE b.Slug = CONVERT(VARCHAR(40), @Slug)
@@ -118,7 +120,7 @@ public sealed partial class RechteRepository(string verbindung)
 
     internal async Task<SichtbaresBoard?> FindeSichtbaresAsync(AngemeldeterBenutzer benutzer, string slug, CancellationToken ct)
     {
-        var kannEinSlugSein = SlugForm().IsMatch(slug);
+        var kannEinSlugSein = Boardslug.KannEinSlugSein(slug);
         if (!kannEinSlugSein)
         {
             return null;
@@ -139,11 +141,9 @@ public sealed partial class RechteRepository(string verbindung)
             recht = (Boardstufe)leser.GetByte(3);
         }
 
-        return new SichtbaresBoard(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), recht);
+        var kreis = new Nummernkreissicht(Nummernkreisarten.Aus(leser.GetString(4)), leser.GetString(5), leser.GetInt64(6) + 1);
+        return new SichtbaresBoard(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), recht, kreis);
     }
-
-    [GeneratedRegex(@"\A[a-z0-9-]{1,40}\z", RegexOptions.CultureInvariant)]
-    private static partial Regex SlugForm();
 
     public async Task<bool> DarfAsync(AngemeldeterBenutzer benutzer, int boardId, Boardstufe stufe, CancellationToken ct = default)
     {

@@ -3,6 +3,7 @@ using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Nummernkreise;
 using KanbanE.BL.Personen;
 
 namespace KanbanE.BL.Aufgaben;
@@ -106,7 +107,8 @@ public sealed class AufgabeAnlegen(string verbindung, TimeProvider uhr, IEreigni
         var jetzt = uhr.GetUtcNow();
         var ereignis = await _schritt.LegeAnAsync(tx, ort, id, benutzer, eingabe.Titel, zustaendige.PersonIds, jetzt, ct);
         var nummer = await _schritt.NummeriereAsync(tx, ort, id, ct);
-        var aufgabe = new AngelegteAufgabe(id, ort.Kreis, nummer, eingabe.Titel, ort.BoardId, ort.Slug, ort.SpalteId, ort.Spaltenname, eingabe.Zustaendige);
+        var aufgabe = new AngelegteAufgabe(id, ort.Kreis, nummer, eingabe.Titel, ort.BoardId, ort.Slug, ort.SpalteId, ort.Spaltenname, eingabe.Zustaendige,
+            ort.KreisArt);
         return new Gespeichert(new Aufgabenanlageergebnis.AufgabeAngelegt(aufgabe), ereignis);
     }
 

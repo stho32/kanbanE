@@ -1,6 +1,7 @@
 using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Nummernkreise;
 using Microsoft.Data.SqlClient;
 using System.Diagnostics.Metrics;
 
@@ -77,7 +78,7 @@ internal sealed class PlatzRepository
            AND AufgabeId = @AufgabeId;
         """;
     private const string LiesErsteSpalte = """
-        SELECT TOP (1) b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name
+        SELECT TOP (1) b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name, k.Art
           FROM dbo.Board b
           JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
           JOIN dbo.Spalte s WITH (HOLDLOCK) ON s.BoardId = b.Id
@@ -88,7 +89,7 @@ internal sealed class PlatzRepository
         """;
 
     private const string LiesGewaehlteSpalte = """
-        SELECT b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name
+        SELECT b.Id, b.Slug, k.Id, k.Kennung, s.Id, s.Name, k.Art
           FROM dbo.Board b
           JOIN dbo.Nummernkreis k ON k.Id = b.StandardNummernkreisId
           JOIN dbo.Spalte s WITH (HOLDLOCK) ON s.BoardId = b.Id
@@ -264,7 +265,8 @@ internal sealed class PlatzRepository
     }
 
     private static Anlageort LiesOrt(SqlDataReader leser) =>
-        new(leser.GetInt32(0), leser.GetString(1), leser.GetInt32(2), leser.GetString(3), leser.GetInt32(4), leser.GetString(5));
+        new(leser.GetInt32(0), leser.GetString(1), leser.GetInt32(2), leser.GetString(3), leser.GetInt32(4), leser.GetString(5),
+            Nummernkreisarten.Aus(leser.GetString(6)));
 }
 
 internal sealed record Platznachbarn(long? Links, long? Rechts);

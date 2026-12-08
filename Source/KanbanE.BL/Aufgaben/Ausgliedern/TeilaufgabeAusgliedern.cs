@@ -5,6 +5,7 @@ using KanbanE.BL.Benutzer;
 using KanbanE.BL.Boards.Platzierung;
 using KanbanE.BL.Datenzugriff;
 using KanbanE.BL.Ereignisse;
+using KanbanE.BL.Nummernkreise;
 using Serilog;
 
 namespace KanbanE.BL.Aufgaben.Ausgliedern;
@@ -118,7 +119,8 @@ public sealed class TeilaufgabeAusgliedern
         await RufeAsync(_haken.NachDerNummer, ct);
         var boards = await _plaetze.LiesBoardsDerAufgabeAsync(tx, quelle.Wert, ct);
         var meldungen = boards.Select(board => new GeschriebenesEreignis(entfernt, board, "aufgabe.geaendert", jetzt, quelle.Wert)).Append(angelegt).ToArray();
-        var aufgabe = new AngelegteAufgabe(neueAufgabe, ort.Kreis, nummer, inhalt.Titel, ort.BoardId, ort.Slug, ort.SpalteId, ort.Spaltenname, new Kuerzelliste([]));
+        var aufgabe = new AngelegteAufgabe(neueAufgabe, ort.Kreis, nummer, inhalt.Titel, ort.BoardId, ort.Slug, ort.SpalteId, ort.Spaltenname, new Kuerzelliste([]),
+            ort.KreisArt);
         return new Gespeichert(new Ausgliederungsergebnis.Ausgegliedert(aufgabe, quelle, teilaufgabe), meldungen);
     }
 

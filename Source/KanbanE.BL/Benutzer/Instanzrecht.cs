@@ -43,5 +43,9 @@ public static class Instanzrecht
 
     // Die Vorgabe „Transkripte erfassen“ gilt für die ganze Instanz: nur der Superadmin mit Sitzung setzt sie, nie ein Key, auch nicht der des Superadmins
     // (R00098, ADR-0059). Der Weg trägt kein .AuchMitKey(); diese Frage ist das zweite Schloss.
+    // Boardübergreifende Nummernkreise anlegen, ansehen und Boards darauf stellen: nur der Superadmin mit Sitzung, nie ein Key, auch nicht der des Superadmins
+    // (R00100, ADR-0061 Entscheidung 5, Angriffsmatrix I0025 R13). Die Wege tragen kein .AuchMitKey(); diese Frage ist das zweite Schloss.
+    public static bool DarfNummernkreisePflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
+
     public static bool DarfTranskriptvorgabeSetzen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 }

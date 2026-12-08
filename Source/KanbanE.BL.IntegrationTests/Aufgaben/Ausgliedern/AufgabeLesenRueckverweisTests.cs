@@ -1,3 +1,4 @@
+using KanbanE.BL.Nummernkreise;
 using KanbanE.BL.Aufgaben;
 using KanbanE.BL.Aufgaben.Aendern;
 using KanbanE.BL.Aufgaben.Lesen;
@@ -24,8 +25,8 @@ public sealed class AufgabeLesenRueckverweisTests
             new Aenderungsanfrage(null, 2, "Login absichern", null, null, null));
         var umbenannt = Aufgabenlesewelt.Gelesen(await welt.Welt.LiesAsync(welt.Mi, neu.Id)).Kopf;
 
-        Assert.That(gelesen.Quelle, Is.EqualTo(new Aufgabenquelle(new Aufgabenkennung(welt.T1), "entwicklung", 1, "Login reparieren")));
-        Assert.That(umbenannt.Quelle, Is.EqualTo(new Aufgabenquelle(new Aufgabenkennung(welt.T1), "entwicklung", 1, "Login absichern")), "der jetzige Titel, aus dem Primärschlüssel aufgelöst");
+        Assert.That(gelesen.Quelle, Is.EqualTo(new Aufgabenquelle(new Aufgabenkennung(welt.T1), new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 1), "Login reparieren")));
+        Assert.That(umbenannt.Quelle, Is.EqualTo(new Aufgabenquelle(new Aufgabenkennung(welt.T1), new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 1), "Login absichern")), "der jetzige Titel, aus dem Primärschlüssel aufgelöst");
         Assert.That(Aufgabenlesewelt.Gelesen(await welt.Welt.LiesAsync(welt.Mi, welt.T1)).Kopf.Quelle, Is.Null, "eine nie ausgegliederte Aufgabe hat keine Quelle");
     }
 

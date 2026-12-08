@@ -21,6 +21,20 @@ internal sealed class BoardRepository
                     (@BoardId, N'Erledigt', 3, @Jetzt, @BenutzerId, @Jetzt, @BenutzerId);
         """;
 
+    private const string SetzeNummernkreis = """
+        UPDATE dbo.Board
+           SET StandardNummernkreisId = @KreisId,
+               GeaendertAm = @Jetzt,
+               GeaendertVonBenutzerId = @BenutzerId
+         WHERE Id = @BoardId;
+        """;
+
+    public Task<int> NummernkreisSetzenAsync(SqlTransaktion transaktion, int boardId, int kreisId, int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@KreisId", kreisId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)];
+        return transaktion.FuehreAusAsync(SetzeNummernkreis, parameter, ct);
+    }
+
     public async Task<int> BoardEinfuegenAsync(SqlTransaktion transaktion, Boardtitel titel, int kreisId,
         int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
     {

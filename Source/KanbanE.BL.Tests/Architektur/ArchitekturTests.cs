@@ -175,6 +175,7 @@ public class ArchitekturTests
             Path.Combine("Benutzerverwaltung", "Loeschen", "BenutzerLoeschen.cs"),
             Path.Combine("Boards", "Bewegen", "KarteBewegen.cs"),
             Path.Combine("Boards", "BoardAnlegen.cs"),
+            Path.Combine("Boards", "Nummernkreiszuordnung", "BoardNummernkreisSetzen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "AlleRechteEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtSetzen.cs"),

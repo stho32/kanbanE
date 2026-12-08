@@ -11,6 +11,20 @@ internal sealed class NummernkreisRepository
              VALUES ('eigen', @Kennung, 0);
         """;
 
+    private const string LegeGlobalenKreisAn = """
+        INSERT INTO dbo.Nummernkreis (Art, Kennung, Letzte)
+             OUTPUT INSERTED.Id, INSERTED.Kennung, INSERTED.Letzte
+             VALUES ('global', @Kennung, 0);
+        """;
+
+    // Ordinal, nie in der Kollation der Datenbank: dort sind NUM, num und NUM mit Leerzeichen am Ende dieselbe Kennung (Angriffsmatrix I0025 P7).
+    private const string LiesGlobalenKreis = """
+        SELECT k.Id, k.Kennung, k.Letzte
+          FROM dbo.Nummernkreis k
+         WHERE k.Art = 'global'
+           AND k.Kennung COLLATE Latin1_General_100_BIN2_UTF8 = CONVERT(VARCHAR(8), @Praefix) COLLATE Latin1_General_100_BIN2_UTF8;
+        """;
+
     private const string ZieheNaechsteNummer = """
         DECLARE @Gezogen TABLE (Letzte BIGINT NOT NULL);
 
@@ -31,6 +45,33 @@ internal sealed class NummernkreisRepository
         return nummern.Single();
     }
 
+    public async Task<GlobalerNummernkreis> GlobalenAnlegenAsync(SqlTransaktion transaktion, string praefix, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@Kennung", praefix)];
+        try
+        {
+            var kreise = await transaktion.LiesAsync(LegeGlobalenKreisAn, parameter, LiesGlobalen, ct);
+            return kreise.Single();
+        }
+        catch (SqlException fehler) when (SqlEindeutigkeit.WurdeVerletzt(fehler, "UQ_Nummernkreis_Art_Kennung"))
+        {
+            throw new SchluesselBereitsVergebenException(fehler);
+        }
+    }
+
+    public async Task<GlobalerNummernkreis?> LiesGlobalenAsync(SqlTransaktion transaktion, string praefix, CancellationToken ct)
+    {
+        var istGueltig = Nummernkreispraefix.IstGueltig(praefix);
+        if (!istGueltig)
+        {
+            return null;
+        }
+
+        Abfrageparameter[] parameter = [new("@Praefix", praefix)];
+        var kreise = await transaktion.LiesAsync(LiesGlobalenKreis, parameter, LiesGlobalen, ct);
+        return kreise.SingleOrDefault();
+    }
+
     public async Task<EigenerNummernkreis> EigenenAnlegenAsync(SqlTransaktion transaktion, string slug, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@Kennung", slug)];
@@ -44,6 +85,8 @@ internal sealed class NummernkreisRepository
             throw new SchluesselBereitsVergebenException(fehler);
         }
     }
+
+    private static GlobalerNummernkreis LiesGlobalen(SqlDataReader leser) => new(leser.GetInt32(0), leser.GetString(1), leser.GetInt64(2));
 
     private static EigenerNummernkreis LiesKreis(SqlDataReader leser) => new(leser.GetInt32(0), leser.GetString(1), leser.GetInt64(2));
 }

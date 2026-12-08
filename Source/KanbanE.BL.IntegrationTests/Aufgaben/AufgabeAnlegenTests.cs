@@ -1,3 +1,4 @@
+using KanbanE.BL.Nummernkreise;
 using System.Diagnostics;
 using System.Text.Json;
 using KanbanE.BL.Aufgaben;
@@ -143,8 +144,8 @@ public sealed class AufgabeAnlegenTests
         var gefunden = (Boardleseergebnis.Gefunden)sicht;
         var karten = Karten(gefunden.Sicht.Spalten[0].Seite);
         Assert.That(karten.Select(karte => karte.Aufgabe), Is.EqualTo(new[] { y.Id, x.Id, a }));
-        Assert.That(karten[0].Nummer, Is.EqualTo(new Kartennummer("entwicklung", 2)));
-        Assert.That(karten[1].Nummer, Is.EqualTo(new Kartennummer("entwicklung", 1)));
+        Assert.That(karten[0].Nummer, Is.EqualTo(new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 2)));
+        Assert.That(karten[1].Nummer, Is.EqualTo(new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 1)));
         Assert.That(karten[1].Titel, Is.EqualTo("X"));
         Assert.That(Kuerzel(karten[1]), Is.EqualTo(new[] { "jb", "mi" }));
         Assert.That(Kuerzel(karten[0]), Is.Empty);
@@ -177,14 +178,14 @@ public sealed class AufgabeAnlegenTests
         var zweite = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(erste.Weiter!.AlsText(), false), new("1", false)));
         var dritte = Seite(await lesen.AusfuehrenAsync(welt.Mi, "entwicklung", spalteId, new(zweite.Weiter!.AlsText(), false), new("1", false)));
 
-        Assert.That(Karten(erste).Single(), Is.EqualTo(Karten(erste).Single() with { Aufgabe = c.Id, Nummer = new Kartennummer("entwicklung", 3),
+        Assert.That(Karten(erste).Single(), Is.EqualTo(Karten(erste).Single() with { Aufgabe = c.Id, Nummer = new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 3),
             Titel = "Mit einer Zuständigen" }));
         Assert.That(Kuerzel(Karten(erste).Single()), Is.EqualTo(new[] { "mi" }));
         var folgekarte = Karten(zweite).Single();
-        Assert.That(folgekarte, Is.EqualTo(folgekarte with { Aufgabe = b.Id, Nummer = new Kartennummer("entwicklung", 2), Titel = "Mit zwei Zuständigen" }));
+        Assert.That(folgekarte, Is.EqualTo(folgekarte with { Aufgabe = b.Id, Nummer = new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 2), Titel = "Mit zwei Zuständigen" }));
         Assert.That(Kuerzel(folgekarte), Is.EqualTo(new[] { "jb", "mi" }));
         var letzte = Karten(dritte).Single();
-        Assert.That(letzte, Is.EqualTo(letzte with { Aufgabe = a.Id, Nummer = new Kartennummer("entwicklung", 1), Titel = "Ohne Zuständige" }));
+        Assert.That(letzte, Is.EqualTo(letzte with { Aufgabe = a.Id, Nummer = new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 1), Titel = "Ohne Zuständige" }));
         Assert.That(Kuerzel(letzte), Is.Empty);
         Assert.That(dritte.Weiter, Is.Null);
         Assert.That(new[] { erste.Anzahl, zweite.Anzahl, dritte.Anzahl }, Is.EqualTo(new[] { 3, 3, 3 }));

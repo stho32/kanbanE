@@ -1,3 +1,4 @@
+using KanbanE.BL.Nummernkreise;
 using KanbanE.BL.Aufgaben.Lesen;
 using KanbanE.BL.IntegrationTests.Boards;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -19,7 +20,7 @@ public sealed class AufgabeLesenTests
         var zwei = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, rechnung.ToString()));
         var zweiAlsSuperadmin = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Superadmin, rechnung.ToString()));
 
-        Assert.That(eins.Kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(login), "entwicklung", 1, "Login reparieren", "", 1)));
+        Assert.That(eins.Kopf, Is.EqualTo(new Aufgabenkopf(new Aufgabenkennung(login), new Aufgabennummer(Nummernkreisart.Eigen, "entwicklung", 1), "Login reparieren", "", 1)));
         Assert.That(Aufgabenlesewelt.Zustaendige(eins), Is.EqualTo(new[] { "mi|Mira Imhof" }));
         Assert.That(Aufgabenlesewelt.Boards(eins), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
         Assert.That(Namen(eins.Ansichten), Is.EqualTo(new[] { "inhalt", "zeiten", "details", "verlauf" }));
@@ -258,7 +259,7 @@ public sealed class AufgabeLesenTests
 
         var bild = Aufgabenlesewelt.Gelesen(await welt.LiestAsync(welt.Welt.Mi, fremd.ToString()));
 
-        Assert.That(bild.Kopf.Kreis, Is.EqualTo("personal"));
+        Assert.That(bild.Kopf.Nummer!.Kreis, Is.EqualTo("personal"));
         Assert.That(Aufgabenlesewelt.Boards(bild), Is.EqualTo(new[] { "entwicklung|Entwicklung|In Arbeit" }));
     }
 

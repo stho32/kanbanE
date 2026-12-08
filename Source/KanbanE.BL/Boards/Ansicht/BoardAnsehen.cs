@@ -26,7 +26,7 @@ public sealed class BoardAnsehen(string verbindung)
 
         var leseform = (Boardleseform)form;
         var (spalten, gelieferteZeilen, abfragen) = await _boards.LiesSpaltenAsync(board.Id, leseform, ct);
-        var sicht = new Boardsicht(board.Id, board.Slug, board.Titel, board.Recht, spalten);
+        var sicht = new Boardsicht(board.Id, board.Slug, board.Titel, board.Recht, board.Nummernkreis, spalten);
         return new Boardleseergebnis.Gefunden(sicht, leseform, gelieferteZeilen, abfragen);
     }
 }

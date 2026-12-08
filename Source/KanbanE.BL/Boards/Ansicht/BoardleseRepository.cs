@@ -1,4 +1,5 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Nummernkreise;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Boards.Ansicht;
@@ -6,7 +7,7 @@ namespace KanbanE.BL.Boards.Ansicht;
 internal sealed class BoardleseRepository(string verbindung)
 {
     private const string Kartenspalten = """
-        k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale, k.Klasse, k.Labels, k.Faellig, k.Herkunft
+        k.AufgabeId, k.Position, k.Titel, k.Kennung, k.Nummer, k.Zustaendige, k.Signale, k.Klasse, k.Labels, k.Faellig, k.Herkunft, k.KreisArt
         """;
 
     private const string Kartenprojektion = """
@@ -46,7 +47,8 @@ internal sealed class BoardleseRepository(string verbindung)
                                WHERE h.AufgabeId = p.AufgabeId
                                ORDER BY an.Kuerzel, h.Verweis
                                  FOR JSON PATH
-                          ) AS Herkunft
+                          ) AS Herkunft,
+                          n.Art AS KreisArt
                      FROM dbo.Platz           p
                      JOIN dbo.Aufgabe         a ON a.Id = p.AufgabeId
                      LEFT JOIN dbo.Nummernkreis n ON n.Id = a.NummernkreisId
@@ -192,12 +194,12 @@ internal sealed class BoardleseRepository(string verbindung)
             return null;
         }
 
-        var kreis = TextOderNichts(leser, erstesFeld + 3);
-        long? nummer = null;
+        Aufgabennummer? nummer = null;
         var hatNummer = !leser.IsDBNull(erstesFeld + 4);
         if (hatNummer)
         {
-            nummer = leser.GetInt64(erstesFeld + 4);
+            var art = Nummernkreisarten.Aus(leser.GetString(erstesFeld + 11));
+            nummer = new Aufgabennummer(art, leser.GetString(erstesFeld + 3), leser.GetInt64(erstesFeld + 4));
         }
 
         var zustaendige = TextOderNichts(leser, erstesFeld + 5);
@@ -212,7 +214,7 @@ internal sealed class BoardleseRepository(string verbindung)
         }
 
         var herkunft = Kartenmetadatenjson.Herkunft(leser, erstesFeld + 10);
-        return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), kreis, nummer, zustaendige,
+        return new Platzzeile(leser.GetGuid(erstesFeld), leser.GetInt64(erstesFeld + 1), leser.GetString(erstesFeld + 2), nummer, zustaendige,
             signale, klasse, labels, faellig, herkunft);
     }
 

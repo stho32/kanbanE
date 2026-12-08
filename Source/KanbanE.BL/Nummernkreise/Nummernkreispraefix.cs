@@ -2,7 +2,7 @@ namespace KanbanE.BL.Nummernkreise;
 
 // Form eines globalen Nummernkreises (R00100): 2–8 Zeichen, A–Z und 0–9, erstes Zeichen ein Buchstabe. Rein ASCII und ordinal: nichts wird gekürzt,
 // umgedeutet oder normalisiert; Unicode-Klassen und Zeilenanker sind ausgeschlossen (Angriffsmatrix I0025 P2–P5).
-public static class Praefix
+public static class Nummernkreispraefix
 {
     public const int MindestLaenge = 2;
     public const int HoechstLaenge = 8;

@@ -45,12 +45,6 @@ internal static class Spaltenbildung
 
     private static Karte BildeKarte(Platzzeile platz)
     {
-        Kartennummer? nummer = null;
-        if (platz.Kreis is not null && platz.Nummer is long gezogen)
-        {
-            nummer = new Kartennummer(platz.Kreis, gezogen);
-        }
-
         var kuerzel = Array.Empty<string>();
         if (platz.Zustaendige is not null)
         {
@@ -63,7 +57,7 @@ internal static class Spaltenbildung
             signale = platz.Signale.Split(',');
         }
 
-        return new Karte(platz.Aufgabe, nummer, platz.Titel, new Kartenzustaendige(kuerzel), new Kartensignale(signale),
+        return new Karte(platz.Aufgabe, platz.Nummer, platz.Titel, new Kartenzustaendige(kuerzel), new Kartensignale(signale),
             platz.Klasse, platz.Labels, platz.Faellig, platz.Herkunft);
     }
 }
