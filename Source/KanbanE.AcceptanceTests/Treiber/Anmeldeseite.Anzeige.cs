@@ -161,6 +161,11 @@ internal sealed partial class Anmeldeseite
         "([text, farbe, grund]) => { const e = document.createElement('p'); e.textContent = text; e.style.cssText = `color:${farbe};background:${grund}`; document.body.append(e); }",
         new[] { text, farbe, grund });
 
+    // Die Live-Regionen der Fläche über ihre Rolle (nicht über die Kennung): so sieht sie auch ein Screenreader.
+    public ILocator AnsageRegion => _seite.Locator(Panel).GetByRole(AriaRole.Status);
+
+    public ILocator AlarmRegion => _seite.Locator(Panel).GetByRole(AriaRole.Alert);
+
     public ILocator MeldungLocator => _seite.Locator("#anzeige-meldung");
 
     // Bedingt warten: bis die gesteuerten Anfragen beantwortet sind und die Seite danach einen Zug lang ruhte.

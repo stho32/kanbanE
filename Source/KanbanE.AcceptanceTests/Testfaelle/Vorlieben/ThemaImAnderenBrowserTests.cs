@@ -1,6 +1,7 @@
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Testsprache.Vorlieben;
 using KanbanE.AcceptanceTests.Treiber;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static KanbanE.AcceptanceTests.Testsprache.Vorlieben.ThemaImBrowser;
 
@@ -181,6 +182,24 @@ public sealed class ThemaImAnderenBrowserTests
         Assert.That(await a.DataThemeAsync(), Is.Null, "keine Rücknahme auf Hell nach dem späten Fehlschlag");
         Assert.That(await a.MeldungImPanelIstSichtbarAsync(), Is.False);
         Assert.That(await a.StreifenIstSichtbarAsync(), Is.False);
+    }
+
+    [Test]
+    public async Task Die_Ansagen_kommen_aus_Live_Regionen_der_Flaeche_Status_von_Anfang_an_da_Alarm_erst_beim_Fehlschlag()
+    {
+        await using var instanz = await GegebenMiUndJbOhneWahlAsync();
+        await using var a = await NeuerBrowserAngemeldetAsync(instanz, "mi", AnmeldenUndAbmelden.PasswortVonMi);
+        await a.OeffneAnzeigeAsync();
+        await Assertions.Expect(a.AnsageRegion).ToHaveTextAsync("");
+        Assert.That(await a.AlarmRegion.CountAsync(), Is.Zero, "kein Alarm ohne Fehlschlag");
+        await a.LasseSicherungScheiternAsync(503, 600);
+
+        await a.WaehleThemaAsync("dunkel");
+
+        await Assertions.Expect(a.AnsageRegion).ToHaveTextAsync("Thema wird gespeichert …");
+        await Assertions.Expect(a.AlarmRegion).ToHaveTextAsync(new Regex("^Nicht gespeichert\\s*Das bisherige Thema ist wieder aktiv\\.$"));
+        await Assertions.Expect(a.AnsageRegion).ToHaveTextAsync("");
+        Assert.That(await a.FokusAsync(), Is.EqualTo("anzeige-thema:system"), "der Fokus bleibt in der Gruppe auf dem wieder gewählten Wert, nie in der Meldung");
     }
 
     [TestCase(1280), TestCase(320)]
