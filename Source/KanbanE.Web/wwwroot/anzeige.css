@@ -14,4 +14,6 @@
 .anzeige-inhalt .speicher{margin:var(--kd-s3) 0 0;font-size:12px;color:var(--kd-muted);min-height:1em}
 .anzeige-inhalt .meldung{margin-top:var(--kd-s3)}
 .anzeige-inhalt .meldung[hidden]{display:none}
-@media (max-width:480px){.anzeige-panel{width:calc(100% - 2 * var(--kd-s3));left:var(--kd-s3);right:auto}}
+/* Schmal: am Viewport ausgerichtet, nicht an der Breite des Kontobereichs (der Kontoknopf allein ist dort nur ein paar Pixel breit). */
+@media (max-width:480px){.anzeige-panel{position:fixed;top:calc(var(--kd-head-h) + 4px);left:var(--kd-s3);right:var(--kd-s3);width:auto;max-width:none;max-height:calc(100vh - var(--kd-head-h) - 2 * var(--kd-s3));overflow-y:auto}}
+.anzeige-kopf .btn{min-height:var(--kd-ziel);min-width:var(--kd-ziel)}
