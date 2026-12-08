@@ -32,6 +32,7 @@ public class GeloeschtFilterSqlTests
         ["PersonenRepository.Anmeldungseinrichtung.cs/LiesPersonNachKuerzelOhneSperre"] = "Anmeldung einrichten liest die Benutzerzeile, um 409 hat-benutzer und benutzer-geloescht zu melden (R00059); dieselbe Auswahl wie die Sperre, nur ohne Sperre",
         ["PersonenRepository.Anmeldungseinrichtung.cs/SperrePersonNachId"] = "Anmeldung einrichten liest die Benutzerzeile unter der Sperre, um 409 hat-benutzer und benutzer-geloescht zu melden (R00059); gelöscht ist hier ein Merkmal, kein Filter",
         ["AblageRepository.cs/sql"] = "Verlauf der Ablageordner: ein gelöschter Benutzer bleibt als „festgelegt von“ mit Kürzel sichtbar (JOIN auf die Spur, kein Filter)",
+        ["TranskripterfassungRepository.cs/sql"] = "Vorgabe „Transkripte erfassen“: ein gelöschter Benutzer bleibt als „zuletzt gesetzt von“ mit Kürzel sichtbar (JOIN auf die Spur, kein Filter)",
     };
 
     [Test]
