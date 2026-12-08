@@ -25,6 +25,44 @@ internal sealed partial class Anmeldeseite
 
     public Task EntwirfBoardtitelAsync(string titel) => Boardtitelfeld.FillAsync(titel);
 
+    public async Task MeldeImZweitenTabAbAsync()
+    {
+        var zweiterTab = await OeffneZweitenTabAsync("/");
+        try
+        {
+            await zweiterTab.Locator("#kontoknopf").ClickAsync();
+            await zweiterTab.GetByRole(AriaRole.Menuitem, new() { Name = "Abmelden", Exact = true }).ClickAsync();
+            await Assertions.Expect(zweiterTab.Locator("#abgemeldet")).ToBeVisibleAsync();
+        }
+        finally
+        {
+            await zweiterTab.CloseAsync();
+        }
+    }
+
+    public async Task SpeichereBoardtitelOhneSitzungAsync()
+    {
+        var speichern = _seite.GetByRole(AriaRole.Button, new() { Name = "Speichern", Exact = true });
+        var antwort = await _seite.RunAndWaitForResponseAsync(() => speichern.ClickAsync(),
+            antwort => antwort.Request.Method == "PUT" && new Uri(antwort.Url).AbsolutePath == "/api/boards/entwicklung/titel");
+        Assert.That(antwort.Status, Is.EqualTo(401));
+        await Assertions.Expect(_seite.Locator("#anmeldung")).ToBeVisibleAsync();
+    }
+
+    public void PruefeNurDenAbgewiesenenSpeicherversuch()
+    {
+        var speicherversuche = ApiAnfragen.Where(anfrage => anfrage == "PUT /api/boards/entwicklung/titel");
+        Assert.That(speicherversuche, Has.Exactly(1).Items);
+    }
+
+    public async Task PruefeAllgemeinOhneEntwurfGesperrtAsync()
+    {
+        await Assertions.Expect(_seite.Locator("#allgemein-fehler")).ToHaveTextAsync("Du darfst den Titel dieses Boards nicht ändern.");
+        await Assertions.Expect(Boardtitelfeld).ToBeHiddenAsync();
+        await Assertions.Expect(Boardtitelfeld).ToHaveValueAsync("");
+        await Assertions.Expect(_seite.GetByLabel("Dein Entwurf (Kopie)")).ToHaveValueAsync("");
+    }
+
     public async Task TippeUndSpeichereBoardtitelAsync(string titel)
     {
         await Boardtitelfeld.PressAsync("ControlOrMeta+a");
@@ -118,7 +156,7 @@ internal sealed partial class Anmeldeseite
     public async Task PruefeKeinenWaagerechtenBildlaufAsync() =>
         Assert.That(await _seite.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth"), Is.True);
 
-    public async Task PruefeAllgemeinNachNeuladenAsync(string titel)
+    public async Task PruefeAllgemeinMitTitelfeldAsync(string titel)
     {
         Assert.That(_seite.Url, Does.EndWith("#/board/entwicklung/allgemein"));
         await Assertions.Expect(Boardtitelfeld).ToHaveValueAsync(titel);
@@ -138,7 +176,7 @@ internal sealed partial class Anmeldeseite
         await navigation.GetByRole(AriaRole.Link, new() { Name = "Rechte", Exact = true }).ClickAsync();
         await Assertions.Expect(navigation.Locator("[aria-current=page]")).ToHaveTextAsync("Rechte");
         await navigation.GetByRole(AriaRole.Link, new() { Name = "Allgemein", Exact = true }).ClickAsync();
-        await PruefeAllgemeinNachNeuladenAsync(titel);
+        await PruefeAllgemeinMitTitelfeldAsync(titel);
     }
 
     public async Task PruefeAllgemeinIstGesperrtAsync()

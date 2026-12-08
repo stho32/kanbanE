@@ -13,8 +13,10 @@
   let letzteAllgemeinAdresse = "";
   let kontoname = "";
   let kontokuerzel = null;
+  let titelentwurfZurWiederanmeldung = null;
 
-  function zeigeAnmeldeseite() {
+  function zeigeAnmeldeseite(titelentwurf = null) {
+    titelentwurfZurWiederanmeldung = titelentwurf;
     kanbanE.vorlieben.beendeSitzung();
     kanbanE.passwortpflicht.verwirf();
     kanbanE.ablage.verwirf();
@@ -46,7 +48,7 @@
     zeigeAnmeldemeldung("Deine Sitzung ist abgelaufen.", "Bitte melde dich erneut an.");
   }
 
-  async function zeigeAngemeldet(anmeldename, darfSignalePflegen, kuerzel = null, darfKuerzelAendern = false) {
+  async function zeigeAngemeldet(anmeldename, darfSignalePflegen, kuerzel = null, darfKuerzelAendern = false, titelentwurf = null) {
     if (kanbanE.ablage.istOffen()) {
       const instanz = await seite.frage("/api/instanz");
       if (instanz.status !== 200 || instanz.inhalt.einrichtung === "ablage") {
@@ -58,7 +60,7 @@
     }
 
     zeigeKonto(anmeldename, false, darfSignalePflegen, kuerzel, darfKuerzelAendern);
-    await zeigeKontoroute();
+    await zeigeKontoroute(titelentwurf);
   }
 
   function aktuelleKontoroute() {
@@ -113,8 +115,8 @@
     return "board";
   }
 
-  async function zeigeKontoroute() {
-    const anzeige = zeigeSeiteDerKontoroute();
+  async function zeigeKontoroute(titelentwurf) {
+    const anzeige = zeigeSeiteDerKontoroute(titelentwurf);
     zeigeRueckwegFuerDieAngezeigteSeite();
     await anzeige;
   }
@@ -128,7 +130,7 @@
     seite.setzeSichtbar("rueckweg-instanz", istKontoseite && bietetDasKontomenueDieInstanzAn);
   }
 
-  async function zeigeSeiteDerKontoroute() {
+  async function zeigeSeiteDerKontoroute(titelentwurf) {
     const ziel = aktuelleKontoroute();
     letzteKontoroute = ziel;
     beschrifteKonto();
@@ -147,7 +149,7 @@
       if (ziel === "allgemein") {
         letzteAllgemeinAdresse = window.location.hash;
         kanbanE.boardRechte.verwirf();
-        kanbanE.boardAllgemein.zeige();
+        kanbanE.boardAllgemein.zeige(titelentwurf);
       } else {
         kanbanE.boardRechte.zeige();
       }
@@ -292,6 +294,7 @@
       }
 
       const mussPasswortWechseln = wer.status === 200 && wer.inhalt.mussPasswortAendern === true;
+      const titelentwurf = entnimmTitelentwurf(antwort.inhalt.anmeldename, wer);
       if (mussPasswortWechseln) {
         kanbanE.passwortpflicht.zeige(wer.inhalt.anmeldename);
         return;
@@ -300,7 +303,7 @@
       const darfSignalePflegen = wer.status === 200 && wer.inhalt.darfSignalePflegen === true;
       const kuerzel = wer.status === 200 && typeof wer.inhalt.kuerzel === "string" ? wer.inhalt.kuerzel : null;
       const darfKuerzelAendern = wer.status === 200 && wer.inhalt.darfKuerzelAendern === true;
-      zeigeAngemeldet(antwort.inhalt.anmeldename, darfSignalePflegen, kuerzel, darfKuerzelAendern);
+      zeigeAngemeldet(antwort.inhalt.anmeldename, darfSignalePflegen, kuerzel, darfKuerzelAendern, titelentwurf);
       if (aktuelleKontoroute() === "board") {
         document.getElementById("board-bereich").focus();
       }
@@ -323,6 +326,14 @@
     zeigeAnmeldemeldung("Die Anmeldung hat nicht geklappt.", "Bitte erneut versuchen.");
     seite.setzeZustand("anmelden-nicht-geklappt");
     fokussiereDasPasswortfeldMitDerMeldung();
+  }
+
+  function entnimmTitelentwurf(anmeldename, wer) {
+    const entwurf = titelentwurfZurWiederanmeldung;
+    titelentwurfZurWiederanmeldung = null;
+    if (entwurf?.anmeldename !== anmeldename) return null;
+    if (wer.status !== 200 || wer.inhalt.anmeldename !== anmeldename) return null;
+    return entwurf;
   }
 
   function lieseWartezeit(antwort) {

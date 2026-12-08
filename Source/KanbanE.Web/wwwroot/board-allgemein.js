@@ -18,18 +18,19 @@
     return routenmuster.test(window.location.hash);
   }
 
-  function zeige() {
+  function zeige(titelentwurf) {
     const treffer = routenmuster.exec(window.location.hash);
     if (!treffer) return;
 
     verwirf();
-    ansicht = { slug: liesSlug(treffer[1]), titel: null, speichert: false, mussNachlesen: false, schliesseStrom: null };
+    ansicht = { slug: liesSlug(treffer[1]), titel: null, hatTitelBearbeitet: false,
+      speichert: false, mussNachlesen: false, schliesseStrom: null };
     seite.zeigeNur(["allgemein"]);
     seite.setzeZustand("angemeldet");
     seite.setzeTitel("Allgemein");
     kanbanE.boardAnlegen.nenneKeinBoard();
     ueberschriftDomElement.focus();
-    lade(ansicht);
+    lade(ansicht, titelentwurf);
   }
 
   function liesSlug(roh) {
@@ -62,7 +63,7 @@
     return ansicht === kontext && istRoute() && kontext.hash === window.location.hash;
   }
 
-  async function lade(kontext) {
+  async function lade(kontext, titelentwurf) {
     kontext.hash = window.location.hash;
     element("neuladen").hidden = true;
     element("fehler").textContent = "";
@@ -75,7 +76,7 @@
     if (!pruefeSichtbarenTitel(kontext, antwort)) return;
 
     uebernimmTitel(kontext, antwort.inhalt.titel);
-    feldDomElement.value = kontext.titel;
+    setzeTitelfeldNachLaden(kontext, titelentwurf);
     element("slug").textContent = kontext.slug;
     element("nummer").textContent = kontext.slug + "#12";
     boardTitel.zeigeEinrichtenNavigation(element("navigation"), kontext.slug, "allgemein");
@@ -83,9 +84,18 @@
     abonniereTitel(kontext);
   }
 
+  function setzeTitelfeldNachLaden(kontext, titelentwurf) {
+    kontext.hatTitelBearbeitet = titelentwurf?.hash === kontext.hash;
+    if (kontext.hatTitelBearbeitet) {
+      feldDomElement.value = titelentwurf.wert;
+    } else {
+      feldDomElement.value = kontext.titel;
+    }
+  }
+
   function pruefeSichtbarenTitel(kontext, antwort) {
     if (antwort.status === 401) {
-      kanbanE.anmeldung.zeigeAnmeldeseite();
+      zeigeAnmeldungMitTitelentwurf(kontext);
       return false;
     }
 
@@ -110,8 +120,19 @@
   }
 
   function holeEntwurf(kontext) {
-    if (kontext.titel !== null && feldDomElement.value !== kontext.titel) return feldDomElement.value;
+    if (kontext.hatTitelBearbeitet) return feldDomElement.value;
     return undefined;
+  }
+
+  function zeigeAnmeldungMitTitelentwurf(kontext) {
+    const wert = holeEntwurf(kontext);
+    const anmeldename = kanbanE.anmeldung.anmeldename();
+    if (wert === undefined || !anmeldename) {
+      kanbanE.anmeldung.zeigeAnmeldeseite();
+      return;
+    }
+
+    kanbanE.anmeldung.zeigeAnmeldeseite({ hash: kontext.hash, anmeldename, wert });
   }
 
   function abonniereTitel(kontext) {
@@ -143,9 +164,8 @@
     const neuerTitel = antwort.inhalt.titel;
     if (kontext.titel === neuerTitel) return;
 
-    const hatEntwurf = feldDomElement.value !== kontext.titel;
     uebernimmTitel(kontext, neuerTitel);
-    if (hatEntwurf) {
+    if (kontext.hatTitelBearbeitet) {
       element("live").textContent = "Der Titel wurde inzwischen in „" + neuerTitel + "“ geändert.";
     } else {
       feldDomElement.value = neuerTitel;
@@ -183,7 +203,7 @@
     }
 
     if (antwort.status === 401) {
-      kanbanE.anmeldung.zeigeAnmeldeseite();
+      zeigeAnmeldungMitTitelentwurf(kontext);
       return;
     }
 
@@ -203,6 +223,7 @@
   function bestaetigeTitel(kontext, titel) {
     const warUnveraendert = kontext.titel === titel;
     uebernimmTitel(kontext, titel);
+    kontext.hatTitelBearbeitet = false;
     feldDomElement.value = titel;
     element("live").textContent = "";
     if (warUnveraendert) {
@@ -298,7 +319,10 @@
   }
 
   formularDomElement.addEventListener("submit", speichere);
-  feldDomElement.addEventListener("input", leereFehler);
+  feldDomElement.addEventListener("input", function () {
+    if (ansicht) ansicht.hatTitelBearbeitet = true;
+    leereFehler();
+  });
   element("neuladen").addEventListener("click", () => lade(ansicht));
   element("boardauswahl").addEventListener("click", ereignis => kanbanE.boardAnlegen.oeffneAuswahl(ereignis));
   kanbanE.boardAllgemein = { istRoute, zeige, verwirf };

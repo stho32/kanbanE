@@ -1,4 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Boards;
@@ -38,16 +40,74 @@ public sealed class BoardUmbenennenImBrowserTests
         await superadmin.OeffneAllgemeinUeberEinrichtenAsync();
         await mi.OeffneAllgemeinUeberEinrichtenAsync();
         await mi.SpeichereBoardtitelAsync("Bau");
-        await superadmin.PruefeAllgemeinNachNeuladenAsync("Bau");
+        await superadmin.PruefeAllgemeinMitTitelfeldAsync("Bau");
         await superadmin.PruefeKeinenFremdhinweisAsync();
         await superadmin.MerkeBoardtitelentwurfAsync("Bau neu");
 
+        await mi.SpeichereBoardtitelAsync("Bau neu");
+        await superadmin.PruefeBoardtitelentwurfAsync("Bau neu", "Bau neu");
         await mi.SpeichereBoardtitelAsync("Test");
 
         await superadmin.PruefeBoardtitelentwurfAsync("Bau neu", "Test");
+        await superadmin.PruefeTitelWirdNurAlsTextAngezeigtAsync("Test");
         await superadmin.SpeichereBoardtitelAsync("Bau neu");
         await superadmin.PruefeGespeichertenBoardtitelAsync("Bau neu");
         await superadmin.PruefeKeinenFremdhinweisAsync();
+
+        await mi.SpeichereBoardtitelAsync("Bau danach");
+        await superadmin.PruefeAllgemeinMitTitelfeldAsync("Bau danach");
+        await superadmin.PruefeKeinenFremdhinweisAsync();
+    }
+
+    [TestCase("Entwurf von Mira")]
+    [TestCase("Bau Nord – Nachfolgeprojekt")]
+    public async Task Wenn_Mi_sich_nach_401_erneut_anmeldet_dann_kehrt_ihr_Entwurf_ungespeichert_zurueck(string entwurf)
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var mi = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await mi.OeffneAllgemeinUeberEinrichtenAsync();
+        await mi.EntwirfBoardtitelAsync(entwurf);
+
+        await mi.MeldeImZweitenTabAbAsync();
+        await mi.SpeichereBoardtitelOhneSitzungAsync();
+        await mi.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
+
+        await mi.PruefeAllgemeinMitTitelfeldAsync(entwurf);
+        await mi.PruefeTitelWirdNurAlsTextAngezeigtAsync("Entwicklung");
+        await PruefeKeinAutomatischesSpeichernAsync(welt, mi);
+    }
+
+    [Test]
+    public async Task Wenn_sich_nach_401_der_Superadmin_statt_Mi_anmeldet_dann_verfaellt_Mis_Entwurf()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var mi = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await mi.OeffneAllgemeinUeberEinrichtenAsync();
+        await mi.EntwirfBoardtitelAsync("Entwurf von Mira");
+
+        await mi.MeldeImZweitenTabAbAsync();
+        await mi.SpeichereBoardtitelOhneSitzungAsync();
+        await mi.MeldeAnAsync("superadmin", SuperadminFestlegen.Beispielpasswort);
+
+        await mi.PruefeAllgemeinMitTitelfeldAsync("Entwicklung");
+        await PruefeKeinAutomatischesSpeichernAsync(welt, mi);
+    }
+
+    [Test]
+    public async Task Wenn_Mi_nach_401_nicht_mehr_Administratorin_ist_dann_wird_ihr_Entwurf_nicht_angezeigt()
+    {
+        await using var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync();
+        await using var mi = await welt.GegebenMiImBrowserAufEntwicklungAsync();
+        await mi.OeffneAllgemeinUeberEinrichtenAsync();
+        await mi.EntwirfBoardtitelAsync("Entwurf von Mira");
+        await mi.MeldeImZweitenTabAbAsync();
+        await mi.SpeichereBoardtitelOhneSitzungAsync();
+        await Aufgabenbestand.SetzeStufeAsync(welt.Testdatenbank, AufgabeAnlegen.Board, AnmeldenUndAbmelden.Mi, 2);
+
+        await mi.MeldeAnAsync(AnmeldenUndAbmelden.Mi, AnmeldenUndAbmelden.PasswortVonMi);
+
+        await mi.PruefeAllgemeinOhneEntwurfGesperrtAsync();
+        await PruefeKeinAutomatischesSpeichernAsync(welt, mi);
     }
 
     [Test]
@@ -63,7 +123,7 @@ public sealed class BoardUmbenennenImBrowserTests
         await mi.PruefeGespeichertenBoardtitelAsync("Bau");
         await mi.PruefeKeinenWaagerechtenBildlaufAsync();
         await mi.NeuLadenAsync();
-        await mi.PruefeAllgemeinNachNeuladenAsync("Bau");
+        await mi.PruefeAllgemeinMitTitelfeldAsync("Bau");
         await mi.SpeichereBoardtitelAsync(" Bau ");
         await mi.PruefeUnveraendertenBoardtitelAsync("Bau");
         await mi.WechsleVonAllgemeinNachRechteUndZurueckAsync("Bau");
@@ -154,6 +214,13 @@ public sealed class BoardUmbenennenImBrowserTests
         await welt.WennMiDenBoardtitelUeberDieApiSpeichertAsync("Bau neu");
 
         await tk.Boardsicht.ZeigtTitelAsync("Bau neu");
+    }
+
+    private static async Task PruefeKeinAutomatischesSpeichernAsync(AufgabeAnlegen welt, Anmeldeseite seite)
+    {
+        var api = new BoardApi(welt.Instanz);
+        await api.PruefeTitelAsync(AufgabeAnlegen.Board, welt.Superadmin, "Entwicklung");
+        seite.PruefeNurDenAbgewiesenenSpeicherversuch();
     }
 
     private static Task<Anmeldeseite> OeffneBoardMitNiedrigerStufeAsync(AufgabeAnlegen welt, string kuerzel) => kuerzel switch
