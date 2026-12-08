@@ -213,8 +213,14 @@ internal sealed class EreignisRepository
 
     internal async Task<GeschriebenesEreignis> UmgeordnetMeldenAsync(SqlTransaktion transaktion, Wechsel wechsel, CancellationToken ct)
     {
+        var nummer = await NaechsteMeldungsnummerAsync(transaktion, ct);
+        return new(nummer, wechsel.BoardId, "aufgabe.umgeordnet", wechsel.Zeitpunkt, wechsel.AufgabeId, wechsel.Nach, wechsel.Von);
+    }
+
+    internal static async Task<long> NaechsteMeldungsnummerAsync(SqlTransaktion transaktion, CancellationToken ct)
+    {
         var nummern = await transaktion.LiesAsync("SELECT NEXT VALUE FOR dbo.EreignisNr;", [], leser => leser.GetInt64(0), ct);
-        return new(nummern.Single(), wechsel.BoardId, "aufgabe.umgeordnet", wechsel.Zeitpunkt, wechsel.AufgabeId, wechsel.Nach, wechsel.Von);
+        return nummern.Single();
     }
 
     private static async Task<long> FuegeWechselAnAsync(SqlTransaktion transaktion, Wechsel wechsel, CancellationToken ct)
