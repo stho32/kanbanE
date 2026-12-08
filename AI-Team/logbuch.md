@@ -1438,3 +1438,16 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-08 | #84 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 84-product-owner-1 |
 | 2026-12-08 | #84 | Detailplanung | architekt | bestanden | 1 min | claude · sonnet · Lauf 84-architekt-2 |
 | 2026-12-08 | #84 | Detailplanung | planer | bestanden | 2 min | claude · opus · Lauf 84-planer-2 |
+| 2026-12-08 | #30 | Kennzahlen | — | — | 6 h 15 min | Läufe 11 (abgebrochen 1, bestanden 10) · Rollenzeit 3 h 57 min · Wartezeit 4 min · Nacharbeiten 0 · Kosten 14,45 $ · Durchlauf 6 h 15 min |
+| 2026-12-08 | #83 | Auto-Reviews | code-reviewer | befund | 44 min | opencode · openai/gpt-6.2-sol · Lauf 83-code-reviewer-1 · 3,02 $ · Karte gesamt 11,82 $ |
+| 2026-12-08 | #83 | Auto-Reviews | ux-reviewer | befund | 44 min | opencode · openai/gpt-6.2-sol · Lauf 83-ux-reviewer-1 · 1,80 $ · Karte gesamt 13,62 $ |
+| 2026-12-08 | #267 | Architektur | architekt | bestanden | 6 min | claude · sonnet · Lauf 267-architekt-1 |
+| 2026-12-08 | #267 | Detailplanung | planer | bestanden | 6 min | claude · opus · Lauf 267-planer-1 |
+| 2026-12-08 | #267 | Detailplanung | gestalter | bestanden | 11 min | opencode · openai/gpt-6.2-sol · Lauf 267-gestalter-1 · 0,98 $ · Karte gesamt 0,98 $ |
+| 2026-12-08 | #267 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 267-product-owner-1 |
+| 2026-12-08 | #84 | Detailplanung | entwickler | bestanden | 1 h 0 min | opencode · openai/gpt-6.2-sol · Lauf 84-entwickler-1 · 5,47 $ · Karte gesamt 5,47 $ |
+| 2026-12-08 | #266 | Entwicklung | entwickler | bestanden | 1 h 10 min | Fix und Einzeltest grün; übrige Personen-Browsertests am Zeitlimit abgebrochen — deckt das Gate auf main · opencode · openai/gpt-6.2-sol · Lauf 266-entwickler-1 · 1,12 $ · Karte gesamt 1,12 $ |
+| 2026-12-08 | #83 | Auto-Reviews | entwickler | bestanden | 30 min | opencode · openai/gpt-6.2-sol · Lauf 83-entwickler-2 · 1,98 $ · Karte gesamt 15,60 $ |
+| 2026-12-08 | #83 | Auto-Reviews | code-reviewer | befund | 3 min | opencode · openai/gpt-6.2-sol · Lauf 83-code-reviewer-2 · 0,50 $ · Karte gesamt 16,10 $ |
+| 2026-12-08 | #83 | Auto-Reviews | ux-reviewer | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 83-ux-reviewer-2 · 1,28 $ · Karte gesamt 17,38 $ |
+| 2026-12-08 | #83 | Entwicklertest | entwicklertester | bestanden | 17 min | opencode · openai/gpt-6.2-sol · Lauf 83-entwicklertester-1 · 1,22 $ · Karte gesamt 18,60 $ |
