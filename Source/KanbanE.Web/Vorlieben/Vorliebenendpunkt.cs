@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using KanbanE.BL.Vorlieben;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
@@ -103,5 +102,6 @@ internal sealed class Vorliebenendpunkt(VorliebenSetzen setzen)
         return Results.Json(Abweisung.Merke(kontext, grund), statusCode: status);
     }
 
-    private sealed record Vorliebeneingabe([property: JsonRequired] string Thema);
+    // Eine Teiländerung: heute nur das Thema; weitere Vorlieben kommen als weitere, ebenfalls nicht verlangte Felder dazu. Eine leere Änderung lehnt der Interactor ab.
+    private sealed record Vorliebeneingabe(string? Thema = null);
 }
