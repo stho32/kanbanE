@@ -25,11 +25,11 @@ domaene: []
 
 ## Verantwortung
 
-Das Topic Boardkopie legt aus einem sichtbaren Board in einer Transaktion ein neues Board mit derselben Struktur und denselben Einstellungen an, ohne Aufgaben, Rechte und Verlauf; es besitzt keine Tabelle und keine Fachregel außer der Reihenfolge der Kopierschritte.
+Das Topic Boardkopie legt aus einem Board, dessen Administrator der Aufrufer ist (oder als Superadmin), in einer Transaktion ein neues Board mit derselben Struktur und denselben Einstellungen an, ohne Aufgaben, Rechte und Verlauf; es besitzt keine Tabelle und keine Fachregel außer der Reihenfolge der Kopierschritte.
 
 ## Schnittstellen
 
-- eingehend: `BoardDuplizieren.AusfuehrenAsync(benutzer, vorlageSlug, rohtitel, ct)` → `Dupliziert | TitelAbgewiesen | SlugVergeben | VorlageUnbekannt | OhneZugang` aus `POST /api/boards/{slug}/kopien` `{titel}` → `201` mit `Location` und dem Rumpf von `POST /api/boards` plus `vorlage`; `404 board.nicht-gefunden`, `400 board.titel-…`, `409 board.adresse-vergeben`, `413`, `415`; nur Sitzung (kein `.AuchMitKey()`, [ADR-0066](../ADRs/0066-board-duplizieren-struktur-ohne-aufgaben-und-rechte-eigener-kreis-eine-transaktion-unter-sperre-topic-boardkopie-schemawaechter-sehen-genuegt-nur-sitzung.md) Entscheidung 5); Recht: Vorlage sichtbar (jede Stufe, Superadmin)
+- eingehend: `BoardDuplizieren.AusfuehrenAsync(benutzer, vorlageSlug, rohtitel, ct)` → `Dupliziert | TitelAbgewiesen | SlugVergeben | VorlageUnbekannt | RechtFehlt | OhneZugang` aus `POST /api/boards/{slug}/kopien` `{titel}` → `201` mit `Location` und dem Rumpf von `POST /api/boards` plus `vorlage`; `404 board.nicht-gefunden` (nicht sichtbar), `403 recht.fehlt` (sichtbar, aber nicht Administrator der Vorlage und kein Superadmin), `400 board.titel-…`, `409 board.adresse-vergeben`, `413`, `415`; Reihenfolge: 401 → 415 → 413 → 400 → 404 → 403 → 409; nur Sitzung (kein `.AuchMitKey()`, mit Key `403 anmeldung.sitzung-erforderlich`, [ADR-0066](../ADRs/0066-board-duplizieren-struktur-ohne-aufgaben-und-rechte-eigener-kreis-eine-transaktion-unter-sperre-topic-boardkopie-schemawaechter-sehen-genuegt-nur-sitzung.md) Entscheidung 5); Recht: Administrator der Vorlage oder Superadmin (Prüfung im Interactor in der Sperre der Vorlagenzeile); Einstieg in der Oberfläche („Duplizieren …“ im Umschalter) nur für diese beiden
 - ausgehend, je Teil beim Besitzer (eine `INSERT … SELECT`-Anweisung, Abbildung alt→neu der Spalten als Parameter):
   - [A00024 Boards](A00024-boards.md): `BoardRepository.BoardEinfuegenAsync` (Bestand), `SpaltenKopierenAsync` (aktive Spalten, liefert die Abbildung), `BoardInfoRepository.KopierenAsync` ([A00079](A00079-board-info.md))
   - [A00025 Nummernkreise](A00025-nummernkreise.md): `EigenenAnlegenAsync` (eigener Kreis, nie die Zuordnung der Vorlage, [A00109](A00109-boarduebergreifende-nummernkreise.md))
@@ -46,20 +46,19 @@ Das Topic Boardkopie legt aus einem sichtbaren Board in einer Transaktion ein ne
 
 ## Entscheidungen
 
-- [ADR-0066: Board duplizieren](../ADRs/0066-board-duplizieren-struktur-ohne-aufgaben-und-rechte-eigener-kreis-eine-transaktion-unter-sperre-topic-boardkopie-schemawaechter-sehen-genuegt-nur-sitzung.md) — Akzeptiert, 2026-12-08
+- [ADR-0066: Board duplizieren](../ADRs/0066-board-duplizieren-struktur-ohne-aufgaben-und-rechte-eigener-kreis-eine-transaktion-unter-sperre-topic-boardkopie-schemawaechter-sehen-genuegt-nur-sitzung.md) — Akzeptiert, 2026-12-08; Entscheidung 5 und Sperrenbefund nach den PO-Entscheidungen berichtigt (Lauf 84-architekt-2; der Dateiname trägt noch die erste Fassung „sehen-genuegt“, der Titel in der Datei ist berichtigt)
 
 ## Offene Fragen
 
-- Darf jeder, der die Vorlage sieht, duplizieren? Empfehlung ja (ADR-0066, Frage 1 an den PO).
-- Info-Text mitkopieren? Empfehlung ja (Frage 2).
-- Agent mit Key? Empfehlung nein (Frage 3).
-- Globalen Kreis der Vorlage übernehmen? Empfehlung nein (Frage 4).
+Keine. Die vier Fragen an den PO sind entschieden (ADR-0066, `AI-Team/po-entscheidungen.md`): Duplizieren nur Administrator der Vorlage und Superadmin (403 `recht.fehlt` sichtbar ohne Recht, 404 nicht sichtbar); Info-Text wird mitkopiert; kein Key; eigener Nummernkreis, nie der globale der Vorlage.
+
+**Folge der PO-Entscheidung**: Vorlagen für Nicht-Administratoren gibt es nicht; ein eigenes Recht oder ein Vorlagen-Kennzeichen wäre eine spätere Frage an den Auftraggeber, kein Teil von I0084.
 
 ## Notizen / Quellen
 
 **Ist** (main 8e4a602a): gebaut sind `Board`, `Spalte`, `BoardRecht`, `BoardInfo`, `BoardTranskriptwert`, `Platz`, `BoardNutzung`, die Historien. **Nicht gebaut**: Spalteneinstellungen (I0076), Klassen je Board (I0077; nur die Instanzvorgabe besteht), Bindung (I0078), Termine (I0079), „Rechnen ab“/„Erledigt heißt“ (I0080), Fever-Einstellungen (I0081), Berichtsfilter (I0137, I0149). Gebaut wird zuerst der Kern mit `Spalte`, `BoardInfo`, `BoardTranskriptwert`; jeder künftige Teil ergänzt seinen Schritt.
 
-**Reihenfolge in der Transaktion**: Kopierer sperren und auf aktiv prüfen → Boardzeile der Vorlage `UPDLOCK, ROWLOCK`, Sichtbarkeit und Gelöschtsein in der Sperre → eigener Kreis → Board (`UQ_Board_Slug` → `SlugVergeben`) → Spalten mit Abbildung → Info → Transkriptwert → (künftige Teile in fester Reihenfolge, Teile mit Spaltenverweis nach den Spalten) → Administratorrecht → Ereignis → Commit → Verteiler. Titel: vom Aufrufer, Regel von `Boardtitelpruefung`; die Oberfläche schlägt „<Titel> (Kopie)“ vor.
+**Reihenfolge in der Transaktion**: Kopierer sperren und auf aktiv prüfen → Boardzeile der Vorlage `UPDLOCK, ROWLOCK`, Sichtbarkeit und Gelöschtsein in der Sperre (404), danach die Stufe: Administrator oder Superadmin, sonst 403 `recht.fehlt` → eigener Kreis → Board (`UQ_Board_Slug` → `SlugVergeben`) → Spalten mit Abbildung → Info → Transkriptwert → (künftige Teile in fester Reihenfolge, Teile mit Spaltenverweis nach den Spalten) → Administratorrecht → Ereignis → Commit → Verteiler. Titel: vom Aufrufer, Regel von `Boardtitelpruefung`; die Oberfläche schlägt „<Titel> (Kopie)“ vor.
 
 **Tabellenklassen in `Boardteile`** (Soll; der Schemawächter erzwingt die Vollständigkeit):
 
@@ -76,8 +75,10 @@ Das Topic Boardkopie legt aus einem sichtbaren Board in einer Transaktion ein ne
 | künftig: Klassen (eigene Zeilen), Bindung, Termine, Rechnen ab / Erledigt heißt, Fever-Einstellungen, Berichtsfilter | kopiert | mit Abbildung der Spalten, wo sie auf Spalten verweisen; „keine eigenen Klassen“ bleibt „keine eigenen“ |
 | künftig: Fever-Punkte je Tag (I0146), Reservierungen (I0074), archiviert-Zustand (I0085) | nicht kopiert | Verlauf, Arbeitszustand, die Kopie ist aktiv |
 
-**Regeln für I0075–I0082, I0137, I0149** (Prüfpunkte im Review): (1) Wer Spalten oder Spaltenverweise ändert, sperrt die Boardzeile `UPDLOCK, ROWLOCK`; (2) Eintrag in `Boardteile` mit Grund; (3) Kopierschritt im Repository des Besitzers als eine Anweisung, Verweise auf Spalten über die Abbildung; (4) Akzeptanzzeile „Kopie trägt die Einstellung“; (5) Lesbarkeit des Teils für Eingeladene (sonst Frage an den PO).
+**Sperren (berichtigt)**: Boardzeile sperren heute schon Spaltenschreiber, `BoardNummernkreisSetzen`, `BoardUmbenennen`, **Kartenbewegungen (`PlatzRepository.SperreBoard`) und Rechte (`RechteRepository.SperreBoardzeile`, `SperreBoardsMitRechtAsync`)**. Sie warten während des Duplizierens die Dauer der Kopie (Millisekunden, bei 100 Spalten unter 1 s als Abnahme-Probe) und laufen danach ohne Fehler weiter. Offen: Deadlock mit `SperreBoardsMitRechtAsync` (mehrere Boardzeilen in einer Anweisung) — Probe im Bau, siehe ADR-0066 Entscheidung 3.
 
-**Erster Test** (Integration gegen SQL Server, Uhr und aufzeichnender Verteiler ersetzt): Vorlage „Vorlage Projekt“ mit vier Spalten (eine entfernt), Info „Regeln“, Transkriptwert „aus“, fünf Aufgaben, `jb` und `ab` berechtigt; `mi` (Eingeladen) dupliziert mit „Projekt Alpha“ → `Dupliziert`, Slug `projekt-alpha`, drei aktive Spalten in der Reihenfolge der Vorlage mit neuen Ids, Info „Regeln“ mit Version 1, Transkriptwert „aus“ von `mi`, eigener Kreis `eigen`/`projekt-alpha` mit `Letzte = 0`, kein `Platz`, keine Aufgabe, `mi` als einziger Administrator, ein `board.dupliziert` mit `vorlageBoardId`, die Vorlage unverändert (Zeilen aller Tabellen gleich); derselbe Titel noch einmal → `SlugVergeben` ohne neue Zeile; unbekannte und nicht sichtbare Vorlage → `VorlageUnbekannt` (byte-gleiche Antwort); der Schritt der Info scheitert (Haken) → in keiner Tabelle eine Zeile, kein Kreis; Schemawächter: eine zusätzliche Tabelle mit `BoardId` ohne Eintrag macht ihn rot. Ersetzte Provider: Uhr, Verteiler.
+**Regeln für I0075–I0082, I0137, I0149** (Prüfpunkte im Review): (1) Wer Spalten oder Spaltenverweise ändert, sperrt die Boardzeile `UPDLOCK, ROWLOCK`; (2) Eintrag in `Boardteile` mit Grund; (3) Kopierschritt im Repository des Besitzers als eine Anweisung, Verweise auf Spalten über die Abbildung; (4) Akzeptanzzeile „Kopie trägt die Einstellung“; (5) entfällt: nur Administratoren duplizieren, sie dürfen jeden Teil lesen.
+
+**Erster Test** (Integration gegen SQL Server, Uhr und aufzeichnender Verteiler ersetzt): Vorlage „Vorlage Projekt“ mit vier Spalten (eine entfernt), Info „Regeln“, Transkriptwert „aus“, fünf Aufgaben, `jb` und `ab` berechtigt; `mi` (Administratorin der Vorlage) dupliziert mit „Projekt Alpha“ → `Dupliziert`, Slug `projekt-alpha`, drei aktive Spalten in der Reihenfolge der Vorlage mit neuen Ids, Info „Regeln“ mit Version 1, Transkriptwert „aus“ von `mi`, eigener Kreis `eigen`/`projekt-alpha` mit `Letzte = 0`, kein `Platz`, keine Aufgabe, `mi` als einziger Administrator, ein `board.dupliziert` mit `vorlageBoardId`, die Vorlage unverändert (Zeilen aller Tabellen gleich); derselbe Titel noch einmal → `SlugVergeben` ohne neue Zeile; unbekannte und nicht sichtbare Vorlage → `VorlageUnbekannt` (byte-gleiche Antwort); der Schritt der Info scheitert (Haken) → in keiner Tabelle eine Zeile, kein Kreis; `tk` und `jb` (sichtbar, nicht Administrator) → `RechtFehlt` ohne neue Zeile in irgendeiner Tabelle; Superadmin → `Dupliziert`; Schemawächter: eine zusätzliche Tabelle mit `BoardId` ohne Eintrag macht ihn rot. Ersetzte Provider: Uhr, Verteiler.
 
 Betrieb: kein eigener Start, keine Konfiguration; Fehlerpfad: Datenbankfehler `500` mit Protokollzeile ([X00004](Aspekte/X00004-fehlerbehandlung.md)), nie ein halbes Board; Körper höchstens 2 KiB (`413`, auch ohne `Content-Length`).
