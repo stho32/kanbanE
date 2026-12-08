@@ -1,6 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
+namespace KanbanE.AcceptanceTests.Testfaelle.Ereignisse;
 
 // R00107 K13 (I0238, B1062): `strom.geoeffnet` und `strom.beendet` nennen den Zugang und beim Key die keyId, nie ein Geheimnis.
 [TestFixture]

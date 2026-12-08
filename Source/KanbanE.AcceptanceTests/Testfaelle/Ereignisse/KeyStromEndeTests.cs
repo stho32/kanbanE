@@ -1,6 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
+namespace KanbanE.AcceptanceTests.Testfaelle.Ereignisse;
 
 // R00107 K3–K8 (I0238, F0056): der offene Key-Strom endet mit dem Ausweis — Widerruf, gelöschter Benutzer und neues Passwort am nächsten Herzschlag
 // ohne Schlussrahmen, Rechteentzug sofort mit `zugriff.beendet`. Der Takt kommt aus dem Start (1 s bzw. 30 s), gewartet wird auf Rahmen und Ende.

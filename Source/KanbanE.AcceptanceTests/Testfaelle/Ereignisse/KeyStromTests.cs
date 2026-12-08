@@ -1,6 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
+namespace KanbanE.AcceptanceTests.Testfaelle.Ereignisse;
 
 // R00107 K1 (I0238, B1061): der Ereignisstrom öffnet mit Key und liefert dieselben Rahmen wie die Sitzung. Herzschlag 1 s, damit auf Herzschläge
 // gewartet wird statt auf eine feste Pause.

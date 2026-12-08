@@ -1,6 +1,6 @@
 using KanbanE.AcceptanceTests.Testsprache.Keys;
 
-namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
+namespace KanbanE.AcceptanceTests.Testfaelle.Ereignisse;
 
 // R00107 K9–K12 (I0238, B1064): dieselbe 401 für jeden falschen Ausweis, Reihenfolge Ausweis → Passwortpflicht → Sichtbarkeit, gemeinsame Plätze.
 [TestFixture]
