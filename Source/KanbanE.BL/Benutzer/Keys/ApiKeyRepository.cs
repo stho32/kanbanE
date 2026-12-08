@@ -34,12 +34,16 @@ public sealed class ApiKeyRepository
         """;
 
     private const string LiesIdentitaet = """
-        SELECT b.Id, b.Anmeldename, p.Kuerzel, b.IstSuperadmin, p.Id, k.KeyId, b.MussPasswortAendern
+        SELECT b.Id, b.Anmeldename, p.Kuerzel, b.IstSuperadmin, p.Id, k.KeyId, b.MussPasswortAendern,
+               CASE
+                   WHEN k.WiderrufenAm IS NULL
+                   THEN 0
+                   ELSE 1
+               END AS IstWiderrufen
           FROM dbo.ApiKey k
           JOIN dbo.Benutzer b ON b.Id = k.BenutzerId
           JOIN dbo.Person p ON p.Id = b.PersonId
          WHERE k.SchluesselHash = CAST(@Hash AS CHAR(64))
-           AND k.WiderrufenAm IS NULL
            AND b.GeloeschtAm IS NULL;
         """;
 
@@ -48,6 +52,21 @@ public sealed class ApiKeyRepository
            SET WiderrufenAm = @WiderrufenAm
          WHERE BenutzerId   = @BenutzerId
            AND WiderrufenAm IS NULL;
+        """;
+
+    private const string WiderrufeEigenenAktiven = """
+        UPDATE dbo.ApiKey
+           SET WiderrufenAm = @WiderrufenAm
+         WHERE KeyId        = @KeyId
+           AND BenutzerId   = @BenutzerId
+           AND WiderrufenAm IS NULL;
+        """;
+
+    private const string ZaehleEigenen = """
+        SELECT COUNT(*)
+          FROM dbo.ApiKey
+         WHERE KeyId      = @KeyId
+           AND BenutzerId = @BenutzerId;
         """;
 
     private readonly string _verbindungszeichenfolge;
@@ -86,12 +105,37 @@ public sealed class ApiKeyRepository
         return new Keyliste(zeilen);
     }
 
-    internal async Task<Keybenutzer?> FindeAktivenBenutzerAsync(string hash, CancellationToken ct)
+    internal async Task<Keybenutzer?> FindeBenutzerZumKeyAsync(string hash, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@Hash", hash)];
         var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(LiesIdentitaet, parameter, AlsKeybenutzer, ct), ct);
         return zeilen.SingleOrDefault();
+    }
+
+    // Eigentum steht im WHERE des Statements: kein Lesen vor dem Schreiben, kein Fenster für einen fremden Key (ADR-0062).
+    internal async Task<Widerrufsversuch> WiderrufeEinenAsync(int benutzerId, Guid keyId, DateTimeOffset zeitpunkt, CancellationToken ct)
+    {
+        Abfrageparameter[] widerruf = [new("@KeyId", keyId), new("@BenutzerId", benutzerId), new("@WiderrufenAm", zeitpunkt)];
+        Abfrageparameter[] eigener = [new("@KeyId", keyId), new("@BenutzerId", benutzerId)];
+        return await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, async verbindung =>
+        {
+            var geaendert = await verbindung.FuehreAusAsync(WiderrufeEigenenAktiven, widerruf, ct);
+            var hatWiderrufen = geaendert == 1;
+            if (hatWiderrufen)
+            {
+                return Widerrufsversuch.Widerrufen;
+            }
+
+            var gefunden = await verbindung.LiesAsync(ZaehleEigenen, eigener, leser => leser.GetInt32(0), ct);
+            var istEigenerKey = gefunden.Single() == 1;
+            if (istEigenerKey)
+            {
+                return Widerrufsversuch.SchonWiderrufen;
+            }
+
+            return Widerrufsversuch.Unbekannt;
+        }, ct);
     }
 
     // Die Zeilen bleiben: die Liste zeigt widerrufene Keys weiter, nur die Auflösung kennt sie nicht mehr (ADR-0043).
@@ -149,5 +193,5 @@ public sealed class ApiKeyRepository
 
     private static Keybenutzer AlsKeybenutzer(SqlDataReader leser) =>
         new(leser.GetInt32(0), leser.GetString(1), leser.GetString(2), leser.GetBoolean(3), leser.GetInt32(4),
-            leser.GetGuid(5), leser.GetBoolean(6));
+            leser.GetGuid(5), leser.GetBoolean(6), leser.GetInt32(7) == 1);
 }

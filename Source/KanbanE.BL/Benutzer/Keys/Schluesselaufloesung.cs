@@ -4,9 +4,10 @@ public sealed class Schluesselaufloesung
 {
     public const string FalscheForm = "key.form";
     public const string UnbekannterKey = "key.unbekannt";
+    public const string WiderrufenerKey = "key.widerrufen";
     private readonly Func<string, CancellationToken, Task<Keybenutzer?>> _findeBenutzer;
 
-    public Schluesselaufloesung(ApiKeyRepository repository) : this(repository.FindeAktivenBenutzerAsync)
+    public Schluesselaufloesung(ApiKeyRepository repository) : this(repository.FindeBenutzerZumKeyAsync)
     {
     }
 
@@ -28,6 +29,12 @@ public sealed class Schluesselaufloesung
         if (gefunden is null)
         {
             return new(null, UnbekannterKey);
+        }
+
+        var istWiderrufen = gefunden.IstWiderrufen;
+        if (istWiderrufen)
+        {
+            return new(null, WiderrufenerKey);
         }
 
         var benutzer = new AngemeldeterBenutzer(gefunden.Id, gefunden.Anmeldename, gefunden.Kuerzel, gefunden.IstSuperadmin,

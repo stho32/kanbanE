@@ -25,10 +25,10 @@ public sealed class ApiKeyRepositoryTests
         var ausgang = await repository.LegeAnAsync(benutzerId, key.Eintrag, key.Hash, Ct);
 
         Assert.That(ausgang, Is.EqualTo(Keyanlegeausgang.Angelegt));
-        var gefunden = await repository.FindeAktivenBenutzerAsync(key.Hash, Ct);
+        var gefunden = await repository.FindeBenutzerZumKeyAsync(key.Hash, Ct);
         Assert.That(gefunden?.Id, Is.EqualTo(benutzerId));
         Assert.That(gefunden?.KeyId, Is.EqualTo(key.Eintrag.Id));
-        Assert.That(await repository.FindeAktivenBenutzerAsync(new string('f', 64), Ct), Is.Null);
+        Assert.That(await repository.FindeBenutzerZumKeyAsync(new string('f', 64), Ct), Is.Null);
         Assert.That((await repository.LiesEigeneAsync(benutzerId, Ct)).Anzahl, Is.EqualTo(1));
         Assert.That((await repository.LiesEigeneAsync(benutzerId + 1, Ct)).Anzahl, Is.Zero);
         var vergeben = await LegeAnAsync(repository, benutzerId, "factory");
@@ -91,18 +91,20 @@ public sealed class ApiKeyRepositoryTests
     }
 
     [Test]
-    public async Task Wenn_ein_Key_widerrufen_ist_dann_loest_er_keinen_Benutzer_mehr_auf()
+    public async Task Wenn_ein_Key_widerrufen_ist_dann_meldet_die_Suche_ihn_als_widerrufen()
     {
         await using var datenbank = await MitSuperadminAsync();
         var (repository, benutzerId) = await RepositoryMitBenutzerAsync(datenbank);
         var key = Key("factory");
         await repository.LegeAnAsync(benutzerId, key.Eintrag, key.Hash, Ct);
-        Assert.That((await repository.FindeAktivenBenutzerAsync(key.Hash, Ct))?.Id, Is.EqualTo(benutzerId), "Kontrolle: vor dem Widerruf löst der Key auf.");
+        var vorDemWiderruf = await repository.FindeBenutzerZumKeyAsync(key.Hash, Ct);
+        Assert.That((vorDemWiderruf?.Id, vorDemWiderruf?.IstWiderrufen), Is.EqualTo((benutzerId, false)), "Kontrolle: vor dem Widerruf ist der Key aktiv.");
 
         await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge,
             $"UPDATE dbo.ApiKey SET WiderrufenAm = SYSDATETIMEOFFSET() WHERE KeyId = '{key.Eintrag.Id}'");
 
-        Assert.That(await repository.FindeAktivenBenutzerAsync(key.Hash, Ct), Is.Null);
+        var gefunden = await repository.FindeBenutzerZumKeyAsync(key.Hash, Ct);
+        Assert.That(gefunden?.IstWiderrufen, Is.True);
     }
 
     private static async Task<Testdatenbank> MitSuperadminAsync()

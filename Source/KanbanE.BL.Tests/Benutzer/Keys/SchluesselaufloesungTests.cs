@@ -35,13 +35,25 @@ public sealed class SchluesselaufloesungTests
     public async Task Wenn_der_Key_gefunden_wird_dann_enthaelt_seine_Identitaet_keinen_Sitzungswert()
     {
         var keyId = Guid.NewGuid();
-        var datenquelle = new ZaehlenderSuchweg(new Keybenutzer(8, "mi", "mi", false, 9, keyId, true));
+        var datenquelle = new ZaehlenderSuchweg(new Keybenutzer(8, "mi", "mi", false, 9, keyId, true, false));
         var aufloesung = new Schluesselaufloesung(datenquelle.FindeAsync);
 
         var ergebnis = await aufloesung.AufloesenAsync(Schluesselwert.StelleAus(new byte[32]), CancellationToken.None);
 
         var erwartet = new AngemeldeterBenutzer(8, "mi", "mi", false, "", true, 9, Zugangsart.Key, keyId);
         Assert.That(ergebnis, Is.EqualTo(new Keyaufloesung(erwartet, null)));
+        Assert.That(datenquelle.Hashes, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_der_Key_widerrufen_ist_dann_gibt_es_keinen_Benutzer_und_der_Grund_ist_key_widerrufen()
+    {
+        var datenquelle = new ZaehlenderSuchweg(new Keybenutzer(8, "mi", "mi", false, 9, Guid.NewGuid(), false, true));
+        var aufloesung = new Schluesselaufloesung(datenquelle.FindeAsync);
+
+        var ergebnis = await aufloesung.AufloesenAsync(Schluesselwert.StelleAus(new byte[32]), CancellationToken.None);
+
+        Assert.That(ergebnis, Is.EqualTo(new Keyaufloesung(null, "key.widerrufen")));
         Assert.That(datenquelle.Hashes, Has.Count.EqualTo(1));
     }
 
