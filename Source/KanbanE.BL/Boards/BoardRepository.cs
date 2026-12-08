@@ -29,6 +29,34 @@ internal sealed class BoardRepository
          WHERE Id = @BoardId;
         """;
 
+    private const string SperreTitel = """
+        SELECT Titel
+          FROM dbo.Board WITH (UPDLOCK, ROWLOCK)
+         WHERE Id = @BoardId
+           AND GeloeschtAm IS NULL;
+        """;
+
+    private const string SetzeTitel = """
+        UPDATE dbo.Board
+           SET Titel = @Titel,
+               GeaendertAm = @Jetzt,
+               GeaendertVonBenutzerId = @BenutzerId
+         WHERE Id = @BoardId;
+        """;
+
+    public async Task<string?> SperreTitelAsync(SqlTransaktion transaktion, int boardId, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BoardId", boardId)];
+        var titel = await transaktion.LiesAsync(SperreTitel, parameter, leser => leser.GetString(0), ct);
+        return titel.SingleOrDefault();
+    }
+
+    public Task<int> TitelSetzenAsync(SqlTransaktion transaktion, int boardId, string titel, int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@Titel", titel), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)];
+        return transaktion.FuehreAusAsync(SetzeTitel, parameter, ct);
+    }
+
     public Task<int> NummernkreisSetzenAsync(SqlTransaktion transaktion, int boardId, int kreisId, int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@KreisId", kreisId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)];
