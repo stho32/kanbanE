@@ -1432,3 +1432,9 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-08 | #31 | Entwicklertest | entwickler | bestanden | 30 min | claude · sonnet · Lauf 31-entwickler-3 |
 | 2026-12-08 | #83 | Detailplanung | entwickler | bestanden | 1 h 26 min | opencode · openai/gpt-6.2-sol · Lauf 83-entwickler-1 · 7,77 $ · Karte gesamt 8,80 $ |
 | 2026-12-08 | #30 | Entwicklertest | entwickler | bestanden | 37 min | opencode · openai/gpt-6.2-sol · Lauf 30-entwickler-3 · 1,27 $ · Karte gesamt 14,44 $ |
+| 2026-12-08 | #31 | Kennzahlen | — | — | 4 h 36 min | Läufe 13 (befund 1, bestanden 12) · Rollenzeit 4 h 59 min · Wartezeit 1 min · Nacharbeiten 0 · Kosten 3,38 $ · Durchlauf 4 h 36 min |
+| 2026-12-08 | #84 | Architektur | architekt | bestanden | 8 min | claude · sonnet · Lauf 84-architekt-1 |
+| 2026-12-08 | #84 | Detailplanung | planer | bestanden | 7 min | claude · opus · Lauf 84-planer-1 |
+| 2026-12-08 | #84 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 84-product-owner-1 |
+| 2026-12-08 | #84 | Detailplanung | architekt | bestanden | 1 min | claude · sonnet · Lauf 84-architekt-2 |
+| 2026-12-08 | #84 | Detailplanung | planer | bestanden | 2 min | claude · opus · Lauf 84-planer-2 |
