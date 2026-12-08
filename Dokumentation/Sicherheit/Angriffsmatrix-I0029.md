@@ -77,7 +77,7 @@ Aus dem Code begründet, nicht geprobt (Auftrag: kein Build). Der Weg `DELETE /a
 | C6 | Widerruf gegen Anlegen | M | 20 aktive; Widerruf eines; sofort `POST` „neuer“ | 201 (Obergrenze zählt aktive); danach wieder 20 aktive; bei 20 aktiven **und** Widerruf parallel zum Anlegen nie 21 aktive (Haken nach `ZaehleAktive`) | L1 | Muss (Grenze, I0028 D6 bleibt) | Anlegen trägt — Regression |
 | C7 | Name wieder anlegbar | M | factory widerrufen; `POST` „factory“; danach zwei Zeilen „factory“ in der Liste | 201 mit neuem Schlüssel; der **alte** Key 401, der **neue** 200; Liste: aktive zuerst, beide Zeilen mit eigener `id`; 409 `key.name-vergeben` nur gegen aktive | L2 | Muss (Index, Name nach Widerruf frei) | Index trägt, Weg fehlt |
 | C8 | Liste | M | 20 widerrufene + 1 aktiver; nur widerrufene | `GET` zeigt alle; Antwort ohne Schlüssel und Hash; Sortierung aktive zuerst | L2 | Sollte (Anzeige) | trägt |
-| C9 | Datenbank weg | M | Widerruf bei nicht erreichbarer Datenbank (Fehlerinjektion) | 503 (wie Nachbarwege), **nie 204**; nach Rückkehr der Datenbank lebt der Key noch und ein Wiederholen widerruft | L1 | Sollte (nur über Injektion) | Fehlerprotokoll trägt |
+| C9 | Datenbank weg | M | Widerruf bei nicht erreichbarer Datenbank (Fehlerinjektion) | 500 `server.fehler` (wie an jedem Weg; PO 2026-12-08), **nie 204**; nach Rückkehr der Datenbank lebt der Key noch und ein Wiederholen widerruft | L1 | Sollte (nur über Injektion) | Fehlerprotokoll trägt |
 
 ## D — Protokoll und Fehlerpfade
 
@@ -99,15 +99,17 @@ Aus dem Code begründet, nicht geprobt (Auftrag: kein Build). Der Weg `DELETE /a
 | E5 | Antwortfälle | M | Server antwortet 204 / 404 / 401 / 403 / 500 / Netz weg / Antwort nach dem Verlassen der Seite | 204: Liste neu, Zeile „widerrufen am …“ ohne Knopf, Ansage; 404: „Liste neu laden“, kein Erfolg angezeigt; 401: Sitzung abgelaufen; 403 (nur im Browser mit Key nicht erreichbar) / 5xx / Netz: „nicht bestätigt, Liste neu laden“; **nie** „widerrufen“ angezeigt ohne 204; späte Antwort ändert eine verlassene Ansicht nicht (Kennung wie `leseKennung`) | L4 | Muss (falscher Stand angezeigt: Nutzer glaubt, der Key sei tot) | fehlt |
 | E6 | Kein Klartext | M | Dialog, Liste, Fehler | kein Schlüssel im DOM, Dialog zeigt nie den Schlüssel; nach `pagehide` Dialog leer | L4 | Sollte (Bestand `verwirf`) | trägt |
 
-## Entscheidungen (mit Empfehlung) — an den PO
+## Entscheidungen — entschieden (PO, 2026-12-08)
 
-- **E1 — Antwort bei „eigener, schon widerrufener Key“**: ADR sagt 204. **Empfehlung: 204** (idempotent, kein Zustandswechsel, die Oberfläche zeigt nach einem Doppelklick keinen Fehler); die Alternative 404 verrät nichts Neues, kostet aber eine Fehlermeldung beim zweiten Fenster.
-- **E2 — Key an `DELETE` beim Fangweg**: heute 404 (Fangweg trägt `.AuchMitKey()`), nach dem Bau 403 (neuer Weg ohne `.AuchMitKey()`). **Empfehlung: 403 durch Vorgabe**, keine Aufzählung; Status bei anderen Methoden/Pfaden am Fangweg bleibt 404/405 und ändert nichts am Zustand (A9).
-- **E3 — Form der Id**: `Guid.TryParse` akzeptiert `N`, `B`, `P` und Leerraum. **Empfehlung: nur die Form `D` (`TryParseExact(..., "D")`), alles andere 404 `key.unbekannt`.** Eine Form je Weg, eine Oberfläche, kein Rand für Parser-Unterschiede (Sollte; ändert B3 nur beim eigenen Key).
-- **E4 — Pfad im Protokoll**: **Empfehlung: Pfadmuster `/api/wer/keys/{id}` in `Pfadfeld.Standard`** (eine Zeile wie bei den anderen Unterwegen); Pflicht, weil der Weg ein Eingabefeld im Pfad hat und die Fehlbedienung „Schlüssel statt Id“ den Klartext ins Protokoll bringt (A10, D3).
-- **E5 — Fenster einer in Arbeit befindlichen Anfrage**: ADR benennt es (Auflösung vor dem Commit, Anfrage läuft zu Ende). **Empfehlung: akzeptiert**; die Probe C1 prüft ab dem Commit, nicht davor.
-- **E6 — Ereignisstrom**: heute ohne Key erreichbar (403). **Empfehlung: nicht hier**; die Strom-Probe „Widerruf beendet den offenen Strom“ gehört in I0031/I0070 als Pflichtzeile.
-- **E7 — Superadmin-Notweg**: kein Einzelweg für Fremde (ADR). **Empfehlung: bleibt**; Benutzer löschen widerruft alle Keys, ein Notweg für den Superadmin-Key ist eine eigene Anforderung nach I0029 (ADR-0042 Frage 4).
+Alle sieben wie empfohlen entschieden (`AI-Team/po-entscheidungen.md`, #29 I0029).
+
+- **E1 — Antwort bei „eigener, schon widerrufener Key“ (entschieden, PO 2026-12-08)**: ADR sagt 204. **Empfehlung: 204** (idempotent, kein Zustandswechsel, die Oberfläche zeigt nach einem Doppelklick keinen Fehler); die Alternative 404 verrät nichts Neues, kostet aber eine Fehlermeldung beim zweiten Fenster.
+- **E2 — Key an `DELETE` beim Fangweg (entschieden, PO 2026-12-08)**: heute 404 (Fangweg trägt `.AuchMitKey()`), nach dem Bau 403 (neuer Weg ohne `.AuchMitKey()`). **Empfehlung: 403 durch Vorgabe**, keine Aufzählung; Status bei anderen Methoden/Pfaden am Fangweg bleibt 404/405 und ändert nichts am Zustand (A9).
+- **E3 — Form der Id (entschieden, PO 2026-12-08)**: `Guid.TryParse` akzeptiert `N`, `B`, `P` und Leerraum. **Empfehlung: nur die Form `D` (`TryParseExact(..., "D")`), alles andere 404 `key.unbekannt`.** Eine Form je Weg, eine Oberfläche, kein Rand für Parser-Unterschiede (Sollte; ändert B3 nur beim eigenen Key).
+- **E4 — Pfad im Protokoll (entschieden, PO 2026-12-08)**: **Empfehlung: Pfadmuster `/api/wer/keys/{id}` in `Pfadfeld.Standard`** (eine Zeile wie bei den anderen Unterwegen); Pflicht, weil der Weg ein Eingabefeld im Pfad hat und die Fehlbedienung „Schlüssel statt Id“ den Klartext ins Protokoll bringt (A10, D3).
+- **E5 — Fenster einer in Arbeit befindlichen Anfrage (entschieden, PO 2026-12-08)**: ADR benennt es (Auflösung vor dem Commit, Anfrage läuft zu Ende). **Empfehlung: akzeptiert**; die Probe C1 prüft ab dem Commit, nicht davor.
+- **E6 — Ereignisstrom (entschieden, PO 2026-12-08)**: heute ohne Key erreichbar (403). **Empfehlung: nicht hier**; die Strom-Probe „Widerruf beendet den offenen Strom“ gehört in I0031/I0070 als Pflichtzeile.
+- **E7 — Superadmin-Notweg (entschieden, PO 2026-12-08)**: kein Einzelweg für Fremde (ADR). **Empfehlung: bleibt**; Benutzer löschen widerruft alle Keys, ein Notweg für den Superadmin-Key ist eine eigene Anforderung nach I0029 (ADR-0042 Frage 4).
 
 ## Nicht abgedeckt
 

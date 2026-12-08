@@ -86,7 +86,7 @@ Verweis aus der Liste auf den Key **nur per `KeyId`** (Name ist Text und kann do
 
 - Komponente A00091: Widerruf einzeln als eingehende Schnittstelle; Auflösung mit Grund `key.widerrufen`; Invariante „kein Zwischenspeicher“; Datenhoheit unverändert (`dbo.ApiKey` allein bei `Benutzer/Keys`).
 - Der Abtasttest „jeder Weg ist anonym, nur Sitzung oder auch Key“ (ADR-0042) deckt den neuen Weg als „nur Sitzung“ ohne eine Zeile Code; die Beschreibung (`GET /api/openapi.json`) nennt ihn mit `security` der Sitzung.
-- Betrieb: kein neuer Start-, Gesundheits- oder Konfigurationsschritt; Fehlerpfad Datenbank nicht erreichbar ⇒ 503 wie bei den Nachbarwegen.
+- Betrieb: kein neuer Start-, Gesundheits- oder Konfigurationsschritt; Fehlerpfad Datenbank nicht erreichbar ⇒ 500 `server.fehler` wie an jedem Weg (PO 2026-12-08: 503 bleibt der Flut vorbehalten, Vision); die Zusagen „nie 204“ (der Widerruf ist dann nicht erfolgt) und „Wiederholen widerruft“ bleiben.
 - Oberfläche (`api-keys.js`, A00105): Spalte „Widerruf“ mit Knopf je aktiver Zeile (Name im Zugänglichkeitsnamen), Bestätigungsdialog, Zeilen „widerrufen“ ohne Knopf; Artboard D0005 muss um diese Zustände erweitert und vom product-owner freigegeben werden.
 - I0030 (zuletzt benutzt) und I0047 (Flut) dürfen keinen Zwischenspeicher einführen, der die Auflösung ersetzt; I0031/I0070 tragen die Strom-Probe (Frage 4).
 - **Akzeptierte Schwächen**: Anfragen, die ihre Auflösung vor dem Commit beendet haben, laufen zu Ende; die Liste widerrufener Keys wächst; `DELETE` löscht nicht.
@@ -100,13 +100,17 @@ Verweis aus der Liste auf den Key **nur per `KeyId`** (Name ist Text und kann do
 - *…weil* der Widerruf und das gleichzeitige Löschen des Benutzers den Zeitpunkt überschrieben. Gegenmittel: beide setzen `WiderrufenAm` nur dort, wo es `NULL` ist.
 - *…weil* die Zeile des Widerrufs den Namen im Protokoll preisgab. Gegenmittel: nur `keyId`; Marke-Test mit Namen wie bei I0028.
 
-## Fragen an den PO (mit Empfehlung)
+## Fragen an den PO — entschieden
 
-1. Darf der Superadmin fremde Keys einzeln widerrufen? Empfehlung: nein, nicht in dieser Karte; Benutzer löschen und Anmeldung entziehen widerrufen alle Keys, der Notweg widerruft die des Superadmin (eigene Anforderung nach I0029, ADR-0042 Frage 4); ein Einzelweg für Fremde wäre eine Zugriffsgrenze mehr ohne Bedarf.
-2. Bleibt ein Widerruf endgültig (kein „Wiederherstellen“)? Empfehlung: ja; einen neuen Key unter demselben Namen legt man an.
-3. Bleiben widerrufene Keys unbegrenzt in der Liste? Empfehlung: ja für jetzt; die Eigenaktion braucht eine Sitzung, I0047 begrenzt die Flut; Aufräumen oder Obergrenze der Anzeige ist ein Ausbau, wenn die Liste im Betrieb stört.
-4. Soll der Widerruf unter Passwortpflicht (nach „Passwort neu setzen“) erst nach dem Wechsel möglich sein? Empfehlung: ja (ADR-0045); der Wechsel ist ein Schritt, und der Notweg für Verdacht ist das Löschen des Benutzers.
-5. Bestätigungsdialog statt „Namen tippen“ oder sofortigem Widerruf? Empfehlung: Dialog (Frage 5 A).
+Alle fünf Fragen sind vom PO am 2026-12-08 gemäß Empfehlung entschieden (`AI-Team/po-entscheidungen.md`, Zeilen zu #29 I0029, Z. 303–316):
+
+1. Superadmin widerruft fremde Keys einzeln? **Nein**; auch der Superadmin bekommt 404 `key.unbekannt`, der Notweg ist eine eigene Anforderung nach I0029.
+2. Widerruf endgültig? **Ja**; der Weg zurück ist ein neuer Key unter demselben Namen.
+3. Widerrufene Keys unbegrenzt in der Liste? **Ja**, Aufräumen gehört nicht zu I0029 (Härtung bei I0047).
+4. Widerruf unter Passwortpflicht gesperrt? **Ja**, 403 `passwort.wechsel-erforderlich` vor jeder Prüfung der Kennung.
+5. Bestätigungsdialog? **Ja** (Abbrechen mit Fokus, Esc und Klick daneben brechen ab); kein Namentippen, kein Sofortwiderruf. Wortlaute: Artboard D0005 `#widerruf` (freigegeben).
+
+Zusätzlich entschieden (PO 2026-12-08): Datenbank nicht erreichbar ⇒ **500 `server.fehler`** statt 503 (Abweichung von der ersten Fassung dieser ADR); „nie 204“ und „Wiederholen widerruft“ bleiben. Matrix-Entscheidungen E1–E7 siehe `Dokumentation/Sicherheit/Angriffsmatrix-I0029.md`.
 
 ## Quellen / Bezuege
 
