@@ -32,6 +32,9 @@ internal sealed partial class Beschreibungspruefung
         antworten.Add(("POST", BeschreibungApi.Boardanlageweg), anlage);
         var board = BeschreibungApi.LiesJson(anlage);
         var slug = Text(board, "slug");
+        var kopierweg = BeschreibungApi.Boardkopierweg.Replace("{slug}", slug, StringComparison.Ordinal);
+        var kopie = await _api.SendeJsonAsync("POST", kopierweg, """{"titel":"Vertragskopie"}""", _sitzung);
+        antworten.Add(("POST", BeschreibungApi.Boardkopierweg), kopie);
         var spalte = board.GetProperty("spalten")[0].GetProperty("id").GetInt32();
         var aufgabe = await _api.SendeJsonAsync("POST", BeschreibungApi.Aufgabenweg, $$"""{"titel":"Probe","board":"{{slug}}"}""", _sitzung);
         antworten.Add(("POST", BeschreibungApi.Aufgabenweg), aufgabe);

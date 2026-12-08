@@ -47,7 +47,7 @@ internal static class Boardendpunkt
         return Beantworte(kontext, ergebnis);
     }
 
-    private static string? LiesTitel(byte[] inhalt)
+    internal static string? LiesTitel(byte[] inhalt)
     {
         using var dokument = Jsonanfrage.LiesObjekt(inhalt);
         if (dokument is null)
@@ -67,10 +67,13 @@ internal static class Boardendpunkt
         _ => throw new InvalidOperationException("Der Ausgang des Board-Anlegens ist unbekannt.")
     };
 
-    private static IResult AntworteMitVergebenerAdresse(HttpContext kontext, Boardanlageergebnis.SlugVergeben vergeben)
+    private static IResult AntworteMitVergebenerAdresse(HttpContext kontext, Boardanlageergebnis.SlugVergeben vergeben) =>
+        AdresskonfliktAntwort(kontext, vergeben.Slug);
+
+    internal static IResult AdresskonfliktAntwort(HttpContext kontext, string slug)
     {
         var grund = Abweisung.Merke(kontext, "board.adresse-vergeben").Fehler;
-        return Results.Conflict(new Adresskonflikt(grund, vergeben.Slug));
+        return Results.Conflict(new Adresskonflikt(grund, slug));
     }
 
     private static IResult AntworteMitBoard(Board board)
@@ -88,7 +91,7 @@ internal static class Boardendpunkt
         _ => throw new ArgumentOutOfRangeException(nameof(grund), grund, "Unbekannter Grund für einen ungültigen Board-Titel.")
     };
 
-    private sealed record Boardeingabe([property: JsonRequired] string Titel);
+    internal sealed record Boardeingabe([property: JsonRequired] string Titel);
 
-    private sealed record Adresskonflikt([property: JsonRequired] string Fehler, [property: JsonRequired] string Slug);
+    internal sealed record Adresskonflikt([property: JsonRequired] string Fehler, [property: JsonRequired] string Slug);
 }

@@ -165,6 +165,7 @@ internal static class Webanwendung
         Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz, TimeProvider.System));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);
         Boardendpunkt.Bilde(app, boardAnlegen);
+        Boardkopieendpunkt.Bilde(app, new KanbanE.BL.Boardkopie.BoardDuplizieren(konfiguration.Datenbank, TimeProvider.System, verteiler));
         var info = new BoardInfoLesen(konfiguration.Datenbank);
         BoardInfoEndpunkt.Bilde(app, info, new BoardInfoSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         Boardtitelendpunkt.Bilde(app, new BoardUmbenennen(konfiguration.Datenbank, TimeProvider.System, verteiler));

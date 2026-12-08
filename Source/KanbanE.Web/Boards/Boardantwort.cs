@@ -24,7 +24,12 @@ internal sealed class Boardantwort
     public static Boardantwort Aus(Board board)
     {
         var spalten = new List<Spaltenantwort>(board.Spalten.Spaltenanzahl);
-        var abschlussId = board.Spalten.Abschlussspalte.Id;
+        int? abschlussId = null;
+        var hatSpalten = board.Spalten.Spaltenanzahl > 0;
+        if (hatSpalten)
+        {
+            abschlussId = board.Spalten.Abschlussspalte.Id;
+        }
         foreach (var spalte in board.Spalten)
         {
             spalten.Add(new Spaltenantwort(spalte.Id, spalte.Name, spalte.Id == abschlussId));

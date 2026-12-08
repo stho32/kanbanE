@@ -69,6 +69,8 @@ internal sealed partial class FalscheMethode
     {
         var sitzungswege = Wege().Where(weg => weg.Text("zugangsgrenze") == "sitzung" || weg.Text("anonym") == "einrichtung").ToList();
         Assert.That(sitzungswege, Has.Count.GreaterThanOrEqualTo(20), "Positivkontrolle: Sitzungswege gelesen");
+        Assert.That(sitzungswege.Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}"),
+            Does.Contain("POST /api/boards/{slug}/kopien"));
         var befunde = new List<string>();
         foreach (var weg in sitzungswege)
         {

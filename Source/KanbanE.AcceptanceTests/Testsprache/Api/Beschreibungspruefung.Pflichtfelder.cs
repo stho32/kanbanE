@@ -526,6 +526,9 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("POST", ApiKeyApi.Keys), () => (ApiKeyApi.Keys, """{"name":"Vertragsprobe"}"""), [("name", Einzeilig)]);
             yield return new(("POST", BeschreibungApi.Boardanlageweg), () => (BeschreibungApi.Boardanlageweg, """{"titel":"Vertrag"}"""),
                 [("titel", Einzeilig)]);
+            yield return new(("POST", BeschreibungApi.Boardkopierweg),
+                () => (BeschreibungApi.Boardkopierweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"titel":"Vertragskopie"}"""),
+                [("titel", Einzeilig)]);
             yield return new(("PUT", BeschreibungApi.Infoweg),
                 () => (BeschreibungApi.Infoweg.Replace("{slug}", proben.Boardslug(), StringComparison.Ordinal), """{"text":"Probe"}"""),
                 [("text", Mehrzeilig)]);

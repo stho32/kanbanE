@@ -64,9 +64,10 @@ internal sealed class BoardApi(Testinstanz instanz)
         Assert.That(dokument.RootElement.GetProperty("titel").GetString(), Is.EqualTo(titel));
     }
 
-    public Task<Apiantwort> SendeKopieAsync(string slug, string rumpf, string? cookie, bool gestueckelt = false) =>
+    public Task<Apiantwort> SendeKopieAsync(string slug, string rumpf, string? cookie, bool gestueckelt = false,
+        string inhaltstyp = "application/json", string? autorisierung = null) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Post, $"/api/boards/{Uri.EscapeDataString(slug)}/kopien",
-            rumpf, "application/json", Cookie: cookie, Gestueckelt: gestueckelt));
+            rumpf, inhaltstyp, Cookie: cookie, Gestueckelt: gestueckelt, Autorisierung: autorisierung));
 
     public Task<Apiantwort> BewegeAsync(string slug, string? cookie, Guid aufgabe, int spalte, int? platz)
     {
@@ -81,6 +82,9 @@ internal sealed class BoardApi(Testinstanz instanz)
 
     public Task<Apiantwort> LiesInfoAsync(string slug, string? cookie) =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{Uri.EscapeDataString(slug)}/info", Cookie: cookie));
+
+    public Task<Apiantwort> LiesTranskriptwertAsync(string slug, string cookie) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{Uri.EscapeDataString(slug)}/transkripte", Cookie: cookie));
 
     public Task<Apiantwort> SetzeInfoAsync(string slug, string? cookie, string rumpf, string? inhaltstyp, bool gestueckelt, string? herkunft,
         string? abrufstelle) =>
