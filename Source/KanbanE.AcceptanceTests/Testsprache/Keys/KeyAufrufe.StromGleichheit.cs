@@ -65,7 +65,33 @@ internal sealed partial class KeyAufrufe
             Assert.That(antwort.Kopfzeilen, Has.None.StartWith("content-type: text/event-stream"), methode);
         }
 
+        foreach (var abrufstelle in new[] { "same-site", "cross-site" })
+        {
+            var fremd = await RufeAsync("GET", StromPfad, Factory, zusatzkoepfe: [new("Sec-Fetch-Site", abrufstelle)]);
+            ApiKeyApi.PruefeAbgewiesen(fremd, 403, "herkunft.unzulaessig");
+        }
+
+        var fremderOrigin = await RufeAsync("GET", StromPfad, Factory, herkunft: "https://boese.example");
+        ApiKeyApi.PruefeAbgewiesen(fremderOrigin, 403, "herkunft.unzulaessig");
+
         Assert.That(await ZustandAsync(), Is.EqualTo(zustand), "keine Abweisung ändert Zustand (Key-Zeilen, Sitzungen, Rechte)");
+    }
+
+    // I1: der Takt ist nur beim Start setzbar. Eine Anfrage, die einen kürzeren Takt verlangt, ändert ihn nicht (Takt 30 s: in fünf Sekunden kommt nichts).
+    public async Task DannLaesstSichDerTaktNichtVonAussenSetzenAsync()
+    {
+        foreach (var anhang in new[] { "&herzschlag=1", "&takt=1", "&herzschlag=1&takt=1" })
+        {
+            using var strom = await OeffneStromAsync(Factory, null, StromPfad + anhang);
+            var lesung = strom.LiesNaechstenAsync();
+            var erster = await Task.WhenAny(lesung, Task.Delay(TimeSpan.FromSeconds(5)));
+            Assert.That(erster, Is.Not.SameAs(lesung), $"{anhang}: der Takt bleibt der des Starts");
+            strom.Dispose();
+            await lesung.ContinueWith(_ => { }, TaskScheduler.Default);
+        }
+
+        var endpunkte = await RufeAsync("GET", "/api/endpunkte");
+        Assert.That(endpunkte.Inhalt, Does.Not.Contain("\"herzschlag\"").And.Not.Contain("\"takt\""), "die Endpunktliste kennt keinen Parameter für den Takt");
     }
 
     // K11, C1–C5: ein Key ohne Recht ist wie ein unbekanntes Board (404, dieselben Bytes), die Passwortpflicht kommt vor der Sichtbarkeit,

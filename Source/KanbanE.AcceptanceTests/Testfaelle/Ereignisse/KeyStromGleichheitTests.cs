@@ -27,4 +27,11 @@ public sealed class KeyStromGleichheitTests
         await using var keys = await KeyAufrufe.GegebenDieEingerichteteInstanzAsync(KeyAufrufe.Takt(1));
         await keys.DannTeilenKeyUndSitzungDieZehnPlaetzeAsync();
     }
+
+    [Test]
+    public async Task Wenn_eine_Anfrage_einen_kuerzeren_Takt_verlangt_dann_bleibt_der_Takt_der_des_Starts()
+    {
+        await using var keys = await KeyAufrufe.GegebenDieEingerichteteInstanzAsync(KeyAufrufe.Takt(30));
+        await keys.DannLaesstSichDerTaktNichtVonAussenSetzenAsync();
+    }
 }

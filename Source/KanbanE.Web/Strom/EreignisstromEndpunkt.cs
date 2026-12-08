@@ -20,7 +20,7 @@ internal sealed class EreignisstromEndpunkt(BoardInfoLesen info, Ausweispruefung
         Delegate oeffneStrom = OeffneAsync;
         app.MapGet(Route, oeffneStrom)
             .Beschreibe(Strommeldung.Beschreibung() + " Mit Sitzung oder mit einem API-Key im Kopf Authorization: Bearer; ein widerrufener Key beendet den Strom "
-                + "am nächsten Herzschlag.")
+                + "kurz nach dem Widerruf.")
             .Abfrage("board", "Adresse des Boards; genau einmal erforderlich.")
             .Produces<string>(200, "text/event-stream")
             .Fehler(400, "board.ungueltig").Fehler(401, "anmeldung.erforderlich")
