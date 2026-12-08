@@ -10,6 +10,7 @@ namespace KanbanE.AcceptanceTests.Testumgebung;
 internal sealed class Abfragenzaehler : IAsyncDisposable
 {
     private const string Fachlich = "%dbo.Aufgabe%";
+    private readonly string _textmuster;
 
     // Die Ereignisse der Sitzung kommen erst nach der Zustellfrist im Ziel an; deshalb schreibt `StandAsync` eine Marke in die Test-Datenbank und liest erst,
     // wenn die Marke da ist (ein Speicherbereich: alles davor ist dann auch da).
@@ -19,17 +20,19 @@ internal sealed class Abfragenzaehler : IAsyncDisposable
     private readonly string _testdatenbank;
     private readonly string _sitzung;
 
-    private Abfragenzaehler(string testdatenbankVerbindung, string datenbankname)
+    private Abfragenzaehler(string testdatenbankVerbindung, string datenbankname, string textmuster)
     {
+        _textmuster = textmuster;
         _testdatenbank = testdatenbankVerbindung;
         _datenbankname = datenbankname;
         _sitzung = datenbankname;
     }
 
-    public static async Task<Abfragenzaehler> StarteAsync(string testdatenbankVerbindung)
+    // `textmuster` ist ein LIKE-Muster auf den Text der Abfrage; Vorgabe sind die Aufgaben-Tabellen.
+    public static async Task<Abfragenzaehler> StarteAsync(string testdatenbankVerbindung, string textmuster = Fachlich)
     {
         var datenbankname = new SqlConnectionStringBuilder(testdatenbankVerbindung).InitialCatalog;
-        var zaehler = new Abfragenzaehler(testdatenbankVerbindung, datenbankname);
+        var zaehler = new Abfragenzaehler(testdatenbankVerbindung, datenbankname, textmuster);
         await zaehler.RaeumeVerwaisteSitzungenAsync();
         await zaehler.LegeSitzungAnAsync();
         return zaehler;
@@ -98,7 +101,7 @@ internal sealed class Abfragenzaehler : IAsyncDisposable
             """;
         befehl.Parameters.Add("@sitzung", SqlDbType.NVarChar, 128).Value = _sitzung;
         befehl.Parameters.Add("@marke", SqlDbType.NVarChar, 100).Value = marke;
-        befehl.Parameters.Add("@fachlich", SqlDbType.NVarChar, 100).Value = Fachlich;
+        befehl.Parameters.Add("@fachlich", SqlDbType.NVarChar, 100).Value = _textmuster;
         await using var leser = await befehl.ExecuteReaderAsync();
         await leser.ReadAsync();
         return (Convert.ToInt64(leser.GetValue(0)) > 0, Convert.ToInt64(leser.GetValue(1)));

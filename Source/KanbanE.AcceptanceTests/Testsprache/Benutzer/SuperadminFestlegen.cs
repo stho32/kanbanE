@@ -27,6 +27,10 @@ internal sealed class SuperadminFestlegen : IAsyncDisposable
 
     internal string Verbindungszeichenfolge => _datenbank.Verbindungszeichenfolge;
 
+    internal string Datenbankname => _datenbank.Name;
+
+    internal Testkonfiguration Konfiguration => _konfiguration;
+
     public IReadOnlyList<Apiantwort> AlleAntworten => _antworten.ToArray();
 
     public IReadOnlyList<string> AlleGesendetenInhalte => _gesendeteInhalte.ToArray();

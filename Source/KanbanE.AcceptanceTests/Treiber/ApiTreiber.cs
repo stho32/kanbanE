@@ -256,6 +256,22 @@ internal sealed class ApiTreiber
         return await antwort.ReadLineAsync(ende.Token);
     }
 
+    // Sendet den Kopf in zwei Teilen; `beiOffenemKopf` läuft, solange der Kopf noch nicht vollständig ist. Liefert die Statuszeile der Antwort.
+    public async Task<string?> SendeKopfInZweiTeilenAsync(Uri adresse, string pfad, Func<Task> beiOffenemKopf)
+    {
+        using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        using var tcp = new TcpClient();
+        await using var tls = await VerbindeTlsAsync(tcp, adresse, ende.Token);
+        var anfang = $"GET {pfad} HTTP/1.1\r\nHost: {adresse.Authority}\r\nConnection: close\r\n";
+        await tls.WriteAsync(Encoding.ASCII.GetBytes(anfang), ende.Token);
+        await tls.FlushAsync(ende.Token);
+        await beiOffenemKopf();
+        await tls.WriteAsync("\r\n"u8.ToArray(), ende.Token);
+        await tls.FlushAsync(ende.Token);
+        using var antwort = new StreamReader(tls);
+        return await antwort.ReadLineAsync(ende.Token);
+    }
+
     public async Task<string?> SendeErwartungVorRumpfAsync(Uri adresse, string pfad, string? autorisierung, string? cookie)
     {
         using var ende = new CancellationTokenSource(TimeSpan.FromSeconds(8));

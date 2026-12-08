@@ -65,6 +65,49 @@ public sealed class AblagegesundheitTests
     }
 
     [Test]
+    public async Task Wenn_der_ordner_haengt_dann_teilen_der_anonyme_weg_und_die_ansicht_des_superadmins_eine_einzige_untersuchung()
+    {
+        using var freigabe = new ManualResetEventSlim();
+        var uhr = new GestellteUhr(new DateTimeOffset(2026, 12, 8, 10, 0, 0, TimeSpan.Zero));
+        await using var welt = await Welt.StarteAsync(uhr);
+        await welt.LegeOrdnerFestAsync("a");
+        var vorher = welt.System.Aufloesungen;
+        welt.System.BeiAufloesung = () => freigabe.Wait(TimeSpan.FromSeconds(30));
+        try
+        {
+            var aufrufe = new List<Task>();
+            for (var abruf = 0; abruf < 6; abruf++)
+            {
+                aufrufe.Add(welt.Ablage.GesundheitAsync(CancellationToken.None));
+                aufrufe.Add(welt.Ablage.LiesAuskunftAsync(welt.Admin, CancellationToken.None));
+            }
+            await WarteBisAsync(() => welt.System.Aufloesungen > vorher);
+            for (var sekunden = 0; sekunden < 120 && !aufrufe.TrueForAll(aufruf => aufruf.IsCompleted); sekunden++)
+            {
+                uhr.Jetzt = uhr.Jetzt.AddSeconds(1);
+                await Task.Delay(20);
+            }
+            await Task.WhenAll(aufrufe).WaitAsync(TimeSpan.FromSeconds(10));
+
+            Assert.That(welt.System.Aufloesungen - vorher, Is.EqualTo(1));
+        }
+        finally
+        {
+            freigabe.Set();
+        }
+    }
+
+    private static async Task WarteBisAsync(Func<bool> bedingung)
+    {
+        var ende = DateTime.UtcNow.AddSeconds(5);
+        while (!bedingung() && DateTime.UtcNow < ende)
+        {
+            await Task.Delay(10);
+        }
+        Assert.That(bedingung(), Is.True, "Der Zustand trat nicht ein.");
+    }
+
+    [Test]
     public void Das_ergebnis_kennt_nur_die_drei_woerter_und_keinen_pfad()
     {
         Assert.That(Enum.GetNames<Ablagegesundheit>(), Is.EqualTo(new[] { "Offen", "Ok", "Fehler" }));
@@ -76,14 +119,14 @@ public sealed class AblagegesundheitTests
         private readonly AblageRepository _repository;
         private readonly AngemeldeterBenutzer _admin;
 
-        private Welt(Testdatenbank datenbank, AblageRepository repository, AngemeldeterBenutzer admin)
+        private Welt(Testdatenbank datenbank, AblageRepository repository, AngemeldeterBenutzer admin, TimeProvider uhr)
         {
             _datenbank = datenbank;
             _repository = repository;
             _admin = admin;
             Wurzel = Directory.CreateTempSubdirectory("kanbanE-ablagegesundheit-").FullName;
             System = new ZaehlendesDateisystem(new Ablagedateisystem());
-            Ablage = new Ablageordner(repository, new GeschuetzteOrte(OperatingSystem.IsWindows(), [], [], []), System, TimeProvider.System);
+            Ablage = new Ablageordner(repository, new GeschuetzteOrte(OperatingSystem.IsWindows(), [], [], []), System, uhr);
         }
 
         public string Wurzel { get; }
@@ -92,12 +135,14 @@ public sealed class AblagegesundheitTests
 
         public Ablageordner Ablage { get; }
 
-        public static async Task<Welt> StarteAsync()
+        public static async Task<Welt> StarteAsync(TimeProvider? uhr = null)
         {
             var datenbank = await BenutzerRepositoryTests.LeereDatenbankAsync();
             var (repository, admin) = await AblageordnerTests.BereiteVorAsync(datenbank.Verbindungszeichenfolge);
-            return new Welt(datenbank, repository, admin);
+            return new Welt(datenbank, repository, admin, uhr ?? TimeProvider.System);
         }
+
+        public AngemeldeterBenutzer Admin => _admin;
 
         public async Task<string> LegeOrdnerFestAsync(string name)
         {
@@ -125,12 +170,19 @@ public sealed class AblagegesundheitTests
     internal sealed class ZaehlendesDateisystem(IAblagedateisystem innen) : IAblagedateisystem
     {
         private int _zugriffe;
+        private int _aufloesungen;
 
         public int Zugriffe => Volatile.Read(ref _zugriffe);
+
+        public int Aufloesungen => Volatile.Read(ref _aufloesungen);
+
+        public Action? BeiAufloesung { get; set; }
 
         public string LoeseVerweiseAuf(string pfad)
         {
             Interlocked.Increment(ref _zugriffe);
+            Interlocked.Increment(ref _aufloesungen);
+            BeiAufloesung?.Invoke();
             return innen.LoeseVerweiseAuf(pfad);
         }
 

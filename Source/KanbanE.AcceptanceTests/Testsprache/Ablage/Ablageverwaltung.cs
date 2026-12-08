@@ -26,9 +26,9 @@ internal sealed class Ablageverwaltung : IAsyncDisposable
     public AblageApi Api => _api;
     public SuperadminFestlegen Einrichtung => _einrichtung;
 
-    public static async Task<Ablageverwaltung> GegebenEineEingerichteteInstanzAsync(string ordnername = "a")
+    public static async Task<Ablageverwaltung> GegebenEineEingerichteteInstanzAsync(string ordnername = "a", string? logStufe = null)
     {
-        var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync();
+        var einrichtung = await SuperadminFestlegen.GegebenEineLeereDatenbankAsync(logStufe);
         try
         {
             var sa = await EingerichteteInstanz.LegeNurSuperadminFestAsync(einrichtung.Instanz);

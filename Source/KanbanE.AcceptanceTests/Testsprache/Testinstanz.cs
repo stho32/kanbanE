@@ -112,6 +112,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task<string?> SendeNurKopfAsync(string pfad, string cookie, int inhaltslaenge, string methode = "POST") =>
         _apiTreiber.SendeNurKopfAsync(new Uri(Adresse), pfad, cookie, inhaltslaenge, methode);
 
+    public Task<string?> SendeKopfInZweiTeilenAsync(string pfad, Func<Task> beiOffenemKopf) =>
+        _apiTreiber.SendeKopfInZweiTeilenAsync(new Uri(Adresse), pfad, beiOffenemKopf);
+
     public Task<string?> SendeErwartungVorRumpfAsync(string pfad, string? autorisierung, string? cookie) =>
         _apiTreiber.SendeErwartungVorRumpfAsync(new Uri(Adresse), pfad, autorisierung, cookie);
 
