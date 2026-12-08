@@ -42,6 +42,8 @@ Das Zuordnen eines Boards zu einem globalen Nummernkreis (Superadmin) samt Liste
 
 - [ADR-0061](0061-boarduebergreifende-nummernkreise-praefix-fest-und-nie-wieder-frei-board-zeigt-per-id-auf-den-kreis-umstellen-wirkt-nur-auf-neue-aufgaben-eine-zaehlerzeile-je-kreis-anzeige-nach-art-pflegen-nur-superadmin-mit-sitzung.md) — Akzeptiert, 2026-12-08
 
+**Recht und Reihenfolge** (Abgleich mit der Angriffsmatrix 2026-12-08): `Instanzrecht.DarfNummernkreisePflegen` ist das Prädikat `IstSuperadmin ∧ Zugang = Sitzung`, zusätzlich fehlt `.AuchMitKey()`; ein Architekturtest sichert beides. Abweisung je Weg: Recht → Typ (415) → Größe (413) → JSON-Form (400) → Präfix-Form (400) → Existenz (404) → Gleichheit/Vergeben (200/409).
+
 ## Offene Fragen
 
 - Fragen 1–5 des ADR (Präfixform, Rückweg auf eigenen Kreis, Entfernen, Sammelzuordnung, Boardadministrator) — Empfehlungen gelten bis zur Antwort des PO.
@@ -49,7 +51,7 @@ Das Zuordnen eines Boards zu einem globalen Nummernkreis (Superadmin) samt Liste
 ## Notizen / Quellen
 
 **Ist** (main 6d770200): `Nummernkreis` (`Art` eigen|global, `UQ (Art, Kennung)`, `CK Letzte >= 0`), `Board.StandardNummernkreisId` `NOT NULL` mit FK, `UX_Aufgabe_Nummer`; ein Vergabeort; kein Weg für `global`; Anzeige immer `kreis#nummer`.
-**Soll**: eine Migration (nächste freie Nummer): `CK_Nummernkreis_Praefix` (nur `Art = 'global'`, BIN2, `^[A-Z][A-Z0-9]{1,7}$`) und `TR_Nummernkreis_Kennung_Fest` (AFTER UPDATE, wirft bei Änderung von Art oder Kennung); Ereignisart `board.nummernkreis-gesetzt` in der Liste der bekannten Schreibstellen (Architekturtest `R4_Ereigniswerte…`); `Nummernantwort(art, kreis, nummer, anzeige)` additiv, OpenAPI-Beschreibung ([A00062](A00062-api-beschreibung.md)).
+**Soll**: eine Migration (nächste freie Nummer): `CK_Nummernkreis_Praefix` (nur `Art = 'global'`, BIN2, `^[A-Z][A-Z0-9]{1,7}$`) und `TR_Nummernkreis_Kennung_Fest` (AFTER UPDATE, mengenbasiert, wirft nur bei echter Änderung von Art oder Kennung; Vergabe mit `OUTPUT … INTO` bleibt verträglich), `TR_Nummernkreis_Global_Bleibt` (AFTER DELETE für `Art = 'global'`, E5, vom PO bestätigt); Vergleich und Auflösung ordinal (BIN2, `DATALENGTH`), Auflösung nur unter `Art = 'global'`; Ereignisart `board.nummernkreis-gesetzt` in der Liste der bekannten Schreibstellen (Architekturtest `R4_Ereigniswerte…`); `Nummernantwort(art, kreis, nummer, anzeige)` additiv, OpenAPI-Beschreibung ([A00062](A00062-api-beschreibung.md)).
 
 Erster Test (Einheit): `Praefix.Pruefe` — `NUM`, `A1`, `AB12CD34` gültig; `num`, `N`, `1AB`, `NUM-1`, `N#M`, 9 Zeichen, leer ungültig; `Nummernanzeige.Aus(global, "NUM", 2)` → `NUM-2`, `(eigen, "einkauf", 2)` → `einkauf#2`. Ersetzte Provider: Repository (Test-Implementierung), Uhr.
 Integration gegen SQL Server und Akzeptanz: Durchsetzung des ADR (Mehr-Board-Zählertest, Umstellen ohne Folgen, Trigger, Rechte mit Key und `mi`). Betrieb: kein Start, keine Konfiguration; Fehlerpfad sind die Codes (`nummernkreis.*`) und Protokollzeilen `nummernkreis.angelegt`, `board.nummernkreis-gesetzt`; nie Titel oder Aufgabeninhalt im Protokoll.
