@@ -3,7 +3,7 @@ using Serilog;
 
 namespace KanbanE.BL.Ablage;
 
-public sealed class Ablageordner
+public sealed class Ablageordner : IAblagegesundheit
 {
     private const int HoechstzahlOrdner = 50;
 
@@ -28,6 +28,19 @@ public sealed class Ablageordner
     }
 
     public Task<string?> LiesAsync(CancellationToken ct = default) => _repository.LiesAsync(ct);
+
+    // Nur das Wort, nie der Pfad: der anonyme Weg nennt, ob die Ablage benutzbar ist (erreichbar und beschreibbar).
+    public async Task<Ablagegesundheit> GesundheitAsync(CancellationToken ct)
+    {
+        var zeilen = await _repository.LiesZeilenAsync(ct);
+        if (zeilen.Aktuelle is not { } aktuelle)
+        {
+            return Ablagegesundheit.Offen;
+        }
+
+        var zustand = await _zustand.LiesAsync(aktuelle, ct);
+        return zustand.Erreichbar && zustand.Schreibbar ? Ablagegesundheit.Ok : Ablagegesundheit.Fehler;
+    }
 
     public async Task<Ablageabfrage> LiesAuskunftAsync(AngemeldeterBenutzer benutzer, CancellationToken ct = default)
     {
