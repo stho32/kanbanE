@@ -91,7 +91,7 @@ Als `mi` möchte ich einen Key auf der Seite „Eigene API-Keys“ widerrufen un
 
 ## Nicht-funktionale Anforderungen
 
-- Sicherheit: neuer Schreibweg an einer Zugriffsgrenze; vor dem Bau entsteht `Dokumentation/Sicherheit/Angriffsmatrix-I0029.md` (security-reviewer) mit den Zeilen aus `.factory/laeufe/29-architekt-1.md` (Key an `DELETE`, Cookie und Key zugleich, fremd/unbekannt byte-gleich, Superadmin, CSRF, ohne Ausweis, Passwortpflicht, Körper, Wettläufe, Sofortwirkung, Marke, Name wieder frei, Datenbank weg — Bestand 500 `server.fehler`, nicht 503).
+- Sicherheit: neuer Schreibweg an einer Zugriffsgrenze; `Dokumentation/Sicherheit/Angriffsmatrix-I0029.md` (security-reviewer) liegt vor und deckt die Zeilen aus `.factory/laeufe/29-architekt-1.md` (Key an `DELETE`, Cookie und Key zugleich, fremd/unbekannt byte-gleich, Superadmin, CSRF, ohne Ausweis, Passwortpflicht, Körper, Wettläufe, Sofortwirkung, Marke, Name wieder frei, Datenbank weg — Bestand 500 `server.fehler`, nicht 503).
 - Datenmodell: Verweis auf den Key nur per `KeyId`, nie per Name (zwei Zeilen „factory“ sind möglich); keine Migration.
 - Arbeit begrenzt: genau eine Datenbankabfrage je Auflösung eines Keys, auch nach dem Widerruf (Zähler, nicht Wanduhr); der Widerruf selbst ein Statement, im Sonderfall „schon widerrufen oder nicht eigen“ genau eine zweite Abfrage.
 - Protokoll: nie Name, Schlüssel oder Hash (Leitplanke 11).
@@ -125,7 +125,7 @@ Schnitt nach ADR-0062, A00091, X00003:
 - Oberfläche: `Source/KanbanE.Web/wwwroot/api-keys.js` (+ `.css`).
 - Tests: `Source/KanbanE.BL.IntegrationTests/Benutzer/Keys/`, `Source/KanbanE.AcceptanceTests/Testfaelle/Keys/` (neue Testfälle Widerruf, `EigeneApiKeysImBrowserTests.cs`), `Testsprache/Keys/EigeneKeys.cs`.
 - Wireframe: [D0005](../Dokumentation/Wireframes/D0005.dc.html), Abschnitt „Widerruf“ — fehlt noch (gestalter, Freigabe product-owner), vor dem Bau von F0043.
-- Sicherheit: `Dokumentation/Sicherheit/Angriffsmatrix-I0029.md` — fehlt noch (security-reviewer), vor dem Bau.
+- Sicherheit: [Angriffsmatrix-I0029](../Dokumentation/Sicherheit/Angriffsmatrix-I0029.md) (security-reviewer, 47842bfb); ihre Zeilen gelten neben diesen Kriterien.
 
 ## Technische Überlegungen
 
@@ -176,7 +176,7 @@ Bis zur Antwort gilt jeweils die Empfehlung (WBS „Offene Fragen“, ADR-0062).
 - **product-owner** (4): Ist der Widerruf unter Passwortpflicht gesperrt? Empfehlung: ja (ADR-0045).
 - **product-owner** (5): Bestätigungsdialog statt „Namen tippen“ oder sofortigem Widerruf? Empfehlung: Dialog.
 - **product-owner** (mit dem Artboard): Wortlaute von Dialog, Ansage und Meldungen.
-- **security-reviewer** (Matrix): erwartete Antwort bei gültigem Cookie und gültigem Key zugleich am `DELETE` — die Anforderung legt sie nicht fest, der Bestand (B0388) entscheidet; die Matrix hält sie fest.
+- **security-reviewer** (Matrix C9): Datenbank nicht erreichbar — die Matrix erwartet 503 „wie Nachbarwege“, der Bestand (`Fehlerprotokoll`) antwortet an jedem Weg 500 `server.fehler`. Empfehlung: 500 wie Bestand (K6), „nie 204“ bleibt die Zusage; Cookie und Key zugleich regelt Matrix A5 (403).
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
 
