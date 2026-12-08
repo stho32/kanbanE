@@ -9,7 +9,7 @@ using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Dünner Adapter (A00099): nur mit Sitzung (kein .AuchMitKey() bis I0031, kein .AuchBeiPasswortpflicht()); Reihenfolge nach E1 der
+// Dünner Adapter (A00099): mit Sitzung oder Key (I0031, kein .AuchBeiPasswortpflicht()); Reihenfolge nach E1 der
 // Angriffsmatrix I0105: Kennungsform vor Inhaltstyp vor Größe vor Form vor Textregel, alles vor der Datenbank. Kein Weg ändert oder
 // löscht einen Kommentar. Das Protokoll nennt Aufgabe, Kommentar-Id und Länge, nie den Text.
 internal static class Kommentarendpunkt
@@ -31,7 +31,7 @@ internal static class Kommentarendpunkt
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | kommentar.leer | kommentar.zu-lang | kommentar.ungueltig")
             .Fehler(403, "recht.fehlt").Fehler(404, GrundNichtGefunden).Fehler(413, "anfrage.zu-gross")
             .Fehler(415, "anfrage.kein-json");
-        app.MapGet(Pfad, liesSeite)
+        app.MapGet(Pfad, liesSeite).AuchMitKey()
             .Beschreibe("Liest die Kommentare einer Aufgabe seitenweise: ohne frueher die neuesten limit (Vorgabe 50, 1–200) in Eingangsreihenfolge; "
                 + "frueher aus der Antwort liefert die Seite davor und fehlt auf der ältesten.")
             .Produces<Kommentarseitenantwort>().Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig").Fehler(404, GrundNichtGefunden);

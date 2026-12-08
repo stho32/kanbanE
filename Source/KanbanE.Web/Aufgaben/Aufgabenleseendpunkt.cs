@@ -7,7 +7,7 @@ using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Dünner Adapter: nur mit Sitzung (kein .AuchMitKey() bis I0031, kein .AuchBeiPasswortpflicht()); die Kennung kommt als Text,
+// Dünner Adapter: mit Sitzung oder Key (I0031, kein .AuchBeiPasswortpflicht()); die Kennung kommt als Text,
 // damit eine andere Form 400 statt 404 bekommt. Unbekannt und nicht sichtbar antworten mit derselben Konstante.
 // Das Protokoll nennt Benutzer, Aufgabe und Ergebnis, nie den Titel.
 internal static class Aufgabenleseendpunkt
@@ -20,7 +20,7 @@ internal static class Aufgabenleseendpunkt
     public static void Bilde(IEndpointRouteBuilder app, AufgabeLesen lesen)
     {
         Func<HttpContext, string, Task<IResult>> liesAufgabe = (kontext, guid) => LiesAsync(kontext, guid, lesen);
-        app.MapGet(Pfad, liesAufgabe).Beschreibe("Liest eine Aufgabe, die auf mindestens einem für den Benutzer sichtbaren Board liegt.")
+        app.MapGet(Pfad, liesAufgabe).AuchMitKey().Beschreibe("Liest eine Aufgabe, die auf mindestens einem für den Benutzer sichtbaren Board liegt.")
             .Produces<Aufgabenleseantwort>().Fehler(400, GrundUngueltig).Fehler(404, GrundNichtGefunden);
     }
 

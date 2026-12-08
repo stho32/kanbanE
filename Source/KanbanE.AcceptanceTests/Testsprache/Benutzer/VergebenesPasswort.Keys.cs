@@ -72,8 +72,10 @@ internal sealed partial class VergebenesPasswort
         var zweiterKey = await new ApiKeyApi(instanz).LegeAnAsync("zweiter", superadmin);
         Assert.That(zweiterKey.Status, Is.EqualTo(201), zweiterKey.Inhalt);
         var bearerOhnePflicht = $"Bearer {Textfeld(zweiterKey, "schluessel")}";
+        var schluessel = await _api.RufeAsync("GET", "/api/wer/keys", cookieUnterPflicht, bearerOhnePflicht);
+        Assert.That(PasswortpflichtApi.Fehler(schluessel), Is.EqualTo("anmeldung.sitzung-erforderlich"));
         var boards = await _api.RufeAsync("GET", "/api/boards", cookieUnterPflicht, bearerOhnePflicht);
-        Assert.That(PasswortpflichtApi.Fehler(boards), Is.EqualTo("anmeldung.sitzung-erforderlich"));
+        Assert.That(boards.Status, Is.EqualTo(200), "I0031: der Key ohne Pflicht liest mit dem Cookie unter der Pflicht daneben");
         var wer = await _api.WerAsync(cookieUnterPflicht, bearerOhnePflicht);
         Assert.That(wer.Status, Is.EqualTo(200));
         Assert.That(Textfeld(wer, "anmeldename"), Is.EqualTo("superadmin"));
@@ -84,7 +86,9 @@ internal sealed partial class VergebenesPasswort
         var suche = await _api.RufeAsync("GET", "/api/benutzer-suche?q=j", superadmin, _bearerVonMi);
         PasswortpflichtApi.PruefeGesperrt(suche, "Cookie sa + Key mi an der Suche");
         var ohneFreigabe = await _api.RufeAsync("GET", "/api/boards", superadmin, _bearerVonMi);
-        Assert.That(PasswortpflichtApi.Fehler(ohneFreigabe), Is.EqualTo("anmeldung.sitzung-erforderlich"));
+        PasswortpflichtApi.PruefeGesperrt(ohneFreigabe, "Cookie sa + Key mi an der Boardliste (I0031: Leseweg, nicht frei unter der Pflicht)");
+        var sitzungsweg = await _api.RufeAsync("GET", "/api/wer/keys", superadmin, _bearerVonMi);
+        Assert.That(PasswortpflichtApi.Fehler(sitzungsweg), Is.EqualTo("anmeldung.sitzung-erforderlich"));
 
         // Kaputter Kopf neben dem Cookie unter der Pflicht verrät die Pflicht nicht.
         foreach (var kopf in new[] { "", "Basic YTpi", "Bearer ", "Bearer kbe_" + new string('A', 43) })

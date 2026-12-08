@@ -16,7 +16,7 @@ internal static class BoardInfoEndpunkt
 
     public static void Bilde(IEndpointRouteBuilder app, BoardInfoLesen lesen, BoardInfoSetzen setzen)
     {
-        app.MapGet(Route, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen))
+        app.MapGet(Route, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).AuchMitKey()
             .Beschreibe("Liest den Info-Text eines sichtbaren Boards mit seiner Version.")
             .Produces<Infostand>().Fehler(404, "board.nicht-gefunden");
         app.MapPut(Route, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, setzen))

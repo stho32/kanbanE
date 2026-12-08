@@ -17,7 +17,8 @@ internal sealed partial class FalscheMethode
         Assert.That(BoardSlugs(await RufeAsync("GET", "/api/boards" + Alle, mi)), Is.EqualTo(new[] { "entwicklung" }));
         Assert.That((await RufeAsync("GET", "/api/boards/entwicklung", mi)).Status, Is.EqualTo(200));
         PruefeAbgewiesen(await RufeAsync("GET", "/api/boards/personal", mi), 404, "board.nicht-gefunden", "Board ohne Recht");
-        PruefeAbgewiesen(await RufeAsync("GET", "/api/boards", autorisierung: Bearer), 403, Sitzungskopf, "Sitzungsweg mit Key");
+        PruefeAbgewiesen(await RufeAsync("GET", "/api/wer/keys", autorisierung: Bearer), 403, Sitzungskopf, "Sitzungsweg mit Key");
+        Assert.That(BoardSlugs(await RufeAsync("GET", "/api/boards" + Alle, autorisierung: Bearer)), Is.EqualTo(new[] { "entwicklung" }), "Leseweg mit Key (I0031)");
     }
 
     public async Task DannIstFalscheMethodeAnBekanntemWegEin405MitAllowAsync()

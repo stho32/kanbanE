@@ -3,9 +3,11 @@ namespace KanbanE.AcceptanceTests.Testsprache.Api;
 
 internal sealed partial class FalscheMethode
 {
+    // Seit I0031 ist GET /api/boards ein Key-Weg; die Varianten stehen an echten Sitzungswegen (Angriffsmatrix I0031 B6, B7).
     private static readonly ImmutableArray<string> SitzungswegeInPfadvarianten =
     [
-        "/API/BOARDS", "/api/boards/", "/api/boards/.", "/api/./boards", "/api/x/../boards", "/api/%2e%2e/api/boards", "/api/board%73",
+        "/API/WER/KEYS", "/api/wer/keys/", "/api/wer/./keys", "/api/x/../wer/keys", "/api/%2e%2e/api/wer/keys", "/api/wer/key%73",
+        "/API/BOARDS/ENTWICKLUNG/RECHTE", "/api/boards/entwicklung/rechte/", "/api/boards/entwicklung/./rechte",
         "/API/Benutzer", "/api/benutzer/"
     ];
 
@@ -14,17 +16,40 @@ internal sealed partial class FalscheMethode
         "/api//boards", "/api/boards//", "/api/boards;x", "/api/boards%2F", "/api/boards/entwicklung/spalten/abc/karten"
     ];
 
-    public void DannSindGenauDieLesewegeUndDerFangwegFuerKeysGeoeffnet()
+    public void DannSindGenauDieFestenWegeUndDerFangwegFuerKeysGeoeffnet()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key").Select(weg => $"{weg.Text("methode")} {weg.Text("pfad")}");
         Assert.That(keyWege, Is.EquivalentTo(new[]
         {
             "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche", "GET /api/git-remotes", "GET /api/anwendungen", "GET /api/anwendungen/{kuerzel}",
             "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte",
+            // I0031 F0046: die sechs Lesewege der Boards und Aufgaben.
+            "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id:int}/karten", "GET /api/boards/{slug}/info",
+            "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
             "* /api/{**rest}"
         }));
         var jeder = Wege().Where(weg => weg.Text("methode") == "*").Select(weg => weg.Text("pfad"));
         Assert.That(jeder, Is.EqualTo(new[] { "/api/{**rest}" }), "der Fangweg ist der einzige Eintrag mit Methode *");
+    }
+
+    // E1 (Angriffsmatrix I0031): die Beschreibung sagt die Wahrheit — kein Weg zeigt auch-key und antwortet mit Key 403 „Sitzung erforderlich“ oder 401.
+    public async Task DannNimmtJederKeyWegDenKeyAnAsync()
+    {
+        var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
+        Assert.That(keyWege, Has.Count.EqualTo(15), "Positivkontrolle: 10 bisherige (ohne Fangweg: 9) und 6 Lesewege");
+        var befunde = new List<string>();
+        foreach (var weg in keyWege)
+        {
+            var pfad = Beispielpfad(weg.Text("pfad")!);
+            var antwort = await RufeAsync(weg.Text("methode")!, pfad, autorisierung: Bearer);
+            var istZugesperrt = antwort.Status == 401 || (antwort.Status == 403 && Fehlercode(antwort) == Sitzungskopf);
+            if (istZugesperrt)
+            {
+                befunde.Add($"{weg.Text("methode")} {pfad}: {antwort.Status} {antwort.Inhalt}");
+            }
+        }
+
+        Assert.That(befunde, Is.Empty, string.Join('\n', befunde));
     }
 
     // Jeder Weg mit zugangsgrenze=sitzung bleibt mit seiner eigenen Methode für Keys zu; ein falsch gewähltes Beispiel
@@ -62,9 +87,11 @@ internal sealed partial class FalscheMethode
         }
         foreach (var methode in new[] { "get", "Get" })
         {
-            var antwort = await RufeRohAsync(methode, "/api/boards", null, Bearer);
+            var antwort = await RufeRohAsync(methode, "/api/wer/keys", null, Bearer);
             Assert.That(antwort.Status, Is.EqualTo(403), methode);
             Assert.That(Fehler(antwort), Is.EqualTo(Sitzungskopf), methode);
+            var leseweg = await RufeRohAsync(methode, "/api/boards", null, Bearer);
+            Assert.That(leseweg.Status, Is.EqualTo(200), methode + ": die Methode gilt ohne Rücksicht auf Groß-/Kleinschreibung wie GET");
         }
         Pruefe405(await RufeRohAsync("DELETE", "/api/boards", null, Bearer, null, "X-HTTP-Method-Override: GET"), Allow("GET", "POST"), "DELETE mit Override GET");
     }

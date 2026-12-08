@@ -135,13 +135,18 @@ public sealed class AufgabeLesenTests
         {
             AufgabeLesen.DannWurdeAbgewiesen(await fall.WennGelesenWirdAsync(null, kennung), 401, "anmeldung.erforderlich");
             AufgabeLesen.DannWurdeAbgewiesen(await fall.WennGelesenWirdAsync("__Host-kanbanE-sitzung=kaputt", kennung), 401, "anmeldung.erforderlich");
-            AufgabeLesen.DannWurdeAbgewiesen(await fall.WennGelesenWirdAsync(null, kennung, key), 403, "anmeldung.sitzung-erforderlich");
             AufgabeLesen.DannWurdeAbgewiesen(await fall.WennGelesenWirdAsync(mi, kennung, "Bearer kE_erfunden"), 401, "anmeldung.erforderlich");
             AufgabeLesen.DannWurdeAbgewiesen(await fall.WennGelesenWirdAsync(pflicht, kennung), 403, "passwort.wechsel-erforderlich");
         }
 
         Assert.That(await fall.BestandAsync(), Is.EqualTo(bestand));
         Assert.That(fall.Lesezeilen(), Is.Empty, "keine Abweisung erreicht den Leseweg");
+        foreach (var kennung in kennungen)
+        {
+            AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennGelesenWirdAsync(null, kennung, key), await fall.WennGelesenWirdAsync(mi, kennung),
+                $"I0031: Leseweg mit Key wie mit der Sitzung ({kennung})");
+        }
+
         AufgabeLesen.DannIstGelesen(await fall.WennGelesenWirdAsync(mi, fall.Login.ToString()));
     }
 
