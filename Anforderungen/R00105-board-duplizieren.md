@@ -8,7 +8,7 @@ datum: 2026-12-08
 
 ## Beschreibung
 
-Wer ein Board sieht, legt daraus ein neues Board mit derselben Struktur an: dieselben aktiven Spalten in derselben Reihenfolge, derselbe Info-Text und dieselbe Einstellung „Transkripte erfassen“ — ohne Aufgaben, ohne die Rechte anderer, ohne Verlauf, mit eigenem Nummernkreis ab 1 und dem Aufrufer als einzigem Administrator. So wird eine Boardvorlage ein gewöhnliches Board, das man dupliziert; das Original bleibt unberührt.
+Wer ein Board administriert (oder der Superadmin), legt daraus ein neues Board mit derselben Struktur an: dieselben aktiven Spalten in derselben Reihenfolge, derselbe Info-Text und dieselbe Einstellung „Transkripte erfassen“ — ohne Aufgaben, ohne die Rechte anderer, ohne Verlauf, mit eigenem Nummernkreis ab 1 und dem Aufrufer als einzigem Administrator. So wird eine Boardvorlage ein gewöhnliches Board, das man dupliziert; das Original bleibt unberührt.
 
 Zahlt ein auf: [Vision](R00000-vision.md) — Ziel 2 (Rechte je Board) und Zielgruppe „Board-Administratoren richten ihre Boards selbst ein“; Auftrag „Duplizieren kopiert die Struktur ohne Aufgaben … eine Boardvorlage ist ein gewöhnliches Board, das man dupliziert. Wer dupliziert, ist Administrator der Kopie; Rechte anderer werden nicht kopiert.“
 
@@ -55,14 +55,14 @@ Als `mi`, die für jedes neue Projekt dieselben Spalten und Arbeitsregeln brauch
 
 ### US-2
 
-**Wer die Vorlage sieht, darf sie duplizieren**
+**Nur ein Administrator darf duplizieren**
 
-Als `jb`, der „Vorlage Projekt“ nur sehen darf, möchte ich mir daraus trotzdem ein eigenes Board anlegen, damit eine Vorlage für alle nutzbar ist, ohne dass jeder ihr Administrator sein muss.
+Als `mi`, die ihre Vorlage pflegt, möchte ich, dass nur Administratoren eines Boards es duplizieren können, damit niemand ohne Recht eine Kopie meiner Einstellungen anlegt.
 
 **Szenario: Eingeladen**
 - **Gegeben** `jb` ist auf „Vorlage Projekt“ eingeladen
 - **Wenn** er es als „Projekt Beta“ dupliziert
-- **Dann** gibt es `projekt-beta` mit den Spalten der Vorlage, `jb` ist dort einziger Administrator, und auf „Vorlage Projekt“ ist er weiter nur eingeladen
+- **Dann** wird er abgewiesen (403 `recht.fehlt`), es entsteht kein Board, und `jb` ist auf „Vorlage Projekt“ weiter nur eingeladen
 
 **Szenario: Fremdes Board**
 - **Gegeben** `ab` hat kein Recht auf „Vorlage Projekt“
@@ -137,7 +137,7 @@ Als `mi`, die mit der Tastatur an einem schmalen Bildschirm arbeitet, möchte ic
 - Die Kopie trägt die aktiven Spalten der Vorlage (Name, Reihenfolge), den Info-Text und einen gesetzten Wert „Transkripte erfassen“; nichts davon ist mit der Vorlage verknüpft.
 - Die Kopie trägt nie Aufgaben, Plätze, Rechte anderer, Nutzungsdaten, Historie, entfernte Spalten oder die Zuordnung der Vorlage zu einem globalen Nummernkreis.
 - Die Kopie bekommt einen eigenen Nummernkreis mit der Kennung ihres Slugs ab 1; der Aufrufer ist ihr einziger Administrator.
-- Duplizieren darf, wer die Vorlage sieht (jede Stufe, Superadmin), nur mit Sitzung; wer sie nicht sieht, bekommt dieselbe Antwort wie für ein unbekanntes Board.
+- Duplizieren darf, wer Administrator der Vorlage ist, und der Superadmin, nur mit Sitzung; wer sie sieht, aber nicht Administrator ist, bekommt 403 `recht.fehlt`; wer sie nicht sieht, bekommt dieselbe Antwort wie für ein unbekanntes Board (404).
 - Titel und Adresse folgen der Regel des Anlegens; die Adresse wird aus dem Titel abgeleitet; eine belegte Adresse wird abgewiesen.
 - Duplizieren ist eine Transaktion: entweder entsteht die ganze Kopie oder nichts; die Kopie trägt einen Stand der Vorlage aus einem Guss.
 - In der Historie der Kopie steht genau ein Ereignis `board.dupliziert` mit Titel und Vorlage; die Vorlage bekommt kein Ereignis.
@@ -159,12 +159,12 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 - [ ] Gegeben „Vorlage Projekt“ und sein Lesen samt Spalten, Aufgaben, Rechten, Info und Historie vor dem Duplizieren, wenn `mi` es dupliziert, dann ist dasselbe Lesen danach byte-gleich, und die Historie der Vorlage hat keinen neuen Eintrag. (Akzeptanztest über den API-Treiber)
 - [ ] Gegeben die Vorlage hat zusätzlich die entfernte Spalte „Alt“ zwischen „Arbeit“ und „Fertig“ (heute nur in der Testwelt herstellbar, über die API ab I0075), wenn `mi` sie dupliziert, dann hat die Kopie genau „Eingang“, „Arbeit“, „Fertig“, und die Abbildung der Spalten kennt „Alt“ nicht. (Integrationstest gegen SQL Server)
 - [ ] Gegeben die Vorlage hat keinen Info-Text und keinen gesetzten Wert „Transkripte erfassen“, wenn `mi` sie dupliziert, dann hat die Kopie keinen Info-Text, und „Transkripte erfassen“ folgt dort der Vorgabe der Instanz. (Integrationstest gegen SQL Server)
-- [ ] Gegeben „Vorlage Projekt“, wenn dupliziert wird, dann gilt diese Rechte-Matrix: `mi` (Administratorin), `tk` (bearbeiten), `jb` (eingeladen) und der Superadmin ohne Recht → 201, und der Aufrufer ist einziger Administrator der Kopie; `ab` (kein Recht) → 404 `board.nicht-gefunden` mit demselben Rumpf wie ein unbekannter Slug; ohne Sitzung → 401 `anmeldung.erforderlich`; API-Key von `mi`, auch mit Cookie daneben → 403 `anmeldung.sitzung-erforderlich`; in jedem abgewiesenen Fall entsteht kein Board. (Akzeptanztest über den API-Treiber, alle Zeilen — die Zeilen `tk`/`jb` hängen an Frage 1 an den PO)
+- [ ] Gegeben „Vorlage Projekt“, wenn dupliziert wird, dann gilt diese Rechte-Matrix: `mi` (Administratorin) und der Superadmin ohne Recht → 201, und der Aufrufer ist einziger Administrator der Kopie; `tk` (bearbeiten) und `jb` (eingeladen) → 403 `recht.fehlt`; `ab` (kein Recht) → 404 `board.nicht-gefunden` mit demselben Rumpf wie ein unbekannter Slug; ohne Sitzung → 401 `anmeldung.erforderlich`; API-Key von `mi`, auch mit Cookie daneben → 403 `anmeldung.sitzung-erforderlich`; in jedem abgewiesenen Fall entsteht kein Board. (Akzeptanztest über den API-Treiber, alle Zeilen)
 - [ ] Gegeben die Sitzung von `mi`, wenn der Titel „ “ (nur Leerzeichen), 101 Codepunkte, „🚀“ oder „Projekt⏎Alpha“ (mit Zeilenumbruch) ist, dann 400 `board.titel-leer`, `board.titel-zu-lang`, `board.titel-ohne-adresse` bzw. `board.titel-ungueltig`, und es entsteht kein Board; 100 Codepunkte → 201; „ Projekt Alpha “ wird als „Projekt Alpha“ gespeichert. (Test des Interactors; Akzeptanztest für die Abbildung auf die Codes)
 - [ ] Gegeben es gibt `projekt-alpha` schon, wenn `mi` „Vorlage Projekt“ als „Projekt Alpha“ dupliziert, dann 409 `board.adresse-vergeben`, und es entstehen weder Board noch Kreis noch Spalte; zweimal hintereinander mit demselben neuen Titel → erst 201, dann 409. (Akzeptanztest über den API-Treiber)
 - [ ] Gegeben die Sitzung von `mi`, wenn sie einen Körper von 2049 Byte (2 KiB + 1) mit `Content-Length` bzw. chunked sendet, dann je 413 `anfrage.zu-gross`; ein gültiger Körper von genau 2048 Byte (mit Leerraum aufgefüllt) → 201; ein Titel „a“ + 99 × „🚀“ (100 Codepunkte) als `\uXXXX`-Paare kodiert ist 12 + 1 + 99 × 12 = 1201 Byte lang und wird angenommen; anderer Inhaltstyp → 415 `anfrage.kein-json`; `{}` und `{"titel":5}` → 400 `anfrage.ungueltig`; in keinem dieser Fälle entsteht ein Board. (Akzeptanztest über den API-Treiber)
 - [ ] Gegeben das Kopieren des Info-Texts scheitert (Haken im Test), wenn `mi` „Vorlage Projekt“ als „Projekt Alpha“ dupliziert, dann gibt es in keiner Tabelle eine Zeile der Kopie (Board, Kreis, Spalte, Recht, Ereignis), und ein zweiter Versuch mit „Projekt Alpha“ gelingt. (Integrationstest gegen SQL Server)
-- [ ] Gegeben `mi` dupliziert und hält die Sperre der Vorlage (Haken nach dem Spaltenschritt), wenn der Superadmin gleichzeitig „Vorlage Projekt“ einem globalen Nummernkreis zuordnet (ein Schreiber, der die Boardzeile sperrt), dann wartet die Zuordnung bis zum Ende des Duplizierens, danach ist sie gesetzt, die Kopie hat trotzdem ihren eigenen Kreis `projekt-alpha`, und ein Leser der Vorlage bekommt seine Antwort ohne zu warten; ein zwischen Aufruf und Sperre entzogenes Recht von `jb` führt zu 404, eine gelöschte Vorlage ebenso. (Integrationstest gegen SQL Server, deterministisch über den Haken, nicht über Threads mit Barrier)
+- [ ] Gegeben `mi` dupliziert und hält die Sperre der Vorlage (Haken nach dem Spaltenschritt), wenn der Superadmin gleichzeitig „Vorlage Projekt“ einem globalen Nummernkreis zuordnet (ein Schreiber, der die Boardzeile sperrt), dann wartet die Zuordnung bis zum Ende des Duplizierens, danach ist sie gesetzt, die Kopie hat trotzdem ihren eigenen Kreis `projekt-alpha`, und ein Leser der Vorlage bekommt seine Antwort ohne zu warten; ein zwischen Aufruf und Sperre ganz entzogenes Recht des Aufrufers führt zu 404, eine gelöschte Vorlage ebenso; ein zwischen Aufruf und Sperre auf „eingeladen“ herabgestuftes Administratorrecht führt zu 403 `recht.fehlt`; in keinem dieser Fälle entsteht ein Board. (Integrationstest gegen SQL Server, deterministisch über den Haken, nicht über Threads mit Barrier)
 - [ ] Gegeben `mi` dupliziert als „Projekt Alpha“, wenn die Historie der Kopie gelesen wird, dann steht dort genau ein Ereignis `board.dupliziert` mit Titel „Projekt Alpha“, der Vorlage (per Id), `mi` als Handelnde und der Zeit der Uhr; offene Ströme der Vorlage bekommen nichts. (Integrationstest gegen SQL Server)
 - [ ] Gegeben die migrierte Datenbank, wenn der Schemawächter läuft, dann steht jede Tabelle mit `BoardId` oder Fremdschlüssel auf `dbo.Board` in `Boardteile` als kopiert oder nicht kopiert mit Grund; eine zusätzliche Tabelle `BoardProbe(BoardId)` ohne Eintrag → rot mit Tabellenname; eine zusätzliche Spalte an `dbo.Spalte`, die der Spaltenschritt nicht kopiert und nicht ausdrücklich ersetzt → rot. (Integrationstest gegen die Testdatenbank, Mutanten im Test)
 - [ ] Gegeben eine Vorlage mit Zeilen in jeder kopierten Tabelle, wenn sie dupliziert wird, dann hat die Kopie je kopierter Tabelle gleich viele Zeilen mit gleichen Werten (ohne Schlüssel, Audit, abgebildete Verweise) und in jeder nicht kopierten Tabelle keine Zeile. (Integrationstest — Kopierprobe; Allquantor über `Boardteile`)
@@ -177,7 +177,7 @@ Vorgeschlagene Testebene je Kriterium in Klammern; die endgültige Ebene nennt d
 - [ ] Gegeben `mi` hat „Vorlage Projekt“ geöffnet, wenn sie im Umschalter „Duplizieren …“ wählt und den vorgeschlagenen Titel „Vorlage Projekt (Kopie)“ bestätigt, dann ist `#/board/vorlage-projekt-kopie` mit „Eingang“, „Arbeit“, „Fertig“ und ohne Karten geöffnet, und der Umschalter nennt die Kopie. (Browser-Test — Kriteriumssatz im Browser)
 - [ ] Gegeben der Dialog ist offen, wenn er erscheint, dann ist der Vorschlag „<Titel der Vorlage> (Kopie)“ markiert und auf 100 Codepunkte gekürzt (Vorlage mit 100 Codepunkten → Vorschlag mit 100 Codepunkten), und der Dialog nennt, was übernommen wird (Spalten, Info-Text, Einstellungen) und was nicht (Aufgaben, Rechte, Verlauf). (Browser-Test, Wortlaut nach Artboard)
 - [ ] Gegeben `vorlage-projekt-kopie` gibt es schon, wenn `mi` den Vorschlag bestätigt, dann bleibt der Dialog offen, Eingabe und Fokus bleiben im Feld, und die Meldung nennt `vorlage-projekt-kopie`; leerer Titel, 101 Zeichen, „🚀“ → je derselbe Text wie beim Anlegen am Feld; 404, 413, 415, 5xx und Netzfehler → je ihre Meldung, 5xx und Netz mit „Erneut versuchen“; bei verzögerter Antwort zeigt der Dialog „lädt“, und ein zweites Bestätigen sendet nicht noch einmal. (Test des Moduls mit verzögertem Fake; abgetastet über alle Fehlercodes des Wegs in der API-Beschreibung)
-- [ ] Gegeben ein geöffnetes Board, wenn `mi`, `tk`, `jb` oder der Superadmin den Umschalter öffnen, dann steht dort „Duplizieren …“ und öffnet den Dialog für dieses Board; ohne geöffnetes Board fehlt der Eintrag; Abbrechen und Escape schließen ohne Anfrage, und der Fokus kehrt zum Auslöser zurück. (Browser-Test)
+- [ ] Gegeben ein geöffnetes Board, wenn `mi` (Administratorin) oder der Superadmin den Umschalter öffnen, dann steht dort „Duplizieren …“ und öffnet den Dialog für dieses Board; für `tk` (bearbeiten) und `jb` (eingeladen) fehlt der Eintrag, ebenso ohne geöffnetes Board; Abbrechen und Escape schließen ohne Anfrage, und der Fokus kehrt zum Auslöser zurück. (Browser-Test)
 - [ ] Gegeben `mi` hat „Einrichten · Allgemein“ von „Vorlage Projekt“ geöffnet, wenn sie „Board duplizieren …“ wählt, dann öffnet sich derselbe Dialog für „Vorlage Projekt“. (Browser-Test; braucht I0083 F0049 auf `main`)
 - [ ] Gegeben eine Vorlage mit dem Titel `<img src=x onerror="window.__x=1">`, wenn Dialog, Vorschlag und das neue Board ihn zeigen, dann erscheint er überall als Text, und `window.__x` bleibt undefiniert. (Browser-Test)
 - [ ] Gegeben ein Fenster von 320 px, wenn `mi` den Dialog nur per Tastatur öffnet, den Titel ändert und bestätigt, dann gelingt das ohne waagerechtes Scrollen, Meldungen werden angesagt, und der Fokus steht danach im neuen Board, nie auf `BODY`. (Browser-Test)
@@ -191,7 +191,7 @@ Server: neues Topic `Source/KanbanE.BL/Boardkopie/` (Interactor `BoardDupliziere
 1. **Duplizieren** (eine Transaktion)
    - 1.1 Titel prüfen (`Boardtitelpruefung.Pruefe`) — vor jedem Lesen der Vorlage.
    - 1.2 Kopierer sperren und auf aktiv prüfen.
-   - 1.3 Boardzeile der Vorlage mit `UPDLOCK, ROWLOCK` lesen; nicht sichtbar, unbekannt oder gelöscht → `VorlageUnbekannt`.
+   - 1.3 Boardzeile der Vorlage mit `UPDLOCK, ROWLOCK` lesen; nicht sichtbar, unbekannt oder gelöscht → `VorlageUnbekannt`; sichtbar, aber Aufrufer weder Administrator noch Superadmin → `KeinAdministrator`.
    - 1.4 Eigener Kreis, Board (`UQ_Board_Slug` → `SlugVergeben`), Spalten samt Abbildung, Info, Transkriptwert, Administratorrecht, Ereignis `board.dupliziert` — in der Reihenfolge von `Boardteile`.
    - 1.5 Commit, danach Verteiler.
 2. **Weg**: Sitzung (Vorgabe, kein Key) → Typ, Größe, Form → Interactor → `201` mit `Location`.
@@ -221,7 +221,7 @@ Server: neues Topic `Source/KanbanE.BL/Boardkopie/` (Interactor `BoardDupliziere
 | B1041 Testfall „Duplizieren im Browser“ | Browserkontext → Befund |
 
 - `BoardDuplizieren` (Interactor, Integration) — `AusfuehrenAsync(benutzer, vorlageSlug, rohtitel, ct)` → `Kopierergebnis`.
-- `Kopierergebnis` (geschlossene Wertfamilie) — `Dupliziert(slug, …)`, `TitelAbgewiesen(grund)`, `SlugVergeben`, `VorlageUnbekannt`, `OhneZugang`.
+- `Kopierergebnis` (geschlossene Wertfamilie) — `Dupliziert(slug, …)`, `TitelAbgewiesen(grund)`, `SlugVergeben`, `VorlageUnbekannt`, `KeinAdministrator`, `OhneZugang`.
 - `Boardteile` (benannte, geordnete Liste) — je Boardtabelle ein Eintrag „kopiert“ (Schritt, Spaltenliste) oder „nicht kopiert“ (Grund).
 - `Spaltenabbildung` (benannte Collection, immutable) — alte → neue Spalten-Id.
 - `BoardRepository.SpaltenKopierenAsync`, `BoardInfoRepository.KopierenAsync`, `TranskripterfassungRepository.WertKopierenAsync`, `EreignisRepository.BoardDupliziertAnhaengenAsync` (Operation/Ressourcenzugriff, je eine Anweisung).
@@ -253,10 +253,10 @@ Nach Skill `test-pyramide`; jeder neue Test war einmal rot (vorher-Stand oder Mu
 - Blockiert: nichts; I0076–I0081, I0137, I0149 tragen ab hier die Zeile „Kopie trägt die Einstellung“ und brauchen `Boardteile` (F0050) auf `main`, sobald sie gebaut werden.
 
 ## Offene Fragen
-- **Widerspruch zum Auftrag** (Frage 1 an den product-owner): Der Auftrag (`Dokumentation/Auftrag/kanbanE-auftrag.md`, Abschnitt Rechte) sagt „Nur ein Administrator des Boards darf … das Board umbenennen, duplizieren, archivieren und löschen“; ADR-0066 empfiehlt „Sehen genügt“ (eine Vorlage für alle). Bis zur Antwort gilt die Empfehlung. Entscheidet der PO „nur Administrator“, ändern sich nur die Zeilen `tk`/`jb` der Rechte-Matrix (→ 403 `recht.fehlt`), US-2 Szenario „Eingeladen“ und der Eintrag im Umschalter (nur für Administratoren).
-- Info-Text mitkopieren (Frage 2): Empfehlung ja — gilt.
-- Duplizieren mit API-Key (Frage 3): Empfehlung nein — gilt.
-- Globalen Nummernkreis der Vorlage übernehmen (Frage 4): Empfehlung nein, eigener Kreis ab 1 — gilt.
+- ~~Widerspruch zum Auftrag (Frage 1)~~ — **erledigt** (product-owner 2026-12-08, `AI-Team/po-entscheidungen.md`): nur ein Administrator des Boards und der Superadmin duplizieren, wie der Auftrag sagt; Eingeladene und Bearbeiter → 403 `recht.fehlt`, nicht sichtbar → 404. Eingearbeitet in Beschreibung, US-2, Funktionale Anforderungen, Rechte-Matrix und Umschalter-Kriterium.
+- Info-Text mitkopieren (Frage 2): **entschieden** ja (product-owner 2026-12-08).
+- Duplizieren mit API-Key (Frage 3): **entschieden** nein, 403 `anmeldung.sitzung-erforderlich` (product-owner 2026-12-08).
+- Globalen Nummernkreis der Vorlage übernehmen (Frage 4): **entschieden** nein, eigener Kreis ab 1; die Zuordnung nimmt nur der Superadmin nachträglich vor (product-owner 2026-12-08).
 - Größe: 100 Spalten ist Annahme, bis I0075 die Obergrenze festlegt.
 
 ## Manuelle Vorbereitungstätigkeiten
@@ -267,7 +267,7 @@ Nach Skill `test-pyramide`; jeder neue Test war einmal rot (vorher-Stand oder Mu
 
 ## Warum löst diese Anforderung das Problem? (Pflicht)
 
-In kanbanD legte man ein neues Projekt an, indem man die Board-Datei einer Vorlage kopierte; in kanbanE liegt ein Board in mehreren Tabellen, und von Hand nachgebaute Spalten und Regeln weichen von der Vorlage ab. Wenn ein Aufruf die Struktur einer sichtbaren Vorlage in einer Transaktion in ein neues Board kopiert, das nur dem Aufrufer gehört, dann startet jedes neue Projekt mit denselben Spalten und Arbeitsregeln, ohne fremde Aufgaben oder Rechte zu erben und ohne halbe Kopien. Weil jeder künftige Board-Teil über `Boardteile` und den Wächter erzwungen seinen Kopierschritt mitbringt, bleibt das Duplizieren vollständig, wenn Spalteneinstellungen, Klassen, Termine oder Fever-Einstellungen dazukommen — der Fehler „die Kopie hat die Zielspalte nicht“ fällt im Bau auf, nicht drei Wochen später beim Nutzer.
+In kanbanD legte man ein neues Projekt an, indem man die Board-Datei einer Vorlage kopierte; in kanbanE liegt ein Board in mehreren Tabellen, und von Hand nachgebaute Spalten und Regeln weichen von der Vorlage ab. Wenn ein Aufruf die Struktur einer Vorlage, die der Aufrufer administriert, in einer Transaktion in ein neues Board kopiert, das nur dem Aufrufer gehört, dann startet jedes neue Projekt mit denselben Spalten und Arbeitsregeln, ohne fremde Aufgaben oder Rechte zu erben und ohne halbe Kopien. Weil jeder künftige Board-Teil über `Boardteile` und den Wächter erzwungen seinen Kopierschritt mitbringt, bleibt das Duplizieren vollständig, wenn Spalteneinstellungen, Klassen, Termine oder Fever-Einstellungen dazukommen — der Fehler „die Kopie hat die Zielspalte nicht“ fällt im Bau auf, nicht drei Wochen später beim Nutzer.
 
 ## Missing-Docs
 - keine
