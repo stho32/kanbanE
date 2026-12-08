@@ -88,6 +88,7 @@ public class ArchitekturTests
     [TestCase("AufgabeLabel", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("Klasse", "Klassenvorgabe/KlassenRepository.cs")]
     [TestCase("AufgabeHerkunft", "Aufgaben/AufgabenRepository.cs")]
+    [TestCase("AufgabeFortschritt", "Aufgaben/Fortschritt/FortschrittRepository.cs")]
     [TestCase("AufgabeEreignis", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Spaltenwechsel", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Transkriptvorgabe", "Transkripterfassung/TranskripterfassungRepository.cs")]
