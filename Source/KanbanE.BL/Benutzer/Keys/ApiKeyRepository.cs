@@ -37,7 +37,7 @@ public sealed class ApiKeyRepository
          ORDER BY k.WiderrufenAm, k.AngelegtAm DESC, k.Id DESC;
         """;
 
-    private const string LiesIdentitaet = """
+    private const string LiesIdentitaetKopf = """
         SELECT b.Id, b.Anmeldename, p.Kuerzel, b.IstSuperadmin, p.Id, k.KeyId, b.MussPasswortAendern,
                CASE
                    WHEN k.WiderrufenAm IS NULL
@@ -48,8 +48,16 @@ public sealed class ApiKeyRepository
           FROM dbo.ApiKey k
           JOIN dbo.Benutzer b ON b.Id = k.BenutzerId
           JOIN dbo.Person p ON p.Id = b.PersonId
-         WHERE k.SchluesselHash = CAST(@Hash AS CHAR(64))
-           AND b.GeloeschtAm IS NULL;
+         WHERE b.GeloeschtAm IS NULL
+
+        """;
+
+    private const string LiesIdentitaet = LiesIdentitaetKopf + """
+           AND k.SchluesselHash = CAST(@Hash AS CHAR(64));
+        """;
+
+    private const string LiesIdentitaetZurKeyId = LiesIdentitaetKopf + """
+           AND k.KeyId = @KeyId;
         """;
 
     private const string WiderrufeAktiveDesBenutzers = """
@@ -127,6 +135,14 @@ public sealed class ApiKeyRepository
         Abfrageparameter[] parameter = [new("@Hash", hash)];
         var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(LiesIdentitaet, parameter, AlsKeybenutzer, ct), ct);
+        return zeilen.SingleOrDefault();
+    }
+
+    internal async Task<Keybenutzer?> FindeBenutzerZurKeyIdAsync(Guid keyId, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@KeyId", keyId)];
+        var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(LiesIdentitaetZurKeyId, parameter, AlsKeybenutzer, ct), ct);
         return zeilen.SingleOrDefault();
     }
 

@@ -167,6 +167,70 @@ public sealed class SchluesselaufloesungTests
         Assert.That(datenquelle.Hashes, Has.Count.EqualTo(1));
     }
 
+    [Test]
+    public async Task Wenn_ein_offener_Strom_den_Key_prueft_dann_liefert_die_Pruefung_den_Benutzer_und_vermerkt_nie()
+    {
+        var uhr = new GestellteUhr(Minute.AddSeconds(5));
+        var datenquelle = new ZaehlendeNutzung();
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.LiesNachKeyIdAsync, datenquelle.MerkeAsync, uhr, Logger.None);
+
+        for (var takt = 0; takt < 3; takt++)
+        {
+            var benutzer = await aufloesung.PruefeAsync(datenquelle.KeyId, CancellationToken.None);
+            Assert.That(benutzer?.KeyId, Is.EqualTo(datenquelle.KeyId), $"Prüfung {takt + 1}");
+            Assert.That(benutzer?.Zugang, Is.EqualTo(Zugangsart.Key));
+        }
+
+        Assert.That(datenquelle.LesungenNachKeyId, Is.EqualTo(3), "genau eine Abfrage je Prüfung");
+        Assert.That(datenquelle.Vermerke, Is.Empty, "die Prüfung vermerkt nie eine Nutzung");
+
+        var geoeffnet = await aufloesung.AufloesenAsync(GueltigerSchluessel, CancellationToken.None);
+        Assert.That(geoeffnet.Benutzer, Is.Not.Null);
+        Assert.That(datenquelle.Vermerke, Has.Count.EqualTo(1), "Positivkontrolle: eine Auflösung vermerkt einmal");
+    }
+
+    [TestCase("widerrufen")]
+    [TestCase("unbekannt")]
+    public async Task Wenn_der_Key_widerrufen_oder_unbekannt_ist_dann_liefert_die_Pruefung_keinen_Benutzer(string fall)
+    {
+        var datenquelle = new ZaehlendeNutzung { Bekannt = fall != "unbekannt", Widerrufen = fall == "widerrufen" };
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.LiesNachKeyIdAsync, datenquelle.MerkeAsync,
+            new GestellteUhr(Minute), Logger.None);
+
+        var benutzer = await aufloesung.PruefeAsync(datenquelle.KeyId, CancellationToken.None);
+
+        Assert.That(benutzer, Is.Null);
+        Assert.That(datenquelle.Vermerke, Is.Empty);
+    }
+
+    [Test]
+    public async Task Wenn_der_Key_zwischen_zwei_Pruefungen_widerrufen_wird_dann_wirkt_es_bei_der_zweiten()
+    {
+        var datenquelle = new ZaehlendeNutzung();
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.LiesNachKeyIdAsync, datenquelle.MerkeAsync,
+            new GestellteUhr(Minute), Logger.None);
+
+        var vorher = await aufloesung.PruefeAsync(datenquelle.KeyId, CancellationToken.None);
+        datenquelle.Widerrufen = true;
+        var nachher = await aufloesung.PruefeAsync(datenquelle.KeyId, CancellationToken.None);
+
+        Assert.That(vorher, Is.Not.Null);
+        Assert.That(nachher, Is.Null, "kein Zwischenspeicher: der Widerruf gilt sofort");
+        Assert.That(datenquelle.LesungenNachKeyId, Is.EqualTo(2));
+    }
+
+    [Test]
+    public async Task Wenn_die_Pruefung_die_Passwortpflicht_liest_dann_traegt_der_Benutzer_sie()
+    {
+        var datenquelle = new ZaehlendeNutzung { MussPasswortAendern = true };
+        var aufloesung = new Schluesselaufloesung(datenquelle.LiesAsync, datenquelle.LiesNachKeyIdAsync, datenquelle.MerkeAsync,
+            new GestellteUhr(Minute), Logger.None);
+
+        var benutzer = await aufloesung.PruefeAsync(datenquelle.KeyId, CancellationToken.None);
+
+        Assert.That(benutzer?.MussPasswortAendern, Is.True);
+    }
+
     private static Schluesselaufloesung OhneNutzung(ZaehlenderSuchweg datenquelle) =>
         new(datenquelle.FindeAsync, (_, _, _, _) => Task.CompletedTask, new GestellteUhr(Minute), Logger.None);
 
@@ -186,8 +250,10 @@ public sealed class SchluesselaufloesungTests
         public Guid KeyId { get; } = Guid.NewGuid();
         public int PersonId { get; } = 9;
         public bool Bekannt { get; init; } = true;
-        public bool Widerrufen { get; init; }
+        public bool Widerrufen { get; set; }
+        public bool MussPasswortAendern { get; init; }
         public int Lesungen { get; private set; }
+        public int LesungenNachKeyId { get; private set; }
         public List<(Guid KeyId, DateTimeOffset Minute, int PersonId)> Vermerke { get; } = [];
 
         public Task<Keybenutzer?> LiesAsync(string hash, CancellationToken ct)
@@ -198,7 +264,7 @@ public sealed class SchluesselaufloesungTests
                 return Task.FromResult<Keybenutzer?>(null);
             }
 
-            var identitaet = new Keybenutzer(8, "mi", "mi", false, PersonId, KeyId, false, Widerrufen);
+            var identitaet = new Keybenutzer(8, "mi", "mi", false, PersonId, KeyId, MussPasswortAendern, Widerrufen);
             if (Vermerke.Count == 0)
             {
                 return Task.FromResult<Keybenutzer?>(identitaet);
@@ -206,6 +272,20 @@ public sealed class SchluesselaufloesungTests
 
             var letzter = Vermerke[^1];
             return Task.FromResult<Keybenutzer?>(identitaet with { ZuletztBenutztAm = letzter.Minute, ZuletztAlsPersonId = letzter.PersonId });
+        }
+
+        public async Task<Keybenutzer?> LiesNachKeyIdAsync(Guid keyId, CancellationToken ct)
+        {
+            var vorher = Lesungen;
+            var gefunden = await LiesAsync("", ct);
+            Lesungen = vorher;
+            LesungenNachKeyId++;
+            if (keyId != KeyId)
+            {
+                return null;
+            }
+
+            return gefunden;
         }
 
         public Task MerkeAsync(Guid keyId, DateTimeOffset minute, int personId, CancellationToken ct)

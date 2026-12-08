@@ -9,19 +9,29 @@ public sealed class Schluesselaufloesung
     public const string WiderrufenerKey = "key.widerrufen";
     private static readonly TimeSpan Vermerkfrist = TimeSpan.FromSeconds(ApiKeyRepository.VermerkfristInSekunden);
     private readonly Func<string, CancellationToken, Task<Keybenutzer?>> _findeBenutzer;
+    private readonly Func<Guid, CancellationToken, Task<Keybenutzer?>> _findeNachKeyId;
     private readonly Func<Guid, DateTimeOffset, int, CancellationToken, Task> _merkeNutzung;
     private readonly TimeProvider _uhr;
     private readonly ILogger _protokoll;
 
     public Schluesselaufloesung(ApiKeyRepository repository, TimeProvider uhr, ILogger protokoll)
-        : this(repository.FindeBenutzerZumKeyAsync, repository.VermerkeNutzungAsync, uhr, protokoll)
+        : this(repository.FindeBenutzerZumKeyAsync, repository.FindeBenutzerZurKeyIdAsync, repository.VermerkeNutzungAsync, uhr, protokoll)
     {
     }
 
     internal Schluesselaufloesung(Func<string, CancellationToken, Task<Keybenutzer?>> findeBenutzer,
         Func<Guid, DateTimeOffset, int, CancellationToken, Task> merkeNutzung, TimeProvider uhr, ILogger protokoll)
+        : this(findeBenutzer, (_, _) => throw new InvalidOperationException("Diese Auflösung kennt keine Prüfung nach KeyId."),
+            merkeNutzung, uhr, protokoll)
+    {
+    }
+
+    internal Schluesselaufloesung(Func<string, CancellationToken, Task<Keybenutzer?>> findeBenutzer,
+        Func<Guid, CancellationToken, Task<Keybenutzer?>> findeNachKeyId,
+        Func<Guid, DateTimeOffset, int, CancellationToken, Task> merkeNutzung, TimeProvider uhr, ILogger protokoll)
     {
         _findeBenutzer = findeBenutzer;
+        _findeNachKeyId = findeNachKeyId;
         _merkeNutzung = merkeNutzung;
         _uhr = uhr;
         _protokoll = protokoll;
@@ -49,10 +59,29 @@ public sealed class Schluesselaufloesung
         }
 
         await VermerkeWennNoetigAsync(gefunden, ct);
-        var benutzer = new AngemeldeterBenutzer(gefunden.Id, gefunden.Anmeldename, gefunden.Kuerzel, gefunden.IstSuperadmin,
-            "", gefunden.MussPasswortAendern, gefunden.PersonId, Zugangsart.Key, gefunden.KeyId);
-        return new(benutzer, null);
+        return new(AlsAngemeldeterBenutzer(gefunden), null);
     }
+
+    // Für einen offenen Strom (ADR-0068): jedes Mal frisch aus der Datenbank, ohne Nutzungsvermerk, ohne Zwischenspeicher.
+    public async Task<AngemeldeterBenutzer?> PruefeAsync(Guid keyId, CancellationToken ct)
+    {
+        var gefunden = await _findeNachKeyId(keyId, ct);
+        if (gefunden is null)
+        {
+            return null;
+        }
+
+        var istWiderrufen = gefunden.IstWiderrufen;
+        if (istWiderrufen)
+        {
+            return null;
+        }
+
+        return AlsAngemeldeterBenutzer(gefunden);
+    }
+
+    private static AngemeldeterBenutzer AlsAngemeldeterBenutzer(Keybenutzer key) =>
+        new(key.Id, key.Anmeldename, key.Kuerzel, key.IstSuperadmin, "", key.MussPasswortAendern, key.PersonId, Zugangsart.Key, key.KeyId);
 
     private async Task VermerkeWennNoetigAsync(Keybenutzer key, CancellationToken ct)
     {

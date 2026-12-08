@@ -108,6 +108,45 @@ public sealed class ApiKeyRepositoryTests
     }
 
     [Test]
+    public async Task Wenn_ein_Key_geprueft_wird_dann_gilt_nur_der_aktive_Key_eines_lebenden_Benutzers_und_nichts_wird_vermerkt()
+    {
+        await using var datenbank = await MitSuperadminAsync();
+        var (repository, adminId) = await RepositoryMitBenutzerAsync(datenbank);
+        var benutzerRepository = new BenutzerRepository(datenbank.Verbindungszeichenfolge);
+        await benutzerRepository.LegeBenutzerMitPersonAnAsync(
+            new NeuerBenutzer(new Benutzerangaben("mi", "mi", "Mia"), new Passworthash("Test-Hash-2"), adminId, Jetzt), Ct);
+        var benutzerId = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'mi'");
+        var aufloesung = new Schluesselaufloesung(repository, TimeProvider.System, Serilog.Core.Logger.None);
+        var factory = Key("factory");
+        var zweit = Key("zweit");
+        await repository.LegeAnAsync(benutzerId, factory.Eintrag, factory.Hash, Ct);
+        await repository.LegeAnAsync(benutzerId, zweit.Eintrag, zweit.Hash, Ct);
+
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"UPDATE dbo.Benutzer SET MussPasswortAendern = 0 WHERE Id = {benutzerId};");
+
+        var aktiv = await aufloesung.PruefeAsync(factory.Eintrag.Id, Ct);
+        Assert.That((aktiv?.Id, aktiv?.KeyId, aktiv?.Zugang), Is.EqualTo((benutzerId, (Guid?)factory.Eintrag.Id, (Zugangsart?)Zugangsart.Key)));
+        Assert.That(aktiv?.MussPasswortAendern, Is.False);
+
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"UPDATE dbo.Benutzer SET MussPasswortAendern = 1 WHERE Id = {benutzerId};");
+        var mitPflicht = await aufloesung.PruefeAsync(factory.Eintrag.Id, Ct);
+        Assert.That(mitPflicht?.MussPasswortAendern, Is.True, "die Prüfung liest die Pflicht frisch");
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"UPDATE dbo.Benutzer SET MussPasswortAendern = 0 WHERE Id = {benutzerId};");
+
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge,
+            $"UPDATE dbo.ApiKey SET WiderrufenAm = SYSDATETIMEOFFSET() WHERE KeyId = '{factory.Eintrag.Id}'");
+        Assert.That(await aufloesung.PruefeAsync(factory.Eintrag.Id, Ct), Is.Null, "widerrufen");
+        Assert.That((await aufloesung.PruefeAsync(zweit.Eintrag.Id, Ct))?.KeyId, Is.EqualTo(zweit.Eintrag.Id), "der zweite Key desselben Benutzers gilt weiter");
+        Assert.That(await aufloesung.PruefeAsync(Guid.NewGuid(), Ct), Is.Null, "unbekannte Kennung");
+        Assert.That(await aufloesung.PruefeAsync(Guid.Empty, Ct), Is.Null, "leere Kennung");
+
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, $"UPDATE dbo.Benutzer SET GeloeschtAm = SYSDATETIMEOFFSET() WHERE Id = {benutzerId};");
+        Assert.That(await aufloesung.PruefeAsync(zweit.Eintrag.Id, Ct), Is.Null, "gelöschter Eigentümer");
+        Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge,
+            "SELECT COUNT(*) FROM dbo.ApiKey WHERE ZuletztBenutztAm IS NOT NULL;"), Is.Zero, "die Prüfung vermerkt nie");
+    }
+
+    [Test]
     public async Task Wenn_die_Nutzung_erneut_vermerkt_wird_dann_zaehlen_nur_eine_neue_Minute_oder_eine_andere_Person()
     {
         await using var datenbank = await MitSuperadminAsync();
