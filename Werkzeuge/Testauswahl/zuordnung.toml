@@ -72,7 +72,8 @@ zieht = ["Benutzer", "Instanz"]
 zieht = ["Ablage", "Zertifikate"]
 
 [themen.Aufgaben]
-leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests"]
+leit = ["AufgabeAnlegenNachlesenImBrowserTests", "AufgabeAnlegenProtokollTests", "FortschrittUeberDieApiTests", "FortschrittImBrowserTests",
+    "FortschrittSchreibenTests", "FortschrittspruefungTests"]
 [themen.Benutzer]
 leit = ["BenutzerAnlegenTests", "EigenesPasswortBrowserTests"]
 [themen.Keys]
@@ -409,7 +410,13 @@ muster = "Source/KanbanE.Web/wwwroot/fremdtext.js"
 wirkung = "thema"
 thema = "Personen"
 flaeche = "browser"
-direkt = ["AvatarImBrowserTests", "FremdtextImBrowserTests", "TeilaufgabenImBrowserTests"]
+direkt = ["AvatarImBrowserTests", "FremdtextImBrowserTests", "TeilaufgabenImBrowserTests", "FortschrittImBrowserTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/fortschrittsanzeige.js"
+wirkung = "thema"
+thema = "Aufgaben"
+flaeche = "browser"
+direkt = ["FortschrittImBrowserTests"]
 [[regeln]]
 # Spalten der Anmeldung und der Satz zu verwaisten Boards an der gelöschten Person (R00093, R00095).
 muster = "Source/KanbanE.Web/wwwroot/personen-anmeldung.js"
