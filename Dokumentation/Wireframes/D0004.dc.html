@@ -566,6 +566,43 @@ section[id^="anwendungen-"] .s360 .anw-knoepfe{grid-column:1/-1}
 .anmeldung-ausweg .artwahl label{display:flex;align-items:center;gap:8px;min-height:max(var(--kd-ziel),var(--kd-row));cursor:pointer}
 .anmeldung-ausweg .artwahl input{margin:0;accent-color:var(--kd-accent-ink)}
 .anmeldung-ausweg .artwahl input:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:3px}
+/* I0026 · Transkripte erfassen: Rahmen wie Ablageordner und Rückweg. */
+.transkript-buehne{display:grid;grid-template-columns:minmax(0,1fr)}
+.transkript-buehne .fall{min-width:0}
+#transkripte .bst-kopf h3{margin:0 0 4px;font-size:15px;font-weight:600}
+.transkript-bild{width:1120px;max-width:100%;container-type:inline-size}
+#transkripte:has(#transkripte-kompakt:checked) .transkript-bild{width:360px;--kd-ziel:48px}
+.transkript-bild .rahmen{min-height:312px}
+.transkript-bild .kontoknopf{min-width:var(--kd-ziel);justify-content:center}
+.transkript-bild .ab-kopf h4{margin:0;font-size:15px;font-weight:600}
+.transkript-bild .transkript-bereich{display:none}
+.transkript-bild .seite a{min-height:max(var(--kd-ziel),var(--kd-row))}
+.transkript-bild .seite a[aria-disabled="true"]{color:var(--kd-muted);cursor:default}
+.transkript-block{display:grid;gap:var(--kd-s3);width:100%;max-width:680px;
+  padding:var(--kd-s4) var(--kd-s5);border:1px solid var(--kd-line-strong);background:var(--kd-surface)}
+.transkript-block p{margin:0}
+.transkript-hinweis,.transkript-metadaten{color:var(--kd-muted)}
+.transkript-wahl{display:grid;justify-items:start;gap:var(--kd-s2)}
+.transkript-seg{display:inline-flex}
+.transkript-bild :is(.btn,.inp){border-color:var(--kd-muted)}
+.transkript-seg .btn{min-width:max(56px,var(--kd-ziel))}
+.transkript-seg .btn+.btn{margin-inline-start:-1px}
+.transkript-seg .btn[aria-pressed="true"]{background:var(--kd-text);color:var(--kd-surface);
+  border-color:var(--kd-text);font-weight:600;position:relative}
+.transkript-seg .btn[aria-disabled="true"]{cursor:default}
+.transkript-seg .btn[aria-disabled="true"][aria-pressed="false"]{background:var(--kd-sunken);color:var(--kd-muted)}
+.transkript-bild :is(.btn,.inp):is(:focus-visible,.zeigt-fokus){
+  outline:2px solid var(--kd-accent-ink);outline-offset:2px;position:relative;z-index:1}
+.transkript-block > .btn{justify-self:start}
+@container (width < 600px){
+  .transkript-bild :is(.kz-nav,.seite,.modus,.z1 .mono){display:none}
+  .transkript-bild .rahmen{display:block;min-height:272px}
+  .transkript-bild .transkript-bereich{display:flex;align-items:center;gap:var(--kd-s3);
+    padding:var(--kd-s2) var(--kd-s4);border-bottom:1px solid var(--kd-line)}
+  .transkript-bereich .inp{width:auto;min-width:0;max-width:100%}
+  .transkript-bild .inhalt{padding:var(--kd-s4)}
+  .transkript-bild .fuss{padding-inline:var(--kd-s4)}
+}
 </style>
 </helmet>
 </head>
@@ -28777,6 +28814,969 @@ Die API-Keys des Benutzers pausieren, bis er das Passwort geändert hat.</p><div
     <li>Native Radiogruppe: Tab hinein, Pfeiltasten wechseln die Quelle; im echten modalen Dialog bleibt der Fokus innen. Beim Senden bleibt der Fokus am Auslöser; wiederholtes Auslösen ist gesperrt. Abbrechen stellt den Fokus am Auslöser wieder her, Abweisungen fokussieren das betroffene Feld bzw. die Gruppe oder Zeile.</li>
     <li>D0004 und Projekt-Tokens haben Vorrang. Material 3 als Lesart: Basic Dialog für Bestätigen, Vollbild für kompakte Dialoge, Radio Button als Einzelauswahl. Wörtliche PO-Texte sind gesetzt; übrige neue Meldungen, Aktionsnamen und Dialogvariante sind Vorschläge zur Freigabe.</li>
   </ul>
+</section>
+
+<section class="bst" id="transkripte">
+  <div class="bst-kopf">
+    <h2 id="/instanz/transkripte">Transkripte erfassen <span class="id">#transkripte</span></h2>
+    <p>Karte #26 · I0026 „Vorgabe setzen“ · B0963 „Oberfläche“ · statische Zustände</p>
+    <p><label><input id="transkripte-kompakt" type="checkbox"> 360 px (Touch), sonst 1120 px</label></p>
+    <ul class="verz" aria-label="Zustände der Transkriptvorgabe">
+      <li><a href="#transkripte-laedt">Laden</a></li>
+      <li><a href="#transkripte-an">An</a></li>
+      <li><a href="#transkripte-aus">Aus</a></li>
+      <li><a href="#transkripte-sendet">Setzen läuft</a></li>
+      <li><a href="#transkripte-403">Setzfehler · 403</a></li>
+      <li><a href="#transkripte-400">Setzfehler · 400</a></li>
+      <li><a href="#transkripte-netz">Setzfehler · Netz</a></li>
+      <li><a href="#transkripte-ladefehler">Ladefehler</a></li>
+      <li><a href="#transkripte-notiz">Notiz für den Bau</a></li>
+    </ul>
+  </div>
+
+  <section class="bst" id="transkripte-laedt">
+    <div class="bst-kopf"><h3>Laden</h3><p>Vor der Antwort ist kein Wert ausgewählt und nichts umschaltbar.</p></div>
+    <div class="buehne transkript-buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell</figcaption>
+        <div class="bild transkript-bild" data-theme="light" data-zustand="transkripte-laedt-light">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-laedt-light-bereich">Instanz</label>
+            <select class="inp" id="transkripte-laedt-light-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-laedt-light-titel">
+              <div class="ab-kopf"><h4 id="transkripte-laedt-light-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-laedt-light-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <p role="status">Vorgabe wird geladen …</p>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel</figcaption>
+        <div class="bild transkript-bild" data-theme="dark" data-zustand="transkripte-laedt-dark">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-laedt-dark-bereich">Instanz</label>
+            <select class="inp" id="transkripte-laedt-dark-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-laedt-dark-titel">
+              <div class="ab-kopf"><h4 id="transkripte-laedt-dark-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-laedt-dark-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <p role="status">Vorgabe wird geladen …</p>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bst" id="transkripte-an">
+    <div class="bst-kopf"><h3>An</h3><p>Frische Instanz: „an“, ohne Setzer und Zeitpunkt.</p></div>
+    <div class="buehne transkript-buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell</figcaption>
+        <div class="bild transkript-bild" data-theme="light" data-zustand="transkripte-an-light">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-an-light-bereich">Instanz</label>
+            <select class="inp" id="transkripte-an-light-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-an-light-titel">
+              <div class="ab-kopf"><h4 id="transkripte-an-light-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-an-light-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Aktuelle Vorgabe: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-an-light-hinweis">
+                    <button class="btn" type="button" aria-pressed="true">an</button>
+                    <button class="btn" type="button" aria-pressed="false">aus</button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel</figcaption>
+        <div class="bild transkript-bild" data-theme="dark" data-zustand="transkripte-an-dark">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-an-dark-bereich">Instanz</label>
+            <select class="inp" id="transkripte-an-dark-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-an-dark-titel">
+              <div class="ab-kopf"><h4 id="transkripte-an-dark-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-an-dark-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Aktuelle Vorgabe: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-an-dark-hinweis">
+                    <button class="btn" type="button" aria-pressed="true">an</button>
+                    <button class="btn" type="button" aria-pressed="false">aus</button>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bst" id="transkripte-aus">
+    <div class="bst-kopf"><h3>Aus</h3><p>Nach erfolgreichem Setzen: „aus“, mit Kürzel und Zeitpunkt aus der Antwort.</p></div>
+    <div class="buehne transkript-buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell</figcaption>
+        <div class="bild transkript-bild" data-theme="light" data-zustand="transkripte-aus-light">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-aus-light-bereich">Instanz</label>
+            <select class="inp" id="transkripte-aus-light-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-aus-light-titel">
+              <div class="ab-kopf"><h4 id="transkripte-aus-light-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-aus-light-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Aktuelle Vorgabe: <strong>aus</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-aus-light-hinweis">
+                    <button class="btn" type="button" aria-pressed="false">an</button>
+                    <button class="btn" type="button" aria-pressed="true">aus</button>
+                  </div>
+                </div>
+                <p class="transkript-metadaten">Zuletzt gesetzt von <span class="mono">sa</span> am <time datetime="2026-12-08T10:00:00+01:00">08.12.2026 um 10:00 Uhr</time></p>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel</figcaption>
+        <div class="bild transkript-bild" data-theme="dark" data-zustand="transkripte-aus-dark">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-aus-dark-bereich">Instanz</label>
+            <select class="inp" id="transkripte-aus-dark-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-aus-dark-titel">
+              <div class="ab-kopf"><h4 id="transkripte-aus-dark-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-aus-dark-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Aktuelle Vorgabe: <strong>aus</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-aus-dark-hinweis">
+                    <button class="btn" type="button" aria-pressed="false">an</button>
+                    <button class="btn" type="button" aria-pressed="true">aus</button>
+                  </div>
+                </div>
+                <p class="transkript-metadaten">Zuletzt gesetzt von <span class="mono">sa</span> am <time datetime="2026-12-08T10:00:00+01:00">08.12.2026 um 10:00 Uhr</time></p>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bst" id="transkripte-sendet">
+    <div class="bst-kopf"><h3>Setzen läuft</h3><p>Beispiel an → aus: „an“ bleibt bestätigt; der Fokus bleibt auf dem gesperrten Auslöser „aus“.</p></div>
+    <div class="buehne transkript-buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell</figcaption>
+        <div class="bild transkript-bild" data-theme="light" data-zustand="transkripte-sendet-light">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-sendet-light-bereich">Instanz</label>
+            <select class="inp" id="transkripte-sendet-light-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-sendet-light-titel">
+              <div class="ab-kopf"><h4 id="transkripte-sendet-light-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-sendet-light-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl" aria-busy="true">
+                  <p>Aktuelle Vorgabe: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-sendet-light-hinweis">
+                    <button class="btn" type="button" aria-pressed="true" aria-disabled="true">an</button>
+                    <button class="btn zeigt-fokus" type="button" aria-pressed="false" aria-disabled="true">aus</button>
+                  </div>
+                </div>
+                <p role="status">Vorgabe wird auf „aus“ gesetzt …</p>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel</figcaption>
+        <div class="bild transkript-bild" data-theme="dark" data-zustand="transkripte-sendet-dark">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-sendet-dark-bereich">Instanz</label>
+            <select class="inp" id="transkripte-sendet-dark-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-sendet-dark-titel">
+              <div class="ab-kopf"><h4 id="transkripte-sendet-dark-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-sendet-dark-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl" aria-busy="true">
+                  <p>Aktuelle Vorgabe: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-sendet-dark-hinweis">
+                    <button class="btn" type="button" aria-pressed="true" aria-disabled="true">an</button>
+                    <button class="btn zeigt-fokus" type="button" aria-pressed="false" aria-disabled="true">aus</button>
+                  </div>
+                </div>
+                <p role="status">Vorgabe wird auf „aus“ gesetzt …</p>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bst" id="transkripte-403">
+    <div class="bst-kopf"><h3>Setzfehler · 403</h3><p>Der gelesene Wert bleibt sichtbar; erneut nur mit der erforderlichen Berechtigung.</p></div>
+    <div class="buehne transkript-buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell</figcaption>
+        <div class="bild transkript-bild" data-theme="light" data-zustand="transkripte-403-light">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-403-light-bereich">Instanz</label>
+            <select class="inp" id="transkripte-403-light-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-403-light-titel">
+              <div class="ab-kopf"><h4 id="transkripte-403-light-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-403-light-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Letzter gelesener Wert: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-403-light-hinweis">
+                    <button class="btn" type="button" aria-pressed="true">an</button>
+                    <button class="btn" type="button" aria-pressed="false">aus</button>
+                  </div>
+                </div>
+                <p class="meldung" role="alert">Du hast keine Berechtigung, die Vorgabe zu ändern.</p>
+                <button class="btn zeigt-fokus" type="button">„Aus“ erneut versuchen</button>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel</figcaption>
+        <div class="bild transkript-bild" data-theme="dark" data-zustand="transkripte-403-dark">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-403-dark-bereich">Instanz</label>
+            <select class="inp" id="transkripte-403-dark-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-403-dark-titel">
+              <div class="ab-kopf"><h4 id="transkripte-403-dark-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-403-dark-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Letzter gelesener Wert: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-403-dark-hinweis">
+                    <button class="btn" type="button" aria-pressed="true">an</button>
+                    <button class="btn" type="button" aria-pressed="false">aus</button>
+                  </div>
+                </div>
+                <p class="meldung" role="alert">Du hast keine Berechtigung, die Vorgabe zu ändern.</p>
+                <button class="btn zeigt-fokus" type="button">„Aus“ erneut versuchen</button>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bst" id="transkripte-400">
+    <div class="bst-kopf"><h3>Setzfehler · 400</h3><p>Der gelesene Wert bleibt sichtbar; die Serverantwort wird nicht wörtlich angezeigt.</p></div>
+    <div class="buehne transkript-buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell</figcaption>
+        <div class="bild transkript-bild" data-theme="light" data-zustand="transkripte-400-light">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-400-light-bereich">Instanz</label>
+            <select class="inp" id="transkripte-400-light-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-400-light-titel">
+              <div class="ab-kopf"><h4 id="transkripte-400-light-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-400-light-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Letzter gelesener Wert: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-400-light-hinweis">
+                    <button class="btn" type="button" aria-pressed="true">an</button>
+                    <button class="btn" type="button" aria-pressed="false">aus</button>
+                  </div>
+                </div>
+                <p class="meldung" role="alert">Die Änderung wurde abgewiesen. Die Vorgabe wurde nicht geändert.</p>
+                <button class="btn zeigt-fokus" type="button">„Aus“ erneut versuchen</button>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel</figcaption>
+        <div class="bild transkript-bild" data-theme="dark" data-zustand="transkripte-400-dark">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-400-dark-bereich">Instanz</label>
+            <select class="inp" id="transkripte-400-dark-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-400-dark-titel">
+              <div class="ab-kopf"><h4 id="transkripte-400-dark-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-400-dark-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Letzter gelesener Wert: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-400-dark-hinweis">
+                    <button class="btn" type="button" aria-pressed="true">an</button>
+                    <button class="btn" type="button" aria-pressed="false">aus</button>
+                  </div>
+                </div>
+                <p class="meldung" role="alert">Die Änderung wurde abgewiesen. Die Vorgabe wurde nicht geändert.</p>
+                <button class="btn zeigt-fokus" type="button">„Aus“ erneut versuchen</button>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bst" id="transkripte-netz">
+    <div class="bst-kopf"><h3>Setzfehler · Netz</h3><p>Nur der zuletzt gelesene Wert ist bekannt; ein Netzfehler beweist nicht, dass die Änderung unterblieben ist.</p></div>
+    <div class="buehne transkript-buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell</figcaption>
+        <div class="bild transkript-bild" data-theme="light" data-zustand="transkripte-netz-light">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-netz-light-bereich">Instanz</label>
+            <select class="inp" id="transkripte-netz-light-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-netz-light-titel">
+              <div class="ab-kopf"><h4 id="transkripte-netz-light-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-netz-light-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Letzter gelesener Wert: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-netz-light-hinweis">
+                    <button class="btn" type="button" aria-pressed="true">an</button>
+                    <button class="btn" type="button" aria-pressed="false">aus</button>
+                  </div>
+                </div>
+                <p class="meldung" role="alert">Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem wirksam sein.</p>
+                <button class="btn zeigt-fokus" type="button">„Aus“ erneut versuchen</button>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel</figcaption>
+        <div class="bild transkript-bild" data-theme="dark" data-zustand="transkripte-netz-dark">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-netz-dark-bereich">Instanz</label>
+            <select class="inp" id="transkripte-netz-dark-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-netz-dark-titel">
+              <div class="ab-kopf"><h4 id="transkripte-netz-dark-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-netz-dark-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <div class="transkript-wahl">
+                  <p>Letzter gelesener Wert: <strong>an</strong></p>
+                  <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-netz-dark-hinweis">
+                    <button class="btn" type="button" aria-pressed="true">an</button>
+                    <button class="btn" type="button" aria-pressed="false">aus</button>
+                  </div>
+                </div>
+                <p class="meldung" role="alert">Die Änderung konnte nicht bestätigt werden. Sie kann trotzdem wirksam sein.</p>
+                <button class="btn zeigt-fokus" type="button">„Aus“ erneut versuchen</button>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bst" id="transkripte-ladefehler">
+    <div class="bst-kopf"><h3>Ladefehler</h3><p>Ohne gelesenen Wert keine Auswahl. „Erneut laden“ trägt den Fokus.</p></div>
+    <div class="buehne transkript-buehne">
+      <figure class="fall">
+        <figcaption class="fall-titel">Hell</figcaption>
+        <div class="bild transkript-bild" data-theme="light" data-zustand="transkripte-ladefehler-light">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-ladefehler-light-bereich">Instanz</label>
+            <select class="inp" id="transkripte-ladefehler-light-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-ladefehler-light-titel">
+              <div class="ab-kopf"><h4 id="transkripte-ladefehler-light-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-ladefehler-light-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <p class="meldung" role="alert">Die Vorgabe konnte nicht geladen werden.</p>
+                <button class="btn zeigt-fokus" type="button">Erneut laden</button>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+      <figure class="fall">
+        <figcaption class="fall-titel">Dunkel</figcaption>
+        <div class="bild transkript-bild" data-theme="dark" data-zustand="transkripte-ladefehler-dark">
+          <header class="kz">
+            <div class="z1">kanbanE <span class="mono">nuc5:51234</span></div>
+            <nav class="kz-nav" aria-label="Hauptnavigation">
+              <a href="#/">Board</a><a href="#benutzer-navigation">Berichte</a><a href="#benutzer-navigation">Portfolio</a><a class="an" href="#benutzer-navigation">Mehr</a>
+            </nav>
+            <div class="rechts"><span class="modus">Superadmin</span><button class="kontoknopf" type="button" aria-label="Konto von sa">sa</button></div>
+          </header>
+          <nav class="rueckweg-leiste" aria-label="Rückweg">
+            <a href="#/"><span aria-hidden="true">←</span>Zurück zum Board</a>
+          </nav>
+          <div class="rahmen">
+          <nav class="seite" aria-label="Instanz">
+            <div class="seite-titel">INSTANZ</div>
+            <a href="#/benutzer">Benutzer</a>
+            <a href="#/instanz/ablage">Ablageordner</a>
+            <a href="#/instanz/klassen">Klassen-Vorgabe</a>
+            <a href="#/instanz/signale">Signale</a>
+            <a href="#/instanz/anwendungen">Anwendungen</a>
+            <a href="#/instanz/git-remotes">Git-Remotes</a>
+            <a class="an" href="#/instanz/transkripte" aria-current="page">Transkripte erfassen</a>
+            <a aria-disabled="true">Nummernkreise</a>
+          </nav>
+          <div class="transkript-bereich">
+            <label for="transkripte-ladefehler-dark-bereich">Instanz</label>
+            <select class="inp" id="transkripte-ladefehler-dark-bereich">
+              <option value="#/benutzer">Benutzer</option>
+              <option value="#/instanz/ablage">Ablageordner</option>
+              <option value="#/instanz/klassen">Klassen-Vorgabe</option>
+              <option value="#/instanz/signale">Signale</option>
+              <option value="#/instanz/anwendungen">Anwendungen</option>
+              <option value="#/instanz/git-remotes">Git-Remotes</option>
+              <option value="#/instanz/transkripte" selected>Transkripte erfassen</option>
+              <option disabled>Nummernkreise</option>
+            </select>
+          </div>
+            <main class="inhalt" aria-labelledby="transkripte-ladefehler-dark-titel">
+              <div class="ab-kopf"><h4 id="transkripte-ladefehler-dark-titel">Transkripte erfassen</h4></div>
+              <div class="transkript-block">
+                <p class="transkript-hinweis" id="transkripte-ladefehler-dark-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+                <p class="meldung" role="alert">Die Vorgabe konnte nicht geladen werden.</p>
+                <button class="btn zeigt-fokus" type="button">Erneut laden</button>
+              </div>
+            </main>
+          </div>
+          <footer class="fuss"><a href="#transkripte-notiz">Lizenzen</a></footer>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="noten" id="transkripte-notiz">
+    <h3>Notiz für den Bau · Transkripte erfassen</h3>
+    <p>R00098 (K6), ADR-0059, A00105 und Vorlage <code>Instanz.html</code>. Die Zeichnungen senden nichts.</p>
+    <ul>
+      <li>„Transkripte erfassen“ wird in der Instanznavigation zum Link auf <code>#/instanz/transkripte</code>,
+        kompakt zum Eintrag im Bereichswähler. Nur Superadmins mit Sitzung sehen diesen Verwaltungseinstieg;
+        „Zurück zum Board“ bleibt auf derselben Leiste wie beim Ablageordner. Die lesende API-Auskunft ist davon getrennt.</li>
+      <li>Hinweis vor der Wahl. Zwei native Knöpfe mit <code>aria-pressed</code>, per Tab erreichbar,
+        per Enter oder Leertaste auslösbar. Das jeweils andere Segment setzt den Wert ohne Bestätigungsdialog.
+        Ohne gelesenen Wert kein Segment; ohne gespeichertes Kürzel und Datum keine Historienzeile.</li>
+      <li>Senden nach A00105: Status außerhalb der gesperrten Wahl ansagen, Fokus am Auslöser halten,
+        <code>aria-busy</code> und <code>aria-disabled</code> statt <code>disabled</code>, Wiederholung während
+        der Anfrage per Sendewache verhindern. Erst die bestätigende Antwort aktualisiert Wert und Metadaten.
+        Bei Fehler entsperren; gelesenen Stand und Metadaten beibehalten, Meldung ansagen und Wiederholen anbieten.</li>
+      <li>Beim Wiederholen denselben Zielwert senden, nicht den angezeigten Wert umkehren. Bei 403 braucht es
+        die berechtigte Sitzung; bei 400 und 403 keinen Rohtext aus der Antwort zeigen. Bei Netzfehler ist das
+        Ergebnis unbestätigt. Ist nach dem Laden kein Stand bekannt, sendet „Erneut laden“ nur die Leseanfrage.</li>
+      <li>Keine Liste oder Anzahl abweichender Boards. Texte für Hinweis, Lade-/Sende- und Fehlerzustände,
+        Wiederholaktionen und Metadaten sind Vorschläge zur Freigabe durch den Product Owner.</li>
+    </ul>
+  </section>
 </section>
 
 </div>
