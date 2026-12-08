@@ -7,6 +7,13 @@
 **Erprobt durch**: — (am Code von `main` 6d770200 geprüft: Tokens, Startseite, CSP, `GET /api/wer`; Mechanik ist am Bau je Test prüfbar, keine Annahme braucht eine Wegwerf-Probe)
 **Ergänzt**: ADR-0012 (Anmelden und Abmelden), ADR-0015 (Bedienzustand in der Datenbank ohne Ereignis), ADR-0030 (Lage je Betrachter)
 
+## Ergänzungsvermerk 2026-12-08 (PO-Entscheidungen zu Frage 1–3, Z. 296–298 in `AI-Team/po-entscheidungen.md`)
+
+- **„Signale oben“ ist aus I0163 herausgelöst** und entsteht samt Spalte `SignaleOben`, API-Feld `signaleOben`, Schalter und Wirkung in **I0069** (I0069 braucht I0110 und I0163). Wo dieser ADR „Signale oben“ als Teil von I0163 beschreibt (Kontext, Entscheidung 2, API-Form, Schalter, Konsequenzen, Pre-Mortem, Frage 2), gilt das ab hier als Vorgabe für I0069; I0163 liefert nur `Thema`.
+- **Tabelle per späterer Spalte erweiterbar**: I0163 legt `dbo.Benutzervorliebe` mit `BenutzerId`, `Thema`, `GeaendertAm` an; I0069 ergänzt `SignaleOben BIT NOT NULL DEFAULT 0` per Migration, `GET /api/wer` und `PATCH /api/wer/vorlieben` kennen das Feld erst dann (bis dahin `400 anfrage.ungueltig` bei unbekanntem Feld).
+- Frage 1 (Info-Lage und Ausblenden bleiben je Gerät) und Frage 3 (Anmeldeseite im zuletzt benutzten Thema) sind wie empfohlen entschieden.
+- **Aus der Angriffsmatrix** (`Dokumentation/Sicherheit/Angriffsmatrix-I0163.md`): (a) das Upsert läuft mit `UPDLOCK, HOLDLOCK` (zwei erste Schreibvorgänge gleichzeitig: beide 200, genau eine Zeile, nie 500; Matrix G1, Mutant M8); (b) `data-theme` hängt nur am Wurzelelement (`document.documentElement`), nie an `.klasse-vorschau[data-theme]` — `thema-start.js` und `vorlieben.js` setzen oder entfernen es dort nicht (Matrix I14).
+
 ## Kontext
 
 Bestand (am Code gelesen):
@@ -127,7 +134,7 @@ Keine Konfiguration. Migration `00NN_benutzervorliebe.sql` (Nummer = höchste au
 
 ## Quellen / Bezuege
 
-- WBS `Dokumentation/Planung/kanbane.md` I0163, I0069, I0176 (B0303), F0026 (B0841); PO #176 und #233 in `AI-Team/po-entscheidungen.md`; Vision Leitplanke 7 („hell und dunkel“) und F20
+- WBS `Dokumentation/Planung/kanbane.md` I0163, I0069, I0176 (B0303), F0026 (B0841); PO #176 und #233 in `AI-Team/po-entscheidungen.md`; Vision Zielbild 7 („hell und dunkel“) und F20
 - [ADR-0012](0012-anmelden-und-abmelden.md), [ADR-0015](0015-board-ansehen-lese-api-zuletzt-benutztes-board-und-adresse.md), [ADR-0030](0030-info-bereich-am-board-text-je-board-eigener-markdown-renderer-live-ueber-den-gemeinsamen-ereignisstrom-und-lage-je-betrachter.md), [ADR-0055](0055-teilaufgaben-entfernen-als-mengenoperation-in-einer-transaktion-wiederherstellen-aus-der-historie-ausblenden-erledigter-als-betrachterzustand.md)
 - [A00021 Benutzer](../Architektur/A00021-benutzer.md), [A00082 Info-Bereich](../Architektur/A00082-info-bereich-der-oberflaeche.md), [X00003 Authentifizierung und Sitzung](../Architektur/Aspekte/X00003-authentifizierung-und-sitzung.md)
 - Beleg im Code: `Source/KanbanE.Web/wwwroot/kd-tokens.css` (Blöcke `:root`, `@media (prefers-color-scheme:dark)`, `:root[data-theme="dark"]`), `Source/KanbanE.Web/Anmeldung/Anmeldeendpunkt.cs`, `Source/KanbanE.Web/Anmeldung/Passwortendpunkt.cs`, `Source/KanbanE.Web/Jsonanfrage.cs:13`, `Source/KanbanE.Web/Start/Webanwendung.cs:112`, `Source/KanbanE.Web/wwwroot/info-lage.js`, `Source/KanbanE.AcceptanceTests/Treiber/FeldkontrastImBrowser.cs`
