@@ -6,7 +6,7 @@ canvas:
 seed: .claude/wireframes/kanbanE.html
 art: mockup
 richtung: Blaugrau, eckig, dicht — IBM Plex Sans/Mono, dunkle Kopfzeile, Zeile 28 px (kd-tokens.css aus dem Host)
-stand: 2026-12-02
+stand: 2026-12-08
 zurueckgeholt:
 ---
 
@@ -84,6 +84,8 @@ Ein Richtungsvergleich entfällt.
 
 | 2026-12-02 | D0011 – I0101 Felder der Aufgabe bearbeiten (R00045) | [Felder](D0011.dc.html#felder), je hell/dunkel bei 1120 und 360 px; [Notiz für den Bau](D0011.dc.html#felder-notiz) | Titel am Kopf; Spalte, Klasse, Labels und Fälligkeit rechts, schmal nach der Beschreibung. Bestehende Zustände unverändert. Wortlaute und Speichern durch Wahl zur Freigabe durch den product-owner. |
 
+| 2026-12-08 | D0018 – I0163 Thema je Benutzer (R00099, B0972) | Neues Artboard [Rahmen der Oberfläche · Anzeige](D0018.dc.html#anzeige): Kontomenü, aktuelle Wahl, Speichern, Rücknahme, Ladefehler und Anmeldung, jeweils hell und dunkel bei 1120 und 360 px | Radiogruppe in einer am Kontoknopf verankerten Fläche. Das Thema wirkt sofort und wird bei Fehler zurückgenommen; die Anmeldung behält das zuletzt benutzte Thema (PO #163). |
+
 ## Offene Fragen
 
 - Die Board-Ansicht (I0050) ist in eigenen Zuständen gezeichnet; in den Zuständen des Anlegens steht unter
@@ -91,3 +93,4 @@ Ein Richtungsvergleich entfällt.
   Die Meldung „Anlegen nicht bestätigt“ („Das Anlegen konnte nicht bestätigt werden. Das Board kann trotzdem
   angelegt worden sein.“, Frist 15 s, F21) verweist wie für I0049 entschieden nicht auf eine Board-Liste.
 - Unbestätigter Ausgang des Anlegens einer Aufgabe (Netzabbruch, Fristablauf), Wortlaut „Die Aufgabe konnte nicht bestätigt werden. Sie kann trotzdem angelegt worden sein.“ statt des Fehlschlags, Zwischenspeichern des Titels bei 401 und „+“ in der Abschlussspalte: offen in der Notiz von `D0010.dc.html`.
+- PO-Freigabe der neuen Wortlaute für I0163: „Thema wird gespeichert …“, „Das bisherige Thema ist wieder aktiv.“ und „Schließen“ (zugänglich „Anzeige schließen“); siehe [Notiz zur Anzeige](D0018.dc.html#anzeige-notiz).
