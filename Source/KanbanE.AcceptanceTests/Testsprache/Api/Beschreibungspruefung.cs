@@ -105,8 +105,8 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
             if (operation.TryGetProperty("requestBody", out var koerper))
             {
                 // Ein PATCH ändert nur, was er nennt: er hat keine Pflichtfelder (R00043, „fehlend heißt bleibt“).
-                var istTeilaenderung = methode == "PATCH";
-                if (istTeilaenderung)
+                var hatKeineEinzelpflichtfelder = methode == "PATCH" || pfad == Koerperproben.FortschrittswegVorlage;
+                if (hatKeineEinzelpflichtfelder)
                 {
                     Assert.That(Pflichtfelder(dokument, koerper), Is.Empty, weg);
                 }
@@ -123,7 +123,8 @@ internal sealed partial class Beschreibungspruefung(Geruest geruest, Testinstanz
             }
 
             // Herkunfts- und Signalwege lesen nur, um einen nicht leeren Körper abzuweisen.
-            var liestKoerperOhneBeschreibung = pfad is Koerperproben.HerkunftswegVorlage or Koerperproben.AufgabenSignalwegVorlage;
+            var liestKoerperOhneBeschreibung = pfad is Koerperproben.HerkunftswegVorlage or Koerperproben.AufgabenSignalwegVorlage
+                || (methode == "DELETE" && pfad == Koerperproben.FortschrittswegVorlage);
             if (liestKoerperOhneBeschreibung)
             {
                 PruefeFehlercodes(antworten, "408", "anfrage.zu-langsam");

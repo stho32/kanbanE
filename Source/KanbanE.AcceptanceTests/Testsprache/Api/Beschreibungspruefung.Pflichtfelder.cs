@@ -112,6 +112,7 @@ internal sealed partial class Beschreibungspruefung
     {
         public const string HerkunftswegVorlage = "/api/aufgaben/{guid}/herkunft/{element}";
         public const string AufgabenSignalwegVorlage = "/api/aufgaben/{guid}/signale/{schluessel}";
+        public const string FortschrittswegVorlage = "/api/aufgaben/{guid}/fortschritt";
         private const string Platzhalter = "\"__ersatzzeichen__\"";
         private const string Ersatzzeichen = "\"\\ud800\"";
         private readonly Dictionary<(string Methode, string Pfad), JsonElement> _antworten = [];
@@ -154,6 +155,14 @@ internal sealed partial class Beschreibungspruefung
         {
             var (methode, _) = beispiel.Weg;
             var pflichtfelder = Pflichtfelder(dokument, KoerperschemasAus(dokument)[beispiel.Weg]);
+            if (beispiel.Weg.Pfad == FortschrittswegVorlage)
+            {
+                Assert.That(pflichtfelder, Is.Empty, $"{pfad}: Prozent oder Kurzstatus genügt");
+                var ohneStand = await SendeAsync(methode, pfad, "{}", beispiel.Anonym);
+                Assert.That((ohneStand.Status, ohneStand.Inhalt), Is.EqualTo((400, """{"fehler":"fortschritt.leer"}""")));
+                return;
+            }
+
             if (methode == "PATCH")
             {
                 Assert.That(pflichtfelder, Is.Empty, $"{methode} {pfad}: eine Teiländerung hat keine Pflichtfelder");
@@ -307,6 +316,11 @@ internal sealed partial class Beschreibungspruefung
         public Task StarteTroepfelnAsync(JsonElement dokument, Koerperbeispiel beispiel, string pfad, string vollstaendig)
         {
             _troepfelproben.Add(beispiel.Weg.ToString(), Troepfle(beispiel.Weg.Methode, pfad, vollstaendig, beispiel.Anonym));
+            if (beispiel.Weg.Pfad == FortschrittswegVorlage)
+            {
+                _troepfelproben.Add("DELETE " + FortschrittswegVorlage, Troepfle("DELETE", pfad, "{}", anonym: false));
+            }
+
             var istAufgabenaenderung = beispiel.Weg.Methode == "PATCH" && beispiel.Weg.Pfad == "/api/aufgaben/{guid}";
             if (istAufgabenaenderung)
             {
@@ -339,8 +353,8 @@ internal sealed partial class Beschreibungspruefung
         public async Task DannAntwortetJederWegZuLangsamAsync(int wegeMitKoerper)
         {
             var ergebnisse = await Task.WhenAll(_troepfelproben.Select(async probe => (Weg: probe.Key, Ergebnis: await probe.Value)));
-            var erwarteteProben = wegeMitKoerper + 4;
-            Assert.That(ergebnisse, Has.Length.EqualTo(erwarteteProben), "Jeder JSON-Weg und beide Herkunfts- und Signalwege sind abgetastet.");
+            var erwarteteProben = wegeMitKoerper + 5;
+            Assert.That(ergebnisse, Has.Length.EqualTo(erwarteteProben), "Jeder JSON-Weg und alle körperlosen Elementwege der Probe sind abgetastet.");
             foreach (var (weg, ergebnis) in ergebnisse)
             {
                 Assert.That((ergebnis.Status, ergebnis.Koerper.Trim()), Is.EqualTo((408, """{"fehler":"anfrage.zu-langsam"}""")), $"{weg}: {ergebnis.RohAntwort}");
@@ -541,6 +555,9 @@ internal sealed partial class Beschreibungspruefung
             yield return new(("PATCH", "/api/aufgaben/{guid}"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id"), """{"beschreibung":"## Probe"}"""),
                 [("beschreibung", Mehrzeilig), ("titel", Einzeilig), ("klasse", Form), ("labels", Einzeilig), ("faellig", Form)]);
+            yield return new(("PUT", FortschrittswegVorlage),
+                () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/fortschritt",
+                    """{"kurzstatus":"Probe"}"""), [("kurzstatus", Einzeilig)]);
             yield return new(("POST", "/api/aufgaben/{guid}/kommentare"),
                 () => ("/api/aufgaben/" + Text(proben._antworten[("POST", BeschreibungApi.Aufgabenweg)], "id") + "/kommentare", """{"text":"Probe"}"""),
                 [("text", Mehrzeilig)]);

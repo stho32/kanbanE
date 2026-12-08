@@ -60,6 +60,12 @@ internal sealed partial class Beschreibungspruefung
         yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"beschreibung":5}""", _sitzung);
         yield return new("PATCH", aufgabe, unbekannteAufgabe, """{"version":0}""", _sitzung);
         yield return new("PATCH", aufgabe, unbekannteAufgabe, $$"""{"beschreibung":"{{new string('a', 20_001)}}"}""", _sitzung);
+        const string fortschritt = aufgabe + "/fortschritt";
+        var fortschrittsabruf = "/api/aufgaben/" + Guid.NewGuid().ToString("D") + "/fortschritt";
+        yield return new("PUT", fortschritt, fortschrittsabruf, """{"prozent":101}""", _sitzung);
+        yield return new("PUT", fortschritt, fortschrittsabruf, """{"kurzstatus":"mehr\nals eine Zeile"}""", _sitzung);
+        yield return new("PUT", fortschritt, fortschrittsabruf, "{}", _sitzung);
+        yield return new("DELETE", fortschritt, fortschrittsabruf, null, _sitzung);
         yield return new("GET", BeschreibungApi.Stromweg, BeschreibungApi.Stromweg, null, _sitzung);
         yield return new("GET", BeschreibungApi.Stromweg, BeschreibungApi.Stromweg + "?board=unbekannt", null, _sitzung);
         yield return new("POST", board + "/benutzt", $"{boards}/unbekannt/benutzt", null, _sitzung);

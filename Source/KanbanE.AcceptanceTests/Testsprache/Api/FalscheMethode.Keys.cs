@@ -34,6 +34,7 @@ internal sealed partial class FalscheMethode
             "PATCH /api/aufgaben/{guid}/teilaufgaben/{id}", "DELETE /api/aufgaben/{guid}/teilaufgaben/{id}",
             "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
             "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen",
+            "PUT /api/aufgaben/{guid}/fortschritt", "DELETE /api/aufgaben/{guid}/fortschritt",
             "* /api/{**rest}"
         }));
         var jeder = Wege().Where(weg => weg.Text("methode") == "*").Select(weg => weg.Text("pfad"));
@@ -44,7 +45,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(34), "Positivkontrolle: 10 bisherige (ohne Fangweg: 9), 6 Lese- und 19 Schreibwege");
+        Assert.That(keyWege, Has.Count.EqualTo(36), "Positivkontrolle: 34 Wege vor I0239 und beide Fortschrittswege");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

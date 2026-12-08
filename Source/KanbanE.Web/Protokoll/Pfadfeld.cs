@@ -29,6 +29,11 @@ internal static class Pfadfeld
             return Signalweg;
         }
 
+        if (LiegtUnterDerAufgabe(pfad, "fortschritt"))
+        {
+            return Aufgaben.Aufgabenfortschrittsendpunkt.Pfad;
+        }
+
         if (LiegtUnterDerAufgabe(pfad, "zustaendige"))
         {
             return Zustaendigenweg;

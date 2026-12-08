@@ -104,10 +104,11 @@ internal sealed class ApiBeschreibung(IOpenApiDocumentProvider anbieter)
         var dokument = await anbieter.GetOpenApiDocumentAsync(CancellationToken.None);
         using var strom = new MemoryStream();
         await dokument.SerializeAsJsonAsync(strom, OpenApiSpecVersion.OpenApi3_1, CancellationToken.None);
-        var bytes = strom.ToArray();
-        using var json = JsonDocument.Parse(bytes);
+        strom.Position = 0;
+        using var json = await JsonDocument.ParseAsync(strom, cancellationToken: CancellationToken.None);
+        var kompaktesDokument = JsonSerializer.SerializeToUtf8Bytes(json.RootElement);
         var wege = Wegliste.Aus(json.RootElement);
-        var sichten = new Beschreibungssichten(bytes, wege.AlsJson(), Beschreibungsseite.Rendere(json.RootElement));
+        var sichten = new Beschreibungssichten(kompaktesDokument, wege.AlsJson(), Beschreibungsseite.Rendere(json.RootElement));
         Log.Information("api.beschreibung-gebaut anzahl={Anzahl}", wege.Endpunkte.Count);
         return sichten;
     }
