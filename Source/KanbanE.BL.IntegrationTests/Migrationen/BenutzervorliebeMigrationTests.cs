@@ -99,6 +99,27 @@ public sealed class BenutzervorliebeMigrationTests
     }
 
     [Test]
+    public async Task Ein_Benutzer_mit_Vorliebe_laesst_sich_nicht_hart_loeschen_die_Vorliebe_muss_zuerst_weg()
+    {
+        await using var datenbank = await EingespielteWeltAsync();
+        var verbindung = datenbank.Verbindungszeichenfolge;
+        await Datenbank.FuehreAusAsync(verbindung, """
+            INSERT INTO dbo.Benutzervorliebe (BenutzerId, Thema, GeaendertAm)
+                 SELECT b.Id, N'hell', SYSDATETIMEOFFSET() FROM dbo.Benutzer b WHERE b.Anmeldename = N'mi';
+            """);
+
+        var fehler = Assert.ThrowsAsync<SqlException>(() => Datenbank.FuehreAusAsync(verbindung, "DELETE FROM dbo.Benutzer WHERE Anmeldename = N'mi';"));
+        await Datenbank.FuehreAusAsync(verbindung, """
+            DELETE FROM dbo.Benutzervorliebe WHERE BenutzerId = (SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'mi');
+            DELETE FROM dbo.Benutzer WHERE Anmeldename = N'mi';
+            """);
+
+        Assert.That(fehler!.Number, Is.EqualTo(547));
+        Assert.That(fehler.Message, Does.Contain("FK_Benutzervorliebe_Benutzer"));
+        Assert.That(await Datenbank.ZaehleAsync(verbindung, "SELECT COUNT(*) FROM dbo.Benutzer WHERE Anmeldename = N'mi';"), Is.Zero);
+    }
+
+    [Test]
     public async Task Ohne_Thema_in_der_Anweisung_gilt_die_Vorgabe_system()
     {
         await using var datenbank = await EingespielteWeltAsync();
