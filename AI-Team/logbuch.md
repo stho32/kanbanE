@@ -1410,3 +1410,5 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-08 | #25 | Entwicklertest | entwicklertester | bestanden | 16 min | opencode · openai/gpt-6.2-sol · Lauf 25-entwicklertester-1 · 1,01 $ · Karte gesamt 7,43 $ |
 | 2026-12-08 | #29 | Entwicklertest | entwickler | bestanden | 7 min | claude · sonnet · Lauf 29-entwickler-4 |
 | 2026-12-08 | #25 | Entwicklertest | entwickler | bestanden | 10 min | claude · sonnet · Lauf 25-entwickler-3 |
+| 2026-12-08 | #29 | Kennzahlen | — | — | 4 h 19 min | Läufe 15 (befund 1, bestanden 14) · Rollenzeit 3 h 53 min · Wartezeit 2 min · Nacharbeiten 0 · Kosten 5,95 $ · Durchlauf 4 h 19 min |
+| 2026-12-08 | #30 | Detailplanung | entwickler | abgebrochen | 0 min | Falscher Treiber gewählt (claude/Sonnet), Karte trägt kein Label sicherheit — Lauf nie gesendet, neu mit Sol über opencode · claude · sonnet · Lauf 30-entwickler-1 |
