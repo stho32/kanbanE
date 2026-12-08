@@ -239,7 +239,8 @@ internal sealed partial class EigeneKeys(
             "DELETE /api/aufgaben/{guid}/zustaendige/{kuerzel}", "POST /api/aufgaben/{guid}/kommentare", "POST /api/aufgaben/{guid}/teilaufgaben",
             "PATCH /api/aufgaben/{guid}/teilaufgaben/{id}", "DELETE /api/aufgaben/{guid}/teilaufgaben/{id}",
             "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
-            "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen"
+            "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen",
+            "PUT /api/aufgaben/{guid}/fortschritt", "DELETE /api/aufgaben/{guid}/fortschritt"
         }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);
