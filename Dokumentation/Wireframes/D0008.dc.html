@@ -125,6 +125,18 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
   .einrichten [aria-current]{text-decoration:underline}
   .inp[aria-invalid="true"]{border-style:dashed}
 }
+/* I0084 · Vorschau des zweiten Einstiegs, getrennt vom Stand zu I0083. */
+.kopie-allgemein{background:var(--kd-bg);color:var(--kd-text)}
+.kopie-allgemein:has(#kopie-allgemein-hell:checked){color-scheme:light}
+.kopie-allgemein:has(#kopie-allgemein-dunkel:checked){color-scheme:dark}
+.kopie-allgemein .karte+.karte{margin-block-start:12px}
+.kopie-allgemein .kopie-ausloeser{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+@media(width <= 600px){
+  .kopie-allgemein{--kd-ziel:48px}
+}
+@media(width <= 360px){
+  .kopie-allgemein .bild{margin-inline:-8px;outline-offset:-1px}
+}
 </style>
 </helmet>
 </head>
@@ -319,6 +331,58 @@ figcaption{margin-bottom:4px;font-size:12px;font-weight:600}
       <li><b>Optional bei Namensgleichheit:</b> In derselben sichtbaren Liste unter beiden Einträgen „Bau“ die jeweilige Adresse als Nebenzeile zeigen, z. B. <code>entwicklung</code> und <code>personal</code>. Keine Änderung an der Sortierung, keine neue Live-Pflicht für andere Ansichten.</li>
     </ul>
   </section>
+</section>
+
+<section class="bst kopie-allgemein" id="kopie-allgemein" aria-labelledby="kopie-einstieg-titel">
+  <h2 id="kopie-einstieg-titel">Einrichten · Allgemein: Board duplizieren</h2>
+  <p class="unter">Nur für Administratoren des geöffneten Boards und den Superadmin. Für andere Rollen sind Seite und Knopf nicht sichtbar.</p>
+  <nav class="verz" aria-label="Board duplizieren">
+    <a href="D0007.dc.html#kopie-dialog">Zum selben Dialog im Board-Artboard</a>
+  </nav>
+  <fieldset class="vorschau-wahl">
+    <legend>Thema der Vorschau</legend>
+    <label><input id="kopie-allgemein-hell" type="radio" name="kopie-allgemein-thema" checked> Hell</label>
+    <label><input id="kopie-allgemein-dunkel" type="radio" name="kopie-allgemein-thema"> Dunkel</label>
+  </fieldset>
+  <figure class="buehne">
+    <figcaption>Tastaturfokus auf dem Auslöser · zugleich Rückkehrpunkt nach Abbrechen oder Escape</figcaption>
+    <div class="bild">
+      <header class="kz">
+        <b class="marke">kanbanE</b>
+        <button type="button" class="umschalter" aria-label="Board-Umschalter: Vorlage Projekt"><span>Vorlage Projekt</span></button>
+        <a href="#kopie-allgemein">Einrichten</a>
+        <a href="#allgemein-rechte">Rechte</a>
+        <button type="button">Info</button>
+        <button type="button" class="kontoknopf" aria-label="Konto von mi">
+          <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span class="kontoname">mi</span>
+        </button>
+      </header>
+      <div class="seite">
+        <nav class="einrichten" aria-label="Einrichten">
+          <b>Einrichten</b>
+          <span aria-current="page">Allgemein</span>
+          <span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span>
+          <span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span>
+          <span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span>
+          <span aria-disabled="true">Transkripte</span><a href="#allgemein-rechte">Rechte</a>
+        </nav>
+        <div class="inhalt">
+          <h3>Allgemein</h3>
+          <div class="karte">
+            <div class="feld">
+              <label for="kopie-allgemein-titel">Titel</label>
+              <input id="kopie-allgemein-titel" class="inp" value="Vorlage Projekt" aria-describedby="kopie-allgemein-adresse">
+              <p id="kopie-allgemein-adresse" class="hin">Die Adresse <code>vorlage-projekt</code> und Aufgabennummern wie <code>vorlage-projekt#12</code> bleiben unverändert.</p>
+            </div>
+            <button type="button" class="btn btn-haupt">Speichern</button>
+          </div>
+          <div class="karte">
+            <button type="button" class="btn kopie-ausloeser" aria-haspopup="dialog">Board duplizieren …</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
 </section>
 </main>
 </body>

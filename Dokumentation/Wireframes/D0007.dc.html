@@ -480,6 +480,87 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
 @media(forced-colors:active){
   .fortschritt-fuellung{forced-color-adjust:none;background:CanvasText}
 }
+
+/* I0084 · responsive Vorschau: dieselben Host-Farbrollen für beide Farbschemata. */
+.kopie {
+  color-scheme:light dark;
+  --kd-bg:light-dark(oklch(.965 .005 250),oklch(.2 .012 255));
+  --kd-surface:light-dark(oklch(.995 .002 250),oklch(.25 .014 255));
+  --kd-sunken:light-dark(oklch(.94 .007 250),oklch(.17 .01 255));
+  --kd-line:light-dark(oklch(.87 .01 250),oklch(.33 .016 255));
+  --kd-line-strong:light-dark(oklch(.76 .014 250),oklch(.42 .018 255));
+  --kd-feld-rand:light-dark(oklch(.56 .014 250),oklch(.81 .018 255));
+  --kd-text:light-dark(oklch(.24 .02 255),oklch(.92 .008 250));
+  --kd-muted:light-dark(oklch(.48 .018 255),oklch(.74 .014 250));
+  --kd-head:light-dark(oklch(.29 .028 255),oklch(.15 .015 255));
+  --kd-head-line:light-dark(oklch(.38 .03 255),oklch(.3 .02 255));
+  --kd-accent:light-dark(oklch(.5 .13 255),oklch(.56 .13 255));
+  --kd-accent-weak:light-dark(oklch(.93 .035 255),oklch(.32 .06 255));
+  --kd-accent-ink:light-dark(oklch(.38 .12 255),oklch(.84 .08 255));
+  --kd-status-error-bg:light-dark(oklch(.95 .04 25),oklch(.31 .045 27));
+  --kd-status-error-ink:light-dark(oklch(.43 .16 27),oklch(.84 .1 27));
+  --kd-shadow-mod:0 12px 40px light-dark(oklch(.24 .02 255 / .35),oklch(0 0 0 / .6));
+  max-width:1120px;padding-block-end:16px;background:var(--kd-bg);color:var(--kd-text);
+}
+.kopie:has(#kopie-hell:checked){color-scheme:light}
+.kopie:has(#kopie-dunkel:checked){color-scheme:dark}
+.kopie :is(.fall-titel,.bst-kopf p){color:var(--kd-muted)}
+.kopie .verz{margin-block:8px 16px}
+.kopie-wahl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:12px 0;padding:0;border:0}
+.kopie-wahl label{display:flex;align-items:center;gap:4px;min-height:var(--kd-ziel)}
+.kopie .fall{margin-block:16px 24px}
+.kopie .bild{width:100%;border:0;outline:1px solid var(--kd-line-strong);outline-offset:-1px}
+.kopie-umschalter{min-height:326px}
+.kopie-umschalter .pop{grid-column:2;left:8px}
+.kopie-umschalter .pop-aktion.zeigt-fokus{outline-color:var(--kd-accent-ink)}
+.kopie-szene{position:relative;display:grid;grid-template-areas:"szene"}
+.kopie-szene > *{grid-area:szene;min-width:0}
+.kopie-hintergrund .kopie-board{padding:16px}
+.kopie-schleier{position:relative;display:grid;align-items:start;justify-items:center;
+  padding:52px 8px 16px;background:oklch(0 0 0 / .42)}
+.kopie-dialog{width:min(100%,440px);min-width:0;display:grid;gap:12px;padding:16px;
+  border:1px solid var(--kd-line-strong);background:var(--kd-surface);box-shadow:var(--kd-shadow-mod)}
+.kopie-dialog :is(h3,p){margin:0}
+.kopie-dialog h3{font-size:18px}
+.kopie .inp{border-color:var(--kd-feld-rand)}
+.kopie .inp[aria-invalid="true"]{border-color:var(--kd-status-error-ink)}
+.kopie :is(.inp.zeigt-fokus,.inp:focus-visible,.btn:focus-visible){outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.kopie-dialog .btn:not(.btn-haupt){border-color:var(--kd-feld-rand)}
+.kopie-markierung{display:grid;align-items:center}
+.kopie-markierung > *{grid-area:1/1}
+.kopie-markierung span{padding-inline:9px;pointer-events:none}
+.kopie-markierung mark,.kopie-dialog .inp::selection{background:var(--kd-accent-ink);color:var(--kd-surface)}
+.kopie-markierung:not(:focus-within) .inp{color:transparent}
+.kopie-markierung:focus-within span{visibility:hidden}
+.kopie-umfang{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;
+  border-block:1px solid var(--kd-line);padding-block:8px}
+.kopie-umfang ul{margin:4px 0 0;padding-inline-start:18px}
+.kopie-aktionen{justify-content:end}
+.kopie-aktionen [aria-disabled="true"]{background:var(--kd-sunken);color:var(--kd-muted);border-color:var(--kd-line)}
+.kopie-varianten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin-block:8px 16px}
+.kopie-varianten article{display:grid;align-content:start;gap:8px;padding:12px;border:1px solid var(--kd-line);background:var(--kd-surface);overflow-wrap:anywhere}
+.kopie-varianten :is(h4,p){margin:0}
+.kopie .meldung-unbestaetigt{border-color:var(--kd-muted)}
+.kopie .meldung code{overflow-wrap:anywhere}
+.kopie-board{padding:12px}
+.kopie-board .bordtitel{margin-block-end:8px}
+.kopie-board .bordtitel.zeigt-fokus{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.kopie-spalten{display:flex;gap:8px;overflow-x:auto;margin-top:8px}
+.kopie-spalten div{flex:1 0 120px;padding:8px;background:var(--kd-sunken);border:1px solid var(--kd-line)}
+.kopie-notiz{max-width:85ch;overflow-wrap:anywhere}
+.kopie-notiz li+li{margin-block-start:6px}
+@media(max-width:600px){
+  .kopie{--kd-ziel:48px;margin-inline:-32px}
+  .kopie > :not(.fall){margin-inline:8px}
+  .kopie .fall-titel{padding-inline:8px}
+  .kopie-umschalter{min-height:414px}
+  .kopie-umschalter .pop{grid-column:1 / -1;left:8px;right:8px;width:auto}
+  .kopie-umfang{grid-template-columns:1fr}
+}
+@media(forced-colors:active){
+  .kopie-dialog .inp[aria-invalid="true"]{border-style:dashed}
+  .kopie-markierung mark{background:Highlight;color:HighlightText}
+}
 </style>
 </helmet>
 </head>
@@ -6856,6 +6937,196 @@ kbd{font:11px/1 var(--kd-mono);border:1px solid var(--kd-line-strong);background
       Eine Agentenmeldung aktualisiert die betroffene Spalte ohne Neuladen und ohne Fokuswechsel; nach Entfernen sieht die Karte aus wie #4.</li>
     <li><a href="D0011.dc.html#fortschritt">D0011 · Fortschritt im Aufgabenfenster</a></li>
   </ul>
+</section>
+
+<section class="bst kopie umschalter" id="board-duplizieren" aria-labelledby="kopie-titel">
+  <div class="bst-kopf">
+    <h2 id="kopie-titel">Board duplizieren <span class="id">I0084 · F0051</span></h2>
+    <p>Statische Vorschau für 1120 und 360 px. Dialog und Zustände gelten für beide Einstiege.</p>
+  </div>
+  <fieldset class="kopie-wahl">
+    <legend>Thema der Vorschau</legend>
+    <label><input type="radio" name="kopie-thema" checked>System</label>
+    <label><input type="radio" name="kopie-thema" id="kopie-hell">Hell</label>
+    <label><input type="radio" name="kopie-thema" id="kopie-dunkel">Dunkel</label>
+  </fieldset>
+  <nav class="verz" aria-label="Board duplizieren">
+    <a href="#kopie-umschalter">Umschalter</a>
+    <a href="D0008.dc.html#kopie-allgemein">Einrichten · Allgemein</a>
+    <a href="#kopie-dialog">Dialog</a>
+    <a href="#kopie-fehler">Fehler und Senden</a>
+    <a href="#kopie-erfolg">Neues Board</a>
+    <a href="#kopie-notiz">Notiz für den Bau</a>
+  </nav>
+
+  <figure class="fall" id="kopie-umschalter">
+    <figcaption class="fall-titel">Umschalter · Administratorin der Vorlage oder Superadmin</figcaption>
+    <div class="bild kopie-umschalter">
+      <header class="kz">
+        <div class="z1">kanbanE</div>
+        <div class="wahl">
+          <button type="button" class="kz-btn" aria-haspopup="dialog" aria-expanded="true" aria-controls="kopie-pop">
+            <span class="nur-screen">Board-Umschalter: </span><span class="txt">Vorlage Projekt</span><span class="pfeil" aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <div class="pop" id="kopie-pop" role="dialog" aria-labelledby="kopie-pop-titel">
+          <h3 class="pop-kopf" id="kopie-pop-titel">Boards</h3>
+          <div class="pop-inhalt">
+            <div class="feld">
+              <label for="kopie-suche">Board suchen</label>
+              <input class="inp" id="kopie-suche" role="combobox" aria-autocomplete="list" aria-expanded="true"
+                aria-controls="kopie-liste" autocomplete="off" placeholder="Titel oder Adresse">
+            </div>
+            <p class="listen-titel" id="kopie-liste-titel">Zuletzt benutzt</p>
+            <ul class="board-optionen" id="kopie-liste" role="listbox" aria-labelledby="kopie-liste-titel">
+              <li class="board-option" role="option" aria-selected="true">Vorlage Projekt</li>
+              <li class="board-option" role="option" aria-selected="false">Planung</li>
+            </ul>
+          </div>
+          <button type="button" class="pop-aktion"><span aria-hidden="true">+</span> Board anlegen</button>
+          <button type="button" class="pop-aktion zeigt-fokus" aria-haspopup="dialog">Duplizieren …</button>
+        </div>
+        <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+      </header>
+      <div class="kopie-board"><p class="bordtitel">Vorlage Projekt</p></div>
+    </div>
+  </figure>
+
+  <figure class="fall" id="kopie-dialog">
+    <figcaption class="fall-titel">Dialog · Titelvorschlag vollständig markiert</figcaption>
+    <div class="bild kopie-szene">
+      <div class="kopie-hintergrund" inert>
+        <header class="kz">
+          <div class="z1">kanbanE</div>
+          <div class="wahl"><button type="button" class="kz-btn"><span class="txt">Vorlage Projekt</span><span aria-hidden="true">▾</span></button></div>
+          <div class="rechts"><button type="button" class="kontoknopf">mi</button></div>
+        </header>
+        <div class="kopie-board">
+          <p class="bordtitel">Vorlage Projekt</p>
+          <div class="kopie-spalten"><div>Eingang</div><div>Arbeit</div><div>Fertig</div></div>
+        </div>
+      </div>
+      <div class="kopie-schleier">
+        <div class="kopie-dialog" role="dialog" aria-modal="true" aria-labelledby="kopie-dialog-titel">
+          <h3 id="kopie-dialog-titel">Board duplizieren</h3>
+          <p>Vorlage: <b>Vorlage Projekt</b></p>
+          <div class="feld">
+            <label for="kopie-titelfeld">Titel</label>
+            <div class="kopie-markierung">
+              <input class="inp zeigt-fokus" id="kopie-titelfeld" value="Vorlage Projekt (Kopie)" aria-describedby="kopie-titelhilfe">
+              <span aria-hidden="true"><mark>Vorlage Projekt (Kopie)</mark></span>
+            </div>
+            <p class="hilfe" id="kopie-titelhilfe">1 bis 100 Zeichen. Aus dem Titel entsteht die Adresse.</p>
+          </div>
+          <div class="kopie-umfang">
+            <div>
+              <b>Wird übernommen</b>
+              <ul><li>Aktive Spalten</li><li>Info-Text</li><li>Vorgabe „Transkripte erfassen“</li></ul>
+            </div>
+            <div>
+              <b>Wird nicht übernommen</b>
+              <ul><li>Aufgaben</li><li>Rechte anderer</li><li>Verlauf</li><li>Zuordnung zum Nummernkreis der Vorlage</li></ul>
+            </div>
+          </div>
+          <p>Die Kopie bekommt einen eigenen Nummernkreis ab 1.</p>
+          <div class="zeile kopie-aktionen">
+            <button type="button" class="btn">Abbrechen</button>
+            <button type="button" class="btn btn-haupt">Duplizieren</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <section id="kopie-fehler" aria-labelledby="kopie-fehler-titel">
+    <h3 id="kopie-fehler-titel">Wechselnde Teile des Dialogs</h3>
+    <div class="kopie-varianten">
+      <article>
+        <h4>409 · Adresse belegt</h4>
+        <div class="feld">
+          <label for="kopie-konflikt-titel">Titel</label>
+          <input class="inp zeigt-fokus" id="kopie-konflikt-titel" value="Vorlage Projekt (Kopie)" aria-invalid="true" aria-describedby="kopie-konflikt-text">
+          <p class="meldung" id="kopie-konflikt-text" role="alert"><span>Es gibt schon ein Board unter der Adresse <code>vorlage-projekt-kopie</code>. Wähle einen anderen Titel.</span></p>
+        </div>
+      </article>
+      <article>
+        <h4>Senden · auf Antwort warten</h4>
+        <div class="feld">
+          <label for="kopie-sendewert">Titel</label>
+          <input class="inp" id="kopie-sendewert" value="Vorlage Projekt (Kopie)" readonly>
+        </div>
+        <p role="status">Board wird dupliziert …</p>
+        <p>Die Anfrage läuft nach dem Schließen weiter.</p>
+        <div class="zeile kopie-aktionen">
+          <button type="button" class="btn">Schließen</button>
+          <button type="button" class="btn btn-haupt" aria-disabled="true">Duplizieren</button>
+        </div>
+      </article>
+      <article>
+        <h4>400 · Feldfehler wie beim Anlegen</h4>
+        <p class="meldung" role="alert">Bitte einen Titel eingeben.</p>
+        <p class="meldung" role="alert">Der Titel ist zu lang — höchstens 100 Zeichen.</p>
+        <p class="meldung" role="alert">Aus diesem Titel entsteht keine Adresse — er braucht mindestens einen der Buchstaben a–z, ä, ö, ü, ß oder eine Ziffer.</p>
+        <p class="meldung" role="alert">Gib einen Titel mit 1 bis 100 Zeichen ohne Steuerzeichen ein.</p>
+      </article>
+      <article>
+        <h4>403 · Administratorrecht fehlt</h4>
+        <p class="meldung" role="alert">Nur Administratoren dieses Boards und der Superadmin dürfen es duplizieren.</p>
+        <h4>404 · Vorlage nicht verfügbar</h4>
+        <p class="meldung" role="alert">Die Vorlage ist nicht verfügbar.</p>
+        <button type="button" class="btn">Schließen</button>
+      </article>
+      <article>
+        <h4>Netzfehler · Ergebnis unbestätigt</h4>
+        <p class="meldung meldung-unbestaetigt" role="alert">Das Duplizieren konnte nicht bestätigt werden. Die Kopie kann trotzdem angelegt worden sein.</p>
+        <h4>5xx · Serverfehler</h4>
+        <p class="meldung meldung-unbestaetigt" role="alert">Der Server konnte das Duplizieren nicht bestätigen.</p>
+        <button type="button" class="btn">Erneut versuchen</button>
+      </article>
+      <article>
+        <h4>400 · Anfrage ungültig</h4>
+        <p class="meldung" role="alert">Die Anfrage zum Duplizieren war ungültig.</p>
+        <h4>413 · Anfrage zu groß</h4>
+        <p class="meldung" role="alert">Die Anfrage zum Duplizieren ist zu groß.</p>
+        <h4>415 · Format nicht unterstützt</h4>
+        <p class="meldung" role="alert">Das Format der Anfrage wird nicht unterstützt.</p>
+      </article>
+    </div>
+  </section>
+
+  <figure class="fall" id="kopie-erfolg">
+    <figcaption class="fall-titel">201 · Neues Board geöffnet · #/board/vorlage-projekt-kopie</figcaption>
+    <div class="bild">
+      <header class="kz">
+        <div class="z1">kanbanE</div>
+        <div class="wahl">
+          <button type="button" class="kz-btn" aria-label="Board-Umschalter: Vorlage Projekt (Kopie)" aria-haspopup="dialog" aria-expanded="false">
+            <span class="txt">Vorlage Projekt (Kopie)</span><span class="pfeil" aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <div class="rechts"><button type="button" class="kontoknopf" aria-label="Konto von mi">mi</button></div>
+      </header>
+      <div class="kopie-board">
+        <h3 class="bordtitel zeigt-fokus" tabindex="-1">Vorlage Projekt (Kopie)</h3>
+        <div class="kopie-spalten" aria-label="Spalten">
+          <div>Eingang <span class="mono">0</span></div>
+          <div>Arbeit <span class="mono">0</span></div>
+          <div>Fertig <span class="mono">0</span></div>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <section id="kopie-notiz" class="kopie-notiz" aria-labelledby="kopie-notiz-titel">
+    <h3 id="kopie-notiz-titel">Notiz für den Bau</h3>
+    <ul>
+      <li><b>Einstiege:</b> „Duplizieren …“ als eigener Knopf unter der Liste, neben „Board anlegen“ im selben Aktionsbereich; bezieht sich auf das geöffnete Board, nicht auf den markierten Suchtreffer. Nur Administrator der Vorlage und Superadmin sehen die Aktion, auch in <a href="D0008.dc.html#kopie-allgemein">Einrichten · Allgemein</a>. Für Bearbeiter, Eingeladene und ohne geöffnetes Board fehlt der Eintrag ganz, auch im Tab-Verlauf.</li>
+      <li><b>Öffnen:</b> Modal; Hintergrund inaktiv. Titel der Vorlage so kürzen, dass der Zusatz „ (Kopie)“ erhalten bleibt und der gesamte Vorschlag höchstens 100 Unicode-Codepunkte hat (kein UTF-16-<code>maxlength</code>). Anfangsfokus ins Titelfeld, ganzen Vorschlag markieren. Vorlagen- und Kopietitel sowie Konfliktadresse nur als Text einsetzen.</li>
+      <li><b>Tastatur:</b> Tab und Umschalt+Tab bleiben im Dialog; Titel → Abbrechen → Duplizieren; Enter im Feld bestätigt. Escape oder Abbrechen schließt ohne Anfrage. Im Umschalter das Popover wieder an derselben Stelle öffnen bzw. erhalten, damit „Duplizieren …“ den Fokus zurückbekommt; in Allgemein zurück auf „Board duplizieren …“. Ist der jeweilige Auslöser wegen Rechteverlusts nicht mehr da, Fokus auf den Board-Umschalter.</li>
+      <li><b>Senden und Erfolg:</b> Feld vorübergehend schreibgeschützt, Absenden per Knopf, Enter und Doppelklick gesperrt; Status höflich ansagen. Schließen/Escape während des Sendens beendet nur den Dialog, nicht die bereits abgeschickte Anfrage. Solange sie läuft, kein zweiter Schreibversuch. Erst 201 öffnet das neue Board unter der zurückgegebenen Adresse; Fokus auf seine Überschrift statt auf die Vorlage, Titel im Umschalter aktualisieren.</li>
+      <li><b>Fehler:</b> Bei 400 am Feld und 409 bleibt die Eingabe unverändert und der Fokus landet wieder im Titelfeld, ohne den ganzen Titel neu zu markieren. Feld mit <code>aria-invalid</code> und zugeordneter Fehlermeldung. Bei den übrigen Fehlern Entwurf erhalten; bei 403 wegen Boardrecht und 404 das Feld nur zum Kopieren belassen, keine erneute Schreibaktion, Fokus auf Meldung. 404 bleibt gleich für unbekannt, gelöscht und nicht sichtbar. 401 und 403 an der Sitzungs- oder Herkunftsgrenze folgen der bestehenden Browser-Behandlung. Bei 400 (Anfrage), 413 und 415 bleibt das Feld editierbar. Bei 5xx und Netzfehler „Erneut versuchen“ mit demselben Entwurf, keine automatische Wiederholung. Fehler einmal als <code>role="alert"</code> ansagen.</li>
+    </ul>
+  </section>
 </section>
 </div>
 </body>
