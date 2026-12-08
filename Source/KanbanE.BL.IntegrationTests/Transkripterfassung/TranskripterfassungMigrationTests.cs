@@ -19,7 +19,7 @@ public sealed class TranskripterfassungMigrationTests
              VALUES (SCOPE_IDENTITY(), N'mi', 'test', 0, 0, SYSDATETIMEOFFSET());
 
         INSERT INTO dbo.Nummernkreis (Art, Kennung, Letzte)
-             VALUES ('global', 'test', 0);
+             VALUES ('global', 'TEST', 0);
 
         INSERT INTO dbo.Board (Slug, Titel, StandardNummernkreisId, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
              SELECT t.Slug, t.Slug, n.Id, SYSDATETIMEOFFSET(), b.Id, SYSDATETIMEOFFSET(), b.Id
