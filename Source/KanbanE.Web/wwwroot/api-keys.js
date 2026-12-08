@@ -163,25 +163,90 @@
     neuDomElement.disabled = sichtbar !== "keys-leer" && sichtbar !== "keys-liste";
   }
 
-  // Der Name kommt vom Server und wird nur als Text eingesetzt, isoliert gegen den umliegenden Text.
   function baueZeile(eintrag) {
     const zeileDomElement = document.createElement("tr");
-    const namensZelle = document.createElement("td");
-    const nameDomElement = document.createElement("bdi");
-    nameDomElement.className = "keys-name";
-    nameDomElement.textContent = String(eintrag.name);
-    namensZelle.append(nameDomElement);
-    const zeitZelle = document.createElement("td");
-    zeitZelle.append(baueZeit(eintrag.angelegtAm));
-    const widerrufZelle = document.createElement("td");
+    zeileDomElement.setAttribute("role", "row");
     if (istWiderrufen(eintrag)) {
       zeileDomElement.className = "keys-widerrufen";
-      widerrufZelle.append("widerrufen am ", baueZeit(eintrag.widerrufenAm));
-    } else {
-      widerrufZelle.append(baueWiderrufsknopf(eintrag));
     }
-    zeileDomElement.append(namensZelle, zeitZelle, widerrufZelle);
+
+    const namenszelleDomElement = document.createElement("th");
+    namenszelleDomElement.setAttribute("role", "rowheader");
+    namenszelleDomElement.scope = "row";
+    const nameDomElement = baueNamen(eintrag.name);
+    nameDomElement.className = "keys-name";
+    namenszelleDomElement.append(nameDomElement);
+
+    zeileDomElement.append(
+      namenszelleDomElement,
+      baueDatenzelle("keys-spaltenkopf-angelegt", baueZeit(eintrag.angelegtAm)),
+      baueDatenzelle("keys-spaltenkopf-nutzungszeit", baueNutzungszeit(eintrag.zuletztBenutztAm)),
+      baueDatenzelle("keys-spaltenkopf-nutzungsperson", baueNutzungsperson(eintrag.zuletztAls)),
+      baueDatenzelle("keys-spaltenkopf-widerruf", baueWiderruf(eintrag))
+    );
     return zeileDomElement;
+  }
+
+  function baueDatenzelle(spaltenkopfId, wertDomElement) {
+    const zelleDomElement = document.createElement("td");
+    zelleDomElement.setAttribute("role", "cell");
+    const feldnameDomElement = document.createElement("span");
+    feldnameDomElement.className = "keys-feldname";
+    feldnameDomElement.setAttribute("aria-hidden", "true");
+    feldnameDomElement.textContent = element(spaltenkopfId).textContent;
+    zelleDomElement.append(feldnameDomElement, wertDomElement);
+    return zelleDomElement;
+  }
+
+  function baueNutzungszeit(zuletztBenutztAm) {
+    if (typeof zuletztBenutztAm === "string") {
+      const zeitDomElement = baueZeit(zuletztBenutztAm);
+      zeitDomElement.className = "keys-nutzungszeit";
+      return zeitDomElement;
+    }
+
+    const nieDomElement = document.createElement("span");
+    nieDomElement.className = "keys-nutzungszeit keys-nutzung-nie";
+    nieDomElement.textContent = "nie";
+    return nieDomElement;
+  }
+
+  function baueNutzungsperson(person) {
+    const personDomElement = document.createElement("span");
+    personDomElement.className = "keys-nutzungsperson";
+    const art = lesbarePersonenart(person?.art);
+    if (typeof person?.kuerzel !== "string" || art === "") {
+      personDomElement.classList.add("keys-nutzung-nie");
+      personDomElement.textContent = "–";
+      return personDomElement;
+    }
+
+    const kuerzelDomElement = baueNamen(person.kuerzel);
+    kuerzelDomElement.className = "keys-personenkuerzel";
+    const artDomElement = document.createElement("span");
+    artDomElement.className = "keys-personenart";
+    artDomElement.textContent = art;
+    personDomElement.append(kuerzelDomElement, " ", artDomElement);
+    return personDomElement;
+  }
+
+  function lesbarePersonenart(art) {
+    switch (art) {
+      case "human": return "Mensch";
+      case "agent": return "Agent";
+      default: return "";
+    }
+  }
+
+  function baueWiderruf(eintrag) {
+    if (!istWiderrufen(eintrag)) {
+      return baueWiderrufsknopf(eintrag);
+    }
+
+    const widerrufDomElement = document.createElement("span");
+    widerrufDomElement.className = "keys-widerrufszeit";
+    widerrufDomElement.append("widerrufen am ", baueZeit(eintrag.widerrufenAm));
+    return widerrufDomElement;
   }
 
   function istWiderrufen(eintrag) {
@@ -213,15 +278,15 @@
     return `, angelegt am ${datum} um ${uhrzeit} Uhr`;
   }
 
-  function baueZeit(angelegtAm) {
+  function baueZeit(zeitangabe) {
     const zeitDomElement = document.createElement("time");
-    const zeitpunkt = new Date(String(angelegtAm));
+    const zeitpunkt = new Date(String(zeitangabe));
     if (Number.isNaN(zeitpunkt.getTime())) {
       zeitDomElement.textContent = "–";
       return zeitDomElement;
     }
 
-    zeitDomElement.dateTime = String(angelegtAm);
+    zeitDomElement.dateTime = String(zeitangabe);
     zeitDomElement.textContent = zeitpunkt.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     return zeitDomElement;
   }

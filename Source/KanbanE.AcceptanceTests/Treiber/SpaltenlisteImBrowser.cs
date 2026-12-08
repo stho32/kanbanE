@@ -54,7 +54,7 @@ internal sealed class SpaltenlisteImBrowser(IPage seite, string kennung)
 
     public Task<Textkontrastmessung[]> MissFeldnamenAsync() =>
         new FeldkontrastImBrowser(seite).MissTextkontrastAsync(
-            $"{kennung} :is(.personen-feldname, .rechte-feldname, .benutzer-feldname)");
+            $"{kennung} :is(.personen-feldname, .rechte-feldname, .benutzer-feldname, .keys-feldname)");
 
     public async Task<string> LiesZelleMitWertAsync(string wert)
     {

@@ -10,6 +10,8 @@ namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
 public sealed class ApiKeyNutzungImBrowserTests
 {
     [TestCase("Europe/Berlin", "10:34", "16:02", false, 320)]
+    [TestCase("Europe/Berlin", "10:34", "16:02", true, 320)]
+    [TestCase("America/New_York", "04:34", "10:02", false, 320)]
     [TestCase("America/New_York", "04:34", "10:02", true, 320)]
     [TestCase("Europe/Berlin", "10:34", "16:02", true, 1120)]
     public async Task Wenn_die_Liste_kommt_dann_zeigt_sie_Ortszeit_Person_oder_nie_auch_auf_kleinem_Bildschirm(
@@ -49,6 +51,7 @@ public sealed class ApiKeyNutzungImBrowserTests
         await Expect(maske.Nutzungszeile("alt")).ToHaveClassAsync("keys-widerrufen");
         Assert.That(await maske.ElementeAusServertextImWiderrufAsync(), Is.Zero);
         Assert.That(await maske.ScrolltWaagerechtAsync(), Is.False);
+        Assert.That(browser.Konsolenfehler, Is.Empty);
         var kontraste = await maske.MissNutzungskontrasteAsync();
         Assert.That(kontraste, Has.Length.EqualTo(8));
         Assert.That(kontraste.Select(wert => wert.Kontrast), Is.All.GreaterThanOrEqualTo(4.5));

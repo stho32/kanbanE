@@ -359,10 +359,18 @@
 <div><button id="keys-zugang-anmelden" class="btn" type="button">Zur Anmeldung</button></div>
 </div>
 <p id="keys-limit" class="hin" hidden></p>
-<table id="keys-liste" class="keys-tabelle" aria-label="Eigene API-Keys" hidden>
-<colgroup><col class="keys-spalte-name"><col class="keys-spalte-angelegt"><col class="keys-spalte-widerruf"></colgroup>
-<thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th><th scope="col">Widerruf</th></tr></thead>
-<tbody id="keys-zeilen"></tbody>
+<table id="keys-liste" class="keys-tabelle" role="table" aria-label="Eigene API-Keys" hidden>
+<colgroup><col><col class="keys-spalte-zeit"><col class="keys-spalte-zeit"><col class="keys-spalte-person"><col class="keys-spalte-widerruf"></colgroup>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Name</th>
+<th role="columnheader" scope="col" id="keys-spaltenkopf-angelegt">Angelegt</th>
+<th role="columnheader" scope="col" id="keys-spaltenkopf-nutzungszeit">Zuletzt benutzt</th>
+<th role="columnheader" scope="col" id="keys-spaltenkopf-nutzungsperson">Handelte zuletzt als</th>
+<th role="columnheader" scope="col" id="keys-spaltenkopf-widerruf">Widerruf</th>
+</tr>
+</thead>
+<tbody id="keys-zeilen" role="rowgroup"></tbody>
 </table>
 </section>
 <section id="rechte" class="rechte-seite" aria-labelledby="rechte-titel" hidden>

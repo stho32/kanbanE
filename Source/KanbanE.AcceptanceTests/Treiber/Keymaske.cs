@@ -71,6 +71,12 @@ internal sealed class Keymaske(IPage seite)
 
     public Task HalteListenantwortAsync(string inhalt, Task freigabe) => seite.RouteAsync(new Regex("/api/wer/keys$"), async route =>
     {
+        if (route.Request.Method != "GET")
+        {
+            await route.ContinueAsync();
+            return;
+        }
+
         await freigabe.WaitAsync(TimeSpan.FromSeconds(30));
         await route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = inhalt });
     });
