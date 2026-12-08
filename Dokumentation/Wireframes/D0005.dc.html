@@ -249,6 +249,43 @@ a { color: var(--kd-accent-ink); }
   .widerruf-spalte { width: 36%; }
   .widerruf-liste :is(th, td), .widerruf-liste .btn { padding-inline: 8px; }
 }
+
+/* I0030: Nutzung zwischen Anlage und Widerruf, schmal als Karten. */
+#nutzung .nutzung-bild { min-width: 0; }
+#nutzung .nutzung-liste :is(col.zeit, col.widerruf) { width: 19%; }
+#nutzung .nutzung-liste col.person { width: 20%; }
+#nutzung .nutzung-liste th[scope="row"] {
+  border-top: 1px solid var(--kd-line); background: transparent;
+  color: inherit; font-size: inherit; font-weight: 500;
+}
+#nutzung .nutzung-alt, #nutzung .nutzung-nie { color: var(--kd-muted); }
+#nutzung .nutzung-alt td:last-child time { display: block; }
+#nutzung .nutzung-art {
+  display: inline-block; padding-inline: 4px; background: var(--kd-sunken);
+  color: var(--kd-muted); font-size: 12px;
+}
+#nutzung .nutzung-label { display: none; }
+#nutzung .nutzung-haupt {
+  color: var(--kd-accent-ink); background: var(--kd-accent-weak); border-color: var(--kd-accent-ink);
+}
+@container (max-width: 599px) {
+  #nutzung .nutzung-liste, #nutzung .nutzung-liste tbody { display: block; }
+  #nutzung .nutzung-liste { position: relative; border: 0; background: transparent; }
+  #nutzung .nutzung-liste colgroup { display: none; }
+  #nutzung .nutzung-liste thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  #nutzung .nutzung-liste tbody tr {
+    display: grid; min-width: 0; border: 1px solid var(--kd-line-strong); background: var(--kd-surface);
+  }
+  #nutzung .nutzung-liste tbody tr + tr { margin-top: 8px; }
+  #nutzung .nutzung-liste th[scope="row"] { border-top: 0; background: var(--kd-sunken); }
+  #nutzung .nutzung-liste tbody :is(th, td) { display: block; min-width: 0; height: auto; }
+  #nutzung .nutzung-liste tbody td {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; align-items: baseline;
+  }
+  #nutzung .nutzung-label { display: block; font-size: 12px; color: var(--kd-muted); }
+}
 </style>
 </helmet>
 </head>
@@ -287,6 +324,7 @@ a { color: var(--kd-accent-ink); }
     <li><a href="#keys-geschlossen">Nach Schließen oder Neuladen</a></li>
     <li><a href="#keys-notiz">Notiz für den Bau</a></li>
     <li><a href="#widerruf">API-Key widerrufen</a></li>
+    <li><a href="#nutzung">Letzte Nutzung</a></li>
   </ul></nav>
 </header>
 <section class="zustand" id="keys-kontomenue">
@@ -1219,6 +1257,80 @@ a { color: var(--kd-accent-ink); }
         Die Texte für abgelaufene bzw. erforderliche Sitzung stammen aus dem freigegebenen Abschnitt „Key anlegen“.</li>
     </ul>
   </article>
+</section>
+
+<section class="zustand" id="nutzung" aria-labelledby="nutzung-titel">
+  <header class="zustand-kopf">
+    <h2 id="nutzung-titel">Letzte Nutzung</h2>
+    <p>#30 · I0030 · F0045 · R00102 US-4, K6–K8. Ausschnitt der Seite „Eigene API-Keys“.</p>
+  </header>
+  <div class="bild nutzung-bild"><div class="bild-innen"><div class="inhalt">
+    <div class="seitenkopf">
+      <h3>Eigene API-Keys</h3><button type="button" class="btn nutzung-haupt">Key anlegen</button>
+    </div>
+    <p class="leise">Du kannst bis zu 20 aktive API-Keys haben. Widerrufene Keys zählen nicht mit.</p>
+    <table class="liste nutzung-liste" role="table" aria-label="Eigene API-Keys">
+      <colgroup><col><col class="zeit"><col class="zeit"><col class="person"><col class="widerruf"></colgroup>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Name</th>
+          <th role="columnheader" scope="col">Angelegt</th>
+          <th role="columnheader" scope="col">Zuletzt benutzt</th>
+          <th role="columnheader" scope="col">Handelte zuletzt als</th>
+          <th role="columnheader" scope="col">Widerruf</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row">
+          <th role="rowheader" scope="row"><bdi>factory</bdi></th>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Angelegt</span>
+            <time datetime="2026-12-08T09:15:00Z">08.12.2026, 10:15</time></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Zuletzt benutzt</span>
+            <time datetime="2026-12-08T09:34:00Z">08.12.2026, 10:34</time></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Handelte zuletzt als</span>
+            <span><bdi class="mono">mi</bdi> <span class="nutzung-art">Mensch</span></span></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Widerruf</span>
+            <span><button type="button" class="btn" aria-label="Widerrufen: factory, angelegt am 08.12.2026 um 10:15 Uhr">Widerrufen</button></span></td>
+        </tr>
+        <tr role="row">
+          <th role="rowheader" scope="row"><bdi>sensor</bdi></th>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Angelegt</span>
+            <time datetime="2026-11-28T07:02:00Z">28.11.2026, 08:02</time></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Zuletzt benutzt</span>
+            <span class="nutzung-nie">nie</span></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Handelte zuletzt als</span>
+            <span class="nutzung-nie">–</span></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Widerruf</span>
+            <span><button type="button" class="btn" aria-label="Widerrufen: sensor, angelegt am 28.11.2026 um 08:02 Uhr">Widerrufen</button></span></td>
+        </tr>
+        <tr role="row" class="nutzung-alt">
+          <th role="rowheader" scope="row"><bdi>alt</bdi></th>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Angelegt</span>
+            <time datetime="2026-11-26T14:10:00Z">26.11.2026, 15:10</time></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Zuletzt benutzt</span>
+            <time datetime="2026-12-01T15:02:00Z">01.12.2026, 16:02</time></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Handelte zuletzt als</span>
+            <span><bdi class="mono">mi</bdi> <span class="nutzung-art">Mensch</span></span></td>
+          <td role="cell"><span class="nutzung-label" aria-hidden="true">Widerruf</span>
+            <span>widerrufen am <time datetime="2026-12-07T15:30:00Z">07.12.2026, 16:30</time></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div></div>
+  <div class="notiz">
+    <ul>
+      <li><strong>Ortszeit:</strong> Statische Beispiele für Berlin. Im Produkt „Zuletzt benutzt“ wie
+        „Angelegt“ in der Zeitzone des Browsers mit Datum und Minute formatieren: dieselbe Nutzung von
+        „factory“ erscheint in New York als „08.12.2026, 04:34“. Ohne erfasste Nutzung: „nie“ und „–“;
+        Nutzungen vor der Einführung werden nicht nachgetragen.</li>
+      <li><strong>Person:</strong> Aktuelles Kürzel als Text, Personenart als lesbarer Zusatz
+        („Mensch“), nicht allein über Farbe. Bis I0032 ist die handelnde Person die des Key-Benutzers.</li>
+      <li><strong>Zusammenspiel:</strong> Aktive zuerst. „Widerruf“ bleibt rechts bzw. am Kartenende.
+        Widerrufene Zeilen bleiben mit letztem Zeitpunkt und Person sichtbar, ohne Widerrufsknopf.</li>
+      <li><strong>Vorschau:</strong> Bei 1120 px als Tabelle, bei 320 px als Karten mit sichtbaren Feldnamen
+        in derselben Reihenfolge. Zum Prüfen das Browserfenster auf 320 px stellen und oben Hell/Dunkel wählen.</li>
+    </ul>
+  </div>
 </section>
 </main>
 </body>
