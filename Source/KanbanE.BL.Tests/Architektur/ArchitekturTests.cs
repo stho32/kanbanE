@@ -146,6 +146,67 @@ public class ArchitekturTests
         Assert.That(migrationen.Where(datei => aendertFolge.IsMatch(File.ReadAllText(datei))), Is.Empty);
     }
 
+    [Test]
+    public void R4_nur_das_BoardRepository_schreibt_das_Board_und_kein_UPDATE_setzt_seinen_Slug()
+    {
+        var source = _quelle.Wurzel.FullName;
+        var boardRepository = Path.Combine(source, "KanbanE.BL", "Boards", "BoardRepository.cs");
+        var dateien = Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)
+            .Where(IstSqlQuelleDesProgramms).ToArray();
+        var schreiber = dateien.Where(datei => SchreibtBoard(File.ReadAllText(datei))).ToArray();
+        Assert.That(schreiber, Is.EquivalentTo(new[] { boardRepository }));
+        Assert.That(File.ReadAllText(boardRepository), Does.Match(@"(?i)\bSET\s+Titel\s*="));
+        Assert.That(dateien.Where(datei => SetztBoardSlug(File.ReadAllText(datei))), Is.Empty);
+    }
+
+    [TestCase("UPDATE dbo.Board SET Titel = @titel, Slug = @slug WHERE Id = @id;")]
+    [TestCase("UPDATE b SET b.[Slug] = @slug FROM [dbo].[Board] AS b WHERE b.Id = @id;")]
+    public void R4_der_Slugwaechter_erkennt_Schreibungen_direkt_und_ueber_einen_Alias(string sql)
+    {
+        Assert.That(SchreibtBoard(sql), Is.True);
+        Assert.That(SetztBoardSlug(sql), Is.True);
+        Assert.That(SetztBoardSlug("UPDATE dbo.Board SET Titel = @Titel WHERE Slug = @Slug;"), Is.False);
+        Assert.That(SetztBoardSlug("UPDATE dbo.Andere SET Slug = @Slug;"), Is.False);
+    }
+
+    private static bool IstSqlQuelleDesProgramms(string datei)
+    {
+        var extension = Path.GetExtension(datei);
+        var teilpfade = datei.Split(Path.DirectorySeparatorChar);
+        var istProduktiv = !teilpfade.Any(teil => teil is "bin" or "obj" or "KanbanE.BL.Tests" or "KanbanE.BL.IntegrationTests" or "KanbanE.AcceptanceTests");
+        var istBestehendeMigration = teilpfade.Contains("Migrationen") &&
+            string.CompareOrdinal(Path.GetFileName(datei), "0033") < 0;
+        return istProduktiv && !istBestehendeMigration && extension is ".sql" or ".cs";
+    }
+
+    private const string BoardTabelle = @"(?:\[?dbo\]?\s*\.\s*)?\[?Board\]?(?![\w])";
+    private const RegexOptions SqlMuster = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+    private static bool SchreibtBoard(string sql) =>
+        Regex.IsMatch(sql, $@"\b(?:INSERT\s+INTO|DELETE\s+FROM|MERGE(?:\s+INTO)?)\s+{BoardTabelle}\s", SqlMuster)
+        || BoardUpdates(sql).Any();
+
+    private static bool SetztBoardSlug(string sql) =>
+        BoardUpdates(sql).Any(set => Regex.IsMatch(set, @"(?:^|,)\s*(?:\[?\w+\]?\s*\.\s*)?\[?Slug\]?\s*=", SqlMuster));
+
+    private static IEnumerable<string> BoardUpdates(string sql)
+    {
+        var updates = Regex.Matches(sql, @"\bUPDATE\s+(?<ziel>[\w.\[\]]+)\s+SET\s+(?<set>.*?)(?=\bFROM\b|\bWHERE\b|;)(?<rest>[^;]*)",
+            SqlMuster | RegexOptions.Singleline);
+        foreach (Match update in updates)
+        {
+            var ziel = update.Groups["ziel"].Value;
+            var istBoardTabelle = Regex.IsMatch(ziel, $"^{BoardTabelle}$", SqlMuster);
+            var alias = Regex.Escape(ziel.Trim('[', ']'));
+            var istBoardAlias = Regex.IsMatch(update.Groups["rest"].Value,
+                $@"\bFROM\s+{BoardTabelle}\s+(?:AS\s+)?\[?{alias}\]?(?!\w)", SqlMuster);
+            if (istBoardTabelle || istBoardAlias)
+            {
+                yield return update.Groups["set"].Value;
+            }
+        }
+    }
+
     // Jede Schreibstelle eines Ereigniswerts läuft in der Abtastung von EreignisinhalteTests (Integration) mit:
     // eine neue Schreibstelle macht diesen Test rot, bis sie dort ergänzt ist (ADR-0049 Festlegung 5).
     // KarteBewegen schreibt nur Spaltenwechsel, die keinen Wert tragen.
