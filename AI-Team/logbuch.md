@@ -1451,3 +1451,9 @@ Eine Zeile je Auftrag an eine Rolle und je Retrospektive.
 | 2026-12-08 | #83 | Auto-Reviews | code-reviewer | befund | 3 min | opencode · openai/gpt-6.2-sol · Lauf 83-code-reviewer-2 · 0,50 $ · Karte gesamt 16,10 $ |
 | 2026-12-08 | #83 | Auto-Reviews | ux-reviewer | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 83-ux-reviewer-2 · 1,28 $ · Karte gesamt 17,38 $ |
 | 2026-12-08 | #83 | Entwicklertest | entwicklertester | bestanden | 17 min | opencode · openai/gpt-6.2-sol · Lauf 83-entwicklertester-1 · 1,22 $ · Karte gesamt 18,60 $ |
+| 2026-12-08 | #83 | Entwicklertest | entwickler | bestanden | 12 min | opencode · openai/gpt-6.2-sol · Lauf 83-entwickler-3 · 0,64 $ · Karte gesamt 19,24 $ |
+| 2026-12-08 | #264 | Architektur | architekt | bestanden | 5 min | claude · sonnet · Lauf 264-architekt-1 |
+| 2026-12-08 | #264 | Detailplanung | planer | bestanden | 5 min | claude · opus · Lauf 264-planer-1 |
+| 2026-12-08 | #264 | Detailplanung | security-reviewer | bestanden | 4 min | claude · sonnet · Lauf 264-security-reviewer-1 |
+| 2026-12-08 | #264 | Detailplanung | product-owner | bestanden | 1 min | claude · sonnet · Lauf 264-product-owner-1 |
+| 2026-12-08 | #264 | Detailplanung | architekt | bestanden | 0 min | claude · sonnet · Lauf 264-architekt-2 |
