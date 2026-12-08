@@ -125,6 +125,7 @@ public sealed class VorliebenTests
             Assert.That(Themaregel.Lies(Themaregel.AlsWort(thema)), Is.EqualTo(thema));
         }
 
+        Assert.That(Enum.GetValues<Thema>().Select(Themaregel.AlsWort), Is.EqualTo(new[] { "system", "hell", "dunkel" }), "dieselbe Liste prüft vorlieben.test.cjs im Browser");
         Assert.That(Themaregel.Lies(null), Is.Null);
         Assert.That(Enum.GetValues<Thema>(), Has.Length.EqualTo(3));
     }

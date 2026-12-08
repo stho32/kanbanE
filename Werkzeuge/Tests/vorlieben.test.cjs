@@ -74,6 +74,11 @@ function verzoegert() {
 
 const spiegel = thema => ({ "kanbanE.anzeige": JSON.stringify({ thema }) });
 
+test("Die Wörterliste des Browsers ist die des Servers (Themaregel): system, hell, dunkel in dieser Reihenfolge", () => {
+  ladeStart({});
+  assert.deepEqual(globalThis.window.kanbanE.thema.WOERTER, ["system", "hell", "dunkel"]);
+});
+
 test("I1: die drei Wörter ergeben light, dark und kein Attribut", () => {
   assert.equal(ladeStart(spiegel("dunkel")).attribute.get("data-theme"), "dark");
   assert.equal(ladeStart(spiegel("hell")).attribute.get("data-theme"), "light");
