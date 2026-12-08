@@ -57,6 +57,25 @@ internal sealed class BoardRepository
         return transaktion.FuehreAusAsync(SetzeTitel, parameter, ct);
     }
 
+    private const string KopiereAktiveSpalten = """
+        DECLARE @Kopie TABLE (Id INT NOT NULL, Name NVARCHAR(200) NOT NULL, Position INT PRIMARY KEY);
+
+        INSERT INTO dbo.Spalte (BoardId, Name, Position, AngelegtAm, AngelegtVonBenutzerId,
+                                GeaendertAm, GeaendertVonBenutzerId)
+             OUTPUT INSERTED.Id, INSERTED.Name, INSERTED.Position
+               INTO @Kopie (Id, Name, Position)
+             SELECT @BoardId, Name, Position, @Jetzt, @BenutzerId, @Jetzt, @BenutzerId
+               FROM dbo.Spalte
+              WHERE BoardId = @VorlageId
+                AND EntferntAm IS NULL;
+
+        SELECT k.Id, k.Name, k.Position, v.Id
+          FROM @Kopie k
+          JOIN dbo.Spalte v ON v.BoardId = @VorlageId
+                           AND v.Position = k.Position
+                           AND v.EntferntAm IS NULL;
+        """;
+
     public Task<int> NummernkreisSetzenAsync(SqlTransaktion transaktion, int boardId, int kreisId, int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
     {
         Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@KreisId", kreisId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)];
@@ -88,6 +107,38 @@ internal sealed class BoardRepository
         Abfrageparameter[] parameter = [new("@BoardId", boardId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)];
         var spalten = await transaktion.LiesAsync(LegeStandardspaltenAn, parameter, LiesSpalte, ct);
         return new Boardspalten(spalten);
+    }
+
+    public async Task<KopierteSpalten> SpaltenKopierenAsync(SqlTransaktion tx, int vorlageId, int boardId,
+        int benutzerId, DateTimeOffset jetzt, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter =
+        [
+            new("@VorlageId", vorlageId), new("@BoardId", boardId), new("@BenutzerId", benutzerId), new("@Jetzt", jetzt)
+        ];
+        var zuordnungen = await tx.LiesAsync(KopiereAktiveSpalten, parameter,
+            leser => (Spalte: LiesSpalte(leser), VorlagenId: leser.GetInt32(3)), ct);
+        var spalten = new Boardspalten(zuordnungen.Select(zuordnung => zuordnung.Spalte));
+        var abbildung = new Spaltenabbildung(zuordnungen.Select(zuordnung => new Spaltenpaar(zuordnung.VorlagenId, zuordnung.Spalte.Id)));
+        return new KopierteSpalten(spalten, abbildung);
+    }
+
+    public async Task<int?> SperreVorlageAsync(SqlTransaktion tx, string slug, CancellationToken ct)
+    {
+        const string sql = """
+            SELECT b.Id
+              FROM dbo.Board b WITH (UPDLOCK, ROWLOCK, INDEX(PK_Board))
+             WHERE b.Id =
+                   (
+                       SELECT Id
+                         FROM dbo.Board
+                        WHERE Slug = CONVERT(VARCHAR(40), @Slug)
+                   )
+               AND b.Slug = CONVERT(VARCHAR(40), @Slug)
+               AND b.GeloeschtAm IS NULL;
+            """;
+        var ids = await tx.LiesAsync(sql, [new("@Slug", slug)], leser => (int?)leser.GetInt32(0), ct);
+        return ids.SingleOrDefault();
     }
 
     private static Boardspalte LiesSpalte(SqlDataReader leser) => new(leser.GetInt32(0), leser.GetString(1), leser.GetInt32(2));
