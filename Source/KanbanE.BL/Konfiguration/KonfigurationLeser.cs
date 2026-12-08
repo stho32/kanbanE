@@ -17,7 +17,28 @@ public sealed class KonfigurationLeser
 
         var portText = LiesPflichtwert(quelle, "port");
         var port = LiesPort(portText);
-        return new Konfiguration(datenbank, adresse, port, LiesProtokoll(quelle, konfigurationspfad));
+        return new Konfiguration(datenbank, adresse, port, LiesProtokoll(quelle, konfigurationspfad), LiesHerzschlag(quelle));
+    }
+
+    private static int LiesHerzschlag(IConfiguration quelle)
+    {
+        var text = quelle["herzschlag"];
+        var istNichtAngegeben = text is null;
+        if (istNichtAngegeben)
+        {
+            return Konfiguration.StandardHerzschlagInSekunden;
+        }
+
+        var istGanzeZahl = int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var sekunden);
+        var istInDerSpanne = sekunden is >= Konfiguration.KleinsterHerzschlagInSekunden and <= Konfiguration.GroessterHerzschlagInSekunden;
+        var istUngueltig = !istGanzeZahl || !istInDerSpanne;
+        if (istUngueltig)
+        {
+            throw new StartVerweigertException(Startcode.Konfiguration,
+                $"Konfiguration: der Schlüssel herzschlag muss eine ganze Zahl zwischen {Konfiguration.KleinsterHerzschlagInSekunden} und {Konfiguration.GroessterHerzschlagInSekunden} sein.");
+        }
+
+        return sekunden;
     }
 
     private static Protokolleinstellungen LiesProtokoll(IConfiguration quelle, string konfigurationspfad)

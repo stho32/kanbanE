@@ -92,6 +92,9 @@ internal sealed class Testinstanz : IAsyncDisposable
     public Task LiesStromAsync(string pfad, string cookie, Func<Func<Task<string>>, Task> pruefe, int fristInSekunden) =>
         _apiTreiber.LiesStromAsync(Adresse, pfad, cookie, pruefe, fristInSekunden);
 
+    public Task<Stromoeffnung> OeffneStromAsync(string pfad, string? cookie, string? autorisierung, int fristInSekunden) =>
+        _apiTreiber.OeffneStromAsync(Adresse, pfad, cookie, autorisierung, fristInSekunden);
+
     public Task LiesStromrahmenAsync(string pfad, string cookie, Func<Func<Task<Stromrahmen?>>, Task> pruefe, int fristInSekunden,
         string? letzteId = null) =>
         _apiTreiber.LiesStromrahmenAsync(Adresse, pfad, cookie, pruefe, fristInSekunden, letzteId);

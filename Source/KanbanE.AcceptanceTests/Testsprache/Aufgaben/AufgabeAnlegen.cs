@@ -36,15 +36,16 @@ internal sealed class AufgabeAnlegen : IAsyncDisposable
 
     internal AnmeldenUndAbmelden Anmeldung => _anmeldung;
 
-    public static Task<AufgabeAnlegen> GegebenMiAufEntwicklungAsync(string? logStufe = null) =>
-        GegebenAufEntwicklungAsync(AnmeldenUndAbmelden.Mi, logStufe);
+    public static Task<AufgabeAnlegen> GegebenMiAufEntwicklungAsync(string? logStufe = null, IReadOnlyDictionary<string, string>? umgebung = null) =>
+        GegebenAufEntwicklungAsync(AnmeldenUndAbmelden.Mi, logStufe, umgebung);
 
     // Anmeldename und Kürzel sind getrennt (F07): michaela meldet sich an, ihr Kürzel ist mi.
-    public static Task<AufgabeAnlegen> GegebenMichaelaMitKuerzelMiAufEntwicklungAsync() => GegebenAufEntwicklungAsync(Michaela, null);
+    public static Task<AufgabeAnlegen> GegebenMichaelaMitKuerzelMiAufEntwicklungAsync() => GegebenAufEntwicklungAsync(Michaela, null, null);
 
-    private static async Task<AufgabeAnlegen> GegebenAufEntwicklungAsync(string anmeldename, string? logStufe)
+    private static async Task<AufgabeAnlegen> GegebenAufEntwicklungAsync(string anmeldename, string? logStufe,
+        IReadOnlyDictionary<string, string>? umgebung)
     {
-        var anmeldung = await AnmeldenUndAbmelden.GegebenBenutzerMitPasswortAsync(anmeldename, AnmeldenUndAbmelden.Mi, logStufe);
+        var anmeldung = await AnmeldenUndAbmelden.GegebenBenutzerMitPasswortAsync(anmeldename, AnmeldenUndAbmelden.Mi, logStufe, umgebung);
         var fall = new AufgabeAnlegen(anmeldung, anmeldename);
         try
         {

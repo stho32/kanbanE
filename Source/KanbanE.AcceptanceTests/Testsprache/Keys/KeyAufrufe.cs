@@ -55,9 +55,9 @@ internal sealed partial class KeyAufrufe : IAsyncDisposable
         return await LegeZielAnAsync("vergleich", cookie);
     }
 
-    public static async Task<KeyAufrufe> GegebenDieEingerichteteInstanzAsync()
+    public static async Task<KeyAufrufe> GegebenDieEingerichteteInstanzAsync(IReadOnlyDictionary<string, string>? umgebung = null)
     {
-        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync("Debug");
+        var welt = await AufgabeAnlegen.GegebenMiAufEntwicklungAsync("Debug", umgebung);
         var fall = new KeyAufrufe(welt);
         try
         {

@@ -170,7 +170,8 @@ internal static class Webanwendung
         Boardtitelendpunkt.Bilde(app, new BoardUmbenennen(konfiguration.Datenbank, TimeProvider.System, verteiler));
         new Rechteendpunkt(new RechteLesen(konfiguration.Datenbank), new RechtSetzen(konfiguration.Datenbank, TimeProvider.System, verteiler),
             new RechtEntziehen(konfiguration.Datenbank, TimeProvider.System, verteiler)).Bilde(app);
-        new EreignisstromEndpunkt(info, new Ausweispruefung(sitzung, schluesselaufloesung), new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping, TimeSpan.FromSeconds(20)).Bilde(app);
+        new EreignisstromEndpunkt(info, new Ausweispruefung(sitzung, schluesselaufloesung), new BoardstromAbonnieren(info, verteiler), app.Lifetime.ApplicationStopping,
+            TimeSpan.FromSeconds(konfiguration.HerzschlagInSekunden)).Bilde(app);
         Aufgabenendpunkt.Bilde(app, new AufgabeAnlegen(konfiguration.Datenbank, TimeProvider.System, verteiler, Guid.NewGuid));
         Aufgabenleseendpunkt.Bilde(app, new AufgabeLesen(konfiguration.Datenbank));
         Aufgabenaenderungsendpunkt.Bilde(app, new AufgabeAendern(konfiguration.Datenbank, TimeProvider.System, verteiler));

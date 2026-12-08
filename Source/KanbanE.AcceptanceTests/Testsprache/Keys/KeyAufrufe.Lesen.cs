@@ -126,18 +126,7 @@ internal sealed partial class KeyAufrufe
     // K2, C1, C2: jeder der 6 Lesewege antwortet auf jeden falschen Ausweis gleich — 401, Körper, Kopfzeilen, Schema.
     public async Task DannAntwortetJederLesewegAufFalscheAusweiseGleichAsync()
     {
-        var gueltig = Schluessel(Factory);
-        var kaputt = gueltig[..^1] + (gueltig[^1] == 'A' ? "B" : "A");
-        var mi = await MiAsync();
-        var sitzungswert = mi[(mi.IndexOf('=') + 1)..];
-        var erfunden = $"Bearer {kaputt}";
-        (string? Bearer, string? Cookie)[] faelle =
-        [
-            (null, null), ("Basic " + gueltig, null), ("Bearer abc", null), (erfunden, null), (erfunden, "__Host-kanbanE-sitzung=abgelaufen"),
-            ($"Bearer {gueltig[..^1]}", null), ($"Bearer {gueltig}x", null), ($"Bearer {"KBE_" + gueltig[4..]}", null), ($"Bearer {gueltig[4..]}", null),
-            ("Bearer", null), ("Bearer ", null), ($"Bearer  {gueltig}", null), ($"Bearer\t{gueltig}", null), ($"Bearer {sitzungswert}", null),
-            ($"Token {gueltig}", null), (erfunden, mi)
-        ];
+        var faelle = await FalscheAusweiseAsync();
         foreach (var pfad in Lesewege(Entwicklung))
         {
             var referenz = await RufeAsync("GET", pfad);
@@ -149,6 +138,23 @@ internal sealed partial class KeyAufrufe
                 PruefeGleich(antwort, referenz, $"{pfad} mit {bearer} / {cookie}");
             }
         }
+    }
+
+    // Alle Weisen, falsch oder gar nicht auszuweisen: je (Kopf `Authorization`, Cookie).
+    public async Task<(string? Bearer, string? Cookie)[]> FalscheAusweiseAsync()
+    {
+        var gueltig = Schluessel(Factory);
+        var kaputt = gueltig[..^1] + (gueltig[^1] == 'A' ? "B" : "A");
+        var mi = await MiAsync();
+        var sitzungswert = mi[(mi.IndexOf('=') + 1)..];
+        var erfunden = $"Bearer {kaputt}";
+        return
+        [
+            (null, null), ("Basic " + gueltig, null), ("Bearer abc", null), (erfunden, null), (erfunden, "__Host-kanbanE-sitzung=abgelaufen"),
+            ($"Bearer {gueltig[..^1]}", null), ($"Bearer {gueltig}x", null), ($"Bearer {"KBE_" + gueltig[4..]}", null), ($"Bearer {gueltig[4..]}", null),
+            ("Bearer", null), ("Bearer ", null), ($"Bearer  {gueltig}", null), ($"Bearer\t{gueltig}", null), ($"Bearer {sitzungswert}", null),
+            ($"Token {gueltig}", null), (erfunden, mi)
+        ];
     }
 
     // K16: Schema ohne Rücksicht auf Groß-/Kleinschreibung; zwei Leerzeichen oder Tabulator sind keine gültige Form.
