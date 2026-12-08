@@ -79,7 +79,7 @@ public sealed class RueckwegImBrowserTests
         await fall.GegebenHatZuletztAngesehenAsync(sa, Rueckweg.Sa, Rueckweg.Entwicklung, "Entwicklung");
         var adressen = await sa.Rueckweg.AdressenAusKontomenueUndInstanznavigationAsync();
         Assert.That(adressen, Is.SupersetOf(new[] { "#/konto/passwort", "#/konto/keys", "#/benutzer",
-            "#/instanz/ablage", "#/instanz/klassen", "#/instanz/signale", "#/instanz/anwendungen" }));
+            "#/instanz/ablage", "#/instanz/klassen", "#/instanz/signale", "#/instanz/anwendungen", "#/instanz/transkripte" }));
 
         var befunde = new List<string>();
         Rueckweglage? ersteLage = null;

@@ -1,0 +1,69 @@
+/* Abschnitt „Transkripte erfassen“ der Einstellungen der Instanz (Artboard D0004 #transkripte, R00098 K6). */
+.transkript-block {
+  display: grid;
+  gap: var(--kd-s3);
+  inline-size: 100%;
+  max-inline-size: 680px;
+  padding: var(--kd-s4) var(--kd-s5);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+}
+
+.transkript-block p {
+  margin: 0;
+}
+
+.transkript-hinweis,
+.transkript-metadaten {
+  color: var(--kd-muted);
+}
+
+.transkript-wahl {
+  display: grid;
+  justify-items: start;
+  gap: var(--kd-s2);
+}
+
+.transkript-seg {
+  display: inline-flex;
+}
+
+#transkripte-inhalt .btn {
+  border-color: var(--kd-muted);
+}
+
+.transkript-seg .btn {
+  min-inline-size: max(56px, var(--kd-ziel));
+}
+
+.transkript-seg .btn + .btn {
+  margin-inline-start: -1px;
+}
+
+.transkript-seg .btn[aria-pressed="true"] {
+  background: var(--kd-text);
+  color: var(--kd-surface);
+  border-color: var(--kd-text);
+  font-weight: 600;
+  position: relative;
+}
+
+.transkript-seg .btn[aria-disabled="true"] {
+  cursor: default;
+}
+
+.transkript-seg .btn[aria-disabled="true"][aria-pressed="false"] {
+  background: var(--kd-sunken);
+  color: var(--kd-muted);
+}
+
+#transkripte-inhalt .btn:focus-visible {
+  outline: 2px solid var(--kd-accent-ink);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+
+.transkript-block > .btn {
+  justify-self: start;
+}

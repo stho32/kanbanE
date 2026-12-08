@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="/klassen.css">
 <link rel="stylesheet" href="/anwendungen.css">
 <link rel="stylesheet" href="/git-remotes.css">
+<link rel="stylesheet" href="/transkripte.css">
 <link rel="stylesheet" href="/ablage-einstellungen.css">
 <link rel="stylesheet" href="/benutzer.css">
 <link rel="stylesheet" href="/api-keys.css">
@@ -390,14 +391,14 @@
 <ul>
 <li><a id="instanz-benutzer-link" href="#/benutzer">Benutzer</a></li><li><a id="instanz-ablageordner-link" href="#/instanz/ablage">Ablageordner</a></li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
 <li><a id="instanz-signale-link" href="#/instanz/signale" aria-current="page">Signale</a></li>
-<li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li><a id="instanz-git-remotes-link" href="#/instanz/git-remotes">Git-Remotes</a></li><li>Transkripte erfassen</li><li>Nummernkreise</li>
+<li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li><a id="instanz-git-remotes-link" href="#/instanz/git-remotes">Git-Remotes</a></li><li><a id="instanz-transkripte-link" href="#/instanz/transkripte">Transkripte erfassen</a></li><li>Nummernkreise</li>
 </ul>
 </nav>
 <div class="signale-bereichsauswahl">
 <label for="signale-bereich">Instanz</label>
 <select id="signale-bereich" class="inp">
 <option value="#/benutzer">Benutzer</option><option value="#/instanz/ablage">Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
-<option value="#/instanz/signale" selected>Signale</option><option value="#/instanz/anwendungen">Anwendungen</option><option value="#/instanz/git-remotes">Git-Remotes</option><option disabled>Transkripte erfassen</option>
+<option value="#/instanz/signale" selected>Signale</option><option value="#/instanz/anwendungen">Anwendungen</option><option value="#/instanz/git-remotes">Git-Remotes</option><option value="#/instanz/transkripte">Transkripte erfassen</option>
 <option disabled>Nummernkreise</option>
 </select>
 </div>
@@ -477,6 +478,26 @@
     <p id="git-remotes-leer" class="lade" hidden><b>Noch keine Git-Remotes eingetragen.</b> <span id="git-remotes-erster-eintrag" hidden>„+ Git-Remote“ legt den ersten an.</span></p>
     <ul id="git-remote-zeilen" class="signal-zeilen" aria-label="Git-Remotes" role="list" hidden></ul>
     <p id="git-remote-anzahl" class="hin"></p>
+  </div>
+</div>
+<div class="signale-inhalt" id="transkripte-inhalt" hidden>
+  <div class="signale-kopf">
+    <h1 id="transkripte-titel" tabindex="-1">Transkripte erfassen</h1>
+  </div>
+  <div class="transkript-block">
+    <p class="transkript-hinweis" id="transkripte-hinweis">Diese Vorgabe gilt nur für Boards ohne eigenen Wert. Eine Änderung wirkt sofort. Bereits abgelegte Transkripte bleiben erhalten.</p>
+    <p id="transkripte-laedt" class="lade" role="status" aria-busy="true" hidden>Vorgabe wird geladen …</p>
+    <div id="transkripte-wahl" class="transkript-wahl" hidden>
+      <p role="status"><span id="transkripte-stand-beschriftung">Aktuelle Vorgabe:</span> <strong id="transkripte-stand"></strong></p>
+      <div class="transkript-seg" role="group" aria-label="Vorgabe wählen" aria-describedby="transkripte-hinweis">
+        <button id="transkripte-an" class="btn" type="button" data-wert="an" aria-pressed="false">an</button>
+        <button id="transkripte-aus" class="btn" type="button" data-wert="aus" aria-pressed="false">aus</button>
+      </div>
+    </div>
+    <p id="transkripte-metadaten" class="transkript-metadaten" hidden>Zuletzt gesetzt von <span id="transkripte-setzer" class="mono"></span> am <time id="transkripte-zeit"></time></p>
+    <p id="transkripte-sendestatus" role="status" hidden></p>
+    <p id="transkripte-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+    <button id="transkripte-wiederholen" class="btn" type="button" hidden></button>
   </div>
 </div>
 <div class="signale-inhalt" id="ablageordner-inhalt" hidden>
@@ -1093,6 +1114,7 @@
 <script src="/anwendung-remotes.js"></script>
 <script src="/anwendungen.js"></script>
 <script src="/git-remotes.js"></script>
+<script src="/transkripte.js"></script>
 <script src="/ablage-einstellungen.js"></script>
 <script src="/maske-bausteine.js"></script>
 <script src="/benutzer-passwort.js"></script>

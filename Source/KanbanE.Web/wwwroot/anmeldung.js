@@ -25,6 +25,7 @@
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
     kanbanE.gitRemotes.verwirf();
+    kanbanE.transkripte.verwirf();
     kanbanE.ablageordner.verwirf();
     seite.zeigeNur(["anmelden"]);
     verbirgKonto();
@@ -85,6 +86,10 @@
       return "git-remotes";
     }
 
+    if (kanbanE.transkripte.istRoute()) {
+      return "transkripte";
+    }
+
     if (kanbanE.klassen.istRoute()) {
       return "klassen";
     }
@@ -118,6 +123,7 @@
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
     kanbanE.gitRemotes.verwirf();
+    kanbanE.transkripte.verwirf();
     if (ziel === "rechte") {
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
@@ -168,6 +174,13 @@
       return;
     }
 
+    if (ziel === "transkripte" && kanbanE.signale.darfOeffnen()) {
+      kanbanE.signale.verwirf();
+      kanbanE.boardsicht.verberge();
+      kanbanE.transkripte.zeige();
+      return;
+    }
+
     if (ziel === "ablageordner") {
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
@@ -188,7 +201,7 @@
       return;
     }
 
-    if (ziel === "signale" || ziel === "klassen") {
+    if (ziel === "signale" || ziel === "klassen" || ziel === "transkripte") {
       history.replaceState(null, "", window.location.pathname + window.location.search);
       letzteKontoroute = "board";
     }
@@ -351,6 +364,7 @@
     kanbanE.anwendungen.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.anwendungen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.gitRemotes.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
+    kanbanE.transkripte.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.personen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.ablageordner.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     if (nurEinrichtung) {
@@ -401,6 +415,7 @@
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
     kanbanE.gitRemotes.verwirf();
+    kanbanE.transkripte.verwirf();
     kanbanE.ablageordner.verwirf();
     verbirgKonto();
   }
@@ -412,6 +427,7 @@
     kanbanE.anwendungen.setzePflegerecht(false);
     kanbanE.anwendungen.setzeKuerzelrecht(false);
     kanbanE.gitRemotes.setzePflegerecht(false);
+    kanbanE.transkripte.setzePflegerecht(false);
     kanbanE.ablageordner.setzeVerwaltungsrecht(false);
     schliesseKontomenue();
     seite.setzeSichtbar("rueckweg", false);
