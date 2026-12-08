@@ -44,6 +44,20 @@ internal sealed class Keymaske(IPage seite)
     public ILocator Kopierstatus => seite.Locator("#keys-kopierstatus");
     public ILocator SchliessenKnopf => seite.Locator("#keys-schliessen");
     public ILocator Beispiel => seite.Locator("#keys-klartext .keys-beispiel");
+    public ILocator Widerrufsdialog => seite.Locator("#keys-widerruf-dialog");
+    public ILocator WiderrufTitel => seite.Locator("#keys-widerruf-titel");
+    public ILocator WiderrufName => seite.Locator("#keys-widerruf-name");
+    public ILocator WiderrufAngelegt => seite.Locator("#keys-widerruf-angelegt");
+    public ILocator WiderrufFolge => seite.Locator("#keys-widerruf-folge");
+    public ILocator WiderrufSendestatus => seite.Locator("#keys-widerruf-sendestatus");
+    public ILocator WiderrufAbbrechen => seite.Locator("#keys-widerruf-abbrechen");
+    public ILocator WiderrufSenden => seite.Locator("#keys-widerruf-senden");
+    public ILocator WiderrufErfolg => seite.Locator("#keys-widerruf-erfolg");
+    public ILocator WiderrufMeldung => seite.Locator("#keys-widerruf-meldungstext");
+    public ILocator WiderrufAktion => seite.Locator("#keys-widerruf-aktion");
+    public ILocator Limithinweis => seite.Locator("#keys-limit");
+    public ILocator Widerrufsknoepfe => seite.Locator("#keys-zeilen button");
+    public ILocator Pflichtseite => seite.Locator("#passwortpflicht");
     public ILocator Kontoeintraege => seite.Locator("#kontomenue [role=menuitem]");
 
     public string Adresse => seite.Url;
@@ -233,6 +247,119 @@ internal sealed class Keymaske(IPage seite)
         return anzahl;
     }
 
+    // Knopf der Zeile an Stelle `nummer` (0 = oberste): gleichnamige Keys sind nur über ihre Zeile unterscheidbar.
+    public ILocator WiderrufsknopfDerZeile(int nummer) => Zeilen.Nth(nummer).Locator("button");
+
+    public Task<int> ZaehleListenabfragenAsync(Func<Task> handlung) => ZaehleAnfragenAsync("GET", handlung);
+
+    // Die Kennungen aus den Adressen aller DELETE-Anfragen, die während der Handlung rausgehen.
+    public async Task<IReadOnlyList<string>> SammleWiderrufeAsync(Func<Task> handlung)
+    {
+        var kennungen = new List<string>();
+        void Merke(object? _, IRequest anfrage)
+        {
+            if (anfrage.Method == "DELETE" && anfrage.Url.Contains(Keypfad + "/", StringComparison.Ordinal))
+            {
+                lock (kennungen)
+                {
+                    kennungen.Add(anfrage.Url[(anfrage.Url.LastIndexOf('/') + 1)..]);
+                }
+            }
+        }
+
+        seite.Request += Merke;
+        try
+        {
+            await handlung();
+            await seite.WaitForTimeoutAsync(300);
+        }
+        finally
+        {
+            seite.Request -= Merke;
+        }
+
+        lock (kennungen)
+        {
+            return [.. kennungen];
+        }
+    }
+
+    // Die Statuscodes stehen am Antwortobjekt der Anfrage, nicht im Seitentext (R00079); ein Netzabbruch liefert keine Antwort.
+    public async Task<IReadOnlyList<int>> SammleWiderrufstatusAsync(Func<Task> handlung)
+    {
+        var status = new List<int>();
+        void Merke(object? _, IResponse antwort)
+        {
+            if (antwort.Request.Method == "DELETE" && antwort.Url.Contains(Keypfad + "/", StringComparison.Ordinal))
+            {
+                lock (status)
+                {
+                    status.Add(antwort.Status);
+                }
+            }
+        }
+
+        seite.Response += Merke;
+        try
+        {
+            await handlung();
+            await seite.WaitForTimeoutAsync(300);
+        }
+        finally
+        {
+            seite.Response -= Merke;
+        }
+
+        lock (status)
+        {
+            return [.. status];
+        }
+    }
+
+    public Task KlickeNebenDenDialogAsync() => seite.Mouse.ClickAsync(2, 2);
+
+    public Task VerzoegereWiderrufAsync(int millisekunden) => seite.RouteAsync(WiderrufsAdresse, async route =>
+    {
+        if (route.Request.Method == "DELETE")
+        {
+            await Task.Delay(millisekunden);
+        }
+
+        await route.ContinueAsync();
+    });
+
+    public Task BeantworteWiderrufAsync(int status, string inhalt) => seite.RouteAsync(WiderrufsAdresse, route =>
+    {
+        if (route.Request.Method != "DELETE")
+        {
+            return route.ContinueAsync();
+        }
+
+        return route.FulfillAsync(new RouteFulfillOptions { Status = status, ContentType = "application/json", Body = inhalt });
+    });
+
+    public Task BrichWiderrufAbAsync() => seite.RouteAsync(WiderrufsAdresse, route =>
+        route.Request.Method == "DELETE" ? route.AbortAsync("connectionreset") : route.ContinueAsync());
+
+    // Der Server liefert die Liste in umgekehrter Reihenfolge: nur die Kennung der Zeile, nie ihre Stelle, darf den Widerruf lenken.
+    // Im Dokument umgesetzt, weil der Weg über route.fetch das Stammzertifikat der Testinstanz nicht kennt.
+    public Task VertauscheListenreihenfolgeAsync() => seite.EvaluateAsync("""
+        () => {
+          const original = window.fetch.bind(window);
+          window.fetch = async (...argumente) => {
+            const antwort = await original(...argumente);
+            const methode = ((argumente[1] && argumente[1].method) || 'GET').toUpperCase();
+            if (methode !== 'GET' || !String(argumente[0]).endsWith('/api/wer/keys')) { return antwort; }
+            const inhalt = await antwort.json();
+            inhalt.keys.reverse();
+            return new Response(JSON.stringify(inhalt), { status: antwort.status, headers: { 'Content-Type': 'application/json' } });
+          };
+        }
+        """);
+
+    public Task<int> ElementeAusServertextImWiderrufAsync() => seite.EvaluateAsync<int>(
+        "() => document.querySelectorAll('#keys img, #keys svg, #keys script, #keys b, #keys-widerruf-dialog img, #keys-widerruf-dialog svg, #keys-widerruf-dialog script, #keys-widerruf-dialog b').length");
+
     public Task VerzoegereListeAsync(int millisekunden) => VerzoegereAsync("GET", millisekunden);
 
     public Task VerzoegereAnlegenAsync(int millisekunden) => VerzoegereAsync("POST", millisekunden);
@@ -248,6 +375,8 @@ internal sealed class Keymaske(IPage seite)
         route.Request.Method == "POST" ? route.AbortAsync("connectionreset") : route.ContinueAsync());
 
     public Task HebeAbfangenAufAsync() => seite.UnrouteAllAsync();
+
+    private static readonly Regex WiderrufsAdresse = new("/api/wer/keys/[0-9a-fA-F-]+$");
 
     private Task VerzoegereAsync(string methode, int millisekunden) => seite.RouteAsync(new Regex("/api/wer/keys$"), async route =>
     {

@@ -60,4 +60,28 @@ internal sealed partial class EigeneKeys
         Assert.That(BenutzerAnlegen.TextfeldAus(antwort, "anmeldename"), Is.EqualTo("mi"));
         Assert.That(BenutzerAnlegen.TextfeldAus(antwort, "zugang"), Is.EqualTo("key"));
     }
+
+    public async Task<(string Id, string Bearer)> LegeKeyFuerMiAnAsync(string name)
+    {
+        var key = await LegeKeyAnAsync(mi, name);
+        return (key.Id, key.Bearer);
+    }
+
+    public async Task WiderrufeUeberDieApiAsync(string id) =>
+        Assert.That((await _api.WiderrufeAsync(id, cookie: mi)).Status, Is.EqualTo(204));
+
+    public async Task DannGiltDerKeyAsync(string bearer, bool giltNoch)
+    {
+        var antwort = await _api.FrageWerAsync(bearer);
+        if (giltNoch)
+        {
+            PruefeMiMitKey(antwort);
+            return;
+        }
+
+        ApiKeyApi.PruefeAbgewiesen(antwort, 401, "anmeldung.erforderlich");
+    }
+
+    public async Task<IReadOnlyList<string>> WiderrufeneIdsVonMiAsync() =>
+        (await LiesListeAsync()).Where(eintrag => eintrag.WiderrufenAm is not null).Select(eintrag => eintrag.Id).ToArray();
 }
