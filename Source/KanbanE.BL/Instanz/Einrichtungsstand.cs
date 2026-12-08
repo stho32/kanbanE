@@ -3,9 +3,11 @@ using KanbanE.BL.Benutzer;
 
 namespace KanbanE.BL.Instanz;
 
-public sealed class Einrichtungsstand(Einrichtung einrichtung, Ablageordner ablage)
+public sealed class Einrichtungsstand(Einrichtung einrichtung, Ablageordner ablage) : IEinrichtungsstand
 {
     private volatile bool _abgeschlossen;
+
+    public bool IstAbschlussGemerkt => _abgeschlossen;
 
     public async Task<Einrichtungsschritt> LiesAsync(CancellationToken ct = default)
     {
