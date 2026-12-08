@@ -92,6 +92,7 @@ public class ArchitekturTests
     [TestCase("AufgabeEreignis", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Spaltenwechsel", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Transkriptvorgabe", "Transkripterfassung/TranskripterfassungRepository.cs")]
+    [TestCase("BoardTranskriptwert", "Transkripterfassung/TranskripterfassungRepository.cs")]
     public void R4_jede_Boardtabelle_hat_genau_ein_schreibendes_Repository(string tabelle, string repository)
     {
         var dateien = _quelle.QuelldateienMit("KanbanE.BL", Schreibzugriff(tabelle).IsMatch);
@@ -242,6 +243,7 @@ public class ArchitekturTests
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtSetzen.cs"),
             Path.Combine("Boards", "Umbenennen", "BoardUmbenennen.cs"),
+            Path.Combine("Boardkopie", "BoardDuplizieren.cs"),
             Path.Combine("Personen", "Kuerzelwechsel", "KuerzelwechselRepository.cs")
         ];
         Assert.That(schreibstellen, Is.EquivalentTo(bekannte));
@@ -373,6 +375,15 @@ public class ArchitekturTests
         {
             wurzel.Delete(recursive: true);
         }
+    }
+
+    [Test]
+    public void R6_nur_der_Host_kennt_das_Topic_Boardkopie()
+    {
+        var verweis = new Regex(@"\b(BoardDuplizieren|Kopierergebnis|Boardkopie)\b", RegexOptions.CultureInvariant);
+        var ausAnderenTopics = _quelle.QuelldateienMit("KanbanE.BL", verweis.IsMatch)
+            .Where(datei => !datei.StartsWith("Boardkopie" + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+        Assert.That(ausAnderenTopics, Is.Empty);
     }
 
     [Test]
