@@ -44,7 +44,7 @@ Der Info-Bereich ist die einblendbare Fläche der Boardsicht, in der der Text ei
 
 ## Offene Fragen
 
-- Gilt F20 (Vorlieben je Benutzer in der Datenbank) auch für Lage und Größe, oder genügt der Browser (Empfehlung: Browser)? Entscheidet der product-owner (ADR-0030, Offene Frage 1).
+- Gilt F20 (Vorlieben je Benutzer in der Datenbank) auch für Lage und Größe? Entschieden mit [ADR-0060](../ADRs/0060-anzeige-vorlieben-je-benutzer-eigene-tabelle-mit-typisierten-spalten-lesen-in-get-api-wer-aendern-per-patch-nur-mit-sitzung-thema-vor-dem-ersten-zeichnen-aus-geraetespiegel-server-gewinnt.md) Entscheidung 5: Lage und Größe bleiben je Gerät hinter `Infolage` (Bestätigung durch den product-owner steht aus, Frage 1 des ADR).
 - Vorgabe ausgeblendet oder, bei vorhandenem Text, eingeblendet (Empfehlung: ausgeblendet mit Hinweis am Knopf)? Entscheidet der product-owner mit dem Artboard (Offene Frage 6).
 - Gestalt aller Zustände (vier Seiten, leer, gesetzt, Bearbeiten, Konflikt, Handy 360 px): Artboard D0007 des gestalter, bevor gebaut wird.
 
