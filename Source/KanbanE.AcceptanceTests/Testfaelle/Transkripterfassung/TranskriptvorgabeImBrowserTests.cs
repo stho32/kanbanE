@@ -12,6 +12,8 @@ public sealed class TranskriptvorgabeImBrowserTests
 {
     [TestCase(false, 1024)]
     [TestCase(true, 360)]
+    [TestCase(false, 320)]
+    [TestCase(true, 1024)]
     public async Task K6_Wenn_sa_aus_per_Tastatur_waehlt_dann_geht_genau_eine_Aenderung_an_den_Server_die_Wahl_ist_bis_zur_Antwort_gesperrt_und_danach_steht_aus_mit_sa_und_Zeitpunkt(
         bool dunkel, int breite)
     {
@@ -25,6 +27,7 @@ public sealed class TranskriptvorgabeImBrowserTests
         await browser.Transkripte.ErwarteStandAsync("an");
         await browser.Transkripte.ErwarteGewaehltAsync("an");
         await Expect(browser.Transkripte.Metadaten).ToBeHiddenAsync();
+        Assert.That(await browser.Transkripte.PasstInDieBreiteAsync(), Is.True, "Wahl und Seite passen in die Breite");
         await browser.Transkripte.WaehleMitTastaturAsync("aus", "Enter");
 
         await Expect(browser.Transkripte.Sendestatus).ToHaveTextAsync("Vorgabe wird auf „aus“ gesetzt …");
@@ -44,6 +47,7 @@ public sealed class TranskriptvorgabeImBrowserTests
         await browser.Transkripte.ErwarteMetadatenAsync("sa");
         await Expect(browser.Transkripte.Sendestatus).ToBeHiddenAsync();
         await Expect(browser.Transkripte.Wahl("aus")).ToBeFocusedAsync();
+        Assert.That(await browser.Transkripte.PasstInDieBreiteAsync(), Is.True, "auch mit Metadaten passt die Seite in die Breite");
         Assert.That(anzahl(), Is.EqualTo(1), "genau eine Änderung geht an den Server");
         await browser.NeuLadenAsync();
         await browser.Transkripte.OeffneUeberKontoAsync();

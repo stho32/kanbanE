@@ -48,6 +48,15 @@ internal sealed class Transkriptansicht(IPage seite)
         await Expect(Abschnitt).ToBeVisibleAsync();
     }
 
+    // Kein waagerechtes Scrollen und die Wahl liegt ganz im Sichtbereich (320 px bis Desktop, Querschnitt A0001).
+    public async Task<bool> PasstInDieBreiteAsync() => await seite.EvaluateAsync<bool>("""
+        () => {
+          const wurzel = document.documentElement;
+          const gruppe = document.querySelector("#transkripte-wahl .transkript-seg").getBoundingClientRect();
+          return wurzel.scrollWidth <= wurzel.clientWidth && gruppe.left >= 0 && gruppe.right <= window.innerWidth;
+        }
+        """);
+
     public Task ErwarteStandAsync(string wert, string beschriftung = "Aktuelle Vorgabe") =>
         Expect(Stand).ToHaveTextAsync($"{beschriftung}: {wert}");
 
