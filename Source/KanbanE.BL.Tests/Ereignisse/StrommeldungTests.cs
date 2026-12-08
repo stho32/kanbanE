@@ -19,6 +19,7 @@ public sealed class StrommeldungTests
         ("aufgabe.kommentiert", ["id", "art", "board", "zeit", "aufgabe"]),
         ("info.geaendert", ["id", "art", "board", "zeit"]),
         ("board.angelegt", ["id", "art", "board", "zeit"]),
+        ("board.umbenannt", ["id", "art", "board", "zeit"]),
         ("recht.gewaehrt", ["id", "art", "board", "zeit"]),
         ("recht.geaendert", ["id", "art", "board", "zeit"]),
         ("recht.entzogen", ["id", "art", "board", "zeit"])
@@ -30,7 +31,9 @@ public sealed class StrommeldungTests
     {
         foreach (var (art, schluessel) in FelderJeArt)
         {
-            var daten = Daten(Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, art, Zeit, Aufgabe, 5, 3), "entwicklung"));
+            var rahmen = Strommeldung.Bilde(new GeschriebenesEreignis(7, 1, art, Zeit, Aufgabe, 5, 3), "entwicklung");
+            Assert.That(rahmen, Is.Not.Null, art);
+            var daten = Daten(rahmen);
             Assert.That(daten.EnumerateObject().Select(feld => feld.Name), Is.EqualTo(schluessel), art);
         }
     }
@@ -38,6 +41,7 @@ public sealed class StrommeldungTests
     [Test]
     public void R1_Wenn_die_Felderliste_abgefragt_wird_dann_stimmt_sie_mit_den_gebauten_Rahmen_ueberein()
     {
+        Assert.That(Strommeldung.Arten, Is.EquivalentTo(FelderJeArt.Select(eintrag => eintrag.Art)));
         foreach (var (art, schluessel) in FelderJeArt)
         {
             Assert.That(Strommeldung.Felder(art), Is.EqualTo(schluessel), art);
@@ -114,6 +118,7 @@ public sealed class StrommeldungTests
         }
 
         Assert.That(beschreibung, Does.Contain("nie Titel"));
+        Assert.That(beschreibung, Does.Contain("board.umbenannt"));
     }
 
     private static JsonElement Daten(string? rahmen)

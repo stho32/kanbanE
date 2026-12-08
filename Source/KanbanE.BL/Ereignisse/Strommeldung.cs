@@ -24,6 +24,7 @@ public static class Strommeldung
         ["aufgabe.kommentiert"] = [Aufgabe],
         ["info.geaendert"] = [],
         ["board.angelegt"] = [],
+        ["board.umbenannt"] = [],
         ["recht.gewaehrt"] = [],
         ["recht.geaendert"] = [],
         ["recht.entzogen"] = []
@@ -33,12 +34,16 @@ public static class Strommeldung
     public static IReadOnlyList<string>? Felder(string art) =>
         ZusatzfelderJeArt.TryGetValue(art, out var zusatz) ? [.. Grundfelder, .. zusatz] : null;
 
+    internal static IEnumerable<string> Arten => ZusatzfelderJeArt.Keys;
+
     public static string Beschreibung()
     {
         var mitKennungen = ZusatzfelderJeArt.Where(eintrag => eintrag.Value.Length > 0)
             .Select(eintrag => $"{eintrag.Key}: {string.Join(", ", eintrag.Value)}");
+        var ohneZusatz = ZusatzfelderJeArt.Where(eintrag => eintrag.Value.Length == 0).Select(eintrag => eintrag.Key);
         return "Liest Weckrufe für ein sichtbares Board als Ereignisstrom (text/event-stream); jede Meldung nennt Art, Nummer und Zeit, "
-            + $"dazu je Art nur Kennungen ({string.Join("; ", mitKennungen)}), nie Titel oder andere Inhalte; fehlt ein Wert, fällt das Feld weg.";
+            + $"dazu je Art nur Kennungen ({string.Join("; ", mitKennungen)}), nie Titel oder andere Inhalte; fehlt ein Wert, fällt das Feld weg. "
+            + $"Ohne Zusatzfelder: {string.Join(", ", ohneZusatz)}.";
     }
 
     public static string? Bilde(GeschriebenesEreignis ereignis, string slug)
