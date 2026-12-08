@@ -74,7 +74,10 @@ internal sealed partial class EigeneKeys(
         Assert.That(eintrag.GetProperty("name").GetString(), Is.EqualTo(name));
         Assert.That(eintrag.GetProperty("id").GetString(), Is.EqualTo(_id));
         Assert.That(eintrag.GetProperty("angelegtAm").TryGetDateTimeOffset(out _), Is.True);
-        Assert.That(eintrag.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "name", "id", "angelegtAm" }));
+        Assert.That(eintrag.EnumerateObject().Select(feld => feld.Name),
+            Is.EquivalentTo(new[] { "name", "id", "angelegtAm", "zuletztBenutztAm", "zuletztAls" }));
+        Assert.That(eintrag.GetProperty("zuletztBenutztAm").ValueKind, Is.EqualTo(JsonValueKind.Null));
+        Assert.That(eintrag.GetProperty("zuletztAls").ValueKind, Is.EqualTo(JsonValueKind.Null));
         Assert.That(EnthaeltSchluesselteil(liste.Inhalt), Is.False);
         Assert.That(await AnzahlKeysAsync(jb), Is.Zero);
     }

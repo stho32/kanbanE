@@ -1,4 +1,5 @@
 using KanbanE.BL.Datenzugriff;
+using KanbanE.BL.Personen;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.Benutzer.Keys;
@@ -28,10 +29,11 @@ public sealed class ApiKeyRepository
         """;
 
     private const string LiesListe = """
-        SELECT KeyId, Name, AngelegtAm, WiderrufenAm
-          FROM dbo.ApiKey
-         WHERE BenutzerId = @BenutzerId
-         ORDER BY WiderrufenAm, AngelegtAm DESC, Id DESC;
+        SELECT k.KeyId, k.Name, k.AngelegtAm, k.WiderrufenAm, k.ZuletztBenutztAm, p.Kuerzel, p.Art
+          FROM dbo.ApiKey k
+          LEFT JOIN dbo.Person p ON p.Id = k.ZuletztAlsPersonId
+         WHERE k.BenutzerId = @BenutzerId
+         ORDER BY k.WiderrufenAm, k.AngelegtAm DESC, k.Id DESC;
         """;
 
     private const string LiesIdentitaet = """
@@ -209,7 +211,17 @@ public sealed class ApiKeyRepository
             widerrufenAm = leser.GetFieldValue<DateTimeOffset>(3);
         }
 
-        return new Keyeintrag(leser.GetGuid(0), leser.GetString(1), leser.GetFieldValue<DateTimeOffset>(2), widerrufenAm);
+        DateTimeOffset? zuletztBenutztAm = null;
+        Keyperson? zuletztAls = null;
+        var hatNutzung = !leser.IsDBNull(4);
+        if (hatNutzung)
+        {
+            zuletztBenutztAm = leser.GetFieldValue<DateTimeOffset>(4);
+            zuletztAls = new Keyperson(leser.GetString(5), (Personenart)leser.GetByte(6));
+        }
+
+        return new Keyeintrag(leser.GetGuid(0), leser.GetString(1), leser.GetFieldValue<DateTimeOffset>(2), widerrufenAm,
+            zuletztBenutztAm, zuletztAls);
     }
 
     private static Keybenutzer AlsKeybenutzer(SqlDataReader leser) =>

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using KanbanE.BL.Benutzer.Keys;
+using KanbanE.BL.Personen;
 using KanbanE.Web.Anmeldung;
 using KanbanE.Web.Api;
 using KanbanE.Web.Protokoll;
@@ -20,7 +21,7 @@ internal static class Keyendpunkt
             .BeschreibeKoerper<Keyeingabe>().Produces<Keyausgabe>(201)
             .Fehler(400, "anfrage.ungueltig | name.ungueltig").Fehler(403, "anmeldung.sitzung-erforderlich")
             .Fehler(409, "key.name-vergeben | key.zu-viele").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapGet(Pfad, lesen).Beschreibe("Listet die eigenen API-Keys ohne Schlüssel.")
+        app.MapGet(Pfad, lesen).Beschreibe("Listet die eigenen API-Keys ohne Schlüssel, mit letzter Nutzungsminute und handelnder Person (beide null, wenn nie erfasst).")
             .Produces<KeylistenAntwort>().Fehler(403, "anmeldung.sitzung-erforderlich");
         app.MapDelete(Einzelpfad, (HttpContext kontext, string id) => WiderrufenAsync(kontext, widerrufen, id))
             .Beschreibe("Widerruft einen eigenen API-Key endgültig; die Zeile bleibt mit ihrem Zeitpunkt in der Liste, ein zweiter Widerruf ändert nichts.")
@@ -71,9 +72,20 @@ internal static class Keyendpunkt
         var antwort = new List<KeylistenEintrag>(eigene.Anzahl);
         foreach (var key in eigene)
         {
-            antwort.Add(new KeylistenEintrag(key.Id, key.Name, key.AngelegtAm, key.WiderrufenAm));
+            antwort.Add(AlsListeneintrag(key));
         }
         return Results.Ok(new KeylistenAntwort(antwort.AsReadOnly()));
+    }
+
+    private static KeylistenEintrag AlsListeneintrag(Keyeintrag key)
+    {
+        KeypersonAntwort? zuletztAls = null;
+        if (key.ZuletztAls is { } person)
+        {
+            zuletztAls = new KeypersonAntwort(person.Kuerzel, Personenangabenregel.ArtAlsText(person.Art));
+        }
+
+        return new KeylistenEintrag(key.Id, key.Name, key.AngelegtAm, key.WiderrufenAm, key.ZuletztBenutztAm, zuletztAls);
     }
 
     private static string? LiesName(byte[] inhalt)
@@ -132,5 +144,8 @@ internal static class Keyendpunkt
     private sealed record KeylistenAntwort(IReadOnlyList<KeylistenEintrag> Keys);
 
     private sealed record KeylistenEintrag(Guid Id, string Name, DateTimeOffset AngelegtAm,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? WiderrufenAm);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? WiderrufenAm,
+        DateTimeOffset? ZuletztBenutztAm, KeypersonAntwort? ZuletztAls);
+
+    private sealed record KeypersonAntwort(string Kuerzel, string Art);
 }

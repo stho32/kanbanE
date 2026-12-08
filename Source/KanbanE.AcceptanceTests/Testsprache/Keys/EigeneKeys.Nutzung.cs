@@ -2,11 +2,37 @@ using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Benutzer;
 using KanbanE.AcceptanceTests.Testumgebung;
 using KanbanE.AcceptanceTests.Treiber;
+using Microsoft.Data.SqlClient;
 
 namespace KanbanE.AcceptanceTests.Testsprache.Keys;
 
 internal sealed partial class EigeneKeys
 {
+    public async Task DannZeigtDieListeDieGespeichertePersonUndDieMinuteAsync()
+    {
+        var factory = await LegeKeyAnAsync(mi, "factory");
+        var sensor = await LegeKeyAnAsync(mi, "sensor");
+        var minute = new DateTimeOffset(2026, 12, 8, 10, 34, 0, TimeSpan.FromHours(1));
+        await using var verbindung = new SqlConnection(datenbank.Verbindungszeichenfolge);
+        await verbindung.OpenAsync();
+        await using var befehl = verbindung.CreateCommand();
+        befehl.CommandText = """
+            UPDATE dbo.ApiKey
+               SET ZuletztBenutztAm = @Minute,
+                   ZuletztAlsPersonId = (SELECT Id FROM dbo.Person WHERE Kuerzel = N'jb')
+             WHERE KeyId = @KeyId;
+            """;
+        befehl.Parameters.AddWithValue("@Minute", minute);
+        befehl.Parameters.AddWithValue("@KeyId", Guid.Parse(factory.Id));
+        Assert.That(await befehl.ExecuteNonQueryAsync(), Is.EqualTo(1));
+
+        var factoryEintrag = await LiesKeyAsync(mi, factory.Id);
+        PruefeNutzung(factoryEintrag, "jb", minute, minute);
+        Assert.That(factoryEintrag.GetProperty("zuletztBenutztAm").GetDateTimeOffset().Offset, Is.EqualTo(minute.Offset));
+        PruefeNieBenutzt(await LiesKeyAsync(mi, sensor.Id));
+        await PruefeNutzungInDerApiBeschreibungAsync();
+    }
+
     public async Task DannSiehtNurMiDieLetzteNutzungAsync()
     {
         var factory = await LegeKeyAnAsync(mi, "factory");
@@ -30,7 +56,9 @@ internal sealed partial class EigeneKeys
     {
         var sensor = await LegeKeyAnAsync(mi, "sensor");
         var agent = await LegeKeyAnAsync(jb, "agent");
-        await _api.FrageWerAsync("Bearer falsch");
+        ApiKeyApi.PruefeAbgewiesen(await _api.FrageWerAsync("Bearer falsch"), 401, "anmeldung.erforderlich");
+        var nieVergeben = "Bearer kbe_" + new string('A', 43);
+        ApiKeyApi.PruefeAbgewiesen(await _api.FrageWerAsync(nieVergeben), 401, "anmeldung.erforderlich");
         PruefeNieBenutzt(await LiesKeyAsync(mi, sensor.Id));
         PruefeNieBenutzt(await LiesKeyAsync(jb, agent.Id));
 
@@ -69,6 +97,24 @@ internal sealed partial class EigeneKeys
         Assert.That(danach.GetProperty("zuletztBenutztAm").GetDateTimeOffset(),
             Is.EqualTo(davor.GetProperty("zuletztBenutztAm").GetDateTimeOffset()));
         PruefeNutzung(danach, "mi", vorher, nachher);
+    }
+
+    public async Task DannZeigtDieListeDasNeueKuerzelAsync()
+    {
+        var factory = await LegeKeyAnAsync(mi, "factory");
+        var vorher = LaufendeMinute();
+        PruefeMiMitKey(await _api.FrageWerAsync(factory.Bearer));
+        var nachher = LaufendeMinute();
+        var alterStand = await LiesKeyAsync(mi, factory.Id);
+        PruefeNutzung(alterStand, "mi", vorher, nachher);
+
+        var wechsel = KuerzelApi.Wechsel("mi", KuerzelApi.Bestaetigt("mia"), superadmin);
+        Assert.That((await instanz.SendeAsync(wechsel)).Status, Is.EqualTo(200));
+
+        var neuerStand = await LiesKeyAsync(mi, factory.Id);
+        Assert.That(neuerStand.GetProperty("zuletztBenutztAm").GetDateTimeOffset(),
+            Is.EqualTo(alterStand.GetProperty("zuletztBenutztAm").GetDateTimeOffset()));
+        PruefeNutzung(neuerStand, "mia", vorher, nachher);
     }
 
     private static void PruefeNieBenutzt(JsonElement key)
