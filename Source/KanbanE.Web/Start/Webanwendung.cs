@@ -42,6 +42,7 @@ using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.BL.Benutzerverwaltung.Zustandswechsel;
 using KanbanE.BL.Personen.Zustand;
 using KanbanE.BL.Start;
+using KanbanE.BL.Transkripterfassung;
 using KanbanE.BL.Zertifikate;
 using KanbanE.Web.Ablage;
 using KanbanE.Web.Anmeldung;
@@ -59,6 +60,7 @@ using KanbanE.Web.Anwendungsregister;
 using KanbanE.Web.Protokoll;
 using KanbanE.Web.Signale;
 using KanbanE.Web.Strom;
+using KanbanE.Web.Transkripterfassung;
 using KanbanE.Web.Zertifikate;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.StaticFiles;
@@ -118,6 +120,7 @@ internal static class Webanwendung
         Ablageendpunkt.ProtokolliereAbweisung(app);
         Ablageverwaltungsendpunkt.ProtokolliereAbweisung(app);
         Einrichtungsfortschritt.Setze(app, gesundheit);
+        Transkriptvorgabeendpunkt.ProtokolliereAbweisung(app);
         Einrichtungssperre.Setze(app, einrichtungsstand);
         Herkunftspruefung.Setze(app);
 
@@ -194,6 +197,9 @@ internal static class Webanwendung
         var remotes = new GitRemoteRepository(konfiguration.Datenbank);
         new Remoteendpunkt(new Remoteauskunft(remotes), new RemoteregisterPflegen(remotes, TimeProvider.System, Log.Logger)).Bilde(app);
         new Anwendungskuerzelendpunkt(new AnwendungskuerzelAendern(konfiguration.Datenbank, TimeProvider.System, Log.Logger)).Bilde(app);
+        new Transkriptvorgabeendpunkt(new TranskriptvorgabeLesen(konfiguration.Datenbank),
+            new TranskriptvorgabeSetzen(konfiguration.Datenbank, TimeProvider.System, Log.Logger)).Bilde(app);
+        new Boardtranskriptendpunkt(new BoardTranskriptLesen(konfiguration.Datenbank)).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),
             klassenauskunft, signalauskunft);

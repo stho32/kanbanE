@@ -90,6 +90,7 @@ public class ArchitekturTests
     [TestCase("AufgabeHerkunft", "Aufgaben/AufgabenRepository.cs")]
     [TestCase("AufgabeEreignis", "Ereignisse/EreignisRepository.cs")]
     [TestCase("Spaltenwechsel", "Ereignisse/EreignisRepository.cs")]
+    [TestCase("Transkriptvorgabe", "Transkripterfassung/TranskripterfassungRepository.cs")]
     public void R4_jede_Boardtabelle_hat_genau_ein_schreibendes_Repository(string tabelle, string repository)
     {
         var dateien = _quelle.QuelldateienMit("KanbanE.BL", Schreibzugriff(tabelle).IsMatch);
