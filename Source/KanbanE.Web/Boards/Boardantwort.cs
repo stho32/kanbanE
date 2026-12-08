@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using KanbanE.BL.Boards;
+using KanbanE.BL.Nummernkreise;
+using KanbanE.Web.Nummernkreise;
 
 namespace KanbanE.Web.Boards;
 
@@ -28,11 +30,9 @@ internal sealed class Boardantwort
             spalten.Add(new Spaltenantwort(spalte.Id, spalte.Name, spalte.Id == abschlussId));
         }
 
-        var kreis = new Kreisantwort("eigen", board.Nummernkreis.Kennung, board.Nummernkreis.Naechste);
+        var kreis = Kreisantwort.Aus(new Nummernkreissicht(Nummernkreisart.Eigen, board.Nummernkreis.Kennung, board.Nummernkreis.Naechste));
         return new Boardantwort(board.Slug, board.Titel, spalten, kreis);
     }
 
     public sealed record Spaltenantwort(int Id, string Name, bool Abschluss);
-
-    public sealed record Kreisantwort(string Art, string Kennung, long Naechste);
 }

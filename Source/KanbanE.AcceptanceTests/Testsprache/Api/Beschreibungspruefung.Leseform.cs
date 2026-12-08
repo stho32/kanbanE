@@ -128,6 +128,7 @@ internal sealed partial class Beschreibungspruefung
             new(BeschreibungApi.Seitenweg, kartenseite, "?limit=1",
                 [new Zahlparameter("limit", "lesen.limit-ungueltig", 1, 200),
                     new Einzelparameter("nach", "lesen.cursor-ungueltig", cursor, cursor)]),
+            new(NummernkreiseApi.Pfad, NummernkreiseApi.Pfad, "?seite=1", [new Zahlparameter("seite", "lesen.seite-ungueltig", 1, 100000)]),
             new(KuerzelApi.Folgenroute, "/api/personen/lesen/kuerzel-folgen", "?neu=anders", [neu]),
             new("/api/anwendungen/{kuerzel}/kuerzel-folgen", "/api/anwendungen/lesen/kuerzel-folgen", "?neu=anders", [neu])
         ];

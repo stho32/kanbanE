@@ -3,6 +3,7 @@ using KanbanE.BL.Boards.Ansicht;
 using KanbanE.BL.Boards.Rechte;
 using KanbanE.BL.Klassenvorgabe;
 using KanbanE.BL.Signale;
+using KanbanE.Web.Nummernkreise;
 
 namespace KanbanE.Web.Boards;
 
@@ -13,6 +14,7 @@ internal sealed class Boardsichtantwort
         Slug = sicht.Slug;
         Titel = sicht.Titel;
         Recht = Rechtname(sicht.Recht);
+        Nummernkreis = Kreisantwort.Aus(sicht.Nummernkreis);
         Spalten = spalten.AsReadOnly();
         Klassen = Array.AsReadOnly(klassen);
         Signale = signale.AsReadOnly();
@@ -21,6 +23,7 @@ internal sealed class Boardsichtantwort
     public string Slug { get; }
     public string Titel { get; }
     public string Recht { get; }
+    public Kreisantwort Nummernkreis { get; }
     public ReadOnlyCollection<Spaltenantwort> Spalten { get; }
     public ReadOnlyCollection<Klasse> Klassen { get; }
     public ReadOnlyCollection<Signalangabe> Signale { get; }

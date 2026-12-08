@@ -66,6 +66,7 @@ internal sealed partial class Beschreibungspruefung
             ("/api/anwendungen", "/api/anwendungen"),
             ("/api/anwendungen/{kuerzel}", "/api/anwendungen/schema2"),
             ("/api/git-remotes", "/api/git-remotes"),
+            (NummernkreiseApi.Pfad, NummernkreiseApi.Pfad),
             (TranskriptvorgabeApi.Pfad, TranskriptvorgabeApi.Pfad),
             (TranskriptvorgabeApi.Boardpfad, TranskriptvorgabeApi.BoardwegVon(slug)),
             ("/api/wer", "/api/wer"),

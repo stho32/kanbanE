@@ -288,6 +288,29 @@ muster = "Source/KanbanE.AcceptanceTests/Testumgebung/Transkriptbestand.cs"
 wirkung = "thema"
 thema = "Transkripterfassung"
 [[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/nummernkreise.*"
+wirkung = "thema"
+thema = "Nummernkreise"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Anmeldeseite.Nummernkreise.cs"
+wirkung = "thema"
+thema = "Nummernkreise"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/Nummernkreisansicht.cs"
+wirkung = "thema"
+thema = "Nummernkreise"
+flaeche = "browser"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Treiber/NummernkreiseApi.cs"
+wirkung = "thema"
+thema = "Nummernkreise"
+[[regeln]]
+muster = "Source/KanbanE.AcceptanceTests/Testumgebung/Nummernkreisbestand.cs"
+wirkung = "thema"
+thema = "Nummernkreise"
+[[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/klassen.*"
 wirkung = "thema"
 thema = "Klassenvorgabe"

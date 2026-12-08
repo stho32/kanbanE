@@ -11,6 +11,7 @@ internal static partial class Pfadfeld
     private const string Anwendungsunterweg = "/api/anwendungen/{kuerzel}";
     private const string Keyunterweg = "/api/wer/keys/{id}";
     private const string Remoteunterweg = "/api/git-remotes/{kuerzel}";
+    private const string Nummernkreisunterweg = "/api/nummernkreise/{praefix}";
     private const string Herkunftsweg = "/api/aufgaben/{guid}/herkunft/{element}";
     private const string Signalweg = "/api/aufgaben/{guid}/signale/{schluessel}";
     private const string Zustaendigenweg = "/api/aufgaben/{guid}/zustaendige/{kuerzel}";
@@ -61,6 +62,13 @@ internal static partial class Pfadfeld
             return Remoteunterweg;
         }
 
+        var liegtUnterEinemNummernkreis = anfrage.Path.StartsWithSegments("/api/nummernkreise", StringComparison.OrdinalIgnoreCase, out var kreisrest)
+            && kreisrest.Value?.Trim('/').Length > 0;
+        if (liegtUnterEinemNummernkreis)
+        {
+            return Nummernkreisunterweg;
+        }
+
         var rechteweg = Rechteweg(anfrage.Path);
         if (rechteweg is not null)
         {
@@ -79,6 +87,13 @@ internal static partial class Pfadfeld
         if (istInfo)
         {
             return Boards.BoardInfoEndpunkt.Route;
+        }
+
+        var istKreiszuordnung = anfrage.Path.StartsWithSegments("/api/boards", StringComparison.OrdinalIgnoreCase, out var zuordnungsrest)
+            && zuordnungsrest.Value?.TrimEnd('/').EndsWith("/nummernkreis", StringComparison.OrdinalIgnoreCase) == true;
+        if (istKreiszuordnung)
+        {
+            return Nummernkreise.Nummernkreisendpunkt.Zuordnungsroute;
         }
 
         var liegtUnterEinemBenutzer = anfrage.Path.StartsWithSegments("/api/benutzer", StringComparison.OrdinalIgnoreCase, out var benutzerrest)

@@ -17,9 +17,9 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
     {
         var kopf = bild.Kopf;
         Nummernantwort? nummer = null;
-        if (kopf is { Kreis: string kreis, Nummer: long zahl })
+        if (kopf.Nummer is not null)
         {
-            nummer = Nummernantwort.Aus(kreis, zahl);
+            nummer = Nummernantwort.Aus(kopf.Nummer);
         }
 
         return new Aufgabenleseantwort(kopf.Kennung.Text, nummer, kopf.Titel, ZustaendigeAus(bild.Zustaendige), HerkunftAus(bild.Herkunft),
@@ -38,9 +38,9 @@ internal sealed record Aufgabenleseantwort(string Id, Nummernantwort? Nummer, st
         }
 
         Nummernantwort? nummer = null;
-        if (quelle is { Kreis: string kreis, Nummer: long zahl })
+        if (quelle.Nummer is not null)
         {
-            nummer = Nummernantwort.Aus(kreis, zahl);
+            nummer = Nummernantwort.Aus(quelle.Nummer);
         }
 
         return new Quellangabe(quelle.Kennung.Text, nummer, quelle.Titel);

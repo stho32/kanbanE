@@ -14,7 +14,7 @@ internal sealed record Aufgabenantwort(Guid Id, Nummernantwort Nummer, string Ti
             zustaendige.Add(kuerzel);
         }
 
-        return new Aufgabenantwort(aufgabe.Id, Nummernantwort.Aus(aufgabe.Kreis, aufgabe.Nummer), aufgabe.Titel, aufgabe.Board,
+        return new Aufgabenantwort(aufgabe.Id, Nummernantwort.Aus(aufgabe.Aufgabennummer), aufgabe.Titel, aufgabe.Board,
             new Spaltenangabe(aufgabe.SpalteId, aufgabe.Spaltenname), zustaendige.AsReadOnly());
     }
 

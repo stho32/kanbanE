@@ -31,7 +31,7 @@ internal sealed record Kartenseitenantwort(int Anzahl, ReadOnlyCollection<Karten
             Nummernantwort? nummer = null;
             if (karte.Nummer is not null)
             {
-                nummer = Nummernantwort.Aus(karte.Nummer.Kreis, karte.Nummer.Nummer);
+                nummer = Nummernantwort.Aus(karte.Nummer);
             }
 
             var zustaendige = new List<string>(karte.Zustaendige.Kuerzelanzahl);

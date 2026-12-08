@@ -589,6 +589,12 @@ internal sealed partial class Beschreibungspruefung
                 () => ("/api/anwendungen/probe/kuerzel", """{"neu":"probe2","bestaetigt":true}"""), [("neu", Form)]);
             // R00098: ein Wahrheitswert ist kein Zeichenkettenfeld; das Beispiel nennt das einzige Pflichtfeld.
             yield return new(("PUT", TranskriptvorgabeApi.Pfad), () => (TranskriptvorgabeApi.Pfad, """{"erfassen":false}"""), []);
+            // R00100: die Wege der Nummernkreise tragen je genau ein Formfeld; das Präfix des Beispiels besteht nach dem Anlegen, das Board ist das der Probe.
+            yield return new(("POST", NummernkreiseApi.Pfad), () => (NummernkreiseApi.Pfad, """{"praefix":"PROBE"}"""), [("praefix", Form)]);
+            yield return new(("PUT", NummernkreiseApi.Pfad + "/{praefix}"),
+                () => (NummernkreiseApi.EinzelpfadVon("PROBE"), """{"praefix":"PROBE"}"""), [("praefix", Form)]);
+            yield return new(("PUT", "/api/boards/{slug}/nummernkreis"),
+                () => (NummernkreiseApi.ZuordnungspfadVon(proben.Boardslug()), """{"kreis":"PROBE"}"""), [("kreis", Form)]);
             yield return new(("PUT", BeschreibungApi.Passwortweg),
                 () => (BeschreibungApi.Passwortweg, $$"""{"bisheriges":"{{passwort}}","neues":"neues-passwort-42"}"""),
                 [("bisheriges", Geheim), ("neues", Geheim)]);

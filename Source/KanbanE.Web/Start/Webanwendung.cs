@@ -42,6 +42,8 @@ using KanbanE.BL.Personen.Verzeichnis;
 using KanbanE.BL.Benutzerverwaltung.Zustandswechsel;
 using KanbanE.BL.Personen.Zustand;
 using KanbanE.BL.Start;
+using KanbanE.BL.Nummernkreise;
+using KanbanE.BL.Boards.Nummernkreiszuordnung;
 using KanbanE.BL.Transkripterfassung;
 using KanbanE.BL.Vorlieben;
 using KanbanE.BL.Zertifikate;
@@ -61,6 +63,7 @@ using KanbanE.Web.Anwendungsregister;
 using KanbanE.Web.Protokoll;
 using KanbanE.Web.Signale;
 using KanbanE.Web.Strom;
+using KanbanE.Web.Nummernkreise;
 using KanbanE.Web.Transkripterfassung;
 using KanbanE.Web.Vorlieben;
 using KanbanE.Web.Zertifikate;
@@ -123,6 +126,7 @@ internal static class Webanwendung
         Ablageverwaltungsendpunkt.ProtokolliereAbweisung(app);
         Einrichtungsfortschritt.Setze(app, gesundheit);
         Transkriptvorgabeendpunkt.ProtokolliereAbweisung(app);
+        Nummernkreisendpunkt.ProtokolliereAbweisung(app);
         Einrichtungssperre.Setze(app, einrichtungsstand);
         Herkunftspruefung.Setze(app);
 
@@ -204,6 +208,8 @@ internal static class Webanwendung
         new Anwendungskuerzelendpunkt(new AnwendungskuerzelAendern(konfiguration.Datenbank, TimeProvider.System, Log.Logger)).Bilde(app);
         new Transkriptvorgabeendpunkt(new TranskriptvorgabeLesen(konfiguration.Datenbank),
             new TranskriptvorgabeSetzen(konfiguration.Datenbank, TimeProvider.System, Log.Logger)).Bilde(app);
+        new Nummernkreisendpunkt(new NummernkreisAnlegen(konfiguration.Datenbank, Log.Logger), new NummernkreisPraefixBestaetigen(konfiguration.Datenbank),
+            new BoardNummernkreisSetzen(konfiguration.Datenbank, TimeProvider.System), new NummernkreisListeLesen(konfiguration.Datenbank)).Bilde(app);
         new Boardtranskriptendpunkt(new BoardTranskriptLesen(konfiguration.Datenbank)).Bilde(app);
         Boardleseendpunkt.Bilde(app, new SichtbareBoardsLesen(konfiguration.Datenbank), new BoardAnsehen(konfiguration.Datenbank),
             new KartenSeiteLesen(konfiguration.Datenbank), new BoardAlsBenutztMerken(konfiguration.Datenbank, TimeProvider.System),

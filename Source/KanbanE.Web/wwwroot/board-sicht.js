@@ -762,9 +762,9 @@
     return zeileDomElement;
   }
 
-  // Ist das Board selbst der Kreis, kürzt die Karte die Nummer auf „#12“.
+  // Ist das Board selbst der eigene Kreis, kürzt die Karte die Nummer auf „#12“; ein globaler Kreis wird nie gekürzt, auch wenn seine Kennung zufällig dem Slug gleicht.
   function nummerAlsText(nummer, slug) {
-    if (nummer.kreis === slug) {
+    if (nummer.art === "eigen" && nummer.kreis === slug) {
       return "#" + nummer.nummer;
     }
 
