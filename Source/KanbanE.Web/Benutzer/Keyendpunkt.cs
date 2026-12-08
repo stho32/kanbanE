@@ -10,8 +10,9 @@ namespace KanbanE.Web.Benutzer;
 internal static class Keyendpunkt
 {
     private const string Pfad = "/api/wer/keys";
+    private const string Einzelpfad = "/api/wer/keys/{id}";
 
-    public static void Bilde(IEndpointRouteBuilder app, ApiKeyAnlegen interactor)
+    public static void Bilde(IEndpointRouteBuilder app, ApiKeyAnlegen interactor, ApiKeyWiderrufen widerrufen)
     {
         Func<HttpContext, Task<IResult>> anlegen = kontext => AnlegenAsync(kontext, interactor);
         Func<HttpContext, Task<IResult>> lesen = kontext => LesenAsync(kontext, interactor);
@@ -21,6 +22,21 @@ internal static class Keyendpunkt
             .Fehler(409, "key.name-vergeben | key.zu-viele").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
         app.MapGet(Pfad, lesen).Beschreibe("Listet die eigenen API-Keys ohne Schlüssel.")
             .Produces<KeylistenAntwort>().Fehler(403, "anmeldung.sitzung-erforderlich");
+        app.MapDelete(Einzelpfad, (HttpContext kontext, string id) => WiderrufenAsync(kontext, widerrufen, id))
+            .Beschreibe("Widerruft einen eigenen API-Key endgültig; die Zeile bleibt mit ihrem Zeitpunkt in der Liste, ein zweiter Widerruf ändert nichts.")
+            .Produces(204).Fehler(403, "anmeldung.sitzung-erforderlich").Fehler(404, "key.unbekannt");
+    }
+
+    private static async Task<IResult> WiderrufenAsync(HttpContext kontext, ApiKeyWiderrufen interactor, string id)
+    {
+        var aufrufer = Anmeldepflicht.BenutzerAus(kontext);
+        var ausgang = await interactor.AusfuehrenAsync(aufrufer, id, kontext.RequestAborted);
+        return ausgang switch
+        {
+            Keywiderrufausgang.Widerrufen => Results.NoContent(),
+            Keywiderrufausgang.Unbekannt => Fehler(kontext, StatusCodes.Status404NotFound, "key.unbekannt"),
+            _ => throw new InvalidOperationException("Inkonsistentes Ergebnis des Key-Widerrufs.")
+        };
     }
 
     private static async Task<IResult> AnlegenAsync(HttpContext kontext, ApiKeyAnlegen interactor)

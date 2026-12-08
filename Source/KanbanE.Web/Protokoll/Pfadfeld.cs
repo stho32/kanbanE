@@ -9,6 +9,7 @@ internal static partial class Pfadfeld
     private const int Hoechstlaenge = 200;
     private const string Personenunterweg = "/api/personen/{kuerzel}";
     private const string Anwendungsunterweg = "/api/anwendungen/{kuerzel}";
+    private const string Keyunterweg = "/api/wer/keys/{id}";
     private const string Remoteunterweg = "/api/git-remotes/{kuerzel}";
     private const string Herkunftsweg = "/api/aufgaben/{guid}/herkunft/{element}";
     private const string Signalweg = "/api/aufgaben/{guid}/signale/{schluessel}";
@@ -44,6 +45,13 @@ internal static partial class Pfadfeld
         if (liegtUnterEinerAnwendung)
         {
             return Anwendungsunterweg;
+        }
+
+        var liegtUnterEinemKey = anfrage.Path.StartsWithSegments("/api/wer/keys", StringComparison.OrdinalIgnoreCase, out var keyrest)
+            && keyrest.Value?.Trim('/').Length > 0;
+        if (liegtUnterEinemKey)
+        {
+            return Keyunterweg;
         }
 
         var liegtUnterEinemRemote = anfrage.Path.StartsWithSegments("/api/git-remotes", StringComparison.OrdinalIgnoreCase, out var remoterest)
