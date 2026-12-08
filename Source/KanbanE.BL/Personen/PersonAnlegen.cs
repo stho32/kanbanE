@@ -1,4 +1,3 @@
-using KanbanE.BL.Benutzer;
 using KanbanE.BL.Datenzugriff;
 
 namespace KanbanE.BL.Personen;
@@ -7,18 +6,6 @@ public sealed class PersonAnlegen(string verbindungszeichenfolge, TimeProvider u
 {
     private readonly PersonenRepository _repository = new();
     private readonly SqlZugriff _sql = new();
-
-    // Menschen ohne Konto pflegt nur die Sitzung (R00103 K15): ein gestohlener Key führt keine menschlichen Identitäten in Historie und Zuständigkeit ein.
-    public async Task<Personenanlage> AnlegenAsync(AngemeldeterBenutzer aufrufer, Personenrohangaben roh, CancellationToken ct)
-    {
-        var legtMenschenMitKeyAn = aufrufer.Zugang == Zugangsart.Key && Personenangabenregel.IstMensch(roh.Art);
-        if (legtMenschenMitKeyAn)
-        {
-            return new Personenanlage.NurMitSitzung();
-        }
-
-        return await AnlegenAsync(aufrufer.Id, roh, ct);
-    }
 
     public async Task<Personenanlage> AnlegenAsync(int aufrufenderBenutzerId, Personenrohangaben roh, CancellationToken ct)
     {

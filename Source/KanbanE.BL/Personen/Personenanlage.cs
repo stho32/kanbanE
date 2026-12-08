@@ -8,5 +8,4 @@ public abstract record Personenanlage
     public sealed record Ungueltig(string Fehlercode) : Personenanlage;
     public sealed record KuerzelVergeben : Personenanlage;
     public sealed record ZuViele : Personenanlage;
-    public sealed record NurMitSitzung : Personenanlage;
 }

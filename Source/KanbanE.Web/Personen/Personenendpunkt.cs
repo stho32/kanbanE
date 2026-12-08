@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
 using KanbanE.BL.Abfragen;
+using KanbanE.BL.Benutzer;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungen;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
 using KanbanE.BL.Personen;
@@ -208,7 +209,14 @@ internal static class Personenendpunkt
             return WeiseAb(kontext, StatusCodes.Status400BadRequest, "anfrage.ungueltig", "ungueltig");
         }
 
-        var anlage = await personAnlegen.AnlegenAsync(aufrufer, roh, kontext.RequestAborted);
+        // Menschen ohne Konto pflegt nur die Sitzung (R00103 K15): ein gestohlener Key führt keine menschlichen Identitäten in Historie und Zuständigkeit ein.
+        var legtMenschenMitKeyAn = aufrufer.Zugang == Zugangsart.Key && Personenangabenregel.IstMensch(roh.Art);
+        if (legtMenschenMitKeyAn)
+        {
+            return WeiseAb(kontext, StatusCodes.Status403Forbidden, "anmeldung.sitzung-erforderlich", "nur-mit-sitzung");
+        }
+
+        var anlage = await personAnlegen.AnlegenAsync(aufrufer.Id, roh, kontext.RequestAborted);
         return Beantworte(kontext, anlage);
     }
 
@@ -242,7 +250,6 @@ internal static class Personenendpunkt
         Personenanlage.Ungueltig ungueltig => WeiseAb(kontext, StatusCodes.Status400BadRequest, ungueltig.Fehlercode, "ungueltig"),
         Personenanlage.KuerzelVergeben => WeiseAb(kontext, StatusCodes.Status409Conflict, "person.kuerzel-vergeben", "kuerzel-vergeben"),
         Personenanlage.ZuViele => WeiseAb(kontext, StatusCodes.Status409Conflict, "person.zu-viele", "zu-viele"),
-        Personenanlage.NurMitSitzung => WeiseAb(kontext, StatusCodes.Status403Forbidden, "anmeldung.sitzung-erforderlich", "nur-mit-sitzung"),
         _ => throw new InvalidOperationException("Unbekannter Ausgang der Personenanlage.")
     };
 

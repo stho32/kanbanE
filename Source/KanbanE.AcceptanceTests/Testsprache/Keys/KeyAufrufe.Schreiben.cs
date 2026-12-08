@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using KanbanE.AcceptanceTests.Testsprache.Aufgaben;
 using KanbanE.AcceptanceTests.Testumgebung;
@@ -7,7 +8,7 @@ namespace KanbanE.AcceptanceTests.Testsprache.Keys;
 
 internal sealed partial class KeyAufrufe
 {
-    private static readonly string[] Schreibwege =
+    private static readonly ImmutableArray<string> Schreibwege =
     [
         "POST /api/boards", "POST /api/boards/{slug}/bewegen", "PUT /api/boards/{slug}/info", "POST /api/aufgaben", "PATCH /api/aufgaben/{guid}",
         "PUT /api/aufgaben/{guid}/herkunft/{element}", "DELETE /api/aufgaben/{guid}/herkunft/{element}", "PUT /api/aufgaben/{guid}/signale/{schluessel}",
@@ -60,7 +61,7 @@ internal sealed partial class KeyAufrufe
         await Schritt(Schreibwege[9], "PUT", a + "/zustaendige/mi", null);
         await Schritt(Schreibwege[10], "DELETE", a + "/zustaendige/mi", null);
         await Schritt(Schreibwege[18], "POST", "/api/personen", Koerper(new { kuerzel, name = "Agent " + kuerzel, art = "agent" }));
-        Assert.That(Schreibwege, Has.Length.EqualTo(19));
+        Assert.That(Schreibwege.Length, Is.EqualTo(19));
         return folge;
     }
 
