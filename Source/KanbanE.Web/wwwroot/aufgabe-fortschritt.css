@@ -1,0 +1,34 @@
+.fortschritt-karte,.fortschritt-stand{display:grid;min-width:0;gap:4px;overflow-wrap:anywhere}
+.fortschritt-balkenzeile{display:grid;grid-template-columns:minmax(0,1fr) 5ch;align-items:center;gap:8px}
+.fortschritt-balken{height:8px;border:1px solid var(--kd-muted);background:var(--kd-sunken)}
+.fortschritt-fuellung{display:block;width:var(--fortschritt-wert);height:100%;background:var(--kd-accent-ink)}
+.fortschritt-prozent{text-align:end;white-space:nowrap}
+.fortschritt-karte .fortschritt-kurz{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  line-height:16px;max-height:32px;overflow:hidden}
+.fortschritt-alter,.fortschritt-neben{color:var(--kd-muted);font-size:12px}
+.fortschritt-abschnitt{display:grid;min-width:0;gap:8px;overflow-wrap:anywhere}
+.fortschritt-abschnitt :is(p,h3,h4){margin:0}
+.fortschritt-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:var(--kd-row);border-bottom:1px solid var(--kd-line)}
+.fortschritt-abschnitt :is(h3,h4){font-size:13px;font-weight:600}
+.fortschritt-form{display:grid;gap:8px;min-width:0}
+.fortschritt-form[hidden]{display:none}
+.fortschritt-felder{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px;align-items:start}
+.fortschritt-feld{display:grid;gap:4px;min-width:0}
+.fortschritt-feld input{width:100%;min-width:0;box-sizing:border-box;min-height:max(var(--kd-ziel),var(--kd-row));padding:4px 8px;
+  border:1px solid var(--kd-muted);background:var(--kd-surface);color:var(--kd-text);font:inherit}
+.fortschritt-feld input[aria-invalid=true]{border:2px solid var(--kd-status-error)}
+.fortschritt-feldfehler{color:var(--kd-status-error-ink,var(--kd-status-error));font-size:12px}
+.fortschritt-aktion{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.fortschritt-aktion .beschr-haupt{margin-inline-start:auto}
+.fortschritt-aktion [aria-disabled=true]{background:var(--kd-sunken);color:var(--kd-muted);cursor:default}
+.fortschritt-meldung.aufgabe-fehler{padding:8px;overflow-wrap:anywhere}
+.fortschritt-meldung .aufgabe-knopf{margin-top:4px}
+.fortschritt-abschnitt :is([role=status],[role=alert]):empty{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.fortschritt-abschnitt :is(button,input){scroll-margin:8px}
+@media(max-width:600px){
+  .fortschritt-felder{grid-template-columns:minmax(0,1fr)}
+}
+@media(forced-colors:active){
+  .fortschritt-fuellung{forced-color-adjust:none;background:CanvasText}
+}

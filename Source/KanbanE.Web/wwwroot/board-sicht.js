@@ -497,6 +497,7 @@
     }
 
     fuegeMetadatenAn(karteDomElement, karte);
+    kanbanE.fortschrittsanzeige.fuegeDerKarteAn(karteDomElement, karte.fortschritt);
     return karteDomElement;
   }
 
