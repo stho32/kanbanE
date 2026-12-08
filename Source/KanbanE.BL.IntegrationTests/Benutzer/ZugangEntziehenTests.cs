@@ -47,8 +47,8 @@ public sealed class ZugangEntziehenTests
         Assert.That((widerrufen, nochmal), Is.EqualTo((2, 0)));
         Assert.That(await KeysAsync(welt), Is.EqualTo(
             $"{welt.Mi.Id}:mi-key:-;{welt.Jb.Id}:alt:{FruehererWiderruf:O};{welt.Jb.Id}:factory:{Widerrufszeit:O};{welt.Jb.Id}:skript:{Widerrufszeit:O}"));
-        Assert.That(await aufloesung.AufloesenAsync(factory, default), Is.EqualTo(new Keyaufloesung(null, Schluesselaufloesung.UnbekannterKey)));
-        Assert.That(await aufloesung.AufloesenAsync(skript, default), Is.EqualTo(new Keyaufloesung(null, Schluesselaufloesung.UnbekannterKey)));
+        Assert.That(await aufloesung.AufloesenAsync(factory, default), Is.EqualTo(new Keyaufloesung(null, Schluesselaufloesung.WiderrufenerKey)));
+        Assert.That(await aufloesung.AufloesenAsync(skript, default), Is.EqualTo(new Keyaufloesung(null, Schluesselaufloesung.WiderrufenerKey)));
         Assert.That((await aufloesung.AufloesenAsync(vonMi, default)).Benutzer?.Kuerzel, Is.EqualTo("mi"));
     }
 
