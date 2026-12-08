@@ -48,6 +48,7 @@ Die Komponente stellt API-Keys aus, speichert nur ihren Hash und löst einen Sch
 ## Entscheidungen
 
 - [ADR-0062: API-Key widerrufen](../ADRs/0062-api-key-widerrufen-eine-markierung-statt-loeschen-delete-an-api-wer-keys-id-nur-mit-sitzung-und-nur-eigene-keys-ein-404-fuer-fremd-und-unbekannt-sofort-wirksam-ohne-zwischenspeicher-bestaetigung-in-der-oberflaeche.md) — Akzeptiert, 2026-12-08
+- [ADR-0064: Mit API-Key aufrufen](../ADRs/0064-mit-api-key-aufrufen-datenwege-einzeln-per-auchmitkey-nach-regel-rechte-des-eigentuemers-key-schema-und-zugangsgrenze-in-der-beschreibung-strom-eigene-interaction.md) — Akzeptiert, 2026-12-08 (I0031: Datenwege mit Key, Rechte des Eigentümers, Strom; Komponente [A00111](A00111-key-zugang-an-den-datenwegen.md))
 - [ADR-0045: Vergebenes Passwort ersetzen — Sperre für jeden Weg in der Anmeldepflicht, 403 `passwort.wechsel-erforderlich`, Pflichtseite, Keys gesperrt](../ADRs/0045-vergebenes-passwort-ersetzen-sperre-fuer-jeden-weg-in-der-anmeldepflicht-freigabe-je-weg-403-passwort-wechsel-erforderlich-pflichtseite-statt-dialog-und-gesperrte-keys.md) — Akzeptiert, 2026-12-02
 - [ADR-0042: API-Key anlegen](../ADRs/0042-api-key-anlegen-bearer-schluessel-mit-praefix-nur-sha-256-in-der-datenbank-einmalige-anzeige-key-pflege-und-instanzwege-nur-mit-sitzung-eigener-weg-unter-api-wer-keys.md) — Akzeptiert, 2026-12-01
 

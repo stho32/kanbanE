@@ -42,6 +42,7 @@ Die API-Beschreibung gibt jedem Aufrufer ohne Anmeldung eine einzige, aus der Ro
 
 ## Entscheidungen
 
+- [ADR-0064: Mit API-Key aufrufen](../ADRs/0064-mit-api-key-aufrufen-datenwege-einzeln-per-auchmitkey-nach-regel-rechte-des-eigentuemers-key-schema-und-zugangsgrenze-in-der-beschreibung-strom-eigene-interaction.md) — Akzeptiert, 2026-12-08 (I0031: Schema `Key`, Zugangsgrenze je Weg, Kopf `ausweis`; Komponente [A00111](A00111-key-zugang-an-den-datenwegen.md))
 - [ADR-0024: API-Beschreibung lesen](../ADRs/0024-api-beschreibung-lesen-openapi-aus-der-routentabelle-eigenes-metadatum-einmal-gebaut-und-seite-ohne-fremdcode.md) — Akzeptiert, 2026-11-30
 
 ## Offene Fragen
