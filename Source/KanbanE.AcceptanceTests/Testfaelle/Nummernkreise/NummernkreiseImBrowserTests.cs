@@ -187,4 +187,87 @@ public sealed class NummernkreiseImBrowserTests
         var texte = (await nummern.AllTextContentsAsync()).Order(StringComparer.Ordinal).ToArray();
         Assert.That(texte, Is.EqualTo(new[] { "#1", "#2", "NUM-1" }));
     }
+
+    [Test]
+    public async Task K6_Wenn_NUM_genau_20_Boards_hat_dann_gibt_es_kein_Weitere_Boards()
+    {
+        await using var welt = await Testsprache.Nummernkreise.Nummernkreise.GegebenEineEingerichteteInstanzAsync();
+        await welt.GegebenNumMitBoardsAsync(20);
+        await using var browser = await welt.MeldeSuperadminImBrowserAnAsync(false, 1024);
+        var ansicht = browser.Nummernkreise;
+
+        await ansicht.OeffneUeberKontoAsync();
+
+        await Expect(ansicht.Kreis("NUM")).ToContainTextAsync("20 Boards");
+        await Expect(ansicht.ZurueckKnoepfe("NUM")).ToHaveCountAsync(20);
+        await Expect(ansicht.WeitereBoards("NUM")).ToHaveCountAsync(0);
+    }
+
+    [Test]
+    public async Task K6_Wenn_NUM_21_Boards_hat_dann_oeffnet_Weitere_Boards_per_Tastatur_Seite_2_und_Board_21_geht_mit_genau_einem_PUT_auf_eigen()
+    {
+        await using var welt = await Testsprache.Nummernkreise.Nummernkreise.GegebenEineEingerichteteInstanzAsync();
+        await welt.GegebenNumMitBoardsAsync(21);
+        var (_, kartenVorher) = await welt.DasBoardAsync(Testsprache.Nummernkreise.Nummernkreise.Einkauf);
+        var zweiVorher = await welt.DasBoardAsync(Testsprache.Nummernkreise.Nummernkreise.Vertrieb);
+        var zaehlerVorher = await Nummernkreisbestand.ZaehlerAsync(welt.Verbindung, "NUM");
+        await using var browser = await welt.MeldeSuperadminImBrowserAnAsync(false, 1024);
+        var ansicht = browser.Nummernkreise;
+        var seiteZwei = await ansicht.BeobachteBoardseiteZweiAsync(1200, 0);
+        var anzahl = ansicht.ZaehleSchreibanfragen();
+
+        await ansicht.OeffneUeberKontoAsync();
+        await Expect(ansicht.Kreis("NUM")).ToContainTextAsync("21 Boards");
+        await Expect(ansicht.ZurueckKnoepfe("NUM")).ToHaveCountAsync(20);
+        await Expect(ansicht.Kreis("ZWEI")).ToContainTextAsync("Vertrieb");
+        await ansicht.WeitereBoards("NUM").FocusAsync();
+        await ansicht.DrueckeTasteAsync("Enter");
+        await ansicht.WeitereBoards("NUM").DispatchEventAsync("click");
+        await Expect(ansicht.WeitereStatus("NUM")).ToHaveTextAsync("Weitere Boards werden geladen …");
+
+        await Expect(ansicht.ZurueckKnoepfe("NUM")).ToHaveCountAsync(21);
+        await Expect(ansicht.WeitereBoards("NUM")).ToHaveCountAsync(0);
+        Assert.That(seiteZwei(), Is.EqualTo(1), "Sendesperre: Enter und Klick während des Ladens lesen die Seite genau einmal");
+        await Expect(ansicht.ZurueckKnopf("Zeug 0020")).ToBeFocusedAsync();
+        await Expect(ansicht.Ansage).ToHaveTextAsync("Weitere Boards geladen.");
+        await ansicht.DrueckeTasteAsync("Enter");
+        await Expect(ansicht.Folge).ToContainTextAsync("Zeug 0020");
+        Assert.That(anzahl(), Is.EqualTo((0, 0)), "vor der Bestätigung geht nichts an den Server");
+        await ansicht.BoardSenden.FocusAsync();
+        await ansicht.DrueckeTasteAsync("Enter");
+
+        await Expect(ansicht.Kreis("NUM")).ToContainTextAsync("20 Boards");
+        await Expect(ansicht.ZurueckKnoepfe("NUM")).ToHaveCountAsync(20);
+        Assert.That(anzahl(), Is.EqualTo((0, 1)), "genau ein PUT");
+        Assert.That(await Nummernkreisbestand.EreignisseAsync(welt.Verbindung, "zeug-0020"), Is.EqualTo("1"));
+        Assert.That(await Nummernkreisbestand.ZaehlerAsync(welt.Verbindung, "NUM"), Is.EqualTo(zaehlerVorher), "NUM zählt nicht weiter");
+        var (_, kartenNachher) = await welt.DasBoardAsync(Testsprache.Nummernkreise.Nummernkreise.Einkauf);
+        Assert.That(kartenNachher, Is.EqualTo(kartenVorher), "vorhandene Aufgabennummern bleiben");
+        Assert.That((await welt.DasBoardAsync(Testsprache.Nummernkreise.Nummernkreise.Vertrieb)).Karten, Is.EqualTo(zweiVorher.Karten));
+        await Expect(ansicht.Kreis("ZWEI")).ToContainTextAsync("1 Board");
+    }
+
+    [Test]
+    public async Task K6_Wenn_das_Nachladen_der_zweiten_Seite_scheitert_dann_steht_der_Ladefehler_mit_Erneut_laden_und_der_zweite_Versuch_zeigt_Board_21()
+    {
+        await using var welt = await Testsprache.Nummernkreise.Nummernkreise.GegebenEineEingerichteteInstanzAsync();
+        await welt.GegebenNumMitBoardsAsync(21);
+        await using var browser = await welt.MeldeSuperadminImBrowserAnAsync(false, 360);
+        var ansicht = browser.Nummernkreise;
+        var seiteZwei = await ansicht.BeobachteBoardseiteZweiAsync(0, 1);
+        await ansicht.OeffneUeberKontoAsync();
+        await Expect(ansicht.ZurueckKnoepfe("NUM")).ToHaveCountAsync(20);
+
+        await ansicht.WeitereBoards("NUM").FocusAsync();
+        await ansicht.DrueckeTasteAsync("Enter");
+
+        await Expect(ansicht.WeitereFehler("NUM")).ToContainTextAsync("Weitere Boards konnten nicht geladen werden.");
+        await Expect(ansicht.ErneutLaden("NUM")).ToBeFocusedAsync();
+        await Expect(ansicht.ZurueckKnoepfe("NUM")).ToHaveCountAsync(20);
+        await ansicht.DrueckeTasteAsync("Enter");
+        await Expect(ansicht.ZurueckKnoepfe("NUM")).ToHaveCountAsync(21);
+        await Expect(ansicht.ZurueckKnopf("Zeug 0020")).ToBeFocusedAsync();
+        Assert.That(seiteZwei(), Is.EqualTo(2));
+        Assert.That(await ansicht.PasstInDieBreiteAsync(), Is.True);
+    }
 }

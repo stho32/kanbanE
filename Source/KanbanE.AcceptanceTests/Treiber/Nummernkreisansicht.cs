@@ -43,6 +43,16 @@ internal sealed class Nummernkreisansicht(IPage seite)
     public ILocator BoardSenden => seite.Locator("#nummernkreis-board-senden");
     public ILocator BoardStatus => seite.Locator("#nummernkreis-board-status");
 
+    public ILocator WeitereBoards(string praefix) => seite.GetByRole(AriaRole.Button, new() { Name = $"Weitere Boards von {praefix} laden", Exact = true });
+
+    public ILocator WeitereStatus(string praefix) => Kreis(praefix).Locator(".nk-weitere-status");
+
+    public ILocator WeitereFehler(string praefix) => Kreis(praefix).Locator(".nk-weitere-fehler");
+
+    public ILocator ErneutLaden(string praefix) => Kreis(praefix).GetByRole(AriaRole.Button, new() { Name = "Erneut laden", Exact = true });
+
+    public ILocator ZurueckKnoepfe(string praefix) => Kreis(praefix).Locator(".nk-zurueck");
+
     public ILocator Karten => seite.Locator("#board-bereich .ka .nr");
 
     public ILocator Kreis(string praefix) => seite.Locator($"li.nk-kreis[data-kreis='{praefix}']");
@@ -152,6 +162,26 @@ internal sealed class Nummernkreisansicht(IPage seite)
 
             await route.ContinueAsync();
         });
+    }
+
+    // Zählt die Leseanfragen der zweiten Boardseite und verzögert sie; `scheitern` lässt die ersten n scheitern.
+    public async Task<Func<int>> BeobachteBoardseiteZweiAsync(int verzoegerungMillisekunden, int scheitern)
+    {
+        var anzahl = 0;
+        var gescheitert = 0;
+        await seite.RouteAsync(new Regex(@"/api/nummernkreise\?seite=2$"), async route =>
+        {
+            Interlocked.Increment(ref anzahl);
+            await Task.Delay(verzoegerungMillisekunden);
+            if (Interlocked.Increment(ref gescheitert) <= scheitern)
+            {
+                await route.AbortAsync();
+                return;
+            }
+
+            await route.ContinueAsync();
+        });
+        return () => Volatile.Read(ref anzahl);
     }
 
     public Task DrueckeTasteAsync(string taste) => seite.Keyboard.PressAsync(taste);

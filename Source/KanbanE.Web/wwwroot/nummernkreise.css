@@ -27,3 +27,6 @@
   .nk-kopf .btn,.nk-board .btn{margin-left:0}
   #nummernkreis-anlegen-dialog,#nummernkreis-board-dialog{inline-size:100%;max-inline-size:100%;block-size:100dvh;max-block-size:100dvh}
 }
+.nk-weitere{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;border-top:1px solid var(--kd-line)}
+.nk-weitere .btn{min-height:var(--kd-ziel,36px)}
+.nk-weitere-status,.nk-weitere-fehler p{margin:0}

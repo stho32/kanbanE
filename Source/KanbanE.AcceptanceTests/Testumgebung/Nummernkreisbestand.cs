@@ -56,6 +56,36 @@ internal static class Nummernkreisbestand
         await befehl.ExecuteNonQueryAsync();
     }
 
+    // Boards „Zeug 0001“ ff. gehören dem globalen Kreis `praefix`; sie stehen in der Liste nach „Einkauf“ und „Vertrieb“ (Sortierung nach Titel).
+    public static async Task LegeBoardsImKreisAnAsync(string verbindung, string praefix, int anzahl)
+    {
+        await using var sqlVerbindung = new SqlConnection(verbindung);
+        await sqlVerbindung.OpenAsync();
+        await using var befehl = sqlVerbindung.CreateCommand();
+        befehl.Parameters.AddWithValue("@Anzahl", anzahl);
+        befehl.Parameters.AddWithValue("@Praefix", praefix);
+        befehl.CommandText = """
+            DECLARE @Benutzer INT = (SELECT TOP (1) Id FROM dbo.Benutzer WHERE IstSuperadmin = 1);
+            DECLARE @Kreis INT = (SELECT Id FROM dbo.Nummernkreis WHERE Art = 'global' AND Kennung = @Praefix);
+
+            DECLARE @zahlen TABLE (i INT);
+
+            INSERT INTO @zahlen (i)
+                 SELECT TOP (@Anzahl) ROW_NUMBER() OVER (ORDER BY (SELECT NULL))
+                   FROM sys.all_objects a
+                  CROSS JOIN sys.all_objects b;
+
+            INSERT INTO dbo.Nummernkreis (Art, Kennung, Letzte)
+                 SELECT 'eigen', CONCAT('zeug-', RIGHT(CONCAT('0000', z.i), 4)), 0
+                   FROM @zahlen z;
+
+            INSERT INTO dbo.Board (Slug, Titel, StandardNummernkreisId, AngelegtAm, AngelegtVonBenutzerId, GeaendertAm, GeaendertVonBenutzerId)
+                 SELECT CONCAT('zeug-', RIGHT(CONCAT('0000', z.i), 4)), CONCAT(N'Zeug ', RIGHT(CONCAT('0000', z.i), 4)), @Kreis, SYSDATETIMEOFFSET(), @Benutzer, SYSDATETIMEOFFSET(), @Benutzer
+                   FROM @zahlen z;
+            """;
+        await befehl.ExecuteNonQueryAsync();
+    }
+
     private static async Task<string> LiesAsync(string verbindung, string sql)
     {
         await using var sqlVerbindung = new SqlConnection(verbindung);

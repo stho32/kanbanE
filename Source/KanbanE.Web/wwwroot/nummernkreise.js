@@ -13,6 +13,9 @@
   const trefferJeSeite = 20;
   const praefixFehler = "Beginne mit A–Z und verwende insgesamt 2 bis 8 Zeichen: nur A–Z und 0–9.";
   const praefixVergeben = "Dieses Präfix ist bereits vergeben.";
+  const weitereLaedt = "Weitere Boards werden geladen …";
+  const weitereFehler = "Weitere Boards konnten nicht geladen werden.";
+  const weitereGeladen = "Weitere Boards geladen.";
   const nichtMehrVerfuegbar = "Das Board oder der Nummernkreis ist nicht mehr verfügbar.";
   const anlegenUnbestaetigt = "Das Anlegen konnte nicht bestätigt werden. Der Nummernkreis kann trotzdem angelegt worden sein.";
   const zuordnenUnbestaetigt = "Das Zuordnen konnte nicht bestätigt werden. Die Liste zeigt den aktuellen Stand.";
@@ -103,7 +106,7 @@
       return;
     }
 
-    kreise = antwort.inhalt.kreise;
+    kreise = antwort.inhalt.kreise.map(kreis => ({ ...kreis, boardseite: 1, laedtWeitere: false }));
     zeichne(fokus);
   }
 
@@ -169,7 +172,108 @@
       zeile.append(baueBoards(kreis));
     }
 
+    if (kreis.weitere) {
+      zeile.append(baueWeitere(kreis));
+    }
+
     return zeile;
+  }
+
+  // „Weitere Boards“ nur bei Folgeseite; das Nachladen liest die nächste Boardseite aller Kreise und übernimmt nur die dieses Kreises. Sendesperre: aria-disabled, nie disabled.
+  function baueWeitere(kreis) {
+    const bereich = document.createElement("div");
+    bereich.className = "nk-weitere";
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = "btn nk-weitere-knopf";
+    knopf.textContent = "Weitere Boards";
+    knopf.setAttribute("aria-label", `Weitere Boards von ${kreis.praefix} laden`);
+    knopf.addEventListener("click", () => ladeWeitere(kreis));
+    const status = document.createElement("p");
+    status.className = "nk-weitere-status";
+    status.setAttribute("role", "status");
+    status.hidden = true;
+    const fehler = document.createElement("div");
+    fehler.className = "nk-weitere-fehler";
+    fehler.hidden = true;
+    const text = document.createElement("p");
+    text.className = "meldung";
+    text.setAttribute("role", "alert");
+    text.textContent = weitereFehler;
+    const erneut = document.createElement("button");
+    erneut.type = "button";
+    erneut.className = "btn";
+    erneut.textContent = "Erneut laden";
+    erneut.addEventListener("click", () => ladeWeitere(kreis));
+    fehler.append(text, erneut);
+    bereich.append(knopf, status, fehler);
+    return bereich;
+  }
+
+  function kreiszeile(kreis) {
+    return document.querySelector(`li.nk-kreis[data-kreis="${CSS.escape(kreis.praefix)}"]`);
+  }
+
+  function zeigeWeitereZustand(kreis, zustand) {
+    const bereich = kreiszeile(kreis)?.querySelector(".nk-weitere");
+    if (bereich === null || bereich === undefined) {
+      return null;
+    }
+
+    const status = bereich.querySelector(".nk-weitere-status");
+    status.hidden = zustand !== "laedt";
+    status.textContent = zustand === "laedt" ? weitereLaedt : "";
+    bereich.querySelector(".nk-weitere-fehler").hidden = zustand !== "fehler";
+    bereich.querySelector(".nk-weitere-knopf").setAttribute("aria-disabled", String(zustand === "laedt"));
+    return bereich;
+  }
+
+  async function ladeWeitere(kreis) {
+    if (kreis.laedtWeitere || !kreis.weitere) {
+      return;
+    }
+
+    const kennung = leseKennung;
+    kreis.laedtWeitere = true;
+    zeigeWeitereZustand(kreis, "laedt");
+    const antwort = await seite.frage(`${pfad}?seite=${kreis.boardseite + 1}`, { cache: "no-store" }, fristInMillisekunden);
+    if (kennung !== leseKennung || !istRoute()) {
+      return;
+    }
+
+    kreis.laedtWeitere = false;
+    if (antwort.status === 401) {
+      kanbanE.anmeldung.zeigeSitzungAbgelaufen();
+      return;
+    }
+
+    const neu = antwort.status === 200 && Array.isArray(antwort.inhalt.kreise) ? antwort.inhalt.kreise.find(gelesen => gelesen.praefix === kreis.praefix) : undefined;
+    if (neu === undefined) {
+      zeigeWeitereZustand(kreis, "fehler")?.querySelector(".nk-weitere-fehler .btn").focus();
+      return;
+    }
+
+    uebernehmeWeitere(kreis, neu);
+  }
+
+  function uebernehmeWeitere(kreis, neu) {
+    const bekannt = new Set(kreis.boards.map(board => board.slug));
+    const hinzu = neu.boards.filter(board => !bekannt.has(board.slug));
+    kreis.boards = [...kreis.boards, ...hinzu];
+    kreis.boardseite += 1;
+    kreis.weitere = neu.weitere;
+    kreis.boardZahl = neu.boardZahl;
+    kreis.letzte = neu.letzte;
+    kreis.naechste = neu.naechste;
+    kreiszeile(kreis).replaceWith(baueKreis(kreis));
+    const ersteNeue = hinzu.length === 0 ? null : kreiszeile(kreis).querySelector(`li[data-slug="${CSS.escape(hinzu[0].slug)}"]`);
+    ersteNeue?.querySelector(".nk-zurueck:not([hidden])")?.focus();
+    if (ersteNeue !== null && document.activeElement !== ersteNeue.querySelector(".nk-zurueck")) {
+      ersteNeue.tabIndex = -1;
+      ersteNeue.focus();
+    }
+
+    sage(weitereGeladen);
   }
 
   function baueMeta(kreis) {
@@ -191,6 +295,7 @@
     liste.setAttribute("aria-label", `${kreis.praefix} zugeordnete Boards`);
     for (const board of kreis.boards) {
       const eintrag = document.createElement("li");
+      eintrag.dataset.slug = board.slug;
       const zeile = document.createElement("div");
       zeile.className = "nk-board";
       const text = document.createElement("span");

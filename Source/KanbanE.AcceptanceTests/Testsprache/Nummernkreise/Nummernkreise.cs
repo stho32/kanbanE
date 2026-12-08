@@ -118,6 +118,16 @@ internal sealed class Nummernkreise : IAsyncDisposable
         return dokument.RootElement.GetProperty("id").GetString()!;
     }
 
+    // Gegeben NUM mit `anzahl` Boards (Einkauf plus „Zeug 0001“ ff.) und ZWEI mit Vertrieb.
+    public async Task GegebenNumMitBoardsAsync(int anzahl)
+    {
+        await WennDerSuperadminDenKreisAnlegtAsync("NUM");
+        await WennDerSuperadminDenKreisAnlegtAsync("ZWEI");
+        await WennDerSuperadminDasBoardUmstelltAsync(Einkauf, "NUM");
+        await WennDerSuperadminDasBoardUmstelltAsync(Vertrieb, "ZWEI");
+        await Nummernkreisbestand.LegeBoardsImKreisAnAsync(Verbindung, "NUM", anzahl - 1);
+    }
+
     public Task GegebenWeitereBoardsAsync(int anzahl) => Nummernkreisbestand.LegeBoardsAnAsync(Verbindung, anzahl);
 
     public Task<Anmeldeseite> MeldeSuperadminImBrowserAnAsync(bool dunkel, int breite) =>
