@@ -1,0 +1,135 @@
+using System.Text.Json;
+using KanbanE.AcceptanceTests.Testsprache.Benutzer;
+using KanbanE.AcceptanceTests.Testumgebung;
+using KanbanE.AcceptanceTests.Treiber;
+
+namespace KanbanE.AcceptanceTests.Testsprache.Keys;
+
+internal sealed partial class EigeneKeys
+{
+    public async Task DannSiehtNurMiDieLetzteNutzungAsync()
+    {
+        var factory = await LegeKeyAnAsync(mi, "factory");
+        var sensor = await LegeKeyAnAsync(mi, "sensor");
+        var agent = await LegeKeyAnAsync(jb, "agent");
+        PruefeNieBenutzt(await LiesKeyAsync(mi, factory.Id));
+        var fruehestens = LaufendeMinute();
+        PruefeMiMitKey(await _api.FrageWerAsync(factory.Bearer));
+        var spaetestens = LaufendeMinute();
+
+        PruefeNutzung(await LiesKeyAsync(mi, factory.Id), "mi", fruehestens, spaetestens);
+        PruefeNieBenutzt(await LiesKeyAsync(mi, sensor.Id));
+        await PruefeNutzungInDerApiBeschreibungAsync();
+        var andereKeys = await LiesKeysAsync(jb);
+        Assert.That(andereKeys.Select(eintrag => eintrag.GetProperty("id").GetString()), Is.EqualTo(new[] { agent.Id }));
+        PruefeNieBenutzt(andereKeys.Single());
+        Assert.That(await LiesKeysAsync(superadmin), Is.Empty);
+    }
+
+    public async Task DannZaehlenSitzungsUndPasswortpflichtAlsNutzungAsync()
+    {
+        var sensor = await LegeKeyAnAsync(mi, "sensor");
+        var agent = await LegeKeyAnAsync(jb, "agent");
+        await _api.FrageWerAsync("Bearer falsch");
+        PruefeNieBenutzt(await LiesKeyAsync(mi, sensor.Id));
+        PruefeNieBenutzt(await LiesKeyAsync(jb, agent.Id));
+
+        var vorher = LaufendeMinute();
+        var abgewiesen = await _api.RufeKeyPfadAsync("GET", ApiKeyApi.Keys, null, sensor.Bearer);
+        var nachher = LaufendeMinute();
+        ApiKeyApi.PruefeAbgewiesen(abgewiesen, 403, "anmeldung.sitzung-erforderlich");
+        using var fehler = JsonDocument.Parse(abgewiesen.Inhalt);
+        Assert.That(fehler.RootElement.TryGetProperty("keys", out _), Is.False);
+        PruefeNutzung(await LiesKeyAsync(mi, sensor.Id), "mi", vorher, nachher);
+
+        await Passwortpflichtsetzer.SetzeBeiBestehenderSitzungAsync(datenbank.Verbindungszeichenfolge, "jb");
+        var vorPasswortpflicht = LaufendeMinute();
+        var passwortpflicht = await _api.RufeKeyPfadAsync("GET", PersonenApi.Listenweg, null, agent.Bearer);
+        var nachPasswortpflicht = LaufendeMinute();
+        ApiKeyApi.PruefeAbgewiesen(passwortpflicht, 403, "passwort.wechsel-erforderlich");
+        var wechsel = PasswortaenderungApi.Aenderung(jb, PersonenApi.EigenesPasswort, "Geaendert-fuer-die-Key-Nutzung", null, null);
+        Assert.That((await instanz.SendeAsync(wechsel)).Status, Is.EqualTo(204));
+        PruefeNutzung(await LiesKeyAsync(jb, agent.Id), "jb", vorPasswortpflicht, nachPasswortpflicht);
+    }
+
+    public async Task DannBleibtDieNutzungNachDemWiderrufErhaltenAsync()
+    {
+        var factory = await LegeKeyAnAsync(mi, "factory");
+        var vorher = LaufendeMinute();
+        PruefeMiMitKey(await _api.FrageWerAsync(factory.Bearer));
+        var nachher = LaufendeMinute();
+        var davor = await LiesKeyAsync(mi, factory.Id);
+        PruefeNutzung(davor, "mi", vorher, nachher);
+
+        await WiderrufeUeberDieApiAsync(factory.Id);
+        await DannGiltDerKeyAsync(factory.Bearer, false);
+
+        var danach = await LiesKeyAsync(mi, factory.Id);
+        Assert.That(danach.GetProperty("widerrufenAm").TryGetDateTimeOffset(out _), Is.True);
+        Assert.That(danach.GetProperty("zuletztBenutztAm").GetDateTimeOffset(),
+            Is.EqualTo(davor.GetProperty("zuletztBenutztAm").GetDateTimeOffset()));
+        PruefeNutzung(danach, "mi", vorher, nachher);
+    }
+
+    private static void PruefeNieBenutzt(JsonElement key)
+    {
+        Assert.That(key.TryGetProperty("zuletztBenutztAm", out var zeit), Is.True, "Die Liste nennt die Nutzung auch bei Altkeys.");
+        Assert.That(zeit.ValueKind, Is.EqualTo(JsonValueKind.Null));
+        Assert.That(key.GetProperty("zuletztAls").ValueKind, Is.EqualTo(JsonValueKind.Null));
+    }
+
+    private async Task PruefeNutzungInDerApiBeschreibungAsync()
+    {
+        var dokument = await new BeschreibungApi(instanz).DokumentAsync();
+        var schema = dokument.GetProperty("paths").GetProperty(ApiKeyApi.Keys).GetProperty("get")
+            .GetProperty("responses").GetProperty("200").GetProperty("content").GetProperty("application/json").GetProperty("schema");
+        var formen = dokument.GetProperty("components").GetProperty("schemas");
+        var liste = GeloestesSchema(formen, schema);
+        var eintrag = liste.GetProperty("properties").GetProperty("keys").GetProperty("items");
+        var felder = GeloestesSchema(formen, eintrag).GetProperty("properties");
+        Assert.That(felder.TryGetProperty("zuletztBenutztAm", out _), Is.True);
+        Assert.That(felder.TryGetProperty("zuletztAls", out _), Is.True);
+    }
+
+    private static JsonElement GeloestesSchema(JsonElement formen, JsonElement schema)
+    {
+        var istVerweis = schema.TryGetProperty("$ref", out var verweis);
+        if (istVerweis)
+        {
+            return formen.GetProperty(verweis.GetString()!.Split('/')[^1]);
+        }
+
+        return schema;
+    }
+
+    private static void PruefeNutzung(JsonElement key, string kuerzel, DateTimeOffset vorher, DateTimeOffset nachher)
+    {
+        Assert.That(key.TryGetProperty("zuletztBenutztAm", out var zeit), Is.True);
+        Assert.That(zeit.TryGetDateTimeOffset(out var minute), Is.True);
+        Assert.That(minute.Ticks % TimeSpan.TicksPerMinute, Is.Zero);
+        Assert.That(minute, Is.InRange(vorher, nachher));
+        var person = key.GetProperty("zuletztAls");
+        Assert.That(person.GetProperty("kuerzel").GetString(), Is.EqualTo(kuerzel));
+        Assert.That(person.GetProperty("art").GetString(), Is.EqualTo("human"));
+    }
+
+    private async Task<JsonElement> LiesKeyAsync(string cookie, string id)
+    {
+        var keys = await LiesKeysAsync(cookie);
+        return keys.Single(eintrag => eintrag.GetProperty("id").GetString() == id);
+    }
+
+    private async Task<JsonElement[]> LiesKeysAsync(string cookie)
+    {
+        var antwort = await _api.ListeAsync(cookie);
+        Assert.That(antwort.Status, Is.EqualTo(200));
+        using var json = JsonDocument.Parse(antwort.Inhalt);
+        return json.RootElement.GetProperty("keys").EnumerateArray().Select(eintrag => eintrag.Clone()).ToArray();
+    }
+
+    private static DateTimeOffset LaufendeMinute()
+    {
+        var jetzt = DateTimeOffset.UtcNow;
+        return jetzt.AddTicks(-(jetzt.Ticks % TimeSpan.TicksPerMinute));
+    }
+}

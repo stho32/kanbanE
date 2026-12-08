@@ -6,9 +6,10 @@ namespace KanbanE.AcceptanceTests.Testsprache.Keys;
 
 internal sealed partial class EigeneKeys
 {
-    public async Task<Anmeldeseite> MeldeMiImBrowserAnAsync(bool dunkel = false, int breite = 1120, bool mitRueckwaertsCache = false)
+    public async Task<Anmeldeseite> MeldeMiImBrowserAnAsync(bool dunkel = false, int breite = 1120, bool mitRueckwaertsCache = false,
+        string? zeitzone = null)
     {
-        var seite = await instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel, mitRueckwaertsCache));
+        var seite = await instanz.StarteAnmeldeseiteAsync(new Darstellung(breite < 600, dunkel, mitRueckwaertsCache, zeitzone));
         try
         {
             await seite.Keys.StellBreiteEinAsync(breite);

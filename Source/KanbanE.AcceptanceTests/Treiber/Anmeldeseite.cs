@@ -103,7 +103,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
             ViewportSize = new ViewportSize { Width = breite.Breite, Height = breite.Hoehe },
             HasTouch = darstellung.IstTouch,
             IsMobile = darstellung.IstTouch,
-            ColorScheme = darstellung.Farbschema
+            ColorScheme = darstellung.Farbschema,
+            TimezoneId = darstellung.Zeitzone
         });
         var seite = await kontext.NewPageAsync();
         var anmeldeseite = new Anmeldeseite(playwright, browser, kontext, seite, adresse);
@@ -510,7 +511,7 @@ internal sealed record Ringkontrast(double Verhaeltnis, double Breite, bool IstS
 internal sealed record Ansageregion(bool Existiert, string Rolle, string Lage, string Text);
 
 // MitRueckwaertsCache: Playwright schaltet den Rückwärts-Cache des Browsers sonst ab; nur Proben, die ihn brauchen, schalten ihn ein.
-public sealed record Darstellung(bool IstTouch, bool IstDunkel, bool MitRueckwaertsCache = false)
+public sealed record Darstellung(bool IstTouch, bool IstDunkel, bool MitRueckwaertsCache = false, string? Zeitzone = null)
 {
     public static readonly Darstellung Desktop = new(false, false);
 

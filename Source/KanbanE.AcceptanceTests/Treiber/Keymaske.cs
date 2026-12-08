@@ -17,7 +17,7 @@ internal sealed class Keymaske(IPage seite)
     public ILocator Seite => seite.Locator("#keys");
     public ILocator Zeilen => seite.Locator("#keys-zeilen tr");
     public ILocator Namen => seite.Locator("#keys-zeilen .keys-name");
-    public ILocator Zeiten => seite.Locator("#keys-zeilen time");
+    public ILocator Zeiten => seite.Locator("#keys-zeilen td:nth-child(2) time");
     public ILocator Liste => seite.Locator("#keys-liste");
     public ILocator Laedt => seite.Locator("#keys-laedt");
     public ILocator Leer => seite.Locator("#keys-leer");
@@ -61,6 +61,19 @@ internal sealed class Keymaske(IPage seite)
     public ILocator Kontoeintraege => seite.Locator("#kontomenue [role=menuitem]");
 
     public string Adresse => seite.Url;
+
+    public ILocator Nutzungszeit(string name) => Nutzungszeile(name).Locator(".keys-nutzungszeit");
+    public ILocator NutzendePerson(string name) => Nutzungszeile(name).Locator(".keys-nutzungsperson");
+    public ILocator Nutzungszeile(string name) => Zeilen.Filter(new() { Has = seite.GetByText(name, new() { Exact = true }) });
+
+    public Task<Textkontrastmessung[]> MissNutzungskontrasteAsync() =>
+        new FeldkontrastImBrowser(seite).MissTextkontrastAsync(".keys-nutzungszeit, .keys-nutzungsperson, .keys-personenart");
+
+    public Task HalteListenantwortAsync(string inhalt, Task freigabe) => seite.RouteAsync(new Regex("/api/wer/keys$"), async route =>
+    {
+        await freigabe.WaitAsync(TimeSpan.FromSeconds(30));
+        await route.FulfillAsync(new RouteFulfillOptions { Status = 200, ContentType = "application/json", Body = inhalt });
+    });
 
     public async Task OeffneUeberKontomenueAsync()
     {
