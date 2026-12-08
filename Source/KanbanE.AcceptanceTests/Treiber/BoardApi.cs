@@ -22,6 +22,48 @@ internal sealed class BoardApi(Testinstanz instanz)
     public Task<Apiantwort> LiesAsync(string slug, string? cookie, string abfrage = "") =>
         instanz.SendeAsync(new Apianfrage(HttpMethod.Get, $"/api/boards/{slug}{abfrage}", Cookie: cookie));
 
+    public Task<Apiantwort> SetzeTitelAsync(string slug, string? cookie, string rumpf,
+        string inhaltstyp = "application/json", bool gestueckelt = false, string? autorisierung = null, string? herkunft = null) =>
+        instanz.SendeAsync(new Apianfrage(HttpMethod.Put, $"/api/boards/{Uri.EscapeDataString(slug)}/titel", rumpf,
+            inhaltstyp, Cookie: cookie, Herkunft: herkunft, Gestueckelt: gestueckelt, Autorisierung: autorisierung));
+
+    public Task LiesBoardstromAsync(string slug, string cookie, Func<Func<Task<Stromrahmen?>>, Task> pruefe) =>
+        instanz.LiesStromrahmenAsync(Strompfad(slug), cookie, pruefe, fristInSekunden: 20);
+
+    public async Task PruefeTitelWirdVorDemRumpfAbgewiesenAsync(string slug, string cookie, int status)
+    {
+        var pfad = $"/api/boards/{Uri.EscapeDataString(slug)}/titel";
+        var kopf = await instanz.SendeAngekuendigtenRumpfNieAsync(pfad, cookie, fristInSekunden: 5);
+        Assert.That(kopf, Does.StartWith($"HTTP/1.1 {status} "));
+    }
+
+    public static void PruefeTitelantwort(Apiantwort antwort, string slug, string titel)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        Assert.That(antwort.Kopfzeilen, Has.Some.StartWith("content-type: application/json"));
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        var board = dokument.RootElement;
+        Assert.That(board.EnumerateObject().Select(feld => feld.Name), Is.EquivalentTo(new[] { "slug", "titel" }));
+        Assert.That(board.GetProperty("slug").GetString(), Is.EqualTo(slug));
+        Assert.That(board.GetProperty("titel").GetString(), Is.EqualTo(titel));
+    }
+
+    public static void PruefeTitelabweisung(Apiantwort antwort, int status, string fehler)
+    {
+        Assert.That(antwort.Status, Is.EqualTo(status), antwort.Inhalt);
+        Assert.That(antwort.Kopfzeilen, Has.Some.StartWith("content-type: application/json"));
+        Assert.That(antwort.Inhalt, Is.EqualTo(JsonSerializer.Serialize(new { fehler })));
+    }
+
+    public async Task PruefeTitelAsync(string slug, string cookie, string titel)
+    {
+        var antwort = await LiesAsync(slug, cookie);
+        Assert.That(antwort.Status, Is.EqualTo(200), antwort.Inhalt);
+        using var dokument = JsonDocument.Parse(antwort.Inhalt);
+        Assert.That(dokument.RootElement.GetProperty("slug").GetString(), Is.EqualTo(slug));
+        Assert.That(dokument.RootElement.GetProperty("titel").GetString(), Is.EqualTo(titel));
+    }
+
     public Task<Apiantwort> BewegeAsync(string slug, string? cookie, Guid aufgabe, int spalte, int? platz)
     {
         var felder = new Dictionary<string, object> { ["aufgabe"] = aufgabe, ["spalte"] = spalte };
