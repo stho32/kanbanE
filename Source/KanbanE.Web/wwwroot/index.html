@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="/benutzer.css">
 <link rel="stylesheet" href="/api-keys.css">
 <link rel="stylesheet" href="/board-rechte.css">
+<link rel="stylesheet" href="/board-allgemein.css">
 <link rel="stylesheet" href="/rueckweg.css">
 <link rel="stylesheet" href="/anzeige.css">
 </head>
@@ -78,6 +79,7 @@
 </nav>
 <div class="rechts" id="konto" hidden>
 <span class="signale-rollenhinweis" id="signale-superadmin" hidden>Superadmin</span>
+<a class="rechte-eintrag" id="board-einrichten-link" href="#/" hidden>Einrichten</a>
 <a class="rechte-eintrag" id="rechte-link" href="#/" hidden>Rechte</a>
 <button class="kontoknopf" id="kontoknopf" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="kontomenue"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="4.6" r="2.4"/><path d="M2.4 12.2c0-2.3 2.1-3.6 4.6-3.6s4.6 1.3 4.6 3.6"/></svg><span id="kontoname"></span></button>
 <div class="kontomenue" id="kontomenue" role="menu" hidden>
@@ -373,8 +375,42 @@
 <tbody id="keys-zeilen" role="rowgroup"></tbody>
 </table>
 </section>
+<template id="board-einrichten-navigation">
+<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><a data-einrichten="allgemein">Allgemein</a><span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span><span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><a data-einrichten="rechte">Rechte</a></nav>
+</template>
+<section id="allgemein" class="rechte-seite" aria-labelledby="allgemein-ueberschrift" hidden>
+<div id="allgemein-navigation" hidden></div>
+<div class="rechte-inhalt">
+<h1 id="allgemein-ueberschrift" tabindex="-1">Allgemein</h1>
+<p id="allgemein-status" class="allgemein-meldung" role="status"></p>
+<p id="allgemein-fehler" class="meldung allgemein-meldung" role="alert"></p>
+<form id="allgemein-formular" class="allgemein-formular" novalidate hidden>
+<div class="feld">
+<label for="allgemein-titel">Titel</label>
+<input id="allgemein-titel" class="inp" type="text" autocomplete="off" spellcheck="false"
+ aria-describedby="allgemein-adresshinweis allgemein-feldfehler">
+<p class="hin" id="allgemein-adresshinweis">Die Adresse <code id="allgemein-slug"></code> und Aufgabennummern wie <code id="allgemein-nummer"></code> bleiben unverändert.</p>
+<p id="allgemein-feldfehler" class="allgemein-meldung meldung" role="alert"></p>
+<p id="allgemein-live" class="allgemein-meldung hin" role="status"></p>
+</div>
+<div class="allgemein-aktionen">
+<button id="allgemein-speichern" class="btn btn-haupt" type="submit">Speichern</button>
+<button id="allgemein-speichern-erneut" class="btn" type="submit" hidden>Erneut versuchen</button>
+</div>
+</form>
+<div id="allgemein-entwurf" class="feld" hidden>
+<label for="allgemein-kopie">Dein Entwurf (Kopie)</label>
+<input id="allgemein-kopie" class="inp" type="text" readonly>
+</div>
+<div class="allgemein-aktionen">
+<a id="allgemein-zum-board" class="btn" href="#/" hidden>Zum Board</a>
+<button id="allgemein-boardauswahl" class="btn" type="button" hidden>Zur Boardauswahl</button>
+<button id="allgemein-neuladen" class="btn" type="button" hidden>Erneut versuchen</button>
+</div>
+</div>
+</section>
 <section id="rechte" class="rechte-seite" aria-labelledby="rechte-titel" hidden>
-<nav class="rechte-einrichten" aria-label="Einrichten"><b>Einrichten</b><span aria-disabled="true">Spalten</span><span aria-disabled="true">Klassen</span><span aria-disabled="true">Anwendungen</span><span aria-disabled="true">Termine</span><span aria-disabled="true">Berichte</span><span aria-disabled="true">Fever</span><span aria-disabled="true">Transkripte</span><span aria-current="page">Rechte</span></nav>
+<div id="rechte-navigation" hidden></div>
 <div class="rechte-inhalt">
 <h1 id="rechte-titel" tabindex="-1">Rechte</h1>
 <p id="rechte-laedt" class="rechte-hinweis" role="status" aria-busy="true" hidden>Rechte werden geladen …</p>
@@ -1247,6 +1283,7 @@
 <script src="/info-lage.js"></script>
 <script src="/strom.js"></script>
 <script src="/board-titel.js"></script>
+<script src="/board-allgemein.js"></script>
 <script src="/info-bereich.js"></script>
 <!-- Ladereihenfolge: aufgabe-fenster.js legt kanbanE.aufgabenfenster an; Beschreibung, Felder und Ansichten melden sich danach dort an. Die Reihenfolge der Reiter kommt aus der Antwort des Servers, nicht aus dieser Reihenfolge. -->
 <script src="/aufgabe-fenster.js"></script>

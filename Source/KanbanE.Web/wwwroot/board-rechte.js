@@ -101,6 +101,7 @@
     element("rechte-aktualisiert").textContent = "";
     zeigeBereich("");
     element("rechte").hidden = true;
+    element("rechte-navigation").hidden = true;
   }
 
   function istAktuell(kontext) {
@@ -131,6 +132,7 @@
       return;
     }
 
+    kanbanE.boardTitel.zeigeEinrichtenNavigation(element("rechte-navigation"), kontext.slug, "rechte");
     // „Erneut versuchen“ ruft ladeSeite noch einmal: der Strom des ersten Versuchs wird zuerst geschlossen, es bleibt einer offen.
     kontext.schliesseStrom();
     kontext.schliesseStrom = kanbanE.strom.oeffne(kontext.slug, () => {}, () => {}, {
@@ -238,6 +240,7 @@
 
   // Eine Sperre zeigt weder Liste noch Suche; der Weg führt zum Board (403) oder zur Boardauswahl (404, Zugriff verloren).
   function zeigeSperre(titel, text, mitWegZumBoard) {
+    element("rechte-navigation").hidden = true;
     const kontext = ansicht;
     element("rechte-sperre-titel").textContent = titel;
     element("rechte-sperre-text").textContent = text;

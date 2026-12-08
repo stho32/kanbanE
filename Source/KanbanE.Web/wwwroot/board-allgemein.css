@@ -1,0 +1,46 @@
+.allgemein-formular {
+  display: grid;
+  gap: var(--kd-s3);
+  max-inline-size: 34rem;
+  padding: var(--kd-s4);
+  border: 1px solid var(--kd-line-strong);
+  background: var(--kd-surface);
+  min-inline-size: 0;
+}
+
+#allgemein :is(.inp, .btn) {
+  min-block-size: var(--kd-ziel);
+}
+
+#allgemein .inp {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.allgemein-meldung {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.allgemein-meldung:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.allgemein-aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kd-s2);
+}
+
+.allgemein-aktionen [aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.rechte-einrichten a {
+  color: var(--kd-text);
+}

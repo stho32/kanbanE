@@ -40,6 +40,7 @@
   let gewollteBewegungsmeldung = null;
   let zugriffVerlorenFuerDieStartseite = false;
   const rechteLinkDomElement = document.getElementById("rechte-link");
+  const einrichtenLinkDomElement = document.getElementById("board-einrichten-link");
   const fenster = kanbanE.aufgabenfenster;
   let slugDesGezeigtenBoards = "";
   let offeneAufgabe = "";
@@ -95,7 +96,8 @@
 
     const aktivesDomElement = document.activeElement;
     const infoKnopfDomElement = document.getElementById("info-knopf");
-    const fokusLiegtAufVerschwindendemKopfelement = aktivesDomElement === rechteLinkDomElement || aktivesDomElement === infoKnopfDomElement;
+    const fokusLiegtAufVerschwindendemKopfelement = aktivesDomElement === rechteLinkDomElement
+      || aktivesDomElement === einrichtenLinkDomElement || aktivesDomElement === infoKnopfDomElement;
     if (fokusLiegtAufVerschwindendemKopfelement) {
       document.getElementById("board-umschalter").focus({ preventScroll: true });
     }
@@ -362,7 +364,7 @@
     kanbanE.tasten.setzeOrt("board");
     folgenderFokus = null;
     kanbanE.infoBereich.oeffne(board.slug, darfAnlegen, istSchlussrahmen => beiZugriffsende(board.slug, istSchlussrahmen),
-      { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage });
+      { beiAufgabe: beiAufgabenaenderung, beiZug: beiFremdemZug, beiAnlage: beiFremderAnlage, beiTitel: liesTitelNach });
     zeigeRechteeintrag(board);
     seite.setzeTitel(board.titel);
     if (sollFokussieren(fokusAufBoard)) {
@@ -1281,6 +1283,8 @@
     const verwaltetDasBoard = board.recht === "administrator";
     rechteLinkDomElement.href = "#/board/" + encodeURIComponent(board.slug) + "/rechte";
     rechteLinkDomElement.hidden = !verwaltetDasBoard;
+    einrichtenLinkDomElement.href = "#/board/" + encodeURIComponent(board.slug) + "/allgemein";
+    einrichtenLinkDomElement.hidden = !verwaltetDasBoard;
   }
 
   // Schlussrahmen „zugriff.beendet“ sofort; ein sonst endgültig geschlossener Strom erst nach bestätigter 404 des Boards.
@@ -1341,6 +1345,7 @@
       slugDesGezeigtenBoards = "";
       gezeigtesBoard = null;
       rechteLinkDomElement.hidden = true;
+      einrichtenLinkDomElement.hidden = true;
       kanbanE.tasten.setzeOrt("");
     }
 

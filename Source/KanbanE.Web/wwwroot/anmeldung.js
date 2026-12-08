@@ -10,6 +10,7 @@
   let anmeldungLaeuft = false;
   let abmeldenLaeuft = false;
   let letzteKontoroute = "board";
+  let letzteAllgemeinAdresse = "";
   let kontoname = "";
   let kontokuerzel = null;
 
@@ -22,6 +23,7 @@
     kanbanE.personen.verwirf();
     kanbanE.keys.verwirf();
     kanbanE.boardRechte.verwirf();
+    kanbanE.boardAllgemein.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
@@ -74,6 +76,10 @@
 
     if (kanbanE.boardRechte.istRoute()) {
       return "rechte";
+    }
+
+    if (kanbanE.boardAllgemein.istRoute()) {
+      return "allgemein";
     }
 
     if (kanbanE.signale.istRoute()) {
@@ -131,13 +137,20 @@
     kanbanE.gitRemotes.verwirf();
     kanbanE.transkripte.verwirf();
     kanbanE.nummernkreise.verwirf();
-    if (ziel === "rechte") {
+    kanbanE.boardAllgemein.verwirf();
+    if (ziel === "rechte" || ziel === "allgemein") {
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
       kanbanE.passwortAendern.verwirf();
       kanbanE.keys.verwirf();
-      kanbanE.boardRechte.zeige();
+      if (ziel === "allgemein") {
+        letzteAllgemeinAdresse = window.location.hash;
+        kanbanE.boardRechte.verwirf();
+        kanbanE.boardAllgemein.zeige();
+      } else {
+        kanbanE.boardRechte.zeige();
+      }
       return;
     }
 
@@ -430,6 +443,7 @@
     kanbanE.personen.verwirf();
     kanbanE.keys.verwirf();
     kanbanE.boardRechte.verwirf();
+    kanbanE.boardAllgemein.verwirf();
     kanbanE.signale.verwirf();
     kanbanE.klassen.verwirf();
     kanbanE.anwendungen.verwirf();
@@ -649,8 +663,9 @@
     }
     const istAngemeldet = !document.getElementById("konto").hidden;
     const wechseltDieKontoroute = aktuelleKontoroute() !== letzteKontoroute;
+    const wechseltDasBoardInAllgemein = kanbanE.boardAllgemein.istRoute() && letzteAllgemeinAdresse !== window.location.hash;
     const verlaesstDieEinrichtung = document.body.dataset.zustand === "ablage-erledigt";
-    if (istAngemeldet && (wechseltDieKontoroute || verlaesstDieEinrichtung)) {
+    if (istAngemeldet && (wechseltDieKontoroute || wechseltDasBoardInAllgemein || verlaesstDieEinrichtung)) {
       schliesseKontomenue();
       zeigeKontoroute();
     }

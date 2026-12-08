@@ -346,6 +346,7 @@
     oeffneAuswahl: oeffneAuswahl,
     nenneBoard: nenneBoard,
     nenneKeinBoard: nenneKeinBoard,
+    titelFehler: titelFehler,
     genannterSlug: function () {
       return genannterSlug;
     }
