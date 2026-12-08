@@ -41,6 +41,8 @@
   let sendet = false;
   let widerrufsziel = null;
   let widerruft = false;
+  // Wahr erst, wenn nach dem Öffnen des Widerrufsdialogs eine eigene Bedienung des Bestätigungsknopfs begann (Druck oder Taste).
+  let bestaetigungBegonnen = false;
   let widerrufMeldungFuehrtZurAnmeldung = false;
 
   function init() {
@@ -58,6 +60,12 @@
     element("keys-widerruf-abbrechen").addEventListener("click", brichWiderrufAb);
     widerrufDialogDomElement.addEventListener("cancel", beiWiderrufAbbruchDurchEscape);
     widerrufFormularDomElement.addEventListener("submit", sendeWiderruf);
+    // Capture: vor dem Absenden des Formulars. Der zweite Klick eines Doppelklicks auf den Zeilenknopf trägt detail > 1 und trifft
+    // den Bestätigungsknopf, noch ehe die Person den Dialog gesehen hat.
+    const sendenDomElement = element("keys-widerruf-senden");
+    sendenDomElement.addEventListener("pointerdown", merkeBestaetigungsbeginn);
+    sendenDomElement.addEventListener("keydown", merkeBestaetigungstaste);
+    sendenDomElement.addEventListener("click", weiseUnbewussteBestaetigungAb, true);
     widerrufAktionDomElement.addEventListener("click", beiWiderrufAktion);
     bausteine.halteFokusImDialog(widerrufDialogDomElement);
     // Vor dem Einfrieren der Seite (Weggehen, Rückwärts-Cache) muss der Klartext weg sein: aus dem Cache kommt sie unverändert zurück.
@@ -229,11 +237,35 @@
     }
 
     leereWiderrufmeldungen();
+    bestaetigungBegonnen = false;
     widerrufsziel = { id: eintrag.id, name: String(eintrag.name) };
     element("keys-widerruf-name").textContent = widerrufsziel.name;
     const angelegtDomElement = element("keys-widerruf-angelegt");
     angelegtDomElement.replaceChildren(baueZeit(eintrag.angelegtAm));
     bausteine.oeffneDialog(widerrufDialogDomElement, element("keys-widerruf-abbrechen"));
+  }
+
+  function merkeBestaetigungsbeginn() {
+    bestaetigungBegonnen = true;
+  }
+
+  function merkeBestaetigungstaste(ereignis) {
+    const istBestaetigungstaste = ereignis.key === "Enter" || ereignis.key === " ";
+    if (istBestaetigungstaste && !ereignis.repeat) {
+      bestaetigungBegonnen = true;
+    }
+  }
+
+  // Ein Mausklick ohne eigenen Beginn nach dem Öffnen oder als Folgeklick einer Mehrfachbedienung (detail > 1) bestätigt nichts.
+  // detail 0 (Hilfstechnik, Tastenbetätigung) bleibt zulässig: dort gibt es keinen Doppelklick auf eine Stelle.
+  function weiseUnbewussteBestaetigungAb(ereignis) {
+    const istMausklick = ereignis.detail > 0;
+    const istUnbewusst = istMausklick && (!bestaetigungBegonnen || ereignis.detail > 1);
+    bestaetigungBegonnen = false;
+    if (istUnbewusst) {
+      ereignis.preventDefault();
+      ereignis.stopImmediatePropagation();
+    }
   }
 
   function beiWiderrufAbbruchDurchEscape(ereignis) {

@@ -125,6 +125,88 @@ public sealed class KeyWiderrufImBrowserTests
         await keys.DannGiltDerKeyAsync(factory.Bearer, giltNoch: true);
     }
 
+    // Cr1 B1: Der zweite Klick eines Doppelklicks auf den Zeilenknopf trifft den Bestätigungsknopf an derselben Stelle.
+    [Test]
+    public async Task Wenn_zeilen_und_bestaetigungsknopf_sich_ueberlappen_dann_widerruft_kein_doppelklick_und_nur_eine_eigene_bestaetigung()
+    {
+        const int Zeile = 8;
+        await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
+        var ids = new Dictionary<string, (string Id, string Bearer)>();
+        for (var nummer = 1; nummer <= 15; nummer++)
+        {
+            var name = $"key{nummer:00}";
+            ids[name] = await keys.LegeKeyFuerMiAnAsync(name);
+        }
+
+        await using var browser = await keys.MeldeMiImBrowserAnAsync(true, 360);
+        await browser.Keys.StellGroesseEinAsync(360, 740);
+        var maske = browser.Keys;
+        await maske.OeffneUeberKontomenueAsync();
+        await Expect(maske.Widerrufsknoepfe).ToHaveCountAsync(15);
+        var ziel = ids[(await maske.Namen.Nth(Zeile).InnerTextAsync()).Trim()];
+        var nachbar = ids[(await maske.Namen.Nth(Zeile + 1).InnerTextAsync()).Trim()];
+        var (x, y) = await maske.LegeZeilenknopfUnterBestaetigungAsync(Zeile);
+
+        var nachEinzelklickUndEsc = await maske.SammleWiderrufeAsync(async () =>
+        {
+            await maske.KlickeAnAsync(x, y);
+            await Expect(maske.Widerrufsdialog).ToBeVisibleAsync();
+            await maske.DrueckeAsync("Escape");
+            await Expect(maske.Widerrufsdialog).ToBeHiddenAsync();
+        });
+        Assert.That(nachEinzelklickUndEsc, Is.Empty, "Einzelklick plus Esc");
+
+        var nachDoppelklick = await maske.SammleWiderrufeAsync(async () =>
+        {
+            await maske.DoppelklickeAnAsync(x, y);
+            await Expect(maske.Widerrufsdialog).ToBeVisibleAsync();
+        });
+        Assert.That(nachDoppelklick, Is.Empty, "Doppelklick auf den Zeilenknopf");
+        await Expect(maske.WiderrufErfolg).ToBeHiddenAsync();
+        await maske.WiderrufAbbrechen.ClickAsync();
+        await Expect(maske.Widerrufsdialog).ToBeHiddenAsync();
+
+        var nachMaus = await maske.SammleWiderrufeAsync(async () =>
+        {
+            await maske.KlickeAnAsync(x, y);
+            await Expect(maske.Widerrufsdialog).ToBeVisibleAsync();
+            await maske.KlickeAnAsync(x, y);
+            await Expect(maske.WiderrufErfolg).ToBeVisibleAsync();
+        });
+        Assert.That(nachMaus, Is.EqualTo(new[] { ziel.Id }), "eigene Bestätigung mit der Maus");
+        await keys.DannGiltDerKeyAsync(ziel.Bearer, giltNoch: false);
+        await keys.DannGiltDerKeyAsync(nachbar.Bearer, giltNoch: true);
+    }
+
+    [TestCase("Enter")]
+    [TestCase("Space")]
+    public async Task Wenn_der_bestaetigungsknopf_per_tastatur_bedient_wird_dann_sendet_genau_ein_widerruf_fuer_die_zeile(string taste)
+    {
+        await using var keys = await EigeneKeys.GegebenEingerichtetMitMiUndJbAsync();
+        var erster = await keys.LegeKeyFuerMiAnAsync("erster");
+        var zweiter = await keys.LegeKeyFuerMiAnAsync("zweiter");
+        await using var browser = await keys.MeldeMiImBrowserAnAsync();
+        var maske = browser.Keys;
+        await maske.OeffneUeberKontomenueAsync();
+        await maske.WiderrufsknopfDerZeile(0).FocusAsync();
+
+        var gesendet = await maske.SammleWiderrufeAsync(async () =>
+        {
+            await maske.DrueckeAsync("Enter");
+            await Expect(maske.Widerrufsdialog).ToBeVisibleAsync();
+            await maske.DrueckeAsync("Tab");
+            await Expect(maske.WiderrufSenden).ToBeFocusedAsync();
+            await maske.DrueckeAsync(taste);
+            await Expect(maske.WiderrufErfolg).ToBeVisibleAsync();
+        });
+
+        Assert.That(gesendet, Has.Count.EqualTo(1), taste);
+        var widerrufen = await keys.WiderrufeneIdsVonMiAsync();
+        Assert.That(widerrufen, Has.Count.EqualTo(1));
+        Assert.That(new[] { erster.Id, zweiter.Id }, Does.Contain(widerrufen[0]));
+        Assert.That(gesendet[0], Is.EqualTo(widerrufen[0]));
+    }
+
     [Test]
     public async Task Wenn_namen_markup_enthalten_dann_stehen_sie_in_liste_dialog_knopfname_und_ansage_nur_als_text()
     {

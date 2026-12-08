@@ -77,6 +77,8 @@ internal sealed class Keymaske(IPage seite)
 
     public Task StellBreiteEinAsync(int breite) => seite.SetViewportSizeAsync(breite, 800);
 
+    public Task StellGroesseEinAsync(int breite, int hoehe) => seite.SetViewportSizeAsync(breite, hoehe);
+
     public async Task OeffneDialogAsync()
     {
         await NeuKnopf.ClickAsync();
@@ -315,6 +317,41 @@ internal sealed class Keymaske(IPage seite)
             return [.. status];
         }
     }
+
+    // Scrollt so, dass der Zeilenknopf der Zeile `nummer` unter dem (festen) Bestätigungsknopf des Dialogs liegt; liefert einen Punkt in beiden.
+    public async Task<(float X, float Y)> LegeZeilenknopfUnterBestaetigungAsync(int nummer)
+    {
+        var zeilenknopf = WiderrufsknopfDerZeile(nummer);
+        await zeilenknopf.ScrollIntoViewIfNeededAsync();
+        await zeilenknopf.ClickAsync();
+        await Expect(Widerrufsdialog).ToBeVisibleAsync();
+        var bestaetigung = (await WiderrufSenden.BoundingBoxAsync())!;
+        await DrueckeAsync("Escape");
+        await Expect(Widerrufsdialog).ToBeHiddenAsync();
+        var zeile = (await zeilenknopf.BoundingBoxAsync())!;
+        var verschiebung = (zeile.Y + zeile.Height / 2) - (bestaetigung.Y + bestaetigung.Height / 2);
+        await zeilenknopf.EvaluateAsync(
+            @"(knopf, dy) => {
+                let bereich = knopf.parentElement;
+                while (bereich && !(bereich.scrollHeight > bereich.clientHeight && getComputedStyle(bereich).overflowY !== 'visible')) {
+                    bereich = bereich.parentElement;
+                }
+                (bereich ?? document.scrollingElement).scrollBy({ top: dy, behavior: 'instant' });
+            }", (double)verschiebung);
+        zeile = (await zeilenknopf.BoundingBoxAsync())!;
+        var links = Math.Max(zeile.X, bestaetigung.X);
+        var rechts = Math.Min(zeile.X + zeile.Width, bestaetigung.X + bestaetigung.Width);
+        var oben = Math.Max(zeile.Y, bestaetigung.Y);
+        var unten = Math.Min(zeile.Y + zeile.Height, bestaetigung.Y + bestaetigung.Height);
+        Assert.That(rechts, Is.GreaterThan(links), "Zeilen- und Bestätigungsknopf überlappen waagerecht");
+        Assert.That(unten, Is.GreaterThan(oben), $"Zeilen- und Bestätigungsknopf überlappen senkrecht (Bestätigung {bestaetigung.Y}/{bestaetigung.Height}, Zeile {zeile.Y}/{zeile.Height}, Verschiebung {verschiebung}, Nr {nummer})");
+        return ((links + rechts) / 2, (oben + unten) / 2);
+    }
+
+    public Task KlickeAnAsync(float x, float y) => seite.Mouse.ClickAsync(x, y);
+
+    // Zwei Klicks mit clickCount 1 und 2 wie bei einem echten Doppelklick (zweiter Klick trägt detail = 2).
+    public Task DoppelklickeAnAsync(float x, float y) => seite.Mouse.DblClickAsync(x, y);
 
     public Task KlickeNebenDenDialogAsync() => seite.Mouse.ClickAsync(2, 2);
 
