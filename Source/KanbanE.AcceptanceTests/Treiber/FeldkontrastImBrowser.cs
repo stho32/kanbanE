@@ -137,6 +137,19 @@ internal sealed class FeldkontrastImBrowser(IPage seite)
         })
         """);
 
+    public Task<double[]> MesseDenKartenfortschrittAsync(Guid aufgabe) => LiesMesswerteAsync<double[]>("""
+        selektor => {
+          const karte = document.querySelector(selektor);
+          const fuellung = karte.querySelector('.fortschritt-fuellung');
+          const kurzstatus = karte.querySelector('.fortschritt-kurz');
+          const grundfarben = [...aussenflaeche(karte), getComputedStyle(karte).backgroundColor];
+          return [
+            kontrast(grundfarben, [getComputedStyle(fuellung).backgroundColor]),
+            kontrast(grundfarben, [getComputedStyle(kurzstatus).color])
+          ];
+        }
+        """, $".ka[data-aufgabe='{aufgabe:D}']");
+
     public Task<string> LoeseStileAufAsync(string css) => seite.EvaluateAsync<string>("""
         css => {
           const probe = document.createElement('span');

@@ -54,6 +54,8 @@ internal sealed partial class Anmeldeseite : IAsyncDisposable
 
     public Boardsicht Boardsicht => new(_seite);
 
+    public Fortschrittsansicht Fortschritt => new(_seite);
+
     public Boardinfo Boardinfo => new(_seite);
 
     public Aufgabendialog Aufgabendialog => _aufgabendialog;
