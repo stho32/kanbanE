@@ -152,6 +152,7 @@ internal static class Webanwendung
         Ablageverwaltungsendpunkt.Bilde(app, ablage);
         var vorliebenzugriff = new VorliebenRepository(konfiguration.Datenbank);
         Anmeldeendpunkt.Bilde(app, new VorliebenAuskunft(vorliebenzugriff));
+        new Vorliebenendpunkt(new VorliebenSetzen(vorliebenzugriff, TimeProvider.System)).Bilde(app);
         Keyendpunkt.Bilde(app, new ApiKeyAnlegen(keys, zufall, TimeProvider.System, Log.Logger));
         Passwortendpunkt.Bilde(app, new Passwortaenderung(benutzerRepository, passwort, bremse, pruefplatz, TimeProvider.System));
         Sitzungsendpunkt.Bilde(app, anmeldung, sitzung);

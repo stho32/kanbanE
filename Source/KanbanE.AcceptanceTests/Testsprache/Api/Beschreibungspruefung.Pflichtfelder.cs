@@ -516,6 +516,7 @@ internal sealed partial class Beschreibungspruefung
                 [("anmeldename", Form), ("kuerzel", Form), ("name", Einzeilig), ("passwort", Geheim)]);
             yield return new(("PUT", RechteApi.Einzelroute), () => (RechteApi.Einzelweg(proben.Boardslug(), "bs"), RechteApi.Stufe("eingeladen")),
                 [("stufe", Form)]);
+            yield return new(("PATCH", Vorlieben.ThemaJeBenutzer.Pfad), () => (Vorlieben.ThemaJeBenutzer.Pfad, """{"thema":"dunkel"}"""), [("thema", Form)]);
             yield return new(("PUT", BenutzerverwaltungApi.Passwortweg("{kuerzel}")),
                 () => (BenutzerverwaltungApi.Passwortweg("bs"), """{"neues":"neu-gesetztes-passwort-42"}"""), [("neues", Geheim)]);
             yield return new(("POST", BeschreibungApi.Personenweg),
