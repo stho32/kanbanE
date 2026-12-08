@@ -226,6 +226,29 @@ a { color: var(--kd-accent-ink); }
   min-height:var(--kd-ziel);padding-inline:var(--kd-s2,4px);color:var(--kd-accent-ink);text-decoration:underline}
 .rueckweg-leiste a:hover{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
 .rueckweg-leiste a:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:-2px}
+/* I0029: drei Spalten bleiben auch bei 360 px lesbar. */
+#widerruf .zustand { margin-top: 20px; }
+#widerruf .zustand-kopf h3 { margin: 0 0 4px; font-size: 15px; }
+#widerruf-fehler figure { margin: 12px 0 0; }
+#widerruf-fehler .inhalt { min-height: 0; }
+#widerruf-fehler .bild { margin-top: 4px; }
+.widerruf-liste .spalte-name { width: auto; }
+.widerruf-liste .spalte-angelegt { width: 23%; }
+.widerruf-spalte { width: 30%; }
+.widerruf-alt { color: var(--kd-muted); }
+.widerruf-liste time { display: block; }
+.widerruf-folge, .widerruf-status { overflow-wrap: anywhere; }
+.widerruf-haupt {
+  color: var(--kd-accent-ink); background: var(--kd-accent-weak); border-color: var(--kd-accent-ink);
+}
+.widerruf-haupt[aria-disabled="true"] {
+  color: var(--kd-muted); background: var(--kd-sunken); border-color: var(--kd-line);
+}
+@container (max-width: 599px) {
+  .widerruf-liste .spalte-angelegt { width: 29%; }
+  .widerruf-spalte { width: 36%; }
+  .widerruf-liste :is(th, td), .widerruf-liste .btn { padding-inline: 8px; }
+}
 </style>
 </helmet>
 </head>
@@ -263,6 +286,7 @@ a { color: var(--kd-accent-ink); }
     <li><a href="#keys-kopiert">201 · Schlüssel kopiert</a></li>
     <li><a href="#keys-geschlossen">Nach Schließen oder Neuladen</a></li>
     <li><a href="#keys-notiz">Notiz für den Bau</a></li>
+    <li><a href="#widerruf">API-Key widerrufen</a></li>
   </ul></nav>
 </header>
 <section class="zustand" id="keys-kontomenue">
@@ -963,8 +987,8 @@ a { color: var(--kd-accent-ink); }
       den Ausweg zur Anmeldung, nicht die Lade-Wiederholung.</li>
     <li><strong>Liste:</strong> Name und Anlagezeit (<code>angelegtAm</code>), auch nach Schließen
       und Neuladen. Namen nur als Text setzen und gegen umliegenden Text isolieren, nie als HTML
-      oder Link. Der freie Platz rechts ist keine leere Spalte: I0030 und I0029 ergänzen später
-      letzte Nutzung und Widerruf; widerrufene Einträge bleiben dann in der Liste.</li>
+      oder Link. Die I0028-Zustände zeigen den Stand vor I0029. Die dritte Spalte steht im Abschnitt
+      <a href="#widerruf">Widerruf</a>; die letzte Nutzung ergänzt I0030.</li>
     <li><strong>Dialog:</strong> Einstieg mit Fokus auf „Name“ (auf Touch ohne automatisches Öffnen
       der Tastatur). Tab bleibt im geöffneten Dialog; Abbrechen oder Esc gibt den Fokus an
       „Key anlegen“ zurück. Einmal senden, während des Sendens keine Zweitanfrage. Name
@@ -988,6 +1012,213 @@ a { color: var(--kd-accent-ink); }
       auf schmaler Breite wie D0015 ohne seitlichen Rand. Keine Illustrationen.
       Die Fehlertexte sind Vorschläge bis zur Freigabe.</li>
   </ul>
+</section>
+<section class="zustand" id="widerruf">
+  <header class="zustand-kopf">
+    <h2>Widerruf</h2>
+    <p>#29 · I0029 · F0043 · R00101 K8–K9. Ausschnitte der Seite „Eigene API-Keys“.</p>
+    <nav aria-label="Zustände beim Widerruf"><ul class="verzeichnis">
+      <li><a href="#widerruf-liste">Liste</a></li>
+      <li><a href="#widerruf-bestaetigen">Bestätigen</a></li>
+      <li><a href="#widerruf-sendet">Sendet</a></li>
+      <li><a href="#widerruf-erfolg">Erfolg</a></li>
+      <li><a href="#widerruf-nur-alte">Nur widerrufene Keys</a></li>
+      <li><a href="#widerruf-fehler">Fehler und Auswege</a></li>
+      <li><a href="#widerruf-notiz">Notiz für den Bau</a></li>
+    </ul></nav>
+  </header>
+
+  <article class="zustand" id="widerruf-liste">
+    <header class="zustand-kopf"><h3>Liste · Aktive zuerst</h3></header>
+    <div class="bild"><div class="bild-innen"><div class="inhalt">
+      <div class="seitenkopf"><h3>Eigene API-Keys</h3><button type="button" class="btn widerruf-haupt">Key anlegen</button></div>
+      <p class="leise">Du kannst bis zu 20 aktive API-Keys haben. Widerrufene Keys zählen nicht mit.</p>
+      <table class="liste widerruf-liste" aria-label="Eigene API-Keys">
+        <colgroup><col class="spalte-name"><col class="spalte-angelegt"><col class="widerruf-spalte"></colgroup>
+        <thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th><th scope="col">Widerruf</th></tr></thead>
+        <tbody>
+          <tr><td class="name"><bdi>factory</bdi></td><td><time datetime="2026-12-08T10:15:00+01:00">08.12.2026, 10:15</time></td>
+            <td><button type="button" class="btn" aria-label="Widerrufen: factory, angelegt am 08.12.2026 um 10:15 Uhr">Widerrufen</button></td></tr>
+          <tr><td class="name"><bdi>sensor</bdi></td><td><time datetime="2026-11-28T08:02:00+01:00">28.11.2026, 08:02</time></td>
+            <td><button type="button" class="btn" aria-label="Widerrufen: sensor, angelegt am 28.11.2026 um 08:02 Uhr">Widerrufen</button></td></tr>
+          <tr class="widerruf-alt"><td class="name"><bdi>factory</bdi></td><td><time datetime="2026-12-02T09:30:00+01:00">02.12.2026, 09:30</time></td>
+            <td>widerrufen am <time datetime="2026-12-07T16:30:00+01:00">07.12.2026, 16:30</time></td></tr>
+        </tbody>
+      </table>
+    </div></div></div>
+  </article>
+
+  <article class="zustand" id="widerruf-bestaetigen">
+    <header class="zustand-kopf"><h3>Bestätigen · Fokus auf „Abbrechen“</h3></header>
+    <div class="bild dialogbild"><div class="bild-innen">
+      <div class="hintergrund" inert><div class="inhalt">
+        <div class="seitenkopf"><h3>Eigene API-Keys</h3></div>
+        <table class="liste widerruf-liste" aria-label="Eigene API-Keys">
+          <colgroup><col class="spalte-name"><col class="spalte-angelegt"><col class="widerruf-spalte"></colgroup>
+          <thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th><th scope="col">Widerruf</th></tr></thead>
+          <tbody><tr><td class="name"><bdi>&lt;b&gt;x&lt;/b&gt;</bdi></td><td><time datetime="2026-12-08T10:15:00+01:00">08.12.2026, 10:15</time></td>
+            <td><button type="button" class="btn" aria-label="Widerrufen: &lt;b&gt;x&lt;/b&gt;, angelegt am 08.12.2026 um 10:15 Uhr">Widerrufen</button></td></tr></tbody>
+        </table>
+      </div></div>
+      <div class="over">
+        <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="widerruf-dialog-titel" aria-describedby="widerruf-dialog-folge">
+          <div class="dlg-kopf"><h3 class="widerruf-folge" id="widerruf-dialog-titel">API-Key „<bdi>&lt;b&gt;x&lt;/b&gt;</bdi>“ widerrufen?</h3></div>
+          <div class="dlg-inhalt">
+            <p class="leise">Angelegt am <time datetime="2026-12-08T10:15:00+01:00">08.12.2026 um 10:15 Uhr</time></p>
+            <p id="widerruf-dialog-folge">Programme mit diesem Key bekommen sofort keinen Zugriff mehr. Das lässt sich nicht rückgängig machen.</p>
+          </div>
+          <div class="dlg-fuss"><button type="button" class="btn zeigt-fokus">Abbrechen</button><button type="button" class="btn widerruf-haupt">Widerrufen</button></div>
+        </div>
+      </div>
+    </div></div>
+  </article>
+
+  <article class="zustand" id="widerruf-sendet">
+    <header class="zustand-kopf"><h3>Sendet · Ein Widerruf läuft</h3></header>
+    <div class="bild dialogbild"><div class="bild-innen">
+      <div class="hintergrund" inert><div class="inhalt">
+        <div class="seitenkopf"><h3>Eigene API-Keys</h3></div>
+        <table class="liste widerruf-liste" aria-label="Eigene API-Keys">
+          <colgroup><col class="spalte-name"><col class="spalte-angelegt"><col class="widerruf-spalte"></colgroup>
+          <thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th><th scope="col">Widerruf</th></tr></thead>
+          <tbody><tr><td class="name"><bdi>factory</bdi></td><td><time datetime="2026-12-08T10:15:00+01:00">08.12.2026, 10:15</time></td>
+            <td><button type="button" class="btn" aria-label="Widerrufen: factory, angelegt am 08.12.2026 um 10:15 Uhr">Widerrufen</button></td></tr></tbody>
+        </table>
+      </div></div>
+      <div class="over">
+        <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="widerruf-sendend-titel">
+          <div class="dlg-kopf"><h3 id="widerruf-sendend-titel">API-Key „<bdi>factory</bdi>“ widerrufen?</h3></div>
+          <div class="dlg-inhalt">
+            <p class="leise">Angelegt am <time datetime="2026-12-08T10:15:00+01:00">08.12.2026 um 10:15 Uhr</time></p>
+            <p>Programme mit diesem Key bekommen sofort keinen Zugriff mehr. Das lässt sich nicht rückgängig machen.</p>
+            <p class="kasten widerruf-status" role="status">API-Key wird widerrufen …</p>
+          </div>
+          <div class="dlg-fuss"><button type="button" class="btn" disabled>Abbrechen</button><button type="button" class="btn widerruf-haupt zeigt-fokus" aria-disabled="true">Widerrufen</button></div>
+        </div>
+      </div>
+    </div></div>
+  </article>
+
+  <article class="zustand" id="widerruf-erfolg">
+    <header class="zustand-kopf"><h3>Erfolg · Liste aktualisiert</h3></header>
+    <div class="bild"><div class="bild-innen"><div class="inhalt">
+      <div class="seitenkopf"><h3>Eigene API-Keys</h3><button type="button" class="btn widerruf-haupt">Key anlegen</button></div>
+      <p class="kasten widerruf-status zeigt-fokus" role="status" tabindex="-1">API-Key „<bdi>factory</bdi>“ widerrufen.</p>
+      <p class="leise">Du kannst bis zu 20 aktive API-Keys haben. Widerrufene Keys zählen nicht mit.</p>
+      <table class="liste widerruf-liste" aria-label="Eigene API-Keys">
+        <colgroup><col class="spalte-name"><col class="spalte-angelegt"><col class="widerruf-spalte"></colgroup>
+        <thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th><th scope="col">Widerruf</th></tr></thead>
+        <tbody>
+          <tr><td class="name"><bdi>sensor</bdi></td><td><time datetime="2026-11-28T08:02:00+01:00">28.11.2026, 08:02</time></td>
+            <td><button type="button" class="btn" aria-label="Widerrufen: sensor, angelegt am 28.11.2026 um 08:02 Uhr">Widerrufen</button></td></tr>
+          <tr class="widerruf-alt"><td class="name"><bdi>factory</bdi></td><td><time datetime="2026-12-08T10:15:00+01:00">08.12.2026, 10:15</time></td>
+            <td>widerrufen am <time datetime="2026-12-08T10:30:00+01:00">08.12.2026, 10:30</time></td></tr>
+          <tr class="widerruf-alt"><td class="name"><bdi>factory</bdi></td><td><time datetime="2026-12-02T09:30:00+01:00">02.12.2026, 09:30</time></td>
+            <td>widerrufen am <time datetime="2026-12-07T16:30:00+01:00">07.12.2026, 16:30</time></td></tr>
+        </tbody>
+      </table>
+    </div></div></div>
+  </article>
+
+  <article class="zustand" id="widerruf-nur-alte">
+    <header class="zustand-kopf"><h3>Liste · Nur widerrufene Keys</h3></header>
+    <div class="bild"><div class="bild-innen"><div class="inhalt">
+      <div class="seitenkopf"><h3>Eigene API-Keys</h3><button type="button" class="btn widerruf-haupt">Key anlegen</button></div>
+      <p class="leise">Keine aktiven API-Keys. Du kannst bis zu 20 aktive API-Keys haben. Widerrufene Keys zählen nicht mit.</p>
+      <table class="liste widerruf-liste" aria-label="Eigene API-Keys">
+        <colgroup><col class="spalte-name"><col class="spalte-angelegt"><col class="widerruf-spalte"></colgroup>
+        <thead><tr><th scope="col">Name</th><th scope="col">Angelegt</th><th scope="col">Widerruf</th></tr></thead>
+        <tbody>
+          <tr class="widerruf-alt"><td class="name"><bdi>factory</bdi></td><td><time datetime="2026-12-08T10:15:00+01:00">08.12.2026, 10:15</time></td>
+            <td>widerrufen am <time datetime="2026-12-08T10:30:00+01:00">08.12.2026, 10:30</time></td></tr>
+          <tr class="widerruf-alt"><td class="name"><bdi>factory</bdi></td><td><time datetime="2026-12-02T09:30:00+01:00">02.12.2026, 09:30</time></td>
+            <td>widerrufen am <time datetime="2026-12-07T16:30:00+01:00">07.12.2026, 16:30</time></td></tr>
+        </tbody>
+      </table>
+    </div></div></div>
+  </article>
+
+  <article class="zustand" id="widerruf-fehler">
+    <header class="zustand-kopf"><h3>Fehler und Auswege</h3><p>Statuscodes beschriften nur die Zeichnung, nicht die Oberfläche.</p></header>
+    <figure>
+      <figcaption class="leise">404 · Dieselbe Meldung für jeden nicht gefundenen Key. Gezeichnet: Neuladen fehlgeschlagen.</figcaption>
+      <div class="bild"><div class="bild-innen"><div class="inhalt">
+        <div class="seitenkopf"><h3>Eigene API-Keys</h3></div>
+        <div class="meldung">
+          <p role="alert">Der API-Key wurde nicht gefunden. Der Widerruf wurde nicht bestätigt.</p>
+          <button type="button" class="btn zeigt-fokus">Liste neu laden</button>
+        </div>
+      </div></div></div>
+    </figure>
+    <figure>
+      <figcaption class="leise">500/503 und Netzabbruch · Dieselbe Meldung. Gezeichnet: Neuladen fehlgeschlagen.</figcaption>
+      <div class="bild"><div class="bild-innen"><div class="inhalt">
+        <div class="seitenkopf"><h3>Eigene API-Keys</h3></div>
+        <div class="meldung">
+          <p role="alert">Der Widerruf konnte nicht bestätigt werden. Der API-Key kann trotzdem widerrufen worden sein.</p>
+          <button type="button" class="btn zeigt-fokus">Liste neu laden</button>
+        </div>
+      </div></div></div>
+    </figure>
+    <figure>
+      <figcaption class="leise">401 · Zur Anmeldung, keinen Widerruf wiederholen.</figcaption>
+      <div class="bild"><div class="bild-innen"><div class="inhalt">
+        <div class="seitenkopf"><h3>Eigene API-Keys</h3></div>
+        <div class="meldung">
+          <p role="alert">Deine Sitzung ist abgelaufen. Melde dich erneut an.</p>
+          <button type="button" class="btn zeigt-fokus">Zur Anmeldung</button>
+        </div>
+      </div></div></div>
+    </figure>
+    <figure>
+      <figcaption class="leise">403 · Passwortwechsel erforderlich, zur Pflichtseite.</figcaption>
+      <div class="bild"><div class="bild-innen"><div class="inhalt">
+        <div class="seitenkopf"><h3>Eigene API-Keys</h3></div>
+        <div class="meldung">
+          <p role="alert">Ändere zuerst dein Passwort, bevor du API-Keys widerrufst.</p>
+          <button type="button" class="btn zeigt-fokus">Passwort ändern</button>
+        </div>
+      </div></div></div>
+    </figure>
+    <figure>
+      <figcaption class="leise">403 · Sitzung erforderlich, wie beim Anlegen.</figcaption>
+      <div class="bild"><div class="bild-innen"><div class="inhalt">
+        <div class="seitenkopf"><h3>Eigene API-Keys</h3></div>
+        <div class="meldung">
+          <p role="alert">Um API-Keys zu verwalten, musst du im Browser angemeldet sein.</p>
+          <button type="button" class="btn zeigt-fokus">Zur Anmeldung</button>
+        </div>
+      </div></div></div>
+    </figure>
+  </article>
+
+  <article class="zustand notiz" id="widerruf-notiz">
+    <h3>Notiz für den Bau · Widerruf</h3>
+    <ul>
+      <li><strong>Liste:</strong> Aktive zuerst, dann die widerrufenen Zeilen mit Anlage- und Widerrufszeit, ohne Knopf.
+        Bei gleichem Namen unterscheidet die Anlagezeit; die Aktion bindet immer die <code>KeyId</code> der Zeile.
+        Name in Liste, Dialog, Knopfname und Ansage nur als Text, nie als Markup; sichtbare Namen mit <code>bdi</code> isolieren.
+        Keine Schlüsselwerte. Nach bestätigtem Listenstand unter 20 aktiven Keys entfällt die bisherige 20er-Sperrmeldung.</li>
+      <li><strong>Dialog:</strong> Basic Dialog nach Material 3, mit dem vorhandenen D0005-Rahmen: blockierte Liste,
+        auf schmaler Breite über die ganze Breite. Tab bleibt im Dialog, Fokus zuerst „Abbrechen“.
+        Abbrechen oder Esc gibt den Fokus an den auslösenden Knopf zurück; Klick daneben bestätigt nie.
+        Beim Senden sind beide Aktionen gesperrt, auch Esc bricht nicht ab. Der Fokus bleibt auf „Widerrufen“;
+        <code>aria-disabled</code> muss auch im Aktionshandler durchgesetzt werden.</li>
+      <li><strong>Erfolg:</strong> Erst 204 bestätigt den Widerruf. Danach Dialog schließen und Liste neu lesen.
+        Die Meldung bleibt sichtbar, erhält den Fokus und wird über <code>role="status"</code> angesagt.
+        Den Widerrufszeitpunkt nur aus der Liste anzeigen; schlägt das Lesen fehl, Erfolg stehen lassen und
+        den Ladefehler mit „Liste neu laden“ zeigen, statt einen Zeitpunkt zu erfinden.</li>
+      <li><strong>Fehler:</strong> Dialog schließen, Meldung ansagen und einen sichtbaren Fokus setzen. Bei 404, 5xx und Netzfehler
+        die Liste einmal automatisch neu lesen, nicht erneut widerrufen. Die Meldung bleibt beim Nachlesen stehen;
+        bei Ladefehler gilt die gezeichnete Aktion „Liste neu laden“ als Ausweg. Bei erfolgreichem Lesen Fokus auf die
+        Meldung; die Liste zeigt dann den gelesenen Stand, aber keine Erfolgsansage für den unbestätigten Vorgang.
+        Bei 401 führt „Zur Anmeldung“ zum Anmeldeformular, bei Passwortpflicht „Passwort ändern“ zur bestehenden Pflichtseite;
+        dort den Fokus an die Seite übergeben. Sonstige Abweisungen wie die Herkunftsprüfung nutzen den unbestätigten
+        Zustand. Keine späte Antwort darf eine bereits verlassene Ansicht ändern.</li>
+      <li><strong>Wortlaute:</strong> Neue Texte sind Vorschläge zur Freigabe durch den Product Owner.
+        Die Texte für abgelaufene bzw. erforderliche Sitzung stammen aus dem freigegebenen Abschnitt „Key anlegen“.</li>
+    </ul>
+  </article>
 </section>
 </main>
 </body>
