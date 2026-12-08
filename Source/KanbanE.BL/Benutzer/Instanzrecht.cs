@@ -40,4 +40,8 @@ public static class Instanzrecht
     // Remotes und Zuordnungen bestimmen, woher Agenten klonen: nur der Superadmin mit Sitzung, nie ein Key, auch nicht der des Superadmins
     // (ADR-0050, Angriffsmatrix I0202 A1). Die Wege tragen kein .AuchMitKey(); diese Frage ist das zweite Schloss.
     public static bool DarfRemotesPflegen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
+
+    // Die Vorgabe „Transkripte erfassen“ gilt für die ganze Instanz: nur der Superadmin mit Sitzung setzt sie, nie ein Key, auch nicht der des Superadmins
+    // (R00098, ADR-0059). Der Weg trägt kein .AuchMitKey(); diese Frage ist das zweite Schloss.
+    public static bool DarfTranskriptvorgabeSetzen(AngemeldeterBenutzer benutzer) => benutzer.IstSuperadmin && benutzer.Zugang == Zugangsart.Sitzung;
 }
