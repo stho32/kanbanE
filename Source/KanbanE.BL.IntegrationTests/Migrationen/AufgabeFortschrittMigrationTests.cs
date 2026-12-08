@@ -1,6 +1,7 @@
 using System.Data;
 using KanbanE.BL.IntegrationTests.Testhilfen;
 using KanbanE.BL.Migrationen;
+using KanbanE.BL.Start;
 using Microsoft.Data.SqlClient;
 
 namespace KanbanE.BL.IntegrationTests.Migrationen;
@@ -13,16 +14,7 @@ public sealed class AufgabeFortschrittMigrationTests
     {
         await using var datenbank = await Testdatenbank.AnlegenAsync();
         var ziel = datenbank.Verbindungszeichenfolge;
-        var vorher = new List<Migration>();
-        foreach (var migration in new MigrationenAusRessourcen().Lesen())
-        {
-            if (migration.Name.StartsWith("0034_", StringComparison.Ordinal))
-            {
-                break;
-            }
-
-            vorher.Add(migration);
-        }
+        var (vorher, _) = TrenneMigrationen();
         await new MigrationenEinspielen(new KanbanE.BL.Migrationen.Migrationen(vorher)).EinspielenAsync(ziel, DateTimeOffset.UnixEpoch);
         await Datenbank.FuehreAusAsync(ziel, """
             INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
@@ -72,5 +64,42 @@ public sealed class AufgabeFortschrittMigrationTests
         prozent.Value = 100;
         kurzstatus.Value = DBNull.Value;
         Assert.That(await einfuegen.ExecuteNonQueryAsync(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Wenn_0034_nach_dem_Anlegen_abbricht_dann_bleiben_Tabelle_und_Journaleintrag_aus()
+    {
+        await using var datenbank = await Testdatenbank.AnlegenAsync();
+        var ziel = datenbank.Verbindungszeichenfolge;
+        var (vorher, fortschritt) = TrenneMigrationen();
+        await new MigrationenEinspielen(new KanbanE.BL.Migrationen.Migrationen(vorher)).EinspielenAsync(ziel, DateTimeOffset.UnixEpoch);
+        var journalVorher = await Journalleser.LiesAsync(ziel);
+        vorher.Add(fortschritt with { Sql = fortschritt.Sql + "\nTHROW 51001, 'Probe nach DDL', 1;" });
+        var mitAbbruch = new MigrationenEinspielen(new KanbanE.BL.Migrationen.Migrationen(vorher));
+
+        var fehler = Assert.ThrowsAsync<StartVerweigertException>(() => mitAbbruch.EinspielenAsync(ziel, DateTimeOffset.UnixEpoch));
+
+        Assert.That(fehler!.Message, Does.Contain("Probe nach DDL"));
+        Assert.That(await Journalleser.LiesAsync(ziel), Is.EqualTo(journalVorher));
+        Assert.That(await Datenbank.ZaehleAsync(ziel,
+            "SELECT COUNT(*) FROM sys.tables WHERE object_id = OBJECT_ID(N'dbo.AufgabeFortschritt');"), Is.Zero);
+        await new MigrationenEinspielen().EinspielenAsync(ziel, DateTimeOffset.UnixEpoch);
+        Assert.That(await Datenbank.ZaehleAsync(ziel, "SELECT COUNT(*) FROM dbo.AufgabeFortschritt;"), Is.Zero);
+    }
+
+    private static (List<Migration> Vorher, Migration Fortschritt) TrenneMigrationen()
+    {
+        var vorher = new List<Migration>();
+        foreach (var migration in new MigrationenAusRessourcen().Lesen())
+        {
+            if (migration.Nummer == 34)
+            {
+                return (vorher, migration);
+            }
+
+            vorher.Add(migration);
+        }
+
+        throw new AssertionException("Migration 0034 fehlt.");
     }
 }
