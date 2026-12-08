@@ -4,7 +4,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace KanbanE.AcceptanceTests.Testfaelle.Keys;
 
-// Erwartet rot bis B1003/B1004: Die Maske zeichnet noch keine Nutzungswerte.
 [TestFixture]
 [Category("Akzeptanz")]
 public sealed class ApiKeyNutzungImBrowserTests
