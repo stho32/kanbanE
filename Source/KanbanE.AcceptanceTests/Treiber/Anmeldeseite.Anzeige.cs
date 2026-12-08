@@ -133,6 +133,65 @@ internal sealed partial class Anmeldeseite
         });
     }
 
+    // Die erste Sicherung wird vor dem Server angehalten (vor dem Schreiben), bis GibErsteSicherungFrei; jede weitere geht sofort an den Server.
+    // Mit statusDerZweiten antwortet die zweite Sicherung ohne den Server mit diesem Status (Schreibfehler der jüngsten Wahl).
+    public async Task HalteErsteSicherungAnAsync(int? statusDerZweiten = null)
+    {
+        _ersteAngekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ersteFrei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var nummer = 0;
+        await _seite.RouteAsync("**/api/wer/vorlieben", async route =>
+        {
+            var meine = Interlocked.Increment(ref nummer);
+            Interlocked.Increment(ref _vorliebenanfragen);
+            if (meine == 1)
+            {
+                _ersteAngekommen.TrySetResult();
+                await _ersteFrei.Task;
+            }
+
+            if (meine == 2 && statusDerZweiten is not null)
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = statusDerZweiten.Value, ContentType = "application/json", Body = "{\"fehler\":\"vorlieben.ueberlastet\"}" });
+                return;
+            }
+
+            await route.ContinueAsync();
+        });
+    }
+
+    public async Task WarteAufErsteSicherungAmTorAsync() => await _ersteAngekommen.Task.WaitAsync(TimeSpan.FromSeconds(15));
+
+    public void GibErsteSicherungFrei() => _ersteFrei.TrySetResult();
+
+    private TaskCompletionSource _ersteAngekommen = new();
+    private TaskCompletionSource _ersteFrei = new();
+
+    // Die Bedienziele der geöffneten Fläche (drei Wahlen, Schließen) und die Seitenbreite, gemessen am Viewport (R00099, UX M1).
+    public async Task<Flaechenmessung> MissAnzeigeFlaecheAsync()
+    {
+        var werte = await _seite.EvaluateAsync<JsonElement>("""
+            () => {
+              const messe = element => {
+                const r = element.getBoundingClientRect();
+                const treffer = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return { name: element.innerText.replace(/\s+/g, ' ').replace(' gewählt', '').trim(), links: r.left, rechts: r.right, oben: r.top, unten: r.bottom, trifft: treffer !== null && element.contains(treffer) };
+              };
+              const ziele = [...document.querySelectorAll('#anzeige-panel label'), document.getElementById('anzeige-schliessen')].map(messe);
+              return {
+                dokumentbreite: document.documentElement.scrollWidth, viewportbreite: document.documentElement.clientWidth, viewporthoehe: window.innerHeight,
+                zielgroesse: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kd-ziel')), ziele
+              };
+            }
+            """);
+        var ziele = werte.GetProperty("ziele").EnumerateArray()
+            .Select(z => new Bedienziel(z.GetProperty("name").GetString()!, z.GetProperty("links").GetDouble(), z.GetProperty("rechts").GetDouble(),
+                z.GetProperty("oben").GetDouble(), z.GetProperty("unten").GetDouble(), z.GetProperty("trifft").GetBoolean()))
+            .ToArray();
+        return new Flaechenmessung(werte.GetProperty("dokumentbreite").GetDouble(), werte.GetProperty("viewportbreite").GetDouble(),
+            werte.GetProperty("viewporthoehe").GetDouble(), werte.GetProperty("zielgroesse").GetDouble(), ziele);
+    }
+
     public int Vorliebenanfragen => Volatile.Read(ref _vorliebenanfragen);
 
     private int _vorliebenanfragen;
@@ -193,3 +252,12 @@ internal sealed partial class Anmeldeseite
 }
 
 internal sealed record Erstzug(double? ThemaUm, double? ErsterZug);
+
+internal sealed record Bedienziel(string Name, double Links, double Rechts, double Oben, double Unten, bool Trifft)
+{
+    public double Breite => Rechts - Links;
+
+    public double Hoehe => Unten - Oben;
+}
+
+internal sealed record Flaechenmessung(double Dokumentbreite, double Viewportbreite, double Viewporthoehe, double Zielgroesse, Bedienziel[] Ziele);

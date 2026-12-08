@@ -252,3 +252,123 @@ test("I15 und I16, G5: das storage-Ereignis folgt nur dem eigenen Schlüssel mit
   assert.equal(gesendet, 0);
   assert.equal(welt.geschrieben.size, 0, "kein Schreib-Echo in den Spiegel");
 });
+
+// Nacharbeit I0163 (Code-Review Muss, UX M2): Wahlen desselben Tabs erreichen die Datenbank in Wahlreihenfolge. Der Fake hält einen Serverstand
+// und schreibt beim Eintreffen der Anfrage; eine Anfrage lässt sich vor dem Schreiben anhalten (Tor). Nichts hier wartet auf Zeit.
+function zustandsbehafteterServer(startwert, regeln = {}) {
+  const server = { wert: startwert, anfragen: [], tore: new Map() };
+  server.frage = async (pfad, optionen) => {
+    const nr = server.anfragen.length + 1;
+    const wort = JSON.parse(optionen.body).thema;
+    server.anfragen.push(wort);
+    if (server.tore.has(nr)) await server.tore.get(nr).versprechen;
+    if (regeln.scheitert && regeln.scheitert(nr, wort)) return antwort(503, { fehler: "vorlieben.ueberlastet" });
+    server.wert = wort;
+    return antwort(200, { thema: wort });
+  };
+  server.haltAn = nr => { const tor = verzoegert(); server.tore.set(nr, tor); return tor.erfuelle; };
+  return server;
+}
+
+// Eine frische Sitzung liest den Serverstand wie GET /api/wer.
+function frischeSitzung(server) {
+  const welt = ladeVorlieben({}, async () => antwort(200));
+  welt.vorlieben.anwenden({ thema: server.wert });
+  return welt.vorlieben.thema();
+}
+
+test("M2: hell gespeichert, sofort dunkel, dann system, die erste Anfrage vor dem Schreiben angehalten: zwei erfolgreiche Sicherungen ergeben system in Anzeige, Spiegel und frischer Sitzung", async () => {
+  const server = zustandsbehafteterServer("hell");
+  const gibErsteFrei = server.haltAn(1);
+  const welt = ladeVorlieben({}, server.frage);
+  welt.vorlieben.anwenden({ thema: "hell" });
+
+  const erste = welt.vorlieben.setze("thema", "dunkel");
+  const zweite = welt.vorlieben.setze("thema", "system");
+  assert.equal(welt.vorlieben.thema(), "system", "die Anzeige wirkt sofort");
+  gibErsteFrei();
+  await Promise.all([erste, zweite]);
+
+  assert.equal(server.wert, "system", "der Server hält die jüngste Wahl, nicht die ältere");
+  assert.equal(welt.vorlieben.thema(), "system");
+  assert.equal(welt.attribute.has("data-theme"), false);
+  assert.equal(welt.geschrieben.get("kanbanE.anzeige"), "{\"thema\":\"system\"}");
+  assert.equal(frischeSitzung(server), "system");
+  assert.equal(welt.ereignisliste.includes("nicht-gespeichert"), false);
+  assert.equal(welt.ereignisliste.at(-1), "gespeichert");
+});
+
+test("M2: die Schreibvorgänge laufen nacheinander, nie zwei Anfragen zugleich unterwegs; Zwischenwahlen entfallen", async () => {
+  let unterwegs = 0;
+  let hoechstens = 0;
+  const server = zustandsbehafteterServer("hell");
+  const gibErsteFrei = server.haltAn(1);
+  const welt = ladeVorlieben({}, async (pfad, optionen) => {
+    unterwegs++;
+    hoechstens = Math.max(hoechstens, unterwegs);
+    try { return await server.frage(pfad, optionen); } finally { unterwegs--; }
+  });
+  welt.vorlieben.anwenden({ thema: "hell" });
+
+  const lauf = welt.vorlieben.setze("thema", "dunkel");
+  welt.vorlieben.setze("thema", "system");
+  welt.vorlieben.setze("thema", "hell");
+  welt.vorlieben.setze("thema", "dunkel");
+  assert.deepEqual(server.anfragen, ["dunkel"], "nur die erste Anfrage ist unterwegs, die übrigen warten");
+  gibErsteFrei();
+  await lauf;
+
+  assert.equal(hoechstens, 1);
+  assert.deepEqual(server.anfragen, ["dunkel", "dunkel"], "nach der ersten geht nur die jüngste offene Wahl hinaus");
+  assert.equal(server.wert, "dunkel");
+});
+
+test("M2: scheitert nur die jüngste Sicherung, bleibt alles dunkel und Nicht gespeichert wird gemeldet", async () => {
+  const server = zustandsbehafteterServer("hell", { scheitert: nr => nr === 2 });
+  const gibErsteFrei = server.haltAn(1);
+  const welt = ladeVorlieben({}, server.frage);
+  welt.vorlieben.anwenden({ thema: "hell" });
+
+  const erste = welt.vorlieben.setze("thema", "dunkel");
+  const zweite = welt.vorlieben.setze("thema", "system");
+  gibErsteFrei();
+  await Promise.all([erste, zweite]);
+
+  assert.equal(server.wert, "dunkel");
+  assert.equal(welt.vorlieben.thema(), "dunkel", "Anzeige");
+  assert.equal(welt.attribute.get("data-theme"), "dark");
+  assert.equal(welt.geschrieben.get("kanbanE.anzeige"), "{\"thema\":\"dunkel\"}", "Spiegel");
+  assert.equal(frischeSitzung(server), "dunkel", "frische Sitzung");
+  assert.equal(welt.ereignisliste.at(-1), "nicht-gespeichert");
+});
+
+test("M2: scheitert die erste Sicherung und eine jüngere ist offen, geht die jüngere hinaus und gewinnt; die Rücknahme entfällt", async () => {
+  const server = zustandsbehafteterServer("hell", { scheitert: nr => nr === 1 });
+  const gibErsteFrei = server.haltAn(1);
+  const welt = ladeVorlieben({}, server.frage);
+  welt.vorlieben.anwenden({ thema: "hell" });
+
+  const erste = welt.vorlieben.setze("thema", "dunkel");
+  const zweite = welt.vorlieben.setze("thema", "system");
+  gibErsteFrei();
+  await Promise.all([erste, zweite]);
+
+  assert.equal(server.wert, "system");
+  assert.equal(welt.vorlieben.thema(), "system");
+  assert.equal(welt.ereignisliste.includes("nicht-gespeichert"), false);
+});
+
+test("M2: eine späte Lesung (anwenden) während der wartenden Wahl ändert nichts, danach gilt der Server", async () => {
+  const server = zustandsbehafteterServer("hell");
+  const gibErsteFrei = server.haltAn(1);
+  const welt = ladeVorlieben({}, server.frage);
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const erste = welt.vorlieben.setze("thema", "dunkel");
+  const zweite = welt.vorlieben.setze("thema", "system");
+  welt.vorlieben.anwenden({ thema: "hell" });
+  assert.equal(welt.vorlieben.thema(), "system", "solange eine Wahl wartet, wirkt die Lesung nicht");
+  gibErsteFrei();
+  await Promise.all([erste, zweite]);
+  welt.vorlieben.anwenden({ thema: "system" });
+  assert.equal(welt.vorlieben.thema(), "system");
+});

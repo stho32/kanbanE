@@ -8,14 +8,19 @@
   const WEG = "/api/wer/vorlieben";
   const beobachter = [];
   let bestaetigt = null;
-  let bestaetigtNummer = 0;
   let aktuell = null;
   let nummer = 0;
-  let ausstehend = 0;
+  let inFlug = false;
+  let offen = null;
+  let laeuft = false;
+
+  function istAusstehend() {
+    return inFlug || offen !== null;
+  }
 
   function benachrichtige(art) {
     beobachter.forEach(function (beobachtet) {
-      beobachtet({ art: art, thema: aktuell, bestaetigt: bestaetigt, ausstehend: ausstehend });
+      beobachtet({ art: art, thema: aktuell, bestaetigt: bestaetigt, ausstehend: istAusstehend() });
     });
   }
 
@@ -44,7 +49,7 @@
 
   function anwenden(satz) {
     const wort = liesSatz(satz);
-    if (wort === null || ausstehend > 0) {
+    if (wort === null || istAusstehend()) {
       return;
     }
 
@@ -54,39 +59,28 @@
     benachrichtige("angewendet");
   }
 
-  async function setze(feld, wort) {
-    if (feld !== "thema" || !thema.istWort(wort)) {
-      return;
-    }
-
-    const meine = ++nummer;
-    ausstehend++;
-    zeige(wort);
-    schreibeSpiegel(wort);
-    benachrichtige("speichert");
+  // Schreibvorgänge desselben Tabs gehen in Wahlreihenfolge hinaus: eine Anfrage zur Zeit, danach nur die jüngste offene Wahl (Zwischenwahlen entfallen).
+  // Die Anzeige wirkt sofort; was der Server zuletzt schreibt, ist so immer die letzte Wahl.
+  async function sichere(auftrag) {
+    inFlug = true;
     const antwort = await kanbanE.seite.frage(WEG, {
       method: "PATCH",
       headers: { "Accept": "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ thema: wort })
+      body: JSON.stringify({ thema: auftrag.wort })
     });
-    ausstehend--;
-    const gespeichert = antwort.status === 200 && liesSatz(antwort.inhalt) === wort;
+    inFlug = false;
+    const gespeichert = antwort.status === 200 && liesSatz(antwort.inhalt) === auftrag.wort;
     if (gespeichert) {
-      if (meine > bestaetigtNummer) {
-        bestaetigtNummer = meine;
-        bestaetigt = wort;
-      }
-
-      if (ausstehend === 0) {
+      bestaetigt = auftrag.wort;
+      if (!istAusstehend()) {
         benachrichtige("gespeichert");
       }
 
       return;
     }
 
-    // Eine spätere Wahl gewinnt gegen den späten Fehlschlag einer früheren: nur die jüngste Sicherung nimmt zurück.
-    const istJuengste = meine === nummer;
-    if (istJuengste) {
+    // Eine jüngere Wahl gewinnt gegen den Fehlschlag einer früheren: nur die jüngste Sicherung nimmt zurück.
+    if (auftrag.nummer === nummer) {
       const zurueck = bestaetigt === null ? "system" : bestaetigt;
       zeige(zurueck);
       schreibeSpiegel(zurueck);
@@ -98,6 +92,31 @@
     }
   }
 
+  async function setze(feld, wort) {
+    if (feld !== "thema" || !thema.istWort(wort)) {
+      return;
+    }
+
+    offen = { nummer: ++nummer, wort: wort };
+    zeige(wort);
+    schreibeSpiegel(wort);
+    benachrichtige("speichert");
+    if (laeuft) {
+      return;
+    }
+
+    laeuft = true;
+    try {
+      while (offen !== null) {
+        const auftrag = offen;
+        offen = null;
+        await sichere(auftrag);
+      }
+    } finally {
+      laeuft = false;
+    }
+  }
+
   // Andere Tabs desselben Browsers folgen dem Spiegel; ein Ereignis löst nie eine Sicherung aus.
   window.addEventListener("storage", function (ereignis) {
     if (ereignis.key !== thema.SCHLUESSEL) {
@@ -105,7 +124,7 @@
     }
 
     const wort = thema.liesSpiegel(ereignis.newValue);
-    if (wort === null || ausstehend > 0) {
+    if (wort === null || istAusstehend()) {
       return;
     }
 

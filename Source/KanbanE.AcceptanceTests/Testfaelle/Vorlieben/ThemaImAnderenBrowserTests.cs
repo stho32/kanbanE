@@ -185,6 +185,58 @@ public sealed class ThemaImAnderenBrowserTests
     }
 
     [Test]
+    public async Task Wahl_Dunkel_und_gleich_danach_System_bei_angehaltener_erster_Anfrage_endet_in_Anzeige_Spiegel_Datenbank_und_neuer_Sitzung_bei_System()
+    {
+        await using var instanz = await GegebenMiUndJbOhneWahlAsync();
+        await using var a = await NeuerBrowserAngemeldetAsync(instanz, "mi", AnmeldenUndAbmelden.PasswortVonMi);
+        await a.OeffneAnzeigeAsync();
+        await a.WaehleThemaAsync("hell");
+        await WarteAufThemaInDerDatenbankAsync(instanz, "mi", "hell");
+        await a.HalteErsteSicherungAnAsync();
+
+        await a.WaehleThemaAsync("dunkel");
+        await a.WarteAufErsteSicherungAmTorAsync();
+        await a.WaehleThemaAsync("system");
+        a.GibErsteSicherungFrei();
+        await Assertions.Expect(a.AnsageRegion).ToHaveTextAsync("");
+
+        await WarteAufThemaInDerDatenbankAsync(instanz, "mi", "system");
+        Assert.That(await a.GewaehltesThemaAsync(), Is.EqualTo("system"));
+        Assert.That(await a.DataThemeAsync(), Is.Null);
+        Assert.That(await a.SpiegelAsync(), Is.EqualTo("{\"thema\":\"system\"}"));
+        Assert.That(await a.MeldungImPanelIstSichtbarAsync(), Is.False);
+        await using var b = await NeuerBrowserAngemeldetAsync(instanz, "mi", AnmeldenUndAbmelden.PasswortVonMi);
+        Assert.That(await b.DataThemeAsync(), Is.Null, "die frische Sitzung liest System");
+        await b.OeffneAnzeigeAsync();
+        Assert.That(await b.GewaehltesThemaAsync(), Is.EqualTo("system"));
+    }
+
+    [Test]
+    public async Task Scheitert_nur_die_juengste_Sicherung_dann_bleiben_Anzeige_Spiegel_Datenbank_und_neue_Sitzung_bei_Dunkel_und_Nicht_gespeichert_steht_da()
+    {
+        await using var instanz = await GegebenMiUndJbOhneWahlAsync();
+        await using var a = await NeuerBrowserAngemeldetAsync(instanz, "mi", AnmeldenUndAbmelden.PasswortVonMi);
+        await a.OeffneAnzeigeAsync();
+        await a.WaehleThemaAsync("hell");
+        await WarteAufThemaInDerDatenbankAsync(instanz, "mi", "hell");
+        await a.HalteErsteSicherungAnAsync(statusDerZweiten: 503);
+
+        await a.WaehleThemaAsync("dunkel");
+        await a.WarteAufErsteSicherungAmTorAsync();
+        await a.WaehleThemaAsync("system");
+        a.GibErsteSicherungFrei();
+
+        await Assertions.Expect(a.MeldungLocator).ToBeVisibleAsync();
+        await WarteAufThemaInDerDatenbankAsync(instanz, "mi", "dunkel");
+        Assert.That(await a.GewaehltesThemaAsync(), Is.EqualTo("dunkel"));
+        Assert.That(await a.DataThemeAsync(), Is.EqualTo("dark"));
+        Assert.That(await a.SpiegelAsync(), Is.EqualTo("{\"thema\":\"dunkel\"}"));
+        Assert.That(await a.MeldungstextAsync(), Is.EqualTo("Nicht gespeichert\nDas bisherige Thema ist wieder aktiv."));
+        await using var b = await NeuerBrowserAngemeldetAsync(instanz, "mi", AnmeldenUndAbmelden.PasswortVonMi);
+        Assert.That(await b.DataThemeAsync(), Is.EqualTo("dark"), "die frische Sitzung liest Dunkel");
+    }
+
+    [Test]
     public async Task Die_Ansagen_kommen_aus_Live_Regionen_der_Flaeche_Status_von_Anfang_an_da_Alarm_erst_beim_Fehlschlag()
     {
         await using var instanz = await GegebenMiUndJbOhneWahlAsync();
