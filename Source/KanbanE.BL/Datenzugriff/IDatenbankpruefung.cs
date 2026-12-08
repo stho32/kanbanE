@@ -1,4 +1,4 @@
-namespace KanbanE.BL.Instanz;
+namespace KanbanE.BL.Datenzugriff;
 
 // Wirft, wenn die Datenbank nicht benutzbar ist; die Ausnahme dient nur dem Protokoll (Typname, nie Text).
 internal interface IDatenbankpruefung

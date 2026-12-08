@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
 
-namespace KanbanE.BL.Instanz;
+namespace KanbanE.BL.Datenzugriff;
 
 // `SELECT 1` über eine eigene Verbindung: nur das beweist, dass Anmeldung und Netz tragen (ADR-0058).
 internal sealed class SqlDatenbankpruefung(string verbindungszeichenfolge) : IDatenbankpruefung
