@@ -82,9 +82,11 @@ public sealed class ThemaApiTests
     public async Task Ein_Benutzer_im_Pfad_in_der_Abfrage_oder_im_Kopf_waehlt_nie_einen_anderen_Benutzer()
     {
         await using var welt = await GegebenMiUndJbAsync();
+        var jb = await welt.JbIdAsync();
         string[] pfade =
         [
-            "/api/wer/vorlieben/jb", "/api/wer/jb/vorlieben", "/api/benutzer/jb/vorlieben", "/api/personen/jb/vorlieben", "/api/vorlieben/jb"
+            "/api/wer/vorlieben/jb", "/api/wer/jb/vorlieben", "/api/benutzer/jb/vorlieben", "/api/personen/jb/vorlieben", "/api/vorlieben/jb",
+            $"/api/wer/vorlieben/{jb}", $"/api/benutzer/{jb}/vorlieben"
         ];
         foreach (var pfad in pfade)
         {
@@ -94,7 +96,7 @@ public sealed class ThemaApiTests
 
         Assert.That(await welt.ZustandAsync(), Is.EqualTo("1|mi=|jb=hell"), "B1: nichts geschrieben");
 
-        foreach (var abfrage in new[] { "?benutzer=jb", "?benutzerId=2", "?kuerzel=jb", "?id=2", "?anmeldename=jb" })
+        foreach (var abfrage in new[] { "?benutzer=jb", $"?benutzerId={jb}", "?kuerzel=jb", $"?id={jb}", "?anmeldename=jb", $"?benutzer={jb}" })
         {
             IstSatz(await welt.PatchAsync(welt.Mi, Koerper("dunkel"), pfad: Pfad + abfrage), "dunkel");
             Assert.That(await welt.ThemaInDerDatenbankAsync("jb"), Is.EqualTo("hell"), "B2 " + abfrage);
@@ -114,10 +116,11 @@ public sealed class ThemaApiTests
     public async Task Eine_Kennung_im_Koerper_wird_abgewiesen_ohne_Echo_und_ohne_Wirkung()
     {
         await using var welt = await GegebenMiUndJbAsync();
+        var jb = await welt.JbIdAsync();
         string[] koerper =
         [
-            """{"thema":"dunkel","benutzerId":2}""", """{"thema":"dunkel","kuerzel":"jb"}""", """{"thema":"dunkel","anmeldename":"jb"}""",
-            """{"thema":"dunkel","id":2}""", """{"thema":"dunkel","benutzer":{"id":2}}""", """{"benutzerId":2}""", """{"signaleOben":true}""",
+            $$"""{"thema":"dunkel","benutzerId":{{jb}}}""", """{"thema":"dunkel","kuerzel":"jb"}""", """{"thema":"dunkel","anmeldename":"jb"}""",
+            $$"""{"thema":"dunkel","id":{{jb}}}""", $$$"""{"thema":"dunkel","benutzer":{"id":{{{jb}}}}}""", $$"""{"benutzerId":{{jb}}}""", """{"signaleOben":true}""",
             """{"thema":"dunkel","signaleOben":false}""", """{"signaleOben":1}"""
         ];
         foreach (var inhalt in koerper)
@@ -140,7 +143,8 @@ public sealed class ThemaApiTests
         await using var welt = await GegebenMiUndJbAsync();
         await welt.SetzeAsync(welt.Mi, "dunkel");
 
-        foreach (var zusatz in new[] { "?benutzer=jb", "?kuerzel=jb", "?id=2" })
+        var jb = await welt.JbIdAsync();
+        foreach (var zusatz in new[] { "?benutzer=jb", "?kuerzel=jb", $"?id={jb}" })
         {
             var antwort = await welt.WerAsync(welt.Mi, null, zusatz);
             Assert.That(antwort.Status, Is.EqualTo(200));
@@ -148,7 +152,7 @@ public sealed class ThemaApiTests
             Assert.That(antwort.Inhalt, Does.Not.Contain("hell"), "B5: nirgends das Thema von jb");
         }
 
-        foreach (var pfad in new[] { "/api/wer/jb", "/api/wer/vorlieben", "/api/vorlieben", "/api/vorlieben/2" })
+        foreach (var pfad in new[] { "/api/wer/jb", "/api/wer/vorlieben", "/api/vorlieben", $"/api/vorlieben/{jb}", $"/api/benutzer/{jb}/vorlieben" })
         {
             foreach (var wer in new (string?, string?)[] { (welt.Mi, null), (null, welt.KeyMi) })
             {

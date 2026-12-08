@@ -122,6 +122,9 @@ internal sealed class ThemaJeBenutzer : IAsyncDisposable
         return zeilen.SingleOrDefault();
     }
 
+    // Die Kennung von jb in der Datenbank: eine Kennung im Pfad, in der Abfrage oder im Körper meint immer ihn, nie mi.
+    public Task<int> JbIdAsync() => Datenbankleser.LiesIntAsync(Verbindung, "SELECT Id FROM dbo.Benutzer WHERE Anmeldename = N'jb';");
+
     public Task<int> ZeilenAsync() => Datenbankleser.LiesIntAsync(Verbindung, "SELECT COUNT(*) FROM dbo.Benutzervorliebe;");
 
     // „Zustand unverändert“ (Angriffsmatrix, Kopf): Zeilenzahl und beide Themen in der Datenbank.
