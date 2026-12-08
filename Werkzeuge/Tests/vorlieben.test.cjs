@@ -97,6 +97,17 @@ test("I2 bis I10: nichts Lesbares, kaputt, falsche Gestalt, Fremdwert, Injektion
   }
 });
 
+test("I8: die Zuordnung selbst kennt nur hell und dunkel, keinen vererbten Namen", () => {
+  const welt = ladeStart({});
+  const zuordnung = globalThis.window.kanbanE.thema.attributFuer;
+  assert.equal(zuordnung("hell"), "light");
+  assert.equal(zuordnung("dunkel"), "dark");
+  for (const wort of ["system", "constructor", "toString", "valueOf", "hasOwnProperty", "__proto__", "__defineGetter__", "isPrototypeOf", "light", "dark", "", null, undefined, 1]) {
+    assert.equal(zuordnung(wort), null, String(wort));
+  }
+  assert.equal(welt.attribute.size, 0);
+});
+
 test("I4: die Länge wird vor JSON.parse geprüft, ein langer Text erreicht JSON.parse nie", () => {
   for (const text of ["x".repeat(1_048_576), "[".repeat(10_000), "{\"thema\":\"" + "d".repeat(1_048_576) + "\"}", "{\"thema\":\"dunkel\"}" + " ".repeat(300)]) {
     const welt = ladeStart({ "kanbanE.anzeige": text });

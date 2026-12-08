@@ -62,7 +62,7 @@
     }
   }
 
-  kanbanE.thema = { SCHLUESSEL: SCHLUESSEL, WOERTER: WOERTER, istWort: istWort, liesSpiegel: liesSpiegel, wendeAn: wendeAn };
+  kanbanE.thema = { SCHLUESSEL: SCHLUESSEL, WOERTER: WOERTER, attributFuer: attributFuer, istWort: istWort, liesSpiegel: liesSpiegel, wendeAn: wendeAn };
 
   const gewaehlt = liesGeraet();
   if (gewaehlt !== null) {
