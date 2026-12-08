@@ -26,6 +26,7 @@ public static class Strommeldung
         ["info.geaendert"] = [],
         ["board.angelegt"] = [],
         ["board.umbenannt"] = [],
+        ["board.dupliziert"] = [],
         ["recht.gewaehrt"] = [],
         ["recht.geaendert"] = [],
         ["recht.entzogen"] = []
