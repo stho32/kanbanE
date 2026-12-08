@@ -176,7 +176,9 @@ Aus dem Code begründet, **nicht geprobt** (Auftrag: kein Build). Maßgeblich: `
 - **Schlüsselentstehung und -widerruf selbst** (Form, Hash, Anzeige): I0028/I0029.
 - **Mehrere Instanzen/Cluster**: eine Instanz, `Stromplaetze` im Prozess.
 
-## Entscheidungen offen (gehen an den PO; bis zur Antwort gilt die Empfehlung)
+## Entscheidungen — entschieden (PO, 2026-12-08)
+
+E1–E7 sind entschieden, jeweils wie empfohlen; Quelle `AI-Team/po-entscheidungen.md` Zeilen #264 I0238 (1) bis (6): E1 = (1)–(3), E2 = (5), E3 = (4), E4–E7 = (6).
 
 | # | Frage | Empfehlung | Begründung |
 |---|---|---|---|
