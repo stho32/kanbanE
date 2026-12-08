@@ -15,6 +15,7 @@ using KanbanE.BL.Benutzer.Neusetzen;
 using KanbanE.BL.Benutzerverwaltung.Anmeldungseinrichten;
 using KanbanE.BL.Benutzerverwaltung.Loeschen;
 using KanbanE.BL.Boards.Rechte.Verwaltung;
+using KanbanE.BL.Boards.Umbenennen;
 using KanbanE.BL.IntegrationTests.Benutzer.Anlegen;
 using KanbanE.BL.IntegrationTests.Boards.Rechte;
 using KanbanE.BL.IntegrationTests.Testhilfen;
@@ -50,6 +51,8 @@ public sealed class EreignisinhalteTests
         var repository = new BenutzerRepository(verbindung);
         await welt.LegeBoardAnAsync(welt.Sa, "Planung");
         await welt.LegeBoardAnAsync(welt.Mi, "Entwicklung");
+        var umbenannt = await new BoardUmbenennen(verbindung, welt.Uhr, verteiler)
+            .AusfuehrenAsync(welt.Mi, "entwicklung", "Bau");
 
         var anlage = await new AufgabeAnlegen(verbindung, welt.Uhr, verteiler, Guid.NewGuid)
             .AusfuehrenAsync(welt.Mi, new Aufgabenanfrage("Login reparieren", "entwicklung", ["mi", "kd"], null));
@@ -106,6 +109,7 @@ public sealed class EreignisinhalteTests
         var geloescht = await new BenutzerLoeschen(verbindung, welt.Uhr, verteiler, new Fehlversuchsbremse(welt.Uhr)).LoescheAsync(welt.Sa, "tk", default);
 
         Assert.That(anlage, Is.TypeOf<Aufgabenanlageergebnis.AufgabeAngelegt>());
+        Assert.That(umbenannt, Is.TypeOf<Umbenennergebnis.Umbenannt>());
         Assert.That(ab.Ausgang, Is.EqualTo(Anlegeausgang.BenutzerAngelegt));
         Assert.That(eingerichtet, Is.TypeOf<Anmeldungseinrichtung.Eingerichtet>());
         Assert.That(gewaehrt, Is.TypeOf<Rechtergebnis.RechtGesetzt>());
@@ -127,7 +131,7 @@ public sealed class EreignisinhalteTests
         Assert.That(werte.Select(wert => wert.Art).Distinct().Order(StringComparer.Ordinal), Is.EqualTo(new[]
         {
             "aufgabe.angelegt", "aufgabe.ausgegliedert", "aufgabe.beschreibung", "aufgabe.faellig", "aufgabe.herkunft", "aufgabe.klasse", "aufgabe.labels", "aufgabe.signal", "aufgabe.titel", "aufgabe.zustaendige", "benutzer.angelegt", "benutzer.anmeldung-eingerichtet", "benutzer.geloescht", "benutzer.passwort-ersetzt", "benutzer.passwort-gesetzt", "benutzer.passwort-notweg",
-            "board.angelegt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
+            "board.angelegt", "board.umbenannt", "recht.entzogen", "recht.geaendert", "recht.gewaehrt", "teilaufgabe.angelegt", "teilaufgabe.entfernt", "teilaufgabe.erledigt", "teilaufgabe.geoeffnet", "teilaufgabe.text", "teilaufgabe.verschoben",
             "teilaufgabe.wiederhergestellt"
         }), "jede Schreibstelle hat geschrieben");
         Assert.That(werte.Where(wert => Textarten.Contains(wert.Art)).Select(wert => wert.Json),
@@ -143,6 +147,8 @@ public sealed class EreignisinhalteTests
         Assert.That(zustaendigeIds, Does.Contain($"\"zustaendigeIds\":[{welt.Mi.PersonId},{kd}]"));
         Assert.That(werte.Where(wert => wert.Art == "board.angelegt").Select(wert => wert.Json),
             Is.EqualTo(new[] { """{"titel":"Planung"}""", """{"titel":"Entwicklung"}""" }));
+        Assert.That(werte.Where(wert => wert.Art == "board.umbenannt").Select(wert => wert.Json),
+            Is.EquivalentTo(new[] { """{"titel":"Entwicklung"}""", """{"titel":"Bau"}""" }));
         Assert.That(werte.Single(wert => wert.Art == "benutzer.angelegt").Json, Is.EqualTo("{}"));
         Assert.That(werte.Single(wert => wert.Art == "benutzer.anmeldung-eingerichtet").Json, Is.EqualTo("{\"wiedereingerichtet\":false}"),
             "Ersteinrichtung: nur das Merkmal, nie Kürzel, Anmeldename, Name oder Hash (Angriffsmatrix I0206 H1)");

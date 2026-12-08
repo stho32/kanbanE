@@ -179,6 +179,7 @@ public class ArchitekturTests
             Path.Combine("Boards", "Rechte", "Verwaltung", "AlleRechteEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtEntziehen.cs"),
             Path.Combine("Boards", "Rechte", "Verwaltung", "RechtSetzen.cs"),
+            Path.Combine("Boards", "Umbenennen", "BoardUmbenennen.cs"),
             Path.Combine("Personen", "Kuerzelwechsel", "KuerzelwechselRepository.cs")
         ];
         Assert.That(schreibstellen, Is.EquivalentTo(bekannte));

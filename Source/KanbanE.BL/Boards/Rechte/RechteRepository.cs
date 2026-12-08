@@ -158,6 +158,19 @@ public sealed partial class RechteRepository(string verbindung)
         return rechte.Count > 0;
     }
 
+    internal async Task<Boardstufe?> LiesWirksameStufeAsync(SqlTransaktion transaktion, AngemeldeterBenutzer benutzer, int boardId,
+        CancellationToken ct)
+    {
+        if (benutzer.IstSuperadmin)
+        {
+            return Boardstufe.Administrator;
+        }
+
+        var parameter = Parameter(boardId, benutzer.Id, Boardstufe.Eingeladen);
+        var rechte = await transaktion.LiesAsync(LiesAusreichendeRechte, parameter, leser => (Boardstufe?)leser.GetByte(0), ct);
+        return rechte.SingleOrDefault();
+    }
+
     internal static bool Darf(AngemeldeterBenutzer benutzer, SichtbaresBoard board, Boardstufe stufe) =>
         benutzer.IstSuperadmin || board.Recht >= stufe;
 
