@@ -26,6 +26,14 @@ internal sealed partial class FalscheMethode
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben.
             "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id:int}/karten", "GET /api/boards/{slug}/info",
             "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
+            // I0031 F0047: die 19 Schreibwege (R00103 K13).
+            "POST /api/boards", "POST /api/boards/{slug}/bewegen", "PUT /api/boards/{slug}/info", "POST /api/aufgaben", "PATCH /api/aufgaben/{guid}",
+            "PUT /api/aufgaben/{guid}/herkunft/{element}", "DELETE /api/aufgaben/{guid}/herkunft/{element}", "PUT /api/aufgaben/{guid}/signale/{schluessel}",
+            "DELETE /api/aufgaben/{guid}/signale/{schluessel}", "PUT /api/aufgaben/{guid}/zustaendige/{kuerzel}",
+            "DELETE /api/aufgaben/{guid}/zustaendige/{kuerzel}", "POST /api/aufgaben/{guid}/kommentare", "POST /api/aufgaben/{guid}/teilaufgaben",
+            "PATCH /api/aufgaben/{guid}/teilaufgaben/{id}", "DELETE /api/aufgaben/{guid}/teilaufgaben/{id}",
+            "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
+            "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen",
             "* /api/{**rest}"
         }));
         var jeder = Wege().Where(weg => weg.Text("methode") == "*").Select(weg => weg.Text("pfad"));
@@ -36,7 +44,7 @@ internal sealed partial class FalscheMethode
     public async Task DannNimmtJederKeyWegDenKeyAnAsync()
     {
         var keyWege = Wege().Where(weg => weg.Text("zugangsgrenze") == "auch-key" && weg.Text("methode") != "*").ToList();
-        Assert.That(keyWege, Has.Count.EqualTo(15), "Positivkontrolle: 10 bisherige (ohne Fangweg: 9) und 6 Lesewege");
+        Assert.That(keyWege, Has.Count.EqualTo(34), "Positivkontrolle: 10 bisherige (ohne Fangweg: 9), 6 Lese- und 19 Schreibwege");
         var befunde = new List<string>();
         foreach (var weg in keyWege)
         {

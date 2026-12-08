@@ -8,7 +8,7 @@ using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Dünner Adapter (A00099, B0589): nur mit Sitzung (kein .AuchMitKey() bis I0031, kein .AuchBeiPasswortpflicht()). Kennung und Schlüssel
+// Dünner Adapter (A00099, B0589): mit Sitzung oder Key (I0031, kein .AuchBeiPasswortpflicht()). Kennung und Schlüssel
 // kommen aus den Werten derselben Route, die Kestrel genau einmal dekodiert hat — kein zweites Dekodieren (Angriffsmatrix I0110 E2, P1).
 // Reihenfolge nach E1: Kennungsform vor Körper vor Schlüssel, alles vor der Datenbank. Kein Körper an diesen Wegen. Das Protokoll nennt
 // Aufgabe, Signal per Id, Richtung und Stand, nie die Bezeichnung (Leitplanke 11).
@@ -24,8 +24,8 @@ internal static class Aufgabensignalendpunkt
             AendereAsync(kontext, guid, schluessel, aendern, Aufgabensignalrichtung.Setzen);
         Func<HttpContext, string, string, Task<IResult>> nimmZurueck = (kontext, guid, schluessel) =>
             AendereAsync(kontext, guid, schluessel, aendern, Aufgabensignalrichtung.Zuruecknehmen);
-        Beschreibe(app.MapPut(Pfad, setze), "Setzt ein eingerichtetes Signal an einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
-        Beschreibe(app.MapDelete(Pfad, nimmZurueck),
+        Beschreibe(app.MapPut(Pfad, setze).AuchMitKey(), "Setzt ein eingerichtetes Signal an einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
+        Beschreibe(app.MapDelete(Pfad, nimmZurueck).AuchMitKey(),
             "Nimmt ein Signal von einer Aufgabe zurück, auch ein nicht mehr eingerichtetes; wiederholbar, ein wiederholter Aufruf ändert nichts.");
     }
 

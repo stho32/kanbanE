@@ -13,7 +13,7 @@ internal static class Bewegungsendpunkt
     public static void Bilde(IEndpointRouteBuilder app, KarteBewegen bewegen)
     {
         Func<HttpContext, string, Task<IResult>> handler = (kontext, slug) => BewegeAsync(kontext, slug, bewegen);
-        app.MapPost(Pfadfeld.Bewegungsroute, handler).Beschreibe("Bewegt eine Karte innerhalb eines bearbeitbaren Boards an ihren Zielplatz.")
+        app.MapPost(Pfadfeld.Bewegungsroute, handler).AuchMitKey().Beschreibe("Bewegt eine Karte innerhalb eines bearbeitbaren Boards an ihren Zielplatz.")
             .BeschreibeKoerper<Bewegungseingabe>().Produces<Bewegungsantwort>()
             .Fehler(400, "anfrage.ungueltig | aufgabe.ungueltig | spalte.ungueltig | index.ungueltig")
             .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden | aufgabe.nicht-gefunden")

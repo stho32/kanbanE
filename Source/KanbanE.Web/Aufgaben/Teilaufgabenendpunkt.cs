@@ -9,7 +9,7 @@ using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Dünner Adapter (A00099): nur mit Sitzung (kein .AuchMitKey() bis I0031, kein .AuchBeiPasswortpflicht()); beide Kennungen kommen aus den
+// Dünner Adapter (A00099): mit Sitzung oder Key (I0031, kein .AuchBeiPasswortpflicht()); beide Kennungen kommen aus den
 // Routenwerten (einmal dekodiert) und werden streng geprüft, nie ein zweites Mal dekodiert (Angriffsmatrix I0104 E2). Reihenfolge nach E1:
 // Aufgabenform vor Teilaufgabenform vor Inhaltstyp vor Größe vor Form, alles vor der Datenbank. Drei Wege entfernen und stellen wieder her (I0198): `DELETE …/{id}`
 // (ohne Körper, der Stand freiwillig in der Adresse), `POST …/entfernen` und `POST …/wiederherstellen` (Listen bis 100). Das Protokoll nennt Aufgabe,
@@ -34,7 +34,7 @@ internal static class Teilaufgabenendpunkt
     {
         Func<HttpContext, string, Task<IResult>> lege = (kontext, guid) => LegeAnAsync(kontext, guid, anlegen);
         Func<HttpContext, string, string, Task<IResult>> aendere = (kontext, guid, id) => AendereAsync(kontext, guid, id, aendern);
-        app.MapPost(Pfad, lege)
+        app.MapPost(Pfad, lege).AuchMitKey()
             .Beschreibe("Hängt eine offene Teilaufgabe (eine Zeile, 1 bis 500 Zeichen) ans Ende einer Aufgabe; höchstens 100 je Aufgabe. Mit id (GUID) "
                 + "ist die Anlage wiederholbar: dieselbe Kennung mit demselben Text antwortet 200 ohne Änderung. Der Stand der Aufgabe bleibt.")
             .BeschreibeKoerper<Teilaufgabenanlageeingabe>().Produces<Teilaufgabenantwort>(StatusCodes.Status201Created)
@@ -44,7 +44,7 @@ internal static class Teilaufgabenendpunkt
         Func<HttpContext, string, string, Task<IResult>> entferneEine = (kontext, guid, id) => EntferneEineAsync(kontext, guid, id, entfernen);
         Func<HttpContext, string, Task<IResult>> entferneMenge = (kontext, guid) => EntferneMengeAsync(kontext, guid, entfernen);
         Func<HttpContext, string, Task<IResult>> stelleWiederHer = (kontext, guid) => StelleWiederHerAsync(kontext, guid, wiederherstellen);
-        app.MapPatch(ElementPfad, aendere)
+        app.MapPatch(ElementPfad, aendere).AuchMitKey()
             .Beschreibe("Ändert Text, Haken oder Stelle einer Teilaufgabe: nach ist die Kennung der Teilaufgabe, hinter der sie stehen soll, null heißt an "
                 + "den Anfang. Ein fehlendes Feld bleibt; mit version nur, solange der Stand der Teilaufgabe gilt. Der Stand der Aufgabe bleibt.")
             .BeschreibeKoerper<Teilaufgabenaenderungseingabe>().Produces<Teilaufgabenantwort>()
@@ -52,21 +52,21 @@ internal static class Teilaufgabenendpunkt
                 + "| nach.ungueltig | nach.unbekannt | version.ungueltig")
             .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden")
             .Fehler(409, "teilaufgabe.veraltet").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapDelete(ElementPfad, entferneEine)
+        app.MapDelete(ElementPfad, entferneEine).AuchMitKey()
             .Beschreibe("Entfernt eine Teilaufgabe der Aufgabe; kein Körper. Mit der Adresse ?version=n nur, solange der Stand der Teilaufgabe n gilt, ohne entfernt es "
                 + "den heutigen Stand. Die Historie nennt den Text; wiederherstellen bringt dieselbe Kennung zurück. Der Stand der Aufgabe bleibt.")
             .Abfragezahl("version", "Stand der Teilaufgabe, wie gelesen (ganze Zahl ab 1); fehlt der Schlüssel, wird ohne Stand geprüft.")
             .Produces<Teilaufgabenentferntantwort>()
             .Fehler(400, "aufgabe.ungueltig | teilaufgabe.kennung-ungueltig | version.ungueltig")
             .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden").Fehler(409, "teilaufgabe.veraltet");
-        app.MapPost(EntfernenPfad, entferneMenge)
+        app.MapPost(EntfernenPfad, entferneMenge).AuchMitKey()
             .Beschreibe("Entfernt 1 bis 100 Teilaufgaben der Aufgabe in einer Anfrage, alles oder nichts: jede Kennung muss der Aufgabe gehören (sonst 404), jeder genannte "
                 + "Stand muss gelten (sonst 409). Die Antwort nennt die Entfernten in der Reihenfolge der Aufgabe. Eine Meldung je Board, der Stand der Aufgabe bleibt.")
             .BeschreibeKoerper<Teilaufgabenentfernungseingabe>().Produces<Teilaufgabenentferntantwort>()
             .Fehler(400, "aufgabe.ungueltig | anfrage.ungueltig | teilaufgabe.kennung-ungueltig | version.ungueltig")
             .Fehler(403, "recht.fehlt").Fehler(404, "aufgabe.nicht-gefunden | teilaufgabe.nicht-gefunden")
             .Fehler(409, "teilaufgabe.veraltet").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");
-        app.MapPost(WiederherstellenPfad, stelleWiederHer)
+        app.MapPost(WiederherstellenPfad, stelleWiederHer).AuchMitKey()
             .Beschreibe("Stellt 1 bis 100 entfernte Teilaufgaben aus der Historie dieser Aufgabe unter derselben Kennung mit Text und Haken wieder her, an der alten Stelle "
                 + "(sonst am Ende), im Stand der Entfernung plus 1. Eine Kennung, die an der Aufgabe steht, bleibt unverändert. Alles oder nichts; die Antwort nennt alle "
                 + "genannten Teilaufgaben in der Reihenfolge der Aufgabe. Eine Teilaufgabe, die als Aufgabe ausgegliedert wurde, ist nicht wiederherstellbar (409).")

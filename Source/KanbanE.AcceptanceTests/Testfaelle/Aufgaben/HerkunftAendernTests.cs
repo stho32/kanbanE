@@ -234,7 +234,7 @@ public sealed class HerkunftAendernTests
         var weg = AufgabeLesen.Herkunftsweg(fall.Login, "kd:I0007");
 
         var ohneSitzung = await fall.WennHerkunftGesetztWirdAsync(null, fall.Login, "kd:I0007");
-        var mitKey = await fall.WennHerkunftGesetztWirdAsync(null, fall.Login, "kd:I0007", "Authorization: " + key);
+        var mitKey = await fall.WennHerkunftGerufenWirdAsync("PUT", null, $"{AufgabeLesen.Pfadanfang}abc/herkunft/kd:I0007", ["Authorization: " + key]);
         var fremdeHerkunft = await fall.WennHerkunftGesetztWirdAsync(mi, fall.Login, "kd:I0007", "Origin: https://boese.example");
         var querSeitig = await fall.WennHerkunftEntferntWirdAsync(mi, fall.Login, "kd:I0007", "Sec-Fetch-Site: cross-site");
         var abc = await fall.WennHerkunftGerufenWirdAsync("PUT", mi, $"{AufgabeLesen.Pfadanfang}abc/herkunft/kd:I0007");
@@ -267,7 +267,7 @@ public sealed class HerkunftAendernTests
         }
 
         AufgabeLesen.DannWurdeRohAbgewiesen(ohneSitzung, 401, "anmeldung.erforderlich");
-        AufgabeLesen.DannWurdeRohAbgewiesen(mitKey, 403, "anmeldung.sitzung-erforderlich");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(mitKey, abc, "I0031: der Key kommt durch die Tür, die Kennungsform weist ab wie bei der Sitzung");
         Assert.That((fremdeHerkunft.Status, AufgabeLesen.Text(fremdeHerkunft)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));
         Assert.That((querSeitig.Status, AufgabeLesen.Text(querSeitig)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));
         AufgabeLesen.DannWurdeRohAbgewiesen(abc, 400, "aufgabe.ungueltig");

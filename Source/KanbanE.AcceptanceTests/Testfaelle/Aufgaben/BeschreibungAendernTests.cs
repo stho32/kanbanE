@@ -180,7 +180,7 @@ public sealed class BeschreibungAendernTests
         }
 
         var ohneSitzung = await fall.WennGeaendertWirdAsync(null, "abc", gueltig);
-        var mitKey = await fall.WennGeaendertWirdAsync(null, fall.Login.ToString(), gueltig, autorisierung: key);
+        var mitKey = await fall.WennGeaendertWirdAsync(null, "abc", gueltig, autorisierung: key);
         var fremdeHerkunft = await fall.WennGeaendertWirdAsync(mi, fall.Login.ToString(), gueltig, herkunft: "https://boese.example");
         var querSeitig = await fall.WennGeaendertWirdAsync(mi, fall.Login.ToString(), gueltig,
             zusatzkoepfe: [new("Sec-Fetch-Site", "cross-site")]);
@@ -199,7 +199,7 @@ public sealed class BeschreibungAendernTests
         }
 
         AufgabeLesen.DannWurdeAbgewiesen(ohneSitzung, 401, "anmeldung.erforderlich");
-        AufgabeLesen.DannWurdeAbgewiesen(mitKey, 403, "anmeldung.sitzung-erforderlich");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(mitKey, abc, "I0031: der Key kommt durch die Tür, die Kennungsform weist ab wie bei der Sitzung");
         // Die Herkunftsprüfung antwortet global vor dem Weg (Bestand) und setzt kein no-store: nur Status und Code.
         AufgabeAnlegen.DannWurdeAbgewiesen(fremdeHerkunft, 403, "herkunft.unzulaessig");
         AufgabeAnlegen.DannWurdeAbgewiesen(querSeitig, 403, "herkunft.unzulaessig");

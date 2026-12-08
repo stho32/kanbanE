@@ -232,8 +232,10 @@ public sealed class TeilaufgabenUeberDieApiTests
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeGeaendertWirdAsync(mi, fall.Gehalt.ToString(), g, "{\"erledigt\":true}", zusatzkoepfe: alsSuperadmin), 404, "aufgabe.nicht-gefunden");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeAngelegtWirdAsync(jb, rechnung, "{\"text\":\"x\"}", zusatzkoepfe: alsSuperadmin), 403, "recht.fehlt");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennTeilaufgabeAngelegtWirdAsync(null, fall.Rechnung, "x"), 401, "anmeldung.erforderlich");
-        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeGeaendertWirdAsync(null, rechnung, a, "{}", autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
-        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeAngelegtWirdAsync(null, rechnung, "{\"text\":\"x\"}", autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennRohTeilaufgabeGeaendertWirdAsync(null, rechnung, a, "{}", autorisierung: key),
+            await fall.WennRohTeilaufgabeGeaendertWirdAsync(mi, rechnung, a, "{}"), "I0031: Teilaufgabe ändern ohne Feld, Key wie Sitzung");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennRohTeilaufgabeAngelegtWirdAsync(null, rechnung, "{", autorisierung: key),
+            await fall.WennRohTeilaufgabeAngelegtWirdAsync(mi, rechnung, "{"), "I0031: Teilaufgabe anlegen mit kaputtem Körper, Key wie Sitzung");
         var pflicht = await fall.GegebenJbStehtUnterPasswortpflichtAsync();
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennTeilaufgabeAngelegtWirdAsync(pflicht, fall.Rechnung, "x"), 403, "passwort.wechsel-erforderlich");
         foreach (var herkunft in new[] { "https://boese.example", "null" })

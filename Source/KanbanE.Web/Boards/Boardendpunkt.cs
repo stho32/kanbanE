@@ -14,7 +14,7 @@ internal static class Boardendpunkt
     public static void Bilde(IEndpointRouteBuilder app, BoardAnlegen boardAnlegen)
     {
         Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, boardAnlegen);
-        app.MapPost(Pfad, handler).Beschreibe("Legt ein Board mit eigenen Spalten und eigenem Nummernkreis an.")
+        app.MapPost(Pfad, handler).AuchMitKey().Beschreibe("Legt ein Board mit eigenen Spalten und eigenem Nummernkreis an.")
             .BeschreibeKoerper<Boardeingabe>().Produces<Boardantwort>(201).Produces<Adresskonflikt>(409)
             .Fehler(400, "anfrage.ungueltig | board.titel-leer | board.titel-zu-lang | board.titel-ohne-adresse | board.titel-ungueltig")
             .Fehler(409, "board.adresse-vergeben").Fehler(413, "anfrage.zu-gross").Fehler(415, "anfrage.kein-json");

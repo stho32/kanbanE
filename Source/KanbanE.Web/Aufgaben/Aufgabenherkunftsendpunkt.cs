@@ -9,7 +9,7 @@ using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Dünner Adapter (A00099, B0540): nur mit Sitzung (kein .AuchMitKey() bis I0031, kein .AuchBeiPasswortpflicht()). Kennung und Element
+// Dünner Adapter (A00099, B0540): mit Sitzung oder Key (I0031, kein .AuchBeiPasswortpflicht()). Kennung und Element
 // kommen aus dem rohen Request-Target, nie aus dem Routenwert (Angriffsmatrix I0108 E2); Reihenfolge nach E1: Kennungsform vor Körper vor
 // Element, alles vor der Datenbank. Kein Körper an diesen Wegen. Das Protokoll nennt Aufgabe, Anwendung per Id, Richtung, Stand und
 // Länge, nie den Verweis (Leitplanke 11).
@@ -23,8 +23,8 @@ internal static class Aufgabenherkunftsendpunkt
     {
         Func<HttpContext, Task<IResult>> setze = kontext => AendereAsync(kontext, aendern, Aufgabenherkunftsrichtung.Setzen);
         Func<HttpContext, Task<IResult>> entferne = kontext => AendereAsync(kontext, aendern, Aufgabenherkunftsrichtung.Entfernen);
-        Beschreibe(app.MapPut(Pfad, setze), "Setzt eine Herkunft {kürzel}:{verweis} an einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
-        Beschreibe(app.MapDelete(Pfad, entferne), "Entfernt eine Herkunft {kürzel}:{verweis} von einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
+        Beschreibe(app.MapPut(Pfad, setze).AuchMitKey(), "Setzt eine Herkunft {kürzel}:{verweis} an einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
+        Beschreibe(app.MapDelete(Pfad, entferne).AuchMitKey(), "Entfernt eine Herkunft {kürzel}:{verweis} von einer Aufgabe; wiederholbar, ein wiederholter Aufruf ändert nichts.");
     }
 
     private static void Beschreibe(RouteHandlerBuilder weg, string text)

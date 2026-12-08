@@ -223,7 +223,15 @@ internal sealed partial class EigeneKeys(
             "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte",
             // I0031 F0046: die sechs Lesewege der Boards und Aufgaben (R00103 K3).
             "GET /api/boards", "GET /api/boards/{slug}", "GET /api/boards/{slug}/spalten/{id:int}/karten", "GET /api/boards/{slug}/info",
-            "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare"
+            "GET /api/aufgaben/{guid}", "GET /api/aufgaben/{guid}/kommentare",
+            // I0031 F0047: die 19 Schreibwege (R00103 K13).
+            "POST /api/boards", "POST /api/boards/{slug}/bewegen", "PUT /api/boards/{slug}/info", "POST /api/aufgaben", "PATCH /api/aufgaben/{guid}",
+            "PUT /api/aufgaben/{guid}/herkunft/{element}", "DELETE /api/aufgaben/{guid}/herkunft/{element}", "PUT /api/aufgaben/{guid}/signale/{schluessel}",
+            "DELETE /api/aufgaben/{guid}/signale/{schluessel}", "PUT /api/aufgaben/{guid}/zustaendige/{kuerzel}",
+            "DELETE /api/aufgaben/{guid}/zustaendige/{kuerzel}", "POST /api/aufgaben/{guid}/kommentare", "POST /api/aufgaben/{guid}/teilaufgaben",
+            "PATCH /api/aufgaben/{guid}/teilaufgaben/{id}", "DELETE /api/aufgaben/{guid}/teilaufgaben/{id}",
+            "POST /api/aufgaben/{guid}/teilaufgaben/entfernen", "POST /api/aufgaben/{guid}/teilaufgaben/wiederherstellen",
+            "POST /api/aufgaben/{guid}/teilaufgaben/{id}/ausgliedern", "POST /api/personen"
         }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);

@@ -16,6 +16,9 @@ public sealed class FuellzeichenFelderTests
 {
     private static readonly ImmutableArray<string> NurFuellzeichen = ["\u3164", "\u2800", "\uFFA0", "\u115F\u1160", "\u1160", "\u3164\u3164"];
 
+    private static readonly ImmutableArray<string> KeyWege =
+        ["E1 Person", "E4 Boardtitel", "E5 Aufgabentitel neu", "E5 Aufgabentitel ändern", "E6 Label"];
+
     private sealed record Weg(string Name, string Akteur, string Methode, Func<Guid, string> Pfad, Func<string, string> Koerper, string Code);
 
     private static Weg[] Wege() =>
@@ -306,7 +309,7 @@ public sealed class FuellzeichenFelderTests
     }
 
     [Test]
-    public async Task F5_Wenn_ein_Key_an_einem_Schreibweg_mit_einzeiligem_Feld_Fuellzeichen_sendet_dann_403_sitzung_erforderlich_nie_400_und_nie_2xx()
+    public async Task F5_Wenn_ein_Key_an_einem_Schreibweg_mit_einzeiligem_Feld_Fuellzeichen_sendet_dann_gilt_der_Code_des_Felds_an_Key_Wegen_und_403_an_Sitzungswegen()
     {
         await using var fall = await GegebenMitProbeeintraegenAsync();
         var aufgabe = await fall.AufgabeEinsAsync();
@@ -318,6 +321,13 @@ public sealed class FuellzeichenFelderTests
         foreach (var weg in Wege())
         {
             var antwort = await fall.SendeAsync(null, weg.Methode, weg.Pfad(aufgabe), weg.Koerper("\u3164"), bearer);
+            if (KeyWege.Contains(weg.Name))
+            {
+                // I0031: Person, Board und Aufgabe nehmen den Key an; die Füllzeichen weist die Feldregel ab wie mit der Sitzung.
+                DannAbgewiesen(antwort, 400, weg.Code, $"{weg.Name} mit Key");
+                continue;
+            }
+
             DannAbgewiesen(antwort, 403, "anmeldung.sitzung-erforderlich", $"{weg.Name} mit Key");
         }
 

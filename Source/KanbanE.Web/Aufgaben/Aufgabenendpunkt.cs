@@ -22,7 +22,7 @@ internal static class Aufgabenendpunkt
     public static void Bilde(IEndpointRouteBuilder app, AufgabeAnlegen aufgabeAnlegen)
     {
         Func<HttpContext, Task<IResult>> handler = kontext => LegeAnAsync(kontext, aufgabeAnlegen);
-        app.MapPost(Pfad, handler).Beschreibe("Legt eine Aufgabe in einem bearbeitbaren Board an.")
+        app.MapPost(Pfad, handler).AuchMitKey().Beschreibe("Legt eine Aufgabe in einem bearbeitbaren Board an.")
             .BeschreibeKoerper<Aufgabeneingabe>().Produces<Aufgabenantwort>(201)
             .Fehler(400, "anfrage.ungueltig | titel.ungueltig | board.fehlt | spalte.ungueltig | zustaendige.ungueltig | zustaendige.unbekannt | zustaendige.stillgelegt")
             .Fehler(403, "recht.fehlt").Fehler(404, "board.nicht-gefunden")

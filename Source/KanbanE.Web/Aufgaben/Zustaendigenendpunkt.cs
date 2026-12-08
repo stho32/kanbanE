@@ -9,7 +9,7 @@ using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Dünner Adapter (A00099, B0942): nur mit Sitzung (kein .AuchMitKey() bis I0031, kein .AuchBeiPasswortpflicht()). Kennung und Kürzel
+// Dünner Adapter (A00099, B0942): mit Sitzung oder Key (I0031, kein .AuchBeiPasswortpflicht()). Kennung und Kürzel
 // kommen aus den Werten derselben Route, die Kestrel genau einmal dekodiert hat — kein zweites Dekodieren (Angriffsmatrix I0106 P1, P7).
 // Reihenfolge nach E1: Kennungsform vor Kürzelform vor Körper vor Interactor, alles vor der Datenbank — die Form hängt nicht von der
 // Aufgabe ab und verrät nichts. Kein Körper an diesen Wegen. Das Protokoll nennt Aufgabe, Person per Id, Richtung und Stand, nie Name
@@ -26,8 +26,8 @@ internal static class Zustaendigenendpunkt
             AendereAsync(kontext, guid, kuerzel, aendern, Zustaendigenrichtung.Setzen);
         Func<HttpContext, string, string, Task<IResult>> entferne = (kontext, guid, kuerzel) =>
             AendereAsync(kontext, guid, kuerzel, aendern, Zustaendigenrichtung.Entfernen);
-        Beschreibe(app.MapPut(Pfad, setze), "Macht eine Person an einer Aufgabe zuständig; wiederholbar, ein wiederholter Aufruf ändert nichts.");
-        Beschreibe(app.MapDelete(Pfad, entferne),
+        Beschreibe(app.MapPut(Pfad, setze).AuchMitKey(), "Macht eine Person an einer Aufgabe zuständig; wiederholbar, ein wiederholter Aufruf ändert nichts.");
+        Beschreibe(app.MapDelete(Pfad, entferne).AuchMitKey(),
             "Entfernt eine Person von den Zuständigen einer Aufgabe, auch eine stillgelegte und die letzte; wiederholbar, ein wiederholter Aufruf ändert nichts.");
     }
 

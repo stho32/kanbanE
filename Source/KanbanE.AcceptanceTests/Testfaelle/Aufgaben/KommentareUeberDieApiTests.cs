@@ -193,8 +193,10 @@ public sealed class KommentareUeberDieApiTests
         var bestand = await fall.KommentarbestandVonAsync(fall.Login);
         var einMiB = new string('a', 1024 * 1024);
 
-        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohKommentiertWirdAsync(null, login, "{\"text\":\"x\"}", autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
-        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennKommentareGelesenWerdenAsync(null, login, autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennRohKommentiertWirdAsync(null, login, "{", autorisierung: key),
+            await fall.WennRohKommentiertWirdAsync(mi, login, "{"), "I0031: kaputter Körper mit Key wie mit der Sitzung");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennKommentareGelesenWerdenAsync(null, login, autorisierung: key),
+            await fall.WennKommentareGelesenWerdenAsync(mi, login), "I0031: Kommentare lesen mit Key wie mit der Sitzung");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennKommentiertWirdAsync(pflicht, fall.Login, "x"), 403, "passwort.wechsel-erforderlich");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohKommentiertWirdAsync(null, "abc", einMiB), 401, "anmeldung.erforderlich");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohKommentiertWirdAsync(mi, "abc", einMiB), 400, "aufgabe.ungueltig");

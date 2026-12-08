@@ -247,7 +247,8 @@ public sealed class SignaleUeberDieApiTests
             await fall.WennSignalGesetztWirdAsync(null, fall.Login, "fragen"), await fall.WennSignalZurueckgenommenWirdAsync(null, Guid.NewGuid(), "Fragen"),
             await fall.WennHerkunftGerufenWirdAsync("PUT", null, $"{AufgabeLesen.Pfadanfang}abc/signale/%FF", ["Content-Type: text/plain"], "x")
         };
-        var mitKey = await fall.WennSignalGesetztWirdAsync(null, fall.Login, "fragen", "Authorization: " + key);
+        var mitKey = await fall.WennHerkunftGerufenWirdAsync("PUT", null, $"{AufgabeLesen.Pfadanfang}abc/signale/Fragen",
+            ["Content-Type: text/plain", "Authorization: " + key], "x");
         var fremdeHerkunft = new[]
         {
             await fall.WennSignalGesetztWirdAsync(mi, fall.Login, "fragen", "Origin: https://boese.example"),
@@ -278,7 +279,7 @@ public sealed class SignaleUeberDieApiTests
             AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 401, "anmeldung.erforderlich");
         }
 
-        AufgabeLesen.DannWurdeRohAbgewiesen(mitKey, 403, "anmeldung.sitzung-erforderlich");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(mitKey, abc, "I0031: der Key kommt durch die Tür, die Kennungsform weist ab wie bei der Sitzung");
         foreach (var antwort in fremdeHerkunft)
         {
             Assert.That((antwort.Status, AufgabeLesen.Text(antwort)), Is.EqualTo((403, "{\"fehler\":\"herkunft.unzulaessig\"}")));

@@ -231,9 +231,12 @@ public sealed class TeilaufgabenEntfernenUeberDieApiTests
 
         // ohne Sitzung 401, mit Key 403, fremde Herkunft 403 (auch am DELETE), alle vor der Kennung
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeEntferntWirdAsync(null, rechnung, b), 401, "anmeldung.erforderlich");
-        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeEntferntWirdAsync(null, rechnung, b, autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
-        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabenEntferntWerdenAsync(null, rechnung, "{}", autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
-        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabenWiederhergestelltWerdenAsync(null, rechnung, "{}", autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennRohTeilaufgabeEntferntWirdAsync(null, rechnung, g, autorisierung: key),
+            await fall.WennRohTeilaufgabeEntferntWirdAsync(mi, rechnung, g), "I0031: fremde Kennung entfernen, Key wie Sitzung");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennRohTeilaufgabenEntferntWerdenAsync(null, rechnung, "{}", autorisierung: key),
+            await fall.WennRohTeilaufgabenEntferntWerdenAsync(mi, rechnung, "{}"), "I0031: Menge entfernen ohne Kennung, Key wie Sitzung");
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennRohTeilaufgabenWiederhergestelltWerdenAsync(null, rechnung, "{}", autorisierung: key),
+            await fall.WennRohTeilaufgabenWiederhergestelltWerdenAsync(mi, rechnung, "{}"), "I0031: Menge wiederherstellen ohne Kennung, Key wie Sitzung");
         foreach (var herkunft in new[] { "https://boese.example", "null" })
         {
             var fremd = new[]

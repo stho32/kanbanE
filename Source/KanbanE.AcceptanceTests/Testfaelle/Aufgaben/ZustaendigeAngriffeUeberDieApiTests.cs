@@ -29,8 +29,12 @@ public sealed class ZustaendigeAngriffeUeberDieApiTests
         };
         var mitKey = new[]
         {
-            await fall.WennZustaendigeGesetztWirdAsync(null, fall.Login, "entw", "Authorization: " + key),
+            await fall.WennZustaendigeGesetztWirdAsync(null, fall.Login, "%FF", "Authorization: " + key),
             await fall.WennZustaendigeEntferntWirdAsync(null, Guid.NewGuid(), "MI", "Authorization: " + key)
+        };
+        var mitSitzungVerglichen = new[]
+        {
+            await fall.WennZustaendigeGesetztWirdAsync(mi, fall.Login, "%FF"), await fall.WennZustaendigeEntferntWirdAsync(mi, Guid.NewGuid(), "MI")
         };
         var unterPflicht = new[]
         {
@@ -78,9 +82,9 @@ public sealed class ZustaendigeAngriffeUeberDieApiTests
         }
 
         Assert.That(ohneSitzung.Select(antwort => AufgabeLesen.Text(antwort)).Distinct().Count(), Is.EqualTo(1), "byte-gleich über alle Varianten");
-        foreach (var antwort in mitKey)
+        for (var index = 0; index < mitKey.Length; index++)
         {
-            AufgabeLesen.DannWurdeRohAbgewiesen(antwort, 403, "anmeldung.sitzung-erforderlich");
+            AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(mitKey[index], mitSitzungVerglichen[index], "I0031: der Key kommt durch die Tür, die Abweisung wie bei der Sitzung");
         }
 
         foreach (var antwort in unterPflicht)

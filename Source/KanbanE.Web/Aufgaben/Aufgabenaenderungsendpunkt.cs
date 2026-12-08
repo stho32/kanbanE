@@ -10,7 +10,7 @@ using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Dünner Adapter (A00099): nur mit Sitzung (kein .AuchMitKey() bis I0031, kein .AuchBeiPasswortpflicht()); Reihenfolge nach E1 der
+// Dünner Adapter (A00099): mit Sitzung oder Key (I0031, kein .AuchBeiPasswortpflicht()); Reihenfolge nach E1 der
 // Angriffsmatrix I0102: Kennungsform vor Inhaltstyp vor Größe vor Form, alles vor der Datenbank. Das Protokoll nennt Aufgabe, Feld,
 // Stand und Länge, nie den Text.
 internal static class Aufgabenaenderungsendpunkt
@@ -23,7 +23,7 @@ internal static class Aufgabenaenderungsendpunkt
     public static void Bilde(IEndpointRouteBuilder app, AufgabeAendern aendern)
     {
         Func<HttpContext, string, Task<IResult>> aendereAufgabe = (kontext, guid) => AendereAsync(kontext, guid, aendern);
-        app.MapPatch(Pfad, aendereAufgabe)
+        app.MapPatch(Pfad, aendereAufgabe).AuchMitKey()
             .Beschreibe("Ändert Beschreibung, Titel, Klasse (Schlüssel), Labels und Fälligkeit (JJJJ-MM-TT) einer Aufgabe in einem Zug; mit version "
                 + "nur, solange der Stand gilt. Ein fehlendes Feld bleibt, null entfernt Klasse, Labels und Fälligkeit.")
             .BeschreibeKoerper<Aenderungseingabe>().Produces<Aufgabenleseantwort>()

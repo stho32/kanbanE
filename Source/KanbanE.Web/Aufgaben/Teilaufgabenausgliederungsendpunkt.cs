@@ -8,7 +8,7 @@ using Serilog;
 
 namespace KanbanE.Web.Aufgaben;
 
-// Dünner Adapter (A00104, ADR-0056): nur mit Sitzung (kein .AuchMitKey() bis I0031, kein .AuchBeiPasswortpflicht()); beide Kennungen kommen aus den Routenwerten
+// Dünner Adapter (A00104, ADR-0056): mit Sitzung oder Key (I0031, kein .AuchBeiPasswortpflicht()); beide Kennungen kommen aus den Routenwerten
 // (einmal dekodiert) und werden streng geprüft. Reihenfolge wie an den Teilaufgabenwegen: Aufgabenform vor Teilaufgabenform vor Inhaltstyp vor Größe vor
 // Unicode vor Form, alles vor der Datenbank; die Körpergrenze ist 1 KiB (er trägt nur Slug, Stand und Spalte). Das Protokoll nennt Kennungen, nie Text, Titel
 // oder den gesendeten Slug (Leitplanke 11; Angriffsmatrix I0229 H6).
@@ -21,7 +21,7 @@ internal static class Teilaufgabenausgliederungsendpunkt
     public static void Bilde(IEndpointRouteBuilder app, TeilaufgabeAusgliedern ausgliedern)
     {
         Func<HttpContext, string, string, Task<IResult>> handler = (kontext, guid, id) => AusgliederAsync(kontext, guid, id, ausgliedern);
-        app.MapPost(Pfad, handler)
+        app.MapPost(Pfad, handler).AuchMitKey()
             .Beschreibe("Gliedert eine Teilaufgabe als eigene Aufgabe auf einem Board der Aufgabe aus: der Text wird Titel (über 200 Zeichen gekürzt, der volle Text wird "
                 + "Beschreibung), Klasse und Labels kommen von der Quelle, sonst nichts; die neue Aufgabe steht oben in der ersten oder der gewählten Spalte. Die Teilaufgabe "
                 + "verschwindet, ihre Historie nennt die neue Aufgabe. Version ist Pflicht (der Weg ist nicht umkehrbar), ein Wiederholen nach Erfolg ergibt 404. Alles oder nichts.")

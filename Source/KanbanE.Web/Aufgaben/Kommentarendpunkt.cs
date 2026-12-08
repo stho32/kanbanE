@@ -24,7 +24,7 @@ internal static class Kommentarendpunkt
     {
         Func<HttpContext, string, Task<IResult>> haengeAn = (kontext, guid) => HaengeAnAsync(kontext, guid, kommentieren);
         Func<HttpContext, string, Task<IResult>> liesSeite = (kontext, guid) => LiesAsync(kontext, guid, lesen);
-        app.MapPost(Pfad, haengeAn)
+        app.MapPost(Pfad, haengeAn).AuchMitKey()
             .Beschreibe("Hängt einen Kommentar (Markdown, höchstens 20 000 Zeichen, nicht nur Leerraum) an eine Aufgabe; Person und Zeitpunkt kommen "
                 + "aus Sitzung und Server. Ein Kommentar ändert den Stand der Aufgabe nicht und lässt sich weder ändern noch löschen.")
             .BeschreibeKoerper<Kommentareingabe>().Produces<Kommentarantwort>(StatusCodes.Status201Created)

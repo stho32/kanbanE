@@ -223,7 +223,9 @@ public sealed class TeilaufgabeAusgliedernUeberDieApiTests
 
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeAusgegliedertWirdAsync(null, rechnung, b, koerper), 401, "anmeldung.erforderlich");
         AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeAusgegliedertWirdAsync("kaputt=1", rechnung, b, koerper), 401, "anmeldung.erforderlich");
-        AufgabeLesen.DannWurdeAbgewiesen(await fall.WennRohTeilaufgabeAusgegliedertWirdAsync(null, rechnung, b, koerper, autorisierung: key), 403, "anmeldung.sitzung-erforderlich");
+        var unbekannteTeilaufgabe = Guid.NewGuid().ToString();
+        AufgabeLesen.DannAntwortetDerKeyWieDieSitzung(await fall.WennRohTeilaufgabeAusgegliedertWirdAsync(null, rechnung, unbekannteTeilaufgabe, koerper, autorisierung: key),
+            await fall.WennRohTeilaufgabeAusgegliedertWirdAsync(mi, rechnung, unbekannteTeilaufgabe, koerper), "I0031: unbekannte Teilaufgabe ausgliedern, Key wie Sitzung");
         foreach (var herkunft in new[] { "https://boese.example", "null", "http://localhost:1" })
         {
             var fremd = await fall.WennRohTeilaufgabeAusgegliedertWirdAsync(mi, rechnung, b, koerper, herkunft: herkunft);

@@ -19,7 +19,7 @@ internal static class BoardInfoEndpunkt
         app.MapGet(Route, (HttpContext kontext, string slug) => LiesAsync(kontext, slug, lesen)).AuchMitKey()
             .Beschreibe("Liest den Info-Text eines sichtbaren Boards mit seiner Version.")
             .Produces<Infostand>().Fehler(404, "board.nicht-gefunden");
-        app.MapPut(Route, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, setzen))
+        app.MapPut(Route, (HttpContext kontext, string slug) => SetzeAsync(kontext, slug, setzen)).AuchMitKey()
             .Beschreibe("Setzt den Info-Text eines bearbeitbaren Boards. Ein unveränderter Text behält seinen bisherigen Stand.")
             .BeschreibeKoerper<Infoeingabe>().Produces<Infostand>()
             .Fehler(400, "anfrage.ungueltig | info.text-ungueltig | info.text-zu-lang | info.version-ungueltig")
