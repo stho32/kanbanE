@@ -107,6 +107,74 @@ public sealed class ApiKeyRepositoryTests
         Assert.That(gefunden?.IstWiderrufen, Is.True);
     }
 
+    [Test]
+    public async Task Wenn_die_Nutzung_erneut_vermerkt_wird_dann_zaehlen_nur_eine_neue_Minute_oder_eine_andere_Person()
+    {
+        await using var datenbank = await MitSuperadminAsync();
+        var (repository, id) = await RepositoryMitBenutzerAsync(datenbank);
+        var factory = Key("factory");
+        var sensor = Key("sensor");
+        await repository.LegeAnAsync(id, factory.Eintrag, factory.Hash, Ct);
+        await repository.LegeAnAsync(id, sensor.Eintrag, sensor.Hash, Ct);
+        var person = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT PersonId FROM dbo.Benutzer;");
+        await Datenbank.FuehreAusAsync(datenbank.Verbindungszeichenfolge, """
+            INSERT INTO dbo.Person (Kuerzel, Name, Art, AngelegtAm)
+                 VALUES (N'agent', N'Agent', 2, SYSDATETIMEOFFSET());
+            """);
+        var agent = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT Id FROM dbo.Person WHERE Kuerzel = N'agent';");
+        var minute = Jetzt.AddMinutes(34);
+        var spaeter = minute.AddMinutes(1);
+        var keyId = factory.Eintrag.Id;
+        var schreibungen = new[]
+        {
+            await repository.VermerkeNutzungAsync(keyId, minute, person, Ct),
+            await repository.VermerkeNutzungAsync(keyId, minute, person, Ct),
+            await repository.VermerkeNutzungAsync(keyId, spaeter, person, Ct),
+            await repository.VermerkeNutzungAsync(keyId, minute, agent, Ct),
+            await repository.VermerkeNutzungAsync(keyId, spaeter, agent, Ct)
+        };
+        Assert.That(schreibungen, Is.EqualTo(new[] { 1, 0, 1, 0, 1 }));
+        Assert.That(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, """
+            SELECT ZuletztBenutztAm FROM dbo.ApiKey WHERE Name = N'factory';
+            """), Is.EqualTo(spaeter));
+        Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, """
+            SELECT ZuletztAlsPersonId FROM dbo.ApiKey WHERE Name = N'factory';
+            """), Is.EqualTo(agent));
+        Assert.That(await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, """
+            SELECT COUNT(*) FROM dbo.ApiKey WHERE ZuletztBenutztAm IS NOT NULL;
+            """), Is.EqualTo(1), "Der Nachbar-Key bleibt unbenutzt.");
+    }
+
+    [Test]
+    public async Task Wenn_zwanzig_Vermerke_in_derselben_Minute_schreiben_dann_aendert_sich_genau_eine_Zeile()
+    {
+        await using var datenbank = await MitSuperadminAsync();
+        var (repository, id) = await RepositoryMitBenutzerAsync(datenbank);
+        var factory = Key("factory");
+        await repository.LegeAnAsync(id, factory.Eintrag, factory.Hash, Ct);
+        var person = await Datenbank.ZaehleAsync(datenbank.Verbindungszeichenfolge, "SELECT PersonId FROM dbo.Benutzer;");
+        var beginn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var minute = Jetzt.AddMinutes(36);
+        var laeufe = Enumerable.Range(0, 20).Select(async _ =>
+        {
+            await beginn.Task;
+            return await repository.VermerkeNutzungAsync(factory.Eintrag.Id, minute, person, Ct);
+        }).ToArray();
+
+        beginn.SetResult();
+        var schreibungen = await Task.WhenAll(laeufe);
+
+        Assert.That(schreibungen.Sum(), Is.EqualTo(1));
+        Assert.That(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, """
+            SELECT ZuletztBenutztAm FROM dbo.ApiKey WHERE Name = N'factory';
+            """), Is.EqualTo(minute));
+        await repository.WiderrufeEinenAsync(id, factory.Eintrag.Id, minute.AddMinutes(1), Ct);
+        Assert.That(await repository.VermerkeNutzungAsync(factory.Eintrag.Id, minute.AddMinutes(2), person, Ct), Is.Zero);
+        Assert.That(await Datenbank.LiesWertAsync(datenbank.Verbindungszeichenfolge, """
+            SELECT ZuletztBenutztAm FROM dbo.ApiKey WHERE Name = N'factory';
+            """), Is.EqualTo(minute));
+    }
+
     private static async Task<Testdatenbank> MitSuperadminAsync()
     {
         var datenbank = await Testdatenbank.AnlegenAsync();

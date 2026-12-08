@@ -5,6 +5,7 @@ namespace KanbanE.BL.Benutzer.Keys;
 
 public sealed class ApiKeyRepository
 {
+    internal const int VermerkfristInSekunden = 2;
     private const int Obergrenze = 20;
 
     private const string SperreBenutzer = """
@@ -52,6 +53,18 @@ public sealed class ApiKeyRepository
            SET WiderrufenAm = @WiderrufenAm
          WHERE BenutzerId   = @BenutzerId
            AND WiderrufenAm IS NULL;
+        """;
+
+    private const string MerkeNutzung = """
+        UPDATE dbo.ApiKey
+           SET ZuletztBenutztAm = @Minute,
+               ZuletztAlsPersonId = @PersonId
+        OUTPUT inserted.Id
+         WHERE KeyId = @KeyId
+           AND WiderrufenAm IS NULL
+           AND (ZuletztBenutztAm IS NULL
+            OR ZuletztBenutztAm < @Minute
+            OR (ZuletztBenutztAm = @Minute AND ZuletztAlsPersonId <> @PersonId));
         """;
 
     private const string WiderrufeEigenenAktiven = """
@@ -111,6 +124,14 @@ public sealed class ApiKeyRepository
         var zeilen = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
             verbindung.LiesAsync(LiesIdentitaet, parameter, AlsKeybenutzer, ct), ct);
         return zeilen.SingleOrDefault();
+    }
+
+    internal async Task<int> VermerkeNutzungAsync(Guid keyId, DateTimeOffset minute, int personId, CancellationToken ct)
+    {
+        Abfrageparameter[] parameter = [new("@KeyId", keyId), new("@Minute", minute), new("@PersonId", personId)];
+        var geaendert = await _zugriff.MitVerbindungAsync(_verbindungszeichenfolge, verbindung =>
+            verbindung.LiesAsync(MerkeNutzung, parameter, leser => leser.GetInt32(0), ct, VermerkfristInSekunden), ct);
+        return geaendert.Count;
     }
 
     // Eigentum steht im WHERE des Statements: kein Lesen vor dem Schreiben, kein Fenster für einen fremden Key (ADR-0062).
