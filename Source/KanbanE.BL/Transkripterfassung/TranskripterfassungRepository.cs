@@ -7,6 +7,22 @@ internal sealed class TranskripterfassungRepository(string verbindungszeichenfol
 {
     private readonly SqlZugriff _zugriff = new();
 
+    internal Task<int> WertKopierenAsync(SqlTransaktion tx, int vorlageId, int boardId, int benutzerId,
+        DateTimeOffset jetzt, CancellationToken ct)
+    {
+        const string sql = """
+            INSERT INTO dbo.BoardTranskriptwert (BoardId, Erfassen, GesetztAm, GesetztVonBenutzerId)
+                 SELECT @BoardId, Erfassen, @Jetzt, @BenutzerId
+                   FROM dbo.BoardTranskriptwert
+                  WHERE BoardId = @VorlageId;
+            """;
+        Abfrageparameter[] parameter =
+        [
+            new("@VorlageId", vorlageId), new("@BoardId", boardId), new("@Jetzt", jetzt), new("@BenutzerId", benutzerId)
+        ];
+        return tx.FuehreAusAsync(sql, parameter, ct);
+    }
+
     internal async Task<Transkriptvorgabestand> LiesVorgabeAsync(CancellationToken ct)
     {
         const string sql = """

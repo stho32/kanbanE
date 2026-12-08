@@ -39,6 +39,29 @@ internal sealed class BoardInfoRepository(string verbindung)
 
     private readonly SqlZugriff _sql = new();
 
+    internal Task<int> KopierenAsync(SqlTransaktion tx, int vorlageId, int boardId, AngemeldeterBenutzer benutzer,
+        DateTimeOffset jetzt, CancellationToken ct)
+    {
+        const string sql = """
+            INSERT INTO dbo.BoardInfo (BoardId, Text, Version, GeaendertAm, GeaendertVonBenutzerId, GeaendertVonPersonId)
+                 SELECT @BoardId, Text, 1, @Jetzt, @BenutzerId, @PersonId
+                   FROM dbo.BoardInfo
+                  WHERE BoardId = @VorlageId;
+            """;
+        object personId = DBNull.Value;
+        if (benutzer.PersonId is int handelnder)
+        {
+            personId = handelnder;
+        }
+
+        Abfrageparameter[] parameter =
+        [
+            new("@VorlageId", vorlageId), new("@BoardId", boardId), new("@Jetzt", jetzt),
+            new("@BenutzerId", benutzer.Id), new("@PersonId", personId)
+        ];
+        return tx.FuehreAusAsync(sql, parameter, ct);
+    }
+
     public async Task<Infostand> LiesAsync(int boardId, CancellationToken ct)
     {
         Abfrageparameter[] schluessel = [new("@BoardId", boardId)];
