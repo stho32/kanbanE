@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script src="/thema-start.js"></script>
 <title>kanbanE</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/kd-tokens.css">
@@ -34,6 +36,7 @@
 <link rel="stylesheet" href="/api-keys.css">
 <link rel="stylesheet" href="/board-rechte.css">
 <link rel="stylesheet" href="/rueckweg.css">
+<link rel="stylesheet" href="/anzeige.css">
 </head>
 <body data-zustand="laedt">
 <header class="kz">
@@ -82,7 +85,24 @@
 <a class="konto-eintrag" id="personen-link" href="#/benutzer" role="menuitem">Benutzer</a>
 <a class="konto-eintrag" id="signale-kontoeintrag" href="#/instanz/signale" role="menuitem" hidden>Einstellungen der Instanz</a>
 <a class="konto-eintrag" id="keys-link" href="#/konto/keys" role="menuitem">Eigene API-Keys</a>
+<button class="konto-eintrag" id="anzeige-oeffnen" type="button" role="menuitem" aria-haspopup="dialog" aria-expanded="false" aria-controls="anzeige-panel">Anzeige</button>
 <button class="konto-eintrag" id="abmelden" type="button" role="menuitem">Abmelden</button>
+</div>
+<div class="anzeige-panel" id="anzeige-panel" role="dialog" aria-labelledby="anzeige-titel" hidden>
+<div class="anzeige-kopf">
+<h2 id="anzeige-titel">Anzeige</h2>
+<button class="btn" id="anzeige-schliessen" type="button" aria-label="Anzeige schließen" aria-keyshortcuts="Escape">Schließen</button>
+</div>
+<div class="anzeige-inhalt">
+<fieldset class="anzeige-thema">
+<legend>Thema</legend>
+<label><input type="radio" name="anzeige-thema" value="system"><span>System</span><span class="gewaehlt">gewählt</span></label>
+<label><input type="radio" name="anzeige-thema" value="hell"><span>Hell</span><span class="gewaehlt">gewählt</span></label>
+<label><input type="radio" name="anzeige-thema" value="dunkel"><span>Dunkel</span><span class="gewaehlt">gewählt</span></label>
+</fieldset>
+<p class="speicher" id="anzeige-speicher" role="status"></p>
+<p class="meldung" id="anzeige-meldung" role="alert" hidden><b>Nicht gespeichert</b><span>Das bisherige Thema ist wieder aktiv.</span></p>
+</div>
 </div>
 <button id="info-knopf" class="info-knopf" type="button" aria-expanded="false" aria-controls="info-bereich" hidden>Info<span id="info-punkt" class="info-punkt" aria-hidden="true" hidden></span></button>
 </div>
@@ -94,6 +114,9 @@
 <a id="rueckweg-board" href="#/"><span aria-hidden="true">&larr;</span>Zurück zum Board</a>
 <a id="rueckweg-instanz" href="#/instanz/signale" hidden>Einstellungen der Instanz</a>
 </nav>
+<div class="meldung streifen" id="anzeige-streifen" role="alert" hidden>
+<span><b>Nicht gespeichert</b> Das bisherige Thema ist wieder aktiv.</span>
+</div>
 <div class="nur-screen" id="board-ansage" role="status" aria-label="Board-Ansagen"></div>
 <div class="meldung streifen" id="abmeldefehler" role="alert" hidden>
 <span><b>Abmelden hat nicht geklappt.</b> Deine Sitzung ist möglicherweise noch aktiv.</span>
@@ -1109,6 +1132,7 @@
 </div>
 </dialog>
 <script src="/seite.js"></script>
+<script src="/vorlieben.js"></script>
 <script src="/signale.js"></script>
 <script src="/klassen.js"></script>
 <script src="/anwendung-remotes.js"></script>
@@ -1127,6 +1151,7 @@
 <script src="/einrichtung.js"></script>
 <script src="/ablage.js"></script>
 <script src="/anmeldung.js"></script>
+<script src="/anzeige.js"></script>
 <script src="/tasten.js"></script>
 <script src="/board-wechsel.js"></script>
 <script src="/board-anlegen.js"></script>

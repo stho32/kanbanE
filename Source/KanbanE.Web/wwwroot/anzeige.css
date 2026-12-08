@@ -1,0 +1,17 @@
+/* Anzeige im Kontomenü (R00099, Artboard D0018 #anzeige): nicht-modale Fläche am Kontoknopf. Farben nur aus kd-tokens.css. */
+.anzeige-panel{position:absolute;top:calc(100% + 4px);right:var(--kd-s3);z-index:10;width:288px;max-width:calc(100vw - 2 * var(--kd-s3));background:var(--kd-surface);color:var(--kd-text);border:1px solid var(--kd-line-strong);box-shadow:var(--kd-shadow)}
+.anzeige-panel[hidden]{display:none}
+.anzeige-kopf{display:flex;align-items:center;justify-content:space-between;gap:var(--kd-s3);padding:var(--kd-s2) var(--kd-s4);background:var(--kd-sunken);border-bottom:1px solid var(--kd-line)}
+.anzeige-kopf h2{margin:0;font-size:15px;font-weight:600}
+.anzeige-inhalt{padding:var(--kd-s4)}
+.anzeige-thema{margin:0;padding:0;border:0;min-width:0}
+.anzeige-thema legend{padding:0;margin-bottom:var(--kd-s3);font-weight:600}
+.anzeige-thema label{display:flex;align-items:center;gap:var(--kd-s3);min-height:max(var(--kd-row),var(--kd-ziel));cursor:pointer}
+.anzeige-thema input{margin:0;accent-color:var(--kd-accent)}
+.anzeige-thema input:focus-visible{outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.anzeige-thema .gewaehlt{display:none;margin-left:auto;font-size:12px;color:var(--kd-muted)}
+.anzeige-thema input:checked~.gewaehlt{display:inline}
+.anzeige-inhalt .speicher{margin:var(--kd-s3) 0 0;font-size:12px;color:var(--kd-muted);min-height:1em}
+.anzeige-inhalt .meldung{margin-top:var(--kd-s3)}
+.anzeige-inhalt .meldung[hidden]{display:none}
+@media (max-width:480px){.anzeige-panel{width:calc(100% - 2 * var(--kd-s3));left:var(--kd-s3);right:auto}}

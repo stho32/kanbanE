@@ -1,0 +1,238 @@
+"use strict";
+
+// R00099 B0970/B0971: Test des Moduls ohne Browser (Treiber in-process): thema-start.js und vorlieben.js gegen ein gestelltes window.
+// Angriffsmatrix I0163 I1–I13, I15, I16, G3, G4, G5, K3.
+const assert = require("node:assert/strict");
+const test = require("node:test");
+
+const WURZEL = "../../Source/KanbanE.Web/wwwroot/";
+
+function umgebung(inhalt, optionen = {}) {
+  const attribute = new Map();
+  const geschrieben = new Map();
+  const parses = [];
+  const ursprung = JSON.parse;
+  const speicher = {
+    getItem: schluessel => {
+      if (optionen.lesenWirft) throw new Error("SecurityError");
+      return inhalt[schluessel] ?? null;
+    },
+    setItem: (schluessel, wert) => {
+      if (optionen.schreibenWirft) throw new Error("QuotaExceededError");
+      geschrieben.set(schluessel, wert);
+    }
+  };
+  const ereignisse = new Map();
+  globalThis.document = {
+    documentElement: {
+      setAttribute: (name, wert) => attribute.set(name, wert),
+      removeAttribute: name => attribute.delete(name)
+    }
+  };
+  globalThis.window = {
+    kanbanE: {},
+    localStorage: optionen.ohneSpeicher ? null : speicher,
+    addEventListener: (art, behandler) => ereignisse.set(art, behandler)
+  };
+  JSON.parse = function (text, ...rest) {
+    parses.push(text);
+    return ursprung.call(this, text, ...rest);
+  };
+  return { attribute, geschrieben, parses, ereignisse, wiederherstellen: () => { JSON.parse = ursprung; } };
+}
+
+function ladeStart(inhalt, optionen) {
+  const welt = umgebung(inhalt, optionen);
+  delete require.cache[require.resolve(WURZEL + "thema-start.js")];
+  require(WURZEL + "thema-start.js");
+  welt.wiederherstellen();
+  return welt;
+}
+
+function ladeVorlieben(inhalt, frage, optionen) {
+  const welt = umgebung(inhalt, optionen);
+  delete require.cache[require.resolve(WURZEL + "thema-start.js")];
+  delete require.cache[require.resolve(WURZEL + "vorlieben.js")];
+  require(WURZEL + "thema-start.js");
+  const abgemeldet = [];
+  globalThis.window.kanbanE.seite = { frage };
+  globalThis.window.kanbanE.anmeldung = { zeigeSitzungAbgelaufen: () => abgemeldet.push(true) };
+  require(WURZEL + "vorlieben.js");
+  const ereignisliste = [];
+  globalThis.window.kanbanE.vorlieben.beobachte(ereignis => ereignisliste.push(ereignis.art));
+  welt.wiederherstellen();
+  return Object.assign(welt, { vorlieben: globalThis.window.kanbanE.vorlieben, abgemeldet, ereignisliste });
+}
+
+const antwort = (status, inhalt = {}) => ({ status, inhalt, kopf: new Map() });
+
+function verzoegert() {
+  let erfuelle;
+  const versprechen = new Promise(ok => { erfuelle = ok; });
+  return { versprechen, erfuelle };
+}
+
+const spiegel = thema => ({ "kanbanE.anzeige": JSON.stringify({ thema }) });
+
+test("I1: die drei Wörter ergeben light, dark und kein Attribut", () => {
+  assert.equal(ladeStart(spiegel("dunkel")).attribute.get("data-theme"), "dark");
+  assert.equal(ladeStart(spiegel("hell")).attribute.get("data-theme"), "light");
+  assert.equal(ladeStart(spiegel("system")).attribute.has("data-theme"), false);
+});
+
+test("I2 bis I10: nichts Lesbares, kaputt, falsche Gestalt, Fremdwert, Injektion, vererbte Namen, englische Wörter ergeben kein Attribut", () => {
+  const roh = [
+    null, "", "{", "{\"thema\":", "undefined", "NaN", "[object Object]", "{'thema':'dunkel'}", "}{",
+    "null", "\"dunkel\"", "123", "true", "[]", "[\"dunkel\"]", "[{\"thema\":\"dunkel\"}]", "{}", "{\"andere\":\"dunkel\"}",
+    ...["x", "Hell", "HELL", "Dunkel", "dark", "light", "", " dunkel", "dunkel ", "dunkel\n", "dunkel\u0000", "ｄｕｎｋｅｌ", "d".repeat(10000)].map(wert => JSON.stringify({ thema: wert })),
+    ...["dark\" onmouseover=\"window.__x=1", "dark\" style=\"background:url(//evil)", "<img src=x onerror=window.__x=1>", "javascript:window.__x=1", "dark;x"]
+      .map(wert => JSON.stringify({ thema: wert })),
+    ...["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__", "__defineGetter__", "isPrototypeOf"].map(wert => JSON.stringify({ thema: wert })),
+    "{\"__proto__\":{\"thema\":\"dunkel\"}}", "{\"constructor\":{\"prototype\":{\"thema\":\"dunkel\"}}}"
+  ];
+  for (const text of roh) {
+    const welt = ladeStart(text === null ? {} : { "kanbanE.anzeige": text });
+    assert.equal(welt.attribute.size, 0, String(text).slice(0, 40));
+    assert.equal({}.thema, undefined, "Prototyp unverschmutzt");
+  }
+});
+
+test("I4: die Länge wird vor JSON.parse geprüft, ein langer Text erreicht JSON.parse nie", () => {
+  for (const text of ["x".repeat(1_048_576), "[".repeat(10_000), "{\"thema\":\"" + "d".repeat(1_048_576) + "\"}", "{\"thema\":\"dunkel\"}" + " ".repeat(300)]) {
+    const welt = ladeStart({ "kanbanE.anzeige": text });
+    assert.equal(welt.attribute.size, 0);
+    assert.deepEqual(welt.parses, [], "JSON.parse wurde nie aufgerufen");
+  }
+});
+
+test("I11: ein Speicher, der wirft, fehlt oder null ist, lässt das Startskript still durchlaufen", () => {
+  assert.equal(ladeStart({}, { lesenWirft: true }).attribute.size, 0);
+  assert.equal(ladeStart({}, { ohneSpeicher: true }).attribute.size, 0);
+});
+
+test("I11: ein volles Schreiben lässt die Wahl wirksam und wirft nicht", async () => {
+  const welt = ladeVorlieben({}, async () => antwort(200, { thema: "dunkel" }), { schreibenWirft: true });
+  await welt.vorlieben.setze("thema", "dunkel");
+  assert.equal(welt.attribute.get("data-theme"), "dark");
+});
+
+test("I12: der Spiegel enthält genau ein Feld mit einem der drei Wörter, sonst nichts im Gerät", async () => {
+  const welt = ladeVorlieben({}, async () => antwort(200, { thema: "hell" }));
+  welt.vorlieben.anwenden({ thema: "dunkel", anmeldename: "mi", kennung: 7 });
+  await welt.vorlieben.setze("thema", "hell");
+  assert.deepEqual([...welt.geschrieben.keys()], ["kanbanE.anzeige"]);
+  for (const wert of welt.geschrieben.values()) {
+    assert.deepEqual(Object.keys(JSON.parse(wert)), ["thema"]);
+    assert.ok(["system", "hell", "dunkel"].includes(JSON.parse(wert).thema));
+  }
+});
+
+test("I13: ein Satz, der nicht zum Vertrag passt, ändert weder Attribut noch Spiegel noch löst er etwas aus", () => {
+  const welt = ladeVorlieben(spiegel("dunkel"), async () => antwort(200));
+  welt.vorlieben.anwenden({ thema: "dunkel" });
+  const vorher = [welt.attribute.get("data-theme"), welt.geschrieben.get("kanbanE.anzeige"), welt.ereignisliste.length];
+  const saetze = [{ thema: "x" }, { thema: "dark\" onload=window.__x=1" }, { thema: null }, { thema: "constructor" }, null, undefined, {}, { vorlieben: null },
+    "dunkel", [], { thema: ["hell"] }, Object.create({ thema: "hell" })];
+  for (const satz of saetze) {
+    welt.vorlieben.anwenden(satz);
+    assert.deepEqual([welt.attribute.get("data-theme"), welt.geschrieben.get("kanbanE.anzeige"), welt.ereignisliste.length], vorher, JSON.stringify(satz));
+  }
+});
+
+test("Server gewinnt: der Satz des Servers stellt um, schreibt den Spiegel und meldet es", () => {
+  const welt = ladeVorlieben(spiegel("hell"), async () => antwort(200));
+  welt.vorlieben.anwenden({ thema: "dunkel" });
+  assert.equal(welt.attribute.get("data-theme"), "dark");
+  assert.equal(welt.geschrieben.get("kanbanE.anzeige"), "{\"thema\":\"dunkel\"}");
+  welt.vorlieben.anwenden({ thema: "system" });
+  assert.equal(welt.attribute.has("data-theme"), false);
+  assert.deepEqual(welt.ereignisliste, ["angewendet", "angewendet"]);
+});
+
+test("Eine Wahl wirkt sofort, schreibt den Spiegel und sendet genau einen PATCH mit dem Wort", async () => {
+  const gesendet = [];
+  const welt = ladeVorlieben({}, async (pfad, optionen) => { gesendet.push([pfad, optionen]); return antwort(200, { thema: "hell" }); });
+  const fertig = welt.vorlieben.setze("thema", "hell");
+  assert.equal(welt.attribute.get("data-theme"), "light", "vor der Antwort");
+  await fertig;
+  assert.equal(gesendet.length, 1);
+  assert.equal(gesendet[0][0], "/api/wer/vorlieben");
+  assert.equal(gesendet[0][1].method, "PATCH");
+  assert.equal(gesendet[0][1].body, "{\"thema\":\"hell\"}");
+  assert.deepEqual(welt.ereignisliste, ["speichert", "gespeichert"]);
+});
+
+test("Ein unbekanntes Feld oder Wort sendet nichts", async () => {
+  let aufrufe = 0;
+  const welt = ladeVorlieben({}, async () => { aufrufe++; return antwort(200); });
+  await welt.vorlieben.setze("thema", "Hell");
+  await welt.vorlieben.setze("signaleOben", "dunkel");
+  await welt.vorlieben.setze("thema", "constructor");
+  assert.equal(aufrufe, 0);
+  assert.equal(welt.attribute.size, 0);
+});
+
+test("Scheitert das Sichern (503, Netzfehler, 400 mit Markup), kehrt die Anzeige zum bestätigten Stand zurück und meldet es", async () => {
+  for (const schlecht of [antwort(503, { fehler: "vorlieben.ueberlastet" }), antwort(0), antwort(400, { fehler: "<img src=x onerror=window.__x=1>" }), antwort(500)]) {
+    const welt = ladeVorlieben({}, async () => schlecht);
+    welt.vorlieben.anwenden({ thema: "hell" });
+    await welt.vorlieben.setze("thema", "dunkel");
+    assert.equal(welt.attribute.get("data-theme"), "light", "zurück auf Hell");
+    assert.equal(welt.geschrieben.get("kanbanE.anzeige"), "{\"thema\":\"hell\"}");
+    assert.deepEqual(welt.ereignisliste, ["angewendet", "speichert", "nicht-gespeichert"]);
+    assert.equal(welt.vorlieben.thema(), "hell");
+  }
+});
+
+test("G3: Dunkel, dann gleich System, nur die erste Sicherung scheitert spät: es bleibt System und nichts wird zurückgenommen", async () => {
+  const erste = verzoegert();
+  let nummer = 0;
+  const welt = ladeVorlieben({}, async () => (++nummer === 1 ? erste.versprechen : antwort(200, { thema: "system" })));
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const a = welt.vorlieben.setze("thema", "dunkel");
+  const b = welt.vorlieben.setze("thema", "system");
+  await b;
+  erste.erfuelle(antwort(503));
+  await a;
+  assert.equal(welt.vorlieben.thema(), "system");
+  assert.equal(welt.attribute.has("data-theme"), false);
+  assert.equal(welt.ereignisliste.includes("nicht-gespeichert"), false);
+});
+
+test("G4: ein spätes Lesen mit altem Thema überschreibt keine jüngere Wahl, solange ihre Sicherung offen ist", async () => {
+  const offen = verzoegert();
+  const welt = ladeVorlieben({}, async () => offen.versprechen);
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const wahl = welt.vorlieben.setze("thema", "dunkel");
+  welt.vorlieben.anwenden({ thema: "hell" });
+  assert.equal(welt.attribute.get("data-theme"), "dark");
+  offen.erfuelle(antwort(200, { thema: "dunkel" }));
+  await wahl;
+  welt.vorlieben.anwenden({ thema: "dunkel" });
+  assert.equal(welt.attribute.get("data-theme"), "dark");
+});
+
+test("K3: endet die Sitzung beim Sichern (401), steht die Anmeldeseite und der Spiegel bleibt ohne Servertext", async () => {
+  const welt = ladeVorlieben({}, async () => antwort(401, { fehler: "<img src=x>" }));
+  welt.vorlieben.anwenden({ thema: "hell" });
+  await welt.vorlieben.setze("thema", "dunkel");
+  assert.deepEqual(welt.abgemeldet, [true]);
+  assert.match(welt.geschrieben.get("kanbanE.anzeige"), /^\{"thema":"(hell|dunkel)"\}$/);
+});
+
+test("I15 und I16, G5: das storage-Ereignis folgt nur dem eigenen Schlüssel mit geprüftem Wert und sendet nie", async () => {
+  let gesendet = 0;
+  const welt = ladeVorlieben({}, async () => { gesendet++; return antwort(200); });
+  const ereignis = welt.ereignisse.get("storage");
+  ereignis({ key: "kanbanE.info.x", newValue: "{\"thema\":\"dunkel\"}" });
+  ereignis({ key: null, newValue: null });
+  assert.equal(welt.attribute.size, 0);
+  for (const neu of ["{\"thema\":\"x\"}", "{\"thema\":\"constructor\"}", "{", "null", null, "x".repeat(1000), "{\"thema\":\"dark\\\" onload=window.__x=1\"}"]) {
+    ereignis({ key: "kanbanE.anzeige", newValue: neu });
+    assert.equal(welt.attribute.size, 0, String(neu).slice(0, 30));
+  }
+  ereignis({ key: "kanbanE.anzeige", newValue: "{\"thema\":\"dunkel\"}" });
+  assert.equal(welt.attribute.get("data-theme"), "dark");
+  assert.equal(gesendet, 0);
+  assert.equal(welt.geschrieben.size, 0, "kein Schreib-Echo in den Spiegel");
+});

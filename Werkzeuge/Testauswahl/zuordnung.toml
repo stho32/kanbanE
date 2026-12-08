@@ -114,6 +114,9 @@ leit = ["LeseformregelnTests"]
 [themen.Migrationen]
 [themen.Signale]
 [themen.Klassenvorgabe]
+[themen.Vorlieben]
+leit = ["ThemaApiTests", "ThemaAusweisApiTests", "ThemaStartBrowserTests"]
+zieht = ["Benutzer"]
 [themen.Anwendungsregister]
 [themen.Transkripterfassung]
 [themen.Farben]
@@ -646,7 +649,31 @@ wirkung = "stichprobe"
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/kd-*.css"
 wirkung = "stichprobe"
-direkt = ["FeldrandKontrastTests", "SpaltenlistenBrowserTests"]
+direkt = ["FeldrandKontrastTests", "SpaltenlistenBrowserTests", "TextkontrastBeiderThemenTests"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/thema-start.js"
+wirkung = "thema"
+thema = "Vorlieben"
+flaeche = "browser"
+direkt = ["ThemaStartBrowserTests", "ThemaAuslieferungTests", "ThemaImAnderenBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/vorlieben.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/vorlieben.js"
+wirkung = "thema"
+thema = "Vorlieben"
+flaeche = "browser"
+direkt = ["ThemaStartBrowserTests", "ThemaImAnderenBrowserTests"]
+zusatz = ["node --test Werkzeuge/Tests/vorlieben.test.cjs"]
+[[regeln]]
+muster = "Werkzeuge/Tests/vorlieben.test.cjs"
+wirkung = "kern"
+zusatz = ["node --test Werkzeuge/Tests/vorlieben.test.cjs"]
+[[regeln]]
+muster = "Source/KanbanE.Web/wwwroot/anzeige.*"
+wirkung = "thema"
+thema = "Vorlieben"
+flaeche = "browser"
+direkt = ["ThemaImAnderenBrowserTests", "TextkontrastBeiderThemenTests"]
 [[regeln]]
 muster = "Source/KanbanE.Web/wwwroot/index.html"
 wirkung = "stichprobe"

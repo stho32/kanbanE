@@ -22,5 +22,6 @@
     <None Include="Aufgaben/Teilaufgaben/Textregelfaelle.json" Link="Textregelfaelle.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../KanbanE.Web/wwwroot/kd-tokens.css" Link="kd-tokens.css" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../KanbanE.Web/wwwroot/*.css" Link="wwwroot-css/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../KanbanE.Web/wwwroot/index.html;../KanbanE.Web/wwwroot/thema-start.js;../KanbanE.Web/wwwroot/vorlieben.js;../KanbanE.Web/wwwroot/anzeige.js" Link="wwwroot-quelle/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

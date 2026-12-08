@@ -260,6 +260,10 @@
       }
 
       zeigeAnmeldungLaeuft(false);
+      if (wer.status === 200) {
+        kanbanE.vorlieben.anwenden(wer.inhalt.vorlieben);
+      }
+
       const mussPasswortWechseln = wer.status === 200 && wer.inhalt.mussPasswortAendern === true;
       if (mussPasswortWechseln) {
         kanbanE.passwortpflicht.zeige(wer.inhalt.anmeldename);
@@ -636,5 +640,5 @@
   });
   document.addEventListener("click", beimKlickAusserhalbDesKontos);
   kanbanE.anmeldung = { zeigeAnmeldeseite: zeigeAnmeldeseite, zeigeAngemeldet: zeigeAngemeldet, zeigeSitzungAbgelaufen: zeigeSitzungAbgelaufen, zeigeKonto: zeigeKonto, liesKuerzelNeu: liesKuerzelNeu,
-    verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb, anmeldename: function () { return kontoname; } };
+    verbirgKontoFuerPflicht: verbirgKontoFuerPflicht, meldeAb: meldeAb, schliesseKontomenue: schliesseKontomenue, anmeldename: function () { return kontoname; } };
 }());

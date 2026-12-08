@@ -32,6 +32,10 @@
   }
 
   function entscheideNachWer(wer) {
+    if (wer.status === 200) {
+      kanbanE.vorlieben.anwenden(wer.inhalt.vorlieben);
+    }
+
     const mussPasswortWechseln = wer.status === 200 && wer.inhalt.mussPasswortAendern === true;
     if (mussPasswortWechseln) {
       kanbanE.passwortpflicht.zeige(wer.inhalt.anmeldename);
