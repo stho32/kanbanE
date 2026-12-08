@@ -14,6 +14,7 @@
   let kontokuerzel = null;
 
   function zeigeAnmeldeseite() {
+    kanbanE.vorlieben.beendeSitzung();
     kanbanE.passwortpflicht.verwirf();
     kanbanE.ablage.verwirf();
     kanbanE.boardsicht.verberge();

@@ -236,6 +236,50 @@ public sealed class ThemaImAnderenBrowserTests
         Assert.That(await b.DataThemeAsync(), Is.EqualTo("dark"), "die frische Sitzung liest Dunkel");
     }
 
+    // Nacharbeit 2 I0163 (Code-Review Muss): mi wählt Dunkel und gleich System, die Antwort der ersten Anfrage ist zurückgehalten (sie hat den Server erreicht),
+    // die zweite Wahl wartet. mi meldet sich ab, jb meldet sich im selben Browser an und behält Hell. Danach trifft die alte Antwort ein.
+    // Das Tor hält die Antwort, nicht die Anfrage: die erste Anfrage trägt so sicher das Cookie von mi.
+    [TestCase(null), TestCase(401)]
+    public async Task Wartende_Wahl_von_mi_geht_nach_dem_Kontowechsel_nie_an_jb_und_die_alte_Antwort_aendert_dessen_Hell_nicht(int? statusDerAltenAntwort)
+    {
+        await using var instanz = await GegebenMiUndJbOhneWahlAsync();
+        await using (var vorbereitung = await NeuerBrowserAngemeldetAsync(instanz, "jb", PasswortVonJb))
+        {
+            await vorbereitung.OeffneAnzeigeAsync();
+            await vorbereitung.WaehleThemaAsync("hell");
+            await WarteAufThemaInDerDatenbankAsync(instanz, "jb", "hell");
+        }
+
+        await using var a = await NeuerBrowserAngemeldetAsync(instanz, "mi", AnmeldenUndAbmelden.PasswortVonMi);
+        await a.OeffneAnzeigeAsync();
+        await a.WaehleThemaAsync("hell");
+        await WarteAufThemaInDerDatenbankAsync(instanz, "mi", "hell");
+        await a.ZaehleSicherungenImBrowserAsync();
+        await a.HalteAntwortDerErstenSicherungAnAsync(statusDerAltenAntwort);
+        await a.WaehleThemaAsync("dunkel");
+        await a.WarteAufErsteSicherungAmTorAsync();
+        await WarteAufThemaInDerDatenbankAsync(instanz, "mi", "dunkel");
+        await a.WaehleThemaAsync("system");
+        Assert.That(await a.GestarteteSicherungenImBrowserAsync(), Is.EqualTo(1), "die zweite Wahl wartet hinter der ersten");
+
+        await a.MeldeAbAsync();
+        await a.MeldeAnAsync("jb", PasswortVonJb);
+        Assert.That(await a.DataThemeAsync(), Is.EqualTo("light"), "jb beginnt bei seinem Hell");
+        a.GibErsteSicherungFrei();
+        await a.WarteAufBeendeteSicherungenImBrowserAsync(1);
+
+        Assert.That(await a.GestarteteSicherungenImBrowserAsync(), Is.EqualTo(1), "kein alter Auftrag geht an die neue Sitzung");
+        await WarteAufThemaInDerDatenbankAsync(instanz, "jb", "hell");
+        await WarteAufThemaInDerDatenbankAsync(instanz, "mi", "dunkel");
+        Assert.That(await a.DataThemeAsync(), Is.EqualTo("light"), "Anzeige von jb");
+        Assert.That(await a.SpiegelAsync(), Is.EqualTo("{\"thema\":\"hell\"}"), "Spiegel von jb");
+        await a.OeffneAnzeigeAsync();
+        Assert.That(await a.GewaehltesThemaAsync(), Is.EqualTo("hell"));
+        Assert.That(await a.MeldungImPanelIstSichtbarAsync(), Is.False, "keine Rücknahme-Meldung der alten Sitzung");
+        await using var frisch = await NeuerBrowserAngemeldetAsync(instanz, "jb", PasswortVonJb);
+        Assert.That(await frisch.DataThemeAsync(), Is.EqualTo("light"), "die frische Sitzung von jb liest Hell");
+    }
+
     [Test]
     public async Task Die_Ansagen_kommen_aus_Live_Regionen_der_Flaeche_Status_von_Anfang_an_da_Alarm_erst_beim_Fehlschlag()
     {

@@ -160,6 +160,63 @@ internal sealed partial class Anmeldeseite
         });
     }
 
+    // Die erste Sicherung erreicht den Server sofort (mit dem Cookie der Sitzung beim Senden), ihre Antwort wird bis GibErsteSicherungFrei zurückgehalten
+    // und dann unverändert oder mit `statusDerAntwort` (z. B. 401 der abgelaufenen Sitzung) an die Seite gegeben; weitere Sicherungen gehen sofort an den Server.
+    public async Task HalteAntwortDerErstenSicherungAnAsync(int? statusDerAntwort = null)
+    {
+        _ersteAngekommen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ersteFrei = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var nummer = 0;
+        await _seite.RouteAsync("**/api/wer/vorlieben", async route =>
+        {
+            var meine = Interlocked.Increment(ref nummer);
+            Interlocked.Increment(ref _vorliebenanfragen);
+            if (meine != 1)
+            {
+                await route.ContinueAsync();
+                return;
+            }
+
+            // Die Anfrage geht über einen eigenen Kontext mit den Cookies von jetzt zum Server (selbstsigniertes Zertifikat der Testinstanz).
+            await using var anfragen = await _playwright.APIRequest.NewContextAsync(new() { IgnoreHTTPSErrors = true, StorageState = await _kontext.StorageStateAsync() });
+            var antwort = await anfragen.FetchAsync(route.Request.Url, new() { Method = "PATCH", Headers = route.Request.Headers.Where(zeile => !new[] { "host", "content-length", "cookie", "accept-encoding" }.Contains(zeile.Key, StringComparer.OrdinalIgnoreCase)), DataByte = route.Request.PostDataBuffer });
+            var koerper = await antwort.BodyAsync();
+            _ersteAngekommen.TrySetResult();
+            await _ersteFrei.Task;
+            if (statusDerAntwort is null)
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = antwort.Status, ContentType = "application/json", BodyBytes = koerper });
+            }
+            else
+            {
+                await route.FulfillAsync(new RouteFulfillOptions { Status = statusDerAntwort.Value, ContentType = "application/json", Body = "{\"fehler\":\"sitzung\"}" });
+            }
+
+            Interlocked.Increment(ref _vorliebenAbgeschlossen);
+        });
+    }
+
+    // Zählt die Sicherungen im Browser selbst, am Aufruf von fetch: ein Auftrag, der nach der Antwort der ersten noch hinausgeht, ist so sofort sichtbar,
+    // ohne auf den Server oder die Zeit zu warten.
+    public Task ZaehleSicherungenImBrowserAsync() => _seite.EvaluateAsync("""
+        () => {
+          window.__sicherungen = { gestartet: 0, beendet: 0 };
+          const echt = window.fetch;
+          window.fetch = function (adresse, optionen) {
+            if (String(adresse).includes('/api/wer/vorlieben') && optionen && optionen.method === 'PATCH') {
+              window.__sicherungen.gestartet++;
+              return echt.apply(this, arguments).finally(() => { window.__sicherungen.beendet++; });
+            }
+            return echt.apply(this, arguments);
+          };
+        }
+        """);
+
+    public async Task WarteAufBeendeteSicherungenImBrowserAsync(int anzahl) =>
+        await _seite.WaitForFunctionAsync("anzahl => window.__sicherungen.beendet >= anzahl", anzahl);
+
+    public Task<int> GestarteteSicherungenImBrowserAsync() => _seite.EvaluateAsync<int>("() => window.__sicherungen.gestartet");
+
     public async Task WarteAufErsteSicherungAmTorAsync() => await _ersteAngekommen.Task.WaitAsync(TimeSpan.FromSeconds(15));
 
     public void GibErsteSicherungFrei() => _ersteFrei.TrySetResult();

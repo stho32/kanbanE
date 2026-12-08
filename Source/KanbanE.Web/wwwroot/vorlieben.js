@@ -13,6 +13,7 @@
   let inFlug = false;
   let offen = null;
   let laeuft = false;
+  let sitzung = 0;
 
   function istAusstehend() {
     return inFlug || offen !== null;
@@ -68,6 +69,11 @@
       headers: { "Accept": "application/json", "Content-Type": "application/json" },
       body: JSON.stringify({ thema: auftrag.wort })
     });
+    // Die Sitzung endete während der Anfrage: die Antwort gehört dem alten Konto und berührt weder Anzeige noch Spiegel noch Meldung.
+    if (auftrag.sitzung !== sitzung) {
+      return;
+    }
+
     inFlug = false;
     const gespeichert = antwort.status === 200 && liesSatz(antwort.inhalt) === auftrag.wort;
     if (gespeichert) {
@@ -97,7 +103,7 @@
       return;
     }
 
-    offen = { nummer: ++nummer, wort: wort };
+    offen = { nummer: ++nummer, wort: wort, sitzung: sitzung };
     zeige(wort);
     schreibeSpiegel(wort);
     benachrichtige("speichert");
@@ -105,16 +111,29 @@
       return;
     }
 
+    const meine = sitzung;
     laeuft = true;
     try {
-      while (offen !== null) {
+      while (sitzung === meine && offen !== null) {
         const auftrag = offen;
         offen = null;
         await sichere(auftrag);
       }
     } finally {
-      laeuft = false;
+      if (sitzung === meine) {
+        laeuft = false;
+      }
     }
+  }
+
+  // Die Sitzung endet (Abmelden, abgelaufen): jede wartende Wahl entfällt, eine noch unterwegs befindliche Antwort wird nicht mehr beachtet.
+  // Die nächste Sitzung beginnt mit leerer Reihe und ohne bestätigten Stand; ihr Satz kommt vom Server (anwenden).
+  function beendeSitzung() {
+    sitzung++;
+    offen = null;
+    inFlug = false;
+    laeuft = false;
+    bestaetigt = null;
   }
 
   // Andere Tabs desselben Browsers folgen dem Spiegel; ein Ereignis löst nie eine Sicherung aus.
@@ -135,6 +154,7 @@
   kanbanE.vorlieben = {
     anwenden: anwenden,
     setze: setze,
+    beendeSitzung: beendeSitzung,
     thema: function () { return aktuell; },
     beobachte: function (beobachtet) { beobachter.push(beobachtet); }
   };

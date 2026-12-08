@@ -372,3 +372,112 @@ test("M2: eine späte Lesung (anwenden) während der wartenden Wahl ändert nich
   welt.vorlieben.anwenden({ thema: "system" });
   assert.equal(welt.vorlieben.thema(), "system");
 });
+
+// Nacharbeit 2 I0163 (Code-Review Muss): eine wartende Wahl gehört zu ihrer Sitzung. Endet die Sitzung (Abmelden, 401), wird sie verworfen,
+// und die späte Antwort der alten Sitzung berührt Anzeige, Spiegel und Reihe der neuen nicht. Kein Schritt wartet auf Zeit.
+async function sitzungswechselMitWartenderWahl() {
+  const server = zustandsbehafteterServer("hell");
+  const gibErsteFrei = server.haltAn(1);
+  const welt = ladeVorlieben({}, server.frage);
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const erste = welt.vorlieben.setze("thema", "dunkel");
+  const zweite = welt.vorlieben.setze("thema", "system");
+  assert.deepEqual(server.anfragen, ["dunkel"], "die zweite Wahl wartet");
+
+  welt.vorlieben.beendeSitzung();
+  server.wert = "hell";
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const ereignisseVorher = welt.ereignisliste.length;
+  const spiegelVorher = welt.geschrieben.get("kanbanE.anzeige");
+
+  gibErsteFrei();
+  await Promise.all([erste, zweite]);
+  return { server, welt, ereignisseVorher, spiegelVorher };
+}
+
+test("N2: Sitzungswechsel mit wartender Wahl, alte Antwort erfolgreich: kein alter Auftrag an die neue Sitzung, Anzeige und Spiegel bleiben bei hell", async () => {
+  const { server, welt, ereignisseVorher, spiegelVorher } = await sitzungswechselMitWartenderWahl();
+  assert.deepEqual(server.anfragen, ["dunkel"], "die wartende Wahl 'system' geht nie hinaus");
+  assert.equal(welt.vorlieben.thema(), "hell");
+  assert.equal(welt.attribute.get("data-theme"), "light");
+  assert.equal(welt.geschrieben.get("kanbanE.anzeige"), spiegelVorher);
+  assert.equal(spiegelVorher, "{\"thema\":\"hell\"}");
+  assert.equal(welt.ereignisliste.length, ereignisseVorher, "die alte Antwort meldet nichts");
+  assert.equal(frischeSitzung({ wert: "hell" }), "hell");
+});
+
+test("N2: Sitzungswechsel mit wartender Wahl, alte Antwort 401: keine Rücknahme, keine Abgelaufen-Meldung, neues Konto bleibt bei hell", async () => {
+  const server = zustandsbehafteterServer("hell");
+  const tor = verzoegert();
+  const welt = ladeVorlieben({}, async (pfad, optionen) => { server.anfragen.push(JSON.parse(optionen.body).thema); return tor.versprechen; });
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const erste = welt.vorlieben.setze("thema", "dunkel");
+  const zweite = welt.vorlieben.setze("thema", "system");
+  welt.vorlieben.beendeSitzung();
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const ereignisseVorher = welt.ereignisliste.length;
+
+  tor.erfuelle(antwort(401, { fehler: "x" }));
+  await Promise.all([erste, zweite]);
+
+  assert.deepEqual(server.anfragen, ["dunkel"]);
+  assert.deepEqual(welt.abgemeldet, [], "die alte 401 meldet die neue Sitzung nicht als abgelaufen");
+  assert.equal(welt.vorlieben.thema(), "hell");
+  assert.equal(welt.attribute.get("data-theme"), "light");
+  assert.equal(welt.geschrieben.get("kanbanE.anzeige"), "{\"thema\":\"hell\"}");
+  assert.equal(welt.ereignisliste.length, ereignisseVorher);
+});
+
+test("N2: die neue Sitzung sichert ihre eigene Wahl sofort, auch solange die alte Anfrage noch unterwegs ist; die späte alte Antwort ändert nichts", async () => {
+  const server = zustandsbehafteterServer("hell");
+  const gibErsteFrei = server.haltAn(1);
+  const welt = ladeVorlieben({}, server.frage);
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const alte = welt.vorlieben.setze("thema", "dunkel");
+  welt.vorlieben.beendeSitzung();
+  welt.vorlieben.anwenden({ thema: "hell" });
+
+  await welt.vorlieben.setze("thema", "system");
+  assert.deepEqual(server.anfragen, ["dunkel", "system"]);
+  gibErsteFrei();
+  await alte;
+  assert.equal(welt.vorlieben.thema(), "system");
+  assert.equal(welt.geschrieben.get("kanbanE.anzeige"), "{\"thema\":\"system\"}");
+  assert.equal(welt.ereignisliste.at(-1), "gespeichert");
+});
+
+test("N2 Kontrolle: ohne Sitzungswechsel geht die jüngste wartende Wahl weiter hinaus", async () => {
+  const server = zustandsbehafteterServer("hell");
+  const gibErsteFrei = server.haltAn(1);
+  const welt = ladeVorlieben({}, server.frage);
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const erste = welt.vorlieben.setze("thema", "dunkel");
+  const zweite = welt.vorlieben.setze("thema", "system");
+  gibErsteFrei();
+  await Promise.all([erste, zweite]);
+  assert.deepEqual(server.anfragen, ["dunkel", "system"]);
+  assert.equal(server.wert, "system");
+  assert.equal(welt.vorlieben.thema(), "system");
+});
+
+test("N2: die späte alte Antwort nimmt der neuen Sitzung keine wartende Wahl ab: die neue Reihe bleibt strikt nacheinander", async () => {
+  const server = zustandsbehafteterServer("hell");
+  const gibAlteFrei = server.haltAn(1);
+  const gibNeueErsteFrei = server.haltAn(2);
+  const welt = ladeVorlieben({}, server.frage);
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const alte = welt.vorlieben.setze("thema", "dunkel");
+  welt.vorlieben.beendeSitzung();
+  welt.vorlieben.anwenden({ thema: "hell" });
+  const neueErste = welt.vorlieben.setze("thema", "system");
+  const neueZweite = welt.vorlieben.setze("thema", "hell");
+  assert.deepEqual(server.anfragen, ["dunkel", "system"]);
+
+  gibAlteFrei();
+  await alte;
+  assert.deepEqual(server.anfragen, ["dunkel", "system"], "die alte Schleife sendet die wartende Wahl der neuen Sitzung nicht neben deren laufender Anfrage");
+  gibNeueErsteFrei();
+  await Promise.all([neueErste, neueZweite]);
+  assert.deepEqual(server.anfragen, ["dunkel", "system", "hell"]);
+  assert.equal(server.wert, "hell");
+});
