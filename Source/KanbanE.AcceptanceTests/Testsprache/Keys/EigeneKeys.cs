@@ -218,7 +218,9 @@ internal sealed partial class EigeneKeys(
         Assert.That(keyWege, Is.EquivalentTo(new[]
         {
             "GET /api/wer", "GET /api/benutzer-suche", "GET /api/personen", "GET /api/personen-suche",
-            "GET /api/anwendungen", "GET /api/anwendungen/{kuerzel}", "GET /api/git-remotes", "* /api/{**rest}"
+            "GET /api/anwendungen", "GET /api/anwendungen/{kuerzel}", "GET /api/git-remotes", "* /api/{**rest}",
+            // R00098 K1, K4: die Vorgabe „Transkripte erfassen“ und der geltende Wert eines Boards lesen auch Agenten mit Key; das Setzen bleibt Sitzungsweg.
+            "GET /api/transkripte/vorgabe", "GET /api/boards/{slug}/transkripte"
         }));
         await MiLegtKeyAnAsync("factory");
         var adminKey = await _api.LegeAnAsync("Routenprobe", superadmin);

@@ -82,7 +82,7 @@ public sealed class TranskriptvorgabeImBrowserTests
         var anzahl = browser.Transkripte.ZaehleSchreibanfragen();
         await browser.Transkripte.VerzoegereSchreibanfragenAsync(800);
 
-        await browser.Transkripte.Wahl("aus").DblClickAsync(new() { NoWaitAfter = true });
+        await browser.Transkripte.Wahl("aus").DblClickAsync();
 
         await browser.Transkripte.ErwarteStandAsync("aus");
         await browser.Transkripte.ErwarteGesperrtAsync(false);
