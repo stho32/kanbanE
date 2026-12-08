@@ -1,0 +1,29 @@
+/* Abschnitt „Nummernkreise“ der Einstellungen der Instanz (R00100, Artboard D0004 #nummernkreise). Farben und Abstände aus den Tokens der Oberfläche. */
+#nummernkreise-inhalt .signale-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--kd-s3)}
+#nummernkreise-inhalt .btn:not(:disabled){border-color:var(--kd-muted)}
+#nummernkreise-inhalt .btn-haupt:not(:disabled){background:var(--kd-accent-weak);color:var(--kd-accent-ink);border-color:var(--kd-accent-ink)}
+#nummernkreise-inhalt :is(.btn,.nk-option):is(:focus-visible){outline:2px solid var(--kd-accent-ink);outline-offset:2px}
+.nk-liste,.nk-boards,.nk-treffer{list-style:none;padding:0;margin:0}
+.nk-liste{display:grid;gap:8px}
+.nk-kreis{background:var(--kd-surface);border:1px solid var(--kd-line-strong);min-width:0}
+.nk-kopf,.nk-board,.nk-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.nk-kopf,.nk-board{padding:8px 12px}
+.nk-kopf>*,.nk-board>*{min-width:0}
+.nk-kopf h3{margin:0;font-size:13px;font-weight:600}
+.nk-kopf .btn,.nk-board .btn{margin-left:auto;min-height:var(--kd-ziel,36px)}
+.nk-meta{color:var(--kd-muted);margin:0;font-size:12px}
+.nk-board{border-top:1px solid var(--kd-line)}
+.nk-board-text,.nk-option{overflow-wrap:anywhere}
+.nk-treffer{border:1px solid var(--kd-muted);max-height:calc(4 * max(36px,var(--kd-ziel,36px)));overflow:auto}
+.nk-option{min-height:max(36px,var(--kd-ziel,36px));padding:4px 8px;display:flex;align-items:center;cursor:pointer}
+.nk-option[aria-selected="true"]{color:var(--kd-accent-ink);background:var(--kd-accent-weak)}
+.nk-option[aria-disabled="true"]{color:var(--kd-muted);cursor:default}
+.nk-option+.nk-option{border-top:1px solid var(--kd-line)}
+.nk-hinweis{background:var(--kd-sunken);border-left:2px solid var(--kd-accent-ink);padding:8px 10px}
+.nk-sendestatus{margin:0}
+#nummernkreis-anlegen-senden[aria-disabled="true"],#nummernkreis-board-senden[aria-disabled="true"]{cursor:default;opacity:.7}
+@media (max-width:600px){
+  .nk-kopf,.nk-board{align-items:flex-start;flex-direction:column;gap:8px}
+  .nk-kopf .btn,.nk-board .btn{margin-left:0}
+  #nummernkreis-anlegen-dialog,#nummernkreis-board-dialog{inline-size:100%;max-inline-size:100%;block-size:100dvh;max-block-size:100dvh}
+}

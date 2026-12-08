@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="/anwendungen.css">
 <link rel="stylesheet" href="/git-remotes.css">
 <link rel="stylesheet" href="/transkripte.css">
+<link rel="stylesheet" href="/nummernkreise.css">
 <link rel="stylesheet" href="/ablage-einstellungen.css">
 <link rel="stylesheet" href="/benutzer.css">
 <link rel="stylesheet" href="/api-keys.css">
@@ -420,7 +421,7 @@
 <ul>
 <li><a id="instanz-benutzer-link" href="#/benutzer">Benutzer</a></li><li><a id="instanz-ablageordner-link" href="#/instanz/ablage">Ablageordner</a></li><li><a id="instanz-klassen-link" href="#/instanz/klassen">Klassen-Vorgabe</a></li>
 <li><a id="instanz-signale-link" href="#/instanz/signale" aria-current="page">Signale</a></li>
-<li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li><a id="instanz-git-remotes-link" href="#/instanz/git-remotes">Git-Remotes</a></li><li><a id="instanz-transkripte-link" href="#/instanz/transkripte">Transkripte erfassen</a></li><li>Nummernkreise</li>
+<li><a id="instanz-anwendungen-link" href="#/instanz/anwendungen">Anwendungen</a></li><li><a id="instanz-git-remotes-link" href="#/instanz/git-remotes">Git-Remotes</a></li><li><a id="instanz-transkripte-link" href="#/instanz/transkripte">Transkripte erfassen</a></li><li><a id="instanz-nummernkreise-link" href="#/instanz/nummernkreise">Nummernkreise</a></li>
 </ul>
 </nav>
 <div class="signale-bereichsauswahl">
@@ -428,7 +429,7 @@
 <select id="signale-bereich" class="inp">
 <option value="#/benutzer">Benutzer</option><option value="#/instanz/ablage">Ablageordner</option><option value="#/instanz/klassen">Klassen-Vorgabe</option>
 <option value="#/instanz/signale" selected>Signale</option><option value="#/instanz/anwendungen">Anwendungen</option><option value="#/instanz/git-remotes">Git-Remotes</option><option value="#/instanz/transkripte">Transkripte erfassen</option>
-<option disabled>Nummernkreise</option>
+<option value="#/instanz/nummernkreise">Nummernkreise</option>
 </select>
 </div>
 <div class="signale-inhalt" id="signale-inhalt">
@@ -528,6 +529,21 @@
     <p id="transkripte-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
     <button id="transkripte-wiederholen" class="btn" type="button" hidden></button>
   </div>
+</div>
+<div class="signale-inhalt" id="nummernkreise-inhalt" hidden>
+  <div class="signale-kopf">
+    <h1 id="nummernkreise-titel" tabindex="-1">Nummernkreise</h1>
+    <button id="nummernkreis-neu" class="btn btn-haupt" type="button" hidden>Nummernkreis anlegen</button>
+  </div>
+  <p id="nummernkreise-laedt" class="lade" role="status" aria-busy="true" hidden>Nummernkreise werden geladen …</p>
+  <p id="nummernkreise-leer" hidden>Noch kein Nummernkreis.</p>
+  <div id="nummernkreise-ladefehler" class="nk-ladefehler" hidden>
+    <p class="meldung" role="alert">Die Nummernkreise konnten nicht geladen werden.</p>
+    <button id="nummernkreise-erneut" class="btn" type="button">Erneut versuchen</button>
+  </div>
+  <ul id="nummernkreise-liste" class="nk-liste" aria-label="Globale Nummernkreise" hidden></ul>
+  <p id="nummernkreise-meldung" class="meldung" role="alert" tabindex="-1" hidden></p>
+  <p id="nummernkreise-ansage" class="nur-screen" role="status"></p>
 </div>
 <div class="signale-inhalt" id="ablageordner-inhalt" hidden>
 <div class="signale-kopf">
@@ -1149,6 +1165,49 @@
 </div>
 </div>
 </dialog>
+<dialog id="nummernkreis-anlegen-dialog" class="signal-dialog" aria-labelledby="nummernkreis-anlegen-titel">
+<h2 id="nummernkreis-anlegen-titel">Nummernkreis anlegen</h2>
+<form id="nummernkreis-anlegen-formular" novalidate>
+<div class="signal-steuerung">
+<div class="feld">
+<label for="nummernkreis-praefix">Präfix</label>
+<input id="nummernkreis-praefix" name="praefix" class="inp mono" type="text" autocomplete="off" spellcheck="false" autocapitalize="off"
+ aria-describedby="nummernkreis-praefix-hilfe nummernkreis-praefix-fehler nummernkreis-praefix-bindung">
+<p id="nummernkreis-praefix-hilfe" class="hilfe">2 bis 8 Zeichen: A–Z und 0–9. Das erste Zeichen muss ein Buchstabe sein.</p>
+<p id="nummernkreis-praefix-fehler" class="signal-feldfehler" role="alert" hidden></p>
+<p id="nummernkreis-praefix-bindung" class="nk-hinweis">Das Präfix lässt sich später nicht ändern und wird nie wieder vergeben.</p>
+</div>
+<p id="nummernkreis-anlegen-status" role="status" class="nk-sendestatus" hidden></p>
+<p id="nummernkreis-anlegen-meldung" class="meldung" role="alert" hidden></p>
+<div class="signal-dialogaktionen">
+<button id="nummernkreis-anlegen-abbrechen" class="btn" type="button">Abbrechen</button>
+<button id="nummernkreis-anlegen-senden" class="btn btn-haupt" type="submit">Anlegen</button>
+</div>
+</div>
+</form>
+</dialog>
+<dialog id="nummernkreis-board-dialog" class="signal-dialog" aria-labelledby="nummernkreis-board-titel">
+<h2 id="nummernkreis-board-titel" tabindex="-1"></h2>
+<div class="signal-steuerung">
+<div id="nummernkreis-board-suche" class="feld">
+<label for="nummernkreis-board-suchfeld">Board suchen</label>
+<input id="nummernkreis-board-suchfeld" class="inp" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+ aria-expanded="false" aria-controls="nummernkreis-board-treffer" aria-describedby="nummernkreis-board-suchhilfe">
+<p id="nummernkreis-board-suchhilfe" class="hilfe">Suche nach Titel oder Adresse. Bis zu 20 Treffer pro Seite.</p>
+<p id="nummernkreis-board-suchstatus" role="status" class="hilfe" hidden></p>
+<ul id="nummernkreis-board-treffer" class="nk-treffer" role="listbox" aria-label="Treffer" hidden></ul>
+</div>
+<div id="nummernkreis-board-bestaetigung" hidden>
+<p id="nummernkreis-board-folge"></p>
+</div>
+<p id="nummernkreis-board-status" role="status" class="nk-sendestatus" hidden></p>
+<p id="nummernkreis-board-meldung" class="meldung" role="alert" hidden></p>
+<div class="signal-dialogaktionen">
+<button id="nummernkreis-board-abbrechen" class="btn" type="button">Abbrechen</button>
+<button id="nummernkreis-board-senden" class="btn btn-haupt" type="button" aria-disabled="true">Zuordnen</button>
+</div>
+</div>
+</dialog>
 <script src="/seite.js"></script>
 <script src="/vorlieben.js"></script>
 <script src="/signale.js"></script>
@@ -1157,6 +1216,7 @@
 <script src="/anwendungen.js"></script>
 <script src="/git-remotes.js"></script>
 <script src="/transkripte.js"></script>
+<script src="/nummernkreise.js"></script>
 <script src="/ablage-einstellungen.js"></script>
 <script src="/maske-bausteine.js"></script>
 <script src="/benutzer-passwort.js"></script>

@@ -27,6 +27,7 @@
     kanbanE.anwendungen.verwirf();
     kanbanE.gitRemotes.verwirf();
     kanbanE.transkripte.verwirf();
+    kanbanE.nummernkreise.verwirf();
     kanbanE.ablageordner.verwirf();
     seite.zeigeNur(["anmelden"]);
     verbirgKonto();
@@ -91,6 +92,10 @@
       return "transkripte";
     }
 
+    if (kanbanE.nummernkreise.istRoute()) {
+      return "nummernkreise";
+    }
+
     if (kanbanE.klassen.istRoute()) {
       return "klassen";
     }
@@ -125,6 +130,7 @@
     kanbanE.anwendungen.verwirf();
     kanbanE.gitRemotes.verwirf();
     kanbanE.transkripte.verwirf();
+    kanbanE.nummernkreise.verwirf();
     if (ziel === "rechte") {
       kanbanE.ablageordner.verwirf();
       kanbanE.signale.verwirf();
@@ -175,6 +181,13 @@
       return;
     }
 
+    if (ziel === "nummernkreise" && kanbanE.signale.darfOeffnen()) {
+      kanbanE.signale.verwirf();
+      kanbanE.boardsicht.verberge();
+      kanbanE.nummernkreise.zeige();
+      return;
+    }
+
     if (ziel === "transkripte" && kanbanE.signale.darfOeffnen()) {
       kanbanE.signale.verwirf();
       kanbanE.boardsicht.verberge();
@@ -202,7 +215,7 @@
       return;
     }
 
-    if (ziel === "signale" || ziel === "klassen" || ziel === "transkripte") {
+    if (ziel === "signale" || ziel === "klassen" || ziel === "transkripte" || ziel === "nummernkreise") {
       history.replaceState(null, "", window.location.pathname + window.location.search);
       letzteKontoroute = "board";
     }
@@ -370,6 +383,7 @@
     kanbanE.anwendungen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.gitRemotes.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.transkripte.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
+    kanbanE.nummernkreise.setzePflegerecht(darfSignalePflegen && !nurEinrichtung);
     kanbanE.personen.setzeKuerzelrecht(darfKuerzelAendern && !nurEinrichtung);
     kanbanE.ablageordner.setzeVerwaltungsrecht(darfSignalePflegen && !nurEinrichtung);
     if (nurEinrichtung) {
@@ -421,6 +435,7 @@
     kanbanE.anwendungen.verwirf();
     kanbanE.gitRemotes.verwirf();
     kanbanE.transkripte.verwirf();
+    kanbanE.nummernkreise.verwirf();
     kanbanE.ablageordner.verwirf();
     verbirgKonto();
   }
@@ -433,6 +448,7 @@
     kanbanE.anwendungen.setzeKuerzelrecht(false);
     kanbanE.gitRemotes.setzePflegerecht(false);
     kanbanE.transkripte.setzePflegerecht(false);
+    kanbanE.nummernkreise.setzePflegerecht(false);
     kanbanE.ablageordner.setzeVerwaltungsrecht(false);
     schliesseKontomenue();
     seite.setzeSichtbar("rueckweg", false);

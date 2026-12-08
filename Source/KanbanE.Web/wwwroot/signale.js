@@ -60,6 +60,9 @@
       case "#/instanz/transkripte":
         element("instanz-transkripte-link").click();
         return;
+      case "#/instanz/nummernkreise":
+        element("instanz-nummernkreise-link").click();
+        return;
       case "#/instanz/klassen":
         element("instanz-klassen-link").click();
         return;
@@ -108,7 +111,7 @@
     seite.setzeZustand("angemeldet");
     element("signale-hauptnavigation").hidden = false;
     element("signale-superadmin").hidden = !darfPflegen;
-    for (const abschnitt of ["signale", "klassen", "anwendungen", "git-remotes", "transkripte", "ablageordner"]) {
+    for (const abschnitt of ["signale", "klassen", "anwendungen", "git-remotes", "transkripte", "nummernkreise", "ablageordner"]) {
       element(`${abschnitt}-inhalt`).hidden = abschnitt !== bereich;
       element(`instanz-${abschnitt}-link`).removeAttribute("aria-current");
     }
