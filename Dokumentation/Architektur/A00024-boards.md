@@ -19,6 +19,7 @@ verwandt:
   - A00055
   - A00109
   - A00112
+  - A00113
 domaene: []
 ---
 
@@ -30,7 +31,7 @@ Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identit
 
 ## Schnittstellen
 
-- eingehend: `BoardAnlegen.Ausfuehren(benutzer, titel)` → `Angelegt | TitelUngueltig | SlugVergeben` aus dem Endpunkt `POST /api/boards` ([A00003](A00003-host-und-api.md)); `Board ansehen` mit I0050 ([A00028](A00028-board-ansehen.md)); `Umbenennen` (mit I0083, [A00112](A00112-board-umbenennen.md): nur der Titel, `PUT /api/boards/{slug}/titel`), später `Spalten setzen`, `Duplizieren`, `Archivieren`, `Löschen`
+- eingehend: `BoardAnlegen.Ausfuehren(benutzer, titel)` → `Angelegt | TitelUngueltig | SlugVergeben` aus dem Endpunkt `POST /api/boards` ([A00003](A00003-host-und-api.md)); `Board ansehen` mit I0050 ([A00028](A00028-board-ansehen.md)); `Umbenennen` (mit I0083, [A00112](A00112-board-umbenennen.md): nur der Titel, `PUT /api/boards/{slug}/titel`), später `Spalten setzen`, `Archivieren`, `Löschen`; `Duplizieren` gehört dem Topic `Boardkopie` ([A00113](A00113-board-duplizieren.md)) und ruft hier `SpaltenKopierenAsync` und `BoardInfoRepository.KopierenAsync`
 - ausgehend (geplant, ADR-0030): Unterordner `Boards/Info/` mit der Tabelle `dbo.BoardInfo` ([A00079 Board-Info](A00079-board-info.md)); eine Zeile je Board erst nach dem ersten Setzen, ohne Historie
 - ausgehend: Tabellen `dbo.Board`, `dbo.Spalte`, `dbo.Platz` (mit I0050; Platz einer Aufgabe in einer Spalte, Reihenfolge) und `dbo.BoardNutzung` ([A00029](A00029-boardnutzung.md)) über [A00005 Datenzugriff](A00005-datenzugriff.md) (eigenes Repository im Topic)
 - ausgehend: `Nummernkreise.EigenenAnlegen(tx, slug)` ([A00025](A00025-nummernkreise.md)), `Rechte.Gewaehren(tx, board, benutzer, Administrator)` ([A00015](A00015-rechte.md)), `Ereignisse.Anhaengen(tx, …)` ([A00026](A00026-ereignisse.md)); nach dem Commit `IEreignisverteiler.Melden` ([ADR-0007](../ADRs/0007-rechtepruefung-und-ereignisstrom.md))
@@ -47,6 +48,7 @@ Das Topic Boards besitzt Board und Spalten samt Adresse, Reihenfolge und Identit
 ## Entscheidungen
 
 - [ADR-0065: Board umbenennen](../ADRs/0065-board-umbenennen-nur-der-titel-der-slug-bleibt-adresse-und-kennung-des-eigenen-kreises-titel-nicht-eindeutig-sperre-und-letzter-schreiber-gewinnt-ereignis-und-weckruf-ohne-titel-nur-administrator-mit-sitzung-put-an-titel.md) — Akzeptiert, 2026-12-08 (nur der Titel, Slug bleibt Adresse und Kennung; Baustein [A00112](A00112-board-umbenennen.md))
+- [ADR-0066: Board duplizieren](../ADRs/0066-board-duplizieren-struktur-ohne-aufgaben-und-rechte-eigener-kreis-eine-transaktion-unter-sperre-topic-boardkopie-schemawaechter-sehen-genuegt-nur-sitzung.md) — Akzeptiert, 2026-12-08 (Topic `Boardkopie`, [A00113](A00113-board-duplizieren.md))
 - [ADR-0061: Boardübergreifende Nummernkreise](../ADRs/0061-boarduebergreifende-nummernkreise-praefix-fest-und-nie-wieder-frei-board-zeigt-per-id-auf-den-kreis-umstellen-wirkt-nur-auf-neue-aufgaben-eine-zaehlerzeile-je-kreis-anzeige-nach-art-pflegen-nur-superadmin-mit-sitzung.md) — Akzeptiert, 2026-12-08 (Zuordnung `StandardNummernkreisId` in [A00109](A00109-boarduebergreifende-nummernkreise.md))
 - [ADR-0022: Karte bewegen — Platz zwischen zwei Karten, Sperre je Board, Historie nur für den Spaltenwechsel, API mit Index, Ziehen per Zeiger](../ADRs/0022-karte-bewegen-platz-zwischen-karten-sperre-je-board-historie-nur-fuer-den-spaltenwechsel-und-ziehen-per-zeiger.md) — Akzeptiert, 2026-11-29
 - [ADR-0013: Boards — Schlüssel und Slug, Spalten, Nummernkreis als Zählerzeile, Rechte je Board, Anlegen als eine Transaktion](../ADRs/0013-boards-schluessel-nummernkreis-rechte-und-anlegen.md) — Akzeptiert, 2026-11-28
