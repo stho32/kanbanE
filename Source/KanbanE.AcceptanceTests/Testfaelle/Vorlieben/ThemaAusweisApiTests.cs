@@ -34,7 +34,8 @@ public sealed class ThemaAusweisApiTests
         Assert.That(antworten.Select(a => a.Inhalt).Distinct().Count(), Is.EqualTo(1), "A1–A3: byte-gleiche Antwort");
         Assert.That(antworten.Select(a => string.Join("|", a.Kopfzeilen.Where(k => !k.StartsWith("date:", StringComparison.Ordinal)))).Distinct().Count(), Is.EqualTo(1));
         Assert.That(await zaehler.StandAsync() - vorher, Is.Zero, "Zähler 0: die Tabelle wurde nie berührt");
-        Assert.That(antworten.SelectMany(a => a.Kopfzeilen), Has.None.StartsWith("www-authenticate"));
+        Assert.That(antworten.Select(a => a.Kopfzeilen.Single(k => k.StartsWith("www-authenticate", StringComparison.OrdinalIgnoreCase))),
+            Is.All.EqualTo("www-authenticate: Bearer realm=\"kanbanE\""), "R00103 K2: jede 401 nennt das Schema, immer gleich");
 
         var kontrolle = await welt.SetzeAsync(welt.Mi, "dunkel");
         IstSatz(kontrolle, "dunkel");

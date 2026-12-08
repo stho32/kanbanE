@@ -147,9 +147,20 @@ internal static class Anmeldepflicht
         return benutzer;
     }
 
+    // Jede 401 nennt das Schema (RFC 9110 11.6.1, RFC 6750 3) — immer genau denselben Wert, an diesem einen Ort. Abweichung von RFC 6750 3.1: weder `error`
+    // noch `error_description`, auch nicht `invalid_token` für einen unbekannten Key; sonst unterschiede der Kopf „fehlt“ von „falsch“ und die 401 wäre ein
+    // Orakel für Keys (Angriffsmatrix I0031 C2). Der RFC sagt hier nur SHOULD, und der Körper nennt den Grund ohnehin nie.
+    private const string Herausforderung = "Bearer realm=\"kanbanE\"";
+
     private static Task WeiseAbAsync(HttpContext kontext, int status, string fehler)
     {
         kontext.Response.StatusCode = status;
+        var istUnbefugt = status == StatusCodes.Status401Unauthorized;
+        if (istUnbefugt)
+        {
+            kontext.Response.Headers.WWWAuthenticate = Herausforderung;
+        }
+
         return kontext.Response.WriteAsJsonAsync(Abweisung.Merke(kontext, fehler), kontext.RequestAborted);
     }
 }
